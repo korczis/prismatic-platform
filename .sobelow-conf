@@ -2,127 +2,48 @@
 # Sobelow Security Scanner Configuration
 # =============================================================================
 # ARCHER SUPREME Security Infrastructure
-# Doctrine: NO MERCY, NO DOUBTS
+# Doctrine: NO MERCY, NO DOUBTS + SEAL (Security Enforcement Absolute Lock)
 # Authority: COSMIC CLEARANCE - Security Enforcement
 # =============================================================================
 #
 # Sobelow is a static analysis security tool for Phoenix applications.
 # Documentation: https://github.com/nccgroup/sobelow
+#
+# FORMAT: this file is evaluated by Sobelow via `Code.eval_file/1` and MUST be
+# a valid Elixir keyword list. It is NOT YAML. Bare `key: value` lines without
+# the enclosing `[ ... ]` and comma separators produce:
+#   ** (MatchError) ... {[line: N, column: 1], "syntax error before: ", "exit"}
+# which aborts the GitLab `sobelow-sast` analyzer (exit status 1).
 # =============================================================================
+[
+  # Output format: txt | json | compact | flycheck | sarif
+  # The GitLab analyzer overrides this with `--format json` on the CLI.
+  format: "txt",
 
-# -----------------------------------------------------------------------------
-# Exit Behavior
-# -----------------------------------------------------------------------------
-# Exit with non-zero status on findings (required for CI/CD integration)
-exit: true
+  # Verbosity (boolean). false = standard output.
+  verbose: false,
 
-# -----------------------------------------------------------------------------
-# Output Configuration
-# -----------------------------------------------------------------------------
-# Format options: txt, json, compact, flycheck, sarif
-# Use 'json' for CI/CD integration, 'txt' for local development
-format: txt
+  # Mark findings as private (don't include in public reports).
+  private: false,
 
-# Verbosity level: silent, quiet, normal, verbose
-verbose: normal
+  # `exit` is intentionally omitted so the analyzer exits 0 and uploads the
+  # SAST report (GitLab convention: findings surface in the Security Dashboard,
+  # the job itself stays green). Hard blocking on security findings is enforced
+  # separately by the SEAL pre-commit/pre-push gates.
 
-# -----------------------------------------------------------------------------
-# Check Configuration
-# -----------------------------------------------------------------------------
-# Skip certain checks (uncomment as needed)
-# Available checks: https://github.com/nccgroup/sobelow#checks
-skip:
-  # Configuration checks that may be environment-specific
-  # - Config.HTTPS        # Skip if HTTPS not enforced in dev
-  # - Config.CSP          # Skip if CSP not yet implemented
-  # - Config.Headers      # Skip if custom headers not used
+  # Check ids to ignore (e.g. "Config.HTTPS"). Empty = run all checks.
+  ignore: [],
 
-  # Checks that may have false positives in specific contexts
-  # - SQL.Query           # Skip if using safe query builders
-  # - XSS.Raw             # Skip if raw HTML is intentional and escaped
-
-# Only run specific checks (comma-separated)
-# Uncomment to restrict to specific security categories
-# only:
-#   - SQL
-#   - XSS
-#   - Traversal
-#   - RCE
-#   - Misc.BinToTerm
-#   - Config.Secrets
-
-# -----------------------------------------------------------------------------
-# File/Directory Configuration
-# -----------------------------------------------------------------------------
-# Ignore specific paths
-ignore:
-  - test/
-  - priv/repo/migrations/
-  - deps/
-  - _build/
-  - garden/
-  - node_modules/
-  - assets/
-  - priv/static/
-  - .elixir_ls/
-
-# -----------------------------------------------------------------------------
-# Confidence Threshold
-# -----------------------------------------------------------------------------
-# Only report findings at or above this confidence level
-# Options: low, medium, high
-confidence: medium
-
-# -----------------------------------------------------------------------------
-# Phoenix Router Configuration
-# -----------------------------------------------------------------------------
-# Path to the Phoenix router (auto-detected for umbrella apps)
-# router: apps/prismatic_web/lib/prismatic_web/router.ex
-
-# -----------------------------------------------------------------------------
-# Controller/View Paths
-# -----------------------------------------------------------------------------
-# Additional paths to scan for controllers
-# controllers: apps/prismatic_web/lib/prismatic_web/controllers/
-
-# Additional paths to scan for views/templates
-# views: apps/prismatic_web/lib/prismatic_web/
-
-# Additional template paths
-# templates: apps/prismatic_web/lib/prismatic_web/
-
-# -----------------------------------------------------------------------------
-# Report Privacy
-# -----------------------------------------------------------------------------
-# Mark findings as private (don't include in public reports)
-private: false
-
-# -----------------------------------------------------------------------------
-# Umbrella App Configuration
-# -----------------------------------------------------------------------------
-# For umbrella apps, Sobelow will automatically detect Phoenix apps
-# You can specify which apps to scan:
-# app_name: prismatic_web
-
-# -----------------------------------------------------------------------------
-# ARCHER SUPREME Security Thresholds
-# -----------------------------------------------------------------------------
-# These are enforced by the Mix.Tasks.Security.Scan task:
-#
-# CRITICAL (blocks all commits/pushes):
-# - RCE (Remote Code Execution)
-# - SQL Injection
-# - Traversal (Path Traversal)
-# - Misc.BinToTerm (Unsafe deserialization)
-#
-# HIGH (blocks pushes, warns on commits):
-# - XSS (Cross-Site Scripting)
-# - CSRF (Cross-Site Request Forgery)
-# - Config.Secrets (Exposed secrets)
-#
-# MEDIUM (warns only):
-# - Config issues
-# - Miscellaneous security concerns
-#
-# LOW (informational):
-# - Best practice recommendations
+  # File/directory paths excluded from scanning.
+  ignore_files: [
+    "test/",
+    "priv/repo/migrations/",
+    "deps/",
+    "_build/",
+    "garden/",
+    "node_modules/",
+    "assets/",
+    "priv/static/",
+    ".elixir_ls/"
+  ]
+]
