@@ -15,7 +15,7 @@ Konfigurovatelné: `heartbeat_timeout_days: 21`, `pending_duration_days: 21`, `f
 # Prismatic PRISC
 ## Abstract
 
-[PROMPT: Describe this application.]
+Cryptographically verifiable dead-man switch system with Guardian Council governance and controlled secret release management.
 
 
 

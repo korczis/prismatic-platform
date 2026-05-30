@@ -27,7 +27,7 @@
 # PrismaticStorageEcto
 ## Abstract
 
-[PROMPT: Describe this application.]
+Ecto storage abstraction layer providing SQL database integration, migrations, and relational data management.
 
 Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and relational data management.
 

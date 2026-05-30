@@ -15,7 +15,7 @@ Datové zdroje: ČÚZK (katastr), Justice.cz (obchodní rejstřík), ČSÚ, tran
 # Prismatic Property Intelligence
 ## Abstract
 
-[PROMPT: Describe this application.]
+Real estate and property intelligence platform providing valuation, ownership research, and market analysis capabilities.
 
 
 

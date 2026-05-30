@@ -25,7 +25,7 @@ Vytvoření workspace pro klienta, záznam zranitelnosti z OSINT zdroje (např. 
 # Prismatic Perimeter Core
 ## Abstract
 
-[PROMPT: Describe this application.]
+Foundational components for External Attack Surface Management (EASM) including workspace and evidence chain management.
 
 
 

@@ -100,8 +100,7 @@ Patterns are invoked by consuming applications. Each pattern encapsulates a spec
 
 ## 5. Platform Integration
 
-- **[Prismatic Live Intelligence](../prismatic_live_intelligence/README.md)**: Uses patterns for stream processing
-- **[Prismatic Transcendence Engine](../prismatic_transcendence_engine/README.md)**: Uses patterns for process management
+- **[Prismatic Transcendence](../prismatic_transcendence/README.md)**: Uses patterns for process management
 - **[Prismatic Core](../prismatic_core/README.md)**: Core traits and protocols foundation
 - **[Prismatic API](/api)**: Pattern utilities available via API introspection
 

@@ -13,7 +13,7 @@ Predictive Pre-Commit modul provádí analýzu rizika regrese před každým com
 # Prismatic Safety
 ## Abstract
 
-[PROMPT: Describe this application.]
+Safety and threat detection system providing risk assessment, security monitoring, and incident response capabilities.
 
 
 

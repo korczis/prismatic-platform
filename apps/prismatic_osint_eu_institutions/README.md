@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for European Union institutional intelligence, unifying data from 13 EU institutional OSINT sources.
 
 
 

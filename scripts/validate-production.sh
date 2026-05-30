@@ -158,12 +158,30 @@ validate_pre_deploy() {
 
     # 1.5 Security check - no hardcoded secrets
     info "Checking for hardcoded secrets..."
-    local secret_patterns="password.*=.*['\"]|secret.*=.*['\"]|api_key.*=.*['\"]|AWS_SECRET|STRIPE_SECRET"
+    # Redesigned heuristic (2026-05-27, M5M-004 follow-up). The previous pattern
+    # "api_key.*=.*['\"]" matched 98 false positives (api_key == "" comparisons,
+    # HTML type="password", function params, {:system,...} env refs) and ZERO real
+    # secrets. A real hardcoded secret is an ASSIGNMENT of a quoted LITERAL value of
+    # meaningful length — not a comparison, env reference, or interpolation.
+    #
+    # Pattern: <secret-keyword> = "<>=12 literal chars>"
+    #   - single '=' (assignment), not '==' / '!=' (comparison) nor ':' (keyword/map)
+    #   - quoted literal of >=12 chars → excludes `== ""`, type="password" (8 chars), etc.
+    local secret_patterns='(password|passwd|secret|secret_key|api_key|aws_secret|stripe_secret)[[:space:]]*=[[:space:]]*["'"'"'][A-Za-z0-9/+_.-]{12,}["'"'"']'
     local secret_matches
-    secret_matches=$(grep -rn --include="*.ex" --include="*.exs" -E "$secret_patterns" \
+    # Remaining filters strip the rare literal-but-safe shapes:
+    #   - interpolation (#{...}), env tuples ({:system / get_env / getenv)
+    #   - placeholders (xxx / your_ / <...> / example / changeme / dummy / sample)
+    #   - regex sigils (~r/) and *_pattern detection-rule definitions
+    secret_matches=$(grep -rnE "$secret_patterns" \
+        --include="*.ex" --include="*.exs" \
         "$PROJECT_ROOT/apps" "$PROJECT_ROOT/config" "$PROJECT_ROOT/lib" 2>/dev/null | \
-        grep -v "test" | grep -v "System.get_env" | grep -v "config :" | \
-        grep -v "_example" | grep -v "# " | grep -v "@doc" | head -5 || true)
+        grep -v "test" | grep -v "config :" | grep -v "# " | grep -v "@doc" | grep -v "iex>" | \
+        grep -v '#{' | \
+        grep -vE '\{:system|get_env|getenv' | \
+        grep -v '~r/' | grep -vE '_pattern' | \
+        grep -viE 'xxx+|your[_-]|<[a-z0-9_]+>|example|changeme|placeholder|dummy|sample' | \
+        head -5 || true)
     if [[ -n "$secret_matches" ]]; then
         error "Potential hardcoded secrets found (review required)"
         if [[ "$VERBOSE" == true ]]; then

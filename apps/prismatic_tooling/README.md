@@ -13,7 +13,7 @@ Architektura je čistě funkcionální (žádný GenServer), všechny health che
 # Prismatic Tooling
 ## Abstract
 
-[PROMPT: Describe this application.]
+Developer tooling and utilities providing CLI commands, build tools, and development infrastructure support.
 
 
 
