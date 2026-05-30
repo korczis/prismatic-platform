@@ -37,8 +37,21 @@ defmodule PrismaticWeb.Blog.IndexLive do
        query: "",
        page: 0,
        per_page: @per_page,
-       visible: paginate(articles, 0, @per_page)
+       visible: paginate(articles, 0, @per_page),
+       current_url: build_canonical_url("/blog"),
+       social_meta: %{
+         title: "Blog - Prismatic Platform | Intelligence & Security Insights",
+         description: "Read latest articles on OSINT, security, AI orchestration, and threat intelligence. Expert analysis from the Prismatic team.",
+         image: "/images/og-blog.png",
+         type: "website"
+       }
      )}
+  end
+
+  defp build_canonical_url(path) do
+    base_url = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:url][:host] || "prismatic-prod.fly.dev"
+    scheme = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:url][:scheme] || "https"
+    "#{scheme}://#{base_url}#{path}"
   end
 
   @impl true
