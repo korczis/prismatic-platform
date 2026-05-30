@@ -207,6 +207,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 @click="open = !open"
                 @click.outside="open = false"
                 aria-expanded="false"
+                aria-label="Platform menu"
                 x-bind:aria-expanded="open"
                 class={platform_group_classes(assigns)}
               >
@@ -242,7 +243,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 x-transition:leave="transition ease-in duration-75"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute left-0 mt-2 w-56 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
+                class="absolute left-0 mt-2 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
                 <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -384,6 +385,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 @click="open = !open"
                 @click.outside="open = false"
                 aria-expanded="false"
+                aria-label="Developers menu"
                 x-bind:aria-expanded="open"
                 class={developers_group_classes(assigns)}
               >
@@ -419,7 +421,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 x-transition:leave="transition ease-in duration-75"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
+                class="absolute left-0 mt-2 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
                 <.smart_link from={assigns[:live_session]} navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
@@ -513,6 +515,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 @click="open = !open"
                 @click.outside="open = false"
                 aria-expanded="false"
+                aria-label="Learn menu"
                 x-bind:aria-expanded="open"
                 class={learn_group_classes(assigns)}
               >
@@ -548,7 +551,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 x-transition:leave="transition ease-in duration-75"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
+                class="absolute left-0 mt-2 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
                 <.smart_link from={assigns[:live_session]} navigate={~p"/hub/academy"} class={@dropdown_item_classes}>
@@ -617,6 +620,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 @click="open = !open"
                 @click.outside="open = false"
                 aria-expanded="false"
+                aria-label="System menu"
                 x-bind:aria-expanded="open"
                 class={company_group_classes(assigns)}
               >
@@ -652,7 +656,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 x-transition:leave="transition ease-in duration-75"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
+                class="absolute left-0 mt-2 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
                 <.smart_link
@@ -1953,7 +1957,7 @@ defmodule PrismaticWeb.Components.Navigation do
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
-        class="absolute right-0 mt-2 w-36 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-1 z-50"
+        class="absolute right-0 mt-2 w-36 max-w-[calc(100vw-1rem)] bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-1 z-50"
         x-cloak
       >
         <form action="/locale/switch" method="post">
