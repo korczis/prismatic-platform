@@ -88,7 +88,7 @@ Use the Lean4 bridge pattern for generating formal proofs from deduction finding
 
 - [Platform AGENTS.md](../../AGENTS.md) - Complete agent ecosystem
 - [CLAUDE.md](./CLAUDE.md) - Architecture details
-- [Prismatic Lean4](../prismatic_lean4/CLAUDE.md) - Formal verification
+- [Prismatic Lean](../prismatic_lean/CLAUDE.md) - Formal verification
 - [Prismatic NABLA](../prismatic_nabla/CLAUDE.md) - Epistemic framework
 
 ---

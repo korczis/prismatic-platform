@@ -15,7 +15,7 @@ Konfigurace přes `database_path`, `memory_limit` (default "4GB") a `threads` (d
 # PrismaticStorageDuckdb
 ## Abstract
 
-[PROMPT: Describe this application.]
+DuckDB storage backend integration for analytical queries, columnar storage, and in-process data warehousing.
 
 
 

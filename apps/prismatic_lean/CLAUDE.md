@@ -165,7 +165,7 @@ mix test
 ## Related Documentation
 
 - **[App README](./README.md)** - User-facing documentation
-- **[Lean4](../prismatic_lean4/CLAUDE.md)** - Lean4 integration
+- **[Lean4 Verification](./prismatic_verification/)** - Lean4 proofs and theorems
 - **[Nabla](../prismatic_nabla/CLAUDE.md)** - Epistemic framework
 - **[Monte Carlo](../prismatic_monte_carlo/CLAUDE.md)** - Probabilistic verification
 - **[Platform CLAUDE.md](../../CLAUDE.md)** - Platform documentation

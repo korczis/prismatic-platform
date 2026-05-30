@@ -13,7 +13,7 @@ Architektura počítá s connection poolem (default 10, max 50), 5s timeoutem, a
 # PrismaticStorageRedis
 ## Abstract
 
-[PROMPT: Describe this application.]
+Redis cache backend integration for distributed caching, sessions, and high-performance data structures.
 
 
 

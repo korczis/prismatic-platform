@@ -28,7 +28,7 @@ Integrace s `Prismatic.AutoEvolution.mega_evolve()` a `PrismaticSafety.QualityFl
 # Prismatic Quality Intelligence
 ## Abstract
 
-[PROMPT: Describe this application.]
+Quality assurance and intelligence platform for test coverage analysis, code quality metrics, and continuous improvement.
 
 
 

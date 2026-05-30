@@ -8,7 +8,7 @@ Architektonicky Sparkline využívá Phoenix Umbrella umbrella + LiveView, multi
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Content virality analysis platform providing sophisticated scoring, engagement prediction, and multi-tenant business intelligence.
 
 
 

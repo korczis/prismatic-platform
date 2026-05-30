@@ -147,7 +147,6 @@ PrismaticHydra.Supervisor
 ## 5. Platform Integration
 
 - **[Prismatic Nexus](../prismatic_nexus/README.md)**: Entity resolution destination
-- **[Prismatic Hydra Nexus](../prismatic_hydra_nexus/README.md)**: Coordination layer
 - **[Prismatic OSINT Core](../prismatic_osint_core/README.md)**: Source adapters (127+)
 - **[Prismatic API](/api)**: REST endpoints at `/api/v1/hydra/*`
 
