@@ -3296,6 +3296,48 @@ docs command="generate":
 # 🆘 Emergency & Recovery
 # ============================================================================
 
+# 🛡️ Start comprehensive emergency monitoring (integration + production)
+[group('emergency')]
+emergency-guardian-start:
+    @./scripts/emergency/emergency-health-guardian.sh start
+
+# 🔴 Stop emergency monitoring
+[group('emergency')]
+emergency-guardian-stop:
+    @./scripts/emergency/emergency-health-guardian.sh stop
+
+# 📊 Show emergency monitoring status
+[group('emergency')]
+emergency-guardian-status:
+    @./scripts/emergency/emergency-health-guardian.sh status
+
+# 📋 Show emergency monitoring logs
+[group('emergency')]
+emergency-guardian-logs:
+    @./scripts/emergency/emergency-health-guardian.sh logs
+
+# 🚨 Monitor integration health (standalone)
+[group('emergency')]
+integration-monitor:
+    @./scripts/emergency/integration-failure-monitor.sh
+
+# 🏥 Monitor production health (standalone)
+[group('emergency')]
+production-monitor:
+    @./scripts/emergency/production-monitor.sh
+
+# 📊 Interactive emergency monitoring dashboard
+[group('emergency')]
+emergency-dashboard:
+    @./scripts/emergency/emergency-dashboard.sh
+
+# 📚 Show emergency recovery procedures
+[group('emergency')]
+emergency-procedures:
+    @echo -e "{{BLUE}}📚 Emergency Recovery Procedures{{NC}}"
+    @echo ""
+    @cat docs/operations/EMERGENCY_RECOVERY_PROCEDURES.md
+
 # 🚨 Emergency diagnostic and recovery procedures
 emergency:
     #!/usr/bin/env bash
