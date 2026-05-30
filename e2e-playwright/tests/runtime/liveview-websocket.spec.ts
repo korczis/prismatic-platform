@@ -67,11 +67,15 @@ test.describe("LiveView WebSocket Runtime Validation", () => {
     });
 
     await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    // Give the LiveView socket a moment to open after hydration.
+    await page.waitForTimeout(3000);
 
     // Local should use ws://, production should use wss://
     const isProduction = BASE_URL.startsWith("https");
     const expectedProtocol = isProduction ? "wss" : "ws";
 
+    // Require at least one socket so the protocol assertion is not vacuous.
+    expect(websocketUrls.length).toBeGreaterThan(0);
     websocketUrls.forEach((url) => {
       expect(url.startsWith(expectedProtocol)).toBeTruthy();
     });
@@ -98,29 +102,40 @@ test.describe("LiveView WebSocket Runtime Validation", () => {
     expect(liveViewErrors).toEqual([]);
   });
 
-  test("Navigation between routes preserves websocket connection", async ({
+  test("Navigation to a distinct route keeps a live socket without errors", async ({
     page,
   }) => {
-    let websocketCount = 0;
-
-    page.on("websocket", (ws) => {
-      websocketCount++;
-      console.log(`[WS] #${websocketCount}: ${ws.url()}`);
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    // Navigate to home
     await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
-    const initialWsCount = websocketCount;
+    await page.waitForTimeout(2000);
 
-    // Navigate to another route (if available)
-    const navLink = page.locator("a[href*='/'], nav a").first();
-    if ((await navLink.count()) > 0) {
-      await navLink.click();
-      await page.waitForNavigation({ waitUntil: "networkidle" });
+    // Find a link that navigates to a DIFFERENT path than the current one,
+    // so we exercise real cross-route behavior (not the home/logo link).
+    const currentPath = new URL(page.url()).pathname;
+    const candidate = page
+      .locator(`a[href^='/']:not([href='${currentPath}']):not([href='/'])`)
+      .first();
+
+    if ((await candidate.count()) === 0) {
+      test.skip(true, "No distinct in-app route link found to exercise navigation");
+      return;
     }
 
-    // Should not create new websocket connections on navigation
-    // (or should gracefully reconnect if it does)
-    expect(websocketCount).toBeGreaterThanOrEqual(initialWsCount);
+    await candidate.click();
+    // LiveView navigation may be a live patch (pushState) or full nav; wait for URL change.
+    await page.waitForURL((url) => url.pathname !== currentPath, { timeout: 15000 });
+    await page.waitForTimeout(2000);
+
+    // After cross-route navigation the page must still be alive with no
+    // socket/LiveView errors and no stuck reconnecting banner.
+    await expect(page.locator("body")).toBeVisible();
+    await expect(page.locator("text=/Reconnecting|Connection lost/i")).toHaveCount(0);
+    expect(
+      consoleErrors.filter((e) => /websocket|reconnect|ERR_|LiveView.*failed/i.test(e))
+    ).toEqual([]);
   });
 });
