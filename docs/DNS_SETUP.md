@@ -1,15 +1,15 @@
 # DNS Setup - Prismatic Platform
 
 **Last Updated**: 2026-02-01
-**Domain**: `prismatic-reality.com`
+**Domain**: `prismatic-platform.com`
 
 ---
 
 ## Overview
 
 Tato konfigurace nastaví:
-1. **API Subdomain**: `api.prismatic-reality.com` → Prismatic API (Fly.io)
-2. **Root Domain**: `prismatic-reality.com` → Promo Site (GitHub Pages)
+1. **API Subdomain**: `api.prismatic-platform.com` → Prismatic API (Fly.io)
+2. **Root Domain**: `prismatic-platform.com` → Promo Site (GitHub Pages)
 
 ---
 
@@ -121,7 +121,7 @@ TTL: 300
 V repozitáři `korczis/prismatic-promo`:
 
 ```bash
-echo "prismatic-reality.com" > CNAME
+echo "prismatic-platform.com" > CNAME
 git add CNAME
 git commit -m "Add custom domain CNAME"
 git push
@@ -130,7 +130,7 @@ git push
 ### 2. Configure Custom Domain in GitHub
 
 1. Otevři https://github.com/korczis/prismatic-promo/settings/pages
-2. V sekci **Custom domain** zadej: `prismatic-reality.com`
+2. V sekci **Custom domain** zadej: `prismatic-platform.com`
 3. Klikni **Save**
 4. Počkej ~5 minut na DNS propagaci
 5. Zaškrtni **Enforce HTTPS** (po úspěšné DNS verifikaci)
@@ -145,19 +145,19 @@ Po nastavení DNS záznamu:
 
 ```bash
 # Create SSL certificate for API subdomain
-fly certs create api.prismatic-reality.com --app prismatic-api
+fly certs create api.prismatic-platform.com --app prismatic-api
 
 # Check certificate status
-fly certs show api.prismatic-reality.com --app prismatic-api
+fly certs show api.prismatic-platform.com --app prismatic-api
 
 # Wait for "Ready" status (can take 1-5 minutes)
 ```
 
 **Expected output:**
 ```
-The certificate for api.prismatic-reality.com has been issued.
+The certificate for api.prismatic-platform.com has been issued.
 
-Hostname                      = api.prismatic-reality.com
+Hostname                      = api.prismatic-platform.com
 DNS Provider                  = cloudflare
 Certificate Authority         = Let's Encrypt
 Issued                        = <timestamp>
@@ -172,15 +172,15 @@ Status                        = Ready
 
 ```bash
 # Check API CNAME
-dig api.prismatic-reality.com CNAME +short
+dig api.prismatic-platform.com CNAME +short
 # Expected: prismatic-api.fly.dev
 
 # Check root domain (Cloudflare CNAME)
-dig prismatic-reality.com CNAME +short
+dig prismatic-platform.com CNAME +short
 # Expected: korczis.github.io (if Cloudflare)
 
 # Check root domain (Standard DNS A records)
-dig prismatic-reality.com A +short
+dig prismatic-platform.com A +short
 # Expected: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
 ```
 
@@ -188,20 +188,20 @@ dig prismatic-reality.com A +short
 
 ```bash
 # Health check
-curl https://api.prismatic-reality.com/api/v1/health
+curl https://api.prismatic-platform.com/api/v1/health
 
 # Swagger UI (open in browser)
-open https://api.prismatic-reality.com/api/swaggerui
+open https://api.prismatic-platform.com/api/swaggerui
 
 # OpenAPI spec
-curl https://api.prismatic-reality.com/api/openapi | jq '.openapi'
+curl https://api.prismatic-platform.com/api/openapi | jq '.openapi'
 ```
 
 ### 3. Test Promo Site
 
 ```bash
 # Check root domain
-curl -I https://prismatic-reality.com
+curl -I https://prismatic-platform.com
 
 # Should redirect to GitHub Pages
 # Expected: HTTP 200 with GitHub Pages content
@@ -215,16 +215,16 @@ curl -I https://prismatic-reality.com
 
 ```bash
 # Check DNS propagation globally
-https://dnschecker.org/#A/prismatic-reality.com
-https://dnschecker.org/#CNAME/api.prismatic-reality.com
+https://dnschecker.org/#A/prismatic-platform.com
+https://dnschecker.org/#CNAME/api.prismatic-platform.com
 ```
 
 ### Issue: Fly.io certificate stuck
 
 ```bash
 # Delete and recreate
-fly certs delete api.prismatic-reality.com --app prismatic-api
-fly certs create api.prismatic-reality.com --app prismatic-api
+fly certs delete api.prismatic-platform.com --app prismatic-api
+fly certs create api.prismatic-platform.com --app prismatic-api
 ```
 
 ### Issue: GitHub Pages not working
@@ -252,21 +252,21 @@ If promo site shows mixed content warnings:
 
 ### GitHub Pages
 
-- [ ] Add `CNAME` file to repository with `prismatic-reality.com`
+- [ ] Add `CNAME` file to repository with `prismatic-platform.com`
 - [ ] Configure custom domain in GitHub Pages settings
 - [ ] Enable "Enforce HTTPS"
 
 ### Fly.io
 
-- [ ] Run `fly certs create api.prismatic-reality.com --app prismatic-api`
+- [ ] Run `fly certs create api.prismatic-platform.com --app prismatic-api`
 - [ ] Verify certificate status is "Ready"
 
 ### Verification
 
-- [ ] `dig api.prismatic-reality.com CNAME` returns `prismatic-api.fly.dev`
-- [ ] `curl https://api.prismatic-reality.com/api/v1/health` works
-- [ ] `https://api.prismatic-reality.com/api/swaggerui` loads in browser
-- [ ] `https://prismatic-reality.com` loads promo site
+- [ ] `dig api.prismatic-platform.com CNAME` returns `prismatic-api.fly.dev`
+- [ ] `curl https://api.prismatic-platform.com/api/v1/health` works
+- [ ] `https://api.prismatic-platform.com/api/swaggerui` loads in browser
+- [ ] `https://prismatic-platform.com` loads promo site
 
 ---
 
@@ -285,7 +285,7 @@ deploy:api:staging (auto)
     ↓
 deploy:api:production (auto)
     - Deploys to prismatic-api.fly.dev
-    - Also accessible via api.prismatic-reality.com
+    - Also accessible via api.prismatic-platform.com
     - SSL certificate auto-renews
 ```
 

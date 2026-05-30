@@ -26,7 +26,7 @@ get_machine_states() {
 # Function to check health endpoint
 check_health_endpoint() {
     local timeout_code=28
-    local result=$(curl -I https://prismatic-reality.com/health/live --connect-timeout 5 --max-time 10 2>&1)
+    local result=$(curl -I https://prismatic-platform.com/health/live --connect-timeout 5 --max-time 10 2>&1)
     local exit_code=$?
 
     if [ $exit_code -eq 0 ]; then

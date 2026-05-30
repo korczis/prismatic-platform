@@ -1,7 +1,7 @@
 #!/bin/bash
 # Route Validation Script - Validates critical public routes return expected status codes
 # Usage: ./scripts/validate-routes.sh [URL_BASE]
-# Example: ./scripts/validate-routes.sh https://prismatic-reality.com
+# Example: ./scripts/validate-routes.sh https://prismatic-platform.com
 #          ./scripts/validate-routes.sh http://localhost:4000
 #
 # Exit codes:
@@ -10,12 +10,12 @@
 #
 # Integration:
 #   - Pre-push hook: .githooks/pre-push (optional, requires running server)
-#   - Post-deploy: flyctl deploy && ./scripts/validate-routes.sh https://prismatic-reality.com
+#   - Post-deploy: flyctl deploy && ./scripts/validate-routes.sh https://prismatic-platform.com
 #   - CI/CD: Add as post-deploy step in GitLab CI
 
 set -euo pipefail
 
-URL_BASE="${1:-https://prismatic-reality.com}"
+URL_BASE="${1:-https://prismatic-platform.com}"
 TIMEOUT=10
 PASSED=0
 FAILED=0

@@ -19,7 +19,7 @@ set -euo pipefail
 #   - jq and curl installed
 #
 # Architecture:
-#   Green (Live): prismatic-prod -> prismatic-reality.com
+#   Green (Live): prismatic-prod -> prismatic-platform.com
 #   Blue (Staging): prismatic-staging -> internal only
 #
 # =============================================================================
@@ -27,7 +27,7 @@ set -euo pipefail
 set -euo pipefail
 
 # Configuration
-DOMAIN="prismatic-reality.com"
+DOMAIN="prismatic-platform.com"
 GREEN_APP="prismatic-prod"
 BLUE_APP="prismatic-staging"
 HEALTH_TIMEOUT=300

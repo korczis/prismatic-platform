@@ -210,7 +210,7 @@ graph TB
 ### Environment Configuration
 ```bash
 # Production Settings
-PRODUCTION_DOMAIN="prismatic-reality.com"
+PRODUCTION_DOMAIN="prismatic-platform.com"
 GREEN_APP="prismatic-prod"
 BLUE_APP="prismatic-staging"
 DEFAULT_REGION="fra"

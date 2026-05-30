@@ -117,7 +117,7 @@ IO.puts("   - Validated all soft delete query patterns")
 IO.puts("   - Zero tolerance for database schema inconsistencies")
 
 IO.puts("\n📋 NEXT STEPS:")
-IO.puts("   1. Test the OSINT investigations page at: prismatic-reality.com/hub/osint")
+IO.puts("   1. Test the OSINT investigations page at: prismatic-platform.com/hub/osint")
 IO.puts("   2. Verify that the page loads without database errors")
 IO.puts("   3. Validate that investigation history shows correctly")
 IO.puts("   4. Confirm that all OSINT tools remain functional")

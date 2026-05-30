@@ -16,7 +16,7 @@ concurrency:
 
 env:
   STRATEGY: fast
-  BASE_URL: https://prismatic-reality.com
+  BASE_URL: https://prismatic-platform.com
 
 jobs:
   build:

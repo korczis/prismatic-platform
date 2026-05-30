@@ -473,7 +473,7 @@
 [38;2;248;248;242m          og: {[0m
 [38;2;248;248;242m            title: termData.title,[0m
 [38;2;248;248;242m            description: termData.description,[0m
-[38;2;248;248;242m            url: `https://prismatic-reality.com${termData.url}`,[0m
+[38;2;248;248;242m            url: `https://prismatic-platform.com${termData.url}`,[0m
 [38;2;248;248;242m            type: 'article'[0m
 [38;2;248;248;242m          }[0m
 [38;2;248;248;242m        };[0m
@@ -484,7 +484,7 @@
 
 [38;2;248;248;242m      expect(metaTags.title).toBe('Chart.js - Prismatic Platform Glossary');[0m
 [38;2;248;248;242m      expect(metaTags.description).toContain('JavaScript charting library');[0m
-[38;2;248;248;242m      expect(metaTags.og.url).toBe('https://prismatic-reality.com/glossary/chart-js/');[0m
+[38;2;248;248;242m      expect(metaTags.og.url).toBe('https://prismatic-platform.com/glossary/chart-js/');[0m
 [38;2;248;248;242m    });[0m
 
 [38;2;248;248;242m    test('ensures proper ARIA labels for glossary links', () => {[0m

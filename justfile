@@ -2117,12 +2117,12 @@ livebook:
     echo -e "{{CYAN}}📚 Launching Livebook connected to local Prismatic{{NC}}"
     mix livebook --local
 
-# 📚 Launch Livebook connected to remote Prismatic (prismatic-reality.com)
+# 📚 Launch Livebook connected to remote Prismatic (prismatic-platform.com)
 livebook-remote:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    echo -e "{{CYAN}}📚 Launching Livebook connected to prismatic-reality.com{{NC}}"
+    echo -e "{{CYAN}}📚 Launching Livebook connected to prismatic-platform.com{{NC}}"
     mix livebook --remote
 
 # 📚 Launch standalone Livebook (no node connection)
@@ -2435,7 +2435,7 @@ validate-routes target="production":
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ "{{target}}" == "production" ]]; then
-        ./scripts/validate-routes.sh https://prismatic-reality.com
+        ./scripts/validate-routes.sh https://prismatic-platform.com
     elif [[ "{{target}}" == "staging" ]]; then
         ./scripts/validate-routes.sh https://prismatic-staging.fly.dev
     else

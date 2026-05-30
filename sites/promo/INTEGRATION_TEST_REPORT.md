@@ -7,7 +7,7 @@ Tento dokument je report z integračních testů, které ověřují konzistenci 
 V praxi: před production deployem se spustí integration test suite proti staging URL, výsledky se porovnají s baseline z předchozího release. Pokud se Core Web Vitals zhorší o >10%, deploy se blokuje. Cross-pillar s page-load-performance policy (250ms target), perf-performance-enforcement, accessibility audit framework. Report slouží jako audit trail pro každý release.
 
 **Date**: March 1, 2026
-**Platform**: https://prismatic-reality.com
+**Platform**: https://prismatic-platform.com
 **Test Focus**: Integration between Glossary, Academy, and other platform sections
 
 ## Executive Summary
@@ -64,7 +64,7 @@ The Prismatic Platform demonstrates strong integration architecture with excelle
 ### ✅ PASSED - Data Consistency (100% Success)
 - **Platform Metrics**: ✅ 1,090 agents, 225 commands, 141 apps configured
 - **Version Control**: ✅ v8.0.0 version badge displayed
-- **Base URL**: ✅ Production URL (https://prismatic-reality.com) configured
+- **Base URL**: ✅ Production URL (https://prismatic-platform.com) configured
 - **Glossary Data**: ✅ 889 entries with valid window.__GLOSSARY_DATA__ structure
 
 **Implementation Quality**: EXCELLENT - Comprehensive data governance

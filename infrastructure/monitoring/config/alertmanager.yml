@@ -14,7 +14,7 @@
 global:
   # SMTP configuration for email alerts
   smtp_smarthost: 'localhost:587'
-  smtp_from: 'alerts@prismatic-reality.com'
+  smtp_from: 'alerts@prismatic-platform.com'
   smtp_require_tls: true
 
 # Templates for alert messages
@@ -168,8 +168,8 @@ receivers:
           Time: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
           {{ end }}
 
-          Dashboard: https://grafana.prismatic-reality.com
-          Runbook: https://docs.prismatic-reality.com/runbooks/{{ .GroupLabels.alertname }}
+          Dashboard: https://grafana.prismatic-platform.com
+          Runbook: https://docs.prismatic-platform.com/runbooks/{{ .GroupLabels.alertname }}
 
     slack_configs:
       - api_url: '${slack_webhook_url}'
@@ -186,7 +186,7 @@ receivers:
           • *Time:* {{ .StartsAt.Format "15:04:05" }}
           {{ end }}
 
-          <https://grafana.prismatic-reality.com|📊 Dashboard> | <https://docs.prismatic-reality.com/runbooks/{{ .GroupLabels.alertname }}|📖 Runbook>
+          <https://grafana.prismatic-platform.com|📊 Dashboard> | <https://docs.prismatic-platform.com/runbooks/{{ .GroupLabels.alertname }}|📖 Runbook>
         send_resolved: true
 
     webhook_configs:
@@ -198,7 +198,7 @@ receivers:
   # Database critical alerts
   - name: 'database-critical'
     email_configs:
-      - to: 'dba@prismatic-reality.com'
+      - to: 'dba@prismatic-platform.com'
         subject: '🗄️ DATABASE CRITICAL: {{ .GroupLabels.alertname }}'
         body: |
           DATABASE CRITICAL ALERT
@@ -285,7 +285,7 @@ receivers:
   # Business hours alerts
   - name: 'business-hours'
     email_configs:
-      - to: 'team@prismatic-reality.com'
+      - to: 'team@prismatic-platform.com'
         subject: 'Alert: {{ .GroupLabels.alertname }}'
     slack_configs:
       - api_url: '${slack_webhook_url}'
@@ -316,7 +316,7 @@ receivers:
   # Disaster recovery alerts
   - name: 'dr-alerts'
     email_configs:
-      - to: 'emergency@prismatic-reality.com'
+      - to: 'emergency@prismatic-platform.com'
         subject: '🛡️ DR ALERT: {{ .GroupLabels.alertname }}'
     slack_configs:
       - api_url: '${slack_webhook_url}'

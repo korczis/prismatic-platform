@@ -36,7 +36,7 @@ describe('GlossarySystem global', function () {
 
   test('disables debug mode in production', function () {
     Object.defineProperty(window.location, 'hostname', {
-      value: 'prismatic-reality.com',
+      value: 'prismatic-platform.com',
       writable: true
     });
 

@@ -116,7 +116,7 @@ The compliance assessment produces a gap analysis with remediation guidance, not
 Assess any domain's attack surface with a single API call:
 
 ```bash
-curl -X POST https://api.prismatic-reality.com/v1/perimeter/discover \
+curl -X POST https://api.prismatic-platform.com/v1/perimeter/discover \
   -H "Content-Type: application/json" \
   -d '{"domain": "your-company.com"}'
 ```

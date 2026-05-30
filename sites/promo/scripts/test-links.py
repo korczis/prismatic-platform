@@ -14,7 +14,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class LinkTester:
-    def __init__(self, base_url="https://prismatic-reality.com", content_dir="/private/tmp/prismatic-promo/content"):
+    def __init__(self, base_url="https://prismatic-platform.com", content_dir="/private/tmp/prismatic-promo/content"):
         self.base_url = base_url
         self.content_dir = Path(content_dir)
         self.results = defaultdict(list)

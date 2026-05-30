@@ -408,7 +408,7 @@ enterprise:deploy:production:
   extends: .enterprise_base
   environment:
     name: production
-    url: https://prismatic-reality.com
+    url: https://prismatic-platform.com
   resource_group: production-deploy
   needs:
     - job: enterprise:deploy:staging
@@ -433,7 +433,7 @@ enterprise:deploy:production:
 
       # Capture current production state
       mkdir -p deployment_state
-      curl -sf --max-time 5 "https://prismatic-reality.com/health/live" > deployment_state/pre_deploy_health.json || echo "{\"status\":\"unavailable\"}" > deployment_state/pre_deploy_health.json
+      curl -sf --max-time 5 "https://prismatic-platform.com/health/live" > deployment_state/pre_deploy_health.json || echo "{\"status\":\"unavailable\"}" > deployment_state/pre_deploy_health.json
     - |
       # Blue-Green deployment execution
       echo "--- BLUE-GREEN DEPLOYMENT EXECUTION ---"
@@ -466,7 +466,7 @@ enterprise:deploy:production:
       echo "--- ATOMIC TRAFFIC SWITCH ---"
 
       # Perform atomic domain transfer
-      flyctl domains transfer prismatic-reality.com prismatic-staging || (
+      flyctl domains transfer prismatic-platform.com prismatic-staging || (
         echo "❌ CRITICAL: Domain transfer failed - manual intervention required"
         exit 1
       )
@@ -477,7 +477,7 @@ enterprise:deploy:production:
       # Verify production traffic
       PROD_HEALTHY=false
       for i in $(seq 1 15); do
-        if curl -sf --max-time 15 "https://prismatic-reality.com/health/live"; then
+        if curl -sf --max-time 15 "https://prismatic-platform.com/health/live"; then
           echo "✅ Production traffic validated on attempt $i"
           PROD_HEALTHY=true
           break
@@ -493,7 +493,7 @@ enterprise:deploy:production:
     - |
       # Post-deployment verification
       echo "--- POST-DEPLOYMENT VERIFICATION ---"
-      curl -sf --max-time 10 "https://prismatic-reality.com/health/ready" > deployment_state/post_deploy_health.json
+      curl -sf --max-time 10 "https://prismatic-platform.com/health/ready" > deployment_state/post_deploy_health.json
 
       echo "✅ Enterprise zero-downtime deployment completed successfully"
   artifacts:
@@ -539,7 +539,7 @@ enterprise:monitor:deployment:
 
         while [ $ATTEMPTS -lt 5 ]; do
           START_TIME=$(date +%s%3N)
-          HTTP_CODE=$(curl -w "%{http_code}" -s -o /dev/null --max-time 15 "https://prismatic-reality.com$endpoint" || echo "000")
+          HTTP_CODE=$(curl -w "%{http_code}" -s -o /dev/null --max-time 15 "https://prismatic-platform.com$endpoint" || echo "000")
           END_TIME=$(date +%s%3N)
           RESPONSE_TIME=$((END_TIME - START_TIME))
 
@@ -570,7 +570,7 @@ enterprise:monitor:deployment:
 
       for i in $(seq 1 $SAMPLES); do
         START_TIME=$(date +%s%3N)
-        HTTP_CODE=$(curl -w "%{http_code}" -s -o /dev/null --max-time 10 "https://prismatic-reality.com/")
+        HTTP_CODE=$(curl -w "%{http_code}" -s -o /dev/null --max-time 10 "https://prismatic-platform.com/")
         END_TIME=$(date +%s%3N)
         RESPONSE_TIME=$((END_TIME - START_TIME))
 
@@ -664,7 +664,7 @@ enterprise:rollback:automatic:
       sleep 45  # Allow instances to come online
 
       # Transfer domain back
-      if flyctl domains transfer prismatic-reality.com "$OLD_APPS"; then
+      if flyctl domains transfer prismatic-platform.com "$OLD_APPS"; then
         echo "✅ Domain successfully transferred to stable version"
 
         # Wait for DNS propagation
@@ -672,7 +672,7 @@ enterprise:rollback:automatic:
 
         # Verify rollback success
         for i in $(seq 1 10); do
-          if curl -sf --max-time 15 "https://prismatic-reality.com/health/live"; then
+          if curl -sf --max-time 15 "https://prismatic-platform.com/health/live"; then
             echo "✅ Rollback verification successful on attempt $i"
             echo "🎯 Emergency rollback completed successfully"
             exit 0

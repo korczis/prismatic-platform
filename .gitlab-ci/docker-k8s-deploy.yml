@@ -100,7 +100,7 @@ k8s:deploy:
     - rm -f "$HOME/.kube/config"
   environment:
     name: production
-    url: https://prismatic-reality.com
+    url: https://prismatic-platform.com
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_COMMIT_TAG'

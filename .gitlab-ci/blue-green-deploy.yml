@@ -2,11 +2,11 @@
 # Blue-Green Deployment Pipeline - Zero Downtime (SUPREME)
 # =============================================================================
 #
-# MISSION: Implement zero-downtime Blue-Green deployment for prismatic-reality.com
+# MISSION: Implement zero-downtime Blue-Green deployment for prismatic-platform.com
 # AUTHORITY: SUPREME COMMAND | NO MERCY, NO DOUBTS
 #
 # Blue-Green Architecture:
-#   - Green (Live): prismatic-prod → prismatic-reality.com
+#   - Green (Live): prismatic-prod → prismatic-platform.com
 #   - Blue (Staging): prismatic-staging → internal access only
 #   - Atomic Switch: Domain transfer + app renaming
 #   - Shared Database: PostgreSQL with forward-only migrations
@@ -51,7 +51,7 @@ deploy:blue-green:preflight:
   extends: .blue_green_deploy_base
   resource_group: deploy-blue-green
   variables:
-    DOMAIN: "prismatic-reality.com"
+    DOMAIN: "prismatic-platform.com"
     GREEN_APP: "prismatic-prod"
     BLUE_APP: "prismatic-staging"
   script:
@@ -298,7 +298,7 @@ deploy:blue-green:switch:
   extends: .blue_green_deploy_base
   resource_group: deploy-blue-green
   variables:
-    DOMAIN: "prismatic-reality.com"
+    DOMAIN: "prismatic-platform.com"
     GREEN_APP: "prismatic-prod"
     BLUE_APP: "prismatic-staging"
   script:
@@ -390,7 +390,7 @@ deploy:blue-green:switch:
     - echo "=== ATOMIC TRAFFIC SWITCH COMPLETE ==="
   environment:
     name: production
-    url: https://prismatic-reality.com
+    url: https://prismatic-platform.com
     action: start
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
@@ -408,7 +408,7 @@ deploy:blue-green:verify:
   stage: verify
   extends: .blue_green_deploy_base
   variables:
-    DOMAIN: "prismatic-reality.com"
+    DOMAIN: "prismatic-platform.com"
   script:
     - echo "=== POST-SWITCH PRODUCTION VERIFICATION ==="
     - |
@@ -459,7 +459,7 @@ deploy:blue-green:verify:
     - echo "=== BLUE-GREEN DEPLOYMENT COMPLETE ==="
   environment:
     name: production-verify
-    url: https://prismatic-reality.com
+    url: https://prismatic-platform.com
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
@@ -476,7 +476,7 @@ deploy:blue-green:rollback:
   extends: .blue_green_deploy_base
   resource_group: deploy-blue-green
   variables:
-    DOMAIN: "prismatic-reality.com"
+    DOMAIN: "prismatic-platform.com"
   script:
     - echo "=== EMERGENCY BLUE-GREEN ROLLBACK ==="
     - |

@@ -209,7 +209,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 # config/prod.exs - Production WebSocket settings
 config :prismatic_web, PrismaticWeb.Endpoint,
   live_view: [signing_salt: System.fetch_env!("LIVE_VIEW_SALT")],
-  check_origin: ["https://prismatic-prod.fly.dev", "https://prismatic-reality.com"]
+  check_origin: ["https://prismatic-prod.fly.dev", "https://prismatic-platform.com"]
 ```
 
 ## Testing LiveView

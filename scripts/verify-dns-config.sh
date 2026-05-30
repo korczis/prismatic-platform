@@ -1,13 +1,13 @@
 #!/bin/bash
 set -euo pipefail
-# Regression Test: Verify prismatic-reality.com DNS Configuration
+# Regression Test: Verify prismatic-platform.com DNS Configuration
 # Created: 2026-02-17
 # Purpose: Prevent DNS misconfiguration that causes domain to serve wrong content
 
 set -e
 
-DOMAIN="prismatic-reality.com"
-API_DOMAIN="api.prismatic-reality.com"
+DOMAIN="prismatic-platform.com"
+API_DOMAIN="api.prismatic-platform.com"
 
 # Expected GitHub Pages A records
 GITHUB_IPS=(
@@ -44,7 +44,7 @@ if [ ${#MISSING_IPS[@]} -gt 0 ]; then
     printf '%s\n' "${MISSING_IPS[@]}"
     echo ""
     echo "ACTION REQUIRED:"
-    echo "1. Go to: https://dcc.godaddy.com/manage/prismatic-reality.com/dns"
+    echo "1. Go to: https://dcc.godaddy.com/manage/prismatic-platform.com/dns"
     echo "2. Add missing A records pointing to GitHub Pages"
     exit 1
 fi

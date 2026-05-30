@@ -61,7 +61,7 @@ ORDER BY operations DESC;
 
 # URL input with validation
 api_endpoint = Kino.Input.url("API Endpoint",
-  default: "https://prismatic-reality.com/api/v1")
+  default: "https://prismatic-platform.com/api/v1")
 ```
 
 ### Selection Widgets
