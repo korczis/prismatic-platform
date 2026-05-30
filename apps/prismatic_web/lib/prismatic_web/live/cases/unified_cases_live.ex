@@ -110,13 +110,20 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
         <%!-- Filters --%>
         <div class="flex flex-wrap items-center gap-3 mb-6">
           <%!-- Source filter --%>
-          <div class="flex rounded-lg bg-gray-800 border border-gray-700 p-0.5">
+          <div
+            class="flex rounded-lg bg-gray-800 border border-gray-700 p-0.5"
+            role="group"
+            aria-label="Filter cases by source"
+          >
             <%= for {label, value} <- [{"All", "all"}, {"DD", "dd"}, {"OSINT", "osint"}] do %>
               <button
                 phx-click="filter_source"
                 phx-value-source={value}
+                aria-label={"Show #{label} cases"}
+                aria-pressed={to_string(to_string(@source_filter) == value)}
                 class={[
                   "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                  "focus:outline-none focus:ring-2 focus:ring-indigo-500",
                   if(to_string(@source_filter) == value,
                     do: "bg-indigo-600 text-white",
                     else: "text-gray-400 hover:text-white"
@@ -129,9 +136,12 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           </div>
 
           <%!-- Status filter --%>
+          <label for="cases-status-filter" class="sr-only">Filter cases by status</label>
           <select
+            id="cases-status-filter"
             phx-change="filter_status"
             name="status"
+            aria-label="Filter cases by status"
             class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">All Statuses</option>
@@ -142,11 +152,14 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
 
           <%!-- Search --%>
           <form phx-change="search" class="flex-1 max-w-xs">
+            <label for="cases-search" class="sr-only">Search cases</label>
             <input
+              id="cases-search"
               type="text"
               name="query"
               value={@search}
               placeholder="Search cases..."
+              aria-label="Search cases by title or subject"
               phx-debounce="300"
               class="w-full bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
@@ -158,18 +171,43 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           <table class="w-full text-sm text-left">
             <thead class="text-xs text-gray-400 uppercase bg-gray-800/50">
               <tr>
-                <th class="px-4 py-3">Title</th>
-                <th class="px-4 py-3">Source</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Subject</th>
-                <th class="px-4 py-3">Updated</th>
+                <th scope="col" class="px-4 py-3">Title</th>
+                <th scope="col" class="px-4 py-3">Source</th>
+                <th scope="col" class="px-4 py-3">Status</th>
+                <th scope="col" class="px-4 py-3">Subject</th>
+                <th scope="col" class="px-4 py-3">Updated</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-800">
               <%= if @filtered_cases == [] do %>
                 <tr>
-                  <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                    No cases found matching your filters.
+                  <td colspan="5" class="px-4 py-12 text-center">
+                    <svg
+                      class="mx-auto h-10 w-10 text-gray-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.5"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <p class="mt-3 text-sm font-medium text-gray-300">
+                      {empty_state_title(@source_filter, @status_filter, @search)}
+                    </p>
+                    <p class="mt-1 text-xs text-gray-500">
+                      Start a new investigation to create your first case.
+                    </p>
+                    <.link
+                      navigate={~p"/hub/dd/investigate"}
+                      class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      New Investigation
+                    </.link>
                   </td>
                 </tr>
               <% end %>
@@ -337,6 +375,11 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   defp source_label(:dd), do: "DD"
   defp source_label(:osint), do: "OSINT"
   defp source_label(_), do: "Other"
+
+  # Distinguishes a genuinely empty workspace from an over-filtered view, so the
+  # empty state guides the user toward the right next action.
+  defp empty_state_title(:all, "", ""), do: "No cases yet"
+  defp empty_state_title(_source, _status, _search), do: "No cases match your filters"
 
   defp status_class("active"), do: "bg-green-500/10 text-green-400"
   defp status_class("draft"), do: "bg-yellow-500/10 text-yellow-400"
