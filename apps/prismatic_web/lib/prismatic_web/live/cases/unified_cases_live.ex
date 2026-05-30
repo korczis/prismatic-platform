@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
                 phx-click="filter_source"
                 phx-value-source={value}
                 aria-label={"Show #{label} cases"}
-                aria-pressed={to_string(to_string(@source_filter) == value)}
+                aria-pressed={to_string(@source_filter) == value}
                 class={[
                   "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
                   "focus:outline-none focus:ring-2 focus:ring-indigo-500",
@@ -141,7 +141,6 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
             id="cases-status-filter"
             phx-change="filter_status"
             name="status"
-            aria-label="Filter cases by status"
             class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">All Statuses</option>
@@ -159,7 +158,6 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
               name="query"
               value={@search}
               placeholder="Search cases..."
-              aria-label="Search cases by title or subject"
               phx-debounce="300"
               class="w-full bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
@@ -199,15 +197,21 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
                     <p class="mt-3 text-sm font-medium text-gray-300">
                       {empty_state_title(@source_filter, @status_filter, @search)}
                     </p>
-                    <p class="mt-1 text-xs text-gray-500">
-                      Start a new investigation to create your first case.
-                    </p>
-                    <.link
-                      navigate={~p"/hub/dd/investigate"}
-                      class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      New Investigation
-                    </.link>
+                    <%= if empty_workspace?(@source_filter, @status_filter, @search) do %>
+                      <p class="mt-1 text-xs text-gray-500">
+                        Start a new investigation to create your first case.
+                      </p>
+                      <.link
+                        navigate={~p"/hub/dd/investigate"}
+                        class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      >
+                        New Investigation
+                      </.link>
+                    <% else %>
+                      <p class="mt-1 text-xs text-gray-500">
+                        Try adjusting or clearing your filters.
+                      </p>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>
@@ -376,10 +380,19 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   defp source_label(:osint), do: "OSINT"
   defp source_label(_), do: "Other"
 
-  # Distinguishes a genuinely empty workspace from an over-filtered view, so the
-  # empty state guides the user toward the right next action.
-  defp empty_state_title(:all, "", ""), do: "No cases yet"
-  defp empty_state_title(_source, _status, _search), do: "No cases match your filters"
+  # True only when no filters are active, i.e. the workspace itself is empty
+  # rather than the current view being over-filtered. Drives both the empty-state
+  # title and whether the "first case" CTA is shown.
+  defp empty_workspace?(:all, "", ""), do: true
+  defp empty_workspace?(_source, _status, _search), do: false
+
+  defp empty_state_title(source, status, search) do
+    if empty_workspace?(source, status, search) do
+      "No cases yet"
+    else
+      "No cases match your filters"
+    end
+  end
 
   defp status_class("active"), do: "bg-green-500/10 text-green-400"
   defp status_class("draft"), do: "bg-yellow-500/10 text-yellow-400"
