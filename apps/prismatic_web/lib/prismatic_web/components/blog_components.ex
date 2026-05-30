@@ -40,7 +40,7 @@ defmodule PrismaticWeb.BlogComponents do
   def article_card(assigns) do
     assigns =
       assigns
-      |> assign_new(:href, fn -> "/blog/#{assigns.article.slug}" end)
+      |> assign(:href, assigns[:href] || "/blog/#{assigns.article.slug}")
       |> assign(:gradient, Articles.category_gradient(assigns.article.category))
 
     ~H"""

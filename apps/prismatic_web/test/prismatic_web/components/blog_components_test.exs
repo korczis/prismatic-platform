@@ -1,6 +1,8 @@
 defmodule PrismaticWeb.BlogComponentsTest do
   use ExUnit.Case, async: true
 
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
   alias PrismaticWeb.BlogComponents
 
   describe "slugify/1" do
@@ -95,5 +97,44 @@ defmodule PrismaticWeb.BlogComponentsTest do
     test "falls back to gray for unknown" do
       assert BlogComponents.category_color(:nope) =~ "gray"
     end
+  end
+
+  describe "article_card/1 href (regression)" do
+    # Regression: `attr :href, default: nil` populated the assign with nil,
+    # so `assign_new(:href, ...)` was skipped and the card rendered
+    # `href="#"` (dead link) instead of `/blog/<slug>`. All cards on /blog
+    # led nowhere. Guard the SEO-friendly slug URL is emitted when no href
+    # override is passed.
+    test "derives /blog/<slug> when no href override is given" do
+      html =
+        render_component(&BlogComponents.article_card/1, article: sample_article())
+
+      assert html =~ ~s(href="/blog/my-test-article")
+      refute html =~ ~s(href="#")
+    end
+
+    test "honors an explicit href override" do
+      html =
+        render_component(&BlogComponents.article_card/1,
+          article: sample_article(),
+          href: "/custom/path"
+        )
+
+      assert html =~ ~s(href="/custom/path")
+    end
+  end
+
+  defp sample_article do
+    %{
+      slug: "my-test-article",
+      title: "My Test Article",
+      summary: "A short summary.",
+      category: :engineering,
+      tags: ["elixir", "phoenix"],
+      featured: false,
+      author: "Test Author",
+      reading_time_min: 5,
+      published_at: ~D[2026-05-30]
+    }
   end
 end
