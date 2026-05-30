@@ -150,7 +150,13 @@ defmodule PrismaticClaude.McpAutoLoader do
   """
   @spec cleanup_duplicates(String.t() | nil) :: {:ok, map()} | {:error, term()}
   def cleanup_duplicates(server_name \\ nil) do
-    GenServer.call(__MODULE__, {:cleanup_duplicates, server_name}, 60_000)
+    # The OS-level work (pgrep/ps/kill + graceful-termination sleep) runs in the
+    # caller process, not inside a GenServer callback — a multi-second cleanup
+    # must never block the loader's mailbox (health checks, load requests).
+    case fetch_config() do
+      {:ok, config} -> do_cleanup_duplicates(config, server_name)
+      {:error, _reason} = error -> error
+    end
   end
 
   @doc """
@@ -166,7 +172,21 @@ defmodule PrismaticClaude.McpAutoLoader do
   """
   @spec diagnostics() :: {:ok, map()} | {:error, term()}
   def diagnostics do
-    GenServer.call(__MODULE__, :diagnostics, 30_000)
+    # pgrep-based process counting runs in the caller process; the GenServer
+    # only supplies the configuration snapshot.
+    case fetch_config() do
+      {:ok, config} -> {:ok, build_process_diagnostics(config)}
+      {:error, _reason} = error -> error
+    end
+  end
+
+  # Fetches the loader's config snapshot, degrading to {:error, reason} if the
+  # GenServer is unavailable (e.g. not started) instead of crashing the caller.
+  @spec fetch_config() :: {:ok, map()} | {:error, term()}
+  defp fetch_config do
+    {:ok, GenServer.call(__MODULE__, :get_config, 30_000)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   ## Server Callbacks
@@ -256,16 +276,7 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   @impl true
   @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.handle_call(arg_3, arg_3, %{})
-    result
+  Handles the `:health_status` call, replying with the current health map.
   """
   def handle_call(:health_status, _from, state) do
     {:reply, state.health_status, state}
@@ -311,54 +322,11 @@ defmodule PrismaticClaude.McpAutoLoader do
     {:reply, servers, state}
   end
 
-  @impl true
-  def handle_call({:cleanup_duplicates, server_name}, _from, state) do
-    result =
-      case server_name do
-        nil ->
-          # Clean up all servers
-          cleanup_all_duplicates(state)
-
-        name when is_binary(name) ->
-          # Clean up specific server
-          case find_server_config(state.config, name) do
-            nil ->
-              {:error, :server_not_found}
-
-            server_config ->
-              case check_for_duplicate_processes(name, server_config) do
-                {:duplicates_found, pids} ->
-                  cleanup_duplicate_processes(name, pids)
-                  {:ok, %{server: name, duplicates_cleaned: length(pids) - 1}}
-
-                :no_duplicates ->
-                  {:ok, %{server: name, duplicates_cleaned: 0}}
-              end
-          end
-      end
-
-    {:reply, result, state}
-  end
-
-  @impl true
-  def handle_call(:diagnostics, _from, state) do
-    diagnostics = build_process_diagnostics(state)
-    {:reply, {:ok, diagnostics}, state}
-  end
-
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.handle_info(:value, %{})
-    result
+  Handles the `:auto_load_all` message by kicking off an async load of all
+  enabled servers.
   """
   def handle_info(:auto_load_all, state) do
     Logger.info("[McpAutoLoader] Auto-loading enabled MCP servers...")
@@ -775,46 +743,79 @@ defmodule PrismaticClaude.McpAutoLoader do
     command = Map.get(server_config, "command", "")
     args = Map.get(server_config, "args", [])
 
-    # Build process pattern to search for
-    pattern =
-      case {command, args} do
-        {"npx", ["-y", package | _]} ->
-          package
+    case duplicate_match_spec(command, args) do
+      nil ->
+        :no_duplicates
 
-        {cmd, _} when is_binary(cmd) ->
-          Path.basename(cmd)
+      {coarse_pattern, signatures} ->
+        # pgrep gives a coarse candidate set; signatures then confirm each PID's
+        # full command line really is this MCP server before it is eligible for
+        # termination. Without this a stray `grep <package>` or log tail sharing
+        # the substring could be killed (P0 — see issue #1787).
+        pids =
+          coarse_pattern
+          |> pgrep_pids()
+          |> Enum.reject(&(&1 == self_os_pid()))
+          |> Enum.filter(&pid_is_mcp_server?(&1, signatures))
 
-        _ ->
-          nil
-      end
+        if length(pids) > 1 do
+          Logger.debug("[McpAutoLoader] Found #{length(pids)} confirmed processes for server '#{server_name}'")
 
-    if pattern do
-      case System.cmd("pgrep", ["-f", pattern], stderr_to_stdout: true) do
-        {output, 0} ->
-          pids = String.split(output, "\n", trim: true) |> Enum.map(&String.to_integer/1)
-
-          if length(pids) > 1 do
-            Logger.debug(
-              "[McpAutoLoader] Found #{length(pids)} processes matching '#{pattern}' for server '#{server_name}'"
-            )
-
-            {:duplicates_found, pids}
-          else
-            :no_duplicates
-          end
-
-        {_output, _exit_code} ->
+          {:duplicates_found, pids}
+        else
           :no_duplicates
-      end
-    else
-      :no_duplicates
+        end
     end
   rescue
     error in [ArgumentError, ErlangError] ->
-      # ZERO: typed rescue — pgrep (System.cmd) or to_integer parse failures
+      # ZERO: typed rescue — pgrep/ps (System.cmd) or to_integer parse failures
       # surface as :no_duplicates rather than a silent catch-all.
       Logger.debug("[McpAutoLoader] Error checking for duplicate processes: #{inspect(error)}")
       :no_duplicates
+  end
+
+  # Returns `{coarse_pgrep_pattern, required_cmdline_substrings}` for a stdio
+  # server, or nil when the command shape is unrecognised. The substrings must
+  # ALL appear in a candidate PID's full command line for it to be treated as a
+  # genuine instance of this server.
+  defp duplicate_match_spec("npx", ["-y", package | _]) when is_binary(package) do
+    {package, ["npx", package]}
+  end
+
+  defp duplicate_match_spec(cmd, _args) when is_binary(cmd) and cmd != "" do
+    # Match on the full command path so basename collisions (e.g. another tool
+    # also named "server") cannot be mistaken for this MCP process.
+    {Path.basename(cmd), [cmd]}
+  end
+
+  defp duplicate_match_spec(_command, _args), do: nil
+
+  defp pgrep_pids(pattern) do
+    case System.cmd("pgrep", ["-f", pattern], stderr_to_stdout: true) do
+      {output, 0} ->
+        output
+        |> String.split("\n", trim: true)
+        |> Enum.map(&String.to_integer/1)
+
+      {_output, _exit_code} ->
+        []
+    end
+  end
+
+  # OS PID of the running BEAM, never a cleanup target.
+  defp self_os_pid do
+    String.to_integer(System.pid())
+  end
+
+  # Confirms a PID's full command line contains every required signature.
+  defp pid_is_mcp_server?(pid, signatures) do
+    case System.cmd("ps", ["-o", "command=", "-p", Integer.to_string(pid)], stderr_to_stdout: true) do
+      {cmdline, 0} ->
+        Enum.all?(signatures, &String.contains?(cmdline, &1))
+
+      {_output, _exit_code} ->
+        false
+    end
   end
 
   defp check_duplicate_http_processes(_server_name, _server_config) do
@@ -825,8 +826,10 @@ defmodule PrismaticClaude.McpAutoLoader do
   defp cleanup_duplicate_processes(server_name, pids) when is_list(pids) do
     Logger.info("[McpAutoLoader] Cleaning up #{length(pids)} duplicate processes for '#{server_name}'")
 
-    # Keep the oldest process (first in list), terminate the rest
-    case pids do
+    # Keep the genuinely oldest process (longest elapsed time), terminate the
+    # rest. Ascending PID order does not reliably mean oldest (PID wraparound),
+    # so order by `ps -o etimes=` instead.
+    case sort_pids_oldest_first(pids) do
       [] ->
         :ok
 
@@ -873,10 +876,54 @@ defmodule PrismaticClaude.McpAutoLoader do
       :error
   end
 
+  # Orders PIDs oldest-first by elapsed running time (`ps -o etimes=`, seconds
+  # since start). The head is the genuinely oldest process to preserve; PIDs
+  # whose age cannot be read sort last so they are never accidentally kept.
+  defp sort_pids_oldest_first(pids) do
+    pids
+    |> Enum.map(fn pid -> {pid, pid_elapsed_seconds(pid)} end)
+    |> Enum.sort_by(fn {_pid, etimes} -> -etimes end)
+    |> Enum.map(fn {pid, _etimes} -> pid end)
+  end
+
+  defp pid_elapsed_seconds(pid) do
+    case System.cmd("ps", ["-o", "etimes=", "-p", Integer.to_string(pid)], stderr_to_stdout: true) do
+      {output, 0} ->
+        case Integer.parse(String.trim(output)) do
+          {seconds, _rest} -> seconds
+          :error -> -1
+        end
+
+      {_output, _exit_code} ->
+        -1
+    end
+  end
+
   # Diagnostic and bulk cleanup functions
 
-  defp cleanup_all_duplicates(state) do
-    servers = Map.get(state.config, "mcpServers", %{})
+  # Caller-process cleanup entry point (see cleanup_duplicates/1). Runs the
+  # blocking OS work outside the GenServer.
+  defp do_cleanup_duplicates(config, nil), do: cleanup_all_duplicates(config)
+
+  defp do_cleanup_duplicates(config, name) when is_binary(name) do
+    case find_server_config(config, name) do
+      nil ->
+        {:error, :server_not_found}
+
+      server_config ->
+        case check_for_duplicate_processes(name, server_config) do
+          {:duplicates_found, pids} ->
+            cleanup_duplicate_processes(name, pids)
+            {:ok, %{server: name, duplicates_cleaned: length(pids) - 1}}
+
+          :no_duplicates ->
+            {:ok, %{server: name, duplicates_cleaned: 0}}
+        end
+    end
+  end
+
+  defp cleanup_all_duplicates(config) do
+    servers = Map.get(config, "mcpServers", %{})
 
     results =
       servers
@@ -905,8 +952,8 @@ defmodule PrismaticClaude.McpAutoLoader do
      }}
   end
 
-  defp build_process_diagnostics(state) do
-    servers = Map.get(state.config, "mcpServers", %{})
+  defp build_process_diagnostics(config) do
+    servers = Map.get(config, "mcpServers", %{})
 
     servers
     |> Map.new(fn {name, server_config} ->
@@ -995,7 +1042,12 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   defp config_in_external_plugin?(server_name) do
     plugin_path =
-      "/Users/korczis/.claude/plugins/marketplaces/claude-plugins-official/external_plugins/#{server_name}/.mcp.json"
+      Path.join([
+        System.user_home!(),
+        ".claude/plugins/marketplaces/claude-plugins-official/external_plugins",
+        server_name,
+        ".mcp.json"
+      ])
 
     case File.read(plugin_path) do
       {:ok, content} ->
@@ -1013,9 +1065,11 @@ defmodule PrismaticClaude.McpAutoLoader do
   end
 
   defp config_in_claude_global?(server_name) do
+    home = System.user_home!()
+
     global_configs = [
-      "/Users/korczis/.claude/mcp.json",
-      "/Users/korczis/.mcp.json"
+      Path.join(home, ".claude/mcp.json"),
+      Path.join(home, ".mcp.json")
     ]
 
     Enum.any?(global_configs, fn config_path ->
