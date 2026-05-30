@@ -87,59 +87,87 @@ echo_success "Phase 1 complete: $((PHASE1_TIME - START_TIME))s"
 # =============================================================================
 echo_info "Phase 2: Intelligent dependency management..."
 
+# Diagnostic: Check cache status
+echo_info "Checking cache status..."
+CACHE_SIZE=0
+if [ -d "deps" ]; then
+    CACHE_SIZE=$(du -sh deps 2>/dev/null | cut -f1)
+    echo_info "Existing deps directory: $CACHE_SIZE"
+fi
+
 # Check for existing deps
 if [ -d "deps" ] && [ -f "deps/.cached" ]; then
     echo_info "Using cached dependencies (artifact or cache)"
     DEPS_CACHED=true
 else
-    echo_info "Fetching dependencies..."
-    time mix deps.get
+    echo_info "Fetching dependencies (cache miss)..."
+    DEPS_START=$(date +%s)
+    if ! time mix deps.get; then
+        echo_error "deps.get failed, retrying once..."
+        if ! time mix deps.get; then
+            echo_error "deps.get failed twice, aborting."
+            exit 1
+        fi
+    fi
+    DEPS_END=$(date +%s)
+    echo_info "deps.get completed in $((DEPS_END - DEPS_START))s"
     touch deps/.cached
     DEPS_CACHED=false
 fi
 
-# Parallel compilation strategy
-echo_info "Starting parallel compilation..."
+# Parallel compilation strategy with failure handling
+echo_info "Starting parallel compilation (max 2 jobs due to 4GB RAM constraint)..."
 {
-    # Compile dependencies first (heaviest)
+    # Compile dependencies first (heaviest) — but only if not cached
     if [ "$DEPS_CACHED" = false ]; then
-        echo_info "Compiling dependencies..."
-        time mix deps.compile &
-        DEPS_COMPILE_PID=$!
+        echo_info "Compiling dependencies (this may take 2-3 min)..."
+        COMPILE_START=$(date +%s)
+        if ! time mix deps.compile; then
+            echo_error "deps.compile failed"
+            exit 1
+        fi
+        COMPILE_END=$(date +%s)
+        echo_success "Dependencies compiled in $((COMPILE_END - COMPILE_START))s"
+        DEPS_COMPILE_PID=""
     else
-        echo_info "Dependencies already compiled"
+        echo_info "Dependencies already compiled, skipping"
         DEPS_COMPILE_PID=""
     fi
 
-    # Build PLT in parallel if not cached
+    # Build PLT in parallel if not cached (non-blocking failure)
     if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
-        echo_info "Building PLT (parallel)..."
+        echo_info "Building PLT in background (max 5 min timeout)..."
         mkdir -p priv/plts
-        time mix dialyzer --plt >/dev/null 2>&1 &
+        PLT_START=$(date +%s)
+        timeout 300 mix dialyzer --plt >/dev/null 2>&1 &
         PLT_PID=$!
     else
         echo_info "PLT is current, skipping build"
         PLT_PID=""
     fi
 
-    # Wait for deps compilation before project compilation
-    if [ -n "$DEPS_COMPILE_PID" ]; then
-        wait $DEPS_COMPILE_PID
-        echo_success "Dependencies compiled"
-    fi
-
     # Compile project
     echo_info "Compiling project..."
-    time mix compile --warnings-as-errors || {
-        echo_warn "Warnings found, compiling without warnings-as-errors..."
-        mix compile
-    }
-    echo_success "Project compiled"
+    PROJECT_START=$(date +%s)
+    if ! time mix compile --warnings-as-errors 2>&1; then
+        echo_warn "Compilation had warnings, compiling without strict mode..."
+        if ! time mix compile; then
+            echo_error "Project compilation failed"
+            exit 1
+        fi
+    fi
+    PROJECT_END=$(date +%s)
+    echo_success "Project compiled in $((PROJECT_END - PROJECT_START))s"
 
-    # Wait for PLT if it's building
+    # Wait for PLT if it's building (with timeout)
     if [ -n "$PLT_PID" ]; then
         echo_info "Waiting for PLT to finish..."
-        wait $PLT_PID && echo_success "PLT build complete" || echo_warn "PLT build failed (non-fatal)"
+        if wait $PLT_PID; then
+            PLT_END=$(date +%s)
+            echo_success "PLT build complete in $((PLT_END - PLT_START))s"
+        else
+            echo_warn "PLT build timed out or failed (non-fatal, Dialyzer will rebuild if needed)"
+        fi
     fi
 }
 
