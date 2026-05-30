@@ -139,6 +139,7 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 | **Platform Milestones** | [🏁 Milestones](.claude/modules/core/milestones.md) | Type system, dynamic stats, browser compat |
 | **Agent Selection/Usage** | [🤖 Agent Hub](../../../AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |
 | **Development Work** | [💻 Development](../../../docs/guides/development.md) | Elixir/OTP standards, best practices, tools |
+| **DX Flight Deck** | [🛩️ DX Flight Deck](../../../docs/development/dx-flight-deck.md) | Worktree-aware developer velocity, Claude prompts |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](../../../docs/applications/sectors/security.md) | Color-teams, threat analysis, security ops |
 | **Quality Work** | [🎖️ Quality](../../../sites/promo/content/agents/quality.md) | Quality gates, enforcement, monitoring |
@@ -262,6 +263,14 @@ just deploy-dry-run production           # Preview pipeline without executing
 /test "test requirements"                # Testing with quality validation
 /optimize "performance target"           # Performance optimization
 /route-align "/abc" --against "/def"     # Route topology analysis → execution prompt (default: prompt-only)
+
+# DX Flight Deck (Worktree-aware Developer Velocity)
+just dx-flight <target>                  # Full analysis: routes, apps, files, features
+just dx-prompt <target>                  # Claude Code prompt only
+just dx-route <route>                    # Route-specific analysis
+just dx-app <app>                        # App-specific analysis  
+just dx-file <file>                      # File-specific analysis
+just dx-feature <name>                   # Feature development briefing
 
 # Intelligence & Investigation
 /investigate "target or topic"           # Intelligence gathering

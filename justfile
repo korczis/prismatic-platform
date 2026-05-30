@@ -1462,8 +1462,9 @@ dx:
     echo "  7) 🔍 Find commands (just find <query>)"
     echo "  8) 🤖 AIAD status (just dx-aiad)"
     echo "  9) 📋 Mix task registry (just dx-registry)"
+    echo "  F) 🛩️ Flight Deck analysis (just dx-flight <target>)"
     echo ""
-    read -p "Enter choice (1-9): " choice
+    read -p "Enter choice (1-9, F): " choice
     case $choice in
         1) just dx-onboard ;;
         2) just dx-code ;;
@@ -1474,6 +1475,7 @@ dx:
         7) echo "Usage: just find <search-term>" ;;
         8) just dx-aiad ;;
         9) just dx-registry ;;
+        F|f) echo "Usage: just dx-flight <target> # Examples: /hub/dashboard, apps/prismatic_web, feature-name" ;;
         *) echo "Invalid choice. Try again with just dx" ;;
     esac
 
@@ -1913,6 +1915,52 @@ quick:
         echo "✨ Ready for development - starting optimized session"
         just dx-code
     fi
+
+# DX Flight Deck - Worktree-aware developer velocity tool
+[group('dx')]
+dx-flight target *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ./scripts/dx-flight.sh "{{target}}" {{args}}
+
+# DX Flight Deck - Generate Claude Code prompt only
+[group('dx')]
+dx-prompt target *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ./scripts/dx-flight.sh "{{target}}" --prompt-only {{args}}
+
+# DX Flight Deck - Route-specific analysis
+[group('dx')]
+dx-route route *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🛣️ Route Analysis: {{route}}{{NC}}"
+    ./scripts/dx-flight.sh "{{route}}" --scope=standard {{args}}
+
+# DX Flight Deck - App-specific analysis
+[group('dx')]
+dx-app app *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📦 App Analysis: {{app}}{{NC}}"
+    ./scripts/dx-flight.sh "apps/{{app}}" --scope=full {{args}}
+
+# DX Flight Deck - File-specific analysis
+[group('dx')]
+dx-file file *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📄 File Analysis: {{file}}{{NC}}"
+    ./scripts/dx-flight.sh "{{file}}" --scope=standard {{args}}
+
+# DX Flight Deck - Feature development briefing
+[group('dx')]
+dx-feature feature *args='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🚀 Feature Development: {{feature}}{{NC}}"
+    ./scripts/dx-flight.sh "{{feature}}" --scope=full {{args}}
 
 # ============================================================================
 # ⚡ QUICK COMMANDS - Convenience Aliases
