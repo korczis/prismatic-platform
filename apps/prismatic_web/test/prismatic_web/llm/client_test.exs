@@ -184,16 +184,60 @@ defmodule PrismaticWeb.LLM.ClientTest do
   end
 
   describe "telemetry" do
-    test "emits telemetry events for successful request" do
-      # This test would require mocking the backend response
-      # Placeholder for telemetry verification
-      :ok
+    test "emits :start event before dispatching a configured request" do
+      System.put_env("LLM_BACKEND", "ollama")
+      System.put_env("OLLAMA_MODEL", "llama3.1:8b")
+
+      handler_id = "test-llm-start-#{System.unique_integer([:positive])}"
+      test_pid = self()
+
+      :telemetry.attach(
+        handler_id,
+        [:app, :llm, :request, :start],
+        fn event, measurements, metadata, _config ->
+          send(test_pid, {:telemetry, event, measurements, metadata})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      # Result may be {:ok, _} or {:error, _} depending on backend availability,
+      # but the :start event must fire once the backend/config/circuit checks pass.
+      Client.ask("telemetry probe")
+
+      assert_receive {:telemetry, [:app, :llm, :request, :start], measurements, metadata}, 1_000
+      assert is_integer(measurements.timestamp)
+      assert metadata.backend == :ollama
+      assert metadata.prompt_length == String.length("telemetry probe")
     end
 
-    test "emits telemetry events for failed request" do
-      # This test would require mocking the backend response
-      # Placeholder for telemetry verification
-      :ok
+    test "emits a terminal :stop or :exception event for every dispatched request" do
+      System.put_env("LLM_BACKEND", "ollama")
+      System.put_env("OLLAMA_MODEL", "llama3.1:8b")
+
+      handler_id = "test-llm-terminal-#{System.unique_integer([:positive])}"
+      test_pid = self()
+
+      :telemetry.attach_many(
+        handler_id,
+        [
+          [:app, :llm, :request, :stop],
+          [:app, :llm, :request, :exception]
+        ],
+        fn event, measurements, metadata, _config ->
+          send(test_pid, {:telemetry, event, measurements, metadata})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      Client.ask("telemetry probe")
+
+      assert_receive {:telemetry, [:app, :llm, :request, terminal], measurements, _metadata}, 5_000
+      assert terminal in [:stop, :exception]
+      assert is_integer(measurements.duration)
     end
   end
 
