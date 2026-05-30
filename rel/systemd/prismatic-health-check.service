@@ -1,0 +1,98 @@
+[Unit]
+# Prismatic Health Check Service
+# One-shot health check triggered by prismatic-health-check.timer.
+# This service invokes the /api/v1/health endpoint and logs results to systemd journal.
+#
+# Health check response includes:
+# {
+#   "status": "ok|degraded|critical",
+#   "timestamp": "2026-05-30T12:34:56Z",
+#   "uptime_seconds": 86400,
+#   "memory_percent": 45,
+#   "cpu_percent": 12,
+#   "database_latency_ms": 3,
+#   "redis_latency_ms": 1,
+#   "worker_queue_depth": 42,
+#   "websocket_connections": 127,
+#   "cache_hit_ratio": 0.92,
+#   "external_api_latency_ms": 125
+# }
+#
+# Health check interpretation:
+# - status: "ok" (all subsystems nominal)
+# - status: "degraded" (one or more metrics out of range, but service is functional)
+# - status: "critical" (one or more critical systems unavailable)
+#
+# On critical status, systemctl can trigger escalation (page on-call, etc.).
+
+Description=Prismatic Health Check (One-Shot)
+Documentation=file:///opt/prismatic/docs/health-checks.md
+PartOf=prismatic.service
+After=prismatic.service
+
+[Service]
+# Type=oneshot: This service runs a single command and exits.
+# Unlike Type=simple (long-running), systemd waits for the process to exit
+# before considering it complete. This is necessary for periodic checks.
+Type=oneshot
+
+# ExecStart: Invoke the health check endpoint using curl.
+# The health endpoint (/api/v1/health) is exposed on localhost:4000 by Prismatic.
+#
+# Flags:
+# -s: Silent (don't show progress)
+# -f: Fail on HTTP error codes (4xx, 5xx)
+# -m 10: Timeout after 10 seconds (health check should respond within 1-2s)
+# -o /dev/null: Discard response body (we only care about exit code)
+#
+# Exit codes:
+#   0 = Health check passed (HTTP 2xx)
+#   22 = HTTP 4xx or 5xx (health check failed)
+#   28 = Timeout (health check didn't respond in 10s)
+#   7 = Failed to connect (Prismatic not running or unreachable)
+#
+# The return code is logged to systemd journal via journalctl -u prismatic-health-check.service.
+#
+# To enhance this, pipe response to a logging script:
+#   ExecStart=/usr/bin/curl -sf -m 10 http://localhost:4000/api/v1/health | /opt/prismatic/scripts/parse-health-check.sh
+# This allows custom alerting (Slack webhook, PagerDuty, email).
+ExecStart=/usr/bin/curl -sf -m 10 http://localhost:4000/api/v1/health
+
+# User: Run as root (okay for one-shot checks; minimal privilege required).
+# Alternatively, run as 'prismatic' user if curl is available in that context.
+User=root
+
+# StandardOutput: Log to systemd journal (accessible via journalctl).
+StandardOutput=journal
+
+# StandardError: Log errors to systemd journal.
+StandardError=journal
+
+# TimeoutStartSec: Allow 15 seconds for the health check to complete.
+# This is longer than the curl timeout (10s) to allow for systemd overhead.
+TimeoutStartSec=15s
+
+# EnvironmentFile: Load configuration (in case health check needs URLs, secrets, etc.).
+# Optional; only uncomment if health checks need dynamic config.
+# EnvironmentFile=/etc/prismatic/health-check.env
+
+# ============================================================================
+# FAILURE HANDLING
+# ============================================================================
+
+# SuccessExitStatus: Define exit codes that count as "success".
+# By default, systemd considers exit code 0 as success.
+# If a non-zero exit code should also be considered success, add it here.
+# Example: SuccessExitStatus=0 1 (treat exit code 1 as success too)
+# For health checks, we want strict semantics: only 0 = success.
+SuccessExitStatus=0
+
+# RemainAfterExit: Don't keep the service running.
+# Type=oneshot services normally exit after ExecStart completes.
+# RemainAfterExit=yes would keep systemd tracking this service as "active"
+# even after the process exits. For one-shot checks, set to no (default).
+RemainAfterExit=no
+
+# [Installation]
+# This service is not directly enabled; it's called by prismatic-health-check.timer.
+# No [Install] section needed.

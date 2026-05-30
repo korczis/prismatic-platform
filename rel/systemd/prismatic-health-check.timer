@@ -1,0 +1,64 @@
+[Unit]
+# Prismatic Health Check Timer
+# Periodically runs health checks on the Prismatic platform to detect and alert
+# on performance degradation, connectivity issues, and resource exhaustion.
+#
+# This timer spawns a one-shot service (prismatic-health-check.service) every 5 minutes
+# to invoke the platform's built-in health endpoint (/api/v1/health) and log results.
+#
+# Typical health checks include:
+# - HTTP endpoint availability (4000 OK?)
+# - Database connectivity and latency (<50ms?)
+# - Redis connection and latency (<5ms?)
+# - Memory usage (< 80% of MemoryLimit?)
+# - CPU usage (< 80% of CPUQuota?)
+# - Worker queue depth (Oban jobs processed?)
+# - WebSocket connection count (healthy?)
+# - Cache hit ratio (warmup complete?)
+
+Description=Prismatic Health Check Timer
+Documentation=file:///opt/prismatic/docs/health-checks.md
+PartOf=multi-user.target
+After=prismatic.service
+
+[Timer]
+# ============================================================================
+# TIMER SCHEDULE
+# ============================================================================
+
+# OnBootSec: Run once, 2 minutes after system boot.
+# This allows Prismatic time to fully initialize before the first health check.
+# Prismatic startup timeline:
+# - Erlang VM init: ~2s
+# - BEAM loading + app supervision: ~3-5s
+# - Database migrations: ~5-30s (depends)
+# - Cache warmup: ~2-5s
+# Total: ~10-40s typical. 2 minutes provides ample buffer.
+OnBootSec=2min
+
+# OnUnitActiveSec: Run every 5 minutes after last execution.
+# This interval balances responsiveness (detect issues quickly) with overhead.
+# 5 minutes = 288 health checks per day. Each check costs ~50-100ms.
+# For more aggressive monitoring, reduce to OnUnitActiveSec=1min.
+# For less frequent checks, increase to OnUnitActiveSec=15min.
+OnUnitActiveSec=5min
+
+# Accuracy: Allow 1 second of time jitter.
+# Systemd can coalesce timers to reduce wakeups. This tells systemd
+# "it's okay if the check runs 1 second earlier/later" to align with other timers.
+# Lower values = higher precision; higher values = better coalescing for power saving.
+Accuracy=1s
+
+# Persistent: If system was powered down at check time, run missed checks on boot.
+# Example: If system powered off at check time, and is rebooted 2 hours later,
+# Persistent=yes causes the timer to run retroactively.
+# Set to no to only run at wall-clock times.
+Persistent=no
+
+# Unit: The service to activate when the timer expires.
+Unit=prismatic-health-check.service
+
+[Install]
+# WantedBy: Enable this timer in multi-user targets.
+# systemctl enable prismatic-health-check.timer activates on boot.
+WantedBy=timers.target

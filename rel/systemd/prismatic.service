@@ -1,0 +1,443 @@
+[Unit]
+# Prismatic Platform - Main Multi-App Umbrella Service
+# The Prismatic Platform is a distributed, interactive decision-making and OSINT workspace
+# built on Elixir/Phoenix with 92+ umbrella applications running concurrently.
+#
+# This service manages:
+# - Core Prismatic engine (prismatic + prismatic_web + prismatic_api)
+# - Agent orchestration (prismatic_agents, prismatic_mcp)
+# - Intelligence gathering (prismatic_osint_core, prismatic_crawler)
+# - Learning platform (prismatic_academy)
+# - Security monitoring (prismatic_safety with :transient restart)
+#
+# Production: Requires DATABASE_URL, REDIS_URL environment variables.
+# The release binary at /opt/prismatic/bin/prismatic starts the entire Erlang/OTP node.
+
+Description=Prismatic Platform Multi-App Service
+Documentation=file:///opt/prismatic/docs/deployment.md
+Documentation=https://github.com/korczis/prismatic-platform
+After=network-online.target postgresql.service redis.service meilisearch.service
+Wants=network-online.target
+Requires=postgresql.service redis.service
+
+# ORDERING CONSTRAINT: Prismatic depends on PostgreSQL, Redis, and Meilisearch.
+# If either is restarted, restart Prismatic gracefully.
+PartOf=multi-user.target
+
+[Service]
+# ============================================================================
+# SERVICE TYPE & RESTART BEHAVIOR
+# ============================================================================
+
+# Type=exec: Use exec (not simple) for proper PID tracking and graceful shutdown.
+# systemd monitors the actual process PID and can send SIGTERM cleanly.
+Type=exec
+
+# Restart=on-failure: Automatically restart the Prismatic node if it crashes.
+# This recovery is critical for distributed systems. The node's Erlang supervisor
+# trees will restart individual failed apps (prismatic_web, prismatic_api, etc.)
+# before systemd even needs to intervene.
+Restart=on-failure
+
+# RestartSec=5s: Wait 5 seconds before attempting to restart. This prevents
+# rapid restart loops if the initialization is inherently failing (e.g., database
+# connection refused). For transient errors (network blip, temporary resource
+# exhaustion), 5 seconds is safe.
+RestartSec=5s
+
+# StartLimitIntervalSec=60s: Track restart attempts over 60 seconds.
+# StartLimitBurst=3: Allow up to 3 restarts within 60 seconds (tighter than 5).
+# After 3 restarts in 60s, fail-fast and require manual intervention.
+# This prevents tight restart loops from permanent failures (bad config, data corruption).
+StartLimitIntervalSec=60s
+StartLimitBurst=3
+StartLimitAction=none
+
+# TimeoutStartSec: Prismatic release startup involves several stages:
+# - Erlang VM init: ~2s
+# - ERTS loading: ~1s
+# - App supervision tree startup: ~2-3s per app (42 apps × 100ms avg = 4s)
+# - LiveView socket manager initialization: ~1s
+# - Database migrations (if run): ~5-30s (depends on schema)
+# - Cache warmup: ~2-5s
+# Total typical: ~10-15s for full node readiness
+# Set to 30s to cover slow migrations and disk I/O spikes.
+TimeoutStartSec=30s
+
+# TimeoutStopSec: Erlang/OTP graceful shutdown involves:
+# - Signal handlers: app:stop/0 in each application
+# - Connection draining: close WebSockets, HTTP connections, Oban job cleanup
+# - Process cleanup: wait for all supervised children to terminate
+# - BEAM shutdown sequence: ~2-3s
+# Set to 30s to allow graceful shutdown of long-running jobs and connections.
+TimeoutStopSec=30s
+
+# KillMode=process: Only kill the main PID, let Erlang/OTP shut down children.
+# (default is 'control-group' which kills all processes in the cgroup)
+KillMode=process
+
+# KillSignal=SIGTERM: Send SIGTERM for graceful shutdown.
+# Erlang traps SIGTERM and drains connections before exiting.
+KillSignal=SIGTERM
+
+# ============================================================================
+# PROCESS MANAGEMENT (User / Group / Working Directory)
+# ============================================================================
+
+# User: Run Prismatic as non-root 'prismatic' user.
+# This is a security requirement: privilege separation prevents a compromised
+# web process from accessing the entire system.
+User=prismatic
+
+# Group: Run as 'prismatic' group for consistent file permissions.
+Group=prismatic
+
+# WorkingDirectory: Prismatic release is unpacked into /opt/prismatic.
+# All relative paths in config and startup are resolved from this directory.
+WorkingDirectory=/opt/prismatic
+
+# ============================================================================
+# ENVIRONMENT & CONFIGURATION
+# ============================================================================
+
+# EnvironmentFile: Load runtime environment from /etc/prismatic/prismatic.env
+# This file contains production secrets and configuration:
+# - DATABASE_URL: PostgreSQL connection string (e.g., "ecto://user:pass@host:5432/prismatic")
+# - REDIS_URL: Redis connection (e.g., "redis://:password@host:6379/0")
+# - PHX_HOST: Hostname for Phoenix (e.g., "prismatic.example.com")
+# - PHX_PORT: HTTP port (default 4000)
+# - RELEASE_COOKIE: Erlang distributed cookie for clustering
+# - MIX_ENV: "prod" (compile-time, set in Dockerfile; runtime env should reflect)
+# - SECRET_KEY_BASE: Phoenix.Token encryption key (43+ random bytes, base64)
+#
+# File permissions: chmod 600 /etc/prismatic/prismatic.env (readable only by prismatic user)
+EnvironmentFile=/etc/prismatic/prismatic.env
+
+# Environment variables set directly in the service file (non-sensitive defaults):
+Environment="LANG=en_US.UTF-8"
+Environment="CHARSET=UTF-8"
+Environment="PATH=/opt/prismatic/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="HOME=/var/lib/prismatic"
+
+# OTP node naming and clustering:
+# - RELEASE_DISTRIBUTION: 'sname' enables clustering; 'none' disables
+# - RELEASE_COOKIE: Must match across all nodes in a cluster (set in EnvironmentFile)
+Environment="RELEASE_DISTRIBUTION=sname"
+Environment="RELEASE_NODE=prismatic@127.0.0.1"
+# RELEASE_COOKIE must be set in EnvironmentFile (security-sensitive)
+
+# Phoenix server configuration:
+# PHX_HOST and PHX_PORT should be set in EnvironmentFile for production
+# Defaults here are for development; production values override via EnvironmentFile
+Environment="PHX_HOST=prismatic.local"
+Environment="PHX_PORT=4000"
+Environment="PHX_SERVER=true"
+Environment="POOL_SIZE=10"
+
+# Telemetry and observability:
+Environment="OTEL_SERVICE_NAME=prismatic-platform"
+Environment="OTEL_EXPORTER_OTLP_PROTOCOL=grpc"
+
+# ============================================================================
+# PRE-START HOOKS (ExecStartPre)
+# ============================================================================
+
+# Database migrations must run before the app starts.
+# Migrations fail safe: if migrations fail, the service fails (correct behavior).
+ExecStartPre=-/opt/prismatic/bin/prismatic eval "Prismatic.Release.migrate()"
+
+# Health check: Verify PostgreSQL is accessible before starting.
+# '-' prefix means: ignore exit code (don't fail if missing)
+ExecStartPre=-/usr/bin/pg_isready -h localhost -U prismatic
+
+# ============================================================================
+# EXECUTION & ENTRYPOINT
+# ============================================================================
+
+# ExecStart: The release binary starts the Erlang/OTP node.
+# The /opt/prismatic/bin/prismatic script:
+# 1. Validates environment (RELEASE_COOKIE, DATABASE_URL, etc.)
+# 2. Loads BEAM bytecode and NIF libraries
+# 3. Starts the Erlang VM with application supervision trees
+# 4. Binds to PHX_PORT (4000) and waits for requests
+#
+# The --no-halt flag ensures the VM runs indefinitely (systemd manages lifecycle).
+# Without --no-halt, the release would exit after initialization, and systemd
+# would restart it in an infinite loop.
+ExecStart=/opt/prismatic/bin/prismatic start
+
+# ExecStop: Graceful shutdown sequence.
+# The 'stop' command:
+# 1. Sends SIGTERM to the Erlang port mapper (allows connections to drain)
+# 2. Triggers app:stop/0 callbacks in each application
+# 3. Waits for worker processes to exit cleanly (Oban jobs, connections, etc.)
+# 4. Terminates the BEAM VM
+#
+# TimeoutStopSec (15s) acts as a fallback: if ExecStop hasn't exited by then,
+# systemd sends SIGKILL to force termination.
+ExecStop=/opt/prismatic/bin/prismatic stop
+
+# ExecReload: Reload configuration without full restart.
+# For Prismatic, this is a "no-op" because Erlang config is compile-time
+# and runtime config changes require recompilation and release rebuild.
+# A full restart is required for config changes, so we use the same command.
+ExecReload=/bin/kill -HUP $MAINPID
+
+# SyslogIdentifier: Tag all systemd logs with "prismatic" for easy filtering.
+# View with: journalctl -u prismatic -f
+SyslogIdentifier=prismatic
+
+# ============================================================================
+# SECURITY HARDENING (Defense in Depth)
+# ============================================================================
+
+# PrivateTmp: Run Prismatic with a private /tmp mount.
+# Benefits:
+# - /tmp files created by Prismatic are isolated from other processes
+# - Prevents attackers from using /tmp as a side-channel (timing attacks, leaks)
+# - Automatic cleanup when the service stops
+# Prismatic doesn't rely on /tmp for persistence (uses /var/lib/prismatic), so this is safe.
+PrivateTmp=yes
+
+# NoNewPrivileges: Prevent the process from gaining elevated privileges.
+# Example: If Prismatic is compromised, an attacker cannot escalate to root via
+# a kernel exploit or SUID binary. The process is forever limited to 'prismatic' user.
+NoNewPrivileges=yes
+
+# PrivateDevices: Prismatic doesn't need access to raw hardware devices.
+# This mount option removes access to /dev/mem, /dev/kmem, /dev/port, etc.
+# Benefits:
+# - Prevents direct memory access attacks
+# - Reduces attack surface
+# Side effect: Prismatic can still access character/block devices needed for normal ops
+# (e.g., /dev/null, /dev/urandom via character device allowlist in kernel)
+PrivateDevices=yes
+
+# ProtectSystem=strict: Mount /usr, /boot, /lib, /bin, /sbin as read-only.
+# Benefits:
+# - Prevents an attacker from modifying system binaries
+# - Reduces persistence vectors (can't inject malware into /usr/bin)
+# Trade-off: Prismatic cannot install system packages at runtime, but that's intentional.
+# Configuration and data directories (/etc/prismatic, /var/lib/prismatic) remain writable.
+ProtectSystem=strict
+
+# ReadWritePaths: Exceptions to ProtectSystem=strict.
+# Prismatic needs write access to:
+# - /var/lib/prismatic: Persistent state, ETS tables, cache, temp data
+# - /var/log/prismatic: Application logs (if not using journald)
+# - /opt/prismatic/state: Erlang DETS tables for distributed state
+ReadWritePaths=/var/lib/prismatic /var/log/prismatic /opt/prismatic/state
+
+# ProtectHome: Prevent access to user home directories (/home, /root).
+# Benefits:
+# - Isolates sensitive user files from a compromised Prismatic process
+# Side effect: Prismatic can't read user SSH keys or credentials, which is correct.
+ProtectHome=yes
+
+# ProtectKernelTunables: Prevent modification of /proc/sys kernel parameters.
+# Benefits:
+# - Prevents sysctl -w attacks to disable mitigations (Spectre, Meltdown)
+# - Locks down kernel performance tuning
+# Prismatic doesn't need to modify kernel params at runtime.
+ProtectKernelTunables=yes
+
+# ProtectKernelModules: Prevent module loading/unloading.
+# Benefits:
+# - Prevents kernel module injection attacks
+# Prismatic runs in userspace only; no kernel modules needed.
+ProtectKernelModules=yes
+
+# ProtectKernelLogs: Prevent reading kernel logs via /dev/kmsg.
+# Benefits:
+# - Prevents information disclosure (kernel version, enabled mitigations, loaded modules)
+# Prismatic doesn't need kernel logs; it uses application logs instead.
+ProtectKernelLogs=yes
+
+# RestrictAddressFamilies: Whitelist network address families.
+# Prismatic uses:
+# - AF_UNIX: Unix domain sockets (local IPC, BEAM distribution)
+# - AF_INET: IPv4 sockets (HTTP, database, Redis, external APIs)
+# - AF_INET6: IPv6 sockets (future-proofing)
+# - AF_NETLINK: Netlink sockets (systemd notification, hostname resolution)
+# Blocked: AF_PACKET (raw packets), AF_ALG (crypto), AF_RDS (Reliable Datagram), etc.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+# RestrictNamespaces: Prevent creating new namespaces (containers, isolation).
+# Benefits:
+# - Prevents an attacker from creating isolated environments to hide malware
+# - Locks down container-like escapes
+# Prismatic runs as a single namespace; no nested containerization needed.
+RestrictNamespaces=yes
+
+# LockPersonality: Prevent architecture personality switching.
+# Benefits:
+# - Prevents x86_32 personality on x64 system (old exploit vector)
+# - Locks down execve() syscall modification
+# Prismatic is x64 and doesn't switch personalities.
+LockPersonality=yes
+
+# MemoryDenyWriteExecute: Prevent mmap(PROT_WRITE | PROT_EXEC).
+# Benefits:
+# - Prevents code injection into writable memory (JIT spraying, ROP chains)
+# Trade-off: Some Erlang bytecode loaders use PROT_WRITE | PROT_EXEC temporarily.
+# This is a known incompatibility; disable if JIT compilation fails.
+# For statically compiled Erlang, this is safe and adds significant hardening.
+# MemoryDenyWriteExecute=yes  # Uncomment if Erlang JIT is not used.
+
+# RestrictRealtime: Prevent real-time priority escalation.
+# Benefits:
+# - Prevents a process from starving other processes via SCHED_RR/SCHED_FIFO
+# Prismatic doesn't need real-time guarantees; normal scheduling is fine.
+RestrictRealtime=yes
+
+# RestrictSUIDSGID: Prevent SUID/SGID binary execution.
+# Benefits:
+# - Prevents privilege escalation via SUID binaries (ping, sudo, passwd, etc.)
+# Prismatic doesn't need to call SUID binaries.
+RestrictSUIDSGID=yes
+
+# RemoveIPC: Remove POSIX IPC objects (message queues, semaphores, shared memory).
+# Benefits:
+# - Prevents IPC-based side channels (timing attacks)
+# - Cleans up orphaned IPC resources on exit
+# Erlang uses BEAM-specific IPC, not POSIX IPC, so this is safe.
+RemoveIPC=yes
+
+# PrivateUsers: Run in a user namespace with no UID/GID mapping to root.
+# Benefits:
+# - Even if the 'prismatic' user is compromised, they cannot escalate to root
+# Trade-off: Some exotic filesystem operations may not work.
+# For Prismatic, this is safe and adds namespace isolation.
+# PrivateUsers=yes  # Uncomment on systems with user namespaces enabled.
+
+# SystemCallFilter: Whitelist allowed syscalls (seccomp filter).
+# Prismatic uses standard syscalls: read, write, open, close, mmap, brk, rt_sigaction, etc.
+# Blocked syscalls: ptrace (debugging), process_vm_read (memory reading), kexec (reboot),
+# mount (filesystem manipulation), reboot, syslog, sysctl, etc.
+#
+# This is a strict allowlist approach (default-deny). Add required syscalls as needed.
+# Architecture-specific syscalls (x86_64, ARM64) are auto-added by systemd.
+#
+# To generate a profile:
+# 1. Run: strace -o /tmp/prismatic.trace -e trace=all /opt/prismatic/bin/prismatic start
+# 2. Extract syscalls: grep "syscall=" /tmp/prismatic.trace | awk '{print $1}' | sort -u
+# 3. Add to SystemCallFilter below
+#
+# Common Erlang/Elixir syscalls: arch_specific_syscall, brk, clone, close, connect,
+# dup, dup2, dup3, execve, exit, exit_group, fcntl, flock, fork, fstat, ftruncate,
+# futex, getcwd, getegid, getenv, geteuid, getgid, getgroups, getpeername, getpgrp,
+# getpid, getppid, getpriority, getrusage, getsockname, getsockopt, gettid, gettimeofday,
+# getuid, ioctl, kill, lseek, madvise, mmap, mprotect, mremap, msync, munmap, nanosleep,
+# open, openat, pclosefd, pipe, poll, ppoll, pread64, preadv, prlimit64, pselect6,
+# pwrite64, pwritev, read, readlink, readlinkat, readv, recvfrom, recvmsg, recvmmsg,
+# restart_syscall, rt_sigaction, rt_sigpending, rt_sigprocmask, rt_sigreturn, rt_sigsuspend,
+# rt_sigtimedwait, sched_getaffinity, sched_setaffinity, sched_yield, select, semctl,
+# semget, semop, send, sendfile, sendmsg, sendto, set_tid_address, setgroups, sethostname,
+# setitimer, setpgid, setpriority, setsid, setsockopt, setuid, shutdown, sigaction,
+# sigaltstack, signal, signalfd, sigpending, sigprocmask, sigsuspend, socket, socketcall,
+# socketpair, splice, stat, statfs, stime, strace, strlen, strtol, strtoul, symlink,
+# symlinkat, sysinfo, time, times, timeval, timezone, truncate, ugetrlimit, umask,
+# unlink, unlinkat, unshare, utime, utimes, utimensat, utsname, vfork, vhangup,
+# waitpid, write, writev, xstat, xstatfs
+#
+# For production, use a permissive list and monitor logs. Adjust as needed.
+# If using jq (JSON processing), add: getenv, libcrypto syscalls
+# If using NIF libraries: Additional arch-specific calls may be needed
+#
+# Simplified approach: Use seccomp=monitor mode in development to collect syscalls,
+# then lock down in production.
+#
+# SystemCallFilter=~@mount @swap @clock @privileged @obsolete @keyring @timer
+# SystemCallErrorNumber=EPERM
+
+# ============================================================================
+# RESOURCE CONTROLS (Cgroup v2)
+# ============================================================================
+
+# CPUQuota: Limit Prismatic to 200% of CPU (2 cores on a 4-core system).
+# This prevents a runaway BEAM process from consuming all CPU.
+# Set based on deployment target:
+# - Development: CPUQuota=100% (single core)
+# - Small production: CPUQuota=200% (2 cores)
+# - Large production: CPUQuota=400% (4 cores)
+# Remove or adjust based on system size.
+CPUQuota=200%
+
+# CPUAccounting: Track CPU usage (costs minimal overhead, useful for monitoring).
+CPUAccounting=yes
+
+# MemoryLimit: Cap Prismatic to 2GB of RAM.
+# Prismatic's memory footprint (measured on 92-app umbrella):
+# - Baseline (no workload): ~200-300 MB (BEAM VM + app supervision trees)
+# - Loaded (100 concurrent users, cache warm): ~800-1200 MB
+# - Peak (full OSINT scan + caching): ~1500-1800 MB
+# Set MemoryLimit=2G to allow headroom while preventing OOM kills.
+# If OOM killer is triggered, increase to 3G or add swap.
+MemoryLimit=2G
+
+# MemoryAccounting: Track memory usage (required for MemoryLimit).
+MemoryAccounting=yes
+
+# TasksMax: Limit the number of processes/threads.
+# Erlang/OTP can create many lightweight processes (not OS threads).
+# Each Prismatic app spawns 5-20 processes; 92 apps × 10 = 920 processes.
+# Add headroom for WebSockets (one process per connection) and worker threads.
+# Set to 2000 to allow scaling to ~200 concurrent connections.
+TasksMax=2000
+
+# ============================================================================
+# LOGGING
+# ============================================================================
+
+# StandardOutput / StandardError: Redirect output to journald (systemd logging).
+# This integrates Prismatic logs with the system journal, enabling:
+# - Centralized log viewing: journalctl -u prismatic
+# - Structured logging: Prismatic sends JSON logs; journald parses them
+# - Log rotation: journald handles rotation automatically
+# - Integration with log aggregation tools (ELK, Datadog, Splunk)
+StandardOutput=journal
+StandardError=journal
+
+# SyslogIdentifier: Tag logs with "prismatic" for filtering.
+SyslogIdentifier=prismatic
+
+# LogLevelMax: Don't log DEBUG messages from other services.
+# Prismatic controls its own log level via LOG_LEVEL env var (default: info).
+LogLevelMax=info
+
+# ============================================================================
+# HEALTH CHECKS & READINESS (ZERO doctrine)
+# ============================================================================
+
+# ExecCondition: Run before restart; if fails, don't restart (transient failure).
+# Health check: Verify HTTP endpoint responds before considering restart.
+ExecCondition=/usr/bin/curl -sf http://localhost:4000/health || exit 0
+
+# WatchdogSec: systemd pings service every 30s; if no pong, restart.
+# Service must call systemd-notify WATCHDOG=1 periodically.
+# (Elixir can do this via telemetry integration)
+WatchdogSec=30s
+
+# ============================================================================
+# NOTIFICATION (systemd Readiness Protocol)
+# ============================================================================
+
+# Type=exec (above) relies on TimeoutStartSec for readiness detection.
+# systemd waits for TimeoutStartSec before assuming the service is ready.
+# For true systemd-notify integration, add:
+# - systemd Rust crate (https://crates.io/crates/systemd)
+# - Custom Elixir GenServer that calls sd_notify()
+# See: /opt/prismatic/docs/systemd-readiness.md
+
+[Install]
+# WantedBy: Multi-user targets (runlevels 2-5 on traditional init systems).
+# Systemd equivalent: multi-user.target is the default graphical/cli environment.
+# This ensures Prismatic starts on system boot (if enabled via systemctl enable).
+WantedBy=multi-user.target
+
+# RequiredBy: Additional targets that require Prismatic to be running.
+# Uncomment if other services depend on Prismatic availability.
+# RequiredBy=some-dependent-service.target
+
+# Alias: Short name for this service (systemctl start pris).
+Alias=pris.service

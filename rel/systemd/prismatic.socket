@@ -1,0 +1,111 @@
+[Unit]
+# Prismatic Socket Activation Unit
+# Socket activation allows systemd to start Prismatic on-demand (lazy start) when
+# the first client connects. This is useful for development and reduces boot time
+# on systems with many services.
+#
+# PRODUCTION USE: Typically NOT used in production. Most production environments
+# enable Prismatic to auto-start on boot and stay running (see prismatic.service).
+# Socket activation adds complexity and can hide startup errors.
+#
+# DEVELOPMENT USE: Enable socket activation to save resources:
+# - systemctl start prismatic.socket
+# - systemctl stop prismatic.service (but socket remains active)
+# - First HTTP request to localhost:4000 auto-starts the service
+
+Description=Prismatic Platform Socket Activation
+Documentation=file:///opt/prismatic/docs/socket-activation.md
+Before=prismatic.service
+PartOf=multi-user.target
+
+[Socket]
+# ============================================================================
+# SOCKET CONFIGURATION (TCP/IP)
+# ============================================================================
+
+# ListenStream: Open a TCP socket on localhost:4000.
+# The release binary (prismatic start) will inherit this socket from systemd
+# via $LISTEN_FDS / $LISTEN_PID environment variables.
+#
+# The Erlang/OTP release needs to be configured to use systemd socket passing:
+# 1. Add systemd Erlang library to the release
+# 2. In Phoenix endpoint config, use socket from systemd instead of opening a new one
+#
+# Configuration in release config:
+#   config :prismatic_web, PrismaticWeb.Endpoint,
+#     http: [port: {:systemd, :http}],  # Use systemd-passed socket
+#
+# Syntax alternatives:
+#   ListenStream=127.0.0.1:4000       # IPv4 localhost only
+#   ListenStream=[::1]:4000            # IPv6 localhost only
+#   ListenStream=0.0.0.0:4000          # All interfaces (NOT for development!)
+#   ListenStream=/run/prismatic.sock   # Unix domain socket (uncomment for HTTPS/reverse proxy)
+ListenStream=127.0.0.1:4000
+
+# ============================================================================
+# SOCKET BEHAVIOR
+# ============================================================================
+
+# Accept=yes: Accept incoming connections (standard TCP socket behavior).
+# If Accept=no, the socket passes to the service which handles accept() itself
+# (useful for services handling multiple concurrent connections).
+Accept=yes
+
+# Backlog: Set the listen backlog queue length.
+# This is the kernel's backlog of pending connections waiting to be accept()'ed.
+# High backlog = tolerate traffic spikes; low backlog = fail fast on overload.
+# Default is 128. Set to 256 to handle burst traffic during application startup.
+Backlog=256
+
+# ============================================================================
+# SERVICE ACTIVATION
+# ============================================================================
+
+# Service: Which service to start when a connection arrives.
+# This MUST match the service name (prismatic.service).
+Service=prismatic.service
+
+# ============================================================================
+# SOCKET PERMISSIONS (systemd v246+)
+# ============================================================================
+
+# SocketMode: Set Unix file permissions on the socket file (if using Unix sockets).
+# Not applicable for TCP sockets, but included for documentation.
+# SocketMode=0660
+
+# ============================================================================
+# SOCKET LIFECYCLE
+# ============================================================================
+
+# RemoveOnStop=yes: Delete the socket file on service stop.
+# This ensures a fresh socket is created on next start (prevents stale sockets).
+# Only relevant for Unix domain sockets.
+RemoveOnStop=yes
+
+# Transparent=no: Don't set IP_TRANSPARENT socket option.
+# This option allows binding to non-local IP addresses (advanced routing).
+# Prismatic doesn't need transparent proxying; normal binding is sufficient.
+Transparent=no
+
+# ============================================================================
+# PERFORMANCE TUNING
+# ============================================================================
+
+# DirectoryMode: Permissions for directories created by systemd.
+# Used for Unix socket parent directories.
+DirectoryMode=0755
+
+# PassCredentials=no: Don't pass sender credentials to Prismatic.
+# Credentials (UID, GID) are useful for authorization but add overhead.
+# Prismatic handles auth via Phoenix; systemd-level creds aren't needed.
+PassCredentials=no
+
+# PassSecurity=no: Don't pass SELinux security context.
+# Prismatic runs with its own SELinux context (if enabled).
+# Systemd doesn't need to forward context.
+PassSecurity=no
+
+[Install]
+# WantedBy: Multi-user targets.
+# This ensures the socket is available on system boot (if enabled).
+WantedBy=sockets.target
