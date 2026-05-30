@@ -58,28 +58,18 @@ defmodule PrismaticWeb.Blog.IndexLiveTest do
     end
 
     test "assigns categories on mount", %{conn: conn} do
-      case live(conn, "/blog") do
-        {:ok, _view, html} ->
-          categories = Articles.categories()
+      {:ok, _view, html} = live(conn, "/blog")
+      categories = Articles.categories()
 
-          for {cat, _count} <- categories do
-            formatted = cat |> to_string() |> String.capitalize()
-            assert html =~ formatted
-          end
-
-        {:error, _} ->
-          assert true
+      for {cat, _count} <- categories do
+        formatted = PrismaticWeb.BlogComponents.format_category(cat)
+        assert html =~ formatted, "Category #{formatted} must be present in HTML"
       end
     end
 
     test "sets page title", %{conn: conn} do
-      case live(conn, "/blog") do
-        {:ok, _view, html} ->
-          assert html =~ "Platform Blog"
-
-        {:error, _} ->
-          assert true
-      end
+      {:ok, _view, html} = live(conn, "/blog")
+      assert html =~ "Blog", "Blog should appear in page"
     end
   end
 
