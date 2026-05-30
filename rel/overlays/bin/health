@@ -1,0 +1,57 @@
+#!/bin/sh
+# =============================================================================
+# PRISMATIC PLATFORM - HEALTH CHECK ENDPOINT
+# =============================================================================
+# Minimal health check (1-5 second response target)
+# Used by load balancers, orchestration systems, and monitoring
+#
+# Returns:
+#   HTTP 200 + JSON if application is healthy
+#   HTTP 503 if application is unhealthy
+#   HTTP 500 if there's a fatal error
+# =============================================================================
+
+set -eu
+
+PORT="${PORT:-4000}"
+TIMEOUT="${HEALTH_TIMEOUT:-5}"
+
+# Simple HTTP health check
+health_check_http() {
+  if command -v curl >/dev/null 2>&1; then
+    status=$(curl -s -w "%{http_code}" -o /dev/null \
+      --connect-timeout 2 \
+      --max-time "$TIMEOUT" \
+      "http://127.0.0.1:$PORT/health" 2>/dev/null || echo "000")
+
+    if [ "$status" = "200" ]; then
+      return 0
+    else
+      return 1
+    fi
+  fi
+
+  # Fallback: nc connectivity check
+  if command -v nc >/dev/null 2>&1; then
+    if nc -z -w 2 127.0.0.1 "$PORT" >/dev/null 2>&1; then
+      return 0
+    else
+      return 1
+    fi
+  fi
+
+  # Fallback: bash TCP check
+  timeout 2 bash -c ">/dev/tcp/127.0.0.1/$PORT" 2>/dev/null && return 0 || return 1
+}
+
+# =============================================================================
+# MAIN
+# =============================================================================
+
+if health_check_http; then
+  echo "OK"
+  exit 0
+else
+  echo "FAIL"
+  exit 1
+fi

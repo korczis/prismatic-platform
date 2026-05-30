@@ -1,0 +1,242 @@
+#!/bin/sh
+# =============================================================================
+# PRISMATIC PLATFORM - RELEASE INTEGRITY VALIDATION
+# =============================================================================
+# Pre-startup validation to ensure release is production-ready
+# Checks: file integrity, permissions, configuration, disk space, ERTS
+#
+# USAGE:
+#   ./bin/validate              Full validation suite
+#   ./bin/validate --quick      Quick validation only
+#   ./bin/validate --strict     Fail on any warning
+#
+# EXIT CODES:
+#   0 = All validations passed
+#   1 = Validation failed (critical issues)
+#   2 = Validation passed with warnings
+#
+# VERSION: 0.6.0
+# =============================================================================
+
+set -e
+
+# =============================================================================
+# SETUP
+# =============================================================================
+
+SCRIPT="$(readlink -f "$0")"
+RELEASE_ROOT="${PRISMATIC_HOME:-$(dirname "$SCRIPT")/..}"
+RELEASE_NAME="${RELEASE_NAME:-prismatic}"
+RELEASE_VERSION="${RELEASE_VERSION:-0.6.0}"
+
+export RELEASE_ROOT RELEASE_NAME RELEASE_VERSION
+
+QUICK_MODE=false
+STRICT_MODE=false
+VALIDATION_WARNINGS=0
+VALIDATION_ERRORS=0
+
+# Parse arguments
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --quick) QUICK_MODE=true; shift ;;
+    --strict) STRICT_MODE=true; shift ;;
+    *) shift ;;
+  esac
+done
+
+# =============================================================================
+# VALIDATION FUNCTIONS
+# =============================================================================
+
+print_pass() {
+  echo "  [✅] $1"
+}
+
+print_warn() {
+  echo "  [⚠️] $1"
+  VALIDATION_WARNINGS=$((VALIDATION_WARNINGS + 1))
+}
+
+print_error() {
+  echo "  [❌] $1"
+  VALIDATION_ERRORS=$((VALIDATION_ERRORS + 1))
+}
+
+# Check release directory structure
+validate_structure() {
+  echo ""
+  echo "Checking Release Structure..."
+
+  local required_dirs="releases lib erts-* bin"
+  for dir in $required_dirs; do
+    if [ -d "$RELEASE_ROOT/$dir" ] 2>/dev/null; then
+      print_pass "Directory exists: $dir"
+    else
+      print_error "Missing directory: $dir"
+    fi
+  done
+
+  # Check boot files
+  if [ -f "$RELEASE_ROOT/releases/$RELEASE_VERSION/start.boot" ]; then
+    print_pass "Boot file exists: start.boot"
+  else
+    print_error "Missing boot file: $RELEASE_ROOT/releases/$RELEASE_VERSION/start.boot"
+  fi
+}
+
+# Check file permissions
+validate_permissions() {
+  echo ""
+  echo "Checking File Permissions..."
+
+  # Check bin scripts are executable
+  for script in "$RELEASE_ROOT/bin"/*; do
+    if [ -f "$script" ]; then
+      if [ -x "$script" ]; then
+        print_pass "Executable: $(basename "$script")"
+      else
+        print_warn "Not executable: $(basename "$script")"
+      fi
+    fi
+  done
+
+  # Check ERTS binaries
+  if [ -d "$RELEASE_ROOT/erts-"* ]; then
+    if [ -x "$RELEASE_ROOT/erts-"*/bin/erl ]; then
+      print_pass "ERTS binary is executable"
+    else
+      print_error "ERTS binary is not executable"
+    fi
+  fi
+}
+
+# Check environment configuration
+validate_configuration() {
+  echo ""
+  echo "Checking Configuration..."
+
+  # Check for env files
+  for env in dev staging prod; do
+    if [ -f "$RELEASE_ROOT/rel/env.exs.$env" ]; then
+      print_pass "Config exists: env.exs.$env"
+    else
+      print_warn "Config missing: env.exs.$env (may be optional)"
+    fi
+  done
+
+  # Check for .env file
+  if [ -f "$RELEASE_ROOT/.env" ]; then
+    print_pass "Runtime env file exists: .env"
+  else
+    print_warn "Runtime env file not found: .env (using system environment variables)"
+  fi
+
+  # Check for required environment variables
+  required_vars="SECRET_KEY_BASE"
+  for var in $required_vars; do
+    if [ -n "${!var:-}" ]; then
+      print_pass "Environment variable set: $var"
+    else
+      print_warn "Environment variable not set: $var (will use default if available)"
+    fi
+  done
+}
+
+# Check disk space
+validate_disk_space() {
+  echo ""
+  echo "Checking Disk Space..."
+
+  # Check available space in release root
+  available=$(df "$RELEASE_ROOT" | tail -1 | awk '{print $4}')
+  minimum_required=104857600  # 100 MB
+
+  if [ "$available" -gt "$minimum_required" ]; then
+    echo "  [✅] Sufficient disk space: $(numfmt --to=iec "$available" 2>/dev/null || echo "$available" bytes)"
+  else
+    print_warn "Low disk space: $(numfmt --to=iec "$available" 2>/dev/null || echo "$available" bytes)"
+  fi
+}
+
+# Check ERTS availability
+validate_erts() {
+  echo ""
+  echo "Checking Erlang Runtime..."
+
+  if [ -d "$RELEASE_ROOT/erts-"* ]; then
+    local erts_version=$(basename "$RELEASE_ROOT/erts-"* | sed 's/erts-//')
+    print_pass "ERTS found: version $erts_version"
+
+    if [ -x "$RELEASE_ROOT/erts-"*/bin/erl ]; then
+      print_pass "Erlang executable: erl"
+    else
+      print_error "Erlang executable not found or not executable"
+    fi
+  else
+    print_error "ERTS directory not found"
+  fi
+}
+
+# Check core libraries
+validate_libraries() {
+  if [ "$QUICK_MODE" = true ]; then
+    return
+  fi
+
+  echo ""
+  echo "Checking Core Libraries..."
+
+  # Quick check for essential app directories
+  for app in prismatic prismatic_web; do
+    if [ -d "$RELEASE_ROOT/lib/${app}-"* ]; then
+      print_pass "Application available: $app"
+    else
+      print_warn "Application not found: $app (may be optional)"
+    fi
+  done
+}
+
+# =============================================================================
+# MAIN EXECUTION
+# =============================================================================
+
+echo ""
+echo "=========================================================================="
+echo "PRISMATIC PLATFORM - RELEASE INTEGRITY VALIDATION"
+echo "=========================================================================="
+echo "Release:  $RELEASE_NAME v$RELEASE_VERSION"
+echo "Location: $RELEASE_ROOT"
+echo ""
+
+validate_structure
+validate_permissions
+validate_configuration
+validate_disk_space
+validate_erts
+validate_libraries
+
+# Summary
+echo ""
+echo "=========================================================================="
+echo "VALIDATION SUMMARY"
+echo "=========================================================================="
+echo "Errors:   $VALIDATION_ERRORS"
+echo "Warnings: $VALIDATION_WARNINGS"
+echo ""
+
+if [ $VALIDATION_ERRORS -gt 0 ]; then
+  echo "Status: ❌ VALIDATION FAILED (critical issues found)"
+  exit 1
+elif [ $VALIDATION_WARNINGS -gt 0 ]; then
+  if [ "$STRICT_MODE" = true ]; then
+    echo "Status: ❌ VALIDATION FAILED (strict mode enabled, warnings treated as errors)"
+    exit 1
+  else
+    echo "Status: ⚠️ VALIDATION PASSED WITH WARNINGS"
+    exit 2
+  fi
+else
+  echo "Status: ✅ VALIDATION PASSED (release is ready to start)"
+  exit 0
+fi

@@ -1,0 +1,92 @@
+#!/bin/sh
+# =============================================================================
+# PRISMATIC PLATFORM - ELIXIR CODE EVALUATION
+# =============================================================================
+# Execute Elixir code in a clean isolated Erlang VM
+# Useful for one-shot administrative tasks, data migration, and housekeeping
+#
+# USAGE:
+#   ./bin/eval "Module.function()"
+#   ./bin/eval "Module.function(arg1, arg2)"
+#   ./bin/eval 'Prismatic.Release.migrate()'
+#
+# ENVIRONMENT:
+#   PRISMATIC_HOME    Base release directory (auto-detected)
+#   MIX_ENV          Execution environment (default: prod)
+#   RELEASE_NODE     Node name (auto-generated)
+#   RELEASE_COOKIE   Cookie for distributed ops
+#
+# RETURN CODE:
+#   0 = Success
+#   1 = Evaluation failed
+#   2 = Configuration error
+#
+# VERSION: 0.6.0
+# =============================================================================
+
+set -eu
+
+# =============================================================================
+# SETUP
+# =============================================================================
+
+SCRIPT="$(readlink -f "$0")"
+RELEASE_ROOT="${PRISMATIC_HOME:-$(dirname "$SCRIPT")/..}"
+RELEASE_NAME="${RELEASE_NAME:-prismatic}"
+RELEASE_VERSION="${RELEASE_VERSION:-0.6.0}"
+
+export RELEASE_ROOT RELEASE_NAME RELEASE_VERSION
+
+# Validate inputs
+if [ $# -eq 0 ]; then
+  echo "ERROR: Code to evaluate is required"
+  echo "Usage: $SCRIPT \"Module.function()\""
+  echo "Example: $SCRIPT \"Prismatic.Release.migrate()\""
+  exit 2
+fi
+
+# Load environment
+if [ -f "$RELEASE_ROOT/.env" ]; then
+  set -a
+  . "$RELEASE_ROOT/.env"
+  set +a
+fi
+
+# Ensure release exists
+if [ ! -f "$RELEASE_ROOT/releases/$RELEASE_VERSION/start.boot" ]; then
+  echo "ERROR: Release not found at $RELEASE_ROOT/releases/$RELEASE_VERSION"
+  exit 2
+fi
+
+# =============================================================================
+# EXECUTION
+# =============================================================================
+
+# Find ERTS binary directory
+ERL=""
+for erts_dir in "$RELEASE_ROOT"/erts-*/bin; do
+  if [ -f "$erts_dir/erl" ]; then
+    ERL="$erts_dir/erl"
+    break
+  fi
+done
+
+if [ -z "$ERL" ]; then
+  echo "ERROR: Erlang binary not found in $RELEASE_ROOT/erts-*/bin"
+  exit 2
+fi
+
+# Generate unique node name for this eval session
+EVAL_NODE="${RELEASE_NAME}_eval_$$_$(date +%s)"
+EVAL_COOKIE="${RELEASE_COOKIE:-eval_cookie_$$}"
+
+# Execute code in clean Elixir VM
+"$ERL" \
+  -name "$EVAL_NODE" \
+  -setcookie "$EVAL_COOKIE" \
+  -boot "$RELEASE_ROOT/releases/$RELEASE_VERSION/start_clean" \
+  -noinput \
+  -s elixir start \
+  -extra -e "$1"
+
+exit $?

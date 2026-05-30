@@ -1,0 +1,282 @@
+#!/bin/sh
+# =============================================================================
+# PRISMATIC PLATFORM - OPERATIONAL STATUS CHECK
+# =============================================================================
+# Comprehensive status reporting for release monitoring and operational health
+# Checks: process status, port availability, database connectivity, memory usage
+#
+# USAGE:
+#   ./bin/status              Check basic status
+#   ./bin/status --detailed   Extended diagnostics
+#   ./bin/status --json       JSON output for monitoring systems
+#   ./bin/status --watch      Continuous monitoring (updates every 5s)
+#
+# EXIT CODES:
+#   0 = All systems healthy
+#   1 = Application not running
+#   2 = Running but degraded (some checks failing)
+#   3 = Critical failure (configuration error)
+#
+# ENVIRONMENT:
+#   PRISMATIC_HOME  Base release directory (auto-detected if not set)
+#   PORT            HTTP port (default: 4000)
+#   DB_HOST         Database host (default: localhost)
+#   DB_PORT         Database port (default: 5432)
+#
+# VERSION: 0.6.0
+# =============================================================================
+
+set -eu
+
+# =============================================================================
+# CORE SETUP
+# =============================================================================
+
+SCRIPT="$(readlink -f "$0")"
+RELEASE_ROOT="${PRISMATIC_HOME:-$(dirname "$SCRIPT")/..}"
+RELEASE_NAME="${RELEASE_NAME:-prismatic}"
+RELEASE_VERSION="${RELEASE_VERSION:-0.6.0}"
+
+export RELEASE_ROOT RELEASE_NAME RELEASE_VERSION
+
+# Parse command line options
+DETAILED=false
+JSON_OUTPUT=false
+WATCH_MODE=false
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --detailed) DETAILED=true; shift ;;
+    --json) JSON_OUTPUT=true; shift ;;
+    --watch) WATCH_MODE=true; shift ;;
+    *) shift ;;
+  esac
+done
+
+# Load environment configuration
+if [ -f "$RELEASE_ROOT/.env" ]; then
+  set -a
+  . "$RELEASE_ROOT/.env"
+  set +a
+fi
+
+# Set defaults
+PORT="${PORT:-4000}"
+BIND_ADDR="${BIND_ADDR:-0.0.0.0}"
+DB_HOST="${DB_HOST:-localhost}"
+DB_PORT="${DB_PORT:-5432}"
+DB_NAME="${DB_NAME:-prismatic_prod}"
+
+# =============================================================================
+# CHECK FUNCTIONS
+# =============================================================================
+
+check_process_running() {
+  # Check if Erlang beam process is running for this release
+  if pgrep -f "beam.smp.*${RELEASE_NAME}" >/dev/null 2>&1; then
+    return 0
+  else
+    return 1
+  fi
+}
+
+check_http_port() {
+  # Try to reach HTTP endpoint with 2-second timeout
+  if command -v curl >/dev/null 2>&1; then
+    if curl -s -m 2 -f "http://${BIND_ADDR}:${PORT}/health" >/dev/null 2>&1; then
+      return 0
+    fi
+  fi
+
+  # Fallback: try nc connectivity
+  if command -v nc >/dev/null 2>&1; then
+    if nc -z -w 1 "${BIND_ADDR}" "${PORT}" >/dev/null 2>&1; then
+      return 0
+    fi
+  fi
+
+  # Final fallback: bash TCP probe
+  if timeout 2 bash -c ">/dev/tcp/${BIND_ADDR}/${PORT}" 2>/dev/null; then
+    return 0
+  fi
+
+  return 1
+}
+
+check_database() {
+  # Simple TCP connectivity check to database port
+  if timeout 2 bash -c ">/dev/tcp/${DB_HOST}/${DB_PORT}" 2>/dev/null; then
+    return 0
+  else
+    return 1
+  fi
+}
+
+get_process_info() {
+  # Return PID, memory, and uptime if available
+  pid=$(pgrep -f "beam.smp.*${RELEASE_NAME}" 2>/dev/null || echo "")
+  if [ -n "$pid" ]; then
+    if command -v ps >/dev/null 2>&1; then
+      ps -p "$pid" -o pid=,vsz=,rss=,etime= 2>/dev/null || echo "ERROR"
+    else
+      echo "$pid"
+    fi
+  else
+    echo "NOT_RUNNING"
+  fi
+}
+
+# =============================================================================
+# OUTPUT FORMATTERS
+# =============================================================================
+
+print_check() {
+  local name="$1"
+  local status="$2"
+  local symbol="✅"
+
+  if [ "$status" = "FAIL" ]; then
+    symbol="❌"
+  elif [ "$status" = "WARN" ]; then
+    symbol="⚠️"
+  fi
+
+  printf "  %-35s [%s]\n" "$name" "$symbol $status"
+}
+
+print_header() {
+  echo ""
+  echo "=========================================================================="
+  echo "$1"
+  echo "=========================================================================="
+}
+
+output_json() {
+  local process=$1
+  local http=$2
+  local db=$3
+  local uptime=$4
+
+  cat <<EOF
+{
+  "status": "$([ "$process" = "PASS" ] && echo "healthy" || echo "unhealthy")",
+  "release": {
+    "name": "$RELEASE_NAME",
+    "version": "$RELEASE_VERSION",
+    "home": "$RELEASE_ROOT",
+    "environment": "${MIX_ENV:-production}"
+  },
+  "checks": {
+    "process_running": "$process",
+    "http_endpoint": "$http",
+    "database_connectivity": "$db"
+  },
+  "configuration": {
+    "port": $PORT,
+    "bind_addr": "$BIND_ADDR",
+    "db_host": "$DB_HOST",
+    "db_port": $DB_PORT,
+    "db_name": "$DB_NAME"
+  },
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+}
+
+# =============================================================================
+# MAIN STATUS CHECK
+# =============================================================================
+
+perform_status_check() {
+  local exit_code=0
+  local process_status="FAIL"
+  local http_status="FAIL"
+  local db_status="FAIL"
+
+  # Run checks
+  if check_process_running; then
+    process_status="PASS"
+  else
+    exit_code=1
+  fi
+
+  if [ "$process_status" = "PASS" ]; then
+    if check_http_port; then
+      http_status="PASS"
+    else
+      http_status="FAIL"
+      exit_code=2
+    fi
+  fi
+
+  if check_database; then
+    db_status="PASS"
+  else
+    db_status="FAIL"
+    if [ $exit_code -lt 2 ]; then
+      exit_code=2
+    fi
+  fi
+
+  # Output
+  if [ "$JSON_OUTPUT" = true ]; then
+    output_json "$process_status" "$http_status" "$db_status"
+  else
+    print_header "PRISMATIC PLATFORM RELEASE STATUS"
+    echo "Release Name:        $RELEASE_NAME"
+    echo "Release Version:     $RELEASE_VERSION"
+    echo "Release Root:        $RELEASE_ROOT"
+    echo "Environment:         ${MIX_ENV:-production}"
+    echo ""
+
+    echo "Configuration:"
+    echo "  HTTP Port:         $PORT"
+    echo "  Bind Address:      $BIND_ADDR"
+    echo "  Database:          $DB_HOST:$DB_PORT/$DB_NAME"
+    echo ""
+
+    echo "Health Checks:"
+    print_check "Process Running" "$process_status"
+    print_check "HTTP Endpoint" "$http_status"
+    print_check "Database Connectivity" "$db_status"
+
+    if [ "$DETAILED" = true ]; then
+      echo ""
+      echo "Detailed Information:"
+      proc_info=$(get_process_info)
+      if [ "$proc_info" != "NOT_RUNNING" ] && [ "$proc_info" != "ERROR" ]; then
+        echo "  Process Info: $proc_info"
+      fi
+    fi
+
+    echo ""
+    echo "=========================================================================="
+    if [ $exit_code -eq 0 ]; then
+      echo "Overall Status: ✅ HEALTHY"
+    elif [ $exit_code -eq 1 ]; then
+      echo "Overall Status: ⚠️ NOT RUNNING"
+    else
+      echo "Overall Status: ❌ DEGRADED"
+    fi
+    echo "=========================================================================="
+    echo ""
+  fi
+
+  return $exit_code
+}
+
+# =============================================================================
+# MAIN EXECUTION
+# =============================================================================
+
+if [ "$WATCH_MODE" = true ]; then
+  echo "Starting continuous monitoring (Press Ctrl+C to exit)..."
+  while true; do
+    clear
+    perform_status_check || true
+    sleep 5
+  done
+else
+  perform_status_check
+  exit $?
+fi

@@ -1,0 +1,263 @@
+#!/bin/sh
+# =============================================================================
+# PRISMATIC PLATFORM - PRODUCTION-READY RELEASE LAUNCHER
+# =============================================================================
+# Primary executable for starting the Prismatic Platform release
+# Supports clustering, remote commands, distributed operations, and operational tooling
+#
+# USAGE:
+#   ./bin/prismatic start          # Start the application in foreground
+#   ./bin/prismatic start_iex      # Start with interactive shell (IEx)
+#   ./bin/prismatic daemon         # Start as background daemon
+#   ./bin/prismatic eval <code>    # Evaluate Elixir code in running node
+#   ./bin/prismatic rpc <mfa>      # Call function on running node (mod.func(args))
+#   ./bin/prismatic remote         # Connect to running node (interactive shell)
+#   ./bin/prismatic stop           # Gracefully stop the application (SIGTERM)
+#   ./bin/prismatic restart        # Restart the application
+#   ./bin/prismatic version        # Show release version
+#   ./bin/prismatic status         # Check if application is running
+#
+# ENVIRONMENT VARIABLES:
+#   $PRISMATIC_HOME              Base directory for release (default: auto-detected)
+#   $RELEASE_NODE                Erlang node name (required for distributed mode)
+#   $RELEASE_COOKIE              Erlang node cookie for clustering
+#   $RELEASE_ENV                 Environment: dev, staging, prod (default: auto-detect)
+#   $RELEASE_MODE                foreground (default) or daemon
+#   $SHUTDOWN_TIMEOUT            Graceful shutdown timeout in ms (default: 30000)
+#   $ERL_FLAGS                   Extra Erlang flags
+#   $ELIXIR_ERL_OPTIONS          Extra Erlang options
+#
+# SIGNALS:
+#   SIGTERM                      Graceful shutdown (wait for SHUTDOWN_TIMEOUT)
+#   SIGKILL                      Force immediate termination
+#   SIGHUP                       Reload configuration (if supported)
+#
+# VERSION: 0.6.0
+# =============================================================================
+
+set -eu
+
+# =============================================================================
+# CORE INITIALIZATION
+# =============================================================================
+
+# Resolve script location (handle symlinks)
+SCRIPT="$(readlink -f "$0")"
+SCRIPT_DIR="$(dirname "$SCRIPT")"
+RELEASE_ROOT="${PRISMATIC_HOME:-$(dirname "$SCRIPT_DIR")}"
+RELEASE_NAME="${RELEASE_NAME:-prismatic}"
+RELEASE_VERSION="${RELEASE_VERSION:-0.6.0}"
+
+# Export for child processes
+export RELEASE_ROOT RELEASE_NAME RELEASE_VERSION
+
+# Resolve ERTS binary directory (version-agnostic glob)
+ERL_BIN_DIR="${RELEASE_ROOT}/erts-"*/bin
+if [ ! -d "${ERL_BIN_DIR%/*}" ]; then
+  echo "ERROR: ERTS not found in $RELEASE_ROOT"
+  echo "Expected: $RELEASE_ROOT/erts-*/bin/erl"
+  exit 1
+fi
+
+# Get actual ERTS directory (handle case where glob doesn't expand)
+for dir in "$RELEASE_ROOT"/erts-*/bin; do
+  if [ -d "$dir" ]; then
+    ERL_BIN_DIR="$dir"
+    break
+  fi
+done
+
+ERL="${ERL_BIN_DIR}/erl"
+ERL_CALL="${ERL_BIN_DIR}/erl_call"
+
+# =============================================================================
+# ENVIRONMENT LOADING
+# =============================================================================
+
+# Determine runtime environment (can be overridden via $RELEASE_ENV)
+if [ -z "${RELEASE_ENV:-}" ]; then
+  # Try to auto-detect from release metadata
+  if [ -f "$RELEASE_ROOT/releases/COOKIE" ]; then
+    RELEASE_ENV="prod"
+  elif [ -f "$RELEASE_ROOT/.env" ]; then
+    RELEASE_ENV=$(grep -E "^RELEASE_ENV=" "$RELEASE_ROOT/.env" | cut -d= -f2 || echo "prod")
+  else
+    RELEASE_ENV="prod"
+  fi
+fi
+
+export RELEASE_ENV
+
+# Load .env file if present (environment variable overrides from deployment)
+if [ -f "$RELEASE_ROOT/.env" ]; then
+  set -a
+  . "$RELEASE_ROOT/.env"
+  set +a
+fi
+
+# Load generated environment script if present (built-in defaults)
+if [ -f "$RELEASE_ROOT/lib/${RELEASE_NAME}-${RELEASE_VERSION}/env.sh" ]; then
+  . "$RELEASE_ROOT/lib/${RELEASE_NAME}-${RELEASE_VERSION}/env.sh"
+fi
+
+# Set defaults if not already set
+: "${RELEASE_NODE:=${RELEASE_NAME}@127.0.0.1}"
+: "${RELEASE_COOKIE:=prismatic_$(date +%s)}"
+: "${SHUTDOWN_TIMEOUT:=30000}"
+
+export RELEASE_NODE RELEASE_COOKIE SHUTDOWN_TIMEOUT
+
+# =============================================================================
+# VALIDATION
+# =============================================================================
+
+# Ensure release can be found
+if [ ! -f "$RELEASE_ROOT/releases/$RELEASE_VERSION/start.boot" ]; then
+  echo "ERROR: Release not found at $RELEASE_ROOT/releases/$RELEASE_VERSION"
+  echo "Expected: $RELEASE_ROOT/releases/$RELEASE_VERSION/start.boot"
+  exit 1
+fi
+
+# =============================================================================
+# OPERATION ROUTING
+# =============================================================================
+
+# Default to 'start' if no command provided
+COMMAND="${1:-start}"
+shift || true
+
+case "$COMMAND" in
+  start)
+    # Foreground start with console output
+    echo "[INFO] Starting Prismatic Platform (v${RELEASE_VERSION})"
+    echo "[INFO] Release Root: $RELEASE_ROOT"
+    echo "[INFO] Node Name: $RELEASE_NODE"
+    echo "[INFO] Environment: $RELEASE_ENV"
+    exec "$ERL" \
+      -name "$RELEASE_NODE" \
+      -setcookie "$RELEASE_COOKIE" \
+      -boot "$RELEASE_ROOT/releases/$RELEASE_VERSION/start" \
+      -config "$RELEASE_ROOT/releases/$RELEASE_VERSION/sys.config" \
+      "${@}"
+    ;;
+
+  start_iex)
+    # Interactive Elixir shell (development/debugging)
+    echo "[INFO] Starting Prismatic Platform in IEx (v${RELEASE_VERSION})"
+    exec "$ERL" \
+      -name "$RELEASE_NODE" \
+      -setcookie "$RELEASE_COOKIE" \
+      -boot "$RELEASE_ROOT/releases/$RELEASE_VERSION/start_iex" \
+      "${@}"
+    ;;
+
+  daemon)
+    # Background daemon mode (nohup)
+    echo "[INFO] Starting Prismatic Platform as daemon"
+    nohup "$SCRIPT" start "${@}" > "$RELEASE_ROOT/logs/daemon.log" 2>&1 &
+    echo "[INFO] Daemon PID: $!"
+    echo "[INFO] Logs: $RELEASE_ROOT/logs/daemon.log"
+    ;;
+
+  eval)
+    # Evaluate Elixir code in a clean VM (one-shot)
+    if [ $# -eq 0 ]; then
+      echo "ERROR: eval requires Elixir code as argument"
+      echo "Usage: $SCRIPT eval 'Module.function()'"
+      exit 1
+    fi
+    exec "$ERL" \
+      -name "${RELEASE_NODE}_eval_$$" \
+      -setcookie "$RELEASE_COOKIE" \
+      -boot "$RELEASE_ROOT/releases/$RELEASE_VERSION/start_clean" \
+      -noinput \
+      -s elixir start \
+      -extra "${@}"
+    ;;
+
+  rpc)
+    # Call function on running node via erl_call
+    if [ $# -eq 0 ]; then
+      echo "ERROR: rpc requires module function call as argument"
+      echo "Usage: $SCRIPT rpc 'Module.function(args)'"
+      exit 1
+    fi
+
+    # erl_call syntax: -c "Mod:Func(Args)"
+    "$ERL_CALL" \
+      -name "$RELEASE_NODE" \
+      -c "$RELEASE_COOKIE" \
+      -a "erlang apply [erlang, halt, [0]]" \
+      -c "${@}"
+    ;;
+
+  remote)
+    # Connect to running node for interactive debugging
+    echo "[INFO] Connecting to running node: $RELEASE_NODE"
+    exec "$ERL" \
+      -remsh "$RELEASE_NODE" \
+      -name "${RELEASE_NODE}_remote_$$" \
+      -setcookie "$RELEASE_COOKIE" \
+      "${@}"
+    ;;
+
+  stop)
+    # Graceful shutdown
+    echo "[INFO] Stopping Prismatic Platform (timeout: ${SHUTDOWN_TIMEOUT}ms)"
+    exec "$ERL_CALL" \
+      -name "$RELEASE_NODE" \
+      -c "$RELEASE_COOKIE" \
+      -a "init stop []" \
+      -timeout $((SHUTDOWN_TIMEOUT / 1000))
+    ;;
+
+  restart)
+    # Graceful restart
+    echo "[INFO] Restarting Prismatic Platform"
+    "$SCRIPT" stop || true
+    sleep 2
+    exec "$SCRIPT" start "${@}"
+    ;;
+
+  version)
+    # Show version
+    echo "Prismatic Platform v${RELEASE_VERSION}"
+    echo "Release Root: $RELEASE_ROOT"
+    echo "Environment: $RELEASE_ENV"
+    ;;
+
+  status)
+    # Check if application is running
+    if "$ERL_CALL" -name "$RELEASE_NODE" -c "$RELEASE_COOKIE" -q 2>/dev/null; then
+      echo "RUNNING: Prismatic Platform is active"
+      exit 0
+    else
+      echo "STOPPED: Prismatic Platform is not running"
+      exit 1
+    fi
+    ;;
+
+  *)
+    echo "ERROR: Unknown command: $COMMAND"
+    echo ""
+    echo "Available commands:"
+    echo "  start              Start the application in foreground"
+    echo "  start_iex          Start with interactive Elixir shell"
+    echo "  daemon             Start as background daemon"
+    echo "  eval <code>        Evaluate Elixir code"
+    echo "  rpc <mfa>          Call function on running node"
+    echo "  remote             Connect to running node (interactive)"
+    echo "  stop               Gracefully stop the application"
+    echo "  restart            Restart the application"
+    echo "  version            Show release version"
+    echo "  status             Check application status"
+    echo ""
+    echo "Environment Variables:"
+    echo "  PRISMATIC_HOME     Base directory for release"
+    echo "  RELEASE_NODE       Erlang node name"
+    echo "  RELEASE_COOKIE     Erlang cookie for clustering"
+    echo "  RELEASE_ENV        Environment (dev, staging, prod)"
+    echo "  SHUTDOWN_TIMEOUT   Graceful shutdown timeout in ms"
+    exit 1
+    ;;
+esac
