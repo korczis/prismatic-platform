@@ -255,6 +255,7 @@ just deploy-dry-run production           # Preview pipeline without executing
 /fix "bug description"                   # Bug resolution + regression prevention
 /test "test requirements"                # Testing with quality validation
 /optimize "performance target"           # Performance optimization
+/route-align "/abc" --against "/def"     # Route topology analysis → execution prompt (default: prompt-only)
 
 # Intelligence & Investigation
 /investigate "target or topic"           # Intelligence gathering
@@ -267,6 +268,25 @@ just deploy-dry-run production           # Preview pipeline without executing
 /api/v1/health                           # Auto-introspecting API health
 /osint/toolbox                           # 123+ self-registering OSINT adapters
 ```
+
+### Route Alignment Intake (`/route-align`)
+
+> 🇨🇿 **Účel**: Když uživatel zadá route + (volitelně) source path, referenční route a cíl
+> (fix/sjednocení/refactor), `/route-align` nejdřív **zmapuje topologii a posbírá evidence**,
+> teprve pak navrhne řešení. Výchozí výstup je **execution prompt, ne patch** — kontrola zůstává
+> na člověku. Implementace jen na explicitní `--execute`.
+
+Default pipeline (prompt-only): RouteAlignmentSpec → topology discovery → evidence ledger →
+inconsistency matrix → propagation/security review → architecture options → execution prompt →
+test/validation/rollback plan. Ask only blocking clarification questions.
+
+Anti-patterns (forbidden): blind patching · inventing source files · abstraction without ≥2 real
+call sites · skipping tests/rollback · ignoring auth/security boundaries or downstream propagation.
+
+Functional layer: skill `.claude/skills/route-align/` · spec `.aiad/commands/route-align.md` ·
+prompt `.aiad/prompts/route-align.prompt.md` · workflow `.aiad/workflows/route-alignment.workflow.md`.
+The Elixir analysis engine is an **experimental spike** (`experimental/route_alignment_gate/`,
+not in the umbrella build); the `mix`/`just` CLI is planned, not yet available.
 
 ---
 
@@ -373,7 +393,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 230 AIAD commands + mix tasks | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 231 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **[🔧 Type System Guide](.aiad/policies/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
