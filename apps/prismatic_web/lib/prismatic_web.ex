@@ -134,6 +134,7 @@ defmodule PrismaticWeb do
       import PrismaticWeb.Components.Navigation
       import PrismaticWeb.Components.PageChrome, only: [page_chrome: 1]
       import PrismaticWeb.Components.PageHeader
+      import PrismaticWeb.Components.PageShell, only: [page_shell: 1]
       import PrismaticWeb.Components.PlatformQuickLinks
       import PrismaticWeb.Components.Tabs
       import PrismaticWeb.Components.TypographyComponents
