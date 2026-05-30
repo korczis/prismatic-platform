@@ -467,6 +467,8 @@ defmodule PrismaticWeb.Router do
     # Handle form submissions
     post "/users/register", AuthController, :register_user
     post "/users/log_in", AuthController, :login
+    # Public registration page (LiveView) — restores route for Auth.RegisterLive
+    live "/auth/register", Auth.RegisterLive, :index
     # Backward compatibility aliases
     live "/login", Auth.LoginLive, :index
     live "/auth/login", Auth.LoginLive, :index

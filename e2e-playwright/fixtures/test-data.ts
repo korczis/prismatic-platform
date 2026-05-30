@@ -62,7 +62,7 @@ export const routes = {
   // Public routes
   home: '/',
   login: '/login',
-  register: '/register',
+  register: '/auth/register',
   forgotPassword: '/forgot-password',
 
   // Authenticated routes
@@ -115,7 +115,7 @@ export const selectors = {
     logout: '[data-test="logout"]',
   },
 
-  // Auth forms
+  // Auth forms (LoginLive uses plain field names)
   auth: {
     emailInput: 'input[name="email"]',
     passwordInput: 'input[name="password"]',
@@ -125,6 +125,16 @@ export const selectors = {
     registerLink: '[data-test="register-link"]',
     loginLink: '[data-test="login-link"]',
     forgotPasswordLink: '[data-test="forgot-password-link"]',
+  },
+
+  // Registration form (Auth.RegisterLive uses changeset-scoped `user[...]` field
+  // names and a required terms-acceptance checkbox; there is no confirm-password field).
+  register: {
+    nameInput: 'input[name="user[name]"]',
+    emailInput: 'input[name="user[email]"]',
+    passwordInput: 'input[name="user[password]"]',
+    termsCheckbox: 'input[name="user[terms_accepted]"]',
+    submitButton: '#registration_form button[type="submit"]',
   },
 
   // Console
