@@ -42,9 +42,10 @@
       - scheduler_failure
 
 # All infra failures with exponential backoff
+# Note: GitLab caps retry:max at 2 (valid values: 0, 1, 2)
 .retry_infra_only:
   retry:
-    max: 3
+    max: 2
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
