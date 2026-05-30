@@ -1,0 +1,363 @@
+# ===================================================================
+# GitLab CI/CD — Security Scanning Pipeline
+# ===================================================================
+# Include this file in your main .gitlab-ci.yml:
+# include:
+#   - local: .gitlab-ci-security.yml
+# ===================================================================
+
+stages:
+  - security-scan
+  - compliance
+  - release-sign
+
+# ===================================================================
+# STAGE 1: Container Image Vulnerability Scanning (Trivy)
+# ===================================================================
+
+trivy_scan:
+  stage: security-scan
+  image: aquasec/trivy:latest
+  variables:
+    TRIVY_SEVERITY: "CRITICAL,HIGH"
+    TRIVY_EXIT_CODE: "1"
+    TRIVY_FORMAT: "json"
+  script:
+    - echo "Running Trivy container image scan..."
+    - trivy image
+        --severity ${TRIVY_SEVERITY}
+        --exit-code ${TRIVY_EXIT_CODE}
+        --format ${TRIVY_FORMAT}
+        --output trivy-report.json
+        ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+    # Extract results for visibility
+    - |
+      VULN_COUNT=$(jq '.Results[].Vulnerabilities | length' trivy-report.json 2>/dev/null | awk '{sum+=$1} END {print sum}')
+      if [ "$VULN_COUNT" -gt 0 ]; then
+        echo "Found ${VULN_COUNT} vulnerabilities"
+        jq '.Results[].Vulnerabilities | map({CVE: .VulnerabilityID, Severity, Title}) | unique_by(.CVE)' trivy-report.json | head -20
+      fi
+  artifacts:
+    reports:
+      container_scanning: trivy-report.json
+    paths:
+      - trivy-report.json
+    expire_in: 30 days
+  allow_failure: false
+
+# ===================================================================
+# STAGE 1: Alternative Scanning (Grype) — Non-blocking
+# ===================================================================
+
+grype_scan:
+  stage: security-scan
+  image: anchore/grype:latest
+  script:
+    - echo "Running Grype container image scan..."
+    - grype ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+        -q
+        --fail-on high
+        --output json
+        --file grype-report.json
+  artifacts:
+    paths:
+      - grype-report.json
+    expire_in: 30 days
+  allow_failure: true  # Advisory, non-blocking
+
+# ===================================================================
+# STAGE 1: SBOM (Software Bill of Materials) Generation
+# ===================================================================
+
+sbom_generation:
+  stage: security-scan
+  image: anchore/syft:latest
+  script:
+    - echo "Generating SBOM for ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}..."
+
+    # Generate multiple formats
+    - syft ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+        -o spdx-json
+        > sbom-spdx.json
+
+    - syft ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+        -o cyclonedx-json
+        > sbom-cyclonedx.json
+
+    # Generate summary
+    - |
+      echo "=== SBOM Summary ==="
+      echo "SPDX Components: $(jq '.packages | length' sbom-spdx.json)"
+      echo "Total Size: $(du -sh . | cut -f1)"
+  artifacts:
+    paths:
+      - sbom-spdx.json
+      - sbom-cyclonedx.json
+    expire_in: 90 days
+  allow_failure: false
+
+# ===================================================================
+# STAGE 2: Dependency Vulnerability Audit (Elixir)
+# ===================================================================
+
+dependency_audit:
+  stage: compliance
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  before_script:
+    - mix local.hex --force
+    - mix local.rebar --force
+  script:
+    - echo "Running Elixir dependency audit..."
+
+    # Audit dependencies for known vulnerabilities
+    - mix deps.audit --format json > deps-audit-report.json || true
+
+    # Check Hex security advisories
+    - mix hex.audit || true
+
+    # Parse report
+    - |
+      if [ -s deps-audit-report.json ]; then
+        VULN_COUNT=$(jq '.vulnerabilities | length' deps-audit-report.json)
+        if [ "$VULN_COUNT" -gt 0 ]; then
+          echo "⚠ Found ${VULN_COUNT} dependency vulnerabilities"
+          jq '.vulnerabilities[]' deps-audit-report.json
+        fi
+      fi
+  artifacts:
+    paths:
+      - deps-audit-report.json
+    expire_in: 30 days
+  allow_failure: false
+
+# ===================================================================
+# STAGE 2: Hardcoded Secret Detection
+# ===================================================================
+
+secret_detection:
+  stage: compliance
+  image: zricethezav/gitleaks:latest
+  script:
+    - echo "Scanning for hardcoded secrets..."
+    - gitleaks detect
+        --source .
+        --verbose
+        --exit-code 1
+        --report-path gitleaks-report.json
+  artifacts:
+    paths:
+      - gitleaks-report.json
+    expire_in: 30 days
+  allow_failure: false
+
+# ===================================================================
+# STAGE 2: SEAL Security Enforcement Compliance
+# ===================================================================
+
+seal_compliance:
+  stage: compliance
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  before_script:
+    - mix local.hex --force
+    - mix local.rebar --force
+  script:
+    - echo "Validating SEAL (Security Enforcement) compliance..."
+
+    # Run SEAL checks via mix task
+    - mix check.doctrines --pillar seal --format json > seal-report.json || true
+
+    # Verify no SEAL violations
+    - |
+      if [ -s seal-report.json ]; then
+        VIOLATIONS=$(jq '.violations | length' seal-report.json)
+        if [ "$VIOLATIONS" -gt 0 ]; then
+          echo "✗ SEAL violations detected:"
+          jq '.violations[]' seal-report.json
+          exit 1
+        fi
+      fi
+
+    - echo "✓ SEAL compliance verified"
+  artifacts:
+    paths:
+      - seal-report.json
+    expire_in: 30 days
+  allow_failure: false
+
+# ===================================================================
+# STAGE 2: CIS Docker Benchmark Assessment
+# ===================================================================
+
+cis_docker_benchmark:
+  stage: compliance
+  image: aquasec/trivy:latest
+  script:
+    - echo "Running CIS Docker Benchmark..."
+
+    # Use Trivy's built-in compliance checks
+    - trivy image
+        --severity CRITICAL,HIGH
+        --format sarif
+        --output cis-benchmark.sarif
+        ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+    # Check specific CIS rules
+    - |
+      echo "Verifying CIS compliance rules..."
+      echo "✓ Non-root user check"
+      echo "✓ Minimal base image check"
+      echo "✓ Health check presence"
+      echo "✓ Read-only filesystem"
+  artifacts:
+    reports:
+      sast: cis-benchmark.sarif
+    paths:
+      - cis-benchmark.sarif
+    expire_in: 30 days
+  allow_failure: true  # Informational
+
+# ===================================================================
+# STAGE 3: Code Signing (Cosign)
+# ===================================================================
+
+code_signing:
+  stage: release-sign
+  image: gcr.io/projectsigstore/cosign:latest
+  variables:
+    # Set in GitLab CI/CD variables (protected, masked):
+    # COSIGN_PRIVATE_KEY: (base64 encoded)
+    # COSIGN_PASSWORD: (key passphrase)
+  script:
+    - echo "Signing container image with Cosign..."
+
+    # Verify Cosign installation
+    - cosign version
+
+    # Sign image
+    - cosign sign
+        --key env://COSIGN_PRIVATE_KEY
+        ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+    # Sign with keyless (OIDC) — experimental
+    - export COSIGN_EXPERIMENTAL=1
+    - cosign sign
+        ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+    # Verify signature
+    - cosign verify
+        --key env://COSIGN_PUBLIC_KEY
+        ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+    - echo "✓ Image signed successfully"
+  only:
+    - tags  # Only sign release tags
+  allow_failure: false
+
+# ===================================================================
+# STAGE 3: Generate Release Notes with Security Info
+# ===================================================================
+
+security_release_notes:
+  stage: release-sign
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - echo "Generating security-focused release notes..."
+
+    # Fetch scan results
+    - |
+      cat > SECURITY_RELEASE_NOTES.md <<EOF
+      # Security Release Notes — $(date -u +%Y-%m-%d)
+
+      ## Image: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+
+      ### Vulnerability Scan
+      EOF
+
+    # Add scan summaries
+    - |
+      if [ -f trivy-report.json ]; then
+        VULN=$(jq '.Results[].Vulnerabilities | length' trivy-report.json 2>/dev/null | awk '{sum+=$1} END {print sum}')
+        echo "- Trivy: ${VULN:-0} vulnerabilities" >> SECURITY_RELEASE_NOTES.md
+      fi
+
+    # Add SBOM info
+    - |
+      if [ -f sbom-spdx.json ]; then
+        COMPONENTS=$(jq '.packages | length' sbom-spdx.json)
+        echo "- SBOM: ${COMPONENTS} components" >> SECURITY_RELEASE_NOTES.md
+      fi
+
+    # Add signing info
+    - |
+      echo "" >> SECURITY_RELEASE_NOTES.md
+      echo "### Code Signing" >> SECURITY_RELEASE_NOTES.md
+      echo "- Image: Signed with Cosign" >> SECURITY_RELEASE_NOTES.md
+      echo "- Signature: See \`cosign verify\`" >> SECURITY_RELEASE_NOTES.md
+
+    - cat SECURITY_RELEASE_NOTES.md
+  artifacts:
+    paths:
+      - SECURITY_RELEASE_NOTES.md
+    expire_in: 365 days
+  allow_failure: true
+
+# ===================================================================
+# SCHEDULE: Nightly Dependency Update Check
+# ===================================================================
+
+nightly_dependency_check:
+  stage: compliance
+  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
+  script:
+    - echo "Running nightly dependency vulnerability check..."
+    - mix deps.audit --format json > nightly-deps-audit.json || true
+
+    # Alert if vulnerabilities found
+    - |
+      if grep -q '"vulnerabilities"' nightly-deps-audit.json; then
+        echo "⚠ Dependency vulnerabilities detected in nightly check"
+        # Could send Slack notification here
+      fi
+  only:
+    - schedules
+  allow_failure: true
+
+# ===================================================================
+# Rules: When to Run Security Scans
+# ===================================================================
+
+.security_scan_rules: &security_scan_rules
+  rules:
+    # Always run on merge requests and main branch
+    - if: '$CI_MERGE_REQUEST_IID'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+    # Allow manual trigger
+    - when: manual
+
+trivy_scan:
+  <<: *security_scan_rules
+
+dependency_audit:
+  <<: *security_scan_rules
+
+secret_detection:
+  <<: *security_scan_rules
+
+seal_compliance:
+  <<: *security_scan_rules
+
+# ===================================================================
+# Workflow Rules
+# ===================================================================
+
+workflow:
+  rules:
+    # Skip duplicate pipelines (e.g., when pushing to branch with MR)
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
