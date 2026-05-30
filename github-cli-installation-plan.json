@@ -1,0 +1,712 @@
+{
+  "gh_version": {
+    "latest": "2.93.0",
+    "release_date": "2026-05-27",
+    "stability": "stable",
+    "features": [
+      "Agent Skills Management (gh skill command)",
+      "Copilot Code Review (@copilot reviewer integration)",
+      "Issue Closure as Duplicates (gh issue close --duplicate-of)",
+      "Extended JSON Support (--json, --jq, --template flags)",
+      "Agent Secrets Management",
+      "Skill Discovery with Nested Directories",
+      "Re-published Skills Detection"
+    ],
+    "security_notes": "Version 2.93.0 addresses critical authorization header vulnerability in TUF repository mirrors. Immediate update recommended.",
+    "minimum_go_version": "1.22"
+  },
+  "installation": {
+    "recommended_method": "package_manager",
+    "methods": {
+      "debian_ubuntu": {
+        "method": "APT Package Manager",
+        "commands": [
+          "sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-key C99B11DEB97541F0",
+          "sudo apt-add-repository https://cli.github.com/packages",
+          "sudo apt update",
+          "sudo apt install gh"
+        ],
+        "compatibility": "Ubuntu 20.04+, Debian 10+",
+        "advantages": [
+          "Automatic updates via apt",
+          "Integrated with system package management",
+          "No manual binary downloads"
+        ]
+      },
+      "fedora_rhel_centos": {
+        "method": "DNF/YUM Package Manager",
+        "commands": [
+          "sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo",
+          "sudo dnf install gh"
+        ],
+        "compatibility": "RHEL 8+, CentOS 8+, Fedora 35+",
+        "advantages": [
+          "Native RPM support",
+          "Automatic updates via dnf",
+          "Enterprise Linux compatibility"
+        ]
+      },
+      "arch_linux": {
+        "method": "Pacman",
+        "commands": [
+          "sudo pacman -S gh"
+        ],
+        "compatibility": "Arch Linux, Manjaro",
+        "advantages": [
+          "Rolling release updates",
+          "Community maintained"
+        ]
+      },
+      "alpine_linux": {
+        "method": "APK Package Manager",
+        "commands": [
+          "echo '@community http://dl-cdn.alpinelinux.org/alpine/edge/community' | sudo tee -a /etc/apk/repositories",
+          "sudo apk update",
+          "sudo apk add github-cli@community"
+        ],
+        "compatibility": "Alpine 3.16+",
+        "advantages": [
+          "Minimal footprint",
+          "Container-optimized"
+        ]
+      },
+      "homebrew": {
+        "method": "Homebrew (macOS/Linux)",
+        "commands": [
+          "brew install gh"
+        ],
+        "compatibility": "macOS, Linux (with Homebrew)",
+        "advantages": [
+          "Universal package manager",
+          "Easy version switching",
+          "Active maintenance"
+        ]
+      },
+      "binary_download": {
+        "method": "Direct Binary Download",
+        "steps": [
+          "Download from https://github.com/cli/cli/releases/download/v2.93.0/gh_2.93.0_linux_amd64.tar.gz",
+          "tar xzf gh_2.93.0_linux_amd64.tar.gz",
+          "sudo install -o root -g root -m 0755 gh_2.93.0_linux/bin/gh /usr/local/bin/gh"
+        ],
+        "architectures": [
+          "386",
+          "amd64",
+          "arm64",
+          "armv6"
+        ],
+        "advantages": [
+          "Works on any Linux distribution",
+          "No package manager required",
+          "Pinned version control"
+        ]
+      },
+      "build_from_source": {
+        "method": "Build from Source",
+        "requirements": [
+          "Go 1.22 or later",
+          "Git"
+        ],
+        "steps": [
+          "git clone https://github.com/cli/cli.git gh-cli",
+          "cd gh-cli",
+          "make build",
+          "sudo install -o root -g root -m 0755 ./bin/gh /usr/local/bin/gh"
+        ],
+        "advantages": [
+          "Full control over build",
+          "Can apply custom patches",
+          "Development mode support"
+        ]
+      }
+    },
+    "post_install_verification": [
+      "gh --version",
+      "gh --help",
+      "which gh"
+    ]
+  },
+  "configuration": {
+    "config_directory": "~/.config/gh",
+    "config_files": {
+      "config_yml": {
+        "path": "~/.config/gh/config.yml",
+        "purpose": "Main GitHub CLI configuration",
+        "template": "# GitHub CLI configuration\n\n# git protocol for authentication\ngit_protocol: ssh\n\n# editor for creating issues, pull requests, etc.\neditor: vim\n\n# Enable pager for list operations\npager: less\n\n# Preferred aliases\naliases:\n  pr: 'pull-request'\n  iss: 'issue'\n  auth: 'auth status'\n  repos: 'repo list'\n\n# HTTP timeout in seconds\nhttpTimeout: 30\n\n# Aliases can reference commands\naliases:\n  co: 'pr checkout'\n  di: 'issue create'\n  rep: 'repo create'\n"
+      },
+      "hosts_yml": {
+        "path": "~/.config/gh/hosts.yml",
+        "purpose": "Multiple host/GitHub Enterprise Server configuration",
+        "template": "github.com:\n    user: YOUR_USERNAME\n    oauth_token: YOUR_TOKEN_HERE\n    git_protocol: ssh\n\n# For GitHub Enterprise Server\ngithub.enterprise.com:\n    user: YOUR_USERNAME\n    oauth_token: YOUR_ENTERPRISE_TOKEN\n    git_protocol: ssh\n    api_host: https://github.enterprise.com/api/v3\n"
+      }
+    },
+    "environment_variables": {
+      "GH_TOKEN": {
+        "description": "GitHub personal access token (for headless/CI environments)",
+        "example": "export GH_TOKEN=ghp_xxxxxxxxxxxx",
+        "security_note": "Never commit to version control. Use .env or CI secrets."
+      },
+      "GH_HOST": {
+        "description": "Specify GitHub Enterprise Server host",
+        "example": "export GH_HOST=github.enterprise.com"
+      },
+      "GH_EDITOR": {
+        "description": "Override default editor for creating issues/PRs",
+        "example": "export GH_EDITOR=nano"
+      },
+      "GH_PAGER": {
+        "description": "Pager command for list operations",
+        "example": "export GH_PAGER=less"
+      },
+      "GH_NO_UPDATE_NOTIFIER": {
+        "description": "Disable update check notifications",
+        "example": "export GH_NO_UPDATE_NOTIFIER=true"
+      },
+      "GH_DEBUG": {
+        "description": "Enable debug logging",
+        "example": "export GH_DEBUG=api:1"
+      }
+    }
+  },
+  "authentication": {
+    "methods": {
+      "web_browser_oauth": {
+        "name": "Web Browser (OAuth)",
+        "security_level": "high",
+        "steps": [
+          "Run: gh auth login",
+          "Select GitHub.com as host",
+          "Choose 'Login with a web browser'",
+          "Press Enter to open browser",
+          "Copy one-time code and paste in browser",
+          "Authorize GitHub CLI",
+          "Return to terminal to confirm"
+        ],
+        "advantages": [
+          "No token creation/management",
+          "Secure one-time code flow",
+          "Browser-based authorization",
+          "Automatic token storage"
+        ],
+        "best_for": "Interactive development, single workstation"
+      },
+      "personal_access_token": {
+        "name": "Personal Access Token (PAT)",
+        "security_level": "medium",
+        "token_types": {
+          "classic": {
+            "name": "Classic Token",
+            "scopes": [
+              "repo (full repository access)",
+              "workflow (GitHub Actions)",
+              "admin:public_key (SSH keys)",
+              "admin:repo_hook (repository hooks)",
+              "user (user profile)",
+              "read:org (organization data)"
+            ],
+            "expiration": "configurable",
+            "deprecation_note": "Deprecated in favor of fine-grained tokens"
+          },
+          "fine_grained": {
+            "name": "Fine-Grained Token (Recommended)",
+            "advantages": [
+              "Repository-specific access",
+              "Fine-tuned permissions",
+              "Shorter expiration options",
+              "Better security posture"
+            ],
+            "permissions_example": [
+              "Contents: read & write",
+              "Pull requests: read & write",
+              "Issues: read & write",
+              "Actions: read",
+              "Metadata: read"
+            ]
+          }
+        },
+        "setup_steps": [
+          "1. Create token at https://github.com/settings/tokens",
+          "2. Choose 'Fine-grained personal access token' (recommended)",
+          "3. Set repository access and permissions",
+          "4. Set expiration (30-90 days recommended)",
+          "5. Copy token immediately (cannot be retrieved later)",
+          "6. Run: gh auth login --with-token",
+          "7. Paste token when prompted"
+        ],
+        "environment_setup": [
+          "Create ~/.gh-token file with token",
+          "chmod 600 ~/.gh-token",
+          "export GH_TOKEN=$(cat ~/.gh-token)",
+          "Or: gh auth login --with-token < ~/.gh-token"
+        ],
+        "best_for": "CI/CD pipelines, headless servers, automation"
+      },
+      "ssh_key": {
+        "name": "SSH Key Authentication",
+        "security_level": "high",
+        "setup_steps": [
+          "1. Run: gh auth login",
+          "2. Select GitHub.com",
+          "3. Choose 'SSH' for git protocol",
+          "4. gh will detect existing SSH keys or generate new ones",
+          "5. If no key exists, gh offers to create ~/.ssh/id_ed25519",
+          "6. Select to upload public key to GitHub account",
+          "7. Confirm setup"
+        ],
+        "manual_ssh_setup": [
+          "1. Generate key: ssh-keygen -t ed25519 -C 'your_email@example.com'",
+          "2. Add to GitHub at https://github.com/settings/keys",
+          "3. Test connection: ssh -T git@github.com",
+          "4. Configure gh: gh auth login (select SSH option)"
+        ],
+        "key_types": {
+          "ed25519": {
+            "algorithm": "Ed25519",
+            "advantages": [
+              "Modern, secure algorithm",
+              "Smaller keys",
+              "Faster operations",
+              "Resistant to quantum attacks"
+            ],
+            "recommended": true
+          },
+          "rsa": {
+            "algorithm": "RSA-4096",
+            "advantages": [
+              "Widely compatible",
+              "Established standard"
+            ],
+            "note": "Consider Ed25519 for new keys"
+          }
+        },
+        "best_for": "Git operations, persistent authentication, key-based security"
+      }
+    },
+    "token_creation_guide": {
+      "github_web": "https://github.com/settings/tokens/new",
+      "steps": [
+        "1. Log in to GitHub.com",
+        "2. Navigate to Settings → Developer settings → Personal access tokens",
+        "3. Click 'Generate new token' → 'Generate new fine-grained token'",
+        "4. Token name: 'GitHub CLI - Workstation' or 'GitHub CLI - CI'",
+        "5. Expiration: 30-90 days (shorter = more secure)",
+        "6. Resource owner: Select user or organization",
+        "7. Repository access: All repositories (or specific ones)",
+        "8. Permissions:",
+        "   - Contents: read & write",
+        "   - Pull requests: read & write",
+        "   - Issues: read & write",
+        "   - Actions: read",
+        "   - Metadata: read",
+        "9. Click 'Generate token'",
+        "10. Copy token immediately (you cannot view it again)"
+      ],
+      "security_best_practices": [
+        "Store token in secure location (~/.gh-token with 600 permissions)",
+        "Never commit token to version control",
+        "Use environment variables in CI/CD (GitHub Secrets)",
+        "Rotate tokens every 30-90 days",
+        "Delete unused tokens immediately",
+        "Use fine-grained tokens with minimal scopes",
+        "Monitor token usage in GitHub settings",
+        "Create separate tokens for different environments"
+      ]
+    },
+    "oauth_flow_details": {
+      "flow_type": "Device Authorization Grant",
+      "steps": [
+        "1. gh auth login initiates flow",
+        "2. One-time code displayed in terminal",
+        "3. User visits github.com/login/device",
+        "4. User enters one-time code",
+        "5. User authorizes GitHub CLI application",
+        "6. GitHub issues OAuth token to gh",
+        "7. Token securely stored in ~/.config/gh/hosts.yml"
+      ],
+      "advantages": [
+        "No credential input in terminal (keylogger safe)",
+        "Auditable through GitHub's OAuth app list",
+        "Can be revoked at any time",
+        "No token visible in shell history"
+      ]
+    },
+    "github_enterprise_server": {
+      "setup": [
+        "1. Run: gh auth login",
+        "2. Select 'GitHub Enterprise Server' when prompted",
+        "3. Enter hostname (e.g., github.enterprise.com)",
+        "4. Choose authentication method (web browser or token)",
+        "5. Complete authorization flow"
+      ],
+      "configuration": "Created in ~/.config/gh/hosts.yml with api_host setting"
+    }
+  },
+  "verification": {
+    "installation_steps": [
+      {
+        "command": "gh --version",
+        "expected_output": "gh version 2.93.0 (2026-05-27)",
+        "purpose": "Verify installation and version"
+      },
+      {
+        "command": "which gh",
+        "expected_output": "/usr/local/bin/gh (or similar path)",
+        "purpose": "Verify binary location"
+      },
+      {
+        "command": "gh --help",
+        "expected_output": "Usage: gh [command] [flags]",
+        "purpose": "Verify help system"
+      },
+      {
+        "command": "gh completion bash",
+        "expected_output": "Shell completion script",
+        "purpose": "Verify completion support"
+      }
+    ],
+    "authentication_verification": [
+      {
+        "command": "gh auth status",
+        "expected_output": "Logged in to github.com as USERNAME (PROTOCOL METHOD)",
+        "purpose": "Verify authentication and show details"
+      },
+      {
+        "command": "gh auth list",
+        "expected_output": "Shows all configured hosts/tokens",
+        "purpose": "List all authenticated hosts"
+      },
+      {
+        "command": "gh api user --jq '.login'",
+        "expected_output": "YOUR_GITHUB_USERNAME",
+        "purpose": "Verify API access with authenticated user"
+      }
+    ],
+    "functionality_verification": [
+      {
+        "command": "gh repo list --limit 1",
+        "expected_output": "Lists your repositories",
+        "purpose": "Verify repository access"
+      },
+      {
+        "command": "gh issue list --limit 1",
+        "expected_output": "Lists issues from a repository",
+        "purpose": "Verify issue access"
+      },
+      {
+        "command": "gh pr list --limit 1",
+        "expected_output": "Lists pull requests",
+        "purpose": "Verify pull request access"
+      }
+    ],
+    "configuration_verification": [
+      {
+        "command": "gh config list",
+        "expected_output": "Shows all gh configuration",
+        "purpose": "Verify configuration settings"
+      },
+      {
+        "command": "cat ~/.config/gh/config.yml",
+        "expected_output": "Configuration file contents",
+        "purpose": "View configuration file"
+      }
+    ]
+  },
+  "quick_reference": {
+    "common_commands": {
+      "authentication": {
+        "gh auth login": "Interactively authenticate",
+        "gh auth logout": "Logout from GitHub",
+        "gh auth status": "Show authentication status",
+        "gh auth list": "List configured hosts",
+        "gh auth switch": "Switch between authenticated accounts",
+        "gh auth refresh": "Refresh authentication tokens"
+      },
+      "repository": {
+        "gh repo clone OWNER/REPO": "Clone repository",
+        "gh repo list": "List your repositories",
+        "gh repo view": "View repository details",
+        "gh repo create": "Create new repository",
+        "gh repo fork OWNER/REPO": "Fork repository",
+        "gh repo delete OWNER/REPO": "Delete repository",
+        "gh repo set-default OWNER/REPO": "Set default repository context"
+      },
+      "pull_requests": {
+        "gh pr create": "Create pull request",
+        "gh pr list": "List pull requests",
+        "gh pr view PR_NUMBER": "View PR details",
+        "gh pr checkout PR_NUMBER": "Checkout PR branch locally",
+        "gh pr merge PR_NUMBER": "Merge pull request",
+        "gh pr close PR_NUMBER": "Close pull request",
+        "gh pr review PR_NUMBER": "Add review to PR",
+        "gh pr comment PR_NUMBER": "Comment on PR"
+      },
+      "issues": {
+        "gh issue create": "Create issue",
+        "gh issue list": "List issues",
+        "gh issue view ISSUE_NUMBER": "View issue details",
+        "gh issue comment ISSUE_NUMBER": "Comment on issue",
+        "gh issue close ISSUE_NUMBER": "Close issue",
+        "gh issue close --duplicate-of ISSUE_NUMBER": "Close as duplicate"
+      },
+      "actions": {
+        "gh run list": "List workflow runs",
+        "gh run view RUN_ID": "View run details",
+        "gh run watch RUN_ID": "Watch run progress",
+        "gh run download RUN_ID": "Download run artifacts",
+        "gh workflow list": "List workflows"
+      },
+      "releases": {
+        "gh release create TAG": "Create release",
+        "gh release list": "List releases",
+        "gh release view TAG": "View release details",
+        "gh release upload TAG FILE": "Upload release asset",
+        "gh release delete TAG": "Delete release"
+      },
+      "miscellaneous": {
+        "gh api PATH": "Make direct API requests",
+        "gh search repos QUERY": "Search repositories",
+        "gh search issues QUERY": "Search issues",
+        "gh config get KEY": "Get config value",
+        "gh config set KEY VALUE": "Set config value"
+      }
+    },
+    "usage_patterns": {
+      "daily_workflow": [
+        "gh auth status                    # Check auth status",
+        "gh repo set-default OWNER/REPO    # Set working repo",
+        "gh issue list                     # View issues",
+        "gh pr list                        # View pull requests",
+        "gh pr create -d                   # Create draft PR",
+        "gh pr review --approve            # Approve PR"
+      ],
+      "ci_cd_automation": [
+        "export GH_TOKEN=${GITHUB_TOKEN}   # Use CI secret",
+        "gh repo list --limit 50           # List repos",
+        "gh api repos/OWNER/REPO           # Get repo details",
+        "gh run list --status failure      # Find failed runs",
+        "gh issue create --title 'Bug'     # Auto-create issues"
+      ],
+      "pull_request_workflow": [
+        "gh pr create --title 'Fix: X'     # Create PR",
+        "gh pr view --web                  # Open PR in browser",
+        "gh pr review --request-changes    # Request changes",
+        "gh pr checkout PR_NUMBER          # Checkout PR branch",
+        "gh pr merge -s                    # Squash merge"
+      ],
+      "issue_management": [
+        "gh issue create --label 'bug'     # Create labeled issue",
+        "gh issue list --label 'help'      # Filter by label",
+        "gh issue comment 42 -b 'Done!'    # Comment on issue",
+        "gh issue close 42                 # Close issue"
+      ],
+      "api_scripting": [
+        "gh api repos/OWNER/REPO/issues    # Get issues JSON",
+        "gh api -H 'Accept: application/vnd.github+json' PATH",
+        "gh api --method POST path -f key=value",
+        "gh api --paginate path            # Paginate results"
+      ]
+    },
+    "advanced_features": {
+      "aliases": [
+        "# Add to ~/.config/gh/config.yml under aliases:",
+        "aliases:",
+        "  pr: 'pull-request'",
+        "  iss: 'issue'",
+        "  co: 'pr checkout'",
+        "  ci: 'run view --log'",
+        "# Usage: gh pr (same as gh pull-request)"
+      ],
+      "json_query": [
+        "gh pr list --json title,author,state",
+        "gh api repos/OWNER/REPO --jq '.stargazers_count'",
+        "gh issue list --json 'number,title,labels' --jq '.[] | .number'",
+        "gh run list --json 'name,status,conclusion' --jq 'group_by(.status)'"
+      ],
+      "templates": [
+        "gh pr create --template 'my-template.md'",
+        "gh issue create --template 'bug-report.md'",
+        "gh pr view --template 'my-custom-view.json'"
+      ],
+      "extensions": [
+        "gh extension list                 # List installed extensions",
+        "gh extension install OWNER/REPO   # Install extension",
+        "gh extension search QUERY          # Find extensions"
+      ]
+    },
+    "troubleshooting": {
+      "common_issues": {
+        "auth_failed": {
+          "symptom": "authentication error",
+          "solution": [
+            "1. Run: gh auth logout",
+            "2. Run: gh auth login",
+            "3. Follow browser-based OAuth flow",
+            "4. Verify: gh auth status"
+          ]
+        },
+        "token_expired": {
+          "symptom": "401 unauthorized error",
+          "solution": [
+            "1. Create new token at github.com/settings/tokens",
+            "2. Run: gh auth logout",
+            "3. Run: gh auth login --with-token < token.txt",
+            "4. Delete old token from GitHub settings"
+          ]
+        },
+        "network_timeout": {
+          "symptom": "connection timeout",
+          "solution": [
+            "1. Check internet connection",
+            "2. Increase timeout: GH_TIMEOUT=60 gh ...",
+            "3. Run with debug: GH_DEBUG=api gh ...",
+            "4. Check GitHub status: https://www.githubstatus.com"
+          ]
+        },
+        "ssh_key_issues": {
+          "symptom": "Permission denied (publickey)",
+          "solution": [
+            "1. Verify SSH key: ssh -T git@github.com",
+            "2. Check key in GitHub settings",
+            "3. Regenerate: gh auth login (select SSH)",
+            "4. Test: ssh -vvv git@github.com"
+          ]
+        }
+      },
+      "debugging_commands": [
+        "GH_DEBUG=api:1 gh COMMAND         # Enable debug logging",
+        "gh auth status --show-token       # Show token (CAREFUL!)",
+        "gh api user                       # Test API access",
+        "gh --version                      # Check version",
+        "gh config list                    # Show configuration"
+      ]
+    }
+  },
+  "environment_setup": {
+    "shell_integration": {
+      "bash": {
+        "completion": "eval \"$(gh completion -s bash)\" >> ~/.bashrc",
+        "environment": [
+          "export GH_TOKEN=YOUR_TOKEN",
+          "export GH_EDITOR=vim",
+          "export GH_PAGER=less"
+        ]
+      },
+      "zsh": {
+        "completion": "eval \"$(gh completion -s zsh)\" >> ~/.zshrc",
+        "environment": [
+          "export GH_TOKEN=YOUR_TOKEN",
+          "export GH_EDITOR=vim"
+        ]
+      },
+      "fish": {
+        "completion": "gh completion -s fish | source",
+        "environment": [
+          "set -x GH_TOKEN YOUR_TOKEN",
+          "set -x GH_EDITOR vim"
+        ]
+      }
+    },
+    "ci_cd_environment": {
+      "github_actions": {
+        "setup": [
+          "# Uses default GITHUB_TOKEN automatically",
+          "- name: List repositories",
+          "  env:",
+          "    GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+          "  run: gh repo list"
+        ],
+        "custom_token": [
+          "# For private repositories or cross-repo access:",
+          "- name: Use custom token",
+          "  env:",
+          "    GH_TOKEN: ${{ secrets.CUSTOM_PAT }}",
+          "  run: gh repo list --limit 10"
+        ]
+      },
+      "gitlab_ci": {
+        "setup": [
+          "# In .gitlab-ci.yml:",
+          "before_script:",
+          "  - export GH_TOKEN=${GITHUB_TOKEN}",
+          "script:",
+          "  - gh repo list"
+        ]
+      },
+      "jenkins": {
+        "setup": [
+          "// In Jenkinsfile:",
+          "withEnv(['GH_TOKEN=${GITHUB_TOKEN}']) {",
+          "  sh 'gh repo list'",
+          "}"
+        ]
+      }
+    }
+  },
+  "security_considerations": {
+    "token_security": [
+      "Store tokens in ~/.gh-token with 600 permissions (chmod 600 ~/.gh-token)",
+      "Never commit tokens to version control",
+      "Rotate tokens every 30-90 days",
+      "Use fine-grained tokens with minimal required scopes",
+      "Create separate tokens for different environments/bots",
+      "Monitor token usage in GitHub settings → Developer settings",
+      "Delete tokens immediately when no longer needed",
+      "Use environment variables in CI/CD (GitHub Secrets, GitLab CI variables, etc.)",
+      "Never pass tokens as command-line arguments (check shell history)"
+    ],
+    "ssh_key_security": [
+      "Use Ed25519 keys (more secure than RSA)",
+      "Store private keys in ~/.ssh/ with 600 permissions",
+      "Add passphrase to SSH keys for additional protection",
+      "Use ssh-agent to manage passphrases: ssh-add ~/.ssh/id_ed25519",
+      "Rotate SSH keys annually or if compromised",
+      "Disable SSH keys that are no longer in use",
+      "Monitor SSH key usage in GitHub settings"
+    ],
+    "oauth_best_practices": [
+      "Use web browser flow for interactive authentication (no credentials entered in terminal)",
+      "Review authorized GitHub CLI apps in Settings → Integrations → Authorized OAuth Apps",
+      "Revoke GitHub CLI access if switching machines or accounts",
+      "Use one-time codes (they expire after 10 minutes)",
+      "Monitor login activity in GitHub settings"
+    ]
+  },
+  "implementation_timeline": {
+    "phase_1_installation": {
+      "duration": "5 minutes",
+      "steps": [
+        "Choose installation method (recommended: package manager)",
+        "Run installation command for your distribution",
+        "Verify installation: gh --version"
+      ]
+    },
+    "phase_2_authentication": {
+      "duration": "5 minutes",
+      "steps": [
+        "Choose authentication method (recommended: web browser OAuth)",
+        "Run: gh auth login",
+        "Complete authentication flow",
+        "Verify: gh auth status"
+      ]
+    },
+    "phase_3_configuration": {
+      "duration": "5 minutes",
+      "steps": [
+        "Review configuration template",
+        "Create ~/.config/gh/config.yml with preferences",
+        "Set shell completion: eval \"$(gh completion -s SHELL)\"",
+        "Test configuration: gh config list"
+      ]
+    },
+    "phase_4_verification": {
+      "duration": "5 minutes",
+      "steps": [
+        "Run all verification commands",
+        "Test basic functionality (list repos, issues, PRs)",
+        "Verify API access: gh api user",
+        "Document configuration in .env or setup guide"
+      ]
+    },
+    "total_setup_time": "~20 minutes"
+  }
+}

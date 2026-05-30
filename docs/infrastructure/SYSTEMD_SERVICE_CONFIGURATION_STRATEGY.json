@@ -1,0 +1,807 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "date": "2026-05-30",
+    "platform": "Prismatic Platform",
+    "scope": "PostgreSQL, TimescaleDB-as-PG, Meilisearch, Redis (4 systemd services + coordination)",
+    "target_systems": [
+      "Ubuntu 20.04+",
+      "CentOS 8+",
+      "Debian 11+",
+      "RHEL 8+"
+    ]
+  },
+
+  "service_templates": {
+    "postgresql.service": {
+      "unit_section": {
+        "Description": "PostgreSQL Database Server",
+        "Documentation": "https://www.postgresql.org/docs/current/",
+        "After": "network-online.target syslog.target",
+        "Wants": "network-online.target",
+        "PartOf": "prismatic-foundation.target"
+      },
+      "service_section": {
+        "Type": "notify",
+        "User": "postgres",
+        "Group": "postgres",
+        "WorkingDirectory": "/var/lib/pgsql",
+        "Environment": [
+          "PGDATA=/var/lib/pgsql/16/data",
+          "LANG=en_US.UTF-8",
+          "CHARSET=UTF-8"
+        ],
+        "ExecStartPre": [
+          "/bin/bash -c 'test -d $PGDATA || /usr/local/pgsql/bin/initdb -D $PGDATA'"
+        ],
+        "ExecStart": "/usr/local/pgsql/bin/postgres -D $PGDATA -p 5432 -c shared_preload_libraries=timescaledb",
+        "ExecStop": "/usr/local/pgsql/bin/pg_ctl -D $PGDATA -m fast stop",
+        "ExecReload": "/bin/kill -HUP $MAINPID",
+        "Restart": "on-failure",
+        "RestartSec": "5s",
+        "StartLimitIntervalSec": "60s",
+        "StartLimitBurst": "3",
+        "TimeoutStartSec": "300s",
+        "TimeoutStopSec": "300s",
+        "KillMode": "process",
+        "KillSignal": "SIGTERM",
+        "StandardOutput": "journal",
+        "StandardError": "journal",
+        "SyslogIdentifier": "postgres"
+      },
+      "resource_limits": {
+        "MemoryLimit": "4G",
+        "CPUQuota": "400%",
+        "LimitNOFILE": "65535",
+        "LimitNPROC": "32768"
+      },
+      "security_hardening": {
+        "ProtectSystem": "strict",
+        "ProtectHome": "yes",
+        "PrivateTmp": "yes",
+        "PrivateDevices": "yes",
+        "NoNewPrivileges": "yes",
+        "ProtectKernelTunables": "yes",
+        "ProtectKernelModules": "yes",
+        "ProtectKernelLogs": "yes",
+        "ProtectControlGroups": "yes",
+        "RestrictRealtime": "yes",
+        "RestrictSUIDSGID": "yes",
+        "LockPersonality": "yes",
+        "RestrictNamespaces": "yes",
+        "RestrictAddressFamilies": "AF_UNIX AF_INET AF_INET6 AF_NETLINK",
+        "ReadWritePaths": "/var/lib/pgsql /var/run/postgresql /var/log/postgresql",
+        "PrivateUsers": "no"
+      },
+      "install_section": {
+        "WantedBy": "multi-user.target prismatic-foundation.target"
+      }
+    },
+
+    "meilisearch.service": {
+      "unit_section": {
+        "Description": "Meilisearch Search Engine",
+        "Documentation": "https://www.meilisearch.com/docs",
+        "After": "network-online.target syslog.target",
+        "Wants": "network-online.target",
+        "PartOf": "prismatic-foundation.target"
+      },
+      "service_section": {
+        "Type": "simple",
+        "User": "meilisearch",
+        "Group": "meilisearch",
+        "WorkingDirectory": "/var/lib/meilisearch",
+        "Environment": [
+          "MEILI_DATA_PATH=/var/lib/meilisearch",
+          "MEILI_LISTEN_ADDR=127.0.0.1:7700",
+          "MEILI_ENV=production",
+          "RUST_LOG=info"
+        ],
+        "EnvironmentFile": "/etc/meilisearch/.env",
+        "ExecStartPre": [
+          "/bin/bash -c 'test -d /var/lib/meilisearch || mkdir -p /var/lib/meilisearch && chown meilisearch:meilisearch /var/lib/meilisearch'"
+        ],
+        "ExecStart": "/usr/local/bin/meilisearch --db-path=$MEILI_DATA_PATH --listen-addr=$MEILI_LISTEN_ADDR",
+        "ExecStop": "/bin/kill -SIGTERM $MAINPID",
+        "Restart": "on-failure",
+        "RestartSec": "5s",
+        "StartLimitIntervalSec": "60s",
+        "StartLimitBurst": "3",
+        "TimeoutStartSec": "30s",
+        "TimeoutStopSec": "30s",
+        "KillMode": "process",
+        "KillSignal": "SIGTERM",
+        "StandardOutput": "journal",
+        "StandardError": "journal",
+        "SyslogIdentifier": "meilisearch"
+      },
+      "resource_limits": {
+        "MemoryLimit": "2G",
+        "CPUQuota": "200%",
+        "LimitNOFILE": "65535",
+        "LimitNPROC": "8192"
+      },
+      "security_hardening": {
+        "ProtectSystem": "strict",
+        "ProtectHome": "yes",
+        "PrivateTmp": "yes",
+        "PrivateDevices": "yes",
+        "NoNewPrivileges": "yes",
+        "ProtectKernelTunables": "yes",
+        "ProtectKernelModules": "yes",
+        "ProtectKernelLogs": "yes",
+        "ProtectControlGroups": "yes",
+        "RestrictRealtime": "yes",
+        "RestrictSUIDSGID": "yes",
+        "LockPersonality": "yes",
+        "RestrictNamespaces": "yes",
+        "RestrictAddressFamilies": "AF_UNIX AF_INET AF_INET6",
+        "ReadWritePaths": "/var/lib/meilisearch /var/run/meilisearch /var/log/meilisearch",
+        "PrivateUsers": "no"
+      },
+      "install_section": {
+        "WantedBy": "multi-user.target prismatic-foundation.target"
+      }
+    },
+
+    "redis.service": {
+      "unit_section": {
+        "Description": "Redis In-Memory Data Store",
+        "Documentation": "https://redis.io/documentation",
+        "After": "network-online.target syslog.target",
+        "Wants": "network-online.target",
+        "PartOf": "prismatic-foundation.target"
+      },
+      "service_section": {
+        "Type": "simple",
+        "User": "redis",
+        "Group": "redis",
+        "WorkingDirectory": "/var/lib/redis",
+        "Environment": [
+          "LANG=en_US.UTF-8",
+          "CHARSET=UTF-8"
+        ],
+        "EnvironmentFile": "/etc/redis/.env",
+        "ExecStartPre": [
+          "/bin/bash -c 'test -d /var/lib/redis || mkdir -p /var/lib/redis && chown redis:redis /var/lib/redis'"
+        ],
+        "ExecStart": "/usr/local/bin/redis-server /etc/redis/redis.conf --port 6379 --bind 127.0.0.1",
+        "ExecStop": "/bin/kill -SIGTERM $MAINPID",
+        "ExecReload": "/bin/kill -HUP $MAINPID",
+        "Restart": "on-failure",
+        "RestartSec": "5s",
+        "StartLimitIntervalSec": "60s",
+        "StartLimitBurst": "3",
+        "TimeoutStartSec": "30s",
+        "TimeoutStopSec": "30s",
+        "KillMode": "process",
+        "KillSignal": "SIGTERM",
+        "StandardOutput": "journal",
+        "StandardError": "journal",
+        "SyslogIdentifier": "redis"
+      },
+      "resource_limits": {
+        "MemoryLimit": "2G",
+        "CPUQuota": "200%",
+        "LimitNOFILE": "65535",
+        "LimitNPROC": "8192"
+      },
+      "security_hardening": {
+        "ProtectSystem": "strict",
+        "ProtectHome": "yes",
+        "PrivateTmp": "yes",
+        "PrivateDevices": "yes",
+        "NoNewPrivileges": "yes",
+        "ProtectKernelTunables": "yes",
+        "ProtectKernelModules": "yes",
+        "ProtectKernelLogs": "yes",
+        "ProtectControlGroups": "yes",
+        "RestrictRealtime": "yes",
+        "RestrictSUIDSGID": "yes",
+        "LockPersonality": "yes",
+        "RestrictNamespaces": "yes",
+        "RestrictAddressFamilies": "AF_UNIX AF_INET AF_INET6",
+        "ReadWritePaths": "/var/lib/redis /var/run/redis /var/log/redis",
+        "PrivateUsers": "no"
+      },
+      "install_section": {
+        "WantedBy": "multi-user.target prismatic-foundation.target"
+      }
+    }
+  },
+
+  "service_dependencies": {
+    "dependency_matrix": {
+      "postgresql.service": {
+        "requires": [],
+        "after": ["network-online.target", "syslog.target"],
+        "wants": ["network-online.target"],
+        "conflicts": [],
+        "priority": 1,
+        "description": "Foundation layer - no dependencies on other application services"
+      },
+      "redis.service": {
+        "requires": [],
+        "after": ["network-online.target", "syslog.target", "postgresql.service"],
+        "wants": ["network-online.target"],
+        "conflicts": [],
+        "priority": 2,
+        "description": "Cache layer - optional ordering after PostgreSQL"
+      },
+      "meilisearch.service": {
+        "requires": [],
+        "after": ["network-online.target", "syslog.target"],
+        "wants": ["network-online.target"],
+        "conflicts": [],
+        "priority": 2,
+        "description": "Search layer - independent of other datastores"
+      },
+      "prismatic.service": {
+        "requires": ["postgresql.service", "redis.service"],
+        "after": ["postgresql.service", "redis.service", "meilisearch.service", "network-online.target"],
+        "wants": ["meilisearch.service"],
+        "conflicts": [],
+        "priority": 10,
+        "description": "Application layer - requires database and cache"
+      }
+    },
+
+    "targets": {
+      "prismatic-foundation.target": {
+        "description": "Foundation services target (PostgreSQL, Redis, Meilisearch)",
+        "wants": ["postgresql.service", "redis.service", "meilisearch.service"],
+        "after": ["network-online.target"],
+        "priority": 5
+      },
+      "prismatic-core.target": {
+        "description": "Core services target (Foundation + Prismatic app)",
+        "wants": ["prismatic-foundation.target", "prismatic.service"],
+        "after": ["prismatic-foundation.target"],
+        "priority": 20
+      }
+    },
+
+    "orchestration_rules": {
+      "boot_sequence": [
+        "Stage 1: network-online.target (prerequisite)",
+        "Stage 2: postgresql.service (5 minute timeout for data recovery)",
+        "Stage 3: redis.service + meilisearch.service (parallel, 30s each)",
+        "Stage 4: prismatic.service (30s timeout, waits for all Stage 2-3)"
+      ],
+      "restart_policies": {
+        "postgresql.service": "on-failure with manual intervention",
+        "redis.service": "on-failure (transient, recoverable)",
+        "meilisearch.service": "on-failure (transient, can rebuild index)",
+        "prismatic.service": "on-failure (waits for dependencies)"
+      },
+      "failure_handling": {
+        "postgresql_failure": "Critical - all dependent services fail. Requires manual restart after fixing DB.",
+        "redis_failure": "Degraded - app runs but loses session/cache. Auto-restarts after 5s.",
+        "meilisearch_failure": "Degraded - app runs but search unavailable. Auto-restarts after 5s.",
+        "prismatic_failure": "Restarts independently if DB/Redis/Search available"
+      }
+    }
+  },
+
+  "startup_sequence": {
+    "phase_1_prerequisites": {
+      "description": "System boot, network connectivity",
+      "target": "network-online.target",
+      "actions": [
+        "Wait for network interfaces to be up",
+        "systemd resolves DNS",
+        "Filesystem mounts complete"
+      ],
+      "timeout": "30s",
+      "critical": true
+    },
+
+    "phase_2_foundation": {
+      "description": "Core data services (can run in parallel or sequence)",
+      "services": [
+        {
+          "name": "postgresql.service",
+          "order": 1,
+          "timeout": "300s",
+          "startup_tasks": [
+            "Check/initialize PGDATA",
+            "Start PostgreSQL server",
+            "Wait for port 5432 to accept connections",
+            "Run integrity checks (pg_ctl verify)"
+          ],
+          "failure_action": "Halt - no database means no app",
+          "recovery": "Manual intervention required"
+        },
+        {
+          "name": "redis.service",
+          "order": 2,
+          "parallel_with": "meilisearch.service",
+          "timeout": "30s",
+          "startup_tasks": [
+            "Ensure /var/lib/redis exists",
+            "Start Redis server on 127.0.0.1:6379",
+            "Wait for port 6379 to accept connections",
+            "Validate authentication"
+          ],
+          "failure_action": "Warn, continue (app degrades gracefully)",
+          "recovery": "Auto-restart after 5s"
+        },
+        {
+          "name": "meilisearch.service",
+          "order": 2,
+          "parallel_with": "redis.service",
+          "timeout": "30s",
+          "startup_tasks": [
+            "Ensure /var/lib/meilisearch exists",
+            "Start Meilisearch on 127.0.0.1:7700",
+            "Wait for port 7700 to accept connections",
+            "Validate master key"
+          ],
+          "failure_action": "Warn, continue (app degrades gracefully)",
+          "recovery": "Auto-restart after 5s"
+        }
+      ]
+    },
+
+    "phase_3_application": {
+      "description": "Prismatic platform service",
+      "service": "prismatic.service",
+      "depends_on": ["postgresql.service"],
+      "wants": ["redis.service", "meilisearch.service"],
+      "timeout": "30s",
+      "startup_tasks": [
+        "Wait for PostgreSQL to be ready",
+        "Run database migrations (ExecStartPre)",
+        "Start Erlang/OTP BEAM VM",
+        "Initialize 92+ umbrella applications",
+        "Wait for health endpoint response"
+      ],
+      "failure_action": "Restart if transient (5s delay, max 3 in 60s)",
+      "recovery": "Auto-restart with exponential backoff"
+    },
+
+    "phase_4_optional": {
+      "description": "Background services and timers",
+      "services": [
+        "prismatic-health-check.timer",
+        "prismatic-crawler.timer",
+        "Additional monitoring/observability"
+      ],
+      "depends_on": ["prismatic.service"],
+      "timeout": "10s per timer"
+    }
+  },
+
+  "health_checks": {
+    "postgresql_health": {
+      "check_command": "sudo -u postgres /usr/local/pgsql/bin/psql -d prismatic_dev -c 'SELECT 1' > /dev/null 2>&1",
+      "interval_seconds": 30,
+      "timeout_seconds": 5,
+      "restart_threshold": 3,
+      "metrics": [
+        "Connection pool status",
+        "WAL archiving status",
+        "Replication lag (if streaming)",
+        "Disk usage in PGDATA"
+      ]
+    },
+
+    "redis_health": {
+      "check_command": "/usr/local/bin/redis-cli -h 127.0.0.1 -p 6379 ping",
+      "expected_response": "PONG",
+      "interval_seconds": 30,
+      "timeout_seconds": 5,
+      "restart_threshold": 3,
+      "metrics": [
+        "Connected clients",
+        "Used memory",
+        "Eviction statistics",
+        "Replication status"
+      ]
+    },
+
+    "meilisearch_health": {
+      "check_command": "curl -f http://127.0.0.1:7700/health",
+      "expected_response": "200 OK with {\"status\":\"available\"}",
+      "interval_seconds": 30,
+      "timeout_seconds": 5,
+      "restart_threshold": 3,
+      "metrics": [
+        "Index count",
+        "Documents indexed",
+        "Queue depth",
+        "Disk usage"
+      ]
+    },
+
+    "prismatic_health": {
+      "check_command": "curl -f http://localhost:4000/api/v1/health",
+      "expected_response": "200 OK with database + cache status",
+      "interval_seconds": 30,
+      "timeout_seconds": 5,
+      "restart_threshold": 3,
+      "metrics": [
+        "Database connectivity",
+        "Cache status",
+        "Search engine status",
+        "Memory usage",
+        "Active connections"
+      ]
+    }
+  },
+
+  "logging_configuration": {
+    "journal_integration": {
+      "StandardOutput": "journal",
+      "StandardError": "journal",
+      "SyslogIdentifier": "service_name",
+      "log_level": "info",
+      "journal_storage": "/var/log/journal or /run/log/journal"
+    },
+
+    "log_commands": {
+      "view_postgresql_logs": "journalctl -u postgresql.service -n 100 -f",
+      "view_redis_logs": "journalctl -u redis.service -n 100 -f",
+      "view_meilisearch_logs": "journalctl -u meilisearch.service -n 100 -f",
+      "view_prismatic_logs": "journalctl -u prismatic.service -n 100 -f",
+      "view_all_foundation_logs": "journalctl -u 'prismatic-foundation.target' -n 200 -f",
+      "view_errors_only": "journalctl PRIORITY=err -u postgresql.service --no-pager",
+      "view_since_last_boot": "journalctl -b -u postgresql.service"
+    },
+
+    "journal_retention": {
+      "policy": "SystemMaxUse=500M or RuntimeMaxUse=100M (for tmpfs)",
+      "vacuum_command": "sudo journalctl --vacuum=30d",
+      "persistence": "Enable persistent logging in /etc/systemd/journald.conf (Storage=persistent)"
+    },
+
+    "log_aggregation": {
+      "filebeat_example": {
+        "path": "/etc/filebeat/filebeat.yml",
+        "inputs": [
+          "type: journald",
+          "query: _SYSTEMD_UNIT=postgresql.service OR redis.service OR meilisearch.service OR prismatic.service"
+        ]
+      },
+      "rsyslog_example": {
+        "path": "/etc/rsyslog.d/prismatic.conf",
+        "rules": [
+          "# Capture journal entries for Prismatic stack",
+          ":programname, isequal, \"postgres\" /var/log/prismatic/postgresql.log",
+          ":programname, isequal, \"redis\" /var/log/prismatic/redis.log",
+          ":programname, isequal, \"meilisearch\" /var/log/prismatic/meilisearch.log",
+          ":programname, isequal, \"prismatic\" /var/log/prismatic/prismatic.log"
+        ]
+      }
+    }
+  },
+
+  "restart_policies": {
+    "postgresql_restart": {
+      "policy": "on-failure",
+      "restart_sec": "5s",
+      "start_limit_interval": "60s",
+      "start_limit_burst": "3",
+      "rationale": "Database is critical; after 3 failures in 60s, require manual intervention",
+      "recovery_steps": [
+        "Check PGDATA disk space",
+        "Verify pg_controldata for corruption",
+        "Check PostgreSQL logs in journalctl",
+        "Run pg_upgrade if version mismatch",
+        "Run VACUUM ANALYZE if bloat detected",
+        "Manually restart: sudo systemctl start postgresql.service"
+      ]
+    },
+
+    "redis_restart": {
+      "policy": "on-failure",
+      "restart_sec": "5s",
+      "start_limit_interval": "60s",
+      "start_limit_burst": "3",
+      "rationale": "Cache is recoverable; auto-restart transient failures",
+      "recovery_steps": [
+        "Check /var/lib/redis disk space",
+        "Verify redis.conf syntax: redis-cli CONFIG GET '*'",
+        "Check memory limit vs used memory",
+        "Flush stale keys if needed: redis-cli FLUSHDB",
+        "Check for corrupted RDB: redis-server --test-memory",
+        "Manually restart: sudo systemctl start redis.service"
+      ]
+    },
+
+    "meilisearch_restart": {
+      "policy": "on-failure",
+      "restart_sec": "5s",
+      "start_limit_interval": "60s",
+      "start_limit_burst": "3",
+      "rationale": "Search engine is recoverable; index can be rebuilt",
+      "recovery_steps": [
+        "Check /var/lib/meilisearch disk space",
+        "Verify meilisearch binary exists and is executable",
+        "Check master key in /etc/meilisearch/.env",
+        "Delete corrupted index if needed: rm -rf /var/lib/meilisearch/db.ms",
+        "Rebuild index from application: Prismatic.Search.reindex_all()",
+        "Manually restart: sudo systemctl start meilisearch.service"
+      ]
+    },
+
+    "prismatic_restart": {
+      "policy": "on-failure",
+      "restart_sec": "5s",
+      "start_limit_interval": "60s",
+      "start_limit_burst": "3",
+      "rationale": "Application restarts independently; restart limited to prevent loops",
+      "recovery_steps": [
+        "Check health endpoint: curl http://localhost:4000/api/v1/health",
+        "Verify database and cache connectivity",
+        "Check application logs: journalctl -u prismatic.service -n 100",
+        "Increase TimeoutStartSec if migrations are slow",
+        "Check memory usage: systemctl show -p MemoryLimit prismatic.service",
+        "Manually restart: sudo systemctl restart prismatic.service"
+      ]
+    }
+  },
+
+  "resource_limits": {
+    "postgresql": {
+      "memory_limit": "4G",
+      "memory_rationale": "Baseline 500MB + 3.5GB working set for caches (shared_buffers, work_mem)",
+      "cpu_quota": "400%",
+      "cpu_rationale": "4 cores for parallel query execution",
+      "file_descriptors": "65535",
+      "processes": "32768",
+      "notes": "Adjust shared_buffers in postgresql.conf to 25% of MemoryLimit (1GB)"
+    },
+
+    "redis": {
+      "memory_limit": "2G",
+      "memory_rationale": "Baseline 100MB + 1.9GB for cache data",
+      "cpu_quota": "200%",
+      "cpu_rationale": "2 cores (Redis is single-threaded but benefits from async I/O)",
+      "file_descriptors": "65535",
+      "processes": "8192",
+      "notes": "Set maxmemory 2G in redis.conf, policy: allkeys-lru"
+    },
+
+    "meilisearch": {
+      "memory_limit": "2G",
+      "memory_rationale": "Baseline 200MB + 1.8GB for index cache",
+      "cpu_quota": "200%",
+      "cpu_rationale": "2 cores for parallel indexing",
+      "file_descriptors": "65535",
+      "processes": "8192",
+      "notes": "Adjust index snapshot frequency in meilisearch.conf"
+    },
+
+    "prismatic": {
+      "memory_limit": "2G",
+      "memory_rationale": "Baseline 300MB + 1.7GB for BEAM VM + app workload",
+      "cpu_quota": "200%",
+      "cpu_rationale": "2 cores (adjust up for high-concurrency)",
+      "file_descriptors": "65535",
+      "processes": "8192",
+      "notes": "Monitor via :observer in remote_console, adjust based on actual usage"
+    },
+
+    "enforcement": {
+      "cgroup_memory_enforcement": "systemd kills process on OOM via SIGKILL",
+      "cgroup_cpu_enforcement": "CPU limits are soft-throttling (queued, not killed)",
+      "monitoring_commands": [
+        "cat /sys/fs/cgroup/system.slice/postgresql.service/memory.max",
+        "cat /sys/fs/cgroup/system.slice/redis.service/memory.current",
+        "systemctl show -p MemoryLimit postgresql.service"
+      ]
+    }
+  },
+
+  "security_hardening": {
+    "process_isolation": {
+      "user_separation": "postgres (PostgreSQL), redis (Redis), meilisearch (Meilisearch), prismatic (Prismatic)",
+      "group_separation": "Dedicated groups per service",
+      "rationale": "Non-root execution prevents privilege escalation"
+    },
+
+    "filesystem_protection": {
+      "protect_system": "strict (read-only /usr, /boot, /lib)",
+      "protect_home": "yes (inaccessible /home, /root)",
+      "protect_kernel_tunables": "yes",
+      "protect_kernel_modules": "yes",
+      "protect_kernel_logs": "yes",
+      "private_tmp": "yes (isolated /tmp per service)",
+      "private_devices": "yes",
+      "read_write_paths": [
+        "postgresql: /var/lib/pgsql, /var/run/postgresql",
+        "redis: /var/lib/redis, /var/run/redis",
+        "meilisearch: /var/lib/meilisearch, /var/run/meilisearch",
+        "prismatic: /var/lib/prismatic, /opt/prismatic/state"
+      ]
+    },
+
+    "capability_restrictions": {
+      "no_new_privileges": true,
+      "restrict_address_families": [
+        "AF_UNIX (local IPC)",
+        "AF_INET (IPv4)",
+        "AF_INET6 (IPv6)",
+        "AF_NETLINK (systemd notification)"
+      ],
+      "blocked_families": [
+        "AF_PACKET (raw ethernet)",
+        "AF_ALG (kernel crypto)",
+        "AF_VSOCK (virtual sockets)"
+      ]
+    },
+
+    "audit_logging": {
+      "monitor_config_changes": [
+        "auditctl -w /etc/postgresql -p wa -k pg_config",
+        "auditctl -w /etc/redis -p wa -k redis_config",
+        "auditctl -w /etc/meilisearch -p wa -k ms_config",
+        "auditctl -w /etc/prismatic -p wa -k prismatic_config"
+      ],
+      "view_audit_logs": "ausearch -k pg_config",
+      "make_persistent": "echo '-w /etc/postgresql -p wa -k pg_config' | tee -a /etc/audit/rules.d/prismatic.rules"
+    },
+
+    "secret_management": {
+      "database_credentials": {
+        "store_in": "/etc/prismatic/.env.db (chmod 600)",
+        "source_in": "postgres service ExecStart via environment variables",
+        "rotation": "Every 90 days via pg_alter role"
+      },
+      "redis_password": {
+        "store_in": "/etc/redis/.env (chmod 600)",
+        "source_in": "redis service ExecStart via EnvironmentFile",
+        "rotation": "Every 90 days via CONFIG SET requirepass"
+      },
+      "meilisearch_master_key": {
+        "store_in": "/etc/meilisearch/.env (chmod 600)",
+        "source_in": "meilisearch service ExecStart via EnvironmentFile",
+        "rotation": "Every 6 months via API key rotation"
+      }
+    }
+  },
+
+  "installation_targets": {
+    "systemd_installation_paths": {
+      "system_unit_files": "/etc/systemd/system/",
+      "local_unit_files": "/usr/local/etc/systemd/system/ (optional, lower priority)",
+      "vendor_unit_files": "/usr/lib/systemd/system/ (read-only, provided by packages)"
+    },
+
+    "installation_checklist": {
+      "step_1_users_and_directories": [
+        "sudo useradd --system postgres (if not exists)",
+        "sudo useradd --system redis (if not exists)",
+        "sudo useradd --system meilisearch (if not exists)",
+        "sudo mkdir -p /var/lib/pgsql/16/data /var/run/postgresql /var/log/postgresql",
+        "sudo mkdir -p /var/lib/redis /var/run/redis /var/log/redis",
+        "sudo mkdir -p /var/lib/meilisearch /var/run/meilisearch /var/log/meilisearch",
+        "sudo mkdir -p /etc/postgresql /etc/redis /etc/meilisearch",
+        "sudo chown -R postgres:postgres /var/lib/pgsql* /var/run/postgresql /var/log/postgresql /etc/postgresql",
+        "sudo chown -R redis:redis /var/lib/redis /var/run/redis /var/log/redis /etc/redis",
+        "sudo chown -R meilisearch:meilisearch /var/lib/meilisearch /var/run/meilisearch /var/log/meilisearch /etc/meilisearch"
+      ],
+
+      "step_2_binaries": [
+        "PostgreSQL: /usr/local/pgsql/bin/postgres, /usr/local/pgsql/bin/pg_ctl, /usr/local/pgsql/bin/psql",
+        "Redis: /usr/local/bin/redis-server, /usr/local/bin/redis-cli",
+        "Meilisearch: /usr/local/bin/meilisearch",
+        "Verify: which postgres; which redis-server; which meilisearch"
+      ],
+
+      "step_3_configuration_files": [
+        "PostgreSQL: /var/lib/pgsql/16/data/postgresql.conf (generated by initdb)",
+        "Redis: /etc/redis/redis.conf (manually created)",
+        "Meilisearch: /etc/meilisearch/.env and /etc/meilisearch/meilisearch.conf",
+        "Permissions: sudo chmod 600 /etc/redis/.env /etc/meilisearch/.env"
+      ],
+
+      "step_4_systemd_unit_files": [
+        "Copy postgresql.service to /etc/systemd/system/",
+        "Copy redis.service to /etc/systemd/system/",
+        "Copy meilisearch.service to /etc/systemd/system/",
+        "Copy target files (prismatic-foundation.target) to /etc/systemd/system/",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl list-unit-files | grep prismatic (verify)"
+      ],
+
+      "step_5_enable_and_start": [
+        "sudo systemctl enable postgresql.service redis.service meilisearch.service",
+        "sudo systemctl start postgresql.service",
+        "sleep 5",
+        "sudo systemctl start redis.service meilisearch.service",
+        "sudo systemctl status postgresql redis meilisearch",
+        "Check logs: journalctl -u postgresql.service -f"
+      ],
+
+      "step_6_health_verification": [
+        "PostgreSQL: sudo -u postgres psql -c 'SELECT version();'",
+        "Redis: redis-cli ping (expect PONG)",
+        "Meilisearch: curl http://127.0.0.1:7700/health",
+        "All: systemctl status prismatic-foundation.target"
+      ]
+    },
+
+    "post_installation": {
+      "firewall_rules": [
+        "PostgreSQL: Allow only localhost (sudo ufw allow from 127.0.0.1 to 127.0.0.1 port 5432)",
+        "Redis: Bind to 127.0.0.1 only (configure in redis.conf: bind 127.0.0.1)",
+        "Meilisearch: Bind to 127.0.0.1 only (configure in meilisearch: --listen-addr 127.0.0.1:7700)",
+        "Prismatic: Allow ingress on 4000 (sudo ufw allow from any to any port 4000)"
+      ],
+
+      "backup_strategy": [
+        "PostgreSQL: pgbackrest or pg_dump (scheduled daily)",
+        "Redis: AOF or RDB snapshots (configured in redis.conf)",
+        "Meilisearch: snapshot.tar.gz (automatic, stored in /var/lib/meilisearch/snapshots/)"
+      ],
+
+      "monitoring_integration": [
+        "systemctl status [service] (manual checks)",
+        "journalctl -u [service] -f (log streaming)",
+        "Prometheus: Add service exporter jobs for postgresql_exporter, redis_exporter",
+        "Datadog/New Relic: Configure agent to ingest systemd journal"
+      ]
+    }
+  },
+
+  "troubleshooting": {
+    "postgresql_issues": {
+      "wont_start": [
+        "Check: journalctl -u postgresql.service -n 50",
+        "Check: test -d $PGDATA (verify PGDATA exists)",
+        "Check: pg_controldata $PGDATA (check cluster state)",
+        "Solution: initdb -D $PGDATA if new installation"
+      ],
+      "connection_refused": [
+        "Check: lsof -i :5432 (verify process listening)",
+        "Check: ps aux | grep postgres",
+        "Check: /var/lib/pgsql/16/data/pg_hba.conf (connection rules)",
+        "Solution: Reconfigure pg_hba.conf and reload: kill -HUP <pid>"
+      ]
+    },
+
+    "redis_issues": {
+      "wont_start": [
+        "Check: journalctl -u redis.service -n 50",
+        "Check: redis-cli --version",
+        "Check: /etc/redis/redis.conf syntax (redis-server --test-memory)",
+        "Solution: Fix redis.conf, manual restart"
+      ],
+      "memory_exceeded": [
+        "Check: redis-cli INFO memory",
+        "Check: redis-cli --bigkeys (find large keys)",
+        "Solution: Increase maxmemory in redis.conf or flush stale keys"
+      ]
+    },
+
+    "meilisearch_issues": {
+      "wont_start": [
+        "Check: journalctl -u meilisearch.service -n 50",
+        "Check: /usr/local/bin/meilisearch --version",
+        "Check: /var/lib/meilisearch directory permissions",
+        "Solution: Fix permissions, rm -rf db.ms if corrupted, restart"
+      ],
+      "search_unavailable": [
+        "Check: curl http://127.0.0.1:7700/health",
+        "Check: redis-cli (verify connection)",
+        "Solution: Reindex from app: Prismatic.Search.reindex_all()"
+      ]
+    },
+
+    "prismatic_issues": {
+      "startup_timeout": [
+        "Check: journalctl -u prismatic.service -n 100",
+        "Check: database accessibility from app",
+        "Check: redis/meilisearch connectivity",
+        "Solution: Increase TimeoutStartSec if migrations are slow"
+      ],
+      "dependencies_not_ready": [
+        "Check: systemctl status postgresql redis meilisearch",
+        "Check: socket availability (netstat -antp)",
+        "Solution: Manually start dependencies in order"
+      ]
+    }
+  }
+}
