@@ -41,7 +41,8 @@ defmodule PrismaticWeb.Blog.IndexLive do
        current_url: build_canonical_url("/blog"),
        social_meta: %{
          title: "Blog - Prismatic Platform | Intelligence & Security Insights",
-         description: "Read latest articles on OSINT, security, AI orchestration, and threat intelligence. Expert analysis from the Prismatic team.",
+         description:
+           "Read latest articles on OSINT, security, AI orchestration, and threat intelligence. Expert analysis from the Prismatic team.",
          image: "/images/og-blog.png",
          type: "website"
        }

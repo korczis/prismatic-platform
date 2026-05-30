@@ -50,6 +50,7 @@ defmodule PrismaticWeb.Blog.ShowLiveTest do
       {:ok, _view, html} = live(conn, "/blog/#{article.slug}")
 
       assert html =~ article.title
+
       if article.subtitle && article.subtitle != "" do
         assert html =~ article.subtitle
       end
@@ -211,6 +212,7 @@ defmodule PrismaticWeb.Blog.ShowLiveTest do
       for article <- Articles.list_articles() do
         assert {:ok, resolved} = Articles.get_article(article.slug),
                "Article #{article.slug} must be resolvable"
+
         assert resolved.title == article.title
       end
     end
@@ -249,6 +251,7 @@ defmodule PrismaticWeb.Blog.ShowLiveTest do
       {:ok, _view, html} = live(conn, "/blog/#{article.slug}")
 
       assert html =~ "application/ld+json", "JSON-LD script must be present"
+
       assert html =~ "BlogPosting" or html =~ "Article" or html =~ "BreadcrumbList",
              "Schema.org type must be present"
     end

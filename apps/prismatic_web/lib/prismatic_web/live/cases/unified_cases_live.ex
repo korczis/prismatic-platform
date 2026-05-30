@@ -288,9 +288,9 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
         []
     end
   rescue
-    # ZERO: typed rescue surfaces the failure instead of silently hiding it.
-    # DD cases are file-backed (File.* errors) with possible map-shape mismatches.
     e in [File.Error, KeyError, ArgumentError] ->
+      # ZERO: typed rescue surfaces the failure instead of silently hiding it.
+      # DD cases are file-backed (File.* errors) with possible map-shape mismatches.
       Logger.error("UnifiedCases: failed to load DD cases: #{Exception.message(e)}")
       []
   end
@@ -318,9 +318,9 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
         []
     end
   rescue
-    # ZERO: typed rescue surfaces DB/query failures (Ecto/Postgrex/DBConnection)
-    # instead of returning an empty list that looks like "no cases".
     e in [DBConnection.ConnectionError, Postgrex.Error, Ecto.QueryError, KeyError, ArgumentError] ->
+      # ZERO: typed rescue surfaces DB/query failures (Ecto/Postgrex/DBConnection)
+      # instead of returning an empty list that looks like "no cases".
       Logger.error("UnifiedCases: failed to load OSINT cases: #{Exception.message(e)}")
       []
   end
@@ -402,7 +402,6 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
       "No cases match your filters"
     end
   end
-
 
   defp status_class("active"), do: "bg-green-500/10 text-green-400"
   defp status_class("draft"), do: "bg-yellow-500/10 text-yellow-400"
