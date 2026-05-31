@@ -321,44 +321,8 @@ warmup:ultra:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   allow_failure: true  # Don't block pipeline on warmup timeout
 
-# Build Warmup (Standard - for backward compatibility)
-warmup:build:
-  stage: .pre
-  extends:
-    - .elixir_base
-    - .cache_deps_write
-    - .retry_infra_only
-    - .timeout_warmup
-  variables:
-    # Same constraints as warmup:ultra — saas-linux-medium-amd64 cannot run
-    # `make -j N` on EXLA's XLA NIF without OOM. See warmup:ultra notes.
-    MAKEFLAGS: "-j2"
-    EXLA_BUILD: "false"
-    XLA_BUILD: "false"
-    EXLA_TARGET: "cpu"
-  script:
-    - echo "=== BUILD WARMUP ==="
-    - mix local.hex --force --if-missing
-    - mix local.rebar --force --if-missing
-    - mix deps.get
-    - mix compile
-    - echo "=== BUILD WARMUP COMPLETE ==="
-  artifacts:
-    name: "warmup-build-${CI_COMMIT_SHORT_SHA}"
-    paths:
-      - deps/
-      - _build/test
-      - _build/prod
-    expire_in: 2 days
-    exclude:
-      - _build/*/lib/*/consolidated/
-      - deps/*/src/
-      - deps/*/.git/
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-  allow_failure: true  # Don't block pipeline on warmup timeout
+# Build Warmup - Job definition moved to .gitlab-ci/warmup.yml
+# to avoid duplication and ensure consistent configuration
 
 # PLT Warmup (Dialyzer)
 warmup:plt:
@@ -501,10 +465,16 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
-  image: alpine/git:latest
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]  # alpine/git's default entrypoint is `git`; clear it so the shell runs script:
+  before_script:
+    # check_submodule_integrity.sh has a bash shebang + `set -euo pipefail`;
+    # alpine/git ships only busybox sh, so install bash before invoking it.
+    - apk add --no-cache bash >/dev/null
   script:
     - echo "🔒 SUBMODULE INTEGRITY GUARD - Validating private submodule isolation"
-    - ./scripts/ci/check_submodule_integrity.sh
+    - bash ./scripts/ci/check_submodule_integrity.sh
   rules:
     # Run on all merge requests
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -516,4 +486,4 @@ submodule:integrity:guard:
     - if: '$CI_PIPELINE_SOURCE == "web"'
     - if: '$CI_PIPELINE_SOURCE == "api"'
   allow_failure: false  # STOP-THE-LINE: Pipeline fails if submodule integrity is compromised
-  timeout: 2 minutes
+  timeout: 5 minutes

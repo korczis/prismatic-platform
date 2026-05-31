@@ -28,7 +28,9 @@
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get --only ${MIX_ENV:-test}
-  timeout: 8 minutes
+  # 15m (was 8m): mix check.doctrines (20 pillars over 15k files) + full credo
+  # on a 92-app umbrella legitimately exceed 8 minutes on saas-linux-medium.
+  timeout: 15 minutes
   retry:
     max: 1
     when: [runner_system_failure, stuck_or_timeout_failure]

@@ -330,4 +330,4 @@
 	url = git@gitlab.com:korczis/apollocrawler-com.git
 [submodule "ai_drift_standalone"]
 	path = ai_drift_standalone
-	url = https://gitlab.com/nguyen43/ai-drift.git
+	url = git@gitlab.com:nguyen43/ai-drift.git
