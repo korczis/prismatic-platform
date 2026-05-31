@@ -25,6 +25,8 @@ auto-version-bump:
     - when: manual
       allow_failure: false
   before_script:
+    # Install git and curl (hexpm/elixir image lacks these)
+    - apt-get update && apt-get install -y git curl
     # Configure git for committing
     - git config --global user.name "GitLab CI"
     - git config --global user.email "gitlab-ci@prismatic-platform.com"

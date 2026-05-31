@@ -237,24 +237,61 @@ defmodule Prismatic.Umbrella.MixProject do
   defp dialyzer_config do
     [
       plt_file: {:no_warn, "priv/plts/dialyzer.plt"},
-      plt_add_apps: [:mix, :ex_unit],
+      plt_add_apps: plt_add_apps(),
       plt_core_path: "priv/plts",
       plt_local_path: "priv/plts",
 
+      # Exclude heavy ML apps from PLT in CI to avoid timeout.
+      # dialyxir option is :plt_ignore_apps (NOT :plt_remove_apps, which is
+      # silently ignored). See deps/dialyxir/lib/dialyxir/project.ex:58.
+      plt_ignore_apps: plt_ignore_apps(),
+
       # Dialyzer flags for strict typespec enforcement
-      flags: [
-        # Warn for functions that only return by exception
-        :error_handling,
-        # Warn about functions without @spec or with incorrect specs
-        :underspecs,
-        # Warn about ignored return values
-        :unmatched_returns,
-        # Warn about unknown functions/types
-        :unknown
-      ],
+      flags: dialyzer_flags(),
 
       # Ignore warnings from dependencies
       ignore_warnings: ".dialyzer_ignore.exs"
+    ]
+  end
+
+  # PLT apps configuration based on environment
+  defp plt_add_apps do
+    base_apps = [:mix, :ex_unit, :logger, :crypto]
+
+    # Add more apps in development, minimal in CI
+    if System.get_env("CI") == "true" do
+      base_apps
+    else
+      base_apps ++ [:phoenix, :ecto, :jason]
+    end
+  end
+
+  # Exclude heavy ML apps from PLT in resource-constrained environments.
+  # Removed from the full app set via dialyxir's plt_ignore_apps so the PLT
+  # build stays within the CI timeout on medium/small runners.
+  defp plt_ignore_apps do
+    if System.get_env("CI") == "true" and
+         System.get_env("CI_RUNNER_DESCRIPTION", "") =~ ~r/(medium|small)/i do
+      # Exclude heavy ML dependencies in CI medium/small runners
+      [:nx, :axon, :exla, :scholar]
+    else
+      []
+    end
+  end
+
+  # Dialyzer flags. Kept identical across environments to avoid silently
+  # reducing type-checking coverage in CI (dropping :unknown there would let
+  # calls to undefined functions/types slip past PR analysis).
+  defp dialyzer_flags do
+    [
+      # Warn for functions that only return by exception
+      :error_handling,
+      # Warn about functions without @spec or with incorrect specs
+      :underspecs,
+      # Warn about ignored return values
+      :unmatched_returns,
+      # Warn about unknown functions/types
+      :unknown
     ]
   end
 

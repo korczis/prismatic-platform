@@ -26,7 +26,7 @@ include:
   - template: Security/Secret-Detection.gitlab-ci.yml
   # Platform-specific templates (ARCHER SUPREME v6 Ultra-Optimized)
   - local: '.gitlab-ci/templates.yml'
-  - local: '.gitlab-ci/warmup.yml'            # Warmup jobs for dependency caching and build optimization
+  - local: '.gitlab-ci/warmup.yml'            # Warmup jobs (build + PLT); warmup:plt overridden below
   - local: '.gitlab-ci/ultra-quality.yml'     # Replaces quality.yml + quality-gates.yml + six-sigma.yml
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/supply-chain.yml'      # ARCHER SUPREME Supply Chain Security (SBOM + CVE + License + Drift)
@@ -371,14 +371,21 @@ warmup:plt:
   needs:
     - job: "warmup:build"
       artifacts: true
+  variables:
+    # Constrain BEAM memory during PLT build (12,627 modules) to avoid OOM on
+    # medium/small runners. dialyzer --plt builds a BEAM PLT and invokes no
+    # `make`, so ELIXIR_ERL_OPTIONS (not MAKEFLAGS) is the relevant knob.
+    ELIXIR_ERL_OPTIONS: "+sbwt very_short +swt very_low +MMmcs 30"
   script:
     - echo "=== PLT WARMUP ==="
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mkdir -p priv/plts
+    # App selection (incl. ML-app exclusion on medium/small runners) is driven
+    # by plt_add_apps/plt_ignore_apps in mix.exs — dialyxir has no --apps flag.
     - |
       if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
-        echo "Building PLT (this may take a while)..."
+        echo "Building PLT (cold/refresh)..."
         time mix dialyzer --plt
       else
         echo "PLT is up to date, skipping build"
@@ -391,8 +398,10 @@ warmup:plt:
     expire_in: 7 days
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Enable for MRs
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   allow_failure: true
+  timeout: 35 minutes  # Extended from 15min - PLT needs 13-18min for 12,627 modules
 
 # Cache Maintenance (scheduled cleanup)
 cache:maintenance:
