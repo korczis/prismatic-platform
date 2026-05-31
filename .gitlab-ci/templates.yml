@@ -71,39 +71,61 @@
     - key:
         files: [mix.lock]
         prefix: "v6-${CACHE_TYPE:-deps}"
-      paths: ["${CACHE_PATHS}"]
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+        - priv/plts/
       policy: "${CACHE_POLICY:-pull}"
       fallback_keys: ["v6-${CACHE_TYPE:-deps}-${CI_DEFAULT_BRANCH}"]
 
 # Dependency cache (read-only)
 .cache_deps:
-  variables:
-    CACHE_TYPE: "deps"
-    CACHE_PATHS: "deps\n_build/test\n_build/prod"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps"
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+      policy: pull
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
 
 # Dependency cache (read-write for warmup)
 .cache_deps_write:
-  variables:
-    CACHE_TYPE: "deps"
-    CACHE_PATHS: "deps\n_build/test\n_build/prod"
-    CACHE_POLICY: "pull-push"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps"
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+      policy: pull-push
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
 
 # PLT cache (optimized for Dialyzer)
 .cache_plt:
-  variables:
-    CACHE_TYPE: "plt"
-    CACHE_PATHS: "priv/plts"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt"
+      paths:
+        - priv/plts/
+      policy: pull
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
 
 # PLT cache (write for PLT builder)
 .cache_plt_write:
-  variables:
-    CACHE_TYPE: "plt"
-    CACHE_PATHS: "priv/plts"
-    CACHE_POLICY: "pull-push"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt"
+      paths:
+        - priv/plts/
+      policy: pull-push
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
 
 # Combined cache (deps + PLT) for heavy jobs
 .cache_all:
@@ -402,3 +424,20 @@
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
+
+# -----------------------------------------------------------------------------
+# Retry and Timeout Templates
+# -----------------------------------------------------------------------------
+
+# Infrastructure-only retry (for transient issues)
+.retry_infra_only:
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
+
+# Warmup timeout configuration
+.timeout_warmup:
+  timeout: 30 minutes
