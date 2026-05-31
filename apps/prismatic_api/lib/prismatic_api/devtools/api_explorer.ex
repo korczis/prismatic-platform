@@ -190,13 +190,32 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
     end)
   end
 
-  defp filter_by_method(endpoints, nil), do: endpoints
-  defp filter_by_method(endpoints, ""), do: endpoints
+  # Exposed (`@doc false`) so AtomSafetyRegressionTest can assert the
+  # adversarial-method-string path does not raise, at runtime.
+  @doc false
+  def filter_by_method(endpoints, nil), do: endpoints
+  def filter_by_method(endpoints, ""), do: endpoints
 
-  defp filter_by_method(endpoints, method) do
-    method_atom = String.to_existing_atom(String.downcase(method))
-    Enum.filter(endpoints, &(&1.http_method == method_atom))
+  # Whitelist over the canonical HTTP method atoms — prevents ArgumentError
+  # from String.to_existing_atom/1 on adversarial query input (#1425, ZERO).
+  @http_methods %{
+    "get" => :get,
+    "post" => :post,
+    "put" => :put,
+    "delete" => :delete,
+    "patch" => :patch,
+    "head" => :head,
+    "options" => :options
+  }
+
+  def filter_by_method(endpoints, method) when is_binary(method) do
+    case Map.get(@http_methods, String.downcase(method)) do
+      nil -> endpoints
+      method_atom -> Enum.filter(endpoints, &(&1.http_method == method_atom))
+    end
   end
+
+  def filter_by_method(endpoints, _other), do: endpoints
 
   defp filter_by_app(endpoints, nil), do: endpoints
   defp filter_by_app(endpoints, ""), do: endpoints
@@ -336,7 +355,7 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
         'Content-Type': 'application/json',
         'Authorization': 'Bearer YOUR_API_KEY'
       },
-      #{if method != "GET", do: "body: JSON.stringify(#{Jason.encode!(params)})", else: ""}
+      #{if method == "GET", do: "", else: "body: JSON.stringify(#{Jason.encode!(params)})"}
     });
 
     const data = await response.json();
@@ -358,7 +377,7 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
             'Content-Type': 'application/json',
             'Authorization': 'Bearer YOUR_API_KEY'
         },
-        #{if method != "get", do: "json=#{inspect(params, limit: :infinity)}", else: ""}
+        #{if method == "get", do: "", else: "json=#{inspect(params, limit: :infinity)}"}
     )
 
     print(response.json())
@@ -375,7 +394,7 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
         {"content-type", "application/json"},
         {"authorization", "Bearer YOUR_API_KEY"}
       ],
-      #{if ep.http_method != :get, do: "json: #{inspect(params)}", else: ""}
+      #{if ep.http_method == :get, do: "", else: "json: #{inspect(params)}"}
     )
 
     IO.inspect(response.body)

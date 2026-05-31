@@ -14,9 +14,9 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
 
   @behaviour Plug
 
-  require Logger
-
   alias PrismaticApi.Discovery.{EndpointDef, Registry}
+
+  require Logger
 
   @type coercion_result :: {:ok, [term()]} | {:error, String.t()}
 
@@ -87,10 +87,7 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
     build_args_from_arity(endpoint_def, params)
   end
 
-  def build_function_args(
-        %EndpointDef{param_specs: param_specs, has_opts_param: has_opts},
-        params
-      ) do
+  def build_function_args(%EndpointDef{param_specs: param_specs, has_opts_param: has_opts}, params) do
     {regular_params, opts_param} = split_params(param_specs, has_opts)
 
     with {:ok, regular_args} <- coerce_regular_params(regular_params, params),
@@ -220,8 +217,16 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
 
   def coerce_to_type(value, :atom) when is_atom(value), do: {:ok, value}
 
-  def coerce_to_type(value, :atom) when is_binary(value),
-    do: {:ok, String.to_existing_atom(value)}
+  def coerce_to_type(value, :atom) when is_binary(value) do
+    {:ok, String.to_existing_atom(value)}
+  rescue
+    # Unknown atom strings used to crash the plug with ArgumentError -> 500.
+    # Return a typed error tuple to align with the other coerce_to_type/2
+    # clauses (#1425, ZERO). The echoed value is sanitized first — it is
+    # attacker-controlled and must not enable log injection or reflect
+    # control characters verbatim into logs/responses (SEAL).
+    ArgumentError -> {:error, "Cannot coerce '#{sanitize_echo(value)}' to existing atom"}
+  end
 
   def coerce_to_type(value, :list) when is_list(value), do: {:ok, value}
 
@@ -240,6 +245,14 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   end
 
   def coerce_to_type(value, _type), do: {:ok, value}
+
+  # Truncate attacker-controlled input and strip control characters before it
+  # is echoed back in an error message (SEAL — no log injection / reflection).
+  defp sanitize_echo(value) when is_binary(value) do
+    value
+    |> String.slice(0, 64)
+    |> String.replace(~r/[[:cntrl:]]/, "")
+  end
 
   @doc """
   Auto-coerce a value based on its content.
@@ -302,7 +315,7 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
           # Two params: look for common patterns
           first_key = find_first_param_key(user_params)
           first_value = coerce_value_auto(Map.get(user_params, first_key, ""))
-          remaining = Map.drop(user_params, [first_key])
+          remaining = Map.delete(user_params, first_key)
           second_arg = if map_size(remaining) > 0, do: map_to_keyword(remaining), else: []
           [first_value, second_arg]
 
