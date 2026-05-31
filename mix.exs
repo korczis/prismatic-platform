@@ -24,10 +24,6 @@ defmodule Prismatic.Umbrella.MixProject do
       # Disabled for dev AND test to avoid protocol consolidation race conditions in large umbrella
       consolidate_protocols: Mix.env() == :prod,
 
-      # 🚀 BUILD ACCELERATION: Enable build caching and incremental compilation
-      build_cache: build_cache_config(Mix.env()),
-      incremental: true,
-
       # ✨ NEW: Enable SASL reports for better error tracking
       extra_applications: [:logger, :sasl, :tools],
 
@@ -188,12 +184,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Parser options
       columns: true,
-      relative_paths: true,
-
-      # 🚀 BUILD PERFORMANCE: Enable parallel compilation
-      parallel_compile: true,
-      # Enable incremental protocol consolidation
-      incremental_protocol_consolidation: true
+      relative_paths: true
     ]
   end
 
@@ -221,13 +212,6 @@ defmodule Prismatic.Umbrella.MixProject do
   end
 
   defp elixirc_options(_), do: elixirc_options(:dev)
-
-  # 🚀 BUILD ACCELERATION: Build cache configuration
-  defp build_cache_config(:dev), do: true
-  defp build_cache_config(:test), do: true
-  # Disabled in prod for deterministic builds
-  defp build_cache_config(:prod), do: false
-  defp build_cache_config(_), do: true
 
   # Umbrella-level elixirc_paths - compile mix tasks from lib/
   defp elixirc_paths(:test), do: ["lib", "test/support"]

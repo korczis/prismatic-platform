@@ -367,7 +367,6 @@ warmup:plt:
     - .elixir_base
     - .cache_plt_write
     - .retry_infra_only
-  timeout: 15 minutes
   needs:
     - job: "warmup:build"
       artifacts: true
