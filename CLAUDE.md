@@ -1,9 +1,9 @@
 # CLAUDE.md — Navigační uzel platformy Prismatic
 
-**Verze**: 19.3.0 (ARCHER SUPREME Production Documentation — Complete Audit Trail — 2026-05-30)
-**Poslední aktualizace**: 2026-05-30
-**Statistiky platformy**: 552 AIAD agentů | 230 AIAD příkazů | 95 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
-**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX** — 23 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
+**Verze**: 19.4.0 (FAST Pillar Implementation — Loop-Speed Invariant Doctrine — 2026-05-31)
+**Poslední aktualizace**: 2026-05-31
+**Statistiky platformy**: 552 AIAD agentů | 231 AIAD příkazů | 95 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST** — 24 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
 
@@ -11,11 +11,11 @@
 
 ## 🇨🇿 Manažerské shrnutí — co tato platforma dělá a proč
 
-Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 93 umbrella aplikacemi, 552 specializovanými AIAD agenty a 228 příkazy AIAD doménového jazyka.
+Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 95 umbrella aplikacemi, 552 specializovanými AIAD agenty a 231 příkazy AIAD doménového jazyka.
 
 Klíčový princip: **každý uživatelsky orientovaný text musí být v češtině, každý technický identifikátor musí zůstat v angličtině**. Tato dualita je vynucována pilířem CZE jako blokující pre-commit kontrola na nejvýše postavených dokumentech (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md). Pro ostatní řídící dokumenty platí poradní (advisory) režim, který signalizuje, kde je třeba doplnit českou hlavičku nebo vysvětlující odstavec.
 
-Platforma sleduje jednotnou doktrínu zahrnující devatenáct pilířů. Tyto pilíře nejsou jen abstraktní zásady — každý z nich má svůj policy soubor v adresáři `.aiad/policies/`, často také pre-commit hook v adresáři `.githooks/pre-commit.d/` a CI gate, který běží přes `mix check.doctrines`. Pilíře vznikaly postupně podle praktických potřeb: ZERO pro prevenci pádových chyb za běhu, SEAL pro bezpečnost, PERF pro výkonnostní omezení, NMND („žádná milost, žádné pochyby") pro nulovou toleranci k zástupným implementacím, NWB („žádná cesta zpět") pro permanentní řešení bez zpětné kompatibility, a tak dále až k nejnovějšímu CZE pro zajištění komunikační jasnosti pro česky mluvící tým a zákazníky.
+Platforma sleduje jednotnou doktrínu zahrnující dvacet čtyři pilířů. Tyto pilíře nejsou jen abstraktní zásady — každý z nich má svůj policy soubor v adresáři `.aiad/policies/`, často také pre-commit hook v adresáři `.githooks/pre-commit.d/` a CI gate, který běží přes `mix check.doctrines`. Pilíře vznikaly postupně podle praktických potřeb: ZERO pro prevenci pádových chyb za běhu, SEAL pro bezpečnost, PERF pro výkonnostní omezení, NMND („žádná milost, žádné pochyby") pro nulovou toleranci k zástupným implementacím, NWB („žádná cesta zpět") pro permanentní řešení bez zpětné kompatibility, FAST („flow acceleration & slowdown termination") pro invarianty rychlosti cyklu vývoje, a tak dále až k nejnovějšímu CZE pro zajištění komunikační jasnosti pro česky mluvící tým a zákazníky.
 
 ### Jak používat tento dokument
 
@@ -151,19 +151,21 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 
 ## ⚡ Universal Doctrine Enforcement (ABSOLUTE COMPLIANCE — ALL SESSIONS)
 
-**🚨 CRITICAL: 23 pillars MANDATORY every session. Violations result in immediate session termination.**
+**🚨 CRITICAL: 24 pillars MANDATORY every session. Violations result in immediate session termination.**
 
 ```
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
 DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE +
-BURL + CDUP + TEAM + SCTX
+BURL + CDUP + TEAM + SCTX + FAST
 ```
 
 **Enforcement summary**:
 - **Pre-commit BLOCKING (9 pillars)**: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME, SCTX (per `.githooks/pre-commit.d/75-session-context-*`)
-- **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural) and CZE (separate bash hook)
+- **Pre-commit ADVISORY (1 pillar)**: FAST (per `.githooks/pre-commit.d/56-fast-flow-budget`)
+- **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural), CZE (separate bash hook), and FAST (advisory only)
 - **CZE separate enforcement**: `.githooks/pre-commit.d/44-cze-language-check` (Level 3 STRICT for P0 paths)
 - **SCTX pre-commit enforcement**: `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh` (validates session-context filenames)
+- **FAST advisory enforcement**: `.githooks/pre-commit.d/56-fast-flow-budget` (monitors loop speed budgets, non-blocking)
 - **3NL**: architectural philosophy, no enforcement module
 - **NO CODE / ANALYSIS / RESPONSES violating these principles**
 - **ALL AI tooling MUST enforce doctrine compliance automatically**
@@ -198,6 +200,7 @@ BURL + CDUP + TEAM + SCTX
 | CDUP | Component Duplication Prevention | ✅ BLOCK (new defs) | planned |
 | TEAM | Team Doctrine — No Bypass | ✅ BLOCK | ✅ |
 | SCTX | Session Context Timestamp Enforcement | ✅ BLOCK | planned |
+| FAST | Flow Acceleration & Slowdown Termination | advisory | planned |
 
 ### Regression Test Protocol (NON-BYPASSABLE)
 
@@ -430,12 +433,12 @@ just production-rollback --graceful
 | Umbrella Apps | 95 | Dynamic — run `mix prismatic.stats.validate` |
 | Health Score | `mix health.score` | DYNAMIC (no hand-maintained values) |
 | Enforcement | 8 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME pre-commit |
-| Doctrine | 23 pillars | 9 pre-commit BLOCK + 17 CI via mix check.doctrines + CZE bash hook + 3NL architectural |
+| Doctrine | 24 pillars | 9 pre-commit BLOCK + 1 pre-commit advisory + 17 CI via mix check.doctrines + CZE bash hook + 3NL architectural + FAST advisory |
 
 ### Capabilities
 
-- **⚡ Pre-commit**: 8 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME). CZE enforced via bash hook.
-- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; CZE enforced separately)
+- **⚡ Pre-commit**: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST). CZE enforced via bash hook.
+- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; CZE and FAST enforced separately)
 - **🧪 Testing**: TACH enforcement — unit + property + integration coverage
 - **📊 Truth**: Dynamic metrics via PlatformTruth (zero hardcoded values)
 
@@ -543,12 +546,12 @@ just validate-complete-doctrine                 # All doctrine pillars
 
 ---
 
-## Current Status (Version 19.2)
+## Current Status (Version 19.4)
 
-- **Version**: 19.2.0 (Session Context Timestamp Enforcement — SCTX pillar #23, 2026-05-23)
+- **Version**: 19.4.0 (FAST Pillar Implementation — Loop-Speed Invariant Doctrine — 2026-05-31)
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **23 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX). CI enforces 17 pillars via `mix check.doctrines`. CZE enforced via bash hook. SCTX enforced via pre-commit hook for session-context filenames.
+- **24 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST). CI enforces 17 pillars via `mix check.doctrines`. CZE enforced via bash hook. SCTX enforced via pre-commit hook for session-context filenames. FAST advisory monitoring via pre-commit hook.
 
 ### Evolution Commands
 
@@ -573,4 +576,4 @@ mix quality.gates               # Quality gates validation
 ---
 
 *Built with precision. Optimized for AI consumption.*
-*Version 19.2.0 | Modular Architecture | 23-Pillar Doctrine | Session Context Timestamp Enforcement | Claude Opus 4.7 (1M context) | 2026-05-23*
+*Version 19.4.0 | Modular Architecture | 24-Pillar Doctrine | FAST Pillar Implementation | Claude Sonnet 4 (1M context) | 2026-05-31*

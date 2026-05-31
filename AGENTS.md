@@ -1,8 +1,8 @@
 # AGENTS.md — Navigační uzel agentního ekosystému
 
-**Verze**: 14.5.0 (třiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX — SCTX přidáno 2026-05-23)
-**Poslední aktualizace**: 2026-05-23
-**Statistiky**: 552 agentů | 228 příkazů | 93 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
+**Verze**: 19.4.0 (čtyřiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST — FAST přidáno 2026-05-31)
+**Poslední aktualizace**: 2026-05-31
+**Statistiky**: 552 agentů | 231 příkazů | 95 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
 
 ## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
 

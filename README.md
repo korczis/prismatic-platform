@@ -11,7 +11,7 @@
 
 ## 🇨🇿 Co je Prismatic?
 
-Prismatic je monorepo zpravodajská platforma se **93 OTP aplikacemi** v jediném Elixir umbrella projektu. Pokrývá oblasti OSINT (open-source intelligence), due-diligence vyšetřování, bezpečnostní analýzu a AI-orchestrovaný vývoj. Pro reálné dashboardy používá Phoenix LiveView, pro odolnost vůči chybám OTP supervisory stromy, a každý commit prochází automatickým systémem devatenácti doktrínních pilířů, který kontroluje kvalitu, bezpečnost a konzistenci.
+Prismatic je monorepo zpravodajská platforma se **95 OTP aplikacemi** v jediném Elixir umbrella projektu. Pokrývá oblasti OSINT (open-source intelligence), due-diligence vyšetřování, bezpečnostní analýzu a AI-orchestrovaný vývoj. Pro reálné dashboardy používá Phoenix LiveView, pro odolnost vůči chybám OTP supervisory stromy, a každý commit prochází automatickým systémem čtyřiadvaceti doktrínních pilířů, který kontroluje kvalitu, bezpečnost a konzistenci.
 
 Platforma slouží jako zázemí pro investigativní pracoviště, kde se kombinují české zdroje (ARES, ČÚZK, ISIR, Sbírka listin, justice.cz) s mezinárodními (sankce, korporátní rejstříky, soudní databáze). Jádrem je rozhodovací engine, který na základě sebraných dat skóruje rizika, generuje kalibrované odhady pravděpodobnosti a vede operativní reporty pro klienty z oblasti M&A, ochrany kritické infrastruktury a profesionální due-diligence.
 
@@ -21,11 +21,11 @@ Platforma je rozdělena do logických domén, každá doména má vlastní umbre
 
 ### Doktrinální zázemí
 
-Platforma vynucuje devatenáct doktrínních pilířů na úrovni pre-commit hooků a CI gateways. Mezi nejdůležitější patří NMND (žádná milost, žádné pochyby — nulová tolerance k zástupným implementacím), NWB (žádná cesta zpět — permanentní řešení bez zpětných kompatibilních hacků), ZERO (prevence pádových chyb v běhu), SEAL (bezpečnostní invarianty), PERF (výkonnostní zábrany), TACH (povinná testová pokrytí) a nově **CZE pilíř #19 — Excelence českého jazyka**, který zajišťuje, aby řídící dokumentace byla čitelná pro česky mluvící tým a klienty.
+Platforma vynucuje čtyřiadvacet doktrínních pilířů na úrovni pre-commit hooků a CI gateways. Mezi nejdůležitější patří NMND (žádná milost, žádné pochyby — nulová tolerance k zástupným implementacím), NWB (žádná cesta zpět — permanentní řešení bez zpětných kompatibilních hacků), ZERO (prevence pádových chyb v běhu), SEAL (bezpečnostní invarianty), PERF (výkonnostní zábrany), TACH (povinná testová pokrytí), CZE pilíř #19 (Excelence českého jazyka) a nově **FAST pilíř #24 — Flow Acceleration & Slowdown Termination**, který zajišťuje invarianty rychlosti cyklu vývoje.
 
 ### English summary
 
-Prismatic is a monorepo intelligence platform with **93 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 19-pillar automated governance system that validates every commit. The newest pillar (CZE — Czech-Language Excellence) enforces Czech-first communication for human-facing governance documentation while preserving English for code identifiers and technical interoperability.
+Prismatic is a monorepo intelligence platform with **95 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 24-pillar automated governance system that validates every commit. The newest pillar (FAST — Flow Acceleration & Slowdown Termination) enforces development cycle speed invariants while preserving previous pillars (CZE, TEAM, SCTX, etc.) for language excellence and operational discipline.
 
 ### At a Glance
 
@@ -221,12 +221,12 @@ just setup              # Full environment setup
 just serve              # Dev server (port 4000)
 just quality            # Quality gates (compilation + credo + tests)
 just test               # Full test suite
-just validate-doctrine  # 18-pillar doctrine validation
+just validate-doctrine  # 24-pillar doctrine validation
 ```
 
 ### Quality Gates
 
-Every commit passes through pre-commit hooks enforcing 9 blocking doctrine pillars (17 in CI):
+Every commit passes through pre-commit hooks enforcing 9 blocking doctrine pillars (24 total, 17 in CI):
 
 | Pillar | What It Enforces |
 |--------|-----------------|
@@ -370,7 +370,7 @@ prismatic-platform/
 │   ├── skills/                 # 340+ slash commands
 │   ├── workflows/              # 47 workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
-├── .githooks/                  # Pre-commit hooks (9 blocking pillars)
+├── .githooks/                  # Pre-commit hooks (9 blocking, 24 total pillars)
 │   └── pre-commit.d/           # Hook scripts
 ├── docs/                       # Developer documentation
 │   ├── development/            # Best practices guide
@@ -417,7 +417,7 @@ git checkout -b feature/your-feature
 just quality                    # Must pass
 mix test                        # Must pass
 
-# Commit (pre-commit hooks enforce 9 blocking pillars; CI enforces all 17 implemented pillars)
+# Commit (pre-commit hooks enforce 9 blocking pillars; CI enforces 24 total pillars)
 git commit -m "feat(scope): description"
 ```
 

@@ -83,7 +83,59 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
      |> assign(:osint_chart, LiveData.osint_category_chart(data.osint))
      |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))
      |> assign(:arch_graph, arch_graph)
+     |> assign(:carousel_slides, carousel_slides())
      |> assign(:live_session, @live_session)}
+  end
+
+  # Editorial capability slides for the landing carousel. Static (like the page's
+  # section headlines) — the live numbers stay in the data-bound metric sections.
+  defp carousel_slides do
+    [
+      %{
+        eyebrow: "Decision infrastructure",
+        title: "From raw evidence to a decision you can defend.",
+        body:
+          "Collection, hypothesis competition, deterministic scoring and outcome tracking — one auditable pipeline instead of scattered tools.",
+        href: "/investigate",
+        cta: "See the pipeline",
+        tint: "from-indigo-900/70 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "OSINT coverage",
+        title: "1000+ self-registering sources, one query surface.",
+        body:
+          "Czech, EU, UK, US, sanctions and global adapters register themselves at compile time — no hardcoded tool lists, no manual wiring.",
+        href: "/osint/toolbox",
+        cta: "Open the toolbox",
+        tint: "from-emerald-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "Corporate due diligence",
+        title: "Hypothesis competition, triple-verified.",
+        body:
+          "Competing explanations are scored against the evidence, with provenance and uncertainty carried end to end — not a single black-box verdict.",
+        href: "/corporate-dd",
+        cta: "Explore DD",
+        tint: "from-purple-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "HR screening",
+        title: "Deterministic, auditable candidate scoring.",
+        body: "Same inputs, same score, every time — with a full trail of why, built for defensibility under scrutiny.",
+        href: "/hr-screening",
+        cta: "See screening",
+        tint: "from-sky-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "Compliance-ready",
+        title: "Czech NIS2 / ZKB attack-surface monitoring.",
+        body:
+          "Continuous external attack-surface management mapped to Czech critical-infrastructure obligations, reportable on demand.",
+        href: "/perimeter",
+        cta: "View perimeter",
+        tint: "from-red-900/50 via-gray-950 to-gray-950"
+      }
+    ]
   end
 
   # Mount must never block on filesystem IO. `ArchitectureGraph.build/0`
@@ -233,6 +285,134 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     Architecture
                   </a>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <%!-- Capability carousel (Flowbite data-carousel, dark themed) --%>
+          <section
+            id="capabilities"
+            class="border-t border-white/[0.08] py-20 sm:py-24"
+            aria-labelledby="capabilities-heading"
+          >
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-xl mb-10">
+                <span class="text-xs uppercase tracking-widest text-red-600">What Prismatic does</span>
+                <h2 id="capabilities-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  One decision substrate, many surfaces.
+                </h2>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
+                  Each surface runs on the same evidence-to-decision core. Auto-advancing — hover or use the controls.
+                </p>
+              </div>
+
+              <div
+                id="capability-carousel"
+                class="relative w-full"
+                data-carousel="slide"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Prismatic platform capabilities"
+              >
+                <%!-- Slides --%>
+                <div class="relative h-80 sm:h-72 overflow-hidden rounded-3xl border border-white/10 bg-gray-950/80">
+                  <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
+                    <div
+                      class={[
+                        "absolute inset-0 transition-transform duration-700 ease-in-out",
+                        if(index == 0, do: "block", else: "hidden")
+                      ]}
+                      data-carousel-item={if index == 0, do: "active", else: nil}
+                      aria-roledescription="slide"
+                      aria-label={"#{index + 1} of #{length(@carousel_slides)}: #{slide.title}"}
+                    >
+                      <div class={[
+                        "flex h-full flex-col justify-center gap-5 px-8 py-10 sm:px-14",
+                        "bg-gradient-to-br",
+                        slide.tint
+                      ]}>
+                        <span class="text-xs uppercase tracking-widest text-white/60">{slide.eyebrow}</span>
+                        <h3 class="text-2xl sm:text-4xl font-bold text-white max-w-2xl leading-tight">
+                          {slide.title}
+                        </h3>
+                        <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
+                          {slide.body}
+                        </p>
+                        <div>
+                          <.smart_link
+                            navigate={slide.href}
+                            class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 transition-colors"
+                          >
+                            {slide.cta}
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"
+                              />
+                            </svg>
+                          </.smart_link>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+
+                <%!-- Slide indicators --%>
+                <div
+                  class="absolute z-30 flex -translate-x-1/2 bottom-4 left-1/2 space-x-3"
+                  data-carousel-indicators
+                >
+                  <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
+                    <button
+                      type="button"
+                      class="w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-colors"
+                      aria-current={index == 0}
+                      aria-label={"Show: #{slide.title}"}
+                      data-carousel-slide-to={index}
+                    >
+                    </button>
+                  <% end %>
+                </div>
+
+                <%!-- Prev / Next controls --%>
+                <button
+                  type="button"
+                  class="absolute top-0 left-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
+                  data-carousel-prev
+                >
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 6 10" aria-hidden="true">
+                      <path
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 1 1 5l4 4"
+                      />
+                    </svg>
+                    <span class="sr-only">Previous</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="absolute top-0 right-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
+                  data-carousel-next
+                >
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 6 10" aria-hidden="true">
+                      <path
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="m1 9 4-4-4-4"
+                      />
+                    </svg>
+                    <span class="sr-only">Next</span>
+                  </span>
+                </button>
               </div>
             </div>
           </section>
