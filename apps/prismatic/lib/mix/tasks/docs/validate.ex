@@ -217,10 +217,10 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       errors: Enum.count(broken_links),
-      warnings_count: Enum.count(warnings),
+      warnings: Enum.count(warnings),
       info: Enum.count(all_links) - Enum.count(broken_links) - Enum.count(warnings),
       broken_links: broken_links,
-      warnings: warnings
+      warning_details: warnings
     }
   end
 
@@ -265,8 +265,8 @@ defmodule Mix.Tasks.Docs.Validate do
     ]
 
     # Aggregate coverage results
-    total_checks = Enum.sum(Enum.map(coverage_checks, fn c -> c.total end))
-    total_documented = Enum.sum(Enum.map(coverage_checks, fn c -> c.documented end))
+    total_checks = Enum.sum(Enum.map(coverage_checks, fn c -> c[:total] || 0 end))
+    total_documented = Enum.sum(Enum.map(coverage_checks, fn c -> c[:documented] || 0 end))
 
     coverage_percent =
       if total_checks > 0,

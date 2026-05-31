@@ -1,10 +1,16 @@
 import Config
 
-alias Ecto.Adapters.SQL.Sandbox
-
 # ============================================================================
 # APP IDE TEST CONFIGURATION
 # ============================================================================
+alias Ecto.Adapters.SQL.Sandbox
+
+# ============================================================================
+# AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
+# ============================================================================
+# config :app_ai_drift, AppAiDrift.Repo,
+#   username: "postgres",
+#   password: "postgres",
 config :app_ide, AppIdeWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4016],
   secret_key_base: "test_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_testing",
@@ -12,44 +18,30 @@ config :app_ide, AppIdeWeb.Endpoint,
 
 config :app_ide,
   workspace_allowlist: ["/tmp/test_workspace"],
-  # ============================================================================
-  # AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
-  # ============================================================================
-  # config :app_ai_drift, AppAiDrift.Repo,
-  #   username: "postgres",
-  #   password: "postgres",
   max_sessions: 10,
   session_timeout_ms: 60_000,
   audit_enabled: false
 
-# Configure ChromicPDF for test environment (disable or use test-friendly config)
-#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
-#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
-#   pool: Sandbox,
-#   pool_size: System.schedulers_online() * 2,
-#   ownership_timeout: 120_000,
-#   timeout: 60_000
-
 config :chromic_pdf,
   on_demand: true,
   discard: true
-
-# ============================================================================
-# JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
-# Configure AI Drift with ecto_repos for migrations
-# ============================================================================
-# config :app_ai_drift,
-# Configure Joken for JWT token generation and validation
-#   ecto_repos: [AppAiDrift.Repo]
 
 config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 config :logger, :console, level: :warning
 
 # Initialize plugs at runtime for faster test compilation
+# Configure ChromicPDF for test environment (disable or use test-friendly config)
+#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
+#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+#   pool: Sandbox,
 config :phoenix, :plug_init_mode, :runtime
 
 # Enable helpful, but potentially expensive runtime checks
+#   pool_size: System.schedulers_online() * 2,
+#   ownership_timeout: 120_000,
+#   timeout: 60_000
+
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
@@ -57,6 +49,13 @@ config :phoenix_live_view,
 config :prismatic, Prismatic.Embeddings,
   provider: :openai,
   providers: %{
+    # ============================================================================
+    # JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
+    # Configure AI Drift with ecto_repos for migrations
+    # ============================================================================
+    # config :app_ai_drift,
+    # Configure Joken for JWT token generation and validation
+    #   ecto_repos: [AppAiDrift.Repo]
     openai: %{
       base_url: "https://api.openai.com/v1",
       api_key: "test-api-key",
@@ -191,6 +190,15 @@ config :prismatic, :meilisearch,
 
 # Set environment to test
 config :prismatic, env: :test
+
+# ============================================================================
+# RESOURCEREGISTRY TEST CONFIGURATION (deterministic boot)
+# ============================================================================
+# The app-level registry does NOT open the persistent DETS snapshot in test; the
+# Store/Reconciler/Registry tests drive the Store directly with isolated temp dirs.
+config :prismatic_claude, PrismaticClaude.ResourceRegistry,
+  persistent_cache?: false,
+  reconcile_on_start?: false
 
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,

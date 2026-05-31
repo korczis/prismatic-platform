@@ -6,21 +6,21 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
   and creates structured resource entries with parsed metadata.
   """
 
-  require Logger
-
   alias PrismaticClaude.ResourceRegistry.Parser
 
+  require Logger
+
   @type scan_result :: %{
-    agents: [map()],
-    commands: [map()],
-    policies: [map()],
-    workflows: [map()],
-    sessions: [map()],
-    metadata: [map()],
-    total_loaded: non_neg_integer(),
-    total_errors: non_neg_integer(),
-    errors: [map()]
-  }
+          agents: [map()],
+          commands: [map()],
+          policies: [map()],
+          workflows: [map()],
+          sessions: [map()],
+          metadata: [map()],
+          total_loaded: non_neg_integer(),
+          total_errors: non_neg_integer(),
+          errors: [map()]
+        }
 
   @doc """
   Scan a directory and load all resources found within.
@@ -59,6 +59,50 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
       Logger.error("Failed to scan directory #{dir_path}: #{inspect(error)}")
       {:error, {:scan_failed, error}}
   end
+
+  @doc """
+  Classify a single file into a resource type without reading its content.
+
+  Returns the resource type atom or `nil` when the file is not a recognized resource.
+  Shared with the incremental reconciler so classification stays in one place.
+
+  ## Examples
+
+      iex> alias PrismaticClaude.ResourceRegistry.Loader
+      iex> Loader.resource_type(".aiad/agents/archer-supreme.md", :aiad)
+      :agent
+
+      iex> alias PrismaticClaude.ResourceRegistry.Loader
+      iex> Loader.resource_type("README.md", :aiad)
+      nil
+  """
+  @spec resource_type(String.t(), :aiad | :claude) ::
+          :agent | :command | :policy | :workflow | :session | :metadata | nil
+  def resource_type(file_path, source), do: determine_resource_type(file_path, source)
+
+  @doc """
+  Load and parse a single resource file into the canonical resource-entry map.
+
+  This is the single source of truth for entry shape and id generation; the incremental
+  reconciler calls it so warm-boot entries are byte-for-byte identical to full-scan entries.
+
+  Returns `{:ok, entry}` where `entry` is the canonical resource-entry map, or
+  `{:error, reason}` when the file cannot be read or stat-ed.
+  """
+  @spec load_file(String.t(), atom(), :aiad | :claude) :: {:ok, map()} | {:error, term()}
+  def load_file(file_path, type, source), do: load_resource_file(file_path, type, source)
+
+  @doc """
+  Deterministic resource id for a path (matches the id stored during scanning).
+
+  ## Examples
+
+      iex> alias PrismaticClaude.ResourceRegistry.Loader
+      iex> Loader.resource_id(".aiad/agents/archer-supreme.md")
+      "archer-supreme"
+  """
+  @spec resource_id(String.t()) :: String.t()
+  def resource_id(file_path), do: generate_resource_id(file_path, :metadata)
 
   ## Private Functions
 
@@ -171,13 +215,15 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
     content_hash = :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
 
     # Convert Erlang datetime to DateTime
-    file_modified_at = case mtime do
-      {{year, month, day}, {hour, minute, second}} ->
-        {:ok, datetime} = DateTime.new(Date.new!(year, month, day), Time.new!(hour, minute, second))
-        datetime
-      _ ->
-        DateTime.utc_now()
-    end
+    file_modified_at =
+      case mtime do
+        {{year, month, day}, {hour, minute, second}} ->
+          {:ok, datetime} = DateTime.new(Date.new!(year, month, day), Time.new!(hour, minute, second))
+          datetime
+
+        _ ->
+          DateTime.utc_now()
+      end
 
     %{
       id: id,
@@ -220,8 +266,7 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
     |> String.replace("-", " ")
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
     |> case do
       "" -> String.capitalize(to_string(type))
       name -> name
@@ -231,40 +276,22 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
   defp add_resource_to_acc(acc, type, resource) do
     case type do
       :agent ->
-        %{acc |
-          agents: [resource | acc.agents],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | agents: [resource | acc.agents], total_loaded: acc.total_loaded + 1}
 
       :command ->
-        %{acc |
-          commands: [resource | acc.commands],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | commands: [resource | acc.commands], total_loaded: acc.total_loaded + 1}
 
       :policy ->
-        %{acc |
-          policies: [resource | acc.policies],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | policies: [resource | acc.policies], total_loaded: acc.total_loaded + 1}
 
       :workflow ->
-        %{acc |
-          workflows: [resource | acc.workflows],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | workflows: [resource | acc.workflows], total_loaded: acc.total_loaded + 1}
 
       :session ->
-        %{acc |
-          sessions: [resource | acc.sessions],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | sessions: [resource | acc.sessions], total_loaded: acc.total_loaded + 1}
 
       :metadata ->
-        %{acc |
-          metadata: [resource | acc.metadata],
-          total_loaded: acc.total_loaded + 1
-        }
+        %{acc | metadata: [resource | acc.metadata], total_loaded: acc.total_loaded + 1}
     end
   end
 
