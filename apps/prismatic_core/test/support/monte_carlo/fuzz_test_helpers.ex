@@ -430,8 +430,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
     {:ok, %{distribution: distribution, params: params, result: result}}
   rescue
     e -> {:exception, %{distribution: distribution, params: params, error: Exception.message(e)}}
-  catch
-    :error, reason -> {:error, %{distribution: distribution, params: params, reason: reason}}
   end
 
   defp try_simulate(params) do
@@ -446,8 +444,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
       {:ok, %{params: params, result: result}}
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{params: params, reason: reason}}
     end
   end
 
@@ -463,8 +459,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
       {:ok, %{params: params, result: result}}
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{params: params, reason: reason}}
     end
   end
 
@@ -473,8 +467,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
     {:ok, %{samples: samples, result: result}}
   rescue
     e -> {:exception, %{samples: samples, error: Exception.message(e)}}
-  catch
-    :error, reason -> {:error, %{samples: samples, reason: reason}}
   end
 
   defp try_histogram(samples, bins) do
@@ -482,8 +474,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
     {:ok, %{samples: samples, bins: bins, result: result}}
   rescue
     e -> {:exception, %{samples: samples, bins: bins, error: Exception.message(e)}}
-  catch
-    :error, reason -> {:error, %{samples: samples, bins: bins, reason: reason}}
   end
 
   defp try_var(samples, confidence) do
@@ -491,8 +481,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
     {:ok, %{samples: samples, confidence: confidence, result: result}}
   rescue
     e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
-  catch
-    :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
   end
 
   defp try_expected_shortfall(samples, confidence) do
@@ -500,8 +488,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
     {:ok, %{samples: samples, confidence: confidence, result: result}}
   rescue
     e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
-  catch
-    :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
   end
 
   defp try_mendel_evolution(params) do
@@ -524,8 +510,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
       {:ok, %{params: params, result: result}}
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{params: params, reason: reason}}
     end
   end
 
@@ -545,8 +529,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
       {:ok, %{params: params, result: result}}
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{params: params, reason: reason}}
     end
   end
 
@@ -567,8 +549,6 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
       {:ok, %{params: params, result: result}}
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{params: params, reason: reason}}
     end
   end
 
