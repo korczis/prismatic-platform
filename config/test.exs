@@ -398,4 +398,13 @@ config :wallaby,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
 
+# ============================================================================
+# RESOURCEREGISTRY TEST CONFIGURATION (deterministic boot)
+# ============================================================================
+# The app-level registry does NOT open the persistent DETS snapshot in test; the
+# Store/Reconciler/Registry tests drive the Store directly with isolated temp dirs.
+config :prismatic_claude, PrismaticClaude.ResourceRegistry,
+  persistent_cache?: false,
+  reconcile_on_start?: false
+
 import_config "test.auto_start.exs"

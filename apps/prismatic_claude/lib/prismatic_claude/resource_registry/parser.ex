@@ -164,15 +164,16 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
   end
 
   defp extract_headings_from_markdown(metadata, content) do
-    headings = Regex.scan(~r/^(\#{1,6})\s+(.+)$/m, content)
-    |> Enum.map(fn [_, hashes, title] ->
-      %{level: String.length(hashes), title: String.trim(title)}
-    end)
+    headings =
+      Regex.scan(~r/^(\#{1,6})\s+(.+)$/m, content)
+      |> Enum.map(fn [_, hashes, title] ->
+        %{level: String.length(hashes), title: String.trim(title)}
+      end)
 
-    if headings != [] do
-      Map.put(metadata, "headings", headings)
-    else
+    if headings == [] do
       metadata
+    else
+      Map.put(metadata, "headings", headings)
     end
   end
 
@@ -208,16 +209,17 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     Enum.reduce(tags_patterns, metadata, fn pattern, acc ->
       case Regex.run(pattern, content) do
         [_, tags_str] ->
-          tags = tags_str
-          |> String.split(~r/[,;\s]+/)
-          |> Enum.map(&String.trim/1)
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.map(&String.replace(&1, ~r/["\[\]]/, ""))
+          tags =
+            tags_str
+            |> String.split(~r/[,;\s]+/)
+            |> Enum.map(&String.trim/1)
+            |> Enum.reject(&(&1 == ""))
+            |> Enum.map(&String.replace(&1, ~r/["\[\]]/, ""))
 
-          if tags != [] do
-            Map.put(acc, "tags", tags)
-          else
+          if tags == [] do
             acc
+          else
+            Map.put(acc, "tags", tags)
           end
 
         nil ->
@@ -293,11 +295,12 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     # Look for capabilities patterns
     case Regex.run(~r/capabilities[:\s]*\[([^\]]+)\]/i, content) do
       [_, caps_str] ->
-        capabilities = caps_str
-        |> String.split(~r/[,;\n]+/)
-        |> Enum.map(&String.trim/1)
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(&String.replace(&1, ~r/["']/, ""))
+        capabilities =
+          caps_str
+          |> String.split(~r/[,;\n]+/)
+          |> Enum.map(&String.trim/1)
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.map(&String.replace(&1, ~r/["']/, ""))
 
         Map.put(metadata, "capabilities", capabilities)
 
@@ -310,11 +313,12 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     # Look for commands patterns
     case Regex.run(~r/commands[:\s]*\[([^\]]+)\]/i, content) do
       [_, commands_str] ->
-        commands = commands_str
-        |> String.split(~r/[,;\n]+/)
-        |> Enum.map(&String.trim/1)
-        |> Enum.reject(&(&1 == ""))
-        |> Enum.map(&String.replace(&1, ~r/["']/, ""))
+        commands =
+          commands_str
+          |> String.split(~r/[,;\n]+/)
+          |> Enum.map(&String.trim/1)
+          |> Enum.reject(&(&1 == ""))
+          |> Enum.map(&String.replace(&1, ~r/["']/, ""))
 
         Map.put(metadata, "commands", commands)
 
@@ -350,13 +354,14 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     case Regex.run(~r/## Parameters\s*\n(.*?)(?=\n##|\n---|\z)/s, content) do
       [_, params_section] ->
         # Extract parameter information from the section
-        params = Regex.scan(~r/[-*]\s*`([^`]+)`[^:]*:\s*([^\n]+)/m, params_section)
-        |> Enum.map(fn [_, param, desc] -> %{name: param, description: String.trim(desc)} end)
+        params =
+          Regex.scan(~r/[-*]\s*`([^`]+)`[^:]*:\s*([^\n]+)/m, params_section)
+          |> Enum.map(fn [_, param, desc] -> %{name: param, description: String.trim(desc)} end)
 
-        if params != [] do
-          Map.put(metadata, "parameters", params)
-        else
+        if params == [] do
           metadata
+        else
+          Map.put(metadata, "parameters", params)
         end
 
       nil ->
@@ -369,14 +374,15 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     case Regex.run(~r/## Examples?\s*\n(.*?)(?=\n##|\n---|\z)/s, content) do
       [_, examples_section] ->
         # Extract code blocks as examples
-        examples = Regex.scan(~r/```[^`]*\n([^`]+)```/m, examples_section)
-        |> Enum.map(fn [_, example] -> String.trim(example) end)
-        |> Enum.reject(&(&1 == ""))
+        examples =
+          Regex.scan(~r/```[^`]*\n([^`]+)```/m, examples_section)
+          |> Enum.map(fn [_, example] -> String.trim(example) end)
+          |> Enum.reject(&(&1 == ""))
 
-        if examples != [] do
-          Map.put(metadata, "examples", examples)
-        else
+        if examples == [] do
           metadata
+        else
+          Map.put(metadata, "examples", examples)
         end
 
       nil ->
@@ -408,14 +414,15 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
 
   defp extract_steps_info(metadata, content) do
     # Look for workflow steps
-    steps = Regex.scan(~r/^\d+\.\s*(.+)$/m, content)
-    |> Enum.map(fn [_, step] -> String.trim(step) end)
-    |> Enum.reject(&(&1 == ""))
+    steps =
+      Regex.scan(~r/^\d+\.\s*(.+)$/m, content)
+      |> Enum.map(fn [_, step] -> String.trim(step) end)
+      |> Enum.reject(&(&1 == ""))
 
-    if steps != [] do
-      Map.put(metadata, "steps", steps)
-    else
+    if steps == [] do
       metadata
+    else
+      Map.put(metadata, "steps", steps)
     end
   end
 
@@ -423,10 +430,11 @@ defmodule PrismaticClaude.ResourceRegistry.Parser do
     # Look for trigger patterns in workflows
     case Regex.run(~r/triggers?[:\s]*\[([^\]]+)\]/i, content) do
       [_, triggers_str] ->
-        triggers = triggers_str
-        |> String.split(~r/[,;\n]+/)
-        |> Enum.map(&String.trim/1)
-        |> Enum.reject(&(&1 == ""))
+        triggers =
+          triggers_str
+          |> String.split(~r/[,;\n]+/)
+          |> Enum.map(&String.trim/1)
+          |> Enum.reject(&(&1 == ""))
 
         Map.put(metadata, "triggers", triggers)
 
