@@ -145,8 +145,9 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     process_memory = :erlang.memory(:processes)
     system_memory = :erlang.memory(:system)
 
-    # Get actual system memory allocation with fallback logic
-    actual_system_memory = get_actual_system_memory()
+    # Detect system RAM once; the tuple carries both the value and which method
+    # produced it, so detection_method can never disagree with the actual value.
+    {actual_system_memory, detection_method} = detect_system_memory()
     memory_usage_percent = total_memory / actual_system_memory * 100
 
     # Alert if over 80% actual memory usage
@@ -160,7 +161,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
       system_mb: div(system_memory, 1024 * 1024),
       system_total_mb: div(actual_system_memory, 1024 * 1024),
       usage_percent: Float.round(memory_usage_percent, 2),
-      detection_method: get_memory_detection_method()
+      detection_method: detection_method
     }
   end
 
@@ -340,27 +341,58 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     Float.round(healthy_checks / total_checks * 100, 1)
   end
 
-  defp get_actual_system_memory do
-    # Try multiple methods to detect actual system memory
+  # Detect total system RAM, returning {bytes, method_label}. The label reflects
+  # which method actually produced the value, so callers never report a detection
+  # method that did not run.
+  #
+  # Order: explicit env limits (Fly.io) → macOS sysctl → Linux /proc/meminfo → 8GB.
+  # macOS had no branch before 2026-05-31, so dev always hit the 8GB fallback,
+  # which inflated usage past the 80% threshold and made /health return 503.
+  defp detect_system_memory do
     cond do
-      # Method 1: Check MEMORY_LIMIT_MB environment variable (Fly.io)
-      memory_limit = System.get_env("MEMORY_LIMIT_MB") ->
-        case Integer.parse(memory_limit) do
-          {mb_value, ""} -> mb_value * 1024 * 1024
-          _ -> get_system_memory_fallback()
-        end
-
-      # Method 2: Check MAX_MEMORY_MB environment variable
-      max_memory = System.get_env("MAX_MEMORY_MB") ->
-        case Integer.parse(max_memory) do
-          {mb_value, ""} -> mb_value * 1024 * 1024
-          _ -> get_system_memory_fallback()
-        end
-
-      # Method 3: Parse /proc/meminfo (Linux containers)
-      true ->
-        get_proc_meminfo() || get_system_memory_fallback()
+      bytes = env_memory_bytes("MEMORY_LIMIT_MB") -> {bytes, "MEMORY_LIMIT_MB"}
+      bytes = env_memory_bytes("MAX_MEMORY_MB") -> {bytes, "MAX_MEMORY_MB"}
+      bytes = get_darwin_memory() -> {bytes, "sysctl_hw_memsize"}
+      bytes = get_proc_meminfo() -> {bytes, "proc_meminfo"}
+      true -> {get_system_memory_fallback(), "fallback_8gb"}
     end
+  end
+
+  # Parse a *_MB env var into bytes, or nil when unset/invalid so the caller
+  # falls through to real detection instead of trusting a malformed limit.
+  defp env_memory_bytes(var) do
+    case System.get_env(var) do
+      nil ->
+        nil
+
+      value ->
+        case Integer.parse(value) do
+          {mb_value, ""} when mb_value > 0 -> mb_value * 1024 * 1024
+          _ -> nil
+        end
+    end
+  end
+
+  # Detect physical RAM on macOS via `sysctl -n hw.memsize`.
+  # Returns nil on non-macOS hosts or on failure, so the caller falls through to
+  # the next method (avoids spawning a doomed sysctl process on Linux).
+  defp get_darwin_memory do
+    if match?({:unix, :darwin}, :os.type()) do
+      case System.cmd("sysctl", ["-n", "hw.memsize"], stderr_to_stdout: true) do
+        {output, 0} ->
+          case Integer.parse(String.trim(output)) do
+            {bytes, ""} when bytes > 0 -> bytes
+            _ -> nil
+          end
+
+        _ ->
+          nil
+      end
+    end
+  rescue
+    error in [ErlangError, ArgumentError] ->
+      Logger.warning("Darwin memory detection failed: #{inspect(error)}")
+      nil
   end
 
   defp get_proc_meminfo do
@@ -390,14 +422,5 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     # Fallback: Use 8GB as reasonable default for production deployment
     Logger.warning("Could not detect system memory, using 8GB fallback")
     8 * 1024 * 1024 * 1024
-  end
-
-  defp get_memory_detection_method do
-    cond do
-      System.get_env("MEMORY_LIMIT_MB") -> "MEMORY_LIMIT_MB"
-      System.get_env("MAX_MEMORY_MB") -> "MAX_MEMORY_MB"
-      File.exists?("/proc/meminfo") -> "proc_meminfo"
-      true -> "fallback_8gb"
-    end
   end
 end
