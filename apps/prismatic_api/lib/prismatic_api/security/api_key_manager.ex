@@ -261,7 +261,10 @@ defmodule PrismaticApi.Security.ApiKeyManager do
             tier: safe_tier(api_key.tier),
             expires_at: api_key.expires_at,
             domain_restrictions: api_key.domain_restrictions || [],
-            rate_limits: api_key.rate_limits || default_rate_limits(api_key.tier)
+            # api_key.tier is stored as :string in the schema; default_rate_limits/1
+            # has only atom clauses, so a nil rate_limits + raw-string tier would
+            # FunctionClauseError -> 500. Route through safe_tier/1 (#1425).
+            rate_limits: api_key.rate_limits || default_rate_limits(safe_tier(api_key.tier))
           }
 
           # Cache for fast future lookups
@@ -294,7 +297,10 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         expires_at: Map.get(params, :expires_at),
         domain_restrictions: Map.get(params, :domain_restrictions),
         description: Map.get(params, :description),
-        rate_limits: params[:rate_limits] || default_rate_limits(params[:tier] || :free),
+        # Caller-supplied params may pass tier as string (JSON API); route through
+        # safe_tier/1 so default_rate_limits/1 always receives a known atom (#1425).
+        rate_limits:
+          params[:rate_limits] || default_rate_limits(safe_tier(params[:tier] || :free)),
         created_at: DateTime.utc_now(),
         last_used_at: nil,
         usage_count: 0

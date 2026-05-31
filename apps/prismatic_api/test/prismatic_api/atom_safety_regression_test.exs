@@ -54,7 +54,8 @@ defmodule PrismaticApi.AtomSafetyRegressionTest do
 
       # Source contains the rescue arm — guards against accidental revert.
       source =
-        Application.app_dir(:prismatic_api,
+        Application.app_dir(
+          :prismatic_api,
           "../../../../apps/prismatic_api/lib/prismatic_api/graphql/resolver_builder.ex"
         )
         |> Path.expand()
@@ -71,7 +72,8 @@ defmodule PrismaticApi.AtomSafetyRegressionTest do
     # through fallback_controller_test.exs request specs already in tree.
     test "FallbackController source contains safe_key_atom helper" do
       source =
-        Application.app_dir(:prismatic_api,
+        Application.app_dir(
+          :prismatic_api,
           "../../../../apps/prismatic_api/lib/prismatic_api/controllers/fallback_controller.ex"
         )
         |> Path.expand()
@@ -88,27 +90,51 @@ defmodule PrismaticApi.AtomSafetyRegressionTest do
   describe "ApiKeyManager.safe_tier/1 (private) — DB tier coercion" do
     test "ApiKeyManager source whitelists the canonical tiers" do
       source =
-        Application.app_dir(:prismatic_api,
+        Application.app_dir(
+          :prismatic_api,
           "../../../../apps/prismatic_api/lib/prismatic_api/security/api_key_manager.ex"
         )
         |> Path.expand()
         |> File.read!()
 
-      assert source =~ "@valid_tiers [:free, :pro, :enterprise]",
+      assert source =~ ~r/@valid_tiers\s+\[:free,\s*:pro,\s*:enterprise\]/,
              "safe_tier/1 must declare @valid_tiers whitelist (#1425)"
 
-      assert source =~ ~s|defp safe_tier("free"), do: :free|,
+      assert source =~ ~r/defp\s+safe_tier\("free"\)/,
              "safe_tier/1 must handle 'free' string explicitly (#1425)"
 
       assert source =~ "defaulting to :free",
              "safe_tier/1 must log a warning when tier is unknown (#1425)"
+    end
+
+    test "rate_limits computation routes through safe_tier on both crash paths" do
+      # Adversarial review (#1425 verdict) found two reachable FunctionClauseError
+      # sites adjacent to the original fix: get_key_info computing default_rate_limits
+      # with raw-string api_key.tier (line 264), and do_generate_key computing
+      # default_rate_limits with possibly-string params[:tier] (line 297). Both
+      # crashed because default_rate_limits/1 has only atom clauses. Source must
+      # show both routed through safe_tier/1 now.
+      source =
+        Application.app_dir(
+          :prismatic_api,
+          "../../../../apps/prismatic_api/lib/prismatic_api/security/api_key_manager.ex"
+        )
+        |> Path.expand()
+        |> File.read!()
+
+      assert source =~ "default_rate_limits(safe_tier(api_key.tier))",
+             "get_key_info nil-rate_limits fallback must coerce string tier via safe_tier/1 (#1425 block-revise)"
+
+      assert source =~ "default_rate_limits(safe_tier(params[:tier] || :free))",
+             "do_generate_key nil-rate_limits fallback must coerce caller tier via safe_tier/1 (#1425 block-revise)"
     end
   end
 
   describe "ApiExplorer.filter_by_method/2 (private) — HTTP method whitelist" do
     test "ApiExplorer source uses the canonical HTTP method whitelist" do
       source =
-        Application.app_dir(:prismatic_api,
+        Application.app_dir(
+          :prismatic_api,
           "../../../../apps/prismatic_api/lib/prismatic_api/devtools/api_explorer.ex"
         )
         |> Path.expand()
