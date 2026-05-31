@@ -360,6 +360,24 @@ detect_related_issues() {
   fi
 }
 
+# Search for an existing OPEN issue with an EXACT-match title. Returns the
+# issue ref ('#NNN') on stdout if found, empty otherwise. Used as an
+# idempotency gate before `glab issue create` to prevent duplicate
+# auto-derived noise issues (e.g. the #1794/#1796 dup pair that arose from
+# re-runs of `--from-staged` on the same commit). Bypassable via
+# --no-dedup CLI flag (intentional duplicates for tracking purposes).
+find_existing_open_issue_by_exact_title() {
+  local title="$1"
+  command -v glab >/dev/null 2>&1 || return
+  command -v jq >/dev/null 2>&1 || return
+  local q
+  q="$(echo "$title" | grep -oE '[a-zA-Z]{5,}' | head -2 | tr '\n' ' ' | sed 's/ $//')"
+  [[ -z "$q" ]] && return
+  glab issue list --state opened --search "$q" --per-page 20 -F json 2>/dev/null \
+    | jq -r --arg t "$title" '.[] | select(.title == $t) | "#\(.iid)"' 2>/dev/null \
+    | head -1
+}
+
 # Detect overlapping worktrees (excluding REPO_ROOT itself).
 detect_overlapping_worktrees() {
   git -C "$REPO_ROOT" worktree list --porcelain 2>/dev/null \
@@ -564,7 +582,13 @@ lifecycle_for_class() {
 
 # Derive a meaningful title when --from-staged has no -t. Strategy:
 #   1) Last commit subject if conventional-commit prefix → use it
-#   2) Otherwise change-class + top-level dirs of staged files
+#   2) Otherwise emit a generic templated title — ONLY when caller passes
+#      --allow-templated-title (or sets ALLOW_TEMPLATED_TITLE=1).
+#      Templated titles like "chore(repo): repository hygiene update (...)"
+#      historically produced the #1786-#1798 P2 noise cohort and fail the
+#      IINTEL specificity bar. Default behaviour is now to refuse and exit
+#      with a clear remediation hint instead of silently creating a
+#      placeholder.
 # NEVER returns the raw branch name (the v1.3.0 "Summary: main" bug).
 derive_title_from_change() {
   local files="$1" branch="$2"
@@ -575,6 +599,17 @@ derive_title_from_change() {
      | grep -qE '^(feat|fix|refactor|chore|docs|test|perf|build|ci|style|revert|security)(\([^)]+\))?:[[:space:]]+.+'; then
     echo "$last_subj"
     return
+  fi
+  if (( ALLOW_TEMPLATED_TITLE != 1 )); then
+    err "No descriptive title derivable from staged scope."
+    err "Last commit subject is not a conventional-commit (no 'feat:'/'fix:'/etc prefix)."
+    err "Remediation (pick ONE):"
+    err "  1) Pass -t \"<title>\"          # preferred: human/agent authored descriptive title"
+    err "  2) Make a conventional-commit before invoking --from-staged"
+    err "  3) Pass --allow-templated-title  # opt-in to low-quality placeholder (will be labelled auto/triage)"
+    err "Templated titles (e.g. 'chore(repo): repository hygiene update (.aiad,.githooks)')"
+    err "historically produced backlog noise (#1786-#1798 cohort) and fail the IINTEL specificity bar."
+    exit 22
   fi
   local areas
   areas="$(printf '%s\n' "$files" | awk -F/ 'NF>0{print $1}' | sort -u | head -3 | paste -sd, - 2>/dev/null || echo)"
@@ -1385,29 +1420,40 @@ BODY=""; TYPE_OVERRIDE=""; FROM_MSG=""; FROM_JSON=""; FROM_STAGED=0
 DRY_RUN=0; SUMMARY_OVERRIDE=""
 STRICT=0; FAIL_UNDER=""; OUTPUT_JSON=0
 VERBOSE_CONTEXT=0   # raise default 5/5/5 caps on Related Context
+# Noise-prevention guards (added after the #1786-#1798 cohort post-mortem):
+#   ALLOW_TEMPLATED_TITLE=1: opt-in to derive_title_from_change()'s case-statement
+#     placeholder titles when last commit subject is not a conventional-commit.
+#     Default 0 — refuse and emit a remediation hint instead.
+#   NO_DEDUP=1: bypass the exact-title idempotency gate before glab issue create.
+#     Default 0 — refuse to create when an open issue with the same title exists,
+#     and print the existing ref instead.
+ALLOW_TEMPLATED_TITLE=${ALLOW_TEMPLATED_TITLE:-0}
+NO_DEDUP=${NO_DEDUP:-0}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -t|--title)        TITLE="$2"; shift 2 ;;
-    -l|--label)        LABELS+=("$2"); shift 2 ;;
-    -p|--priority)     PRIORITY="priority/$2"; shift 2 ;;
-    -m|--milestone)    MILESTONE="$2"; shift 2 ;;
-    -a|--assignee)     ASSIGNEE="$2"; shift 2 ;;
-    -b|--body)         BODY="$2"; shift 2 ;;
-    -s|--summary)      SUMMARY_OVERRIDE="$2"; shift 2 ;;
-    --type)            TYPE_OVERRIDE="$2"; shift 2 ;;
-    --from-commit-msg) FROM_MSG="$2"; shift 2 ;;
-    --from-json)       FROM_JSON="$2"; shift 2 ;;
-    --from-staged)     FROM_STAGED=1; shift ;;
-    --dry-run)         DRY_RUN=1; shift ;;
-    --strict)          STRICT=1; shift ;;
-    --verbose-context) VERBOSE_CONTEXT=1; shift ;;
-    --fail-under)      FAIL_UNDER="$2"; shift 2 ;;
-    --json)            OUTPUT_JSON=1; shift ;;
-    -h|--help)         sed -n '/^# Usage:/,/^# Doctrine:/p' "$0" | sed 's/^# \?//'; exit 0 ;;
-    -*)                err "unknown flag: $1"; exit 2 ;;
-    *)                 [[ -z "$TITLE" ]] && TITLE="$1" || { err "unexpected arg: $1"; exit 2; }
-                       shift ;;
+    -t|--title)               TITLE="$2"; shift 2 ;;
+    -l|--label)               LABELS+=("$2"); shift 2 ;;
+    -p|--priority)            PRIORITY="priority/$2"; shift 2 ;;
+    -m|--milestone)           MILESTONE="$2"; shift 2 ;;
+    -a|--assignee)            ASSIGNEE="$2"; shift 2 ;;
+    -b|--body)                BODY="$2"; shift 2 ;;
+    -s|--summary)             SUMMARY_OVERRIDE="$2"; shift 2 ;;
+    --type)                   TYPE_OVERRIDE="$2"; shift 2 ;;
+    --from-commit-msg)        FROM_MSG="$2"; shift 2 ;;
+    --from-json)              FROM_JSON="$2"; shift 2 ;;
+    --from-staged)            FROM_STAGED=1; shift ;;
+    --dry-run)                DRY_RUN=1; shift ;;
+    --strict)                 STRICT=1; shift ;;
+    --verbose-context)        VERBOSE_CONTEXT=1; shift ;;
+    --fail-under)             FAIL_UNDER="$2"; shift 2 ;;
+    --json)                   OUTPUT_JSON=1; shift ;;
+    --allow-templated-title)  ALLOW_TEMPLATED_TITLE=1; shift ;;
+    --no-dedup)               NO_DEDUP=1; shift ;;
+    -h|--help)                sed -n '/^# Usage:/,/^# Doctrine:/p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    -*)                       err "unknown flag: $1"; exit 2 ;;
+    *)                        [[ -z "$TITLE" ]] && TITLE="$1" || { err "unexpected arg: $1"; exit 2; }
+                              shift ;;
   esac
 done
 
@@ -1584,6 +1630,21 @@ if (( DRY_RUN )); then
   printf '  body (first 60 lines):\n' >&2
   printf '%s\n' "$BODY" | head -60 | sed 's/^/    /' >&2
   exit 0
+fi
+
+# Idempotency gate: refuse to create a duplicate if an open issue with the
+# EXACT same title exists. Caught the #1794/#1796 duplicate pair post-hoc;
+# now prevents the class. Bypassable via --no-dedup / NO_DEDUP=1 for the
+# rare legitimate "intentional duplicate for tracking" case.
+if (( NO_DEDUP != 1 )); then
+  EXISTING_IID=$(find_existing_open_issue_by_exact_title "$TITLE" || true)
+  if [[ -n "$EXISTING_IID" ]]; then
+    log "Open issue with identical title already exists: $EXISTING_IID — reusing instead of duplicating"
+    log "Bypass via --no-dedup if a duplicate is intentional"
+    copy_clipboard "Refs: $EXISTING_IID" || true
+    printf '%s\n' "$EXISTING_IID"
+    exit 0
+  fi
 fi
 
 log "Creating issue: $TITLE (quality=$SCORE/100)"
