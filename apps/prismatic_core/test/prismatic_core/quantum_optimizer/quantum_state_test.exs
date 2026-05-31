@@ -500,7 +500,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
       result = QuantumState.evolve(state, hamiltonian, 0.1)
       # Should handle empty state gracefully
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles measurement of empty state gracefully" do
