@@ -269,10 +269,35 @@ if is_prod do
       synchronous_commit: "off"
     ]
 
-  # MCP Token - Optional for staging, required for production
+  # MCP Token - REQUIRED in true production, nil-fallback only for :staging
+  # Staging keeps require_auth: false so a nil token does not lock out tooling;
+  # any future tightening should set require_auth: true and demand MCP_TOKEN
+  # everywhere. Production MUST fail loud at boot if the env var is missing
+  # rather than silently substitute a known shared secret (#1502, SEAL pillar).
+  mcp_token = System.get_env("MCP_TOKEN")
+
+  mcp_token =
+    cond do
+      is_binary(mcp_token) and byte_size(mcp_token) > 0 ->
+        mcp_token
+
+      env_value == :staging ->
+        require Logger
+        Logger.warning("MCP_TOKEN not set in staging; MCP endpoint will reject all authenticated requests")
+
+        nil
+
+      true ->
+        raise """
+        MCP_TOKEN environment variable is required in production.
+        Generate a secure token with: mix phx.gen.secret 48
+        Set via: fly secrets set MCP_TOKEN=your_generated_token
+        """
+    end
+
   config :prismatic, :mcp,
     enabled: true,
-    token: System.get_env("MCP_TOKEN") || "staging-default-token",
+    token: mcp_token,
     # Disabled for staging
     require_auth: false,
     rate_limit: %{
