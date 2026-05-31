@@ -38,9 +38,6 @@ echo "Session: ${SESSION}"
 echo "Log: ${LOG_FILE}"
 echo ""
 
-# Store PID před spuštěním
-echo $$ > "${PID_FILE}"
-
 # Environment setup
 export PORT="${PORT}"
 export MIX_ENV="${MIX_ENV}"
@@ -59,6 +56,9 @@ echo ""
 cleanup() {
   echo ""
   echo "🛑 Stopping dev observer session ${SESSION}"
+  if [[ -n "${PHX_PID:-}" ]] && kill -0 "${PHX_PID}" 2>/dev/null; then
+    kill "${PHX_PID}" 2>/dev/null || true
+  fi
   rm -f "${PID_FILE}"
   echo "✅ Cleanup complete"
 }
@@ -70,6 +70,11 @@ echo "📊 Use 'tail -f ${LOG_FILE}' in another terminal to monitor"
 echo "🔍 Or run: rg 'ERROR|CRASH|WARN' ${LOG_FILE}"
 echo ""
 
-# Spustit Phoenix server s tee do logu
+# Spustit Phoenix server s tee do logu.
+# Process substitution drží `mix` jako přímý job → $! je skutečný PID
+# serveru (ne PID tee/subshellu), takže PID_FILE je použitelný pro signály.
 PORT="${PORT}" MIX_ENV="${MIX_ENV}" PHX_SERVER=true \
-  mix phx.server 2>&1 | tee -a "${LOG_FILE}"
+  mix phx.server > >(tee -a "${LOG_FILE}") 2>&1 &
+PHX_PID=$!
+echo "${PHX_PID}" > "${PID_FILE}"
+wait "${PHX_PID}"
