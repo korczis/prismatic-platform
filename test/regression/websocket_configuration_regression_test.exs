@@ -46,14 +46,14 @@ defmodule PrismaticWeb.Regression.WebSocketConfigurationTest do
       check_origin = endpoint_config[:check_origin]
 
       # In development, check_origin might be false or have localhost patterns
-      # In production runtime.exs, it should include prismatic-reality.com patterns
+      # In production runtime.exs, it should include prismatic-platform.com patterns
       if check_origin do
         # If check_origin is configured, verify it's a list
         assert is_list(check_origin)
       end
 
       # Test that runtime configuration would work with production domains
-      host = "prismatic-reality.com"
+      host = "prismatic-platform.com"
 
       expected_patterns = [
         "https://#{host}",

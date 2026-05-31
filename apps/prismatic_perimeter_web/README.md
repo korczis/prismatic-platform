@@ -26,7 +26,7 @@ Jediný nástroj v segmentu s nativní integrací NIS2 + českého ZKB 264/2025 
 # Prismatic Perimeter Web - External Attack Surface Management
 ## Abstract
 
-[PROMPT: Describe this application.]
+Web interface for External Attack Surface Management (EASM), enabling continuous discovery and risk assessment of external assets.
 
 
 

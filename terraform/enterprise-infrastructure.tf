@@ -64,7 +64,7 @@ variable "app_name_prefix" {
 variable "domain_name" {
   description = "Production domain name"
   type        = string
-  default     = "prismatic-reality.com"
+  default     = "prismatic-platform.com"
 }
 
 variable "monitoring_enabled" {

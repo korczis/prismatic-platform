@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Livebook do
       # Launch connected to local Prismatic with specific node name
       mix livebook --local
 
-      # Launch connected to remote Prismatic on prismatic-reality.com
+      # Launch connected to remote Prismatic on prismatic-platform.com
       mix livebook --remote
 
       # Launch standalone Livebook (no node connection)
@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Livebook do
         %{
           mode: :remote,
           port: parsed[:port] || find_available_port(8080),
-          node_name: parsed[:node] || "prismatic@prismatic-reality.com",
+          node_name: parsed[:node] || "prismatic@prismatic-platform.com",
           cookie: parsed[:cookie] || get_remote_cookie(),
           notebooks_path: "livebooks"
         }
@@ -257,13 +257,13 @@ defmodule Mix.Tasks.Livebook do
     ## QUICK START
 
         mix livebook              # Connect to local Prismatic
-        mix livebook --remote     # Connect to prismatic-reality.com
+        mix livebook --remote     # Connect to prismatic-platform.com
         mix livebook --standalone # No connection (notebook development)
 
     ## OPTIONS
 
         --local, -l          Connect to local Prismatic instance (default)
-        --remote, -r         Connect to prismatic-reality.com
+        --remote, -r         Connect to prismatic-platform.com
         --standalone, -s     Launch without node connection
         --node, -n NODE      Custom node name (e.g. prismatic@custom.domain)
         --cookie, -c COOKIE  Custom cookie for authentication

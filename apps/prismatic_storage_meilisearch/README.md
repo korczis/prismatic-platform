@@ -27,7 +27,7 @@
 # PrismaticStorageMeilisearch
 ## Abstract
 
-[PROMPT: Describe this application.]
+Meilisearch search engine integration for full-text search, faceting, and relevance-ranked result discovery.
 
 High-performance full-text search adapter using Meilisearch for instant search experiences.
 

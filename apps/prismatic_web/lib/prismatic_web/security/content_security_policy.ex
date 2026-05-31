@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
       case environment do
         :production ->
           fly_domain = fly_app_domain()
-          custom_domain = System.get_env("PHX_HOST", "prismatic-reality.com")
+          custom_domain = System.get_env("PHX_HOST", "prismatic-platform.com")
 
           Enum.filter([custom_domain, fly_domain], &(&1 != nil))
 

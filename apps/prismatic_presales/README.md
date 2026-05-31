@@ -15,7 +15,7 @@ Klíčové moduly: `PrismaticPresales` (hlavní API), `PrismaticPresales.Competi
 # Prismatic Presales
 ## Abstract
 
-[PROMPT: Describe this application.]
+Presales intelligence platform providing competitive analysis, opportunity scoring, and deal qualification for sales teams.
 
 
 

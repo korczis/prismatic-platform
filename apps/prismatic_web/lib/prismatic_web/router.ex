@@ -467,6 +467,8 @@ defmodule PrismaticWeb.Router do
     # Handle form submissions
     post "/users/register", AuthController, :register_user
     post "/users/log_in", AuthController, :login
+    # Public registration page (LiveView) — restores route for Auth.RegisterLive
+    live "/auth/register", Auth.RegisterLive, :index
     # Backward compatibility aliases
     live "/login", Auth.LoginLive, :index
     live "/auth/login", Auth.LoginLive, :index
@@ -567,6 +569,10 @@ defmodule PrismaticWeb.Router do
 
     # API documentation redirect
     get "/docs/api", API.RedirectController, :api_docs
+
+    # Self-contained strategic presentation (Prismatic × Progressus × REDACTED) — authenticated:
+    # contains sensitive REDACTED deal terms, named individuals and financial figures
+    get "/strategic-presentation", StrategicPresentationController, :index
 
     # NOTE: DD, OSINT, Academy, Agents LiveView routes are all in /hub scope
     # (see live_session :hub below). DO NOT add GET redirect routes here -

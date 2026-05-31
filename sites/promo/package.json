@@ -48,7 +48,7 @@
   "bugs": {
     "url": "https://gitlab.com/korczis/prismatic-platform/-/issues"
   },
-  "homepage": "https://prismatic-reality.com",
+  "homepage": "https://prismatic-platform.com",
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "@tailwindcss/typography": "^0.5.19",

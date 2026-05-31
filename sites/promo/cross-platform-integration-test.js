@@ -1,5 +1,5 @@
 /**
- * Cross-Platform Integration Test for https://prismatic-reality.com
+ * Cross-Platform Integration Test for https://prismatic-platform.com
  *
  * Comprehensive testing of integration between Glossary, Academy, and other sections
  * as specifically requested in the user prompt.
@@ -346,7 +346,7 @@ class CrossPlatformTester {
     }
 
     // Test 6: Base URL consistency
-    const hasConsistentBaseUrl = config.includes('base_url = "https://prismatic-reality.com"');
+    const hasConsistentBaseUrl = config.includes('base_url = "https://prismatic-platform.com"');
     this.test('dataConsistency', 'Production Base URL Consistency', hasConsistentBaseUrl);
   }
 

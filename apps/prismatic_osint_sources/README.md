@@ -18,7 +18,7 @@ Operativně se vlastní zdroje připojují přes simple registration: vývojář
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Source adapter implementations and registry for Prismatic OSINT ecosystem with 27,000+ intelligence source definitions.
 
 
 

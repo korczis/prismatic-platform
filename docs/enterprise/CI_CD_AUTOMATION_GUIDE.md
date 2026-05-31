@@ -339,7 +339,7 @@ Real-time monitoring during deployments:
 
 ```bash
 # Production Configuration
-PRODUCTION_DOMAIN="prismatic-reality.com"
+PRODUCTION_DOMAIN="prismatic-platform.com"
 GREEN_APP="prismatic-prod"
 BLUE_APP="prismatic-staging"
 DEFAULT_REGION="fra"

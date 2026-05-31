@@ -181,8 +181,8 @@ defmodule PrismaticWeb.Plugs.CORS do
             nil ->
               [
                 "#{fly_app}.fly.dev",
-                System.get_env("PRISMATIC_DOMAIN", "prismatic-reality.com"),
-                "www.#{System.get_env("PRISMATIC_DOMAIN", "prismatic-reality.com")}"
+                System.get_env("PRISMATIC_DOMAIN", "prismatic-platform.com"),
+                "www.#{System.get_env("PRISMATIC_DOMAIN", "prismatic-platform.com")}"
               ]
 
             origins ->

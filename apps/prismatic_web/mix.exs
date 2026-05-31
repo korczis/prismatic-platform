@@ -25,7 +25,7 @@ defmodule PrismaticWeb.MixProject do
       ],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
-      priv_paths: ["priv/llm", "priv/static"]
+      priv_paths: ["priv/llm", "priv/static", "priv/content"]
     ]
   end
 

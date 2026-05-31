@@ -14,7 +14,6 @@ Integrace Lean theorem proveru pro formální verifikaci platformní logiky a d�
 - **[Kořen platformy](../../README.md)** — Hlavní dokumentace
 - **[CLAUDE.md](./CLAUDE.md)** — Architektura a vývojářský průvodce
 - **[prismatic_verification/](./prismatic_verification/)** — Lean4 verifikační důkazy
-- **[Lean4](../prismatic_lean4/README.md)** — Lean 4 formální verifikace
 
 ---
 
@@ -97,7 +96,7 @@ mix test
 ## Odkazy
 
 - **[CLAUDE.md](./CLAUDE.md)** — Detailní architektura
-- **[Lean4](../prismatic_lean4/README.md)** — Formální verifikace
+- **[Lean4 Verifikace](./prismatic_verification/)** — Lean4 formální důkazy
 - **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** — Všech 393 agentů
 - **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** — Všech 189 příkazů
 

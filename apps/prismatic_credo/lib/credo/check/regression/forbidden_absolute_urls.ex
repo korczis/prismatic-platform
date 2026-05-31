@@ -20,7 +20,7 @@ defmodule Credo.Check.Regression.ForbiddenAbsoluteUrls do
   ## Violations Detected
 
   - `http://localhost:4000` - Hardcoded development URLs
-  - `https://prismatic-reality.com` - Hardcoded production URLs (in non-config)
+  - `https://prismatic-platform.com` - Hardcoded production URLs (in non-config)
   - Template internal absolute URLs (except meta tags)
 
   ## Safe Alternatives
@@ -34,7 +34,7 @@ defmodule Credo.Check.Regression.ForbiddenAbsoluteUrls do
 
       # Bad - hardcoded absolute URLs
       @api_base "http://localhost:4000"
-      redirect(conn, external: "https://prismatic-reality.com/login")
+      redirect(conn, external: "https://prismatic-platform.com/login")
 
       # Good - configurable URLs
       @api_base System.get_env("API_BASE_URL", "http://localhost:4000")

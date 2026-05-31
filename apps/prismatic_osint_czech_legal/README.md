@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for Czech legal intelligence, correlating data from 4 production Czech legal OSINT sources.
 
 
 

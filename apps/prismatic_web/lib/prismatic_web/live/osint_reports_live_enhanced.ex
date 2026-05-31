@@ -35,6 +35,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
     socket =
       socket
+      |> assign(:shell_title, "OSINT Reports")
+      |> assign(:shell_subtitle, "Investigation reports library — search, filter, and manage intelligence reports")
+      |> assign(:shell_max_width, :narrow)
+      |> assign(:shell_breadcrumbs, [
+        %{label: "OSINT", href: ~p"/hub/osint"},
+        %{label: "Reports"}
+      ])
       |> assign_initial_state()
       |> load_reports()
       |> load_statistics()
@@ -342,58 +349,42 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950">
-      <!-- Header Section -->
-      <div class="bg-white/5 shadow">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="py-6">
-            <div class="md:flex md:items-center md:justify-between">
-              <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
-                  OSINT Reports
-                </h1>
-                <div class="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
-                  <div class="mt-2 flex items-center text-sm text-gray-400">
-                    {@statistics.total_reports} total reports
-                  </div>
-                  <div class="mt-2 flex items-center text-sm text-gray-400">
-                    {@statistics.recent_activity} recent updates
-                  </div>
-                  <div class="mt-2 flex items-center text-sm text-gray-400">
-                    {Float.round(@statistics.average_completion, 1)}% avg completion
-                  </div>
-                </div>
-              </div>
-              <div class="mt-4 flex md:ml-4 md:mt-0">
-                <button
-                  type="button"
-                  phx-click="refresh"
-                  class="inline-flex items-center rounded-md bg-white/5 px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-white/10 hover:bg-white/5"
-                >
-                  <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  Refresh
-                </button>
-                <button
-                  type="button"
-                  phx-click="new_report"
-                  class="ml-3 inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                >
-                  New Report
-                </button>
-              </div>
-            </div>
-          </div>
+    <div>
+      <%!-- Title/breadcrumbs come from the central <.page_shell> (see mount). --%>
+      <%!-- Stats + actions toolbar (relocated from the old full-width header band). --%>
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-gray-400">
+          <span>{@statistics.total_reports} total reports</span>
+          <span>{@statistics.recent_activity} recent updates</span>
+          <span>{Float.round(@statistics.average_completion, 1)}% avg completion</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            phx-click="refresh"
+            class="inline-flex items-center rounded-md bg-white/5 px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-white/10 hover:bg-white/10"
+          >
+            <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Refresh
+          </button>
+          <button
+            type="button"
+            phx-click="new_report"
+            class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            New Report
+          </button>
         </div>
       </div>
       
     <!-- Search and Filters Section -->
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <div class="w-full py-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
           <form phx-submit="search" phx-change="search" class="space-y-4">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -503,7 +494,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       
     <!-- Bulk Actions -->
       <%= if @selected_reports != [] do %>
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
+        <div class="w-full pb-4">
           <div class="bg-indigo-50 bg-indigo-500/10 border border-indigo-200 border-indigo-700 rounded-lg p-4">
             <div class="flex items-center justify-between">
               <div class="text-sm text-indigo-300">
@@ -541,7 +532,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       <% end %>
       
     <!-- Reports Table -->
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="w-full">
         <div class="bg-white/5 shadow rounded-lg overflow-hidden">
           <div class="min-w-full overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">

@@ -48,7 +48,7 @@ Zola generates the platform's promotional site from structured Markdown content.
 
 ```toml
 # config.toml - Prismatic promo site configuration
-base_url = "https://prismatic-reality.com"
+base_url = "https://prismatic-platform.com"
 title = "Prismatic Platform"
 description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
 compile_sass = false

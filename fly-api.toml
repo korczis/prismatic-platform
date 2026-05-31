@@ -35,7 +35,7 @@ primary_region = 'fra'
   # ==========================================================================
   ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
-  PHX_HOST = 'api.prismatic-reality.com'
+  PHX_HOST = 'api.prismatic-platform.com'
   PORT = '4004'
 
   # ==========================================================================

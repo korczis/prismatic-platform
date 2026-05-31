@@ -25,7 +25,7 @@ Prismatic API is an auto-introspecting OpenAPI REST Gateway that automatically d
 | Environment | App Name | URL | Auto-Deploy |
 |-------------|----------|-----|-------------|
 | **Staging** | `prismatic-api-staging` | https://prismatic-api-staging.fly.dev | ✅ On merge to `main` |
-| **Production** | `prismatic-api` | https://api.prismatic-reality.com | ✅ After staging success |
+| **Production** | `prismatic-api` | https://api.prismatic-platform.com | ✅ After staging success |
 
 ### GitLab CI/CD Pipeline
 
@@ -42,7 +42,7 @@ deploy:api:staging
     ↓
 deploy:api:production (auto)
     ├─ Deploy to prismatic-api.fly.dev
-    ├─ Custom domain: api.prismatic-reality.com
+    ├─ Custom domain: api.prismatic-platform.com
     ├─ 20 health checks (200s monitoring)
     └─ Requires 3+ consecutive passes
 ```
@@ -55,7 +55,7 @@ deploy:api:production (auto)
 
 ### DNS Configuration Required
 
-You need to add a CNAME record in your DNS provider for `prismatic-reality.com`:
+You need to add a CNAME record in your DNS provider for `prismatic-platform.com`:
 
 | Type | Name | Target | TTL |
 |------|------|--------|-----|
@@ -65,7 +65,7 @@ You need to add a CNAME record in your DNS provider for `prismatic-reality.com`:
 
 #### 1. Access Your DNS Provider
 
-Log into your DNS provider for `prismatic-reality.com` (e.g., Cloudflare, Route53, Namecheap, etc.)
+Log into your DNS provider for `prismatic-platform.com` (e.g., Cloudflare, Route53, Namecheap, etc.)
 
 #### 2. Add CNAME Record
 
@@ -100,7 +100,7 @@ TTL: Automatic
 After DNS is configured, run:
 
 ```bash
-fly certs create api.prismatic-reality.com --app prismatic-api
+fly certs create api.prismatic-platform.com --app prismatic-api
 ```
 
 This will:
@@ -112,17 +112,17 @@ This will:
 
 ```bash
 # Check CNAME record
-dig api.prismatic-reality.com CNAME
+dig api.prismatic-platform.com CNAME
 
 # Should return:
-# api.prismatic-reality.com. 3600 IN CNAME prismatic-api.fly.dev.
+# api.prismatic-platform.com. 3600 IN CNAME prismatic-api.fly.dev.
 ```
 
 #### 5. Verify SSL Certificate
 
 ```bash
 # Check certificate status
-fly certs show api.prismatic-reality.com --app prismatic-api
+fly certs show api.prismatic-platform.com --app prismatic-api
 
 # Wait for status: Ready
 ```
@@ -145,11 +145,11 @@ fly certs show api.prismatic-reality.com --app prismatic-api
 
 | Endpoint | URL |
 |----------|-----|
-| **Base** | https://api.prismatic-reality.com |
-| **Health** | https://api.prismatic-reality.com/api/v1/health |
-| **Endpoints** | https://api.prismatic-reality.com/api/v1/endpoints |
-| **Swagger UI** | https://api.prismatic-reality.com/api/swaggerui |
-| **OpenAPI Spec** | https://api.prismatic-reality.com/api/openapi |
+| **Base** | https://api.prismatic-platform.com |
+| **Health** | https://api.prismatic-platform.com/api/v1/health |
+| **Endpoints** | https://api.prismatic-platform.com/api/v1/endpoints |
+| **Swagger UI** | https://api.prismatic-platform.com/api/swaggerui |
+| **OpenAPI Spec** | https://api.prismatic-platform.com/api/openapi |
 
 ---
 
@@ -158,7 +158,7 @@ fly certs show api.prismatic-reality.com --app prismatic-api
 ### 1. Health Check
 
 ```bash
-curl https://api.prismatic-reality.com/api/v1/health
+curl https://api.prismatic-platform.com/api/v1/health
 ```
 
 Expected response:
@@ -172,7 +172,7 @@ Expected response:
 ### 2. List Discovered Endpoints
 
 ```bash
-curl https://api.prismatic-reality.com/api/v1/endpoints | jq
+curl https://api.prismatic-platform.com/api/v1/endpoints | jq
 ```
 
 Expected: List of all auto-discovered Prismatic* module endpoints
@@ -181,13 +181,13 @@ Expected: List of all auto-discovered Prismatic* module endpoints
 
 Open in browser:
 ```
-https://api.prismatic-reality.com/api/swaggerui
+https://api.prismatic-platform.com/api/swaggerui
 ```
 
 ### 4. OpenAPI Spec
 
 ```bash
-curl https://api.prismatic-reality.com/api/openapi | jq '.openapi'
+curl https://api.prismatic-platform.com/api/openapi | jq '.openapi'
 # Expected: "3.0.0"
 ```
 
@@ -243,7 +243,7 @@ fly releases rollback <version> --app prismatic-api --yes
 **Solution:**
 ```bash
 # Verify DNS propagation
-dig api.prismatic-reality.com CNAME +short
+dig api.prismatic-platform.com CNAME +short
 
 # Should return: prismatic-api.fly.dev
 ```
@@ -253,11 +253,11 @@ dig api.prismatic-reality.com CNAME +short
 **Solution:**
 ```bash
 # Check certificate status
-fly certs show api.prismatic-reality.com --app prismatic-api
+fly certs show api.prismatic-platform.com --app prismatic-api
 
 # If stuck, delete and recreate
-fly certs delete api.prismatic-reality.com --app prismatic-api
-fly certs create api.prismatic-reality.com --app prismatic-api
+fly certs delete api.prismatic-platform.com --app prismatic-api
+fly certs create api.prismatic-platform.com --app prismatic-api
 ```
 
 ### Issue: Health checks failing

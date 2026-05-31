@@ -295,7 +295,7 @@ mix format --check-formatted
 | `prismatic_blackboard` | Knowledge frame sharing and memory |
 | `prismatic_dil` | Decision Integrity Layer for validation |
 | `prismatic_nabla` | NABLA epistemic framework integration |
-| `prismatic_lean4` | Lean4 formal verification system |
+| `prismatic_lean` | Lean4 formal verification system |
 
 ### AIAD Components
 

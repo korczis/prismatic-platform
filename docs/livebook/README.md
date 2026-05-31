@@ -69,7 +69,7 @@ mix livebook --local
 | Command | Purpose |
 |---------|---------|
 | `just livebook` | Start connected to local Prismatic |
-| `just livebook-remote` | Connect to prismatic-reality.com |
+| `just livebook-remote` | Connect to prismatic-platform.com |
 | `just livebook-standalone` | Standalone mode |
 | `mix livebook.template <name>` | Create from template |
 | `mix livebook.import <file>` | Import notebook |

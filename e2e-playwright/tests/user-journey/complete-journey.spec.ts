@@ -33,28 +33,18 @@ test.describe('Complete User Journey', () => {
 
     await authPage.gotoRegister();
 
-    // Fill registration form
-    await authPage.fillEmail(testEmail);
-    await authPage.fillPassword(testPassword);
+    // Fill registration form (Auth.RegisterLive: name, email, password + required terms)
+    await authPage.fillRegisterName('Journey Test User');
+    await authPage.fillRegisterEmail(testEmail);
+    await authPage.fillRegisterPassword(testPassword);
+    await authPage.acceptTerms();
 
-    // Fill confirmation if exists
-    const confirmField = page.locator(selectors.auth.confirmPasswordInput);
-    if (await confirmField.isVisible()) {
-      await authPage.fillConfirmPassword(testPassword);
-    }
-
-    // Fill name if exists
-    const nameField = page.locator(selectors.auth.nameInput);
-    if (await nameField.isVisible()) {
-      await authPage.fillName('Journey Test User');
-    }
-
-    await authPage.submitForm();
+    await authPage.submitRegister();
     await page.waitForTimeout(2000);
 
-    // Registration should complete (redirect away from register page)
+    // Registration should complete (redirect away from the register page)
     const currentUrl = page.url();
-    expect(currentUrl).not.toMatch(/register$/);
+    expect(currentUrl).not.toMatch(/\/auth\/register$/);
   });
 
   test('Step 2: User logs in with new credentials', async ({ page }) => {

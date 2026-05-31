@@ -1,19 +1,6 @@
-# Stub modules for PrismaticStorageKuzuDB.* to resolve compilation warnings
+# STUB DISABLED: storage.ex
+# This stub has been disabled to prevent module redefinition conflicts.
+# Backup: storage.ex.disabled.20260530_090006
+# To re-enable, restore from backup and ensure proper conditionals.
 
-defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
-  @moduledoc """
-  Stub implementation for PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter.
-  """
-
-  @compile {:autoload, false}
-
-  @spec new(list()) :: term()
-  def new(_opts \\ []) do
-    {:ok, %{type: :stub}}
-  end
-
-  @spec query(term(), term(), list()) :: term()
-  def query(_adapter, _cypher, _opts \\ []) do
-    {:ok, []}
-  end
-end
+IO.puts("Stub disabled: storage.ex")

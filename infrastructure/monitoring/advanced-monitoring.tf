@@ -678,7 +678,7 @@ resource "datadog_monitor" "service_health_critical" {
 
     @channel-alerts @pagerduty-critical
 
-    Runbook: https://docs.prismatic-reality.com/runbooks/service-health
+    Runbook: https://docs.prismatic-platform.com/runbooks/service-health
     Dashboard: https://${fly_app.grafana.name}.fly.dev/d/overview
   EOF
 

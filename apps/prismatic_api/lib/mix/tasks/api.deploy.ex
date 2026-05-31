@@ -392,7 +392,7 @@ defmodule Mix.Tasks.Api.Deploy do
   defp get_fly_app_name("staging"), do: "prismatic-staging"
   defp get_fly_app_name(env), do: "prismatic-#{env}"
 
-  defp get_base_url("prod"), do: "https://prismatic-reality.com:4004"
+  defp get_base_url("prod"), do: "https://prismatic-platform.com:4004"
   defp get_base_url("staging"), do: "https://prismatic-staging.fly.dev:4004"
   defp get_base_url(_env), do: "http://localhost:4004"
 

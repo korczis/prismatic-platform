@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Livebook do
   ## Options
 
     * `--local` - Connect to local Prismatic node (default)
-    * `--remote` - Connect to prismatic-reality.com
+    * `--remote` - Connect to prismatic-platform.com
     * `--standalone` - Run without node connection
     * `--template NAME` - Create from template
     * `--name NAME` - Name for new notebook
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Livebook do
   end
 
   defp start_remote_livebook(opts) do
-    Mix.shell().info("🌐 Starting Livebook connected to prismatic-reality.com...")
+    Mix.shell().info("🌐 Starting Livebook connected to prismatic-platform.com...")
 
     # Configure for remote connection
     configure_livebook(opts, :remote)
@@ -221,7 +221,7 @@ defmodule Mix.Tasks.Livebook do
           {:attached, node(), []}
 
         :remote ->
-          remote_node = :"prismatic@prismatic-reality.com"
+          remote_node = :"prismatic@prismatic-platform.com"
           {:attached, remote_node, []}
 
         :standalone ->
@@ -259,7 +259,7 @@ defmodule Mix.Tasks.Livebook do
   end
 
   defp connect_to_remote_node do
-    remote_node = :"prismatic@prismatic-reality.com"
+    remote_node = :"prismatic@prismatic-platform.com"
 
     case Node.connect(remote_node) do
       true -> :ok

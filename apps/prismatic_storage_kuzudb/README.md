@@ -29,7 +29,7 @@
 # PrismaticStorageKuzudb
 ## Abstract
 
-[PROMPT: Describe this application.]
+KuzuDB graph database storage integration for relationship mapping, knowledge graphs, and graph analytics.
 
 Graph database storage adapter for Prismatic Storage system using KuzuDB via the kuzu_nif NIF driver. Ideal for social networks, fraud detection, knowledge graphs, and OSINT intelligence operations.
 

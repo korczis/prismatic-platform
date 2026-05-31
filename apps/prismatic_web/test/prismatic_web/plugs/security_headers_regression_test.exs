@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
              "CSP should not contain protocol-relative URL //#{test_reality_domain}"
 
       # Ensure proper HTTPS URLs are used instead (default or configured host)
-      default_host = System.get_env("PHX_HOST", "prismatic-reality.com")
+      default_host = System.get_env("PHX_HOST", "prismatic-platform.com")
 
       assert String.contains?(csp_header, "https://#{default_host}"),
              "CSP should contain valid HTTPS URL for host: #{default_host}"

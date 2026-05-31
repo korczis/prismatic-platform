@@ -13,7 +13,7 @@ Klíčový rozdíl: aplikace nativně rozumí směrnici NIS2 (EU 2022/2555) i č
 # Prismatic Perimeter - External Attack Surface Management
 ## Abstract
 
-[PROMPT: Describe this application.]
+External Attack Surface Management (EASM) capabilities for continuous discovery, monitoring, and risk assessment of external-facing assets.
 
 
 

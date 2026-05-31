@@ -5,7 +5,7 @@ set -euo pipefail
 # Zero-Downtime Deployment Test Suite
 # =============================================================================
 #
-# MISSION: Validate zero-downtime deployment guarantees for prismatic-reality.com
+# MISSION: Validate zero-downtime deployment guarantees for prismatic-platform.com
 # AUTHORITY: SUPREME COMMAND | NO MERCY, NO DOUBTS
 #
 # Test Categories:
@@ -24,7 +24,7 @@ set -euo pipefail
 #
 # Prerequisites:
 #   - curl, jq, bc installed
-#   - Access to prismatic-reality.com
+#   - Access to prismatic-platform.com
 #   - Optional: ab (Apache Bench) for load testing
 #
 # =============================================================================
@@ -32,7 +32,7 @@ set -euo pipefail
 set -euo pipefail
 
 # Configuration
-DOMAIN="prismatic-reality.com"
+DOMAIN="prismatic-platform.com"
 TEST_DURATION=300  # 5 minutes default
 CONCURRENT_USERS=10
 ALERT_THRESHOLD_MS=500

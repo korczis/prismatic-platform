@@ -90,7 +90,7 @@ async for entity in prismatic.osint.stream_search("example.com"):
 - **Interactive Labs** -- Try SDK functions in our [sandboxed lab environment](@/lab/_index.md)
 - **Academy courses** -- Structured [learning paths](@/academy/_index.md) for SDK development
 
-Start building at [prismatic-reality.com/developers/sdk/](@/developers/sdk/_index.md).
+Start building at [prismatic-platform.com/developers/sdk/](@/developers/sdk/_index.md).
 
 ---
 

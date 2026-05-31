@@ -121,7 +121,7 @@ jobs:
 
       - name: Configure git identity
         run: |
-          git config --global user.email "deploy-bot@prismatic-reality.com"
+          git config --global user.email "deploy-bot@prismatic-platform.com"
           git config --global user.name "Prismatic Deploy Bot"
 
       - name: Verify deploy secret configured (pre-flight)

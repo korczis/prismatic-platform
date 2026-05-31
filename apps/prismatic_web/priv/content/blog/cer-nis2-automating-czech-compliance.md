@@ -142,7 +142,7 @@ Assess your NIS2 compliance posture:
 
 ```bash
 # Quick scope assessment
-curl -X POST https://api.prismatic-reality.com/v1/compliance/assess \
+curl -X POST https://api.prismatic-platform.com/v1/compliance/assess \
   -H "Content-Type: application/json" \
   -d '{"sector": "energy", "jurisdiction": "CZ", "employees": 250}'
 ```

@@ -7,7 +7,7 @@ defmodule GlossaryHoverApiRegressionTest do
   2. The frontend template uses the correct API endpoint
   3. The hover card system works end-to-end
 
-  Issue fixed: https://prismatic-reality.com/glossary hover cards not working
+  Issue fixed: https://prismatic-platform.com/glossary hover cards not working
   Root cause: API endpoint mismatch (/api/v1/glossary/hover vs /api/glossary/hover)
   """
 

@@ -15,7 +15,7 @@ Pro Grafana dashboardy existují předpřipravené Prometheus exporty s histogra
 # Prismatic Telemetry
 ## Abstract
 
-[PROMPT: Describe this application.]
+Telemetry and observability platform collecting metrics, logs, and traces for system monitoring and performance analysis.
 
 
 

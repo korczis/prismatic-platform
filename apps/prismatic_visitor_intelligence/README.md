@@ -12,7 +12,7 @@ Klíčové features: Nabla Infinity epistemic honesty (abstention preferred over
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Visitor analytics and behavioral intelligence platform tracking user interactions, engagement patterns, and conversion analysis.
 
 
 

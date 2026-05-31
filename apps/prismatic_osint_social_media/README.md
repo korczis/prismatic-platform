@@ -18,7 +18,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for social media intelligence (SOCMINT), unifying data from 8 social media OSINT sources.
 
 
 
