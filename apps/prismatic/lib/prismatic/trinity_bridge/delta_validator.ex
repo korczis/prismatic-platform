@@ -572,7 +572,6 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
       "*.md" -> String.ends_with?(file, ".md")
       "*.pipe.md" -> String.ends_with?(file, ".pipe.md")
       "*.workflow.md" -> String.ends_with?(file, ".workflow.md")
-      "*.md" -> String.ends_with?(file, ".md")
       _ -> false
     end
   end
