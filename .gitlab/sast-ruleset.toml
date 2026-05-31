@@ -1,0 +1,58 @@
+# =============================================================================
+# GitLab SAST Sobelow Ruleset Configuration
+# =============================================================================
+# Configures the GitLab Sobelow analyzer (v6) for the Prismatic Platform
+# umbrella application structure.
+#
+# Reference: https://docs.gitlab.com/ee/user/application_security/sast/customize_rulesets.html
+# =============================================================================
+
+[rules]
+
+# Sobelow checks enabled by default (all are security checks for Phoenix apps).
+# We keep the defaults and exclude non-Elixir paths below.
+disable = [
+  # No checks disabled — run the full suite for Elixir code
+]
+
+# Exclude non-Elixir paths to avoid spurious failures on shell scripts, config, etc.
+[rules.patterns]
+exclude = [
+  # Shell scripts (service substrate M5M-005-010)
+  "**/scripts/services/**",
+
+  # Node.js and build artifacts
+  "**/node_modules/**",
+  "**/assets/**",
+  "**/priv/static/**",
+  "**/dist/**",
+  "**/.webpack/**",
+
+  # Build and dependency directories
+  "**/_build/**",
+  "**/deps/**",
+  "**/.elixir_ls/**",
+  "**/coverage/**",
+
+  # Test/spec directories (scanned by other CI jobs; sobelow skips them anyway)
+  "**/test/**",
+  "**/spec/**",
+
+  # Gardens and submodules (external code)
+  "**/garden/**",
+  "**/data/reference/**",
+
+  # Documentation
+  "**/docs/**",
+  "**/*.md",
+
+  # Configuration and misc
+  "**/.git/**",
+  "**/.gitignore",
+  "**/*.json",
+  "**/*.yml",
+  "**/*.yaml",
+  "**/justfile",
+  "**/.env*",
+  "**/.sobelow-conf"
+]
