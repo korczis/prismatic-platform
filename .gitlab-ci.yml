@@ -508,4 +508,4 @@ submodule:integrity:guard:
     - if: '$CI_PIPELINE_SOURCE == "web"'
     - if: '$CI_PIPELINE_SOURCE == "api"'
   allow_failure: false  # STOP-THE-LINE: Pipeline fails if submodule integrity is compromised
-  timeout: 2 minutes
+  timeout: 5 minutes

@@ -14,6 +14,7 @@ import Ecto.Query
 
 # Stable constants for deterministic seeding
 test_user_email = "seed@sparkline.test"
+# pragma: no-secret-scan — development-only test fixture, never used in production
 test_user_password = "SeedPassword123!"
 test_workspace_slug = "test-workspace"
 test_workspace_name = "Test Workspace"
