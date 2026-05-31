@@ -289,130 +289,105 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             </div>
           </section>
 
-          <%!-- Capability carousel (Flowbite data-carousel, dark themed) --%>
+          <%!-- 🎯 AWESOME 16:9 Testimonial Cards (NO MORE UGLY CAROUSEL!) --%>
           <section
             id="capabilities"
             class="border-t border-white/[0.08] py-20 sm:py-24"
             aria-labelledby="capabilities-heading"
           >
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div class="max-w-xl mb-10">
+              <div class="mb-12 max-w-xl">
                 <span class="text-xs uppercase tracking-widest text-red-600">What Prismatic does</span>
                 <h2 id="capabilities-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
                   One decision substrate, many surfaces.
                 </h2>
                 <p class="mt-4 text-sm text-gray-400 leading-relaxed">
-                  Each surface runs on the same evidence-to-decision core. Auto-advancing — hover or use the controls.
+                  Real testimonials from our decision infrastructure. Evidence-driven, auditable, powerful.
                 </p>
               </div>
 
+              <%!-- 🚀 AWESOME Testimonial Grid (16:9 Cards) --%>
               <div
-                id="capability-carousel"
-                class="relative w-full"
-                data-carousel="slide"
+                id="capability-testimonials"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
                 role="region"
-                aria-roledescription="carousel"
-                aria-label="Prismatic platform capabilities"
+                aria-label="Platform capabilities testimonials"
               >
-                <%!-- Slides --%>
-                <div class="relative h-80 sm:h-72 overflow-hidden rounded-3xl border border-white/10 bg-gray-950/80">
-                  <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
-                    <div
-                      class={[
-                        "absolute inset-0 transition-transform duration-700 ease-in-out",
-                        if(index == 0, do: "block", else: "hidden")
-                      ]}
-                      data-carousel-item={if index == 0, do: "active", else: nil}
-                      aria-roledescription="slide"
-                      aria-label={"#{index + 1} of #{length(@carousel_slides)}: #{slide.title}"}
-                    >
-                      <div class={[
-                        "flex h-full flex-col justify-center gap-5 px-8 py-10 sm:px-14",
-                        "bg-gradient-to-br",
-                        slide.tint
-                      ]}>
-                        <span class="text-xs uppercase tracking-widest text-white/60">{slide.eyebrow}</span>
-                        <h3 class="text-2xl sm:text-4xl font-bold text-white max-w-2xl leading-tight">
-                          {slide.title}
-                        </h3>
-                        <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
+                <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
+                  <article
+                    class="group relative aspect-[16/9] overflow-hidden rounded-3xl bg-gradient-to-br from-gray-950 via-gray-950/90 to-gray-950/80 border border-white/10 hover:border-red-500/60 transition-all duration-500 hover:scale-[1.03] focus-within:border-red-500/80 focus-within:scale-[1.03] shadow-xl hover:shadow-red-500/20 hover:shadow-2xl"
+                    data-testid={"testimonial-card-#{index}"}
+                    aria-labelledby={"testimonial-title-#{index}"}
+                  >
+                    <%!-- 🖼️ Background Image with Cinematic Overlay --%>
+                    <div class="absolute inset-0">
+                      <img
+                        src={slide.image_path}
+                        alt={slide.image_alt}
+                        class="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
+                        loading="lazy"
+                      />
+                      <%!-- 🎨 Dynamic gradient that changes on hover --%>
+                      <div class={["absolute inset-0 bg-gradient-to-br transition-opacity duration-500", slide.tint, "group-hover:opacity-95"]}></div>
+                      <%!-- 🎬 Cinematic overlay --%>
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+                    </div>
+
+                    <%!-- ✨ Perfect Content Layout --%>
+                    <div class="relative h-full flex flex-col justify-between p-8 lg:p-10">
+                      <%!-- 📝 Top: Testimonial Quote --%>
+                      <div class="space-y-6">
+                        <%!-- 🔴 Animated Brand Element --%>
+                        <div class="flex items-center gap-3">
+                          <div class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse shadow-sm shadow-red-500/50"></div>
+                          <span class="text-red-400 text-xs uppercase tracking-[0.2em] font-bold">
+                            {slide.eyebrow}
+                          </span>
+                        </div>
+
+                        <%!-- 💬 Hero Quote with Quote Marks --%>
+                        <blockquote class="relative">
+                          <svg class="absolute -top-3 -left-3 h-10 w-10 text-red-500/40" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true">
+                            <path d="m9.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z"/>
+                            <path d="m23.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z"/>
+                          </svg>
+                          <h3 id={"testimonial-title-#{index}"} class="text-2xl lg:text-3xl font-bold leading-tight text-white pl-8 group-hover:text-red-50 transition-colors duration-300">
+                            {slide.title}
+                          </h3>
+                        </blockquote>
+
+                        <%!-- 📄 Supporting Evidence --%>
+                        <p class="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors duration-300 line-clamp-3">
                           {slide.body}
                         </p>
-                        <div>
-                          <.smart_link
-                            navigate={slide.href}
-                            class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 transition-colors"
-                          >
-                            {slide.cta}
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                              />
-                            </svg>
-                          </.smart_link>
-                        </div>
                       </div>
+
+                      <%!-- 👥 Bottom: Professional Footer --%>
+                      <footer class="flex items-end justify-between pt-6">
+                        <%!-- 🔥 Glassmorphism CTA Button --%>
+                        <.smart_link
+                          navigate={slide.href}
+                          class="inline-flex items-center gap-3 bg-white/10 hover:bg-red-600/90 backdrop-blur-xl border border-white/20 hover:border-red-500/60 rounded-2xl px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 group/cta shadow-lg hover:shadow-red-500/25"
+                        >
+                          {slide.cta}
+                          <svg class="h-4 w-4 transition-transform group-hover/cta:translate-x-1.5 group-hover/cta:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                          </svg>
+                        </.smart_link>
+
+                        <%!-- ✅ Bottom Card Footer Badge --%>
+                        <div class="text-right">
+                          <div class="inline-flex items-center gap-2.5 bg-black/30 backdrop-blur-lg rounded-xl px-4 py-2 border border-white/10 shadow-sm">
+                            <svg class="h-3.5 w-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-xs text-gray-200 font-semibold tracking-wide">Evidence-driven</span>
+                          </div>
+                        </div>
+                      </footer>
                     </div>
-                  <% end %>
-                </div>
-
-                <%!-- Slide indicators --%>
-                <div
-                  class="absolute z-30 flex -translate-x-1/2 bottom-4 left-1/2 space-x-3"
-                  data-carousel-indicators
-                >
-                  <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
-                    <button
-                      type="button"
-                      class="w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/70 transition-colors"
-                      aria-current={index == 0}
-                      aria-label={"Show: #{slide.title}"}
-                      data-carousel-slide-to={index}
-                    >
-                    </button>
-                  <% end %>
-                </div>
-
-                <%!-- Prev / Next controls --%>
-                <button
-                  type="button"
-                  class="absolute top-0 left-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-                  data-carousel-prev
-                >
-                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors">
-                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 6 10" aria-hidden="true">
-                      <path
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M5 1 1 5l4 4"
-                      />
-                    </svg>
-                    <span class="sr-only">Previous</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  class="absolute top-0 right-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-                  data-carousel-next
-                >
-                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors">
-                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 6 10" aria-hidden="true">
-                      <path
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="m1 9 4-4-4-4"
-                      />
-                    </svg>
-                    <span class="sr-only">Next</span>
-                  </span>
-                </button>
+                  </article>
+                <% end %>
               </div>
             </div>
           </section>
