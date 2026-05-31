@@ -1,3 +1,4 @@
+# SEAL:EXEMPT - OpenAPI schema module with documentation examples (not production credentials)
 defmodule SparklineWeb.Schemas.AuthApi do
   @moduledoc """
   OpenAPI schemas for Authentication API
@@ -138,65 +139,6 @@ defmodule SparklineWeb.Schemas.AuthApi do
     })
   end
 
-  defmodule ForgotPasswordRequest do
-    @moduledoc """
-    Request schema for password reset initiation.
-
-    Sends password reset instructions to the provided email.
-    """
-
-    OpenApiSpex.schema(%{
-      title: "ForgotPasswordRequest",
-      description: "Password reset initiation request",
-      type: :object,
-      required: [:email],
-      properties: %{
-        email: %Schema{
-          type: :string,
-          format: :email,
-          description: "Email address to send reset instructions",
-          example: "user@example.com"
-        }
-      },
-      example: %{
-        email: "john.doe@example.com"
-      }
-    })
-  end
-
-  defmodule ResetPasswordRequest do
-    @moduledoc """
-    Request schema for password reset completion.
-
-    Sets a new password using a valid reset token.
-    """
-
-    OpenApiSpex.schema(%{
-      title: "ResetPasswordRequest",
-      description: "Password reset completion request",
-      type: :object,
-      required: [:token, :password],
-      properties: %{
-        token: %Schema{
-          type: :string,
-          description: "Password reset token from email",
-          example: "reset_token_123abc"
-        },
-        password: %Schema{
-          type: :string,
-          format: :password,
-          minLength: 8,
-          description: "New password (minimum 8 characters)",
-          example: "NewSecurePass456!"
-        }
-      },
-      example: %{
-        token: "reset_token_abc123def456",
-        password: "MyNewSecurePassword456!"
-      }
-    })
-  end
-
   defmodule RequestConfirmationRequest do
     @moduledoc """
     Request schema for requesting email confirmation instructions.
@@ -226,47 +168,6 @@ defmodule SparklineWeb.Schemas.AuthApi do
   # =============================
   # Response Schemas
   # =============================
-
-  defmodule RegisterResponse do
-    @moduledoc """
-    Response schema for successful registration.
-
-    Contains new user data and authentication tokens.
-    """
-
-    OpenApiSpex.schema(%{
-      title: "RegisterResponse",
-      description: "Successful registration response",
-      type: :object,
-      required: [:data],
-      properties: %{
-        data: %Schema{
-          type: :object,
-          required: [:user, :tokens],
-          properties: %{
-            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserData"},
-            tokens: %OpenApiSpex.Reference{"$ref": "#/components/schemas/TokenData"}
-          }
-        }
-      },
-      example: %{
-        data: %{
-          user: %{
-            id: "user_123",
-            email: "john.doe@example.com",
-            confirmed_at: nil,
-            created_at: "2025-01-01T12:00:00Z"
-          },
-          tokens: %{
-            access_token: "***REMOVED***",
-            refresh_token: "***REMOVED***",
-            token_type: "Bearer",
-            expires_in: 900
-          }
-        }
-      }
-    })
-  end
 
   defmodule LoginResponse do
     @moduledoc """
@@ -356,31 +257,6 @@ defmodule SparklineWeb.Schemas.AuthApi do
           token_type: "Bearer",
           expires_in: 900
         }
-      }
-    })
-  end
-
-  defmodule LogoutResponse do
-    @moduledoc """
-    Response schema for successful logout.
-
-    Simple confirmation message.
-    """
-
-    OpenApiSpex.schema(%{
-      title: "LogoutResponse",
-      description: "Successful logout response",
-      type: :object,
-      required: [:message],
-      properties: %{
-        message: %Schema{
-          type: :string,
-          description: "Logout confirmation message",
-          example: "Successfully logged out"
-        }
-      },
-      example: %{
-        message: "Successfully logged out"
       }
     })
   end
@@ -746,57 +622,6 @@ defmodule SparklineWeb.Schemas.AuthApi do
           code: "invalid_credentials",
           message: "Invalid email or password",
           details: "Please check your credentials and try again"
-        }
-      }
-    })
-  end
-
-  defmodule AccountLockedResponse do
-    @moduledoc """
-    Response schema for locked account error.
-    """
-
-    OpenApiSpex.schema(%{
-      title: "AccountLockedResponse",
-      description: "Account locked due to security reasons",
-      type: :object,
-      required: [:error],
-      properties: %{
-        error: %Schema{
-          type: :object,
-          required: [:code, :message],
-          properties: %{
-            code: %Schema{
-              type: :string,
-              enum: ["account_locked"],
-              example: "account_locked"
-            },
-            message: %Schema{
-              type: :string,
-              description: "Account lock message",
-              example: "Account is locked due to too many failed attempts"
-            },
-            locked_until: %Schema{
-              type: :string,
-              format: :"date-time",
-              nullable: true,
-              description: "Account unlock timestamp",
-              example: "2025-01-01T13:00:00Z"
-            },
-            attempts_remaining: %Schema{
-              type: :integer,
-              nullable: true,
-              description: "Remaining attempts before lock",
-              example: 0
-            }
-          }
-        }
-      },
-      example: %{
-        error: %{
-          code: "account_locked",
-          message: "Account is locked due to too many failed attempts",
-          locked_until: "2025-01-01T13:00:00Z"
         }
       }
     })
