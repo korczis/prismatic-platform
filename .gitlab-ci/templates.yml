@@ -144,6 +144,36 @@
       fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
 
 # -----------------------------------------------------------------------------
+# NPM Cache (v1) — frontend asset dependencies
+# -----------------------------------------------------------------------------
+# Jobs running `npm ci` (supply-chain npm audit, navigation, asset builds) re-download
+# the full dependency tree on every run (~30-45s per app, 2 apps). Caching the npm
+# download store (`.npm`) keyed on the per-app package-lock.json files lets `npm ci
+# --prefer-offline` install from cached tarballs (~1-2s warm), with no network.
+#
+# Usage: extend `.cache_npm` AND set the npm cache dir + offline flag, e.g.:
+#   variables:
+#     npm_config_cache: "${CI_PROJECT_DIR}/.npm"
+#   before_script:
+#     - cd apps/<app>/assets && npm ci --prefer-offline --no-audit --no-fund
+#
+# Caching `.npm` (the download store) rather than `node_modules` is deliberate:
+# `npm ci` always wipes `node_modules` first, so caching it is wasted; the store
+# is reusable across apps and survives the wipe.
+.cache_npm:
+  variables:
+    npm_config_cache: "${CI_PROJECT_DIR}/.npm"
+  cache:
+    - key:
+        files:
+          - apps/prismatic_web/assets/package-lock.json
+          - apps/prismatic_academy/assets/package-lock.json
+        prefix: "v1-npm"
+      paths: [".npm"]
+      policy: "${NPM_CACHE_POLICY:-pull-push}"
+      fallback_keys: ["v1-npm-${CI_DEFAULT_BRANCH}"]
+
+# -----------------------------------------------------------------------------
 # Legacy Cache Templates (v5 compatibility)
 # -----------------------------------------------------------------------------
 # These are used by many files - keeping for backwards compatibility

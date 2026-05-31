@@ -139,12 +139,14 @@ supply_chain:audit:
 # =============================================================================
 
 supply_chain:npm_audit:
-  extends: [.supply_chain_base, .supply_chain_rules]
+  extends: [.supply_chain_base, .supply_chain_rules, .cache_npm]
   image: node:18-alpine
   before_script:
     - apk add --no-cache git
-    - cd apps/prismatic_academy/assets && npm ci
-    - cd ../../../apps/prismatic_web/assets && npm ci
+    # --prefer-offline installs from the cached .npm store (see .cache_npm);
+    # --no-audit/--no-fund skip the network round-trips we don't need at install.
+    - cd apps/prismatic_academy/assets && npm ci --prefer-offline --no-audit --no-fund
+    - cd ../../../apps/prismatic_web/assets && npm ci --prefer-offline --no-audit --no-fund
     - cd ../../..
   script:
     - echo "🔍 NODE.JS DEPENDENCY SECURITY AUDIT"
