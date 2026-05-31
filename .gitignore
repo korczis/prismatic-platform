@@ -818,3 +818,6 @@ apps/*/erl_crash.dump
 apps/*/cover/
 apps/*/coverage/
 
+
+# Dev-observer runtime artifacts (logs, pids, reports) — transient
+.claude/runtime/
