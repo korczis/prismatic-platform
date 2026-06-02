@@ -63,6 +63,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     max_timeout_ms: 30_000
   }
 
+  # Cap retained measurements to bound memory over long-running test suites.
+  # Aggregate counters (total/successful/failed) are tracked separately and
+  # stay exact; only the rolling latency window is bounded.
+  @max_measurements 10_000
+
   # State structure
   defstruct [
     :measurements,
@@ -119,7 +124,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
         timestamp: DateTime.utc_now()
       }
 
-      GenServer.cast(monitor, {:record_measurement, metrics})
+      GenServer.call(monitor, {:record_measurement, metrics})
 
       {:ok, result, metrics}
     rescue
@@ -138,7 +143,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
           timestamp: DateTime.utc_now()
         }
 
-        GenServer.cast(monitor, {:record_measurement, metrics})
+        GenServer.call(monitor, {:record_measurement, metrics})
 
         {:error, exception, metrics}
     end
@@ -181,7 +186,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(monitor \\ __MODULE__) do
-    GenServer.cast(monitor, :reset)
+    GenServer.call(monitor, :reset)
   end
 
   @doc """
@@ -212,11 +217,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   end
 
   @impl GenServer
-  def handle_cast({:record_measurement, metrics}, state) do
-    # Update counters
+  def handle_call({:record_measurement, metrics}, _from, state) do
+    # Update counters (measurements window bounded; counters stay exact)
     new_state = %{
       state
-      | measurements: [metrics | state.measurements],
+      | measurements: Enum.take([metrics | state.measurements], @max_measurements),
         total_executions: state.total_executions + 1
     }
 
@@ -239,11 +244,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     # Emit telemetry
     emit_telemetry(metrics)
 
-    {:noreply, new_state}
+    {:reply, :ok, new_state}
   end
 
   @impl GenServer
-  def handle_cast(:reset, _state) do
+  def handle_call(:reset, _from, _state) do
     new_state = %__MODULE__{
       measurements: [],
       violations: [],
@@ -256,7 +261,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     }
 
     Logger.info("Performance monitor reset")
-    {:noreply, new_state}
+    {:reply, :ok, new_state}
   end
 
   @impl GenServer
@@ -288,50 +293,41 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   # =============================================================================
 
   defp check_sla_violation(state, metrics) do
-    violations = []
+    # A single measurement yields at most one violation: a timeout supersedes
+    # a plain latency breach, so one slow execution is never counted twice.
+    violation =
+      cond do
+        metrics.latency_ms > @sla_thresholds.max_timeout_ms ->
+          build_violation(:timeout_violation, metrics, @sla_thresholds.max_timeout_ms)
 
-    # Check latency SLA
-    violations =
-      if metrics.latency_ms > @sla_thresholds.p99_latency_ms do
-        violation = %{
-          type: :latency_violation,
-          tool_slug: metrics.tool_slug,
-          actual_latency: metrics.latency_ms,
-          threshold: @sla_thresholds.p99_latency_ms,
-          timestamp: metrics.timestamp
-        }
+        metrics.latency_ms > @sla_thresholds.p99_latency_ms ->
+          build_violation(:latency_violation, metrics, @sla_thresholds.p99_latency_ms)
 
-        [violation | violations]
-      else
-        violations
+        true ->
+          nil
       end
 
-    # Check timeout SLA
-    violations =
-      if metrics.latency_ms > @sla_thresholds.max_timeout_ms do
-        violation = %{
-          type: :timeout_violation,
-          tool_slug: metrics.tool_slug,
-          actual_latency: metrics.latency_ms,
-          threshold: @sla_thresholds.max_timeout_ms,
-          timestamp: metrics.timestamp
-        }
-
-        [violation | violations]
-      else
-        violations
-      end
-
-    # Update state with new violations
-    if length(violations) > 0 do
-      %{
+    case violation do
+      nil ->
         state
-        | violations: violations ++ state.violations,
-          sla_violations: state.sla_violations + length(violations)
-      }
-    else
-      state
+
+      violation ->
+        %{
+          state
+          | violations: [violation | state.violations],
+            sla_violations: state.sla_violations + 1
+        }
     end
+  end
+
+  defp build_violation(type, metrics, threshold) do
+    %{
+      type: type,
+      tool_slug: metrics.tool_slug,
+      actual_latency: metrics.latency_ms,
+      threshold: threshold,
+      timestamp: metrics.timestamp
+    }
   end
 
   defp calculate_metrics(state) do

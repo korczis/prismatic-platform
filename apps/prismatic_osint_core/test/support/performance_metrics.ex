@@ -170,7 +170,14 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
 
   """
   @spec calculate_stats([t()]) :: map()
-  def calculate_stats([]), do: %{total_executions: 0, success_rate: 0.0, latency_stats: %{}}
+  def calculate_stats([]),
+    do: %{
+      total_executions: 0,
+      successful_executions: 0,
+      failed_executions: 0,
+      success_rate: 0.0,
+      latency_stats: calculate_latency_stats([])
+    }
 
   def calculate_stats(metrics_list) when is_list(metrics_list) do
     total = length(metrics_list)
@@ -220,8 +227,9 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
 
   def percentile(sorted_list, percentile) do
     count = length(sorted_list)
-    index = round(count * percentile) - 1
-    index = max(0, min(index, count - 1))
-    Enum.at(sorted_list, index)
+    # Nearest-rank method: rank = ceil(p * n), clamped to [1, n]. Consistent
+    # and monotonic across percentiles and list sizes (no half-to-even drift).
+    rank = (percentile * count) |> ceil() |> max(1) |> min(count)
+    Enum.at(sorted_list, rank - 1)
   end
 end
