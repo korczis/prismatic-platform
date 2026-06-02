@@ -137,6 +137,32 @@ case "$HOOK_NAME" in
     "pre-push")
         trinity_log "PRE-PUSH: Deployment readiness"
 
+        # ─── Merge-result validation (quality-merge-result.sh) ───────────────
+        # Validates that MERGED code (branch + origin/main) passes all quality
+        # gates — not just the branch in isolation.
+        # Skip via SKIP_MERGE_RESULT_CHECK=1 for WIP pushes (must be documented).
+        if [[ "${SKIP_MERGE_RESULT_CHECK:-0}" != "1" ]]; then
+            MERGE_RESULT_SCRIPT="$PROJECT_ROOT/scripts/ci/quality-merge-result.sh"
+            if [[ -x "$MERGE_RESULT_SCRIPT" ]]; then
+                trinity_log "Running merge-result validation..."
+                if ! SKIP_TESTS="${SKIP_MERGE_RESULT_TESTS:-0}" bash "$MERGE_RESULT_SCRIPT" 2>&1; then
+                    trinity_log "BLOCKED: merge-result validation failed"
+                    echo ""
+                    echo "[pre-push] BLOCKED: Merged code failed quality gates."
+                    echo "  Run locally: scripts/ci/quality-merge-result.sh"
+                    echo "  Bypass (WIP only): SKIP_MERGE_RESULT_CHECK=1 git push"
+                    echo ""
+                    exit 1
+                fi
+                trinity_log "Merge-result validation passed"
+            else
+                trinity_log "[warn] merge-result script not found: $MERGE_RESULT_SCRIPT"
+                trinity_log "       Install: scripts/ci/install-hooks.sh"
+            fi
+        else
+            trinity_log "SKIP_MERGE_RESULT_CHECK=1 — merge-result validation bypassed (WIP push)"
+        fi
+
         # Concurrent-deploy guard: if a Zola promo build is in progress (advisory
         # lock at /tmp/.zola-deploy.lock written by safe-zola-build.sh), skip the
         # heavy mix gates below. Running mix compile + quality gates in parallel

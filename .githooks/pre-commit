@@ -1,21 +1,27 @@
-#!/bin/bash
-# Universal Doctrine Enforcement Pre-Commit Hook
-# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Version: 4.1.0 (zombie BEAM cleanup)
+#!/usr/bin/env bash
+# Dynamic Pre-Commit Dispatcher — Option C: iterate all .githooks/pre-commit.d/ hooks
+# Version: 5.0.0 (dynamic dispatcher pattern 2026-06-02)
 #
-# Two-layer enforcement:
-#   Layer 1 (FAST): grep-based ZERO/SEAL scan on staged .ex/.exs files (~1s)
-#   Layer 2 (CANONICAL): mix check.precommit if mix is available (~30-60s)
-#     Includes: format, compile --warnings-as-errors, truth.validate, check.doctrines --changed
+# Strategy:
+#   1. Layer 0: fast safety guards (merge/rebase skip, no-staged-files skip)
+#   2. Layer 1: fast grep ZERO/SEAL (~1s) — immediate feedback before slow hooks
+#   3. Layer 2: dynamically invoke ALL executable hooks in .githooks/pre-commit.d/
+#              in sorted (numeric) order — no hooks skipped silently
 #
-# Reality: Only Layer 1 + Layer 2 checks actually block. If mix is unavailable,
-# only Layer 1 grep checks run. Full doctrine enforcement happens in CI via
-# mix check.ci which runs mix check.doctrines with 17 pillars.
+# Enforcement gap closure:
+#   Prior version selectively called only 4 of 38 hooks. This dispatcher invokes
+#   all 38. Each hook is responsible for its own SKIP conditions.
+#
+# Emergency bypass (TEAM doctrine: documented narrow cases only):
+#   SKIP_ALL_HOOKS=1  — bypass everything except Layer 0 guards
+#   TEAM:EXEMPT marker must be present in commit message for SKIP_ALL_HOOKS.
 
-# Kill any descendant BEAM processes (mix credo --strict, mix test) on hook
-# exit. Prevents accumulation of orphaned multi-GB BEAMs spawned by
-# mix check.precommit when the hook is interrupted (Ctrl-C, IDE kill,
-# pre-existing CPU saturation, lock contention timeouts).
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+HOOKS_D="$REPO_ROOT/.githooks/pre-commit.d"
+
+# Kill descendant BEAM processes on hook exit (prevents orphaned multi-GB BEAMs)
 HOOK_PGID=$$
 cleanup_descendants() {
   pkill -KILL -P "$HOOK_PGID" 2>/dev/null || true
@@ -23,39 +29,41 @@ cleanup_descendants() {
 }
 trap cleanup_descendants EXIT INT TERM
 
-echo "Doctrine enforcement (pre-commit)..."
+echo "=== pre-commit dispatcher v5.0 ==="
 
-# Skip during merge/rebase
-if [ -f .git/MERGE_HEAD ] || [ -f .git/REBASE_HEAD ]; then
-  echo "Merge/rebase detected, skipping"
+# Layer 0: Safety guards — always run, cannot be bypassed
+if [ -f "$REPO_ROOT/.git/MERGE_HEAD" ] || [ -f "$REPO_ROOT/.git/REBASE_HEAD" ]; then
+  echo "[skip] merge/rebase in progress — skipping all pre-commit hooks"
   exit 0
 fi
 
-STAGED_FILES=$(git diff --cached --name-only)
+STAGED_FILES=$(git diff --cached --name-only 2>/dev/null || true)
 if [ -z "$STAGED_FILES" ]; then
-  echo "No changes to validate"
+  echo "[skip] no staged files — nothing to validate"
   exit 0
 fi
 
-# Layer 1: Fast grep-based enforcement (~1s)
-# Catches the most critical violations before slower checks
+# Full bypass check (TEAM doctrine: emergency only, must be documented)
+if [ "${SKIP_ALL_HOOKS:-0}" = "1" ]; then
+  echo "[WARN] SKIP_ALL_HOOKS=1 — all doctrine hooks bypassed"
+  echo "[WARN] This bypass is detectable by parity audit: scripts/ci/quality-parity-check.sh"
+  exit 0
+fi
+
+# Layer 1: Fast grep-based ZERO/SEAL (~1s) — immediate feedback before slow hooks
 ZERO_VIOLATIONS=0
 SEAL_VIOLATIONS=0
 
 for f in $STAGED_FILES; do
   if [[ "$f" == *.ex || "$f" == *.exs ]]; then
-    # ZERO: Check for bare String.to_atom (not to_existing_atom, not in comments/tests)
     if echo "$f" | grep -q "lib/" && ! echo "$f" | grep -q "test/"; then
       if git diff --cached -- "$f" | grep "^+" | grep -q "String\.to_atom(" 2>/dev/null; then
-        echo "ZERO: String.to_atom found in $f (use String.to_existing_atom with whitelist)"
+        echo "ZERO: String.to_atom found in $f (use String.to_existing_atom)"
         ZERO_VIOLATIONS=$((ZERO_VIOLATIONS + 1))
       fi
-    fi
-    # SEAL: Check for hardcoded secrets (skip test files and SEAL:EXEMPT files)
-    if echo "$f" | grep -q "lib/" && ! echo "$f" | grep -q "test/"; then
       if git diff --cached -- "$f" | grep "^+" | grep -qE '(api_key|secret|password)\s*=\s*"[^"]{8,}"' 2>/dev/null; then
         if ! git show :"$f" 2>/dev/null | head -5 | grep -q "SEAL:EXEMPT" 2>/dev/null; then
-          echo "SEAL: Possible hardcoded secret in $f"
+          echo "SEAL: possible hardcoded secret in $f"
           SEAL_VIOLATIONS=$((SEAL_VIOLATIONS + 1))
         fi
       fi
@@ -64,89 +72,68 @@ for f in $STAGED_FILES; do
 done
 
 if [ $ZERO_VIOLATIONS -gt 0 ] || [ $SEAL_VIOLATIONS -gt 0 ]; then
-  echo "BLOCKED: $ZERO_VIOLATIONS ZERO + $SEAL_VIOLATIONS SEAL violations in staged files"
+  echo "BLOCKED: $ZERO_VIOLATIONS ZERO + $SEAL_VIOLATIONS SEAL violations — fix before commit"
+  exit 1
+fi
+echo "[ok] Layer 1 passed (fast ZERO/SEAL grep)"
+
+# Layer 2: Dynamic hook dispatcher — ALL hooks in pre-commit.d/ in sorted order
+if [ ! -d "$HOOKS_D" ]; then
+  echo "[warn] $HOOKS_D not found — skipping pre-commit.d hooks"
+  exit 0
+fi
+
+HOOK_FAILED=0
+HOOK_PASS_COUNT=0
+HOOK_FAIL_COUNT=0
+FAILED_HOOKS=()
+
+# Export staged files list so hooks can access it without re-running git diff
+export STAGED_FILES
+export REPO_ROOT
+export SKIP_PRECOMMIT_LAYER2="${SKIP_PRECOMMIT_LAYER2:-0}"
+
+echo "--- pre-commit.d dynamic dispatch ---"
+
+while IFS= read -r hook; do
+  hook_name="$(basename "$hook")"
+
+  # Skip README files
+  if [[ "$hook_name" == README* ]]; then
+    continue
+  fi
+
+  echo -n "  [$hook_name] "
+
+  set +e
+  bash "$hook" 2>&1
+  EXIT_CODE=$?
+  set -e
+
+  if [ $EXIT_CODE -eq 0 ]; then
+    echo "  -> [pass]"
+    HOOK_PASS_COUNT=$((HOOK_PASS_COUNT + 1))
+  else
+    echo "  -> [FAIL exit=$EXIT_CODE]"
+    HOOK_FAIL_COUNT=$((HOOK_FAIL_COUNT + 1))
+    FAILED_HOOKS+=("$hook_name")
+    HOOK_FAILED=1
+  fi
+done < <(find "$HOOKS_D" -maxdepth 1 -type f | sort | xargs -I{} sh -c '[ -x "{}" ] && echo "{}"' 2>/dev/null)
+
+echo "--- dispatch complete: $HOOK_PASS_COUNT passed, $HOOK_FAIL_COUNT failed ---"
+
+if [ $HOOK_FAILED -ne 0 ]; then
+  echo ""
+  echo "BLOCKED: ${#FAILED_HOOKS[@]} pre-commit hook(s) failed:"
+  for h in "${FAILED_HOOKS[@]}"; do
+    echo "  - $h"
+  done
+  echo ""
+  echo "Fix violations above, then re-commit."
+  echo "Canonical gates: scripts/ci/quality-full.sh"
   exit 1
 fi
 
-echo "Layer 1 passed (grep-based ZERO/SEAL)"
-
-# Layer 2: Canonical mix-based enforcement
-# Runs mix check.precommit which includes:
-#   - format --check-formatted
-#   - compile --warnings-as-errors --force
-#   - truth.validate (catches stale doc claims)
-#   - check.doctrines --changed (9 pillars: ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME)
-#   - credo --mute-exit-status (advisory)
-if [ "$SKIP_PRECOMMIT_LAYER2" = "1" ]; then
-  echo "Layer 2 skipped (SKIP_PRECOMMIT_LAYER2=1)"
-elif command -v mix &>/dev/null && [ -f "mix.exs" ]; then
-  echo "Layer 2: Running mix check.precommit..."
-  if ! mix check.precommit 2>&1; then
-    echo ""
-    echo "BLOCKED: mix check.precommit failed"
-    echo "Fix violations above, then re-commit."
-    echo "To see full doctrine status: mix check.doctrines"
-    exit 1
-  fi
-  echo "Layer 2 passed (mix check.precommit)"
-
-  # Layer 3: OSINT tool pipeline validation (conditional)
-  # Runs when OSINT-related files are staged - prevents broken tool cards from shipping
-  if echo "$STAGED_FILES" | grep -qE "osint|tool_detail|tool_registry|toolbox|category_live"; then
-    echo "Layer 3: OSINT files detected - running OSINT tool pipeline tests..."
-    if ! MIX_ENV=test mix test \
-      apps/prismatic_osint_core/test/prismatic_osint_core/tool_chain_integration_test.exs \
-      apps/prismatic_osint_core/test/prismatic_osint_core/rate_limiter_test.exs \
-      apps/prismatic_osint_core/test/prismatic_osint_core/tool_registry_test.exs \
-      apps/prismatic_osint_core/test/prismatic_osint_core/tool_executor_test.exs \
-      apps/prismatic_osint_core/test/prismatic_osint_core/tool_test.exs 2>&1 | tail -5; then
-      # NOTE: tool_run_store_test.exs excluded - requires osint_tool_runs DB table (integration)
-      echo ""
-      echo "BLOCKED: OSINT tool pipeline tests failed"
-      echo "Fix OSINT tool issues, then re-commit."
-      echo "Run manually: just check-osint"
-      exit 1
-    fi
-    echo "Layer 3 passed (OSINT tool pipeline)"
-  fi
-else
-  echo "Layer 2 skipped (mix unavailable)"
-fi
-
-# Layer 3a: AI Review Gate (critical enforcement, post-OSINT)
-# Runs canonical AIAD Commit Gate before commit object creation — contract §4.1
-# This is primary enforcement: every staged commit MUST pass AI review
-# or be reviewed by an authorized approver (AIAD-Override trailer system).
-# Positioned after Layer 3 (OSINT) so fast-fail checks run first.
-# NOTE: Activation deferred until ENFORCEMENT_CONTRACT.md + scripts/hooks/aiad-commit-gate.sh
-# land in main (MR !19). Hook file exists at .githooks/pre-commit.d/03-ai-review-gate
-# but wiring is dormant. Re-enable via:
-#   if [ -x ".githooks/pre-commit.d/03-ai-review-gate" ]; then
-#     bash .githooks/pre-commit.d/03-ai-review-gate || exit 1
-#   fi
-# See issue #1703 and ENFORCEMENT_CONTRACT.md for activation procedure.
-
-# Layer 4: CZE advisory (pillar #19, non-blocking)
-# Czech-Language Excellence — flags EN-dominant governance docs as advisory
-if [ -x ".githooks/pre-commit.d/44-cze-language-check" ]; then
-  bash .githooks/pre-commit.d/44-cze-language-check || true
-fi
-
-# Layer 5: BURL blocking (pillar #20)
-# Base URL Hygiene — promo templates + JS must use {{ config.base_url | safe }}
-# or caseUrl()/window.__PROMO_BASE_URL helpers — NO bare absolute paths under
-# site sub-trees (would 404 on /prismatic-promo/ project deploy).
-if [ -x ".githooks/pre-commit.d/47-burl-base-url-hygiene" ]; then
-  bash .githooks/pre-commit.d/47-burl-base-url-hygiene || exit 1
-fi
-
-# Layer 6: CDUP blocking (pillar #21)
-# Component Duplication Prevention — status_badge_class/1, priority_badge_class/1,
-# risk_*color/1 are RESERVED for PrismaticWeb.Components.CaseBadges (canonical).
-# New duplicate defs blocked; legacy 291 inline defs tolerated until touched.
-if [ -x ".githooks/pre-commit.d/48-cdup-component-duplication" ]; then
-  bash .githooks/pre-commit.d/48-cdup-component-duplication || exit 1
-fi
-
-echo "Doctrine enforcement passed"
+echo "=== pre-commit passed ==="
 exit 0

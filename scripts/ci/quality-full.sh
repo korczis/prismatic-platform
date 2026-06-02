@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# quality-full.sh — Full local quality gate (canonical, mirrors CI)
+# Must cover all required GitLab CI quality job logic.
+# Exit non-zero if any required step fails. No masking with || true.
+#
+# Corresponds to CI jobs: quality:unified, doctrine:enforcement, quality:comprehensive
+#
+# Usage:
+#   scripts/ci/quality-full.sh
+#   scripts/ci/quality-full.sh --skip-tests    # skip test suite (faster iteration)
+#   SKIP_TESTS=1 scripts/ci/quality-full.sh
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+SKIP_TESTS="${SKIP_TESTS:-0}"
+[ "${1:-}" = "--skip-tests" ] && SKIP_TESTS=1
+
+PASS=0
+FAIL=0
+FAILED_STEPS=()
+START_TIME=$(date +%s)
+
+section() { echo ""; echo "========================================"; echo "  $*"; echo "========================================"; }
+pass()    { echo "[ok]   $*"; PASS=$((PASS + 1)); }
+fail()    { echo "[FAIL] $*"; FAIL=$((FAIL + 1)); FAILED_STEPS+=("$*"); }
+
+section "quality-full — canonical full gate"
+echo "Repo: $REPO_ROOT"
+echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "Skip tests: $SKIP_TESTS"
+
+# Step 1: Format
+section "Step 1: format"
+if mix format --check-formatted 2>&1; then
+  pass "mix format --check-formatted"
+else
+  fail "mix format — run: mix format"
+fi
+
+# Step 2: Compile
+section "Step 2: compile (warnings-as-errors)"
+if mix compile --warnings-as-errors 2>&1; then
+  pass "mix compile --warnings-as-errors"
+else
+  fail "mix compile"
+fi
+
+# Step 3: Doctrine (all 24 pillars via mix check.doctrines)
+section "Step 3: doctrine (mix check.doctrines)"
+if mix check.doctrines 2>&1; then
+  pass "mix check.doctrines"
+else
+  fail "mix check.doctrines — doctrine violations found"
+fi
+
+# Step 4: Pre-commit gate (mix check.precommit = format + compile + truth + doctrines --changed)
+section "Step 4: mix check.precommit"
+if mix check.precommit 2>&1; then
+  pass "mix check.precommit"
+else
+  fail "mix check.precommit"
+fi
+
+# Step 5: Credo strict
+section "Step 5: credo strict"
+if mix credo --strict 2>&1; then
+  pass "mix credo --strict"
+else
+  fail "mix credo --strict — code style violations"
+fi
+
+# Step 6: Truth validation
+section "Step 6: truth validation"
+if mix truth.validate 2>&1; then
+  pass "mix truth.validate"
+else
+  fail "mix truth.validate — stale doc claims"
+fi
+
+# Step 7: Quality gates
+section "Step 7: quality gates"
+if mix quality.gates 2>&1; then
+  pass "mix quality.gates"
+else
+  fail "mix quality.gates"
+fi
+
+# Step 8: Security — Sobelow
+section "Step 8: security (sobelow)"
+if mix sobelow --config 2>&1; then
+  pass "mix sobelow"
+else
+  # Sobelow can report findings as non-zero; classify as fail
+  fail "mix sobelow — security issues found"
+fi
+
+# Step 9: Dependency audit
+section "Step 9: dependency audit"
+if mix deps.audit 2>&1; then
+  pass "mix deps.audit"
+else
+  fail "mix deps.audit — vulnerable dependencies"
+fi
+
+# Step 10: Tests (optional skip)
+if [ "$SKIP_TESTS" = "1" ]; then
+  echo "[skip] Step 10: test suite (SKIP_TESTS=1)"
+else
+  section "Step 10: test suite"
+  if mix test 2>&1; then
+    pass "mix test"
+  else
+    fail "mix test — test failures"
+  fi
+fi
+
+# Summary
+section "summary"
+END_TIME=$(date +%s)
+ELAPSED=$((END_TIME - START_TIME))
+echo "Elapsed: ${ELAPSED}s"
+echo "Passed:  $PASS"
+echo "Failed:  $FAIL"
+
+if [ $FAIL -gt 0 ]; then
+  echo ""
+  echo "FAILED steps:"
+  for s in "${FAILED_STEPS[@]}"; do echo "  - $s"; done
+  echo ""
+  echo "This gate mirrors GitLab CI. Failures here WILL fail remote CI."
+  echo "Fix all failures before pushing."
+  exit 1
+fi
+
+echo ""
+echo "quality-full PASSED (${ELAPSED}s)"
+exit 0

@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# local-gitlab-quality.sh — Run all required GitLab CI quality jobs locally
+# Iterates the canonical quality job list and runs each through local runner
+# or canonical script equivalent. Fails if any required local-capable job fails.
+#
+# Remote-only jobs (secret-dependent, SaaS-specific) are documented and skipped.
+#
+# Usage:
+#   scripts/ci/local-gitlab-quality.sh
+#   scripts/ci/local-gitlab-quality.sh --contract-only   # check parity only, don't run
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+CONTRACT_ONLY=0
+[ "${1:-}" = "--contract-only" ] && CONTRACT_ONLY=1
+
+PASS=0
+FAIL=0
+SKIP_REMOTE=0
+FAILED_JOBS=()
+
+section()      { echo ""; echo "=== $* ==="; }
+job_pass()     { echo "  [pass] $1"; PASS=$((PASS + 1)); }
+job_fail()     { echo "  [FAIL] $1"; FAIL=$((FAIL + 1)); FAILED_JOBS+=("$1"); }
+job_remote()   { echo "  [remote-only] $1 — $2"; SKIP_REMOTE=$((SKIP_REMOTE + 1)); }
+
+section "local-gitlab-quality — required CI quality jobs"
+echo "Date:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "Mode:   $([ $CONTRACT_ONLY -eq 1 ] && echo 'contract-only' || echo 'execute')"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# REQUIRED QUALITY JOBS (must pass before push)
+# Source: .gitlab-ci.yml — quality stage, required = true, allow_failure = false
+# ─────────────────────────────────────────────────────────────────────────────
+
+run_or_skip() {
+  local job_name="$1"
+  local local_cmd="$2"
+  local remote_reason="${3:-}"
+
+  if [ -n "$remote_reason" ]; then
+    job_remote "$job_name" "$remote_reason"
+    return
+  fi
+
+  if [ $CONTRACT_ONLY -eq 1 ]; then
+    echo "  [contract] $job_name -> $local_cmd"
+    if ! command -v "$(echo "$local_cmd" | awk '{print $1}')" &>/dev/null 2>&1; then
+      job_fail "$job_name (command not found: $local_cmd)"
+    fi
+    return
+  fi
+
+  echo ""
+  echo "--- $job_name ---"
+  set +e
+  eval "$local_cmd" 2>&1
+  EXIT_CODE=$?
+  set -e
+
+  if [ $EXIT_CODE -eq 0 ]; then
+    job_pass "$job_name"
+  else
+    job_fail "$job_name (exit=$EXIT_CODE)"
+  fi
+}
+
+# --- Format / Compile ---
+run_or_skip "quality:format" "mix format --check-formatted"
+run_or_skip "quality:compile" "mix compile --warnings-as-errors"
+
+# --- Doctrine ---
+run_or_skip "doctrine:enforcement" "mix check.doctrines"
+run_or_skip "quality:precommit" "mix check.precommit"
+
+# --- Credo ---
+run_or_skip "quality:credo" "mix credo --strict"
+
+# --- Truth ---
+run_or_skip "quality:truth" "mix truth.validate"
+
+# --- Quality gates ---
+run_or_skip "quality:gates" "mix quality.gates"
+
+# --- Security ---
+run_or_skip "security:sobelow" "mix sobelow --config"
+run_or_skip "security:deps" "mix deps.audit"
+
+# --- Parity ---
+run_or_skip "quality:parity" "bash $REPO_ROOT/scripts/ci/quality-parity-check.sh"
+
+# --- Remote-only jobs (require GitLab secrets, SaaS runner, or external services) ---
+job_remote "security:secrets"        "requires GITLEAKS_LICENSE (GitLab SaaS secret)"
+job_remote "deploy:production"       "requires FLY_API_TOKEN + production secrets"
+job_remote "deploy:staging"          "requires FLY_API_TOKEN + staging secrets"
+job_remote "quality:coverage-report" "artifact from parallel test shards (SaaS CI only)"
+job_remote "docker:build"            "SaaS runner with privileged Docker access"
+job_remote "deploy:review-app"       "requires GitLab-managed review environments"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Summary
+# ─────────────────────────────────────────────────────────────────────────────
+section "summary"
+echo "Passed:       $PASS"
+echo "Failed:       $FAIL"
+echo "Remote-only:  $SKIP_REMOTE"
+
+if [ $FAIL -gt 0 ]; then
+  echo ""
+  echo "FAILED jobs:"
+  for j in "${FAILED_JOBS[@]}"; do echo "  - $j"; done
+  echo ""
+  echo "Remote CI WILL fail for these jobs. Fix locally before pushing."
+  exit 1
+fi
+
+echo ""
+echo "All local-capable required quality jobs: PASSED"
+echo "Remote-only jobs documented above ($SKIP_REMOTE) — will be validated by GitLab CI."
+exit 0
