@@ -171,7 +171,6 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitorTest do
       assert thresholds.p95_latency_ms == 250
       assert thresholds.p50_latency_ms == 100
       assert thresholds.min_success_rate == 0.95
-      assert thresholds.max_timeout_ms == 30_000
     end
   end
 

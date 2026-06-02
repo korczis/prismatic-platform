@@ -20,7 +20,6 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   - **P95 latency**: <250ms for typical operations
   - **P50 latency**: <100ms for optimal user experience
   - **Success rate**: >95% minimum across all tools
-  - **Timeout**: 30 seconds maximum per tool execution
   - **Concurrent execution**: Support for parallel tool runs
 
   ## Usage
@@ -59,8 +58,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     p99_latency_ms: 500,
     p95_latency_ms: 250,
     p50_latency_ms: 100,
-    min_success_rate: 0.95,
-    max_timeout_ms: 30_000
+    min_success_rate: 0.95
   }
 
   # Cap retained measurements to bound memory over long-running test suites.
@@ -293,18 +291,13 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   # =============================================================================
 
   defp check_sla_violation(state, metrics) do
-    # A single measurement yields at most one violation: a timeout supersedes
-    # a plain latency breach, so one slow execution is never counted twice.
+    # Track latency violations against P99 threshold. Timeout is handled separately
+    # via async abort/Task timeout, not via latency measurement.
     violation =
-      cond do
-        metrics.latency_ms > @sla_thresholds.max_timeout_ms ->
-          build_violation(:timeout_violation, metrics, @sla_thresholds.max_timeout_ms)
-
-        metrics.latency_ms > @sla_thresholds.p99_latency_ms ->
-          build_violation(:latency_violation, metrics, @sla_thresholds.p99_latency_ms)
-
-        true ->
-          nil
+      if metrics.latency_ms > @sla_thresholds.p99_latency_ms do
+        build_violation(:latency_violation, metrics, @sla_thresholds.p99_latency_ms)
+      else
+        nil
       end
 
     case violation do
