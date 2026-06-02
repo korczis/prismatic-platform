@@ -328,7 +328,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                         loading="lazy"
                       />
                       <%!-- 🎨 Dynamic gradient that changes on hover --%>
-                      <div class={["absolute inset-0 bg-gradient-to-br transition-opacity duration-500", slide.tint, "group-hover:opacity-95"]}></div>
+                      <div class={[
+                        "absolute inset-0 bg-gradient-to-br transition-opacity duration-500",
+                        slide.tint,
+                        "group-hover:opacity-95"
+                      ]}>
+                      </div>
                       <%!-- 🎬 Cinematic overlay --%>
                       <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
                     </div>
@@ -347,11 +352,19 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
                         <%!-- 💬 Hero Quote with Quote Marks --%>
                         <blockquote class="relative">
-                          <svg class="absolute -top-3 -left-3 h-10 w-10 text-red-500/40" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true">
-                            <path d="m9.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z"/>
-                            <path d="m23.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z"/>
+                          <svg
+                            class="absolute -top-3 -left-3 h-10 w-10 text-red-500/40"
+                            fill="currentColor"
+                            viewBox="0 0 32 32"
+                            aria-hidden="true"
+                          >
+                            <path d="m9.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
+                            <path d="m23.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
                           </svg>
-                          <h3 id={"testimonial-title-#{index}"} class="text-2xl lg:text-3xl font-bold leading-tight text-white pl-8 group-hover:text-red-50 transition-colors duration-300">
+                          <h3
+                            id={"testimonial-title-#{index}"}
+                            class="text-2xl lg:text-3xl font-bold leading-tight text-white pl-8 group-hover:text-red-50 transition-colors duration-300"
+                          >
                             {slide.title}
                           </h3>
                         </blockquote>
@@ -370,8 +383,19 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                           class="inline-flex items-center gap-3 bg-white/10 hover:bg-red-600/90 backdrop-blur-xl border border-white/20 hover:border-red-500/60 rounded-2xl px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 group/cta shadow-lg hover:shadow-red-500/25"
                         >
                           {slide.cta}
-                          <svg class="h-4 w-4 transition-transform group-hover/cta:translate-x-1.5 group-hover/cta:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                          <svg
+                            class="h-4 w-4 transition-transform group-hover/cta:translate-x-1.5 group-hover/cta:scale-110"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2.5"
+                              d="M14 5l7 7m0 0l-7 7m7-7H3"
+                            />
                           </svg>
                         </.smart_link>
 
@@ -379,7 +403,11 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                         <div class="text-right">
                           <div class="inline-flex items-center gap-2.5 bg-black/30 backdrop-blur-lg rounded-xl px-4 py-2 border border-white/10 shadow-sm">
                             <svg class="h-3.5 w-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd"
+                              />
                             </svg>
                             <span class="text-xs text-gray-200 font-semibold tracking-wide">Evidence-driven</span>
                           </div>
