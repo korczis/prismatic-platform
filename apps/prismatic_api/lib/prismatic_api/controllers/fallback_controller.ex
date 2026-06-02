@@ -224,8 +224,18 @@ defmodule PrismaticApi.Controllers.FallbackController do
   defp format_changeset_errors(changeset) do
     Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
       Regex.replace(~r"%{(\w+)}", msg, fn _, key ->
-        opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
+        opts |> Keyword.get(safe_key_atom(key), key) |> to_string()
       end)
     end)
+  end
+
+  # Sentinel-atom fallback: if the interpolation key never existed as an atom
+  # (developer typo or custom validator), return a sentinel so Keyword.get/3
+  # falls through to the default (the raw key string) instead of raising
+  # ArgumentError at the request boundary (#1425, ZERO).
+  defp safe_key_atom(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> :__missing_interpolation_key__
   end
 end

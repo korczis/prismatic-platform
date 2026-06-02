@@ -63,7 +63,37 @@ defmodule Prismatic.Release do
       Logger.error("Failed repos: #{Enum.join(failed_repos, ", ")}")
     end
 
+    raise_on_failures!(results)
     results
+  end
+
+  @doc false
+  # Raises Prismatic.Release.MigrationFailedError if any {:error, repo, reason}
+  # tuples exist in results. Returns results unchanged otherwise.
+  #
+  # This makes `bin/prismatic eval "Prismatic.Release.migrate()"` exit non-zero
+  # when one or more repos fail to migrate, so the deploy gate halts instead of
+  # silently continuing past a broken schema (issue #1503; ZERO + SEAL pillars).
+  @spec raise_on_failures!([tuple()]) :: [tuple()]
+  def raise_on_failures!(results) when is_list(results) do
+    errors = Enum.filter(results, fn r -> elem(r, 0) == :error end)
+
+    case errors do
+      [] ->
+        results
+
+      _ ->
+        failed =
+          Enum.map(errors, fn {:error, repo, reason} ->
+            "#{inspect(repo)}: #{inspect(reason)}"
+          end)
+
+        raise Prismatic.Release.MigrationFailedError,
+          message:
+            "Migration failed for #{length(errors)} repo(s): " <>
+              Enum.join(failed, "; "),
+          failed_repos: Enum.map(errors, fn {:error, repo, _} -> repo end)
+    end
   end
 
   @spec seed() :: term()
@@ -235,4 +265,13 @@ defmodule Prismatic.Release do
       :ok
     end
   end
+end
+
+defmodule Prismatic.Release.MigrationFailedError do
+  @moduledoc """
+  Raised by `Prismatic.Release.migrate/0` when one or more Ecto repos fail to
+  migrate. Propagates through `bin/prismatic eval` so the shell wrapper exits
+  non-zero, halting deployment per SEAL/ZERO doctrine (issue #1503).
+  """
+  defexception [:message, :failed_repos]
 end

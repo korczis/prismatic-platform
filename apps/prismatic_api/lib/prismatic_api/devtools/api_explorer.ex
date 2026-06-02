@@ -193,10 +193,26 @@ defmodule PrismaticApi.DevTools.ApiExplorer do
   defp filter_by_method(endpoints, nil), do: endpoints
   defp filter_by_method(endpoints, ""), do: endpoints
 
-  defp filter_by_method(endpoints, method) do
-    method_atom = String.to_existing_atom(String.downcase(method))
-    Enum.filter(endpoints, &(&1.http_method == method_atom))
+  # Whitelist over the canonical HTTP method atoms — prevents ArgumentError
+  # from String.to_existing_atom/1 on adversarial query input (#1425, ZERO).
+  @http_methods %{
+    "get" => :get,
+    "post" => :post,
+    "put" => :put,
+    "delete" => :delete,
+    "patch" => :patch,
+    "head" => :head,
+    "options" => :options
+  }
+
+  defp filter_by_method(endpoints, method) when is_binary(method) do
+    case Map.get(@http_methods, String.downcase(method)) do
+      nil -> endpoints
+      method_atom -> Enum.filter(endpoints, &(&1.http_method == method_atom))
+    end
   end
+
+  defp filter_by_method(endpoints, _other), do: endpoints
 
   defp filter_by_app(endpoints, nil), do: endpoints
   defp filter_by_app(endpoints, ""), do: endpoints

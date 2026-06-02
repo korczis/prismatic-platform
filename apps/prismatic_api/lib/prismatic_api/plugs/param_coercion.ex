@@ -220,8 +220,14 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
 
   def coerce_to_type(value, :atom) when is_atom(value), do: {:ok, value}
 
-  def coerce_to_type(value, :atom) when is_binary(value),
-    do: {:ok, String.to_existing_atom(value)}
+  def coerce_to_type(value, :atom) when is_binary(value) do
+    {:ok, String.to_existing_atom(value)}
+  rescue
+    # Unknown atom strings used to crash the plug with ArgumentError -> 500.
+    # Return a typed error tuple to align with the other coerce_to_type/2
+    # clauses (#1425, ZERO).
+    ArgumentError -> {:error, "Cannot coerce '#{value}' to existing atom"}
+  end
 
   def coerce_to_type(value, :list) when is_list(value), do: {:ok, value}
 
