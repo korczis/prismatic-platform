@@ -818,3 +818,6 @@ apps/*/erl_crash.dump
 apps/*/cover/
 apps/*/coverage/
 
+
+# Local CI harness cache (never committed)
+.local-ci/
