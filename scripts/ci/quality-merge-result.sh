@@ -114,6 +114,10 @@ info "Merge simulation successful"
 echo "  Base:    $BASE_SHA"
 echo "  Branch:  $CURRENT_SHA"
 
+# Ensure deps are available in the merge worktree before quality checks
+section "deps.get in merge worktree"
+mix deps.get 2>&1 || true
+
 # Run full quality gates on merged result
 section "run quality-full.sh on merged result"
 CANONICAL_SCRIPT="$REPO_ROOT/scripts/ci/quality-full.sh"
@@ -122,6 +126,7 @@ if [ ! -x "$CANONICAL_SCRIPT" ]; then
   fail_exit "canonical script not found or not executable: $CANONICAL_SCRIPT"
 fi
 
+# Run from within the merge worktree so REPO_ROOT resolves correctly
 if SKIP_TESTS="$SKIP_TESTS" bash "$CANONICAL_SCRIPT" 2>&1; then
   info "quality-full.sh PASSED on merged result"
 else
