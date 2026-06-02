@@ -185,6 +185,7 @@ defmodule PrismaticOsintCore.Integration.HealthCorrelationTest do
 
       # All should complete
       assert length(results) == 3
+
       for {:ok, _run_id} <- results do
         assert true
       end
