@@ -90,11 +90,17 @@ defmodule PVM.GraphMemory do
   @spec set_belief(%__MODULE__{}, binary(), map()) :: {:ok, %__MODULE__{}}
   def set_belief(%__MODULE__{} = graph_mem, var_id, belief) when is_map(belief) do
     size_bytes = estimate_size(belief)
+    # Subtract old entry size if updating to avoid double-counting
+    old_size =
+      case Map.fetch(graph_mem.belief_cache, var_id) do
+        {:ok, old_belief} -> estimate_size(old_belief)
+        :error -> 0
+      end
 
     updated = %{
       graph_mem
       | belief_cache: Map.put(graph_mem.belief_cache, var_id, belief),
-        current_usage_bytes: graph_mem.current_usage_bytes + size_bytes
+        current_usage_bytes: graph_mem.current_usage_bytes - old_size + size_bytes
     }
 
     if updated.current_usage_bytes > updated.capacity_mb * 1_000_000 do
@@ -152,8 +158,7 @@ defmodule PVM.GraphMemory do
     {:ok, %{predicted_converged: false, confidence: 0.0, iterations_remaining: :unknown}}
   end
 
-  def predict_convergence(%__MODULE__{iteration_history: history} = _graph_mem)
-      when length(history) < 3 do
+  def predict_convergence(%__MODULE__{iteration_history: history} = _graph_mem) when length(history) < 3 do
     {:ok, %{predicted_converged: false, confidence: 0.0, iterations_remaining: :insufficient_data}}
   end
 
@@ -266,12 +271,15 @@ defmodule PVM.GraphMemory do
     count = Enum.count(graph_mem.belief_cache)
     evict_count = max(1, div(count, 10))
 
-    new_belief_cache =
+    # Sort by key for deterministic eviction (Phase 3.C will track real access times)
+    keys_to_evict =
       graph_mem.belief_cache
-      |> Enum.drop(evict_count)
-      |> Map.new()
+      |> Map.keys()
+      |> Enum.sort()
+      |> Enum.take(evict_count)
 
-    removed_size = estimate_map_size(graph_mem.belief_cache) - estimate_map_size(new_belief_cache)
+    {evicted_entries, new_belief_cache} = Map.split(graph_mem.belief_cache, keys_to_evict)
+    removed_size = evicted_entries |> Map.values() |> Enum.reduce(0, &(estimate_size(&1) + &2))
 
     {:ok,
      %{

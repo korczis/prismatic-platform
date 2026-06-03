@@ -176,8 +176,7 @@ defmodule IR.BeliefNetwork do
         {:error, :invalid_factors_specification}
 
       true ->
-        build_network(name, variables, factors, evidence, context, algorithm,
-          max_iterations, convergence_threshold)
+        build_network(name, variables, factors, evidence, context, algorithm, max_iterations, convergence_threshold)
     end
   end
 
@@ -257,9 +256,11 @@ defmodule IR.BeliefNetwork do
           {:ok, {any(), float()}} | {:error, atom()}
   def map_estimate(%__MODULE__{} = network, var_id) do
     with {:ok, belief} <- marginal_belief(network, var_id) do
-      case Enum.max_by(belief, fn {_k, v} -> v end) do
-        {value, prob} -> {:ok, {value, prob}}
-        nil -> {:error, :empty_belief}
+      if Enum.empty?(belief) do
+        {:error, :empty_belief}
+      else
+        {value, prob} = Enum.max_by(belief, fn {_k, v} -> v end)
+        {:ok, {value, prob}}
       end
     end
   end
@@ -309,8 +310,7 @@ defmodule IR.BeliefNetwork do
 
   # === Private Inference Engines ===
 
-  defp build_network(name, variables, factors, evidence, context, algorithm,
-         max_iterations, convergence_threshold) do
+  defp build_network(name, variables, factors, evidence, context, algorithm, max_iterations, convergence_threshold) do
     var_ids = Enum.map(variables, & &1.id)
     factor_ids = Enum.map(factors, & &1.id)
 
@@ -478,6 +478,7 @@ defmodule IR.BeliefNetwork do
           # Soft assignment: weight to the "high" state = evidence_value, rest spread evenly
           high_state = min(card - 1, round(evidence_value * (card - 1)))
           remaining = (1.0 - evidence_value) / max(1, card - 1)
+
           Enum.reduce(0..(card - 1), %{}, fn i, acc ->
             Map.put(acc, i, if(i == high_state, do: evidence_value, else: remaining))
           end)
@@ -494,6 +495,7 @@ defmodule IR.BeliefNetwork do
               # Pointwise multiply all incoming messages.
               # Seed the accumulator with the first message so all keys survive.
               [first | rest] = msgs
+
               rest
               |> Enum.reduce(first, fn msg, acc ->
                 Map.merge(acc, msg, fn _k, v1, v2 -> v1 * v2 end)
@@ -557,38 +559,38 @@ defmodule IR.BeliefNetwork do
         |> normalize_belief()
 
       true ->
-      # Build message for each state of the target variable
-      Enum.reduce(0..(target_cardinality - 1), %{}, fn target_state, msg_acc ->
-        # Sum over all combinations of other variables' states
-        other_cardinalities =
-          Enum.map(other_vars, fn var_id ->
-            belief = Map.fetch!(network.beliefs, var_id)
-            Enum.count(belief)
-          end)
+        # Build message for each state of the target variable
+        Enum.reduce(0..(target_cardinality - 1), %{}, fn target_state, msg_acc ->
+          # Sum over all combinations of other variables' states
+          other_cardinalities =
+            Enum.map(other_vars, fn var_id ->
+              belief = Map.fetch!(network.beliefs, var_id)
+              Enum.count(belief)
+            end)
 
-        joint_sum =
-          cartesian_states(other_cardinalities)
-          |> Enum.reduce(0.0, fn other_states, sum ->
-            # Joint state index: [target_state | other_states]
-            joint_state = [target_state | other_states]
-            potential_val = get_potential_value(potentials, joint_state)
+          joint_sum =
+            cartesian_states(other_cardinalities)
+            |> Enum.reduce(0.0, fn other_states, sum ->
+              # Joint state index: [target_state | other_states]
+              joint_state = [target_state | other_states]
+              potential_val = get_potential_value(potentials, joint_state)
 
-            # Product of incoming variable→factor messages from other variables
-            incoming_product =
-              Enum.zip(other_vars, other_states)
-              |> Enum.reduce(1.0, fn {var_id, var_state}, prod ->
-                cache_key = {:variable_to_factor, var_id, factor_id}
-                incoming_msg = Map.get(network.message_cache, cache_key, %{})
-                msg_val = Map.get(incoming_msg, var_state, 1.0)
-                prod * msg_val
-              end)
+              # Product of incoming variable→factor messages from other variables
+              incoming_product =
+                Enum.zip(other_vars, other_states)
+                |> Enum.reduce(1.0, fn {var_id, var_state}, prod ->
+                  cache_key = {:variable_to_factor, var_id, factor_id}
+                  incoming_msg = Map.get(network.message_cache, cache_key, %{})
+                  msg_val = Map.get(incoming_msg, var_state, 1.0)
+                  prod * msg_val
+                end)
 
-            sum + potential_val * incoming_product
-          end)
+              sum + potential_val * incoming_product
+            end)
 
-        Map.put(msg_acc, target_state, joint_sum)
-      end)
-      |> normalize_belief()
+          Map.put(msg_acc, target_state, joint_sum)
+        end)
+        |> normalize_belief()
     end
   end
 
@@ -685,9 +687,9 @@ defmodule IR.BeliefNetwork do
 
     cond do
       total <= 0.0 ->
-        # All-zero inputs: fall back to uniform rather than propagating zeros
+        # All-zero or empty: uniform fallback to avoid zero-probability propagation
         n = map_size(belief)
-        if n > 0, do: Map.new(belief, fn {k, _} -> {k, 1.0 / n} end), else: belief
+        if n > 0, do: Map.new(belief, fn {k, _} -> {k, 1.0 / n} end), else: %{}
 
       total == 1.0 ->
         belief

@@ -1,9 +1,9 @@
 defmodule IR.BeliefNetworkTest do
   use ExUnit.Case
 
-  doctest IR.BeliefNetwork
-
   alias IR.BeliefNetwork
+
+  doctest IR.BeliefNetwork
 
   describe "new/1 - network creation" do
     test "creates network with variables and factors" do
@@ -11,7 +11,7 @@ defmodule IR.BeliefNetworkTest do
         BeliefNetwork.new(
           variables: [
             %{id: "v1", name: "hypothesis_a", cardinality: 2},
-            %{id: "v2", name: "evidence_b", cardinality: 3}
+            %{id: "v2", name: "evidence_b", cardinality: 2}
           ],
           factors: [
             %{id: "f1", variables: ["v1", "v2"], potentials: [[0.9, 0.1], [0.3, 0.7]]}
@@ -261,6 +261,7 @@ defmodule IR.BeliefNetworkTest do
       Enum.each(inferred.variable_ids, fn var_id ->
         {:ok, belief} = BeliefNetwork.marginal_belief(inferred, var_id)
         total = belief |> Map.values() |> Enum.sum()
+
         assert Float.round(total, 4) == 1.0,
                "Variable #{var_id} belief not normalized: sum=#{total}"
       end)
