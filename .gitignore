@@ -819,3 +819,7 @@ apps/*/erl_crash.dump
 apps/*/cover/
 apps/*/coverage/
 
+
+# Build reports with non-canonical naming
+/[0-9][0-9] Build Reports/
+/[0-9]* */
