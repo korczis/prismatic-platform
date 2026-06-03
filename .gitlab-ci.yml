@@ -493,10 +493,14 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
-  image: alpine/git:latest
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]
+  before_script:
+    - apk add --no-cache bash >/dev/null
   script:
     - echo "🔒 SUBMODULE INTEGRITY GUARD - Validating private submodule isolation"
-    - ./scripts/ci/check_submodule_integrity.sh
+    - bash ./scripts/ci/check_submodule_integrity.sh
   rules:
     # Run on all merge requests
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
