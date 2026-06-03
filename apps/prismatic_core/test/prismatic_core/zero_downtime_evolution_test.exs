@@ -668,7 +668,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
       # Some should succeed, some might hit capacity limits
       successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
-      failed = Enum.count(results, fn {:error, _, _} -> true; _ -> false end)
+      failed = Enum.count(results, fn result -> match?({:error, _}, result) or match?({:error, _, _}, result) end)
 
       assert successful + failed == length(results)
       # At least one should succeed
