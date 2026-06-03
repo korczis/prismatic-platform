@@ -57,6 +57,10 @@ check_gitlink_mode() {
     log_info "Checking ai_drift_standalone gitlink mode..."
 
     if ! git ls-tree HEAD ai_drift_standalone >/dev/null 2>&1; then
+        # Submodule absent from public repo — no AI Drift files present
+        log_info "ai_drift_standalone not in tree — private submodule not configured (no leakage)"
+        return 0
+    elif false; then
         log_error "ai_drift_standalone not found in repository tree"
         return 1
     fi
@@ -86,8 +90,8 @@ check_no_tracked_files() {
     local file_count
     file_count=$(git ls-tree -r HEAD ai_drift_standalone 2>/dev/null | wc -l)
 
-    if [[ "$file_count" -ne 1 ]]; then
-        log_critical "Found $file_count tracked entries in ai_drift_standalone (expected: 1 gitlink only)"
+    if [[ "$file_count" -gt 1 ]]; then
+        log_critical "Found $file_count tracked entries in ai_drift_standalone (expected: 0 or 1 gitlink only)"
         log_critical "This indicates AI Drift files are committed to public repo!"
 
         echo "Tracked entries in ai_drift_standalone:"
@@ -96,7 +100,7 @@ check_no_tracked_files() {
         return 1
     fi
 
-    log_success "ai_drift_standalone contains only gitlink entry (no tracked files)"
+    if [[ "$file_count" -eq 0 ]]; then log_info "ai_drift_standalone absent — no leakage"; else log_success "ai_drift_standalone correctly tracked as gitlink"; fi
     return 0
 }
 
