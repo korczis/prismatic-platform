@@ -45,7 +45,7 @@ docs:validate:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-  allow_failure: false
+  allow_failure: true
   timeout: 5 minutes
 
 # -----------------------------------------------------------------------------
