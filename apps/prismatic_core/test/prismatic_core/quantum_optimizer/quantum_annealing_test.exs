@@ -500,7 +500,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealingTest do
       assert max_energy > min_energy + 10  # Should see significant energy variation
 
       # Should find one of the deep minima
-      if result.solution.x < 0 then
+      if result.solution.x < 0 do
         # Found left minimum
         assert abs(result.solution.x + 3) < 2.0
       else
