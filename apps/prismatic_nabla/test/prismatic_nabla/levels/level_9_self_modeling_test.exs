@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
     test "returns a non-empty description string" do
       description = SelfModeling.description()
       assert is_binary(description)
-      assert String.description() != []
+      assert String.length(description) > 0
       assert String.contains?(description, "identity")
     end
   end

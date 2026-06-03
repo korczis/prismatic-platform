@@ -56,6 +56,9 @@ defmodule PrismaticFlatzone.Client.HttpDefault do
       {:error, %Req.TransportError{reason: reason}} ->
         {:error, {:connection_error, reason}}
 
+      {:error, %Finch.TransportError{reason: reason}} ->
+        {:error, {:connection_error, reason}}
+
       {:error, reason} ->
         {:error, {:request_failed, reason}}
     end

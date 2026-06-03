@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
     test "returns a non-empty description string" do
       description = BeliefDecomposition.description()
       assert is_binary(description)
-      assert String.description() != []
+      assert String.length(description) > 0
       assert String.contains?(description, "crisis") or String.contains?(description, "breakdown")
     end
   end

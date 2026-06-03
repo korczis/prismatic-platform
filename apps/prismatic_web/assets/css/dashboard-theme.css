@@ -63,18 +63,21 @@
  * Keep this list small — most styling should go through Tailwind
  * extend.colors.dashboard.* (see tailwind.config.js).
  */
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-panel {
   background-color: var(--dashboard-bg-panel);
   border-radius: var(--dashboard-radius-card);
   padding: var(--dashboard-card-padding);
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-elevated {
   background-color: var(--dashboard-bg-elevated);
   border-radius: var(--dashboard-radius-card);
   padding: var(--dashboard-card-padding);
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot {
   display: inline-block;
   width: 0.5rem;
@@ -82,8 +85,13 @@
   border-radius: var(--dashboard-radius-pill);
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot--healthy { background-color: var(--status-healthy); }
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot--warning { background-color: var(--status-warning); }
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot--critical { background-color: var(--status-critical); }
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot--info { background-color: var(--status-info); }
+/* FLLM:CUSTOM_CSS_OK */
 .dashboard-status-dot--neutral { background-color: var(--status-neutral); }

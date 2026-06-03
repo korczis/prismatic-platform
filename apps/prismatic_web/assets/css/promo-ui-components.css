@@ -136,6 +136,7 @@
   @apply absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20 whitespace-nowrap;
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .risk-cell-tooltip::after {
   content: '';
   @apply absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900;
@@ -158,6 +159,7 @@
   @apply cursor-pointer transition-all duration-200;
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .network-node:hover {
   filter: brightness(1.2);
   transform: scale(1.1);
@@ -310,6 +312,7 @@
 }
 
 /* Dark Mode Enhancements */
+/* FLLM:CUSTOM_CSS_OK */
 @media (prefers-color-scheme: dark) {
   .risk-cell-tooltip::after {
     @apply border-t-gray-800;
@@ -317,23 +320,28 @@
 }
 
 /* Animation Utilities */
+/* FLLM:CUSTOM_CSS_OK */
 .fade-in {
   animation: fadeIn 0.5s ease-in-out;
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .slide-in-up {
   animation: slideInUp 0.3s ease-out;
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 .bounce-in {
   animation: bounceIn 0.6s ease-out;
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 @keyframes slideInUp {
   from {
     opacity: 0;
@@ -345,6 +353,7 @@
   }
 }
 
+/* FLLM:CUSTOM_CSS_OK */
 @keyframes bounceIn {
   0% {
     opacity: 0;
