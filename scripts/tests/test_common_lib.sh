@@ -168,7 +168,6 @@ assert_eq "0B" "$result" "human_size non-numeric -> 0B"
 
 result=$(dir_size_kb "${SCRIPTS_DIR}/lib")
 [[ "$result" -gt 0 ]]
-# shellcheck disable=SC2319
 assert_true "$?" "dir_size_kb returns positive for existing dir"
 
 result=$(dir_size_kb "/nonexistent")
@@ -177,7 +176,6 @@ assert_eq "0" "$result" "dir_size_kb returns 0 for missing dir"
 # Test temp dir creation and cleanup
 temp_result=$(mktemp -d)
 [[ -d "$temp_result" ]]
-# shellcheck disable=SC2319
 assert_true "$?" "mktemp creates directory (temp dir pattern)"
 rm -rf "$temp_result"
 
@@ -204,7 +202,6 @@ echo "--- Git Helpers ---"
 
 result=$(git_current_branch)
 [[ -n "$result" ]]
-# shellcheck disable=SC2319
 assert_true "$?" "git_current_branch returns non-empty"
 
 result=$(git_short_hash)

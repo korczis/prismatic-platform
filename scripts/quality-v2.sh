@@ -236,7 +236,6 @@ START_TIME=0
 
 setup_results() {
   RESULTS_DIR=$(mktemp -d)
-  # shellcheck disable=SC2064
   trap "rm -rf '$RESULTS_DIR'" EXIT INT TERM
   START_TIME=$(date +%s)
 }
@@ -287,7 +286,6 @@ EOF
 
 # Run checks in parallel
 run_checks_parallel() {
-  # shellcheck disable=SC2206
   local checks=($@)
   local pids=()
 
@@ -323,7 +321,6 @@ run_checks_parallel() {
 
 # Run checks sequentially
 run_checks_sequential() {
-  # shellcheck disable=SC2206
   local checks=($@)
   local all_passed=true
 

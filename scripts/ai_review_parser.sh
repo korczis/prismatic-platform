@@ -184,7 +184,6 @@ show_findings() {
             echo -e "   ${GREEN}Fix:${NC} $suggestion"
         fi
         echo ""
-    # shellcheck disable=SC2046
     done <<< $(echo "$json" | jq -c '.findings[]')
 }
 

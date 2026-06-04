@@ -120,7 +120,6 @@ case "${1:-all}" in
     "count")
         echo "📊 Counting adapters..."
         total=$(find "$PROJECT_ROOT"/apps/prismatic_osint_* -name "*.ex" -path "*/adapters/*" 2>/dev/null | wc -l)
-        # shellcheck disable=SC2038
         migrated=$(find "$PROJECT_ROOT"/apps/prismatic_osint_* -name "*.ex" -path "*/adapters/*" 2>/dev/null | xargs grep -l "use PrismaticOsintCore.Tool" 2>/dev/null | wc -l)
         remaining=$((total - migrated))
         echo "   Total adapters: $total"

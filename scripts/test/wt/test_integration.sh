@@ -55,7 +55,6 @@ TMP_WT_PARENT="$TMPDIR_ROOT/worktrees"
 trap 'rm -rf "$TMPDIR_ROOT"' EXIT
 
 git init -q -b main "$TMP_REPO"
-# shellcheck disable=SC2164
 cd "$TMP_REPO"
 git config user.email "test@example.com"
 git config user.name "Test"
@@ -109,7 +108,6 @@ assert_grep "metadata id format" "^claude-testing-foo-" <(echo "$WT_ID")
 assert_grep "metadata branch format" "^wt/claude/testing-foo/" <(echo "$WT_BRANCH")
 
 # Worktree directory exists.
-# shellcheck disable=SC2319
 [[ -d "$WT_PATH" ]] ; assert_pass "worktree dir exists" $?
 
 # Branch exists.
@@ -180,7 +178,6 @@ assert_grep "unclaim removes (now 1)" "^1$" <(echo "$claimed_count")
 echo "── claim overlap detection ──"
 # Create a 2nd worktree, try to claim same path → should fail without --allow-overlap.
 "$WT" new human other-task main >/dev/null 2>&1
-# shellcheck disable=SC2010
 WT2_META="$(ls -1 "$TMP_REPO/.claude/worktrees/active/"*.json | grep human || true)"
 WT2_PATH="$(jq -r '.path' "$WT2_META")"
 WT2_ID="$(jq -r '.id' "$WT2_META")"
@@ -214,7 +211,6 @@ fi
 # ──────────────────────────────────────────────────────────────────────────
 echo "── event log ──"
 EVENTS_LOG="$TMP_REPO/.claude/worktrees/events.jsonl"
-# shellcheck disable=SC2319
 [[ -f "$EVENTS_LOG" ]] ; assert_pass "events.jsonl exists" $?
 
 event_count="$(wc -l < "$EVENTS_LOG" | tr -d ' ')"
@@ -234,7 +230,6 @@ while IFS= read -r line; do
         break
     fi
 done < "$EVENTS_LOG"
-# shellcheck disable=SC2319
 [[ "$all_valid" == "1" ]] ; assert_pass "all event log entries are valid JSON" $?
 
 # Required fields in events.
@@ -270,7 +265,6 @@ else
     cat /tmp/wt-clean-out.txt >&2
     FAIL=$((FAIL + 1))
 fi
-# shellcheck disable=SC2319
 [[ -d "$WT_PATH" ]] ; assert_pass "dirty worktree preserved on disk" $?
 
 # Clean up: remove dirty file then clean.
@@ -290,7 +284,6 @@ assert_grep "repair finds missing metadata (dry-run)" "would create" /tmp/wt-rep
 
 # Run repair for real.
 "$WT" repair-metadata >/dev/null 2>&1
-# shellcheck disable=SC2319
 [[ -f "$WT_META" ]] ; assert_pass "metadata recreated" $?
 
 # ──────────────────────────────────────────────────────────────────────────
