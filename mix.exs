@@ -204,7 +204,9 @@ defmodule Prismatic.Umbrella.MixProject do
       all_warnings: true,
       debug_info: true,
       columns: true,
-      relative_paths: true
+      relative_paths: true,
+      # Suppress module redefinition warnings in test partitions (sparkline schemas)
+      ignore_module_conflict: true
     ]
   end
 
