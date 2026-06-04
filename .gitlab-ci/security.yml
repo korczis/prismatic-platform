@@ -27,7 +27,7 @@
   before_script:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
-    - test -d deps || mix deps.get --only ${MIX_ENV:-test}
+    - test -d deps || mix deps.get
   timeout: 10 minutes
   retry:
     max: 1
