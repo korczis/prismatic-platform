@@ -17,8 +17,6 @@ defmodule Ir.FlowAnalysisPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "build_flow_graph/1 satisfies properties" do
