@@ -771,9 +771,9 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       end,
       search_space: %{
         app_scaling: 1..20,
-        resource_distribution: 0.0..1.0,
-        load_balancing: 0.0..1.0,
-        cache_strategy: 0.0..1.0
+        resource_distribution: 0..100,
+        load_balancing: 0..100,
+        cache_strategy: 0..100
       },
       metadata: %{
         problem_type: :platform_optimization,
