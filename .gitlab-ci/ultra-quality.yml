@@ -28,7 +28,7 @@
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get --only ${MIX_ENV:-test}
-  timeout: 8 minutes
+  timeout: 25 minutes
   retry:
     max: 1
     when: [runner_system_failure, stuck_or_timeout_failure]

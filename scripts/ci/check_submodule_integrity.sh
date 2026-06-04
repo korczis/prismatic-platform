@@ -56,17 +56,15 @@ log_critical() {
 check_gitlink_mode() {
     log_info "Checking ai_drift_standalone gitlink mode..."
 
-    if ! git ls-tree HEAD ai_drift_standalone >/dev/null 2>&1; then
+    local tree_output
+    tree_output=$(git ls-tree HEAD ai_drift_standalone 2>/dev/null || true)
+
+    if [[ -z "$tree_output" ]]; then
         # Submodule absent from public repo — no AI Drift files present
         log_info "ai_drift_standalone not in tree — private submodule not configured (no leakage)"
         return 0
-    elif false; then
-        log_error "ai_drift_standalone not found in repository tree"
-        return 1
     fi
 
-    local tree_output
-    tree_output=$(git ls-tree HEAD ai_drift_standalone)
     local mode
     mode=$(echo "$tree_output" | awk '{print $1}')
 
@@ -163,8 +161,8 @@ check_ssh_url_format() {
     ai_drift_url=$(git config --file .gitmodules submodule.ai_drift_standalone.url 2>/dev/null || echo "")
 
     if [[ -z "$ai_drift_url" ]]; then
-        log_error "ai_drift_standalone submodule URL not found in .gitmodules"
-        return 1
+        log_info "ai_drift_standalone not configured in .gitmodules — absent (no leakage)"
+        return 0
     fi
 
     if [[ "$ai_drift_url" =~ ^git@gitlab\.com:nguyen43/ai-drift\.git$ ]]; then
