@@ -23,6 +23,7 @@ _resolve_script_dir() {
     cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; return
   fi
   if [ -n "${ZSH_VERSION-}" ]; then
+    # shellcheck disable=SC2296
     local src=${(%):-%N}; [ -z "$src" ] && src=${(%):-%x}
     cd "$(dirname "$src")" && pwd; return
   fi

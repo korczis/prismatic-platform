@@ -493,6 +493,8 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
+  variables:
+    GIT_DEPTH: "1"
   image:
     name: alpine/git:latest
     entrypoint: [""]

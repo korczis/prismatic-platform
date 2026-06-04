@@ -176,7 +176,7 @@ defmodule AIAD.Adapters.Claude do
   def format_version, do: "1.0.0"
 
   defp write_json(path, data) do
-    json = JSON.encode!(data)
+    json = Jason.encode!(data)
     temp_path = path <> ".tmp"
 
     with :ok <- File.write(temp_path, json),
@@ -343,7 +343,7 @@ defmodule AIAD.Adapters.Zed do
   end
 
   defp write_json(path, data) do
-    json = JSON.encode!(data)
+    json = Jason.encode!(data)
     temp_path = path <> ".tmp"
 
     with :ok <- File.write(temp_path, json),
@@ -514,7 +514,7 @@ defmodule AIAD.Adapters.Aide do
   end
 
   defp write_json(path, data) do
-    json = JSON.encode!(data)
+    json = Jason.encode!(data)
     temp_path = path <> ".tmp"
 
     with :ok <- File.write(temp_path, json),
@@ -664,7 +664,7 @@ defmodule AIAD.Adapters.Generic do
   end
 
   defp write_json(path, data) do
-    json = JSON.encode!(data)
+    json = Jason.encode!(data)
     temp_path = path <> ".tmp"
 
     with :ok <- File.write(temp_path, json),

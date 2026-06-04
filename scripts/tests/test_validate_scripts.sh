@@ -43,6 +43,7 @@ setup() {
 }
 
 teardown() {
+  # shellcheck disable=SC2115
   rm -rf "$TEST_DIR"/*
 }
 
@@ -162,6 +163,7 @@ teardown
 create_bad_script_not_executable "fixable_exec.sh"
 "$VALIDATOR" --scope "$TEST_DIR" --fix --quiet 2>/dev/null || true
 [[ -x "${TEST_DIR}/fixable_exec.sh" ]]
+# shellcheck disable=SC2319
 assert_exit_code 0 "$?" "Auto-fix makes script executable"
 
 # ─────────────────────────────────────────────────────────────────────────────

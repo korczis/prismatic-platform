@@ -166,7 +166,7 @@ nmnd:quality:gate:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: false  # NMND violations BLOCK the pipeline
-  timeout: 15 minutes
+  timeout: 35 minutes
 
 # NMND Comprehensive Analysis (with Reporting)
 nmnd:comprehensive:

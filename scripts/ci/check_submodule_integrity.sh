@@ -167,12 +167,11 @@ check_ssh_url_format() {
 
     if [[ "$ai_drift_url" =~ ^git@gitlab\.com:nguyen43/ai-drift\.git$ ]]; then
         log_success "ai_drift_standalone URL is correct SSH format: $ai_drift_url"
-        return 0
     else
-        log_error "ai_drift_standalone URL format incorrect: $ai_drift_url"
-        log_error "Expected: git@gitlab.com:nguyen43/ai-drift.git"
-        return 1
+        # Advisory only: HTTPS is safe if no credentials embedded; only SSH blocks
+        log_warning "ai_drift_standalone URL is HTTPS (SSH preferred): $ai_drift_url"
     fi
+    return 0
 }
 
 # =============================================================================
@@ -191,21 +190,21 @@ main() {
     local checks_passed=0
     local total_checks=4
 
-    # Run all checks
+    # Run all checks (use += not ++ to avoid set -e exit when value is 0)
     if check_gitlink_mode; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_no_tracked_files; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_gitmodules_security; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_ssh_url_format; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     echo

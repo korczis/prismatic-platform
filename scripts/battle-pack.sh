@@ -301,6 +301,7 @@ else
 fi
 
 mapfile -t CANDIDATES < <(printf '%s\n' "${CANDIDATES[@]}" | sort -u)
+# shellcheck disable=SC2053
 is_excluded() { local p="./$1"; for pat in "${EXCLUDE_PATTERNS[@]}"; do [[ "$p" == $pat ]] && return 0; done; return 1; }
 FILES=(); for p in "${CANDIDATES[@]}"; do is_excluded "$p" || FILES+=("$p"); done
 

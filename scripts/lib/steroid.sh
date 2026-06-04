@@ -248,6 +248,7 @@ steroid_parallel_add() {
 }
 
 # Wait for all parallel jobs with progress
+# shellcheck disable=SC2120
 steroid_parallel_wait() {
   local show_progress="${1:-true}"
   local total=${#STEROID_PARALLEL_PIDS[@]}
@@ -525,6 +526,7 @@ steroid_memory_usage() {
 }
 
 # Get disk usage for project
+# shellcheck disable=SC2120
 steroid_disk_usage() {
   local dir="${1:-$PROJECT_ROOT}"
   df -h "$dir" 2>/dev/null | awk 'NR==2 {print $5}' | tr -d '%'
@@ -754,6 +756,7 @@ steroid_validate_input() {
 # Safe eval (only for known-safe commands)
 steroid_safe_eval() {
   if [[ "$STEROID_SECURE_MODE" == "true" ]]; then
+    # shellcheck disable=SC2178
     local cmd="$1"
     # Whitelist of safe commands
     local -a safe_commands=(mix elixir git ls cat grep awk sed head tail wc sort uniq)
@@ -768,11 +771,13 @@ steroid_safe_eval() {
     done
 
     if [[ "$is_safe" != "true" ]]; then
+      # shellcheck disable=SC2128
       steroid_audit "unsafe_command_blocked" "$cmd"
       return 1
     fi
   fi
 
+  # shellcheck disable=SC2294
   eval "$@"
 }
 
@@ -870,19 +875,23 @@ steroid_finalize() {
 
 # Run mix command with benchmarking
 steroid_mix() {
+  # shellcheck disable=SC2178
   local cmd="$1"
   shift
 
   steroid_bench_start
   local result
+  # shellcheck disable=SC2128
   if mix "$cmd" "$@"; then
     result=0
   else
     result=$?
   fi
   local duration
+  # shellcheck disable=SC2128
   duration=$(steroid_bench_end "mix_$cmd")
 
+  # shellcheck disable=SC2128
   steroid_audit "mix_command" "cmd=$cmd duration=${duration}s result=$result"
   return $result
 }

@@ -337,6 +337,7 @@ show_status() {
     echo "$response" | python3 -c "
 import sys, json
 pipeline = json.load(sys.stdin)
+# shellcheck disable=SC2154
 print(f\"Pipeline #${pipeline['id']}\")
 print(f\"Status: {pipeline.get('status', 'unknown')}\")
 print(f\"Branch: {pipeline.get('ref', 'unknown')}\")

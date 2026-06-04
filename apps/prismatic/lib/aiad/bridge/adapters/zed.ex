@@ -25,7 +25,6 @@ defmodule AIAD.Bridge.Adapters.Zed do
 
   require Logger
   alias AIAD.Bridge.{SyncProtocol, ToolDetector}
-  alias Jason, as: JSON
 
   @behaviour AIAD.Bridge.Adapters.Behaviour
 
@@ -119,7 +118,7 @@ defmodule AIAD.Bridge.Adapters.Zed do
       if File.exists?(settings_path) do
         case File.read(settings_path) do
           {:ok, content} ->
-            case JSON.decode(content) do
+            case Jason.decode(content) do
               {:ok, settings} -> settings
               _ -> %{}
             end
@@ -171,9 +170,9 @@ defmodule AIAD.Bridge.Adapters.Zed do
     File.mkdir_p(schema_dir)
 
     # Write schema
-    case JSON.encode(schema, pretty: true) do
+    case Jason.encode(schema) do
       {:ok, json} ->
-        File.write(schema_path, json)
+        File.write(schema_path, Jason.Formatter.pretty_print(json))
         {:ok, schema_path}
 
       error ->

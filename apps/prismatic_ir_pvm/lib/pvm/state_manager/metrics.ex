@@ -217,11 +217,11 @@ defmodule PVM.StateManager.Metrics do
   defp calculate_total_operations(operations) do
     operations
     |> Map.values()
-    |> Enum.sum_by(& &1.count)
+    |> Enum.reduce(0, fn op, acc -> acc + op.count end)
   end
 
   defp calculate_avg_latency(operations) do
-    total_time = operations |> Map.values() |> Enum.sum_by(& &1.total_time_us)
+    total_time = operations |> Map.values() |> Enum.reduce(0, fn op, acc -> acc + op.total_time_us end)
     total_ops = calculate_total_operations(operations)
 
     if total_ops > 0 do

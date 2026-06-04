@@ -200,7 +200,7 @@ defmodule Mix.Tasks.Aiad.Status do
       if File.exists?(index_file) do
         case File.read(index_file) do
           {:ok, content} ->
-            case JSON.decode(content) do
+            case Jason.decode(content) do
               {:ok, data} ->
                 # Convert index format to context format
                 agents =
@@ -415,7 +415,7 @@ defmodule Mix.Tasks.Aiad.Status do
     if File.exists?(index_file) do
       case File.read(index_file) do
         {:ok, content} ->
-          case JSON.decode(content) do
+          case Jason.decode(content) do
             {:ok, data} ->
               %{
                 status: :healthy,
