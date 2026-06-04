@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Kernel.rollbackPropertyTest do
+defmodule Mix.Tasks.Kernel.RollbackPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Kernel.rollback.
 

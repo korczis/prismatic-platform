@@ -13,6 +13,8 @@ defmodule PrismaticPrisc.Audit.EventStorePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticPrisc.Audit.EventStore
 
   # Generator helpers

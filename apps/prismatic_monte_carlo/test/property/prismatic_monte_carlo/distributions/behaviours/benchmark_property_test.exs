@@ -13,6 +13,8 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.BenchmarkPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticMonteCarlo.Distributions.Behaviours.Benchmark
 
   # Generator helpers

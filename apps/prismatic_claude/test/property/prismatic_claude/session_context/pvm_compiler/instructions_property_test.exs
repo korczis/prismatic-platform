@@ -13,6 +13,8 @@ defmodule PrismaticClaude.SessionContext.PvmCompiler.InstructionsPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticClaude.SessionContext.PvmCompiler.Instructions
 
   # Generator helpers

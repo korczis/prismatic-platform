@@ -13,6 +13,8 @@ defmodule EpRun.MetricsPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias EpRun.Metrics
 
   # Generator helpers

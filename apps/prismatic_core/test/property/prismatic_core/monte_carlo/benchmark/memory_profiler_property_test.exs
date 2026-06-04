@@ -13,6 +13,8 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfilerPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler
 
   # Generator helpers

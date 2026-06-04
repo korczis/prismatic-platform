@@ -13,6 +13,8 @@ defmodule PrismaticQualityIntelligence.HealingEnginePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticQualityIntelligence.HealingEngine
 
   # Generator helpers

@@ -13,6 +13,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.TransformersPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   alias PrismaticMonteCarlo.Core.Lambda.Transformers
 
   # Generator helpers
