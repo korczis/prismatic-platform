@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Kernel.statusPropertyTest do
+defmodule Mix.Tasks.Kernel.StatusPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Kernel.status.
 

@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude().launchPropertyTest do
+defmodule Mix.Tasks.Prismatic.Claude.LaunchPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.launch.
 

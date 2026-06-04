@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Infodeska.resetPropertyTest do
+defmodule Mix.Tasks.Infodeska.ResetPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Infodeska.reset.
 

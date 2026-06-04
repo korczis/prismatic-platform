@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Session.syncPropertyTest() do
+defmodule Mix.Tasks.Session.SyncPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Session.sync.
 

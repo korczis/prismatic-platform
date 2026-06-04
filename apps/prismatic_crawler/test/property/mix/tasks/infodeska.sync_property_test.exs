@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Infodeska.syncPropertyTest do
+defmodule Mix.Tasks.Infodeska.SyncPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Infodeska.sync.
 

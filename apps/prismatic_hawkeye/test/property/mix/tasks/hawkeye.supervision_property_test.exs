@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Hawkeye.supervisionPropertyTest do
+defmodule Mix.Tasks.Hawkeye.SupervisionPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Hawkeye.supervision.
 

@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Mcp.loadPropertyTest() do
+defmodule Mix.Tasks.Mcp.LoadPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Mcp.load.
 

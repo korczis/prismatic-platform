@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Test.servicesPropertyTest do
+defmodule Mix.Tasks.Test.ServicesPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Test.services.
 

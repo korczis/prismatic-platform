@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.seed().mendelPropertyTest do
+defmodule Mix.Tasks.Prismatic.Seed.MendelPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.seed.mendel.
 

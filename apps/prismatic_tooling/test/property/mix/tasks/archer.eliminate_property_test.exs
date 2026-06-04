@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Archer.eliminatePropertyTest do
+defmodule Mix.Tasks.Archer.EliminatePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Archer.eliminate.
 

@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Infodeska.incrementalPropertyTest do
+defmodule Mix.Tasks.Infodeska.IncrementalPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Infodeska.incremental.
 

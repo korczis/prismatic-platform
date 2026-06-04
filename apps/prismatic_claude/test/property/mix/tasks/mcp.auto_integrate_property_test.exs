@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Mcp.autoIntegratePropertyTest() do
+defmodule Mix.Tasks.Mcp.AutoIntegratePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Mcp.autoIntegrate.
 

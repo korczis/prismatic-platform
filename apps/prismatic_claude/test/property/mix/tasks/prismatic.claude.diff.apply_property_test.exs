@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude().diff.applyPropertyTest do
+defmodule Mix.Tasks.Prismatic.Claude.Diff.ApplyPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.diff.apply.
 

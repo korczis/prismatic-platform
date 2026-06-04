@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Hawkeye.verifyConfigPropertyTest do
+defmodule Mix.Tasks.Hawkeye.VerifyConfigPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Hawkeye.verifyConfig.
 

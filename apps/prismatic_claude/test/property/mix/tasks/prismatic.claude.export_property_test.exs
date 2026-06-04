@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claudePropertyTestportPropertyTest() do
+defmodule Mix.Tasks.Prismatic.Claude.ExportPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claudeport.
 

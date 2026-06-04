@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude().mergePropertyTest do
+defmodule Mix.Tasks.Prismatic.Claude.MergePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.merge.
 

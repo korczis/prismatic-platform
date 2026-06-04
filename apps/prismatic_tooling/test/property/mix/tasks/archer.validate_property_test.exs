@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Archer.validatePropertyTest do
+defmodule Mix.Tasks.Archer.ValidatePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Archer.validate.
 

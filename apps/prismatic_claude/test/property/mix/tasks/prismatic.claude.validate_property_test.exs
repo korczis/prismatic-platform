@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude().validatePropertyTest do
+defmodule Mix.Tasks.Prismatic.Claude.ValidatePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.validate.
 

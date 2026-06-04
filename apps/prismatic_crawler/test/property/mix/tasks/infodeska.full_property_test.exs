@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Infodeska.fullPropertyTest do
+defmodule Mix.Tasks.Infodeska.FullPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Infodeska.full.
 

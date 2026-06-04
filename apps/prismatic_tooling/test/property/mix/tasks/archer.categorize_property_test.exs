@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Archer.categorizePropertyTest do
+defmodule Mix.Tasks.Archer.CategorizePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Archer.categorize.
 

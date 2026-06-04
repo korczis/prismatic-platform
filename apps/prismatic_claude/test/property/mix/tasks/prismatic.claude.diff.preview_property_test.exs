@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude().diff.previewPropertyTest do
+defmodule Mix.Tasks.Prismatic.Claude.Diff.PreviewPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.diff.preview.
 

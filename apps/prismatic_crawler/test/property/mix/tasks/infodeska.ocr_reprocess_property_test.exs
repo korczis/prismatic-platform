@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Infodeska.ocrReprocessPropertyTest do
+defmodule Mix.Tasks.Infodeska.OcrReprocessPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Infodeska.ocrReprocess.
 
