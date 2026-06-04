@@ -11,7 +11,7 @@ defmodule PrismaticEmbodiment.MixProject do
       lockfile: "../../mix.lock",
       elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
-      elixirc_options: [warnings_as_errors: true],
+      elixirc_options: [warnings_as_errors: Mix.env() == :prod],
       start_permanent: Mix.env() == :prod,
       dialyzer: [plt_file: {:no_warn, "priv/plts/dialyzer.plt"}],
       test_coverage: [tool: ExCoveralls],
