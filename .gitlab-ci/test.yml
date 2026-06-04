@@ -68,6 +68,7 @@
     - test -d deps || mix deps.get
     - mix ecto.create --quiet 2>/dev/null || true
     - mix ecto.migrate --quiet 2>/dev/null || true
+    - PGPASSWORD=postgres psql -h postgres -U postgres -c "CREATE DATABASE hawkeye_test${CI_NODE_INDEX};" 2>/dev/null || true
   artifacts:
     reports:
       junit: _build/test/lib/*/test-results.xml
