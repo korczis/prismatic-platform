@@ -257,6 +257,7 @@
     POSTGRES_DB: "prismatic_test"
     POSTGRES_USER: "postgres"
     POSTGRES_PASSWORD: "postgres"
+    POSTGRES_HOST: "postgres"
     DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
     MEILISEARCH_HOST: "http://meilisearch:7700"
     MEILISEARCH_API_KEY: "test-master-key"
