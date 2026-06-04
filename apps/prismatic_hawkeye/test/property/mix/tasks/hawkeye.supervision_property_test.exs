@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Hawkeye.SupervisionPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Hawkeye.supervision
+  alias Mix.Tasks.Hawkeye.Supervision
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Infodeska.ResetPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Infodeska.reset
+  alias Mix.Tasks.Infodeska.Reset
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

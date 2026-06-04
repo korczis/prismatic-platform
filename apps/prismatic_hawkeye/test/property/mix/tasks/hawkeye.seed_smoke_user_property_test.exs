@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Hawkeye.SeedSmokeUserPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Hawkeye.seedSmokeUser
+  alias Mix.Tasks.Hawkeye.SeedSmokeUser
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

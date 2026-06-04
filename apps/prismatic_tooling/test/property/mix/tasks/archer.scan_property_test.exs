@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Archer.ScanPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Archer.scan
+  alias Mix.Tasks.Archer.Scan
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

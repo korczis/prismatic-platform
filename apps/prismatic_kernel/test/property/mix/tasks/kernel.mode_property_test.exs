@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Kernel.ModePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Kernel.mode
+  alias Mix.Tasks.Kernel.Mode
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

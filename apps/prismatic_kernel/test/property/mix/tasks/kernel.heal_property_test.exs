@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Kernel.HealPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Kernel.heal
+  alias Mix.Tasks.Kernel.Heal
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

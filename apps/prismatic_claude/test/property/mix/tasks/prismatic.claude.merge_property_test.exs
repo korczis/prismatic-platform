@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Prismatic.Claude.MergePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Prismatic.claude().merge
+  alias Mix.Tasks.Prismatic.Claude.Merge
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

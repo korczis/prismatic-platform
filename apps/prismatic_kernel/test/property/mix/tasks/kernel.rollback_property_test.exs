@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Kernel.RollbackPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Kernel.rollback
+  alias Mix.Tasks.Kernel.Rollback
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

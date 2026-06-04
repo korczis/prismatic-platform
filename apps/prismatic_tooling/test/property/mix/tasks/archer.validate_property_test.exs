@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Archer.ValidatePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Archer.validate
+  alias Mix.Tasks.Archer.Validate
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

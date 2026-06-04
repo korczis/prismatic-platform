@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegratePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Mcp.autoIntegrate()
+  alias Mix.Tasks.Mcp.AutoIntegrate
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Mcp.LoadPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Mcp.load()
+  alias Mix.Tasks.Mcp.Load
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Infodeska.TestPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Infodeska.test
+  alias Mix.Tasks.Infodeska.Test
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Prismatic.Seed.MendelPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Prismatic.seed().mendel
+  alias Mix.Tasks.Prismatic.Seed.Mendel
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

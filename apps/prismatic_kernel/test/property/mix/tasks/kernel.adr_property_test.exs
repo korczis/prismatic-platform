@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Kernel.AdrPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Kernel.adr
+  alias Mix.Tasks.Kernel.Adr
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

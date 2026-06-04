@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Diff.ApplyPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Prismatic.claude().diff.apply
+  alias Mix.Tasks.Prismatic.Claude.Diff.Apply
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

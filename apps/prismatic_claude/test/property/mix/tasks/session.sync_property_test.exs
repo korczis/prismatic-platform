@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Session.SyncPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Session.sync()
+  alias Mix.Tasks.Session.Sync
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

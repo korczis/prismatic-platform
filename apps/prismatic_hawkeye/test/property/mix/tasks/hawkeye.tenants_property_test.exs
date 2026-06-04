@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Hawkeye.TenantsPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Hawkeye.tenants
+  alias Mix.Tasks.Hawkeye.Tenants
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

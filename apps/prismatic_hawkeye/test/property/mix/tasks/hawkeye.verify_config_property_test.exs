@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfigPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Hawkeye.verifyConfig
+  alias Mix.Tasks.Hawkeye.VerifyConfig
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

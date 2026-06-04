@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Infodeska.IncrementalPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Infodeska.incremental
+  alias Mix.Tasks.Infodeska.Incremental
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
