@@ -201,11 +201,13 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       # Strict warnings but allow compilation
       warnings_as_errors: false,
-      all_warnings: true,
+      # Suppress all minor warnings in test env (unused aliases, imports, etc.)
+      # Individual apps may have warnings_as_errors: true but test partitions
+      # should not abort on benign warnings (SparklineWeb schema redefinition, etc.)
+      all_warnings: false,
       debug_info: true,
       columns: true,
       relative_paths: true,
-      # Suppress module redefinition warnings in test partitions (sparkline schemas)
       ignore_module_conflict: true
     ]
   end
