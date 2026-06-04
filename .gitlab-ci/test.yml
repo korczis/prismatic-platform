@@ -216,7 +216,6 @@ hawkeye:isolation:
   variables:
     PORT: "4001"
     PRISMATIC_MODE: "hawkeye"
-    MIX_ENV: "prod"
     DATABASE_URL: "ecto://postgres:postgres@postgres/hawkeye_dev"
     HAWKEYE_DATABASE_URL: "ecto://postgres:postgres@postgres/hawkeye_dev"
   before_script:

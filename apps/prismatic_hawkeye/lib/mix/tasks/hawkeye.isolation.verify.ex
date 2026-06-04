@@ -71,14 +71,23 @@ defmodule Mix.Tasks.Hawkeye.Isolation.Verify do
   end
 
   defp check_database_isolation do
-    db_config = Application.get_env(:prismatic, Prismatic.Repo)
-    database = Keyword.get(db_config, :database, "unknown")
+    # Check HAWKEYE_DATABASE_URL first (CI sets this explicitly)
+    hawkeye_url = System.get_env("HAWKEYE_DATABASE_URL") || System.get_env("DATABASE_URL") || ""
 
-    if String.contains?(database, "hawkeye") do
-      IO.puts("✅ Database: #{database}")
+    database_name =
+      if String.contains?(hawkeye_url, "/") do
+        hawkeye_url |> String.split("/") |> List.last() |> String.split("?") |> hd()
+      else
+        # Fallback to Application env
+        db_config = Application.get_env(:prismatic, Prismatic.Repo) || []
+        Keyword.get(db_config, :database, "unknown")
+      end
+
+    if String.contains?(database_name, "hawkeye") do
+      IO.puts("✅ Database: #{database_name}")
       true
     else
-      IO.puts("❌ Database not isolated (got: #{database}, expected: hawkeye_dev)")
+      IO.puts("❌ Database not isolated (got: #{database_name}, expected: hawkeye_dev)")
       IO.puts("   Ensure database is set to hawkeye_dev")
       false
     end
