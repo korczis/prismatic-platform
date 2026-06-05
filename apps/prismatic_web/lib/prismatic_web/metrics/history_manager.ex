@@ -327,9 +327,6 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       metrics: %{}
     }
 
-    # Load previous session data
-    {:ok, restored_count} = do_load_from_session_context(state)
-
     # Schedule periodic session saves
     state =
       if config.session_save_interval > 0 do
@@ -339,9 +336,18 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
         state
       end
 
-    Logger.info("[HistoryManager] Started with config: #{inspect(config)}, restored #{restored_count} entries")
+    Logger.info("[HistoryManager] Started with config: #{inspect(config)}")
 
-    {:ok, state}
+    # Defer the 24 MB session-context load so init/1 returns immediately
+    # and the supervisor tree (and MCP stdio server) can become ready without blocking.
+    {:ok, state, {:continue, :load_session_context}}
+  end
+
+  @impl GenServer
+  def handle_continue(:load_session_context, state) do
+    {:ok, restored_count} = do_load_from_session_context(state)
+    Logger.info("[HistoryManager] Restored #{restored_count} entries from session context")
+    {:noreply, state}
   end
 
   @impl GenServer
@@ -406,6 +412,12 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
     # Schedule next cleanup (every hour)
     Process.send_after(self(), :cleanup, 3_600_000)
+    {:noreply, state}
+  end
+
+  @impl GenServer
+  def handle_info(msg, state) do
+    Logger.debug("[HistoryManager] Unhandled message: #{inspect(msg)}")
     {:noreply, state}
   end
 
