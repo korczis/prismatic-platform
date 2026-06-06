@@ -23,6 +23,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :claim_registry
@@ -49,19 +50,19 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     @type validation_status :: :valid | :invalid | :pending | :unknown | :stale
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      category: atom(),
-      type: atom(),
-      description: String.t(),
-      claimed_value: any(),
-      evidence_sources: [String.t()],
-      validation_status: validation_status(),
-      last_validated: DateTime.t() | nil,
-      validation_errors: [String.t()],
-      location: String.t(),
-      criticality: :low | :medium | :high | :critical,
-      auto_update: boolean()
-    }
+            id: String.t(),
+            category: atom(),
+            type: atom(),
+            description: String.t(),
+            claimed_value: any(),
+            evidence_sources: [String.t()],
+            validation_status: validation_status(),
+            last_validated: DateTime.t() | nil,
+            validation_errors: [String.t()],
+            location: String.t(),
+            criticality: :low | :medium | :high | :critical,
+            auto_update: boolean()
+          }
   end
 
   # Client API
@@ -113,7 +114,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   Get all claims by category.
   """
   def get_claims_by_category(category) do
-    :ets.match_object(@table_name, {:_, %Claim{category: category, _ => :_}})
+    :ets.match_object(@table_name, claim_match_pattern(%{category: category}))
     |> Enum.map(fn {_id, claim} -> claim end)
   end
 
@@ -121,7 +122,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   Get all claims with specific validation status.
   """
   def get_claims_by_status(status) do
-    :ets.match_object(@table_name, {:_, %Claim{validation_status: status, _ => :_}})
+    :ets.match_object(@table_name, claim_match_pattern(%{validation_status: status}))
     |> Enum.map(fn {_id, claim} -> claim end)
   end
 
@@ -150,8 +151,32 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   Get all claims for a specific location (file, module, etc.).
   """
   def get_claims_by_location(location) do
-    :ets.match_object(@table_name, {:_, %Claim{location: location, _ => :_}})
+    :ets.match_object(@table_name, claim_match_pattern(%{location: location}))
     |> Enum.map(fn {_id, claim} -> claim end)
+  end
+
+  # Build an :ets.match_object/2 pattern for a stored {id, %Claim{}} tuple.
+  #
+  # A constructed `%Claim{field: value}` fills every other field with its
+  # defstruct default (`nil`), and in :ets.match_object those defaults are
+  # treated as literal values — so only claims whose other fields are all nil
+  # would match. Real claims set most fields, so such a pattern returns [].
+  #
+  # Instead we build a full struct-shaped map where every unspecified field is
+  # the `:_` wildcard (matches any term), overriding only the queried fields.
+  # This restores the intent of the original `%Claim{field: value, _ => :_}`.
+  defp claim_match_pattern(overrides) when is_map(overrides) do
+    wildcard =
+      %Claim{}
+      |> Map.from_struct()
+      |> Map.new(fn {field, _default} -> {field, :_} end)
+
+    pattern =
+      wildcard
+      |> Map.merge(overrides)
+      |> Map.put(:__struct__, Claim)
+
+    {:_, pattern}
   end
 
   @doc """
@@ -189,8 +214,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     case validate_claim_structure(claim) do
       :ok ->
         :ets.insert(@table_name, {claim.id, claim})
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation",
-          {:claim_registered, claim.id})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation", {:claim_registered, claim.id})
         {:reply, {:ok, claim.id}, state}
 
       {:error, reason} ->
@@ -203,8 +227,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
       [{^id, claim}] ->
         updated_claim = struct(claim, updates)
         :ets.insert(@table_name, {id, updated_claim})
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation",
-          {:claim_updated, id, updates})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation", {:claim_updated, id, updates})
         {:reply, {:ok, updated_claim}, state}
 
       [] ->
@@ -237,14 +260,14 @@ defmodule Prismatic.NCLB.ClaimRegistry do
 
   defp validate_claim_structure(claim) do
     with :ok <- validate_required_fields(claim),
-         :ok <- validate_evidence_sources(claim.evidence_sources),
-         :ok <- validate_claim_type(claim.category, claim.type) do
-      :ok
+         :ok <- validate_evidence_sources(claim.evidence_sources) do
+      validate_claim_type(claim.category, claim.type)
     end
   end
 
   defp validate_required_fields(%Claim{id: id, category: cat, type: type, description: desc})
-    when is_binary(id) and is_atom(cat) and is_atom(type) and is_binary(desc), do: :ok
+       when is_binary(id) and is_atom(cat) and is_atom(type) and is_binary(desc), do: :ok
+
   defp validate_required_fields(_), do: {:error, :invalid_required_fields}
 
   defp validate_evidence_sources(sources) when is_list(sources) do
@@ -254,10 +277,12 @@ defmodule Prismatic.NCLB.ClaimRegistry do
       {:error, :invalid_evidence_sources}
     end
   end
+
   defp validate_evidence_sources(_), do: {:error, :evidence_sources_not_list}
 
   defp validate_claim_type(category, type) do
     valid_types = get_valid_types_for_category(category)
+
     if type in valid_types do
       :ok
     else
@@ -270,7 +295,8 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   defp get_valid_types_for_category(:quality), do: [:test_coverage, :code_quality, :compilation_warnings]
   defp get_valid_types_for_category(:infrastructure), do: [:security_layers, :osint_tools, :generation]
   defp get_valid_types_for_category(:feature), do: [:capabilities, :integrations, :compliance]
-  defp get_valid_types_for_category(_), do: [:custom]  # Allow custom types for unknown categories
+  # Allow custom types for unknown categories
+  defp get_valid_types_for_category(_), do: [:custom]
 
   defp register_builtin_claims do
     # Register claims with :dynamic expected values — resolved at validation time
@@ -279,37 +305,34 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     # during validation by collect_evidence_from_source/2.
     builtin_claims = [
       # Agent counts — dynamic from PlatformTruth.compute_agents()
-      {"aiad_agent_count", :capacity, :agent_count, "Total AIAD agents", :dynamic,
-       ["PlatformTruth:aiad_agents"], location: "CLAUDE.md:5"},
-
-      {"runtime_agent_count", :capacity, :agent_count, "Runtime agents", :dynamic,
-       ["PlatformTruth:aiad_agents"], location: "AGENTS.md"},
+      {"aiad_agent_count", :capacity, :agent_count, "Total AIAD agents", :dynamic, ["PlatformTruth:aiad_agents"],
+       location: "CLAUDE.md:5"},
+      {"runtime_agent_count", :capacity, :agent_count, "Runtime agents", :dynamic, ["PlatformTruth:aiad_agents"],
+       location: "AGENTS.md"},
 
       # Command counts — dynamic from PlatformTruth.compute_commands()
-      {"aiad_command_count", :capacity, :command_count, "AIAD commands", :dynamic,
-       ["PlatformTruth:aiad_commands"], location: "CLAUDE.md:5"},
-
-      {"mix_task_count", :capacity, :command_count, "Mix tasks", :dynamic,
-       ["PlatformTruth:mix_task_files"], location: "CLAUDE.md:5"},
+      {"aiad_command_count", :capacity, :command_count, "AIAD commands", :dynamic, ["PlatformTruth:aiad_commands"],
+       location: "CLAUDE.md:5"},
+      {"mix_task_count", :capacity, :command_count, "Mix tasks", :dynamic, ["PlatformTruth:mix_task_files"],
+       location: "CLAUDE.md:5"},
 
       # Platform stats — dynamic from PlatformTruth.compute_apps()
-      {"total_app_count", :capacity, :apps, "Total umbrella apps", :dynamic,
-       ["PlatformTruth:umbrella_apps"], location: "CLAUDE.md:5"},
+      {"total_app_count", :capacity, :apps, "Total umbrella apps", :dynamic, ["PlatformTruth:umbrella_apps"],
+       location: "CLAUDE.md:5"},
 
       # Quality claims — dynamic, validated at runtime
-      {"compilation_warnings", :quality, :compilation_warnings, "Compilation warnings", :dynamic,
-       ["runtime_check"], location: "CLAUDE.md:5"},
+      {"compilation_warnings", :quality, :compilation_warnings, "Compilation warnings", :dynamic, ["runtime_check"],
+       location: "CLAUDE.md:5"},
 
       # Performance claims — these are targets, not dynamically measurable at registration
-      {"page_load_time", :performance, :response_time, "Page load time", "< 250ms",
-       ["performance_target"], location: "development docs"},
+      {"page_load_time", :performance, :response_time, "Page load time", "< 250ms", ["performance_target"],
+       location: "development docs"},
 
       # Infrastructure claims — dynamic from PlatformTruth
       {"osint_adapter_count", :infrastructure, :osint_tools, "OSINT adapters", :dynamic,
        ["PlatformTruth:osint_adapters"], location: "CLAUDE.md:5"},
-
-      {"current_generation", :infrastructure, :generation, "Platform generation", nil,
-       ["manual_verification"], location: "CLAUDE.md:5"}
+      {"current_generation", :infrastructure, :generation, "Platform generation", nil, ["manual_verification"],
+       location: "CLAUDE.md:5"}
     ]
 
     Enum.each(builtin_claims, fn {id, category, type, desc, value, evidence, opts} ->
@@ -323,9 +346,11 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     Logger.info("Starting validation of all platform claims")
 
     all_claims = :ets.tab2list(@table_name)
-    validation_results = Enum.map(all_claims, fn {id, claim} ->
-      {id, validate_single_claim(claim)}
-    end)
+
+    validation_results =
+      Enum.map(all_claims, fn {id, claim} ->
+        {id, validate_single_claim(claim)}
+      end)
 
     # Update claims with validation results
     Enum.each(validation_results, fn {id, result} ->
@@ -334,8 +359,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
 
     # Broadcast summary
     summary = calculate_validation_summary()
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation",
-      {:validation_complete, summary})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation", {:validation_complete, summary})
 
     Logger.info("Claim validation completed: #{inspect(summary)}")
   end
@@ -345,8 +369,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
       [{^claim_id, claim}] ->
         result = validate_single_claim(claim)
         update_claim_validation(claim_id, result)
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation",
-          {:claim_validated, claim_id, result})
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "claim_validation", {:claim_validated, claim_id, result})
 
       [] ->
         Logger.warning("Attempted to validate unknown claim: #{claim_id}")
@@ -357,9 +380,10 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     start_time = System.monotonic_time(:millisecond)
 
     # Collect evidence from all sources
-    evidence_results = Enum.map(claim.evidence_sources, fn source ->
-      collect_evidence_from_source(source, claim)
-    end)
+    evidence_results =
+      Enum.map(claim.evidence_sources, fn source ->
+        collect_evidence_from_source(source, claim)
+      end)
 
     # Determine validation status based on evidence
     validation_status = determine_validation_status(claim, evidence_results)
@@ -405,12 +429,16 @@ defmodule Prismatic.NCLB.ClaimRegistry do
 
   defp determine_validation_status(_claim, evidence_results) do
     case Enum.all?(evidence_results, fn result -> match?({:ok, _}, result) end) do
-      true -> :valid
+      true ->
+        :valid
+
       false ->
         if Enum.any?(evidence_results, fn result -> match?({:ok, _}, result) end) do
-          :invalid  # Some evidence supports, some doesn't
+          # Some evidence supports, some doesn't
+          :invalid
         else
-          :unknown  # No evidence could be collected
+          # No evidence could be collected
+          :unknown
         end
     end
   end
@@ -424,11 +452,13 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   defp update_claim_validation(claim_id, validation_result) do
     case :ets.lookup(@table_name, claim_id) do
       [{^claim_id, claim}] ->
-        updated_claim = %{claim |
-          validation_status: validation_result.status,
-          last_validated: validation_result.validated_at,
-          validation_errors: validation_result.errors
+        updated_claim = %{
+          claim
+          | validation_status: validation_result.status,
+            last_validated: validation_result.validated_at,
+            validation_errors: validation_result.errors
         }
+
         :ets.insert(@table_name, {claim_id, updated_claim})
 
       [] ->
@@ -440,9 +470,10 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     all_claims = :ets.tab2list(@table_name)
     total_count = length(all_claims)
 
-    status_counts = Enum.reduce(all_claims, %{}, fn {_id, claim}, acc ->
-      Map.update(acc, claim.validation_status, 1, &(&1 + 1))
-    end)
+    status_counts =
+      Enum.reduce(all_claims, %{}, fn {_id, claim}, acc ->
+        Map.update(acc, claim.validation_status, 1, &(&1 + 1))
+      end)
 
     %{
       total_claims: total_count,
@@ -459,6 +490,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
     validated = Map.get(status_counts, :valid, 0) + Map.get(status_counts, :invalid, 0)
     Float.round(validated / total * 100, 1)
   end
+
   defp calculate_validation_coverage(_, _), do: 0.0
 
   defp discover_claims_from_documentation do
@@ -472,10 +504,11 @@ defmodule Prismatic.NCLB.ClaimRegistry do
       ".claude/modules/domains/development/development.md"
     ]
 
-    discovered_count = Enum.reduce(doc_files, 0, fn file, acc ->
-      path = Path.join(Application.app_dir(:prismatic), "../#{file}")
-      acc + discover_claims_from_file(path, file)
-    end)
+    discovered_count =
+      Enum.reduce(doc_files, 0, fn file, acc ->
+        path = Path.join(Application.app_dir(:prismatic), "../#{file}")
+        acc + discover_claims_from_file(path, file)
+      end)
 
     Logger.info("Discovered #{discovered_count} claims from documentation")
   end
@@ -535,27 +568,29 @@ defmodule Prismatic.NCLB.ClaimRegistry do
        end}
     ]
 
-    discovered_claims = Enum.flat_map(claim_patterns, fn {pattern, extractor} ->
-      Regex.scan(pattern, content)
-      |> Enum.map(extractor)
-      |> Enum.map(fn claim_data ->
-        id = generate_claim_id(claim_data.description, location)
-        category = categorize_claim(claim_data.description)
+    discovered_claims =
+      Enum.flat_map(claim_patterns, fn {pattern, extractor} ->
+        Regex.scan(pattern, content)
+        |> Enum.map(extractor)
+        |> Enum.map(fn claim_data ->
+          id = generate_claim_id(claim_data.description, location)
+          category = categorize_claim(claim_data.description)
 
-        %Claim{
-          id: id,
-          category: category,
-          type: claim_data.type,
-          description: claim_data.description,
-          claimed_value: claim_data.value,
-          evidence_sources: ["file_scan"],
-          validation_status: :pending,
-          location: location,
-          criticality: :medium,
-          auto_update: false  # Discovered claims need manual review
-        }
+          %Claim{
+            id: id,
+            category: category,
+            type: claim_data.type,
+            description: claim_data.description,
+            claimed_value: claim_data.value,
+            evidence_sources: ["file_scan"],
+            validation_status: :pending,
+            location: location,
+            criticality: :medium,
+            # Discovered claims need manual review
+            auto_update: false
+          }
+        end)
       end)
-    end)
 
     # Register discovered claims
     Enum.each(discovered_claims, fn claim ->
@@ -566,12 +601,13 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   end
 
   defp generate_claim_id(description, location) do
-    base = description
-           |> String.downcase()
-           |> String.replace(~r/[^a-z0-9\s]/, "")
-           |> String.split()
-           |> Enum.take(3)
-           |> Enum.join("_")
+    base =
+      description
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9\s]/, "")
+      |> String.split()
+      |> Enum.take(3)
+      |> Enum.join("_")
 
     file_suffix = location |> Path.basename() |> Path.rootname() |> String.replace(".", "_")
     "#{base}_#{file_suffix}"
