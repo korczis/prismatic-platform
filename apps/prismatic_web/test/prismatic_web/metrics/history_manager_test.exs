@@ -920,5 +920,25 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         File.rm(path)
       end
     end
+
+    test "a manual reload updates load_status/0 and is not masked by a clean boot" do
+      # Regression: a manual load_from_session_context/0 that degrades must surface in
+      # load_status/0 — otherwise a clean boot's :ok would mask a later degradation.
+      # Asserted against the observable contract: the public reply stays within the declared
+      # {:ok, non_neg_integer()} | {:error, term()} spec, and load_status/0 reports :degraded.
+      path = plant_session_file!("{not valid json")
+
+      try do
+        assert match?({:ok, 0}, HistoryManager.load_from_session_context())
+        assert HistoryManager.load_status() == :degraded
+      after
+        File.rm(path)
+      end
+
+      # A subsequent clean reload (no session files) recovers the status to :ok, proving the
+      # status reflects the most recent attempt in both directions.
+      assert {:ok, 0} = HistoryManager.load_from_session_context()
+      assert HistoryManager.load_status() == :ok
+    end
   end
 end

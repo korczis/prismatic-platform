@@ -140,11 +140,11 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   ]
 
   @typedoc """
-  Lifecycle state of the deferred startup session-context restore.
+  Outcome of the most recent session-context restore (startup or a manual reload).
 
-  - `:pending` — `handle_continue/2` has not finished yet
+  - `:pending` — the deferred startup restore in `handle_continue/2` has not finished yet
   - `:ok` — restore completed cleanly (history available, possibly empty on first run)
-  - `:degraded` — restore was attempted but failed; running on empty history
+  - `:degraded` — restore was attempted but failed; running on empty/stale history
   """
   @type session_load_status :: :pending | :ok | :degraded
 
@@ -327,11 +327,13 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   end
 
   @doc """
-  Returns the lifecycle status of the deferred startup session-context restore.
+  Returns the outcome of the most recent session-context restore.
 
   Unlike `loaded?/0`, this distinguishes a clean restore (`:ok`) from a failed one that
   fell back to empty history (`:degraded`) — the meaningful signal for a health check, which
-  would otherwise read a degraded process as healthy. `:pending` before the load completes.
+  would otherwise read a degraded process as healthy. `:pending` before the startup load
+  completes. Tracks both the deferred startup restore and any later `load_from_session_context/0`
+  reload, so a degradation on manual reload is not masked by a clean boot.
   """
   @spec load_status() :: session_load_status()
   def load_status do
@@ -451,15 +453,18 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
   @impl GenServer
   def handle_call(:load_from_session_context, _from, state) do
-    # Normalize the internal :degraded signal to the published {:ok, non_neg_integer()}
-    # contract — a recoverable restore failure is, to a caller, a successful fresh start.
-    result =
+    # A manual reload is also a restore attempt: record its outcome in session_load_status
+    # so load_status/0 and health checks reflect the most recent state, not just boot.
+    # The public reply still honors the {:ok, non_neg_integer()} | {:error, term()} spec —
+    # a recoverable :degraded failure is, to a caller, a successful fresh start ({:ok, 0}).
+    {reply, status} =
       case do_load_from_session_context(state) do
-        {:degraded, _reason} -> {:ok, 0}
-        other -> other
+        {:ok, count} -> {{:ok, count}, :ok}
+        {:degraded, _reason} -> {{:ok, 0}, :degraded}
+        {:error, reason} -> {{:error, reason}, :degraded}
       end
 
-    {:reply, result, state}
+    {:reply, reply, %{state | session_load_status: status}}
   end
 
   @impl GenServer
