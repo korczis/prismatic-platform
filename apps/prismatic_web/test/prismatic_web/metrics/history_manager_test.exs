@@ -830,4 +830,75 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       end
     end
   end
+
+  describe "deferred session-context load (P1 regression)" do
+    @session_dir ".claude/session-context"
+
+    # Plant a session-context file whose JSON shape forces an exception OUTSIDE the
+    # known-recoverable rescue list (a non-list "metrics" value makes Enum.reduce raise
+    # Protocol.UndefinedError). This exercises the catch-all -> {:error, _} branch that the
+    # old handle_continue/2 hard-match {:ok, _} would have crashed on (-> supervisor restart loop).
+    defp plant_session_file!(contents) do
+      File.mkdir_p!(@session_dir)
+      path = Path.join(@session_dir, "metrics-history-9999-12-31T23-59-59.json")
+      File.write!(path, contents)
+      path
+    end
+
+    test "loaded?/0 reports completion of the deferred startup load" do
+      # The application-started instance has already run handle_continue/2.
+      assert HistoryManager.loaded?() == true
+    end
+
+    test "handle_continue/2 success path sets session_loaded and returns :noreply" do
+      state = struct(HistoryManager, ets_table: @ets_table, session_loaded: false)
+
+      assert {:noreply, new_state} =
+               HistoryManager.handle_continue(:load_session_context, state)
+
+      assert new_state.session_loaded == true
+    end
+
+    test "handle_continue/2 tolerates an {:error, _} load without crashing" do
+      # Without the fix, a {:error, _} return crashes here; with it we degrade to empty history.
+      path = plant_session_file!(~s({"metrics": "not_a_list"}))
+
+      try do
+        state = struct(HistoryManager, ets_table: @ets_table, session_loaded: false)
+
+        assert {:noreply, new_state} =
+                 HistoryManager.handle_continue(:load_session_context, state)
+
+        assert new_state.session_loaded == true
+      after
+        File.rm(path)
+      end
+    end
+
+    test "load failure does not kill the running GenServer (no restart loop)" do
+      path = plant_session_file!(~s({"metrics": "not_a_list"}))
+      pid = Process.whereis(HistoryManager)
+
+      try do
+        # An unexpected error is surfaced per the declared {:error, term()} contract...
+        assert {:error, _reason} = HistoryManager.load_from_session_context()
+        # ...and the process survives — it is NOT taken down by the failed restore.
+        assert Process.alive?(pid)
+        assert {:ok, _summary} = HistoryManager.get_all_metrics_summary()
+      after
+        File.rm(path)
+      end
+    end
+
+    test "corrupt JSON degrades gracefully to a fresh start" do
+      path = plant_session_file!("{not valid json")
+
+      try do
+        # Known-recoverable (Jason.DecodeError) -> documented graceful degradation.
+        assert {:ok, 0} = HistoryManager.load_from_session_context()
+      after
+        File.rm(path)
+      end
+    end
+  end
 end
