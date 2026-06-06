@@ -173,7 +173,7 @@ BURL + CDUP + TEAM + SCTX + FAST
 
 **🇨🇿 Per-pillar details, banned code patterns, regression protocol, commit validation, automatic rejection criteria, and all `just validate-*` commands** → [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
 
-### Quick-Reference: 23 Pillars
+### Quick-Reference: 24 Pillars
 
 | Pillar | Full Name | Pre-commit | CI |
 |--------|-----------|------------|-----|
@@ -295,7 +295,7 @@ not in the umbrella build); the `mix`/`just` CLI is planned, not yet available.
 
 ## 🚀 Production Deployment Status & Readiness
 
-> 🇨🇿 **Aktuální stav produkčního nasazení** (2026-05-30): Platforma je 95% připravena na produkční nasazení. Hlavní blokátor: 5,394 ZERO doctrine violations vyžadující rezoluci před nasazením.
+> 🇨🇿 **Aktuální stav produkčního nasazení** (2026-05-30): Platforma je 95% připravena na produkční nasazení. Hlavní blokátor: 5,349 ZERO bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations) vyžadující rezoluci před nasazením.
 
 ### Current Production State
 
@@ -310,12 +310,12 @@ not in the umbrella build); the `mix`/`just` CLI is planned, not yet available.
 
 ### Production Blockers (P0)
 
-**ZERO Doctrine Violations**: 5,394 identified violations
+**ZERO Doctrine Violations**: 5,349 bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations)
 ```
-Categories requiring resolution:
+Categories (legacy baseline):
 ├─ PORT_ENV_BINARY: ~2,000 violations (binary env strings in Port.open)
 ├─ BARE_RESCUE: ~2,500 violations (rescue without specific exception types)  
-└─ BARE_RAISE: ~894 violations (string-based raise without defexception)
+└─ BARE_RAISE: ~849 violations (string-based raise without defexception)
 ```
 
 **Affected Applications**:
@@ -327,7 +327,7 @@ Categories requiring resolution:
 **Infrastructure Gaps** (P1):
 - Missing SCTX pre-commit hook implementation
 - 3 pillar mix tasks not implemented (BURL, CDUP, SCTX)
-- Pillar count documentation mismatch (20 vs 23)
+- Pillar count documentation spans 20 (mix check.doctrines enforced) vs 24 (total doctrine, including 3NL/CZE/SCTX/FAST enforced separately)
 
 ### Production Deployment Checklist
 
