@@ -38,11 +38,17 @@ defmodule PrismaticWeb.Plugs.DevReloaders do
 
   @impl true
   def init(_opts) do
-    %{
+    base_opts = %{
       code_reloader: Phoenix.CodeReloader.init(recompile_on_change: [:deps, :force_deps]),
-      live_reloader: Phoenix.LiveReloader.init([]),
       check_repo: Phoenix.Ecto.CheckRepoStatus.init(otp_app: :prismatic_web)
     }
+
+    # Only initialize live_reloader if the module is available (dev environment)
+    if Code.ensure_loaded?(Phoenix.LiveReloader) do
+      Map.put(base_opts, :live_reloader, apply(Phoenix.LiveReloader, :init, [[]]))
+    else
+      Map.put(base_opts, :live_reloader, nil)
+    end
   end
 
   @impl true
@@ -52,8 +58,18 @@ defmodule PrismaticWeb.Plugs.DevReloaders do
     else
       conn
       |> Phoenix.CodeReloader.call(opts.code_reloader)
-      |> Phoenix.LiveReloader.call(opts.live_reloader)
+      |> maybe_call_live_reloader(opts.live_reloader)
       |> Phoenix.Ecto.CheckRepoStatus.call(opts.check_repo)
+    end
+  end
+
+  defp maybe_call_live_reloader(conn, nil), do: conn
+
+  defp maybe_call_live_reloader(conn, live_reloader_opts) do
+    if Code.ensure_loaded?(Phoenix.LiveReloader) do
+      apply(Phoenix.LiveReloader, :call, [conn, live_reloader_opts])
+    else
+      conn
     end
   end
 

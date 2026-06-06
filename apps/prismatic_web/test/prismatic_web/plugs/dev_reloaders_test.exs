@@ -22,7 +22,18 @@ defmodule PrismaticWeb.Plugs.DevReloadersTest do
     assert function_exported?(DevReloaders, :call, 2)
   end
 
-  test "init/1 accepts an empty options keyword list" do
-    assert DevReloaders.init([]) == []
+  test "init/1 returns opts with code_reloader, check_repo, and live_reloader" do
+    opts = DevReloaders.init([])
+
+    assert is_map(opts)
+    assert Map.has_key?(opts, :code_reloader)
+    assert Map.has_key?(opts, :check_repo)
+    assert Map.has_key?(opts, :live_reloader)
+  end
+
+  test "init/1 sets live_reloader to nil in test environment" do
+    opts = DevReloaders.init([])
+    # In test environment, Phoenix.LiveReloader is not available
+    assert opts.live_reloader == nil
   end
 end

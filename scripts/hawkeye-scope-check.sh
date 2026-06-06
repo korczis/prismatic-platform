@@ -76,7 +76,7 @@ for file in $CHANGED_FILES; do
 
   # Check if file matches forbidden patterns
   for pattern in "${FORBIDDEN_PATHS[@]}"; do
-    if [[ $file == $pattern ]]; then
+    if [[ $file == "$pattern" ]]; then
       VIOLATIONS+=("$file (matches forbidden pattern: $pattern)")
     fi
   done

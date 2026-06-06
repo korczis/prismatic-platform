@@ -154,7 +154,7 @@ else
     echo -e "${BLUE}📝 Adding GitLab enforcement to pre-commit hook...${NC}"
 
     # Create backup
-    cp .githooks/pre-commit .githooks/pre-commit.backup.$(date +%Y%m%d%H%M%S)
+    cp .githooks/pre-commit ".githooks/pre-commit.backup.$(date +%Y%m%d%H%M%S)"
 
     # Add GitLab phase before the final authorization
     sed -i '' '/ARCHER SUPREME v5.0 AUTHORIZATION GRANTED/i\

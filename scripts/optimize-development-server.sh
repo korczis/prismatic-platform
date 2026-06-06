@@ -63,10 +63,10 @@ umbrella_endpoints=(
 for endpoint in "${umbrella_endpoints[@]}"; do
     if [ -f "$endpoint" ]; then
         if grep -q "Phoenix.CodeReloader" "$endpoint"; then
-            echo "   ✅ $(basename $(dirname $(dirname "$endpoint"))): Code reloader enabled"
+            echo "   ✅ $(basename "$(dirname "$(dirname "$endpoint")")"): Code reloader enabled"
             optimizations=$((optimizations + 1))
         else
-            echo "   ⚠️  $(basename $(dirname $(dirname "$endpoint"))): Code reloader missing"
+            echo "   ⚠️  $(basename "$(dirname "$(dirname "$endpoint")")"): Code reloader missing"
         fi
     fi
 done

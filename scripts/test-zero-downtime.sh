@@ -93,7 +93,7 @@ monitor_deployment() {
     mkdir -p test_results
     echo "timestamp,status_code,response_time_ms,result" > "$log_file"
 
-    while [ $(date +%s) -lt $end_time ]; do
+    while [ "$(date +%s)" -lt "$end_time" ]; do
         local check_start=$(date +%s%N)
         local timestamp=$(date +"%Y-%m-%d %H:%M:%S")
 
@@ -355,7 +355,7 @@ performance_monitor() {
     local start_time=$(date +%s)
     local end_time=$((start_time + duration))
 
-    while [ $(date +%s) -lt $end_time ]; do
+    while [ "$(date +%s)" -lt "$end_time" ]; do
         local timestamp=$(date +"%Y-%m-%d %H:%M:%S")
         local check_start=$(date +%s%N)
 

@@ -153,8 +153,8 @@ EOF
     echo "$metrics" >> "$DASHBOARD_DATA"
 
     # Keep only recent metrics (last N entries)
-    if [ -f "$DASHBOARD_DATA" ] && [ $(wc -l < "$DASHBOARD_DATA") -gt $METRICS_HISTORY ]; then
-        tail -n $METRICS_HISTORY "$DASHBOARD_DATA" > "${DASHBOARD_DATA}.tmp"
+    if [ -f "$DASHBOARD_DATA" ] && [ "$(wc -l < "$DASHBOARD_DATA")" -gt "$METRICS_HISTORY" ]; then
+        tail -n "$METRICS_HISTORY" "$DASHBOARD_DATA" > "${DASHBOARD_DATA}.tmp"
         mv "${DASHBOARD_DATA}.tmp" "$DASHBOARD_DATA"
     fi
 }
@@ -450,16 +450,16 @@ display_deployment_progress() {
     local verification_active=false
     local monitoring_active=false
 
-    if [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill -0 $(cat "${RESULTS_DIR}/traffic-monitor.pid" 2>/dev/null) 2>/dev/null; then
+    if [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill -0 "$(cat "${RESULTS_DIR}/traffic-monitor.pid" 2>/dev/null)" 2>/dev/null; then
         monitoring_active=true
         echo -e "  ${CHECK_MARK} Traffic monitoring active"
     fi
 
-    if [ -f "${RESULTS_DIR}/websocket-monitor.pid" ] && kill -0 $(cat "${RESULTS_DIR}/websocket-monitor.pid" 2>/dev/null) 2>/dev/null; then
+    if [ -f "${RESULTS_DIR}/websocket-monitor.pid" ] && kill -0 "$(cat "${RESULTS_DIR}/websocket-monitor.pid" 2>/dev/null)" 2>/dev/null; then
         echo -e "  ${CHECK_MARK} WebSocket monitoring active"
     fi
 
-    if [ -f "${RESULTS_DIR}/health-monitor.pid" ] && kill -0 $(cat "${RESULTS_DIR}/health-monitor.pid" 2>/dev/null) 2>/dev/null; then
+    if [ -f "${RESULTS_DIR}/health-monitor.pid" ] && kill -0 "$(cat "${RESULTS_DIR}/health-monitor.pid" 2>/dev/null)" 2>/dev/null; then
         echo -e "  ${CHECK_MARK} Health monitoring active"
     fi
 

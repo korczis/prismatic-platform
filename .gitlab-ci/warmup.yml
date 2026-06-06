@@ -26,7 +26,7 @@ warmup:build:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mix deps.get
-    - mix compile --warnings-as-errors
+    - mix compile --force --warnings-as-errors
   artifacts:
     paths:
       - deps/

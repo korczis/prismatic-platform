@@ -331,7 +331,7 @@ fail_build_with_contamination() {
     ci_critical "Total contaminated files: ${total_contamination}"
 
     # Show CI-specific remediation
-    show_ci_remediation()
+    show_ci_remediation
 
     # Set CI failure indicators
     if [[ "${GITHUB_ACTIONS}" == "true" ]]; then
