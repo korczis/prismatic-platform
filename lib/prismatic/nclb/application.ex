@@ -35,7 +35,6 @@ defmodule Prismatic.NCLB.Application do
   """
 
   use Application
-  require Logger
 
   alias Prismatic.NCLB.{
     ClaimRegistry,
@@ -44,6 +43,8 @@ defmodule Prismatic.NCLB.Application do
     PlatformMetrics,
     ValidationPipeline
   }
+
+  require Logger
 
   @supervision_opts [
     strategy: :one_for_one,
@@ -90,7 +91,7 @@ defmodule Prismatic.NCLB.Application do
 
   defp get_nclb_config do
     Application.get_env(:prismatic, __MODULE__, [])
-    |> Enum.into(%{})
+    |> Map.new()
     |> Map.put_new(:auto_start, true)
     |> Map.put_new(:platform_root, determine_platform_root())
     |> Map.put_new(:collection_interval_ms, 60_000)
@@ -124,6 +125,7 @@ defmodule Prismatic.NCLB.Application do
   end
 
   defp validate_platform_root(nil), do: {:error, "platform_root is required"}
+
   defp validate_platform_root(path) when is_binary(path) do
     if File.dir?(path) do
       :ok
@@ -131,6 +133,7 @@ defmodule Prismatic.NCLB.Application do
       {:error, "platform_root directory does not exist: #{path}"}
     end
   end
+
   defp validate_platform_root(_), do: {:error, "platform_root must be a string"}
 
   defp validate_positive_integer(value) when is_integer(value) and value > 0, do: :ok
@@ -142,34 +145,39 @@ defmodule Prismatic.NCLB.Application do
   defp build_supervision_tree(config) do
     [
       # Core platform metrics collection
-      {PlatformMetrics, [
-        collection_interval_ms: config.collection_interval_ms,
-        platform_root: config.platform_root
-      ]},
+      {PlatformMetrics,
+       [
+         collection_interval_ms: config.collection_interval_ms,
+         platform_root: config.platform_root
+       ]},
 
       # Central claim registry
-      {ClaimRegistry, [
-        platform_root: config.platform_root
-      ]},
+      {ClaimRegistry,
+       [
+         platform_root: config.platform_root
+       ]},
 
       # Evidence collection system
-      {EvidenceCollector, [
-        collection_interval_ms: config.collection_interval_ms,
-        platform_root: config.platform_root
-      ]},
+      {EvidenceCollector,
+       [
+         collection_interval_ms: config.collection_interval_ms,
+         platform_root: config.platform_root
+       ]},
 
       # Document updater
-      {DocUpdater, [
-        update_interval_ms: config.update_interval_ms,
-        platform_root: config.platform_root
-      ]},
+      {DocUpdater,
+       [
+         update_interval_ms: config.update_interval_ms,
+         platform_root: config.platform_root
+       ]},
 
       # Validation pipeline orchestrator
-      {ValidationPipeline, [
-        pipeline_interval_ms: config.pipeline_interval_ms,
-        max_concurrent_validations: config.max_concurrent_validations,
-        platform_root: config.platform_root
-      ]}
+      {ValidationPipeline,
+       [
+         pipeline_interval_ms: config.pipeline_interval_ms,
+         max_concurrent_validations: config.max_concurrent_validations,
+         platform_root: config.platform_root
+       ]}
     ]
     |> add_optional_components(config)
   end
@@ -179,37 +187,40 @@ defmodule Prismatic.NCLB.Application do
     optional_children = []
 
     # Add telemetry reporter if configured
-    optional_children = if config[:enable_telemetry] do
-      [build_telemetry_reporter(config) | optional_children]
-    else
-      optional_children
-    end
+    optional_children =
+      if config[:enable_telemetry] do
+        [build_telemetry_reporter(config) | optional_children]
+      else
+        optional_children
+      end
 
     # Add external integrations if configured
-    optional_children = if config[:enable_external_integrations] do
-      build_external_integrations(config) ++ optional_children
-    else
-      optional_children
-    end
+    optional_children =
+      if config[:enable_external_integrations] do
+        build_external_integrations(config) ++ optional_children
+      else
+        optional_children
+      end
 
     children ++ optional_children
   end
 
   defp build_telemetry_reporter(config) do
     # Telemetry reporter for NCLB metrics
-    {Task, fn ->
-      :telemetry.attach_many(
-        "nclb-telemetry",
-        [
-          [:nclb, :claim, :validated],
-          [:nclb, :evidence, :collected],
-          [:nclb, :document, :updated],
-          [:nclb, :pipeline, :completed]
-        ],
-        &handle_nclb_telemetry/4,
-        config
-      )
-    end}
+    {Task,
+     fn ->
+       :telemetry.attach_many(
+         "nclb-telemetry",
+         [
+           [:nclb, :claim, :validated],
+           [:nclb, :evidence, :collected],
+           [:nclb, :document, :updated],
+           [:nclb, :pipeline, :completed]
+         ],
+         &handle_nclb_telemetry/4,
+         config
+       )
+     end}
   end
 
   defp build_external_integrations(config) do
@@ -217,18 +228,20 @@ defmodule Prismatic.NCLB.Application do
     integrations = []
 
     # Add Prometheus metrics if enabled
-    integrations = if config[:prometheus_enabled] do
-      [{Prismatic.NCLB.PrometheusReporter, config} | integrations]
-    else
-      integrations
-    end
+    integrations =
+      if config[:prometheus_enabled] do
+        [{Prismatic.NCLB.PrometheusReporter, config} | integrations]
+      else
+        integrations
+      end
 
     # Add webhook notifications if enabled
-    integrations = if config[:webhook_url] do
-      [{Prismatic.NCLB.WebhookNotifier, config} | integrations]
-    else
-      integrations
-    end
+    integrations =
+      if config[:webhook_url] do
+        [{Prismatic.NCLB.WebhookNotifier, config} | integrations]
+      else
+        integrations
+      end
 
     integrations
   end
@@ -267,7 +280,7 @@ defmodule Prismatic.NCLB.Application do
 
     Logger.debug("Platform configuration initialized")
   rescue
-    e ->
+    e in [File.Error, ArgumentError] ->
       Logger.error("Failed to initialize platform configuration: #{inspect(e)}")
   end
 
@@ -296,7 +309,7 @@ defmodule Prismatic.NCLB.Application do
 
     Logger.info("Initial claim discovery completed")
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError] ->
       Logger.error("Initial claim discovery failed: #{inspect(e)}")
   end
 
@@ -304,7 +317,8 @@ defmodule Prismatic.NCLB.Application do
     # Set up periodic health checks
     if config[:enable_health_monitoring] do
       :timer.apply_interval(
-        300_000,  # 5 minutes
+        # 5 minutes
+        300_000,
         __MODULE__,
         :perform_health_check,
         []
@@ -333,108 +347,83 @@ defmodule Prismatic.NCLB.Application do
       Logger.warning("NCLB system health check failed: #{inspect(health_status)}")
 
       # Broadcast health alert
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, "nclb_health",
-        {:health_alert, overall_health, health_status})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "nclb_health", {:health_alert, overall_health, health_status})
     end
 
     # Store health status for monitoring
     :ets.insert(:nclb_health_status, {:latest, health_status})
-
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError] ->
       Logger.error("Health check failed: #{inspect(e)}")
   end
 
   defp check_platform_metrics_health do
-    case GenServer.whereis(PlatformMetrics) do
-      nil -> :down
-      pid ->
-        try do
-          status = GenServer.call(pid, :get_status, 5000)
-          if status.collecting or status.collection_count > 0 do
-            :healthy
-          else
-            :degraded
-          end
-        rescue
-          _ -> :unhealthy
-        catch
-          :exit, _ -> :unhealthy
-        end
-    end
+    safe_probe(PlatformMetrics, fn ->
+      status = GenServer.call(PlatformMetrics, :get_status, 5000)
+      if status.collecting or status.collection_count > 0, do: :healthy, else: :degraded
+    end)
   end
 
   defp check_claim_registry_health do
-    case GenServer.whereis(ClaimRegistry) do
-      nil -> :down
-      _pid ->
-        try do
-          summary = ClaimRegistry.get_validation_summary()
-          if summary.total_claims > 0 do
-            :healthy
-          else
-            :degraded
-          end
-        rescue
-          _ -> :unhealthy
-        end
-    end
+    safe_probe(ClaimRegistry, fn ->
+      summary = ClaimRegistry.get_validation_summary()
+      if summary.total_claims > 0, do: :healthy, else: :degraded
+    end)
   end
 
   defp check_evidence_collector_health do
-    case GenServer.whereis(EvidenceCollector) do
-      nil -> :down
-      _pid ->
-        try do
-          stats = EvidenceCollector.get_collection_stats()
-          if stats.total_collections > 0 do
-            :healthy
-          else
-            :degraded
-          end
-        rescue
-          _ -> :unhealthy
-        end
-    end
+    safe_probe(EvidenceCollector, fn ->
+      stats = EvidenceCollector.get_collection_stats()
+      if stats.total_collections > 0, do: :healthy, else: :degraded
+    end)
   end
 
   defp check_doc_updater_health do
-    case GenServer.whereis(DocUpdater) do
-      nil -> :down
-      _pid ->
-        try do
-          status = DocUpdater.get_update_status()
-          if status.last_update do
-            :healthy
-          else
-            :degraded
-          end
-        rescue
-          _ -> :unhealthy
-        end
-    end
+    safe_probe(DocUpdater, fn ->
+      status = DocUpdater.get_update_status()
+      if status.last_update, do: :healthy, else: :degraded
+    end)
   end
 
   defp check_validation_pipeline_health do
-    case GenServer.whereis(ValidationPipeline) do
-      nil -> :down
+    safe_probe(ValidationPipeline, fn ->
+      stats = ValidationPipeline.get_pipeline_stats()
+      if stats.total_validations > 0, do: :healthy, else: :degraded
+    end)
+  end
+
+  # Run a health probe against a named GenServer, classifying failures rather
+  # than letting them crash the periodic health check.
+  #
+  #   * process not registered            -> :down
+  #   * probe raises a data-shape error   -> :unhealthy
+  #   * probe exits (call timeout/noproc) -> :unhealthy
+  #
+  # Replaces a bare `rescue _ -> :unhealthy` and adds the previously-missing
+  # `catch :exit` to four of the five probes — without it, a GenServer.call
+  # timeout would crash the probe instead of reporting :unhealthy.
+  defp safe_probe(server, health_fun) when is_function(health_fun, 0) do
+    case GenServer.whereis(server) do
+      nil ->
+        :down
+
       _pid ->
         try do
-          stats = ValidationPipeline.get_pipeline_stats()
-          if stats.total_validations > 0 do
-            :healthy
-          else
-            :degraded
-          end
+          health_fun.()
         rescue
-          _ -> :unhealthy
+          error in [ArgumentError, KeyError, BadMapError, FunctionClauseError, RuntimeError] ->
+            Logger.debug("NCLB health probe for #{inspect(server)} failed: #{inspect(error)}")
+            :unhealthy
+        catch
+          :exit, _reason -> :unhealthy
         end
     end
   end
 
   defp determine_overall_health(health_status) do
-    component_healths = Map.values(health_status)
-                       |> Enum.filter(fn status -> status != :timestamp end)
+    component_healths =
+      Map.values(health_status)
+      |> Enum.filter(fn status -> status != :timestamp end)
 
     cond do
       Enum.any?(component_healths, fn status -> status == :down end) ->
@@ -524,14 +513,16 @@ defmodule Prismatic.NCLB.Application do
     }
   end
 
-  def restart_component(component) when component in [:platform_metrics, :claim_registry, :evidence_collector, :doc_updater, :validation_pipeline] do
-    module = case component do
-      :platform_metrics -> PlatformMetrics
-      :claim_registry -> ClaimRegistry
-      :evidence_collector -> EvidenceCollector
-      :doc_updater -> DocUpdater
-      :validation_pipeline -> ValidationPipeline
-    end
+  def restart_component(component)
+      when component in [:platform_metrics, :claim_registry, :evidence_collector, :doc_updater, :validation_pipeline] do
+    module =
+      case component do
+        :platform_metrics -> PlatformMetrics
+        :claim_registry -> ClaimRegistry
+        :evidence_collector -> EvidenceCollector
+        :doc_updater -> DocUpdater
+        :validation_pipeline -> ValidationPipeline
+      end
 
     case GenServer.whereis(module) do
       nil ->
