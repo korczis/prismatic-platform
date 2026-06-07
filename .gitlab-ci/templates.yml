@@ -301,14 +301,16 @@
 
 .services_database:
   services:
-    - name: timescale/timescaledb:latest-pg17
+    # Pinned (was latest-pg17, a moving tag re-pushed unpredictably). A fixed
+    # patch tag gives reproducible service boots across pipeline runs.
+    - name: timescale/timescaledb:2.27.2-pg17
       alias: postgres
     - name: getmeili/meilisearch:v1.5
       alias: meilisearch
       command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
-    - name: redis:7-alpine
-      alias: redis
-      command: ["redis-server", "--appendonly", "yes"]
+    # NOTE: redis:7-alpine service removed (NO-Redis doctrine + duplicate-alias
+    # warning). The only consumer was redis_real_backend_test, now excluded from
+    # the CI integration run. Restore here if a real-redis CI path is reinstated.
   variables:
     POSTGRES_DB: "prismatic_test"
     POSTGRES_USER: "postgres"
@@ -321,7 +323,6 @@
     DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
     MEILISEARCH_HOST: "http://meilisearch:7700"
     MEILISEARCH_API_KEY: "test-master-key"
-    REDIS_URL: "redis://redis:6379/0"
 
 # -----------------------------------------------------------------------------
 # Rule Templates

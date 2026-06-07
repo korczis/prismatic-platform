@@ -125,7 +125,11 @@ test:integration:critical:
         - "config/*.exs"
   script:
     - echo "=== CRITICAL INTEGRATION TESTS (partition ${PARTITION}/2) ==="
-    - mix test --only integration --exclude lean4 --max-failures 5 --partitions 2
+    # --exclude real_backend: real_backend tests provision actual external
+    # services (redis/kuzu/duckdb) that aren't all available in CI and break
+    # under FF_NETWORK_PER_BUILD (localhost service access removed). They run
+    # locally via `mix test --include real_backend`. See CI-recovery mission.
+    - mix test --only integration --exclude lean4 --exclude real_backend --max-failures 5 --partitions 2
 
 test:integration:lean4:
   extends:
