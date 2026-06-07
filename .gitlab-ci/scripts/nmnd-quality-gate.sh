@@ -76,11 +76,20 @@ validate_nmnd_compliance() {
     mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
     mix_exit=$?
     set -e
-    # Anchor on a line that is exactly "{": the top-level open brace of the
-    # pretty-printed report. Nested braces are indented and preamble lines
-    # never start the line with a bare brace, so this tolerates any leading
-    # non-JSON output without grabbing a deeper object.
-    sed -n '/^{$/,$p' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
+    # Extract from the first bare top-level "{" line to EOF. awk (not sed) so we
+    # can strip a trailing CR and surrounding whitespace before comparing — a
+    # stricter `/^{$/` sed anchor failed on CI even though the report was valid,
+    # because the brace line carried invisible bytes the trace doesn't render.
+    # Every emitted line is also CR-stripped so jq never chokes on CRLF. Nested
+    # braces are indented (never a bare "{"), so the first match is always the
+    # report's outermost object.
+    awk '
+      !f {
+        s = $0; sub(/\r$/, "", s); sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s)
+        if (s == "{") f = 1
+      }
+      f { line = $0; sub(/\r$/, "", line); print line }
+    ' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
 
     if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then
         echo -e "${GREEN}✅ NMND scan completed${NC}"
@@ -93,6 +102,8 @@ validate_nmnd_compliance() {
         head -n 20 "$nmnd_raw" 2>/dev/null || echo "   (no stdout captured)"
         echo -e "${YELLOW}   --- mix stdout (last 20 lines) ---${NC}"
         tail -n 20 "$nmnd_raw" 2>/dev/null
+        echo -e "${YELLOW}   --- bytes around first brace line (od -c) ---${NC}"
+        grep -n '{' "$nmnd_raw" 2>/dev/null | head -1 | cut -d: -f1 | xargs -I{} sed -n '{}p' "$nmnd_raw" 2>/dev/null | od -c | head -3
         return 1
     fi
 
