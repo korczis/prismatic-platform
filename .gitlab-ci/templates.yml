@@ -317,7 +317,13 @@
     # unset). The service is reachable at the "postgres" alias, not localhost,
     # so this line is what lets every DB-backed job connect on CI.
     POSTGRES_HOST: "postgres"
-    PGHOST: "postgres"
+    # Do NOT set PGHOST globally: GitLab passes job variables into SERVICE
+    # containers too, so PGHOST=postgres leaks into the timescale service whose
+    # initdb hook (000_install_timescaledb.sh) then runs `psql` against host
+    # "postgres" (itself) during init — which doesn't resolve yet — and dies
+    # with "could not translate host name postgres". The service is then marked
+    # "didn't start properly" and EVERY DB-backed job fails. The app reads
+    # POSTGRES_HOST (config/test.exs); wait-for-postgres.sh passes -h explicitly.
     DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
     MEILISEARCH_HOST: "http://meilisearch:7700"
     MEILISEARCH_API_KEY: "test-master-key"

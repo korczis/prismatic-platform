@@ -76,23 +76,20 @@ validate_nmnd_compliance() {
     mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
     mix_exit=$?
     set -e
-    # Extract from the first bare top-level "{" line to EOF. awk (not sed) so we
-    # can strip a trailing CR and surrounding whitespace before comparing — a
-    # stricter `/^{$/` sed anchor failed on CI even though the report was valid,
-    # because the brace line carried invisible bytes the trace doesn't render.
-    # Every emitted line is also CR-stripped so jq never chokes on CRLF. Nested
-    # braces are indented (never a bare "{"), so the first match is always the
-    # report's outermost object.
-    # Slice from the first "{" CHARACTER to EOF via index() (not an exact
-    # `s == "{"` match, nor `/^{/`) so a leading ANSI color escape on the brace
-    # line — which mix/Logger emits on CI's non-TTY runner — does not defeat the
-    # match. The exact-equality form produced an empty report despite `mix nmnd`
-    # exit 0, failing the gate. Preamble lines (==> app / Compiling / Generated)
-    # never contain "{"; pretty-printed JSON puts the outer "{" on its own line,
-    # so the first "{" is always the report's outermost object. Every emitted
-    # line is CR-stripped so jq never chokes on CRLF.
+    # Extract the JSON object from mix's mixed stdout. `mix nmnd` lazily compiles
+    # umbrella apps mid-scan, so Mix compile noise (==> app / Compiling N files /
+    # Generated app — always at column 0) can INTERLEAVE inside the pretty-printed
+    # JSON (whose every value line is indented) and trail after it. A plain
+    # "first { to EOF" slice then captures that noise and jq rejects the report
+    # (the bug: empty/invalid report despite `mix nmnd` exit 0). So we:
+    #   1. drop column-0 compile-noise lines anywhere (never part of JSON),
+    #   2. slice from the first "{" CHARACTER (index(), tolerant of any leading
+    #      ANSI escape the non-TTY runner may emit),
+    #   3. stop at the first top-level "}" (column 0) so trailing noise is excluded.
+    # Every emitted line is CR-stripped so jq never chokes on CRLF.
     awk '
-      f { line = $0; sub(/\r$/, "", line); print line; next }
+      /^==>/ || /^Compiling / || /^Generated / || /^===>/ { next }
+      f { line = $0; sub(/\r$/, "", line); print line; if (line ~ /^}/) exit; next }
       {
         p = index($0, "{")
         if (p > 0) { f = 1; line = substr($0, p); sub(/\r$/, "", line); print line }

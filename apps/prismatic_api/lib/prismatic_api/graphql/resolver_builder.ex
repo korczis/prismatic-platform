@@ -224,7 +224,11 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
 
   defp build_function_args(_args, %EndpointDef{arity: 0}), do: {:ok, []}
 
-  defp build_function_args(args, %EndpointDef{param_specs: param_specs, arity: arity, has_opts_param: has_opts}) do
+  defp build_function_args(args, %EndpointDef{
+         param_specs: param_specs,
+         arity: arity,
+         has_opts_param: has_opts
+       }) do
     if Enum.empty?(param_specs) do
       # No param specs - use positional args
       positional = Enum.take(Map.values(args), arity)
