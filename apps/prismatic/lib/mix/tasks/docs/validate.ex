@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Docs.Validate do
+  @shortdoc "Validate documentation quality"
+
   @moduledoc """
   Comprehensive documentation quality assurance and validation.
 
@@ -96,9 +98,8 @@ defmodule Mix.Tasks.Docs.Validate do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Validate documentation quality"
+  require Logger
 
   @base_path "/Users/korczis/dev/prismatic-platform"
   @report_file Path.join(@base_path, ".claude/docs-validation-report.html")
@@ -106,6 +107,7 @@ defmodule Mix.Tasks.Docs.Validate do
   @all_checks [:links, :format, :coverage, :assets, :freshness]
 
   @impl Mix.Task
+  @doc false
   @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
@@ -165,7 +167,8 @@ defmodule Mix.Tasks.Docs.Validate do
       check -> [String.to_existing_atom(check)]
     end
   rescue
-    ArgumentError ->
+    e in ArgumentError ->
+      Logger.warning("docs.validate: invalid --check value — #{Exception.message(e)}")
       Mix.raise("Invalid check. Choose from: #{Enum.join(@all_checks, ", ")}")
   end
 
@@ -321,9 +324,12 @@ defmodule Mix.Tasks.Docs.Validate do
 
     stale_files =
       Enum.filter(markdown_files, fn file ->
-        %{mtime: mtime} = File.stat!(file)
+        # File.stat!/1 returns mtime as an Erlang datetime tuple by default;
+        # DateTime.from_unix! expects an integer and raised FunctionClauseError
+        # (counted as an error). Request POSIX seconds explicitly.
+        %{mtime: mtime} = File.stat!(file, time: :posix)
         file_time = DateTime.from_unix!(mtime)
-        DateTime.compare(file_time, cutoff_date) == :lt
+        DateTime.before?(file_time, cutoff_date)
       end)
 
     %{
@@ -337,6 +343,7 @@ defmodule Mix.Tasks.Docs.Validate do
     }
   rescue
     e ->
+      Logger.warning("docs.validate: error checking freshness — #{Exception.message(e)}")
       Mix.shell().error("  ✗ Error checking freshness: #{inspect(e)}")
       %{errors: 1, warnings: 0, info: 0}
   end
@@ -361,7 +368,24 @@ defmodule Mix.Tasks.Docs.Validate do
 
   # Check if file should be excluded
   defp should_exclude?(file) do
-    excluded = ["node_modules/", "_build/", "deps/", ".git/", "archive/"]
+    # .claude/worktrees/ holds full repo clones (a parallel working copy per
+    # session); globbing them in pulled ~17k extra markdown files and ~187k
+    # of the reported broken links. They are never the canonical docs.
+    excluded = [
+      "node_modules/",
+      "_build/",
+      "deps/",
+      ".git/",
+      "archive/",
+      ".claude/worktrees/",
+      # Frozen, append-only history — snapshots that legitimately reference
+      # files from the moment they were written. Link-gating immutable history
+      # is wrong (it can never be "fixed"), so exclude it from validation.
+      ".claude/archives/",
+      ".claude/session-context/",
+      "garden/"
+    ]
+
     Enum.any?(excluded, &String.contains?(file, &1))
   end
 
@@ -381,16 +405,30 @@ defmodule Mix.Tasks.Docs.Validate do
       }
     end)
   rescue
-    _ -> []
+    e ->
+      Logger.debug("docs.validate: skipping unreadable file #{file} — #{Exception.message(e)}")
+      []
   end
 
   # Classify link type
   defp classify_link_type(url) do
+    # Strip any "#anchor" fragment before classifying: "foo.md#section" must be
+    # treated as a markdown link to foo.md, not an :internal path literally
+    # named "foo.md#section" (which never exists on disk).
+    base_url = url |> String.split("#", parts: 2) |> List.first() |> String.trim()
+
     cond do
       String.starts_with?(url, "http") -> :external
+      # Site root-relative ("/developers/") and protocol-relative ("//cdn…")
+      # URLs are web routes served by the app, not files in the repo. Resolving
+      # them against the filesystem produced ~235k false-positive "broken link"
+      # errors. Treat as external so they are skipped, like http(s).
+      String.starts_with?(url, "/") -> :external
+      String.starts_with?(url, "mailto:") -> :external
+      String.starts_with?(url, "tel:") -> :external
       String.starts_with?(url, "#") -> :anchor
-      String.ends_with?(url, ".md") -> :markdown
-      String.contains?(url, "/") -> :internal
+      String.ends_with?(base_url, ".md") -> :markdown
+      String.contains?(base_url, "/") -> :internal
       true -> :relative
     end
   end
@@ -419,7 +457,10 @@ defmodule Mix.Tasks.Docs.Validate do
   # Validate markdown link exists
   defp validate_markdown_link(link, verbose) do
     source_dir = Path.dirname(link.source_absolute)
-    target_path = Path.join(source_dir, link.url) |> Path.expand()
+    # Resolve only the file part — drop any "#anchor"/"?query" fragment so the
+    # filesystem check targets the real file, not "file.md#heading".
+    file_part = link.url |> String.split(~r/[#?]/, parts: 2) |> List.first()
+    target_path = Path.join(source_dir, file_part) |> Path.expand()
 
     if File.exists?(target_path) do
       log_verbose(verbose, "    ✓ #{link.url}")
@@ -456,7 +497,9 @@ defmodule Mix.Tasks.Docs.Validate do
       {:warning, Map.put(link, :reason, "Anchor not found: #{anchor}")}
     end
   rescue
-    _ -> {:error, Map.put(link, :reason, "Cannot validate anchor")}
+    e ->
+      Logger.debug("docs.validate: cannot validate anchor #{link.url} — #{Exception.message(e)}")
+      {:error, Map.put(link, :reason, "Cannot validate anchor")}
   end
 
   # Check file format issues
@@ -481,6 +524,7 @@ defmodule Mix.Tasks.Docs.Validate do
       issues
     rescue
       e ->
+        Logger.debug("docs.validate: error reading #{relative_path} — #{Exception.message(e)}")
         [{:error, %{file: relative_path, message: "Error reading file: #{inspect(e)}"}}]
     end
   end
@@ -551,8 +595,7 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Apps",
       total: Enum.count(app_dirs),
       documented: documented,
-      coverage:
-        if(Enum.any?(app_dirs), do: round(documented / Enum.count(app_dirs) * 100), else: 100)
+      coverage: if(Enum.any?(app_dirs), do: round(documented / Enum.count(app_dirs) * 100), else: 100)
     }
   end
 
@@ -640,31 +683,33 @@ defmodule Mix.Tasks.Docs.Validate do
     # Check each image exists
     Enum.filter(images, fn img_src ->
       # Skip external images
-      unless String.starts_with?(img_src, "http") do
+      if String.starts_with?(img_src, "http") do
+        false
+      else
         img_path = Path.join(source_dir, img_src) |> Path.expand()
 
-        unless File.exists?(img_path) do
+        if File.exists?(img_path) do
+          false
+        else
           log_verbose(verbose, "    ✗ Missing asset: #{img_src} in #{relative_path}")
           true
-        else
-          false
         end
-      else
-        false
       end
     end)
     |> Enum.map(fn img_src ->
       %{file: relative_path, asset: img_src}
     end)
   rescue
-    _ -> []
+    e ->
+      Logger.debug("docs.validate: skipping asset check for #{file} — #{Exception.message(e)}")
+      []
   end
 
   # Get file age in days
   defp get_file_age_days(file) do
     %{mtime: mtime} = File.stat!(file)
     file_time = DateTime.from_unix!(mtime)
-    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), file_time, :day)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(file_time, :day)
   end
 
   # Convert heading to anchor

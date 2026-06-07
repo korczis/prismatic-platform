@@ -85,9 +85,10 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
     # mode to keep developer feedback fast; CI / `just rdme-audit-apps` will
     # report the full set. Opt-in via --strict to force inclusion.
     hierarchy_checks =
-      cond do
-        opts[:changed] == true and opts[:strict] != true -> []
-        true -> check_source_hierarchy(target_dirs, opts)
+      if opts[:changed] == true and opts[:strict] != true do
+        []
+      else
+        check_source_hierarchy(target_dirs, opts)
       end
 
     violations =
@@ -221,7 +222,21 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
             []
           else
             missing = actual_modules -- readme_modules
-            stale = readme_modules -- actual_modules
+
+            # A "removed module" is one that shares a root namespace with this
+            # app's own modules but no longer exists. References to external
+            # deps (Phoenix.*, ExUnit.*, Mix.*, Bandit.*) and example
+            # placeholders (MyApp.*, MyAppWeb.*) are not this app's modules, so
+            # they must not be counted as removed — filter them by namespace.
+            app_namespaces =
+              actual_modules
+              |> MapSet.new(&(&1 |> String.split(".") |> hd()))
+
+            stale =
+              (readme_modules -- actual_modules)
+              |> Enum.filter(fn mod ->
+                MapSet.member?(app_namespaces, mod |> String.split(".") |> hd())
+              end)
 
             # Only flag if >50% of modules are missing from README
             missing_threshold = max(3, div(length(actual_modules), 2))
@@ -298,7 +313,9 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
               String.contains?(content, child)
             end)
 
-          if missing_children != [] do
+          if missing_children == [] do
+            []
+          else
             [
               Helpers.violation(
                 readme,
@@ -307,8 +324,6 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
                 :rdme
               )
             ]
-          else
-            []
           end
 
         _ ->
