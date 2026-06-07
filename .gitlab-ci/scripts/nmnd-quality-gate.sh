@@ -56,12 +56,30 @@ validate_nmnd_compliance() {
     # gate decision is made downstream from the parsed counts.
     echo -e "${BLUE}Running NMND validation suite...${NC}"
 
-    mix nmnd --report json 2>/dev/null | sed -n '/^[[:space:]]*{/,$p' > "$NMND_REPORT" || true
+    # Capture stdout (compile preamble + report) and stderr to separate logs so
+    # a CI failure is diagnosable. Previously stderr was sent to /dev/null and
+    # stdout was piped straight into sed, which hid the actual cause when
+    # `mix nmnd` produced no JSON (crash, compile error, OOM).
+    local nmnd_raw="${ARTIFACTS_DIR}/nmnd_raw_stdout.log"
+    local nmnd_err="${ARTIFACTS_DIR}/nmnd_stderr.log"
+    local mix_exit=0
+    set +e
+    mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
+    mix_exit=$?
+    set -e
+    sed -n '/^[[:space:]]*{/,$p' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
 
     if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then
         echo -e "${GREEN}✅ NMND scan completed${NC}"
     else
         echo -e "${RED}❌ NMND scan did not produce a valid JSON report${NC}"
+        echo -e "${YELLOW}   mix nmnd exit code: ${mix_exit}${NC}"
+        echo -e "${YELLOW}   --- mix stderr (last 50 lines) ---${NC}"
+        tail -n 50 "$nmnd_err" 2>/dev/null || echo "   (no stderr captured)"
+        echo -e "${YELLOW}   --- mix stdout (first 20 lines) ---${NC}"
+        head -n 20 "$nmnd_raw" 2>/dev/null || echo "   (no stdout captured)"
+        echo -e "${YELLOW}   --- mix stdout (last 20 lines) ---${NC}"
+        tail -n 20 "$nmnd_raw" 2>/dev/null
         return 1
     fi
 
