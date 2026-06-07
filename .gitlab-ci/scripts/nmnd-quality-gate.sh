@@ -288,8 +288,18 @@ determine_gate_status() {
             local baseline_file="${NMND_BASELINE_FILE:-.aiad/baselines/nmnd-blocking.count}"
             local baseline=0
             if [[ -f "$baseline_file" ]]; then
-                baseline="$(tr -dc '0-9' < "$baseline_file")"
-                baseline="${baseline:-0}"
+                local raw_baseline
+                raw_baseline="$(tr -d '[:space:]' < "$baseline_file")"
+                if [[ "$raw_baseline" =~ ^[0-9]+$ ]]; then
+                    baseline="$raw_baseline"
+                else
+                    # Fail loudly rather than silently coercing a malformed
+                    # baseline (comment/blank/corrupt write) to 0 (strict),
+                    # which would spuriously block on legacy debt.
+                    echo -e "${RED}❌ NMND baseline file is malformed${NC}"
+                    echo -e "${RED}   $baseline_file = '$raw_baseline' (expected a plain integer)${NC}"
+                    exit 1
+                fi
             fi
 
             if [[ "$CRITICAL_VIOLATIONS" -gt "$baseline" ]]; then

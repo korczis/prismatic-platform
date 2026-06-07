@@ -168,7 +168,10 @@ nmnd:quality:gate:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: false  # NMND violations BLOCK the pipeline
-  timeout: 15 minutes
+  # 30m (was 15m): full-platform `mix nmnd` = cold umbrella compile (~275s) +
+  # regex scan of ~17k source files. On saas-linux-medium this legitimately
+  # exceeds 15m (the previous run timed out mid-scan at 15m0s). Phase 2.
+  timeout: 30 minutes
 
 # NMND Comprehensive Analysis (with Reporting)
 nmnd:comprehensive:
@@ -187,7 +190,8 @@ nmnd:comprehensive:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   allow_failure: true  # Comprehensive analysis for metrics
-  timeout: 20 minutes
+  # 30m: same full-platform scan as nmnd:quality:gate (compile + ~17k files).
+  timeout: 30 minutes
 
 # NMND Auto-Fix (Development branches only)
 nmnd:autofix:
@@ -240,7 +244,8 @@ nmnd:metrics:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: true
-  timeout: 10 minutes
+  # 30m: same full-platform scan as nmnd:quality:gate (compile + ~17k files).
+  timeout: 30 minutes
 
 # -----------------------------------------------------------------------------
 # Unified Credo+NMND Enforcement (ENHANCED)
