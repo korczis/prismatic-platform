@@ -1,8 +1,8 @@
 # CLAUDE.md — Navigační uzel platformy Prismatic
 
 **Verze**: 19.2.0 (Pilíř #23 SCTX — Session Context Timestamp Enforcement — 2026-05-23)
-**Poslední aktualizace**: 2026-05-23
-**Statistiky platformy**: 552 AIAD agentů | 228 AIAD příkazů | 92 aplikací | 15 334 zdrojových souborů | 6 501 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
+**Poslední aktualizace**: 2026-06-07
+**Statistiky platformy**: 552 AIAD agentů | 230 AIAD příkazů | 95 aplikací | 8 739 zdrojových souborů | 6 735 testovacích souborů | 252 632 LOC | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
 **Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX** — 23 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
@@ -11,7 +11,7 @@
 
 ## 🇨🇿 Manažerské shrnutí — co tato platforma dělá a proč
 
-Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 93 umbrella aplikacemi, 552 specializovanými AIAD agenty a 228 příkazy AIAD doménového jazyka.
+Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 95 umbrella aplikacemi, 552 specializovanými AIAD agenty a 230 příkazy AIAD doménového jazyka.
 
 Klíčový princip: **každý uživatelsky orientovaný text musí být v češtině, každý technický identifikátor musí zůstat v angličtině**. Tato dualita je vynucována pilířem CZE jako blokující pre-commit kontrola na nejvýše postavených dokumentech (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md). Pro ostatní řídící dokumenty platí poradní (advisory) režim, který signalizuje, kde je třeba doplnit českou hlavičku nebo vysvětlující odstavec.
 
@@ -23,7 +23,7 @@ Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. P
 
 **Doporučený postup pro nové členy týmu**: nejprve si přečtěte [Core Platform modul](.claude/modules/core/core-platform.md), poté [AGENTS.md](AGENTS.md) pro pochopení agentního ekosystému, a nakonec relevantní doménové moduly podle vaší role.
 
-**Pravidla práce**: nepřipouští se zástupné implementace v `lib/` kódu, není povolena obejití pre-commit hooků pomocí `--no-verify`, každá oprava chyby musí mít regresní test, každá změna musí projít přes 19-pilířovou validaci. Toto není byrokracie — je to ochrana před technickým dluhem, který se v platformě s 15 334 zdrojovými soubory dokáže rychle nahromadit.
+**Pravidla práce**: nepřipouští se zástupné implementace v `lib/` kódu, není povolena obejití pre-commit hooků pomocí `--no-verify`, každá oprava chyby musí mít regresní test, každá změna musí projít přes 23-pilířovou validaci. Toto není byrokracie — je to ochrana před technickým dluhem, který se v platformě s 8 739 zdrojovými soubory dokáže rychle nahromadit.
 
 ---
 
@@ -145,7 +145,7 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 | **Infrastructure/Deploy** | [🏗️ Infrastructure](.claude/modules/domains/infrastructure/infrastructure.md) | Architecture, deployment, CI/CD, production |
 | **Platform Evolution** | [🔄 Evolution](.claude/modules/domains/evolution/evolution.md) | Auto-evolution, SEADF framework, improvement |
 | **Command Reference** | [📋 Commands](.claude/modules/reference/commands/core-commands.md) | Platform commands, usage patterns |
-| **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 19-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
+| **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 23-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
 
 ---
 
@@ -171,7 +171,7 @@ BURL + CDUP + TEAM + SCTX
 
 **🇨🇿 Per-pillar details, banned code patterns, regression protocol, commit validation, automatic rejection criteria, and all `just validate-*` commands** → [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
 
-### Quick-Reference: 22 Pillars
+### Quick-Reference: 23 Pillars
 
 | Pillar | Full Name | Pre-commit | CI |
 |--------|-----------|------------|-----|
@@ -278,17 +278,19 @@ just deploy-dry-run production           # Preview pipeline without executing
 
 | Metric | Value | Notes |
 |--------|-------|-------|
-| AIAD Agents | 552 | All domains + real-time discovery |
-| AIAD Commands | 228 | Verified AIAD commands |
-| Umbrella Apps | 92 | Dynamic — run `mix prismatic.stats.validate` |
+| AIAD Agents | 552 | All domains + real-time discovery (scanned 2026-06-07) |
+| AIAD Commands | 230 | Verified AIAD commands (scanned 2026-06-07) |
+| Umbrella Apps | 95 | Dynamic — run `mix prismatic.stats.validate` (scanned 2026-06-07) |
+| Source Files | 8,739 | .ex files (scanned 2026-06-07) |
+| Test Files | 6,735 | .exs in test/ (scanned 2026-06-07) |
 | Health Score | `mix health.score` | DYNAMIC (no hand-maintained values) |
-| Enforcement | 8 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME pre-commit |
-| Doctrine | 19 pillars | 17 CI-enforced + CZE bash hook + 3NL architectural |
+| Enforcement | 9 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX pre-commit |
+| Doctrine | 23 pillars | 17 CI-enforced + CZE bash hook + SCTX pre-commit + 3NL architectural |
 
 ### Capabilities
 
-- **⚡ Pre-commit**: 8 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME). CZE enforced via bash hook.
-- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; CZE enforced separately)
+- **⚡ Pre-commit**: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX). CZE enforced via bash hook.
+- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; CZE+SCTX enforced separately)
 - **🧪 Testing**: TACH enforcement — unit + property + integration coverage
 - **📊 Truth**: Dynamic metrics via PlatformTruth (zero hardcoded values)
 
@@ -379,7 +381,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 | **[🔧 Type System Guide](.aiad/policies/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
 | **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
 | **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
-| **[🔄 Workflows](.claude/workflows/)** | 80 workflows (45 Claude + 35 AIAD) | `.claude/workflows/` |
+| **[🔄 Workflows](.claude/workflows/)** | 46 workflows (scanned 2026-06-08) | `.claude/workflows/` |
 | **[🚀 Production Validation](.aiad/policies/production-validation-doctrine.policy.md)** | Three-phase deploy pipeline doctrine | `.aiad/policies/` |
 | **[📋 Best Practices](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
 | **[🎯 Issue Generation](docs/development/issue-generation.md)** | RFC-grade issue body (GITL v1.3.0, 22+ sections, quality scoring) | `docs/development/` |
@@ -426,4 +428,4 @@ mix quality.gates               # Quality gates validation
 ---
 
 *Built with precision. Optimized for AI consumption.*
-*Version 19.2.0 | Modular Architecture | 23-Pillar Doctrine | Session Context Timestamp Enforcement | Claude Opus 4.7 (1M context) | 2026-05-23*
+*Version 19.2.0 | Modular Architecture | 23-Pillar Doctrine | Session Context Timestamp Enforcement | Claude Opus 4.7 (1M context) | Platform Statistics Validated 2026-06-07*
