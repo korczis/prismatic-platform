@@ -927,7 +927,7 @@ Detailed Breakdown:
 
 ## References
 
-- **Health Monitoring**: [Health Check Monitoring Strategy](../docs/health_check_monitoring_strategy.md)
+- **Health Monitoring**: [Health Check Monitoring Strategy](../../docs/health_check_monitoring_strategy.md)
 - **Autonomous Healing**: [Autonomous Healing Commander](./../agents/autonomous-healing-commander.agent.md)
 - **Auto Evolution**: [Auto Evolution Engine](./../agents/auto-evolution-engine.agent.md)
 - **Safety Framework**: [Safety Limits](../policies/safety-limits.policy.md)

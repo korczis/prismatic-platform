@@ -37,13 +37,13 @@ This report documents the process, results, and recommendations from the 100% te
 
 ### c. Infrastructure and Reliability Improvements
 
-- Fixed arithmetic and type errors in analytics modules ([`ARITHMETIC_ERROR_FIX.md`](apps/prismatic_storage/ARITHMETIC_ERROR_FIX.md))
+- Fixed arithmetic and type errors in analytics modules ([`ARITHMETIC_ERROR_FIX.md`](../../apps/prismatic_storage/ARITHMETIC_ERROR_FIX.md))
 - Improved mock data and safe arithmetic helpers
 - Addressed database connection pool exhaustion by running tests with `async: false` and increasing pool size
 
 ### d. Documentation and Best Practices
 
-- Created detailed reports for navigation ([`test_coverage_report.md`](apps/prismatic_web/test/test_coverage_report.md)) and forms ([`COMPREHENSIVE_FORM_TESTING_REPORT.md`](apps/prismatic_web/test/COMPREHENSIVE_FORM_TESTING_REPORT.md))
+- Created detailed reports for navigation ([`test_coverage_report.md`](../../apps/prismatic_web/test/test_coverage_report.md)) and forms ([`COMPREHENSIVE_FORM_TESTING_REPORT.md`](../../apps/prismatic_web/test/COMPREHENSIVE_FORM_TESTING_REPORT.md))
 - Cataloged all forms, routes, and test strategies
 - Established guidelines for safe arithmetic, error handling, and property-based testing
 
@@ -92,8 +92,8 @@ This report documents the process, results, and recommendations from the 100% te
 
 ### d. Documentation and Best Practices
 
-- **Update test documentation**: Keep [`test_coverage_report.md`](apps/prismatic_web/test/test_coverage_report.md) and [`COMPREHENSIVE_FORM_TESTING_REPORT.md`](apps/prismatic_web/test/COMPREHENSIVE_FORM_TESTING_REPORT.md) current
-- **Enforce safe arithmetic and error handling**: Use helpers and patterns established in [`ARITHMETIC_ERROR_FIX.md`](apps/prismatic_storage/ARITHMETIC_ERROR_FIX.md)
+- **Update test documentation**: Keep [`test_coverage_report.md`](../../apps/prismatic_web/test/test_coverage_report.md) and [`COMPREHENSIVE_FORM_TESTING_REPORT.md`](../../apps/prismatic_web/test/COMPREHENSIVE_FORM_TESTING_REPORT.md) current
+- **Enforce safe arithmetic and error handling**: Use helpers and patterns established in [`ARITHMETIC_ERROR_FIX.md`](../../apps/prismatic_storage/ARITHMETIC_ERROR_FIX.md)
 
 ---
 

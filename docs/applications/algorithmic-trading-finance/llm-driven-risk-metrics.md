@@ -275,10 +275,10 @@ Risk Model Integration → Statistical Validation → Academic Reporting
 - **Rogers, A., et al. (2020)**: "A Primer on Neural Network Models for Natural Language Processing", *Journal of AI Research*
 
 ### Related Prismatic Research Components
-- [Financial NLP Research Module](../../nlp/financial-text/README.md) — Domain-specific text processing
-- [Risk Analytics Framework](../../risk-analytics/README.md) — Traditional risk measurement foundation
-- [Academic Validation Suite](../../validation/academic/README.md) — Statistical testing and validation
-- [Multi-Modal Analytics](../../analytics/multi-modal/README.md) — Integration of quantitative and qualitative data
+- [Financial NLP Research Module](../README.md) — Domain-specific text processing
+- [Risk Analytics Framework](../README.md) — Traditional risk measurement foundation
+- [Academic Validation Suite](../README.md) — Statistical testing and validation
+- [Multi-Modal Analytics](../README.md) — Integration of quantitative and qualitative data
 
 ### Open Source Academic Resources
 - **Financial Text Corpora**: SEC EDGAR, earnings call transcripts, financial news datasets

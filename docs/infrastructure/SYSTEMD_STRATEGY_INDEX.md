@@ -449,7 +449,7 @@ This strategy **extends** the existing Prismatic systemd suite:
 ### Internal Documentation
 
 - [Prismatic Core Platform Module](./../.claude/modules/core/core-platform.md)
-- [Infrastructure Module](./../.claude/modules/domains/infrastructure/infrastructure.md)
+- [Infrastructure Module](../../sites/promo/content/glossary/infrastructure.md)
 - [CLAUDE.md](../../CLAUDE.md) - Platform governance and doctrine
 
 ---

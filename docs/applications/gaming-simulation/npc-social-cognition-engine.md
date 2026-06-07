@@ -382,7 +382,7 @@ We implement a **Prismatic-native application** using:
 - [Blackboard System](../../blackboard/README.md) — Shared agent memory  
 - [Nabla-Infinity](../../nabla-infinity/README.md) — Recursive introspection  
 - [Glossary](../../reference/glossary.md) — Terms and definitions  
-- [Appendix](../../reference/appendix.md) — File formats
+- [Appendix](../../appendix.md) — File formats
 
 ---
 

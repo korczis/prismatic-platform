@@ -166,7 +166,7 @@ enforcement:
 ## Related Documentation
 
 - [Nabla Infinity Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md)
-- [Trinity Gate Architecture](docs/architecture/trinity-gate.md)
+- [Trinity Gate Architecture](../../../sites/promo/content/glossary/trinity-gate.md)
 - [3NL Integration Guide](.aiad/guides/3nl-integration.md)
 - [Epistemic Framework](.aiad/doctrine/addiction-preservation.doctrine.md)
 

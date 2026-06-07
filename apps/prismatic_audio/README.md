@@ -275,3 +275,18 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticAudio`
+- `PrismaticAudio.Application`
+- `PrismaticAudio.Native`
+- `PrismaticAudio.STT.Behaviour`
+- `PrismaticAudio.STT.CircuitBreaker`
+- `PrismaticAudio.STT.Providers.AssemblyAI`
+- `PrismaticAudio.STT.Providers.Deepgram`
+- `PrismaticAudio.STT.Providers.WhisperLocal`
+- `PrismaticAudio.STT.Router`
+- `PrismaticAudio.Session`
+- `PrismaticAudio.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

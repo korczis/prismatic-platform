@@ -22,7 +22,7 @@
 
 - [Claude Code Integration Roadmap](../../.claude/reports/2025-11-15-claude-code-v2.0.42-integration-roadmap.md)
 - [Innovation Brainstorm](../../.claude/brainstorming/2025-11-15-claude-code-v2-042-innovation-brainstorm.md)
-- [AIAD Standard](.aiad/README.md)
+- [AIAD Standard](README.md)
 - [Agent Registry](.claude/AGENT_REGISTRY.md)
 <!-- NAV_END -->
 
@@ -1453,7 +1453,7 @@ This ADR should be reviewed and potentially updated when:
 - [AIAD Specification](.aiad/SPEC.md) - AI-Assisted Development standard
 - [Agent Registry](.claude/AGENT_REGISTRY.md) - 192 agents catalog
 - [Command Registry](.claude/COMMAND_REGISTRY.md) - 52+ slash commands
-- [Quality Gates](HYGIENE_IMPLEMENTATION_REPORT.md) - Static analysis enforcement
+- [Quality Gates](../implementation/HYGIENE_IMPLEMENTATION_REPORT.md) - Static analysis enforcement
 - [ADR-031: String.to_atom Whitelist Policy](ADR-031-string-to-atom-whitelist-policy.md) - Related memory safety decision
 
 **Claude Code**:

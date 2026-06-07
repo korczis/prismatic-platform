@@ -17,8 +17,8 @@ Comprehensive guide for setting up, configuring, and maintaining PostgreSQL data
 
 - [Database Schema](../reference/database-schema.md) - Complete database schema reference
 - [Configuration Examples](../reference/config-example.md) - Database configuration examples
-- [Performance Optimization](../guides/performance-optimization.md) - Database performance tuning
-- [Security Guidelines](../guides/security-guidelines.md) - Database security best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Database performance tuning
+- [Security Guidelines](../guides/security/security-guidelines.md) - Database security best practices
 - [Monitoring Setup](monitoring-setup.md) - Database monitoring and alerting
 <!-- NAV_END -->
 
@@ -982,8 +982,8 @@ psql -c "CHECKPOINT;"
 
 - [Database Schema](../reference/database-schema.md) - Complete database schema and relationship documentation
 - [Configuration Examples](../reference/config-example.md) - Application database configuration examples
-- [Performance Optimization](../guides/performance-optimization.md) - Database performance tuning strategies
-- [Security Guidelines](../guides/security-guidelines.md) - Database security best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Database performance tuning strategies
+- [Security Guidelines](../guides/security/security-guidelines.md) - Database security best practices
 - [Monitoring Setup](monitoring-setup.md) - Database monitoring and alerting configuration
 - [Deployment Procedures](deployment-procedures.md) - Database deployment and migration procedures
 

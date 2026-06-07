@@ -65,7 +65,7 @@ defmodule YourDomain do
   ## Documentation Navigation
   
   This module follows the standardized navigation patterns defined in
-  [`@/docs/guides/documentation/documentation-navigation-implementation.md`](../guides/documentation/documentation-navigation-implementation.md).
+  [`@/docs/guides/documentation/documentation-navigation-implementation.md`](documentation-navigation-implementation.md).
   
   ## Domain Structure
   
@@ -75,8 +75,8 @@ defmodule YourDomain do
   
   ## Quick Links
   
-  - **Domain Guide**: [`@/docs/guides/your-domain/README.md`](../../docs/guides/your-domain/README.md)
-  - **API Reference**: [`@/docs/api/your-domain/README.md`](../../docs/api/your-domain/README.md)
+  - **Domain Guide**: [`@/docs/guides/your-domain/README.md`](README.md)
+  - **API Reference**: [`@/docs/api/your-domain/README.md`](README.md)
   - **Test Suite**: [`@/test/your-domain/`](../../test/your-domain/)
   """
   

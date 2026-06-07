@@ -306,7 +306,7 @@ end
 - [Agent Protocol](../agents/README.md) - How agents use LLM backends
 - [Memory System](../memory/README.md) - Memory integration with LLM responses
 - [Architecture Overview](../architecture/README.md) - System architecture
-- [Testing Guide](../testing/README.md) - Testing strategies and examples
+- [Testing Guide](README.md) - Testing strategies and examples
 
 ## 🔗 External Resources
 

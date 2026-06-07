@@ -99,8 +99,8 @@ Brief description of what this directory contains and its purpose.
 
 - **Parent**: [Parent Directory](../README.md)
 - **Children**:
-  - [child-a/](./child-a/README.md) - Description
-  - [child-b/](./child-b/README.md) - Description
+  - [child-a/](../../README.md) - Description
+  - [child-b/](../../README.md) - Description
 
 ## Contents
 

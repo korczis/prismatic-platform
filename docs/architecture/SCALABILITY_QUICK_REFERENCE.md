@@ -306,7 +306,7 @@ Cost/Request:         Baseline → 60% reduction
 | Implementation | [SCALABILITY_IMPLEMENTATION_GUIDE.md](./SCALABILITY_IMPLEMENTATION_GUIDE.md) | Step-by-step technical guide |
 | Current State | [ARCHITECTURE.md](./ARCHITECTURE.md) | Baseline architecture (May 2026) |
 | Doctrines | [Core Enforcement Protocols](./../protocols/core-enforcement-protocols.md) | 22-pillar discipline |
-| Modules | [.claude/modules/README.md](././../../../.claude/modules/README.md) | Complete module system |
+| Modules | [.claude/modules/README.md](README.md) | Complete module system |
 
 ---
 

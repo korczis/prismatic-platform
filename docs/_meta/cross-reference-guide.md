@@ -22,10 +22,10 @@ When one document references another, consider adding a backlink:
 
 ```markdown
 <!-- In coding-standards.md -->
-Database queries must follow the [performance guidelines](../operations/performance-optimization.md#query-patterns).
+Database queries must follow the [performance guidelines](../guides/performance/performance-optimization.md#query-patterns).
 
 <!-- In performance-optimization.md -->
-These patterns are enforced by our [coding standards](../guides/coding-standards.md).
+These patterns are enforced by our [coding standards](../guides/development/coding-standards.md).
 ```
 
 ## Link Types and Formats
@@ -34,10 +34,10 @@ These patterns are enforced by our [coding standards](../guides/coding-standards
 
 ```markdown
 <!-- Link to entire document -->
-[Developer Experience Guide](../guides/developer-experience.md)
+[Developer Experience Guide](../guides/getting-started/developer-experience.md)
 
 <!-- Link to specific section -->
-[Error Handling Patterns](../guides/coding-standards.md)
+[Error Handling Patterns](../guides/development/coding-standards.md)
 
 <!-- Link with context -->
 Review the [troubleshooting procedures](../operations/troubleshooting.md) before deploying.
@@ -86,7 +86,7 @@ Every document should end with relevant cross-references:
 Use inline references for immediate context:
 
 ```markdown
-When implementing authentication (see [security guidelines](../guides/security-guidelines.md)), ensure proper session management.
+When implementing authentication (see [security guidelines](../guides/security/security-guidelines.md)), ensure proper session management.
 ```
 
 ### Breadcrumb Navigation
@@ -98,7 +98,7 @@ Include navigation context in complex documents:
 
 **Navigation**: [Home](../README.md) > [Reference](../reference/README.md) > API Endpoints
 
-**Related**: [Authentication](../guides/security-guidelines.md) | [Error Handling](../guides/coding-standards.md)
+**Related**: [Authentication](../guides/security/security-guidelines.md) | [Error Handling](../guides/development/coding-standards.md)
 ```
 
 ## Cross-Reference Maintenance
@@ -128,7 +128,7 @@ Use consistent patterns for common reference types:
 #### Architecture Decision References
 
 ```markdown
-This implements [ADR-0001: Umbrella Structure](../architecture/adr-0001-umbrella-structure.md), which established our application architecture.
+This implements [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md), which established our application architecture.
 ```
 
 #### Procedure References
@@ -153,12 +153,12 @@ Each directory should have a README.md that serves as a navigation hub:
 # Reference Documentation
 
 ## Available References
-- [API Endpoints](api-endpoints.md) - REST and GraphQL API documentation
+- [API Endpoints](../reference/api-endpoints.md) - REST and GraphQL API documentation
 - [Command Reference](command-reference.md) - CLI commands and options
-- [Glossary](glossary.md) - Terms and definitions
+- [Glossary](../glossary.md) - Terms and definitions
 
 ## Quick Links
-- **For Developers**: [Coding Standards](../guides/coding-standards.md)
+- **For Developers**: [Coding Standards](../guides/development/coding-standards.md)
 - **For Operations**: [Deployment Procedures](../operations/deployment-procedures.md)  
 - **For Architecture**: [System Overview](../core/architecture-overview.md)
 ```
@@ -169,13 +169,13 @@ Group related references together:
 
 ```markdown
 ## Authentication & Security
-- [Security Guidelines](../guides/security-guidelines.md)
+- [Security Guidelines](../guides/security/security-guidelines.md)
 - [Authentication API](../reference/api-authentication.md)
-- [Security Architecture](../architecture/adr-0003-security-model.md)
+- [Security Architecture](../adrs/adr-0003-security-model.md)
 
 ## Database & Performance  
 - [Database Setup](../operations/database-setup.md)
-- [Query Optimization](../guides/performance-optimization.md)
+- [Query Optimization](../guides/performance/performance-optimization.md)
 - [Schema Reference](../reference/database-schema.md)
 ```
 
@@ -228,7 +228,7 @@ When links break:
 
 - [Naming Conventions](naming-conventions.md) - File and directory naming standards
 - [Maintenance Process](maintenance-process.md) - Documentation maintenance procedures
-- [Developer Experience](../guides/developer-experience.md) - How developers interact with
+- [Developer Experience](../guides/getting-started/developer-experience.md) - How developers interact with
   documentation
 
 ---

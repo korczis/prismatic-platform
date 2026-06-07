@@ -273,4 +273,4 @@ If these solutions don't resolve your issue:
 
 ---
 
-**Related**: [Performance Issues](performance.md) | [Database Problems](database.md)
+**Related**: [Performance Issues](../../../sites/promo/content/glossary/performance.md) | [Database Problems](../../../sites/promo/content/glossary/database.md)

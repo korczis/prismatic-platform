@@ -389,8 +389,8 @@ sudo systemctl stop prismatic
 
 - [Troubleshooting](troubleshooting.md) - Common deployment issues and solutions
 - [Architecture Overview](../core/architecture-overview.md) - System design context
-- [Performance Optimization](../guides/performance-optimization.md) - Performance considerations
-- [Security Guidelines](../guides/security-guidelines.md) - Security deployment requirements
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance considerations
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security deployment requirements
 
 ---
 

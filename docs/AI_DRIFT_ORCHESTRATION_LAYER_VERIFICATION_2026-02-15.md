@@ -450,9 +450,9 @@ current  = DataGen.normal(100.0, 25.0, 200, seed: 54321)
 
 ## Related Documents
 
-- [AI Drift CLAUDE.md](../apps/app_ai_drift/CLAUDE.md)
-- [AI Drift Web CLAUDE.md](../apps/app_ai_drift_web/CLAUDE.md)
-- [Statistical Algorithms Overview](../apps/app_ai_drift/lib/ai_drift/statistics/README.md)
+- [AI Drift CLAUDE.md](../CLAUDE.md)
+- [AI Drift Web CLAUDE.md](../CLAUDE.md)
+- [Statistical Algorithms Overview](README.md)
 
 ---
 

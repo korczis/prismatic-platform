@@ -136,8 +136,8 @@
 ### 🛠️ Implementation Guides
 - [Architecture Documentation](../../architecture/README.md) - System design
 - [API Documentation](../../api/README.md) - API reference
-- [Deployment Guide](../../deployment/README.md) - Deployment procedures
-- [Troubleshooting Guide](../../troubleshooting/README.md) - Problem resolution
+- [Deployment Guide](README.md) - Deployment procedures
+- [Troubleshooting Guide](README.md) - Problem resolution
 
 ---
 

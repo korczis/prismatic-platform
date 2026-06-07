@@ -1588,7 +1588,7 @@ end
 
 ## Related Concepts
 
-See also: [GenServer](genserver.md), [Process](process.md), [Supervision](supervision.md)
+See also: [GenServer](../../sites/promo/content/glossary/genserver.md), [Process](../../sites/promo/content/glossary/process.md), [Supervision](../../sites/promo/content/glossary/supervision.md)
 ```
 
 #### 3. Validation and Testing

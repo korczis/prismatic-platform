@@ -291,4 +291,4 @@ scripts/ai_drift/phase3_multivariate_validation.sh  # Enhanced with completion g
 **CONFIDENTIAL AND PROPRIETARY**
 *Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-[GHL License](../ghl/README.md)
+[GHL License](README.md)

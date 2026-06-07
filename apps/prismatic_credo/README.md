@@ -283,3 +283,72 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Credo.Check.Design.ModuleNaming`
+- `Credo.Check.Design.OptimizedModuleNaming`
+- `Credo.Check.Performance.OptimizedAstCache`
+- `Credo.Check.Performance.UnifiedNmndRunner`
+- `Credo.Check.Prismatic.AgentBehaviourCompliance`
+- `Credo.Check.Prismatic.LiveViewComponentPatterns`
+- `Credo.Check.Prismatic.MCPToolUsage`
+- `Credo.Check.Prismatic.OSINTConfidenceScore`
+- `Credo.Check.Prismatic.StorageAdapterUsage`
+- `Credo.Check.Prismatic.TelemetryImplementation`
+- `Credo.Check.Regression.AnsiContamination`
+- `Credo.Check.Regression.CircularDependency`
+- `Credo.Check.Regression.ConsecutiveBlankLines`
+- `Credo.Check.Regression.DangerousRegexDelimiter`
+- `Credo.Check.Regression.DateTimeTruncateMissing`
+- `Credo.Check.Regression.EmptyModuleFile`
+- `Credo.Check.Regression.EnumUnusedReturn`
+- `Credo.Check.Regression.EtsWithoutNamedTable`
+- `Credo.Check.Regression.ForbiddenAbsoluteUrls`
+- `Credo.Check.Regression.ForbiddenPlaceholderComment`
+- `Credo.Check.Regression.ForbiddenStubRaise`
+- `Credo.Check.Regression.GenServerCallWithoutTimeout`
+- `Credo.Check.Regression.GenServerWithoutImpl`
+- `Credo.Check.Regression.HardcodedCiValues`
+- `Credo.Check.Regression.HardcodedSecrets`
+- `Credo.Check.Regression.HeexCssCustomProperties`
+- `Credo.Check.Regression.IgnoredReturnValue`
+- `Credo.Check.Regression.IoInspectInProduction`
+- `Credo.Check.Regression.JavascriptRegexFlags`
+- `Credo.Check.Regression.LargeFunction`
+- `Credo.Check.Regression.MergeConflictMarkers`
+- `Credo.Check.Regression.MissingErrorHandling`
+- `Credo.Check.Regression.MissingLoggerRequire`
+- `Credo.Check.Regression.MissingModuledoc`
+- `Credo.Check.Regression.MissingSpec`
+- `Credo.Check.Regression.OperatorSpacing`
+- `Credo.Check.Regression.PathWildcardInLib`
+- `Credo.Check.Regression.PidInGenServerState`
+- `Credo.Check.Regression.ProcessSleepInLib`
+- `Credo.Check.Regression.SpawnWithoutLink`
+- `Credo.Check.Regression.StringToAtomMemoryLeak`
+- `Credo.Check.Regression.SuggestUnusedVariablePrefix`
+- `Credo.Check.Regression.TaskAsyncWithoutAwait`
+- `Credo.Check.Regression.TestFileNaming`
+- `Credo.Check.Regression.TodoWithoutTicket`
+- `Credo.Check.Regression.UndefinedModuleReference`
+- `Credo.Check.Regression.UnreachableCode`
+- `Credo.Check.Regression.UnsafeFunctionReferences`
+- `Credo.Check.Regression.UnsafeMapAccess`
+- `Credo.Check.Regression.UnusedAlias`
+- `Credo.Check.Regression.UnusedPipe`
+- `Credo.Check.Regression.WithClauseWithoutElse`
+- `Credo.Check.Security.NoVerifyProhibition`
+- `Credo.Check.Security.QualityBypassInCode`
+- `Credo.Check.Security.SkipQualityGatesProhibition`
+- `Credo.Check.Warning.EnumRandomInProduction`
+- `Credo.Check.Warning.HardcodedLocalhost`
+- `Credo.Check.Warning.IoPutsInProduction`
+- `Credo.Check.Warning.OptimizedEnumRandomInProduction`
+- `Credo.Check.Warning.OptimizedIoPutsInProduction`
+- `Credo.Check.Warning.OptimizedRandInProduction`
+- `Credo.Check.Warning.RandInProduction`
+- `Prismatic.Credo.Check.Quality.MissingSpec`
+- `PrismaticCredo`
+- `PrismaticCredo.Application`
+<!-- /RDME:MODULE-INDEX -->

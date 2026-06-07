@@ -176,7 +176,7 @@ _If we systematically expand Prismatic across nine strategic domains with 81+ sp
 
 **Related Documentation:**
 
-- [Blackboard System](../../lib/blackboard/README.md) - Communication backbone
+- [Blackboard System](README.md) - Communication backbone
 - [Project Plan](../../PLAN.md) - Strategic coordination
 - [README](../../README.md) - Project overview
 

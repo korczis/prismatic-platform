@@ -88,7 +88,7 @@ When adding or updating reference materials:
 - **Searchable**: Use clear, descriptive headings and terms
 
 #### Structure Requirements
-- Follow the [Navigation Standards](../guides/documentation-navigation-standards.md)
+- Follow the [Navigation Standards](../guides/documentation/documentation-navigation-standards.md)
 - Use consistent formatting and organization
 - Include examples where helpful
 - Maintain alphabetical ordering where appropriate

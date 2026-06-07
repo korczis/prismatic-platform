@@ -303,7 +303,7 @@ scripts/validate-session-context-names.sh || {
 | Document | Purpose |
 |----------|---------|
 | [NAMING-DOCTRINE.md](./../claude/session-context/NAMING-DOCTRINE.md) | Complete naming guide |
-| [README.md](./../claude/session-context/README.md) | Directory overview + tools |
+| [README.md](../../README.md) | Directory overview + tools |
 | `.claude/session-context/TIMESTAMP-RESOLUTION-INDEX.md` | Migration history |
 | `CLAUDE.md` Section 8 | Platform doctrine overview |
 

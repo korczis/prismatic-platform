@@ -345,8 +345,8 @@ config :prismatic_web, Oban,
 
 - [Configuration Reference](./config/runtime.exs) - Complete configuration options
 - [API Documentation](./docs/api/) - REST API and GraphQL schemas
-- [Monitoring Guide](./docs/monitoring.md) - Comprehensive monitoring setup
-- [Security Guide](./docs/security.md) - Security best practices and audit checklist
+- [Monitoring Guide](../sites/promo/content/glossary/monitoring.md) - Comprehensive monitoring setup
+- [Security Guide](applications/sectors/security.md) - Security best practices and audit checklist
 
 ---
 

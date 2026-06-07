@@ -109,9 +109,9 @@ curl -X POST http://localhost:4000/api/mcp/exec \
 ### 3.1 Storage and Architecture Tasks
 
 **Primary Agents:**
-- [`storage-architecture-expert`](.claude/agents/storage-architecture-expert.md) - Storage system design
-- [`database-core-specialist`](.claude/agents/database-core-specialist.md) - Database optimization
-- [`backend-performance-engineer`](.claude/agents/backend-performance-engineer.md) - Performance tuning
+- [`storage-architecture-expert`](../../sites/promo/content/agents/storage-architecture-expert.md) - Storage system design
+- [`database-core-specialist`](../../sites/promo/content/agents/database-core-specialist.md) - Database optimization
+- [`backend-performance-engineer`](../../sites/promo/content/agents/backend-performance-engineer.md) - Performance tuning
 
 **Usage Pattern:**
 ```
@@ -127,10 +127,10 @@ curl -X POST http://localhost:4000/api/mcp/exec \
 ### 3.2 Real-Time Dashboard Development
 
 **Primary Agents:**
-- [`web-interface-supreme`](.claude/agents/domain/web-interface-supreme.md) - Interface command
-- [`phoenix-liveview-specialist`](.claude/agents/phoenix-liveview-specialist.md) - LiveView implementation
-- [`frontend-dashboard-specialist`](.claude/agents/frontend-dashboard-specialist.md) - Chart.js integration
-- [`ui-flowbite-specialist`](.claude/agents/ui-flowbite-specialist.md) - UI consistency
+- [`web-interface-supreme`](../../sites/promo/content/agents/web-interface-supreme.md) - Interface command
+- [`phoenix-liveview-specialist`](../../sites/promo/content/agents/phoenix-liveview-specialist.md) - LiveView implementation
+- [`frontend-dashboard-specialist`](../../sites/promo/content/agents/frontend-dashboard-specialist.md) - Chart.js integration
+- [`ui-flowbite-specialist`](../../sites/promo/content/agents/ui-flowbite-specialist.md) - UI consistency
 
 **Usage Pattern:**
 ```
@@ -146,10 +146,10 @@ curl -X POST http://localhost:4000/api/mcp/exec \
 ### 3.3 OSINT and Intelligence Operations
 
 **Primary Agents:**
-- [`analytics-intelligence-commander`](.claude/agents/domain/analytics-intelligence-commander.md) - Intelligence coordination
-- [`intel-osint-specialist`](.claude/agents/domain/intel-osint-specialist.md) - OSINT operations
-- [`multi-engine-osint-specialist`](.claude/agents/domain/multi-engine-osint-specialist.md) - Multi-source intelligence
-- [`email-intelligence-specialist`](.claude/agents/domain/email-intelligence-specialist.md) - Email analysis
+- [`analytics-intelligence-commander`](../../sites/promo/content/agents/analytics-intelligence-commander.md) - Intelligence coordination
+- [`intel-osint-specialist`](../../sites/promo/content/agents/intel-osint-specialist.md) - OSINT operations
+- [`multi-engine-osint-specialist`](../../sites/promo/content/agents/multi-engine-osint-specialist.md) - Multi-source intelligence
+- [`email-intelligence-specialist`](../../sites/promo/content/agents/email-intelligence-specialist.md) - Email analysis
 
 **Usage Pattern:**
 ```
@@ -165,10 +165,10 @@ curl -X POST http://localhost:4000/api/mcp/exec \
 ### 3.4 Performance Optimization Tasks
 
 **Primary Agents:**
-- [`performance-optimization-conductor`](.claude/agents/workflows/performance-optimization-conductor.md) - Workflow coordination
-- [`backend-performance-engineer`](.claude/agents/backend-performance-engineer.md) - Backend optimization
-- [`database-core-specialist`](.claude/agents/database-core-specialist.md) - Database performance
-- [`devops-operations-engineer`](.claude/agents/devops-operations-engineer.md) - Infrastructure optimization
+- [`performance-optimization-conductor`](../../sites/promo/content/agents/performance-optimization-conductor.md) - Workflow coordination
+- [`backend-performance-engineer`](../../sites/promo/content/agents/backend-performance-engineer.md) - Backend optimization
+- [`database-core-specialist`](../../sites/promo/content/agents/database-core-specialist.md) - Database performance
+- [`devops-operations-engineer`](../../sites/promo/content/agents/devops-operations-engineer.md) - Infrastructure optimization
 
 **Usage Pattern:**
 ```

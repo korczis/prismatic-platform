@@ -989,7 +989,7 @@ stages:
 
 - [Innovation Pipeline Doctrine](.aiad/policies/innovation-pipeline-doctrine.policy.md)
 - [Innovation Pipeline Commands](.aiad/commands/innovation-pipeline.md)
-- [Evolution Module](.claude/modules/domains/evolution/evolution.md)
+- [Evolution Module](../../sites/promo/content/glossary/evolution.md)
 - [SEADF Framework](.aiad/commands/seadf.md)
 
 ---

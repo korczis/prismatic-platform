@@ -19,7 +19,7 @@ helping maintain architectural consistency over time.
 
 - [ADR Template](../shared/templates/adr-template.md)
 - [Architecture Overview](../core/architecture-overview.md#architectural-principles)
-- [Example ADR](../architecture/adr-0001-umbrella-structure.md)
+- [Example ADR](../adrs/adr-0001-umbrella-structure.md)
 
 ### API (Application Programming Interface)
 
@@ -33,7 +33,7 @@ and follows Phoenix patterns for internal module APIs.
 **Related Documentation:**
 
 - [API Documentation](api-endpoints.md)
-- [Coding Standards](../guides/coding-standards.md#api-design)
+- [Coding Standards](../guides/development/coding-standards.md#api-design)
 - [Phoenix API Guidelines](https://hexdocs.pm/phoenix/overview.html)
 
 ### Async Testing
@@ -47,8 +47,8 @@ false` to prevent race conditions.
 
 **Related Documentation:**
 
-- [Testing Standards](../guides/coding-standards.md#testing-standards)
-- [Developer Experience](../guides/developer-experience.md#testing-approach)
+- [Testing Standards](../guides/development/coding-standards.md#testing-standards)
+- [Developer Experience](../guides/getting-started/developer-experience.md#testing-approach)
 - [ExUnit Documentation](https://hexdocs.pm/ex_unit/ExUnit.html)
 
 ### Bandit
@@ -93,7 +93,7 @@ provide detailed error information when validation fails.
 
 **Related Documentation:**
 
-- [Coding Standards](../guides/coding-standards.md#database-standards)
+- [Coding Standards](../guides/development/coding-standards.md#database-standards)
 - [Schema Example](../../apps/prismatic/lib/prismatic/accounts/user.ex)
 - [Ecto Changeset Documentation](https://hexdocs.pm/ecto/Ecto.Changeset.html)
 
@@ -110,7 +110,7 @@ for user management and `Prismatic.Content` for content operations.
 **Related Documentation:**
 
 - [Architecture Overview](../core/architecture-overview.md#context-driven-design)
-- [Coding Standards](../guides/coding-standards.md#context-pattern)
+- [Coding Standards](../guides/development/coding-standards.md#context-pattern)
 - [Phoenix Context Guide](https://hexdocs.pm/phoenix/contexts.html)
 
 ### CSRF (Cross-Site Request Forgery)
@@ -125,7 +125,7 @@ preventing unauthorized actions from external sites.
 
 **Related Documentation:**
 
-- [Security Guidelines](../guides/security-guidelines.md#csrf-protection)
+- [Security Guidelines](../guides/security/security-guidelines.md#csrf-protection)
 - [Phoenix Security](https://hexdocs.pm/phoenix/security.html)
 
 ### Ecto
@@ -199,7 +199,7 @@ production issues.
 
 **Related Documentation:**
 
-- [Developer Experience](../guides/developer-experience.md#interactive-development)
+- [Developer Experience](../guides/getting-started/developer-experience.md#interactive-development)
 - [Troubleshooting](../operations/troubleshooting.md#error-investigation-process)
 - [IEx Documentation](https://hexdocs.pm/iex/)
 
@@ -216,7 +216,7 @@ traditional server-rendered applications but with modern interactivity.
 **Related Documentation:**
 
 - [Technology Stack](../core/tech-stack.md#frontend-architecture)
-- [Coding Standards](../guides/coding-standards.md#liveview-patterns)
+- [Coding Standards](../guides/development/coding-standards.md#liveview-patterns)
 - [Phoenix LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)
 
 ### Migration
@@ -246,8 +246,8 @@ data in a single or minimal number of queries.
 
 **Related Documentation:**
 
-- [Performance Guidelines](../guides/performance-optimization.md#database-efficiency)
-- [Coding Standards](../guides/coding-standards.md#query-optimization)
+- [Performance Guidelines](../guides/performance/performance-optimization.md#database-efficiency)
+- [Coding Standards](../guides/development/coding-standards.md#query-optimization)
 
 ### OTP Open Telecom Platform
 
@@ -322,8 +322,8 @@ applications.
 
 **Related Documentation:**
 
-- [Coding Standards](../guides/coding-standards.md#query-optimization)
-- [Performance Guidelines](../guides/performance-optimization.md#database-efficiency)
+- [Coding Standards](../guides/development/coding-standards.md#query-optimization)
+- [Performance Guidelines](../guides/performance/performance-optimization.md#database-efficiency)
 - [Ecto Preloading Guide](https://hexdocs.pm/ecto/Ecto.Query.html#preload/3)
 
 ### PubSub
@@ -367,7 +367,7 @@ interactions.
 
 **Related Documentation:**
 
-- [Coding Standards](../guides/coding-standards.md#schema-design)
+- [Coding Standards](../guides/development/coding-standards.md#schema-design)
 - [User Schema Example](../../apps/prismatic/lib/prismatic/accounts/user.ex)
 - [Ecto Schema Documentation](https://hexdocs.pm/ecto/Ecto.Schema.html)
 
@@ -382,7 +382,7 @@ code through a systematic approach to design tokens and component composition.
 **Related Documentation:**
 
 - [Technology Stack](../core/tech-stack.md#styling-system)
-- [Style Guide](../guides/style-guide.md)
+- [Style Guide](../guides/development/style-guide.md)
 - [Tailwind Configuration](../../apps/prismatic_web/assets/tailwind.config.js)
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 
@@ -414,7 +414,7 @@ concerns.
 **Related Documentation:**
 
 - [Architecture Overview](../core/architecture-overview.md#umbrella-application-structure) 
-- [ADR: Umbrella Structure](../architecture/adr-0001-umbrella-structure.md)
+- [ADR: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md)
 - [Phoenix Umbrella Guide](https://hexdocs.pm/phoenix/umbrella.html)
 
 ### XSS (Cross-Site Scripting)
@@ -427,7 +427,7 @@ ensuring that user-provided content is treated as data rather than executable co
 
 **Related Documentation:**
 
-- [Security Guidelines](../guides/security-guidelines.md#xss-prevention)
+- [Security Guidelines](../guides/security/security-guidelines.md#xss-prevention)
 - [Phoenix Security Documentation](https://hexdocs.pm/phoenix/security.html)
 
 ## Glossary Maintenance

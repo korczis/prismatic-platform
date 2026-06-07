@@ -424,3 +424,26 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticHealth`
+- `PrismaticHealth.AlertChannels`
+- `PrismaticHealth.Application`
+- `PrismaticHealth.Checker`
+- `PrismaticHealth.Checkers.Database`
+- `PrismaticHealth.Checkers.DiskSpace`
+- `PrismaticHealth.Checkers.ExternalAPIs`
+- `PrismaticHealth.Checkers.Memory`
+- `PrismaticHealth.Checkers.Redis`
+- `PrismaticHealth.CircuitBreaker`
+- `PrismaticHealth.Config`
+- `PrismaticHealth.ConfigUtility`
+- `PrismaticHealth.DeploymentGate`
+- `PrismaticHealth.IncidentManager`
+- `PrismaticHealth.IntelligenceIntegration`
+- `PrismaticHealth.PlatformCoordinator`
+- `PrismaticHealth.ProductionMonitoring`
+- `PrismaticHealth.Reporter`
+- `PrismaticHealth.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

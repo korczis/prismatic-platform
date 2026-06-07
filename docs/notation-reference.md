@@ -242,8 +242,8 @@ pattern_recognition → philosophical_override → convergence
 
 - **Theory:** [Academic Paper](nabla-infinity/theory/academic-paper.md)
 - **Implementation:** [Agent Protocol Enhancement](nabla-infinity/implementation/agent-protocol-enhancement.md)
-- **Applications:** [Simulation Domains](../theory/18-simulation-applications.md)
-- **Visualization:** [Replay Framework](../theory/17-visualizations-replay.md)
+- **Applications:** [Simulation Domains](nabla-infinity/theory/18-simulation-applications.md)
+- **Visualization:** [Replay Framework](nabla-infinity/theory/17-visualizations-replay.md)
 
 ---
 

@@ -16,7 +16,7 @@ Comprehensive guide for setting up continuous integration and continuous deploym
 ### Related Documentation
 
 - [Git Hooks Setup](../guides/git-hooks-setup.md) - Local development automation
-- [Security Guidelines](../guides/security-guidelines.md) - CI/CD security best practices
+- [Security Guidelines](../guides/security/security-guidelines.md) - CI/CD security best practices
 - [Deployment Procedures](deployment-procedures.md) - Manual deployment procedures
 - [Database Setup](database-setup.md) - Database migration in CI/CD
 - [Monitoring Setup](monitoring-setup.md) - CI/CD pipeline monitoring
@@ -1251,11 +1251,11 @@ strategy:
 ## Related Documentation
 
 - [Git Hooks Setup](../guides/git-hooks-setup.md) - Local development automation that complements CI/CD
-- [Security Guidelines](../guides/security-guidelines.md) - Security best practices for CI/CD pipelines
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security best practices for CI/CD pipelines
 - [Deployment Procedures](deployment-procedures.md) - Manual deployment procedures and rollback strategies
 - [Database Setup](database-setup.md) - Database configuration and migration in CI/CD
 - [Monitoring Setup](monitoring-setup.md) - Monitoring and alerting for CI/CD pipelines and deployments
-- [Performance Optimization](../guides/performance-optimization.md) - Performance considerations in automated deployments
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance considerations in automated deployments
 
 ---
 

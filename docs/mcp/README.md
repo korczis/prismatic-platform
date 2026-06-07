@@ -53,11 +53,11 @@ docs/mcp/
 - **Understanding the System**: [Architecture Overview](developer/architecture-overview.md)
 - **Building Tools**: [Tool Implementation Guide](developer/tool-implementation-guide.md)
 - **Security Model**: [Security Model](developer/security-model.md)
-- **Testing**: [Testing Framework](developer/testing-framework.md)
+- **Testing**: [Testing Framework](../nabla-infinity/implementation/testing-framework.md)
 
 ### For Operations
 - **Production Deployment**: [Deployment Guide](operations/deployment-guide.md)
-- **Monitoring**: [Monitoring Setup](operations/monitoring-setup.md)
+- **Monitoring**: [Monitoring Setup](../operations/monitoring-setup.md)
 - **Performance**: [Performance Tuning](operations/performance-tuning.md)
 - **Security**: [Security Configuration](operations/security-configuration.md)
 

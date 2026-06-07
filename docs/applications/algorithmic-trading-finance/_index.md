@@ -32,7 +32,7 @@ related_agents = ["financial-intelligence-commander", "bayesian-analyst", "inves
 
 # Algorithmic Trading & Finance
 
-Algorithmic trading and quantitative finance represent a rich intersection of [multi-agent systems](@/glossary/multi-agent-systems.md), [formal verification](@/glossary/formal-verification.md), and [financial theory](@/glossary/financial-theory.md), where computational methods are designed to enable rigorous analysis of market dynamics, risk assessment, and trading strategy evaluation. This domain encompasses **25 specialized applications** that provide theoretical frameworks and simulation environments for studying [market microstructure](@/glossary/market-microstructure.md), [behavioral finance](@/glossary/behavioral-finance.md), and [systemic risk](@/glossary/systemic-risk.md) through the lens of agent-based modeling and epistemic reasoning.
+Algorithmic trading and quantitative finance represent a rich intersection of [multi-agent systems](../../../sites/promo/content/glossary/multi-agent-systems.md), [formal verification](../../../sites/promo/content/lab/formal-verification.md), and [financial theory](@/glossary/financial-theory.md), where computational methods are designed to enable rigorous analysis of market dynamics, risk assessment, and trading strategy evaluation. This domain encompasses **25 specialized applications** that provide theoretical frameworks and simulation environments for studying [market microstructure](@/glossary/market-microstructure.md), [behavioral finance](@/glossary/behavioral-finance.md), and [systemic risk](@/glossary/systemic-risk.md) through the lens of agent-based modeling and epistemic reasoning.
 
 > **Important Disclaimer**: All applications described in this section are **conceptual frameworks, simulation environments, and research tools**. They are not production trading systems, do not execute real trades, and do not constitute financial advice. Any performance metrics referenced are simulation outputs, not actual trading results. Real-world deployment of algorithmic trading systems requires regulatory compliance, extensive validation, and professional oversight that goes beyond the scope of these research frameworks.
 
@@ -54,7 +54,7 @@ The applications in this domain draw on established **[quantitative finance theo
 - **[Kyle's Lambda Model](@/glossary/kyles-lambda.md)** -- Price impact theory examining how informed trading affects market liquidity and price discovery
 - **[Order Book Dynamics](@/glossary/order-book-dynamics.md)** -- Theoretical models of limit order book behavior, spread formation, and market depth
 - **[Market Maker Theory](@/glossary/market-maker-theory.md)** -- Inventory management and adverse selection frameworks for understanding liquidity provision
-- **[Information Asymmetry](@/glossary/information-asymmetry.md)** -- Models of how differential information affects price formation and trading strategy design
+- **[Information Asymmetry](../../../sites/promo/content/glossary/information-asymmetry.md)** -- Models of how differential information affects price formation and trading strategy design
 
 #### Behavioral Finance Foundations
 
@@ -65,21 +65,21 @@ The applications in this domain draw on established **[quantitative finance theo
 
 ### Multi-Agent System Architecture
 
-Applications utilize **[agent orchestration](@/academy/agent-orchestration.md)** with specialized roles designed to model different market participants and analytical functions:
+Applications utilize **[agent orchestration](../../../sites/promo/content/academy/agent-orchestration.md)** with specialized roles designed to model different market participants and analytical functions:
 
 #### Agent Categories (Conceptual Roles)
 
-- **[Market Simulation Agents](@/agents/financial-intelligence-commander.md)** -- Agents designed to model market participant behavior including informed traders, noise traders, and market makers
-- **[Risk Assessment Agents](@/agents/bayesian-analyst.md)** -- [Bayesian inference](@/glossary/bayesian-inference.md)-based agents for probabilistic risk evaluation and uncertainty quantification
-- **[Strategy Analysis Agents](@/agents/investment-portfolio-analyst.md)** -- Agents for evaluating trading strategy properties including risk-adjusted returns, drawdown characteristics, and factor exposures
-- **[Compliance Monitoring Agents](@/agents/financial-crimes-detection-commander.md)** -- Agents designed to detect potential market manipulation patterns and regulatory violations in simulated environments
+- **[Market Simulation Agents](../../../sites/promo/content/agents/financial-intelligence-commander.md)** -- Agents designed to model market participant behavior including informed traders, noise traders, and market makers
+- **[Risk Assessment Agents](../../../sites/promo/content/agents/bayesian-analyst.md)** -- [Bayesian inference](@/glossary/bayesian-inference.md)-based agents for probabilistic risk evaluation and uncertainty quantification
+- **[Strategy Analysis Agents](../../../sites/promo/content/agents/investment-portfolio-analyst.md)** -- Agents for evaluating trading strategy properties including risk-adjusted returns, drawdown characteristics, and factor exposures
+- **[Compliance Monitoring Agents](../../../sites/promo/content/agents/financial-crimes-detection-commander.md)** -- Agents designed to detect potential market manipulation patterns and regulatory violations in simulated environments
 
 #### Coordination Mechanisms
 
 - **[Financial Blackboard System](@/glossary/blackboard-system.md)** -- Shared analytical workspace enabling multiple agents to contribute partial analyses to a collective market view
 - **[Risk Aggregation Pipeline](@/glossary/risk-aggregation.md)** -- Multi-stage risk assessment combining [Value-at-Risk](@/glossary/value-at-risk.md), stress testing, and scenario analysis
 - **[Signal Fusion Engine](@/glossary/signal-fusion.md)** -- Framework for combining heterogeneous data sources (fundamental, technical, alternative) with confidence weighting
-- **[Epistemic Uncertainty Tracking](@/glossary/epistemic-uncertainty.md)** -- Integration with the platform's [NABLA framework](@/glossary/nabla-infinity.md) for maintaining rigorous uncertainty quantification across all financial analyses
+- **[Epistemic Uncertainty Tracking](@/glossary/epistemic-uncertainty.md)** -- Integration with the platform's [NABLA framework](../../../sites/promo/content/glossary/nabla-infinity.md) for maintaining rigorous uncertainty quantification across all financial analyses
 
 ## Domain Classification & Application Categories
 
@@ -88,15 +88,15 @@ Applications utilize **[agent orchestration](@/academy/agent-orchestration.md)**
 Applications exploring the potential for [formal methods](@/glossary/formal-methods.md) to provide mathematical guarantees about trading system properties. These represent research directions rather than deployed systems.
 
 #### [Coq-Verified Trading Agents](./coq-verified-trading-agents.md)
-**Research Focus**: Exploration of applying [formal verification](@/glossary/formal-verification.md) techniques from theorem provers to establish mathematical properties of trading algorithms, such as termination guarantees, risk bound compliance, and state machine correctness.
+**Research Focus**: Exploration of applying [formal verification](../../../sites/promo/content/lab/formal-verification.md) techniques from theorem provers to establish mathematical properties of trading algorithms, such as termination guarantees, risk bound compliance, and state machine correctness.
 
 **Theoretical Approach**:
 - [Dependent Type Theory](@/glossary/dependent-type-theory.md) for encoding trading strategy invariants
 - [Hoare Logic](@/glossary/hoare-logic.md) applied to pre- and post-condition verification of order execution
 - [Model Checking](@/glossary/model-checking.md) for exhaustive state space exploration of strategy behavior
-- Integration with the platform's [Lean4 formal verification](@/glossary/lean4.md) infrastructure
+- Integration with the platform's [Lean4 formal verification](../../../sites/promo/content/glossary/lean4.md) infrastructure
 
-**Academy Module**: [Formal Verification Guide](@/academy/formal-verification-guide.md) -- Foundations of applying formal methods to financial systems
+**Academy Module**: [Formal Verification Guide](../../../sites/promo/content/academy/formal-verification-guide.md) -- Foundations of applying formal methods to financial systems
 
 #### [Epistemic Risk Models](./epistemic-risk-models.md)
 **Research Focus**: Framework for modeling **what we do not know** about financial risk, distinguishing [epistemic uncertainty](@/glossary/epistemic-uncertainty.md) (knowledge gaps) from [aleatoric uncertainty](@/glossary/aleatoric-uncertainty.md) (inherent randomness) in risk assessment.
@@ -104,7 +104,7 @@ Applications exploring the potential for [formal methods](@/glossary/formal-meth
 **Theoretical Approach**:
 - [Dempster-Shafer Theory](@/glossary/dempster-shafer-theory.md) for belief function-based risk estimation under ambiguity
 - [Knightian Uncertainty](@/glossary/knightian-uncertainty.md) modeling -- risks that cannot be assigned meaningful probabilities
-- Integration with the platform's [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework for contradiction preservation
+- Integration with the platform's [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic framework for contradiction preservation
 - [Robust Optimization](@/glossary/robust-optimization.md) techniques for worst-case scenario analysis
 
 ### Market Simulation & Dynamics (Simulation Environments)
@@ -117,7 +117,7 @@ Simulation environments designed to study market dynamics, price formation, and 
 **Theoretical Approach**:
 - [Complex Network Models](@/glossary/complex-networks.md) for representing inter-market dependencies and counterparty relationships
 - [Cascade Failure Analysis](@/glossary/cascade-failure.md) based on threshold contagion models
-- [Graph-based risk propagation](@/glossary/graph-analytics.md) using the platform's [KuzuDB](@/glossary/kuzudb.md) integration for relationship modeling
+- [Graph-based risk propagation](@/glossary/graph-analytics.md) using the platform's [KuzuDB](../../../sites/promo/content/glossary/kuzudb.md) integration for relationship modeling
 - Scenario analysis inspired by historical contagion events (conceptual, not predictive)
 
 #### [Panic Selling Simulation](./panic-selling-simulation.md)
@@ -205,11 +205,11 @@ Conceptual frameworks for analyzing digital asset markets and decentralized fina
 Theoretical frameworks for studying market manipulation detection and regulatory compliance analysis.
 
 #### [Insider Trading Detection](./insider-trading-detection.md)
-**Research Focus**: Statistical framework for identifying anomalous trading patterns that may indicate [information asymmetry](@/glossary/information-asymmetry.md) exploitation, based on [event study methodology](@/glossary/event-study.md) and forensic data analysis.
+**Research Focus**: Statistical framework for identifying anomalous trading patterns that may indicate [information asymmetry](../../../sites/promo/content/glossary/information-asymmetry.md) exploitation, based on [event study methodology](@/glossary/event-study.md) and forensic data analysis.
 
 **Theoretical Approach**:
 - [Abnormal Return Detection](@/glossary/abnormal-returns.md) using [event study methodology](@/glossary/event-study.md)
-- [Network Analysis](@/glossary/network-analysis.md) for identifying suspicious relationship patterns via [KuzuDB graph analytics](@/glossary/kuzudb.md)
+- [Network Analysis](@/glossary/network-analysis.md) for identifying suspicious relationship patterns via [KuzuDB graph analytics](../../../sites/promo/content/glossary/kuzudb.md)
 - [Temporal Pattern Recognition](@/glossary/temporal-pattern-recognition.md) for pre-announcement trading anomalies
 - [Benford's Law Analysis](@/glossary/benfords-law.md) and other forensic accounting techniques
 
@@ -224,7 +224,7 @@ Theoretical frameworks for studying market manipulation detection and regulatory
 
 ### Natural Language & Alternative Data (Analytical Frameworks)
 
-Frameworks for studying the application of [natural language processing](@/glossary/natural-language-processing.md) and alternative data sources to financial analysis.
+Frameworks for studying the application of [natural language processing](../../../sites/promo/content/glossary/natural-language-processing.md) and alternative data sources to financial analysis.
 
 #### [NLP for Market Sentiment](./nlp-for-market-sentiment.md)
 **Research Focus**: Framework for applying [sentiment analysis](@/glossary/sentiment-analysis.md) techniques to financial text data, studying the relationship between textual sentiment indicators and market variables.
@@ -275,7 +275,7 @@ Simulation environments for studying emergent properties of multi-agent financia
 - [Evolutionary Game Theory](@/glossary/evolutionary-game-theory.md) for studying cooperation and competition dynamics
 - [Complex Adaptive Systems](@/glossary/complex-adaptive-systems.md) theory applied to financial ecosystems
 
-#### [Agent-Based Prediction Markets](./agent-based-prediction-markets.md)
+#### [Agent-Based Prediction Markets](../../../sites/promo/content/applications/algorithmic-trading-finance/agent-based-prediction-markets.md)
 **Research Focus**: Simulation of [prediction market](@/glossary/prediction-markets.md) mechanisms with heterogeneous agents, studying [information aggregation](@/glossary/information-aggregation.md), price formation, and the conditions under which prediction markets achieve accuracy.
 
 **Theoretical Approach**:
@@ -306,13 +306,13 @@ Simulation environments for studying behavioral finance phenomena and financial 
 **Research Focus**: Educational simulation environment for studying [options pricing theory](@/glossary/options-pricing.md), [Greeks analysis](@/glossary/greeks.md), and the behavior of derivatives under various market conditions.
 
 #### [KuzuDB Financial Graph Analysis](./kuzudb-financial-graph-analysis.md)
-**Research Focus**: Application of [graph database](@/glossary/graph-database.md) technology to financial relationship modeling, using the platform's [KuzuDB](@/glossary/kuzudb.md) integration for studying ownership structures, counterparty networks, and financial contagion pathways.
+**Research Focus**: Application of [graph database](../../../sites/promo/content/glossary/graph-database.md) technology to financial relationship modeling, using the platform's [KuzuDB](../../../sites/promo/content/glossary/kuzudb.md) integration for studying ownership structures, counterparty networks, and financial contagion pathways.
 
 ## Risk Management Theoretical Framework
 
 ### Systematic Risk Analysis
 
-The platform's approach to financial risk draws on multiple theoretical traditions, integrated through the [NABLA epistemic framework](@/glossary/nabla-infinity.md):
+The platform's approach to financial risk draws on multiple theoretical traditions, integrated through the [NABLA epistemic framework](../../../sites/promo/content/glossary/nabla-infinity.md):
 
 #### Risk Measurement Theory
 
@@ -332,7 +332,7 @@ The epistemic risk models distinguish three types of financial uncertainty:
 2. **Epistemic Uncertainty** -- Knowledge gaps that can theoretically be reduced through better models or data (e.g., parameter estimation error)
 3. **Knightian Uncertainty** -- True unknowns where probability distributions cannot be meaningfully assigned (e.g., unprecedented regulatory changes)
 
-This decomposition integrates with the platform's [NABLA Infinity axioms](@/glossary/nabla-infinity.md), particularly the **Unknown Valid** and **Contradiction Preservation** principles, ensuring that risk assessments maintain intellectual honesty about the limits of quantitative risk measurement.
+This decomposition integrates with the platform's [NABLA Infinity axioms](../../../sites/promo/content/glossary/nabla-infinity.md), particularly the **Unknown Valid** and **Contradiction Preservation** principles, ensuring that risk assessments maintain intellectual honesty about the limits of quantitative risk measurement.
 
 ### Integration with Platform Ecosystem
 
@@ -347,7 +347,7 @@ Financial analysis applications are designed to operate within the platform's ep
 
 #### Graph Analytics Integration
 
-Applications leverage **[KuzuDB graph analytics](@/glossary/kuzudb.md)** for relationship-intensive financial analysis:
+Applications leverage **[KuzuDB graph analytics](../../../sites/promo/content/glossary/kuzudb.md)** for relationship-intensive financial analysis:
 
 - **Counterparty Network Analysis** -- Modeling interconnections between financial entities
 - **Ownership Structure Mapping** -- Corporate hierarchy and beneficial ownership graphs
@@ -356,7 +356,7 @@ Applications leverage **[KuzuDB graph analytics](@/glossary/kuzudb.md)** for rel
 
 #### OSINT Intelligence Integration
 
-Applications are designed to integrate with **[OSINT Toolbox](@/glossary/osint.md)** capabilities for information gathering:
+Applications are designed to integrate with **[OSINT Toolbox](../../../sites/promo/content/hub/osint.md)** capabilities for information gathering:
 
 - **Corporate Intelligence** -- Company registration, ownership, and financial filing analysis
 - **Sanctions Screening** -- Integration with EU, OFAC, and UN sanctions databases
@@ -396,7 +396,7 @@ Applications are designed to integrate with **[OSINT Toolbox](@/glossary/osint.m
 ### Agent-Based Systems
 17. **[Multi-Agent Hedge Fund](./multi-agent-hedge-fund.md)** -- Multi-strategy agent coordination simulation
 18. **[Autonomous Financial Societies](./autonomous-financial-societies.md)** -- Emergent economic behavior in agent societies
-19. **[Agent-Based Prediction Markets](./agent-based-prediction-markets.md)** -- Information aggregation mechanism simulation
+19. **[Agent-Based Prediction Markets](../../../sites/promo/content/applications/algorithmic-trading-finance/agent-based-prediction-markets.md)** -- Information aggregation mechanism simulation
 
 ### Behavioral & Contagion
 20. **[Behavioral Finance Replay](./behavioral-finance-replay.md)** -- Cognitive bias impact simulation
@@ -412,22 +412,22 @@ Applications are designed to integrate with **[OSINT Toolbox](@/glossary/osint.m
 
 ### Knowledge Graph Connections
 
-Deep integration with **[601+ glossary terms](@/glossary/_index.md)** covering:
+Deep integration with **[601+ glossary terms](_index.md)** covering:
 
 - **[Quantitative Finance](@/glossary/quantitative-finance.md)** -- Mathematical and statistical approaches to financial analysis
-- **[Risk Management](@/glossary/risk-management.md)** -- Systematic risk identification, measurement, and mitigation
+- **[Risk Management](../../../sites/promo/content/glossary/risk-management.md)** -- Systematic risk identification, measurement, and mitigation
 - **[Market Microstructure](@/glossary/market-microstructure.md)** -- Price formation, order flow, and trading mechanism theory
 - **[Behavioral Finance](@/glossary/behavioral-finance.md)** -- Psychological factors affecting market participants and outcomes
-- **[Formal Verification](@/glossary/formal-verification.md)** -- Mathematical proof techniques applied to system correctness
+- **[Formal Verification](../../../sites/promo/content/lab/formal-verification.md)** -- Mathematical proof techniques applied to system correctness
 
 ### Academy Module Integration
 
-Learning paths through **[Prismatic Academy](@/academy/_index.md)**:
+Learning paths through **[Prismatic Academy](_index.md)**:
 
-- **[Formal Verification Guide](@/academy/formal-verification-guide.md)** -- Applying formal methods to financial system verification
-- **[Agent Orchestration](@/academy/agent-orchestration.md)** -- Multi-agent coordination patterns for financial simulation
-- **[Storage Patterns](@/academy/storage-patterns.md)** -- Data management for financial time series and graph data
-- **[OTP Fundamentals](@/academy/otp-fundamentals.md)** -- Building fault-tolerant financial system infrastructure with Erlang/OTP
+- **[Formal Verification Guide](../../../sites/promo/content/academy/formal-verification-guide.md)** -- Applying formal methods to financial system verification
+- **[Agent Orchestration](../../../sites/promo/content/academy/agent-orchestration.md)** -- Multi-agent coordination patterns for financial simulation
+- **[Storage Patterns](../../../sites/promo/content/academy/storage-patterns.md)** -- Data management for financial time series and graph data
+- **[OTP Fundamentals](../../../sites/promo/content/academy/otp-fundamentals.md)** -- Building fault-tolerant financial system infrastructure with Erlang/OTP
 
 ## Implementation Requirements & Disclaimers
 

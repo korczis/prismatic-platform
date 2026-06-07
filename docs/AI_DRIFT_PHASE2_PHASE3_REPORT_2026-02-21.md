@@ -421,4 +421,4 @@ The AI Drift system now supports multivariate drift detection while maintaining 
 **CONFIDENTIAL AND PROPRIETARY**
 *Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-[GHL License](../ghl/README.md)
+[GHL License](README.md)

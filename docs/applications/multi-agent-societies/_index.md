@@ -68,7 +68,7 @@ The study of how collective intelligence emerges from individual agent behaviors
 
 ### NABLA Infinity Epistemic Framework
 
-Multi-agent society research integrates seamlessly with the [NABLA Infinity](@/glossary/nabla-infinity.md) framework, particularly in studying how [epistemic communities](@/glossary/epistemic-community.md) form and maintain knowledge consistency across distributed agent networks.
+Multi-agent society research integrates seamlessly with the [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) framework, particularly in studying how [epistemic communities](@/glossary/epistemic-community.md) form and maintain knowledge consistency across distributed agent networks.
 
 **Epistemic Research Applications:**
 - **Contradiction Preservation**: How agent societies handle conflicting beliefs and evidence
@@ -86,7 +86,7 @@ The [3NL framework](@/glossary/3nl.md) provides a hierarchical structure for ana
 
 ### Trinity Gate Compliance
 
-All multi-agent society research adheres to the [Trinity Gate](@/glossary/trinity-gate.md) validation framework:
+All multi-agent society research adheres to the [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) validation framework:
 
 1. **Structural Consistency**: Agent network topologies form valid mathematical structures
 2. **Logical Consistency**: Agent behaviors follow specified rule systems and constraints
@@ -196,7 +196,7 @@ All multi-agent society research adheres to the [Trinity Gate](@/glossary/trinit
 
 ### AIAD Agent Framework
 
-Multi-agent society applications integrate with the [AIAD (Autonomous Intelligence Adaptation Deployment)](@/glossary/aiad.md) framework through specialized agent types:
+Multi-agent society applications integrate with the [AIAD (Autonomous Intelligence Adaptation Deployment)](../../../sites/promo/content/glossary/aiad.md) framework through specialized agent types:
 
 **Society Coordinators**: High-level agents that manage simulation parameters, coordinate research protocols, and aggregate results across multiple society instances.
 
@@ -322,15 +322,15 @@ Investigation of agent societies that can learn not just behaviors but also lear
 
 ### Parliamentary and Democratic Systems
 
-- [Agent Parliament Simulation](./agent-parliament-simulation.md) - Democratic decision-making processes in artificial legislative bodies
+- [Agent Parliament Simulation](../../../sites/promo/content/applications/multi-agent-societies/agent-parliament-simulation.md) - Democratic decision-making processes in artificial legislative bodies
 - [Ethical Voting System Simulation](./ethical-voting-system-simulation.md) - Comparative analysis of electoral mechanisms
-- [Agent-Based Governance](./agent-based-governance.md) - Decentralized governance structure evolution
+- [Agent-Based Governance](../../../sites/promo/content/applications/multi-agent-societies/agent-based-governance.md) - Decentralized governance structure evolution
 - [Consensus Formation Models](./consensus-formation-models.md) - Distributed agreement mechanisms
 
 ### Social Psychology and Behavior
 
 - [Cross-Agent Empathy Testing](./cross-agent-empathy-testing.md) - Empathy-like behavior development in artificial agents
-- [Agent Personality Clashes](./agent-personality-clashes.md) - Personality model interactions and conflicts
+- [Agent Personality Clashes](../../../sites/promo/content/applications/multi-agent-societies/agent-personality-clashes.md) - Personality model interactions and conflicts
 - [Group Conflict Replay](./group-conflict-replay.md) - Conflict escalation and resolution mechanisms
 - [Trust Erosion in Societies](./trust-erosion-in-societies.md) - Trust network degradation under stress
 
@@ -360,7 +360,7 @@ Investigation of agent societies that can learn not just behaviors but also lear
 
 ### Spatial and Environmental Systems
 
-- [Agent-Based Urban Planning](./agent-based-urban-planning.md) - Urban development pattern emergence
+- [Agent-Based Urban Planning](../../../sites/promo/content/applications/multi-agent-societies/agent-based-urban-planning.md) - Urban development pattern emergence
 - [Multi-Room Agent Societies](./multi-room-agent-societies.md) - Spatial organization and territory formation
 - [Crowd Simulation with Modalities](./crowd-simulation-with-modalities.md) - Multi-modal crowd behavior
 

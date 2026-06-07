@@ -568,7 +568,7 @@ end
 ## Reference Implementation
 
 **Location**: `apps/prismatic_claude/lib/prismatic_claude/resource_registry.ex`
-**Documentation**: [Architecture Guide](docs/architecture/resource-registry.md)
+**Documentation**: [Architecture Guide](../../docs/architecture/resource-registry.md)
 **Tests**: `apps/prismatic_claude/test/prismatic_claude/resource_registry_test.exs`
 **Benchmarks**: `apps/prismatic_claude/bench/resource_registry_bench.exs`
 

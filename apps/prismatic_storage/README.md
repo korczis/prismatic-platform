@@ -635,3 +635,53 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `LinguisticLayer`
+- `LogicLayer`
+- `Mix.Tasks.Benchmark.ThreeNlDistributed`
+- `Mix.Tasks.Storage.Validate`
+- `NeuralLayer`
+- `PrismaticStorage`
+- `PrismaticStorage.AdapterHealth`
+- `PrismaticStorage.Adapters.Duckdb`
+- `PrismaticStorage.Adapters.Ecto`
+- `PrismaticStorage.Adapters.Ets`
+- `PrismaticStorage.Adapters.Kuzudb`
+- `PrismaticStorage.Adapters.Meilisearch`
+- `PrismaticStorage.Adapters.Redis`
+- `PrismaticStorage.Analytics`
+- `PrismaticStorage.Application`
+- `PrismaticStorage.ChartData`
+- `PrismaticStorage.CircuitBreaker`
+- `PrismaticStorage.Config`
+- `PrismaticStorage.Distributed.LinguisticLayer`
+- `PrismaticStorage.Distributed.LogicLayer`
+- `PrismaticStorage.Distributed.NeuralLayer`
+- `PrismaticStorage.Distributed.ThreeNLCoordinator`
+- `PrismaticStorage.Distributed.TrinityGate`
+- `PrismaticStorage.DistributedRegistry`
+- `PrismaticStorage.DistributedSupervisor`
+- `PrismaticStorage.Failover`
+- `PrismaticStorage.FallbackCoordinator`
+- `PrismaticStorage.Health`
+- `PrismaticStorage.Metrics`
+- `PrismaticStorage.MetricsCollector`
+- `PrismaticStorage.Migration`
+- `PrismaticStorage.Registry`
+- `PrismaticStorage.RetryHelper`
+- `PrismaticStorage.Router`
+- `PrismaticStorage.SafeMath`
+- `PrismaticStorage.Telemetry`
+- `PrismaticStorage.Telemetry.AdapterMonitor`
+- `PrismaticStorage.Telemetry.HealthCollector`
+- `PrismaticStorage.Telemetry.OperationCollector`
+- `PrismaticStorage.Telemetry.PrometheusExporter`
+- `PrismaticStorage.Telemetry.RealDataCollector`
+- `PrismaticStorage.Telemetry.StreamAggregator`
+- `PrismaticStorage.Telemetry.SystemCollector`
+- `PrismaticStorage.TelemetryCoordinator`
+- `ThreeNLCoordinator`
+- `TrinityGate`
+<!-- /RDME:MODULE-INDEX -->

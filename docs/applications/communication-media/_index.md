@@ -138,8 +138,8 @@ graph TD
 
 - **[PrismaticIntelligence](@/glossary/prismatic-intelligence.md)**: OSINT capabilities for source verification and background research
 - **[PrismaticAcademy](@/glossary/prismatic-academy.md)**: Media literacy training programs and journalism education modules
-- **[PrismaticStorage](@/glossary/prismatic-storage.md)**: High-volume media content processing and historical analysis capabilities
-- **[Color-Team Security](@/glossary/color-team-security.md)**: Red team assessment of media manipulation vulnerabilities
+- **[PrismaticStorage](../../../sites/promo/content/apps/prismatic-storage.md)**: High-volume media content processing and historical analysis capabilities
+- **[Color-Team Security](../../../sites/promo/content/academy/color-team-security.md)**: Red team assessment of media manipulation vulnerabilities
 
 ## 🔬 Research & Practice Agenda
 
@@ -403,7 +403,7 @@ The platform envisions **[democratic communication ecosystems](@/glossary/democr
 ### Related Agents & Intelligence Operations
 - **[Media Intelligence Specialist](@/agents/media-intelligence-specialist.md)** - Comprehensive media analysis coordination
 - **[Content Moderation Specialist](@/agents/content-moderation-specialist.md)** - Community discourse management
-- **[Fact-Checking Coordinator](@/agents/fact-checking-coordinator.md)** - Multi-source verification orchestration
+- **[Fact-Checking Coordinator](../../../sites/promo/content/agents/fact-checking-coordinator.md)** - Multi-source verification orchestration
 
 ### Platform Integration Points
 - **[PrismaticWeb Media Dashboard](@/hub/media-dashboard.md)** - Centralized interface for media analysis tools
@@ -412,7 +412,7 @@ The platform envisions **[democratic communication ecosystems](@/glossary/democr
 
 ---
 
-*This section represents the **Communication & Media** domain within the Prismatic Applications ecosystem. Each application integrates with the broader platform architecture for [multi-agent coordination](@/glossary/multi-agent-coordination.md), [Trinity Gate validation](@/glossary/trinity-gate-validation.md), and [real-time intelligence processing](@/glossary/real-time-intelligence-processing.md).*
+*This section represents the **Communication & Media** domain within the Prismatic Applications ecosystem. Each application integrates with the broader platform architecture for [multi-agent coordination](../../../sites/promo/content/lab/multi-agent-coordination.md), [Trinity Gate validation](@/glossary/trinity-gate-validation.md), and [real-time intelligence processing](@/glossary/real-time-intelligence-processing.md).*
 
 *For implementation details, architectural decisions, and deployment guides, refer to individual application documentation using the ADR (Architecture Decision Record) format.*
 

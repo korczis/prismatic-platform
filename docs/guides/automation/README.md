@@ -17,7 +17,7 @@
 
 - [Workflow Guides](../workflow/README.md) - CI/CD integration and development processes
 - [Development Guides](../development/README.md) - Development standards and practices
-- [Deployment Guides](../deployment/README.md) - Production deployment and operations
+- [Deployment Guides](README.md) - Production deployment and operations
 - [Getting Started](../getting-started/README.md) - New developer onboarding and setup
 <!-- NAV_END -->
 
@@ -475,7 +475,7 @@ end
 
 - [Workflow Guides](../workflow/README.md) - Integration with development workflow and CI/CD
 - [Development Guides](../development/README.md) - Development standards supported by automation
-- [Deployment Guides](../deployment/README.md) - Deployment automation and operations
+- [Deployment Guides](README.md) - Deployment automation and operations
 - [Getting Started](../getting-started/README.md) - Automation tools for new developer onboarding
 - [Documentation System](../documentation/README.md) - Documentation automation and maintenance
 

@@ -78,18 +78,18 @@ Every README.md file in the `/docs/` directory must include a standardized navig
 | Directory | Description | Key Documents |
 |-----------|-------------|---------------|
 | [`subdirectory1/`](subdirectory1/) | Purpose of subdirectory1 | [Key Doc 1](subdirectory1/key-doc.md), [Key Doc 2](subdirectory1/other-doc.md) |
-| [`subdirectory2/`](subdirectory2/) | Purpose of subdirectory2 | [Important Guide](subdirectory2/guide.md) |
+| [`subdirectory2/`](subdirectory2/) | Purpose of subdirectory2 | [Important Guide](../../../apps/prismatic/priv/prompts/general/guide.md) |
 
 ### Quick Links
 
 - **📚 [Parent Directory](../README.md)** - Return to parent level
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
-- [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Documentation linking standards
-- [Maintenance Process](../_meta/maintenance-process.md) - How to update documentation
+- [Cross-Reference Guide](../../_meta/cross-reference-guide.md) - Documentation linking standards
+- [Maintenance Process](../../_meta/maintenance-process.md) - How to update documentation
 <!-- NAV_END -->
 
 [Rest of document content...]
@@ -176,20 +176,20 @@ Use HTML comments to define navigation section boundaries:
 
 | Section | Description | Key Documents |
 |---------|-------------|---------------|
-| [`core/`](core/) | Essential system architecture and design | [Architecture Overview](core/architecture-overview.md), [Tech Stack](core/tech-stack.md) |
-| [`guides/`](guides/) | Step-by-step implementation guides | [Developer Experience](guides/developer-experience.md), [Coding Standards](guides/coding-standards.md) |
-| [`operations/`](operations/) | Deployment and maintenance procedures | [Deployment Procedures](operations/deployment-procedures.md) |
+| [`core/`](core/) | Essential system architecture and design | [Architecture Overview](../../core/architecture-overview.md), [Tech Stack](../../core/tech-stack.md) |
+| [`guides/`](guides/) | Step-by-step implementation guides | [Developer Experience](../getting-started/developer-experience.md), [Coding Standards](../development/coding-standards.md) |
+| [`operations/`](operations/) | Deployment and maintenance procedures | [Deployment Procedures](../../operations/deployment-procedures.md) |
 
 ### Quick Links
 
-- **🚀 [Getting Started](guides/developer-experience.md)** - New developer onboarding
-- **📖 [API Documentation](reference/api-endpoints.md)** - Complete API reference
-- **🔧 [Troubleshooting](operations/troubleshooting.md)** - Common issues and solutions
+- **🚀 [Getting Started](../getting-started/developer-experience.md)** - New developer onboarding
+- **📖 [API Documentation](../../reference/api-endpoints.md)** - Complete API reference
+- **🔧 [Troubleshooting](../ai-llm/troubleshooting.md)** - Common issues and solutions
 
 ### Related Documentation
 
-- [Cross-Reference Guide](_meta/cross-reference-guide.md) - Documentation linking standards
-- [Maintenance Process](_meta/maintenance-process.md) - How to update documentation
+- [Cross-Reference Guide](../../_meta/cross-reference-guide.md) - Documentation linking standards
+- [Maintenance Process](../../_meta/maintenance-process.md) - How to update documentation
 <!-- NAV_END -->
 ```
 
@@ -205,19 +205,19 @@ Use HTML comments to define navigation section boundaries:
 
 | Guide | Description | Key Topics |
 |-------|-------------|------------|
-| [`developer-experience.md`](developer-experience.md) | Complete onboarding guide for new developers | Setup, Tools, Workflow |
-| [`coding-standards.md`](coding-standards.md) | Code quality and style guidelines | Formatting, Best Practices, Review |
+| [`developer-experience.md`](../getting-started/developer-experience.md) | Complete onboarding guide for new developers | Setup, Tools, Workflow |
+| [`coding-standards.md`](../development/coding-standards.md) | Code quality and style guidelines | Formatting, Best Practices, Review |
 
 ### Quick Links
 
 - **📚 [Parent Directory](../README.md)** - Return to documentation home
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
-- [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Documentation linking standards
-- [Operations Guides](../operations/README.md) - Deployment and maintenance procedures
+- [Cross-Reference Guide](../../_meta/cross-reference-guide.md) - Documentation linking standards
+- [Operations Guides](README.md) - Deployment and maintenance procedures
 <!-- NAV_END -->
 ```
 
@@ -233,7 +233,7 @@ Use HTML comments to define navigation section boundaries:
 
 - **📚 [Parent Directory](README.md)** - Return to guides section
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
@@ -542,7 +542,7 @@ Brief description of the document's purpose (1-3 paragraphs maximum).
 
 ❌ **Wrong**:
 ```markdown
-| [subdirectory](subdirectory/README.md) | Description | Links |
+| [subdirectory](README.md) | Description | Links |
 | subdirectory/ | Description | Links |
 ```
 

@@ -18,7 +18,7 @@
 
 - [Environment Setup](../getting-started/environment-setup.md) - Development environment configuration
 - [Error Handling & Logging](../development/error-handling-logging.md) - Application error patterns
-- [Deployment Procedures](../deployment/deployment-procedures.md) - Production deployment troubleshooting
+- [Deployment Procedures](../../operations/deployment-procedures.md) - Production deployment troubleshooting
 - [Performance Optimization](../performance/performance-optimization.md) - Performance issue diagnosis
 - [LLM Troubleshooting](../ai-llm/troubleshooting.md) - AI/LLM specific issues
 <!-- NAV_END -->

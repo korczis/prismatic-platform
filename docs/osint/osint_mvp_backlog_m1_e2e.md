@@ -1208,7 +1208,7 @@ LOC: ~200
 - [Run #2: E2E Flow](./osint_mvp_e2e_flow.md)
 - [CLAUDE.md](../../CLAUDE.md) - Platform mandates
 - [Quality Gates](../../.claude/docs/QUALITY_GATES.md)
-- [Testing Guide](../../.claude/docs/TESTING.md)
+- [Testing Guide](../../apps/prismatic_ir_pvm/docs/TESTING.md)
 
 **API Documentation**:
 - `Prismatic.Investigations` context

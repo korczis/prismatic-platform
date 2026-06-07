@@ -65,7 +65,7 @@ experiences based on user preferences.
 ## Links
 
 - [IDEA-0002](../ideas/IDEA-0002.md) - Linked user request for profile management
-- [AGENTS.md](../AGENTS.md) - Updates on agent workflow for profile handling
+- [AGENTS.md](../../AGENTS.md) - Updates on agent workflow for profile handling
 
 ## Agent Impact
 

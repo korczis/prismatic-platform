@@ -798,10 +798,10 @@ agent-spec:
 ## References
 
 - [AIAD Specification](.aiad/SPEC.md)
-- [AIAD README](.aiad/README.md)
+- [AIAD README](../README.md)
 - [Agent Registry](.claude/AGENT_REGISTRY.md)
 - [Command Registry](.claude/COMMAND_REGISTRY.md)
-- [Prismatic Platform CLAUDE.md](CLAUDE.md)
+- [Prismatic Platform CLAUDE.md](../../../CLAUDE.md)
 
 ---
 

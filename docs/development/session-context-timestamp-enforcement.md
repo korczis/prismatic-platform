@@ -528,8 +528,8 @@ scripts/session_context_new.sh --help
 
 ### Related Documentation
 
-- **Git Hooks**: [.githooks/pre-commit.d/README.md](./.githooks/pre-commit.d/README.md)
-- **Session Context**: [.claude/session-context/README.md](./../.claude/session-context/README.md)
+- **Git Hooks**: [.githooks/pre-commit.d/README.md](README.md)
+- **Session Context**: [.claude/session-context/README.md](README.md)
 - **HYGIENE Pillar**: [.aiad/policies/hygiene.policy.md](./.aiad/policies/hygiene.policy.md)
 - **CZE Pillar**: [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md)
 

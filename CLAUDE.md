@@ -21,7 +21,7 @@ Platforma sleduje jednotnou doktrínu zahrnující dvacet čtyři pilířů. Tyt
 
 Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. Pro konkrétní úkol najdete v tabulce [Intelligent Task Routing](#-intelligent-task-routing--inteligentní-směrování-úkolů) odkaz na příslušný modul. Tabulky a technické bloky jsou ponechány v angličtině podle pravidla CZE o zachování technické interoperability, ale nadpisy sekcí a vysvětlující odstavce jsou česky.
 
-**Doporučený postup pro nové členy týmu**: nejprve si přečtěte [Core Platform modul](.claude/modules/core/core-platform.md), poté [AGENTS.md](AGENTS.md) pro pochopení agentního ekosystému, a nakonec relevantní doménové moduly podle vaší role.
+**Doporučený postup pro nové členy týmu**: nejprve si přečtěte [Core Platform modul](.claude/modules/core/core-platform.md), poté [AGENTS.md](../../../AGENTS.md) pro pochopení agentního ekosystému, a nakonec relevantní doménové moduly podle vaší role.
 
 **Pravidla práce**: nepřipouští se zástupné implementace v `lib/` kódu, není povolena obejití pre-commit hooků pomocí `--no-verify`, každá oprava chyby musí mít regresní test, každá změna musí projít přes 19-pilířovou validaci. Toto není byrokracie — je to ochrana před technickým dluhem, který se v platformě s 15 334 zdrojovými soubory dokáže rychle nahromadit.
 
@@ -39,7 +39,7 @@ Před jakýmkoli rozšiřením platformy je povinná operační disciplína. Tř
 - **topology/provenance/uncertainty as core value** — přesně mapuj, kde věci jsou, odkud pochází a kam až se vztahují
 - **no uncontrolled agent/doctrine sprawl** — agenty a pilíře se přidávají jen s důkazem nutnosti
 
-Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_DISCIPLINE.md)
+Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](../../../docs/doctrine/OPERATIONAL_DISCIPLINE.md)
 
 ---
 
@@ -59,7 +59,7 @@ just wt-doctor && just wt-test fast # pre-commit checkpoint
 just wt-merge $(just wt-current) main
 ```
 
-**Plný surface**: `just wt-help` (17 příkazů). **Plná dokumentace**: [docs/development/git-worktree-operating-system.md](docs/development/git-worktree-operating-system.md). **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md).
+**Plný surface**: `just wt-help` (17 příkazů). **Plná dokumentace**: [docs/development/git-worktree-operating-system.md](../../../docs/development/git-worktree-operating-system.md). **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md).
 
 **Kdy je MAIN root povolen** (jen tato 4): read-only audit · trivial docs (`*.md`/`*.txt` v `docs/`/`.claude/`/`.aiad/`/README/CHANGELOG) · release orchestrace · emergency hotfix s `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` + audit.
 
@@ -124,7 +124,7 @@ ls .claude/session-context/2026-05-{15..22}-*.md
 grep -l "archer-supreme" .claude/session-context/2026*.md
 ```
 
-**Plná dokumentace**: [.claude/session-context/README.md](.claude/session-context/README.md)
+**Plná dokumentace**: [.claude/session-context/README.md](../../../README.md)
 
 ---
 
@@ -134,16 +134,16 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 
 | Task Type | → Load This Module | Purpose |
 |---------------|----------------------|-------------|
-| **Worktree workflow** | [🌳 Worktree OS](docs/development/git-worktree-operating-system.md) | Paralelní session bez kolizí, 17 `just wt-*` příkazů |
+| **Worktree workflow** | [🌳 Worktree OS](../../../docs/development/git-worktree-operating-system.md) | Paralelní session bez kolizí, 17 `just wt-*` příkazů |
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
 | **Platform Milestones** | [🏁 Milestones](.claude/modules/core/milestones.md) | Type system, dynamic stats, browser compat |
-| **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |
-| **Development Work** | [💻 Development](.claude/modules/domains/development/development.md) | Elixir/OTP standards, best practices, tools |
+| **Agent Selection/Usage** | [🤖 Agent Hub](../../../AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |
+| **Development Work** | [💻 Development](../../../docs/guides/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
-| **Security Tasks** | [🛡️ Security](.claude/modules/domains/security/security.md) | Color-teams, threat analysis, security ops |
-| **Quality Work** | [🎖️ Quality](.claude/modules/domains/quality.md) | Quality gates, enforcement, monitoring |
-| **Infrastructure/Deploy** | [🏗️ Infrastructure](.claude/modules/domains/infrastructure/infrastructure.md) | Architecture, deployment, CI/CD, production |
-| **Platform Evolution** | [🔄 Evolution](.claude/modules/domains/evolution/evolution.md) | Auto-evolution, SEADF framework, improvement |
+| **Security Tasks** | [🛡️ Security](../../../docs/applications/sectors/security.md) | Color-teams, threat analysis, security ops |
+| **Quality Work** | [🎖️ Quality](../../../sites/promo/content/agents/quality.md) | Quality gates, enforcement, monitoring |
+| **Infrastructure/Deploy** | [🏗️ Infrastructure](../../../sites/promo/content/glossary/infrastructure.md) | Architecture, deployment, CI/CD, production |
+| **Platform Evolution** | [🔄 Evolution](../../../sites/promo/content/glossary/evolution.md) | Auto-evolution, SEADF framework, improvement |
 | **Command Reference** | [📋 Commands](.claude/modules/reference/commands/core-commands.md) | Platform commands, usage patterns |
 | **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 23-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
 
@@ -452,8 +452,8 @@ just production-rollback --graceful
 
 ## 🔧 Development Essentials
 
-**→ For complete standards**: [💻 Development Module](.claude/modules/domains/development/development.md)
-**→ For ultimate authority**: [🏛️ Ultimate Best Practices Guide](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
+**→ For complete standards**: [💻 Development Module](../../../docs/guides/development.md)
+**→ For ultimate authority**: [🏛️ Ultimate Best Practices Guide](../../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
 
 ### Quick Setup & Validation
 
@@ -485,7 +485,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 ## 🧩 Modular Architecture Guide
 
 **Purpose**: Hyper-efficient LLM consumption via strategic module organization
-**Complete Guide**: [📋 Module README](.claude/modules/README.md)
+**Complete Guide**: [📋 Module README](../../../README.md)
 
 ### Three-Tier Structure
 
@@ -500,13 +500,13 @@ just validate-complete-doctrine                 # All doctrine pillars
 
 | Domain | Path | Task Focus |
 |--------|------|-----------|
-| **💻 Development** | [.claude/modules/domains/development/](.claude/modules/domains/development/development.md) | Elixir/OTP standards, coding protocols |
+| **💻 Development** | [.claude/modules/domains/development/](../../../docs/guides/development.md) | Elixir/OTP standards, coding protocols |
 | **⚡ Features** | [.claude/modules/domains/features/](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD |
-| **🛡️ Security** | [.claude/modules/domains/security/](.claude/modules/domains/security/security.md) | Color-team ops, threat analysis |
+| **🛡️ Security** | [.claude/modules/domains/security/](../../../docs/applications/sectors/security.md) | Color-team ops, threat analysis |
 | **🤖 Agents** | [.claude/modules/domains/agents/](.claude/modules/domains/agents/) | 4 modules: coordination, specialized, infrastructure, color-team |
 | **🏗️ Infrastructure** | [.claude/modules/domains/infrastructure/](.claude/modules/domains/infrastructure/) | 3 modules: architecture, deployment, integration |
 | **🔄 Evolution** | [.claude/modules/domains/evolution/](.claude/modules/domains/evolution/) | 3 modules: SEADF, auto-evolution, quality |
-| **🎖️ Quality** | [.claude/modules/domains/quality.md](.claude/modules/domains/quality.md) | Quality gates, enforcement, monitoring |
+| **🎖️ Quality** | [.claude/modules/domains/quality.md](../../../sites/promo/content/agents/quality.md) | Quality gates, enforcement, monitoring |
 
 #### 📋 Tier 3: Reference (Lookup Tables)
 
@@ -521,18 +521,18 @@ just validate-complete-doctrine                 # All doctrine pillars
 
 | Resource | Purpose | Location |
 |-------------|-------------|--------------|
-| **[🤖 Agent Hub](AGENTS.md)** | Complete agent ecosystem navigation | Root |
+| **[🤖 Agent Hub](../../../AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
 | **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 231 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
-| **[🔧 Type System Guide](.aiad/policies/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
-| **[📋 AIAD Standard](.aiad/README.md)** | AI-Assisted Development protocols | `.aiad/` |
+| **[🔧 Type System Guide](../../../sites/promo/content/agents/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
+| **[📋 AIAD Standard](../../../README.md)** | AI-Assisted Development protocols | `.aiad/` |
 | **[📝 Session Context](.claude/session-context/)** | Complete operational history | `.claude/session-context/` |
 | **[🔄 Workflows](.claude/workflows/)** | 80 workflows (45 Claude + 35 AIAD) | `.claude/workflows/` |
 | **[🚀 Production Validation](.aiad/policies/production-validation-doctrine.policy.md)** | Three-phase deploy pipeline doctrine | `.aiad/policies/` |
-| **[📋 Best Practices](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
-| **[🎯 Issue Generation](docs/development/issue-generation.md)** | RFC-grade issue body (GITL v1.3.0, 22+ sections, quality scoring) | `docs/development/` |
+| **[📋 Best Practices](../../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
+| **[🎯 Issue Generation](../../../docs/development/issue-generation.md)** | RFC-grade issue body (GITL v1.3.0, 22+ sections, quality scoring) | `docs/development/` |
 
 ---
 
@@ -540,8 +540,8 @@ just validate-complete-doctrine                 # All doctrine pillars
 
 1. **🚀 Start Here**: Use `/mycelialize "mission description"` for AI-assisted orchestration (95% of tasks)
 2. **📊 Platform Context**: Load [Core Platform](.claude/modules/core/core-platform.md) for current status
-3. **🤖 Agent Selection**: Check [Agent Hub](AGENTS.md) for specialized assistance
-4. **💻 Development**: Load [Development Module](.claude/modules/domains/development/development.md) for coding tasks
+3. **🤖 Agent Selection**: Check [Agent Hub](../../../AGENTS.md) for specialized assistance
+4. **💻 Development**: Load [Development Module](../../../docs/guides/development.md) for coding tasks
 5. **⚠️ Protocols**: Review [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) for doctrine requirements
 
 ---
@@ -562,7 +562,7 @@ mix seadf status                # SEADF framework status
 mix quality.gates               # Quality gates validation
 ```
 
-**For complete evolution details**: [Evolution Module](.claude/modules/domains/evolution/evolution.md).
+**For complete evolution details**: [Evolution Module](../../../sites/promo/content/glossary/evolution.md).
 
 ---
 

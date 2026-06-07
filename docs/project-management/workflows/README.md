@@ -231,17 +231,17 @@ Comprehensive code review ensuring quality and knowledge sharing:
 ### Project Management
 - [Planning Overview](../planning/README.md)
 - [Task Management](../tasks/README.md)
-- [Progress Tracking](../tracking/README.md)
+- [Progress Tracking](README.md)
 
 ### Development Guides
 - [Development Setup](../../guides/development/README.md)
-- [Contributing Guidelines](../../../CONTRIBUTING.md)
+- [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md)
 - [Code Style Guide](../../guides/development/style-guide.md)
 
 ### Technical Documentation
 - [Architecture Overview](../../architecture/README.md)
 - [API Documentation](../../api/README.md)
-- [Deployment Guide](../../guides/deployment/README.md)
+- [Deployment Guide](README.md)
 
 ---
 

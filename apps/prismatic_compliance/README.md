@@ -859,3 +859,68 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `ApplicationAdapter`
+- `ComplianceAssessment`
+- `ComplianceFinding`
+- `ControlEvaluationError`
+- `CrossModuleLink`
+- `DefaultAdapters`
+- `HealthAdapter`
+- `IRContextAdapter`
+- `IRContextError`
+- `Incident`
+- `IncidentAction`
+- `IncidentSeverity`
+- `IncidentState`
+- `InvalidTargetError`
+- `MonitoringInsight`
+- `MonitoringWorkflow`
+- `PrismaticCompliance`
+- `PrismaticCompliance.Application`
+- `PrismaticCompliance.Assessment`
+- `PrismaticCompliance.Behaviours.IRContext`
+- `PrismaticCompliance.Behaviours.IRContext.Default`
+- `PrismaticCompliance.Behaviours.IRContext.Mock`
+- `PrismaticCompliance.ComplianceContext`
+- `PrismaticCompliance.Controls.AssetInventory`
+- `PrismaticCompliance.Controls.ContinuousMonitoring`
+- `PrismaticCompliance.Controls.ControlBehaviour`
+- `PrismaticCompliance.Controls.IncidentReporting`
+- `PrismaticCompliance.Controls.LogManagement`
+- `PrismaticCompliance.Controls.NetworkSecurity`
+- `PrismaticCompliance.Engine.ControlEvaluator`
+- `PrismaticCompliance.Errors`
+- `PrismaticCompliance.Frameworks.NIS2`
+- `PrismaticCompliance.Frameworks.ZKB`
+- `PrismaticCompliance.Frameworks.ZKB264_2025`
+- `PrismaticCompliance.IRContext`
+- `PrismaticCompliance.IRContext.InMemoryImplementation`
+- `PrismaticCompliance.IRContext.RealImplementation`
+- `PrismaticCompliance.IncidentContext`
+- `PrismaticCompliance.Mapping.ControlMatcher`
+- `PrismaticCompliance.Mapping.EvidenceExtractor`
+- `PrismaticCompliance.MonitoringContext`
+- `PrismaticCompliance.MonitoringOrchestrator`
+- `PrismaticCompliance.Reporting.ReportGenerator`
+- `PrismaticCompliance.RiskContext`
+- `PrismaticCompliance.Schema.Control`
+- `PrismaticCompliance.Schema.Evidence`
+- `PrismaticCompliance.Schema.Finding`
+- `PrismaticCompliance.Schema.Framework`
+- `PrismaticCompliance.Schema.Requirement`
+- `PrismaticCompliance.SharedTypes`
+- `PrismaticCompliance.Telemetry`
+- `RegulatoryContext`
+- `RiskAssessment`
+- `RiskItem`
+- `StatusTransition`
+- `SystemResourcesAdapter`
+- `TimestampedEvent`
+- `UnknownFrameworkError`
+- `ValidationError`
+- `WorkflowAction`
+- `WorkflowTrigger`
+<!-- /RDME:MODULE-INDEX -->

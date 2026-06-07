@@ -42,5 +42,5 @@ mix stats --summary        # Agent count verification
 
 ## Cross-References
 - [Agent Registry](../../AGENT_REGISTRY.md) - Complete catalog
-- [AIAD Standard](../../../.aiad/README.md) - Agent specification format
+- [AIAD Standard](../../../../README.md) - Agent specification format
 - [Command Registry](../../COMMAND_REGISTRY.md) - Command patterns

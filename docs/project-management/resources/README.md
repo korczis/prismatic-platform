@@ -181,7 +181,7 @@ Checklists integrated into development workflows:
 
 ### Development Resources
 - [Development Guide](../../guides/development/README.md)
-- [Contributing Guidelines](../../../CONTRIBUTING.md)
+- [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md)
 - [Code Style Guide](../../guides/development/style-guide.md)
 
 ### Team Resources

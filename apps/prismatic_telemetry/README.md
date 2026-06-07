@@ -130,3 +130,37 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Prismatic.Memory.Snapshot`
+- `PrismaticTelemetry`
+- `PrismaticTelemetry.AlertChannel`
+- `PrismaticTelemetry.AlertManager`
+- `PrismaticTelemetry.AnomalyDetector`
+- `PrismaticTelemetry.Application`
+- `PrismaticTelemetry.AutoResponse`
+- `PrismaticTelemetry.CrashLoopDetector`
+- `PrismaticTelemetry.DashboardLive`
+- `PrismaticTelemetry.EnhancedAlerting`
+- `PrismaticTelemetry.EnterpriseMonitoring`
+- `PrismaticTelemetry.ErrorTracker`
+- `PrismaticTelemetry.EtsSizePoller`
+- `PrismaticTelemetry.EventAggregator`
+- `PrismaticTelemetry.LogDedupFilter`
+- `PrismaticTelemetry.Measurement`
+- `PrismaticTelemetry.Measurement.PeriodicReporter`
+- `PrismaticTelemetry.Memory`
+- `PrismaticTelemetry.Metrics`
+- `PrismaticTelemetry.MetricsSupervisor`
+- `PrismaticTelemetry.MonitoringDashboardLive`
+- `PrismaticTelemetry.ObservabilityDashboardLive`
+- `PrismaticTelemetry.ObservabilityOrchestrator`
+- `PrismaticTelemetry.PerformanceAnalyzer`
+- `PrismaticTelemetry.PerformancePredictor`
+- `PrismaticTelemetry.PlatformHealthAggregator`
+- `PrismaticTelemetry.PrometheusReporter`
+- `PrismaticTelemetry.QualityGatesMonitor`
+- `PrismaticTelemetry.SecurityMonitor`
+- `PrismaticTelemetry.StructuredLogger`
+<!-- /RDME:MODULE-INDEX -->

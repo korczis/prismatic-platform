@@ -21,8 +21,8 @@ Shared resources, templates, and common documentation elements used across the P
 
 - [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Documentation linking standards
 - [Maintenance Process](../_meta/maintenance-process.md) - How to update documentation
-- [Navigation Templates](../guides/documentation-navigation-templates.md) - Navigation system templates
-- [Documentation Standards](../guides/documentation-navigation-standards.md) - Complete system standards
+- [Navigation Templates](../guides/documentation/documentation-navigation-templates.md) - Navigation system templates
+- [Documentation Standards](../guides/documentation/documentation-navigation-standards.md) - Complete system standards
 <!-- NAV_END -->
 
 ## Overview
@@ -99,8 +99,8 @@ When adding to shared resources:
 
 ## Related Documentation
 
-- [Documentation Navigation Standards](../guides/documentation-navigation-standards.md) - Navigation system standards
-- [Navigation Templates](../guides/documentation-navigation-templates.md) - Template specifications
+- [Documentation Navigation Standards](../guides/documentation/documentation-navigation-standards.md) - Navigation system standards
+- [Navigation Templates](../guides/documentation/documentation-navigation-templates.md) - Template specifications
 - [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Linking and reference standards
 - [Maintenance Process](../_meta/maintenance-process.md) - Documentation maintenance procedures
 

@@ -555,11 +555,11 @@ mix profile.cprof --matching "CzechProviders"
 
 ### Internal Documentation
 
-- [Architecture Overview](./architecture/README.md)
-- [API Reference](./api/README.md)
-- [Development Guide](./development/README.md)
-- [Deployment Guide](./deployment/README.md)
-- [Performance Tuning](./performance/README.md)
+- [Architecture Overview](README.md)
+- [API Reference](README.md)
+- [Development Guide](README.md)
+- [Deployment Guide](README.md)
+- [Performance Tuning](README.md)
 
 ### Support
 

@@ -502,7 +502,7 @@ Part of AIAD (AI-Assisted Development) standard - vendor-neutral and open.
 
 ## Links
 
-- **AIAD Foundation**: [../.aiad/README.md](../.aiad/README.md)
+- **AIAD Foundation**: [../.aiad/README.md](../../README.md)
 - **AIAD Specification**: [../.aiad/SPEC.md](../.aiad/SPEC.md)
 - **Agent Registry**: [../.claude/AGENT_REGISTRY.md](../.claude/AGENT_REGISTRY.md)
 - **Network Specification**: [NETWORK-SPEC.md](NETWORK-SPEC.md)

@@ -480,9 +480,9 @@ stats = RegionRegistry.statistics()
 
 ## 🔗 Related Documentation
 
-- **[HAWKEYE Epistemic Engine](../../../docs/hawkeye/EPISTEMIC-ENGINE-OVERVIEW.md)** - How visitor identification works
+- **[HAWKEYE Epistemic Engine](EPISTEMIC-ENGINE-OVERVIEW.md)** - How visitor identification works
 - **[Region Provider Behaviour](region_provider.ex)** - Full API documentation
-- **[Adding Regions Guide](regions/README.md)** - Step-by-step region addition
+- **[Adding Regions Guide](README.md)** - Step-by-step region addition
 - **[E2E Test Example](../../hawkeye_test_e2e_example_test.exs)** - Complete test examples
 
 ---

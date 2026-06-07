@@ -68,7 +68,7 @@ a second piece of information beyond their password when logging in.
 
 - [ADR-0004](../adrs/adr-0004-two-factor-authentication.md) - Relevant architectural decisions on
   implementing two-factor authentication
-- [AGENTS.md](../AGENTS.md) - Updates regarding agent workflows for two-factor authentication handling
+- [AGENTS.md](../../AGENTS.md) - Updates regarding agent workflows for two-factor authentication handling
 
 ## Agent Impact
 

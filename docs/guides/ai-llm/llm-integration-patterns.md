@@ -928,7 +928,7 @@ end
 - [Prompt Engineering Templates](prompt-engineering-templates.md) - Detailed prompt templates and examples
 - [Best Practices for AI Development](best-practices.md) - Core principles and guidelines
 - [Automated Code Generation](automated-code-generation.md) - End-to-end automation workflows
-- [Performance Optimization](performance-optimization.md) - Optimizing AI workflows
+- [Performance Optimization](../performance/performance-optimization.md) - Optimizing AI workflows
 - [Troubleshooting LLM Integrations](troubleshooting.md) - Common issues and solutions
 
 ---

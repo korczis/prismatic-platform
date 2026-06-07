@@ -341,3 +341,68 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Cer.Audit`
+- `Mix.Tasks.Cer.Benchmark`
+- `Mix.Tasks.Cer.Demo`
+- `Mix.Tasks.Cer.Demo.Playbook`
+- `Mix.Tasks.Cer.List`
+- `Mix.Tasks.Cer.Open`
+- `Mix.Tasks.Cer.Report`
+- `Mix.Tasks.Cer.Screen`
+- `Mix.Tasks.Cer.Show`
+- `Mix.Tasks.Cer.Upload`
+- `Mix.Tasks.Cer.UploadReports`
+- `Mix.Tasks.Cer.Vet`
+- `PrismaticCer`
+- `PrismaticCer.Application`
+- `PrismaticCer.Benchmark.TelemetryReporter`
+- `PrismaticCer.BeneficialOwnership`
+- `PrismaticCer.Cache`
+- `PrismaticCer.ComplianceConfig`
+- `PrismaticCer.Demo`
+- `PrismaticCer.Demo.Playbook`
+- `PrismaticCer.DemoData`
+- `PrismaticCer.Intelligence.EpistemicEngine`
+- `PrismaticCer.Intelligence.EvidenceNode`
+- `PrismaticCer.LegalForms`
+- `PrismaticCer.MinimalVetting`
+- `PrismaticCer.Monitoring`
+- `PrismaticCer.Monitoring.AlertAggregator`
+- `PrismaticCer.Monitoring.Health`
+- `PrismaticCer.Monitoring.Jobs.RegistryCheckJob`
+- `PrismaticCer.Monitoring.Jobs.RiskAssessmentJob`
+- `PrismaticCer.Monitoring.RegistryPoller`
+- `PrismaticCer.Monitoring.Supervisor`
+- `PrismaticCer.Monitoring.WebhookDelivery`
+- `PrismaticCer.Monitoring.Worker`
+- `PrismaticCer.NomineeRisk`
+- `PrismaticCer.OSINT.DigitalProfile`
+- `PrismaticCer.OSINT.LegalEconomicRisk`
+- `PrismaticCer.OSINT.SupplierRisk`
+- `PrismaticCer.OSINT.TechnicalSecurity`
+- `PrismaticCer.Repo`
+- `PrismaticCer.Report`
+- `PrismaticCer.ReportBuilder`
+- `PrismaticCer.ReportBuilderMVP`
+- `PrismaticCer.ReportUploader`
+- `PrismaticCer.Reporting`
+- `PrismaticCer.Reports`
+- `PrismaticCer.Risk`
+- `PrismaticCer.Risk.Calculator`
+- `PrismaticCer.SalesPitch`
+- `PrismaticCer.Sanctions`
+- `PrismaticCer.SanctionsV2`
+- `PrismaticCer.Schema.ScreeningResult`
+- `PrismaticCer.Schema.VettingResult`
+- `PrismaticCer.Screening`
+- `PrismaticCer.Storage.GraphIntelligence`
+- `PrismaticCer.Storage.SearchIntelligence`
+- `PrismaticCer.TaxAuthority`
+- `PrismaticCer.Telemetry`
+- `PrismaticCer.UboIntelligence`
+- `PrismaticCer.Vetting`
+- `State`
+<!-- /RDME:MODULE-INDEX -->

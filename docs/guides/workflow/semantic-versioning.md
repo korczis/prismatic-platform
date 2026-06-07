@@ -11,7 +11,7 @@ Complete guide to semantic versioning practices and release management for the P
 
 - **📚 [Parent Directory](README.md)** - Return to guides index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 

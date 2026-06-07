@@ -78,3 +78,19 @@ Aplikace vyžaduje dodržení těchto pilířů:
 - **TACH** — Total assurance comprehensive hardened
 
 Povinné ověření: `mix check.doctrines`
+
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticEmbodiment`
+- `PrismaticEmbodiment.Application`
+- `PrismaticEmbodiment.AvatarEpisodicEvent`
+- `PrismaticEmbodiment.AvatarIdentity`
+- `PrismaticEmbodiment.IdentityInvariantEngine`
+- `PrismaticEmbodiment.IdentityInvariantEngine.PersonaDriftDetector`
+- `PrismaticEmbodiment.IdentityInvariantEngine.PersonaRollbackManager`
+- `PrismaticEmbodiment.IdentityInvariantEngine.StabilityMonitor`
+- `PrismaticEmbodiment.PersonaCache`
+- `PrismaticEmbodiment.PersonaSignature`
+- `State`
+<!-- /RDME:MODULE-INDEX -->

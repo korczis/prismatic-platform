@@ -18,21 +18,21 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 
 | ID                                                                             | Title                                                                             | Status   | Priority | Category               | Impact Level |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | -------- | -------- | ---------------------- | ------------ |
-| [ADR-0000](adr-0000.md)                                                        | ADR Template                                                                      | Template | -        | Template               | -            |
-| [ADR-0001](adr-0001-core-system-instructions.md)                               | **Core System Instructions**                                                      | Accepted | Critical | Foundational           | High         |
-| [ADR-0002](adr-0002-project-instructions-and-workflow.md)                      | **Project Instructions & Workflow**                                               | Accepted | Critical | Foundational           | High         |
-| [ADR-0003](adr-0003-traits-vs-modalities.md)                                   | **Traits vs Modalities Design**                                                   | Accepted | High     | Cognitive Architecture | High         |
-| [ADR-0004](adr-0004-replay-and-scoring-engine.md)                              | **Replay & Scoring Engine**                                                       | Accepted | High     | System Architecture    | High         |
-| [ADR-0005](adr-0005-llm-client-architecture.md)                                | **LLM Client Architecture**                                                       | Accepted | High     | System Architecture    | High         |
-| [ADR-0006](adr-0006-documentation-synchronization-and-justfile-integration.md) | **Documentation Synchronization and Justfile Integration**                        | Accepted | High     | Development Workflow   | High         |
-| [ADR-0007](adr-0007-strict-compilation-and-ci-consistency.md)                  | **Strict Compilation and CI Consistency**                                         | Accepted | Critical | Quality Assurance      | High         |
-| [ADR-0008](adr-0008-garden-read-only-legacy-integration.md)                    | **Garden Read-Only Legacy Integration**                                           | Accepted | Medium   | Integration            | Medium       |
-| [ADR-0009](adr-0009-mix-task-architecture-dot-notation.md)                     | **Mix Task Architecture - Dot Notation and One Module Per File**                  | Accepted | High     | Development Workflow   | High         |
-| [ADR-0010](adr-0010-blackboard-system-architecture.md)                         | **Blackboard System Architecture**                                                | Accepted | Critical | Communication Backbone | High         |
-| [ADR-0011](adr-0011-ideas-system-architecture.md)                              | **Ideas System Architecture - Innovation Management for Multi-Agent Development** | Accepted | High     | Innovation Management  | High         |
-| [ADR-0012](adr-0012-models-directory.md)                                       | **Models Directory Architecture**                                                 | Accepted | High     | AI/ML Infrastructure   | High         |
-| [ADR-0013](adr-0013-enhanced-zed-agent-profiles.md)                            | **Enhanced Zed Agent Profiles for Prismatic Sig Project Development**             | Accepted | High     | AI Agent Integration   | High         |
-| [ADR-0014](adr-0014-feature-system-architecture.md)                            | **Feature System Architecture**                                                   | Accepted | Medium   | Reality Documentation  | Medium       |
+| [ADR-0000](adrs/adr-0000.md)                                                        | ADR Template                                                                      | Template | -        | Template               | -            |
+| [ADR-0001](adrs/adr-0001-core-system-instructions.md)                               | **Core System Instructions**                                                      | Accepted | Critical | Foundational           | High         |
+| [ADR-0002](adrs/adr-0002-project-instructions-and-workflow.md)                      | **Project Instructions & Workflow**                                               | Accepted | Critical | Foundational           | High         |
+| [ADR-0003](adrs/adr-0003-traits-vs-modalities.md)                                   | **Traits vs Modalities Design**                                                   | Accepted | High     | Cognitive Architecture | High         |
+| [ADR-0004](adrs/adr-0004-replay-and-scoring-engine.md)                              | **Replay & Scoring Engine**                                                       | Accepted | High     | System Architecture    | High         |
+| [ADR-0005](adrs/adr-0005-llm-client-architecture.md)                                | **LLM Client Architecture**                                                       | Accepted | High     | System Architecture    | High         |
+| [ADR-0006](adrs/adr-0006-documentation-synchronization-and-justfile-integration.md) | **Documentation Synchronization and Justfile Integration**                        | Accepted | High     | Development Workflow   | High         |
+| [ADR-0007](adrs/adr-0007-strict-compilation-and-ci-consistency.md)                  | **Strict Compilation and CI Consistency**                                         | Accepted | Critical | Quality Assurance      | High         |
+| [ADR-0008](adrs/adr-0008-garden-read-only-legacy-integration.md)                    | **Garden Read-Only Legacy Integration**                                           | Accepted | Medium   | Integration            | Medium       |
+| [ADR-0009](adrs/adr-0009-mix-task-architecture-dot-notation.md)                     | **Mix Task Architecture - Dot Notation and One Module Per File**                  | Accepted | High     | Development Workflow   | High         |
+| [ADR-0010](adrs/adr-0010-blackboard-system-architecture.md)                         | **Blackboard System Architecture**                                                | Accepted | Critical | Communication Backbone | High         |
+| [ADR-0011](adrs/adr-0011-ideas-system-architecture.md)                              | **Ideas System Architecture - Innovation Management for Multi-Agent Development** | Accepted | High     | Innovation Management  | High         |
+| [ADR-0012](adrs/adr-0012-models-directory.md)                                       | **Models Directory Architecture**                                                 | Accepted | High     | AI/ML Infrastructure   | High         |
+| [ADR-0013](adrs/adr-0013-enhanced-zed-agent-profiles.md)                            | **Enhanced Zed Agent Profiles for Prismatic Sig Project Development**             | Accepted | High     | AI Agent Integration   | High         |
+| [ADR-0014](adrs/adr-0014-feature-system-architecture.md)                            | **Feature System Architecture**                                                   | Accepted | Medium   | Reality Documentation  | Medium       |
 | [ADR-0015](adr-0015-reality-driven-development-flow.md)                        | **Reality-Driven Development Flow**                                               | Proposed | High     | Development Philosophy | High         |
 
 ## Strategic Architecture Domains
@@ -463,12 +463,12 @@ mix adrs.analysis ADR-NNNN --cost-benefit
 
 ## Related Documentation
 
-- [ADR Template](adr-0000.md) - Standard template for new architectural decisions
+- [ADR Template](adrs/adr-0000.md) - Standard template for new architectural decisions
 - [Ideas System](../ideas/) - Innovation management and structured ideation
 - [Requirements System](../requirements/) - External constraint and mandate management
 - [Features System](../features/) - Reality-based capability documentation
 - [Project Plan](../../PLAN.md) - Current development priorities and coordination
-- [Agent Guidelines](../../AGENTS.md) - Agent development standards and ADR compliance
+- [Agent Guidelines](../AGENTS.md) - Agent development standards and ADR compliance
 
 ---
 

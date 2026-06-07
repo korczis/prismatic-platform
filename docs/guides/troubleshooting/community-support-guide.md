@@ -18,7 +18,7 @@
 
 ### Related Documentation
 
-- [Contributing Guidelines](../../CONTRIBUTING.md) - How to contribute to the project
+- [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md) - How to contribute to the project
 - [Code of Conduct](../../CODE_OF_CONDUCT.md) - Community standards
 - [Security Policy](../../SECURITY.md) - Reporting security issues
 <!-- NAV_END -->
@@ -347,7 +347,7 @@ is:issue label:bug "Phoenix.Router" is:open
 - **Feature development**: Implement requested features
 - **Performance improvements**: Optimize slow areas
 - **Test coverage**: Add tests for untested code
-- **See**: [Contributing Guidelines](../../CONTRIBUTING.md)
+- **See**: [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md)
 
 #### Documentation Contributions
 - **Fix errors**: Correct mistakes you find
@@ -383,7 +383,7 @@ is:issue label:bug "Phoenix.Router" is:open
 ### 📝 Contribution Guidelines
 
 **Before Contributing Code**:
-1. Read [Contributing Guidelines](../../CONTRIBUTING.md)
+1. Read [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md)
 2. Check existing issues for related work
 3. Discuss major changes in GitHub Discussions
 4. Fork repository and create feature branch
@@ -603,8 +603,8 @@ How is this affecting your work or project?
 **Core Documentation**:
 - [Getting Started Guide](../getting-started/README.md)
 - [Development Guidelines](../development/README.md)
-- [API Reference](../api/README.md)
-- [Deployment Guide](../deployment/README.md)
+- [API Reference](README.md)
+- [Deployment Guide](README.md)
 
 **Troubleshooting Resources**:
 - [FAQ](faq.md) - Frequently asked questions
@@ -734,7 +734,7 @@ The Prismatic community is here to help you succeed with the AI Agent Framework.
 3. Subscribe to the [Blog](https://blog.prismatic.example.com)
 
 **To contribute back**:
-1. Read the [Contributing Guidelines](../../CONTRIBUTING.md)
+1. Read the [Contributing Guidelines](../../../apps/sparkline/docs/reports/CONTRIBUTING.md)
 2. Start with documentation or small bug fixes
 3. Help answer questions in community channels
 4. Share your experiences and learnings

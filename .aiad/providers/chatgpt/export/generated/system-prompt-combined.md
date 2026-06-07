@@ -423,7 +423,7 @@ Use these to understand what assistance is needed:
 ## 📑 Quick Navigation
 
 ### 🎯 Essential Documentation
-- **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
+- **[AIAD Standard](../../../../../README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
 - **[AIAD Specification](.aiad/SPEC.md)** - Complete technical specification
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 251 agents
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 94 slash commands
@@ -434,7 +434,7 @@ Use these to understand what assistance is needed:
 ### 📚 Core Documentation
 - **[Workflows](.claude/workflows/)** - Standard workflows and SOPs
 - **[Protocols](.claude/protocols/)** - Mandatory protocols and policies
-- **[App-Specific Guides](apps/*/CLAUDE.md)** - Per-app development guides
+- **[App-Specific Guides](../../../../../CLAUDE.md)** - Per-app development guides
 - **[Architecture Docs](docs/architecture/)** - System design documentation
 - **[Operations Guide](docs/operations/)** - Deployment and operations
 

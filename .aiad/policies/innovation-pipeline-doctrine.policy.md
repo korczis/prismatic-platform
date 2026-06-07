@@ -1198,11 +1198,11 @@ mix innovation.genetic-update
 ## Related Documentation
 
 - [SEADF Framework](.aiad/commands/seadf.md)
-- [Evolution Module](.claude/modules/domains/evolution/evolution.md)
-- [Meta-Evolution Framework](.aiad/meta-evolution/README.md)
-- [Quality Doctrine](.aiad/policies/quality.md)
+- [Evolution Module](../../sites/promo/content/glossary/evolution.md)
+- [Meta-Evolution Framework](../../README.md)
+- [Quality Doctrine](../../sites/promo/content/agents/quality.md)
 - [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md)
-- [Development Standards](.claude/modules/domains/development/development.md)
+- [Development Standards](../../docs/guides/development.md)
 
 ---
 

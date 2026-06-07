@@ -68,7 +68,7 @@ process, providing a user-friendly mechanism for account recovery.
 
 - [ADR-0003](../adrs/adr-0003-password-reset.md) - Related architectural decision regarding password
   management
-- [AGENTS.md](../AGENTS.md) - Updates regarding agent workflows for password reset handling
+- [AGENTS.md](../../AGENTS.md) - Updates regarding agent workflows for password reset handling
 
 ## Agent Impact
 

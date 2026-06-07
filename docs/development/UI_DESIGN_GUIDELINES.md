@@ -245,7 +245,7 @@ This document must be referenced in all CLAUDE.md files:
 ```markdown
 ## UI Development Guidelines
 
-⚠️ **MANDATORY**: Before making ANY UI changes, consult the [UI Design Guidelines](../UI_DESIGN_GUIDELINES.md).
+⚠️ **MANDATORY**: Before making ANY UI changes, consult the [UI Design Guidelines](UI_DESIGN_GUIDELINES.md).
 
 All UI modifications must:
 1. Analyze current state with Flowbite LLM

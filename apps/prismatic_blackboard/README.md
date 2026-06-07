@@ -210,3 +210,28 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `CircuitBreaker`
+- `PrismaticBlackboard`
+- `PrismaticBlackboard.Application`
+- `PrismaticBlackboard.Coordination`
+- `PrismaticBlackboard.Distributed`
+- `PrismaticBlackboard.HealthCheck`
+- `PrismaticBlackboard.HealthCheck.Server`
+- `PrismaticBlackboard.Memory`
+- `PrismaticBlackboard.Persistence`
+- `PrismaticBlackboard.ProductionErrorHandling`
+- `PrismaticBlackboard.Query`
+- `PrismaticBlackboard.Query.Builder`
+- `PrismaticBlackboard.Query.Executor`
+- `PrismaticBlackboard.Query.Language`
+- `PrismaticBlackboard.Query.Optimizer`
+- `PrismaticBlackboard.Query.Supervisor`
+- `PrismaticBlackboard.Storage`
+- `PrismaticBlackboard.Storage.Supervisor`
+- `PrismaticBlackboard.Telemetry`
+- `PrismaticBlackboard.Telemetry.Supervisor`
+- `State`
+<!-- /RDME:MODULE-INDEX -->

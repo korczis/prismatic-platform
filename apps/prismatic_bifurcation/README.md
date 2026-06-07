@@ -525,3 +525,77 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Complex`
+- `Mix.Tasks.Bench.Bifurcation`
+- `PrismaticBifurcation`
+- `PrismaticBifurcation.Alerting`
+- `PrismaticBifurcation.Application`
+- `PrismaticBifurcation.Attractor`
+- `PrismaticBifurcation.BlackboardAdapter`
+- `PrismaticBifurcation.Core.Behaviours.Detector`
+- `PrismaticBifurcation.DIL`
+- `PrismaticBifurcation.DIL.BidirectionalValidator`
+- `PrismaticBifurcation.DIL.MycelialPropagation`
+- `PrismaticBifurcation.DIL.NablaEpistemic`
+- `PrismaticBifurcation.DIL.OrchestrateIntegration`
+- `PrismaticBifurcation.DataPipeline`
+- `PrismaticBifurcation.Decision`
+- `PrismaticBifurcation.Decision.HaltDecision`
+- `PrismaticBifurcation.DecisionEnvelope`
+- `PrismaticBifurcation.DecisionEnvelope.Audit`
+- `PrismaticBifurcation.DecisionEnvelope.Invariants`
+- `PrismaticBifurcation.DecisionEnvelope.ValidationError`
+- `PrismaticBifurcation.DecisionEnvelope.Validator`
+- `PrismaticBifurcation.Detection`
+- `PrismaticBifurcation.Detectors.Codimension2`
+- `PrismaticBifurcation.Detectors.Crisis`
+- `PrismaticBifurcation.Detectors.Hopf`
+- `PrismaticBifurcation.Detectors.NeimarkSacker`
+- `PrismaticBifurcation.Detectors.PeriodDoubling`
+- `PrismaticBifurcation.Detectors.Pitchfork`
+- `PrismaticBifurcation.Detectors.SaddleNode`
+- `PrismaticBifurcation.Detectors.Transcritical`
+- `PrismaticBifurcation.Engine`
+- `PrismaticBifurcation.Engine.Supervisor`
+- `PrismaticBifurcation.Ensemble`
+- `PrismaticBifurcation.Epistemic`
+- `PrismaticBifurcation.Epistemic.VetoAuthority`
+- `PrismaticBifurcation.Infrastructure.PerformanceMonitor`
+- `PrismaticBifurcation.Infrastructure.RealtimeValidator`
+- `PrismaticBifurcation.Lean4.VerificationBridge`
+- `PrismaticBifurcation.Mathematical.FormalVerification`
+- `PrismaticBifurcation.Mathematical.NxIntegration`
+- `PrismaticBifurcation.Mycelial.AdaptiveDetectorSelector`
+- `PrismaticBifurcation.Mycelial.CrossDetectorLearning`
+- `PrismaticBifurcation.Mycelial.DistributedConsensus`
+- `PrismaticBifurcation.Nabla.AxiomEnforcement`
+- `PrismaticBifurcation.Numerical.CorrelationDimension`
+- `PrismaticBifurcation.Numerical.DFA`
+- `PrismaticBifurcation.Numerical.Entropy`
+- `PrismaticBifurcation.Numerical.FFT`
+- `PrismaticBifurcation.Numerical.Hilbert`
+- `PrismaticBifurcation.Numerical.Hurst`
+- `PrismaticBifurcation.Numerical.Lyapunov`
+- `PrismaticBifurcation.Numerical.Matrix`
+- `PrismaticBifurcation.Numerical.Poincare`
+- `PrismaticBifurcation.Numerical.RQA`
+- `PrismaticBifurcation.Numerical.SVD`
+- `PrismaticBifurcation.Numerical.Statistics`
+- `PrismaticBifurcation.Numerical.TakensEmbedding`
+- `PrismaticBifurcation.Prolog.BifurcationRules`
+- `PrismaticBifurcation.State`
+- `PrismaticBifurcation.Supreme`
+- `PrismaticBifurcation.Supreme.AIADIntegration`
+- `PrismaticBifurcation.Supreme.MCPServices`
+- `PrismaticBifurcation.Supreme.NABLAPipelineIntegration`
+- `PrismaticBifurcation.Supreme.QualityGateIntegration`
+- `PrismaticBifurcation.Supreme.StackModeIntegration`
+- `PrismaticBifurcation.Supreme.UnifiedEngine`
+- `PrismaticBifurcation.Types`
+- `PrismaticBifurcation.Wavelet.BifurcationBridge`
+- `PrismaticBifurcation.Wavelet.DWT`
+- `PrismaticBifurcation.Wavelet.WeakSignals`
+<!-- /RDME:MODULE-INDEX -->

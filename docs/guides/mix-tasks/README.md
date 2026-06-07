@@ -18,15 +18,15 @@ This directory contains comprehensive documentation for all Prismatic Mix tasks,
 - **[Dependency Analysis](./dependency-analysis.md)** - Deep dependency graph analysis
 - **[Conflict Resolution](./conflict-resolution.md)** - Automated conflict resolution
 - **[Migration Planning](./migration-planning.md)** - 6-app umbrella migration
-- **[Validation Framework](./validation.md)** - Comprehensive validation suite
+- **[Validation Framework](../../../sites/promo/content/glossary/validation.md)** - Comprehensive validation suite
 - **[Status and Reporting](./status-reporting.md)** - Progress monitoring and reports
 
 ### Other Task Categories
 
 - **[Code Analysis](./code-analysis.md)** - Code quality and analysis tasks
-- **[Documentation](./documentation.md)** - Documentation generation tasks
-- **[Testing](./testing.md)** - Test automation and quality tasks
-- **[Deployment](./deployment.md)** - Deployment and release tasks
+- **[Documentation](../../../sites/promo/content/glossary/documentation.md)** - Documentation generation tasks
+- **[Testing](../../../sites/promo/content/glossary/testing.md)** - Test automation and quality tasks
+- **[Deployment](../deployment.md)** - Deployment and release tasks
 
 ## Getting Started
 

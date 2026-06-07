@@ -215,3 +215,32 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticStorage.Core.DeterministicIds`
+- `PrismaticStorageCore`
+- `PrismaticStorageCore.Adapter`
+- `PrismaticStorageCore.Adapters.OsintReports`
+- `PrismaticStorageCore.Application`
+- `PrismaticStorageCore.Canonical`
+- `PrismaticStorageCore.Canonical.BusinessProfile`
+- `PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence`
+- `PrismaticStorageCore.Canonical.DomainIntelligence`
+- `PrismaticStorageCore.Canonical.EmailIntelligence`
+- `PrismaticStorageCore.Canonical.OsintReport`
+- `PrismaticStorageCore.CanonicalMigration`
+- `PrismaticStorageCore.ContractTest`
+- `PrismaticStorageCore.Contracts.ArtifactContract`
+- `PrismaticStorageCore.Contracts.AssertionContract`
+- `PrismaticStorageCore.Health`
+- `PrismaticStorageCore.Traits`
+- `PrismaticStorageCore.Traits.CanonicalStorable`
+- `PrismaticStorageCore.Traits.Exportable`
+- `PrismaticStorageCore.Traits.Identifiable`
+- `PrismaticStorageCore.Traits.Observable`
+- `PrismaticStorageCore.Traits.Queryable`
+- `PrismaticStorageCore.Traits.Storable`
+- `PrismaticStorageCore.Traits.Streamable`
+- `PrismaticStorageCore.Traits.Transactional`
+<!-- /RDME:MODULE-INDEX -->

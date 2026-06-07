@@ -301,7 +301,7 @@ Upon completion of Phase 1:
 
 ## Resources
 
-- [Enterprise Consolidation Strategy](../../ENTERPRISE_CONSOLIDATION_STRATEGY.md)
+- [Enterprise Consolidation Strategy](ENTERPRISE_CONSOLIDATION_STRATEGY.md)
 - [Architecture Analysis](../architecture/README.md)
 - [Phase 2 Implementation Guide](phase-2-core-infrastructure.md)
 

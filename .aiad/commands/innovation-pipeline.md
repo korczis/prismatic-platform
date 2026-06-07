@@ -1115,8 +1115,8 @@ mix innovation.dashboard --live
 
 - [Innovation Pipeline Doctrine](.aiad/policies/innovation-pipeline-doctrine.policy.md)
 - [SEADF Framework](.aiad/commands/seadf.md)
-- [Evolution Module](.claude/modules/domains/evolution/evolution.md)
-- [Quality Doctrine](.aiad/policies/quality.md)
+- [Evolution Module](../../sites/promo/content/glossary/evolution.md)
+- [Quality Doctrine](../../sites/promo/content/agents/quality.md)
 
 ---
 

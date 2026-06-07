@@ -352,3 +352,33 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Action`
+- `ExecutionResult`
+- `Mix.Tasks.Prismatic.E2e.Browser`
+- `PrismaticBrowser`
+- `PrismaticBrowser.Adapter`
+- `PrismaticBrowser.Adapters.Playwright`
+- `PrismaticBrowser.Adapters.Test`
+- `PrismaticBrowser.Application`
+- `PrismaticBrowser.ArtifactStore`
+- `PrismaticBrowser.BrowserPool`
+- `PrismaticBrowser.E2E.Report`
+- `PrismaticBrowser.E2E.Runner`
+- `PrismaticBrowser.E2E.Scenario`
+- `PrismaticBrowser.E2E.Scenarios.CfoDemoWedge`
+- `PrismaticBrowser.E2E.Scenarios.CorporateDdLanding`
+- `PrismaticBrowser.E2E.Scenarios.HealthCheck`
+- `PrismaticBrowser.Evidence`
+- `PrismaticBrowser.Sources.CUZK`
+- `PrismaticBrowser.Sources.InfoSoudCz`
+- `PrismaticBrowser.Sources.JusticeCz`
+- `PrismaticBrowser.Sources.RZP`
+- `PrismaticBrowser.Telemetry`
+- `PrismaticBrowser.Types`
+- `Snapshot`
+- `Step`
+- `Target`
+<!-- /RDME:MODULE-INDEX -->

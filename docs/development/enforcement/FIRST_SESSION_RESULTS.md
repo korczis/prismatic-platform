@@ -235,4 +235,4 @@ echo "Focus: apps/prismatic/ directory"
 **CONFIDENTIAL AND PROPRIETARY**
 *Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-[GHL License](../docs/ghl/README.md)
+[GHL License](../README.md)

@@ -4,7 +4,7 @@
 
 ## New Location
 
-This content is now part of the **[Documentation Automation Guide](documentation/documentation-automation.md)**.
+This content is now part of the **[Documentation Automation Guide](documentation-automation.md)**.
 
 ### What Was Moved
 
@@ -19,8 +19,8 @@ The content from this file has been integrated into the comprehensive documentat
 
 ## Quick Links
 
-- **🤖 [Documentation Automation Guide](documentation/documentation-automation.md)** - Mix tasks and CI/CD integration
-- **📋 [Documentation System Guide](documentation/documentation-system.md)** - Complete standards and templates
+- **🤖 [Documentation Automation Guide](documentation-automation.md)** - Mix tasks and CI/CD integration
+- **📋 [Documentation System Guide](documentation-system.md)** - Complete standards and templates
 - **📚 [Documentation Section](documentation/)** - All documentation guides
 
 ## Why This Change?

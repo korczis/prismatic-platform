@@ -835,7 +835,7 @@ class SecureStackPersistence:
 ## 📚 Additional Resources
 
 ### AIAD Specifications
-- **[AIAD Standard](.aiad/README.md)** - Core AIAD specification with stack mode
+- **[AIAD Standard](../../README.md)** - Core AIAD specification with stack mode
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - Stack mode requirements for agents
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - Stack commands documentation
 
@@ -844,7 +844,7 @@ class SecureStackPersistence:
 - **[Test Suite](.aiad/tests/stack-mode-enforcement-test.md)** - Comprehensive test validation
 
 ### Technical Documentation
-- **[CLAUDE.md](../CLAUDE.md)** - Platform-level stack mode mandate
+- **[CLAUDE.md](../../CLAUDE.md)** - Platform-level stack mode mandate
 - **[Architecture Docs](../docs/architecture/)** - Technical architecture specifications
 
 ---

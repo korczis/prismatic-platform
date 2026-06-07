@@ -34,15 +34,15 @@ integration_points = ["nabla_infinity", "trinity_gate", "aiad_standard", "3nl_fr
 
 ## Abstract
 
-This section presents a comprehensive academic framework for investigating [engineering systems design](@/glossary/engineering-systems-design.md) within the Prismatic ecosystem, focusing on research methodologies that combine theoretical [systems engineering](@/glossary/systems-engineering.md) principles with [AI-enhanced development](@/glossary/ai-enhanced-development.md) practices. Our research framework is designed to study complex [system architectures](@/glossary/system-architecture.md), [formal verification](@/glossary/formal-verification.md) methodologies, and [design optimization](@/glossary/design-optimization.md) processes through a lens of academic rigor and practical applicability.
+This section presents a comprehensive academic framework for investigating [engineering systems design](@/glossary/engineering-systems-design.md) within the Prismatic ecosystem, focusing on research methodologies that combine theoretical [systems engineering](@/glossary/systems-engineering.md) principles with [AI-enhanced development](@/glossary/ai-enhanced-development.md) practices. Our research framework is designed to study complex [system architectures](../../api/system-architecture.md), [formal verification](../../../sites/promo/content/lab/formal-verification.md) methodologies, and [design optimization](@/glossary/design-optimization.md) processes through a lens of academic rigor and practical applicability.
 
-The framework integrates [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic principles with [3NL (Three-Layer Neural Logic)](@/glossary/3nl.md) reasoning systems, providing a theoretical foundation for studying [concurrent systems](@/glossary/concurrent-systems.md), [fault tolerance](@/glossary/fault-tolerance.md), and [safety-critical design](@/glossary/safety-critical-design.md) patterns. This research approach emphasizes the investigation of [model-based systems engineering](@/glossary/model-based-systems-engineering.md) (MBSE) methodologies enhanced by artificial intelligence capabilities.
+The framework integrates [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic principles with [3NL (Three-Layer Neural Logic)](@/glossary/3nl.md) reasoning systems, providing a theoretical foundation for studying [concurrent systems](@/glossary/concurrent-systems.md), [fault tolerance](../../../sites/promo/content/glossary/fault-tolerance.md), and [safety-critical design](@/glossary/safety-critical-design.md) patterns. This research approach emphasizes the investigation of [model-based systems engineering](@/glossary/model-based-systems-engineering.md) (MBSE) methodologies enhanced by artificial intelligence capabilities.
 
 ## Introduction
 
 Engineering systems design represents the intersection of theoretical computer science, systems engineering principles, and practical software architecture. This academic framework is designed to investigate how modern AI-enhanced development environments can support and augment traditional [engineering design processes](@/glossary/engineering-design-process.md) through formal methods, automated verification, and intelligent system analysis.
 
-Our research methodology builds upon established systems engineering foundations while exploring novel approaches to [complexity management](@/glossary/complexity-management.md), [design space exploration](@/glossary/design-space-exploration.md), and [verification and validation](@/glossary/verification-and-validation.md) (V&V) processes. The framework is specifically designed to study the challenges and opportunities presented by [cyber-physical systems](@/glossary/cyber-physical-systems.md), [distributed architectures](@/glossary/distributed-architecture.md), and [multi-agent systems](@/glossary/multi-agent-systems.md) in contemporary engineering contexts.
+Our research methodology builds upon established systems engineering foundations while exploring novel approaches to [complexity management](@/glossary/complexity-management.md), [design space exploration](@/glossary/design-space-exploration.md), and [verification and validation](@/glossary/verification-and-validation.md) (V&V) processes. The framework is specifically designed to study the challenges and opportunities presented by [cyber-physical systems](@/glossary/cyber-physical-systems.md), [distributed architectures](@/glossary/distributed-architecture.md), and [multi-agent systems](../../../sites/promo/content/glossary/multi-agent-systems.md) in contemporary engineering contexts.
 
 ### Theoretical Foundations
 
@@ -65,7 +65,7 @@ Our framework is designed to investigate engineering systems design through four
 **1. Systems Architecture Research**
 - Investigation of [architectural patterns](@/glossary/architectural-patterns.md) in complex engineering systems
 - Study of [modularity principles](@/glossary/modularity-principles.md) and [interface design](@/glossary/interface-design.md) methodologies
-- Research into [scalability patterns](@/glossary/scalability-patterns.md) and [performance optimization](@/glossary/performance-optimization.md) strategies
+- Research into [scalability patterns](@/glossary/scalability-patterns.md) and [performance optimization](../../guides/performance/performance-optimization.md) strategies
 - Analysis of [fault-tolerant architectures](@/glossary/fault-tolerant-architectures.md) and [reliability engineering](@/glossary/reliability-engineering.md) principles
 
 **2. Requirements Engineering Investigation**
@@ -82,7 +82,7 @@ Our framework is designed to investigate engineering systems design through four
 
 **4. Verification and Validation Research**
 - Framework for studying [formal verification techniques](@/glossary/formal-verification-techniques.md) in engineering systems
-- Investigation of [model checking](@/glossary/model-checking.md) and [theorem proving](@/glossary/theorem-proving.md) methodologies
+- Investigation of [model checking](@/glossary/model-checking.md) and [theorem proving](../../../sites/promo/content/glossary/theorem-proving.md) methodologies
 - Research into [testing strategies](@/glossary/testing-strategies.md) for [safety-critical systems](@/glossary/safety-critical-systems.md)
 - Study of [continuous verification](@/glossary/continuous-verification.md) in [DevOps](@/glossary/devops.md) environments
 
@@ -104,7 +104,7 @@ Framework for investigating [human-system interaction](@/glossary/human-system-i
 
 ### NABLA Infinity Integration
 
-The engineering systems design framework leverages [NABLA Infinity](@/glossary/nabla-infinity.md) principles to maintain [epistemic integrity](@/glossary/epistemic-integrity.md) throughout the design process. This integration is designed to study how [uncertainty quantification](@/glossary/uncertainty-quantification.md) and [evidence-based reasoning](@/glossary/evidence-based-reasoning.md) can be systematically incorporated into engineering design methodologies.
+The engineering systems design framework leverages [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) principles to maintain [epistemic integrity](../../../sites/promo/content/philosophy/epistemic-integrity.md) throughout the design process. This integration is designed to study how [uncertainty quantification](@/glossary/uncertainty-quantification.md) and [evidence-based reasoning](@/glossary/evidence-based-reasoning.md) can be systematically incorporated into engineering design methodologies.
 
 **Signal Plurality in Design**: Research framework for investigating how multiple [design alternatives](@/glossary/design-alternatives.md) can be maintained and evaluated simultaneously, preventing premature convergence on suboptimal solutions.
 
@@ -114,7 +114,7 @@ The engineering systems design framework leverages [NABLA Infinity](@/glossary/n
 
 ### Trinity Gate Compliance
 
-All research outputs within this framework are designed to pass the [Trinity Gate](@/glossary/trinity-gate.md) verification process:
+All research outputs within this framework are designed to pass the [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) verification process:
 
 **Structural Consistency**: Engineering design artifacts must form valid [dependency graphs](@/glossary/dependency-graphs.md) without circular dependencies or inconsistent relationships.
 
@@ -124,7 +124,7 @@ All research outputs within this framework are designed to pass the [Trinity Gat
 
 ### AIAD Standard Integration
 
-The framework integrates with the [AIAD (AI-Augmented Development)](@/glossary/aiad.md) standard through specialized agents designed for engineering systems design research:
+The framework integrates with the [AIAD (AI-Augmented Development)](../../../sites/promo/content/glossary/aiad.md) standard through specialized agents designed for engineering systems design research:
 
 **Design Analysis Agents**: AI agents designed to study [pattern recognition](@/glossary/pattern-recognition.md) in complex engineering systems and identify potential [design improvements](@/glossary/design-improvements.md).
 
@@ -296,9 +296,9 @@ Research framework incorporating [operations research](@/glossary/operations-res
 
 - **[Distributed Blackboard Testing](./distributed-blackboard-testing.md)**: Research framework for investigating [blackboard architecture patterns](@/glossary/blackboard-architecture.md) in distributed engineering environments
 - **[Fault Tolerance Simulations](./fault-tolerance-simulations.md)**: Methodology for studying [fault injection](@/glossary/fault-injection.md) and [recovery strategies](@/glossary/recovery-strategies.md) in complex systems
-- **[Formal Verification of Agents](./formal-verification-of-agents.md)**: Framework for applying [formal methods](@/glossary/formal-methods.md) to [multi-agent system](@/glossary/multi-agent-system.md) verification
-- **[NABLA-Layered System Design Packs](./nabla-layered-system-design-packs.md)**: Research tools incorporating [NABLA principles](@/glossary/nabla-principles.md) in [layered architecture](@/glossary/layered-architecture.md) design
-- **[Agent Swarm Architecture Labs](./agent-swarm-architecture-labs.md)**: Investigation framework for [swarm intelligence](@/glossary/swarm-intelligence.md) and [emergent behavior](@/glossary/emergent-behavior.md) in engineering systems
+- **[Formal Verification of Agents](./formal-verification-of-agents.md)**: Framework for applying [formal methods](@/glossary/formal-methods.md) to [multi-agent system](../../../sites/promo/content/glossary/multi-agent-system.md) verification
+- **[NABLA-Layered System Design Packs](./nabla-layered-system-design-packs.md)**: Research tools incorporating [NABLA principles](@/glossary/nabla-principles.md) in [layered architecture](../../../sites/promo/content/glossary/layered-architecture.md) design
+- **[Agent Swarm Architecture Labs](../../../sites/promo/content/applications/engineering-systems-design/agent-swarm-architecture-labs.md)**: Investigation framework for [swarm intelligence](@/glossary/swarm-intelligence.md) and [emergent behavior](@/glossary/emergent-behavior.md) in engineering systems
 
 ### Advanced Verification Studies
 
@@ -327,10 +327,10 @@ Research framework incorporating [operations research](@/glossary/operations-res
 ### Embedded and Real-Time Systems
 
 - **[Embedded Agent Architectures](./embedded-agent-architectures.md)**: Framework for studying [embedded AI](@/glossary/embedded-ai.md) and [resource-constrained systems](@/glossary/resource-constrained-systems.md)
-- **[Hybrid NIF Fallback Simulation](./hybrid-nif-fallback-simulation.md)**: Research into [native code integration](@/glossary/native-code-integration.md) and [performance optimization](@/glossary/performance-optimization.md)
+- **[Hybrid NIF Fallback Simulation](./hybrid-nif-fallback-simulation.md)**: Research into [native code integration](@/glossary/native-code-integration.md) and [performance optimization](../../guides/performance/performance-optimization.md)
 - **[Distributed Mnesia Stress Tests](./distributed-mnesia-stress-tests.md)**: Investigation of [distributed database systems](@/glossary/distributed-database-systems.md) and [consistency models](@/glossary/consistency-models.md)
 - **[Reliability Benchmarking](./reliability-benchmarking.md)**: Framework for [system reliability assessment](@/glossary/system-reliability-assessment.md) and [availability analysis](@/glossary/availability-analysis.md)
-- **[Meta-System Design Experiments](./meta-system-design-experiments.md)**: Research into [self-adaptive systems](@/glossary/self-adaptive-systems.md) and [meta-architectural patterns](@/glossary/meta-architectural-patterns.md)
+- **[Meta-System Design Experiments](./meta-system-design-experiments.md)**: Research into [self-adaptive systems](../../../sites/promo/content/capabilities/self-adaptive-systems.md) and [meta-architectural patterns](@/glossary/meta-architectural-patterns.md)
 
 ## Future Research Directions
 

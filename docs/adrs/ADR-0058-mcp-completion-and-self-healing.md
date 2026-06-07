@@ -575,7 +575,7 @@ jobs:
 
 - [x] [`tmp/mcp/discovery.json`](../../tmp/mcp/discovery.json) - Analysis artifact
 - [x] [`tmp/mcp/architecture-map.md`](../../tmp/mcp/architecture-map.md) - Visual architecture
-- [x] [`tmp/mcp/gap-analysis.md`](../../tmp/mcp/gap-analysis.md) - Detailed gaps
+- [x] [`tmp/mcp/gap-analysis.md`](../../sites/promo/content/glossary/gap-analysis.md) - Detailed gaps
 - [ ] [`CLAUDE.md`](../../CLAUDE.md) - Add MCP completion context
 - [ ] [`README.md`](../../README.md) - Add MCP Console to features
 

@@ -252,7 +252,7 @@ For large codebases:
 - [ShellCheck Wiki](https://github.com/koalaman/shellcheck/wiki)
 - [Common Library](../scripts/lib/common.sh) - Shared functions
 - [Quality Gates](./QUALITY_GATES.md) - Full quality documentation
-- [Pre-commit Hooks](../.githooks/README.md) - Hook documentation
+- [Pre-commit Hooks](../README.md) - Hook documentation
 
 ---
 

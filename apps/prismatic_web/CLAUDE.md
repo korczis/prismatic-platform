@@ -43,7 +43,7 @@
 | **prismatic_hawkeye** | [CLAUDE.md](../prismatic_hawkeye/CLAUDE.md) | - | Hawkeye backend |
 | **prismatic_ir_pvm_web** | [CLAUDE.md](../prismatic_ir_pvm_web/CLAUDE.md) | `/investigations` | Investigation reports |
 | **prismatic_ir_pvm** | [CLAUDE.md](../prismatic_ir_pvm/CLAUDE.md) | - | IR/PVM backend |
-| **prismatic_tidewave** | [CLAUDE.md](../prismatic_tidewave/CLAUDE.md) | - | Tidewave integration |
+| **prismatic_tidewave** | [CLAUDE.md](CLAUDE.md) | - | Tidewave integration |
 | **sparkline** | [CLAUDE.md](../sparkline/CLAUDE.md) | port 4002 | Content analysis SaaS |
 
 ### Intelligence & OSINT
@@ -52,7 +52,7 @@
 |-----|------|--------|
 | **prismatic_osint_core** | [CLAUDE.md](../prismatic_osint_core/CLAUDE.md) | OSINT framework |
 | **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 157 OSINT adapters (Self-Registering) |
-| **prismatic_osint_monitoring** | [CLAUDE.md](../prismatic_osint_monitoring/CLAUDE.md) | Continuous monitoring |
+| **prismatic_osint_monitoring** | [CLAUDE.md](CLAUDE.md) | Continuous monitoring |
 | **prismatic_compliance** | [CLAUDE.md](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB compliance |
 | **prismatic_nabla** | [CLAUDE.md](../prismatic_nabla/CLAUDE.md) | Epistemic framework |
 | **prismatic_safety** | [CLAUDE.md](../prismatic_safety/CLAUDE.md) | Quality floor guardian |

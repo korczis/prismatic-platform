@@ -191,7 +191,7 @@ mix test --cover
 ## Related Documentation
 
 - [Main Project](../../CLAUDE.md)
-- [AI Alignment Core](../ai_alignment_core/CLAUDE.md)
+- [AI Alignment Core](CLAUDE.md)
 - [AI Drift](../ai_drift/CLAUDE.md)
 
 ---

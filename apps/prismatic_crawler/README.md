@@ -555,3 +555,45 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.CzechRegistry`
+- `Mix.Tasks.CzechRegistry.Investigate`
+- `Mix.Tasks.CzechRegistry.List`
+- `Mix.Tasks.CzechRegistry.Report`
+- `Mix.Tasks.CzechRegistry.Status`
+- `Mix.Tasks.Infodeska.Full`
+- `Mix.Tasks.Infodeska.Incremental`
+- `Mix.Tasks.Infodeska.OcrReprocess`
+- `Mix.Tasks.Infodeska.Reset`
+- `Mix.Tasks.Infodeska.Sync`
+- `Mix.Tasks.Infodeska.Test`
+- `Mix.Tasks.Test.Services`
+- `PrismaticCrawler.Application`
+- `PrismaticCrawler.CLI`
+- `PrismaticCrawler.CzechRegistryCli`
+- `PrismaticCrawler.CzechRegistryCrawler`
+- `PrismaticCrawler.Examples.LLMExtractionExample`
+- `PrismaticCrawler.ExtractionJob`
+- `PrismaticCrawler.HttpClient`
+- `PrismaticCrawler.InfodeskaJusticeCrawler`
+- `PrismaticCrawler.InfodeskaJusticeCrawlerV2`
+- `PrismaticCrawler.InfodeskaJusticePipeline`
+- `PrismaticCrawler.InfodeskaJusticeProducer`
+- `PrismaticCrawler.Ingestion`
+- `PrismaticCrawler.LLMExtractor`
+- `PrismaticCrawler.LLMValidator`
+- `PrismaticCrawler.MeilisearchIndexJob`
+- `PrismaticCrawler.PdfDownloadJob`
+- `PrismaticCrawler.Pipeline.Fetch`
+- `PrismaticCrawler.Pipeline.Parse`
+- `PrismaticCrawler.Pipeline.Store`
+- `PrismaticCrawler.Pipeline.Summarize`
+- `PrismaticCrawler.PipelineOrchestrator`
+- `PrismaticCrawler.PodnikatelCrawler`
+- `PrismaticCrawler.SearchStrategy`
+- `PrismaticCrawler.StateManager`
+- `PrismaticCrawler.TokenBucketRateLimiter`
+- `PrismaticCrawler.ZdenekSvobodaInvestigation`
+<!-- /RDME:MODULE-INDEX -->

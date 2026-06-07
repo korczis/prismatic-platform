@@ -809,9 +809,9 @@ RESULT: 15 weeks, successful major feature, strong business impact
 - [Innovation Pipeline Doctrine](.aiad/policies/innovation-pipeline-doctrine.policy.md)
 - [Innovation Pipeline Commands](.aiad/commands/innovation-pipeline.md)
 - [Innovation Pipeline Workflow](.aiad/workflows/innovation-pipeline.workflow.md)
-- [Evolution Module](.claude/modules/domains/evolution/evolution.md)
-- [Quality Doctrine](.aiad/policies/quality.md)
-- [Development Standards](.claude/modules/domains/development/development.md)
+- [Evolution Module](../../sites/promo/content/glossary/evolution.md)
+- [Quality Doctrine](../../sites/promo/content/agents/quality.md)
+- [Development Standards](../../docs/guides/development.md)
 
 ---
 

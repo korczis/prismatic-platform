@@ -546,8 +546,8 @@ ls /tmp/q-*.json | xargs -I{} jq '.quality_score' {}
 ## 🔗 Related Documentation
 
 - [Quality Gates Documentation](../.claude/docs/QUALITY_GATES.md)
-- [Testing Guide](../TESTING.md)
-- [Deployment Guide](./DEPLOYMENT.md)
+- [Testing Guide](../../apps/prismatic_ir_pvm/docs/TESTING.md)
+- [Deployment Guide](../../apps/prismatic_perimeter/DEPLOYMENT.md)
 - [Development Workflow](../.claude/workflows/SELF_DEVELOPMENT_WORKFLOW.md)
 
 ---

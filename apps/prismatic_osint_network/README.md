@@ -201,3 +201,41 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticOsintNetwork`
+- `PrismaticOsintNetwork.Application`
+- `PrismaticOsintNetwork.Assessment`
+- `PrismaticOsintNetwork.Certificate`
+- `PrismaticOsintNetwork.Correlation`
+- `PrismaticOsintNetwork.DNS`
+- `PrismaticOsintNetwork.Discovery.ActiveScanner`
+- `PrismaticOsintNetwork.Discovery.CloudDetector`
+- `PrismaticOsintNetwork.Discovery.HardcoreScanner`
+- `PrismaticOsintNetwork.Discovery.Masscan`
+- `PrismaticOsintNetwork.Discovery.Methodology`
+- `PrismaticOsintNetwork.Discovery.Nmap`
+- `PrismaticOsintNetwork.Discovery.PassiveDNS`
+- `PrismaticOsintNetwork.Discovery.PerimeterMapper`
+- `PrismaticOsintNetwork.Discovery.ServiceFingerprint`
+- `PrismaticOsintNetwork.IP`
+- `PrismaticOsintNetwork.InfrastructureMapper`
+- `PrismaticOsintNetwork.Mycelial.NetworkCoordinator`
+- `PrismaticOsintNetwork.NetworkGraph`
+- `PrismaticOsintNetwork.Tools.Amass`
+- `PrismaticOsintNetwork.Tools.Behaviour`
+- `PrismaticOsintNetwork.Tools.Dig`
+- `PrismaticOsintNetwork.Tools.Ffuf`
+- `PrismaticOsintNetwork.Tools.Gobuster`
+- `PrismaticOsintNetwork.Tools.HttpProbe`
+- `PrismaticOsintNetwork.Tools.Httpx`
+- `PrismaticOsintNetwork.Tools.Installer`
+- `PrismaticOsintNetwork.Tools.Nuclei`
+- `PrismaticOsintNetwork.Tools.Scanner`
+- `PrismaticOsintNetwork.Tools.Subfinder`
+- `PrismaticOsintNetwork.Tools.TheHarvester`
+- `PrismaticOsintNetwork.Tools.Traceroute`
+- `PrismaticOsintNetwork.Tools.Whatweb`
+- `PrismaticOsintNetwork.Tools.Whois`
+<!-- /RDME:MODULE-INDEX -->

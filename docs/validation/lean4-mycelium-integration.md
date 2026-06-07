@@ -525,7 +525,7 @@ mix deploy
 ## References
 
 - [Mycelium Coordinator Documentation](../mycelium/coordinator.md)
-- [Blackboard Pattern](../patterns/blackboard.md)
+- [Blackboard Pattern](../../sites/promo/content/glossary/blackboard.md)
 - [Validation Adapter Contract](../validation/adapter-contract.md)
 - [Lean4 Adapter Specification](./lean4-adapter-spec.md)
 

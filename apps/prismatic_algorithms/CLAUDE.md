@@ -25,7 +25,7 @@
 | **[README.md](./README.md)** | User-facing overview and integration | Surface |
 | **[CLAUDE.md](./CLAUDE.md)** | Development guide (this file) | Deep |
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)** | System design and principles | Deep |
-| **[CHANGELOG.md](./CHANGELOG.md)** | Version history and migration | Reference |
+| **[CHANGELOG.md](../../CHANGELOG.md)** | Version history and migration | Reference |
 | **[docs/](./docs/)** | Detailed domain documentation | Hierarchical |
 
 ---

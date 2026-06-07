@@ -358,7 +358,7 @@ ORDER BY mean_time DESC LIMIT 10;
 ### Internal Resources
 
 - Review [architecture overview](../core/architecture-overview.md) for system understanding
-- Check [coding standards](../guides/coding-standards.md) for best practices
+- Check [coding standards](../guides/development/coding-standards.md) for best practices
 - Consult [deployment procedures](deployment-procedures.md) for production issues
 
 ### External Resources
@@ -395,9 +395,9 @@ ORDER BY mean_time DESC LIMIT 10;
 
 ## Related Documentation
 
-- [Developer Experience](../guides/developer-experience.md) - Development workflow and common tasks
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow and common tasks
 - [Deployment Procedures](deployment-procedures.md) - Production deployment process
-- [Performance Optimization](../guides/performance-optimization.md) - Performance best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance best practices
 - [Architecture Overview](../core/architecture-overview.md) - System design for context
 
 ---

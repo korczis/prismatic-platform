@@ -107,7 +107,7 @@ The project has experienced knowledge fragmentation with duplicate documentation
    ```markdown
    For complete setup instructions, see [README.md](../../README.md).
    Agent behavioral guidelines are in [AGENTS.md](../../AGENTS.md).
-   Current development status tracked in [MVP.md](../../MVP.md).
+   Current development status tracked in [MVP.md](../development/MVP.md).
    ```
 
 2. **Hierarchical Inclusions**:
@@ -122,7 +122,7 @@ The project has experienced knowledge fragmentation with duplicate documentation
    ## Documentation Map
    - [Project Overview](../../README.md) - Start here
    - [Agent Guidelines](../../AGENTS.md) - Behavioral standards  
-   - [Development Status](../../MVP.md) - Current progress
+   - [Development Status](../development/MVP.md) - Current progress
    - [Architecture Decisions](../) - All ADRs
    ```
 
@@ -274,7 +274,7 @@ mix docs.architecture.analyze    # Analyze documentation structure
 **Cross-Reference Format**:
 ```markdown
 <!-- ✅ CORRECT - Clear, contextual cross-reference -->
-For complete agent behavioral guidelines, see [AGENTS.md](AGENTS.md#behavioral-guidelines).
+For complete agent behavioral guidelines, see [AGENTS.md](../../AGENTS.md#behavioral-guidelines).
 
 <!-- ❌ INCORRECT - Vague or broken reference -->
 See the agent file for more info.

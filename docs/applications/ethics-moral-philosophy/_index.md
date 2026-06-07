@@ -100,67 +100,67 @@ The Ethics & Moral Philosophy research framework within Prismatic is designed to
 
 ### Normative Ethics Applications (8 Applications)
 
-**[Moral Injury Therapy Scenarios](@/docs/applications/ethics-moral-philosophy/moral-injury-therapy-scenarios.md)**: Framework for investigating moral distress, moral injury, and therapeutic approaches to ethical trauma. Designed to study the psychological impact of moral conflicts and recovery methodologies.
+**[Moral Injury Therapy Scenarios](moral-injury-therapy-scenarios.md)**: Framework for investigating moral distress, moral injury, and therapeutic approaches to ethical trauma. Designed to study the psychological impact of moral conflicts and recovery methodologies.
 
-**[Virtue Conflict Reconciliation](@/docs/applications/ethics-moral-philosophy/virtue-conflict-reconciliation.md)**: Research application for investigating conflicts between different virtues and methods for moral reasoning when virtues provide contradictory guidance.
+**[Virtue Conflict Reconciliation](virtue-conflict-reconciliation.md)**: Research application for investigating conflicts between different virtues and methods for moral reasoning when virtues provide contradictory guidance.
 
-**[Autonomy vs Beneficence Tradeoffs](@/docs/applications/ethics-moral-philosophy/autonomy-vs-beneficence-tradeoffs.md)**: Framework for analyzing tensions between respect for autonomy and beneficent action, particularly in healthcare and social policy contexts.
+**[Autonomy vs Beneficence Tradeoffs](autonomy-vs-beneficence-tradeoffs.md)**: Framework for analyzing tensions between respect for autonomy and beneficent action, particularly in healthcare and social policy contexts.
 
-**[Loyalty vs Justice Dilemmas](@/docs/applications/ethics-moral-philosophy/loyalty-vs-justice-dilemmas.md)**: Research application for investigating conflicts between particular relationships and universal moral principles.
+**[Loyalty vs Justice Dilemmas](loyalty-vs-justice-dilemmas.md)**: Research application for investigating conflicts between particular relationships and universal moral principles.
 
-**[Trolley Variants & Extensions](@/docs/applications/ethics-moral-philosophy/trolley-variants-extensions.md)**: Systematic framework for analyzing moral intuitions about harm, action/inaction distinctions, and moral responsibility in dilemmatic scenarios.
+**[Trolley Variants & Extensions](trolley-variants-extensions.md)**: Systematic framework for analyzing moral intuitions about harm, action/inaction distinctions, and moral responsibility in dilemmatic scenarios.
 
-**[Just War Doctrine Evaluator](@/docs/applications/ethics-moral-philosophy/just-war-doctrine-evaluator.md)**: Research framework for investigating principles of jus ad bellum and jus in bello in contemporary conflict analysis.
+**[Just War Doctrine Evaluator](just-war-doctrine-evaluator.md)**: Research framework for investigating principles of jus ad bellum and jus in bello in contemporary conflict analysis.
 
-**[Harm Reduction Policy Sandbox](@/docs/applications/ethics-moral-philosophy/harm-reduction-policy-sandbox.md)**: Framework for studying approaches to minimizing harm while respecting autonomy and dignity in policy contexts.
+**[Harm Reduction Policy Sandbox](harm-reduction-policy-sandbox.md)**: Framework for studying approaches to minimizing harm while respecting autonomy and dignity in policy contexts.
 
-**[Restorative Justice Negotiation](@/docs/applications/ethics-moral-philosophy/restorative-justice-negotiation.md)**: Research application for investigating alternatives to retributive justice and community-based approaches to moral repair.
+**[Restorative Justice Negotiation](restorative-justice-negotiation.md)**: Research application for investigating alternatives to retributive justice and community-based approaches to moral repair.
 
 ### Applied Ethics Applications (9 Applications)
 
-**[AI Alignment Thought Experiments](@/docs/applications/ethics-moral-philosophy/ai-alignment-thought-experiments.md)**: Comprehensive framework for investigating value alignment problems, preference learning, and long-term AI safety through philosophical analysis.
+**[AI Alignment Thought Experiments](ai-alignment-thought-experiments.md)**: Comprehensive framework for investigating value alignment problems, preference learning, and long-term AI safety through philosophical analysis.
 
-**[Bias & Fairness Audit Engine](@/docs/applications/ethics-moral-philosophy/bias-fairness-audit-engine.md)**: Research framework for investigating different conceptions of fairness, bias detection methodologies, and algorithmic accountability.
+**[Bias & Fairness Audit Engine](bias-fairness-audit-engine.md)**: Research framework for investigating different conceptions of fairness, bias detection methodologies, and algorithmic accountability.
 
-**[Digital Personhood Evaluator](@/docs/applications/ethics-moral-philosophy/digital-personhood-evaluator.md)**: Framework for investigating the moral status of artificial agents, criteria for personhood, and rights attribution to digital entities.
+**[Digital Personhood Evaluator](digital-personhood-evaluator.md)**: Framework for investigating the moral status of artificial agents, criteria for personhood, and rights attribution to digital entities.
 
-**[Data Privacy Value Analysis](@/docs/applications/ethics-moral-philosophy/data-privacy-value-analysis.md)**: Research application for investigating the moral foundations of privacy, informational autonomy, and data governance ethics.
+**[Data Privacy Value Analysis](data-privacy-value-analysis.md)**: Research application for investigating the moral foundations of privacy, informational autonomy, and data governance ethics.
 
-**[Medical Triage Fairness Models](@/docs/applications/ethics-moral-philosophy/medical-triage-fairness-models.md)**: Framework for studying distributive justice in healthcare resource allocation and emergency medical decision-making.
+**[Medical Triage Fairness Models](medical-triage-fairness-models.md)**: Framework for studying distributive justice in healthcare resource allocation and emergency medical decision-making.
 
-**[Corporate Ethics Stress Tests](@/docs/applications/ethics-moral-philosophy/corporate-ethics-stress-tests.md)**: Research methodology for investigating business ethics, stakeholder obligations, and corporate social responsibility frameworks.
+**[Corporate Ethics Stress Tests](corporate-ethics-stress-tests.md)**: Research methodology for investigating business ethics, stakeholder obligations, and corporate social responsibility frameworks.
 
-**[Environmental Justice Simulator](@/docs/applications/ethics-moral-philosophy/environmental-justice-simulator.md)**: Framework for studying environmental ethics, intergenerational justice, and climate change moral obligations.
+**[Environmental Justice Simulator](environmental-justice-simulator.md)**: Framework for studying environmental ethics, intergenerational justice, and climate change moral obligations.
 
-**[Whistleblower Protection Simulator](@/docs/applications/ethics-moral-philosophy/whistleblower-protection-simulator.md)**: Research application for investigating moral obligations to report wrongdoing, institutional loyalty, and protection mechanisms.
+**[Whistleblower Protection Simulator](whistleblower-protection-simulator.md)**: Research application for investigating moral obligations to report wrongdoing, institutional loyalty, and protection mechanisms.
 
-**[Surveillance Proportionality Auditor](@/docs/applications/ethics-moral-philosophy/surveillance-proportionality-auditor.md)**: Framework for analyzing privacy rights, security justifications, and proportionality principles in surveillance systems.
+**[Surveillance Proportionality Auditor](surveillance-proportionality-auditor.md)**: Framework for analyzing privacy rights, security justifications, and proportionality principles in surveillance systems.
 
 ### Metaethical Research Applications (4 Applications)
 
-**[Human Dignity Resonance Scorer](@/docs/applications/ethics-moral-philosophy/human-dignity-resonance-scorer.md)**: Research framework for investigating the concept of human dignity across philosophical traditions and its application in policy analysis.
+**[Human Dignity Resonance Scorer](human-dignity-resonance-scorer.md)**: Research framework for investigating the concept of human dignity across philosophical traditions and its application in policy analysis.
 
-**[Consent Integrity Checker](@/docs/applications/ethics-moral-philosophy/consent-integrity-checker.md)**: Framework for studying the conditions of valid consent, autonomy requirements, and decision-making capacity assessment.
+**[Consent Integrity Checker](consent-integrity-checker.md)**: Framework for studying the conditions of valid consent, autonomy requirements, and decision-making capacity assessment.
 
-**[Collective Responsibility Mapping](@/docs/applications/ethics-moral-philosophy/collective-responsibility-mapping.md)**: Research application for investigating shared moral responsibility, group agency, and institutional accountability.
+**[Collective Responsibility Mapping](collective-responsibility-mapping.md)**: Research application for investigating shared moral responsibility, group agency, and institutional accountability.
 
-**[AI Rights Debate Workshop](@/docs/applications/ethics-moral-philosophy/ai-rights-debate-workshop.md)**: Framework for exploring questions about the moral status of artificial intelligence and criteria for rights attribution.
+**[AI Rights Debate Workshop](ai-rights-debate-workshop.md)**: Framework for exploring questions about the moral status of artificial intelligence and criteria for rights attribution.
 
 ### Specialized Ethics Applications (4 Applications)
 
-**[Dual-Use Technology Governance](@/docs/applications/ethics-moral-philosophy/dual-use-technology-governance.md)**: Research framework for investigating technologies with both beneficial and harmful applications, focusing on governance and ethical oversight.
+**[Dual-Use Technology Governance](dual-use-technology-governance.md)**: Research framework for investigating technologies with both beneficial and harmful applications, focusing on governance and ethical oversight.
 
-**[Animal Welfare Moral Calculus](@/docs/applications/ethics-moral-philosophy/animal-welfare-moral-calculus.md)**: Framework for studying non-human animal moral status, welfare assessment, and species-inclusive ethical reasoning.
+**[Animal Welfare Moral Calculus](animal-welfare-moral-calculus.md)**: Framework for studying non-human animal moral status, welfare assessment, and species-inclusive ethical reasoning.
 
-**[Intergenerational Equity Models](@/docs/applications/ethics-moral-philosophy/intergenerational-equity-models.md)**: Research application for investigating moral obligations to future generations and long-term policy evaluation.
+**[Intergenerational Equity Models](intergenerational-equity-models.md)**: Research application for investigating moral obligations to future generations and long-term policy evaluation.
 
-**[Deception Ethics Boundary Tests](@/docs/applications/ethics-moral-philosophy/deception-ethics-boundary-tests.md)**: Framework for analyzing the moral permissibility of deception in various contexts, including healthcare, research, and social interaction.
+**[Deception Ethics Boundary Tests](deception-ethics-boundary-tests.md)**: Framework for analyzing the moral permissibility of deception in various contexts, including healthcare, research, and social interaction.
 
 ## Integration with Prismatic Ecosystem
 
 ### NABLA Infinity Ethical Reasoning
 
-The framework integrates with [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic principles to ensure rigorous investigation of [ethical](@/glossary/ethics.md) claims and [moral](@/glossary/moral.md) reasoning. Applications preserve contradictory [moral intuitions](@/glossary/moral-intuitions.md) rather than prematurely resolving ethical disagreements.
+The framework integrates with [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic principles to ensure rigorous investigation of [ethical](@/glossary/ethics.md) claims and [moral](@/glossary/moral.md) reasoning. Applications preserve contradictory [moral intuitions](@/glossary/moral-intuitions.md) rather than prematurely resolving ethical disagreements.
 
 **Signal Plurality in Ethics**: Maintains multiple perspectives on contested moral issues, preserving disagreement rather than forcing false consensus. Applications track different [normative](@/glossary/normative.md) frameworks simultaneously.
 

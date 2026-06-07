@@ -244,7 +244,7 @@ Prismatic.EvoStats.distributed_evolve(
 
 ## See Also
 
-- [Monte Carlo Documentation](../apps/prismatic_monte_carlo/CLAUDE.md)
+- [Monte Carlo Documentation](../../CLAUDE.md)
 - [Genetics Documentation](../apps/prismatic/lib/prismatic/genetics/)
 - [Mycelial Integration](../.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)
 

@@ -227,3 +227,78 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Config`
+- `Mix.Tasks.Agents.Discover`
+- `Mix.Tasks.Agents.DslList`
+- `Mix.Tasks.Agents.Runtime`
+- `Mix.Tasks.Agents.Validate`
+- `Mix.Tasks.Agents.Version`
+- `PrismaticAgents`
+- `PrismaticAgents.Agent`
+- `PrismaticAgents.AgentMesh`
+- `PrismaticAgents.Application`
+- `PrismaticAgents.Benchmarks.StrategicCommandBenchmark`
+- `PrismaticAgents.Capability`
+- `PrismaticAgents.Capability.Registry`
+- `PrismaticAgents.Capability.Router`
+- `PrismaticAgents.Capability.SelfRegistration`
+- `PrismaticAgents.Capability.Supervisor`
+- `PrismaticAgents.Coordination.AgentBehaviour`
+- `PrismaticAgents.Coordination.ConsensusBuilder`
+- `PrismaticAgents.Coordination.LoadBalancer`
+- `PrismaticAgents.Coordination.Orchestrator`
+- `PrismaticAgents.Coordination.QueryRefinementCoordinator`
+- `PrismaticAgents.Coordination.TaskRouter`
+- `PrismaticAgents.DSL`
+- `PrismaticAgents.DSL.AgentDefinition`
+- `PrismaticAgents.DSL.Registry`
+- `PrismaticAgents.Ecosystem.DistributedRegistry`
+- `PrismaticAgents.Ecosystem.DistributedSupervisor`
+- `PrismaticAgents.Evolution.DistributedEvolution`
+- `PrismaticAgents.Health.Monitor`
+- `PrismaticAgents.Integration`
+- `PrismaticAgents.Integration.EventBus`
+- `PrismaticAgents.Integration.Gateway`
+- `PrismaticAgents.Integration.Supervisor`
+- `PrismaticAgents.Integration.UnifiedTelemetry`
+- `PrismaticAgents.Investigation`
+- `PrismaticAgents.Investigation.Orchestrator`
+- `PrismaticAgents.Investigation.Planner`
+- `PrismaticAgents.MCPBridge`
+- `PrismaticAgents.McpCoordinator`
+- `PrismaticAgents.MissionOrchestrator`
+- `PrismaticAgents.Mycelium`
+- `PrismaticAgents.Orchestrator`
+- `PrismaticAgents.Organism`
+- `PrismaticAgents.Pool`
+- `PrismaticAgents.Pool.AgentPool`
+- `PrismaticAgents.Pool.PoolMetrics`
+- `PrismaticAgents.Pool.PoolSupervisor`
+- `PrismaticAgents.Prolog.ReasoningAgent`
+- `PrismaticAgents.Protocol`
+- `PrismaticAgents.Protocol.Handler`
+- `PrismaticAgents.Protocol.Message`
+- `PrismaticAgents.Registry`
+- `PrismaticAgents.Retry`
+- `PrismaticAgents.Runtime.Agent`
+- `PrismaticAgents.Runtime.ExecutionEngine`
+- `PrismaticAgents.Runtime.Factory`
+- `PrismaticAgents.Runtime.LifecycleManager`
+- `PrismaticAgents.Runtime.Loader`
+- `PrismaticAgents.Schema.Frontmatter`
+- `PrismaticAgents.Schema.Validator`
+- `PrismaticAgents.StateMachine`
+- `PrismaticAgents.SupremeCoordination.StrategicCommand`
+- `PrismaticAgents.SupremeCoordination.TacticalCommand`
+- `PrismaticAgents.SwarmIntelligence`
+- `PrismaticAgents.SwarmRegistry`
+- `PrismaticAgents.Telemetry`
+- `PrismaticAgents.Telemetry.Handler`
+- `PrismaticAgents.Telemetry.MetricsCollector`
+- `PrismaticAgents.Tooling.AgentDiscovery`
+- `PrismaticAgents.Versioning.SpecLineage`
+- `PrismaticAgents.Versioning.SpecVersioner`
+<!-- /RDME:MODULE-INDEX -->

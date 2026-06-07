@@ -25,7 +25,7 @@ Deployment, monitoring, and maintenance procedures for the Prismatic application
 - [Cross-Reference Guide](../_meta/cross-reference-guide.md) - Documentation linking standards
 - [Maintenance Process](../_meta/maintenance-process.md) - How to update documentation
 - [Architecture Overview](../core/architecture-overview.md) - System architecture context
-- [Developer Experience](../guides/developer-experience.md) - Development setup and tools
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development setup and tools
 <!-- NAV_END -->
 
 ## Overview
@@ -63,7 +63,7 @@ This section contains all operational procedures for deploying, monitoring, and 
 
 ### For Developers
 1. **Staging Deployment** - [Deployment Procedures: Staging](deployment-procedures.md)
-2. **Local Development** - [Developer Experience](../guides/developer-experience.md)
+2. **Local Development** - [Developer Experience](../guides/getting-started/developer-experience.md)
 3. **Common Issues** - [Troubleshooting](troubleshooting.md)
 
 ### For Production Deployments

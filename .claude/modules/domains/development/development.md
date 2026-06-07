@@ -118,4 +118,4 @@ Each route should appear in exactly one sidebar section. No duplicate links acro
 - Policy: `.aiad/policies/zero-runtime-error-prevention.policy.md`
 
 ## Best Practices Guide
-See [Ultimate Best Practices Guide](../../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
+See [Ultimate Best Practices Guide](../../../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)

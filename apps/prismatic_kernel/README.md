@@ -254,3 +254,39 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Kernel.Adr`
+- `Mix.Tasks.Kernel.Diagnose`
+- `Mix.Tasks.Kernel.Heal`
+- `Mix.Tasks.Kernel.Mode`
+- `Mix.Tasks.Kernel.Rollback`
+- `Mix.Tasks.Kernel.Status`
+- `Prismatic.Kernel.AiPlatform`
+- `Prismatic.Kernel.AiPlatform.AgentDeployer`
+- `Prismatic.Kernel.AiPlatform.BlackboardSync`
+- `Prismatic.Kernel.AiPlatform.LlmOptimizer`
+- `Prismatic.Kernel.AiPlatform.PromptGenerator`
+- `Prismatic.Kernel.AiPlatform.SocietyCoordinator`
+- `Prismatic.Kernel.EventStore`
+- `PrismaticKernel`
+- `PrismaticKernel.ADR.Manager`
+- `PrismaticKernel.Application`
+- `PrismaticKernel.Core.DecisionEngine`
+- `PrismaticKernel.Core.Kernel`
+- `PrismaticKernel.Core.ModeManager`
+- `PrismaticKernel.Core.SafetyController`
+- `PrismaticKernel.Health.Diagnostics`
+- `PrismaticKernel.Health.Monitor`
+- `PrismaticKernel.Implementation.CodeModifier`
+- `PrismaticKernel.Implementation.FixGenerator`
+- `PrismaticKernel.MCPSafe`
+- `PrismaticKernel.Operations.Manager`
+- `PrismaticKernel.ProductConfig`
+- `PrismaticKernel.ProductGate`
+- `PrismaticKernel.Schemas.DiagnosticResult`
+- `PrismaticKernel.Schemas.KernelOperation`
+- `PrismaticKernel.Schemas.RollbackPoint`
+- `PrismaticKernel.Verification.TestValidator`
+<!-- /RDME:MODULE-INDEX -->

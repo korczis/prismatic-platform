@@ -17,8 +17,8 @@ Comprehensive configuration examples and reference for all environments and depl
 
 - [Database Setup](../operations/database-setup.md) - Database configuration and setup
 - [Deployment Procedures](../operations/deployment-procedures.md) - Deployment-specific configurations
-- [Security Guidelines](../guides/security-guidelines.md) - Security configuration best practices
-- [Performance Optimization](../guides/performance-optimization.md) - Performance-related configuration
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security configuration best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance-related configuration
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Continuous integration and deployment setup
 <!-- NAV_END -->
 
@@ -951,8 +951,8 @@ end
 
 - [Database Setup](../operations/database-setup.md) - Database installation and configuration
 - [Deployment Procedures](../operations/deployment-procedures.md) - Production deployment configurations
-- [Security Guidelines](../guides/security-guidelines.md) - Security configuration best practices
-- [Performance Optimization](../guides/performance-optimization.md) - Performance-related configuration tuning
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security configuration best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance-related configuration tuning
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Continuous integration and deployment setup
 - [Monitoring Setup](../operations/monitoring-setup.md) - Application monitoring and observability configuration
 

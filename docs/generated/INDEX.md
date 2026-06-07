@@ -15,7 +15,7 @@ This documentation was automatically generated from the Prismatic Platform codeb
 ## Navigation
 
 ### Core Documentation
-- **[API Documentation](api/README.md)** - Complete API reference and examples
+- **[API Documentation](README.md)** - Complete API reference and examples
 - **[Module Documentation](modules/elixir/)** - Elixir module documentation
 - **[User Guides](guides/user/)** - Feature guides and tutorials
 - **[Architecture](architecture/)** - System design and technical architecture

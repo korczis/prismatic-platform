@@ -281,3 +281,19 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticQuantumSecurity`
+- `PrismaticQuantumSecurity.Algorithm`
+- `PrismaticQuantumSecurity.AlgorithmRegistry`
+- `PrismaticQuantumSecurity.Application`
+- `PrismaticQuantumSecurity.Evolution.AlgorithmHealth`
+- `PrismaticQuantumSecurity.KeyManager`
+- `PrismaticQuantumSecurity.Native`
+- `PrismaticQuantumSecurity.SessionVault`
+- `PrismaticQuantumSecurity.TrinityGate.Layer14`
+- `PrismaticQuantumSecurity.TrinityGate.Layer14Report`
+- `PrismaticQuantumSecurity.TrinityGate.ProofAggregator`
+- `PrismaticQuantumSecurity.TrinityGate.ValidationProtocol`
+<!-- /RDME:MODULE-INDEX -->

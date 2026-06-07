@@ -64,8 +64,8 @@ The Prismatic Platform will implement a comprehensive, macOS Keychain-backed sec
 
 | Document | Purpose | Audience |
 |----------|---------|----------|
-| **[keychain-implementation-guide.md](docs/security/keychain-implementation-guide.md)** | Code architecture and implementation patterns | Developers |
-| **[secret-management-runbook.md](docs/operations/secret-management-runbook.md)** | Operational procedures and troubleshooting | DevOps, On-Call |
+| **[keychain-implementation-guide.md](../../docs/security/keychain-implementation-guide.md)** | Code architecture and implementation patterns | Developers |
+| **[secret-management-runbook.md](../../docs/operations/secret-management-runbook.md)** | Operational procedures and troubleshooting | DevOps, On-Call |
 
 ---
 

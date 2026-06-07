@@ -252,3 +252,22 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticLabs`
+- `PrismaticLabs.Application`
+- `PrismaticLabs.Context`
+- `PrismaticLabs.Executors.BlackboardExecutor`
+- `PrismaticLabs.Executors.Lean4Executor`
+- `PrismaticLabs.Executors.PlaybookExecutor`
+- `PrismaticLabs.Executors.SmalltalkExecutor`
+- `PrismaticLabs.ResourceMonitor`
+- `PrismaticLabs.SandboxManager`
+- `PrismaticLabs.Schemas.LabAudit`
+- `PrismaticLabs.Schemas.LabExecution`
+- `PrismaticLabs.Schemas.LabQuota`
+- `PrismaticLabs.Schemas.LabSession`
+- `PrismaticLabs.SessionManager`
+- `PrismaticLabs.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

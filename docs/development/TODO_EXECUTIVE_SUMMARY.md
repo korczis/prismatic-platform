@@ -396,13 +396,13 @@ The Prismatic Platform has a **well-managed TODO inventory** with:
 
 ### Comprehensive Reports
 
-- **[TODO_COMPREHENSIVE_AUDIT.md](TODO_COMPREHENSIVE_AUDIT.md)** - Complete 20,000-word audit
+- **[TODO_COMPREHENSIVE_AUDIT.md](../reports/TODO_COMPREHENSIVE_AUDIT.md)** - Complete 20,000-word audit
 - **[TODO_DETAILED_LISTING.md](TODO_DETAILED_LISTING.md)** - Full TODO listing by ticket
 - **[TODO_QUICK_REFERENCE.md](TODO_QUICK_REFERENCE.md)** - Developer quick reference
 
 ### Related Documents
 
-- **[CLAUDE.md](CLAUDE.md)** - Platform architecture
+- **[CLAUDE.md](../../CLAUDE.md)** - Platform architecture
 - **[.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** - Agent specifications
 - **[.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)** - Command reference
 

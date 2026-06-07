@@ -8,21 +8,21 @@
 <!-- NAV_START -->
 ## Navigation
 
-**Current Location**: [Home](../README.md) > [Architecture](README.md) > ADR-0003: Security Model
+**Current Location**: [Home](../README.md) > [Architecture](../README.md) > ADR-0003: Security Model
 
 ### Quick Links
 
-- **📚 [Parent Directory](README.md)** - Return to architecture index
+- **📚 [Parent Directory](../README.md)** - Return to architecture index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
 - **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
-- [Security Guidelines](../guides/security-guidelines.md) - Comprehensive security implementation guide
+- [Security Guidelines](../guides/security/security-guidelines.md) - Comprehensive security implementation guide
 - [ADR-0001: Umbrella Structure](adr-0001-umbrella-structure.md) - Architectural boundaries affecting security
 - [API Authentication](../reference/api-authentication.md) - Authentication implementation details
-- [System Diagrams](system-diagrams.md) - Visual representation of security architecture
-- [Performance Optimization](../guides/performance-optimization.md) - Security performance considerations
+- [System Diagrams](../architecture/system-diagrams.md) - Visual representation of security architecture
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Security performance considerations
 <!-- NAV_END -->
 
 ## Summary

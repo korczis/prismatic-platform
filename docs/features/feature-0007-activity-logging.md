@@ -69,7 +69,7 @@ within the application, providing insights for debugging, security auditing, and
 
 - [ADR-0007](../adrs/adr-0007-activity-logging.md) - Architectural decisions regarding logging
   protocols
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for managing activity logs
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for managing activity logs
 
 ## Agent Impact
 

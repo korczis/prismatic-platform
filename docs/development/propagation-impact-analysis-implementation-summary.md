@@ -362,7 +362,7 @@ config :route_alignment_gate,
    - Performance targets and guarantees
    - Phoenix ecosystem integration details
 
-2. **[README.md Updates](../apps/route_alignment_gate/README.md)**
+2. **[README.md Updates](README.md)**
    - Integration with existing Route Alignment Gate documentation
    - New component descriptions and architecture diagrams
    - Updated usage examples with propagation impact

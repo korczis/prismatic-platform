@@ -13,11 +13,11 @@
 
 - **📚 [Parent Directory](README.md)** - Return to guides index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
-- [Architecture Decision Records](../architecture/README.md) - ADR documentation standards
+- [Architecture Decision Records](README.md) - ADR documentation standards
 - [Code Examples Guide](code-examples-guide.md) - Code documentation best practices
 - [Mix Tasks Implementation](mix-tasks-implementation.md) - Custom Mix tasks
 - [Validation Pipeline](validation-pipeline.md) - Documentation validation processes

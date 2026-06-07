@@ -196,3 +196,21 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticHawkeyeWeb`
+- `PrismaticHawkeyeWeb.Application`
+- `PrismaticHawkeyeWeb.Auth`
+- `PrismaticHawkeyeWeb.CoreComponents`
+- `PrismaticHawkeyeWeb.Endpoint`
+- `PrismaticHawkeyeWeb.HawkeyeAuthController`
+- `PrismaticHawkeyeWeb.HawkeyeAuthHTML`
+- `PrismaticHawkeyeWeb.HawkeyeDashboardController`
+- `PrismaticHawkeyeWeb.HawkeyeDashboardHTML`
+- `PrismaticHawkeyeWeb.HealthController`
+- `PrismaticHawkeyeWeb.Layouts`
+- `PrismaticHawkeyeWeb.PageController`
+- `PrismaticHawkeyeWeb.PageHTML`
+- `PrismaticHawkeyeWeb.Router`
+<!-- /RDME:MODULE-INDEX -->

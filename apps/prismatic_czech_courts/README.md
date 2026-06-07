@@ -319,3 +319,17 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticCzechCourts`
+- `PrismaticCzechCourts.Application`
+- `PrismaticCzechCourts.Clients.InfoDeskaClient`
+- `PrismaticCzechCourts.Clients.ReqClient`
+- `PrismaticCzechCourts.Extraction.EntityExtractor`
+- `PrismaticCzechCourts.Extraction.LLMEntityExtractor`
+- `PrismaticCzechCourts.Extraction.LocalNERExtractor`
+- `PrismaticCzechCourts.Extraction.PdfExtractor`
+- `PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob`
+- `PrismaticCzechCourts.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

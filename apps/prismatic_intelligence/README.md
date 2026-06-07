@@ -137,3 +137,27 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `BenchmarkCase`
+- `BenchmarkResult`
+- `PrismaticIntelligence`
+- `PrismaticIntelligence.AgentProfile.Registry`
+- `PrismaticIntelligence.Application`
+- `PrismaticIntelligence.Decision.Coordinator`
+- `PrismaticIntelligence.Decision.Strategies.Bayesian`
+- `PrismaticIntelligence.Decision.Strategies.CompetingHypotheses`
+- `PrismaticIntelligence.Decision.Strategies.MonteCarlo`
+- `PrismaticIntelligence.Decision.Strategy`
+- `PrismaticIntelligence.Evaluation.Benchmark`
+- `PrismaticIntelligence.Evaluation.Pipeline`
+- `PrismaticIntelligence.Feedback.Loop`
+- `PrismaticIntelligence.Types.Decision`
+- `PrismaticIntelligence.Types.Evaluation`
+- `PrismaticIntelligence.Types.Feedback`
+- `PrismaticIntelligence.Types.Hypothesis`
+- `PrismaticIntelligence.WMD.ContestabilityContract`
+- `PrismaticIntelligence.WMD.ContestabilityEnvelope`
+- `TruthSpec`
+<!-- /RDME:MODULE-INDEX -->

@@ -359,7 +359,7 @@ end
 
 - [ETS GenServer Pattern](../patterns/ets-genserver.md)
 - [Dynamic Loading Pattern](../patterns/dynamic-loading.md)
-- [AIAD Resource Specification](.aiad/README.md)
+- [AIAD Resource Specification](README.md)
 - [Mix Task CLI Design](../patterns/mix-task-cli.md)
 
 ---

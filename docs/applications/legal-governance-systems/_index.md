@@ -49,9 +49,9 @@ Legal informatics represents the intersection of jurisprudence, computer science
 
 ### Integration with Prismatic Ecosystem
 
-**[NABLA Infinity Integration](@/glossary/nabla-infinity.md)**: Legal reasoning inherently involves managing contradictory precedents, competing interpretations, and evolving jurisprudential theories. The NABLA framework's addiction preservation principle ensures that legal analysis maintains awareness of conflicting authorities and doctrinal tensions rather than artificially resolving them.
+**[NABLA Infinity Integration](../../../sites/promo/content/glossary/nabla-infinity.md)**: Legal reasoning inherently involves managing contradictory precedents, competing interpretations, and evolving jurisprudential theories. The NABLA framework's addiction preservation principle ensures that legal analysis maintains awareness of conflicting authorities and doctrinal tensions rather than artificially resolving them.
 
-**[Trinity Gate Compliance](@/glossary/trinity-gate.md)**: Legal conclusions must pass structural consistency (coherent legal framework), logical consistency (valid legal reasoning), and formal necessity (proper legal authority). This ensures that computational legal analysis maintains the rigor expected in legal scholarship.
+**[Trinity Gate Compliance](../../../sites/promo/content/glossary/trinity-gate.md)**: Legal conclusions must pass structural consistency (coherent legal framework), logical consistency (valid legal reasoning), and formal necessity (proper legal authority). This ensures that computational legal analysis maintains the rigor expected in legal scholarship.
 
 **[3NL Integration](@/glossary/3nl.md)**: Multi-layered legal reasoning from procedural compliance (L1) through substantive legal analysis (L2) to jurisprudential theory (L3), enabling comprehensive legal informatics research.
 
@@ -121,7 +121,7 @@ Legal informatics represents the intersection of jurisprudence, computer science
 
 ### Democratic Governance & Political Process Research
 
-**[Agent-based Voting Simulations](./agent-based-voting-simulations.md)**: Mathematical models for investigating voting systems, electoral mechanisms, and democratic representation theories.
+**[Agent-based Voting Simulations](../../../sites/promo/content/applications/legal-governance-systems/agent-based-voting-simulations.md)**: Mathematical models for investigating voting systems, electoral mechanisms, and democratic representation theories.
 
 **[Distributed Decision Governance](./distributed-decision-governance.md)**: Research framework for studying decentralized governance, participatory democracy, and distributed authority systems.
 
@@ -247,7 +247,7 @@ The future of legal informatics lies in maintaining the delicate balance between
 - [Governance simulation packs](./governance-simulation-packs.md)
 - [Regulatory stress tests](./regulatory-stress-tests.md)
 - [Ethical AI compliance bots](./ethical-ai-compliance-bots.md)
-- [Agent-based voting simulations](./agent-based-voting-simulations.md)
+- [Agent-based voting simulations](../../../sites/promo/content/applications/legal-governance-systems/agent-based-voting-simulations.md)
 - [Distributed decision governance](./distributed-decision-governance.md)
 - [Cross-border arbitration models](./cross-border-arbitration-models.md)
 - [Conflict of interest detection](./conflict-of-interest-detection.md)

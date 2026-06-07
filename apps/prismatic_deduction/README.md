@@ -374,3 +374,26 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticDeduction`
+- `PrismaticDeduction.Adapter`
+- `PrismaticDeduction.Application`
+- `PrismaticDeduction.BlackboardAdapter`
+- `PrismaticDeduction.Bridges.Lean4Bridge`
+- `PrismaticDeduction.Bridges.NablaBridge`
+- `PrismaticDeduction.Claim`
+- `PrismaticDeduction.DIL.Adapter`
+- `PrismaticDeduction.Findings`
+- `PrismaticDeduction.Graph`
+- `PrismaticDeduction.Lean4.TheoremGenerator`
+- `PrismaticDeduction.Logic.Modal`
+- `PrismaticDeduction.Prolog.Exporter`
+- `PrismaticDeduction.Relation`
+- `PrismaticDeduction.Rules`
+- `PrismaticDeduction.Server`
+- `PrismaticDeduction.Storage`
+- `PrismaticDeduction.Stream`
+- `PrismaticDeduction.Util`
+<!-- /RDME:MODULE-INDEX -->

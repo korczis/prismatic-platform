@@ -126,11 +126,11 @@
 - [Development Guidelines](../development/development-security-performance-guidelines.md) - Dev to prod pipeline
 - [Integration Security](../integrations/integration-security-guidelines.md) - External service security
 - [Architecture Documentation](../../architecture/README.md) - System design
-- [Deployment Guide](../../deployment/README.md) - Deployment procedures
+- [Deployment Guide](README.md) - Deployment procedures
 
 ### 📊 Operations
 - [Monitoring Setup](../../operations/monitoring-setup.md) - Observability stack
-- [Troubleshooting Guide](../../troubleshooting/README.md) - Problem resolution
+- [Troubleshooting Guide](README.md) - Problem resolution
 - [API Documentation](../../api/README.md) - API reference
 
 ---

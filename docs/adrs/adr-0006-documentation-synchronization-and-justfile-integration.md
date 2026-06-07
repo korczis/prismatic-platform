@@ -23,7 +23,7 @@
 
 - [ADR-0001: Core System Instructions](./adr-0001-core-system-instructions.md) - Foundational system requirements
 - [ADR-0002: Project Instructions & Workflow](./adr-0002-project-instructions-and-workflow.md) - Alpine-climbing methodology
-- [Documentation Standards](../../DOCUMENTATION_STANDARDS.md) - Documentation formatting standards
+- [Documentation Standards](../DOCUMENTATION_STANDARDS.md) - Documentation formatting standards
 - [Development Tooling](../../lib/mix/TOOLING.md) - Comprehensive tooling documentation
 <!-- NAV_END -->
 
@@ -587,7 +587,7 @@ If failure criteria are met, this ADR should be marked as "Failed" and a new ADR
 - [ADR-0005: LLM Client Architecture](./adr-0005-llm-client-architecture.md) - Agent interface requirements
 
 ### Documentation Standards
-- [Documentation Standards](../../DOCUMENTATION_STANDARDS.md) - Formatting and cross-referencing standards
+- [Documentation Standards](../DOCUMENTATION_STANDARDS.md) - Formatting and cross-referencing standards
 - [Agent Rules](../../AGENTS.md) - Agent development guidelines and requirements
 - [Development Tooling](../../lib/mix/TOOLING.md) - Comprehensive tooling documentation
 

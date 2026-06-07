@@ -217,7 +217,7 @@ The NO MERCY, NO DOUBTS doctrine requires absolute enforcement. Quality gates ex
 - [NO MERCY, NO DOUBTS Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)
 - [PSYCHO MODE Enforcement](.aiad/documentation/SIX_SIGMA_PSYCHO_MODE.md)
 - [TamperGuard Protection](apps/prismatic/lib/prismatic/aiad/tamper_guard.ex)
-- [Quality Gates Documentation](docs/AIAD_SIX_SIGMA.md)
+- [Quality Gates Documentation](../../docs/AIAD_SIX_SIGMA.md)
 
 ---
 

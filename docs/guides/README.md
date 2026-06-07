@@ -179,11 +179,11 @@ docs/guides/
 - [Main README](../README.md) - Project overview and getting started
 - [Architecture](../architecture/README.md) - System architecture and design
 - [API Documentation](../api/README.md) - API reference and usage
-- [Deployment Guide](../deployment/README.md) - Deployment procedures
-- [Troubleshooting](../troubleshooting/README.md) - Problem resolution
+- [Deployment Guide](README.md) - Deployment procedures
+- [Troubleshooting](README.md) - Problem resolution
 
 ### 🛠️ Development Resources
-- [Contributing Guidelines](../CONTRIBUTING.md) - How to contribute
+- [Contributing Guidelines](../../apps/sparkline/docs/reports/CONTRIBUTING.md) - How to contribute
 - [Code of Conduct](../CODE_OF_CONDUCT.md) - Community standards
 - [Issue Templates](../.github/ISSUE_TEMPLATE/) - Bug reports and features
 - [Pull Request Templates](../.github/PULL_REQUEST_TEMPLATE.md) - Code contributions

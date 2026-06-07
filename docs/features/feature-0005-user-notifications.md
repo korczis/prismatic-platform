@@ -68,7 +68,7 @@ regarding events such as account activity, system updates, and personalized mess
 
 - [ADR-0005](../adrs/adr-0005-user-notifications.md) - Architectural decisions regarding the
   notification system
-- [AGENTS.md](../AGENTS.md) - Updates about agent workflows for managing user notifications
+- [AGENTS.md](../../AGENTS.md) - Updates about agent workflows for managing user notifications
 
 ## Agent Impact
 

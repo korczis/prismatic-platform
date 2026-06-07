@@ -261,11 +261,11 @@ Note: No umbrella dependencies -- this is the core library that other AI alignme
 ## Related Documentation
 
 - [Main Project](../../CLAUDE.md)
-- [AI Safety](../ai_safety/CLAUDE.md)
-- [AI Value Align](../ai_value_align/CLAUDE.md)
-- [AI Interpretability](../ai_interpretability/CLAUDE.md)
-- [AI Transparency](../ai_transparency/CLAUDE.md)
-- [AI Metacognitive](../ai_metacognitive/CLAUDE.md)
+- [AI Safety](CLAUDE.md)
+- [AI Value Align](CLAUDE.md)
+- [AI Interpretability](CLAUDE.md)
+- [AI Transparency](CLAUDE.md)
+- [AI Metacognitive](CLAUDE.md)
 
 ---
 

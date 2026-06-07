@@ -431,3 +431,43 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Data`
+- `Mix.Tasks.Data.Autonomous`
+- `Mix.Tasks.Data.Deploy`
+- `Mix.Tasks.Data.Forecast`
+- `Mix.Tasks.Data.Monitor`
+- `Mix.Tasks.Data.Predictive`
+- `Mix.Tasks.Data.RealTime`
+- `Mix.Tasks.Data.Status`
+- `Mix.Tasks.Data.Supremacy`
+- `Mix.Tasks.Transcendence.DataIntelligence`
+- `Mix.Tasks.Transcendence.Market`
+- `PrismaticTranscendence`
+- `PrismaticTranscendence.AnticipationEngine`
+- `PrismaticTranscendence.Application`
+- `PrismaticTranscendence.AutonomousThreatDetector`
+- `PrismaticTranscendence.DataIntelligenceTranscendence`
+- `PrismaticTranscendence.MarketIntelligenceTranscendence`
+- `PrismaticTranscendence.PredictiveDefenseIntelligence`
+- `PrismaticTranscendence.QualityDimensionDiscovery`
+- `PrismaticTranscendence.QualityParadigmEvolver`
+- `PrismaticTranscendence.SecurityOrchestrator`
+- `PrismaticTranscendence.SecuritySupremacyEngine`
+- `PrismaticTranscendence.SecurityTranscendenceEngine`
+- `PrismaticTranscendence.SemanticEntropyCalculator`
+- `PrismaticTranscendence.TelemetrySupervisor`
+- `PrismaticTranscendence.TemporalCoherenceAnalyzer`
+- `PrismaticTranscendence.UnifiedTranscendenceHardening`
+- `PrismaticTranscendence.ZeroTrustArchitect`
+- `PrismaticTranscendenceEngine`
+- `PrismaticTranscendenceEngine.ApprovalQueue`
+- `PrismaticTranscendenceEngine.CapabilityDiscoverer`
+- `PrismaticTranscendenceEngine.FitnessEvaluator`
+- `PrismaticTranscendenceEngine.RollbackManager`
+- `PrismaticTranscendenceEngine.TranscendenceEngine`
+- `PrismaticTranscendenceEngine.TranscendenceMonitor`
+- `PrismaticTranscendenceEngine.TranscendentIntegrator`
+<!-- /RDME:MODULE-INDEX -->

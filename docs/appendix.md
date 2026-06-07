@@ -163,13 +163,13 @@ For access to simulation packs, scenario authoring guides, or to contribute rese
 
 ### Implementation Guides
 - [Agent Protocol Enhancement](nabla-infinity/implementation/agent-protocol-enhancement.md)
-- [Prismatic Architecture](../theory/19-prismatic-implementation.md)
-- [Visualization Framework](../theory/17-visualizations-replay.md)
+- [Prismatic Architecture](nabla-infinity/theory/19-prismatic-implementation.md)
+- [Visualization Framework](nabla-infinity/theory/17-visualizations-replay.md)
 
 ### Applications
 - [Consciousness Detection](nabla-infinity/applications/consciousness-detection.md)
-- [Simulation Domains](../theory/18-simulation-applications.md)
-- [Research Directions](../theory/20-research-future-work.md)
+- [Simulation Domains](nabla-infinity/theory/18-simulation-applications.md)
+- [Research Directions](nabla-infinity/theory/20-research-future-work.md)
 
 ---
 

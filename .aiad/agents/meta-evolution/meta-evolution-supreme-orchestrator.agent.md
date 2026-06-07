@@ -325,7 +325,7 @@ This agent responds to the `/meta-evolve` command with actions:
 - [Meta-Evolution Config](../../meta-evolution/config.yaml)
 - [3NL Orchestrator](../../meta-evolution/3nl-recursive-orchestrator.md)
 - [Dashboard](../../meta-evolution/dashboard.md)
-- [/meta-evolve Command](../../../.claude/commands/meta-evolve.md)
+- [/meta-evolve Command](../../../sites/promo/content/commands/meta-evolve.md)
 
 ---
 

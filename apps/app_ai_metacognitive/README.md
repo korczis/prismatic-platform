@@ -188,3 +188,16 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `AppAiMetacognitive`
+- `AppAiMetacognitive.Analyzer`
+- `AppAiMetacognitive.Application`
+- `AppAiMetacognitive.AxiomEnforcer`
+- `AppAiMetacognitive.BiasDetection`
+- `AppAiMetacognitive.MycelialBridge`
+- `AppAiMetacognitive.ReasoningPatterns`
+- `AppAiMetacognitive.SelfModel`
+- `AppAiMetacognitive.UncertaintyQuantification`
+<!-- /RDME:MODULE-INDEX -->

@@ -273,7 +273,7 @@ This ADR MUST be referenced in:
 
 - [AGENTS.md](../../AGENTS.md) - Agent rules and guidelines
 - [README.md](../../README.md) - Project overview with command examples
-- [Project Instructions](../../PROJECT_INSTRUCTIONS.md) - Workflow guidelines
+- [Project Instructions](../PROJECT_INSTRUCTIONS.md) - Workflow guidelines
 - [Development Tooling](../../lib/mix/TOOLING.md) - Comprehensive tooling documentation
 - [Justfile](../../Justfile) - Unified task runner configuration
 

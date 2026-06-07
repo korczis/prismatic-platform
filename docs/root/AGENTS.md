@@ -6,21 +6,21 @@ This document defines the **agent rules and guidelines** for the Sig project - a
 
 This document implements and enforces the following ADRs:
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) — Core System Instructions (non-negotiable rules, no fabrication, Elixir-first approach)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
-- [`ADR-0003`](docs/adrs/adr-0003-traits-vs-modalities.md) — Traits vs Modalities Design
-- [`ADR-0004`](docs/adrs/adr-0004-replay-and-scoring-engine.md) — Replay & Scoring Engine
-- [`ADR-0005`](docs/adrs/adr-0005-llm-client-architecture.md) — LLM Client Architecture
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) — Core System Instructions (non-negotiable rules, no fabrication, Elixir-first approach)
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
+- [`ADR-0003`](../adrs/adr-0003-traits-vs-modalities.md) — Traits vs Modalities Design
+- [`ADR-0004`](../adrs/adr-0004-replay-and-scoring-engine.md) — Replay & Scoring Engine
+- [`ADR-0005`](../adrs/adr-0005-llm-client-architecture.md) — LLM Client Architecture
 
 ## Project Guidelines
 
-**Development Workflow**: All work must follow the alpine-climbing workflow established in [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md):
+**Development Workflow**: All work must follow the alpine-climbing workflow established in [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md):
 
 - Small, safe, sequential steps
 - Alignment Summary → Report → Implementation → Verification → Reflection
 - No code until aligned
 
-**Core Constraints**: All implementations must adhere to [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md):
+**Core Constraints**: All implementations must adhere to [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md):
 
 - No fabrication of external modules (`Prismatic.*`, `Alaigned.*`, `Kuzu.*`, `Meilisearch.*`)
 - Elixir-first approach with OTP/LiveView
@@ -37,7 +37,7 @@ This document implements and enforces the following ADRs:
 - **MANDATORY**: File naming conventions enforced by `mix naming.validate` in precommit pipeline
 - Use the already included and available `:req` (`Req`) library for HTTP requests, **avoid** `:httpoison`, `:tesla`, and `:httpc`. Req is included by default and is the preferred HTTP client for Phoenix apps
 
-**Garden (Read-Only Legacy Integration) Guidelines**: Following [`ADR-0008`](docs/adrs/adr-0008-garden-read-only-legacy-integration.md):
+**Garden (Read-Only Legacy Integration) Guidelines**: Following [`ADR-0008`](../adrs/adr-0008-garden-read-only-legacy-integration.md):
 
 - **Read-Only Policy**: Garden code in `garden/` directory is **NEVER executed in runtime** - exists solely for study and inspiration
 - **Zero Runtime Dependencies**: **FORBIDDEN** to import or reference any code from `garden/` in production code
@@ -507,7 +507,7 @@ And **never** do this:
 
 ### Core Project Documents
 
-- [README.md](README.md) - Project overview and quick start guide
+- [README.md](../README.md) - Project overview and quick start guide
 - [Project Instructions](PROJECT_INSTRUCTIONS.md) - Detailed workflow and collaboration guidelines
 - [System Instructions](SYSTEM_INSTRUCTIONS.md) - Foundational system instructions for all contributors
 - [Documentation Standards](DOCUMENTATION_STANDARDS.md) - Unified formatting and cross-referencing standards
@@ -515,29 +515,29 @@ And **never** do this:
 
 ### Architecture Decisions
 
-- [`ADR-0009`](docs/adrs/adr-0009-mix-task-architecture-dot-notation.md) - **MANDATORY** Mix Task Architecture with dot notation
+- [`ADR-0009`](../adrs/adr-0009-mix-task-architecture-dot-notation.md) - **MANDATORY** Mix Task Architecture with dot notation
 
 ### Environment and Development
 
-- [Environment Guide](docs/ENVIRONMENT.md) - Comprehensive environment setup documentation (635+ lines)
+- [Environment Guide](../ENVIRONMENT.md) - Comprehensive environment setup documentation (635+ lines)
 - [Environment Setup Summary](ENVIRONMENT_SETUP.md) - Implementation overview and quick reference
 - [Development Tooling](lib/mix/TOOLING.md) - Comprehensive tooling documentation (496+ lines)
 - [Setup Script](scripts/setup-env.sh) - Automated environment setup (725 lines)
 
 ### Architecture Decisions
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) - Core System Instructions (foundational)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) - Project Instructions & Workflow (alpine methodology)
-- [`ADR-0003`](docs/adrs/adr-0003-traits-vs-modalities.md) - Traits vs Modalities Design
-- [`ADR-0004`](docs/adrs/adr-0004-replay-and-scoring-engine.md) - Replay & Scoring Engine
-- [`ADR-0005`](docs/adrs/adr-0005-llm-client-architecture.md) - LLM Client Architecture
-- [`ADR-0009`](docs/adrs/adr-0009-mix-task-architecture-dot-notation.md) - **CRITICAL** Mix Task Architecture with dot notation (MANDATORY)
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) - Core System Instructions (foundational)
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) - Project Instructions & Workflow (alpine methodology)
+- [`ADR-0003`](../adrs/adr-0003-traits-vs-modalities.md) - Traits vs Modalities Design
+- [`ADR-0004`](../adrs/adr-0004-replay-and-scoring-engine.md) - Replay & Scoring Engine
+- [`ADR-0005`](../adrs/adr-0005-llm-client-architecture.md) - LLM Client Architecture
+- [`ADR-0009`](../adrs/adr-0009-mix-task-architecture-dot-notation.md) - **CRITICAL** Mix Task Architecture with dot notation (MANDATORY)
 
 ### Implementation Documentation
 
-- [Blackboard System](lib/blackboard/README.md) - Communication backbone implementation
-- [Mix Tasks](lib/mix/README.md) - Development utilities and comprehensive tooling
-- [Changelog](CHANGELOG.md) - Generated project changelog with conventional commits
+- [Blackboard System](../README.md) - Communication backbone implementation
+- [Mix Tasks](../README.md) - Development utilities and comprehensive tooling
+- [Changelog](../../CHANGELOG.md) - Generated project changelog with conventional commits
 
 ### Quick Reference Commands
 
@@ -626,7 +626,7 @@ mix health.check                # Application health check
 
 The project includes a comprehensive **prompts system** that provides sophisticated prompt templates and composition tools for agent-powered development workflows:
 
-- **[Prompts System Documentation](prompts/README.md)** - Complete prompts system architecture and usage
+- **[Prompts System Documentation](../README.md)** - Complete prompts system architecture and usage
 - **Template-Based Composition** - EEx-powered prompt templates with context awareness
 - **Agent-Specific Prompts** - Specialized prompts for different agent roles and capabilities
 - **Quality Assurance Integration** - Prompt validation and consistency checking

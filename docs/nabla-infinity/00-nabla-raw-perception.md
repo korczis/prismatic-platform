@@ -24,11 +24,11 @@ Foundation layer that captures pre-semantic sensory input (audio, visual, haptic
 ### Quick Links
 
 - **🏠 [Documentation Home](../README.md)** — Prismatic documentation index
-- **🧠 [Glossary](./glossary.md)** — Nabla-Infinity terminology
-- **📑 [Notation Reference](./notation-reference.md)** — Formal symbols and operators
-- **📚 [Appendix](./appendix.md)** — File formats, scenarios, examples
-- **📖 [Bibliography](./bibliography.md)** — Academic & technical sources
-- **🛠️ [Tools & Libraries](./tools-libraries.md)** — Implementation ecosystem <!-- NAV_END -->
+- **🧠 [Glossary](../glossary.md)** — Nabla-Infinity terminology
+- **📑 [Notation Reference](../notation-reference.md)** — Formal symbols and operators
+- **📚 [Appendix](../appendix.md)** — File formats, scenarios, examples
+- **📖 [Bibliography](../bibliography.md)** — Academic & technical sources
+- **🛠️ [Tools & Libraries](../tools-libraries.md)** — Implementation ecosystem <!-- NAV_END -->
 -
  ## 🎯 Purpose & Scope
   - Establish the responsibilities, interfaces, and guarantees of **∇⁰ — Raw Perception** within the
@@ -96,11 +96,11 @@ Foundation layer that captures pre-semantic sensory input (audio, visual, haptic
 - **Next:** [∇¹ — Belief Formation](./01-nabla-belief-formation.md)
 -
  ## 📚 Cross-References
-  - [Notation Reference](./notation-reference.md)
-  - [Glossary](./glossary.md)
-  - [Appendix](./appendix.md)
-  - [Bibliography](./bibliography.md)
-  - [Tools & Libraries](./tools-libraries.md)
+  - [Notation Reference](../notation-reference.md)
+  - [Glossary](../glossary.md)
+  - [Appendix](../appendix.md)
+  - [Bibliography](../bibliography.md)
+  - [Tools & Libraries](../tools-libraries.md)
 -
  ## 🗂 File Formats (when applicable)
   - `.replay.json` — timeline of events with full metadata.

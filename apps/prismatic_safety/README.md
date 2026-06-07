@@ -224,3 +224,77 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Anchor`
+- `ApprovalToken`
+- `Baseline`
+- `ChannelToken`
+- `Config`
+- `ContainmentAction`
+- `Evidence`
+- `Incident`
+- `Message`
+- `Mix.Tasks.Integration.Map`
+- `Mix.Tasks.Quality.Predict`
+- `Mix.Tasks.SelfHeal`
+- `ModificationRequest`
+- `NormalizationAssessment`
+- `Prismatic.Safety.AgentChannelRestrictions`
+- `Prismatic.Safety.AuthorizedWeaponization`
+- `Prismatic.Safety.AutohealAutoevolveSafetyLimits`
+- `Prismatic.Safety.BuildIntelligence`
+- `Prismatic.Safety.CrossAppIntegrationMapper`
+- `Prismatic.Safety.EnhancedQualityGuardian`
+- `Prismatic.Safety.EpistemologicalGuardrails`
+- `Prismatic.Safety.EvolutionaryImmunity`
+- `Prismatic.Safety.Gen15RollbackCoordinator`
+- `Prismatic.Safety.Gen16AutonomousEvolutionEngine`
+- `Prismatic.Safety.Gen16ConsciousnessPipeline`
+- `Prismatic.Safety.Gen16OmegaPointTrinityGate`
+- `Prismatic.Safety.Gen16UnifiedAxioms`
+- `Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate`
+- `Prismatic.Safety.Gen20.ConsciousnessAPI`
+- `Prismatic.Safety.Gen20.ConsciousnessPipeline`
+- `Prismatic.Safety.Gen20.EvolutionSafetyBoundaries`
+- `Prismatic.Safety.Gen20.FederationNode`
+- `Prismatic.Safety.Gen20.FederationRegistry`
+- `Prismatic.Safety.Gen20.TrinityGate`
+- `Prismatic.Safety.HumanInTheLoop`
+- `Prismatic.Safety.ImmutableCore`
+- `Prismatic.Safety.InfluenceLoopDetector`
+- `Prismatic.Safety.MendelEvolutionConstraints`
+- `Prismatic.Safety.MycelialSafetyBrake`
+- `Prismatic.Safety.NMNDCoordinator`
+- `Prismatic.Safety.NormalizaceUcinkuDetection`
+- `Prismatic.Safety.Prediction.QualityPredictionEngine`
+- `Prismatic.Safety.QualityFloorGuardian`
+- `Prismatic.Safety.RealityTestingFramework`
+- `Prismatic.Safety.RegressionTestEnforcer`
+- `Prismatic.Safety.SafetyAuditLog`
+- `Prismatic.Safety.SelfHealing.CircuitBreakerRegistry`
+- `Prismatic.Safety.SelfHealing.Coordinator`
+- `Prismatic.Safety.SelfHealing.FailurePatternEngine`
+- `Prismatic.Safety.SelfHealing.HealingStrategyEngine`
+- `Prismatic.Safety.SelfHealing.Supervisor`
+- `Prismatic.Safety.SingularityMonitor`
+- `Prismatic.Safety.TranscendentTrinityGate`
+- `Prismatic.Safety.TrinityGateEnhanced`
+- `Prismatic.Safety.WeaponizationIncidentResponse`
+- `Prismatic.Safety.WeaponizationPrevention`
+- `PrismaticSafety`
+- `PrismaticSafety.Application`
+- `PrismaticSafety.AtomSafety`
+- `PrismaticSafety.CrossAppIntegrationMapper`
+- `PrismaticSafety.Dependency.AlertSystem`
+- `PrismaticSafety.Dependency.DependencyQuantifier`
+- `PrismaticSafety.Dependency.InteractionAnalyzer`
+- `PrismaticSafety.Dependency.MetricsExporter`
+- `PrismaticSafety.Dependency.NeuralPatternRecognizer`
+- `PrismaticSafety.NI12MetaEpistemicCircuitBreaker`
+- `PrismaticSafety.TestGeneration.AstAnalyzer`
+- `PrismaticSafety.TestGeneration.TestGenerator`
+- `PrismaticSafety.TestGeneration.TestTemplates`
+- `VerificationResult`
+<!-- /RDME:MODULE-INDEX -->

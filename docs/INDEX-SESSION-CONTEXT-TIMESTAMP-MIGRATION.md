@@ -12,19 +12,19 @@
 ### For Different Audiences
 
 **🎯 I Need to Get Started Quickly**
-→ Read: [Quick Reference Card](docs/guides/session-context-quick-reference.md) (5 minutes)
+→ Read: [Quick Reference Card](guides/session-context-quick-reference.md) (5 minutes)
 
 **📊 I'm a Stakeholder/Manager**
-→ Read: [Executive Summary](docs/reports/session-context-timestamp-enforcement-executive-summary.md) (10 minutes)
+→ Read: [Executive Summary](reports/session-context-timestamp-enforcement-executive-summary.md) (10 minutes)
 
 **💻 I'm a Developer**
-→ Read: [Operational Procedures Guide](docs/guides/session-context-operational-procedures.md) (15 minutes)
+→ Read: [Operational Procedures Guide](guides/session-context-operational-procedures.md) (15 minutes)
 
 **🧪 I'm QA/Operations**
-→ Read: [Verification & Testing Procedures](docs/guides/session-context-verification-procedures.md) (20 minutes)
+→ Read: [Verification & Testing Procedures](guides/session-context-verification-procedures.md) (20 minutes)
 
 **🏗️ I'm a Platform Architect**
-→ Read: [Complete Migration Report](docs/reports/session-context-timestamp-migration.md) (30 minutes)
+→ Read: [Complete Migration Report](reports/session-context-timestamp-migration.md) (30 minutes)
 
 **📋 I Need Everything**
 → Read: This index, then all documents

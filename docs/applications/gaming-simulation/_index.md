@@ -54,7 +54,7 @@ The foundation of our gaming simulation framework rests on rigorous [game-theore
 
 ### Multi-Agent Systems and Emergence
 
-The simulation framework is built on [multi-agent systems](@/glossary/multi-agent-systems.md) theory, designed to study how complex collective behaviors emerge from simple individual agent rules:
+The simulation framework is built on [multi-agent systems](../../../sites/promo/content/glossary/multi-agent-systems.md) theory, designed to study how complex collective behaviors emerge from simple individual agent rules:
 
 **Agent-Based Modeling**: Individual agents operate according to defined behavioral rules, with system-level patterns emerging from their interactions. Each agent maintains internal state, decision-making processes, and learning mechanisms.
 
@@ -108,13 +108,13 @@ The platform's simulation engine supports real-time interactive research environ
 
 The gaming simulation framework integrates deeply with core Prismatic platform components:
 
-**NABLA Infinity Integration**: Leveraging [NABLA Infinity](@/glossary/nabla-infinity.md) epistemological frameworks for handling uncertainty and contradictory evidence in agent decision-making processes. Agents employ plurality-preserving reasoning when facing ambiguous strategic situations.
+**NABLA Infinity Integration**: Leveraging [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemological frameworks for handling uncertainty and contradictory evidence in agent decision-making processes. Agents employ plurality-preserving reasoning when facing ambiguous strategic situations.
 
-**Trinity Gate Validation**: All simulation results pass through [Trinity Gate](@/glossary/trinity-gate.md) verification, ensuring structural consistency, logical coherence, and formal necessity of observed behavioral patterns.
+**Trinity Gate Validation**: All simulation results pass through [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) verification, ensuring structural consistency, logical coherence, and formal necessity of observed behavioral patterns.
 
 **3NL Cognitive Architecture**: Implementation of [3NL](@/glossary/3nl.md) (Logic, Neural, Linguistic) cognitive models within agents, enabling investigation of how different cognitive modalities affect strategic decision-making and learning.
 
-**AIAD Framework Compliance**: Full compliance with [AIAD](@/glossary/aiad.md) (Autonomous Intelligence and Decision) standards for agent design, ensuring systematic and reproducible agent architectures across all simulation applications.
+**AIAD Framework Compliance**: Full compliance with [AIAD](../../../sites/promo/content/glossary/aiad.md) (Autonomous Intelligence and Decision) standards for agent design, ensuring systematic and reproducible agent architectures across all simulation applications.
 
 ## Research Applications Catalog
 

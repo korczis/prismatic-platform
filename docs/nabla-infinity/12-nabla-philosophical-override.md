@@ -23,11 +23,11 @@ Applies existential axioms to override lower drives; restores global coherence.
 ### Quick Links
 
 - **🏠 [Documentation Home](../README.md)** — Prismatic documentation index
-- **🧠 [Glossary](./glossary.md)** — Nabla-Infinity terminology
-- **📑 [Notation Reference](./notation-reference.md)** — Formal symbols and operators
-- **📚 [Appendix](./appendix.md)** — File formats, scenarios, examples
-- **📖 [Bibliography](./bibliography.md)** — Academic & technical sources
-- **🛠️ [Tools & Libraries](./tools-libraries.md)** — Implementation ecosystem <!-- NAV_END -->
+- **🧠 [Glossary](../glossary.md)** — Nabla-Infinity terminology
+- **📑 [Notation Reference](../notation-reference.md)** — Formal symbols and operators
+- **📚 [Appendix](../appendix.md)** — File formats, scenarios, examples
+- **📖 [Bibliography](../bibliography.md)** — Academic & technical sources
+- **🛠️ [Tools & Libraries](../tools-libraries.md)** — Implementation ecosystem <!-- NAV_END -->
 -
  ## 🎯 Purpose & Scope
   - Establish the responsibilities, interfaces, and guarantees of **∇¹² — Philosophical Override &
@@ -95,11 +95,11 @@ Applies existential axioms to override lower drives; restores global coherence.
 - **Next:** [∇∞ — Recursive Convergence & Attractors](./13-nabla-infinity-convergence.md)
 -
  ## 📚 Cross-References
-  - [Notation Reference](./notation-reference.md)
-  - [Glossary](./glossary.md)
-  - [Appendix](./appendix.md)
-  - [Bibliography](./bibliography.md)
-  - [Tools & Libraries](./tools-libraries.md)
+  - [Notation Reference](../notation-reference.md)
+  - [Glossary](../glossary.md)
+  - [Appendix](../appendix.md)
+  - [Bibliography](../bibliography.md)
+  - [Tools & Libraries](../tools-libraries.md)
 -
  ## 🗂 File Formats (when applicable)
   - `.replay.json` — timeline of events with full metadata.

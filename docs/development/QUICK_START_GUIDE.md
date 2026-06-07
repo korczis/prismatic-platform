@@ -219,11 +219,11 @@ open http://localhost:4000/pricing
 
 ### Week 1 Documents
 - **[WEEK_1_ACTION_PLAN.md](WEEK_1_ACTION_PLAN.md)** - Detailed execution plan (updated with progress)
-- **[BRUTAL_HONEST_AUDIT.md](BRUTAL_HONEST_AUDIT.md)** - Reality check of current state
+- **[BRUTAL_HONEST_AUDIT.md](../reports/BRUTAL_HONEST_AUDIT.md)** - Reality check of current state
 - **[Session Report](.claude/todos/2025/10/11/2025-10-11-23-50-week1-bug-fixes-session.md)** - This session's detailed report
 
 ### Technical Documentation
-- **[CLAUDE.md](CLAUDE.md)** - Project overview and architecture
+- **[CLAUDE.md](../../CLAUDE.md)** - Project overview and architecture
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 180+ available agents
 - **[MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)** - Multi-instance coordination
 

@@ -565,7 +565,7 @@ If failure criteria are met, this ADR should be marked as "Failed" and alternati
 
 - [IDEAS System Documentation](../ideas/) - Innovation management workflow integration
 - [AGENTS.md](../../AGENTS.md) - Agent development guidelines and requirements
-- [PROJECT_INSTRUCTIONS.md](../../PROJECT_INSTRUCTIONS.md) - Development workflow standards
+- [PROJECT_INSTRUCTIONS.md](../PROJECT_INSTRUCTIONS.md) - Development workflow standards
 
 ### External Resources
 

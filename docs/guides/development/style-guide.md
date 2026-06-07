@@ -11,7 +11,7 @@ Comprehensive coding standards and style guidelines for the Prismatic project, c
 
 - **📚 [Parent Directory](README.md)** - Return to guides index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
@@ -1079,14 +1079,14 @@ mix run priv/repo/seeds.exs
 
 ## Deployment
 
-See [Deployment Guide](docs/operations/deployment-procedures.md) for detailed instructions.
+See [Deployment Guide](../../operations/deployment-procedures.md) for detailed instructions.
 
 ## Documentation
 
-- [API Documentation](docs/reference/api-endpoints.md)
-- [Security Guidelines](docs/guides/security-guidelines.md)
-- [Performance Guide](docs/guides/performance-optimization.md)
-- [Style Guide](docs/guides/style-guide.md)
+- [API Documentation](../../reference/api-endpoints.md)
+- [Security Guidelines](../security/security-guidelines.md)
+- [Performance Guide](../performance/performance-optimization.md)
+- [Style Guide](style-guide.md)
 
 ## Contributing
 
@@ -1096,7 +1096,7 @@ See [Deployment Guide](docs/operations/deployment-procedures.md) for detailed in
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-Please read our [Style Guide](docs/guides/style-guide.md) and ensure all tests pass.
+Please read our [Style Guide](style-guide.md) and ensure all tests pass.
 
 ## License
 

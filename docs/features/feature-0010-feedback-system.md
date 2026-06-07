@@ -70,7 +70,7 @@ development team.
 
 - [ADR-0010](../adrs/adr-0010-feedback-system.md) - Architectural decisions regarding the feedback
   system
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for managing user feedback
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for managing user feedback
 
 ## Agent Impact
 
