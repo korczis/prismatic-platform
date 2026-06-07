@@ -62,12 +62,25 @@ validate_nmnd_compliance() {
     # `mix nmnd` produced no JSON (crash, compile error, OOM).
     local nmnd_raw="${ARTIFACTS_DIR}/nmnd_raw_stdout.log"
     local nmnd_err="${ARTIFACTS_DIR}/nmnd_stderr.log"
+
+    # Pre-compile separately so the scan's stdout is not polluted with mix's
+    # per-app "==> app" / "Generated app" / "Compiling N files" progress. On CI
+    # that compile output (95 apps, cold cache) preceded the JSON and defeated
+    # the brace extraction below — `mix nmnd` itself exited 0 with a valid
+    # report, but the report file came out empty. Output is discarded here;
+    # any genuine compile error still surfaces when the scan re-runs.
+    mix compile >/dev/null 2>&1 || true
+
     local mix_exit=0
     set +e
     mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
     mix_exit=$?
     set -e
-    sed -n '/^[[:space:]]*{/,$p' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
+    # Anchor on a line that is exactly "{": the top-level open brace of the
+    # pretty-printed report. Nested braces are indented and preamble lines
+    # never start the line with a bare brace, so this tolerates any leading
+    # non-JSON output without grabbing a deeper object.
+    sed -n '/^{$/,$p' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
 
     if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then
         echo -e "${GREEN}✅ NMND scan completed${NC}"
