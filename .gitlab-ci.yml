@@ -173,7 +173,7 @@ stages:
 #
 # Retry policy: only infrastructure failures retry. Script failures must fail.
 default:
-  image: elixir:1.17-otp-27
+  image: elixir:1.19.0-otp-28
   tags:
     - saas-linux-medium-amd64
   interruptible: true

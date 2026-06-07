@@ -307,7 +307,7 @@ version:release:
 
 release:auto-patch:
   stage: deploy
-  image: elixir:1.17-slim
+  image: elixir:1.19.0-otp-28-slim
   rules:
     # Run on successful main/default branch pipelines only
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE =~ /\[skip ci\]/i'

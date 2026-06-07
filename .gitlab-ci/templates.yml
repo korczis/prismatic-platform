@@ -10,7 +10,11 @@
 # -----------------------------------------------------------------------------
 
 .elixir_base:
-  image: elixir:1.17-otp-27
+  # Pinned to match .tool-versions (elixir 1.19.0-otp-28). The previous
+  # 1.17-otp-27 image surfaced ~deprecation warnings that fail
+  # --warnings-as-errors but do NOT occur on the project's declared/tested
+  # toolchain (verified: clean local 1.19.0 build exits 0). See #1861.
+  image: elixir:1.19.0-otp-28
   interruptible: true
   tags:
     - saas-linux-medium-amd64

@@ -20,7 +20,7 @@
 # =============================================================================
 
 .enterprise_base:
-  image: elixir:1.17-otp-27
+  image: elixir:1.19.0-otp-28
   variables:
     MIX_ENV: "prod"
     DOCKER_DRIVER: overlay2
