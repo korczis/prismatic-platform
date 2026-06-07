@@ -83,12 +83,20 @@ validate_nmnd_compliance() {
     # Every emitted line is also CR-stripped so jq never chokes on CRLF. Nested
     # braces are indented (never a bare "{"), so the first match is always the
     # report's outermost object.
+    # Slice from the first "{" CHARACTER to EOF via index() (not an exact
+    # `s == "{"` match, nor `/^{/`) so a leading ANSI color escape on the brace
+    # line — which mix/Logger emits on CI's non-TTY runner — does not defeat the
+    # match. The exact-equality form produced an empty report despite `mix nmnd`
+    # exit 0, failing the gate. Preamble lines (==> app / Compiling / Generated)
+    # never contain "{"; pretty-printed JSON puts the outer "{" on its own line,
+    # so the first "{" is always the report's outermost object. Every emitted
+    # line is CR-stripped so jq never chokes on CRLF.
     awk '
-      !f {
-        s = $0; sub(/\r$/, "", s); sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s)
-        if (s == "{") f = 1
+      f { line = $0; sub(/\r$/, "", line); print line; next }
+      {
+        p = index($0, "{")
+        if (p > 0) { f = 1; line = substr($0, p); sub(/\r$/, "", line); print line }
       }
-      f { line = $0; sub(/\r$/, "", line); print line }
     ' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
 
     if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then

@@ -36,6 +36,8 @@
     - mix local.rebar --force --if-missing
     # Only fetch if artifacts not available
     - test -d deps || mix deps.get
+    # Wait for the slow timescale postgres service before ecto.create (econnrefused race).
+    - bash scripts/ci/wait-for-postgres.sh
     - mix ecto.create --quiet 2>/dev/null || true
     - mix ecto.migrate --quiet 2>/dev/null || true
   artifacts:
@@ -66,6 +68,8 @@
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get
+    # Wait for the slow timescale postgres service before ecto.create (econnrefused race).
+    - bash scripts/ci/wait-for-postgres.sh
     - mix ecto.create --quiet 2>/dev/null || true
     - mix ecto.migrate --quiet 2>/dev/null || true
   artifacts:

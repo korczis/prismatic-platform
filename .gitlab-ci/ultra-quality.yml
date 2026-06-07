@@ -41,6 +41,9 @@
 quality:unified:
   stage: quality
   extends: .ultra_quality_base
+  # Full-codebase Credo scan exceeds the 15m .ultra_quality_base timeout
+  # (Credo itself exits 124). Raise to 30m like the doctrine/nmnd siblings.
+  timeout: 30 minutes
   script:
     - .gitlab-ci/scripts/quality-unified.sh precommit detect
   artifacts:
@@ -63,11 +66,16 @@ quality:comprehensive:
   extends:
     - .ultra_quality_base
     - .services_database
+  # Full-codebase Credo scan (ci mode) over the whole platform — same heavy
+  # workload as quality:unified; 15m is too short.
+  timeout: 30 minutes
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get
+    # Wait for the slow timescale postgres service before ecto.create (econnrefused race).
+    - bash scripts/ci/wait-for-postgres.sh
     - mix ecto.create --quiet || true
     - mix ecto.migrate --quiet || true
   script:
