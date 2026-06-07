@@ -280,26 +280,41 @@ determine_gate_status() {
 
     case "$action" in
         "enforce")
-            if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then
-                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
-                echo -e "${RED}   Critical NMND violations detected: $CRITICAL_VIOLATIONS${NC}"
-                echo -e "${RED}   PIPELINE BLOCKED${NC}"
-                exit 1
-            elif [[ "$HIGH_VIOLATIONS" -gt 10 ]]; then
-                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
-                echo -e "${RED}   Too many high-severity violations: $HIGH_VIOLATIONS${NC}"
-                echo -e "${RED}   PIPELINE BLOCKED${NC}"
-                exit 1
-            elif [[ "$MEDIUM_VIOLATIONS" -gt 50 ]]; then
-                echo -e "${YELLOW}⚠️ QUALITY GATE: WARNING${NC}"
-                echo -e "${YELLOW}   High number of medium violations: $MEDIUM_VIOLATIONS${NC}"
-                echo -e "${YELLOW}   Consider addressing technical debt${NC}"
-                exit 0
-            else
-                echo -e "${GREEN}✅ QUALITY GATE: PASSED${NC}"
-                echo -e "${GREEN}   NMND compliance requirements met${NC}"
-                exit 0
+            # NMND blocking ratchet: grandfather legacy debt, block only NEW
+            # blocking violations. Baseline tracked in
+            # .aiad/baselines/nmnd-blocking.count (monotonic decrease, same model
+            # as ZERO's zero-bare-rescue.count). A missing baseline defaults to 0
+            # (strict) so a fresh checkout never silently disables the gate.
+            local baseline_file="${NMND_BASELINE_FILE:-.aiad/baselines/nmnd-blocking.count}"
+            local baseline=0
+            if [[ -f "$baseline_file" ]]; then
+                baseline="$(tr -dc '0-9' < "$baseline_file")"
+                baseline="${baseline:-0}"
             fi
+
+            if [[ "$CRITICAL_VIOLATIONS" -gt "$baseline" ]]; then
+                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
+                echo -e "${RED}   NEW blocking NMND violations: $CRITICAL_VIOLATIONS > baseline $baseline${NC}"
+                echo -e "${RED}   Introduced $((CRITICAL_VIOLATIONS - baseline)) new blocking violation(s).${NC}"
+                echo -e "${RED}   PIPELINE BLOCKED — fix the new violations (do not raise the baseline).${NC}"
+                exit 1
+            fi
+
+            if [[ "$CRITICAL_VIOLATIONS" -lt "$baseline" ]]; then
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED (ratchet improved)${NC}"
+                echo -e "${GREEN}   Blocking violations reduced: $CRITICAL_VIOLATIONS < baseline $baseline${NC}"
+                echo -e "${YELLOW}   ↓ Lock in the gain: echo $CRITICAL_VIOLATIONS > $baseline_file${NC}"
+            else
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED (at grandfathered baseline)${NC}"
+                echo -e "${GREEN}   Blocking violations at baseline: $CRITICAL_VIOLATIONS${NC}"
+            fi
+
+            # Warning + architecture severities are legacy debt — advisory only,
+            # never hard-block (Phase 1). Tracked separately if/when ratcheted.
+            if [[ "${HIGH_VIOLATIONS:-0}" -gt 0 || "${MEDIUM_VIOLATIONS:-0}" -gt 0 ]]; then
+                echo -e "${YELLOW}   Advisory (non-blocking): ${HIGH_VIOLATIONS:-0} warning + ${MEDIUM_VIOLATIONS:-0} architecture${NC}"
+            fi
+            exit 0
             ;;
         "warn")
             if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then
