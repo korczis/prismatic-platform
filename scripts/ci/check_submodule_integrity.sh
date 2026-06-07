@@ -189,21 +189,26 @@ main() {
     local checks_passed=0
     local total_checks=4
 
-    # Run all checks
+    # Run all checks.
+    # NOTE: use `checks_passed=$((checks_passed + 1))` instead of the
+    # post-increment `((checks_passed++))`. Under `set -e`, the post-increment
+    # expression evaluates to the PRE-increment value; when that value is 0
+    # (the very first successful check), bash arithmetic returns a non-zero
+    # exit status and `set -e` aborts the whole guard mid-run.
     if check_gitlink_mode; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_no_tracked_files; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_gitmodules_security; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     if check_ssh_url_format; then
-        ((checks_passed++))
+        checks_passed=$((checks_passed + 1))
     fi
 
     echo

@@ -1411,6 +1411,12 @@ format-check:
     @echo -e "{{CYAN}}📋 Checking format (read-only)...{{NC}}"
     mix format --check-formatted
 
+# Run the submodule integrity guard regression suite (offline, no private repo)
+[group('canonical')]
+test-submodule-integrity:
+    @echo -e "{{CYAN}}🔒 Submodule integrity guard regression suite...{{NC}}"
+    bash scripts/ci/test_check_submodule_integrity.sh
+
 # ============================================================================
 # 🚀 DEVELOPER EXPERIENCE (DX) - Enhanced Workflows
 # ============================================================================
