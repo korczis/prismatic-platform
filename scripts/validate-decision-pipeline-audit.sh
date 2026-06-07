@@ -38,10 +38,20 @@ fi
 
 # Run the audit in JSON mode and extract the violation count via jq if
 # available, otherwise via grep+sed fallback.
-JSON_OUT="$(mix prismatic.decision_pipeline.audit --json 2>/dev/null || true)"
+RAW_OUT="$(mix prismatic.decision_pipeline.audit --json 2>/dev/null || true)"
+
+if [[ -z "$RAW_OUT" ]]; then
+  echo "ERROR: 'mix prismatic.decision_pipeline.audit --json' produced no output" >&2
+  exit 2
+fi
+
+# Mix prepends compilation lines (e.g. "==> prismatic_claude") before the JSON
+# body. Slice from the first line that begins a JSON object so jq receives valid
+# JSON rather than choking on the preamble ("Invalid numeric literal").
+JSON_OUT="$(echo "$RAW_OUT" | awk '/^{/,0' || true)"
 
 if [[ -z "$JSON_OUT" ]]; then
-  echo "ERROR: 'mix prismatic.decision_pipeline.audit --json' produced no output" >&2
+  echo "ERROR: No valid JSON found in audit output" >&2
   exit 2
 fi
 
