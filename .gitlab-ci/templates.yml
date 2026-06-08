@@ -16,13 +16,14 @@
   # toolchain (verified: clean local 1.19.0 build exits 0). See #1861.
   image: elixir:1.19.0-otp-28
   interruptible: true
-  # saas-linux-large (was medium): the medium runner (~4 GB/2 vCPU) starved the
-  # timescaledb service + BEAM compile/test — a trivial CREATE TABLE logged
-  # SLOW QUERY 10420ms and ecto.create was "killed". Large gives the DB-backed
-  # Elixir jobs enough CPU/RAM. Non-Elixir jobs (SAST/lint) keep the medium
-  # default tag in .gitlab-ci.yml to contain cost.
+  # NOTE: saas-linux-large-amd64 is NOT provisioned on this account
+  # (no_matching_runner — every Elixir job failed instantly). Reverted to
+  # medium. The medium runner (~4 GB/2 vCPU) starves the timescaledb service +
+  # BEAM compile/test (trivial CREATE TABLE logged SLOW QUERY 10420ms,
+  # ecto.create "killed"). Resolving that needs either large runners enabled on
+  # the GitLab plan (billing) or reduced parallelism/service footprint.
   tags:
-    - saas-linux-large-amd64
+    - saas-linux-medium-amd64
   variables:
     MIX_ENV: "test"
     ERL_FLAGS: "+JPperf true"
