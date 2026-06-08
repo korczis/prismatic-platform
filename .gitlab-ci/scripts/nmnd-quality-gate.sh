@@ -76,20 +76,20 @@ validate_nmnd_compliance() {
     mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
     mix_exit=$?
     set -e
-    # Extract the JSON object from mix's mixed stdout. `mix nmnd` lazily compiles
-    # umbrella apps mid-scan, so Mix compile noise (==> app / Compiling N files /
-    # Generated app — always at column 0) can INTERLEAVE inside the pretty-printed
-    # JSON (whose every value line is indented) and trail after it. A plain
-    # "first { to EOF" slice then captures that noise and jq rejects the report
-    # (the bug: empty/invalid report despite `mix nmnd` exit 0). So we:
-    #   1. drop column-0 compile-noise lines anywhere (never part of JSON),
-    #   2. slice from the first "{" CHARACTER (index(), tolerant of any leading
-    #      ANSI escape the non-TTY runner may emit),
-    #   3. stop at the first top-level "}" (column 0) so trailing noise is excluded.
-    # Every emitted line is CR-stripped so jq never chokes on CRLF.
+    # Extract the JSON object from mix's mixed stdout. Even with the pre-compile
+    # above, `mix nmnd` recompiles its own app and emits Mix compile noise
+    # (==> app / Compiling N files / Generated app — always at column 0) INTO and
+    # around the pretty-printed JSON (whose value lines are all indented). We
+    # therefore DROP every column-0 compile-noise line wherever it appears
+    # (before, interleaved, or trailing) and slice from the first "{" CHARACTER
+    # (index(), tolerant of a leading ANSI escape the non-TTY runner may emit) to
+    # EOF. We deliberately do NOT stop at the first column-0 "}" — dropping the
+    # noise lines is sufficient and a brace-stop could truncate the report if a
+    # "}" ever appeared flush-left mid-stream (jq would then reject it, the very
+    # bug being fixed). Every emitted line is CR-stripped so jq never chokes on CRLF.
     awk '
       /^==>/ || /^Compiling / || /^Generated / || /^===>/ { next }
-      f { line = $0; sub(/\r$/, "", line); print line; if (line ~ /^}/) exit; next }
+      f { line = $0; sub(/\r$/, "", line); print line; next }
       {
         p = index($0, "{")
         if (p > 0) { f = 1; line = substr($0, p); sub(/\r$/, "", line); print line }
