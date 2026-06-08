@@ -9,7 +9,7 @@ set -euo pipefail
 PG_HOST="${POSTGRES_HOST:-postgres}"
 PG_PORT="${POSTGRES_PORT:-5432}"
 PG_USER="${POSTGRES_USER:-postgres}"
-TIMEOUT="${PG_WAIT_TIMEOUT:-60}"
+TIMEOUT="${PG_WAIT_TIMEOUT:-120}"
 INTERVAL="${PG_WAIT_INTERVAL:-2}"
 
 echo "Waiting up to ${TIMEOUT}s for Postgres at ${PG_HOST}:${PG_PORT} (user=${PG_USER})..."
