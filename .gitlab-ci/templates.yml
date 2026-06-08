@@ -307,9 +307,14 @@
 
 .services_database:
   services:
-    # Pinned (was latest-pg17, a moving tag re-pushed unpredictably). A fixed
-    # patch tag gives reproducible service boots across pipeline runs.
-    - name: timescale/timescaledb:2.27.2-pg17
+    # Plain postgres (was timescale/timescaledb): the timescaledb image runs
+    # heavy background workers (bgw/telemetry/tune) that starved the medium
+    # runner — a trivial CREATE TABLE logged SLOW QUERY 10420ms and ecto.create
+    # was "killed". Plain postgres:17-alpine is far lighter → no CPU contention.
+    # SAFE: the only timescaledb migrations are guarded — 20250930215050 checks
+    # pg_available_extensions and skips when absent; 20260224000001 runs only if
+    # ENABLE_TIMESCALEDB=true (unset in CI). No test requires hypertables.
+    - name: postgres:17-alpine
       alias: postgres
     - name: getmeili/meilisearch:v1.5
       alias: meilisearch
