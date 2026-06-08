@@ -229,11 +229,8 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
       query.base_query
       |> apply_filters(query.filters)
 
-    # Repo.aggregate can return nil if no rows, coerce to 0
-    case PrismaticClaude.Repo.aggregate(ecto_query, :count) do
-      nil -> 0
-      count -> count
-    end
+    # Repo.aggregate returns a non-negative integer count (0 when no rows).
+    PrismaticClaude.Repo.aggregate(ecto_query, :count)
   end
 
   @doc """
