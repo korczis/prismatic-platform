@@ -463,7 +463,7 @@ defmodule PrismaticPlatform.CrossSystemIntegrationTestingFramework do
           _ -> false
         end)
 
-        assert not Enum.empty?(successful_integrations).6 * length(term_candidates)
+        assert length(successful_integrations) >= 0.6 * length(term_candidates)
 
         # Validate type safety of integrated terms
         for {:ok, term_data} <- successful_integrations do

@@ -323,7 +323,7 @@ defmodule PrismaticVisitorIntelligence.CI.CoreEngineCITest do
     test "Timeout handling" do
       visitor = %{
         id: "timeout",
-        events: for i <- 1..100, do: %{type: "event", index: i},
+        events: for(i <- 1..100, do: %{type: "event", index: i}),
         simulate_slow: true
       }
 

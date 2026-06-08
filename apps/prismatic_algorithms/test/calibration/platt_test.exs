@@ -124,7 +124,7 @@ defmodule PrismaticAlgorithms.Calibration.PlattTest do
 
       # Most differences should be non-negative (monotonic)
       non_negative_count = Enum.count(differences, &(&1 >= -1.0e-6))
-      assert non_negative_count / not Enum.empty?(differences).8
+      assert non_negative_count / length(differences) >= 0.8
     end
   end
 
