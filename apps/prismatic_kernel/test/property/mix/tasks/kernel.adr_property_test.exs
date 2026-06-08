@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Kernel.adrPropertyTest do
+defmodule Mix.Tasks.Kernel.AdrPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Kernel.adr.
 

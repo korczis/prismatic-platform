@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Kernel.healPropertyTest do
+defmodule Mix.Tasks.Kernel.HealPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Kernel.heal.
 
