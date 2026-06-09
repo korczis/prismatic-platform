@@ -21,11 +21,11 @@ defmodule PrismaticWeb.SocialMeta do
   # Simplified route metadata map for common routes (reduces complexity from 36 to ~22)
   @simple_routes %{
     "/" => %{
-      title: "Prismatic - CFO-Grade Cyber Risk Quantification",
+      title: "Prismatic — OSINT a due-diligence workspace pro dohledatelná rozhodnutí",
       description:
-        "Turn external exposure into auditable risk scores your board can act on. " <>
-          "157 OSINT sources, behavioral anomaly detection via Kolmogorov-Smirnov tests, " <>
-          "and audit-ready evidence for NIS2, ZKB, and SOC 2 compliance.",
+        "Prismatic převádí chaotické veřejné zdroje do strukturovaných due-diligence a " <>
+          "rizikových reportů s dohledatelnými zdroji, nejistotou a rozhodovací stopou.",
+      image: "/images/og/prismatic-early-access.png",
       type: "website"
     },
     "/dashboard" => %{
@@ -282,8 +282,19 @@ defmodule PrismaticWeb.SocialMeta do
         simple_metadata -> simple_metadata
       end
 
-    Map.merge(@default_meta, metadata)
+    @default_meta
+    |> Map.merge(metadata)
+    |> absolutize_image()
   end
+
+  # og:image must be an absolute URL per the Open Graph protocol. Route maps store
+  # relative paths; prepend the endpoint URL so dead renders and any hook consumer
+  # always emit an absolute URL — not only the LiveView mount-time override.
+  defp absolutize_image(%{image: "/" <> _ = path} = metadata) do
+    %{metadata | image: PrismaticWeb.Endpoint.url() <> path}
+  end
+
+  defp absolutize_image(metadata), do: metadata
 
   defp get_complex_route_metadata(route) do
     case route do
