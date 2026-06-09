@@ -16,6 +16,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
   """
 
   use ExUnit.Case, async: false
+
   import ExUnit.CaptureLog
 
   alias Prismatic.OSINT.CzechProviders.{ProviderRegistry, ProviderSpecs}
@@ -131,10 +132,11 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     end
 
     test "sorts providers by quality score" do
-      {:ok, gov_providers} = ProviderRegistry.get_providers_by_category(
-        :government,
-        sort_by: :quality
-      )
+      {:ok, gov_providers} =
+        ProviderRegistry.get_providers_by_category(
+          :government,
+          sort_by: :quality
+        )
 
       # Should be sorted by quality (highest first)
       qualities = Enum.map(gov_providers, & &1.quality_score)
@@ -142,10 +144,11 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     end
 
     test "filters by minimum quality" do
-      {:ok, providers} = ProviderRegistry.get_providers_by_category(
-        :business,
-        min_quality: 0.87
-      )
+      {:ok, providers} =
+        ProviderRegistry.get_providers_by_category(
+          :business,
+          min_quality: 0.87
+        )
 
       # Only bisnode (0.88) should qualify
       assert length(providers) == 1
@@ -153,10 +156,11 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     end
 
     test "limits result count" do
-      {:ok, providers} = ProviderRegistry.get_providers_by_category(
-        :government,
-        limit: 1
-      )
+      {:ok, providers} =
+        ProviderRegistry.get_providers_by_category(
+          :government,
+          limit: 1
+        )
 
       assert length(providers) == 1
     end
@@ -170,10 +174,11 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       ProviderRegistry.update_metrics("ares_gov", {:failure, "timeout", 5000})
       ProviderRegistry.update_metrics("ares_gov", {:failure, "timeout", 5000})
 
-      {:ok, providers} = ProviderRegistry.get_providers_by_category(
-        :government,
-        exclude_circuit_open: true
-      )
+      {:ok, providers} =
+        ProviderRegistry.get_providers_by_category(
+          :government,
+          exclude_circuit_open: true
+        )
 
       # Should only return justice_cz (ares_gov circuit breaker is open)
       assert length(providers) == 1
@@ -182,7 +187,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
 
     test "returns error for non-existent category" do
       assert {:error, :category_not_found} =
-        ProviderRegistry.get_providers_by_category(:nonexistent)
+               ProviderRegistry.get_providers_by_category(:nonexistent)
     end
   end
 
@@ -210,13 +215,14 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     end
 
     test "finds providers by specific data type" do
-      {:ok, providers} = ProviderRegistry.get_providers_by_capability(
-        :court_search,
-        data_type: :court_data
-      )
+      {:ok, providers} =
+        ProviderRegistry.get_providers_by_capability(
+          :court_search,
+          data_type: :court_data
+        )
 
       # Should find legal providers with court_search capability
-      assert not Enum.empty?(providers)
+      refute Enum.empty?(providers)
     end
 
     test "filters by quality and latency" do
@@ -224,11 +230,12 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       ProviderRegistry.update_metrics("provider_a", {:success, 1000})
       ProviderRegistry.update_metrics("provider_b", {:success, 3000})
 
-      {:ok, providers} = ProviderRegistry.get_providers_by_capability(
-        :ico_lookup,
-        min_quality: 0.7,
-        max_latency_ms: 2000
-      )
+      {:ok, providers} =
+        ProviderRegistry.get_providers_by_capability(
+          :ico_lookup,
+          min_quality: 0.7,
+          max_latency_ms: 2000
+        )
 
       # Should only return provider_a (lower latency)
       assert length(providers) <= 2
@@ -236,7 +243,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
 
     test "returns error for non-existent capability" do
       assert {:error, :capability_not_found} =
-        ProviderRegistry.get_providers_by_capability(:nonexistent_capability)
+               ProviderRegistry.get_providers_by_capability(:nonexistent_capability)
     end
   end
 
@@ -267,21 +274,23 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     test "retries with alternative providers on failure" do
       # Test retry logic by simulating failures
       # This would be more comprehensive with real provider mocks
-      assert {:error, _reason} = ProviderRegistry.execute_query(
-        "12345678",
-        :ico_lookup,
-        max_retries: 2
-      )
+      assert {:error, _reason} =
+               ProviderRegistry.execute_query(
+                 "12345678",
+                 :ico_lookup,
+                 max_retries: 2
+               )
     end
 
     test "respects timeout settings" do
       start_time = System.monotonic_time(:millisecond)
 
-      result = ProviderRegistry.execute_query(
-        "12345678",
-        :ico_lookup,
-        timeout: 1000
-      )
+      result =
+        ProviderRegistry.execute_query(
+          "12345678",
+          :ico_lookup,
+          timeout: 1000
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -338,7 +347,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
 
     test "returns error for unknown provider" do
       assert {:error, :not_found} =
-        ProviderRegistry.get_provider_metrics("unknown_provider")
+               ProviderRegistry.get_provider_metrics("unknown_provider")
     end
   end
 
@@ -387,18 +396,20 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
   describe "performance and concurrent access" do
     test "handles high concurrency provider lookups" do
       # Register multiple providers
-      providers = Enum.map(1..100, fn i ->
-        create_test_provider("provider_#{i}", :government, [:ico_lookup])
-      end)
+      providers =
+        Enum.map(1..100, fn i ->
+          create_test_provider("provider_#{i}", :government, [:ico_lookup])
+        end)
 
       ProviderRegistry.bulk_register_sources(providers)
 
       # Concurrent lookups
-      tasks = Enum.map(1..50, fn _i ->
-        Task.async(fn ->
-          ProviderRegistry.get_providers_by_category(:government, limit: 10)
+      tasks =
+        Enum.map(1..50, fn _i ->
+          Task.async(fn ->
+            ProviderRegistry.get_providers_by_category(:government, limit: 10)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -414,15 +425,16 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       ProviderRegistry.register_provider(provider)
 
       # Concurrent metrics updates
-      tasks = Enum.map(1..100, fn i ->
-        Task.async(fn ->
-          if rem(i, 2) == 0 do
-            ProviderRegistry.update_metrics("concurrent_test", {:success, 100})
-          else
-            ProviderRegistry.update_metrics("concurrent_test", {:failure, "error", 200})
-          end
+      tasks =
+        Enum.map(1..100, fn i ->
+          Task.async(fn ->
+            if rem(i, 2) == 0 do
+              ProviderRegistry.update_metrics("concurrent_test", {:success, 100})
+            else
+              ProviderRegistry.update_metrics("concurrent_test", {:failure, "error", 200})
+            end
+          end)
         end)
-      end)
 
       Task.await_many(tasks, 5000)
 
@@ -435,20 +447,23 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
     @tag :performance
     test "maintains sub-millisecond lookup performance" do
       # Register significant number of providers
-      providers = Enum.map(1..1000, fn i ->
-        create_test_provider("perf_provider_#{i}", :government, [:ico_lookup])
-      end)
+      providers =
+        Enum.map(1..1000, fn i ->
+          create_test_provider("perf_provider_#{i}", :government, [:ico_lookup])
+        end)
 
       ProviderRegistry.bulk_register_sources(providers)
 
       # Measure lookup performance
-      {duration, {:ok, _providers}} = :timer.tc(fn ->
-        ProviderRegistry.get_providers_by_category(:government, limit: 10)
-      end)
+      {duration, {:ok, _providers}} =
+        :timer.tc(fn ->
+          ProviderRegistry.get_providers_by_category(:government, limit: 10)
+        end)
 
       # Should be very fast (sub-millisecond for ETS lookup)
       duration_ms = duration / 1000
-      assert duration_ms < 10  # Allow 10ms for safety in CI environments
+      # Allow 10ms for safety in CI environments
+      assert duration_ms < 10
 
       IO.puts("Lookup performance: #{duration_ms}ms for 1000 providers")
     end
@@ -516,15 +531,17 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       # Should handle gracefully without crashing
       result = ProviderRegistry.register_provider(malformed)
       # Specific error handling depends on implementation
-      assert result in [:ok, {:error, _}]
+      assert result == :ok or match?({:error, _}, result)
     end
 
     test "handles extremely large provider lists" do
       # Test with large number of providers
       large_count = 10_000
-      providers = Enum.map(1..large_count, fn i ->
-        create_test_provider("large_#{i}", :government, [:ico_lookup])
-      end)
+
+      providers =
+        Enum.map(1..large_count, fn i ->
+          create_test_provider("large_#{i}", :government, [:ico_lookup])
+        end)
 
       # Should handle large bulk operations
       start_time = System.monotonic_time(:millisecond)
@@ -536,7 +553,8 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       IO.puts("Bulk registration of #{large_count} providers: #{duration}ms")
 
       # Should still be reasonably fast
-      assert duration < 30_000  # 30 seconds max
+      # 30 seconds max
+      assert duration < 30_000
     end
 
     test "recovers from ETS table corruption" do
@@ -559,7 +577,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       all_providers = ProviderSpecs.get_all_providers()
 
       # Should be able to register real provider specs
-      assert not Enum.empty?(all_providers)
+      refute Enum.empty?(all_providers)
 
       # Register first 10 for testing
       test_providers = Enum.take(all_providers, 10)

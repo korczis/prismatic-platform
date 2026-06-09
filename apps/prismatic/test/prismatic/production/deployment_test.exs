@@ -9,7 +9,7 @@ defmodule Prismatic.Production.DeploymentTest do
     test "validates deployment readiness" do
       # May fail in test environment if DATABASE_URL not set
       result = Deployment.validate_deployment()
-      assert result in [{:ok, :ready}, {:error, _}]
+      assert result == {:ok, :ready} or match?({:error, _}, result)
     end
   end
 

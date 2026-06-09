@@ -249,7 +249,7 @@ defmodule Prismatic.E2E.Mycelium.ApiTest do
           request.options
         )
 
-      assert response in [:ok, {:partial, _}]
+      assert response == :ok or match?({:partial, _}, response)
     end
 
     test "POST /bridge/sync equivalent" do

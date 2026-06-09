@@ -325,7 +325,7 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
 
       result = MycelialBridge.propagate_pattern(:agent_definition, pattern_data)
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
 
     test "editor sync after propagation" do

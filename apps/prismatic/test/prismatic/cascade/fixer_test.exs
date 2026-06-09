@@ -191,7 +191,7 @@ defmodule Prismatic.CASCADE.FixerTest do
     test "returns :ok when compilation succeeds" do
       # This test may take time but validates the compilation check
       result = Fixer.validate_compilation()
-      assert result in [:ok, {:error, _}]
+      assert result == :ok or match?({:error, _}, result)
     end
   end
 

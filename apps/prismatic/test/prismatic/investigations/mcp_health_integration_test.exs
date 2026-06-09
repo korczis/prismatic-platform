@@ -46,7 +46,8 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
 
         {:error, reason} ->
           # MCP server not running - expected in test environment
-          assert reason in [:connection_refused, {:http_error, _}, {:network_error, _}]
+          assert reason == :connection_refused or match?({:http_error, _}, reason) or
+                   match?({:network_error, _}, reason)
       end
     end
 
@@ -279,7 +280,9 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
 
       # Should get error after retries exhausted
       assert {:error, reason} = result
-      assert reason in [:connection_refused, :circuit_open, {:network_error, _}]
+
+      assert reason == :connection_refused or reason == :circuit_open or
+               match?({:network_error, _}, reason)
     end
   end
 
@@ -322,7 +325,9 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
       result = MCPClient.health_check()
 
       assert {:error, reason} = result
-      assert reason in [:connection_refused, {:http_error, _}, {:network_error, _}]
+
+      assert reason == :connection_refused or match?({:http_error, _}, reason) or
+               match?({:network_error, _}, reason)
     end
 
     test "circuit breaker prevents cascading failures" do
