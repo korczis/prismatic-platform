@@ -32,7 +32,7 @@ defmodule PrismaticMonteCarlo.TensorPropertyTest do
   end
 
   @tag :property
-  property "sample_tensor/3 satisfies properties" do
+  property "sample_tensor/3 satisfies properties (#2)" do
     check all(
             distribution <- StreamData.term(),
             shape <- StreamData.term(),

@@ -155,7 +155,7 @@ defmodule PrismaticOsintCore.Integration.ExecutorStorageIntegrationTest do
       # list_persistent_runs should return empty list or handle error
       result = ToolRunStore.list_persistent_runs()
 
-      assert {:ok, _runs} = result or {:error, _reason} = result
+      assert match?({:ok, _runs}, result) or match?({:error, _reason}, result)
     end
   end
 

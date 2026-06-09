@@ -19,42 +19,37 @@ defmodule PrismaticHawkeye.Enrichment.IpinfoClientPropertyTest do
 
   @tag :property
   property "get_company/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticHawkeye.Enrichment.IPInfoClient.get_company(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "get_company/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+  property "get_company/1 satisfies properties (#2)" do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticHawkeye.Enrichment.IPInfoClient.get_company(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "get_company/1 satisfies properties" do
-    check all domain <- StreamData.term() do
+  property "get_company/1 satisfies properties (#3)" do
+    check all(domain <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticHawkeye.Enrichment.IPInfoClient.get_company(domain)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_ip_info/1 satisfies properties" do
-    check all ip_address <- StreamData.term() do
+    check all(ip_address <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(ip_address)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

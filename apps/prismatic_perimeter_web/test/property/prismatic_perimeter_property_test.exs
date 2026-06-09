@@ -27,11 +27,12 @@ defmodule PrismaticPerimeterPropertyTest do
     ]
 
     for service <- services do
-      name = case service do
-        {_, opts} when is_list(opts) -> Keyword.get(opts, :name)
-        module when is_atom(module) -> module
-        _ -> nil
-      end
+      name =
+        case service do
+          {_, opts} when is_list(opts) -> Keyword.get(opts, :name)
+          module when is_atom(module) -> module
+          _ -> nil
+        end
 
       if name && Process.whereis(name) == nil do
         start_supervised!(service)
@@ -65,7 +66,7 @@ defmodule PrismaticPerimeterPropertyTest do
   describe "discover/2" do
     @tag :property
     property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         result = PrismaticPerimeterWeb.discover(domain, [])
 
         case result do
@@ -83,8 +84,8 @@ defmodule PrismaticPerimeterPropertyTest do
 
   describe "get_attack_surface/1" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#2)" do
+      check all(domain <- domain_generator()) do
         result = PrismaticPerimeterWeb.get_attack_surface(domain)
 
         case result do
@@ -99,7 +100,7 @@ defmodule PrismaticPerimeterPropertyTest do
   describe "get_monitoring_status/1" do
     @tag :property
     property "returns valid result for monitor IDs" do
-      check all monitor_id <- monitor_id_generator() do
+      check all(monitor_id <- monitor_id_generator()) do
         result = PrismaticPerimeterWeb.get_monitoring_status(monitor_id)
 
         case result do
@@ -113,8 +114,8 @@ defmodule PrismaticPerimeterPropertyTest do
 
   describe "security_rating/2" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#3)" do
+      check all(domain <- domain_generator()) do
         result = PrismaticPerimeterWeb.security_rating(domain, [])
 
         case result do
@@ -131,8 +132,10 @@ defmodule PrismaticPerimeterPropertyTest do
   describe "assess_compliance/3" do
     @tag :property
     property "returns valid result for domain and frameworks" do
-      check all domain <- domain_generator(),
-                frameworks <- StreamData.list_of(StreamData.member_of([:nis2, :zkb]), min_length: 1, max_length: 2) do
+      check all(
+              domain <- domain_generator(),
+              frameworks <- StreamData.list_of(StreamData.member_of([:nis2, :zkb]), min_length: 1, max_length: 2)
+            ) do
         result = PrismaticPerimeterWeb.assess_compliance(domain, frameworks, [])
 
         case result do
@@ -145,8 +148,8 @@ defmodule PrismaticPerimeterPropertyTest do
 
   describe "threat_intelligence/2" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#4)" do
+      check all(domain <- domain_generator()) do
         result = PrismaticPerimeterWeb.threat_intelligence(domain, [])
 
         case result do
@@ -159,8 +162,8 @@ defmodule PrismaticPerimeterPropertyTest do
 
   describe "generate_report/2" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#5)" do
+      check all(domain <- domain_generator()) do
         result = PrismaticPerimeterWeb.generate_report(domain, [])
 
         case result do
@@ -174,7 +177,7 @@ defmodule PrismaticPerimeterPropertyTest do
   describe "list_organizations/1" do
     @tag :property
     property "returns list for tenant IDs" do
-      check all tenant_id <- tenant_id_generator() do
+      check all(tenant_id <- tenant_id_generator()) do
         result = PrismaticPerimeterWeb.list_organizations(tenant_id)
 
         case result do
@@ -189,7 +192,7 @@ defmodule PrismaticPerimeterPropertyTest do
   describe "dashboard_metrics/1" do
     @tag :property
     property "returns valid metrics structure for tenant IDs" do
-      check all tenant_id <- tenant_id_generator() do
+      check all(tenant_id <- tenant_id_generator()) do
         result = PrismaticPerimeterWeb.dashboard_metrics(tenant_id)
 
         case result do

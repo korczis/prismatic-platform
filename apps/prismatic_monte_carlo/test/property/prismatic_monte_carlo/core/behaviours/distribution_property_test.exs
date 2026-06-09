@@ -32,7 +32,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.DistributionPropertyTest do
   end
 
   @tag :property
-  property "normalize_seed/1 satisfies properties" do
+  property "normalize_seed/1 satisfies properties (#2)" do
     check all(seed <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Distribution.normalize_seed(seed)

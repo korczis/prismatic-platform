@@ -39,7 +39,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "sample/1 satisfies properties" do
+  property "sample/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.sample(arg)
@@ -48,7 +48,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "sample/1 satisfies properties" do
+  property "sample/1 satisfies properties (#3)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.sample(arg)
@@ -81,7 +81,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "pmf/2 satisfies properties" do
+  property "pmf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             k <- StreamData.term()
@@ -105,7 +105,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#2)" do
     check all(
             dist <- StreamData.term(),
             x <- StreamData.term()
@@ -117,7 +117,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#3)" do
     check all(
             _dist <- StreamData.term(),
             _x <- StreamData.term()
@@ -141,7 +141,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -165,7 +165,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             prob <- StreamData.term()
@@ -177,7 +177,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#3)" do
     check all(
             dist <- StreamData.term(),
             prob <- StreamData.term()
@@ -216,7 +216,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "skewness/1 satisfies properties" do
+  property "skewness/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.skewness(arg)
@@ -234,7 +234,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "kurtosis/1 satisfies properties" do
+  property "kurtosis/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.kurtosis(arg)
@@ -252,7 +252,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "mode/1 satisfies properties" do
+  property "mode/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.mode(arg)
@@ -270,7 +270,7 @@ defmodule PrismaticMonteCarlo.Distributions.NegativeBinomialPropertyTest do
   end
 
   @tag :property
-  property "entropy/1 satisfies properties" do
+  property "entropy/1 satisfies properties (#2)" do
     check all(dist <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.NegativeBinomial.entropy(dist)

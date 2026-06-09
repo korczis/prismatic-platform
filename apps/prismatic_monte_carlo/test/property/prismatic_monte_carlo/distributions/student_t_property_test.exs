@@ -102,7 +102,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTPropertyTest do
   end
 
   @tag :property
-  property "mean/1 satisfies properties" do
+  property "mean/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.StudentT.mean(arg)
@@ -120,7 +120,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTPropertyTest do
   end
 
   @tag :property
-  property "variance/1 satisfies properties" do
+  property "variance/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.StudentT.variance(arg)
@@ -129,7 +129,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTPropertyTest do
   end
 
   @tag :property
-  property "variance/1 satisfies properties" do
+  property "variance/1 satisfies properties (#3)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.StudentT.variance(arg)
@@ -147,7 +147,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTPropertyTest do
   end
 
   @tag :property
-  property "skewness/1 satisfies properties" do
+  property "skewness/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.StudentT.skewness(arg)
@@ -165,7 +165,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTPropertyTest do
   end
 
   @tag :property
-  property "kurtosis/1 satisfies properties" do
+  property "kurtosis/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.StudentT.kurtosis(arg)

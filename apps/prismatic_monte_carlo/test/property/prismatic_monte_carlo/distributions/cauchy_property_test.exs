@@ -84,7 +84,7 @@ defmodule PrismaticMonteCarlo.Distributions.CauchyPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             arg <- StreamData.integer()
@@ -96,7 +96,7 @@ defmodule PrismaticMonteCarlo.Distributions.CauchyPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()

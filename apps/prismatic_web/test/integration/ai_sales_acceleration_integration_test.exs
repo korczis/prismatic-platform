@@ -56,11 +56,11 @@ defmodule PrismaticWeb.Integration.AiSalesAccelerationTest do
 
     # Lead generation with minimal data
     result = Engine.execute_autonomous_lead_generation(%{}, %{target_quantity: 1})
-    assert {:ok, _} = result or {:error, _} = result
+    assert match?({:ok, _}, result) or match?({:error, _}, result)
 
     # Sequence optimization with empty data
     result = Engine.optimize_sales_sequences(%{}, %{})
-    assert {:ok, _} = result or {:error, _} = result
+    assert match?({:ok, _}, result) or match?({:error, _}, result)
   end
 
   test "Engine functions complete within reasonable time" do

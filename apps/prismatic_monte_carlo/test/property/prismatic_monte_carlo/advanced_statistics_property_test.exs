@@ -177,7 +177,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatisticsPropertyTest do
   end
 
   @tag :property
-  property "mean/1 satisfies properties" do
+  property "mean/1 satisfies properties (#2)" do
     check all(list <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Statistics.mean(list)
@@ -199,7 +199,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatisticsPropertyTest do
   end
 
   @tag :property
-  property "variance/1 satisfies properties" do
+  property "variance/1 satisfies properties (#2)" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Statistics.variance(arg)
@@ -208,7 +208,7 @@ defmodule PrismaticMonteCarlo.AdvancedStatisticsPropertyTest do
   end
 
   @tag :property
-  property "variance/1 satisfies properties" do
+  property "variance/1 satisfies properties (#3)" do
     check all(list <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Statistics.variance(list)

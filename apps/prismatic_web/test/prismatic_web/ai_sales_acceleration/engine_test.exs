@@ -94,7 +94,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Should still work with defaults or return appropriate error
       result = Engine.execute_autonomous_lead_generation(invalid_profile, generation_params)
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "respects quantity limits and generates accurate pipeline projections" do
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
 
       # Should handle gracefully - either return error or create default profile
       result = Engine.execute_intelligent_engagement(non_existent_id, engagement_context)
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -608,7 +608,7 @@ defmodule PrismaticWeb.AiSalesAcceleration.EngineTest do
       Enum.each(invalid_cases, fn {function, args} ->
         # Should either succeed with defaults or return appropriate error
         result = apply(function, args)
-        assert {:ok, _} = result or {:error, _} = result
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end)
     end
 

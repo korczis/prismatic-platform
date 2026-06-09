@@ -81,7 +81,7 @@ defmodule PrismaticMonteCarlo.Distributions.LaplacePropertyTest do
   end
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -105,7 +105,7 @@ defmodule PrismaticMonteCarlo.Distributions.LaplacePropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()
@@ -117,7 +117,7 @@ defmodule PrismaticMonteCarlo.Distributions.LaplacePropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()
@@ -213,7 +213,7 @@ defmodule PrismaticMonteCarlo.Distributions.LaplacePropertyTest do
   end
 
   @tag :property
-  property "mgf/2 satisfies properties" do
+  property "mgf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _t <- StreamData.term()

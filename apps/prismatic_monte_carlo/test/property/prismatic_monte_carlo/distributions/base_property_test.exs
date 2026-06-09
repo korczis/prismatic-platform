@@ -28,7 +28,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "gamma_sample/1 satisfies properties" do
+  property "gamma_sample/1 satisfies properties (#2)" do
     check all(shape <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Base.gamma_sample(shape)
@@ -58,7 +58,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "poisson_sample/1 satisfies properties" do
+  property "poisson_sample/1 satisfies properties (#2)" do
     check all(lambda <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Base.poisson_sample(lambda)
@@ -76,7 +76,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "gamma/1 satisfies properties" do
+  property "gamma/1 satisfies properties (#2)" do
     check all(x <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Base.gamma(x)
@@ -158,7 +158,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "incomplete_beta/3 satisfies properties" do
+  property "incomplete_beta/3 satisfies properties (#2)" do
     check all(
             x <- StreamData.term(),
             _a <- StreamData.term(),
@@ -171,7 +171,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "incomplete_beta/3 satisfies properties" do
+  property "incomplete_beta/3 satisfies properties (#3)" do
     check all(
             x <- StreamData.term(),
             a <- StreamData.term(),
@@ -196,7 +196,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "incomplete_gamma/2 satisfies properties" do
+  property "incomplete_gamma/2 satisfies properties (#2)" do
     check all(
             a <- StreamData.term(),
             x <- StreamData.term()
@@ -226,7 +226,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "standard_normal_quantile/1 satisfies properties" do
+  property "standard_normal_quantile/1 satisfies properties (#2)" do
     check all(arg <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg)
@@ -235,7 +235,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "standard_normal_quantile/1 satisfies properties" do
+  property "standard_normal_quantile/1 satisfies properties (#3)" do
     check all(arg <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Base.standard_normal_quantile(arg)
@@ -256,7 +256,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "validate_positive/2 satisfies properties" do
+  property "validate_positive/2 satisfies properties (#2)" do
     check all(
             _value <- StreamData.term(),
             name <- non_empty_string()
@@ -280,7 +280,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "validate_non_negative/2 satisfies properties" do
+  property "validate_non_negative/2 satisfies properties (#2)" do
     check all(
             _value <- StreamData.term(),
             name <- non_empty_string()
@@ -304,7 +304,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "validate_probability/2 satisfies properties" do
+  property "validate_probability/2 satisfies properties (#2)" do
     check all(
             _value <- StreamData.term(),
             name <- non_empty_string()
@@ -328,7 +328,7 @@ defmodule PrismaticMonteCarlo.Distributions.BasePropertyTest do
   end
 
   @tag :property
-  property "validate_bounds/2 satisfies properties" do
+  property "validate_bounds/2 satisfies properties (#2)" do
     check all(
             _lower <- StreamData.term(),
             _upper <- StreamData.term()

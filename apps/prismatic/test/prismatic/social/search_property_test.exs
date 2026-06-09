@@ -123,14 +123,14 @@ defmodule Prismatic.Social.SearchPropertyTest do
   end
 
   describe "search_modalities/2 properties" do
-    property "always returns {:ok, list}" do
+    property "always returns {:ok, list} (#2)" do
       check all(query <- string(:alphanumeric, min_length: 1, max_length: 20)) do
         assert {:ok, results} = Search.search_modalities(query)
         assert is_list(results)
       end
     end
 
-    property "results are limited by :limit option" do
+    property "results are limited by :limit option (#2)" do
       check all(
               query <- string(:alphanumeric, min_length: 1, max_length: 10),
               limit <- integer(1..10)
@@ -140,7 +140,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
       end
     end
 
-    property "fuzzy search returns superset or equal set of exact search" do
+    property "fuzzy search returns superset or equal set of exact search (#2)" do
       check all(query <- string(:alphanumeric, min_length: 3, max_length: 10)) do
         {:ok, exact_results} = Search.search_modalities(query, fuzzy: false, limit: 100)
         {:ok, fuzzy_results} = Search.search_modalities(query, fuzzy: true, limit: 100)
@@ -168,7 +168,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
       end
     end
 
-    property "sorting by name produces alphabetical order" do
+    property "sorting by name produces alphabetical order (#2)" do
       check all(order <- member_of([:asc, :desc])) do
         {:ok, results} = Search.search_modalities("", sort_by: :name, order: order, limit: 50)
 

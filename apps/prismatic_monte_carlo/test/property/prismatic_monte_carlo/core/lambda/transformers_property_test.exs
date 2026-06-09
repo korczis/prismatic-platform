@@ -49,7 +49,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.TransformersPropertyTest do
   end
 
   @tag :property
-  property "normalize/2 satisfies properties" do
+  property "normalize/2 satisfies properties (#2)" do
     check all(
             mean <- StreamData.term(),
             _std <- StreamData.term()

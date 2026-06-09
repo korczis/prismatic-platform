@@ -73,7 +73,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.SchemaPropertyTest do
   end
 
   @tag :property
-  property "validate_schema/2 satisfies properties" do
+  property "validate_schema/2 satisfies properties (#2)" do
     check all(
             schema <- StreamData.term(),
             params <- StreamData.term()

@@ -32,7 +32,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -44,7 +44,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -56,7 +56,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#4)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -68,7 +68,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#5)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -80,7 +80,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#6)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -92,7 +92,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#7)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -104,7 +104,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#8)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -116,7 +116,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#9)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -128,7 +128,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#10)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -140,7 +140,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#11)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -152,7 +152,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#12)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -164,7 +164,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#13)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -176,7 +176,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#14)" do
     check all(
             arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -188,7 +188,7 @@ defmodule PrismaticMonteCarloPropertyTest do
   end
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (#15)" do
     check all(
             arg <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())

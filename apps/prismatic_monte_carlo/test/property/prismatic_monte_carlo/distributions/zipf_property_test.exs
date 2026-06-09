@@ -48,7 +48,7 @@ defmodule PrismaticMonteCarlo.Distributions.ZipfPropertyTest do
   end
 
   @tag :property
-  property "pmf/2 satisfies properties" do
+  property "pmf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _k <- StreamData.term()

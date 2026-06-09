@@ -27,7 +27,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HtmlAnalyzerPropertyTest do
   end
 
   @tag :property
-  property "analyze_structure/1 satisfies properties" do
+  property "analyze_structure/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.analyze_structure(_)

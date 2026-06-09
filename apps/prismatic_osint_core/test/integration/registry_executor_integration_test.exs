@@ -160,7 +160,7 @@ defmodule PrismaticOsintCore.Integration.RegistryExecutorIntegrationTest do
       execution_results = Enum.take(results, 5)
 
       for result <- execution_results do
-        assert {:ok, _run_id} = result or {:error, _reason} = result
+        assert match?({:ok, _run_id}, result) or match?({:error, _reason}, result)
       end
 
       # Registry should still be functional

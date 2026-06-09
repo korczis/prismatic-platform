@@ -109,7 +109,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "analyze_completeness_trends/1 satisfies properties" do
+  property "analyze_completeness_trends/1 satisfies properties (#2)" do
     check all(dataset <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.QualityValidator.analyze_completeness_trends(dataset)
@@ -118,7 +118,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "analyze_completeness_trends/1 satisfies properties" do
+  property "analyze_completeness_trends/1 satisfies properties (#3)" do
     check all(dataset <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.QualityValidator.analyze_completeness_trends(dataset)
@@ -127,7 +127,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "analyze_completeness_trends/1 satisfies properties" do
+  property "analyze_completeness_trends/1 satisfies properties (#4)" do
     check all(_dataset <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.QualityValidator.analyze_completeness_trends(_dataset)
@@ -169,7 +169,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "find_value_inconsistencies/1 satisfies properties" do
+  property "find_value_inconsistencies/1 satisfies properties (#2)" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.QualityValidator.find_value_inconsistencies(arg)
@@ -178,7 +178,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "find_value_inconsistencies/1 satisfies properties" do
+  property "find_value_inconsistencies/1 satisfies properties (#3)" do
     check all(entities <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.QualityValidator.find_value_inconsistencies(entities)
@@ -201,7 +201,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "validate_data_freshness/2 satisfies properties" do
+  property "validate_data_freshness/2 satisfies properties (#2)" do
     check all(
             entity <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -213,7 +213,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "validate_data_freshness/2 satisfies properties" do
+  property "validate_data_freshness/2 satisfies properties (#3)" do
     check all(
             entities <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -239,7 +239,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "calculate_quality_score/2 satisfies properties" do
+  property "calculate_quality_score/2 satisfies properties (#2)" do
     check all(
             entity <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -251,7 +251,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "calculate_quality_score/2 satisfies properties" do
+  property "calculate_quality_score/2 satisfies properties (#3)" do
     check all(
             entities <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -284,7 +284,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "detect_anomalous_values/2 satisfies properties" do
+  property "detect_anomalous_values/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _opts <- StreamData.keyword_of(StreamData.term())
@@ -296,7 +296,7 @@ defmodule PrismaticDetectionEngine.QualityValidatorPropertyTest do
   end
 
   @tag :property
-  property "detect_anomalous_values/2 satisfies properties" do
+  property "detect_anomalous_values/2 satisfies properties (#3)" do
     check all(
             entities <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())

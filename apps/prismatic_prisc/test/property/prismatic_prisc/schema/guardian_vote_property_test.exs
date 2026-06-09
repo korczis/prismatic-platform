@@ -76,7 +76,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#2)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -85,7 +85,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#3)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -94,7 +94,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#4)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -103,7 +103,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#5)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(_)

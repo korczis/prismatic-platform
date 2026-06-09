@@ -19,62 +19,55 @@ defmodule PrismaticAuth.Adapters.EctoPropertyTest do
 
   @tag :property
   property "load_policies/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.load_policies(state)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "load_policies/1 satisfies properties" do
-    check all state <- StreamData.term() do
+  property "load_policies/1 satisfies properties (#2)" do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.load_policies(state)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "load_groupings/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.load_groupings(state)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "load_groupings/1 satisfies properties" do
-    check all state <- StreamData.term() do
+  property "load_groupings/1 satisfies properties (#2)" do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.load_groupings(state)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "clear_all/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.clear_all(state)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "clear_all/1 satisfies properties" do
-    check all state <- StreamData.term() do
+  property "clear_all/1 satisfies properties (#2)" do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAuth.Adapters.Ecto.clear_all(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

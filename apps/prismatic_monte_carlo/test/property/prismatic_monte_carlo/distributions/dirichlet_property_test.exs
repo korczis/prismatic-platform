@@ -48,7 +48,7 @@ defmodule PrismaticMonteCarlo.Distributions.DirichletPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()

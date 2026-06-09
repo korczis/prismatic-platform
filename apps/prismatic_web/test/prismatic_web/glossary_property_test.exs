@@ -275,7 +275,7 @@ defmodule PrismaticWeb.GlossaryPropertyTest do
   end
 
   describe "get_related_terms/1 properties" do
-    property "always returns a list" do
+    property "always returns a list (#2)" do
       check all(
               slug <- string(:alphanumeric),
               max_runs: 50

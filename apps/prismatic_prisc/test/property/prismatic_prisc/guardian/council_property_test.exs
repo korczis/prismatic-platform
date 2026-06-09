@@ -28,7 +28,7 @@ defmodule PrismaticPrisc.Guardian.CouncilPropertyTest do
   end
 
   @tag :property
-  property "valid_guardian?/1 satisfies properties" do
+  property "valid_guardian?/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.valid_guardian?(_)
@@ -98,7 +98,7 @@ defmodule PrismaticPrisc.Guardian.CouncilPropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#2)" do
     check all(vote_type <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.required_quorum(vote_type)
@@ -107,7 +107,7 @@ defmodule PrismaticPrisc.Guardian.CouncilPropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#3)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.required_quorum(_)

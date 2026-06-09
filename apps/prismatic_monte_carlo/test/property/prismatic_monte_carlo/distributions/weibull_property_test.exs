@@ -60,7 +60,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -72,7 +72,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -96,7 +96,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             arg <- StreamData.integer()
@@ -108,7 +108,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -132,7 +132,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             arg <- StreamData.integer()
@@ -144,7 +144,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()
@@ -192,7 +192,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "mode/1 satisfies properties" do
+  property "mode/1 satisfies properties (#2)" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Weibull.mode(arg)
@@ -258,7 +258,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "survival/2 satisfies properties" do
+  property "survival/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             arg <- StreamData.integer()
@@ -270,7 +270,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "survival/2 satisfies properties" do
+  property "survival/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -294,7 +294,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "hazard/2 satisfies properties" do
+  property "hazard/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -306,7 +306,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "hazard/2 satisfies properties" do
+  property "hazard/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()
@@ -318,7 +318,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullPropertyTest do
   end
 
   @tag :property
-  property "hazard/2 satisfies properties" do
+  property "hazard/2 satisfies properties (#4)" do
     check all(
             arg <- StreamData.term(),
             x <- StreamData.term()

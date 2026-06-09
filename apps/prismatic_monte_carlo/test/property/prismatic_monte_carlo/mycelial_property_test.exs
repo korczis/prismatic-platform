@@ -43,7 +43,7 @@ defmodule PrismaticMonteCarlo.MycelialPropertyTest do
   end
 
   @tag :property
-  property "germinate/2 satisfies properties" do
+  property "germinate/2 satisfies properties (#2)" do
     check all(
             spore <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -55,7 +55,7 @@ defmodule PrismaticMonteCarlo.MycelialPropertyTest do
   end
 
   @tag :property
-  property "germinate/2 satisfies properties" do
+  property "germinate/2 satisfies properties (#3)" do
     check all(
             spore <- StreamData.term(),
             _opts <- StreamData.keyword_of(StreamData.term())

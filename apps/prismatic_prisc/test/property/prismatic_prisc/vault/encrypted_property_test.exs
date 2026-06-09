@@ -27,7 +27,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "cast/1 satisfies properties" do
+  property "cast/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.cast(_)
@@ -45,7 +45,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "dump/1 satisfies properties" do
+  property "dump/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.dump(_)
@@ -63,7 +63,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "load/1 satisfies properties" do
+  property "load/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.load(_)

@@ -45,7 +45,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorPropertyTest do
   end
 
   @tag :property
-  property "assess_quality/2 satisfies properties" do
+  property "assess_quality/2 satisfies properties (#2)" do
     check all(
             _ <- StreamData.term(),
             _ <- StreamData.term()
@@ -68,7 +68,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorPropertyTest do
   end
 
   @tag :property
-  property "detailed_assessment/1 satisfies properties" do
+  property "detailed_assessment/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.detailed_assessment(_)
@@ -94,7 +94,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorPropertyTest do
   end
 
   @tag :property
-  property "assess_field_quality/2 satisfies properties" do
+  property "assess_field_quality/2 satisfies properties (#2)" do
     check all(
             _ <- StreamData.term(),
             _ <- StreamData.term()
