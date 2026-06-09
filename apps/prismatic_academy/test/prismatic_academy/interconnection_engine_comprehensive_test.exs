@@ -792,7 +792,7 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       for request <- malformed_requests do
         result = GenServer.call(engine, request, 5_000)
         # Should handle gracefully without crashing
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 

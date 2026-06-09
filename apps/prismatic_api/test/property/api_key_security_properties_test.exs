@@ -61,7 +61,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
                "validate_key returned inconsistent results for key: #{key}, domain: #{domain}, ip: #{ip}"
 
         # Result should be either {:ok, info} or {:error, reason}
-        assert match?({:ok, _} | {:error, _}, first_result),
+        assert match?({:ok, _}, first_result) or match?({:error, _}, first_result),
                "validate_key returned invalid result format: #{inspect(first_result)}"
       end
     end

@@ -122,7 +122,7 @@ defmodule Prismatic.Embeddings.Providers.OllamaTest do
 
       result = Ollama.embed(text, timeout: 1)
       # Should timeout and return error
-      assert match?({:error, :timeout} | {:ok, _}, result)
+      assert match?({:error, :timeout}, result) or match?({:ok, _}, result)
     end
   end
 

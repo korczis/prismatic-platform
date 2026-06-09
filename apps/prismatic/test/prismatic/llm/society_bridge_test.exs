@@ -52,7 +52,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       result = SocietyBridge.analyze_and_delegate(llm_response, context)
 
       # Should identify at least one delegatable task
-      assert match?({:ok, _task_ids} | {:error, :no_delegatable_tasks}, result)
+      assert match?({:ok, _task_ids}, result) or match?({:error, :no_delegatable_tasks}, result)
     end
 
     test "returns task IDs when delegation succeeds" do
@@ -84,7 +84,7 @@ defmodule Prismatic.LLM.SocietyBridgeTest do
       result = SocietyBridge.analyze_and_delegate(llm_response, context)
 
       # Should return error or empty list
-      assert match?({:error, :no_delegatable_tasks} | {:ok, []}, result)
+      assert match?({:error, :no_delegatable_tasks}, result) or match?({:ok, []}, result)
     end
 
     test "handles complex multi-task responses" do

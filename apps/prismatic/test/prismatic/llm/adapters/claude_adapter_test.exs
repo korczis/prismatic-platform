@@ -182,7 +182,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapterTest do
       result = ClaudeAdapter.health_check(options)
 
       # Should complete within reasonable time or return error
-      assert match?(:ok | {:ok, _} | {:error, _}, result)
+      assert match?(:ok, result) or match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "health_check includes version information when available" do
