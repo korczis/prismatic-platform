@@ -101,7 +101,10 @@ defmodule Mix.Tasks.Docs.FixLinks do
 
     # Step 2: Find source markdown files to scan
     source_files = find_source_files(source_glob)
-    if !quiet, do: Mix.shell().info("Scanning #{length(source_files)} source file(s) for broken links...\n")
+
+    if !quiet,
+      do:
+        Mix.shell().info("Scanning #{length(source_files)} source file(s) for broken links...\n")
 
     # Step 3: Collect all broken links from source files
     broken_links = collect_broken_links(source_files)
@@ -138,7 +141,9 @@ defmodule Mix.Tasks.Docs.FixLinks do
         ambiguous
         |> Enum.take(20)
         |> Enum.each(fn {:ambiguous, link} ->
-          Mix.shell().info("  #{link.source_file}  [#{link.url}]  candidates: #{inspect(link.candidates)}")
+          Mix.shell().info(
+            "  #{link.source_file}  [#{link.url}]  candidates: #{inspect(link.candidates)}"
+          )
         end)
 
         if length(ambiguous) > 20 do
@@ -150,10 +155,14 @@ defmodule Mix.Tasks.Docs.FixLinks do
 
       # Report unresolvable (grouped by basename, top 30)
       if !(Enum.empty?(unresolvable) or quiet) do
-        Mix.shell().info("UNRESOLVABLE (#{length(unresolvable)} — target basename not found in repo):")
+        Mix.shell().info(
+          "UNRESOLVABLE (#{length(unresolvable)} — target basename not found in repo):"
+        )
 
         unresolvable
-        |> Enum.group_by(fn {:unresolvable, link} -> link.url |> strip_anchor() |> Path.basename() end)
+        |> Enum.group_by(fn {:unresolvable, link} ->
+          link.url |> strip_anchor() |> Path.basename()
+        end)
         |> Enum.sort_by(fn {_bn, links} -> -length(links) end)
         |> Enum.take(30)
         |> Enum.each(fn {basename, links} ->
@@ -184,7 +193,9 @@ defmodule Mix.Tasks.Docs.FixLinks do
               "#{length(ambiguous)} ambiguous + #{length(unresolvable)} unresolvable remain."
           )
         else
-          Mix.shell().info("Dry-run complete. Run with --apply to write #{length(rewritable)} rewrite(s).")
+          Mix.shell().info(
+            "Dry-run complete. Run with --apply to write #{length(rewritable)} rewrite(s)."
+          )
         end
       end
 
@@ -300,7 +311,8 @@ defmodule Mix.Tasks.Docs.FixLinks do
   end
 
   @spec broken?(map()) :: boolean()
-  defp broken?(%{type: type, source_dir: source_dir, url: url}) when type in [:markdown, :internal] do
+  defp broken?(%{type: type, source_dir: source_dir, url: url})
+       when type in [:markdown, :internal] do
     file_part = url |> String.split(~r/[#?]/, parts: 2) |> List.first()
     target_path = Path.join(source_dir, file_part) |> Path.expand()
     not File.exists?(target_path)
@@ -322,7 +334,9 @@ defmodule Mix.Tasks.Docs.FixLinks do
       case Map.get(repo_index, basename) do
         nil ->
           if verbose do
-            Mix.shell().info("  UNRESOLVABLE #{link.source_file}: #{link.url} (basename not in repo)")
+            Mix.shell().info(
+              "  UNRESOLVABLE #{link.source_file}: #{link.url} (basename not in repo)"
+            )
           end
 
           {:unresolvable, link}
@@ -359,10 +373,13 @@ defmodule Mix.Tasks.Docs.FixLinks do
 
             {:rewrite, Map.merge(link, %{new_url: new_url, target_abs: best})}
           else
-            candidate_rels = Enum.map(candidates, &relative_path_between(link.source_absolute, &1))
+            candidate_rels =
+              Enum.map(candidates, &relative_path_between(link.source_absolute, &1))
 
             if verbose do
-              Mix.shell().info("  AMBIGUOUS #{link.source_file}: #{link.url} — #{inspect(candidate_rels)}")
+              Mix.shell().info(
+                "  AMBIGUOUS #{link.source_file}: #{link.url} — #{inspect(candidate_rels)}"
+              )
             end
 
             {:ambiguous, Map.put(link, :candidates, candidate_rels)}
@@ -468,7 +485,11 @@ defmodule Mix.Tasks.Docs.FixLinks do
 
   @spec strip_anchor(String.t()) :: String.t()
   defp strip_anchor(url) do
-    url |> String.split("#", parts: 2) |> List.first() |> String.split("?", parts: 2) |> List.first()
+    url
+    |> String.split("#", parts: 2)
+    |> List.first()
+    |> String.split("?", parts: 2)
+    |> List.first()
   end
 
   @spec extract_anchor(String.t()) :: String.t()

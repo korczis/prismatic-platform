@@ -464,7 +464,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    total = Repo.aggregate(SessionMetadata, :count)
+    total = Repo.aggregate(SessionMetadata, :count) || 0
 
     by_level =
       SessionMetadata

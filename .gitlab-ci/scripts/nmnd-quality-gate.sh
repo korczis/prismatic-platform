@@ -76,19 +76,24 @@ validate_nmnd_compliance() {
     mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
     mix_exit=$?
     set -e
-    # Extract from the first bare top-level "{" line to EOF. awk (not sed) so we
-    # can strip a trailing CR and surrounding whitespace before comparing — a
-    # stricter `/^{$/` sed anchor failed on CI even though the report was valid,
-    # because the brace line carried invisible bytes the trace doesn't render.
-    # Every emitted line is also CR-stripped so jq never chokes on CRLF. Nested
-    # braces are indented (never a bare "{"), so the first match is always the
-    # report's outermost object.
+    # Extract the JSON object from mix's mixed stdout. Even with the pre-compile
+    # above, `mix nmnd` recompiles its own app and emits Mix compile noise
+    # (==> app / Compiling N files / Generated app — always at column 0) INTO and
+    # around the pretty-printed JSON (whose value lines are all indented). We
+    # therefore DROP every column-0 compile-noise line wherever it appears
+    # (before, interleaved, or trailing) and slice from the first "{" CHARACTER
+    # (index(), tolerant of a leading ANSI escape the non-TTY runner may emit) to
+    # EOF. We deliberately do NOT stop at the first column-0 "}" — dropping the
+    # noise lines is sufficient and a brace-stop could truncate the report if a
+    # "}" ever appeared flush-left mid-stream (jq would then reject it, the very
+    # bug being fixed). Every emitted line is CR-stripped so jq never chokes on CRLF.
     awk '
-      !f {
-        s = $0; sub(/\r$/, "", s); sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s)
-        if (s == "{") f = 1
+      /^==>/ || /^Compiling / || /^Generated / || /^===>/ { next }
+      f { line = $0; sub(/\r$/, "", line); print line; next }
+      {
+        p = index($0, "{")
+        if (p > 0) { f = 1; line = substr($0, p); sub(/\r$/, "", line); print line }
       }
-      f { line = $0; sub(/\r$/, "", line); print line }
     ' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
 
     if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then

@@ -595,7 +595,8 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Apps",
       total: Enum.count(app_dirs),
       documented: documented,
-      coverage: if(Enum.any?(app_dirs), do: round(documented / Enum.count(app_dirs) * 100), else: 100)
+      coverage:
+        if(Enum.any?(app_dirs), do: round(documented / Enum.count(app_dirs) * 100), else: 100)
     }
   end
 

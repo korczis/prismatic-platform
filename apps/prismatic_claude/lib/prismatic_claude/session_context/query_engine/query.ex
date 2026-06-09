@@ -229,11 +229,10 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
       query.base_query
       |> apply_filters(query.filters)
 
-    # Repo.aggregate can return nil if no rows, coerce to 0
-    case PrismaticClaude.Repo.aggregate(ecto_query, :count) do
-      nil -> 0
-      count -> count
-    end
+    # Ecto.Repo.aggregate/3 can return nil (e.g. :sum/:avg/:max/:min on an empty
+    # set, and historically :count pre-Ecto 3.9). Coerce nil to 0 so count/1
+    # always honours its non_neg_integer() contract regardless of the backing repo.
+    PrismaticClaude.Repo.aggregate(ecto_query, :count) || 0
   end
 
   @doc """

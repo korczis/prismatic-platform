@@ -87,7 +87,10 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
     build_args_from_arity(endpoint_def, params)
   end
 
-  def build_function_args(%EndpointDef{param_specs: param_specs, has_opts_param: has_opts}, params) do
+  def build_function_args(
+        %EndpointDef{param_specs: param_specs, has_opts_param: has_opts},
+        params
+      ) do
     {regular_params, opts_param} = split_params(param_specs, has_opts)
 
     with {:ok, regular_args} <- coerce_regular_params(regular_params, params),

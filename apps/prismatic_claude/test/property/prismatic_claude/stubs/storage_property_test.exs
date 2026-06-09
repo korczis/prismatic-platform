@@ -24,7 +24,7 @@ defmodule PrismaticClaude.Stubs.StoragePropertyTest do
   property "new/1 satisfies properties" do
     check all(_opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter.new(_opts)
+      result = PrismaticClaude.SessionContext.KuzuDBAdapter.new(_opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -37,7 +37,7 @@ defmodule PrismaticClaude.Stubs.StoragePropertyTest do
             _opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter.query(_adapter, _cypher, _opts)
+      result = PrismaticClaude.SessionContext.KuzuDBAdapter.query(_adapter, _cypher, _opts)
       assert result != nil or is_nil(result)
     end
   end

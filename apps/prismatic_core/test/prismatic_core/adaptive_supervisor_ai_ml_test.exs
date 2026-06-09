@@ -190,12 +190,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "identifies periodic patterns accurately" do
       # Test different periodic patterns
       periodic_scenarios = [
-        {period: 24, amplitude: 0.3, baseline: 0.5, description: "daily_pattern"},
-        {period: 12, amplitude: 0.2, baseline: 0.4, description: "half_daily_pattern"},
-        {period: 168, amplitude: 0.15, baseline: 0.45, description: "weekly_pattern"}  # 7 * 24 hours
+        %{period: 24, amplitude: 0.3, baseline: 0.5, description: "daily_pattern"},
+        %{period: 12, amplitude: 0.2, baseline: 0.4, description: "half_daily_pattern"},
+        %{period: 168, amplitude: 0.15, baseline: 0.45, description: "weekly_pattern"}  # 7 * 24 hours
       ]
 
-      for {period: period, amplitude: amplitude, baseline: baseline, description: desc} <- periodic_scenarios do
+      for %{period: period, amplitude: amplitude, baseline: baseline, description: desc} <- periodic_scenarios do
         # Generate enough data to capture multiple cycles
         data_length = period * 3  # 3 complete cycles
         periodic_data = generate_periodic_pattern_data(period, amplitude, baseline, data_length)
@@ -216,13 +216,13 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
 
     test "handles multi-component patterns" do
       multi_pattern_scenarios = [
-        {patterns: [linear: 0.005, periodic: {24, 0.2}], description: "trend_plus_daily"},
-        {patterns: [periodic: {24, 0.25}, noise: 0.05], description: "daily_plus_noise"},
-        {patterns: [linear: 0.003, step: {50, 0.15}], description: "trend_plus_step"},
-        {patterns: [periodic: {24, 0.2}, periodic: {168, 0.1}], description: "daily_plus_weekly"}
+        %{patterns: [linear: 0.005, periodic: {24, 0.2}], description: "trend_plus_daily"},
+        %{patterns: [periodic: {24, 0.25}, noise: 0.05], description: "daily_plus_noise"},
+        %{patterns: [linear: 0.003, step: {50, 0.15}], description: "trend_plus_step"},
+        %{patterns: [periodic: {24, 0.2}, periodic: {168, 0.1}], description: "daily_plus_weekly"}
       ]
 
-      for {patterns: pattern_spec, description: desc} <- multi_pattern_scenarios do
+      for %{patterns: pattern_spec, description: desc} <- multi_pattern_scenarios do
         # Convert pattern spec to format expected by generator
         generator_patterns = Enum.map(pattern_spec, fn
           {:linear, slope} -> {:linear, slope}
@@ -248,12 +248,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "seasonal pattern recognition accuracy" do
       # Test realistic seasonal patterns
       seasonal_scenarios = [
-        {daily_amp: 0.2, weekly_amp: 0.1, hours: 240, description: "10_day_seasonal"},    # 10 days
-        {daily_amp: 0.15, weekly_amp: 0.05, hours: 504, description: "21_day_seasonal"},  # 21 days
-        {daily_amp: 0.25, weekly_amp: 0.15, hours: 168, description: "7_day_seasonal"}   # 7 days
+        %{daily_amp: 0.2, weekly_amp: 0.1, hours: 240, description: "10_day_seasonal"},    # 10 days
+        %{daily_amp: 0.15, weekly_amp: 0.05, hours: 504, description: "21_day_seasonal"},  # 21 days
+        %{daily_amp: 0.25, weekly_amp: 0.15, hours: 168, description: "7_day_seasonal"}   # 7 days
       ]
 
-      for {daily_amp: daily, weekly_amp: weekly, hours: hours, description: desc} <- seasonal_scenarios do
+      for %{daily_amp: daily, weekly_amp: weekly, hours: hours, description: desc} <- seasonal_scenarios do
         seasonal_data = generate_seasonal_data(daily, weekly, hours)
 
         patterns = AdaptiveSupervisor.detect_patterns(seasonal_data)
@@ -284,12 +284,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "linear regression accuracy on known trends" do
       # Test prediction accuracy against ground truth
       test_scenarios = [
-        {slope: 0.01, length: 30, noise: 0.02, description: "clean_upward_trend"},
-        {slope: -0.005, length: 40, noise: 0.03, description: "clean_downward_trend"},
-        {slope: 0.008, length: 25, noise: 0.08, description: "noisy_upward_trend"}
+        %{slope: 0.01, length: 30, noise: 0.02, description: "clean_upward_trend"},
+        %{slope: -0.005, length: 40, noise: 0.03, description: "clean_downward_trend"},
+        %{slope: 0.008, length: 25, noise: 0.08, description: "noisy_upward_trend"}
       ]
 
-      for {slope: slope, length: length, noise: noise, description: desc} <- test_scenarios do
+      for %{slope: slope, length: length, noise: noise, description: desc} <- test_scenarios do
         # Generate training data
         training_data = generate_linear_trend_data(slope, 0.4, length, noise)
 
@@ -319,12 +319,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "prediction confidence calibration" do
       # Test that confidence correlates with prediction accuracy
       confidence_scenarios = [
-        {noise_level: 0.01, expected_min_confidence: 0.4, description: "very_clean_data"},
-        {noise_level: 0.05, expected_min_confidence: 0.2, description: "moderate_noise"},
-        {noise_level: 0.15, expected_min_confidence: 0.1, description: "high_noise"}
+        %{noise_level: 0.01, expected_min_confidence: 0.4, description: "very_clean_data"},
+        %{noise_level: 0.05, expected_min_confidence: 0.2, description: "moderate_noise"},
+        %{noise_level: 0.15, expected_min_confidence: 0.1, description: "high_noise"}
       ]
 
-      for {noise_level: noise, expected_min_confidence: min_conf, description: desc} <- confidence_scenarios do
+      for %{noise_level: noise, expected_min_confidence: min_conf, description: desc} <- confidence_scenarios do
         # Generate data with specified noise level
         test_data = generate_linear_trend_data(0.01, 0.4, 50, noise)
 
@@ -402,12 +402,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "telemetry learning accuracy and convergence" do
       # Test learning system with known patterns
       learning_scenarios = [
-        {event_count: 100, pattern_type: :stable, description: "stable_system_learning"},
-        {event_count: 500, pattern_type: :increasing, description: "growth_pattern_learning"},
-        {event_count: 200, pattern_type: :periodic, description: "periodic_pattern_learning"}
+        %{event_count: 100, pattern_type: :stable, description: "stable_system_learning"},
+        %{event_count: 500, pattern_type: :increasing, description: "growth_pattern_learning"},
+        %{event_count: 200, pattern_type: :periodic, description: "periodic_pattern_learning"}
       ]
 
-      for {event_count: count, pattern_type: pattern, description: desc} <- learning_scenarios do
+      for %{event_count: count, pattern_type: pattern, description: desc} <- learning_scenarios do
         # Generate telemetry events with known pattern
         telemetry_events = generate_patterned_telemetry(count, pattern)
 
@@ -513,12 +513,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
 
       # Create various corruption scenarios
       corruption_scenarios = [
-        {type: :missing_fields, corruption_rate: 0.1, description: "missing_telemetry_fields"},
-        {type: :invalid_values, corruption_rate: 0.05, description: "invalid_measurement_values"},
-        {type: :random_corruption, corruption_rate: 0.15, description: "random_data_corruption"}
+        %{type: :missing_fields, corruption_rate: 0.1, description: "missing_telemetry_fields"},
+        %{type: :invalid_values, corruption_rate: 0.05, description: "invalid_measurement_values"},
+        %{type: :random_corruption, corruption_rate: 0.15, description: "random_data_corruption"}
       ]
 
-      for {type: corruption_type, corruption_rate: rate, description: desc} <- corruption_scenarios do
+      for %{type: corruption_type, corruption_rate: rate, description: desc} <- corruption_scenarios do
         corrupted_telemetry = apply_telemetry_corruption(clean_telemetry, corruption_type, rate)
 
         # Learning should handle corruption gracefully
@@ -605,12 +605,12 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
     test "optimal topology respects resource constraints" do
       # Test that optimization respects configured limits
       constraint_scenarios = [
-        {min_workers: 2, max_workers: 5, description: "tight_constraints"},
-        {min_workers: 5, max_workers: 50, description: "loose_constraints"},
-        {min_workers: 1, max_workers: 100, description: "wide_constraints"}
+        %{min_workers: 2, max_workers: 5, description: "tight_constraints"},
+        %{min_workers: 5, max_workers: 50, description: "loose_constraints"},
+        %{min_workers: 1, max_workers: 100, description: "wide_constraints"}
       ]
 
-      for {min_workers: min_w, max_workers: max_w, description: desc} <- constraint_scenarios do
+      for %{min_workers: min_w, max_workers: max_w, description: desc} <- constraint_scenarios do
         # Create adaptation state with constraints
         adaptation_state = %{
           target_supervisor: :test_supervisor,

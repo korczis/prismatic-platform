@@ -547,7 +547,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         capacity_errors =
           Enum.count(results, fn
             {:error, :capacity_exceeded} -> true
-            {:error, reason} when is_binary(reason) and reason =~ "capacity" -> true
+            {:error, reason} when is_binary(reason) -> String.contains?(reason, "capacity")
             _ -> false
           end)
 

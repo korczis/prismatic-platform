@@ -335,7 +335,9 @@ defmodule Mix.Tasks.Readme.Refresh do
 
       if r.stale_removed != [] do
         sample = r.stale_removed |> Enum.take(5) |> Enum.join(", ")
-        rest = if length(r.stale_removed) > 5, do: " (+#{length(r.stale_removed) - 5} more)", else: ""
+
+        rest =
+          if length(r.stale_removed) > 5, do: " (+#{length(r.stale_removed) - 5} more)", else: ""
 
         Mix.shell().info(
           IO.iodata_to_binary([
@@ -356,7 +358,10 @@ defmodule Mix.Tasks.Readme.Refresh do
     stale_warn = Enum.count(results, &(&1.stale_removed != []))
 
     verb = if apply_mode, do: "Updated", else: "Would update"
-    Mix.shell().info("#{verb}: #{updated} | Up-to-date: #{up_to_date} | Skipped: #{skipped} | Errors: #{errors}")
+
+    Mix.shell().info(
+      "#{verb}: #{updated} | Up-to-date: #{up_to_date} | Skipped: #{skipped} | Errors: #{errors}"
+    )
 
     if stale_warn > 0 do
       Mix.shell().info(

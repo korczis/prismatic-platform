@@ -134,7 +134,8 @@ defmodule PrismaticClaude.StorageTest do
 
     test "returns empty list when no plans exist" do
       # This test assumes clean state from setup
-      assert {:ok, []} = Storage.list_plans() or {:error, :enoent} = Storage.list_plans()
+      result = Storage.list_plans()
+      assert match?({:ok, []}, result) or match?({:error, :enoent}, result)
     end
   end
 

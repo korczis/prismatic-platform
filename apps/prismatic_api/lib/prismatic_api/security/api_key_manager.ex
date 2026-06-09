@@ -462,7 +462,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
 
   defp check_domain_restrictions(%{domain_restrictions: []}, _domain), do: :ok
 
-  defp check_domain_restrictions(%{domain_restrictions: restrictions}, nil) when restrictions != [] do
+  defp check_domain_restrictions(%{domain_restrictions: restrictions}, nil)
+       when restrictions != [] do
     {:error, :domain_required}
   end
 
@@ -514,7 +515,8 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   defp default_rate_limits(:free), do: %{requests_per_minute: 60, requests_per_hour: 1000}
   defp default_rate_limits(:pro), do: %{requests_per_minute: 600, requests_per_hour: 10_000}
 
-  defp default_rate_limits(:enterprise), do: %{requests_per_minute: 6000, requests_per_hour: 100_000}
+  defp default_rate_limits(:enterprise),
+    do: %{requests_per_minute: 6000, requests_per_hour: 100_000}
 
   defp get_key_record_by_hash(key_hash) do
     case Repo.get_by(ApiKey, key_hash: key_hash) do
