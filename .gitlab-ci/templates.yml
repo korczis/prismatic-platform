@@ -310,6 +310,11 @@
       alias: redis
       command: ["redis-server", "--appendonly", "yes"]
   variables:
+    # Scoped to DB-backed jobs (not global): give the runner longer to mark the
+    # timescaledb service healthy before starting the job. First-boot extension
+    # init can exceed the 30s default, so the job would otherwise race a
+    # not-yet-ready Postgres. Pairs with scripts/ci/wait-for-postgres.sh.
+    WAIT_FOR_SERVICES_TIMEOUT: "120"
     POSTGRES_DB: "prismatic_test"
     POSTGRES_USER: "postgres"
     POSTGRES_PASSWORD: "postgres"
