@@ -48,8 +48,14 @@ defmodule PrismaticWeb.RateLimiter do
 
   ## Returns
 
-  - `:ok` - Request is within limit
+  - `:ok` - Request is within limit (also the fail-open result if the ETS table
+    is unavailable — see the `rescue` clause)
   - `{:error, :rate_limit_exceeded}` - Limit exceeded
+
+  Callers must match exactly these two results. The function never raises on a
+  rate-limiter fault — it fails open to `:ok`. Used both as a request Plug and
+  directly from LiveView (e.g. `PrismaticWeb.Live.Public.LandingLive` keys the
+  early-access form on a hashed client identifier).
   """
   @spec check_limit(String.t(), pos_integer()) :: :ok | {:error, :rate_limit_exceeded}
   def check_limit(token_hash, limit) when is_binary(token_hash) and is_integer(limit) and limit > 0 do
@@ -79,9 +85,9 @@ defmodule PrismaticWeb.RateLimiter do
         end
     end
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.warning("[RateLimiter] Error checking limit: #{inspect(e)}")
-      # Fail open - allow request if rate limiter has issues
+      # Fail open - allow request if the ETS table is unavailable
       :ok
   end
 
@@ -97,7 +103,7 @@ defmodule PrismaticWeb.RateLimiter do
       [] -> 0
     end
   rescue
-    _ -> 0
+    _e in [ArgumentError] -> 0
   end
 
   @doc """
@@ -109,7 +115,7 @@ defmodule PrismaticWeb.RateLimiter do
     :ets.delete(@table_name, token_hash)
     :ok
   rescue
-    _ -> :ok
+    _e in [ArgumentError] -> :ok
   end
 
   # Server Callbacks
@@ -190,7 +196,7 @@ defmodule PrismaticWeb.RateLimiter do
       Logger.debug("[RateLimiter] Cleaned up #{length(expired)} expired entries")
     end
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.warning("[RateLimiter] Cleanup error: #{inspect(e)}")
   end
 end

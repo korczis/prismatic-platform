@@ -1,6 +1,6 @@
 defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   @moduledoc """
-  Comprehensive tests for the Decision Landing page (root /).
+  Comprehensive tests for the Decision Landing page (now at /platform).
 
   Covers: hero, system pipeline, modules, ecosystem, architecture,
   numbers, use cases, CTA, footer, accessibility, navigation links.
@@ -11,8 +11,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   import Phoenix.LiveViewTest
 
   describe "hero section" do
-    test "does not render hub sidebar shell on the public landing route", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+    test "does not render hub sidebar shell on the decision landing route", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/platform")
 
       refute html =~ ~s(id="sidebar-navigation")
       refute html =~ "INVESTIGATE"
@@ -97,14 +97,14 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
   describe "modules section rendering (visual regression)" do
     test "uses semantic data-test markers", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/")
+      {:ok, view, _html} = live(conn, "/platform")
 
       assert has_element?(view, ~s|[data-test="modules-section"]|)
       assert has_element?(view, ~s|[data-test="modules-list"]|)
     end
 
     test "renders all four module cards as data-test elements", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/")
+      {:ok, view, _html} = live(conn, "/platform")
 
       for n <- ["01", "02", "03", "04"] do
         assert has_element?(view, ~s|[data-test="module-card"][data-test-number="#{n}"]|),
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "bullets render with SVG checkmark, not raw underscore", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/")
+      {:ok, view, html} = live(conn, "/platform")
 
       # Extract just the modules section to scope assertions correctly.
       modules_html = extract_modules_section(html)
@@ -131,19 +131,19 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "renders related-link chip groups", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/")
+      {:ok, view, _html} = live(conn, "/platform")
 
       assert has_element?(view, ~s|[data-test="module-card-related"]|)
     end
 
     test "renders outcome blocks for every card", %{conn: conn} do
-      {:ok, view, _html} = live(conn, "/")
+      {:ok, view, _html} = live(conn, "/platform")
 
       assert has_element?(view, ~s|[data-test="module-card-outcome"]|)
     end
 
     test "section heading is reachable via aria-labelledby", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
       assert modules_html =~ ~s|aria-labelledby="modules-heading"|
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "card SVG checkmarks are aria-hidden (decorative)", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
       # The check-path SVG must carry aria-hidden so screen readers don't
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "modules-list uses a responsive 2-column grid (mobile-first)", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
       # The previous broken layout used <div class="space-y-4"> with each
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
     test "each module card is a semantic <article> with stacked outcome panel",
          %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
       # Cards must render as <article> (not as wrapping <a>) — the
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
     test "every section uses the canonical max-w-7xl px-4 sm:px-6 lg:px-8 inner container",
          %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       for heading_id <- @sections_with_max_w7_inner do
         section = extract_section_by_heading(html, heading_id)
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "every section uses the canonical border-t + py-20 sm:py-24 shell", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       for heading_id <- @sections_with_max_w7_inner do
         section = extract_section_by_heading(html, heading_id)
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "no landing section is left on the legacy max-w-6xl + px-6 layout", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       # Cards inside sections may still use other widths internally; we look
       # only at the immediate inner container of each labelled section.
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   describe "cross-session navigation safety" do
     test "module-card links to other live_sessions render as <a href>, not navigate",
          %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
 
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
 
     test "same-session module-card links use LiveView navigate (SPA)", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
 
       modules_html = extract_modules_section(html)
 
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
   describe "root path" do
     test "root / renders the same landing page", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(conn, "/platform")
       assert html =~ "Decisions under uncertainty"
       assert html =~ "Without guessing"
     end
