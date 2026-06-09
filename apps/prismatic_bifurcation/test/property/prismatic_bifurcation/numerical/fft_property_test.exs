@@ -17,7 +17,6 @@ defmodule PrismaticBifurcation.Numerical.FftPropertyTest do
 
   # Generator helpers - prefixed with underscore to avoid unused warnings
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp _positive_integer, do: StreamData.positive_integer()
   defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
