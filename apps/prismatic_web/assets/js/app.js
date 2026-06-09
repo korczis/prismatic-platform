@@ -249,6 +249,12 @@ function initializeCarousels() {
   const carousels = document.querySelectorAll('[data-carousel]');
 
   carousels.forEach(carouselEl => {
+    // Idempotency guard: this runs on every LiveView patch. Carousels inside
+    // phx-update="ignore" persist their DOM, so re-binding would stack
+    // duplicate listeners and auto-rotate intervals. Bind only once.
+    if (carouselEl.dataset.carouselInitialized === 'true') return;
+    carouselEl.dataset.carouselInitialized = 'true';
+
     const type = carouselEl.dataset.carousel || 'slide'; // 'slide' or 'static'
     const items = Array.from(carouselEl.querySelectorAll('[data-carousel-item]'));
     const prevButton = carouselEl.querySelector('[data-carousel-prev]');
