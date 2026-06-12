@@ -78,6 +78,13 @@ defmodule PrismaticWeb.Live.Public.LandingLive do
     end
   end
 
+  # Fallback for a malformed "save" event missing the "early_access" key. A raw
+  # WebSocket client could otherwise crash the LiveView with FunctionClauseError
+  # (cheap process-churn vector). Ignore it silently rather than raise (ZERO).
+  def handle_event("save", _params, socket) do
+    {:noreply, socket}
+  end
+
   defp persist(socket, params) do
     case EarlyAccess.create_request(params) do
       {:ok, _request} ->
@@ -118,15 +125,20 @@ defmodule PrismaticWeb.Live.Public.LandingLive do
     :crypto.hash(:sha256, rate_limit_seed(socket)) |> Base.encode16(case: :lower)
   end
 
-  # Prefer the real peer IP. When it cannot be determined (disconnected mount,
-  # missing connect_info, or a CDN/NAT that strips the client IP), fall back to
-  # the per-connection socket id so undetermined-IP clients do NOT collapse into
-  # a single shared "unknown" bucket — otherwise one bot could exhaust the
-  # quota for every legitimate user behind the same NAT/CDN.
+  # Prefer the real peer IP. When it cannot be determined (the "/live" socket
+  # does not expose :peer_data, so this is the common case in production behind
+  # a proxy), fall back to a SHARED bucket — NOT the per-connection socket id.
+  #
+  # A per-connection key resets on every page reload (each mount gets a fresh
+  # socket.id), which makes the limit trivially bypassable. A shared bucket is
+  # fail-safe: it caps total throughput from all undetermined-IP clients
+  # together. That can throttle legitimate users behind the same NAT during an
+  # attack, but the honeypot + the unique-email DB constraint are the primary
+  # anti-abuse controls; the rate limiter is defense-in-depth.
   defp rate_limit_seed(socket) do
     case peer_ip(socket) do
       ip when is_binary(ip) and ip != "unknown" -> "ip:" <> ip
-      _ -> "conn:" <> (socket.id || "anon")
+      _ -> "shared:early-access"
     end
   end
 

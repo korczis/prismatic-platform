@@ -144,5 +144,40 @@ defmodule PrismaticWeb.Live.Public.LandingLiveTest do
       assert html =~ "Žádost přijata"
       assert EarlyAccess.list_requests() == []
     end
+
+    test "malformed save event without early_access key does not crash the view", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      # A raw client could emit "save" without the "early_access" key. The
+      # fallback clause must keep the LiveView alive (no FunctionClauseError)
+      # and persist nothing.
+      assert render_hook(view, "save", %{}) =~ "early-access-form"
+      assert Process.alive?(view.pid)
+      assert EarlyAccess.list_requests() == []
+    end
+
+    test "rate limit throttles submissions past the cap (shared bucket)", %{conn: conn} do
+      # The test "/live" socket exposes no :peer_data, so the rate-limit seed is
+      # the shared bucket. Reset it first so this test is independent of the
+      # other submission tests that also increment the shared counter.
+      seed = "shared:early-access"
+      hash = :crypto.hash(:sha256, seed) |> Base.encode16(case: :lower)
+      PrismaticWeb.RateLimiter.reset("early_access:" <> hash)
+
+      # @rate_limit is 5; distinct emails avoid the unique-constraint path. A
+      # fresh view per submit because a successful submit hides the form. The
+      # 6th submission is throttled, so exactly 5 rows persist — this verifies
+      # the shared-bucket behaviour (a per-connection key would let every reload
+      # through and persist all 6).
+      for i <- 1..6 do
+        {:ok, view, _} = live(conn, "/")
+
+        view
+        |> form("#early-access-form", early_access: %{@valid | "email" => "u#{i}@example.cz"})
+        |> render_submit()
+      end
+
+      assert Enum.count(EarlyAccess.list_requests()) == 5
+    end
   end
 end
