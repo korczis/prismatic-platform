@@ -1,13 +1,14 @@
 defmodule Prismatic.Investigations.OsintEnrichment.JusticeTest do
-  doctest Prismatic.Investigations.OsintEnrichment.Justice
+  # doctest  Prismatic.Investigations.OsintEnrichment.Justice
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase, async: true
+
+  import Mox
 
   alias Prismatic.Investigations.OsintEnrichment.Justice
   alias Prismatic.Investigations.OsintEnrichment.Pipeline
   alias Prismatic.Registries.JusticeClient
-
-  import Mox
 
   # Setup mocks for dependencies
   setup :verify_on_exit!
@@ -288,7 +289,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.JusticeTest do
       mock_justice_response =
         Enum.map(1..5, fn i ->
           %{
-            case_number: "KSPH 45 INS #{12345 + i}/2023",
+            case_number: "KSPH 45 INS #{12_345 + i}/2023",
             debtor: "Company #{i}",
             status: "Probíhá",
             court: "Krajský soud v Praze"

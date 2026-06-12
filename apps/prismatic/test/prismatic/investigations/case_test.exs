@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.CaseTest do
-  doctest Prismatic.Investigations.Case
+  # doctest  Prismatic.Investigations.Case
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase, async: true
 

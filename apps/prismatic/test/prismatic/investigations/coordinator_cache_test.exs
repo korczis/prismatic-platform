@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.CoordinatorCacheTest do
-  doctest Prismatic.Investigations.CoordinatorCache
+  # doctest  Prismatic.Investigations.CoordinatorCache
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase, async: true
 

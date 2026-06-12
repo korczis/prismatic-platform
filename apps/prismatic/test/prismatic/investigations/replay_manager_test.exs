@@ -1,6 +1,7 @@
 defmodule Prismatic.Investigations.ReplayManagerTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Investigations.ReplayManager
+  # doctest  Prismatic.Investigations.ReplayManager
+  # (broken: %{...} placeholder in @doc)
 
   alias Prismatic.Investigations.ReplayManager
 

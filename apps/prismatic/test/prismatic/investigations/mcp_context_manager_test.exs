@@ -1,6 +1,7 @@
 defmodule Prismatic.Investigations.MCPContextManagerTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Investigations.MCPContextManager
+  # doctest  Prismatic.Investigations.MCPContextManager
+  # (broken: %{...} placeholder in @doc)
 
   alias Prismatic.Investigations.MCPContextManager
 

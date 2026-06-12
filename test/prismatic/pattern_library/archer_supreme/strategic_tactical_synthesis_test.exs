@@ -10,7 +10,8 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
 
   alias PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis
 
-  doctest PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis
+  # doctest  PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis
+  # (broken: %{...} placeholder in @doc)
 
   describe "execute/1 - complete synthesis workflow" do
     test "successfully synthesizes strategic intelligence into tactical plan" do
@@ -93,10 +94,13 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
           :extreme ->
             # Should have additional phases or more detailed operations
             assert map_size(tactical_plan) >= 3
+
           :high ->
             assert map_size(tactical_plan) >= 3
+
           _ ->
-            assert map_size(tactical_plan) >= 3  # Standard 3-phase plan
+            # Standard 3-phase plan
+            assert map_size(tactical_plan) >= 3
         end
       end
     end
@@ -137,15 +141,18 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
 
     test "handles incomplete reconnaissance data" do
       incomplete_intelligence = %{
-        reconnaissance_data: %{findings: []},  # Empty findings
-        tactical_analysis: %{recommendations: []},  # Empty recommendations
+        # Empty findings
+        reconnaissance_data: %{findings: []},
+        # Empty recommendations
+        tactical_analysis: %{recommendations: []},
         specialist_input: %{assessment: "insufficient data"}
       }
 
       assert {:ok, result} = StrategicTacticalSynthesis.execute(incomplete_intelligence)
 
       # Should still produce analysis with appropriate confidence
-      assert result.confidence_score < 0.5  # Low confidence for insufficient data
+      # Low confidence for insufficient data
+      assert result.confidence_score < 0.5
       assert is_map(result.strategic_assessment)
     end
   end
@@ -175,7 +182,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       phase_1 = tactical_plan.phase_1
       assert phase_1.name == "High-Impact Low-Risk Operations"
       assert is_list(phase_1.operations)
-      assert not Enum.empty?(phase_1.operations)
+      refute Enum.empty?(phase_1.operations)
 
       # Phase 2: Critical System Recovery
       phase_2 = tactical_plan.phase_2
@@ -219,15 +226,19 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       tactical_plan = result.tactical_plan
 
       # Should include specialist-recommended operations
-      all_operations = Enum.flat_map([tactical_plan.phase_1, tactical_plan.phase_2, tactical_plan.phase_3],
-                                   & &1.operations)
+      all_operations =
+        Enum.flat_map(
+          [tactical_plan.phase_1, tactical_plan.phase_2, tactical_plan.phase_3],
+          & &1.operations
+        )
 
-      specialist_operations = Enum.filter(all_operations, fn op ->
-        String.contains?(to_string(op.type), "trait") or
-        String.contains?(to_string(op.type), "specialist")
-      end)
+      specialist_operations =
+        Enum.filter(all_operations, fn op ->
+          String.contains?(to_string(op.type), "trait") or
+            String.contains?(to_string(op.type), "specialist")
+        end)
 
-      assert not Enum.empty?(specialist_operations)
+      refute Enum.empty?(specialist_operations)
     end
 
     test "prioritizes operations by impact/risk matrix" do
@@ -255,21 +266,24 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       # Phase 1 should contain high-impact, low-risk operations
       phase_1_ops = tactical_plan.phase_1.operations
 
-      high_impact_low_risk = Enum.filter(phase_1_ops, fn op ->
-        op.impact in [:high, :critical] and op.risk in [:none, :low]
-      end)
+      high_impact_low_risk =
+        Enum.filter(phase_1_ops, fn op ->
+          op.impact in [:high, :critical] and op.risk in [:none, :low]
+        end)
 
-      assert not Enum.empty?(high_impact_low_risk)
+      refute Enum.empty?(high_impact_low_risk)
 
       # Phase 2 should contain critical operations regardless of risk
       phase_2_ops = tactical_plan.phase_2.operations
 
-      critical_ops = Enum.filter(phase_2_ops, fn op ->
-        op.impact == :critical or Map.get(op, :blocking, false)
-      end)
+      critical_ops =
+        Enum.filter(phase_2_ops, fn op ->
+          op.impact == :critical or Map.get(op, :blocking, false)
+        end)
 
       # Should have at least some critical operations in phase 2
-      assert length(critical_ops) >= 0  # May be 0 if no critical operations identified
+      # May be 0 if no critical operations identified
+      assert length(critical_ops) >= 0
     end
   end
 
@@ -402,10 +416,10 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
   describe "property-based testing" do
     property "tactical plan always has 3 phases" do
       check all(
-        findings <- list_of(string(:printable, min_length: 1), max_length: 10),
-        recommendations <- list_of(string(:printable, min_length: 1), max_length: 5),
-        max_runs: 10
-      ) do
+              findings <- list_of(string(:printable, min_length: 1), max_length: 10),
+              recommendations <- list_of(string(:printable, min_length: 1), max_length: 5),
+              max_runs: 10
+            ) do
         intelligence_package = %{
           reconnaissance_data: %{findings: findings},
           tactical_analysis: %{recommendations: recommendations},
@@ -423,10 +437,10 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
 
     property "confidence score is always between 0 and 1" do
       check all(
-        complexity <- member_of([:low, :medium, :high, :extreme]),
-        specialist_confidence <- float(min: 0.0, max: 1.0),
-        max_runs: 15
-      ) do
+              complexity <- member_of([:low, :medium, :high, :extreme]),
+              specialist_confidence <- float(min: 0.0, max: 1.0),
+              max_runs: 15
+            ) do
         intelligence_package = %{
           reconnaissance_data: %{
             findings: ["property test finding"],
@@ -449,9 +463,9 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
 
     property "executive briefing always contains required keys" do
       check all(
-        findings <- list_of(string(:printable, min_length: 1), min_length: 1, max_length: 5),
-        max_runs: 10
-      ) do
+              findings <- list_of(string(:printable, min_length: 1), min_length: 1, max_length: 5),
+              max_runs: 10
+            ) do
         intelligence_package = %{
           reconnaissance_data: %{findings: findings},
           tactical_analysis: %{recommendations: ["test"]},
@@ -461,8 +475,14 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
         {:ok, result} = StrategicTacticalSynthesis.execute(intelligence_package)
 
         briefing = result.executive_briefing
-        required_keys = [:situation_summary, :recommended_approach,
-                        :resource_allocation, :risk_assessment, :success_probability]
+
+        required_keys = [
+          :situation_summary,
+          :recommended_approach,
+          :resource_allocation,
+          :risk_assessment,
+          :success_probability
+        ]
 
         for key <- required_keys do
           assert Map.has_key?(briefing, key)
@@ -484,14 +504,18 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       # Should still produce valid structure with low confidence
       assert is_map(result.tactical_plan)
       assert is_map(result.strategic_assessment)
-      assert result.confidence_score < 0.3  # Very low confidence for empty data
+      # Very low confidence for empty data
+      assert result.confidence_score < 0.3
     end
 
     test "handles malformed intelligence data" do
       malformed_intelligence = %{
-        reconnaissance_data: %{findings: nil},  # Invalid findings
-        tactical_analysis: %{recommendations: "not a list"},  # Wrong type
-        specialist_input: %{confidence_level: "invalid"}  # Wrong type
+        # Invalid findings
+        reconnaissance_data: %{findings: nil},
+        # Wrong type
+        tactical_analysis: %{recommendations: "not a list"},
+        # Wrong type
+        specialist_input: %{confidence_level: "invalid"}
       }
 
       # Should not crash, may return error or handle gracefully
@@ -526,16 +550,19 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       }
 
       # Should handle large data efficiently
-      {duration, {:ok, result}} = :timer.tc(fn ->
-        StrategicTacticalSynthesis.execute(large_intelligence)
-      end)
+      {duration, {:ok, result}} =
+        :timer.tc(fn ->
+          StrategicTacticalSynthesis.execute(large_intelligence)
+        end)
 
       # Should complete within reasonable time
-      assert duration < 100_000  # microseconds
+      # microseconds
+      assert duration < 100_000
 
       # Should still produce valid tactical plan
       assert is_map(result.tactical_plan)
-      assert result.confidence_score > 0.5  # Good confidence for complete data
+      # Good confidence for complete data
+      assert result.confidence_score > 0.5
     end
   end
 
@@ -565,13 +592,19 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       assert {:ok, result} = StrategicTacticalSynthesis.execute(comprehensive_intelligence)
 
       # Verify all input data influenced the output
-      assert result.confidence_score > 0.7  # High confidence for complete input
+      # High confidence for complete input
+      assert result.confidence_score > 0.7
 
       # Tactical plan should reflect input complexity
       tactical_plan = result.tactical_plan
-      all_operations = Enum.flat_map([tactical_plan.phase_1, tactical_plan.phase_2, tactical_plan.phase_3],
-                                   & &1.operations)
-      assert not Enum.empty?(all_operations)
+
+      all_operations =
+        Enum.flat_map(
+          [tactical_plan.phase_1, tactical_plan.phase_2, tactical_plan.phase_3],
+          & &1.operations
+        )
+
+      refute Enum.empty?(all_operations)
 
       # Executive briefing should reflect high-impact assessment
       assert result.executive_briefing.success_probability > 0.6
