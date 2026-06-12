@@ -59,6 +59,7 @@ import {
 import { Sparkline } from './hooks/sparkline.js';
 import DashboardSparkline from './hooks/dashboard-sparkline.js';
 import ChartVisualizer from './hooks/chart_visualizer.js';
+import CytoscapeVisualizer from './hooks/cytoscape_visualizer.js';
 import { MycelialHeartbeatChart } from './hooks/mycelial-heartbeat-chart.js';
 import { Download } from './hooks/download.js';
 import {
@@ -3317,6 +3318,11 @@ Object.assign(Hooks, {
 // ChartVisualizer — Generic Chart.js hook (Dashboard POC, scales to 7 remaining hooks).
 Object.assign(Hooks, {
   VisualizationChartJs: ChartVisualizer
+});
+
+// CytoscapeVisualizer — Generic Cytoscape.js graph hook (Dashboard Phase 2).
+Object.assign(Hooks, {
+  VisualizationCytoscape: CytoscapeVisualizer
 });
 
 // Add Mycelial Dashboard Heartbeat Chart hook (100% integration complete)
