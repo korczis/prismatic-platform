@@ -635,8 +635,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       {:ok, _result} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
       # Wait for telemetry event
-      assert_receive {:telemetry, [:prismatic_mcp, :epistemic, :tool_executed], measurements,
-                      metadata}
+      assert_receive {:telemetry, [:prismatic_mcp, :epistemic, :tool_executed], measurements, metadata}
 
       assert is_number(measurements.execution_time_ms)
       assert metadata.tool == "epistemic.insert_belief"
