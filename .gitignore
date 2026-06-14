@@ -497,6 +497,12 @@ apps/prismatic_dd/priv/data/
 # findings, reports). Written by PrismaticWeb.DD.CaseStore.create_case/1.
 apps/prismatic_web/priv/dd_cases/
 
+# Root-level DD/investigation matters — may hold confidential personal data
+# (GDPR) or client work under attorney privilege. NEW matters must never be
+# committed. Already-tracked legacy/demo cases stay tracked (ignore does not
+# untrack); see remediation notes if they must be purged from history.
+/cases/
+
 # Scheduled-task session lock written by the local task scheduler
 .claude/scheduled_tasks.lock
 
