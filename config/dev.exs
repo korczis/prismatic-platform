@@ -290,13 +290,19 @@ config :prismatic_hawkeye, PrismaticHawkeye.Repo,
 config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
   http: [
     ip: {127, 0, 0, 1},
-    port: String.to_integer(System.get_env("PORT") || "4001")
+    # NOTE: previously defaulted to "4001" but read the shared PORT env var,
+    # which would collide with PrismaticWeb when PORT was set. The endpoint is
+    # now RETIRED (server: false), so this binding is inert — kept only so
+    # config-reading tooling (mix hawkeye.verify_config) still finds a map.
+    port: String.to_integer(System.get_env("HAWKEYE_PORT") || "4001")
   ],
   check_origin: false,
   code_reloader: true,
   debug_errors: true,
   secret_key_base: "hawkeye_dev_secret_base_***REMOVED***",
-  server: true,
+  # RETIRED: standalone Hawkeye endpoint no longer serves. Its landing page is
+  # served by the single PrismaticWeb endpoint at :hawkeye_landing_path.
+  server: false,
   watchers: []
 
 # IR/PVM database configuration
