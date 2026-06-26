@@ -56,6 +56,28 @@ with no further code change.
 Start command: `ExecStart=/bin/bash -lc 'exec mix phx.server'` (single owner of the
 `_build/dev` compile lock; `exec` so `SIGTERM` reaches the BEAM).
 
+## Prerequisite — build JS/CSS assets (REQUIRED on a fresh worktree)
+
+`mix compile` builds **Elixir only**. A fresh worktree has **no** `assets/node_modules`
+and **no** built `priv/static/assets/*`, so `app.js`/`app.css` 404 and LiveView
+cannot connect (the page renders server-side but the WebSocket client never loads).
+Build them once (the dev watchers then keep them fresh):
+
+```bash
+cd /home/korczis/dev/prismatic-platform-systemd
+# 1) JS deps (npm ci needs package-lock.json) — ~365 MB node_modules
+( cd apps/prismatic_web/assets && npm ci )
+# 2) install esbuild/tailwind binaries + build bundles (stop the service first
+#    so two mix processes don't contend on _build/dev):
+systemctl --user stop prismatic-platform.service
+mix assets.setup
+mix assets.build      # -> priv/static/assets/{app.js,app.css,app.tailwind.css}
+systemctl --user start prismatic-platform.service
+```
+
+Verify: `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:4100/assets/app.js` → `200`.
+`node_modules/` and `priv/static/assets/` are git-ignored (not committed).
+
 ## Single-endpoint change (Hawkeye endpoint retired)
 
 This deployment runs a **single** Phoenix endpoint. The standalone
@@ -157,6 +179,28 @@ curl -i http://localhost:4100/hawkeye/landing
   expose `Redix.command/2`; the pool is connected. Cosmetic.
 - **Kuzu graph-db** logs `Cannot find table catalog entry with id 0` ~every 30 s
   from `Prismatic.Health.check_kuzu/1`. Non-fatal background noise.
+- **Persistent "Something went wrong! / Attempting to reconnect" toast** (top-right):
+  pre-existing **cosmetic** bug in the app's customized flash group
+  (`PrismaticWeb` core components — *not* introduced by this deployment, present on
+  :4000 too). The `#client-error`/`#server-error` elements carry a Tailwind `flex`
+  utility on the same element that uses the `hidden` attribute; `.flex` overrides
+  `[hidden]{display:none}` (equal specificity, source order), so the toast stays
+  visually shown even though LiveView correctly sets `hidden` on connect. It is
+  **not** socket instability: `liveSocket.isConnected()` is `true`, the root has
+  class `phx-connected`, the server logs a single `CONNECTED TO Phoenix.LiveView.Socket`
+  per page load (no reconnect storm), and it appears even on the non-LiveView
+  `/hawkeye/landing` page. Dismissible via its ✕. Out of scope to fix here.
+
+## Browser verification (performed 2026-06-26, Chrome)
+
+- `http://localhost:4100/` → 200, fully styled (Tailwind + Three.js graph render),
+  version badge shows the deployed commit. LiveView: `window.liveSocket.isConnected()`
+  = `true`, root `class="phx-connected"`, server `CONNECTED TO Phoenix.LiveView.Socket`
+  (`Transport: :websocket`) + `DecisionLandingLive mounted` — **one** connect per
+  load, no disconnect/close/500 events → **the old reconnect loop is gone**.
+- `http://localhost:4100/hawkeye/landing` → 200, styled Hawkeye landing served by
+  the single endpoint.
+- Console: no errors/exceptions.
 
 ## Root cause this deployment avoids (LiveView reconnect loop)
 
