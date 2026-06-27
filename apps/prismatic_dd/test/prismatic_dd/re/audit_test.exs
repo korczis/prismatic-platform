@@ -167,6 +167,22 @@ defmodule PrismaticDd.RE.AuditTest do
       assert result.evidence_score == 0.0
     end
 
+    # Regression: re_business_plan_assumptions.value is nullable and not a required
+    # changeset field, so a pricing assumption can carry value = nil. With matching
+    # observations present the code reached `nil > achievable_high`, which raised
+    # ArgumentError and crashed the whole audit run. It must fail closed instead.
+    test "nil value with matching observations ⇒ fail-closed, no crash (regression)" do
+      assumption = base_apartment_assumption(nil)
+
+      result = Audit.audit_assumption(assumption, sreality_observations(), sreality_profile())
+
+      assert result.status == :unsupported
+      assert result.evidence_score == 0.0
+      assert result.uncertainty_score == 1.0
+      assert result.achievable_band == nil
+      assert result.evidence_summary.reason == :no_assumption_value
+    end
+
     test "non-pricing category with no wired evidence ⇒ fail-closed :unsupported" do
       assumption = %{
         id: "assumption-velocity",

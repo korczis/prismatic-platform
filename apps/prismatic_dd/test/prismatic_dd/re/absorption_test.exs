@@ -164,6 +164,26 @@ defmodule PrismaticDd.RE.AbsorptionTest do
       assert Absorption.from_business_plan(assumptions) ==
                {:error, :velocity_assumption_without_value}
     end
+
+    # Regression: a JSON-deserialized / ingest-pipeline assumption carries string
+    # keys AND a string category value ("velocity"). Previously `category in
+    # [:velocity, :absorption]` compared a string against atoms and never matched,
+    # yielding a spurious {:error, :no_velocity_assumption} even though the velocity
+    # assumption was present.
+    test "string-keyed map with string category value is found (regression)" do
+      assumptions = [
+        %{"category" => "pricing", "value" => 120_000},
+        %{"category" => "velocity", "value" => 8.5}
+      ]
+
+      assert {:ok, rate} = Absorption.from_business_plan(assumptions)
+      assert_in_delta rate, 8.5, @delta
+    end
+
+    test "string-keyed absorption map used when no velocity present (regression)" do
+      assumptions = [%{"category" => "absorption", "value" => 6.0}]
+      assert {:ok, 6.0} = Absorption.from_business_plan(assumptions)
+    end
   end
 
   describe "determinism" do

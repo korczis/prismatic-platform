@@ -355,7 +355,7 @@ defmodule PrismaticDd.RE.Absorption do
 
     candidates =
       assumptions
-      |> Enum.filter(fn a -> fetch(a, :category) in prefer end)
+      |> Enum.filter(fn a -> category_matches?(a, prefer) end)
       |> filter_scenario(scenario)
 
     case pick_by_preference(candidates, prefer) do
@@ -373,15 +373,26 @@ defmodule PrismaticDd.RE.Absorption do
   defp filter_scenario(assumptions, nil), do: assumptions
 
   defp filter_scenario(assumptions, scenario),
-    do: Enum.filter(assumptions, fn a -> fetch(a, :scenario) == scenario end)
+    do: Enum.filter(assumptions, fn a -> category_equal?(fetch(a, :scenario), scenario) end)
 
   # Honour category preference order: a :velocity assumption wins over :absorption
   # when both exist. Deterministic — first match in preference, first in list.
   defp pick_by_preference(candidates, prefer) do
     Enum.find_value(prefer, fn category ->
-      Enum.find(candidates, fn a -> fetch(a, :category) == category end)
+      Enum.find(candidates, fn a -> category_equal?(fetch(a, :category), category) end)
     end)
   end
+
+  # A BusinessPlanAssumption struct carries `category` as an Ecto.Enum atom, but a
+  # JSON-deserialized / ingest-pipeline map may carry it as a string ("velocity").
+  # Compare on a normalized string basis so string-keyed maps are not silently
+  # dropped (which previously yielded a spurious {:error, :no_velocity_assumption}).
+  defp category_matches?(assumption, prefer) do
+    Enum.any?(prefer, fn category -> category_equal?(fetch(assumption, :category), category) end)
+  end
+
+  defp category_equal?(nil, _other), do: false
+  defp category_equal?(value, other), do: to_string(value) == to_string(other)
 
   # ===========================================================================
   # Orchestration (DB) — isolated from the pure core
@@ -430,14 +441,27 @@ defmodule PrismaticDd.RE.Absorption do
 
     if replace?, do: delete_existing(repo, project_id)
 
-    inserted =
+    scenarios =
       profile
       |> Map.values()
       |> Enum.sort_by(fn %Scenario{multiplier: m} -> -m end)
+
+    inserted =
+      scenarios
       |> Enum.map(fn %Scenario{} = s -> insert_scenario(repo, project_id, s) end)
       |> Enum.reject(&is_nil/1)
 
-    {:ok, inserted}
+    # Fail-loud on partial/total persistence failure. insert_scenario/3 returns nil
+    # on a DB error, so a blanket {:ok, inserted} would let a caller treat
+    # "0 of 6 rows written" as success. Surface the shortfall instead.
+    expected = length(scenarios)
+    actual = length(inserted)
+
+    if actual == expected do
+      {:ok, inserted}
+    else
+      {:error, {:persist_incomplete, %{expected: expected, inserted: actual, models: inserted}}}
+    end
   end
 
   defp delete_existing(repo, project_id) do

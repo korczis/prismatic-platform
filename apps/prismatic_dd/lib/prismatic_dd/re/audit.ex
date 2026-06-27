@@ -106,6 +106,11 @@ defmodule PrismaticDd.RE.Audit do
   # lands (documented follow-up).
   @pricing_categories [:pricing]
 
+  # Default ceiling on :asking market observations loaded per audit run. Explicit
+  # and overridable via the :market_observation_limit option; hitting it is logged
+  # (see load_market_observations/1) so a truncated sample is never silent.
+  @default_observation_limit 5_000
+
   defmodule AuditResult do
     @moduledoc """
     Deterministic verdict for a single audited assumption.
@@ -240,22 +245,32 @@ defmodule PrismaticDd.RE.Audit do
   # --- Pricing path ----------------------------------------------------------
 
   defp audit_pricing(assumption, observations, profile_index, opts) do
-    value = to_float(fetch(assumption, :value))
-    segment = fetch(assumption, :segment) || fetch(assumption, :label)
+    # The assumption value column is nullable (re_business_plan_assumptions.value)
+    # and not in the changeset's required fields, so `value` can legitimately be
+    # nil. A nil value cannot be compared against the achievable band (`nil > high`
+    # would raise ArgumentError downstream), so we fail closed here rather than
+    # crash the whole audit run.
+    case to_float(fetch(assumption, :value)) do
+      nil ->
+        no_value_result(:pricing)
 
-    usable =
-      observations
-      |> Enum.filter(&pricing_observation?(&1, segment))
-      |> Enum.map(&weighted_point(&1, profile_index))
-      |> Enum.reject(&is_nil/1)
+      value ->
+        segment = fetch(assumption, :segment) || fetch(assumption, :label)
 
-    case usable do
-      [] ->
-        no_observations_result(value, :pricing)
+        usable =
+          observations
+          |> Enum.filter(&pricing_observation?(&1, segment))
+          |> Enum.map(&weighted_point(&1, profile_index))
+          |> Enum.reject(&is_nil/1)
 
-      points ->
-        band_source = resolve_band(observations, points, segment, opts)
-        score_pricing(value, points, :pricing, band_source)
+        case usable do
+          [] ->
+            no_observations_result(value, :pricing)
+
+          points ->
+            band_source = resolve_band(observations, points, segment, opts)
+            score_pricing(value, points, :pricing, band_source)
+        end
     end
   end
 
@@ -466,6 +481,27 @@ defmodule PrismaticDd.RE.Audit do
     }
   end
 
+  # Fail-closed result for a pricing assumption that carries no numeric value.
+  # Without a value there is nothing to position against the achievable band, so
+  # the engine refuses to manufacture a support or contradiction signal.
+  defp no_value_result(category) do
+    %AuditResult{
+      status: :unsupported,
+      evidence_score: 0.0,
+      contradiction_score: 0.0,
+      confidence_score: 0.0,
+      risk_score: 0.0,
+      uncertainty_score: 1.0,
+      approval_impact_score: approval_impact_score(category),
+      achievable_band: nil,
+      rationale:
+        "Assumption carries no numeric value to audit. " <>
+          "Fail-closed: status :unsupported, evidence 0.0, uncertainty 1.0. " <>
+          "The engine does not position a missing value against the achievable band.",
+      evidence_summary: %{sample_size: 0, reason: :no_assumption_value}
+    }
+  end
+
   # --- Non-pricing default path ----------------------------------------------
 
   # Principled fail-closed default for categories without wired evidence. Never
@@ -627,7 +663,7 @@ defmodule PrismaticDd.RE.Audit do
         {:error, :no_assumptions}
 
       assumptions ->
-        observations = PrismaticDd.RE.list_market_observations()
+        observations = load_market_observations(opts)
         profiles = load_source_profiles()
 
         results =
@@ -645,6 +681,28 @@ defmodule PrismaticDd.RE.Audit do
 
         {:ok, results}
     end
+  end
+
+  # Both the pricing path (pricing_observation?/2) and edge persistence consume
+  # ONLY :asking observations, and non-pricing categories ignore observations
+  # entirely. Scoping the query to :asking spends the row budget exclusively on
+  # usable evidence instead of loading (and discarding) sold/rent rows. The limit
+  # is explicit and overridable; hitting it is surfaced rather than silently
+  # swallowed, so a truncated achievable band never masquerades as full coverage.
+  defp load_market_observations(opts) do
+    limit = Keyword.get(opts, :market_observation_limit, @default_observation_limit)
+
+    observations = PrismaticDd.RE.list_market_observations(price_kind: :asking, limit: limit)
+
+    if length(observations) >= limit do
+      Logger.warning(
+        "[Audit] market-observation query returned the #{limit}-row limit; the " <>
+          "achievable band may rest on a truncated sample. Pass " <>
+          ":market_observation_limit to widen the window."
+      )
+    end
+
+    observations
   end
 
   defp load_source_profiles do
@@ -736,6 +794,10 @@ defmodule PrismaticDd.RE.Audit do
   # usable positive price_per_m2 and (when the assumption has a segment) a matching
   # segment. Anything else is excluded — fail-closed against unrelated data.
   defp pricing_observation?(obs, segment) do
+    # price_kind is an Ecto.Enum on MarketObservation (see schemas/
+    # market_observation.ex), so an observation loaded through the schema carries
+    # it as the atom :asking, not the raw "asking" string from the DB column. The
+    # atom comparison below is therefore correct for schema-loaded rows.
     price_kind = fetch(obs, :price_kind)
     price = to_float(fetch(obs, :price_per_m2))
     obs_segment = fetch(obs, :segment)
