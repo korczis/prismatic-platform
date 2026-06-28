@@ -20,37 +20,37 @@ defmodule Prismatic.Repo.Migrations.CreateTrinityCache do
 
   def up do
     create table(:trinity_cache, primary_key: false) do
-      add :cache_key, :string, size: 255, primary_key: true
-      add :compressed_value, :binary, null: false
-      add :request_type, :string, size: 50, null: false
-      add :hit_count, :integer, default: 0, null: false
+      add(:cache_key, :string, size: 255, primary_key: true)
+      add(:compressed_value, :binary, null: false)
+      add(:request_type, :string, size: 50, null: false)
+      add(:hit_count, :integer, default: 0, null: false)
 
       timestamps(type: :utc_datetime)
     end
 
-    create index(:trinity_cache, [:request_type])
-    create index(:trinity_cache, [:updated_at])
-    create index(:trinity_cache, [:hit_count], where: "hit_count > 0")
+    create(index(:trinity_cache, [:request_type]))
+    create(index(:trinity_cache, [:updated_at]))
+    create(index(:trinity_cache, [:hit_count], where: "hit_count > 0"))
 
     # Add comment for documentation
-    execute """
+    execute("""
     COMMENT ON TABLE trinity_cache IS 'L4 persistent cache for Trinity Bridge verification results'
-    """
+    """)
 
-    execute """
+    execute("""
     COMMENT ON COLUMN trinity_cache.cache_key IS 'SHA256 hash of verification request (base64 encoded)'
-    """
+    """)
 
-    execute """
+    execute("""
     COMMENT ON COLUMN trinity_cache.compressed_value IS 'zlib-compressed Erlang term binary of verification result'
-    """
+    """)
 
-    execute """
+    execute("""
     COMMENT ON COLUMN trinity_cache.request_type IS 'Verification type: kuzu, prolog, lean4, trinity'
-    """
+    """)
   end
 
   def down do
-    drop table(:trinity_cache)
+    drop(table(:trinity_cache))
   end
 end

@@ -39,64 +39,64 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # ============================================================================
 
     # Ultra-fast health check for active investigations
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_health_check
       ON investigation_cases(status)
       WHERE status IN ('active', 'running', 'pending')
-    """
+    """)
 
     # Fast count for dashboard metrics
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_dashboard_count
       ON epistemic_runs(status, inserted_at DESC)
       WHERE status IN ('pending', 'running', 'completed')
-    """
+    """)
 
     # ============================================================================
     # OBAN PERFORMANCE OPTIMIZATION (Target: <25ms)
     # ============================================================================
 
     # Critical Oban job queue performance
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_oban_jobs_performance
       ON oban_jobs(state, queue, priority DESC, scheduled_at ASC)
       WHERE state IN ('available', 'executing', 'retryable')
-    """
+    """)
 
     # Oban job cleanup optimization
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_oban_jobs_cleanup
       ON oban_jobs(inserted_at)
       WHERE state IN ('completed', 'cancelled', 'discarded')
-    """
+    """)
 
     # ============================================================================
     # API RESPONSE OPTIMIZATION (Target: <25ms)
     # ============================================================================
 
     # API list endpoints with pagination
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_api_list
       ON investigation_cases(inserted_at DESC, id)
       INCLUDE (identifier, status, priority)
-    """
+    """)
 
     # API detail endpoint optimization
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_api_detail
       ON investigation_cases(id)
       INCLUDE (identifier, identifier_type, status, priority, metadata, inserted_at, updated_at)
-    """
+    """)
 
     # ============================================================================
     # USER SESSION AND AUTH OPTIMIZATION (Target: <15ms)
     # ============================================================================
 
     # User authentication lookup
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_auth_lookup
       ON users(email)
-    """
+    """)
 
     # Session token validation (check if table exists first)
     # execute """
@@ -109,77 +109,77 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # ============================================================================
 
     # Dashboard aggregation optimization (no time constraint for compatibility)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_dashboard_agg
       ON epistemic_runs(status, inserted_at)
-    """
+    """)
 
     # Live metrics for performance monitoring (no time constraint for compatibility)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ir_results_live_metrics
       ON ir_results(inserted_at, artifact_type)
-    """
+    """)
 
     # ============================================================================
     # SEARCH AND FILTER OPTIMIZATION (Target: <75ms)
     # ============================================================================
 
     # Text search optimization with trigrams
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_text_search
       ON investigation_cases USING GIN(identifier gin_trgm_ops)
-    """
+    """)
 
     # Multi-column filter combinations
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_multi_filter
       ON investigation_cases(status, priority, identifier_type, inserted_at DESC)
-    """
+    """)
 
     # Advanced JSONB queries with path optimization
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_progress_path
       ON epistemic_runs USING GIN((progress->>'completion_pct'))
       WHERE progress IS NOT NULL
-    """
+    """)
 
     # ============================================================================
     # TIME-SERIES OPTIMIZATION (BRIN indexes for chronological data)
     # ============================================================================
 
     # BRIN index for investigations time-series
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_brin_time
       ON investigation_cases USING BRIN(inserted_at, updated_at)
-    """
+    """)
 
     # BRIN index for runs time-series
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_brin_time
       ON epistemic_runs USING BRIN(inserted_at, completed_at)
-    """
+    """)
 
     # BRIN index for results time-series
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ir_results_brin_time
       ON ir_results USING BRIN(inserted_at)
-    """
+    """)
 
     # ============================================================================
     # FOREIGN KEY OPTIMIZATION (Covering indexes)
     # ============================================================================
 
     # Optimize epistemic_runs -> investigation_cases joins (simplified)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_case_covering
       ON epistemic_runs(case_id, inserted_at DESC)
-    """
+    """)
 
     # Optimize ir_results -> epistemic_runs joins (simplified)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ir_results_run_covering
       ON ir_results(run_id, inserted_at ASC)
-    """
+    """)
 
     # Optimize reports -> runs relationship (simplified - check column names)
     # execute """
@@ -193,10 +193,10 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # ============================================================================
 
     # Performance analytics by time periods (no time constraint for compatibility)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_analytics_daily
       ON epistemic_runs(DATE(inserted_at), status)
-    """
+    """)
 
     # Agent performance analysis (simplified - check column names)
     # execute """
@@ -206,11 +206,11 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # """
 
     # Duration analysis for optimization (no time constraint for compatibility)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_epistemic_runs_duration_analysis
       ON epistemic_runs(duration_ms DESC NULLS LAST, status)
       WHERE duration_ms IS NOT NULL
-    """
+    """)
 
     # ============================================================================
     # UNIQUE CONSTRAINT OPTIMIZATION
@@ -238,10 +238,10 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # ============================================================================
 
     # Audit log performance for compliance queries (without event_type - column doesn't exist)
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_case_events_audit
       ON case_events(case_id, inserted_at DESC)
-    """
+    """)
 
     # Session context tracking (check table exists first)
     # Note: session_contexts table may not exist in all environments
@@ -255,30 +255,30 @@ defmodule Prismatic.Repo.Migrations.DatabasePerformanceRevolutionIndexes do
     # ============================================================================
 
     # Only index active data to optimize memory usage
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_investigations_recent_active
       ON investigation_cases(updated_at DESC, status)
       WHERE status IN ('active', 'running', 'pending')
-    """
+    """)
 
     # Recent completed runs for reporting
-    execute """
+    execute("""
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_runs_recent_completed
       ON epistemic_runs(completed_at DESC, case_id)
       WHERE completed_at IS NOT NULL
-    """
+    """)
 
     # ============================================================================
     # STATISTICS UPDATE (Force PostgreSQL to recalculate statistics)
     # ============================================================================
 
     # Update table statistics for better query planning
-    execute "ANALYZE investigation_cases"
-    execute "ANALYZE epistemic_runs"
-    execute "ANALYZE ir_results"
-    execute "ANALYZE oban_jobs"
-    execute "ANALYZE users"
-    execute "ANALYZE case_events"
+    execute("ANALYZE investigation_cases")
+    execute("ANALYZE epistemic_runs")
+    execute("ANALYZE ir_results")
+    execute("ANALYZE oban_jobs")
+    execute("ANALYZE users")
+    execute("ANALYZE case_events")
   end
 
   # NWB Compliance: No down migration - indexes are permanent performance improvements

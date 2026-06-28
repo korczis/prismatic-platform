@@ -28,63 +28,68 @@ defmodule Prismatic.Repo.Migrations.CreateIngestOutbox do
 
   def up do
     create table(:ingest_outbox, primary_key: false) do
-      add :id, :bigserial, primary_key: true
-      add :envelope_id, :string, null: false
-      add :envelope, :map, null: false
-      add :kind, :string, null: false
-      add :domain, :string, null: false
-      add :correlation_id, :string
-      add :schema_version, :integer, null: false, default: 1
+      add(:id, :bigserial, primary_key: true)
+      add(:envelope_id, :string, null: false)
+      add(:envelope, :map, null: false)
+      add(:kind, :string, null: false)
+      add(:domain, :string, null: false)
+      add(:correlation_id, :string)
+      add(:schema_version, :integer, null: false, default: 1)
 
-      add :inserted_at, :utc_datetime_usec,
+      add(:inserted_at, :utc_datetime_usec,
         null: false,
         default: fragment("NOW()")
+      )
 
-      add :dispatched_at, :utc_datetime_usec
-      add :retry_count, :integer, null: false, default: 0
-      add :last_error, :text
-      add :last_attempt_at, :utc_datetime_usec
-      add :handler_results, :map
+      add(:dispatched_at, :utc_datetime_usec)
+      add(:retry_count, :integer, null: false, default: 0)
+      add(:last_error, :text)
+      add(:last_attempt_at, :utc_datetime_usec)
+      add(:handler_results, :map)
     end
 
     # One row per domain record (via deterministic envelope.id) — retry-safe.
-    create unique_index(:ingest_outbox, [:envelope_id], name: :ingest_outbox_envelope_id_uq)
+    create(unique_index(:ingest_outbox, [:envelope_id], name: :ingest_outbox_envelope_id_uq))
 
     # Hot path: Dispatcher claims pending rows in id order. Partial index keeps
     # this fast even when the outbox accumulates millions of dispatched rows.
-    create index(:ingest_outbox, [:id],
-             where: "dispatched_at IS NULL",
-             name: :ingest_outbox_pending_idx
-           )
+    create(
+      index(:ingest_outbox, [:id],
+        where: "dispatched_at IS NULL",
+        name: :ingest_outbox_pending_idx
+      )
+    )
 
     # Operational queries — filtering by domain/kind on stuck rows.
-    create index(:ingest_outbox, [:domain, :kind],
-             where: "dispatched_at IS NULL",
-             name: :ingest_outbox_pending_by_domain_idx
-           )
+    create(
+      index(:ingest_outbox, [:domain, :kind],
+        where: "dispatched_at IS NULL",
+        name: :ingest_outbox_pending_by_domain_idx
+      )
+    )
 
     # NOTIFY plumbing — Dispatcher listens on 'ingest_outbox' channel for
     # low-latency wake-ups. The id is passed as payload so the listener can
     # verify it's a fresh insert (vs a spurious notify from somewhere else).
-    execute """
+    execute("""
     CREATE OR REPLACE FUNCTION notify_ingest_outbox() RETURNS TRIGGER AS $$
     BEGIN
       PERFORM pg_notify('ingest_outbox', NEW.id::text);
       RETURN NEW;
     END;
     $$ LANGUAGE plpgsql;
-    """
+    """)
 
-    execute """
+    execute("""
     CREATE TRIGGER ingest_outbox_notify
       AFTER INSERT ON ingest_outbox
       FOR EACH ROW EXECUTE FUNCTION notify_ingest_outbox();
-    """
+    """)
   end
 
   def down do
-    execute "DROP TRIGGER IF EXISTS ingest_outbox_notify ON ingest_outbox;"
-    execute "DROP FUNCTION IF EXISTS notify_ingest_outbox();"
-    drop table(:ingest_outbox)
+    execute("DROP TRIGGER IF EXISTS ingest_outbox_notify ON ingest_outbox;")
+    execute("DROP FUNCTION IF EXISTS notify_ingest_outbox();")
+    drop(table(:ingest_outbox))
   end
 end

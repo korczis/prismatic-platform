@@ -21,12 +21,12 @@ defmodule Prismatic.Repo.Migrations.ExtendDdReconciliationReports do
 
   def change do
     alter table(:dd_reconciliation_reports) do
-      add :trace_id, :string
-      add :structural_alignment, :string
-      add :alignment_disagreement, :boolean, default: false, null: false
+      add(:trace_id, :string)
+      add(:structural_alignment, :string)
+      add(:alignment_disagreement, :boolean, default: false, null: false)
     end
 
-    create index(:dd_reconciliation_reports, [:trace_id])
-    create index(:dd_reconciliation_reports, [:alignment_disagreement])
+    create(index(:dd_reconciliation_reports, [:trace_id]))
+    create(index(:dd_reconciliation_reports, [:alignment_disagreement]))
   end
 end

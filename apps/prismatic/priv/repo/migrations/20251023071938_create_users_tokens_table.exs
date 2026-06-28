@@ -3,18 +3,18 @@ defmodule Prismatic.Repo.Migrations.CreateUsersTokensTable do
 
   def change do
     create table(:users_tokens, primary_key: false) do
-      add :id, :binary_id, primary_key: true, null: false
-      add :user_id, references(:users, type: :binary_id, on_delete: :delete_all), null: false
-      add :token, :binary, null: false
-      add :context, :string, null: false
-      add :sent_to, :string
+      add(:id, :binary_id, primary_key: true, null: false)
+      add(:user_id, references(:users, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:token, :binary, null: false)
+      add(:context, :string, null: false)
+      add(:sent_to, :string)
 
       timestamps(updated_at: false, type: :utc_datetime)
     end
 
     # Indexes for performance
-    create index(:users_tokens, [:user_id])
-    create index(:users_tokens, [:context])
-    create unique_index(:users_tokens, [:context, :token])
+    create(index(:users_tokens, [:user_id]))
+    create(index(:users_tokens, [:context]))
+    create(unique_index(:users_tokens, [:context, :token]))
   end
 end

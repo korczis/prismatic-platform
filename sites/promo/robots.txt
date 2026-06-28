@@ -1,0 +1,32 @@
+# Prismatic Platform Promo Site
+# Robots exclusion rules
+
+# Allow all bots to crawl the site
+User-agent: *
+Allow: /
+
+# Disallow sensitive paths
+Disallow: /admin/
+Disallow: /.well-known/
+Disallow: /api/
+Disallow: /private/
+
+# Crawl-delay for rate-limited crawlers
+Crawl-delay: 1
+
+# Sitemaps
+Sitemap: https://prismatic-reality-com.github.io/prismatic-promo/sitemap.xml
+Sitemap: https://prismatic-platform.com/sitemap.xml
+
+# Specific bot rules
+User-agent: AdsBot-Google
+Disallow: /
+
+User-agent: MJ12bot
+Crawl-delay: 10
+
+User-agent: AhrefsBot
+Crawl-delay: 5
+
+User-agent: SemrushBot
+Disallow: /
