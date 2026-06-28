@@ -692,6 +692,9 @@ defmodule PrismaticDd.RE.Audit do
   defp load_market_observations(opts) do
     limit = Keyword.get(opts, :market_observation_limit, @default_observation_limit)
 
+    # list_market_observations/1 takes an options keyword (see re.ex:
+    # `def list_market_observations(opts \\ [])`) and already supports :price_kind
+    # and :limit filters; the previous arity-0 call relied on its defaults.
     observations = PrismaticDd.RE.list_market_observations(price_kind: :asking, limit: limit)
 
     if length(observations) >= limit do

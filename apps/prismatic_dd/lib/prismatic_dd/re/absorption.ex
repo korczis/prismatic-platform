@@ -439,29 +439,34 @@ defmodule PrismaticDd.RE.Absorption do
     repo = PrismaticDd.RE.repo()
     replace? = Keyword.get(opts, :replace, true)
 
-    if replace?, do: delete_existing(repo, project_id)
-
     scenarios =
       profile
       |> Map.values()
       |> Enum.sort_by(fn %Scenario{multiplier: m} -> -m end)
 
-    inserted =
-      scenarios
-      |> Enum.map(fn %Scenario{} = s -> insert_scenario(repo, project_id, s) end)
-      |> Enum.reject(&is_nil/1)
-
-    # Fail-loud on partial/total persistence failure. insert_scenario/3 returns nil
-    # on a DB error, so a blanket {:ok, inserted} would let a caller treat
-    # "0 of 6 rows written" as success. Surface the shortfall instead.
     expected = length(scenarios)
-    actual = length(inserted)
 
-    if actual == expected do
-      {:ok, inserted}
-    else
-      {:error, {:persist_incomplete, %{expected: expected, inserted: actual, models: inserted}}}
-    end
+    # Atomic persistence. The delete + the six inserts run in a single
+    # transaction so a partial write (e.g. 3 of 6 scenarios insert, the rest
+    # fail) can NOT leave the project half-replaced: any shortfall rolls back the
+    # delete and every insert. insert_scenario/3 returns nil on a changeset error
+    # (it does not raise), so we count successes and roll back explicitly when the
+    # count falls short — surfacing the failure instead of masking 0-of-6 writes
+    # as {:ok, []}.
+    repo.transaction(fn ->
+      if replace?, do: delete_existing(repo, project_id)
+
+      inserted =
+        scenarios
+        |> Enum.map(fn %Scenario{} = s -> insert_scenario(repo, project_id, s) end)
+        |> Enum.reject(&is_nil/1)
+
+      if length(inserted) == expected do
+        inserted
+      else
+        repo.rollback({:persist_incomplete, %{expected: expected, inserted: length(inserted)}})
+      end
+    end)
   end
 
   defp delete_existing(repo, project_id) do
