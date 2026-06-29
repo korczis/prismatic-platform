@@ -4192,3 +4192,36 @@ hook-docs:
     @test -f "{{justfile_directory()}}/docs/development/hook-parallelization-strategy.md" && \
       cat "{{justfile_directory()}}/docs/development/hook-parallelization-strategy.md" | less || \
       echo "Documentation not found"
+
+# ============================================================================
+# 🔍 CLAUDE CODE DIAGNOSTICS - Freeze Investigation & Remediation
+# ============================================================================
+# Tools for investigating and mitigating Claude Code session freezes/stalls.
+# Reference: docs/development/claude-code-freeze-diagnostics.md
+# ============================================================================
+
+# Run read-only forensic snapshot when Claude session appears frozen.
+# Usage: just claude-doctor <pid>  (or auto-detects via pgrep)
+[group('diagnostics')]
+claude-doctor *args="":
+    @"{{justfile_directory()}}/scripts/dev/claude_freeze_doctor.sh" {{args}}
+
+# Fast session state classifier (active/frozen/waiting/etc).
+# Usage: just claude-session-probe <pid>  or  just claude-session-probe --tmux SESSION
+[group('diagnostics')]
+claude-session-probe *args="":
+    @"{{justfile_directory()}}/scripts/dev/claude_session_probe.sh" {{args}}
+
+# Launch observe-only tmux pane watcher (logs to events.jsonl).
+# Usage: just claude-guardian SESSION  or  CLAUDE_GUARDIAN_ENABLE_SAFE_POKE=1 just claude-guardian SESSION
+[group('diagnostics')]
+claude-guardian *args="":
+    @"{{justfile_directory()}}/scripts/dev/claude_tmux_guardian.sh" {{args}}
+
+# Show Claude Code freeze diagnostics guide & action playbook.
+# Covers symptoms, root-cause taxonomy, collection procedure, safe mitigations.
+[group('diagnostics')]
+claude-freeze-diagnostics:
+    @test -f "{{justfile_directory()}}/docs/development/claude-code-freeze-diagnostics.md" && \
+      cat "{{justfile_directory()}}/docs/development/claude-code-freeze-diagnostics.md" | less || \
+      echo "Documentation not found: docs/development/claude-code-freeze-diagnostics.md"
