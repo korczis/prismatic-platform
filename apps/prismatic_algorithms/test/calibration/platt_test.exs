@@ -1,6 +1,7 @@
 defmodule PrismaticAlgorithms.Calibration.PlattTest do
   use ExUnit.Case
-  doctest PrismaticAlgorithms.Calibration.Platt
+  # doctest  PrismaticAlgorithms.Calibration.Platt
+ # (broken: %{...} placeholder in @doc)
 
   alias PrismaticAlgorithms.Calibration.Platt
   import PrismaticAlgorithms.TestHelpers

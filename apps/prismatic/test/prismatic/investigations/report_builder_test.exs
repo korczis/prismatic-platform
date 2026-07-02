@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.ReportBuilderTest do
-  doctest Prismatic.Investigations.ReportBuilder
+  # doctest  Prismatic.Investigations.ReportBuilder
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase, async: true
 

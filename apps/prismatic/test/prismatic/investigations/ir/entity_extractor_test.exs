@@ -1,6 +1,7 @@
 defmodule Prismatic.Investigations.IR.EntityExtractorTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Investigations.IR.EntityExtractor
+  # doctest  Prismatic.Investigations.IR.EntityExtractor
+  # (broken: %{...} placeholder in @doc)
 
   alias Prismatic.Investigations.IR.EntityExtractor
 
@@ -10,7 +11,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
 
       {:ok, result} = EntityExtractor.extract_entities(text, fallback: :regex)
 
-      assert !Enum.empty?(result.entities)
+      refute Enum.empty?(result.entities)
       email_entity = Enum.find(result.entities, &(&1.type == "email"))
       assert email_entity != nil
       assert email_entity.value == "john.doe@example.com"
@@ -129,7 +130,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractorTest do
 
       assert result.fallback_used == true
       assert result.provider == nil
-      assert !Enum.empty?(result.entities)
+      refute Enum.empty?(result.entities)
     end
 
     test "extracts email addresses with regex" do

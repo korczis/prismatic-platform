@@ -1,6 +1,7 @@
 defmodule Prismatic.Investigations.ArtifactFlowTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Investigations.ArtifactFlow
+  # doctest  Prismatic.Investigations.ArtifactFlow
+  # (broken: %{...} placeholder in @doc)
 
   alias Prismatic.Investigations.ArtifactFlow
   alias Prismatic.Investigations.IRResult

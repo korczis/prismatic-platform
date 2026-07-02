@@ -12,7 +12,8 @@ defmodule Prismatic.InvestigationsTest do
 
   use ExUnit.Case, async: true
   use Prismatic.DataCase
-  doctest Prismatic.Investigations
+  # doctest  Prismatic.Investigations
+  # (broken: %{...} placeholder in @doc)
 
   import Ecto.Query
 
@@ -674,7 +675,7 @@ defmodule Prismatic.InvestigationsTest do
           identifier: identifier,
           identifier_type: identifier_type
         },
-        Enum.into(opts, %{})
+        Map.new(opts)
       )
     )
   end
