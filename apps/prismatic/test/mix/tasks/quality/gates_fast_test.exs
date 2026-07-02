@@ -56,4 +56,28 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
       assert {:ok, _} = Jason.encode(GatesFast.encode_result(:weird))
     end
   end
+
+  describe "real_warning?/1" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "counts a genuine compiler warning" do
+      assert GatesFast.real_warning?("warning: variable \"x\" is unused")
+    end
+
+    test "ignores the KuzuNif false positive" do
+      refute GatesFast.real_warning?("warning: KuzuNif.load/1 is undefined")
+    end
+
+    test "ignores the redefining-module umbrella false positive" do
+      # Stale BEAM re-loaded then recompiled; tolerated by the pre-push hook and
+      # the Dockerfile, so this gate must tolerate it too.
+      refute GatesFast.real_warning?(
+               "warning: redefining module PrismaticWeb.DevTools.Coverage.AppLive"
+             )
+    end
+
+    test "ignores non-warning output lines" do
+      refute GatesFast.real_warning?("Compiling 12 files (.ex)")
+    end
+  end
 end
