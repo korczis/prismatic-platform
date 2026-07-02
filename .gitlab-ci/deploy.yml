@@ -348,13 +348,11 @@ deploy:preflight:
     - job: "deploy:nmnd-compliance"
     - job: "deploy:migration-safety"
     - job: "quality:unified"
-    - job: "test:unit:1"
-      optional: true
-    - job: "test:unit:2"
-      optional: true
-    - job: "test:unit:3"
-      optional: true
-    - job: "test:unit:4"
+    # test:unit has `parallel: 8` → GitLab names instances "test:unit: 1/8" …
+    # "test:unit:8/8"; the base name in `needs` depends on ALL parallel jobs.
+    # The old "test:unit:1".."test:unit:4" refs never matched (silently skipped
+    # under optional:true), so preflight ran WITHOUT gating on unit tests.
+    - job: "test:unit:"
       optional: true
   timeout: 5 minutes
 
@@ -910,7 +908,8 @@ deploy:api:staging:
       when: on_success
   needs:
     - job: "quality:unified"
-    - job: "test:unit:1"
+    # base name matches all parallel instances of test:unit (parallel: 8)
+    - job: "test:unit:"
       optional: true
   timeout: 12 minutes
 
