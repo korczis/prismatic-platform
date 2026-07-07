@@ -863,6 +863,33 @@ defmodule Prismatic.Umbrella.MixProject do
         config_providers: [
           {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.6.0/runtime.exs"}}
         ]
+      ],
+      # Worker-only release: Oban workers + crawlers, NO web endpoints.
+      # Target runtime for Nomad-scheduled batch/worker workloads
+      # (docs/infrastructure/hashicorp/integration/prismatic-fake-worker/03-readiness-gate.md, gate G2).
+      # prismatic_web/prismatic_api are intentionally absent — the worker node
+      # serves no HTTP traffic; health is exposed by the supervising scheduler.
+      prismatic_worker: [
+        include_executables_for: [:unix],
+        applications: [
+          # Core platform app owns the primary Oban instance
+          # (queues discovery/extraction/processing, config/config.exs).
+          prismatic: :permanent,
+          prismatic_kernel: :permanent,
+          # Crawler workers (Oban) — main batch surface for Nomad scheduling.
+          prismatic_crawler: :permanent,
+          prismatic_czech_courts: :permanent,
+          # Safety monitoring is non-critical for job processing.
+          prismatic_safety: :transient
+        ],
+        version: "0.6.0",
+        steps: [:assemble, :tar],
+        include_erts: true,
+        strip_beams: Mix.env() == :prod,
+        cookie: "${RELEASE_COOKIE}",
+        config_providers: [
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.6.0/runtime.exs"}}
+        ]
       ]
     ]
   end
