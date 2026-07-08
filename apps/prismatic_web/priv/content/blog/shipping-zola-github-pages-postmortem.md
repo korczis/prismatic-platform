@@ -28,7 +28,7 @@ The brief was twelve words: "create and deploy a visually consistent static GitH
 
 The promo site already existed as a Zola source under `sites/promo/` in a private Elixir umbrella repo --- same Tailwind + Flowbite + Alpine + Chart.js + p5 + three.js stack that the main Phoenix LiveView app uses. The content symlinked to `apps/prismatic_web/priv/content/`, a 2,800-page corpus covering glossary, academy, blog, agents, commands, applications, and so on. So the theme, the content, and the build tool were all in place.
 
-What was not in place: the private repo cannot host GitHub Pages on the free plan. The custom-domain variant (`prismatic-reality.com`) had broken DNS, pointing at Fly.io infra from a prior deployment rather than GH Pages IP addresses. So the first real decision was which public repo to deploy to. There was one: `prismatic-reality-com/prismatic-promo`, org-owned, Pages enabled, historical content serving from a `gh-pages` branch.
+What was not in place: the private repo cannot host GitHub Pages on the free plan. The custom-domain variant (`prismatic-platform.com`) had broken DNS, pointing at Fly.io infra from a prior deployment rather than GH Pages IP addresses. So the first real decision was which public repo to deploy to. There was one: `prismatic-reality-com/prismatic-promo`, org-owned, Pages enabled, historical content serving from a `gh-pages` branch.
 
 ## The Seven Classes of Breakage
 
@@ -105,7 +105,7 @@ We did not deploy via GitHub Actions with `actions/deploy-pages@v4` as the workf
 
 We did not chase "fix every glossary term" as a content task. The 163 missing slugs are legitimate gaps in the knowledge base --- a separate curation effort. The devops fix was to make broken-slug links degrade gracefully (redirect to `/glossary/`), not to write 163 stub pages on deploy day.
 
-We did not add a custom domain. `prismatic-reality.com`'s DNS still points at Fly.io. The github.io URL is stable, indexable, and unambiguous. A custom domain is an addition, not a blocker.
+We did not add a custom domain. `prismatic-platform.com`'s DNS still points at Fly.io. The github.io URL is stable, indexable, and unambiguous. A custom domain is an addition, not a blocker.
 
 ## The Result
 

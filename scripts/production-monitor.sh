@@ -13,7 +13,7 @@ log_with_timestamp() {
 
 check_website() {
     local status
-    status=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic-reality.com/ --connect-timeout 10 --max-time 15 2>/dev/null)
+    status=$(curl -s -o /dev/null -w "%{http_code}" https://prismatic-platform.com/ --connect-timeout 10 --max-time 15 2>/dev/null)
 
     if [ "$status" = "200" ]; then
         log_with_timestamp "✅ WEBSITE: RECOVERED - HTTP $status"

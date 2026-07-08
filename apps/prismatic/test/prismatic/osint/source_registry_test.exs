@@ -135,7 +135,8 @@ defmodule Prismatic.OSINT.SourceRegistryTest do
         SourceRegistry.get_best_source("high.example.com", :business, min_quality: 0.99)
 
       # Depending on actual quality, may or may not find sources
-      assert result in [{:error, :no_sources}, {:ok, _}] or match?({:ok, _}, result)
+      assert result == {:error, :no_sources} or match?({:ok, _}, result) or
+               match?({:ok, _}, result)
     end
   end
 

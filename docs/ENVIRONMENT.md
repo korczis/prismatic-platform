@@ -640,8 +640,8 @@ echo "✅ Environment configuration test passed"
 
 - [`README.md`](../README.md) - Project overview and setup
 - [`lib/mix/TOOLING.md`](../lib/mix/TOOLING.md) - Development tooling guide
-- [`SYSTEM_INSTRUCTIONS.md`](../SYSTEM_INSTRUCTIONS.md) - Core system instructions
-- [`PROJECT_INSTRUCTIONS.md`](../PROJECT_INSTRUCTIONS.md) - Project workflow guidelines
+- [`SYSTEM_INSTRUCTIONS.md`](root/SYSTEM_INSTRUCTIONS.md) - Core system instructions
+- [`PROJECT_INSTRUCTIONS.md`](PROJECT_INSTRUCTIONS.md) - Project workflow guidelines
 
 ---
 

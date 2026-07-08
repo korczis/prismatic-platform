@@ -728,5 +728,5 @@ end
 ---
 
 **Pattern Reference**: `apps/prismatic_claude/lib/prismatic_claude/resource_registry.ex`
-**Documentation**: [ETS GenServer Pattern](docs/patterns/ets-genserver.md)
+**Documentation**: [ETS GenServer Pattern](../../docs/patterns/ets-genserver.md)
 **Last Updated**: 2026-02-23

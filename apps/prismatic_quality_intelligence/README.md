@@ -28,7 +28,7 @@ Integrace s `Prismatic.AutoEvolution.mega_evolve()` a `PrismaticSafety.QualityFl
 # Prismatic Quality Intelligence
 ## Abstract
 
-[PROMPT: Describe this application.]
+Quality assurance and intelligence platform for test coverage analysis, code quality metrics, and continuous improvement.
 
 
 
@@ -316,3 +316,15 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticQualityIntelligence`
+- `PrismaticQualityIntelligence.Application`
+- `PrismaticQualityIntelligence.EvolutionEngine`
+- `PrismaticQualityIntelligence.GitLabSync`
+- `PrismaticQualityIntelligence.HealingEngine`
+- `PrismaticQualityIntelligence.PerformanceOptimizer`
+- `PrismaticQualityIntelligence.PerformanceTelemetry`
+- `PrismaticQualityIntelligence.ThreeNLCore`
+<!-- /RDME:MODULE-INDEX -->

@@ -93,7 +93,7 @@ This domain provides **25 specialized applications** organized by meta-theoretic
 Advanced frameworks for orchestrating complex interactions between disparate systems and managing emergent behaviors.
 
 - **[Meta-Agent Orchestration](./meta-agent-orchestration.md)** - Highest-order coordination framework for managing agent societies across multiple domains and abstraction levels
-- **[Agent Society Federations](./agent-society-federations.md)** - Federated coordination systems enabling cooperation between autonomous agent societies with different ontologies
+- **[Agent Society Federations](../../../sites/promo/content/applications/cross-disciplinary-meta-simulation/agent-society-federations.md)** - Federated coordination systems enabling cooperation between autonomous agent societies with different ontologies
 - **[Cross-Room Reasoning Bus](./cross-room-reasoning-bus.md)** - Communication infrastructure for logical reasoning and inference across isolated computational environments
 - **[Universal Metric Dashboard](./universal-metric-dashboard.md)** - Meta-measurement framework integrating performance metrics across heterogeneous systems and domains
 - **[Live Experiment Controller](./live-experiment-controller.md)** - Dynamic experimental orchestration system for real-time cross-domain hypothesis testing and validation
@@ -205,7 +205,7 @@ Our cross-disciplinary meta-simulation applications advance **human knowledge in
 
 ### Full Alphabetical Listing (25 Applications)
 
-- [Agent Society Federations](./agent-society-federations.md) - Federated coordination systems enabling cooperation between autonomous agent societies with different ontologies
+- [Agent Society Federations](../../../sites/promo/content/applications/cross-disciplinary-meta-simulation/agent-society-federations.md) - Federated coordination systems enabling cooperation between autonomous agent societies with different ontologies
 - [Auto-Generated Study Packs](./auto-generated-study-packs.md) - Automated research design system generating methodologically sound study protocols across disciplinary boundaries
 - [Benchmark Harness for Labs](./benchmark-harness-for-labs.md) - Standardized evaluation framework enabling performance comparison across heterogeneous research environments
 - [Causal Narrative Alignment](./causal-narrative-alignment.md) - Causal inference integration system aligning causal claims across different theoretical frameworks
@@ -263,7 +263,7 @@ Our cross-disciplinary meta-simulation applications advance **human knowledge in
 - [Replay timeline stitching](./replay-timeline-stitching.md)
 - [Causal narrative alignment](./causal-narrative-alignment.md)
 - [KuzuDB–Meilisearch bridge](./kuzudbmeilisearch-bridge.md)
-- [Agent society federations](./agent-society-federations.md)
+- [Agent society federations](../../../sites/promo/content/applications/cross-disciplinary-meta-simulation/agent-society-federations.md)
 - [Meta-agent orchestration](./meta-agent-orchestration.md)
 - [Cross-room reasoning bus](./cross-room-reasoning-bus.md)
 - [Universal metric dashboard](./universal-metric-dashboard.md)

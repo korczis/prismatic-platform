@@ -107,6 +107,7 @@ bundle-report.html
 .env.development.local
 .env.test.local
 .env.production.local
+.env.service.local
 .envrc.local
 
 # CRITICAL: Production and sensitive environment files
@@ -496,6 +497,12 @@ apps/prismatic_dd/priv/data/
 # findings, reports). Written by PrismaticWeb.DD.CaseStore.create_case/1.
 apps/prismatic_web/priv/dd_cases/
 
+# Root-level DD/investigation matters — may hold confidential personal data
+# (GDPR) or client work under attorney privilege. NEW matters must never be
+# committed. Already-tracked legacy/demo cases stay tracked (ignore does not
+# untrack); see remediation notes if they must be purged from history.
+/cases/
+
 # Scheduled-task session lock written by the local task scheduler
 .claude/scheduled_tasks.lock
 
@@ -818,3 +825,7 @@ apps/*/erl_crash.dump
 apps/*/cover/
 apps/*/coverage/
 
+
+# Build reports with non-canonical naming
+/[0-9][0-9] Build Reports/
+/[0-9]* */

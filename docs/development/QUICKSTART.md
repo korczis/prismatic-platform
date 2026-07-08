@@ -290,14 +290,14 @@ Prismatic Platform (Umbrella App)
 ## Support & Resources
 
 ### Documentation
-- **Main Docs**: [CLAUDE.md](./CLAUDE.md)
-- **Web Interface**: [apps/prismatic_web/CLAUDE.md](./apps/prismatic_web/CLAUDE.md)
-- **Core Logic**: [apps/prismatic/CLAUDE.md](./apps/prismatic/CLAUDE.md)
+- **Main Docs**: [CLAUDE.md](../../CLAUDE.md)
+- **Web Interface**: [apps/prismatic_web/CLAUDE.md](../../CLAUDE.md)
+- **Core Logic**: [apps/prismatic/CLAUDE.md](../../CLAUDE.md)
 - **Agent Registry**: [.claude/AGENT_REGISTRY.md](./.claude/AGENT_REGISTRY.md)
 - **Knowledge Index**: [.claude/KNOWLEDGE_INDEX.md](./.claude/KNOWLEDGE_INDEX.md)
 
 ### Development Guides
-- **Hot Code Swapping**: [apps/prismatic/HOT_SWAP_DEMO.md](./apps/prismatic/HOT_SWAP_DEMO.md)
+- **Hot Code Swapping**: [apps/prismatic/HOT_SWAP_DEMO.md](../../apps/prismatic/HOT_SWAP_DEMO.md)
 - **MCP Protocol**: [.claude/mcp/MCP-USAGE-GUIDE.md](./.claude/mcp/MCP-USAGE-GUIDE.md)
 - **Self-Development Workflow**: [.claude/workflows/SELF_DEVELOPMENT_WORKFLOW.md](./.claude/workflows/SELF_DEVELOPMENT_WORKFLOW.md)
 
@@ -318,7 +318,7 @@ Prismatic Platform (Umbrella App)
 
 **Total Time**: 3-5 minutes ⏱️
 
-**Next**: Explore [Mycelial Unlock Plan](./.prismatic/output/mycelial_unlock_plan/README.md) for roadmap
+**Next**: Explore [Mycelial Unlock Plan](README.md) for roadmap
 
 ---
 

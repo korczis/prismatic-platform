@@ -215,3 +215,34 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Manipulation`
+- `Mix.Tasks.Manipulation.Analyze`
+- `Mix.Tasks.Manipulation.Detect`
+- `Mix.Tasks.Manipulation.Status`
+- `Mix.Tasks.Manipulation.Techniques`
+- `PrismaticManipulation`
+- `PrismaticManipulation.Analysis.Engine`
+- `PrismaticManipulation.Analysis.Forensics`
+- `PrismaticManipulation.Application`
+- `PrismaticManipulation.Cache`
+- `PrismaticManipulation.Core.Countermeasure`
+- `PrismaticManipulation.Core.Countermeasures`
+- `PrismaticManipulation.Core.Indicator`
+- `PrismaticManipulation.Core.Signature`
+- `PrismaticManipulation.Core.Taxonomy`
+- `PrismaticManipulation.Core.Technique`
+- `PrismaticManipulation.DIL.Envelope`
+- `PrismaticManipulation.Detection.Engine`
+- `PrismaticManipulation.Detection.Patterns`
+- `PrismaticManipulation.Safety.Authorization`
+- `PrismaticManipulation.Safety.Gate`
+- `PrismaticManipulation.Safety.TrinityIntegration`
+- `PrismaticManipulation.Telemetry.Handlers`
+- `PrismaticManipulation.Variants.Behaviour`
+- `PrismaticManipulation.Variants.Black`
+- `PrismaticManipulation.Variants.Gray`
+- `PrismaticManipulation.Variants.White`
+<!-- /RDME:MODULE-INDEX -->

@@ -16,9 +16,6 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   alias PrismaticPrisc.Vault.Encrypted
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "cast/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "cast/1 satisfies properties" do
+  property "cast/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.cast(_)
@@ -48,7 +45,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "dump/1 satisfies properties" do
+  property "dump/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.dump(_)
@@ -66,7 +63,7 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
   end
 
   @tag :property
-  property "load/1 satisfies properties" do
+  property "load/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.load(_)

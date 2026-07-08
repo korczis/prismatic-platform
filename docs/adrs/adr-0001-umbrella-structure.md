@@ -8,21 +8,21 @@
 <!-- NAV_START -->
 ## Navigation
 
-**Current Location**: [Home](../README.md) > [Architecture](README.md) > ADR-0001: Umbrella Structure
+**Current Location**: [Home](../README.md) > [Architecture](../README.md) > ADR-0001: Umbrella Structure
 
 ### Quick Links
 
-- **📚 [Parent Directory](README.md)** - Return to architecture index
+- **📚 [Parent Directory](../README.md)** - Return to architecture index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
 - **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
 - [Architecture Overview](../core/architecture-overview.md) - High-level system design description
-- [System Diagrams](system-diagrams.md) - Visual representation of umbrella architecture
+- [System Diagrams](../architecture/system-diagrams.md) - Visual representation of umbrella architecture
 - [ADR-0003: Security Model](adr-0003-security-model.md) - Security considerations in umbrella design
-- [Developer Experience](../guides/developer-experience.md) - Development workflow with umbrella structure
-- [Performance Optimization](../guides/performance-optimization.md) - Performance implications of architecture choice
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow with umbrella structure
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance implications of architecture choice
 <!-- NAV_END -->
 
 ## Summary

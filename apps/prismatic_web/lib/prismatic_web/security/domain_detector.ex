@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Security.DomainDetector do
       System.get_env("FLY_APP_NAME") -> :fly_production
       System.get_env("RENDER_SERVICE_NAME") -> :render_production
       System.get_env("HEROKU_APP_NAME") -> :heroku_production
-      is_binary(phx_host) and phx_host =~ "prismatic-reality.com" -> :custom_production
+      is_binary(phx_host) and phx_host =~ "prismatic-platform.com" -> :custom_production
       System.get_env("MIX_ENV") == "prod" -> :production
       System.get_env("MIX_ENV") == "test" -> :test
       true -> :development
@@ -138,15 +138,15 @@ defmodule PrismaticWeb.Security.DomainDetector do
 
       :custom_production ->
         [
-          System.get_env("PHX_HOST", "prismatic-reality.com"),
-          "prismatic-reality.com"
+          System.get_env("PHX_HOST", "prismatic-platform.com"),
+          "prismatic-platform.com"
         ]
 
       :render_production ->
-        Enum.filter([detect_render_domain(), System.get_env("PHX_HOST", "prismatic-reality.com")], &(&1 != nil))
+        Enum.filter([detect_render_domain(), System.get_env("PHX_HOST", "prismatic-platform.com")], &(&1 != nil))
 
       :heroku_production ->
-        Enum.filter([detect_heroku_domain(), System.get_env("PHX_HOST", "prismatic-reality.com")], &(&1 != nil))
+        Enum.filter([detect_heroku_domain(), System.get_env("PHX_HOST", "prismatic-platform.com")], &(&1 != nil))
 
       :test ->
         ["localhost:4002", "127.0.0.1:4002"]

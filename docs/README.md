@@ -133,7 +133,7 @@ config :prismatic_web,
 1. **Foundation**: Start with [Development Plan](development-plan.md) for current status
 2. **Architecture**: Review [Architecture Overview](architecture/README.md) for system design
 3. **Working Code**: Explore [Memory System](memory/README.md) and [LLM Backends](llm/README.md)
-4. **Development**: Set up with [Developer Experience](guides/developer-experience.md)
+4. **Development**: Set up with [Developer Experience](guides/getting-started/developer-experience.md)
 
 ### For System Architects
 1. **Current State**: Review implemented protocols and working systems
@@ -141,7 +141,7 @@ config :prismatic_web,
 3. **Roadmap**: Follow phased implementation in [Development Plan](development-plan.md)
 
 ### For Researchers
-1. **Consciousness Theory**: Explore [Nabla-Infinity Theory](nabla-infinity/theory/README.md)
+1. **Consciousness Theory**: Explore [Nabla-Infinity Theory](README.md)
 2. **Applications**: Review [Crisis Intervention](applications/crisis-intervention.md) concepts
 3. **Academic Content**: Browse [Kompendium](kompendium/README.md) specialized knowledge
 
@@ -178,7 +178,7 @@ config :prismatic_web,
 ## 🧭 Navigation System
 
 ### By Implementation Status
-- **Working Today**: [Memory](memory/README.md) → [LLM](llm/README.md) → [Events](events/README.md)
+- **Working Today**: [Memory](memory/README.md) → [LLM](llm/README.md) → [Events](README.md)
 - **In Development**: [Agents](agents/README.md) → [Architecture](architecture/README.md)
 - **Planned Features**: [Nabla-Infinity](nabla-infinity/README.md) → [Applications](applications/README.md)
 

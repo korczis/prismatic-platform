@@ -22,7 +22,7 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
   describe "analyze/2" do
     @tag :property
     property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         result = Analyzer.analyze(domain, [])
 
         case result do
@@ -39,8 +39,8 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
 
   describe "analyze_ssl/1" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#2)" do
+      check all(domain <- domain_generator()) do
         result = Analyzer.analyze_ssl(domain)
 
         case result do
@@ -53,8 +53,8 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
 
   describe "analyze_headers/1" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#3)" do
+      check all(domain <- domain_generator()) do
         result = Analyzer.analyze_headers(domain)
 
         case result do
@@ -67,8 +67,8 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
 
   describe "analyze_dns_email/1" do
     @tag :property
-    property "returns valid result for domain strings" do
-      check all domain <- domain_generator() do
+    property "returns valid result for domain strings (#4)" do
+      check all(domain <- domain_generator()) do
         result = Analyzer.analyze_dns_email(domain)
 
         case result do

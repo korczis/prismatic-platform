@@ -499,14 +499,14 @@
 [38;2;248;248;242m        );[0m
 [38;2;248;248;242m      };[0m
 
-[38;2;248;248;242m      const allowedOrigins = ['localhost', 'prismatic-reality.com', '127.0.0.1'];[0m
+[38;2;248;248;242m      const allowedOrigins = ['localhost', 'prismatic-platform.com', '127.0.0.1'];[0m
 [38;2;248;248;242m      [0m
 [38;2;248;248;242m      const originTests = [[0m
-[38;2;248;248;242m        { origin: 'https://prismatic-reality.com', expected: true },[0m
-[38;2;248;248;242m        { origin: 'https://app.prismatic-reality.com', expected: true },[0m
+[38;2;248;248;242m        { origin: 'https://prismatic-platform.com', expected: true },[0m
+[38;2;248;248;242m        { origin: 'https://app.prismatic-platform.com', expected: true },[0m
 [38;2;248;248;242m        { origin: 'http://localhost:3000', expected: true },[0m
 [38;2;248;248;242m        { origin: 'https://evil.com', expected: false },[0m
-[38;2;248;248;242m        { origin: 'https://fake-prismatic-reality.com', expected: false }[0m
+[38;2;248;248;242m        { origin: 'https://fake-prismatic-platform.com', expected: false }[0m
 [38;2;248;248;242m      ];[0m
 
 [38;2;248;248;242m      originTests.forEach(test => {[0m

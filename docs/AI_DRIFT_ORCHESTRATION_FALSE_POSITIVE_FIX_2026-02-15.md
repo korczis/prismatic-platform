@@ -496,8 +496,8 @@ WHERE detected_at > NOW() - INTERVAL '7 days';
 ## Related Documents
 
 - [Original Verification Report](./AI_DRIFT_ORCHESTRATION_LAYER_VERIFICATION_2026-02-15.md)
-- [AI Drift CLAUDE.md](../apps/app_ai_drift/CLAUDE.md)
-- [Statistical Algorithms](../apps/app_ai_drift/lib/ai_drift/statistics/README.md)
+- [AI Drift CLAUDE.md](../CLAUDE.md)
+- [Statistical Algorithms](README.md)
 
 ---
 

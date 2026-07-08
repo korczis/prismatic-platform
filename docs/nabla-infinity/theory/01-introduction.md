@@ -65,11 +65,11 @@ The document culminates in a study of ∇∞ — the point of recursive converge
 
 ### Related Documentation
 
-- [Implementation Guide](../implementation/README.md) - Technical implementation details
-- [Applications](../applications/README.md) - Practical use cases and examples
-- [Reference](../reference/README.md) - Glossary, notation, and resources
-- [Consciousness Detection](../consciousness-detection.md) - Consciousness emergence modeling
-- [Agent Protocol Enhancement](../agent-protocol-enhancement.md) - Protocol specifications
+- [Implementation Guide](../README.md) - Technical implementation details
+- [Applications](../README.md) - Practical use cases and examples
+- [Reference](../README.md) - Glossary, notation, and resources
+- [Consciousness Detection](../applications/consciousness-detection.md) - Consciousness emergence modeling
+- [Agent Protocol Enhancement](../implementation/agent-protocol-enhancement.md) - Protocol specifications
 
 ---
 

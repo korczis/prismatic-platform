@@ -17,7 +17,7 @@
 
 - [Getting Started](../getting-started/README.md) - New developer onboarding and environment setup
 - [Development Guides](../development/README.md) - Core development standards and practices
-- [Deployment Guides](../deployment/README.md) - Production deployment and operations
+- [Deployment Guides](README.md) - Production deployment and operations
 - [Automation Guides](../automation/README.md) - Development tooling and team adoption
 <!-- NAV_END -->
 
@@ -260,7 +260,7 @@ git checkout -b release/v1.2.0
 
 - [Getting Started](../getting-started/README.md) - Initial setup and onboarding
 - [Development Guides](../development/README.md) - Code quality and standards
-- [Deployment Guides](../deployment/README.md) - Production deployment strategies
+- [Deployment Guides](README.md) - Production deployment strategies
 - [Automation Guides](../automation/README.md) - Development tooling and team adoption
 - [Security Guidelines](../security/README.md) - Security integration in workflow
 

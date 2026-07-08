@@ -34,7 +34,7 @@
 **Related Documents:**
 - [Rollout Strategy](./ROLLOUT_QUARTERMASTER_STRATEGY.md)
 - [Next Rollout Plan](./NEXT_ROLLOUT_PLAN.md)
-- [Hygiene Rollup](./HYGIENE_ROLLUP.md)
+- [Hygiene Rollup](../reports/HYGIENE_ROLLUP.md)
 
 ---
 

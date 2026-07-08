@@ -16,9 +16,6 @@ defmodule PrismaticAudio.Stt.CircuitBreakerPropertyTest do
   alias PrismaticAudio.Stt.CircuitBreaker
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   # CircuitBreaker tests require running processes, not suitable for random property testing

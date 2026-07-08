@@ -175,9 +175,7 @@ defmodule Mix.Tasks.Quality.GatesFast do
         warnings =
           output
           |> String.split("\n")
-          |> Enum.count(fn line ->
-            String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
-          end)
+          |> Enum.count(&real_warning?/1)
 
         if status == 0 and warnings == 0 do
           {:ok, 0}
@@ -228,6 +226,22 @@ defmodule Mix.Tasks.Quality.GatesFast do
     end
   rescue
     e -> {:error, "exception: #{Exception.message(e)}"}
+  end
+
+  @doc """
+  Returns `true` only for compiler warnings that should count as quality
+  violations, filtering out two known umbrella false positives:
+
+    * `KuzuNif` — optional native NIF that is absent in the standard test image.
+    * `redefining module` — stale BEAM in the incremental / Docker-cache-mount
+      build is re-loaded then recompiled. The pre-push hook and the Dockerfile
+      both tolerate this; this gate stays consistent with them.
+  """
+  @spec real_warning?(String.t()) :: boolean()
+  def real_warning?(line) do
+    String.contains?(line, "warning:") and
+      not String.contains?(line, "KuzuNif") and
+      not String.contains?(line, "redefining module")
   end
 
   # ============================================================================

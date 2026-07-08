@@ -329,7 +329,7 @@ mix test test/prismatic_logic_prolog/contract_test.exs
 ## Links
 
 - **[Main Project Documentation](../../CLAUDE.md)** - Overall project architecture
-- **[Architecture Design](.claude/architecture/prolog-integration/ARCHITECTURE.md)** - Strategic design
+- **[Architecture Design](../../docs/ARCHITECTURE.md)** - Strategic design
 - **[Storage Design](.claude/architecture/prolog-integration/STORAGE-DESIGN.md)** - Trait integration
 - **[Testing Strategy](.claude/architecture/prolog-integration/TESTING-STRATEGY.md)** - Test requirements
 

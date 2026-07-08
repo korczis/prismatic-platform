@@ -181,7 +181,7 @@ end
 | **Prismatic Safety** | Safety infrastructure -- circuit breakers, rate limiting, and quality floor enforcement protect sandbox operations | [prismatic_safety](../prismatic_safety/README.md) |
 | **Prismatic Web** | Host application -- Labs UI is mounted as LiveView routes within the web interface on port 4000 | [prismatic_web](../prismatic_web/README.md) |
 | **Prismatic Telemetry** | Observability -- Labs operations emit telemetry events for resource monitoring and performance tracking | [prismatic_telemetry](../prismatic_telemetry/README.md) |
-| **Prismatic Lean4** | Formal verification -- Lean4 Labs provide theorem proving and type checking capabilities via the Lean4 executor | [prismatic_lean4](../prismatic_lean4/README.md) |
+| **Prismatic Lean** | Formal verification -- Lean4 Labs provide theorem proving and type checking capabilities via the Lean4 executor | [prismatic_lean](../prismatic_lean/README.md) |
 | **Prismatic Blackboard** | Shared memory -- Blackboard Labs leverage the blackboard architecture for multi-agent coordination experiments | [prismatic_blackboard](../prismatic_blackboard/README.md) |
 | **Prismatic Core** | Core traits -- provides fundamental traits, protocols, and utilities shared across Labs modules | [prismatic_core](../prismatic_core/README.md) |
 | **Prismatic Kernel** | ProductGate -- application gating and feature flag support for Labs feature rollout | [prismatic_kernel](../prismatic_kernel/README.md) |
@@ -252,3 +252,22 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticLabs`
+- `PrismaticLabs.Application`
+- `PrismaticLabs.Context`
+- `PrismaticLabs.Executors.BlackboardExecutor`
+- `PrismaticLabs.Executors.Lean4Executor`
+- `PrismaticLabs.Executors.PlaybookExecutor`
+- `PrismaticLabs.Executors.SmalltalkExecutor`
+- `PrismaticLabs.ResourceMonitor`
+- `PrismaticLabs.SandboxManager`
+- `PrismaticLabs.Schemas.LabAudit`
+- `PrismaticLabs.Schemas.LabExecution`
+- `PrismaticLabs.Schemas.LabQuota`
+- `PrismaticLabs.Schemas.LabSession`
+- `PrismaticLabs.SessionManager`
+- `PrismaticLabs.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

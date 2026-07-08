@@ -92,7 +92,7 @@ The Prismatic Defense & Security Research Framework provides theoretical foundat
 | Research Area | Platform Integration | Academic Partnerships | Methodology |
 |---------------|---------------------|----------------------|-------------|
 | [Cybersecurity Theory](@/glossary/cybersecurity.md) | Color-Team Security Operations | University Cybersecurity Programs | Formal Methods |
-| [Threat Intelligence](@/glossary/threat-intelligence.md) | OSINT Research Framework | Threat Intelligence Consortiums | Data Science |
+| [Threat Intelligence](../../../sites/promo/content/glossary/threat-intelligence.md) | OSINT Research Framework | Threat Intelligence Consortiums | Data Science |
 | [Crisis Management](@/glossary/crisis-management.md) | Simulation & Modeling | Emergency Management Research | Systems Thinking |
 | [Information Warfare](@/glossary/information-warfare.md) | Misinformation Detection Research | Media Studies Programs | Computational Linguistics |
 
@@ -344,10 +344,10 @@ Research frameworks designed to support:
 Defense & Security research leverages:
 
 - **[Color-Team Security Operations](@/glossary/color-team-operations.md)** - Academic adversarial research
-- **[OSINT Research Framework](@/glossary/osint.md)** - Open source intelligence studies
-- **[NABLA Infinity Framework](@/glossary/nabla-infinity.md)** - Epistemic research methodology
-- **[AIAD Agent System](@/glossary/aiad.md)** - Autonomous research coordination
-- **[Trinity Gate Validation](@/glossary/trinity-gate.md)** - Research quality assurance
+- **[OSINT Research Framework](../../../sites/promo/content/hub/osint.md)** - Open source intelligence studies
+- **[NABLA Infinity Framework](../../../sites/promo/content/glossary/nabla-infinity.md)** - Epistemic research methodology
+- **[AIAD Agent System](../../../sites/promo/content/glossary/aiad.md)** - Autonomous research coordination
+- **[Trinity Gate Validation](../../../sites/promo/content/glossary/trinity-gate.md)** - Research quality assurance
 
 ### Research Computing Infrastructure
 

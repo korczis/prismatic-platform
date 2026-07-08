@@ -111,7 +111,7 @@ Service spouští `MIX_ENV=prod`, takže `config/runtime.exs` vyžaduje secrets 
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `PHX_HOST` | `prismatic-reality.com` | Set to `localhost` for local-only service |
+| `PHX_HOST` | `prismatic-platform.com` | Set to `localhost` for local-only service |
 | `REDIS_URL` | `redis://localhost:6379/0` | Only if `prismatic_storage_redis` used |
 
 **Setup option A — `.env` file (recommended, gitignored)**:

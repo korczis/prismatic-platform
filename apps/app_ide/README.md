@@ -314,3 +314,45 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `AppIde`
+- `AppIde.AIAD.QualityDNA`
+- `AppIde.AIAD.Registry`
+- `AppIde.AIAD.Scanner`
+- `AppIde.AIAD.SessionContext`
+- `AppIde.AIAD.Watcher`
+- `AppIde.Application`
+- `AppIde.Claude.JobTypes`
+- `AppIde.Claude.ProcessManager`
+- `AppIde.Claude.Relay`
+- `AppIde.Claude.StreamParser`
+- `AppIde.Device`
+- `AppIde.Git.Client`
+- `AppIde.Git.Server`
+- `AppIde.Jobs.Executor`
+- `AppIde.Jobs.Registry`
+- `AppIde.Jobs.Supervisor`
+- `AppIde.Security.PathValidator`
+- `AppIde.Security.RateLimiter`
+- `AppIde.Session.Registry`
+- `AppIde.Telemetry.AuditLogger`
+- `AppIde.Telemetry.Supervisor`
+- `AppIde.Tunnel.Auth`
+- `AppIde.Tunnel.CertificateManager`
+- `AppIde.Tunnel.Config`
+- `AppIde.Tunnel.HealthMonitor`
+- `AppIdeWeb`
+- `AppIdeWeb.AIADController`
+- `AppIdeWeb.AIADLive`
+- `AppIdeWeb.CoreComponents`
+- `AppIdeWeb.Endpoint`
+- `AppIdeWeb.ErrorHTML`
+- `AppIdeWeb.ErrorJSON`
+- `AppIdeWeb.HealthController`
+- `AppIdeWeb.IdeLive`
+- `AppIdeWeb.Layouts`
+- `AppIdeWeb.MobileComponents`
+- `AppIdeWeb.Router`
+<!-- /RDME:MODULE-INDEX -->

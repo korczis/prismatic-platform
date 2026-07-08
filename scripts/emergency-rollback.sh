@@ -262,7 +262,7 @@ detect_deployment_state() {
 
     # Check for active monitoring
     local monitoring_active=false
-    if [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill -0 $(cat "${RESULTS_DIR}/traffic-monitor.pid" 2>/dev/null) 2>/dev/null; then
+    if [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill -0 "$(cat "${RESULTS_DIR}/traffic-monitor.pid" 2>/dev/null)" 2>/dev/null; then
         monitoring_active=true
         log_info "Active deployment monitoring detected"
     fi

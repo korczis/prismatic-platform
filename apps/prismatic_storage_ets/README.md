@@ -27,7 +27,7 @@
 # Prismatic Storage ETS - High-Performance In-Memory Adapter
 ## Abstract
 
-[PROMPT: Describe this application.]
+ETS (Erlang Term Storage) in-memory key-value storage backend for distributed caching and real-time data access.
 
 A high-performance in-memory storage adapter for Prismatic Storage, built on Erlang Term Storage (ETS). This adapter provides lightning-fast read/write operations with concurrent access capabilities, making it ideal for caching, session storage, and performance-critical applications.
 
@@ -617,3 +617,9 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticStorageEts`
+- `PrismaticStorageEts.Application`
+<!-- /RDME:MODULE-INDEX -->

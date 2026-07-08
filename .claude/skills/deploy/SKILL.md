@@ -20,7 +20,7 @@ Parse user args to determine target:
 
 Set `APP_NAME` and `DOMAIN` based on target:
 - staging: `prismatic-staging` / `prismatic-staging.fly.dev`
-- production: `prismatic-prod` / `prismatic-reality.com`
+- production: `prismatic-prod` / `prismatic-platform.com`
 
 ---
 

@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for business and financial intelligence, unifying data from 8 international OSINT sources.
 
 
 
@@ -229,3 +229,17 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticOsintBusinessFinancial`
+- `PrismaticOsintBusinessFinancial.AdvancedRiskAssessor`
+- `PrismaticOsintBusinessFinancial.Application`
+- `PrismaticOsintBusinessFinancial.Domain`
+- `PrismaticOsintBusinessFinancial.FinancialAnalyzer`
+- `PrismaticOsintBusinessFinancial.NetworkBuilder`
+- `PrismaticOsintBusinessFinancial.OwnershipAnalyzer`
+- `PrismaticOsintBusinessFinancial.ProfileBuilder`
+- `PrismaticOsintBusinessFinancial.RiskAssessor`
+- `PrismaticOsintBusinessFinancial.SanctionsScreener`
+<!-- /RDME:MODULE-INDEX -->

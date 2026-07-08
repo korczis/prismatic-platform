@@ -334,7 +334,7 @@ defmodule PrismaticCore.QuantumOptimizerTest do
 
         result = QuantumOptimizer.quantum_tunneling_escape(current_solution, simple_problem, tunnel_params)
         # All strategies should return valid result format
-        assert {:ok, _} = result or {:no_escape, _} = result
+        assert match?({:ok, _}, result) or match?({:no_escape, _}, result)
       end
     end
   end

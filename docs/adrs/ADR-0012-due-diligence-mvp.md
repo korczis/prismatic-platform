@@ -358,8 +358,8 @@ Bot:  Investigation started: /dd/550e8400-e29b-41d4-a716-446655440000
 
 ## References
 
-- [REDACTED Case Study Report](../tmp/reports/REDACTED-ma-quick-scan-2025-10-04.md)
-- [M&A Quick Scan Business Model](../README_QUICK_SCAN.md)
+- [REDACTED Case Study Report](../reports/REDACTED-ma-quick-scan-2025-10-04.md)
+- [M&A Quick Scan Business Model](../development/README_QUICK_SCAN.md)
 - [Existing Society Pattern](../apps/prismatic/lib/prismatic/societies/)
 - [Blackboard Pattern](../apps/prismatic/lib/prismatic/blackboard/)
 - [Phoenix LiveView Streams](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#stream/4)

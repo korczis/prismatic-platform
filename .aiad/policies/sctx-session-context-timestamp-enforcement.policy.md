@@ -314,7 +314,7 @@ Use bypass `<!-- cze-skip -->` at top of file if entire file is technical Englis
 
 **Issue**: Pre-commit hook blocks my file
 - **Solution**: Verify filename format matches `YYYY-MM-DD-{slug}.md`; use `git mv` to rename
-- **Help**: See [.claude/session-context/README.md](.claude/session-context/README.md) troubleshooting section
+- **Help**: See [.claude/session-context/README.md](../../README.md) troubleshooting section
 
 **Issue**: Can't remember correct date format
 - **Solution**: Use helper script: `scripts/session_context_new.sh "mission" --interactive`

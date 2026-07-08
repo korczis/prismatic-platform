@@ -255,13 +255,15 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         if api_key.revoked_at do
           {:error, :key_revoked}
         else
+          tier = safe_tier(api_key.tier)
+
           key_info = %{
             id: api_key.id,
             scopes: api_key.scopes,
-            tier: String.to_existing_atom(api_key.tier),
+            tier: tier,
             expires_at: api_key.expires_at,
             domain_restrictions: api_key.domain_restrictions || [],
-            rate_limits: api_key.rate_limits || default_rate_limits(api_key.tier)
+            rate_limits: api_key.rate_limits || default_rate_limits(tier)
           }
 
           # Cache for fast future lookups
@@ -325,7 +327,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
       new_key_params = %{
         user_id: current_record.user_id,
         scopes: current_record.scopes,
-        tier: String.to_existing_atom(current_record.tier),
+        tier: safe_tier(current_record.tier),
         domain_restrictions: current_record.domain_restrictions,
         description: current_record.description <> " (rotated)",
         rate_limits: current_record.rate_limits
@@ -451,7 +453,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   defp check_expiration(%{expires_at: nil}), do: :ok
 
   defp check_expiration(%{expires_at: expires_at}) do
-    if DateTime.compare(expires_at, DateTime.utc_now()) == :gt do
+    if DateTime.after?(expires_at, DateTime.utc_now()) do
       :ok
     else
       {:error, :key_expired}
@@ -489,6 +491,26 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   defp get_key_prefix(:free), do: "pak_free"
   defp get_key_prefix(:pro), do: "pak_pro"
   defp get_key_prefix(:enterprise), do: "pak_ent"
+
+  # Safe coercion of DB-stored tier strings. The @type tier above is the
+  # source of truth ([:free, :pro, :enterprise]). Corrupted, migrated, or
+  # manually-edited rows used to crash with ArgumentError on bare
+  # String.to_existing_atom/1; this defaults to :free with a Logger.warning
+  # so the operator notices the anomaly without a 500 (#1425, ZERO).
+  @valid_tiers [:free, :pro, :enterprise]
+
+  # Exposed (`@doc false`) so AtomSafetyRegressionTest can exercise the tier
+  # coercion at runtime instead of asserting on source text.
+  @doc false
+  def safe_tier(tier) when is_atom(tier) and tier in @valid_tiers, do: tier
+  def safe_tier("free"), do: :free
+  def safe_tier("pro"), do: :pro
+  def safe_tier("enterprise"), do: :enterprise
+
+  def safe_tier(other) do
+    Logger.warning("Unknown API key tier #{inspect(other)} — defaulting to :free")
+    :free
+  end
 
   defp default_rate_limits(:free), do: %{requests_per_minute: 60, requests_per_hour: 1000}
   defp default_rate_limits(:pro), do: %{requests_per_minute: 600, requests_per_hour: 10_000}

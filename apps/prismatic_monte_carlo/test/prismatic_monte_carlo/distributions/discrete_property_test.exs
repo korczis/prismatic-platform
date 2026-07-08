@@ -155,7 +155,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "samples are non-negative integers" do
+    property "samples are non-negative integers (#2)" do
       check all(
               n <- integer(1..50),
               p <- float(min: 0.0, max: 1.0)
@@ -166,7 +166,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF values are valid probabilities (0 to 1)" do
+    property "PMF values are valid probabilities (0 to 1) (#2)" do
       # Avoid extreme edge cases where p=0 or p=1 can cause numerical issues
       check all(
               n <- integer(1..20),
@@ -195,7 +195,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF is monotonically non-decreasing" do
+    property "CDF is monotonically non-decreasing (#2)" do
       # Avoid numerical precision issues at extreme p values
       check all(
               n <- integer(1..20),
@@ -229,7 +229,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample mean converges to theoretical mean" do
+    property "sample mean converges to theoretical mean (#2)" do
       check all(
               n <- integer(5..30),
               p <- float(min: 0.2, max: 0.8)
@@ -243,7 +243,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#2)" do
       check all(
               n <- integer(10..30),
               p <- float(min: 0.2, max: 0.8)
@@ -265,7 +265,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF equals CDF difference" do
+    property "PMF equals CDF difference (#2)" do
       # Use moderate parameters to avoid numerical precision issues
       check all(
               n <- integer(1..10),
@@ -301,7 +301,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
   # =============================================================================
 
   describe "Poisson distribution properties" do
-    property "samples are non-negative integers" do
+    property "samples are non-negative integers (#3)" do
       check all(lambda <- float(min: 0.1, max: 50.0)) do
         dist = Poisson.new(lambda)
         samples = Poisson.sample_n(dist, 100)
@@ -309,7 +309,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF values are valid probabilities (0 to 1)" do
+    property "PMF values are valid probabilities (0 to 1) (#3)" do
       check all(lambda <- float(min: 0.1, max: 20.0)) do
         dist = Poisson.new(lambda)
         max_k = round(lambda + 5 * :math.sqrt(lambda))
@@ -331,7 +331,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF is monotonically non-decreasing" do
+    property "CDF is monotonically non-decreasing (#3)" do
       check all(lambda <- float(min: 0.1, max: 20.0)) do
         dist = Poisson.new(lambda)
         max_k = round(lambda + 4 * :math.sqrt(lambda))
@@ -340,7 +340,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF below 0 equals 0" do
+    property "CDF below 0 equals 0 (#2)" do
       check all(lambda <- float(min: 0.1, max: 50.0)) do
         dist = Poisson.new(lambda)
         assert Poisson.cdf(dist, -1) == 0.0
@@ -365,7 +365,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#3)" do
       check all(lambda <- float(min: 2.0, max: 30.0)) do
         dist = Poisson.new(lambda)
         samples = Poisson.sample_n(dist, @large_sample_size)
@@ -416,7 +416,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
   # =============================================================================
 
   describe "Geometric distribution properties" do
-    property "samples are non-negative integers" do
+    property "samples are non-negative integers (#4)" do
       check all(p <- float(min: 0.01, max: 1.0)) do
         dist = Geometric.new(p)
         samples = Geometric.sample_n(dist, 100)
@@ -424,7 +424,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF values are valid probabilities (0 to 1)" do
+    property "PMF values are valid probabilities (0 to 1) (#4)" do
       check all(p <- float(min: 0.1, max: 1.0)) do
         dist = Geometric.new(p)
 
@@ -435,7 +435,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF sums to approximately 1 over practical support" do
+    property "PMF sums to approximately 1 over practical support (#2)" do
       check all(p <- float(min: 0.1, max: 1.0)) do
         dist = Geometric.new(p)
         # For geometric, 99.9% of mass is within mean + 7*std
@@ -447,7 +447,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF is monotonically non-decreasing" do
+    property "CDF is monotonically non-decreasing (#4)" do
       check all(p <- float(min: 0.1, max: 1.0)) do
         dist = Geometric.new(p)
         cdf_values = for k <- -1..30, do: Geometric.cdf(dist, k)
@@ -455,14 +455,14 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF below 0 equals 0" do
+    property "CDF below 0 equals 0 (#3)" do
       check all(p <- float(min: 0.01, max: 1.0)) do
         dist = Geometric.new(p)
         assert Geometric.cdf(dist, -1) == 0.0
       end
     end
 
-    property "CDF approaches 1 for large k" do
+    property "CDF approaches 1 for large k (#2)" do
       check all(p <- float(min: 0.1, max: 1.0)) do
         dist = Geometric.new(p)
         large_k = round(50 / p)
@@ -494,7 +494,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample mean converges to theoretical mean" do
+    property "sample mean converges to theoretical mean (#3)" do
       check all(p <- float(min: 0.1, max: 0.9)) do
         dist = Geometric.new(p)
         samples = Geometric.sample_n(dist, @large_sample_size)
@@ -506,7 +506,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#4)" do
       check all(p <- float(min: 0.2, max: 0.8)) do
         dist = Geometric.new(p)
         samples = Geometric.sample_n(dist, @large_sample_size)
@@ -567,7 +567,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
   # =============================================================================
 
   describe "Negative Binomial distribution properties" do
-    property "samples are non-negative integers" do
+    property "samples are non-negative integers (#5)" do
       check all(
               r <- integer(1..10),
               p <- float(min: 0.1, max: 1.0)
@@ -578,7 +578,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF values are valid probabilities (0 to 1)" do
+    property "PMF values are valid probabilities (0 to 1) (#5)" do
       # Avoid p=1.0 which can cause numerical edge cases
       check all(
               r <- integer(1..5),
@@ -597,7 +597,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "PMF sums to approximately 1 over practical support" do
+    property "PMF sums to approximately 1 over practical support (#3)" do
       check all(
               r <- integer(1..5),
               p <- float(min: 0.2, max: 1.0)
@@ -611,7 +611,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF is monotonically non-decreasing" do
+    property "CDF is monotonically non-decreasing (#5)" do
       check all(
               r <- integer(1..5),
               p <- float(min: 0.2, max: 1.0)
@@ -624,7 +624,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "CDF below 0 equals 0" do
+    property "CDF below 0 equals 0 (#4)" do
       check all(
               r <- integer(1..10),
               p <- float(min: 0.1, max: 1.0)
@@ -634,7 +634,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample mean converges to theoretical mean" do
+    property "sample mean converges to theoretical mean (#4)" do
       check all(
               r <- integer(2..8),
               p <- float(min: 0.3, max: 0.8)
@@ -649,7 +649,7 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#5)" do
       check all(
               r <- integer(3..8),
               p <- float(min: 0.3, max: 0.7)

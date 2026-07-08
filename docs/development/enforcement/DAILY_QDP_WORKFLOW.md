@@ -170,4 +170,4 @@ Month 3:   8,877 QDP (33.6% improvement)
 **CONFIDENTIAL AND PROPRIETARY**
 *Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
-[GHL License](../docs/ghl/README.md)
+[GHL License](../README.md)

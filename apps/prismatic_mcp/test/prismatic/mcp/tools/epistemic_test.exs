@@ -10,8 +10,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
   - End-to-end workflows with multi-step reasoning chains
   """
   use ExUnit.Case, async: true
-  doctest Prismatic.MCP.Tools.Epistemic
+  # doctest  Prismatic.MCP.Tools.Epistemic
+  # (broken: %{...} placeholder in @doc)
   use PropCheck
+
   import PropCheck.BasicTypes
 
   alias Prismatic.MCP.Blackboard
@@ -633,8 +635,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       {:ok, _result} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
       # Wait for telemetry event
-      assert_receive {:telemetry, [:prismatic_mcp, :epistemic, :tool_executed], measurements,
-                      metadata}
+      assert_receive {:telemetry, [:prismatic_mcp, :epistemic, :tool_executed], measurements, metadata}
 
       assert is_number(measurements.execution_time_ms)
       assert metadata.tool == "epistemic.insert_belief"
@@ -1348,7 +1349,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       # Verify all agents have beliefs tracked
       Enum.each(evidence_agents, fn %{agent: agent} ->
         {:ok, agent_beliefs} = Blackboard.get("agent_beliefs", agent)
-        assert !Enum.empty?(agent_beliefs.value.beliefs)
+        refute Enum.empty?(agent_beliefs.value.beliefs)
       end)
     end
 

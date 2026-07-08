@@ -27,7 +27,7 @@
 # PrismaticStorageEcto
 ## Abstract
 
-[PROMPT: Describe this application.]
+Ecto storage abstraction layer providing SQL database integration, migrations, and relational data management.
 
 Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and relational data management.
 
@@ -274,3 +274,9 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticStorageEcto`
+- `PrismaticStorageEcto.Application`
+<!-- /RDME:MODULE-INDEX -->

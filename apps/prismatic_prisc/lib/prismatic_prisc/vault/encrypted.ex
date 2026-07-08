@@ -41,10 +41,6 @@ defmodule PrismaticPrisc.Vault.Encrypted do
     use Cloak.Ecto.Binary, vault: PrismaticPrisc.Vault
 
     @impl true
-    def cast(value) when is_binary(value), do: {:ok, value}
-    def cast(_), do: :error
-
-    @impl true
     def dump(value) when is_binary(value) do
       {:ok, encrypted} = PrismaticPrisc.Vault.encrypt(value)
       {:ok, encrypted}

@@ -15,7 +15,7 @@ Datové zdroje: ČÚZK (katastr), Justice.cz (obchodní rejstřík), ČSÚ, tran
 # Prismatic Property Intelligence
 ## Abstract
 
-[PROMPT: Describe this application.]
+Real estate and property intelligence platform providing valuation, ownership research, and market analysis capabilities.
 
 
 
@@ -526,3 +526,17 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticPropertyIntelligence`
+- `PrismaticPropertyIntelligence.Application`
+- `PrismaticPropertyIntelligence.CUZKClient`
+- `PrismaticPropertyIntelligence.ML.ValuationModel`
+- `PrismaticPropertyIntelligence.MarketData`
+- `PrismaticPropertyIntelligence.PropertyCrawler`
+- `PrismaticPropertyIntelligence.RateLimiter`
+- `PrismaticPropertyIntelligence.Storage`
+- `PrismaticPropertyIntelligence.ValuationAgent`
+- `State`
+<!-- /RDME:MODULE-INDEX -->

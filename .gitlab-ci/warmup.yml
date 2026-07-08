@@ -19,32 +19,23 @@
 warmup:build:
   extends:
     - .elixir_base
-    - .cache_all
+    - .cache_deps_write
     - .rules_mr_and_main
-  stage: warmup
+  stage: .pre
   script:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mix deps.get
-    - mix compile --warnings-as-errors
+    - mix compile --force --warnings-as-errors
   artifacts:
     paths:
       - deps/
       - _build/dev/lib/
+      - _build/test/
+      - _build/prod/
       - mix.lock
-    expire_in: 1 hour
+    expire_in: 2 hours
     when: on_success
-  cache:
-    - key: "elixir-deps-v6-${CI_COMMIT_REF_SLUG}"
-      paths:
-        - deps/
-        - _build/dev/
-      policy: push
-    - key: "hex-packages-v6"
-      paths:
-        - ~/.hex/
-        - ~/.mix/
-      policy: push
 
 # -----------------------------------------------------------------------------
 # Ultra Warmup - Advanced Parallel Optimization
@@ -55,15 +46,15 @@ warmup:ultra:
     - .elixir_base
     - .cache_all
     - .rules_mr_and_main
-  stage: warmup
+  stage: .pre
   script:
     - chmod +x .gitlab-ci/scripts/warmup-ultra.sh
     - .gitlab-ci/scripts/warmup-ultra.sh
   artifacts:
     paths:
       - deps/
-      - _build/dev/lib/
-      - _build/test/lib/
+      - _build/test/
+      - _build/prod/
       - priv/plts/
       - mix.lock
       - warmup_metrics.json
@@ -72,22 +63,28 @@ warmup:ultra:
     reports:
       junit: warmup_metrics.json
   cache:
-    - key: "elixir-deps-ultra-v6-${CI_COMMIT_REF_SLUG}"
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps-ultra"
       paths:
         - deps/
-        - _build/dev/
         - _build/test/
-      policy: push
-    - key: "dialyzer-plt-ultra-v6-${CI_COMMIT_REF_SLUG}"
+        - _build/prod/
+      policy: pull-push
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt-ultra"
       paths:
         - priv/plts/
-      policy: push
-    - key: "hex-packages-ultra-v6"
+      policy: pull-push
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
+    - key: "v6-hex-packages"
       paths:
         - ~/.hex/
         - ~/.mix/
         - ~/.cache/
-      policy: push
+      policy: pull-push
   timeout: 30m
   retry:
     max: 2
@@ -102,9 +99,9 @@ warmup:ultra:
 warmup:plt:
   extends:
     - .elixir_base
-    - .cache_deps_readonly
+    - .cache_plt_write
     - .rules_mr_and_main
-  stage: warmup
+  stage: .pre
   needs:
     - job: "warmup:build"
       artifacts: true
@@ -121,11 +118,6 @@ warmup:plt:
       - priv/plts/
     expire_in: 7 days
     when: on_success
-  cache:
-    key: "dialyzer-plt-v6-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - priv/plts/
-    policy: push
   timeout: 20m
   allow_failure: true
 

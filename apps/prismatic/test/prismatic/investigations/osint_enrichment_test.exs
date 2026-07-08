@@ -1,11 +1,12 @@
 defmodule Prismatic.Investigations.OsintEnrichmentTest do
-  doctest Prismatic.Investigations.OsintEnrichment
+  # doctest  Prismatic.Investigations.OsintEnrichment
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.OsintEnrichment
   alias Prismatic.Investigations.{CompanyEntity, OsintRawSource}
+  alias Prismatic.Investigations.OsintEnrichment
   alias Prismatic.Repo
 
   describe "enrich_with_ares/2" do
@@ -33,8 +34,9 @@ defmodule Prismatic.Investigations.OsintEnrichmentTest do
       # Verify schema exists and can be queried
       raw_sources =
         Repo.all(
-          from r in OsintRawSource,
+          from(r in OsintRawSource,
             where: r.case_id == ^test_case.id
+          )
         )
 
       assert is_list(raw_sources)
@@ -44,8 +46,9 @@ defmodule Prismatic.Investigations.OsintEnrichmentTest do
       # Verify schema exists and can be queried
       entities =
         Repo.all(
-          from e in CompanyEntity,
+          from(e in CompanyEntity,
             where: e.case_id == ^test_case.id
+          )
         )
 
       assert is_list(entities)

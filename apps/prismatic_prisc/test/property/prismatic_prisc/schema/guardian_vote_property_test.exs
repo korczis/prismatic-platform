@@ -16,9 +16,6 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   alias PrismaticPrisc.Schema.GuardianVote
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "changeset/2 satisfies properties" do
@@ -79,7 +76,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#2)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -88,7 +85,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#3)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -97,7 +94,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#4)" do
     check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
@@ -106,7 +103,7 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
   end
 
   @tag :property
-  property "required_quorum/1 satisfies properties" do
+  property "required_quorum/1 satisfies properties (#5)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(_)

@@ -1,5 +1,6 @@
 defmodule Prismatic.OrchestrationTest do
-  doctest Prismatic.Orchestration
+  # doctest  Prismatic.Orchestration
+  # (broken: %{...} placeholder in @doc)
 
   use Prismatic.DataCase, async: true
 

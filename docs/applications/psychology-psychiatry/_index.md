@@ -40,7 +40,7 @@ clinical_disclaimer = true
 
 The Prismatic Psychology & Psychiatry Research Framework provides a comprehensive computational environment for investigating human psychological processes, behavioral patterns, and therapeutic mechanisms through advanced data analysis, simulation, and modeling techniques. This framework integrates established psychological theories with cutting-edge computational methods to advance our understanding of mental health, cognition, and behavior.
 
-Built upon the foundation of [evidence-based practice](@/glossary/evidence-based-practice.md), this framework employs rigorous scientific methodology while incorporating the platform's [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic principles to ensure research integrity and theoretical coherence.
+Built upon the foundation of [evidence-based practice](@/glossary/evidence-based-practice.md), this framework employs rigorous scientific methodology while incorporating the platform's [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic principles to ensure research integrity and theoretical coherence.
 
 ## Theoretical Foundations
 
@@ -58,7 +58,7 @@ Our research framework is grounded in four primary psychological paradigms, each
 
 ### Integration with Prismatic Ecosystem
 
-The framework leverages the platform's [Trinity Gate](@/glossary/trinity-gate.md) validation system to ensure that all psychological theories and models meet rigorous standards of structural consistency, logical coherence, and formal necessity. This integration provides:
+The framework leverages the platform's [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) validation system to ensure that all psychological theories and models meet rigorous standards of structural consistency, logical coherence, and formal necessity. This integration provides:
 
 - **Epistemic Validation**: All psychological constructs must pass through the Trinity Gate's three-layer validation process
 - **[Addiction Preservation](@/glossary/addiction-preservation.md)**: Maintaining contradictory signals and evidence plurality in psychological research
@@ -187,7 +187,7 @@ The framework aligns with established professional guidelines:
 
 ### NABLA Infinity Integration
 
-The framework leverages [NABLA Infinity](@/glossary/nabla-infinity.md) principles to maintain epistemic rigor in psychological research:
+The framework leverages [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) principles to maintain epistemic rigor in psychological research:
 
 **Signal Plurality**: Recognition that psychological phenomena often have multiple valid explanations and contradictory findings must be preserved rather than dismissed.
 
@@ -199,7 +199,7 @@ The framework leverages [NABLA Infinity](@/glossary/nabla-infinity.md) principle
 
 ### Trinity Gate Validation
 
-All psychological theories and research findings must pass through the platform's [Trinity Gate](@/glossary/trinity-gate.md) validation system:
+All psychological theories and research findings must pass through the platform's [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) validation system:
 
 **Structural Consistency**: Psychological theories must form coherent conceptual networks without logical contradictions.
 
@@ -209,7 +209,7 @@ All psychological theories and research findings must pass through the platform'
 
 ### AIAD System Integration
 
-Research applications integrate with the platform's [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) system:
+Research applications integrate with the platform's [AIAD](../../../sites/promo/content/glossary/aiad.md) (Autonomous Intelligence Agent Design) system:
 
 **Agent-Based Modeling**: Psychological phenomena are modeled using autonomous agents with defined behaviors, goals, and interaction patterns.
 

@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialPropertyTest do
   alias PrismaticMonteCarlo.Distributions.Exponential
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "new/1 satisfies properties" do
@@ -72,7 +69,7 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()
@@ -96,7 +93,7 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialPropertyTest do
   end
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()
@@ -120,7 +117,7 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             arg <- StreamData.term()
@@ -234,7 +231,7 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialPropertyTest do
   end
 
   @tag :property
-  property "survival/2 satisfies properties" do
+  property "survival/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()

@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
       {:ok, article} ->
         siblings = Articles.siblings(slug)
         related = Articles.related_articles(slug, 3)
+        canonical_url = build_canonical_url("/blog/#{article.slug}")
 
         {:ok,
          assign(socket,
@@ -33,20 +34,65 @@ defmodule PrismaticWeb.Blog.ShowLive do
            rendered_html: render_markdown_safe(article.content),
            related: related,
            prev: siblings.prev,
-           next: siblings.next
+           next: siblings.next,
+           current_url: canonical_url,
+           social_meta: %{
+             title: "#{article.title} | Prismatic Blog",
+             description: article.subtitle || article.summary || "Read #{article.title} on Prismatic Platform Blog",
+             image: article.cover_image || "/images/og-blog.png",
+             type: "article",
+             twitter_card: "summary_large_image"
+           }
          )}
 
       {:error, :not_found} ->
         {:ok,
-         socket
-         |> put_flash(:error, "Article not found")
-         |> push_navigate(to: ~p"/blog")}
+         assign(socket,
+           page_title: "Article Not Found - Blog - Prismatic Platform",
+           not_found: true,
+           slug: slug,
+           social_meta: %{
+             title: "Article Not Found | Prismatic Blog",
+             description: "The requested blog article could not be found.",
+             type: "website"
+           }
+         )}
     end
+  end
+
+  defp build_canonical_url(path) do
+    base_url = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:url][:host] || "prismatic-prod.fly.dev"
+    scheme = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:url][:scheme] || "https"
+    "#{scheme}://#{base_url}#{path}"
   end
 
   @doc false
   @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   @impl true
+  def render(%{not_found: true} = assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-950 flex items-center justify-center">
+      <div class="text-center px-4">
+        <div class="text-6xl font-bold text-gray-700 mb-4">404</div>
+        <h1 class="text-2xl font-semibold text-white mb-4">Article Not Found</h1>
+        <p class="text-gray-400 mb-8 max-w-md mx-auto">
+          The article "<span class="text-indigo-400">{@slug}</span>" could not be found.
+          It may have been moved, renamed, or removed.
+        </p>
+        <.link
+          navigate={~p"/blog"}
+          class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Browse all articles
+        </.link>
+      </div>
+    </div>
+    """
+  end
+
   def render(assigns) do
     ~H"""
     {Phoenix.HTML.raw(

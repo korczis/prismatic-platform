@@ -507,9 +507,9 @@ docker-compose logs app | grep ERROR
 
 ## Related Documentation
 
-- [Project Instructions](../PROJECT_INSTRUCTIONS.md) - Development workflow
-- [System Instructions](../SYSTEM_INSTRUCTIONS.md) - Core system guidelines
-- [Git Hooks Documentation](.githooks/README.md) - Git hooks setup and usage
+- [Project Instructions](PROJECT_INSTRUCTIONS.md) - Development workflow
+- [System Instructions](root/SYSTEM_INSTRUCTIONS.md) - Core system guidelines
+- [Git Hooks Documentation](README.md) - Git hooks setup and usage
 - [Docker Documentation](../README.md#docker) - Container usage guide
 - [ADR-0002](../docs/adrs/adr-0002-project-instructions-and-workflow.md) - Alpine-climbing methodology
 

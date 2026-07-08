@@ -163,7 +163,7 @@ Closes #issue-number (if applicable)
 ## Related Documentation
 - [Naming Conventions](naming-conventions.md)
 - [Cross-Reference Guide](cross-reference-guide.md)
-- [Developer Experience](../guides/developer-experience.md)
+- [Developer Experience](../guides/getting-started/developer-experience.md)
 
 ---
 

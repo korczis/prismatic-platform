@@ -26,8 +26,14 @@ test.describe('WebSocket Cross-Browser Compatibility', () => {
   ];
 
   for (const config of browserConfigs) {
+    // Device descriptors carry worker-scoped options (defaultBrowserType, channel)
+    // which Playwright forbids inside test.use() within a describe group. Strip them
+    // and keep only the context-scoped device emulation (viewport, userAgent, isMobile,
+    // hasTouch, deviceScaleFactor). The actual browser engine is selected by --project.
+    const { defaultBrowserType: _engine, channel: _channel, ...deviceUse } = config.use as Record<string, unknown>;
+
     test.describe(`${config.name}`, () => {
-      test.use(config.use);
+      test.use(deviceUse);
 
       test('should establish WebSocket connection', async ({ page, browserName }) => {
         // Track WebSocket events

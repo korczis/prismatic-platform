@@ -1045,7 +1045,7 @@ metrics = Prismatic.Agent.Metrics.get_system_metrics()
 
 ### Development & Testing
 - [`iex-helpers.md`](iex-helpers.md) - Comprehensive IEx testing and development tools
-- [`testing-patterns.md`](testing-patterns.md) - Testing strategies and best practices
+- [`testing-patterns.md`](../../apps/prismatic/priv/prompts/fragment/testing-patterns.md) - Testing strategies and best practices
 - [`performance-tuning.md`](performance-tuning.md) - Optimization techniques and benchmarking
 
 ### Integration Guides

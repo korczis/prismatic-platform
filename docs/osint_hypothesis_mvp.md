@@ -370,7 +370,7 @@ Gate decisions:
 
 - [Tool Installation Guide](osint_tools_install.md)
 - [Trinity Gate Architecture](architecture/trinity_gate.md)
-- [Nabla Philosophy](../philosophy/nabla.md)
+- [Nabla Philosophy](../apps/prismatic/priv/prompts/general/nabla.md)
 
 ---
 

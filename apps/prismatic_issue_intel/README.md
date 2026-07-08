@@ -122,3 +122,39 @@ mix test --match "*gitlab*"    # GitLab integration tests only
 Tomas Korcak <korcak@REDACTED>
 
 License: GHL
+
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.IssueIntel.Create`
+- `PrismaticIssueIntel`
+- `PrismaticIssueIntel.Application`
+- `PrismaticIssueIntel.BlastRadiusAnalyzer`
+- `PrismaticIssueIntel.ChangeClassifier`
+- `PrismaticIssueIntel.Correlation`
+- `PrismaticIssueIntel.EtsOwner`
+- `PrismaticIssueIntel.Feedback`
+- `PrismaticIssueIntel.GitLabIntegration`
+- `PrismaticIssueIntel.Graph`
+- `PrismaticIssueIntel.Hooks.GitLabAutoCreate`
+- `PrismaticIssueIntel.Issue`
+- `PrismaticIssueIntel.Issue.BlastRadius`
+- `PrismaticIssueIntel.Issue.Confidence`
+- `PrismaticIssueIntel.Issue.Coordination`
+- `PrismaticIssueIntel.Issue.Pattern`
+- `PrismaticIssueIntel.Issue.Recovery`
+- `PrismaticIssueIntel.Issue.RuntimeState`
+- `PrismaticIssueIntel.LinkResolver`
+- `PrismaticIssueIntel.LinkResolver.GitBlame`
+- `PrismaticIssueIntel.PatternEvolution`
+- `PrismaticIssueIntel.Refinement`
+- `PrismaticIssueIntel.Renderer`
+- `PrismaticIssueIntel.Renderer.Default`
+- `PrismaticIssueIntel.RuntimeStateAnalyzer`
+- `PrismaticIssueIntel.Scorer`
+- `PrismaticIssueIntel.SourceGraph`
+- `PrismaticIssueIntel.Telemetry`
+- `PrismaticIssueIntel.Validator`
+- `PrismaticIssueIntel.WorktreeCoordinator`
+- `ProductionGuardError`
+<!-- /RDME:MODULE-INDEX -->

@@ -120,8 +120,6 @@ PrismaticSystem.Application (Supervisor)
 
 - **[Prismatic](../prismatic/README.md)**: Core platform coordination (primary dependency)
 - **[Prismatic Safety](../prismatic_safety/README.md)**: Quality Floor Guardian uses system events
-- **[Prismatic Performance](../prismatic_performance/README.md)**: Performance degradation event source
-- **[Prismatic Disaster Recovery](../prismatic_disaster_recovery/README.md)**: Escalated recovery actions
 - **[Prismatic API](/api)**: REST endpoints at `/api/v1/system/*`
 
 ---
@@ -217,3 +215,16 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticSystem`
+- `PrismaticSystem.Application`
+- `PrismaticSystem.AutoHeal`
+- `PrismaticSystem.CrashIntelligence`
+- `PrismaticSystem.EventRouter`
+- `PrismaticSystem.Events.SystemEvent`
+- `PrismaticSystem.LoggerHandler`
+- `PrismaticSystem.PersistentStore`
+- `PrismaticSystem.StreamBroadcaster`
+<!-- /RDME:MODULE-INDEX -->

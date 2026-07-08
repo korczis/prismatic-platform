@@ -16,9 +16,9 @@ Visual representations of the Prismatic system architecture, including high-leve
 ### Related Documentation
 
 - [Architecture Overview](../core/architecture-overview.md) - High-level system design description
-- [ADR-0001: Umbrella Structure](adr-0001-umbrella-structure.md) - Umbrella application architecture decision
-- [ADR-0003: Security Model](adr-0003-security-model.md) - Security architecture decisions
-- [Performance Optimization](../guides/performance-optimization.md) - Performance considerations in system design
+- [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md) - Umbrella application architecture decision
+- [ADR-0003: Security Model](../adrs/adr-0003-security-model.md) - Security architecture decisions
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance considerations in system design
 - [API Endpoints](../reference/api-endpoints.md) - API structure and endpoints
 <!-- NAV_END -->
 
@@ -711,9 +711,9 @@ graph LR
 ## Related Documentation
 
 - [Architecture Overview](../core/architecture-overview.md) - Detailed textual description of system architecture
-- [ADR-0001: Umbrella Structure](adr-0001-umbrella-structure.md) - Decision record for umbrella application architecture
-- [ADR-0003: Security Model](adr-0003-security-model.md) - Security architecture decisions and implementation
-- [Performance Optimization](../guides/performance-optimization.md) - Performance considerations reflected in system design
+- [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md) - Decision record for umbrella application architecture
+- [ADR-0003: Security Model](../adrs/adr-0003-security-model.md) - Security architecture decisions and implementation
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance considerations reflected in system design
 - [API Endpoints](../reference/api-endpoints.md) - API structure and endpoint documentation
 - [Monitoring Setup](../operations/monitoring-setup.md) - Implementation details for monitoring architecture
 - [Deployment Procedures](../operations/deployment-procedures.md) - Deployment processes for architecture shown in diagrams

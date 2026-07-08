@@ -100,8 +100,7 @@ Patterns are invoked by consuming applications. Each pattern encapsulates a spec
 
 ## 5. Platform Integration
 
-- **[Prismatic Live Intelligence](../prismatic_live_intelligence/README.md)**: Uses patterns for stream processing
-- **[Prismatic Transcendence Engine](../prismatic_transcendence_engine/README.md)**: Uses patterns for process management
+- **[Prismatic Transcendence](../prismatic_transcendence/README.md)**: Uses patterns for process management
 - **[Prismatic Core](../prismatic_core/README.md)**: Core traits and protocols foundation
 - **[Prismatic API](/api)**: Pattern utilities available via API introspection
 
@@ -181,3 +180,18 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticPatterns`
+- `PrismaticPatterns.Application`
+- `PrismaticPatterns.CircuitBreaker`
+- `PrismaticPatterns.CircuitBreakers.Supervisor`
+- `PrismaticPatterns.ContentDiff`
+- `PrismaticPatterns.ContentDiff.Manager`
+- `PrismaticPatterns.ETSPreInit`
+- `PrismaticPatterns.IdempotentStart`
+- `PrismaticPatterns.MultiModeStartup`
+- `PrismaticPatterns.SafeCall`
+- `PrismaticPatterns.SecretValidation`
+<!-- /RDME:MODULE-INDEX -->

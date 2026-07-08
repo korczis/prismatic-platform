@@ -1526,7 +1526,7 @@ Document known issues and their solutions.
 
 ## Links                                                       <!-- RECOMMENDED -->
 
-- [Related App 1](../related_app_1/CLAUDE.md)
+- [Related App 1](../../CLAUDE.md)
 - [AIAD Agent](../../.aiad/agents/<agent>.agent.md)
 
 ---

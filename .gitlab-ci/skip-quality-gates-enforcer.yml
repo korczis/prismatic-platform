@@ -17,7 +17,7 @@
 # ------------------------------------------------------------------------------
 skip_quality_gates_enforcer:
   stage: .pre
-  image: elixir:1.17-alpine
+  image: elixir:1.19.0-otp-28-alpine
   variables:
     # Explicitly unset all bypass variables
     SKIP_QUALITY_GATES: ""

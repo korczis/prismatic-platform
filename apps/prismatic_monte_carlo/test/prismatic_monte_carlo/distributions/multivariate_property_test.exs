@@ -291,7 +291,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "variance is non-negative for all components" do
+    property "variance is non-negative for all components (#2)" do
       check all(
               k <- integer(2..5),
               alpha_val <- float(min: 0.1, max: 10.0)
@@ -365,7 +365,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "covariance matrix is square with dimension k" do
+    property "covariance matrix is square with dimension k (#2)" do
       check all(
               k <- integer(2..5),
               alpha_val <- float(min: 0.5, max: 5.0)
@@ -379,7 +379,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "covariance diagonal equals variance" do
+    property "covariance diagonal equals variance (#2)" do
       check all(
               k <- integer(2..4),
               alpha_val <- float(min: 0.5, max: 5.0)
@@ -398,7 +398,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "off-diagonal covariances are non-positive" do
+    property "off-diagonal covariances are non-positive (#2)" do
       check all(
               k <- integer(2..4),
               alpha_val <- float(min: 0.5, max: 5.0)
@@ -850,7 +850,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "sample_n returns n valid samples" do
+    property "sample_n returns n valid samples (#2)" do
       check all(
               s <- float(min: 2.0, max: 4.0),
               n <- integer(10..50),
@@ -959,7 +959,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "PMF is non-negative for valid k" do
+    property "PMF is non-negative for valid k (#2)" do
       check all(
               pop_size <- integer(20..50),
               success_ratio <- float(min: 0.2, max: 0.8),
@@ -1078,7 +1078,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "variance is non-negative" do
+    property "variance is non-negative (#2)" do
       check all(
               pop_size <- integer(20..100),
               success_ratio <- float(min: 0.1, max: 0.9),
@@ -1125,7 +1125,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "CDF is monotonically increasing" do
+    property "CDF is monotonically increasing (#2)" do
       check all(
               pop_size <- integer(20..50),
               success_ratio <- float(min: 0.2, max: 0.8),
@@ -1196,7 +1196,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
       end
     end
 
-    property "sample_n returns n valid samples" do
+    property "sample_n returns n valid samples (#3)" do
       check all(
               pop_size <- integer(30..60),
               success_ratio <- float(min: 0.2, max: 0.8),

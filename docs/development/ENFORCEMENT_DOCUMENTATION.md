@@ -971,7 +971,7 @@ quality-gates:
 
 **Custom Badge**:
 ```markdown
-[![Code Quality](https://img.shields.io/badge/quality-95%2F100-brightgreen)](./STATIC_GATEKEEPER_AUDIT.md)
+[![Code Quality](https://img.shields.io/badge/quality-95%2F100-brightgreen)](../reports/STATIC_GATEKEEPER_AUDIT.md)
 ```
 
 ---
@@ -1173,9 +1173,9 @@ apps/prismatic/HygieneBaseline.json               # Baseline report (generated)
 **Questions**: Ask in `#code-quality` Slack channel
 
 **Related Documentation**:
-- [CLAUDE.md](./CLAUDE.md) - Overall project requirements
-- [STATIC_GATEKEEPER_AUDIT.md](./STATIC_GATEKEEPER_AUDIT.md) - Infrastructure audit
-- [HYGIENE_ENHANCEMENT_PROPOSAL.md](./HYGIENE_ENHANCEMENT_PROPOSAL.md) - Planned improvements
+- [CLAUDE.md](../../CLAUDE.md) - Overall project requirements
+- [STATIC_GATEKEEPER_AUDIT.md](../reports/STATIC_GATEKEEPER_AUDIT.md) - Infrastructure audit
+- [HYGIENE_ENHANCEMENT_PROPOSAL.md](../reports/HYGIENE_ENHANCEMENT_PROPOSAL.md) - Planned improvements
 
 ---
 

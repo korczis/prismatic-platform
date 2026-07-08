@@ -12,13 +12,15 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
   """
 
   use ExUnit.Case, async: false
+
   import ExUnit.CaptureLog
 
   alias PrismaticCore.{AdaptiveSupervisor, QuantumOptimizer, ZeroDowntimeEvolution}
 
   @moduletag :integration
   @moduletag :three_innovations
-  @moduletag timeout: 120_000  # 2 minutes for complex integration tests
+  # 2 minutes for complex integration tests
+  @moduletag timeout: 120_000
 
   ## Test Helper Modules
 
@@ -34,13 +36,14 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       worker_count = Keyword.get(opts, :worker_count, 3)
       strategy = Keyword.get(opts, :strategy, :one_for_one)
 
-      children = for i <- 1..worker_count do
-        %{
-          id: :"integration_worker_#{i}",
-          start: {IntegrationTestWorker, :start_link, [i]},
-          restart: :permanent
-        }
-      end
+      children =
+        for i <- 1..worker_count do
+          %{
+            id: :"integration_worker_#{i}",
+            start: {IntegrationTestWorker, :start_link, [i]},
+            restart: :permanent
+          }
+        end
 
       Supervisor.init(children, strategy: strategy)
     end
@@ -55,14 +58,15 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
     @impl true
     def init(worker_id) do
-      {:ok, %{
-        id: worker_id,
-        work_count: 0,
-        cpu_usage: 0.3,
-        memory_usage: 100 + worker_id * 50,
-        last_optimization: nil,
-        adaptive_state: :stable
-      }}
+      {:ok,
+       %{
+         id: worker_id,
+         work_count: 0,
+         cpu_usage: 0.3,
+         memory_usage: 100 + worker_id * 50,
+         last_optimization: nil,
+         adaptive_state: :stable
+       }}
     end
 
     @impl true
@@ -78,28 +82,34 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         work_count: state.work_count,
         adaptive_state: state.adaptive_state
       }
+
       {:reply, metrics, state}
     end
 
     @impl true
     def handle_cast({:simulate_load, load_level}, state) do
-      new_state = case load_level do
-        :light -> %{state | cpu_usage: 0.2, memory_usage: state.memory_usage * 1.1}
-        :medium -> %{state | cpu_usage: 0.6, memory_usage: state.memory_usage * 1.3}
-        :heavy -> %{state | cpu_usage: 0.9, memory_usage: state.memory_usage * 1.8}
-      end
+      new_state =
+        case load_level do
+          :light -> %{state | cpu_usage: 0.2, memory_usage: state.memory_usage * 1.1}
+          :medium -> %{state | cpu_usage: 0.6, memory_usage: state.memory_usage * 1.3}
+          :heavy -> %{state | cpu_usage: 0.9, memory_usage: state.memory_usage * 1.8}
+        end
+
       {:noreply, new_state}
     end
 
     @impl true
     def handle_cast({:apply_optimization, optimization_result}, state) do
       new_state = %{
-        state |
-        last_optimization: optimization_result,
-        adaptive_state: :optimized,
-        cpu_usage: max(0.1, state.cpu_usage * 0.8),  # Optimization reduces CPU usage
-        memory_usage: max(50, state.memory_usage * 0.9)  # And memory usage
+        state
+        | last_optimization: optimization_result,
+          adaptive_state: :optimized,
+          # Optimization reduces CPU usage
+          cpu_usage: max(0.1, state.cpu_usage * 0.8),
+          # And memory usage
+          memory_usage: max(50, state.memory_usage * 0.9)
       }
+
       {:noreply, new_state}
     end
 
@@ -123,11 +133,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       cleanup_systems([evolution_pid, quantum_pid, test_supervisor])
     end)
 
-    {:ok,
-     evolution_system: evolution_pid,
-     quantum_optimizer: quantum_pid,
-     test_supervisor: test_supervisor
-    }
+    {:ok, evolution_system: evolution_pid, quantum_optimizer: quantum_pid, test_supervisor: test_supervisor}
   end
 
   defp cleanup_systems(pids) do
@@ -149,28 +155,34 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       apps = [:integration_worker_1, :integration_worker_2, :integration_worker_3]
       available_resources = %{cpu: 300, memory: 1000, disk: 5000, network: 100}
 
-      resource_problem = QuantumOptimizer.create_resource_allocation_problem(
-        apps, available_resources, []
-      )
+      resource_problem =
+        QuantumOptimizer.create_resource_allocation_problem(
+          apps,
+          available_resources,
+          []
+        )
 
       # Step 2: Use quantum optimization to find optimal resource allocation
-      {:ok, quantum_result} = QuantumOptimizer.superposition_search(
-        resource_problem,
-        max_iterations: 100
-      )
+      {:ok, quantum_result} =
+        QuantumOptimizer.superposition_search(
+          resource_problem,
+          max_iterations: 100
+        )
 
       assert quantum_result.quantum_advantage > 0
       assert is_map(quantum_result.solution)
 
       # Step 3: Start adaptive supervisor to monitor the test supervisor
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: test_sup,
-        adaptation_config: %{
-          max_workers: 10,
-          learning_window: 5000,  # 5 seconds for testing
-          adaptation_threshold: 0.4
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: test_sup,
+          adaptation_config: %{
+            max_workers: 10,
+            # 5 seconds for testing
+            learning_window: 5000,
+            adaptation_threshold: 0.4
+          }
+        )
 
       try do
         # Step 4: Apply quantum optimization results to the workers
@@ -195,8 +207,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
         # Verify adaptation occurred
         updated_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
-        assert updated_metrics.adaptation_count >= 0  # May or may not trigger adaptation
-
+        # May or may not trigger adaptation
+        assert updated_metrics.adaptation_count >= 0
       after
         GenServer.stop(adaptive_pid)
       end
@@ -207,10 +219,11 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       evolution_system: evolution_pid
     } do
       # Step 1: Start adaptive supervisor monitoring the test supervisor
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: test_sup,
-        adaptation_config: %{max_workers: 8, adaptation_threshold: 0.3}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: test_sup,
+          adaptation_config: %{max_workers: 8, adaptation_threshold: 0.3}
+        )
 
       try do
         # Step 2: Create an evolution that will affect the supervised system
@@ -226,6 +239,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
         # Step 3: Simulate load changes that would trigger adaptive responses
         workers = [:integration_worker_1, :integration_worker_2, :integration_worker_3]
+
         for worker <- workers do
           if Process.whereis(worker) do
             IntegrationTestWorker.simulate_load(worker, :medium)
@@ -252,7 +266,6 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         # Step 6: Verify both systems remain healthy
         adaptive_state = AdaptiveSupervisor.get_state(adaptive_pid)
         assert adaptive_state.circuit_breaker_open == false
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -264,6 +277,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
     } do
       # Step 1: Create a query optimization problem
       query = "SELECT w.id, w.metrics FROM workers w WHERE w.cpu_usage > ?"
+
       database_schemas = %{
         postgresql: %{workers: [:id, :cpu_usage, :memory_usage, :metrics]},
         meilisearch: %{worker_index: [:id, :search_text]},
@@ -281,10 +295,11 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         alpha: 0.08
       }
 
-      {:ok, optimization_result} = QuantumOptimizer.quantum_annealing_solve(
-        query_problem,
-        cooling_schedule
-      )
+      {:ok, optimization_result} =
+        QuantumOptimizer.quantum_annealing_solve(
+          query_problem,
+          cooling_schedule
+        )
 
       assert optimization_result.quantum_advantage > 0
       assert is_list(optimization_result.temperature_trajectory)
@@ -327,77 +342,86 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       evolution_system: evolution_pid,
       quantum_optimizer: quantum_pid
     } do
-      log_output = capture_log(fn ->
-        # Phase 1: Establish baseline with adaptive supervision
-        {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-          target_supervisor: test_sup,
-          adaptation_config: %{
-            max_workers: 15,
-            learning_window: 3000,
-            adaptation_threshold: 0.5
-          }
-        )
+      log_output =
+        capture_log(fn ->
+          # Phase 1: Establish baseline with adaptive supervision
+          {:ok, adaptive_pid} =
+            AdaptiveSupervisor.start_link(
+              target_supervisor: test_sup,
+              adaptation_config: %{
+                max_workers: 15,
+                learning_window: 3000,
+                adaptation_threshold: 0.5
+              }
+            )
 
-        try do
-          # Phase 2: Create complex optimization problem representing platform state
-          platform_optimization = create_platform_optimization_problem()
+          try do
+            # Phase 2: Create complex optimization problem representing platform state
+            platform_optimization = create_platform_optimization_problem()
 
-          # Phase 3: Use quantum optimization for platform-wide resource allocation
-          {:ok, quantum_solution} = QuantumOptimizer.superposition_search(
-            platform_optimization,
-            max_iterations: 200,
-            convergence_threshold: 0.01
-          )
+            # Phase 3: Use quantum optimization for platform-wide resource allocation
+            {:ok, quantum_solution} =
+              QuantumOptimizer.superposition_search(
+                platform_optimization,
+                max_iterations: 200,
+                convergence_threshold: 0.01
+              )
 
-          # Phase 4: Apply quantum insights through zero-downtime evolution
-          architecture_evolution = [
-            from: %{
-              apps: [:integration_worker_1, :integration_worker_2, :integration_worker_3],
-              topology: :simple
-            },
-            to: %{
-              apps: [:integration_worker_1, :integration_worker_2, :integration_worker_3,
-                     :optimized_worker_1, :optimized_worker_2],
-              topology: :quantum_optimized
-            },
-            strategy: :gradual,
-            safety_level: :maximum
-          ]
+            # Phase 4: Apply quantum insights through zero-downtime evolution
+            architecture_evolution = [
+              from: %{
+                apps: [:integration_worker_1, :integration_worker_2, :integration_worker_3],
+                topology: :simple
+              },
+              to: %{
+                apps: [
+                  :integration_worker_1,
+                  :integration_worker_2,
+                  :integration_worker_3,
+                  :optimized_worker_1,
+                  :optimized_worker_2
+                ],
+                topology: :quantum_optimized
+              },
+              strategy: :gradual,
+              safety_level: :maximum
+            ]
 
-          {:ok, architecture_evolution_id} = ZeroDowntimeEvolution.evolve_architecture(architecture_evolution)
+            {:ok, architecture_evolution_id} = ZeroDowntimeEvolution.evolve_architecture(architecture_evolution)
 
-          # Phase 5: Coordinate adaptive supervisor with quantum-guided changes
-          simulate_platform_load_evolution()
+            # Phase 5: Coordinate adaptive supervisor with quantum-guided changes
+            simulate_platform_load_evolution()
 
-          # Let adaptive supervisor learn and adapt
-          :ok = AdaptiveSupervisor.adapt_now(adaptive_pid)
+            # Let adaptive supervisor learn and adapt
+            :ok = AdaptiveSupervisor.adapt_now(adaptive_pid)
 
-          # Phase 6: Verify integrated system performance
-          final_adaptive_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
-          assert final_adaptive_metrics.worker_count >= 3
+            # Phase 6: Verify integrated system performance
+            final_adaptive_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
+            assert final_adaptive_metrics.worker_count >= 3
 
-          case ZeroDowntimeEvolution.get_evolution_status(architecture_evolution_id) do
-            {:ok, evolution_status} ->
-              assert evolution_status.type == :architecture
-              # System should maintain stability despite complex changes
-              assert AdaptiveSupervisor.get_state(adaptive_pid).circuit_breaker_open == false
+            case ZeroDowntimeEvolution.get_evolution_status(architecture_evolution_id) do
+              {:ok, evolution_status} ->
+                assert evolution_status.type == :architecture
+                # System should maintain stability despite complex changes
+                assert AdaptiveSupervisor.get_state(adaptive_pid).circuit_breaker_open == false
 
-            {:error, :not_found} ->
-              # Evolution completed
-              :ok
+              {:error, :not_found} ->
+                # Evolution completed
+                :ok
+            end
+
+            # Phase 7: Demonstrate quantum advantage in integrated system
+            # Significant quantum advantage
+            assert quantum_solution.quantum_advantage > 0.5
+            # High confidence in solution
+            assert quantum_solution.confidence > 0.6
+
+            # Phase 8: Test system resilience under integrated operations
+            stress_test_integrated_system(adaptive_pid, test_sup)
+          after
+            GenServer.stop(adaptive_pid)
           end
-
-          # Phase 7: Demonstrate quantum advantage in integrated system
-          assert quantum_solution.quantum_advantage > 0.5  # Significant quantum advantage
-          assert quantum_solution.confidence > 0.6         # High confidence in solution
-
-          # Phase 8: Test system resilience under integrated operations
-          stress_test_integrated_system(adaptive_pid, test_sup)
-
-        after
-          GenServer.stop(adaptive_pid)
-        end
-      end)
+        end)
 
       # Verify no critical errors in the logs
       refute String.contains?(log_output, "ERROR")
@@ -408,13 +432,16 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       quantum_optimizer: quantum_pid
     } do
       # Step 1: Create multiple distributed "nodes" (supervisors)
-      node_supervisors = for i <- 1..4 do
-        {:ok, sup} = IntegrationTestSupervisor.start_link(
-          worker_count: 2 + i,
-          name: :"distributed_supervisor_#{i}"
-        )
-        {:"node#{i}", sup}
-      end
+      node_supervisors =
+        for i <- 1..4 do
+          {:ok, sup} =
+            IntegrationTestSupervisor.start_link(
+              worker_count: 2 + i,
+              name: :"distributed_supervisor_#{i}"
+            )
+
+          {:"node#{i}", sup}
+        end
 
       try do
         nodes = Enum.map(node_supervisors, fn {name, _} -> name end)
@@ -423,30 +450,32 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         coordination_matrix = create_distributed_coordination_matrix(nodes)
 
         # Step 3: Use quantum entanglement for distributed coordination
-        {:ok, coordination_result} = QuantumOptimizer.entangled_coordination(
-          nodes,
-          coordination_matrix,
-          [
+        {:ok, coordination_result} =
+          QuantumOptimizer.entangled_coordination(
+            nodes,
+            coordination_matrix,
             entanglement_strength: 0.8,
             coordination_objective: :fault_tolerance,
             decoherence_protection: [:error_correction, :redundant_encoding]
-          ]
-        )
+          )
 
         assert coordination_result.entanglement_fidelity > 0.5
         assert coordination_result.fault_tolerance_score > 0.0
 
         # Step 4: Start adaptive supervisors for each distributed node
-        adaptive_supervisors = for {name, sup_pid} <- node_supervisors do
-          {:ok, adaptive} = AdaptiveSupervisor.start_link(
-            target_supervisor: sup_pid,
-            adaptation_config: %{
-              max_workers: 8,
-              learning_window: 2000
-            }
-          )
-          {name, adaptive}
-        end
+        adaptive_supervisors =
+          for {name, sup_pid} <- node_supervisors do
+            {:ok, adaptive} =
+              AdaptiveSupervisor.start_link(
+                target_supervisor: sup_pid,
+                adaptation_config: %{
+                  max_workers: 8,
+                  learning_window: 2000
+                }
+              )
+
+            {name, adaptive}
+          end
 
         try do
           # Step 5: Simulate distributed load that requires coordinated adaptation
@@ -468,10 +497,11 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
           end
 
           # Step 8: Verify quantum coordination improves system-wide performance
-          coordination_metrics = for {name, adaptive_pid} <- adaptive_supervisors do
-            metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
-            {name, metrics}
-          end
+          coordination_metrics =
+            for {name, adaptive_pid} <- adaptive_supervisors do
+              metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
+              {name, metrics}
+            end
 
           # All nodes should have reasonable performance
           for {_name, metrics} <- coordination_metrics do
@@ -486,18 +516,18 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
           # Remaining nodes should maintain coordination
           remaining_adaptives = Keyword.delete(adaptive_supervisors, failing_node_name)
+
           for {_name, adaptive_pid} <- remaining_adaptives do
             state = AdaptiveSupervisor.get_state(adaptive_pid)
-            assert state.circuit_breaker_open == false  # Should remain stable
+            # Should remain stable
+            assert state.circuit_breaker_open == false
           end
-
         after
           # Cleanup adaptive supervisors
           for {_name, adaptive_pid} <- adaptive_supervisors do
             if Process.alive?(adaptive_pid), do: GenServer.stop(adaptive_pid)
           end
         end
-
       after
         # Cleanup node supervisors
         for {_name, sup_pid} <- node_supervisors do
@@ -512,7 +542,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
     } do
       # Step 1: Create a platform state that represents a local optimum
       local_optimum_state = %{
-        cpu_allocation: %{worker_1: 30, worker_2: 30, worker_3: 30},  # Even but suboptimal
+        # Even but suboptimal
+        cpu_allocation: %{worker_1: 30, worker_2: 30, worker_3: 30},
         memory_allocation: %{worker_1: 300, worker_2: 300, worker_3: 300},
         network_allocation: %{worker_1: 30, worker_2: 30, worker_3: 30}
       }
@@ -525,7 +556,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
             type: :inequality,
             expression: fn solution ->
               total_cpu = solution[:cpu_allocation] |> Map.values() |> Enum.sum()
-              total_cpu <= 100  # Total CPU constraint
+              # Total CPU constraint
+              total_cpu <= 100
             end,
             weight: 2.0
           }
@@ -559,29 +591,31 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       }
 
       case QuantumOptimizer.quantum_tunneling_escape(
-        local_optimum_state,
-        platform_problem,
-        tunnel_parameters
-      ) do
+             local_optimum_state,
+             platform_problem,
+             tunnel_parameters
+           ) do
         {:ok, better_solution} ->
           # Step 4: Verify that tunneling found a better solution
           original_objective = platform_problem.objective_function.(local_optimum_state)
           new_objective = platform_problem.objective_function.(better_solution)
 
-          assert new_objective < original_objective  # Better solution found
+          # Better solution found
+          assert new_objective < original_objective
 
           # Step 5: Apply the quantum-discovered solution through zero-downtime evolution
           optimization_evolution = create_optimization_evolution(local_optimum_state, better_solution)
           {:ok, optimization_evolution_id} = ZeroDowntimeEvolution.evolve_architecture(optimization_evolution)
 
           # Step 6: Start adaptive supervisor to maintain the optimized state
-          {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-            target_supervisor: test_sup,
-            adaptation_config: %{
-              max_workers: 10,
-              learning_window: 2000
-            }
-          )
+          {:ok, adaptive_pid} =
+            AdaptiveSupervisor.start_link(
+              target_supervisor: test_sup,
+              adaptation_config: %{
+                max_workers: 10,
+                learning_window: 2000
+              }
+            )
 
           try do
             # Step 7: Verify the system maintains the quantum-optimized state
@@ -596,9 +630,9 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
                 assert status.type == :architecture
 
               {:error, :not_found} ->
-                :ok  # Evolution completed
+                # Evolution completed
+                :ok
             end
-
           after
             GenServer.stop(adaptive_pid)
           end
@@ -606,7 +640,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         {:no_escape, reason} ->
           # If tunneling fails, verify it's for a reasonable cause
           assert reason in [:no_viable_tunneling_path, :gradient_assisted_failed, :no_improvement]
-          # This is acceptable - quantum tunneling doesn't always succeed
+
+        # This is acceptable - quantum tunneling doesn't always succeed
 
         {:error, _reason} ->
           flunk("Quantum tunneling should not error for valid problem")
@@ -621,24 +656,28 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       quantum_optimizer: quantum_pid
     } do
       # Step 1: Establish fully integrated system
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: test_sup,
-        adaptation_config: %{max_workers: 12}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: test_sup,
+          adaptation_config: %{max_workers: 12}
+        )
 
       try do
         # Step 2: Start long-running optimization
         complex_problem = create_complex_optimization_problem()
-        optimization_task = Task.async(fn ->
-          QuantumOptimizer.superposition_search(complex_problem, max_iterations: 500)
-        end)
+
+        optimization_task =
+          Task.async(fn ->
+            QuantumOptimizer.superposition_search(complex_problem, max_iterations: 500)
+          end)
 
         # Step 3: Start architecture evolution
-        {:ok, evolution_id} = ZeroDowntimeEvolution.evolve_architecture([
-          from: %{apps: [:test_app]},
-          to: %{apps: [:test_app, :resilient_app]},
-          strategy: :gradual
-        ])
+        {:ok, evolution_id} =
+          ZeroDowntimeEvolution.evolve_architecture(
+            from: %{apps: [:test_app]},
+            to: %{apps: [:test_app, :resilient_app]},
+            strategy: :gradual
+          )
 
         # Step 4: Simulate partial system failure
         # Kill one of the supervised workers
@@ -658,6 +697,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         case Task.yield(optimization_task, 5000) do
           {:ok, {:ok, result}} ->
             assert result.quantum_advantage >= 0
+
           _ ->
             Task.shutdown(optimization_task)
             # Optimization may not complete in time - that's okay for this test
@@ -667,6 +707,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         case ZeroDowntimeEvolution.get_evolution_status(evolution_id) do
           {:ok, status} ->
             assert status.type == :architecture
+
           {:error, :not_found} ->
             # Evolution completed - good
             :ok
@@ -674,8 +715,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
         # Step 8: Test system recovery
         final_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
-        assert final_metrics.worker_count >= 2  # Should adapt to failure
-
+        # Should adapt to failure
+        assert final_metrics.worker_count >= 2
       after
         GenServer.stop(adaptive_pid)
       end
@@ -685,28 +726,38 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       test_supervisor: test_sup,
       quantum_optimizer: quantum_pid
     } do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: test_sup,
-        adaptation_config: %{
-          max_workers: 20,
-          adaptation_threshold: 0.3,  # Lower threshold for more responsive adaptation
-          circuit_breaker_threshold: 0.8  # Higher threshold for resilience
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: test_sup,
+          adaptation_config: %{
+            max_workers: 20,
+            # Lower threshold for more responsive adaptation
+            adaptation_threshold: 0.3,
+            # Higher threshold for resilience
+            circuit_breaker_threshold: 0.8
+          }
+        )
 
       try do
         # Generate extreme load scenario
-        extreme_load_tasks = for i <- 1..50 do
-          Task.async(fn ->
-            # Concurrent optimization problems
-            problem = create_random_optimization_problem(i)
-            QuantumOptimizer.superposition_search(problem, max_iterations: 20)
-          end)
-        end
+        extreme_load_tasks =
+          for i <- 1..50 do
+            Task.async(fn ->
+              # Concurrent optimization problems
+              problem = create_random_optimization_problem(i)
+              QuantumOptimizer.superposition_search(problem, max_iterations: 20)
+            end)
+          end
 
         # Apply load to workers
-        workers = [:integration_worker_1, :integration_worker_2, :integration_worker_3,
-                  :integration_worker_4, :integration_worker_5]
+        workers = [
+          :integration_worker_1,
+          :integration_worker_2,
+          :integration_worker_3,
+          :integration_worker_4,
+          :integration_worker_5
+        ]
+
         for worker <- workers do
           if Process.whereis(worker) do
             IntegrationTestWorker.simulate_load(worker, :heavy)
@@ -728,14 +779,14 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         assert is_boolean(final_state.circuit_breaker_open)
 
         # Check optimization results
-        successful_optimizations = Enum.count(results, fn
-          {:ok, _} -> true
-          _ -> false
-        end)
+        successful_optimizations =
+          Enum.count(results, fn
+            {:ok, _} -> true
+            _ -> false
+          end)
 
         # At least some optimizations should succeed even under extreme load
         assert successful_optimizations >= 10
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -764,16 +815,19 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         cache_efficiency = solution[:cache_strategy] || 0.6
 
         # Minimize resource waste while maximizing performance
-        resource_waste = abs(scaling - 8) * 0.5  # Optimal around 8 workers
+        # Optimal around 8 workers
+        resource_waste = abs(scaling - 8) * 0.5
         performance_score = (distribution + load_balance + cache_efficiency) / 3
 
         resource_waste - performance_score * 2
       end,
       search_space: %{
         app_scaling: 1..20,
-        resource_distribution: 0.0..1.0,
-        load_balancing: 0.0..1.0,
-        cache_strategy: 0.0..1.0
+        # Continuous [0.0, 1.0] intervals as {min, max} tuples — float ranges
+        # (0.0..1.0) are not valid Elixir (ranges require integer bounds).
+        resource_distribution: {0.0, 1.0},
+        load_balancing: {0.0, 1.0},
+        cache_strategy: {0.0, 1.0}
       },
       metadata: %{
         problem_type: :platform_optimization,
@@ -788,11 +842,13 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
     for load_level <- load_levels do
       workers = [:integration_worker_1, :integration_worker_2, :integration_worker_3]
+
       for worker <- workers do
         if Process.whereis(worker) do
           IntegrationTestWorker.simulate_load(worker, load_level)
         end
       end
+
       Process.sleep(200)
     end
   end
@@ -803,15 +859,19 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
     Enum.reduce(node_pairs, %{}, fn {n1, n2}, acc ->
       # Higher entanglement strength for nodes with similar indices
-      strength = case {n1, n2} do
-        {:node1, :node2} -> 0.9  # High coordination between adjacent nodes
-        {:node2, :node3} -> 0.9
-        {:node3, :node4} -> 0.9
-        {:node1, :node3} -> 0.7  # Medium coordination across one node
-        {:node2, :node4} -> 0.7
-        {:node1, :node4} -> 0.5  # Lower coordination across multiple nodes
-        _ -> 0.6
-      end
+      strength =
+        case {n1, n2} do
+          # High coordination between adjacent nodes
+          {:node1, :node2} -> 0.9
+          {:node2, :node3} -> 0.9
+          {:node3, :node4} -> 0.9
+          # Medium coordination across one node
+          {:node1, :node3} -> 0.7
+          {:node2, :node4} -> 0.7
+          # Lower coordination across multiple nodes
+          {:node1, :node4} -> 0.5
+          _ -> 0.6
+        end
 
       Map.put(acc, {n1, n2}, strength)
     end)
@@ -824,6 +884,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
     for {{_name, sup_pid}, load_level} <- Enum.zip(node_supervisors, load_patterns) do
       # Get workers for this supervisor and apply load
       children = Supervisor.which_children(sup_pid)
+
       for {id, worker_pid, :worker, _} <- children do
         if is_pid(worker_pid) and Process.alive?(worker_pid) do
           IntegrationTestWorker.simulate_load(id, load_level)
@@ -834,6 +895,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
 
   defp calculate_evenness_penalty(allocation_map) do
     values = Map.values(allocation_map)
+
     if Enum.empty?(values) do
       0.0
     else
@@ -850,7 +912,9 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
     memory_values = Map.values(memory_alloc)
 
     cpu_specialization = if Enum.empty?(cpu_values), do: 0.0, else: Enum.max(cpu_values) - Enum.min(cpu_values)
-    memory_specialization = if Enum.empty?(memory_values), do: 0.0, else: Enum.max(memory_values) - Enum.min(memory_values)
+
+    memory_specialization =
+      if Enum.empty?(memory_values), do: 0.0, else: Enum.max(memory_values) - Enum.min(memory_values)
 
     (cpu_specialization + memory_specialization) / 2
   end
@@ -894,7 +958,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
         w = solution[:w] || 0
 
         # Complex multi-modal function
-        x*x + y*y + z*z + w*w + 10*:math.sin(x) + 5*:math.cos(y) + 3*:math.sin(z*2) + :math.cos(w*3)
+        x * x + y * y + z * z + w * w + 10 * :math.sin(x) + 5 * :math.cos(y) + 3 * :math.sin(z * 2) + :math.cos(w * 3)
       end,
       search_space: %{
         x: -10..10,
@@ -920,7 +984,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
           acc + val * val + :rand.uniform() * :math.sin(val + idx)
         end)
       end,
-      search_space: variables |> Enum.into(%{}, fn var -> {var, -5..5} end)
+      search_space: variables |> Map.new(fn var -> {var, -5..5} end)
     }
   end
 
@@ -936,15 +1000,19 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
     end
 
     # Stress 2: Rapid adaptation requests
-    tasks = for _i <- 1..10 do
-      Task.async(fn -> AdaptiveSupervisor.adapt_now(adaptive_pid) end)
-    end
+    tasks =
+      for _i <- 1..10 do
+        Task.async(fn -> AdaptiveSupervisor.adapt_now(adaptive_pid) end)
+      end
+
     Task.await_many(tasks, 10_000)
 
     # Stress 3: High-frequency state queries
-    query_tasks = for _i <- 1..50 do
-      Task.async(fn -> AdaptiveSupervisor.get_state(adaptive_pid) end)
-    end
+    query_tasks =
+      for _i <- 1..50 do
+        Task.async(fn -> AdaptiveSupervisor.get_state(adaptive_pid) end)
+      end
+
     Task.await_many(query_tasks, 5_000)
 
     # Verify system remains responsive

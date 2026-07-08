@@ -211,7 +211,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "CDF is monotonically increasing" do
+    property "CDF is monotonically increasing (#2)" do
       check all(
               mean <- float(min: -50.0, max: 50.0),
               std <- float(min: 0.5, max: 20.0)
@@ -268,7 +268,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "sample mean converges to theoretical mean" do
+    property "sample mean converges to theoretical mean (#2)" do
       check all(
               mean <- float(min: -50.0, max: 50.0),
               std <- float(min: 0.5, max: 20.0)
@@ -284,7 +284,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#2)" do
       check all(
               mean <- float(min: -20.0, max: 20.0),
               std <- float(min: 1.0, max: 15.0)
@@ -358,7 +358,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "CDF is monotonically increasing" do
+    property "CDF is monotonically increasing (#3)" do
       check all(rate <- float(min: 0.1, max: 5.0)) do
         dist = Exponential.new(rate)
 
@@ -380,7 +380,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "PDF integrates to approximately 1 over practical support" do
+    property "PDF integrates to approximately 1 over practical support (#2)" do
       check all(rate <- float(min: 0.1, max: 5.0)) do
         dist = Exponential.new(rate)
 
@@ -418,7 +418,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x for x in support" do
+    property "quantile(cdf(x)) approximately equals x for x in support (#2)" do
       check all(
               rate <- float(min: 0.1, max: 5.0),
               t <- float(min: 0.05, max: 0.95)
@@ -473,7 +473,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "CDF is monotonically increasing" do
+    property "CDF is monotonically increasing (#4)" do
       check all(
               shape <- float(min: 1.0, max: 5.0),
               scale <- float(min: 0.5, max: 3.0)
@@ -503,7 +503,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "PDF integrates to approximately 1 over practical support" do
+    property "PDF integrates to approximately 1 over practical support (#3)" do
       check all(
               shape <- float(min: 1.0, max: 5.0),
               scale <- float(min: 0.5, max: 3.0)
@@ -551,7 +551,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x for x in support" do
+    property "quantile(cdf(x)) approximately equals x for x in support (#3)" do
       check all(
               shape <- float(min: 1.0, max: 5.0),
               scale <- float(min: 0.5, max: 3.0),
@@ -610,7 +610,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "CDF is monotonically increasing" do
+    property "CDF is monotonically increasing (#5)" do
       check all(
               alpha <- float(min: 1.0, max: 5.0),
               beta_p <- float(min: 1.0, max: 5.0)
@@ -665,7 +665,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "sample variance converges to theoretical variance" do
+    property "sample variance converges to theoretical variance (#3)" do
       check all(
               alpha <- float(min: 1.5, max: 8.0),
               beta_p <- float(min: 1.5, max: 8.0)
@@ -681,7 +681,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x for x in support" do
+    property "quantile(cdf(x)) approximately equals x for x in support (#4)" do
       check all(
               alpha <- float(min: 1.0, max: 5.0),
               beta_p <- float(min: 1.0, max: 5.0),

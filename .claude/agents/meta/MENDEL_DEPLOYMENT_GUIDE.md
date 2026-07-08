@@ -800,7 +800,7 @@ iex> Mendel.CognitiveModeling.recalibrate_models(
 ### API Reference
 - [Evolutionary Engine API](./api/evolutionary-engine.md)
 - [Cognitive Modeling API](./api/cognitive-modeling.md)
-- [Mycelial Network API](./api/mycelial-network.md)
+- [Mycelial Network API](../../../sites/promo/content/glossary/mycelial-network.md)
 
 ## 🎯 Next Steps
 

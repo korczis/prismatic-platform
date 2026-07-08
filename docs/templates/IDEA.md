@@ -140,7 +140,7 @@ _If we <specific change>, then <expected impact> measured by <specific metrics>.
 
 **Related Documentation:**
 
-- [Document](../path/to/doc.md) - Related documentation
+- [Document](../../sites/promo/content/commands/doc.md) - Related documentation
 
 **Mix Tasks:**
 

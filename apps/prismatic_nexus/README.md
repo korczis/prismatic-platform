@@ -112,7 +112,6 @@ PrismaticNexus.Entity.Store.get(entity_id)
 ## 5. Platform Integration
 
 - **[Prismatic Hydra](../prismatic_hydra/README.md)**: Primary source of entity records (127+ adapters)
-- **[Prismatic Hydra Nexus](../prismatic_hydra_nexus/README.md)**: Pipeline-to-resolution coordination
 - **[Prismatic DD](../prismatic_dd/README.md)**: Due Diligence entity pipeline
 - **[Prismatic Intelligence Fusion](../prismatic_intelligence_fusion/README.md)**: Cross-system correlation
 - **[Prismatic API](/api)**: REST endpoints at `/api/v1/nexus/*`
@@ -191,3 +190,21 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticNexus`
+- `PrismaticNexus.Application`
+- `PrismaticNexus.Entity.Canonical`
+- `PrismaticNexus.Entity.Evidence`
+- `PrismaticNexus.Entity.Identity`
+- `PrismaticNexus.Entity.Store`
+- `PrismaticNexus.Resolution.CanonicalStore`
+- `PrismaticNexus.Resolution.Confidence`
+- `PrismaticNexus.Resolution.Conflict`
+- `PrismaticNexus.Resolution.Engine`
+- `PrismaticNexus.Resolution.Rules`
+- `PrismaticNexus.Resolution.Temporal`
+- `PrismaticNexus.Supervision.EntitySupervisor`
+- `PrismaticNexus.Supervision.ResolutionSupervisor`
+<!-- /RDME:MODULE-INDEX -->

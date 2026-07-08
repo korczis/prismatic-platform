@@ -6,7 +6,7 @@ description: "Deep semantic codebase analysis with intelligent TODO generation, 
 # /jtac - Joint Tactical Analysis Commander
 
 **Category**: Analysis & Intelligence
-**Agent**: [Marksman/JTAC](../agents/specialists/marksman-jtac.md)
+**Agent**: [Marksman/JTAC](../../../sites/promo/content/agents/marksman-jtac.md)
 **Authority**: Tactical Autonomy
 **MCP Integration**: Required
 
@@ -413,17 +413,17 @@ mix jtac.clear_cache
 
 ## Related Commands
 
-- **[/fix](./fix.md)** - Fix issues identified by JTAC
-- **[/refactor](./refactor.md)** - Refactor code based on JTAC recommendations
-- **[/test](./test.md)** - Generate tests for JTAC-identified gaps
-- **[/review](./review.md)** - Review code with JTAC intelligence
-- **[/orchestrate](./orchestrate.md)** - Orchestrate JTAC remediation workflows
+- **[/fix](../../../sites/promo/content/commands/fix.md)** - Fix issues identified by JTAC
+- **[/refactor](../../../sites/promo/content/commands/refactor.md)** - Refactor code based on JTAC recommendations
+- **[/test](../../../sites/promo/content/commands/test.md)** - Generate tests for JTAC-identified gaps
+- **[/review](../../../sites/promo/content/commands/review.md)** - Review code with JTAC intelligence
+- **[/orchestrate](../../../sites/promo/content/commands/orchestrate.md)** - Orchestrate JTAC remediation workflows
 
 ---
 
 ## Agent Specification
 
-See [Marksman/JTAC Agent Specification](../agents/specialists/marksman-jtac.md) for complete details.
+See [Marksman/JTAC Agent Specification](../../../sites/promo/content/agents/marksman-jtac.md) for complete details.
 
 ---
 

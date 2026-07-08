@@ -56,7 +56,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
 
     test "search_policies handles missing topic" do
       result = Domain.search_policies(%{status: :proposed})
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -67,7 +67,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
   describe "risk assessment error handling" do
     test "calculate_risk handles empty VAT number" do
       result = Domain.calculate_risk("")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "calculate_risk produces valid output for any VAT" do
@@ -88,7 +88,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
 
     test "comprehensive risk assessment handles all error paths" do
       result = RiskAssessor.assess_comprehensive_risk("EU123456789")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "risk trend handles invalid months" do
@@ -120,14 +120,14 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
       for id <- identifiers do
         result = PolicyTracker.track_proposal(id)
 
-        assert match?({:ok, _} | {:error, _}, result),
+        assert match?({:ok, _}, result) or match?({:error, _}, result),
                "track_proposal should return {:ok, _} or {:error, _} for #{inspect(id)}"
       end
     end
 
     test "get_active_proposals handles empty topics" do
       result = PolicyTracker.get_active_proposals("")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -181,7 +181,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
 
     test "analyze_success_rate handles unknown organization" do
       result = ProcurementMatcher.analyze_success_rate("EU_NONEXISTENT")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 

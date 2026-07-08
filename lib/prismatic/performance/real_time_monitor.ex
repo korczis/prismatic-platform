@@ -69,6 +69,9 @@ defmodule Prismatic.Performance.RealTimeMonitor do
     network_request: 2_000_000       # 2 seconds
   }
 
+  # Whitelisted operation atoms (derived from @default_thresholds to prevent unbounded atom creation)
+  @allowed_operation_atoms Map.keys(@default_thresholds)
+
   # Alert configuration
   @alert_aggregation_window 10_000  # 10 seconds
   @max_alerts_per_minute 20
@@ -116,22 +119,21 @@ defmodule Prismatic.Performance.RealTimeMonitor do
 
       result
 
-    rescue
-      error ->
-        end_time = System.monotonic_time(:microsecond)
-        duration = end_time - start_time
+    rescue error :: Exception ->
+      end_time = System.monotonic_time(:microsecond)
+      duration = end_time - start_time
 
-        # Record failed operation
-        record_operation_failure(operation_name, operation_id, duration, start_time, error)
+      # Record failed operation
+      record_operation_failure(operation_name, operation_id, duration, start_time, error)
 
-        # Emit telemetry error event
-        :telemetry.execute(
-          [:prismatic, :performance, :operation, :error],
-          %{duration: duration, timestamp: end_time},
-          %{operation: operation_name, operation_id: operation_id, error: inspect(error)}
-        )
+      # Emit telemetry error event
+      :telemetry.execute(
+        [:prismatic, :performance, :operation, :error],
+        %{duration: duration, timestamp: end_time},
+        %{operation: operation_name, operation_id: operation_id, error: inspect(error)}
+      )
 
-        reraise error, __STACKTRACE__
+      reraise error, __STACKTRACE__
     end
   end
 
@@ -243,15 +245,21 @@ defmodule Prismatic.Performance.RealTimeMonitor do
 
   @impl true
   def handle_call({:set_threshold, operation_type, threshold}, _from, state) do
-    operation_atom = String.to_atom(operation_type)
-    new_thresholds = Map.put(state.thresholds, operation_atom, threshold)
+    case get_safe_operation_atom(operation_type) do
+      {:ok, operation_atom} ->
+        new_thresholds = Map.put(state.thresholds, operation_atom, threshold)
 
-    # Update threshold in ETS for fast access
-    :ets.insert(:performance_thresholds, {operation_atom, threshold})
+        # Update threshold in ETS for fast access
+        :ets.insert(:performance_thresholds, {operation_atom, threshold})
 
-    Logger.info("[RealTimeMonitor] Updated threshold for #{operation_type}: #{threshold}μs")
+        Logger.info("[RealTimeMonitor] Updated threshold for #{operation_type}: #{threshold}μs")
 
-    {:reply, :ok, %{state | thresholds: new_thresholds}}
+        {:reply, :ok, %{state | thresholds: new_thresholds}}
+
+      :error ->
+        Logger.warning("[RealTimeMonitor] Invalid operation type: #{operation_type}")
+        {:reply, {:error, :invalid_operation_type}, state}
+    end
   end
 
   @impl true
@@ -518,37 +526,51 @@ defmodule Prismatic.Performance.RealTimeMonitor do
   end
 
   defp record_operation_success(operation_name, operation_id, duration, start_time) do
-    # Store operation metrics in ETS
-    :ets.insert(:operation_metrics, {
-      start_time,
-      String.to_atom(operation_name),
-      %{
-        operation_id: operation_id,
-        duration: duration,
-        success: true,
-        end_time: start_time + duration
-      }
-    })
+    # Safely convert operation name to atom
+    case get_safe_operation_atom(operation_name) do
+      {:ok, operation_atom} ->
+        # Store operation metrics in ETS
+        :ets.insert(:operation_metrics, {
+          start_time,
+          operation_atom,
+          %{
+            operation_id: operation_id,
+            duration: duration,
+            success: true,
+            end_time: start_time + duration
+          }
+        })
 
-    # Check performance thresholds
-    check_performance_threshold(operation_name, duration)
+        # Check performance thresholds
+        check_performance_threshold(operation_name, duration)
+
+      :error ->
+        Logger.warning("[RealTimeMonitor] Skipping record for unknown operation: #{operation_name}")
+    end
   end
 
   defp record_operation_failure(operation_name, operation_id, duration, start_time, error) do
-    # Store failed operation metrics
-    :ets.insert(:operation_metrics, {
-      start_time,
-      String.to_atom(operation_name),
-      %{
-        operation_id: operation_id,
-        duration: duration,
-        success: false,
-        error: inspect(error),
-        end_time: start_time + duration
-      }
-    })
+    # Safely convert operation name to atom
+    case get_safe_operation_atom(operation_name) do
+      {:ok, operation_atom} ->
+        # Store failed operation metrics
+        :ets.insert(:operation_metrics, {
+          start_time,
+          operation_atom,
+          %{
+            operation_id: operation_id,
+            duration: duration,
+            success: false,
+            error: inspect(error),
+            end_time: start_time + duration
+          }
+        })
 
-    # Generate failure alert
+      :error ->
+        Logger.warning("[RealTimeMonitor] Skipping failure record for unknown operation: #{operation_name}")
+    end
+
+    # Generate failure alert (send regardless of atom validity for diagnostics)
     send(self(), {:performance_alert, %{
       type: :operation_failure,
       operation: operation_name,
@@ -561,18 +583,24 @@ defmodule Prismatic.Performance.RealTimeMonitor do
   end
 
   defp check_performance_threshold(operation_name, duration) do
-    operation_atom = String.to_atom(operation_name)
-    threshold = get_threshold_for_operation(operation_atom)
+    case get_safe_operation_atom(operation_name) do
+      {:ok, operation_atom} ->
+        threshold = get_threshold_for_operation(operation_atom)
 
-    if duration > threshold do
-      send(self(), {:performance_alert, %{
-        type: :threshold_exceeded,
-        operation: operation_name,
-        duration: duration,
-        threshold: threshold,
-        severity: calculate_alert_severity(duration, threshold),
-        timestamp: System.monotonic_time(:microsecond)
-      }})
+        if duration > threshold do
+          send(self(), {:performance_alert, %{
+            type: :threshold_exceeded,
+            operation: operation_name,
+            duration: duration,
+            threshold: threshold,
+            severity: calculate_alert_severity(duration, threshold),
+            timestamp: System.monotonic_time(:microsecond)
+          }})
+        end
+
+      :error ->
+        # Skip threshold check for unknown operations
+        :ok
     end
   end
 
@@ -584,7 +612,10 @@ defmodule Prismatic.Performance.RealTimeMonitor do
   end
 
   defp get_threshold_for_operation(operation) when is_binary(operation) do
-    get_threshold_for_operation(String.to_atom(operation))
+    case get_safe_operation_atom(operation) do
+      {:ok, atom} -> get_threshold_for_operation(atom)
+      :error -> 1_000_000  # Default 1s for unknown operations
+    end
   end
 
   defp calculate_alert_severity(actual_duration, threshold) do
@@ -737,7 +768,29 @@ defmodule Prismatic.Performance.RealTimeMonitor do
   end
 
   defp calculate_operation_statistics(operation_type) do
-    operation_atom = String.to_atom(operation_type)
+    case get_safe_operation_atom(operation_type) do
+      {:ok, operation_atom} ->
+        calculate_operation_statistics_for_atom(operation_atom, operation_type)
+
+      :error ->
+        # Return empty statistics for unknown operations
+        %{
+          operation_type: operation_type,
+          total_count: 0,
+          success_count: 0,
+          success_rate: 0.0,
+          avg_duration_us: 0,
+          min_duration_us: 0,
+          max_duration_us: 0,
+          p50_duration_us: 0,
+          p90_duration_us: 0,
+          p95_duration_us: 0,
+          p99_duration_us: 0
+        }
+    end
+  end
+
+  defp calculate_operation_statistics_for_atom(operation_atom, operation_type) do
     current_time = System.monotonic_time(:microsecond)
 
     # Get last hour of data
@@ -847,6 +900,36 @@ defmodule Prismatic.Performance.RealTimeMonitor do
   defmodule MetricsCollector do
     def start_link(_opts), do: {:ok, spawn_link(fn -> :ok end)}
   end
+
+  # Safe atom conversion using whitelist to prevent unbounded atom creation
+  defp get_safe_operation_atom(operation_name) when is_atom(operation_name) do
+    {:ok, operation_name}
+  end
+
+  defp get_safe_operation_atom(operation_name) when is_binary(operation_name) do
+    # Try to convert to existing atom first (safe path)
+    try do
+      atom = String.to_existing_atom(operation_name)
+      if atom in @allowed_operation_atoms do
+        {:ok, atom}
+      else
+        :error
+      end
+    rescue
+      ArgumentError ->
+        # If atom doesn't exist, try creating only if it's in allowed list
+        # This ensures we only create atoms from a whitelist
+        case Enum.find(@allowed_operation_atoms, &(Atom.to_string(&1) == operation_name)) do
+          nil ->
+            :error
+
+          existing_atom ->
+            {:ok, existing_atom}
+        end
+    end
+  end
+
+  defp get_safe_operation_atom(_), do: :error
 
   defmodule AlertManager do
     def start_link(_opts), do: {:ok, spawn_link(fn -> :ok end)}

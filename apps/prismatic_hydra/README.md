@@ -147,7 +147,6 @@ PrismaticHydra.Supervisor
 ## 5. Platform Integration
 
 - **[Prismatic Nexus](../prismatic_nexus/README.md)**: Entity resolution destination
-- **[Prismatic Hydra Nexus](../prismatic_hydra_nexus/README.md)**: Coordination layer
 - **[Prismatic OSINT Core](../prismatic_osint_core/README.md)**: Source adapters (127+)
 - **[Prismatic API](/api)**: REST endpoints at `/api/v1/hydra/*`
 
@@ -229,3 +228,23 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticHydra`
+- `PrismaticHydra.Application`
+- `PrismaticHydra.Bridge.AdapterRegistry`
+- `PrismaticHydra.Bridge.AdapterSpec`
+- `PrismaticHydra.Change.Detector`
+- `PrismaticHydra.Change.Fingerprint`
+- `PrismaticHydra.Emit.EventBus`
+- `PrismaticHydra.Flow.Backpressure`
+- `PrismaticHydra.Flow.DeadLetter`
+- `PrismaticHydra.Pipeline.CzechPipeline`
+- `PrismaticHydra.Pipeline.GlobalPipeline`
+- `PrismaticHydra.Pipeline.Processor`
+- `PrismaticHydra.Pipeline.Producer`
+- `PrismaticHydra.Pipeline.SanctionsPipeline`
+- `PrismaticHydra.Schedule.Policy`
+- `PrismaticHydra.Supervision.PipelineSupervisor`
+<!-- /RDME:MODULE-INDEX -->

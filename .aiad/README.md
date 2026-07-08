@@ -1065,7 +1065,7 @@ living_evolution_components:
 
 ## Architecture Visualizations (2026-03-11)
 
-**Location**: `.claude/graphs/` | **Guide**: [Graphs README](../claude/graphs/README.md)
+**Location**: `.claude/graphs/` | **Guide**: [Graphs README](../README.md)
 
 | Graph | Description |
 |-------|-------------|

@@ -213,8 +213,8 @@
 - [Project README](../README.md) - Main project documentation
 - [Architecture Overview](../architecture/README.md) - System architecture
 - [API Documentation](../api/README.md) - API reference
-- [Deployment Guide](../deployment/README.md) - Deployment procedures
-- [Troubleshooting](../troubleshooting/README.md) - Common issues and solutions
+- [Deployment Guide](README.md) - Deployment procedures
+- [Troubleshooting](README.md) - Common issues and solutions
 
 ---
 

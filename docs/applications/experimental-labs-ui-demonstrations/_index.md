@@ -51,7 +51,7 @@ This research framework approaches experimental interface design as a systematic
 - **[Interface prototyping frameworks](@/glossary/interface-prototyping-frameworks.md)** for rapid hypothesis testing and design iteration
 - **[Usability assessment protocols](@/glossary/usability-assessment-protocols.md)** based on established HCI research standards
 
-The framework integrates with the broader Prismatic ecosystem through **[NABLA Infinity](@/glossary/nabla-infinity.md)** epistemic principles, **[3NL](@/glossary/3nl.md)** cognitive architectures, and **[Trinity Gate](@/glossary/trinity-gate.md)** validation systems to ensure research integrity and methodological rigor in interface studies.
+The framework integrates with the broader Prismatic ecosystem through **[NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md)** epistemic principles, **[3NL](@/glossary/3nl.md)** cognitive architectures, and **[Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md)** validation systems to ensure research integrity and methodological rigor in interface studies.
 
 ## 🎯 Theoretical Foundations & HCI Research Framework
 
@@ -141,7 +141,7 @@ This academic research framework provides **25 specialized research applications
 - **[LiveView Presence Metrics](./liveview-presence-metrics.md)** - Real-time user presence tracking with engagement analytics and interaction patterns
 - **[Crisis Dashboard Prototypes](./crisis-dashboard-prototypes.md)** - Emergency response interface design with critical information prioritization and decision support
 - **[Multimodal Cognitive Dashboard](./multimodal-cognitive-dashboard.md)** - Integrated interface combining text, audio, visual, and sensory data streams for comprehensive analysis
-- **[Agent Stress Test UI](./agent-stress-test-ui.md)** - Performance testing interface for multi-agent systems with load visualization and bottleneck identification
+- **[Agent Stress Test UI](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-stress-test-ui.md)** - Performance testing interface for multi-agent systems with load visualization and bottleneck identification
 - **[WebSocket Society Simulation](./websocket-society-simulation.md)** - Real-time social system modeling with interactive parameter adjustment and outcome visualization
 
 #### Domain 3: Data Visualization & Debugging Interface Research (6 applications)
@@ -149,7 +149,7 @@ This academic research framework provides **25 specialized research applications
 
 - **[SVG Epistemic Graph Editor](./svg-epistemic-graph-editor.md)** - Interactive knowledge graph construction and manipulation with semantic relationship modeling
 - **[Modality Heatmap Debugger](./modality-heatmap-debugger.md)** - Visual debugging tool for multi-modal data processing with attention visualization
-- **[Agent Clustering Visualization](./agent-clustering-visualization.md)** - Dynamic network analysis interface for understanding agent behavior patterns and group dynamics
+- **[Agent Clustering Visualization](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-clustering-visualization.md)** - Dynamic network analysis interface for understanding agent behavior patterns and group dynamics
 - **[BeliefTreeComponent Explorer](./belieftreecomponent-explorer.md)** - Interactive exploration tool for hierarchical belief structures and decision trees
 - **[Debug Console UI](./debug-console-ui.md)** - Advanced debugging interface with real-time system introspection and interactive command execution
 - **[Debug Hooks for Modalities](./debug-hooks-for-modalities.md)** - Specialized debugging tools for multi-modal AI system development and troubleshooting
@@ -210,8 +210,8 @@ All experimental studies implement **[Trinity Gate research validation](@/glossa
 ### Full Alphabetical Research Instrument Catalog (25 Applications)
 *Each application serves as a controlled research instrument designed to study specific aspects of human-computer interaction through empirical investigation and systematic evaluation.*
 
-- [Agent Clustering Visualization](./agent-clustering-visualization.md) - Dynamic network analysis interface for understanding agent behavior patterns and group dynamics
-- [Agent Stress Test UI](./agent-stress-test-ui.md) - Performance testing interface for multi-agent systems with load visualization and bottleneck identification
+- [Agent Clustering Visualization](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-clustering-visualization.md) - Dynamic network analysis interface for understanding agent behavior patterns and group dynamics
+- [Agent Stress Test UI](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-stress-test-ui.md) - Performance testing interface for multi-agent systems with load visualization and bottleneck identification
 - [AgentLive Real-Time Monitoring](./agentlive-real-time-monitoring.md) - Live dashboard for multi-agent system observation with performance metrics and behavioral analysis
 - [BeliefTreeComponent Explorer](./belieftreecomponent-explorer.md) - Interactive exploration tool for hierarchical belief structures and decision trees
 - [Collaborative Editor Agents](./collaborative-editor-agents.md) - Multi-user editing environments with AI-assisted content creation and real-time collaboration
@@ -403,7 +403,7 @@ This framework supports systematic **academic publication development** through 
 - [LiveView presence metrics](./liveview-presence-metrics.md)
 - [SVG epistemic graph editor](./svg-epistemic-graph-editor.md)
 - [Debug console UI](./debug-console-ui.md)
-- [Agent clustering visualization](./agent-clustering-visualization.md)
+- [Agent clustering visualization](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-clustering-visualization.md)
 - [Replay playback with annotations](./replay-playback-with-annotations.md)
 - [Multimodal cognitive dashboard](./multimodal-cognitive-dashboard.md)
 - [Sandbox labs /labs integration](./sandbox-labs-labs-integration.md)
@@ -411,7 +411,7 @@ This framework supports systematic **academic publication development** through 
 - [Collaborative editor agents](./collaborative-editor-agents.md)
 - [WebSocket society simulation](./websocket-society-simulation.md)
 - [Gamified replay dashboard](./gamified-replay-dashboard.md)
-- [Agent stress test UI](./agent-stress-test-ui.md)
+- [Agent stress test UI](../../../sites/promo/content/applications/experimental-labs-ui-demonstrations/agent-stress-test-ui.md)
 - [Debug hooks for modalities](./debug-hooks-for-modalities.md)
 - [Experimentation packs](./experimentation-packs.md)
 - [Meta-UI for scenario linking](./meta-ui-for-scenario-linking.md)

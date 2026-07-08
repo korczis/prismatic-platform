@@ -213,3 +213,58 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `AiDrift`
+- `AiDrift.Application`
+- `AiDrift.Artifact`
+- `AiDrift.CalibrationMonitor`
+- `AiDrift.Calibrator`
+- `AiDrift.Calibrator.IsotonicAdapter`
+- `AiDrift.Calibrator.Params`
+- `AiDrift.Calibrator.PlattAdapter`
+- `AiDrift.CostModel`
+- `AiDrift.Decision`
+- `AiDrift.Ensemble`
+- `AiDrift.Ensemble.KsAdapter`
+- `AiDrift.Ensemble.PsiAdapter`
+- `AiDrift.Ensemble.TestAdapter`
+- `AiDrift.Enterprise`
+- `AiDrift.Enterprise.AuditLog`
+- `AiDrift.Enterprise.AuditTrail`
+- `AiDrift.Enterprise.ComplianceEngine`
+- `AiDrift.Enterprise.CostModel`
+- `AiDrift.Enterprise.CostModelEngine`
+- `AiDrift.Enterprise.Deployment`
+- `AiDrift.Enterprise.GovernanceWorkflow`
+- `AiDrift.Enterprise.Policy`
+- `AiDrift.Enterprise.PolicyVersion`
+- `AiDrift.Enterprise.PrivacyIntegration`
+- `AiDrift.Enterprise.RegulatoryConstraints`
+- `AiDrift.Enterprise.ReportingFramework`
+- `AiDrift.GoldenDataset`
+- `AiDrift.HrDecisionMonitor`
+- `AiDrift.HrDecisionMonitor.AuditTrail`
+- `AiDrift.HrDecisionMonitor.BiasDetector`
+- `AiDrift.HrDecisionMonitor.ComplianceChecker`
+- `AiDrift.HrDecisionMonitor.FairnessAnalyzer`
+- `AiDrift.InvariantGates`
+- `AiDrift.Optimization`
+- `AiDrift.Pipeline`
+- `AiDrift.Policy`
+- `AiDrift.Production`
+- `AiDrift.Production.ABTestingFramework`
+- `AiDrift.Production.ConfigurationManager`
+- `AiDrift.Production.IntegrationManager`
+- `AiDrift.Production.MonitoringDashboard`
+- `AiDrift.Production.PerformanceOptimizer`
+- `AiDrift.Repo`
+- `AiDrift.Schemas.Calibration`
+- `AiDrift.Schemas.Decision`
+- `AiDrift.Schemas.Monitoring`
+- `AiDrift.Schemas.Policy`
+- `AiDrift.Types`
+- `AiDrift.Uncertainty`
+- `AuditRecord`
+<!-- /RDME:MODULE-INDEX -->

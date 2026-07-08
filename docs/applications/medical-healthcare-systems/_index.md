@@ -355,16 +355,16 @@ The OTP-based supervision architecture enables horizontal scaling of simulation 
 
 ### Internal Documentation
 
-- [Platform Capabilities](../../capabilities/_index.md)
-- [Multi-Agent Systems](../../glossary/multi-agent-systems.md)
-- [NABLA Infinity Framework](../../glossary/nabla-infinity.md)
-- [Blackboard Architecture](../../glossary/blackboard.md)
-- [Formal Verification](../../glossary/formal-verification.md)
-- [Agent Orchestration](../../glossary/agent-orchestration.md)
-- [Epistemic Pipeline](../../glossary/epistemic-pipeline.md)
-- [Risk Assessment](../../glossary/risk-assessment.md)
-- [Compliance Framework](../../glossary/compliance-framework.md)
-- [Data Provenance](../../glossary/data-provenance.md)
+- [Platform Capabilities](_index.md)
+- [Multi-Agent Systems](../../../sites/promo/content/glossary/multi-agent-systems.md)
+- [NABLA Infinity Framework](../../../sites/promo/content/glossary/nabla-infinity.md)
+- [Blackboard Architecture](../../../sites/promo/content/glossary/blackboard.md)
+- [Formal Verification](../../../sites/promo/content/lab/formal-verification.md)
+- [Agent Orchestration](../../../sites/promo/content/academy/agent-orchestration.md)
+- [Epistemic Pipeline](../../../sites/promo/content/glossary/epistemic-pipeline.md)
+- [Risk Assessment](../../../sites/promo/content/dd/risk-assessment.md)
+- [Compliance Framework](../../../sites/promo/content/glossary/compliance-framework.md)
+- [Data Provenance](../../../sites/promo/content/glossary/data-provenance.md)
 
 ### External Standards and Literature
 

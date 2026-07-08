@@ -63,7 +63,7 @@ docs/
 Use relative paths with descriptive link text:
 
 ```markdown
-See [coding standards](../guides/coding-standards.md) for detailed conventions.
+See [coding standards](../guides/development/coding-standards.md) for detailed conventions.
 ```
 
 ### Cross-References
@@ -82,7 +82,7 @@ Include "Related" sections at the end of each file:
 Link to specific sections within documents:
 
 ```markdown
-Review the [error handling patterns](../guides/coding-standards.md) section.
+Review the [error handling patterns](../guides/development/coding-standards.md) section.
 ```
 
 ## Content Principles

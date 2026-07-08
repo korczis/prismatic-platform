@@ -138,7 +138,7 @@ scrape_configs:
           - 'https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health/live'
           - 'https://prismatic-api-prod.fly.dev/api/v1/health'
           - 'https://${FLY_APP_NAME:-prismatic-prod}.fly.dev'
-          - 'https://api.prismatic-reality.com'
+          - 'https://api.prismatic-platform.com'
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

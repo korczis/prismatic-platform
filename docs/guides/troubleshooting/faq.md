@@ -18,7 +18,7 @@
 
 - [Getting Started](../getting-started/README.md) - New user setup guides
 - [Development Guidelines](../development/README.md) - Development best practices
-- [Deployment Procedures](../deployment/README.md) - Production deployment
+- [Deployment Procedures](README.md) - Production deployment
 - [Performance Optimization](../performance/README.md) - Performance tuning
 <!-- NAV_END -->
 

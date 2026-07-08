@@ -386,14 +386,14 @@ Summary:
 
 ## Related Commands
 
-- [`/brainstorm`](./brainstorm.md) - Strategic ideation with agent coordination
-- [`/code`](./code.md) - Implementation with quality gates
-- [`/doc`](./doc.md) - Auto-documentation generation
-- [`/review`](./review.md) - Comprehensive code review
+- [`/brainstorm`](../../../sites/promo/content/commands/brainstorm.md) - Strategic ideation with agent coordination
+- [`/code`](../../../sites/promo/content/commands/code.md) - Implementation with quality gates
+- [`/doc`](../../../sites/promo/content/commands/doc.md) - Auto-documentation generation
+- [`/review`](../../../sites/promo/content/commands/review.md) - Comprehensive code review
 
 ## Agent Specification
 
-For full Chronic Agent specification, see: [`.claude/agents/chronic-documentation-specialist.md`](../agents/chronic-documentation-specialist.md)
+For full Chronic Agent specification, see: [`.claude/agents/chronic-documentation-specialist.md`](../../../sites/promo/content/agents/chronic-documentation-specialist.md)
 
 ---
 

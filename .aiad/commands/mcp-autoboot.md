@@ -411,7 +411,7 @@ mix mcp.daemon install-systemd    # Linux
 ### Platform Integration
 - **[Agent Registry](.claude/AGENT_REGISTRY.md)** - Agent ecosystem integration
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - Command ecosystem
-- **[AIAD Standard](.aiad/README.md)** - AIAD compliance documentation
+- **[AIAD Standard](../../README.md)** - AIAD compliance documentation
 
 ## Success Criteria
 

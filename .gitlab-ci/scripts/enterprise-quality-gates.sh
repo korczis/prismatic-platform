@@ -367,10 +367,10 @@ EOF
     info "Running secret detection scan..."
     local secrets=0
     local secret_patterns=(
-        'password\s*=\s*["\'][^"\']{8,}["\']'
-        'api_key\s*=\s*["\'][^"\']{8,}["\']'
-        'secret\s*=\s*["\'][^"\']{8,}["\']'
-        'token\s*=\s*["\'][^"\']{8,}["\']'
+        'password\s*=\s*["'"'"'][^"'"'"']{8,}["'"'"']'
+        'api_key\s*=\s*["'"'"'][^"'"'"']{8,}["'"'"']'
+        'secret\s*=\s*["'"'"'][^"'"'"']{8,}["'"'"']'
+        'token\s*=\s*["'"'"'][^"'"'"']{8,}["'"'"']'
     )
 
     for pattern in "${secret_patterns[@]}"; do

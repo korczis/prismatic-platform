@@ -19,7 +19,7 @@
 - [Prompt Engineering Templates](prompt-engineering-templates.md) - Analysis-specific prompt templates
 - [LLM Integration Patterns](llm-integration-patterns.md) - Technical integration patterns
 - [Technical Debt Analysis](technical-debt-analysis.md) - Specialized debt analysis workflows
-- [Performance Optimization](performance-optimization.md) - AI-enhanced performance analysis
+- [Performance Optimization](../performance/performance-optimization.md) - AI-enhanced performance analysis
 <!-- NAV_END -->
 
 ---
@@ -907,7 +907,7 @@ end
 - [LLM Integration Patterns](llm-integration-patterns.md) - Technical integration patterns
 - [Best Practices for AI Development](best-practices.md) - Quality guidelines
 - [Technical Debt Analysis](technical-debt-analysis.md) - Specialized debt analysis
-- [Performance Optimization](performance-optimization.md) - Performance improvement strategies
+- [Performance Optimization](../performance/performance-optimization.md) - Performance improvement strategies
 
 ---
 

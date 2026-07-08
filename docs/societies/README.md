@@ -109,7 +109,7 @@ Inspired by professional crisis negotiation training systems:
 - [`impersonation.md`](impersonation.md) - User impersonation system
 - [`communication.md`](communication.md) - Inter-agent communication patterns
 - [`persistence.md`](persistence.md) - Society state persistence
-- [`analytics.md`](analytics.md) - Real-time analytics and tracking
+- [`analytics.md`](../../sites/promo/content/hub/analytics.md) - Real-time analytics and tracking
 - [`liverview-interface.md`](liverview-interface.md) - Web interface documentation
 - [`api-reference.md`](api-reference.md) - Complete API documentation
 

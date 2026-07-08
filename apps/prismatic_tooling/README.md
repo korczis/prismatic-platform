@@ -13,7 +13,7 @@ Architektura je čistě funkcionální (žádný GenServer), všechny health che
 # Prismatic Tooling
 ## Abstract
 
-[PROMPT: Describe this application.]
+Developer tooling and utilities providing CLI commands, build tools, and development infrastructure support.
 
 
 
@@ -360,3 +360,30 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Archer.Patterns.UnusedAlias`
+- `Archer.Patterns.UnusedVariable`
+- `Archer.Safety`
+- `Mix.Tasks.Archer.Categorize`
+- `Mix.Tasks.Archer.Eliminate`
+- `Mix.Tasks.Archer.Scan`
+- `Mix.Tasks.Archer.Validate`
+- `Mix.Tasks.Docs.Enforce`
+- `Mix.Tasks.Docs.Links`
+- `Mix.Tasks.Docs.Stats`
+- `Mix.Tasks.GeneticEvolve`
+- `Mix.Tasks.SpecCoverage`
+- `PrismaticTooling`
+- `PrismaticTooling.Context`
+- `PrismaticTooling.Docs`
+- `PrismaticTooling.Docs.Generator`
+- `PrismaticTooling.Docs.LinkChecker`
+- `PrismaticTooling.Docs.Stats`
+- `PrismaticTooling.Docs.Validator`
+- `PrismaticTooling.Mcp`
+- `PrismaticTooling.Quality`
+- `PrismaticTooling.Quality.Check`
+- `PrismaticTooling.Quality.Score`
+<!-- /RDME:MODULE-INDEX -->

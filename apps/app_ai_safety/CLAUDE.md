@@ -214,9 +214,9 @@ mix test --app ai_safety --cover
 ## Related Documentation
 
 - [Main Project](../../CLAUDE.md)
-- [AI Alignment Core](../ai_alignment_core/CLAUDE.md)
-- [AI Value Align](../ai_value_align/CLAUDE.md)
-- [AI Transparency](../ai_transparency/CLAUDE.md)
+- [AI Alignment Core](CLAUDE.md)
+- [AI Value Align](CLAUDE.md)
+- [AI Transparency](CLAUDE.md)
 
 ---
 

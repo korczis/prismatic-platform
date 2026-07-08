@@ -229,7 +229,7 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
 
       # Should detect violations in verification
       result = EmergenceContainment.verify_containment(violation_result)
-      assert result in [{:warning, _}, {:emergency, _}]
+      assert match?({:warning, _}, result) or match?({:emergency, _}, result)
     end
 
     test "handles missing emergence artifacts gracefully" do

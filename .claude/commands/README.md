@@ -16,29 +16,29 @@ This directory contains comprehensive development commands and CLI utilities spe
 ### **Intelligence Operations Commands**
 Advanced OSINT and investigation commands:
 
-- **[`/investigate`](investigate.md)** - 🔍 **Universal Investigation Command** - Central hub for investigating any subject with intelligent routing
-- **[`/email-osint`](email-osint.md)** - Email-to-profile intelligence construction
-- **[`/ghost-recon`](ghost-recon.md)** - Maximum stealth reconnaissance operations
-- **[`/delta-force`](delta-force.md)** - Precision intelligence operations
-- **[`/osint-engines`](osint-engines.md)** - Multi-engine intelligence operations
+- **[`/investigate`](../../sites/promo/content/commands/investigate.md)** - 🔍 **Universal Investigation Command** - Central hub for investigating any subject with intelligent routing
+- **[`/email-osint`](../../sites/promo/content/commands/email-osint.md)** - Email-to-profile intelligence construction
+- **[`/ghost-recon`](../../sites/promo/content/commands/ghost-recon.md)** - Maximum stealth reconnaissance operations
+- **[`/delta-force`](../../sites/promo/content/commands/delta-force.md)** - Precision intelligence operations
+- **[`/osint-engines`](../../sites/promo/content/commands/osint-engines.md)** - Multi-engine intelligence operations
 
 ### **Development Commands**
 Daily development workflow automation and utilities:
 
-- **[`/commit`](commit.md)** - Atomic commit coordination with comprehensive messages
-- **[`/deploy`](deploy.md)** - 🚀 **Intelligent Fly.io Deployment** - Automated deployment with smoke tests, log analysis, and self-healing fix workflow
+- **[`/commit`](../../sites/promo/content/commands/commit.md)** - Atomic commit coordination with comprehensive messages
+- **[`/deploy`](../../sites/promo/content/commands/deploy.md)** - 🚀 **Intelligent Fly.io Deployment** - Automated deployment with smoke tests, log analysis, and self-healing fix workflow
 
 ### **Platform Integration Commands**
 System integration and management:
 
-- **[`/connect`](connect.md)** - Live system connection and monitoring
+- **[`/connect`](../../sites/promo/content/commands/connect.md)** - Live system connection and monitoring
 - **[`/livebook`](livebook.md)** - Interactive development environment management
 
 ### **Strategic Commands**
 Ultimate authority operations:
 
-- **[`/archer-supreme`](archer-supreme.md)** - Ultimate authority for impossible missions
-- **[`/operation-order`](operation-order.md)** - Detailed operation planning
+- **[`/archer-supreme`](../../sites/promo/content/agents/archer-supreme.md)** - Ultimate authority for impossible missions
+- **[`/operation-order`](../../sites/promo/content/commands/operation-order.md)** - Detailed operation planning
 
 ### **Intelligent Agent Discovery Commands**
 Advanced multi-agent coordination with dynamic team building:

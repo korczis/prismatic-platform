@@ -37,6 +37,13 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     socket =
       socket
       |> assign(:page_title, "Quick Investigation")
+      |> assign(:shell_title, "DD Investigation")
+      |> assign(:shell_subtitle, "Investigate any target — company, person, domain, email, or IP address")
+      |> assign(:shell_max_width, :narrow)
+      |> assign(:shell_breadcrumbs, [
+        %{label: "DD", href: ~p"/hub/dd"},
+        %{label: "Investigate"}
+      ])
       |> assign(:input, "")
       |> assign(:resolved_target, nil)
       |> assign(:forced_type, nil)
@@ -498,569 +505,559 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-950 px-3 py-4 sm:px-4 md:p-6">
-      <div class="max-w-7xl mx-auto">
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-white">DD Investigation</h1>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1">
-              Investigate any target -- company, person, domain, email, or IP address
-            </p>
-          </div>
-          <%= if @session_id do %>
-            <button
-              phx-click="new_investigation"
-              class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700 transition-colors"
-            >
-              New Investigation
-            </button>
-          <% end %>
+    <div>
+      <%!-- Title/subtitle/breadcrumbs come from the central <.page_shell> (see mount). --%>
+      <div :if={@session_id} class="flex justify-end mb-4">
+        <button
+          phx-click="new_investigation"
+          class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700 transition-colors"
+        >
+          New Investigation
+        </button>
+      </div>
+
+      <%= if @error do %>
+        <div class="mb-4 p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-sm">
+          {@error}
         </div>
+      <% end %>
 
-        <%= if @error do %>
-          <div class="mb-4 p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-sm">
-            {@error}
-          </div>
-        <% end %>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Left Column: Input & Source Selection -->
+        <div class="lg:col-span-1 space-y-4">
+          <!-- Target Input -->
+          <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+            <h2 class="text-sm font-semibold text-white mb-3">Target</h2>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-          <!-- Left Column: Input & Source Selection -->
-          <div class="lg:col-span-1 space-y-4">
-            <!-- Target Input -->
-            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-              <h2 class="text-sm font-semibold text-white mb-3">Target</h2>
-
-              <div class="relative">
-                <input
-                  type="text"
-                  value={@input}
-                  phx-keyup="update_input"
-                  phx-key="*"
-                  placeholder="Enter ICO, company name, person name, domain, email..."
-                  disabled={@running}
-                  class="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-4 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
-                />
-              </div>
-              
-    <!-- Detected Type -->
-              <%= if @resolved_target do %>
-                <div class="mt-3 flex items-center gap-2">
-                  <span class="text-xs text-gray-500">Detected:</span>
-                  <span class={[
-                    "px-2 py-0.5 text-xs font-medium rounded-full",
-                    type_badge_class(@resolved_target.type)
-                  ]}>
-                    {type_label(@resolved_target.type)}
-                  </span>
-                  <span class="text-xs text-gray-400 truncate">
-                    {@resolved_target.display_name}
-                  </span>
-                </div>
-                
-    <!-- Override Type -->
-                <div class="mt-2">
-                  <span class="text-xs text-gray-500">Override type:</span>
-                  <div class="flex flex-wrap gap-1 mt-1">
-                    <%= for {type, label} <- @available_types do %>
-                      <button
-                        phx-click={if @forced_type == type, do: "clear_type", else: "set_type"}
-                        phx-value-type={type}
-                        disabled={@running}
-                        class={[
-                          "px-2 py-0.5 text-xs rounded-full border transition-colors",
-                          if(@forced_type == type,
-                            do: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-                            else: "bg-gray-800 text-gray-500 border-gray-700 hover:border-gray-600"
-                          )
-                        ]}
-                      >
-                        {label}
-                      </button>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
+            <div class="relative">
+              <input
+                type="text"
+                value={@input}
+                phx-keyup="update_input"
+                phx-key="*"
+                placeholder="Enter ICO, company name, person name, domain, email..."
+                disabled={@running}
+                class="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-4 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
+              />
             </div>
             
-    <!-- Source Selection -->
-            <%= if @resolved_target && !@running do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <h2 class="text-sm font-semibold text-white">
-                    OSINT Sources
-                    <span class="ml-1 text-xs font-normal text-gray-500">
-                      ({MapSet.size(@selected_source_ids)}/{length(@available_sources)})
-                    </span>
-                  </h2>
-                  <div class="flex gap-2">
-                    <button phx-click="select_all_sources" class="text-xs text-blue-400 hover:text-blue-300">
-                      All
-                    </button>
-                    <button phx-click="deselect_all_sources" class="text-xs text-gray-500 hover:text-gray-400">
-                      None
-                    </button>
-                  </div>
-                </div>
-
-                <div class="space-y-3 max-h-96 overflow-y-auto">
-                  <%= for {category, sources} <- @grouped_sources do %>
-                    <div>
-                      <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-                        {category}
-                      </h3>
-                      <div class="space-y-1">
-                        <%= for source <- sources do %>
-                          <label class="flex items-start gap-2.5 p-1.5 rounded hover:bg-white/5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={MapSet.member?(@selected_source_ids, source.id)}
-                              phx-click="toggle_source"
-                              phx-value-id={source.id}
-                              class="mt-0.5 rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/20"
-                            />
-                            <div>
-                              <span class="text-sm text-gray-300">{source.name}</span>
-                              <p class="text-xs text-gray-600">{source.description}</p>
-                            </div>
-                          </label>
-                        <% end %>
-                      </div>
-                    </div>
-                  <% end %>
-
-                  <%= if @available_sources == [] do %>
-                    <p class="text-sm text-gray-500 py-2">
-                      No sources available for this target type.
-                    </p>
-                  <% end %>
-                </div>
+    <!-- Detected Type -->
+            <%= if @resolved_target do %>
+              <div class="mt-3 flex items-center gap-2">
+                <span class="text-xs text-gray-500">Detected:</span>
+                <span class={[
+                  "px-2 py-0.5 text-xs font-medium rounded-full",
+                  type_badge_class(@resolved_target.type)
+                ]}>
+                  {type_label(@resolved_target.type)}
+                </span>
+                <span class="text-xs text-gray-400 truncate">
+                  {@resolved_target.display_name}
+                </span>
               </div>
-            <% end %>
-            
-    <!-- Investigate Button -->
-            <%= if @resolved_target && !@running do %>
-              <button
-                phx-click="investigate"
-                disabled={MapSet.size(@selected_source_ids) == 0}
-                class={[
-                  "w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all",
-                  if(MapSet.size(@selected_source_ids) == 0,
-                    do: "bg-gray-800 text-gray-500 cursor-not-allowed",
-                    else: "bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20"
-                  )
-                ]}
-              >
-                Investigate ({MapSet.size(@selected_source_ids)} sources)
-              </button>
-            <% end %>
-            
-    <!-- Past Investigations -->
-            <%= if @past_investigations != [] && !@running do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                <h2 class="text-sm font-semibold text-white mb-3">Recent Investigations</h2>
-                <div class="space-y-2">
-                  <%= for inv <- Enum.take(@past_investigations, 10) do %>
-                    <div class="p-2 rounded-lg bg-white/5 border border-white/5">
-                      <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-300 truncate">{inv.target_display_name}</span>
-                        <span class={[
-                          "px-2 py-0.5 text-xs rounded-full",
-                          status_badge_class(inv.status)
-                        ]}>
-                          {inv.status}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                        <span>{inv.target_type}</span>
-                        <span>{inv.total_findings} findings</span>
-                        <%= if inv.inserted_at do %>
-                          <span>{format_relative_time(inv.inserted_at)}</span>
-                        <% end %>
-                        <%= if inv.case_id do %>
-                          <.link
-                            navigate={~p"/hub/dd/cases/#{inv.case_id}?tab=investigations"}
-                            class="text-indigo-400 hover:text-indigo-300"
-                          >
-                            View Case
-                          </.link>
-                        <% end %>
-                      </div>
-                    </div>
+              
+    <!-- Override Type -->
+              <div class="mt-2">
+                <span class="text-xs text-gray-500">Override type:</span>
+                <div class="flex flex-wrap gap-1 mt-1">
+                  <%= for {type, label} <- @available_types do %>
+                    <button
+                      phx-click={if @forced_type == type, do: "clear_type", else: "set_type"}
+                      phx-value-type={type}
+                      disabled={@running}
+                      class={[
+                        "px-2 py-0.5 text-xs rounded-full border transition-colors",
+                        if(@forced_type == type,
+                          do: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+                          else: "bg-gray-800 text-gray-500 border-gray-700 hover:border-gray-600"
+                        )
+                      ]}
+                    >
+                      {label}
+                    </button>
                   <% end %>
                 </div>
               </div>
             <% end %>
           </div>
           
-    <!-- Right Column: Progress & Findings -->
-          <div class="lg:col-span-2 space-y-4">
-            <!-- Source Progress -->
-            <%= if @running || @session_status in [:completed, :failed] do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <h2 class="text-sm font-semibold text-white">
-                    Sources
-                    <%= if @running do %>
-                      <span class="ml-2 inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                    <% end %>
-                  </h2>
-                  <span class="text-xs text-gray-500">
-                    {completed_count(@source_progress)}/{map_size(@source_progress)} complete
+    <!-- Source Selection -->
+          <%= if @resolved_target && !@running do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-white">
+                  OSINT Sources
+                  <span class="ml-1 text-xs font-normal text-gray-500">
+                    ({MapSet.size(@selected_source_ids)}/{length(@available_sources)})
                   </span>
+                </h2>
+                <div class="flex gap-2">
+                  <button phx-click="select_all_sources" class="text-xs text-blue-400 hover:text-blue-300">
+                    All
+                  </button>
+                  <button phx-click="deselect_all_sources" class="text-xs text-gray-500 hover:text-gray-400">
+                    None
+                  </button>
                 </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  <%= for {source_module, status} <- @source_progress do %>
-                    <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
-                      <span class="text-sm text-gray-300 truncate">
-                        {source_short_name(source_module)}
-                      </span>
-                      <span class={source_status_class(status)}>
-                        {source_status_label(status)}
+              </div>
+
+              <div class="space-y-3 max-h-96 overflow-y-auto">
+                <%= for {category, sources} <- @grouped_sources do %>
+                  <div>
+                    <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+                      {category}
+                    </h3>
+                    <div class="space-y-1">
+                      <%= for source <- sources do %>
+                        <label class="flex items-start gap-2.5 p-1.5 rounded hover:bg-white/5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={MapSet.member?(@selected_source_ids, source.id)}
+                            phx-click="toggle_source"
+                            phx-value-id={source.id}
+                            class="mt-0.5 rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/20"
+                          />
+                          <div>
+                            <span class="text-sm text-gray-300">{source.name}</span>
+                            <p class="text-xs text-gray-600">{source.description}</p>
+                          </div>
+                        </label>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+
+                <%= if @available_sources == [] do %>
+                  <p class="text-sm text-gray-500 py-2">
+                    No sources available for this target type.
+                  </p>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+    <!-- Investigate Button -->
+          <%= if @resolved_target && !@running do %>
+            <button
+              phx-click="investigate"
+              disabled={MapSet.size(@selected_source_ids) == 0}
+              class={[
+                "w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all",
+                if(MapSet.size(@selected_source_ids) == 0,
+                  do: "bg-gray-800 text-gray-500 cursor-not-allowed",
+                  else: "bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20"
+                )
+              ]}
+            >
+              Investigate ({MapSet.size(@selected_source_ids)} sources)
+            </button>
+          <% end %>
+          
+    <!-- Past Investigations -->
+          <%= if @past_investigations != [] && !@running do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <h2 class="text-sm font-semibold text-white mb-3">Recent Investigations</h2>
+              <div class="space-y-2">
+                <%= for inv <- Enum.take(@past_investigations, 10) do %>
+                  <div class="p-2 rounded-lg bg-white/5 border border-white/5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-300 truncate">{inv.target_display_name}</span>
+                      <span class={[
+                        "px-2 py-0.5 text-xs rounded-full",
+                        status_badge_class(inv.status)
+                      ]}>
+                        {inv.status}
                       </span>
                     </div>
+                    <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                      <span>{inv.target_type}</span>
+                      <span>{inv.total_findings} findings</span>
+                      <%= if inv.inserted_at do %>
+                        <span>{format_relative_time(inv.inserted_at)}</span>
+                      <% end %>
+                      <%= if inv.case_id do %>
+                        <.link
+                          navigate={~p"/hub/dd/cases/#{inv.case_id}?tab=investigations"}
+                          class="text-indigo-400 hover:text-indigo-300"
+                        >
+                          View Case
+                        </.link>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+    <!-- Right Column: Progress & Findings -->
+        <div class="lg:col-span-2 space-y-4">
+          <!-- Source Progress -->
+          <%= if @running || @session_status in [:completed, :failed] do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-white">
+                  Sources
+                  <%= if @running do %>
+                    <span class="ml-2 inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                  <% end %>
+                </h2>
+                <span class="text-xs text-gray-500">
+                  {completed_count(@source_progress)}/{map_size(@source_progress)} complete
+                </span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                <%= for {source_module, status} <- @source_progress do %>
+                  <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
+                    <span class="text-sm text-gray-300 truncate">
+                      {source_short_name(source_module)}
+                    </span>
+                    <span class={source_status_class(status)}>
+                      {source_status_label(status)}
+                    </span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+    <!-- Findings -->
+          <%= if @findings != [] do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-white">
+                  Findings
+                  <span class="ml-2 text-xs font-normal text-gray-500">
+                    {length(@findings)} total
+                  </span>
+                </h2>
+                <div class="flex items-center gap-3">
+                  <%= for {level, count} <- risk_summary(@findings) do %>
+                    <span class={["text-xs", risk_text_class(level)]}>
+                      {count} {level}
+                    </span>
                   <% end %>
                 </div>
               </div>
-            <% end %>
-            
-    <!-- Findings -->
-            <%= if @findings != [] do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <h2 class="text-sm font-semibold text-white">
-                    Findings
-                    <span class="ml-2 text-xs font-normal text-gray-500">
-                      {length(@findings)} total
-                    </span>
-                  </h2>
-                  <div class="flex items-center gap-3">
-                    <%= for {level, count} <- risk_summary(@findings) do %>
-                      <span class={["text-xs", risk_text_class(level)]}>
-                        {count} {level}
-                      </span>
-                    <% end %>
-                  </div>
-                </div>
 
-                <div class="space-y-2 max-h-[600px] overflow-y-auto">
-                  <%= for finding <- Enum.reverse(@findings) do %>
-                    <div class="p-3 rounded-lg bg-white/5 border border-white/5">
-                      <div class="flex items-start justify-between gap-3">
-                        <div class="flex-1 min-w-0">
-                          <div class="flex items-center gap-2">
-                            <span class={[
-                              "inline-block w-2 h-2 rounded-full flex-shrink-0",
-                              finding_dot_class(finding.risk_level)
-                            ]}>
-                            </span>
-                            <span class="text-sm font-medium text-white truncate">
-                              {finding.title}
-                            </span>
-                          </div>
-                          <%= if finding.snippet do %>
-                            <p class="mt-1 ml-4 text-xs text-gray-400 line-clamp-2">
-                              {finding.snippet}
-                            </p>
-                          <% end %>
-                        </div>
-                        <div class="flex items-center gap-2 flex-shrink-0">
+              <div class="space-y-2 max-h-[600px] overflow-y-auto">
+                <%= for finding <- Enum.reverse(@findings) do %>
+                  <div class="p-3 rounded-lg bg-white/5 border border-white/5">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
                           <span class={[
-                            "px-2 py-0.5 text-xs rounded-full",
-                            risk_pill_class(finding.risk_level)
+                            "inline-block w-2 h-2 rounded-full flex-shrink-0",
+                            finding_dot_class(finding.risk_level)
                           ]}>
-                            {finding.risk_level}
                           </span>
-                          <span class="text-xs text-gray-500">
-                            {Float.round(finding.confidence * 100, 0)}%
+                          <span class="text-sm font-medium text-white truncate">
+                            {finding.title}
                           </span>
                         </div>
-                      </div>
-                      <div class="mt-2 ml-4 flex items-center gap-3 text-xs text-gray-500">
-                        <span>{Finding.category_label(finding.category)}</span>
-                        <%= if finding.source_ref do %>
-                          <a
-                            href={finding.source_ref}
-                            target="_blank"
-                            rel="noopener"
-                            class="text-blue-400 hover:underline"
-                          >
-                            Source
-                          </a>
+                        <%= if finding.snippet do %>
+                          <p class="mt-1 ml-4 text-xs text-gray-400 line-clamp-2">
+                            {finding.snippet}
+                          </p>
                         <% end %>
                       </div>
+                      <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class={[
+                          "px-2 py-0.5 text-xs rounded-full",
+                          risk_pill_class(finding.risk_level)
+                        ]}>
+                          {finding.risk_level}
+                        </span>
+                        <span class="text-xs text-gray-500">
+                          {Float.round(finding.confidence * 100, 0)}%
+                        </span>
+                      </div>
                     </div>
-                  <% end %>
-                </div>
+                    <div class="mt-2 ml-4 flex items-center gap-3 text-xs text-gray-500">
+                      <span>{Finding.category_label(finding.category)}</span>
+                      <%= if finding.source_ref do %>
+                        <a
+                          href={finding.source_ref}
+                          target="_blank"
+                          rel="noopener"
+                          class="text-blue-400 hover:underline"
+                        >
+                          Source
+                        </a>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
               </div>
-            <% end %>
-            
+            </div>
+          <% end %>
+          
     <!-- Completed Summary -->
-            <%= if @session_status == :completed && @findings != [] do %>
-              <div class="bg-gray-900 rounded-xl border border-green-500/20 p-4">
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                  <h2 class="text-sm font-semibold text-white">Investigation Complete</h2>
+          <%= if @session_status == :completed && @findings != [] do %>
+            <div class="bg-gray-900 rounded-xl border border-green-500/20 p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
+                <h2 class="text-sm font-semibold text-white">Investigation Complete</h2>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
+                <div>
+                  <div class="text-2xl font-bold text-white">{length(@findings)}</div>
+                  <div class="text-xs text-gray-500">Total Findings</div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
-                  <div>
-                    <div class="text-2xl font-bold text-white">{length(@findings)}</div>
-                    <div class="text-xs text-gray-500">Total Findings</div>
-                  </div>
-                  <div>
-                    <div class="text-2xl font-bold text-white">{completed_count(@source_progress)}</div>
-                    <div class="text-xs text-gray-500">Sources Queried</div>
-                  </div>
-                  <div>
-                    <div class={["text-2xl font-bold", worst_risk_color(@findings)]}>
-                      {worst_risk_label(@findings)}
-                    </div>
-                    <div class="text-xs text-gray-500">Highest Risk</div>
-                  </div>
+                <div>
+                  <div class="text-2xl font-bold text-white">{completed_count(@source_progress)}</div>
+                  <div class="text-xs text-gray-500">Sources Queried</div>
                 </div>
-                
-    <!-- View Case Link -->
-                <%= if @dd_case_id do %>
-                  <div class="mt-3">
-                    <.link
-                      navigate={~p"/hub/dd/cases/#{@dd_case_id}"}
-                      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-green-600/10 text-green-400 border border-green-500/20 hover:bg-green-600/20 hover:border-green-500/30 transition-all"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                      </svg>
-                      View DD Case — Persisted Findings & Report
-                    </.link>
+                <div>
+                  <div class={["text-2xl font-bold", worst_risk_color(@findings)]}>
+                    {worst_risk_label(@findings)}
                   </div>
-                <% end %>
-                
-    <!-- Download Report -->
-                <%= if @report_ready && @session_id do %>
-                  <div class="mt-3 flex flex-wrap gap-2">
-                    <button
-                      phx-click="download_report"
-                      phx-value-format="html"
-                      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600/20 hover:border-blue-500/30 transition-all"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                        />
-                      </svg>
-                      Download HTML Report
-                    </button>
-                    <button
-                      phx-click="download_report"
-                      phx-value-format="pdf"
-                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
-                    >
-                      PDF
-                    </button>
-                    <button
-                      phx-click="download_report"
-                      phx-value-format="markdown"
-                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
-                    >
-                      Markdown
-                    </button>
-                    <button
-                      phx-click="download_report"
-                      phx-value-format="json"
-                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
-                    >
-                      JSON
-                    </button>
-                  </div>
-                <% end %>
-                
-    <!-- Iterative DD: Add Related Entity -->
-                <div class="mt-4 pt-4 border-t border-white/10">
-                  <%= if @show_add_entity do %>
-                    <div class="flex gap-2">
-                      <input
-                        type="text"
-                        value={@add_entity_input}
-                        phx-keyup="update_add_entity_input"
-                        phx-key="*"
-                        placeholder="Enter related entity (ICO, name, domain...)"
-                        class="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
-                      />
-                      <button
-                        phx-click="add_related_entity"
-                        disabled={String.length(@add_entity_input) < 2}
-                        class={[
-                          "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
-                          if(String.length(@add_entity_input) < 2,
-                            do: "bg-gray-700 text-gray-500 cursor-not-allowed",
-                            else: "bg-indigo-600 text-white hover:bg-indigo-500"
-                          )
-                        ]}
-                      >
-                        Investigate
-                      </button>
-                      <button
-                        phx-click="hide_add_entity"
-                        class="px-3 py-2 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  <% else %>
-                    <button
-                      phx-click="show_add_entity"
-                      class="w-full py-2.5 px-4 rounded-lg font-medium text-sm bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-600/20 hover:border-indigo-500/30 transition-all"
-                    >
-                      + Add Related Entity
-                    </button>
-                  <% end %>
+                  <div class="text-xs text-gray-500">Highest Risk</div>
                 </div>
               </div>
               
-    <!-- Investigated Entities Timeline -->
-              <%= if @investigated_entities != [] do %>
-                <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                  <h2 class="text-sm font-semibold text-white mb-3">
-                    Investigation Trail
-                    <span class="ml-1 text-xs font-normal text-gray-500">
-                      ({length(@investigated_entities) + 1} entities)
-                    </span>
-                  </h2>
-                  <div class="space-y-2">
-                    <!-- Previously investigated entities -->
-                    <%= for {entity, index} <- Enum.with_index(@investigated_entities) do %>
-                      <button
-                        phx-click="reinvestigate_entity"
-                        phx-value-index={index}
-                        class="w-full text-left p-3 rounded-lg bg-white/5 border border-white/5 hover:bg-white/5 hover:border-white/10 transition-all group"
-                      >
-                        <div class="flex items-center justify-between">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <span class={[
-                              "inline-block w-2 h-2 rounded-full flex-shrink-0",
-                              risk_dot_for_level(entity.risk_level)
-                            ]}>
-                            </span>
-                            <span class="text-sm text-gray-300 truncate">
-                              {entity.target && entity.target.display_name}
-                            </span>
-                          </div>
-                          <div class="flex items-center gap-2 flex-shrink-0">
-                            <span class="text-xs text-gray-500">
-                              {entity.findings_count} findings
-                            </span>
-                            <span class="text-xs text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                              Re-investigate
-                            </span>
-                          </div>
-                        </div>
-                        <%= if entity.target do %>
-                          <div class="mt-1 ml-4 flex items-center gap-2">
-                            <span class={[
-                              "px-1.5 py-0.5 text-xs rounded",
-                              type_badge_class(entity.target.type)
-                            ]}>
-                              {type_label(entity.target.type)}
-                            </span>
-                            <span class="text-xs text-gray-600 truncate">
-                              {entity.target.query}
-                            </span>
-                          </div>
-                        <% end %>
-                      </button>
-                    <% end %>
-                    <!-- Current entity (active) -->
-                    <div class="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20">
-                      <div class="flex items-center gap-2">
-                        <span class="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                        <span class="text-sm font-medium text-indigo-300">
-                          {@resolved_target && @resolved_target.display_name}
-                        </span>
-                        <span class="text-xs text-indigo-400/60">current</span>
-                      </div>
-                    </div>
-                  </div>
+    <!-- View Case Link -->
+              <%= if @dd_case_id do %>
+                <div class="mt-3">
+                  <.link
+                    navigate={~p"/hub/dd/cases/#{@dd_case_id}"}
+                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-green-600/10 text-green-400 border border-green-500/20 hover:bg-green-600/20 hover:border-green-500/30 transition-all"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    View DD Case — Persisted Findings & Report
+                  </.link>
                 </div>
               <% end %>
-            <% end %>
+              
+    <!-- Download Report -->
+              <%= if @report_ready && @session_id do %>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button
+                    phx-click="download_report"
+                    phx-value-format="html"
+                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600/20 hover:border-blue-500/30 transition-all"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      />
+                    </svg>
+                    Download HTML Report
+                  </button>
+                  <button
+                    phx-click="download_report"
+                    phx-value-format="pdf"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                  >
+                    PDF
+                  </button>
+                  <button
+                    phx-click="download_report"
+                    phx-value-format="markdown"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                  >
+                    Markdown
+                  </button>
+                  <button
+                    phx-click="download_report"
+                    phx-value-format="json"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                  >
+                    JSON
+                  </button>
+                </div>
+              <% end %>
+              
+    <!-- Iterative DD: Add Related Entity -->
+              <div class="mt-4 pt-4 border-t border-white/10">
+                <%= if @show_add_entity do %>
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      value={@add_entity_input}
+                      phx-keyup="update_add_entity_input"
+                      phx-key="*"
+                      placeholder="Enter related entity (ICO, name, domain...)"
+                      class="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                    />
+                    <button
+                      phx-click="add_related_entity"
+                      disabled={String.length(@add_entity_input) < 2}
+                      class={[
+                        "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
+                        if(String.length(@add_entity_input) < 2,
+                          do: "bg-gray-700 text-gray-500 cursor-not-allowed",
+                          else: "bg-indigo-600 text-white hover:bg-indigo-500"
+                        )
+                      ]}
+                    >
+                      Investigate
+                    </button>
+                    <button
+                      phx-click="hide_add_entity"
+                      class="px-3 py-2 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                <% else %>
+                  <button
+                    phx-click="show_add_entity"
+                    class="w-full py-2.5 px-4 rounded-lg font-medium text-sm bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-600/20 hover:border-indigo-500/30 transition-all"
+                  >
+                    + Add Related Entity
+                  </button>
+                <% end %>
+              </div>
+            </div>
             
-    <!-- Decision Summary -->
-            <%= if @decision do %>
+    <!-- Investigated Entities Timeline -->
+            <%= if @investigated_entities != [] do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
                 <h2 class="text-sm font-semibold text-white mb-3">
-                  Decision Engine
-                  <span class={[
-                    "ml-2 px-2 py-0.5 text-xs font-medium rounded-full",
-                    decision_status_class(@decision)
-                  ]}>
-                    {Map.get(@decision, :status, :unknown)}
+                  Investigation Trail
+                  <span class="ml-1 text-xs font-normal text-gray-500">
+                    ({length(@investigated_entities) + 1} entities)
                   </span>
                 </h2>
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
-                    <div>
-                      <span class="text-xs text-gray-500 uppercase tracking-wider">Selected Hypothesis</span>
-                      <p class="text-sm font-medium text-white mt-0.5">
-                        {get_in(@decision, [:selected, :label]) || "N/A"}
-                      </p>
-                    </div>
-                    <div class="text-right">
-                      <span class="text-xs text-gray-500 uppercase tracking-wider">Confidence</span>
-                      <p class={[
-                        "text-lg font-bold",
-                        confidence_color(Map.get(@decision, :confidence, 0.0))
-                      ]}>
-                        {Float.round(Map.get(@decision, :confidence, 0.0) * 100, 1)}%
-                      </p>
+                <div class="space-y-2">
+                  <!-- Previously investigated entities -->
+                  <%= for {entity, index} <- Enum.with_index(@investigated_entities) do %>
+                    <button
+                      phx-click="reinvestigate_entity"
+                      phx-value-index={index}
+                      class="w-full text-left p-3 rounded-lg bg-white/5 border border-white/5 hover:bg-white/5 hover:border-white/10 transition-all group"
+                    >
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class={[
+                            "inline-block w-2 h-2 rounded-full flex-shrink-0",
+                            risk_dot_for_level(entity.risk_level)
+                          ]}>
+                          </span>
+                          <span class="text-sm text-gray-300 truncate">
+                            {entity.target && entity.target.display_name}
+                          </span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                          <span class="text-xs text-gray-500">
+                            {entity.findings_count} findings
+                          </span>
+                          <span class="text-xs text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                            Re-investigate
+                          </span>
+                        </div>
+                      </div>
+                      <%= if entity.target do %>
+                        <div class="mt-1 ml-4 flex items-center gap-2">
+                          <span class={[
+                            "px-1.5 py-0.5 text-xs rounded",
+                            type_badge_class(entity.target.type)
+                          ]}>
+                            {type_label(entity.target.type)}
+                          </span>
+                          <span class="text-xs text-gray-600 truncate">
+                            {entity.target.query}
+                          </span>
+                        </div>
+                      <% end %>
+                    </button>
+                  <% end %>
+                  <!-- Current entity (active) -->
+                  <div class="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                      <span class="text-sm font-medium text-indigo-300">
+                        {@resolved_target && @resolved_target.display_name}
+                      </span>
+                      <span class="text-xs text-indigo-400/60">current</span>
                     </div>
                   </div>
-                  <%= if evidence_summary = Map.get(@decision, :evidence_summary) do %>
-                    <div class="text-xs text-gray-400">
-                      Evidence items: {Map.get(evidence_summary, :total_items, 0)}
-                    </div>
-                  <% end %>
                 </div>
               </div>
             <% end %>
+          <% end %>
+          
+    <!-- Decision Summary -->
+          <%= if @decision do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
+              <h2 class="text-sm font-semibold text-white mb-3">
+                Decision Engine
+                <span class={[
+                  "ml-2 px-2 py-0.5 text-xs font-medium rounded-full",
+                  decision_status_class(@decision)
+                ]}>
+                  {Map.get(@decision, :status, :unknown)}
+                </span>
+              </h2>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
+                  <div>
+                    <span class="text-xs text-gray-500 uppercase tracking-wider">Selected Hypothesis</span>
+                    <p class="text-sm font-medium text-white mt-0.5">
+                      {get_in(@decision, [:selected, :label]) || "N/A"}
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-gray-500 uppercase tracking-wider">Confidence</span>
+                    <p class={[
+                      "text-lg font-bold",
+                      confidence_color(Map.get(@decision, :confidence, 0.0))
+                    ]}>
+                      {Float.round(Map.get(@decision, :confidence, 0.0) * 100, 1)}%
+                    </p>
+                  </div>
+                </div>
+                <%= if evidence_summary = Map.get(@decision, :evidence_summary) do %>
+                  <div class="text-xs text-gray-400">
+                    Evidence items: {Map.get(evidence_summary, :total_items, 0)}
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
 
-            <%= if @decision_error do %>
-              <div class="bg-gray-900 rounded-xl border border-yellow-500/20 p-4">
-                <p class="text-xs text-yellow-400">
-                  Decision Engine unavailable: {@decision_error}
-                </p>
-              </div>
-            <% end %>
-            
+          <%= if @decision_error do %>
+            <div class="bg-gray-900 rounded-xl border border-yellow-500/20 p-4">
+              <p class="text-xs text-yellow-400">
+                Decision Engine unavailable: {@decision_error}
+              </p>
+            </div>
+          <% end %>
+          
     <!-- Empty State -->
-            <%= if @findings == [] && !@running && @session_status != :completed do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
-                <svg
-                  class="w-12 h-12 mx-auto text-gray-700 mb-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-                <h3 class="text-sm font-medium text-gray-400">Enter a target to investigate</h3>
-                <p class="text-xs text-gray-600 mt-1">
-                  Type a company ICO, name, domain, email, or IP address
-                </p>
-              </div>
-            <% end %>
-          </div>
+          <%= if @findings == [] && !@running && @session_status != :completed do %>
+            <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
+              <svg
+                class="w-12 h-12 mx-auto text-gray-700 mb-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <h3 class="text-sm font-medium text-gray-400">Enter a target to investigate</h3>
+              <p class="text-xs text-gray-600 mt-1">
+                Type a company ICO, name, domain, email, or IP address
+              </p>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>

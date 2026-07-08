@@ -16,9 +16,6 @@ defmodule PrismaticCore.MonteCarlo.FlowPropertyTest do
   alias PrismaticCore.MonteCarlo.Flow
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "simulate/3 satisfies properties" do

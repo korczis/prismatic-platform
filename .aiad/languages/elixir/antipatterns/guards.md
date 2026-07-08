@@ -210,7 +210,7 @@ def process(_), do: {:error, :invalid_user}
 ## 🔗 Related Resources
 
 - [Elixir Guards Documentation](https://hexdocs.pm/elixir/patterns-and-guards.html#guards)
-- [Pattern Matching Guide](../patterns/pattern-matching.md)
+- [Pattern Matching Guide](../../../../sites/promo/content/glossary/pattern-matching.md)
 - [Function Clauses Best Practices](../patterns/function-clauses.md)
 
 ---

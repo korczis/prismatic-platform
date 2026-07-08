@@ -33,7 +33,7 @@ live_labs = ["epistemology-lab", "formal-proof-lab", "cognitive-architecture-lab
 
 # Academic Research & Epistemology
 
-Academic research and epistemology represent the foundational inquiry into **knowledge itself**, **how we know what we know**, and **the methods by which truth can be systematically discovered and validated**. This comprehensive research domain encompasses **25 specialized applications** that leverage advanced [formal verification](@/glossary/formal-verification.md), [multi-agent inquiry systems](@/glossary/multi-agent-inquiry-systems.md), and [replayable knowledge discovery](@/glossary/replayable-knowledge-discovery.md) to support rigorous academic investigation, experimental philosophy, and epistemological research across diverse disciplines.
+Academic research and epistemology represent the foundational inquiry into **knowledge itself**, **how we know what we know**, and **the methods by which truth can be systematically discovered and validated**. This comprehensive research domain encompasses **25 specialized applications** that leverage advanced [formal verification](../../../sites/promo/content/lab/formal-verification.md), [multi-agent inquiry systems](@/glossary/multi-agent-inquiry-systems.md), and [replayable knowledge discovery](@/glossary/replayable-knowledge-discovery.md) to support rigorous academic investigation, experimental philosophy, and epistemological research across diverse disciplines.
 
 ## 🧠 Theoretical Foundation & Epistemological Framework
 
@@ -51,14 +51,14 @@ The applications in this domain are grounded in established **[epistemological f
 - **[Bayesian Epistemology](@/glossary/bayesian-epistemology.md)** - Probabilistic approaches to belief revision and evidence integration
 - **[Social Epistemology](@/glossary/social-epistemology.md)** - Knowledge as collective and distributed phenomenon
 - **[Experimental Philosophy](@/glossary/experimental-philosophy.md)** - Empirical methods applied to philosophical questions
-- **[Computational Epistemology](@/glossary/computational-epistemology.md)** - Algorithmic approaches to knowledge representation and reasoning
+- **[Computational Epistemology](../../../sites/promo/content/kompendium/07-teoreticke-reflexe/computational-epistemology.md)** - Algorithmic approaches to knowledge representation and reasoning
 
 ### Formal Verification & Proof Systems
 
-Applications utilize sophisticated **[formal verification methods](@/academy/formal-verification-guide.md)** with specialized frameworks:
+Applications utilize sophisticated **[formal verification methods](../../../sites/promo/content/academy/formal-verification-guide.md)** with specialized frameworks:
 
 #### Primary Verification Systems
-- **[Lean4 Theorem Prover](@/agents/lean-specialist.md)** - Mathematical proof verification and automated reasoning
+- **[Lean4 Theorem Prover](../../../sites/promo/content/agents/lean-specialist.md)** - Mathematical proof verification and automated reasoning
 - **[Coq Proof Assistant](@/agents/coq-verification-specialist.md)** - Interactive theorem proving and program verification
 - **[Isabelle/HOL System](@/agents/isabelle-formal-verifier.md)** - Higher-order logic proof development
 - **[Agda Dependent Types](@/agents/agda-type-theorist.md)** - Type-theoretic foundations for mathematical reasoning
@@ -265,9 +265,9 @@ Research applications seamlessly integrate with **[OSINT Toolbox](@/osint/toolbo
 - **Publication Impact Tracking**: Real-time citation analysis and research impact assessment
 
 #### Agent Coordination
-Epistemological research leverages **[1,090+ specialized agents](@/agents/_index.md)**:
-- **[Epistemic Intelligence Specialists](@/agents/epistemic-intelligence-specialist.md)** - Knowledge validity assessment
-- **[Formal Verification Agents](@/agents/formal-validator.md)** - Automated proof checking and theorem proving
+Epistemological research leverages **[1,090+ specialized agents](_index.md)**:
+- **[Epistemic Intelligence Specialists](../../../sites/promo/content/agents/epistemic-intelligence-specialist.md)** - Knowledge validity assessment
+- **[Formal Verification Agents](../../../sites/promo/content/agents/formal-validator.md)** - Automated proof checking and theorem proving
 - **[Research Methodology Specialists](@/agents/research-methodology-specialist.md)** - Experimental design optimization
 - **[Knowledge Graph Curators](@/agents/knowledge-graph-curator.md)** - Semantic relationship modeling
 
@@ -304,7 +304,7 @@ Epistemological research leverages **[1,090+ specialized agents](@/agents/_index
 ### Research Infrastructure & Methodology
 21. **[Simulation Dataset Export (Gephi, NetworkX)](./simulation-dataset-export-gephi-networkx.md)** - Data visualization pipeline
 22. **[Replay Corpus Generation](./replay-corpus-generation.md)** - Reproducible research frameworks
-23. **[Agent Society Field Studies](./agent-society-field-studies.md)** - Multi-agent social dynamics
+23. **[Agent Society Field Studies](../../../sites/promo/content/applications/academic-research-epistemology/agent-society-field-studies.md)** - Multi-agent social dynamics
 24. **[Interdisciplinary Workshops](./interdisciplinary-workshops.md)** - Cross-domain collaboration
 25. **[Epistemic Compendium Creation](./epistemic-compendium-creation.md)** - Knowledge systematization tools
 
@@ -408,7 +408,7 @@ Epistemological research leverages **[1,090+ specialized agents](@/agents/_index
 
 ### Knowledge Graph Integration
 
-Deep integration with **[601+ glossary terms](@/glossary/_index.md)** covering:
+Deep integration with **[601+ glossary terms](_index.md)** covering:
 - **[Epistemological Frameworks](@/glossary/epistemological-frameworks.md)** - Comprehensive theoretical foundations
 - **[Formal Verification Methods](@/glossary/formal-verification-methods.md)** - Mathematical proof and logic systems
 - **[Cognitive Science Theories](@/glossary/cognitive-science-theories.md)** - Mind and brain theoretical models
@@ -416,8 +416,8 @@ Deep integration with **[601+ glossary terms](@/glossary/_index.md)** covering:
 
 ### Academy Module Integration
 
-Comprehensive learning paths through **[Prismatic Academy](@/academy/_index.md)**:
-- **[Formal Verification Fundamentals](@/academy/formal-verification-guide.md)** - 20-hour foundational course
+Comprehensive learning paths through **[Prismatic Academy](_index.md)**:
+- **[Formal Verification Fundamentals](../../../sites/promo/content/academy/formal-verification-guide.md)** - 20-hour foundational course
 - **[Experimental Philosophy Methods](@/academy/experimental-philosophy-methods.md)** - 16-hour methodology training
 - **[Cognitive Architecture Analysis](@/academy/cognitive-architecture-analysis.md)** - 18-hour comparative study
 - **[Research Ethics in AI](@/academy/research-ethics-ai.md)** - 12-hour ethics and integrity training

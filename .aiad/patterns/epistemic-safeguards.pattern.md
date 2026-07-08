@@ -320,7 +320,7 @@ plug EpistemicGuard, threshold: 0.70
 
 ## References
 
-- [HAWKEYE MVP Documentation](../apps/prismatic_visitor_intelligence/README.md)
+- [HAWKEYE MVP Documentation](../../README.md)
 - [GDPR Article 25 - Data Protection by Design](https://gdpr-info.eu/art-25-gdpr/)
 - [Epistemic Logic in Computer Science](https://plato.stanford.edu/entries/logic-epistemic/)
 - [Broadway Documentation](https://hexdocs.pm/broadway)

@@ -115,3 +115,24 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Flatzone.Bootstrap`
+- `Mix.Tasks.Flatzone.TestConnection`
+- `PrismaticFlatzone`
+- `PrismaticFlatzone.Application`
+- `PrismaticFlatzone.AuthManager`
+- `PrismaticFlatzone.Cache`
+- `PrismaticFlatzone.Client`
+- `PrismaticFlatzone.Client.HttpBehaviour`
+- `PrismaticFlatzone.Client.HttpDefault`
+- `PrismaticFlatzone.Client.HttpMock`
+- `PrismaticFlatzone.DDBridge`
+- `PrismaticFlatzone.DataUrlFetcher`
+- `PrismaticFlatzone.RefreshWorker`
+- `PrismaticFlatzone.Reports`
+- `PrismaticFlatzone.Telemetry`
+- `PrismaticFlatzone.Tool`
+- `State`
+<!-- /RDME:MODULE-INDEX -->

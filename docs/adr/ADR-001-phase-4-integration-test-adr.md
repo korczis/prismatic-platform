@@ -16,13 +16,13 @@
 
 - **📚 [Parent Directory](README.md)** - Return to templates index
 - **🏠 [Documentation Home](../../README.md)** - Main documentation index
-- **🏗️ [Architecture](../../architecture/README.md)** - View all ADRs
+- **🏗️ [Architecture](README.md)** - View all ADRs
 
 ### Related Documentation
 
-- [Architecture Decision Records](../../architecture/README.md) - All ADRs index
+- [Architecture Decision Records](README.md) - All ADRs index
 - [System Architecture](../../architecture/system-overview.md) - High-level system design
-- [Style Guide](../../guides/style-guide.md) - Documentation standards
+- [Style Guide](../guides/development/style-guide.md) - Documentation standards
 <!-- NAV_END -->
 
 ## Overview

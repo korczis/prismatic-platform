@@ -17,8 +17,6 @@ defmodule PrismaticMonteCarlo.MycelialPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "sporulate/2 satisfies properties" do
@@ -45,7 +43,7 @@ defmodule PrismaticMonteCarlo.MycelialPropertyTest do
   end
 
   @tag :property
-  property "germinate/2 satisfies properties" do
+  property "germinate/2 satisfies properties (#2)" do
     check all(
             spore <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -57,7 +55,7 @@ defmodule PrismaticMonteCarlo.MycelialPropertyTest do
   end
 
   @tag :property
-  property "germinate/2 satisfies properties" do
+  property "germinate/2 satisfies properties (#3)" do
     check all(
             spore <- StreamData.term(),
             _opts <- StreamData.keyword_of(StreamData.term())

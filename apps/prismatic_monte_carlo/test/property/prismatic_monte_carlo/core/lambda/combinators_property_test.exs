@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Core.Lambda.CombinatorsPropertyTest do
   alias PrismaticMonteCarlo.Core.Lambda.Combinators
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "constant/1 satisfies properties" do
@@ -81,7 +78,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.CombinatorsPropertyTest do
   end
 
   @tag :property
-  property "chain/1 satisfies properties" do
+  property "chain/1 satisfies properties (#2)" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Lambda.Combinators.chain(arg)
@@ -90,7 +87,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.CombinatorsPropertyTest do
   end
 
   @tag :property
-  property "chain/1 satisfies properties" do
+  property "chain/1 satisfies properties (#3)" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Lambda.Combinators.chain(arg)
@@ -108,7 +105,7 @@ defmodule PrismaticMonteCarlo.Core.Lambda.CombinatorsPropertyTest do
   end
 
   @tag :property
-  property "chain_reverse/1 satisfies properties" do
+  property "chain_reverse/1 satisfies properties (#2)" do
     check all(funs <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Lambda.Combinators.chain_reverse(funs)

@@ -118,7 +118,7 @@ if [[ -f "$GHL_SCRIPT" ]]; then
     cp "$GHL_SCRIPT" "$GHL_SCRIPT.backup-pre-absolute-url-fix"
 
     # Replace hardcoded absolute URL with configurable one
-    sed -i '' 's/https:\/\/prismatic-reality\.com\/glossary\/ghl\//https:\/\/${DOMAIN:-prismatic-reality.com}\/glossary\/ghl\//' "$GHL_SCRIPT"
+    sed -i '' 's/https:\/\/prismatic-reality\.com\/glossary\/ghl\//https:\/\/${DOMAIN:-prismatic-platform.com}\/glossary\/ghl\//' "$GHL_SCRIPT"
 
     echo -e "  ${GREEN}✅ FIXED: ghl-enforcement.sh (now uses \${DOMAIN} variable)${NC}"
     FIXED_FILES=$((FIXED_FILES + 1))

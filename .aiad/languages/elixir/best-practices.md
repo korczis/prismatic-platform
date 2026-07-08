@@ -114,7 +114,7 @@ See [antipatterns/](./antipatterns/) for detailed examples:
 - [Timing Violations](./antipatterns/timing.md)
 - [Guard Function Violations](./antipatterns/guards.md)
 - [Poor Error Handling](./antipatterns/errors.md)
-- [Inefficient Code](./antipatterns/performance.md)
+- [Inefficient Code](../../../sites/promo/content/glossary/performance.md)
 
 ---
 

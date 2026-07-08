@@ -70,7 +70,7 @@ deleting their information.
 
 - [ADR-0006](../adrs/adr-0006-account-deactivation.md) - Architectural decisions regarding account
   management policies
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for handling account deactivation
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for handling account deactivation
 
 ## Agent Impact
 

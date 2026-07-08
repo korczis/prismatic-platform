@@ -952,8 +952,8 @@ netstat -antp | grep 4000
 
 - [`SYSTEMD_SERVICE_CONFIGURATION_STRATEGY.json`](SYSTEMD_SERVICE_CONFIGURATION_STRATEGY.json) - Complete JSON reference
 - [`NATIVE_DATASTORE_STACK.md`](NATIVE_DATASTORE_STACK.md) - Operational runbook for current environment
-- [`SECURITY_HARDENING.md`](SECURITY_HARDENING.md) - Security audit and hardening guide
-- [`SYSTEMD_DEPLOYMENT.md`](SYSTEMD_DEPLOYMENT.md) - Step-by-step deployment guide
+- [`SECURITY_HARDENING.md`](../../rel/systemd/SECURITY_HARDENING.md) - Security audit and hardening guide
+- [`SYSTEMD_DEPLOYMENT.md`](../../rel/systemd/SYSTEMD_DEPLOYMENT.md) - Step-by-step deployment guide
 
 ---
 

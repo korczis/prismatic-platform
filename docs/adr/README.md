@@ -140,7 +140,7 @@
 - **[Innovation Brainstorm](../../.claude/brainstorming/2025-11-15-claude-code-v2-042-innovation-brainstorm.md)** - Revolutionary capabilities analysis
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development specification
 - **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - 192 agents catalog
-- **[Quality Gates](../../HYGIENE_IMPLEMENTATION_REPORT.md)** - Static analysis enforcement
+- **[Quality Gates](../implementation/HYGIENE_IMPLEMENTATION_REPORT.md)** - Static analysis enforcement
 
 ---
 

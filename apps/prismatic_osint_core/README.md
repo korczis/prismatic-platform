@@ -247,3 +247,77 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Consumer`
+- `Mix.Tasks.CircuitBreaker.Status`
+- `Mix.Tasks.Prismatic.Osint.Bootstrap`
+- `Mix.Tasks.Prismatic.Osint.Mvp`
+- `Mix.Tasks.Quality.Osint`
+- `Mix.Tasks.Quality.OsintGates`
+- `Mix.Tasks.Test.Osint`
+- `PrismaticOSINT`
+- `PrismaticOsintCore`
+- `PrismaticOsintCore.Application`
+- `PrismaticOsintCore.Behaviours.Provider`
+- `PrismaticOsintCore.Behaviours.Source`
+- `PrismaticOsintCore.Benchmark.Core`
+- `PrismaticOsintCore.Bootstrap.Catalog`
+- `PrismaticOsintCore.Bootstrap.Downloader`
+- `PrismaticOsintCore.Bootstrap.Engine`
+- `PrismaticOsintCore.Bootstrap.InstallerBehaviour`
+- `PrismaticOsintCore.Bootstrap.Installers.GithubRelease`
+- `PrismaticOsintCore.Bootstrap.Installers.Pip`
+- `PrismaticOsintCore.Bootstrap.Installers.System`
+- `PrismaticOsintCore.Bootstrap.Platform`
+- `PrismaticOsintCore.Bootstrap.Types`
+- `PrismaticOsintCore.CircuitBreakerSupervisor`
+- `PrismaticOsintCore.DistributedAgentCoordinator`
+- `PrismaticOsintCore.EntityExtractor`
+- `PrismaticOsintCore.Hypothesis`
+- `PrismaticOsintCore.Hypothesis.Conflict`
+- `PrismaticOsintCore.Hypothesis.DSL`
+- `PrismaticOsintCore.Hypothesis.Evidence`
+- `PrismaticOsintCore.Hypothesis.GateResult`
+- `PrismaticOsintCore.Hypothesis.Types`
+- `PrismaticOsintCore.Infrastructure.CircuitBreaker`
+- `PrismaticOsintCore.Infrastructure.CircuitBreakerMixin`
+- `PrismaticOsintCore.Infrastructure.ProductionReadiness`
+- `PrismaticOsintCore.Infrastructure.QuotaManager`
+- `PrismaticOsintCore.Infrastructure.RateLimiter`
+- `PrismaticOsintCore.Infrastructure.SecurityAudit`
+- `PrismaticOsintCore.Intelligence.AnalysisPatterns`
+- `PrismaticOsintCore.Intelligence.CorrelationEngine`
+- `PrismaticOsintCore.Investigation.Orchestrator`
+- `PrismaticOsintCore.Investigation.Supervisor`
+- `PrismaticOsintCore.InvestigationOrchestrator`
+- `PrismaticOsintCore.Lifecycle.Engine`
+- `PrismaticOsintCore.Mycelial.EvolutionEngine`
+- `PrismaticOsintCore.Mycelial.Hub`
+- `PrismaticOsintCore.Mycelial.NetworkCoordinator`
+- `PrismaticOsintCore.Mycelial.VisitorCoordinator`
+- `PrismaticOsintCore.RateLimiter`
+- `PrismaticOsintCore.RateLimiter.Broadway`
+- `PrismaticOsintCore.RateLimiter.CircuitBreaker`
+- `PrismaticOsintCore.RateLimiter.GenStageCoordinator`
+- `PrismaticOsintCore.RateLimiter.TestMode`
+- `PrismaticOsintCore.RealTimeExecutorIntegration`
+- `PrismaticOsintCore.RealTimeSync`
+- `PrismaticOsintCore.Runner`
+- `PrismaticOsintCore.Schemas.Finding`
+- `PrismaticOsintCore.Schemas.ToolRun`
+- `PrismaticOsintCore.Telemetry`
+- `PrismaticOsintCore.Tool`
+- `PrismaticOsintCore.ToolExecutor`
+- `PrismaticOsintCore.ToolRegistry`
+- `PrismaticOsintCore.ToolRunStore`
+- `PrismaticOsintCore.Tools.Resolver`
+- `PrismaticOsintCore.Trinity.Gate`
+- `PrismaticOsintCore.Trinity.LayerBehaviour`
+- `Producer`
+- `RateLimitStatus`
+- `RateLimitedProducer`
+- `State`
+- `TestProcessor`
+<!-- /RDME:MODULE-INDEX -->

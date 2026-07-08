@@ -419,7 +419,7 @@ curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf 
 
 - [Trinity Bridge Architecture](../../docs/architecture/trinity-bridge-architecture.md)
 - [AIAD Standard](./../README.md)
-- [Lean4 Integration](../../apps/prismatic_lean4/CLAUDE.md)
+- [Lean4 Integration](../../CLAUDE.md)
 - [Prolog Engine](../../apps/prismatic_logic_prolog/CLAUDE.md)
 - [KuzuDB Integration](../../apps/prismatic_storage_kuzudb/CLAUDE.md)
 

@@ -346,4 +346,4 @@ The system is now positioned for future growth with clear scaling strategies and
 **Next Review**: March 22, 2026
 **Emergency Contact**: platform-engineering@company.com
 
-**Related Systems**: [Meilisearch](https://www.meilisearch.com/) | [Phoenix LiveView](https://hexdocs.pm/phoenix_live_view/) | [Prismatic Platform](../../README.md)
+**Related Systems**: [Meilisearch](https://www.meilisearch.com/) | [Phoenix LiveView](https://hexdocs.pm/phoenix_live_view/) | [Prismatic Platform](README.md)

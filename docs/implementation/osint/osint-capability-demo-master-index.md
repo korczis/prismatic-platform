@@ -179,7 +179,7 @@ This is **NOT a typical background check**. This is:
 All documentation is available in `.claude/knowledge/06-osint/levels/`:
 
 #### Core Documentation
-1. **[README.md](./.claude/knowledge/06-osint/levels/README.md)** - Complete 12-level framework overview
+1. **[README.md](../../README.md)** - Complete 12-level framework overview
 2. **[Comparative Analysis](./.claude/knowledge/06-osint/levels/comparative-analysis.md)** - Level-by-level comparison and selection guide
 3. **[Use Case Matrix](./.claude/knowledge/06-osint/levels/use-case-matrix.md)** - 30+ scenarios mapped to appropriate levels
 4. **[Data Sources](./.claude/knowledge/06-osint/levels/data-sources.md)** - Complete catalog of 100+ data sources

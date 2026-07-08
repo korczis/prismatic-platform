@@ -15,7 +15,7 @@ Konfigurace přes `database_path`, `memory_limit` (default "4GB") a `threads` (d
 # PrismaticStorageDuckdb
 ## Abstract
 
-[PROMPT: Describe this application.]
+DuckDB storage backend integration for analytical queries, columnar storage, and in-process data warehousing.
 
 
 
@@ -240,3 +240,16 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Knowledge.Benchmark`
+- `Mix.Tasks.Knowledge.Export`
+- `Mix.Tasks.Knowledge.Import`
+- `Mix.Tasks.Knowledge.Validate`
+- `PrismaticStorage.DuckDB.Adapter`
+- `PrismaticStorage.DuckDB.Application`
+- `PrismaticStorage.DuckDB.ConnectionPool`
+- `PrismaticStorage.DuckDB.Telemetry`
+- `PrismaticStorageDuckdb`
+<!-- /RDME:MODULE-INDEX -->

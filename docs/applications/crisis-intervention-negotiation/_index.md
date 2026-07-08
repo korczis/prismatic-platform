@@ -33,7 +33,7 @@ live_labs = ["crisis-simulation-lab", "negotiation-training-lab", "emergency-res
 
 # Crisis Intervention & Negotiation
 
-Crisis intervention and negotiation represent one of the most challenging and consequential domains in artificial intelligence applications, where **split-second decisions can literally mean the difference between life and death**. This comprehensive domain encompasses **25 specialized applications** that leverage advanced [multi-agent systems](@/glossary/multi-agent-systems.md), [psychological profiling](@/glossary/psychological-profiling.md), and [real-time decision support](@/glossary/real-time-decision-support.md) to assist emergency responders, negotiators, and crisis intervention specialists in managing complex, high-stakes scenarios.
+Crisis intervention and negotiation represent one of the most challenging and consequential domains in artificial intelligence applications, where **split-second decisions can literally mean the difference between life and death**. This comprehensive domain encompasses **25 specialized applications** that leverage advanced [multi-agent systems](../../../sites/promo/content/glossary/multi-agent-systems.md), [psychological profiling](@/glossary/psychological-profiling.md), and [real-time decision support](@/glossary/real-time-decision-support.md) to assist emergency responders, negotiators, and crisis intervention specialists in managing complex, high-stakes scenarios.
 
 ## 🧠 Theoretical Foundation & Psychological Framework
 
@@ -55,7 +55,7 @@ The applications in this domain are grounded in established **[crisis interventi
 
 ### Multi-Agent Coordination Architecture
 
-Applications utilize sophisticated **[agent orchestration](@/academy/agent-orchestration.md)** with specialized roles:
+Applications utilize sophisticated **[agent orchestration](../../../sites/promo/content/academy/agent-orchestration.md)** with specialized roles:
 
 #### Primary Agent Categories
 - **[Crisis Assessment Agents](@/agents/crisis-assessment-specialist.md)** - Risk evaluation and threat analysis
@@ -79,7 +79,7 @@ Applications designed for scenarios where immediate intervention can prevent los
 **Purpose**: Real-time identification of suicidal intent through linguistic analysis, behavioral pattern recognition, and risk factor assessment.
 
 **Technical Approach**:
-- [Natural Language Processing](@/glossary/natural-language-processing.md) with suicide-specific lexical analysis
+- [Natural Language Processing](../../../sites/promo/content/glossary/natural-language-processing.md) with suicide-specific lexical analysis
 - [Behavioral Pattern Recognition](@/glossary/behavioral-pattern-recognition.md) using historical interaction data
 - [Risk Factor Aggregation](@/glossary/risk-factor-aggregation.md) from multiple data sources
 - Integration with [Crisis Hotline Systems](@/glossary/crisis-hotline-systems.md)
@@ -220,7 +220,7 @@ Applications seamlessly integrate with **[OSINT Toolbox](@/osint/toolbox.md)** c
 - **Network Analysis**: Social connection mapping for comprehensive intervention
 
 #### Agent Coordination
-Crisis intervention leverages **[1,090+ specialized agents](@/agents/_index.md)**:
+Crisis intervention leverages **[1,090+ specialized agents](_index.md)**:
 - **[Crisis Assessment Specialists](@/agents/crisis-assessment-specialist.md)** - Primary risk evaluation
 - **[Psychological Profilers](@/agents/psychological-profiler.md)** - Behavioral analysis and prediction
 - **[Communication Specialists](@/agents/communication-specialist.md)** - Language and cultural adaptation
@@ -307,14 +307,14 @@ Crisis intervention leverages **[1,090+ specialized agents](@/agents/_index.md)*
 ## 🔗 Cross-Platform Integration
 
 ### Knowledge Graph Connections
-Deep integration with **[601+ glossary terms](@/glossary/_index.md)** covering:
+Deep integration with **[601+ glossary terms](_index.md)** covering:
 - **[Crisis Theory](@/glossary/crisis-theory.md)** - Foundational psychological frameworks
 - **[Emergency Response](@/glossary/emergency-response.md)** - Systematic response protocols
 - **[Psychological Assessment](@/glossary/psychological-assessment.md)** - Standardized evaluation methods
-- **[Risk Management](@/glossary/risk-management.md)** - Systematic risk evaluation and mitigation
+- **[Risk Management](../../../sites/promo/content/glossary/risk-management.md)** - Systematic risk evaluation and mitigation
 
 ### Academy Module Integration
-Comprehensive learning paths through **[Prismatic Academy](@/academy/_index.md)**:
+Comprehensive learning paths through **[Prismatic Academy](_index.md)**:
 - **[Crisis Intervention Fundamentals](@/academy/crisis-intervention-fundamentals.md)** - 8-hour foundational course
 - **[Advanced Negotiation Techniques](@/academy/advanced-negotiation-techniques.md)** - 16-hour specialist training
 - **[Multi-Agency Coordination](@/academy/multi-agency-coordination.md)** - 12-hour leadership course

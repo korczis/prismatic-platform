@@ -15,7 +15,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
     priority: 1,
     max_attempts: 3,
     tags: ["risk", "assessment"],
-    unique: [period: 60, states: [:available, :scheduled, :executing]]
+    unique: [period: 60, states: [:available, :scheduled, :executing, :retryable, :suspended]]
 
   require Logger
   import Ecto.Query

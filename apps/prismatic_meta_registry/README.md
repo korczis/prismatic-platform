@@ -169,3 +169,15 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticMetaRegistry`
+- `PrismaticMetaRegistry.Application`
+- `PrismaticMetaRegistry.Bridges.AcademyBridge`
+- `PrismaticMetaRegistry.Bridges.DdBridge`
+- `PrismaticMetaRegistry.Bridges.OsintBridge`
+- `PrismaticMetaRegistry.Entity`
+- `PrismaticMetaRegistry.MetaPattern`
+- `PrismaticMetaRegistry.MetaRegistry`
+<!-- /RDME:MODULE-INDEX -->

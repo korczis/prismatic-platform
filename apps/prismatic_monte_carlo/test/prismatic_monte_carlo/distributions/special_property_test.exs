@@ -167,7 +167,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#2)" do
       check all(
               shape <- float(min: 0.5, max: 5.0),
               scale <- float(min: 0.5, max: 5.0),
@@ -179,7 +179,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#2)" do
       check all(
               shape <- float(min: 0.5, max: 5.0),
               scale <- float(min: 0.5, max: 5.0),
@@ -202,7 +202,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "sample mean approximates theoretical mean" do
+    property "sample mean approximates theoretical mean (#2)" do
       check all(
               shape <- float(min: 1.0, max: 3.0),
               scale <- float(min: 0.5, max: 3.0)
@@ -220,7 +220,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#2)" do
       check all(
               shape <- float(min: 0.5, max: 3.0),
               scale <- float(min: 0.5, max: 3.0),
@@ -266,7 +266,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#3)" do
       check all(
               location <- float(min: -5.0, max: 5.0),
               scale <- float(min: 0.1, max: 3.0),
@@ -288,7 +288,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#3)" do
       check all(
               location <- float(min: -5.0, max: 5.0),
               scale <- float(min: 0.1, max: 3.0),
@@ -313,7 +313,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#3)" do
       check all(
               location <- float(min: -5.0, max: 5.0),
               scale <- float(min: 0.5, max: 3.0),
@@ -367,7 +367,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#4)" do
       check all(
               scale <- float(min: 0.5, max: 5.0),
               shape <- float(min: 0.5, max: 5.0),
@@ -390,7 +390,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#4)" do
       check all(
               scale <- float(min: 0.5, max: 5.0),
               shape <- float(min: 0.5, max: 5.0),
@@ -427,7 +427,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#4)" do
       check all(
               scale <- float(min: 0.5, max: 3.0),
               shape <- float(min: 0.5, max: 3.0),
@@ -445,7 +445,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "survival + CDF = 1" do
+    property "survival + CDF = 1 (#2)" do
       check all(
               scale <- float(min: 0.5, max: 3.0),
               shape <- float(min: 0.5, max: 3.0),
@@ -465,7 +465,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   # =============================================================================
 
   describe "ChiSquared distribution properties" do
-    property "samples are non-negative" do
+    property "samples are non-negative (#2)" do
       check all(df <- float(min: 1.0, max: 30.0)) do
         dist = ChiSquared.new(df: df)
         samples = ChiSquared.sample_n(dist, 100)
@@ -473,7 +473,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#5)" do
       check all(
               df <- float(min: 1.0, max: 20.0),
               x <- float(min: 0.0, max: 50.0)
@@ -484,7 +484,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#5)" do
       check all(
               df <- float(min: 1.0, max: 20.0),
               x <- float(min: 0.01, max: 30.0)
@@ -509,7 +509,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "sample mean approximates theoretical mean" do
+    property "sample mean approximates theoretical mean (#3)" do
       check all(df <- float(min: 2.0, max: 15.0)) do
         dist = ChiSquared.new(df: df)
         samples = ChiSquared.sample_n(dist, @large_sample_size)
@@ -524,7 +524,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "survival + CDF = 1" do
+    property "survival + CDF = 1 (#3)" do
       check all(
               df <- float(min: 1.0, max: 20.0),
               x <- float(min: 0.1, max: 30.0)
@@ -551,7 +551,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   # =============================================================================
 
   describe "StudentT distribution properties" do
-    property "samples are finite numbers" do
+    property "samples are finite numbers (#2)" do
       check all(nu <- float(min: 1.0, max: 30.0)) do
         dist = StudentT.new(nu: nu)
         samples = StudentT.sample_n(dist, 100)
@@ -559,7 +559,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#6)" do
       check all(
               nu <- float(min: 1.0, max: 30.0),
               x <- float(min: -10.0, max: 10.0)
@@ -577,7 +577,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#6)" do
       check all(
               nu <- float(min: 1.0, max: 30.0),
               x <- float(min: -10.0, max: 10.0)
@@ -637,7 +637,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   # =============================================================================
 
   describe "FDistribution properties" do
-    property "samples are non-negative" do
+    property "samples are non-negative (#3)" do
       check all(
               d1 <- float(min: 1.0, max: 20.0),
               d2 <- float(min: 1.0, max: 20.0)
@@ -648,7 +648,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#7)" do
       check all(
               d1 <- float(min: 1.0, max: 20.0),
               d2 <- float(min: 1.0, max: 20.0),
@@ -660,7 +660,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#7)" do
       check all(
               d1 <- float(min: 1.0, max: 20.0),
               d2 <- float(min: 1.0, max: 20.0),
@@ -672,7 +672,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF is zero for non-positive x" do
+    property "PDF is zero for non-positive x (#2)" do
       check all(
               d1 <- float(min: 1.0, max: 10.0),
               d2 <- float(min: 1.0, max: 10.0),
@@ -728,7 +728,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   # =============================================================================
 
   describe "Gumbel distribution properties" do
-    property "samples are finite numbers" do
+    property "samples are finite numbers (#3)" do
       check all(
               mu <- float(min: -10.0, max: 10.0),
               beta <- float(min: 0.1, max: 5.0)
@@ -739,7 +739,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#8)" do
       check all(
               mu <- float(min: -5.0, max: 5.0),
               beta <- float(min: 0.1, max: 3.0),
@@ -751,7 +751,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#8)" do
       check all(
               mu <- float(min: -5.0, max: 5.0),
               beta <- float(min: 0.1, max: 3.0),
@@ -786,7 +786,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "sample mean approximates theoretical mean" do
+    property "sample mean approximates theoretical mean (#4)" do
       check all(
               mu <- float(min: -3.0, max: 3.0),
               beta <- float(min: 0.5, max: 2.0)
@@ -804,7 +804,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#5)" do
       check all(
               mu <- float(min: -3.0, max: 3.0),
               beta <- float(min: 0.5, max: 2.0),
@@ -861,7 +861,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#9)" do
       check all(
               a <- float(min: -5.0, max: 0.0),
               b_offset <- float(min: 1.0, max: 10.0),
@@ -892,7 +892,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#9)" do
       check all(
               a <- float(min: -5.0, max: 0.0),
               b_offset <- float(min: 1.0, max: 10.0),
@@ -948,7 +948,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "sample mean approximates theoretical mean" do
+    property "sample mean approximates theoretical mean (#5)" do
       check all(
               a <- float(min: -3.0, max: 0.0),
               b_offset <- float(min: 2.0, max: 8.0),
@@ -969,7 +969,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#6)" do
       check all(
               a <- float(min: -3.0, max: 0.0),
               b_offset <- float(min: 2.0, max: 8.0),
@@ -1005,7 +1005,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   # =============================================================================
 
   describe "Laplace distribution properties" do
-    property "samples are finite numbers" do
+    property "samples are finite numbers (#4)" do
       check all(
               mu <- float(min: -10.0, max: 10.0),
               b <- float(min: 0.1, max: 5.0)
@@ -1016,7 +1016,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "CDF values are in [0, 1]" do
+    property "CDF values are in [0, 1] (#10)" do
       check all(
               mu <- float(min: -5.0, max: 5.0),
               b <- float(min: 0.1, max: 3.0),
@@ -1038,7 +1038,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "PDF values are non-negative" do
+    property "PDF values are non-negative (#10)" do
       check all(
               mu <- float(min: -5.0, max: 5.0),
               b <- float(min: 0.1, max: 3.0),
@@ -1084,7 +1084,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "sample mean approximates theoretical mean" do
+    property "sample mean approximates theoretical mean (#6)" do
       check all(
               mu <- float(min: -3.0, max: 3.0),
               b <- float(min: 0.5, max: 2.0)
@@ -1102,7 +1102,7 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
       end
     end
 
-    property "quantile(cdf(x)) approximately equals x" do
+    property "quantile(cdf(x)) approximately equals x (#7)" do
       check all(
               mu <- float(min: -3.0, max: 3.0),
               b <- float(min: 0.5, max: 2.0),

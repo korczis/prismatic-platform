@@ -62,7 +62,7 @@ docs/
 
 #### 1. Feature Documentation Workflow Enhancement
 
-Extend the existing [`docs/_meta/feature-documentation-workflow.md`](../docs/_meta/feature-documentation-workflow.md) to include branch workflow requirements:
+Extend the existing [`docs/_meta/feature-documentation-workflow.md`](../../_meta/feature-documentation-workflow.md) to include branch workflow requirements:
 
 **Enhanced Feature Request Documentation Requirements:**
 
@@ -589,7 +589,7 @@ class BranchAwareGlossaryManager:
                     missing_refs.append({
                         'file': str(doc_file),
                         'term': term,
-                        'suggested_link': f"[{term}](../reference/glossary.md#{term.lower().replace(' ', '-')})"
+                        'suggested_link': f"[{term}](../../glossary.md#{term.lower().replace(' ', '-')})"
                     })
                     
         return missing_refs[:10]  # Limit suggestions

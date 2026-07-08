@@ -3,7 +3,7 @@ Allow: /
 
 # Sitemap & Feeds
 # Points at the github.io subpath deploy where the site is actually
-# served — the canonical prismatic-reality.com cert is broken so any
+# served — the canonical prismatic-platform.com cert is broken so any
 # crawler following that URL will fail. Keep in sync with config.toml
 # base_url. Override at deploy time via target-specific build script.
 Sitemap: https://prismatic-reality-com.github.io/prismatic-promo/sitemap.xml

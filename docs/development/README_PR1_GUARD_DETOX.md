@@ -13,7 +13,7 @@ New to this PR? Start here:
 
 1. **Read**: [PR_TITLE.md](PR_TITLE.md) - What is this PR?
 2. **Review**: [PATCH_DIFF.txt](PATCH_DIFF.txt) - What changed?
-3. **Understand**: [PR1_GUARD_DETOX_SUMMARY.md](PR1_GUARD_DETOX_SUMMARY.md) - Why is it safe?
+3. **Understand**: [PR1_GUARD_DETOX_SUMMARY.md](../reports/PR1_GUARD_DETOX_SUMMARY.md) - Why is it safe?
 
 **TL;DR**: Fixed 4 Decimal guard violations with zero runtime impact. Quality gate: FAILING → PASSING.
 

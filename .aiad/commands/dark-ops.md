@@ -395,9 +395,9 @@ GATE 4: DOCUMENTATION
 
 ## Related Documentation
 
-- **[Prismatic Dark Ops Specification](../docs/architecture/prismatic-dark-ops-specification.md)** -
+- **[Prismatic Dark Ops Specification](../../docs/architecture/prismatic-dark-ops-specification.md)** -
 Complete technical specification - **[NABLA-Infinity
-Engine](../docs/architecture/nabla-infinity-epistemic-engine-specification.md)** - Epistemic
+Engine](../../docs/architecture/nabla-infinity-epistemic-engine-specification.md)** - Epistemic
 processing pipeline - **[NO MERCY, NO DOUBTS
 Doctrine](../.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Execution principles
 

@@ -346,7 +346,7 @@ end
 ## Development Standards
 
 **ABSOLUTE COMPLIANCE REQUIRED**: All development MUST follow:
-- 📋 [Ultimate Best Practices Guide](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
+- 📋 [Ultimate Best Practices Guide](../../docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)
 - ⚖️ [Enforcement Policy](.aiad/policies/ultimate-best-practices-enforcement.policy.md)
 - 🔧 Doctrine: 3NL+NMND+NWB+FLLM+M5M
 

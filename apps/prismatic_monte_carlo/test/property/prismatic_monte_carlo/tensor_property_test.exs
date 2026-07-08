@@ -17,8 +17,6 @@ defmodule PrismaticMonteCarlo.TensorPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "sample_tensor/3 satisfies properties" do
@@ -34,7 +32,7 @@ defmodule PrismaticMonteCarlo.TensorPropertyTest do
   end
 
   @tag :property
-  property "sample_tensor/3 satisfies properties" do
+  property "sample_tensor/3 satisfies properties (#2)" do
     check all(
             distribution <- StreamData.term(),
             shape <- StreamData.term(),

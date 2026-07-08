@@ -26,8 +26,8 @@ Documentation system metadata, maintenance procedures, and standards for the Pri
 
 - [Cross-Reference Guide](cross-reference-guide.md) - Documentation linking standards
 - [Maintenance Process](maintenance-process.md) - How to update documentation
-- [Documentation Navigation Standards](../guides/documentation-navigation-standards.md) - Navigation system standards
-- [Navigation Templates](../guides/documentation-navigation-templates.md) - Template formats and positioning
+- [Documentation Navigation Standards](../guides/documentation/documentation-navigation-standards.md) - Navigation system standards
+- [Navigation Templates](../guides/documentation/documentation-navigation-templates.md) - Template formats and positioning
 <!-- NAV_END -->
 
 ## Overview
@@ -81,7 +81,7 @@ This section contains metadata about the documentation system itself - the stand
 - **Quality Assurance** - Review and validation procedures
 
 ### Technical Standards
-- **[Navigation System](../guides/documentation-navigation-standards.md)** - Standardized navigation implementation
+- **[Navigation System](../guides/documentation/documentation-navigation-standards.md)** - Standardized navigation implementation
 - **Automation Tools** - Mix tasks and CI/CD integration for maintenance
 - **Version Control** - Documentation versioning and change management
 
@@ -121,7 +121,7 @@ This section contains metadata about the documentation system itself - the stand
 
 ## Related Documentation
 
-- [Navigation System Implementation](../guides/documentation-navigation-standards.md) - Complete navigation system
+- [Navigation System Implementation](../guides/documentation/documentation-navigation-standards.md) - Complete navigation system
 - [Implementation Guides](../guides/README.md) - Step-by-step procedures
 - [Core Architecture](../core/README.md) - System design context
 - [Operations Procedures](../operations/README.md) - Maintenance and deployment

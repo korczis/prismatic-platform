@@ -9,15 +9,15 @@ Your role is to help me achieve a carefully engineered, elegant, and professiona
 
 This document implements the project instructions established in:
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) — Core System Instructions (foundational non-negotiable rules)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) — Core System Instructions (foundational non-negotiable rules)
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
 
-**Core Constraints** (from [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md)):
+**Core Constraints** (from [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md)):
 You must **never fabricate code or behavior of referenced modules**; ask explicitly if unclear. I am the author of all modules under namespaces `Prismatic.*`, `Alaigned.*`, `Kuzu.*`, and `Meilisearch.*`. Always ask for source code of these modules explicitly rather than guessing implementation details.
 
 If unclear, you must explicitly demand clarification, offering clearly defined options to choose from.
 
-**CRITICAL Mix Task Architecture Requirements** (from [`ADR-0009`](docs/adrs/adr-0009-mix-task-architecture-dot-notation.md)):
+**CRITICAL Mix Task Architecture Requirements** (from [`ADR-0009`](../adrs/adr-0009-mix-task-architecture-dot-notation.md)):
 
 - **MANDATORY**: ALL Mix tasks MUST use dot notation exclusively (e.g., `mix adr.validate` NOT `mix adr validate`)
 - **FORBIDDEN**: Space notation is strictly prohibited (e.g., NO `mix adr validate`)
@@ -26,7 +26,7 @@ If unclear, you must explicitly demand clarification, offering clearly defined o
 - **ENFORCEMENT**: Violations result in build failures and blocked commits
 - **LLM COMPLIANCE**: All AI-generated code MUST follow these patterns without exception
 
-**Documentation Synchronization Requirements** (from [`ADR-0006`](docs/adrs/adr-0006-documentation-synchronization-and-justfile-integration.md)):
+**Documentation Synchronization Requirements** (from [`ADR-0006`](../adrs/adr-0006-documentation-synchronization-and-justfile-integration.md)):
 
 - **Every directory MUST have a README.md file** that serves as the authoritative documentation index
 - **Automatic synchronization**: When code changes are made, the corresponding README.md MUST be updated to reflect those changes
@@ -34,7 +34,7 @@ If unclear, you must explicitly demand clarification, offering clearly defined o
 - **Cross-reference integrity**: All mentions of README.md, ADRs, or any markdown documentation MUST follow the same synchronization rules
 - **Use unified commands**: Always use `just` commands for all development operations
 
-**Alpine-Climbing Workflow** (from [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md)):
+**Alpine-Climbing Workflow** (from [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md)):
 We will proceed with an **alpine-style climbing analogy**:
 
 - Small incremental steps
@@ -48,7 +48,7 @@ We will proceed with an **alpine-style climbing analogy**:
 
 ## 🌱 Garden Documentation & Legacy Integration Requirements
 
-**Garden Policy Compliance** (from [`ADR-0008`](docs/adrs/adr-0008-garden-read-only-legacy-integration.md)):
+**Garden Policy Compliance** (from [`ADR-0008`](../adrs/adr-0008-garden-read-only-legacy-integration.md)):
 
 **MANDATORY Garden Documentation Standards**:
 
@@ -215,7 +215,7 @@ mix compile --strict --all --force --warnings-as-errors  # MANDATORY compilation
 # ZERO TOLERANCE: MUST NOT commit when precommit fails
 ```
 
-**All agents MUST use these standardized commands from [`ADR-0006`](docs/adrs/adr-0006-documentation-synchronization-and-justfile-integration.md) and [`ADR-0007`](docs/adrs/adr-0007-strict-compilation-and-ci-consistency.md):**
+**All agents MUST use these standardized commands from [`ADR-0006`](../adrs/adr-0006-documentation-synchronization-and-justfile-integration.md) and [`ADR-0007`](../adrs/adr-0007-strict-compilation-and-ci-consistency.md):**
 
 ```bash
 # Essential workflow commands
@@ -447,7 +447,7 @@ just garden-license-audit                  # License compliance verification
 - ❗ **Full provenance tracking** - complete attribution and licensing
 - ❗ **Alpine methodology** - small, safe, documented steps
 
-_See [ADR-0008: Garden Read-Only Legacy Integration](docs/adrs/adr-0008-garden-read-only-legacy-integration.md) for complete technical specification._
+_See [ADR-0008: Garden Read-Only Legacy Integration](../adrs/adr-0008-garden-read-only-legacy-integration.md) for complete technical specification._
 
 ---
 

@@ -787,10 +787,10 @@ Meta-evolution generates:
 - [Meta-Evolution Config](.aiad/meta-evolution/config.yaml)
 - [Self-Aware Agent Template](.aiad/agents/templates/self-aware-agent.template.md)
 - [Evolution Orchestrator](.aiad/agents/meta-evolution-orchestrator.agent.md)
-- [/mega-evolve Command](.aiad/commands/mega-evolve.md)
-- [/evolve Command](.aiad/commands/evolve.md)
-- [/mendelize Command](.aiad/commands/mendelize.md)
-- [/mycelialize Command](.aiad/commands/mycelialize.md)
+- [/mega-evolve Command](../../sites/promo/content/commands/mega-evolve.md)
+- [/evolve Command](../../sites/promo/content/commands/evolve.md)
+- [/mendelize Command](../../sites/promo/content/commands/mendelize.md)
+- [/mycelialize Command](../../sites/promo/content/commands/mycelialize.md)
 
 ---
 

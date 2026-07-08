@@ -24,9 +24,9 @@
 
 - [ADR-0001: Core System Instructions](./adr-0001-core-system-instructions.md) - Foundational development principles
 - [ADR-0002: Project Instructions & Workflow](./adr-0002-project-instructions-and-workflow.md) - Alpine-climbing methodology
-- [Project Instructions](../../PROJECT_INSTRUCTIONS.md) - Development workflow guidelines
-- [System Instructions](../../SYSTEM_INSTRUCTIONS.md) - Core development constraints
-- [Documentation Standards](../../DOCUMENTATION_STANDARDS.md) - Formatting requirements
+- [Project Instructions](../PROJECT_INSTRUCTIONS.md) - Development workflow guidelines
+- [System Instructions](../root/SYSTEM_INSTRUCTIONS.md) - Core development constraints
+- [Documentation Standards](../DOCUMENTATION_STANDARDS.md) - Formatting requirements
 <!-- NAV_END -->
 
 ## Overview
@@ -514,9 +514,9 @@ If fundamental issues arise:
 - [ADR-0002: Project Instructions & Workflow](./adr-0002-project-instructions-and-workflow.md) - Alpine-climbing methodology requirements
 - [ADR-0006: Documentation Synchronization and Justfile Integration](./adr-0006-documentation-synchronization-and-justfile-integration.md) - Documentation standards
 - [ADR-0007: Strict Compilation and CI Consistency](./adr-0007-strict-compilation-and-ci-consistency.md) - Quality gate requirements
-- [Project Instructions](../../PROJECT_INSTRUCTIONS.md) - Development workflow guidelines
-- [System Instructions](../../SYSTEM_INSTRUCTIONS.md) - Core development constraints
-- [Documentation Standards](../../DOCUMENTATION_STANDARDS.md) - Formatting and validation requirements
+- [Project Instructions](../PROJECT_INSTRUCTIONS.md) - Development workflow guidelines
+- [System Instructions](../root/SYSTEM_INSTRUCTIONS.md) - Core development constraints
+- [Documentation Standards](../DOCUMENTATION_STANDARDS.md) - Formatting and validation requirements
 - [Agents Guidelines](../../AGENTS.md) - Agent development standards and tool usage
 
 ### External Resources

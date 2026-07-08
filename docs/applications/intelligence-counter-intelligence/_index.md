@@ -108,7 +108,7 @@ Our methodology integrates established intelligence studies approaches with adva
 
 ### Cyber Intelligence Research Tools
 
-**[Cyber Threat Intelligence Research Platform](cyber-threat-intelligence.md)** - Academic framework for studying cyber threat analysis methodologies, malware attribution research, and digital forensics approaches through controlled research environments designed for academic investigation.
+**[Cyber Threat Intelligence Research Platform](../../../sites/promo/content/glossary/cyber-threat-intelligence.md)** - Academic framework for studying cyber threat analysis methodologies, malware attribution research, and digital forensics approaches through controlled research environments designed for academic investigation.
 
 **[Attribution Analysis Laboratory](attribution-analysis-lab.md)** - Research environment focused on studying cyber attribution methodologies, evidence correlation techniques, and confidence assessment approaches through academic frameworks and simulation-based studies.
 
@@ -140,7 +140,7 @@ Our methodology integrates established intelligence studies approaches with adva
 
 ### NABLA Infinity Integration
 
-The intelligence research framework leverages [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic principles to ensure rigorous academic standards in intelligence studies research:
+The intelligence research framework leverages [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic principles to ensure rigorous academic standards in intelligence studies research:
 
 **Signal Plurality Enforcement**: All intelligence research applications maintain multiple analytical perspectives, preserving contradictory evidence and alternative hypotheses to prevent analytical tunnel vision and confirmation bias in academic studies.
 
@@ -152,7 +152,7 @@ The intelligence research framework leverages [NABLA Infinity](@/glossary/nabla-
 
 ### Trinity Gate Compliance
 
-Intelligence research applications undergo rigorous validation through the [Trinity Gate](@/glossary/trinity-gate.md) framework:
+Intelligence research applications undergo rigorous validation through the [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) framework:
 
 **Structural Consistency**: Research methodologies form coherent analytical frameworks with clear logical relationships between evidence, analysis, and conclusions, supporting academic rigor in intelligence studies research.
 
@@ -172,7 +172,7 @@ The [3NL (Three-Layer Neural-Linguistic)](@/glossary/3nl-framework.md) architect
 
 ### AIAD Ecosystem Support
 
-Intelligence research applications integrate with the [AIAD (AI-Assisted Development)](@/glossary/aiad.md) ecosystem for enhanced research capabilities:
+Intelligence research applications integrate with the [AIAD (AI-Assisted Development)](../../../sites/promo/content/glossary/aiad.md) ecosystem for enhanced research capabilities:
 
 **Agent-Based Research**: Specialized [intelligence analysis agents](@/agents/intelligence-analysis-agent.md) support academic research through automated data collection, pattern recognition, and analytical workflow assistance designed for research purposes.
 
@@ -330,7 +330,7 @@ This comprehensive directory contains 25 specialized research applications organ
 
 ### Cyber Intelligence Research
 
-- [Cyber Threat Intelligence Platform](cyber-threat-intelligence.md) - Cyber threat analysis methodology research
+- [Cyber Threat Intelligence Platform](../../../sites/promo/content/glossary/cyber-threat-intelligence.md) - Cyber threat analysis methodology research
 - [Attribution Analysis Laboratory](attribution-analysis-lab.md) - Cyber attribution methodology study
 - [Threat Hunting Research Framework](threat-hunting-framework.md) - Proactive threat detection research
 - [Digital Forensics Research Environment](digital-forensics-research.md) - Digital evidence analysis methodology study

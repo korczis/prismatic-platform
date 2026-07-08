@@ -5,7 +5,7 @@ This directory contains automatically generated documentation for the Prismatic 
 ## Quick Start
 
 1. **[Start here](INDEX.md)** - Complete documentation index
-2. **[API Docs](api/README.md)** - API reference and examples
+2. **[API Docs](README.md)** - API reference and examples
 3. **[User Guides](guides/user/)** - Feature documentation
 4. **[Troubleshooting](troubleshooting/)** - Problem solving guides
 

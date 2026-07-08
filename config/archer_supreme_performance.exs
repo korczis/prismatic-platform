@@ -5,10 +5,12 @@ import Config
 
 # System introspection for optimal configuration
 system_cores = System.schedulers_online()
+
 system_memory_mb =
   case :erlang.memory(:total) do
     total when is_integer(total) -> div(total, 1024 * 1024)
-    _ -> 2048  # Default 2GB assumption
+    # Default 2GB assumption
+    _ -> 2048
   end
 
 # Calculate optimal pool sizes based on system resources
@@ -18,25 +20,6 @@ optimal_max_pool = system_cores * 8
 # ============================================================================
 # ULTRA-HIGH PERFORMANCE RESOURCE POOLS
 # ============================================================================
-
-config :prismatic, Prismatic.Performance.ArcherSupremePool,
-  # Dynamic pool sizing based on CPU cores and load
-  base_pool_size: optimal_base_pool,
-  max_pool_size: optimal_max_pool,
-
-  # Zero-latency pool configuration
-  queue_target: 5,           # 5ms max queue time (vs 25ms default)
-  queue_interval: 100,       # Check every 100ms (vs 250ms default)
-
-  # Pre-warmed connections for instant availability
-  pre_warm_connections: true,
-  warmup_connection_count: system_cores,
-
-  # Performance monitoring and auto-tuning
-  performance_tracking: true,
-  latency_threshold_ms: 10,
-  auto_scale_enabled: true,
-  scale_check_interval: 5_000
 
 # Agent pool with dedicated workers per domain
 config :prismatic, Prismatic.Performance.AgentPoolSupervisor,
@@ -52,10 +35,6 @@ config :prismatic, Prismatic.Performance.AgentPoolSupervisor,
     # Evolution and mycelial operations
     evolution_pool: [size: 8, max_overflow: 4]
   ]
-
-# ============================================================================
-# ZERO-LATENCY COMMUNICATION SYSTEM
-# ============================================================================
 
 config :prismatic, Prismatic.Performance.ArcherSupremeMessaging,
   # Message channel configuration
@@ -77,75 +56,60 @@ config :prismatic, Prismatic.Performance.ArcherSupremeMessaging,
     # REMOVED :compressed for maximum read performance
   ],
 
+  # ============================================================================
+
   # Message delivery optimization
   batch_size: 100,
   delivery_timeout: 1_000,
   retry_attempts: 3
 
-# ============================================================================
-# OPTIMIZED DATABASE PERFORMANCE
-# ============================================================================
+config :prismatic, Prismatic.Performance.ArcherSupremePool,
+  # Dynamic pool sizing based on CPU cores and load
+  base_pool_size: optimal_base_pool,
+  max_pool_size: optimal_max_pool,
 
-config :prismatic, Prismatic.Repo,
-  # Ultra-high performance pool configuration
-  pool_size: optimal_base_pool,
+  # Zero-latency pool configuration
+  # 5ms max queue time (vs 25ms default)
+  queue_target: 5,
+  # Check every 100ms (vs 250ms default)
+  queue_interval: 100,
 
-  # Aggressive queue settings for sub-25ms response
-  queue_target: 5,           # 5ms queue target (vs 25ms)
-  queue_interval: 100,       # Check every 100ms (vs 250ms)
+  # Pre-warmed connections for instant availability
+  pre_warm_connections: true,
+  warmup_connection_count: system_cores,
 
-  # Fast timeouts for rapid feedback
-  timeout: 15_000,           # 15s total timeout
-  ownership_timeout: 20_000, # 20s ownership timeout
-  pool_timeout: 1_000,       # 1s pool timeout (vs 2s)
+  # Performance monitoring and auto-tuning
+  performance_tracking: true,
+  latency_threshold_ms: 10,
+  auto_scale_enabled: true,
+  scale_check_interval: 5_000
 
-  # Maximum prepared statement optimization
-  prepare: :named,
+config :prismatic, Prismatic.Performance.MemoryOptimizer,
+  # ETS optimization
+  ets_compressed_tables: [
+    # Only compress tables that are read infrequently
+    :archived_metrics,
+    :historical_data,
+    :backup_data
+  ],
 
-  # Performance-optimized settings
-  stacktrace: false,
-  log: false,
+  # ============================================================================
 
-  # Ultra-optimized PostgreSQL connection parameters
-  parameters: [
-    application_name: "archer_supreme_performance",
+  # Garbage collection optimization
+  # OPTIMIZED DATABASE PERFORMANCE
+  # ============================================================================
 
-    # Aggressive TCP keepalives
-    tcp_keepalives_idle: "30",      # 30s (vs 60s)
-    tcp_keepalives_interval: "5",   # 5s (vs 10s)
-    tcp_keepalives_count: "3",
+  gc_optimization: true,
+  # 10% of system memory
+  gc_target_heap_size: div(system_memory_mb * 1024 * 1024, 10),
+  # 5 minutes
+  force_gc_interval: 300_000,
 
-    # Query optimization
-    statement_timeout: "10s",       # 10s (vs 8s)
-    lock_timeout: "3s",             # 3s (vs 5s)
-    idle_session_timeout: "5min",   # 5min (vs 10min)
-
-    # Memory optimizations for performance
-    work_mem: "32MB",               # 32MB (vs 16MB)
-    maintenance_work_mem: "128MB",  # 128MB (vs 64MB)
-
-    # Parallel query optimizations
-    max_parallel_workers_per_gather: "8",  # 8 (vs 4)
-    parallel_tuple_cost: "0.005",          # Optimized for fast CPUs
-    parallel_setup_cost: "50",             # Lower setup cost
-
-    # SSD optimization
-    random_page_cost: "1.0",    # SSD optimized
-    seq_page_cost: "1.0",
-    cpu_tuple_cost: "0.005",    # Fast CPU optimization
-    cpu_index_tuple_cost: "0.0025",
-    cpu_operator_cost: "0.00125",
-
-    # Performance monitoring
-    shared_preload_libraries: "pg_stat_statements",
-    track_io_timing: "on",
-    track_functions: "pl",
-    track_activity_query_size: "2048"
-  ]
-
-# ============================================================================
-# PARALLEL EXECUTION ENGINE
-# ============================================================================
+  # Process optimization
+  # 50MB per process
+  max_heap_size: 50 * 1024 * 1024,
+  message_queue_size_limit: 1000,
+  binary_optimization: true
 
 config :prismatic, Prismatic.Performance.ParallelExecutionEngine,
   # Optimal concurrency calculation
@@ -166,14 +130,12 @@ config :prismatic, Prismatic.Performance.ParallelExecutionEngine,
   execution_tracking: true,
   bottleneck_detection: true
 
-# ============================================================================
-# PREDICTIVE AUTO-OPTIMIZATION
-# ============================================================================
-
 config :prismatic, Prismatic.Performance.PredictiveOptimizer,
   # Optimization intervals
-  optimization_interval: 60_000,     # 1 minute
-  metrics_collection_interval: 5_000, # 5 seconds
+  # 1 minute
+  optimization_interval: 60_000,
+  # 5 seconds
+  metrics_collection_interval: 5_000,
 
   # Machine learning parameters
   learning_window_size: 1000,
@@ -186,13 +148,11 @@ config :prismatic, Prismatic.Performance.PredictiveOptimizer,
   auto_tune_concurrency: true,
 
   # Safety limits
-  max_pool_size_change: 0.25,        # 25% max change
-  min_optimization_interval: 30_000, # 30s min interval
+  # 25% max change
+  max_pool_size_change: 0.25,
+  # 30s min interval
+  min_optimization_interval: 30_000,
   rollback_on_degradation: true
-
-# ============================================================================
-# REAL-TIME PERFORMANCE MONITORING
-# ============================================================================
 
 config :prismatic, Prismatic.Performance.RealTimeMonitor,
   # Monitoring precision
@@ -200,53 +160,117 @@ config :prismatic, Prismatic.Performance.RealTimeMonitor,
 
   # Performance thresholds
   thresholds: %{
-    agent_execution: 5_000_000,      # 5 seconds
-    database_query: 100_000,        # 100ms
-    coordination: 50_000,            # 50ms
-    message_delivery: 5_000,         # 5ms
-    validation: 1_000_000            # 1 second
+    # 5 seconds
+    agent_execution: 5_000_000,
+    # 100ms
+    database_query: 100_000,
+    # 50ms
+    coordination: 50_000,
+    # 5ms
+    message_delivery: 5_000,
+    # 1 second
+    validation: 1_000_000
   },
 
   # Alert configuration
   alert_on_threshold_breach: true,
-  alert_aggregation_window: 10_000,  # 10 seconds
+  # 10 seconds
+  alert_aggregation_window: 10_000,
   max_alerts_per_minute: 10,
 
+  # ============================================================================
+
   # Metrics retention
+  # PARALLEL EXECUTION ENGINE
+  # ============================================================================
+
   metrics_buffer_size: 10_000,
-  metrics_retention_time: 3_600_000, # 1 hour
+  # 1 hour
+  metrics_retention_time: 3_600_000,
 
   # Telemetry optimization
-  telemetry_sampling_rate: 1.0,      # 100% sampling
+  # 100% sampling
+  telemetry_sampling_rate: 1.0,
   batch_telemetry_events: true,
   telemetry_buffer_size: 1000
 
-# ============================================================================
-# MEMORY OPTIMIZATION
-# ============================================================================
+config :prismatic, Prismatic.Repo,
+  # Ultra-high performance pool configuration
+  pool_size: optimal_base_pool,
 
-config :prismatic, Prismatic.Performance.MemoryOptimizer,
-  # ETS optimization
-  ets_compressed_tables: [
-    # Only compress tables that are read infrequently
-    :archived_metrics,
-    :historical_data,
-    :backup_data
-  ],
+  # Aggressive queue settings for sub-25ms response
+  # 5ms queue target (vs 25ms)
+  queue_target: 5,
+  # Check every 100ms (vs 250ms)
+  queue_interval: 100,
 
-  # Garbage collection optimization
-  gc_optimization: true,
-  gc_target_heap_size: div(system_memory_mb * 1024 * 1024, 10), # 10% of system memory
-  force_gc_interval: 300_000,         # 5 minutes
+  # Fast timeouts for rapid feedback
+  # 15s total timeout
+  timeout: 15_000,
+  # 20s ownership timeout
+  ownership_timeout: 20_000,
+  # 1s pool timeout (vs 2s)
+  pool_timeout: 1_000,
 
-  # Process optimization
-  max_heap_size: 50 * 1024 * 1024,   # 50MB per process
-  message_queue_size_limit: 1000,
-  binary_optimization: true
+  # Maximum prepared statement optimization
+  prepare: :named,
 
-# ============================================================================
-# TELEMETRY OPTIMIZATION
-# ============================================================================
+  # ============================================================================
+
+  # Performance-optimized settings
+
+  stacktrace: false,
+  log: false,
+
+  # Ultra-optimized PostgreSQL connection parameters
+  parameters: [
+    application_name: "archer_supreme_performance",
+
+    # Aggressive TCP keepalives
+    # 30s (vs 60s)
+    tcp_keepalives_idle: "30",
+    # 5s (vs 10s)
+    tcp_keepalives_interval: "5",
+    tcp_keepalives_count: "3",
+
+    # Query optimization
+    # 10s (vs 8s)
+    statement_timeout: "10s",
+    # 3s (vs 5s)
+    lock_timeout: "3s",
+    # 5min (vs 10min)
+    idle_session_timeout: "5min",
+
+    # Memory optimizations for performance
+    # 32MB (vs 16MB)
+    work_mem: "32MB",
+    # 128MB (vs 64MB)
+    maintenance_work_mem: "128MB",
+
+    # Parallel query optimizations
+    # 8 (vs 4)
+    max_parallel_workers_per_gather: "8",
+    # ============================================================================
+    # Optimized for fast CPUs
+    parallel_tuple_cost: "0.005",
+    # Lower setup cost
+    parallel_setup_cost: "50",
+    # ============================================================================
+    # SSD optimization
+    # SSD optimized
+    random_page_cost: "1.0",
+    seq_page_cost: "1.0",
+    # Fast CPU optimization
+    cpu_tuple_cost: "0.005",
+    cpu_index_tuple_cost: "0.0025",
+    cpu_operator_cost: "0.00125",
+
+    # Performance monitoring
+    shared_preload_libraries: "pg_stat_statements",
+    track_io_timing: "on",
+    track_functions: "pl",
+    track_activity_query_size: "2048"
+  ]
 
 config :prismatic, :archer_supreme_telemetry,
   # High-frequency, low-overhead telemetry
@@ -261,21 +285,33 @@ config :prismatic, :archer_supreme_telemetry,
 
   # Sampling configuration
   sampling_rates: %{
-    agent_execution: 1.0,      # 100% - critical
-    database_query: 1.0,       # 100% - critical
-    coordination: 1.0,         # 100% - critical
-    message_delivery: 0.1,     # 10% - high volume
-    memory_usage: 0.01         # 1% - very high volume
+    # 100% - critical
+    agent_execution: 1.0,
+    # 100% - critical
+    database_query: 1.0,
+    # 100% - critical
+    coordination: 1.0,
+    # ============================================================================
+    # 10% - high volume
+    message_delivery: 0.1,
+    # 1% - very high volume
+    memory_usage: 0.01
   },
+  # ============================================================================
 
   # Export configuration
-  export_interval: 10_000,    # 10 seconds
+  # 10 seconds
+  export_interval: 10_000,
   export_format: :prometheus,
 
   # Performance impact minimization
   async_processing: true,
   buffer_telemetry: true,
   compress_exports: true
+
+# ============================================================================
+# TELEMETRY OPTIMIZATION
+# ============================================================================
 
 # Environment-specific overrides
 if config_env() == :dev do
@@ -299,8 +335,7 @@ if config_env() == :test do
     max_pool_size: 4,
     performance_tracking: false
 
-  config :prismatic, :archer_supreme_telemetry,
-    enabled: false
+  config :prismatic, :archer_supreme_telemetry, enabled: false
 end
 
 if config_env() == :prod do

@@ -45,12 +45,12 @@ Our technology choices are driven by requirements for scalability, maintainabili
 For new developers:
 1. **Start Here**: [Architecture Overview](architecture-overview.md) - Understand the system design
 2. **Technology Deep Dive**: [Tech Stack](tech-stack.md) - Learn about our technology choices
-3. **Next Steps**: [Developer Experience](../guides/developer-experience.md) - Set up your development environment
+3. **Next Steps**: [Developer Experience](../guides/getting-started/developer-experience.md) - Set up your development environment
 
 ## Related Documentation
 
-- [Developer Experience Guide](../guides/developer-experience.md) - Complete onboarding process
-- [Coding Standards](../guides/coding-standards.md) - Code quality guidelines
+- [Developer Experience Guide](../guides/getting-started/developer-experience.md) - Complete onboarding process
+- [Coding Standards](../guides/development/coding-standards.md) - Code quality guidelines
 - [Deployment Procedures](../operations/deployment-procedures.md) - How to deploy the system
 - [Troubleshooting](../operations/troubleshooting.md) - Common issues and solutions
 

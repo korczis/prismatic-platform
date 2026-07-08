@@ -549,7 +549,7 @@ mix innovation.list --status in-progress
 
 ### Advanced
 - [SEADF Framework](.aiad/commands/seadf.md) — Ecosystem integration
-- [Meta-Evolution](.aiad/meta-evolution/README.md) — Process improvement
+- [Meta-Evolution](../README.md) — Process improvement
 - [Genetic Library](.aiad/genetic-library/) — Pattern reuse
 
 ---
@@ -611,7 +611,7 @@ Created by [Tomáš Korcak (korczis)](https://github.com/korczis)
 - **[Workflow Specs](.aiad/workflows/innovation-pipeline.workflow.md)** — Execution flows
 - **[Integration Guide](.aiad/guides/innovation-pipeline-integration.guide.md)** — Best practices
 - **[SEADF Framework](.aiad/commands/seadf.md)** — Ecosystem integration
-- **[Evolution Module](.claude/modules/domains/evolution/evolution.md)** — Platform learning
+- **[Evolution Module](../sites/promo/content/glossary/evolution.md)** — Platform learning
 
 ---
 

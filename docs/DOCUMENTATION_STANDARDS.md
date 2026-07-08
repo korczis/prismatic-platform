@@ -281,8 +281,8 @@ Cross-references to related content with consistent linking format.
 ## 🔗 Related Documentation
 
 ### Core Systems
-- [System Name](../system/README.md) - Brief description
-- [Another System](../another/README.md) - Brief description
+- [System Name](README.md) - Brief description
+- [Another System](README.md) - Brief description
 
 ### Applications
 - [Application Name](../applications/app-name.md) - Brief description
@@ -330,16 +330,16 @@ Cross-references to related content with consistent linking format.
 #### Internal Documentation Links
 
 ```markdown
-- [Agent System](../agents/README.md) - Core agent architecture and implementation
-- [Crisis Intervention](../applications/crisis-intervention.md) - AI-powered crisis response system
-- [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection capabilities
+- [Agent System](README.md) - Core agent architecture and implementation
+- [Crisis Intervention](applications/crisis-intervention.md) - AI-powered crisis response system
+- [Nabla-Infinity Framework](README.md) - Recursive introspection capabilities
 ```
 
 #### Section References
 
 ```markdown
-- [Architecture Overview](../architecture/README.md) - System-wide architectural patterns
-- [Development Plan](../development-plan.md) - Overall project roadmap and phases
+- [Architecture Overview](README.md) - System-wide architectural patterns
+- [Development Plan](development-plan.md) - Overall project roadmap and phases
 ```
 
 #### External References

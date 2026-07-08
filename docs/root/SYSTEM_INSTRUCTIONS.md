@@ -6,9 +6,9 @@ This document establishes the **foundational system instructions** for all devel
 
 This document implements and enforces the system instructions established in:
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) — Core System Instructions (non-negotiable foundational rules)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
-- [`ADR-0006`](docs/adrs/adr-0006-documentation-synchronization-and-justfile-integration.md) — Documentation Synchronization and Unified Commands
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) — Core System Instructions (non-negotiable foundational rules)
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions & Workflow (alpine-climbing methodology)
+- [`ADR-0006`](../adrs/adr-0006-documentation-synchronization-and-justfile-integration.md) — Documentation Synchronization and Unified Commands
 
 **Compliance Requirements**: All work must strictly adhere to these ADRs. Any deviation requires explicit architectural review and potential ADR supersession.
 
@@ -327,7 +327,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 
 ### Garden (Read-Only Legacy Integration) Constraints
 
-**Garden Isolation Rules**: Following [`ADR-0008`](docs/adrs/adr-0008-garden-read-only-legacy-integration.md)
+**Garden Isolation Rules**: Following [`ADR-0008`](../adrs/adr-0008-garden-read-only-legacy-integration.md)
 
 1. **Zero Runtime Dependencies**: Never import or execute code from `garden/` directory
 2. **Read-Only Access**: Garden code exists solely for study and inspiration
@@ -355,7 +355,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 - Use `mix adr.validate` to ensure documentation consistency
 - Create new ADRs for significant architectural changes
 
-**Documentation Requirements**: Following [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md)
+**Documentation Requirements**: Following [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md)
 
 - Every module must have rich `@moduledoc` suitable for LLM agents
 - Comprehensive typespecs and function documentation
@@ -376,11 +376,11 @@ Export last scenario/report in chosen format (replay/log friendly)
 **Cognitive Tables**: When relevant, output trait/modality/metric tables
 
 - Include **old → new → Δ** progression tracking
-- Support [`ADR-0003`](docs/adrs/adr-0003-traits-vs-modalities.md) hybrid design
+- Support [`ADR-0003`](../adrs/adr-0003-traits-vs-modalities.md) hybrid design
 
 **Replay Ready**: Prefer exportable structures for scenarios & analytics
 
-- Markdown/JSON/CSV formats for [`ADR-0004`](docs/adrs/adr-0004-replay-and-scoring-engine.md) integration
+- Markdown/JSON/CSV formats for [`ADR-0004`](../adrs/adr-0004-replay-and-scoring-engine.md) integration
 - Support deterministic replay and analysis
 
 **Persona Discipline**: When persona active, maintain rigorous reasoning
@@ -399,7 +399,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 
 ### Mix Task Integration
 
-**ADR Management**: Use [`mix adr.*`](lib/mix/README.md) commands
+**ADR Management**: Use [`mix adr.*`](../README.md) commands
 
 - `mix adr.validate` - Validate ADR references
 - `mix adr.list` - Show ADR status
@@ -526,16 +526,16 @@ Export last scenario/report in chosen format (replay/log friendly)
 
 ### Architecture Decisions
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) - Core System Instructions (foundational)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) - Alpine-climbing workflow
-- [`ADR-0003`](docs/adrs/adr-0003-traits-vs-modalities.md) - Cognitive modeling approach
-- [`ADR-0004`](docs/adrs/adr-0004-replay-and-scoring-engine.md) - Agent evaluation system
-- [`ADR-0005`](docs/adrs/adr-0005-llm-client-architecture.md) - LLM integration architecture
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) - Core System Instructions (foundational)
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) - Alpine-climbing workflow
+- [`ADR-0003`](../adrs/adr-0003-traits-vs-modalities.md) - Cognitive modeling approach
+- [`ADR-0004`](../adrs/adr-0004-replay-and-scoring-engine.md) - Agent evaluation system
+- [`ADR-0005`](../adrs/adr-0005-llm-client-architecture.md) - LLM integration architecture
 
 ### Development Tools
 
-- [Mix Tasks](lib/mix/README.md) - Custom development utilities and ADR validation
-- [Blackboard System](lib/blackboard/README.md) - Communication backbone implementation
+- [Mix Tasks](../README.md) - Custom development utilities and ADR validation
+- [Blackboard System](../README.md) - Communication backbone implementation
 
 ---
 
@@ -543,7 +543,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 
 ### Initial Setup
 
-1. **Read Foundation ADRs**: Start with [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) and [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md)
+1. **Read Foundation ADRs**: Start with [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) and [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md)
 2. **Understand Workflow**: Review alpine-climbing methodology requirements
 3. **Validate Environment**: Run `mix adr.validate` to ensure documentation consistency
 4. **Review Current Status**: Check [PLAN.md](PLAN.md) for current project state
@@ -599,7 +599,7 @@ mix adr.list
 
 **System Commands**: Use `:help` for command reference
 **ADR Questions**: Use `mix adr.references` for impact analysis
-**Workflow Guidance**: Review [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) for detailed process
+**Workflow Guidance**: Review [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) for detailed process
 
 ---
 

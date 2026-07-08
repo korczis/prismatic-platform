@@ -254,3 +254,26 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticIsds`
+- `PrismaticIsds.Application`
+- `PrismaticIsds.Config`
+- `PrismaticIsds.Operations.Info`
+- `PrismaticIsds.Operations.Messages`
+- `PrismaticIsds.Operations.Search`
+- `PrismaticIsds.Operations.System`
+- `PrismaticIsds.Soap.Client`
+- `PrismaticIsds.Soap.Envelope`
+- `PrismaticIsds.Soap.Fault`
+- `PrismaticIsds.Soap.Namespaces`
+- `PrismaticIsds.Soap.Parser`
+- `PrismaticIsds.Telemetry`
+- `PrismaticIsds.Types.Attachment`
+- `PrismaticIsds.Types.DataBox`
+- `PrismaticIsds.Types.DeliveryInfo`
+- `PrismaticIsds.Types.Error`
+- `PrismaticIsds.Types.Message`
+- `PrismaticIsds.Types.OwnerInfo`
+<!-- /RDME:MODULE-INDEX -->

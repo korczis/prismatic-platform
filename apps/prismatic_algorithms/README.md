@@ -332,3 +332,35 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticAlgorithms`
+- `PrismaticAlgorithms.Adapters.BifurcationAdapter`
+- `PrismaticAlgorithms.Adapters.BlackboardAdapter`
+- `PrismaticAlgorithms.Adapters.StreamingAdapter`
+- `PrismaticAlgorithms.Aggregation`
+- `PrismaticAlgorithms.Attribution`
+- `PrismaticAlgorithms.Backend`
+- `PrismaticAlgorithms.Backend.Behaviour`
+- `PrismaticAlgorithms.Backend.EXLA`
+- `PrismaticAlgorithms.Backend.NxOnly`
+- `PrismaticAlgorithms.Calibration`
+- `PrismaticAlgorithms.Calibration.Isotonic`
+- `PrismaticAlgorithms.Calibration.Metrics`
+- `PrismaticAlgorithms.Calibration.Platt`
+- `PrismaticAlgorithms.Core.Matrix`
+- `PrismaticAlgorithms.Core.Validate`
+- `PrismaticAlgorithms.Core.Vector`
+- `PrismaticAlgorithms.Counterfactual`
+- `PrismaticAlgorithms.Drift`
+- `PrismaticAlgorithms.Integrity`
+- `PrismaticAlgorithms.Preprocessing`
+- `PrismaticAlgorithms.Preprocessing.Embed`
+- `PrismaticAlgorithms.Preprocessing.Normalize`
+- `PrismaticAlgorithms.Reduction`
+- `PrismaticAlgorithms.Reduction.PCA`
+- `PrismaticAlgorithms.Reduction.SVD`
+- `PrismaticAlgorithms.Sensitivity`
+- `PrismaticAlgorithms.Uncertainty`
+<!-- /RDME:MODULE-INDEX -->

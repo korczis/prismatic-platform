@@ -10,7 +10,7 @@ Cross-pillar s NCLB (no claim left behind), epistemic-validation policy, decisio
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Implements NABLA-Infinity cognitive architecture for hierarchical belief processing, epistemic reasoning, and paradox handling.
 
 
 
@@ -232,3 +232,68 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticNabla`
+- `PrismaticNabla.Application`
+- `PrismaticNabla.Axioms`
+- `PrismaticNabla.BayesianFeedbackLoop`
+- `PrismaticNabla.Bridges.ThreeNLBridge`
+- `PrismaticNabla.Confidence`
+- `PrismaticNabla.Connectors.DarkOpsConnector`
+- `PrismaticNabla.Connectors.L10DecompositionConnector`
+- `PrismaticNabla.Connectors.L11PatternConnector`
+- `PrismaticNabla.Connectors.L4ContradictionConnector`
+- `PrismaticNabla.Connectors.L7ParadoxConnector`
+- `PrismaticNabla.Contradiction`
+- `PrismaticNabla.Core.Blackboard`
+- `PrismaticNabla.Core.ConsciousnessDetection`
+- `PrismaticNabla.Core.ConvergenceDetector`
+- `PrismaticNabla.Core.LevelCoordinator`
+- `PrismaticNabla.Core.RecursionManager`
+- `PrismaticNabla.Core.SafetyGuards`
+- `PrismaticNabla.DarkOpsMode`
+- `PrismaticNabla.EpistemicStateMachine`
+- `PrismaticNabla.Evidence`
+- `PrismaticNabla.FailureHandler`
+- `PrismaticNabla.GraphEvidence`
+- `PrismaticNabla.Hypothesis`
+- `PrismaticNabla.Identity`
+- `PrismaticNabla.L3Linguistic.ConfidenceScorer`
+- `PrismaticNabla.L3Linguistic.NormativePrevention`
+- `PrismaticNabla.L3Linguistic.PatternMatcher`
+- `PrismaticNabla.L3Linguistic.Rewriter`
+- `PrismaticNabla.L3Linguistic.StreamFilter`
+- `PrismaticNabla.Lean4Integration`
+- `PrismaticNabla.LeanBridge`
+- `PrismaticNabla.Levels.BeliefDecomposition`
+- `PrismaticNabla.Levels.BeliefFormation`
+- `PrismaticNabla.Levels.ContradictionDetection`
+- `PrismaticNabla.Levels.EmotionalModulation`
+- `PrismaticNabla.Levels.EthicalResonance`
+- `PrismaticNabla.Levels.FormalValidation`
+- `PrismaticNabla.Levels.LevelBehaviour`
+- `PrismaticNabla.Levels.MetacognitiveEcho`
+- `PrismaticNabla.Levels.ParadoxMapping`
+- `PrismaticNabla.Levels.PatternRecognition`
+- `PrismaticNabla.Levels.PhilosophicalOverride`
+- `PrismaticNabla.Levels.RawPerception`
+- `PrismaticNabla.Levels.RecursiveBelief`
+- `PrismaticNabla.Levels.RecursiveConvergence`
+- `PrismaticNabla.Levels.SelfModeling`
+- `PrismaticNabla.Levels.SocialInference`
+- `PrismaticNabla.Output`
+- `PrismaticNabla.ProhibitionsEnforcer`
+- `PrismaticNabla.PrologBridge`
+- `PrismaticNabla.ReasoningCoordinator`
+- `PrismaticNabla.Refusal`
+- `PrismaticNabla.TrinityGate`
+- `PrismaticNabla.Types.Belief`
+- `PrismaticNabla.Types.ConsciousnessIndicator`
+- `PrismaticNabla.Types.EpistemicState`
+- `PrismaticNabla.Types.Modality`
+- `PrismaticNabla.Types.Signal`
+- `PrismaticNabla.Types.Trait`
+- `PrismaticNabla.UnifiedEpistemicStore`
+<!-- /RDME:MODULE-INDEX -->

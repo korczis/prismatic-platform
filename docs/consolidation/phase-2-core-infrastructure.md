@@ -613,7 +613,7 @@ end
 
 - [Phase 1 Implementation Guide](phase-1-foundation-analysis.md)
 - [Phase 3 Implementation Guide](phase-3-api-testing.md)
-- [Enterprise Consolidation Strategy](../../ENTERPRISE_CONSOLIDATION_STRATEGY.md)
+- [Enterprise Consolidation Strategy](ENTERPRISE_CONSOLIDATION_STRATEGY.md)
 
 ---
 

@@ -18,7 +18,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for social media intelligence (SOCMINT), unifying data from 8 social media OSINT sources.
 
 
 
@@ -262,3 +262,9 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticOsintSocialMedia`
+- `PrismaticOsintSocialMedia.Application`
+<!-- /RDME:MODULE-INDEX -->

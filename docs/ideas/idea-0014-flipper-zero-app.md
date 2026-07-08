@@ -148,7 +148,7 @@ The app acts as a **bridge between theory (Prismatic cognitive architecture)** a
 ## 📚 Related Documentation
 
 - [Prismatic Trait Engine](../traits/README.md) - Trait/Modality logic
-- [Replay & Scoring Engine](../replay/README.md) - Logging + metrics
+- [Replay & Scoring Engine](README.md) - Logging + metrics
 - [Persona Library](../personas/README.md) - Persona definitions
 - [Blackboard System](../blackboard/README.md) - Distributed event bus
 

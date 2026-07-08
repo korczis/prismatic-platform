@@ -70,7 +70,7 @@ enhance user satisfaction.
 
 - [ADR-0008](../adrs/adr-0008-user-preferences.md) - Architectural decisions regarding user
   preferences management
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for managing user preferences
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for managing user preferences
 
 ## Agent Impact
 

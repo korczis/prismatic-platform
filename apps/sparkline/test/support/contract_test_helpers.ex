@@ -328,11 +328,11 @@ defmodule SparklineWeb.ContractTestHelpers do
   defp format_violations(violations) when is_list(violations) do
     violations
     |> Enum.map(fn
-      %{path: path, error: error} ->
-        "  - #{path}: #{error}"
-
       %{path: path, field: field, error: error} ->
         "  - #{path}.#{field}: #{error}"
+
+      %{path: path, error: error} ->
+        "  - #{path}: #{error}"
 
       other ->
         "  - #{inspect(other)}"

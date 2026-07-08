@@ -74,11 +74,11 @@ create_directories() {
 
     # Create data directories with proper permissions
     sudo mkdir -p "$DATA_DIR"/{postgresql,meilisearch,redis,backups}
-    sudo chown -R $(whoami):$(whoami) "$DATA_DIR" 2>/dev/null || true
+    sudo chown -R "$(whoami):$(whoami)" "$DATA_DIR" 2>/dev/null || true
 
     # Create host volume directories
     sudo mkdir -p "$DATA_DIR"/volumes/{postgresql-data,meilisearch-data,redis-data}
-    sudo chown -R $(whoami):$(whoami) "$DATA_DIR"/volumes 2>/dev/null || true
+    sudo chown -R "$(whoami):$(whoami)" "$DATA_DIR"/volumes 2>/dev/null || true
 
     print_success "Directories created"
 }

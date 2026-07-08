@@ -83,7 +83,59 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
      |> assign(:osint_chart, LiveData.osint_category_chart(data.osint))
      |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))
      |> assign(:arch_graph, arch_graph)
+     |> assign(:carousel_slides, carousel_slides())
      |> assign(:live_session, @live_session)}
+  end
+
+  # Editorial capability slides for the landing carousel. Static (like the page's
+  # section headlines) — the live numbers stay in the data-bound metric sections.
+  defp carousel_slides do
+    [
+      %{
+        eyebrow: "Decision infrastructure",
+        title: "From raw evidence to a decision you can defend.",
+        body:
+          "Collection, hypothesis competition, deterministic scoring and outcome tracking — one auditable pipeline instead of scattered tools.",
+        href: "/investigate",
+        cta: "See the pipeline",
+        tint: "from-indigo-900/70 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "OSINT coverage",
+        title: "1000+ self-registering sources, one query surface.",
+        body:
+          "Czech, EU, UK, US, sanctions and global adapters register themselves at compile time — no hardcoded tool lists, no manual wiring.",
+        href: "/osint/toolbox",
+        cta: "Open the toolbox",
+        tint: "from-emerald-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "Corporate due diligence",
+        title: "Hypothesis competition, triple-verified.",
+        body:
+          "Competing explanations are scored against the evidence, with provenance and uncertainty carried end to end — not a single black-box verdict.",
+        href: "/corporate-dd",
+        cta: "Explore DD",
+        tint: "from-purple-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "HR screening",
+        title: "Deterministic, auditable candidate scoring.",
+        body: "Same inputs, same score, every time — with a full trail of why, built for defensibility under scrutiny.",
+        href: "/hr-screening",
+        cta: "See screening",
+        tint: "from-sky-900/60 via-gray-950 to-gray-950"
+      },
+      %{
+        eyebrow: "Compliance-ready",
+        title: "Czech NIS2 / ZKB attack-surface monitoring.",
+        body:
+          "Continuous external attack-surface management mapped to Czech critical-infrastructure obligations, reportable on demand.",
+        href: "/perimeter",
+        cta: "View perimeter",
+        tint: "from-red-900/50 via-gray-950 to-gray-950"
+      }
+    ]
   end
 
   # Mount must never block on filesystem IO. `ArchitectureGraph.build/0`
@@ -233,6 +285,137 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     Architecture
                   </a>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <%!-- 🎯 AWESOME 16:9 Testimonial Cards (NO MORE UGLY CAROUSEL!) --%>
+          <section
+            id="capabilities"
+            class="border-t border-white/[0.08] py-20 sm:py-24"
+            aria-labelledby="capabilities-heading"
+          >
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="mb-12 max-w-xl">
+                <span class="text-xs uppercase tracking-widest text-red-600">What Prismatic does</span>
+                <h2 id="capabilities-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  One decision substrate, many surfaces.
+                </h2>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
+                  Real testimonials from our decision infrastructure. Evidence-driven, auditable, powerful.
+                </p>
+              </div>
+
+              <%!-- 🚀 AWESOME Testimonial Grid (16:9 Cards) --%>
+              <div
+                id="capability-testimonials"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                role="region"
+                aria-label="Platform capabilities testimonials"
+              >
+                <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
+                  <article
+                    class="group relative aspect-[16/9] overflow-hidden rounded-3xl bg-gradient-to-br from-gray-950 via-gray-950/90 to-gray-950/80 border border-white/10 hover:border-red-500/60 transition-all duration-500 hover:scale-[1.03] focus-within:border-red-500/80 focus-within:scale-[1.03] shadow-xl hover:shadow-red-500/20 hover:shadow-2xl"
+                    data-testid={"testimonial-card-#{index}"}
+                    aria-labelledby={"testimonial-title-#{index}"}
+                  >
+                    <%!-- 🖼️ Background Image with Cinematic Overlay --%>
+                    <div class="absolute inset-0">
+                      <img
+                        src={slide.image_path}
+                        alt={slide.image_alt}
+                        class="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
+                        loading="lazy"
+                      />
+                      <%!-- 🎨 Dynamic gradient that changes on hover --%>
+                      <div class={[
+                        "absolute inset-0 bg-gradient-to-br transition-opacity duration-500",
+                        slide.tint,
+                        "group-hover:opacity-95"
+                      ]}>
+                      </div>
+                      <%!-- 🎬 Cinematic overlay --%>
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+                    </div>
+
+                    <%!-- ✨ Perfect Content Layout --%>
+                    <div class="relative h-full flex flex-col justify-between p-8 lg:p-10">
+                      <%!-- 📝 Top: Testimonial Quote --%>
+                      <div class="space-y-6">
+                        <%!-- 🔴 Animated Brand Element --%>
+                        <div class="flex items-center gap-3">
+                          <div class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse shadow-sm shadow-red-500/50"></div>
+                          <span class="text-red-400 text-xs uppercase tracking-[0.2em] font-bold">
+                            {slide.eyebrow}
+                          </span>
+                        </div>
+
+                        <%!-- 💬 Hero Quote with Quote Marks --%>
+                        <blockquote class="relative">
+                          <svg
+                            class="absolute -top-3 -left-3 h-10 w-10 text-red-500/40"
+                            fill="currentColor"
+                            viewBox="0 0 32 32"
+                            aria-hidden="true"
+                          >
+                            <path d="m9.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
+                            <path d="m23.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
+                          </svg>
+                          <h3
+                            id={"testimonial-title-#{index}"}
+                            class="text-2xl lg:text-3xl font-bold leading-tight text-white pl-8 group-hover:text-red-50 transition-colors duration-300"
+                          >
+                            {slide.title}
+                          </h3>
+                        </blockquote>
+
+                        <%!-- 📄 Supporting Evidence --%>
+                        <p class="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors duration-300 line-clamp-3">
+                          {slide.body}
+                        </p>
+                      </div>
+
+                      <%!-- 👥 Bottom: Professional Footer --%>
+                      <footer class="flex items-end justify-between pt-6">
+                        <%!-- 🔥 Glassmorphism CTA Button --%>
+                        <.smart_link
+                          navigate={slide.href}
+                          class="inline-flex items-center gap-3 bg-white/10 hover:bg-red-600/90 backdrop-blur-xl border border-white/20 hover:border-red-500/60 rounded-2xl px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 group/cta shadow-lg hover:shadow-red-500/25"
+                        >
+                          {slide.cta}
+                          <svg
+                            class="h-4 w-4 transition-transform group-hover/cta:translate-x-1.5 group-hover/cta:scale-110"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2.5"
+                              d="M14 5l7 7m0 0l-7 7m7-7H3"
+                            />
+                          </svg>
+                        </.smart_link>
+
+                        <%!-- ✅ Bottom Card Footer Badge --%>
+                        <div class="text-right">
+                          <div class="inline-flex items-center gap-2.5 bg-black/30 backdrop-blur-lg rounded-xl px-4 py-2 border border-white/10 shadow-sm">
+                            <svg class="h-3.5 w-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd"
+                              />
+                            </svg>
+                            <span class="text-xs text-gray-200 font-semibold tracking-wide">Evidence-driven</span>
+                          </div>
+                        </div>
+                      </footer>
+                    </div>
+                  </article>
+                <% end %>
               </div>
             </div>
           </section>

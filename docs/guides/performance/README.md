@@ -102,7 +102,7 @@
 
 ### 🛠️ Implementation Guides
 - [Architecture Documentation](../../architecture/README.md) - System architecture
-- [Deployment Guide](../../deployment/README.md) - Performance in deployment
+- [Deployment Guide](README.md) - Performance in deployment
 - [Monitoring Setup](../../operations/monitoring-setup.md) - Performance monitoring
 
 ---

@@ -18,8 +18,8 @@ Comprehensive reference of all commands used in the Prismatic project, including
 - [Git Hooks Setup](../guides/git-hooks-setup.md) - Git command workflows
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Automated command execution
 - [Database Setup](../operations/database-setup.md) - Database commands
-- [Style Guide](../guides/style-guide.md) - Code formatting commands
-- [Semantic Versioning](../guides/semantic-versioning.md) - Version management commands
+- [Style Guide](../guides/development/style-guide.md) - Code formatting commands
+- [Semantic Versioning](../guides/workflow/semantic-versioning.md) - Version management commands
 <!-- NAV_END -->
 
 ## Overview
@@ -925,8 +925,8 @@ git reset --hard HEAD            # Discard all local changes
 - [Git Hooks Setup](../guides/git-hooks-setup.md) - Automated command execution and validation
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Automated deployment commands
 - [Database Setup](../operations/database-setup.md) - Database administration commands
-- [Style Guide](../guides/style-guide.md) - Code quality and formatting commands
-- [Semantic Versioning](../guides/semantic-versioning.md) - Version management commands
+- [Style Guide](../guides/development/style-guide.md) - Code quality and formatting commands
+- [Semantic Versioning](../guides/workflow/semantic-versioning.md) - Version management commands
 
 ---
 

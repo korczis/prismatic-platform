@@ -62,6 +62,29 @@ export class AuthPage extends BasePage {
     await this.page.click(selectors.auth.submitButton);
   }
 
+  // Registration form helpers — Auth.RegisterLive uses changeset-scoped field
+  // names (`user[...]`) and a required terms checkbox, so registration needs its
+  // own selectors distinct from the shared login `auth` selectors.
+  async fillRegisterName(name: string) {
+    await this.page.fill(selectors.register.nameInput, name);
+  }
+
+  async fillRegisterEmail(email: string) {
+    await this.page.fill(selectors.register.emailInput, email);
+  }
+
+  async fillRegisterPassword(password: string) {
+    await this.page.fill(selectors.register.passwordInput, password);
+  }
+
+  async acceptTerms() {
+    await this.page.check(selectors.register.termsCheckbox);
+  }
+
+  async submitRegister() {
+    await this.page.click(selectors.register.submitButton);
+  }
+
   async login(email: string, password: string) {
     await this.gotoLogin();
     await this.fillEmail(email);
@@ -72,11 +95,11 @@ export class AuthPage extends BasePage {
 
   async register(email: string, password: string, name: string) {
     await this.gotoRegister();
-    await this.fillEmail(email);
-    await this.fillPassword(password);
-    await this.fillConfirmPassword(password);
-    await this.fillName(name);
-    await this.submitForm();
+    await this.fillRegisterName(name);
+    await this.fillRegisterEmail(email);
+    await this.fillRegisterPassword(password);
+    await this.acceptTerms();
+    await this.submitRegister();
     await this.waitForPageLoad();
   }
 

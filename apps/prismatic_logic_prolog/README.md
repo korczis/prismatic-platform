@@ -21,8 +21,8 @@ AI systémy často potřebují schopnosti symbolického usuzování — odvozov�
 -   **Inferenční engines & automatizované usuzování:** Coby implementace inferenčního enginu Prologu v čistém Elixiru automaticky provádí dedukci nad dynamicky uplatněnou znalostní bází. To umožňuje různé režimy usuzování (deduktivní, abduktivní, induktivní, jak je podporováno integracemi [Prolog](#prolog) v platformě) zásadní pro řešení komplexních problémů a expertní systémy.
 -   **Reprezentace znalostí (logika prvního řádu):** Fakta a pravidla jsou reprezentována termíny logiky prvního řádu, která poskytuje silný a expresivní rámec pro kódování deklarativních znalostí. Engine efektivně zpracovává tyto symbolické struktury a umožňuje agentům usuzovat o objektech, vlastnostech a relacích ve svém prostředí.
 -   **Unifikace & backtracking:** Klíčové mechanismy Prologu — unifikace (algoritmus pattern matchingu, který hledá substituce dělající logické termíny rovnými) a backtracking (systematická vyhledávací strategie pro prozkoumávání alternativních řešení dotazů) — jsou implementovány tak, aby poskytovaly deterministickou a ověřitelnou inferenci.
--   **Trinity Bridge verifikační framework:** `prismatic_logic_prolog` hraje klíčovou roli ve verifikačním frameworku [Trinity Bridge](#trinity-bridge), kde slouží jako primární komponenta pro logickou inferenci. Doplňuje absolutní záruky formálních důkazů z [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) tím, že poskytuje flexibilní pravidlové usuzování pro širokou škálu verifikačních úloh.
--   **Neuro-symbolická AI (jako vrstva L1 Logic Layer):** V rámci [3NL (Three Nested Layers) kognitivní architektury](#three-nested-layers-3nl-cognitive-architecture) platformy je umístěn jako vrstva L1 Logic Layer. Poskytuje robustní schopnosti symbolického usuzování hybridnímu AI systému a komunikuje s vrstvami L2 (Neural Layer) a L3 (Language Layer) pro integrovanou inteligenci.
+-   **Trinity Bridge verifikační framework:** `prismatic_logic_prolog` hraje klíčovou roli ve verifikačním frameworku [Trinity Bridge](../../docs/architecture/trinity-bridge.md), kde slouží jako primární komponenta pro logickou inferenci. Doplňuje absolutní záruky formálních důkazů z [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) tím, že poskytuje flexibilní pravidlové usuzování pro širokou škálu verifikačních úloh.
+-   **Neuro-symbolická AI (jako vrstva L1 Logic Layer):** V rámci [3NL (Three Nested Layers) kognitivní architektury](../../CLAUDE.md#3nl-three-nested-layers) platformy je umístěn jako vrstva L1 Logic Layer. Poskytuje robustní schopnosti symbolického usuzování hybridnímu AI systému a komunikuje s vrstvami L2 (Neural Layer) a L3 (Language Layer) pro integrovanou inteligenci.
 
 ---
 
@@ -268,3 +268,16 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticLogicProlog`
+- `PrismaticLogicProlog.Application`
+- `PrismaticLogicProlog.Cut`
+- `PrismaticLogicProlog.KnowledgeBase`
+- `PrismaticLogicProlog.QueryEngine`
+- `PrismaticLogicProlog.Resolution`
+- `PrismaticLogicProlog.Term`
+- `PrismaticLogicProlog.Tracer`
+- `PrismaticLogicProlog.Unification`
+<!-- /RDME:MODULE-INDEX -->

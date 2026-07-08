@@ -11,15 +11,15 @@ Comprehensive guide for setting up and configuring GitHub Actions CI/CD workflow
 
 - **📚 [Parent Directory](README.md)** - Return to guides index
 - **🏠 [Documentation Home](../README.md)** - Main documentation index
-- **🔍 [Search Documentation](../reference/glossary.md)** - Find terms and concepts
+- **🔍 [Search Documentation](../../glossary.md)** - Find terms and concepts
 
 ### Related Documentation
 
 - [Git Hooks Complete](git-hooks-complete.md) - Local development automation
 - [CI/CD Implementation](ci-cd-implementation.md) - Complete CI/CD workflows
-- [Security Guidelines](security-guidelines.md) - CI/CD security best practices
-- [Deployment Procedures](../operations/deployment-procedures.md) - Deployment automation
-- [Performance Optimization](performance-optimization.md) - Performance checks in CI
+- [Security Guidelines](../security/security-guidelines.md) - CI/CD security best practices
+- [Deployment Procedures](../../operations/deployment-procedures.md) - Deployment automation
+- [Performance Optimization](../performance/performance-optimization.md) - Performance checks in CI
 <!-- NAV_END -->
 
 ## Overview
@@ -384,9 +384,9 @@ env:
 
 - [Git Hooks Complete](git-hooks-complete.md) - Local development automation that complements GitHub Actions
 - [CI/CD Implementation](ci-cd-implementation.md) - Complete CI/CD pipeline documentation including other platforms
-- [Security Guidelines](security-guidelines.md) - Security best practices for CI/CD pipelines
-- [Deployment Procedures](../operations/deployment-procedures.md) - Manual deployment procedures and rollback strategies
-- [Performance Optimization](performance-optimization.md) - Performance testing and optimization in CI/CD
+- [Security Guidelines](../security/security-guidelines.md) - Security best practices for CI/CD pipelines
+- [Deployment Procedures](../../operations/deployment-procedures.md) - Manual deployment procedures and rollback strategies
+- [Performance Optimization](../performance/performance-optimization.md) - Performance testing and optimization in CI/CD
 
 ---
 

@@ -746,9 +746,9 @@ EOF
             sleep $VERIFICATION_DURATION
 
             # Stop monitoring processes
-            [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill $(cat "${RESULTS_DIR}/traffic-monitor.pid") 2>/dev/null || true
-            [ -f "${RESULTS_DIR}/websocket-monitor.pid" ] && kill $(cat "${RESULTS_DIR}/websocket-monitor.pid") 2>/dev/null || true
-            [ -f "${RESULTS_DIR}/health-monitor.pid" ] && kill $(cat "${RESULTS_DIR}/health-monitor.pid") 2>/dev/null || true
+            [ -f "${RESULTS_DIR}/traffic-monitor.pid" ] && kill "$(cat "${RESULTS_DIR}/traffic-monitor.pid")" 2>/dev/null || true
+            [ -f "${RESULTS_DIR}/websocket-monitor.pid" ] && kill "$(cat "${RESULTS_DIR}/websocket-monitor.pid")" 2>/dev/null || true
+            [ -f "${RESULTS_DIR}/health-monitor.pid" ] && kill "$(cat "${RESULTS_DIR}/health-monitor.pid")" 2>/dev/null || true
 
             # Wait for background processes to complete
             wait

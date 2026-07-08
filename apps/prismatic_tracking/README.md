@@ -16,7 +16,7 @@ Architektonicky aplikace běží jako stateless service s Phoenix.PubSub pro rea
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Request tracking and tracing infrastructure for distributed request tracking, performance monitoring, and debugging.
 
 
 
@@ -798,3 +798,25 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticTracking`
+- `PrismaticTracking.Analytics.Engine`
+- `PrismaticTracking.Application`
+- `PrismaticTracking.DetectionEngine`
+- `PrismaticTracking.Fingerprint.Audio`
+- `PrismaticTracking.Fingerprint.Behavioral`
+- `PrismaticTracking.Fingerprint.Canvas`
+- `PrismaticTracking.Fingerprint.Collector`
+- `PrismaticTracking.Fingerprint.Fonts`
+- `PrismaticTracking.Fingerprint.Hardware`
+- `PrismaticTracking.Fingerprint.Network`
+- `PrismaticTracking.Fingerprint.Plugins`
+- `PrismaticTracking.Fingerprint.WebGL`
+- `PrismaticTracking.OSINTRisk.Calculator`
+- `PrismaticTracking.Privacy.Analyzer`
+- `PrismaticTracking.Storage.Manager`
+- `PrismaticTracking.Telemetry`
+- `PrismaticTracking.Tracking.Detector`
+<!-- /RDME:MODULE-INDEX -->

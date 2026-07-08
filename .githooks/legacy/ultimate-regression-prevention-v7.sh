@@ -131,7 +131,7 @@ if [ -n "$STAGED_MCP" ]; then
     echo "$STAGED_MCP" | head -5 | while read file; do
         echo "    - $file"
     done
-    [ $(echo "$STAGED_MCP" | wc -l) -gt 5 ] && echo "    ... and more"
+    [ "$(echo "$STAGED_MCP" | wc -l)" -gt 5 ] && echo "    ... and more"
 
     # Check for circuit breaker patterns in MCP code
     echo "  Validating circuit breaker patterns..."

@@ -47,7 +47,7 @@ In complex, AI-driven systems, the ability to perform sound, verifiable logical 
 -   **Rule-Based Systems & Expert Systems:** The "R1-R4 rule engine" operates as a sophisticated rule-based system. It deterministically applies a predefined set of inference rules to the knowledge graph to identify logical violations (contradictions, missing requirements) or derive new, implied claims. This approach is central to building transparent and auditable expert systems.
 -   **Evidential Reasoning & Confidence Propagation:** Claims and relations carry confidence scores. The deduction process propagates these confidence levels through the graph, allowing for the quantification of uncertainty in derived conclusions. This aligns with theories of evidential reasoning, providing a more nuanced understanding of the reliability of findings.
 -   **Decision Integrity Layer (DIL) & Formal Verification:** `prismatic_deduction` is explicitly designed for integration with DIL for robust decision-making. Its conclusions can be subjected to formal verification using theorem provers like [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) and logic programming engines like [Prolog](#prismatic_logic_prolog), providing mathematical guarantees for correctness and logical soundness.
--   **Epistemic Logic & Modal Logic:** Integrates with the [NABLA epistemic framework](#prismatic_nabla) and supports modal logic operators ([PrismaticDeduction.Logic.Modal](#prismatic_deduction_logic_modal)) to reason about knowledge, belief, necessity, and possibility within the knowledge base, crucial for advanced AI reasoning.
+-   **Epistemic Logic & Modal Logic:** Integrates with the [NABLA epistemic framework](#prismatic_nabla) and supports modal logic operators ([PrismaticDeduction.Logic.Modal](./lib/prismatic_deduction/logic/modal.ex)) to reason about knowledge, belief, necessity, and possibility within the knowledge base, crucial for advanced AI reasoning.
 
 ---
 
@@ -281,7 +281,7 @@ The severity of a finding is calculated based on the confidence of involved clai
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `index` | `map()` | `%{}` | Configuration for internal graph indexing (e.g., for faster lookups). |
-| `evolution_hooks` | `boolean()` | `true` | Enable integration with [App AI Evo Monitor](#app_ai_evo_monitor) for graph evolution. |
+| `evolution_hooks` | `boolean()` | `true` | Enable integration with [App AI Evo Monitor](../app_ai_evo_monitor/README.md) for graph evolution. |
 | `blackboard_integration` | `boolean()` | `true` | Enable seamless sharing of graph state with [prismatic_blackboard](#prismatic_blackboard). |
 
 ---
@@ -374,3 +374,26 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticDeduction`
+- `PrismaticDeduction.Adapter`
+- `PrismaticDeduction.Application`
+- `PrismaticDeduction.BlackboardAdapter`
+- `PrismaticDeduction.Bridges.Lean4Bridge`
+- `PrismaticDeduction.Bridges.NablaBridge`
+- `PrismaticDeduction.Claim`
+- `PrismaticDeduction.DIL.Adapter`
+- `PrismaticDeduction.Findings`
+- `PrismaticDeduction.Graph`
+- `PrismaticDeduction.Lean4.TheoremGenerator`
+- `PrismaticDeduction.Logic.Modal`
+- `PrismaticDeduction.Prolog.Exporter`
+- `PrismaticDeduction.Relation`
+- `PrismaticDeduction.Rules`
+- `PrismaticDeduction.Server`
+- `PrismaticDeduction.Storage`
+- `PrismaticDeduction.Stream`
+- `PrismaticDeduction.Util`
+<!-- /RDME:MODULE-INDEX -->

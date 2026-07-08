@@ -16,9 +16,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzerPropertyTest do
   alias PrismaticClaude.SessionContext.TrendAnalyzer
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_platform_trends/2 satisfies properties" do

@@ -117,8 +117,8 @@ report = Prismatic.IExAdvanced.generate_training_report(scenario.id)
 - [`advanced-helpers.md`](advanced-helpers.md) - Power user and developer tools
 - [`crisis-training.md`](crisis-training.md) - Crisis scenario IEx workflows
 - [`debugging.md`](debugging.md) - Debugging and inspection tools
-- [`batch-operations.md`](batch-operations.md) - Bulk agent and society operations
-- [`testing-patterns.md`](testing-patterns.md) - Common testing workflows
+- [`batch-operations.md`](../../sites/promo/content/api/batch-operations.md) - Bulk agent and society operations
+- [`testing-patterns.md`](../../apps/prismatic/priv/prompts/fragment/testing-patterns.md) - Common testing workflows
 - [`api-reference.md`](api-reference.md) - Complete function reference
 
 ## 🎯 Common Workflows

@@ -47,7 +47,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       result = MycelialBridge.propagate_pattern(:agent_definition, pattern_data)
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
 
     test "sync updates editor states" do
@@ -81,7 +81,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
           target_editors: [:claude_code]
         )
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
 
     test "all pattern types can be synced" do
@@ -90,7 +90,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
         result = MycelialBridge.propagate_pattern(pattern_type, pattern_data)
 
-        assert result in [:ok, {:partial, _}]
+        assert result == :ok or match?({:partial, _}, result)
       end)
     end
   end
@@ -113,7 +113,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       result = MycelialBridge.propagate_pattern(:agent_definition, pattern_data)
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
 
     test "handles patterns with nested data" do
@@ -131,7 +131,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       result = MycelialBridge.propagate_pattern(:workflow_template, pattern_data)
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
 
     test "handles patterns with arrays" do
@@ -143,7 +143,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       result = MycelialBridge.propagate_pattern(:workflow_template, pattern_data)
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
   end
 
@@ -168,7 +168,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       # All should complete (possibly with partial results)
       Enum.each(results, fn result ->
-        assert result in [:ok, {:partial, _}]
+        assert result == :ok or match?({:partial, _}, result)
       end)
     end
 
@@ -180,7 +180,7 @@ defmodule Prismatic.E2E.Mycelium.CrossEditorSyncTest do
 
       # Should still work
       result = MycelialBridge.propagate_pattern(:agent_definition, %{name: "recovery-test"})
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
     end
   end
 

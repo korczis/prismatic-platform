@@ -2,7 +2,7 @@
  * Comprehensive Cross-Platform Integration Test Suite
  *
  * Tests integration between Glossary, Academy, and other platform sections
- * of https://prismatic-reality.com as requested.
+ * of https://prismatic-platform.com as requested.
  */
 
 const fs = require('fs');
@@ -259,7 +259,7 @@ class IntegrationTester {
       }
 
       // Check for version consistency
-      if (config.includes('base_url = "https://prismatic-reality.com"')) {
+      if (config.includes('base_url = "https://prismatic-platform.com"')) {
         this.log('success', 'Base URL', 'Production base URL configured');
       } else {
         this.log('warning', 'Base URL', 'Base URL not set to production domain');

@@ -213,7 +213,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   server: true,
   check_origin: [
     "https://prismatic-prod.fly.dev",
-    "https://prismatic-reality.com"
+    "https://prismatic-platform.com"
   ]
 
 # config/runtime.exs

@@ -220,7 +220,7 @@ prismatic_umbrella/
 ## Resources and Support
 
 ### Documentation
-- [Original Enterprise Strategy](../../ENTERPRISE_CONSOLIDATION_STRATEGY.md)
+- [Original Enterprise Strategy](ENTERPRISE_CONSOLIDATION_STRATEGY.md)
 - [Architecture Analysis](../architecture/README.md)
 - [Development Guidelines](../guides/development/)
 

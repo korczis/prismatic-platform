@@ -282,10 +282,10 @@ Each phase includes rigorous academic quality validation:
 - **Wilmott, P. (2006)**: "Paul Wilmott Introduces Quantitative Finance", John Wiley & Sons
 
 ### Related Prismatic Research Modules
-- [Quantitative Finance Research Framework](../../quantitative-finance/README.md) — Mathematical modeling foundation
-- [Monte Carlo Simulation Engine](../../simulation/monte-carlo/README.md) — Stochastic process simulation
-- [Academic Validation Framework](../../validation/academic/README.md) — Research quality assurance
-- [Financial Mathematics Library](../../libraries/financial-math/README.md) — Core mathematical functions
+- [Quantitative Finance Research Framework](../README.md) — Mathematical modeling foundation
+- [Monte Carlo Simulation Engine](../README.md) — Stochastic process simulation
+- [Academic Validation Framework](../README.md) — Research quality assurance
+- [Financial Mathematics Library](../README.md) — Core mathematical functions
 
 ### Open Source Academic Contributions
 - **QuantLib**: Open-source quantitative finance library integration

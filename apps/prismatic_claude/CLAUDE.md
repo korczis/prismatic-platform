@@ -243,6 +243,104 @@ Comprehensive error handling with graceful degradation:
 
 ---
 
+## Incremental Persistent Cache (Fast Boot)
+
+> 🇨🇿 **Princip**: Startup neparsuje prompt/resource svět od nuly. Naběhne z perzistentního
+> snapshotu, obsluhuje lookupy hned, a změny dopočítá asynchronně podle fingerprintů souborů.
+
+### Architektura — tři vrstvy
+
+```
+ETS    → hot runtime O(1) lookup (beze změny)
+DETS   → persistent local snapshot + fingerprint manifest (rebuildable, přežije restart)
+Cachex → volitelně jen pro derived query/search cache (zatím nezapojeno)
+```
+
+**Žádný Redis, žádná distribuovaná Mnesia.** DETS je OTP-native (zero new deps), bez schema,
+bez `wait_for_tables`, bez CWD pollution. Backend je za behaviourem
+`PrismaticClaude.ResourceRegistry.Store` — swappable (DETS dnes; Mnesia/Memento/Cachex později)
+přes `config :prismatic_claude, PrismaticClaude.ResourceRegistry, store_adapter: ...`.
+
+### Boot flow
+
+```
+init/1:
+  1. vytvoř ETS tabulky
+  2. otevři DETS snapshot (Store)
+  3. načti snapshot → ETS (serve hned)
+  4. {:ok, state} — NEBLOKUJE supervisor
+  5. async incremental reconcile (Task.Supervisor)
+
+reconcile (incremental):
+  stat-only → porovnej fingerprint (size+mtime+parser_v+schema_v)
+  unchanged → skip File.read    | changed/new → read+parse+update ETS+DETS
+  deleted   → odeber z ETS+DETS  | NIKDY global ETS wipe (jen force_rebuild)
+```
+
+**Fingerprint gate** používá `size + mtime + parser_version + schema_version`. `inode`/`ctime`
+jsou jen diagnostické — záměrně mimo gate (fresh checkout/container rebuild je mění u všech
+souborů a zničil by warm boot). SHA-256 se počítá jen při změně.
+
+### Stavy (`status/0`)
+
+`:cold` (prázdný snapshot) · `:warm` (snapshot načten) · `:warming` (reconcile běží) ·
+`:ready` (konzistentní) · `:degraded` (store nedostupný, ETS-only).
+
+### Konfigurace
+
+```elixir
+config :prismatic_claude, PrismaticClaude.ResourceRegistry,
+  persistent_cache?: true,            # false → legacy plný async scan
+  reconcile_on_start?: true,
+  snapshot_dir: ".cache/prismatic_claude/resource_registry",
+  parser_version: 1,
+  schema_version: 1,
+  store_adapter: PrismaticClaude.ResourceRegistry.Store.Dets
+```
+
+### Diagnostika / Troubleshooting
+
+```elixir
+ResourceRegistry.status()         # :cold | :warm | :warming | :ready | :degraded
+ResourceRegistry.warm?()          # serve-ready?
+ResourceRegistry.stats()          # counts + status + last_reconcile + files_read/parsed
+ResourceRegistry.cache_stats()    # store_initialized, snapshot_entries, DETS counts
+ResourceRegistry.reconcile()      # async incremental reconcile
+ResourceRegistry.reconcile_sync() # synchronní, vrací stats
+ResourceRegistry.force_rebuild()  # vyčistí DETS+ETS a postaví znovu (jediný wipe)
+```
+
+| Symptom | Příčina | Řešení |
+|---------|---------|--------|
+| Cache vypadá zastarale | reconcile neproběhl / běží | `reconcile_sync()`; zkontroluj `status()` |
+| `:degraded` po bootu | DETS adresář read-only / nedostupný | oprav práva na `snapshot_dir`; jinak běží ETS-only |
+| Vše se re-parsuje na warm boot | `parser_version`/`schema_version` bump | očekávané (invalidace); jinak ověř mtime stabilitu |
+| Smazaný resource přežívá | reconcile neviděl smazání | spusť `reconcile_sync()` (detekce přes path diff) |
+| Force clean rebuild | korupce / ruční reset | `force_rebuild()` nebo smaž `snapshot_dir` |
+
+### Telemetry
+
+```
+[:prismatic_claude, :resource_registry, :startup_snapshot_load]   %{entries}
+[:prismatic_claude, :resource_registry, :reconcile, :start | :stop | :exception]
+[:prismatic_claude, :resource_registry, :file, :changed]          %{size}
+```
+
+`reconcile :stop` metrics: `files_seen, files_unchanged, files_changed, files_new,
+files_deleted, files_skipped, files_read, files_parsed, errors, duration_ms`.
+
+### Benchmark (400 souborů, Apple M4 Pro)
+
+| Operace | Čas | Paměť |
+|---------|-----|-------|
+| incremental warm reconcile (no changes) | 0.13 s | 2.5 MB |
+| full legacy scan (read+parse all) | 1.98 s | 40 MB |
+| **výhra** | **15.7× rychlejší** | **16.4× méně paměti** |
+
+`mix run apps/prismatic_claude/test/benchmarks/resource_registry_incremental_benchmark.exs`
+
+---
+
 ## Auto-Session Sync (LEGACY)
 
 Automated session context management that eliminates 2,190+ manual session changes:

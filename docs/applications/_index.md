@@ -30,26 +30,26 @@ cross_references = ["glossary", "academy", "agents", "osint", "architecture"]
 
 # Real-World Applications
 
-The Prismatic platform represents a paradigmatic shift in artificial intelligence application development, embodying a comprehensive ecosystem of **500+ specialized applications** distributed across **20 distinct domains**. This catalogue demonstrates the platform's capacity to address complex real-world challenges through sophisticated [multi-agent systems](@/glossary/multi-agent-system.md), [epistemic frameworks](@/glossary/epistemic-framework.md), and [adaptive intelligence architectures](@/glossary/adaptive-intelligence.md).
+The Prismatic platform represents a paradigmatic shift in artificial intelligence application development, embodying a comprehensive ecosystem of **500+ specialized applications** distributed across **20 distinct domains**. This catalogue demonstrates the platform's capacity to address complex real-world challenges through sophisticated [multi-agent systems](../../sites/promo/content/glossary/multi-agent-system.md), [epistemic frameworks](../../sites/promo/content/lab/epistemic-framework.md), and [adaptive intelligence architectures](@/glossary/adaptive-intelligence.md).
 
 ## 🎓 Academic Foundation & Theoretical Underpinnings
 
 ### Epistemological Framework
 
-The applications herein are grounded in [Nabla-Infinity (∇∞)](@/glossary/nabla-infinity.md) principles, ensuring **epistemic transparency**, **contradiction preservation**, and **signal plurality** across all implementations. Each application maintains rigorous adherence to the **Trinity Gate** validation protocol, comprising:
+The applications herein are grounded in [Nabla-Infinity (∇∞)](../../sites/promo/content/glossary/nabla-infinity.md) principles, ensuring **epistemic transparency**, **contradiction preservation**, and **signal plurality** across all implementations. Each application maintains rigorous adherence to the **Trinity Gate** validation protocol, comprising:
 
-1. **[Structural Consistency](@/glossary/structural-consistency.md)** - Graph-theoretical validation of belief networks
-2. **[Logical Consistency](@/glossary/logical-consistency.md)** - Rule-based proposition verification
-3. **[Formal Necessity](@/glossary/formal-necessity.md)** - Modal logic and Lean4 formal verification
+1. **[Structural Consistency](../../sites/promo/content/glossary/structural-consistency.md)** - Graph-theoretical validation of belief networks
+2. **[Logical Consistency](../../sites/promo/content/glossary/logical-consistency.md)** - Rule-based proposition verification
+3. **[Formal Necessity](../../sites/promo/content/glossary/formal-necessity.md)** - Modal logic and Lean4 formal verification
 
 ### Multi-Agent Society Architecture
 
-Applications leverage the platform's sophisticated **[agent orchestration](@/academy/agent-orchestration.md)** capabilities, utilizing [1,090+ specialized agents](@/agents/_index.md) that coordinate through:
+Applications leverage the platform's sophisticated **[agent orchestration](../../sites/promo/content/academy/agent-orchestration.md)** capabilities, utilizing [1,090+ specialized agents](_index.md) that coordinate through:
 
 - **[Blackboard Systems](@/glossary/blackboard-system.md)** - Shared cognitive workspace
 - **[Trait/Modality Engines](@/glossary/trait-modality-engine.md)** - Dynamic agent state management
-- **[Supervision Trees](@/glossary/supervision-tree.md)** - Fault-tolerant agent lifecycle management
-- **[Event Sourcing](@/glossary/event-sourcing.md)** - Complete audit trail and replayability
+- **[Supervision Trees](../architecture/supervision-tree.md)** - Fault-tolerant agent lifecycle management
+- **[Event Sourcing](../../sites/promo/content/glossary/event-sourcing.md)** - Complete audit trail and replayability
 
 ## 📊 Application Taxonomy & Domain Classification
 
@@ -58,12 +58,12 @@ Applications leverage the platform's sophisticated **[agent orchestration](@/aca
 **Domain Focus**: Life-preserving applications requiring sub-second response times and 99.99% reliability.
 
 #### [Crisis Intervention & Negotiation](./crisis-intervention-negotiation/_index.md)
-- **[Suicidal Ideation Detection](@/glossary/suicidal-ideation-detection.md)** - Real-time mental health crisis identification
+- **[Suicidal Ideation Detection](crisis-intervention-negotiation/suicidal-ideation-detection.md)** - Real-time mental health crisis identification
 - **[Hostage Negotiation Systems](@/glossary/hostage-negotiation.md)** - AI-augmented crisis resolution
 - **[Domestic Violence De-escalation](@/glossary/domestic-violence-deescalation.md)** - Pattern recognition and intervention
 - **[Active Shooter Response](@/glossary/active-shooter-response.md)** - Coordinated emergency management
 
-**Technical Architecture**: [ACID-compliant](@/glossary/acid-transactions.md) event streams, [circuit breaker patterns](@/glossary/circuit-breaker.md), and [Byzantine fault tolerance](@/glossary/byzantine-fault-tolerance.md).
+**Technical Architecture**: [ACID-compliant](../../sites/promo/content/glossary/acid-transactions.md) event streams, [circuit breaker patterns](../../sites/promo/content/glossary/circuit-breaker.md), and [Byzantine fault tolerance](@/glossary/byzantine-fault-tolerance.md).
 
 #### [Medical & Healthcare Systems](./medical-healthcare-systems/_index.md)
 - **[Diagnostic Assistance](@/glossary/diagnostic-assistance.md)** - AI-powered medical diagnosis support
@@ -77,8 +77,8 @@ Applications leverage the platform's sophisticated **[agent orchestration](@/aca
 
 #### [Algorithmic Trading & Finance](./algorithmic-trading-finance/_index.md)
 - **[High-Frequency Trading](@/glossary/high-frequency-trading.md)** - Sub-100μs order execution
-- **[Risk Management Systems](@/glossary/risk-management.md)** - Real-time portfolio analysis
-- **[Fraud Detection](@/glossary/fraud-detection.md)** - Behavioral anomaly identification
+- **[Risk Management Systems](../../sites/promo/content/glossary/risk-management.md)** - Real-time portfolio analysis
+- **[Fraud Detection](../../sites/promo/content/glossary/fraud-detection.md)** - Behavioral anomaly identification
 - **[Market Making](@/glossary/market-making.md)** - Automated liquidity provisioning
 
 **Performance Metrics**:
@@ -92,7 +92,7 @@ Applications leverage the platform's sophisticated **[agent orchestration](@/aca
 **Domain Focus**: Advancing understanding of artificial and natural intelligence through experimental systems.
 
 #### [Consciousness Research](./consciousness-research/_index.md)
-- **[Theory of Mind Experiments](@/glossary/theory-of-mind.md)** - Recursive self-awareness testing
+- **[Theory of Mind Experiments](../../sites/promo/content/glossary/theory-of-mind.md)** - Recursive self-awareness testing
 - **[Integrated Information Theory](@/glossary/integrated-information-theory.md)** - Consciousness quantification
 - **[Global Workspace Theory](@/glossary/global-workspace-theory.md)** - Attention and awareness modeling
 - **[Phenomenal Consciousness](@/glossary/phenomenal-consciousness.md)** - Subjective experience simulation
@@ -100,8 +100,8 @@ Applications leverage the platform's sophisticated **[agent orchestration](@/aca
 #### [Academic Research & Epistemology](./academic-research-epistemology/_index.md)
 - **[Epistemic Compendium Creation](@/glossary/epistemic-compendium.md)** - Knowledge synthesis automation
 - **[Cross-Cultural Ethics Replay](@/glossary/cross-cultural-ethics.md)** - Moral reasoning analysis
-- **[Cognitive Pattern Extraction](@/glossary/cognitive-pattern-extraction.md)** - Meta-cognitive analysis
-- **[Interdisciplinary Workshops](@/glossary/interdisciplinary-workshops.md)** - Collaborative knowledge construction
+- **[Cognitive Pattern Extraction](academic-research-epistemology/cognitive-pattern-extraction.md)** - Meta-cognitive analysis
+- **[Interdisciplinary Workshops](academic-research-epistemology/interdisciplinary-workshops.md)** - Collaborative knowledge construction
 
 ### 🛡️ Defense & Security Intelligence
 
@@ -114,7 +114,7 @@ Applications leverage the platform's sophisticated **[agent orchestration](@/aca
 - **[Strategic Planning Systems](@/glossary/strategic-planning.md)** - Military scenario analysis
 
 #### [Intelligence & Counter-Intelligence](./intelligence-counter-intelligence/_index.md)
-- **[OSINT Fusion Platforms](@/osint/_index.md)** - Open-source intelligence aggregation
+- **[OSINT Fusion Platforms](_index.md)** - Open-source intelligence aggregation
 - **[Social Network Analysis](@/glossary/social-network-analysis.md)** - Relationship pattern detection
 - **[Deception Detection](@/glossary/deception-detection.md)** - Truth verification systems
 - **[Counterintelligence Operations](@/glossary/counterintelligence.md)** - Defensive intelligence measures
@@ -128,16 +128,16 @@ The platform provides **[interactive LiveView labs](@/apps/prismatic_web/)** ena
 - **[Crisis Simulation Labs](@/academy/crisis-simulation.md)** - Safe training environments for emergency responders
 - **[Trading Strategy Backtesting](@/academy/trading-backtesting.md)** - Historical market replay with live feedback
 - **[Consciousness Experiments](@/academy/consciousness-experiments.md)** - Interactive ToM and IIT testing interfaces
-- **[Multi-Agent Coordination](@/academy/multi-agent-coordination.md)** - Real-time agent society visualization
+- **[Multi-Agent Coordination](../../sites/promo/content/lab/multi-agent-coordination.md)** - Real-time agent society visualization
 
 ### Integration with Platform Components
 
 Applications seamlessly integrate with:
 
-- **[Prismatic Academy](@/academy/_index.md)** - 45+ educational modules with GRACE/RESPECT/HUNTER frameworks
-- **[AIAD Agents](@/agents/_index.md)** - 1,090+ specialized autonomous agents
+- **[Prismatic Academy](_index.md)** - 45+ educational modules with GRACE/RESPECT/HUNTER frameworks
+- **[AIAD Agents](_index.md)** - 1,090+ specialized autonomous agents
 - **[OSINT Toolbox](@/osint/toolbox/)** - 120+ intelligence gathering tools
-- **[Color-Team Security](@/capabilities/color-team-security.md)** - 20 agents across 6 security teams
+- **[Color-Team Security](../../sites/promo/content/academy/color-team-security.md)** - 20 agents across 6 security teams
 - **[Prismatic Perimeter](@/apps/prismatic_perimeter/)** - External attack surface management
 
 ## 📈 Production Deployment Statistics
@@ -205,30 +205,30 @@ Applications seamlessly integrate with:
 
 ### Architectural Design Principles
 
-Applications follow consistent **[Domain-Driven Design](@/glossary/domain-driven-design.md)** patterns with **[hexagonal architecture](@/glossary/hexagonal-architecture.md)** boundaries:
+Applications follow consistent **[Domain-Driven Design](../../sites/promo/content/glossary/domain-driven-design.md)** patterns with **[hexagonal architecture](@/glossary/hexagonal-architecture.md)** boundaries:
 
 #### Core Patterns
 1. **[Event-Driven Architecture](@/glossary/event-driven-architecture.md)** - Reactive, scalable system design
-2. **[Command Query Responsibility Segregation](@/glossary/cqrs.md)** - Optimized read/write separation
-3. **[Saga Pattern](@/glossary/saga-pattern.md)** - Distributed transaction management
-4. **[Circuit Breaker](@/glossary/circuit-breaker.md)** - Fault tolerance and system resilience
+2. **[Command Query Responsibility Segregation](../../sites/promo/content/glossary/cqrs.md)** - Optimized read/write separation
+3. **[Saga Pattern](../../sites/promo/content/glossary/saga-pattern.md)** - Distributed transaction management
+4. **[Circuit Breaker](../../sites/promo/content/glossary/circuit-breaker.md)** - Fault tolerance and system resilience
 
 #### Deployment Strategies
-1. **[Blue-Green Deployment](@/glossary/blue-green-deployment.md)** - Zero-downtime production updates
+1. **[Blue-Green Deployment](../../sites/promo/content/glossary/blue-green-deployment.md)** - Zero-downtime production updates
 2. **[Canary Releases](@/glossary/canary-releases.md)** - Risk-managed feature rollouts
 3. **[Feature Flags](@/glossary/feature-flags.md)** - Runtime configuration management
-4. **[Chaos Engineering](@/glossary/chaos-engineering.md)** - Proactive resilience testing
+4. **[Chaos Engineering](../../sites/promo/content/glossary/chaos-engineering.md)** - Proactive resilience testing
 
 ### Quality Assurance Framework
 
 #### Testing Methodologies
-- **[Property-Based Testing](@/glossary/property-based-testing.md)** - Specification verification through generative testing
+- **[Property-Based Testing](../../sites/promo/content/glossary/property-based-testing.md)** - Specification verification through generative testing
 - **[Contract Testing](@/glossary/contract-testing.md)** - API boundary validation and compatibility
-- **[Mutation Testing](@/glossary/mutation-testing.md)** - Test suite effectiveness verification
-- **[Formal Verification](@/glossary/formal-verification.md)** - Mathematical proof of correctness
+- **[Mutation Testing](../../sites/promo/content/glossary/mutation-testing.md)** - Test suite effectiveness verification
+- **[Formal Verification](../../sites/promo/content/lab/formal-verification.md)** - Mathematical proof of correctness
 
 #### Monitoring & Observability
-- **[Distributed Tracing](@/glossary/distributed-tracing.md)** - End-to-end request tracking across services
+- **[Distributed Tracing](../../sites/promo/content/glossary/distributed-tracing.md)** - End-to-end request tracking across services
 - **[Semantic Monitoring](@/glossary/semantic-monitoring.md)** - Business-logic health verification
 - **[Chaos Monkey](@/glossary/chaos-monkey.md)** - Automated resilience testing in production
 - **[SLI/SLO Management](@/glossary/sli-slo.md)** - Service level objective tracking and alerting
@@ -239,11 +239,11 @@ Applications follow consistent **[Domain-Driven Design](@/glossary/domain-driven
 
 Applications are deeply integrated with the broader Prismatic ecosystem:
 
-- **[Knowledge Graph](@/glossary/knowledge-graph.md)** - 601+ interconnected concepts with hover-card definitions
-- **[Agent Registry](@/agents/_index.md)** - 1,090+ specialized agents with automatic discovery
-- **[Command System](@/commands/_index.md)** - 228 operational commands for system management
-- **[OSINT Integration](@/osint/_index.md)** - 120+ intelligence tools across 7 categories
-- **[Academy Modules](@/academy/_index.md)** - 45+ educational components with interactive labs
+- **[Knowledge Graph](../../sites/promo/content/glossary/knowledge-graph.md)** - 601+ interconnected concepts with hover-card definitions
+- **[Agent Registry](_index.md)** - 1,090+ specialized agents with automatic discovery
+- **[Command System](_index.md)** - 228 operational commands for system management
+- **[OSINT Integration](_index.md)** - 120+ intelligence tools across 7 categories
+- **[Academy Modules](_index.md)** - 45+ educational components with interactive labs
 
 ### External Integrations
 
@@ -258,7 +258,7 @@ Applications are deeply integrated with the broader Prismatic ecosystem:
 
 1. **[Requirements Analysis](@/academy/requirements-analysis.md)** - Define business needs and success criteria
 2. **[ROI Assessment](@/academy/roi-assessment.md)** - Calculate implementation value and timeline
-3. **[Risk Management](@/academy/risk-management.md)** - Identify and mitigate implementation risks
+3. **[Risk Management](../../sites/promo/content/glossary/risk-management.md)** - Identify and mitigate implementation risks
 4. **[Stakeholder Alignment](@/academy/stakeholder-alignment.md)** - Ensure organizational buy-in and support
 
 ### For Technical Implementers
@@ -283,16 +283,16 @@ Applications are deeply integrated with the broader Prismatic ecosystem:
 - Thompson, R., Korcak, T., Liu, X. (2025). "Formal Verification in Multi-Agent Trading Systems." *ACM Transactions on Autonomous Systems*, 12(2), 123-145.
 
 ### Technical Documentation
-- **[System Architecture](@/architecture/_index.md)** - Comprehensive architectural documentation
-- **[API Reference](@/api/_index.md)** - Complete API documentation with OpenAPI specifications
-- **[Developer Portal](@/developers/_index.md)** - Resources for platform development and contribution
-- **[Security Guidelines](@/capabilities/security-guidelines.md)** - Security best practices and compliance frameworks
+- **[System Architecture](_index.md)** - Comprehensive architectural documentation
+- **[API Reference](_index.md)** - Complete API documentation with OpenAPI specifications
+- **[Developer Portal](_index.md)** - Resources for platform development and contribution
+- **[Security Guidelines](../guides/security/security-guidelines.md)** - Security best practices and compliance frameworks
 
 ### Community & Support
 - **[GitHub Repository](https://github.com/korczis/prismatic-platform)** - Open source codebase and issue tracking
 - **[GitLab Project](https://gitlab.com/korczis/prismatic-platform)** - Enterprise development and CI/CD
-- **[Community Forum](@/community/_index.md)** - User discussions and knowledge sharing
-- **[Professional Support](@/support/_index.md)** - Enterprise support and consulting services
+- **[Community Forum](_index.md)** - User discussions and knowledge sharing
+- **[Professional Support](_index.md)** - Enterprise support and consulting services
 
 ---
 

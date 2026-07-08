@@ -19,7 +19,7 @@ This directory showcases real-world applications of the Prismatic autonomous age
 
 ### 💰 Financial Services
 - [`algorithmic-trading.md`](algorithmic-trading.md) - AI-driven trading systems with sentiment analysis
-- [`fraud-detection.md`](fraud-detection.md) - Real-time fraud detection and prevention
+- [`fraud-detection.md`](../../sites/promo/content/glossary/fraud-detection.md) - Real-time fraud detection and prevention
 - [`regulatory-compliance.md`](regulatory-compliance.md) - Automated compliance monitoring and reporting
 
 ### 🏛️ Government & Public Safety
@@ -30,7 +30,7 @@ This directory showcases real-world applications of the Prismatic autonomous age
 ### 🏢 Enterprise & Business
 - [`customer-service.md`](customer-service.md) - Intelligent customer service and support automation
 - [`market-intelligence.md`](market-intelligence.md) - Competitive intelligence and market analysis
-- [`supply-chain.md`](supply-chain.md) - Supply chain optimization and risk management
+- [`supply-chain.md`](../../sites/promo/content/glossary/supply-chain.md) - Supply chain optimization and risk management
 
 ### 🎓 Education & Research
 - [`academic-research.md`](academic-research.md) - Automated research assistance and literature analysis

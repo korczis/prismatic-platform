@@ -1,5 +1,6 @@
 defmodule Prismatic.NCLB.ClaimRegistryTest do
   use ExUnit.Case, async: false
+
   alias Prismatic.NCLB.ClaimRegistry
   alias Prismatic.NCLB.ClaimRegistry.Claim
 
@@ -23,7 +24,8 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
 
       summary = ClaimRegistry.get_validation_summary()
       assert summary.total_claims > 0
-      assert summary.total_claims >= 15  # Should have at least the built-in claims
+      # Should have at least the built-in claims
+      assert summary.total_claims >= 15
     end
 
     test "register_claim adds new claims successfully" do
@@ -50,14 +52,15 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
     end
 
     test "register_claim with simple parameters works" do
-      assert {:ok, "simple_test"} = ClaimRegistry.register_claim(
-        "simple_test",
-        :performance,
-        :response_time,
-        "Simple test claim",
-        "< 100ms",
-        ["TestCollector"]
-      )
+      assert {:ok, "simple_test"} =
+               ClaimRegistry.register_claim(
+                 "simple_test",
+                 :performance,
+                 :response_time,
+                 "Simple test claim",
+                 "< 100ms",
+                 ["TestCollector"]
+               )
 
       assert {:ok, claim} = ClaimRegistry.get_claim("simple_test")
       assert claim.category == :performance
@@ -72,14 +75,17 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
     test "get_claims_by_category filters claims correctly" do
       # Register claims in different categories
       ClaimRegistry.register_claim("capacity_test", :capacity, :agent_count, "Capacity test", 10, ["Test"])
-      ClaimRegistry.register_claim("performance_test", :performance, :response_time, "Performance test", "10ms", ["Test"])
+
+      ClaimRegistry.register_claim("performance_test", :performance, :response_time, "Performance test", "10ms", [
+        "Test"
+      ])
 
       capacity_claims = ClaimRegistry.get_claims_by_category(:capacity)
       performance_claims = ClaimRegistry.get_claims_by_category(:performance)
 
       # Should have at least our test claims plus built-ins
-      assert not Enum.empty?(capacity_claims)
-      assert not Enum.empty?(performance_claims)
+      refute Enum.empty?(capacity_claims)
+      refute Enum.empty?(performance_claims)
 
       # All capacity claims should be capacity category
       Enum.each(capacity_claims, fn claim ->
@@ -97,7 +103,7 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       ClaimRegistry.register_claim("status_test", :quality, :code_quality, "Status test", 95, ["Test"])
 
       pending_claims = ClaimRegistry.get_claims_by_status(:pending)
-      assert not Enum.empty?(pending_claims)
+      refute Enum.empty?(pending_claims)
 
       # Find our test claim
       test_claim = Enum.find(pending_claims, fn claim -> claim.id == "status_test" end)
@@ -140,12 +146,45 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       assert length(file1_claims) >= 2
 
       file2_claims = ClaimRegistry.get_claims_by_location("file2.md")
-      assert not Enum.empty?(file2_claims)
+      refute Enum.empty?(file2_claims)
 
       # All file1 claims should have correct location
       Enum.each(file1_claims, fn claim ->
         assert claim.location == "file1.md"
       end)
+    end
+
+    # Regression: a constructed `%Claim{field: value}` used directly as an
+    # :ets.match_object/2 pattern fills every other field with its defstruct
+    # default (nil), which :ets treats as a literal — so fully-populated claims
+    # (the only kind register_claim/7 produces) never matched and the getters
+    # returned []. The match pattern must wildcard unspecified fields instead.
+    test "category/status/location getters match fully-populated claims (ETS wildcard regression)" do
+      ClaimRegistry.register_claim(
+        "regression_full",
+        :quality,
+        :code_quality,
+        "Fully populated claim",
+        95,
+        ["RegressionCollector"],
+        location: "lib/regression.ex",
+        criticality: :high
+      )
+
+      assert Enum.any?(
+               ClaimRegistry.get_claims_by_category(:quality),
+               &(&1.id == "regression_full")
+             )
+
+      assert Enum.any?(
+               ClaimRegistry.get_claims_by_status(:pending),
+               &(&1.id == "regression_full")
+             )
+
+      assert Enum.any?(
+               ClaimRegistry.get_claims_by_location("lib/regression.ex"),
+               &(&1.id == "regression_full")
+             )
     end
 
     test "validate_claims triggers validation process" do
@@ -182,7 +221,8 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
 
       final_summary = ClaimRegistry.get_validation_summary()
       assert final_summary.total_claims >= initial_count + 2
-      assert final_summary.pending >= 2  # Our new claims should be pending
+      # Our new claims should be pending
+      assert final_summary.pending >= 2
 
       # Verify structure
       assert is_number(final_summary.total_claims)
@@ -218,7 +258,8 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
 
       # Invalid claim with missing required fields should fail
       invalid_claim = %Claim{
-        id: "",  # Invalid empty ID
+        # Invalid empty ID
+        id: "",
         category: :capacity,
         type: :agent_count,
         description: "Invalid test",
@@ -232,14 +273,15 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
 
     test "validates evidence sources correctly" do
       # Valid evidence sources
-      assert {:ok, _} = ClaimRegistry.register_claim(
-        "evidence_test1",
-        :capacity,
-        :apps,
-        "Evidence test",
-        100,
-        ["Collector1", "Collector2"]
-      )
+      assert {:ok, _} =
+               ClaimRegistry.register_claim(
+                 "evidence_test1",
+                 :capacity,
+                 :apps,
+                 "Evidence test",
+                 100,
+                 ["Collector1", "Collector2"]
+               )
 
       # Invalid evidence sources (not a list)
       claim = %Claim{
@@ -248,7 +290,8 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
         type: :apps,
         description: "Evidence test",
         claimed_value: 100,
-        evidence_sources: "NotAList",  # Invalid
+        # Invalid
+        evidence_sources: "NotAList",
         validation_status: :pending
       }
 
@@ -257,24 +300,27 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
 
     test "validates claim types for categories" do
       # Valid type for capacity category
-      assert {:ok, _} = ClaimRegistry.register_claim(
-        "type_test1",
-        :capacity,
-        :agent_count,  # Valid for capacity
-        "Type test",
-        100,
-        ["Test"]
-      )
+      assert {:ok, _} =
+               ClaimRegistry.register_claim(
+                 "type_test1",
+                 :capacity,
+                 # Valid for capacity
+                 :agent_count,
+                 "Type test",
+                 100,
+                 ["Test"]
+               )
 
       # Custom type should be allowed for unknown categories
-      assert {:ok, _} = ClaimRegistry.register_claim(
-        "type_test2",
-        :custom_category,
-        :custom_type,
-        "Custom type test",
-        100,
-        ["Test"]
-      )
+      assert {:ok, _} =
+               ClaimRegistry.register_claim(
+                 "type_test2",
+                 :custom_category,
+                 :custom_type,
+                 "Custom type test",
+                 100,
+                 ["Test"]
+               )
     end
   end
 
@@ -328,12 +374,15 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       end
     end
 
-    test "handles malformed claim data gracefully" do
-      # This should not crash the system
+    test "rejects malformed claim data with a clear error" do
+      # register_claim/1 only accepts a %Claim{} struct; a bare map has no
+      # matching clause and raises FunctionClauseError (fail-fast at the
+      # boundary rather than storing a malformed claim).
       malformed_claim = %{not_a_claim: true}
 
-      # Should return error rather than crashing
-      assert_raise _ = ClaimRegistry.register_claim(malformed_claim)
+      assert_raise FunctionClauseError, fn ->
+        ClaimRegistry.register_claim(malformed_claim)
+      end
     end
   end
 end

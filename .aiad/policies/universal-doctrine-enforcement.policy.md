@@ -487,8 +487,8 @@ evolution_metrics:
 - **[NMND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Execution standards
 - **[NWB Doctrine](.aiad/doctrine/no-way-back.doctrine.md)** - Permanence requirements
 - **[Universal Instructions](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md)** - Implementation guide
-- **[Platform Documentation](../CLAUDE.md)** - Integration requirements
-- **[Agent Hub](../AGENTS.md)** - Agent compliance standards
+- **[Platform Documentation](../../CLAUDE.md)** - Integration requirements
+- **[Agent Hub](../../AGENTS.md)** - Agent compliance standards
 
 ---
 

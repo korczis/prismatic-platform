@@ -281,10 +281,10 @@ Performance Attribution → Academic Reporting
 - **Barber, B., & Odean, T. (2001)**: "Boys Will Be Boys: Gender, Overconfidence, and Common Stock Investment", *Quarterly Journal of Economics*
 
 ### Related Prismatic Research Modules
-- [Investment Strategy Research Framework](../../investment-strategies/README.md) — Academic strategy analysis foundation
-- [Multi-Agent Coordination System](../../agents/coordination/README.md) — Agent communication and decision-making
-- [Performance Attribution Analytics](../../analytics/performance/README.md) — Academic-quality factor decomposition
-- [Behavioral Finance Modeling](../../behavioral/finance/README.md) — Cognitive bias integration in investment decisions
+- [Investment Strategy Research Framework](../README.md) — Academic strategy analysis foundation
+- [Multi-Agent Coordination System](../README.md) — Agent communication and decision-making
+- [Performance Attribution Analytics](../README.md) — Academic-quality factor decomposition
+- [Behavioral Finance Modeling](../README.md) — Cognitive bias integration in investment decisions
 
 ### Open Source Academic Contributions
 - **Academic Strategy Backtesting**: Historical performance analysis with statistical significance testing

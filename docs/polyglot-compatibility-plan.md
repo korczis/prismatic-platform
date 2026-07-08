@@ -70,17 +70,17 @@ docs/                           # Root documentation directory
 [Implementation](architecture/README.md#implementation)
 
 <!-- ❌ AVOID: Zola-specific links that break GitHub -->
-[Architecture](@/architecture/_index.md)
-[Crisis App](@/applications/crisis-intervention.md)
+[Architecture](_index.md)
+[Crisis App](applications/crisis-intervention.md)
 ```
 
 ### Cross-Reference System
 ```markdown
 <!-- Polyglot cross-reference pattern -->
 See also:
-- [Agent System](../agents/README.md) - Core agent infrastructure
-- [Society Management](../societies/README.md) - Group coordination
-- [Memory System](../memory/README.md) - Multi-layer memory architecture
+- [Agent System](README.md) - Core agent infrastructure
+- [Society Management](README.md) - Group coordination
+- [Memory System](README.md) - Multi-layer memory architecture
 
 <!-- Zola enhancement via frontmatter -->
 +++
@@ -167,13 +167,13 @@ docs/
 ## 📁 Documentation Structure
 
 ### Core Architecture Documents
-- [Bulletproof Foundations](bulletproof-foundations.md) - Core patterns
-- [Enhanced Architecture](enhanced-architecture-specification.md) - Complete spec
+- [Bulletproof Foundations](architecture/bulletproof-foundations.md) - Core patterns
+- [Enhanced Architecture](architecture/enhanced-architecture-specification.md) - Complete spec
 - [Implementation Guide](implementation-guide.md) - Step-by-step guide
 
 ### Quick Navigation
 - **Previous**: [Main Documentation](../README.md)
-- **Next**: [Agent System](../agents/README.md)
+- **Next**: [Agent System](README.md)
 ```
 
 #### Zola Navigation (_index.md files)

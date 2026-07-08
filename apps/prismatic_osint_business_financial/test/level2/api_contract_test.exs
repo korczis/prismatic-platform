@@ -31,7 +31,7 @@ defmodule PrismaticOsintBusinessFinancial.Level2.ApiContractTest do
       assert match?({:error, _}, result)
 
       result2 = Domain.get_company_profile(lei: "529900T8BM49AURSDO55")
-      assert match?({:ok, _} | {:error, _}, result2)
+      assert match?({:ok, _}, result2) or match?({:error, _}, result2)
     end
 
     test "search_company/2 returns {:ok, [map()]} or {:error, term()}" do

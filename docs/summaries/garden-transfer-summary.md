@@ -251,16 +251,16 @@ Supervisor.start_link(children, strategy: :one_for_one)
 
 ### Primary Documentation
 
-- **[Agent System README](lib/sig/agents/README.md)** - Complete agent system documentation
-- **[LLM System README](lib/sig/llm/README.md)** - Comprehensive LLM integration guide  
-- **[Garden Provenance Log](docs/garden/provenance.md)** - Complete attribution and licensing
+- **[Agent System README](../README.md)** - Complete agent system documentation
+- **[LLM System README](../README.md)** - Comprehensive LLM integration guide  
+- **[Garden Provenance Log](../../sites/promo/content/glossary/provenance.md)** - Complete attribution and licensing
 - **[Prismatic Analysis](docs/garden/prismatic/capability-overview.md)** - Source project analysis
 
 ### Architecture References
 
-- **[ADR-0008](docs/adrs/adr-0008-garden-read-only-legacy-integration.md)** - Garden integration policy
-- **[System Instructions](SYSTEM_INSTRUCTIONS.md)** - Development guidelines
-- **[Agent Rules](AGENTS.md)** - Development standards and protocols
+- **[ADR-0008](../adrs/adr-0008-garden-read-only-legacy-integration.md)** - Garden integration policy
+- **[System Instructions](../root/SYSTEM_INSTRUCTIONS.md)** - Development guidelines
+- **[Agent Rules](../../AGENTS.md)** - Development standards and protocols
 
 ### Source Analysis  
 

@@ -70,7 +70,7 @@ navigate the application.
 
 - [ADR-0009](../adrs/adr-0009-session-management.md) - Architectural decisions regarding session
   management
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for session management
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for session management
 
 ## Agent Impact
 

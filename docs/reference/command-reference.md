@@ -15,7 +15,7 @@ Comprehensive reference for all CLI commands, Mix tasks, and scripts available i
 
 ### Related Documentation
 
-- [Developer Experience](../guides/developer-experience.md) - Development workflow and setup
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow and setup
 - [Deployment Procedures](../operations/deployment-procedures.md) - Deployment commands and procedures
 - [Database Setup](../operations/database-setup.md) - Database management commands
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Automated command execution
@@ -711,7 +711,7 @@ openssl x509 -in cert.pem -out cert.crt
 
 ## Related Documentation
 
-- [Developer Experience](../guides/developer-experience.md) - Development workflow utilizing these commands
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow utilizing these commands
 - [Deployment Procedures](../operations/deployment-procedures.md) - Step-by-step deployment using these commands
 - [Database Setup](../operations/database-setup.md) - Database management with detailed command usage
 - [CI/CD Configuration](../operations/cicd-configuration.md) - Automated execution of these commands

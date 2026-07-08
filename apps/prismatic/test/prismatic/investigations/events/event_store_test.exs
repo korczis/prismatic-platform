@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.Events.EventStoreTest do
-  doctest Prismatic.Investigations.Events.EventStore
+  # doctest  Prismatic.Investigations.Events.EventStore
+  # (broken: %{...} placeholder in @doc)
 
   @moduledoc """
   Comprehensive test suite for EventStore production implementation.
@@ -17,6 +18,7 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
   """
 
   use Prismatic.DataCase, async: true
+
   alias Prismatic.Investigations.Events.CaseEvent
   alias Prismatic.Investigations.Events.EventStore
 

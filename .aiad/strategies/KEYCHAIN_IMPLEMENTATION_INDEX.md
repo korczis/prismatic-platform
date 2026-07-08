@@ -24,7 +24,7 @@ Start here for technical specifications and code architecture:
    - Emergency procedures (5 scenarios)
    - Audit trail configuration
 
-3. **[docs/security/keychain-implementation-guide.md](../../../docs/security/keychain-implementation-guide.md)** — Code architecture (13 KB)
+3. **[docs/security/keychain-implementation-guide.md](../../docs/security/keychain-implementation-guide.md)** — Code architecture (13 KB)
    - Module architecture (Prismatic.Secrets.KeychainLoader)
    - 7-phase implementation checklist
    - Complete Elixir code template
@@ -33,7 +33,7 @@ Start here for technical specifications and code architecture:
 
 ### For DevOps & On-Call Engineers
 Start here for operational procedures and troubleshooting:
-4. **[docs/operations/secret-management-runbook.md](../../../docs/operations/secret-management-runbook.md)** — Operational procedures (16 KB)
+4. **[docs/operations/secret-management-runbook.md](../../docs/operations/secret-management-runbook.md)** — Operational procedures (16 KB)
    - New developer setup (30 minutes)
    - Daily operations checklist
    - Monthly rotation procedures with scripts
@@ -397,7 +397,7 @@ This strategy enforces platform doctrines:
 - [Platform Security Policy](./../policies/seal-security-enforcement.policy.md)
 - [Doctrine Enforcement Protocols](./../reference/protocols/core-enforcement-protocols.md)
 - [Core Platform Module](./../modules/core/core-platform.md)
-- [Security Domain](./../modules/domains/security/security.md)
+- [Security Domain](../../docs/applications/sectors/security.md)
 
 ---
 

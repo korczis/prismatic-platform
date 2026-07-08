@@ -17,6 +17,7 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
   use ExUnit.Case, async: true
 
   import Ecto.Query
+
   alias Prismatic.Investigations.Storage.CaseStorage
   alias Prismatic.Investigations.Storage.IRResultStorage
   alias Prismatic.Repo
@@ -70,14 +71,15 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       session_id = "test-session-#{System.unique_integer()}"
 
       # Create snapshot
-      snapshot = %SessionSnapshot{
-        session_id: session_id,
-        sequence: 1,
-        snapshot_type: :full,
-        data: <<1, 2, 3>>,
-        state_hash: "test-hash"
-      }
-      |> Repo.insert!()
+      snapshot =
+        %SessionSnapshot{
+          session_id: session_id,
+          sequence: 1,
+          snapshot_type: :full,
+          data: <<1, 2, 3>>,
+          state_hash: "test-hash"
+        }
+        |> Repo.insert!()
 
       # Count before
       count_before = Repo.aggregate(SessionSnapshot, :count, :id)
@@ -86,7 +88,7 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       result = SessionSnapshot.cleanup_old_snapshots(session_id, keep: 0)
 
       # Verify transaction-wrapped response structure
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Clean up
       Repo.delete!(snapshot)
@@ -115,7 +117,7 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       result = CaseStorage.delete(case_record)
 
       # Verify transaction-wrapped response
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Clean up if needed
       case result do
@@ -186,50 +188,56 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       assert match?({:ok, count} when is_integer(count), result)
 
       # Verify function signature includes error case (indicating transaction support)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "transaction ensures all-or-nothing deletion" do
       run_id = Ecto.UUID.generate()
 
       # Create IR result
-      ir_result = %Prismatic.Investigations.IRResult{
-        id: Ecto.UUID.generate(),
-        run_id: run_id,
-        agent_id: "test-agent",
-        result_type: :analysis,
-        analysis: %{test: "data"},
-        confidence_score: 0.9,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-      |> Repo.insert!()
+      ir_result =
+        %Prismatic.Investigations.IRResult{
+          id: Ecto.UUID.generate(),
+          run_id: run_id,
+          agent_id: "test-agent",
+          result_type: :analysis,
+          analysis: %{test: "data"},
+          confidence_score: 0.9,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+        |> Repo.insert!()
 
-      count_before = Repo.aggregate(
-        from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
-        :count,
-        :id
-      )
+      count_before =
+        Repo.aggregate(
+          from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
+          :count,
+          :id
+        )
 
       result = IRResultStorage.delete_for_run(run_id)
 
       case result do
         {:ok, deleted_count} ->
           # All should be deleted
-          remaining_count = Repo.aggregate(
-            from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
-            :count,
-            :id
-          )
+          remaining_count =
+            Repo.aggregate(
+              from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
+              :count,
+              :id
+            )
+
           assert remaining_count == 0
           assert deleted_count == count_before
 
         {:error, _} ->
           # None should be deleted if transaction failed
-          remaining_count = Repo.aggregate(
-            from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
-            :count,
-            :id
-          )
+          remaining_count =
+            Repo.aggregate(
+              from(r in Prismatic.Investigations.IRResult, where: r.run_id == ^run_id),
+              :count,
+              :id
+            )
+
           assert remaining_count == count_before
           # Clean up
           Repo.delete!(ir_result)
@@ -245,14 +253,16 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       # Create test document
       old_date = DateTime.utc_now() |> DateTime.add(-60, :day) |> DateTime.truncate(:second)
 
-      doc = %WebDocument{
-        id: Ecto.UUID.generate(),
-        url: "https://example.com/test-doc",
-        content: "test content",
-        crawled_at: old_date,
-        quality_score: 0.3  # Below threshold
-      }
-      |> Repo.insert!()
+      doc =
+        %WebDocument{
+          id: Ecto.UUID.generate(),
+          url: "https://example.com/test-doc",
+          content: "test content",
+          crawled_at: old_date,
+          # Below threshold
+          quality_score: 0.3
+        }
+        |> Repo.insert!()
 
       # Test that cleanup uses transaction
       result = WebDocument.cleanup_old_documents(30, 0.5)
@@ -261,7 +271,7 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       assert match?({:ok, count} when is_integer(count), result)
 
       # Verify function signature includes error case (indicating transaction support)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Clean up if document still exists
       case Repo.get(WebDocument, doc.id) do
@@ -274,45 +284,52 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
       # Create multiple test documents
       base_date = DateTime.utc_now() |> DateTime.add(-45, :day) |> DateTime.truncate(:second)
 
-      docs = for i <- 1..3 do
-        %WebDocument{
-          id: Ecto.UUID.generate(),
-          url: "https://example.com/cleanup-test-#{i}",
-          content: "test content #{i}",
-          crawled_at: base_date,
-          quality_score: 0.2  # Below threshold
-        }
-        |> Repo.insert!()
-      end
+      docs =
+        for i <- 1..3 do
+          %WebDocument{
+            id: Ecto.UUID.generate(),
+            url: "https://example.com/cleanup-test-#{i}",
+            content: "test content #{i}",
+            crawled_at: base_date,
+            # Below threshold
+            quality_score: 0.2
+          }
+          |> Repo.insert!()
+        end
 
       doc_ids = Enum.map(docs, & &1.id)
 
-      count_before = Repo.aggregate(
-        from(d in WebDocument, where: d.id in ^doc_ids),
-        :count,
-        :id
-      )
+      count_before =
+        Repo.aggregate(
+          from(d in WebDocument, where: d.id in ^doc_ids),
+          :count,
+          :id
+        )
 
       result = WebDocument.cleanup_old_documents(30, 0.5)
 
       case result do
         {:ok, _} ->
           # If successful, qualifying documents should be cleaned up
-          remaining_count = Repo.aggregate(
-            from(d in WebDocument, where: d.id in ^doc_ids),
-            :count,
-            :id
-          )
+          remaining_count =
+            Repo.aggregate(
+              from(d in WebDocument, where: d.id in ^doc_ids),
+              :count,
+              :id
+            )
+
           # All test docs should be deleted (old + low quality)
           assert remaining_count == 0
 
         {:error, _} ->
           # If failed, all documents should remain
-          remaining_count = Repo.aggregate(
-            from(d in WebDocument, where: d.id in ^doc_ids),
-            :count,
-            :id
-          )
+          remaining_count =
+            Repo.aggregate(
+              from(d in WebDocument, where: d.id in ^doc_ids),
+              :count,
+              :id
+            )
+
           assert remaining_count == count_before
           # Clean up
           Enum.each(docs, &Repo.delete!/1)
@@ -338,9 +355,10 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
         metadata: %{},
         tags: []
       }
+
       {:ok, case_record} = Repo.insert(case_struct)
       result = CaseStorage.delete(case_record)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # IRResultStorage.delete_for_run/1 returns {:ok, integer()} | {:error, term()}
       assert {:ok, 0} = IRResultStorage.delete_for_run(Ecto.UUID.generate())

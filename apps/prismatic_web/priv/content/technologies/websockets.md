@@ -179,7 +179,7 @@ WebSocket performance on the BEAM is exceptionally efficient due to the lightwei
 # WebSocket endpoint configuration
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],
-  check_origin: ["https://prismatic-prod.fly.dev", "https://prismatic-reality.com"]
+  check_origin: ["https://prismatic-prod.fly.dev", "https://prismatic-platform.com"]
 
 # Socket-level configuration in Endpoint module
 socket "/live", Phoenix.LiveView.Socket,

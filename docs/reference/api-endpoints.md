@@ -17,8 +17,8 @@ Comprehensive reference for all HTTP API endpoints in the Prismatic application,
 
 - [API Authentication](api-authentication.md) - Authentication and authorization details
 - [Database Schema](database-schema.md) - Data models and relationships
-- [Security Guidelines](../guides/security-guidelines.md) - API security best practices
-- [Performance Optimization](../guides/performance-optimization.md) - API performance considerations
+- [Security Guidelines](../guides/security/security-guidelines.md) - API security best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - API performance considerations
 - [System Diagrams](../architecture/system-diagrams.md) - API architecture visualization
 <!-- NAV_END -->
 
@@ -800,10 +800,10 @@ A Postman collection is available for testing all API endpoints:
 
 - [API Authentication](api-authentication.md) - Detailed authentication and authorization guide
 - [Database Schema](database-schema.md) - Understanding data models and relationships
-- [Security Guidelines](../guides/security-guidelines.md) - API security best practices and implementation
-- [Performance Optimization](../guides/performance-optimization.md) - API performance tuning and optimization
+- [Security Guidelines](../guides/security/security-guidelines.md) - API security best practices and implementation
+- [Performance Optimization](../guides/performance/performance-optimization.md) - API performance tuning and optimization
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of API architecture
-- [Developer Experience](../guides/developer-experience.md) - API development workflow and tools
+- [Developer Experience](../guides/getting-started/developer-experience.md) - API development workflow and tools
 
 ---
 

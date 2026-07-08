@@ -333,33 +333,33 @@ end
 
 ### 3.1 Cross-Platform Service Integration
 
-**[Prismatic API (`/api`) - Auto-Introspecting REST Gateway](@/apps/prismatic-api.md)**
+**[Prismatic API (`/api`) - Auto-Introspecting REST Gateway](../prismatic_api/README.md)**
 The Core library provides the foundational schemas and behaviors that enable the API gateway's automatic introspection capabilities. Storage behaviors define how the API accesses data across different backends, while LLM behaviors enable AI-powered API endpoints. The gateway discovers and exposes all Core-compliant services automatically through Elixir introspection.
 
-**[Prismatic Web (`/web`) - LiveView Dashboards](@/apps/prismatic-web.md)**
+**[Prismatic Web (`/web`) - LiveView Dashboards](../prismatic_web/README.md)**
 Web applications utilize Core schemas for consistent data representation across all dashboard interfaces. Agent behaviors enable real-time monitoring of AI agent activities, while telemetry utilities provide performance metrics for LiveView optimization. The authentication system provides RBAC for dashboard access control.
 
-**[Prismatic Agents (`/agents`) - Intelligent Agent Runtime](@/apps/prismatic-agents.md)**
+**[Prismatic Agents (`/agents`) - Intelligent Agent Runtime](../prismatic_agents/README.md)**
 The agent system is built entirely on Core behavioral contracts, with 530+ agents implementing the standardized Agent behavior. LLM behaviors provide AI capabilities, storage behaviors enable persistent memory, and the Monte Carlo engine supports probabilistic reasoning for intelligent decision-making.
 
-**[Prismatic Storage (`/storage`) - Multi-Backend Data Layer](@/apps/prismatic-storage.md)**
+**[Prismatic Storage (`/storage`) - Multi-Backend Data Layer](../prismatic_storage/README.md)**
 All storage implementations (ETS, PostgreSQL, KuzuDB, Meilisearch) implement Core storage behaviors, ensuring consistent interfaces across diverse storage technologies. Schemas define data structures, while utilities provide connection management and health monitoring capabilities.
 
-**[Prismatic Perimeter (`/perimeter`) - External Attack Surface Management](@/apps/prismatic-perimeter.md)**
+**[Prismatic Perimeter (`/perimeter`) - External Attack Surface Management](../prismatic_perimeter/README.md)**
 The EASM system leverages Core's security schemas for vulnerability assessment, agent behaviors for automated scanning, and Monte Carlo simulations for risk quantification. Integration utilities enable coordination with external security tools and threat intelligence feeds.
 
 ### 3.2 Advanced Analytics & Intelligence Integration
 
-**[Prismatic Algorithms (`/algorithms`) - Pure Functional Decision Algorithms](@/apps/prismatic-algorithms.md)**
+**[Prismatic Algorithms (`/algorithms`) - Pure Functional Decision Algorithms](../prismatic_algorithms/README.md)**
 Core provides the behavioral contracts that algorithms implement, ensuring consistent interfaces for machine learning pipelines. The Monte Carlo engine complements algorithmic analysis with probabilistic modeling, while telemetry utilities enable performance monitoring of compute-intensive operations.
 
-**[Prismatic Academy (`/academy`) - Interactive Learning Platform](@/apps/prismatic-academy.md)**
+**[Prismatic Academy (`/academy`) - Interactive Learning Platform](../prismatic_academy/README.md)**
 Academy utilizes Core's LLM behaviors for AI-powered tutoring, storage behaviors for progress tracking, and agent behaviors for personalized learning assistants. The schema system defines course structures, assessment frameworks, and competency models.
 
-**[Prismatic Labs (`/labs`) - Experimental Environment](@/apps/prismatic-labs.md)**
+**[Prismatic Labs (`/labs`) - Experimental Environment](../prismatic_labs/README.md)**
 Labs leverage Core's comprehensive behavior system to provide sandboxed environments for testing new integrations. The Monte Carlo engine enables simulation-based experimentation, while telemetry provides detailed performance analysis for experimental configurations.
 
-**[Prismatic IDE (`/ide`) - Integrated Development Environment](@/apps/prismatic-ide.md)**
+**[Prismatic IDE (`/ide`) - Integrated Development Environment](../prismatic_ide/README.md)**
 The IDE utilizes Core's introspection capabilities for code analysis, behavior validation for interface compliance checking, and agent behaviors for AI-assisted development. Integration utilities enable live code modification and real-time feedback systems.
 
 ### 3.3 Intelligence Domain Integration
@@ -1481,3 +1481,181 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Artifact.V1`
+- `Claim.V1`
+- `Consumer`
+- `EpEvent.V1`
+- `EpRun.Error`
+- `EpRun.Guards`
+- `EpRun.V1`
+- `IR.V1`
+- `IREdge.V1`
+- `IRNode.V1`
+- `Metrics.V1`
+- `Mix.Tasks.GitForensics`
+- `Mix.Tasks.MonteCarlo.Benchmark`
+- `Mix.Tasks.Prismatic.DecisionPipeline.Audit`
+- `Mix.Tasks.Prismatic.I18n.Audit`
+- `Mix.Tasks.Prismatic.I18n.MigrationHelper`
+- `Mix.Tasks.Test.Coverage.Check`
+- `NablaScore.V1`
+- `Prismatic.Decision`
+- `Prismatic.DecisionPipeline`
+- `Prismatic.DecisionPipeline.Adapters.Bifurcation`
+- `Prismatic.DecisionPipeline.Adapters.DueDiligence`
+- `Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancial`
+- `Prismatic.DecisionPipeline.Adapters.OsintCzechLegal`
+- `Prismatic.DecisionPipeline.Adapters.OsintEuInstitutions`
+- `Prismatic.DecisionPipeline.Adapters.Threat`
+- `Prismatic.DecisionPipeline.DecisionSynthesizer`
+- `Prismatic.DecisionPipeline.ExplanationEngine`
+- `Prismatic.DecisionPipeline.FeatureExtractor`
+- `Prismatic.DecisionPipeline.InputNormalizer`
+- `Prismatic.DecisionPipeline.Reasoners.Nabla`
+- `Prismatic.DecisionPipeline.ReasoningEngine`
+- `Prismatic.DecisionPipeline.Stage`
+- `Prismatic.DecisionPipeline.UncertaintyEngine`
+- `Prismatic.DecisionPipeline.Utilities`
+- `Prismatic.DecisionPipeline.Verdicts`
+- `Prismatic.DueDiligence`
+- `Prismatic.DueDiligence.Adapters.Static`
+- `Prismatic.DueDiligence.Context`
+- `Prismatic.DueDiligence.Pipeline`
+- `Prismatic.DueDiligence.SignalCollector`
+- `Prismatic.DueDiligence.SignalCollector.Adapter`
+- `Prismatic.Logger`
+- `Prismatic.Runtime.Adapter`
+- `Prismatic.Runtime.Event`
+- `Prismatic.Runtime.Topics`
+- `PrismaticCore`
+- `PrismaticCore.AdaptiveSupervisor`
+- `PrismaticCore.Agent.Metadata`
+- `PrismaticCore.Application`
+- `PrismaticCore.ArcherSupreme.CliBridge`
+- `PrismaticCore.ArcherSupreme.ReportLogger`
+- `PrismaticCore.ArcherSupreme.ReportTypes`
+- `PrismaticCore.ArcherSupreme.Validator`
+- `PrismaticCore.Auth.JWT`
+- `PrismaticCore.Auth.JWTMiddleware`
+- `PrismaticCore.Auth.RBAC`
+- `PrismaticCore.Auth.RateLimiter`
+- `PrismaticCore.Auth.RateLimiterHelpers`
+- `PrismaticCore.Behaviour.Agent`
+- `PrismaticCore.Behaviour.LLM`
+- `PrismaticCore.Behaviour.Storage`
+- `PrismaticCore.Behaviours.BlackboardFrameProtocol`
+- `PrismaticCore.Behaviours.HealthCircuitBridge`
+- `PrismaticCore.Behaviours.UniversalConvergence`
+- `PrismaticCore.Bifurcation`
+- `PrismaticCore.Bifurcation.Hopf`
+- `PrismaticCore.Bifurcation.Pitchfork`
+- `PrismaticCore.Bifurcation.SaddleNode`
+- `PrismaticCore.Bifurcation.Stability`
+- `PrismaticCore.Bifurcation.Transcritical`
+- `PrismaticCore.FeatureFlags`
+- `PrismaticCore.GitForensics`
+- `PrismaticCore.GitTrees`
+- `PrismaticCore.Ingest.Dispatcher`
+- `PrismaticCore.Ingest.Dlq`
+- `PrismaticCore.Ingest.Dlq.Record`
+- `PrismaticCore.Ingest.Envelope`
+- `PrismaticCore.Ingest.Fanout`
+- `PrismaticCore.Ingest.Handler`
+- `PrismaticCore.Ingest.Hydrate`
+- `PrismaticCore.Ingest.Outbox`
+- `PrismaticCore.Ingest.Outbox.Row`
+- `PrismaticCore.Integration`
+- `PrismaticCore.Integration.EventBus`
+- `PrismaticCore.Integration.Gateway`
+- `PrismaticCore.Integration.Supervisor`
+- `PrismaticCore.Integration.UnifiedTelemetry`
+- `PrismaticCore.InvariantAnnotation`
+- `PrismaticCore.LiveConfiguration`
+- `PrismaticCore.LiveInspector`
+- `PrismaticCore.LiveTelemetry`
+- `PrismaticCore.MCP.ClaudeClient`
+- `PrismaticCore.MCP.Tools.Blackboard`
+- `PrismaticCore.Memory.EtsManager`
+- `PrismaticCore.MonteCarlo`
+- `PrismaticCore.MonteCarlo.AIADIntegration`
+- `PrismaticCore.MonteCarlo.Benchmark`
+- `PrismaticCore.MonteCarlo.Benchmark.Behaviour`
+- `PrismaticCore.MonteCarlo.Benchmark.CI`
+- `PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler`
+- `PrismaticCore.MonteCarlo.Benchmark.Runner`
+- `PrismaticCore.MonteCarlo.DSL`
+- `PrismaticCore.MonteCarlo.DSL.Sampling`
+- `PrismaticCore.MonteCarlo.DSL.Simulation`
+- `PrismaticCore.MonteCarlo.DSL.Testing`
+- `PrismaticCore.MonteCarlo.Distribution`
+- `PrismaticCore.MonteCarlo.Distributions.Beta`
+- `PrismaticCore.MonteCarlo.Distributions.Exponential`
+- `PrismaticCore.MonteCarlo.Distributions.Gamma`
+- `PrismaticCore.MonteCarlo.Distributions.Normal`
+- `PrismaticCore.MonteCarlo.Distributions.Uniform`
+- `PrismaticCore.MonteCarlo.Documentation`
+- `PrismaticCore.MonteCarlo.Documentation.Behaviour`
+- `PrismaticCore.MonteCarlo.Documentation.Generator`
+- `PrismaticCore.MonteCarlo.Documentation.MathNotation`
+- `PrismaticCore.MonteCarlo.Documentation.PerformanceCharts`
+- `PrismaticCore.MonteCarlo.Documentation.TutorialSystem`
+- `PrismaticCore.MonteCarlo.Flow`
+- `PrismaticCore.MonteCarlo.GenStage`
+- `PrismaticCore.MonteCarlo.MendelIntegration`
+- `PrismaticCore.MonteCarlo.MycelialIntegration`
+- `PrismaticCore.MonteCarlo.SocietiesIntegration`
+- `PrismaticCore.MonteCarlo.Streaming`
+- `PrismaticCore.MonteCarlo.TestSuite`
+- `PrismaticCore.Mycelial`
+- `PrismaticCore.Mycelial.Hub`
+- `PrismaticCore.Mycelial.Signal`
+- `PrismaticCore.Mycelial.SignalRouter`
+- `PrismaticCore.QuantumOptimizer`
+- `PrismaticCore.QuantumOptimizer.EntangledCoordination`
+- `PrismaticCore.QuantumOptimizer.Hamiltonian`
+- `PrismaticCore.QuantumOptimizer.QuantumAnnealing`
+- `PrismaticCore.QuantumOptimizer.QuantumState`
+- `PrismaticCore.QuantumOptimizer.QuantumTunneling`
+- `PrismaticCore.QuantumOptimizer.SuperpositionSearch`
+- `PrismaticCore.QuantumOptimizerTemp`
+- `PrismaticCore.SafeAtoms`
+- `PrismaticCore.Schema.Agent.Execution`
+- `PrismaticCore.Schema.Agent.Registry`
+- `PrismaticCore.Schema.Investigation`
+- `PrismaticCore.Schema.LLM.Agent`
+- `PrismaticCore.Schema.LLM.Memory`
+- `PrismaticCore.Schema.LLM.Prompt`
+- `PrismaticCore.Schema.Lean4Validation`
+- `PrismaticCore.Schema.NablaConfidenceScore`
+- `PrismaticCore.Schema.PrologValidation`
+- `PrismaticCore.Schema.Storage.Adapter`
+- `PrismaticCore.Schema.ValidationAuditLog`
+- `PrismaticCore.Schema.ValidationChain`
+- `PrismaticCore.Schema.ValidationRequest`
+- `PrismaticCore.Schema.ValidationResult`
+- `PrismaticCore.Schema.ValidationSession`
+- `PrismaticCore.SessionContext.IRBridge`
+- `PrismaticCore.Telemetry.StorageConsoleLogger`
+- `PrismaticCore.Types`
+- `PrismaticCore.Utils.Config`
+- `PrismaticCore.Utils.Logging`
+- `PrismaticCore.Utils.Telemetry`
+- `PrismaticCore.Utils.UUID`
+- `PrismaticCore.ZeroDowntimeEvolution`
+- `PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution`
+- `PrismaticCore.ZeroDowntimeEvolution.CheckpointManager`
+- `PrismaticCore.ZeroDowntimeEvolution.HealthMonitor`
+- `PrismaticCore.ZeroDowntimeEvolution.ModuleEvolution`
+- `PrismaticCore.ZeroDowntimeEvolution.RollbackSystem`
+- `PrismaticCore.ZeroDowntimeEvolution.SafetySystem`
+- `PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution`
+- `Producer`
+- `ProducerConsumer`
+- `State`
+- `Support.AtomValidator`
+- `Support.Scheduler`
+- `Worker`
+<!-- /RDME:MODULE-INDEX -->

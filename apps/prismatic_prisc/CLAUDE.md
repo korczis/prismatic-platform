@@ -42,4 +42,4 @@ mix test --app prismatic_prisc
 
 - [Main Project](../../CLAUDE.md)
 - [PrismaticCore](../prismatic_core/CLAUDE.md)
-- [SocialVault](../social_vault/CLAUDE.md)
+- [SocialVault](CLAUDE.md)

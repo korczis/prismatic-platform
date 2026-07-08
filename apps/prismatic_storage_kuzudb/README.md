@@ -29,7 +29,7 @@
 # PrismaticStorageKuzudb
 ## Abstract
 
-[PROMPT: Describe this application.]
+KuzuDB graph database storage integration for relationship mapping, knowledge graphs, and graph analytics.
 
 Graph database storage adapter for Prismatic Storage system using KuzuDB via the kuzu_nif NIF driver. Ideal for social networks, fraud detection, knowledge graphs, and OSINT intelligence operations.
 
@@ -340,3 +340,22 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Kuzudb.Seed`
+- `Mix.Tasks.Kuzudb.Seed.Status`
+- `Mix.Tasks.Kuzudb.Seed.Validate`
+- `PrismaticStorageKuzudb`
+- `PrismaticStorageKuzudb.Application`
+- `PrismaticStorageKuzudb.ConnectionPool`
+- `PrismaticStorageKuzudb.Graph`
+- `PrismaticStorageKuzudb.GraphAlgorithms`
+- `PrismaticStorageKuzudb.OsintGraph`
+- `PrismaticStorageKuzudb.QueryOptimizer`
+- `PrismaticStorageKuzudb.Seeds`
+- `PrismaticStorageKuzudb.Seeds.CzechSeedLoader`
+- `PrismaticStorageKuzudb.Seeds.CzechSeedManifest`
+- `PrismaticStorageKuzudb.Seeds.CzechSeedSchema`
+- `PrismaticStorageKuzudb.Seeds.CzechSeedValidator`
+<!-- /RDME:MODULE-INDEX -->

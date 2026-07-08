@@ -254,7 +254,7 @@ The $title component follows the Prismatic Platform's core architectural princip
 
 ```elixir
 # Example implementation pattern
-defmodule PrismaticPlatform.$(echo $title | sed 's/ //g') do
+defmodule PrismaticPlatform.$(echo "$title" | sed 's/ //g') do
   use GenServer
 
   @moduledoc """
@@ -303,14 +303,14 @@ Optimization strategies and performance tuning guidelines.
 
 ```elixir
 # API usage examples
-{:ok, result} = PrismaticPlatform.$(echo $title | sed 's/ //g').process_request(data)
+{:ok, result} = PrismaticPlatform.$(echo "$title" | sed 's/ //g').process_request(data)
 ```
 
 ### Configuration
 
 ```elixir
 # Configuration example
-config :prismatic_platform, PrismaticPlatform.$(echo $title | sed 's/ //g'),
+config :prismatic_platform, PrismaticPlatform.$(echo "$title" | sed 's/ //g'),
   option_a: :value_a,
   option_b: :value_b
 ```

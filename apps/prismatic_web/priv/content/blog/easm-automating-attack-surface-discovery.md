@@ -143,7 +143,7 @@ Discover your organization's attack surface:
 
 ```bash
 # API
-curl -X POST https://api.prismatic-reality.com/v1/perimeter/discover \
+curl -X POST https://api.prismatic-platform.com/v1/perimeter/discover \
   -H "Content-Type: application/json" \
   -d '{"domain": "your-company.com"}'
 

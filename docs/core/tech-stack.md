@@ -289,7 +289,7 @@ Detailed breakdown of technologies, libraries, and tools used in the Prismatic p
 ## Related Documentation
 
 - [Architecture Overview](architecture-overview.md) - How technologies work together
-- [Developer Experience](../guides/developer-experience.md) - Development workflow with these tools 
+- [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow with these tools 
 - [Deployment Procedures](../operations/deployment-procedures.md) - Production technology
   configuration
 - [Troubleshooting](../operations/troubleshooting.md) - Technology-specific issue resolution

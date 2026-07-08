@@ -8,7 +8,7 @@
 #
 # Targets:
 #   github    - GitHub Pages subpath: https://prismatic-reality-com.github.io/prismatic-promo
-#   canonical - Canonical domain root: https://prismatic-reality.com
+#   canonical - Canonical domain root: https://prismatic-platform.com
 #               (NOTE: DNS/cert currently broken; build only — no deploy until fixed)
 #   fly       - Fly.dev /promo mount: https://prismatic-reality.fly.dev/promo
 #               (NOTE: aspirational; no deploy infra yet)
@@ -22,7 +22,7 @@ resolve_base_url() {
             echo "https://prismatic-reality-com.github.io/prismatic-promo"
             ;;
         canonical)
-            echo "https://prismatic-reality.com"
+            echo "https://prismatic-platform.com"
             ;;
         fly)
             echo "https://prismatic-reality.fly.dev/promo"
@@ -58,7 +58,7 @@ resolve_deploy_repo() {
 list_targets() {
     echo "Available deploy targets:"
     echo "  github    - https://prismatic-reality-com.github.io/prismatic-promo (PRIMARY, deployable)"
-    echo "  canonical - https://prismatic-reality.com (DNS/cert broken)"
+    echo "  canonical - https://prismatic-platform.com (DNS/cert broken)"
     echo "  fly       - https://prismatic-reality.fly.dev/promo (aspirational)"
     echo "  gitlab    - https://korczis.gitlab.io/prismatic-platform (mirror)"
     echo "  local     - empty (zola serve default)"

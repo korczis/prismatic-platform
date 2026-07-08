@@ -427,7 +427,7 @@ end
 ## Documentation
 
 ### Pattern Library
-- **[Pattern README](.claude/patterns/README.md)** - Pattern library overview
+- **[Pattern README](../../README.md)** - Pattern library overview
 - **[Mycelial Spores](.claude/patterns/mycelial-spores-czech-legal.md)** - Complete spore catalog
 - **[Templates](.claude/patterns/templates/)** - Ready-to-use templates
 

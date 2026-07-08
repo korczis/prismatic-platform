@@ -462,7 +462,7 @@ This domain layer uses aggregation patterns to combine:
 
 ### Pattern Library
 - **[Mycelial Spores](.claude/patterns/mycelial-spores-czech-legal.md)** - Pattern catalog
-- **[Pattern README](.claude/patterns/README.md)** - Pattern library overview
+- **[Pattern README](README.md)** - Pattern library overview
 
 ### Reports
 - **[Phase 2A Report](.claude/reports/2025-11-16-alpha-phase-2a-ares-consolidation-complete.md)** - ARES consolidation

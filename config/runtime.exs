@@ -165,7 +165,7 @@ if is_prod do
   # Session Secret - Optional for staging, required for production
   # HTTP binding configuration for Fly.io (required to listen on 0.0.0.0:8080)
   port = String.to_integer(System.get_env("PORT") || "8080")
-  host = System.get_env("PHX_HOST") || "prismatic-reality.com"
+  host = System.get_env("PHX_HOST") || "prismatic-platform.com"
 
   # Use PHX_SERVER env var to enable/disable the server
   # This is the standard Phoenix way for releases
@@ -179,6 +179,33 @@ if is_prod do
 
   # JWT Secret - REQUIRED in production, no fallbacks provided
   jwt_secret = System.get_env("JWT_SECRET")
+
+  # MCP Token - REQUIRED in true production, nil-fallback only for :staging
+  # Staging keeps require_auth: false so a nil token does not lock out tooling;
+  # any future tightening should set require_auth: true and demand MCP_TOKEN
+  # everywhere. Production MUST fail loud at boot if the env var is missing
+  # rather than silently substitute a known shared secret (#1502, SEAL pillar).
+  mcp_token = System.get_env("MCP_TOKEN")
+
+  mcp_token =
+    cond do
+      is_binary(mcp_token) and byte_size(mcp_token) > 0 ->
+        mcp_token
+
+      env_value == :staging ->
+        require Logger
+
+        Logger.warning("MCP_TOKEN not set in staging; MCP endpoint will reject all authenticated requests")
+
+        nil
+
+      true ->
+        raise """
+        MCP_TOKEN environment variable is required in production.
+        Generate a secure token with: mix phx.gen.secret 48
+        Set via: fly secrets set MCP_TOKEN=your_generated_token
+        """
+    end
 
   config :prismatic, Prismatic.Embeddings.Providers.Ollama,
     base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
@@ -202,61 +229,60 @@ if is_prod do
   # Admin tier: migrations, maintenance, and operational queries
   config :prismatic, :db_pool_admin,
     pool_size: String.to_integer(System.get_env("DB_ADMIN_POOL_SIZE") || "5"),
+    # ============================================================================
+    # TIERED CONNECTION POOL ARCHITECTURE (2026-03-11)
+    # ============================================================================
     queue_target: 1000,
     queue_interval: 10_000,
     # Admin ops may run longer (migrations, VACUUM)
+    # Four production tiers, each with dedicated connection budget.
+    # Configure these env vars in fly.toml [env] or via: fly secrets set
+    #
+    # Tier 1 - Web pool (critical path): DB_POOL_SIZE=20
     timeout: 600_000,
     parameters: [
       application_name: "prismatic_admin",
       # No statement timeout for admin ops (migrations must complete)
+      #   Serves LiveView connections, HTTP request handlers, and synchronous API calls.
+      #   Already configured above via db_config using DB_POOL_SIZE env var.
+      #
+      # Tier 2 - Background pool (Oban jobs): DB_BACKGROUND_POOL_SIZE=15
+      #   Serves 26 Oban workers across 3 instances (prismatic=8, czech_courts=11, web=7).
       statement_timeout: "0",
       maintenance_work_mem: "256MB"
     ]
 
   # Analytics tier: reporting and aggregation queries
-  config :prismatic, :db_pool_analytics,
-    pool_size: String.to_integer(System.get_env("DB_ANALYTICS_POOL_SIZE") || "10"),
-    queue_target: 500,
-    queue_interval: 5000,
-    # Analytics queries may run longer - 5 minute timeout
-    timeout: 300_000,
-    parameters: [
-      application_name: "prismatic_analytics",
-      statement_timeout: "300000",
-      # Analytics reads can afford higher work_mem for complex aggregations
-      work_mem: "64MB"
-    ]
-
-  # ============================================================================
-  # TIERED CONNECTION POOL ARCHITECTURE (2026-03-11)
-  # ============================================================================
-  # Four production tiers, each with dedicated connection budget.
-  # Configure these env vars in fly.toml [env] or via: fly secrets set
-  #
-  # Tier 1 - Web pool (critical path): DB_POOL_SIZE=20
-  #   Serves LiveView connections, HTTP request handlers, and synchronous API calls.
-  #   Already configured above via db_config using DB_POOL_SIZE env var.
-  #
-  # Tier 2 - Background pool (Oban jobs): DB_BACKGROUND_POOL_SIZE=15
-  #   Serves 26 Oban workers across 3 instances (prismatic=8, czech_courts=11, web=7).
   #   Connections are held only during active query execution (typically <100ms),
   #   so 15 connections comfortably serve 26 concurrent workers.
   #
   # Tier 3 - Analytics pool (reporting): DB_ANALYTICS_POOL_SIZE=10
   #   Serves long-running reporting queries, dashboards, and aggregations.
-  #   Isolated to prevent analytics workloads from blocking web request handling.
-  #
-  # Tier 4 - Admin pool (migrations, maintenance): DB_ADMIN_POOL_SIZE=5
-  #   Serves migration runs, VACUUM operations, and administrative queries.
-  #   Small pool prevents maintenance ops from consuming web capacity.
-  #
-  # Total connection budget: 20 + 15 + 10 + 5 = 50 connections per node.
-  # PostgreSQL max_connections should be set to at least 60 (50 + 10 reserved).
+  config :prismatic, :db_pool_analytics,
+    pool_size: String.to_integer(System.get_env("DB_ANALYTICS_POOL_SIZE") || "10"),
+    queue_target: 500,
+    queue_interval: 5000,
+    # Analytics queries may run longer - 5 minute timeout
+    #   Isolated to prevent analytics workloads from blocking web request handling.
+    #
+    # Tier 4 - Admin pool (migrations, maintenance): DB_ADMIN_POOL_SIZE=5
+    #   Serves migration runs, VACUUM operations, and administrative queries.
+    #   Small pool prevents maintenance ops from consuming web capacity.
+    timeout: 300_000,
+    parameters: [
+      application_name: "prismatic_analytics",
+      statement_timeout: "300000",
+      # Analytics reads can afford higher work_mem for complex aggregations
+      #
+      # Total connection budget: 20 + 15 + 10 + 5 = 50 connections per node.
+      # PostgreSQL max_connections should be set to at least 60 (50 + 10 reserved).
+      # Background tier: Oban job processing pool
+      # All three Oban instances (prismatic, czech_courts, prismatic_web) use Prismatic.Repo.
+      # The 26-worker limit (from oban.exs + performance_optimizations.exs) ensures
+      # background jobs cannot exceed the 15-connection budget during peak contention.
+      work_mem: "64MB"
+    ]
 
-  # Background tier: Oban job processing pool
-  # All three Oban instances (prismatic, czech_courts, prismatic_web) use Prismatic.Repo.
-  # The 26-worker limit (from oban.exs + performance_optimizations.exs) ensures
-  # background jobs cannot exceed the 15-connection budget during peak contention.
   config :prismatic, :db_pool_background,
     pool_size: String.to_integer(System.get_env("DB_BACKGROUND_POOL_SIZE") || "15"),
     queue_target: 200,
@@ -269,10 +295,9 @@ if is_prod do
       synchronous_commit: "off"
     ]
 
-  # MCP Token - Optional for staging, required for production
   config :prismatic, :mcp,
     enabled: true,
-    token: System.get_env("MCP_TOKEN") || "staging-default-token",
+    token: mcp_token,
     # Disabled for staging
     require_auth: false,
     rate_limit: %{

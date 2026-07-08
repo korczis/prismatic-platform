@@ -9,7 +9,7 @@ This directory contains interactive Livebooks for exploring and working with the
 **Using Just (Recommended)**:
 ```bash
 just livebook              # Connect to local Prismatic
-just livebook-remote       # Connect to prismatic-reality.com
+just livebook-remote       # Connect to prismatic-platform.com
 just livebook-standalone   # No node connection
 ```
 
@@ -17,7 +17,7 @@ just livebook-standalone   # No node connection
 ```bash
 mix livebook                # Connect to local Prismatic (default)
 mix livebook --local       # Explicit local connection
-mix livebook --remote      # Connect to prismatic-reality.com
+mix livebook --remote      # Connect to prismatic-platform.com
 mix livebook --standalone  # No node connection
 ```
 

@@ -23,7 +23,7 @@ STATE_DIR="${DEPLOYMENT_DIR}/state"
 LOGS_DIR="${DEPLOYMENT_DIR}/logs"
 
 # Environment Configuration
-PRODUCTION_DOMAIN="${PRODUCTION_DOMAIN:-prismatic-reality.com}"
+PRODUCTION_DOMAIN="${PRODUCTION_DOMAIN:-prismatic-platform.com}"
 GREEN_APP="${GREEN_APP:-prismatic-prod}"
 BLUE_APP="${BLUE_APP:-prismatic-staging}"
 BACKUP_APP_PREFIX="${BACKUP_APP_PREFIX:-prismatic-prod-old}"

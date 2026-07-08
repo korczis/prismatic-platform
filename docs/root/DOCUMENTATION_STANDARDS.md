@@ -7,9 +7,9 @@ consistency and systematic cross-referencing with Architecture Decision Records 
 
 This document implements documentation standards that support:
 
-- [`ADR-0001`](docs/adrs/adr-0001-core-system-instructions.md) — Core System Instructions (rich
+- [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) — Core System Instructions (rich
   @moduledoc requirements, reproducible artifacts)
-- [`ADR-0002`](docs/adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions &
+- [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md) — Project Instructions &
   Workflow (traceability and self-contained documentation)
 
 **ADR Cross-Referencing Requirements**:
@@ -301,8 +301,8 @@ Cross-references to related content with consistent linking format.
 ## 🔗 Related Documentation
 
 ### Core Systems
-- [System Name](../system/README.md) - Brief description
-- [Another System](../another/README.md) - Brief description
+- [System Name](../README.md) - Brief description
+- [Another System](../README.md) - Brief description
 
 ### Applications
 - [Application Name](../applications/app-name.md) - Brief description

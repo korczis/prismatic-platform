@@ -71,7 +71,7 @@ tooltips, and step-by-step guides.
 
 - [ADR-0011](../adrs/adr-0011-user-onboarding.md) - Architectural decisions regarding the user
   onboarding process
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for onboarding facilitation
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for onboarding facilitation
 
 ## Agent Impact
 

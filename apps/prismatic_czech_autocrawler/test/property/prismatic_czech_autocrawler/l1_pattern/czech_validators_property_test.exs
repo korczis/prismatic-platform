@@ -17,8 +17,6 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "validate_ico/1 satisfies properties" do
@@ -30,7 +28,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_ico/1 satisfies properties" do
+  property "validate_ico/1 satisfies properties (#2)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(arg)
@@ -39,7 +37,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_ico/1 satisfies properties" do
+  property "validate_ico/1 satisfies properties (#3)" do
     check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(ico)
@@ -48,7 +46,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_ico/1 satisfies properties" do
+  property "validate_ico/1 satisfies properties (#4)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(_)
@@ -66,7 +64,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_dic/1 satisfies properties" do
+  property "validate_dic/1 satisfies properties (#2)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(arg)
@@ -75,7 +73,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_dic/1 satisfies properties" do
+  property "validate_dic/1 satisfies properties (#3)" do
     check all(dic <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(dic)
@@ -84,7 +82,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_dic/1 satisfies properties" do
+  property "validate_dic/1 satisfies properties (#4)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(_)
@@ -102,7 +100,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_postal_code/1 satisfies properties" do
+  property "validate_postal_code/1 satisfies properties (#2)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(arg)
@@ -111,7 +109,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_postal_code/1 satisfies properties" do
+  property "validate_postal_code/1 satisfies properties (#3)" do
     check all(postal_code <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result =
@@ -122,7 +120,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_postal_code/1 satisfies properties" do
+  property "validate_postal_code/1 satisfies properties (#4)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(_)
@@ -140,7 +138,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_phone_number/1 satisfies properties" do
+  property "validate_phone_number/1 satisfies properties (#2)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(arg)
@@ -149,7 +147,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_phone_number/1 satisfies properties" do
+  property "validate_phone_number/1 satisfies properties (#3)" do
     check all(phone <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(phone)
@@ -158,7 +156,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_phone_number/1 satisfies properties" do
+  property "validate_phone_number/1 satisfies properties (#4)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(_)
@@ -176,7 +174,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_legal_form/1 satisfies properties" do
+  property "validate_legal_form/1 satisfies properties (#2)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(arg)
@@ -185,7 +183,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_legal_form/1 satisfies properties" do
+  property "validate_legal_form/1 satisfies properties (#3)" do
     check all(legal_form <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(legal_form)
@@ -194,7 +192,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_legal_form/1 satisfies properties" do
+  property "validate_legal_form/1 satisfies properties (#4)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(_)
@@ -234,7 +232,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
   end
 
   @tag :property
-  property "validate_entity/2 satisfies properties" do
+  property "validate_entity/2 satisfies properties (#2)" do
     check all(
             _entity <- StreamData.term(),
             _registry <- StreamData.term()

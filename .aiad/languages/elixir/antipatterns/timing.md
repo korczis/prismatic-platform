@@ -192,7 +192,7 @@ end
 ## 🔗 Related Patterns
 
 - [Exponential Backoff](../patterns/backoff.md)
-- [Circuit Breaker](../patterns/circuit-breaker.md)
+- [Circuit Breaker](../../../../sites/promo/content/glossary/circuit-breaker.md)
 - [Bulkhead Pattern](../patterns/bulkhead.md)
 
 ---

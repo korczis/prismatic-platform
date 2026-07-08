@@ -348,13 +348,11 @@ deploy:preflight:
     - job: "deploy:nmnd-compliance"
     - job: "deploy:migration-safety"
     - job: "quality:unified"
-    - job: "test:unit:1"
-      optional: true
-    - job: "test:unit:2"
-      optional: true
-    - job: "test:unit:3"
-      optional: true
-    - job: "test:unit:4"
+    # test:unit has `parallel: 8` → GitLab names instances "test:unit: 1/8" …
+    # "test:unit:8/8"; the base name in `needs` depends on ALL parallel jobs.
+    # The old "test:unit:1".."test:unit:4" refs never matched (silently skipped
+    # under optional:true), so preflight ran WITHOUT gating on unit tests.
+    - job: "test:unit:"
       optional: true
   timeout: 5 minutes
 
@@ -910,14 +908,15 @@ deploy:api:staging:
       when: on_success
   needs:
     - job: "quality:unified"
-    - job: "test:unit:1"
+    # base name matches all parallel instances of test:unit (parallel: 8)
+    - job: "test:unit:"
       optional: true
   timeout: 12 minutes
 
 # -----------------------------------------------------------------------------
 # API Production Deployment
 # -----------------------------------------------------------------------------
-# Custom domain: api.prismatic-reality.com
+# Custom domain: api.prismatic-platform.com
 # Requires staging health verification before production deploy
 # -----------------------------------------------------------------------------
 deploy:api:production:
@@ -944,7 +943,7 @@ deploy:api:production:
       HEALTH_PASS_COUNT=0
       REQUIRED=3
       for i in $(seq 1 15); do
-        if curl -sf --max-time 10 "https://api.prismatic-reality.com/api/v1/health" 2>/dev/null || \
+        if curl -sf --max-time 10 "https://api.prismatic-platform.com/api/v1/health" 2>/dev/null || \
            curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/api/v1/health" 2>/dev/null; then
           HEALTH_PASS_COUNT=$((HEALTH_PASS_COUNT + 1))
           echo "Health check $i/15 passed (${HEALTH_PASS_COUNT}/${REQUIRED} consecutive)"
@@ -965,7 +964,7 @@ deploy:api:production:
       echo "API production deployment verified"
   environment:
     name: api-production
-    url: https://api.prismatic-reality.com
+    url: https://api.prismatic-platform.com
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success

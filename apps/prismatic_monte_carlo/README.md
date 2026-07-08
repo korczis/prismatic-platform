@@ -258,3 +258,77 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Consumer`
+- `Mix.Tasks.MonteCarlo`
+- `PrismaticMonteCarlo`
+- `PrismaticMonteCarlo.AIADIntegration`
+- `PrismaticMonteCarlo.AdvancedStatistics`
+- `PrismaticMonteCarlo.Application`
+- `PrismaticMonteCarlo.Core.Behaviours.Convergence`
+- `PrismaticMonteCarlo.Core.Behaviours.Distribution`
+- `PrismaticMonteCarlo.Core.Behaviours.Estimator`
+- `PrismaticMonteCarlo.Core.Behaviours.RiskMetric`
+- `PrismaticMonteCarlo.Core.Behaviours.Sampler`
+- `PrismaticMonteCarlo.Core.Behaviours.Simulator`
+- `PrismaticMonteCarlo.Core.Lambda.Combinators`
+- `PrismaticMonteCarlo.Core.Lambda.Composers`
+- `PrismaticMonteCarlo.Core.Lambda.Pipelines`
+- `PrismaticMonteCarlo.Core.Lambda.Transformers`
+- `PrismaticMonteCarlo.Core.Meta.Inspector`
+- `PrismaticMonteCarlo.Core.Meta.Registry`
+- `PrismaticMonteCarlo.Core.Meta.Schema`
+- `PrismaticMonteCarlo.Core.Meta.Validator`
+- `PrismaticMonteCarlo.Distributions.Base`
+- `PrismaticMonteCarlo.Distributions.Behaviours.Benchmark`
+- `PrismaticMonteCarlo.Distributions.Behaviours.Documentable`
+- `PrismaticMonteCarlo.Distributions.Behaviours.Sampler`
+- `PrismaticMonteCarlo.Distributions.Behaviours.Statistical`
+- `PrismaticMonteCarlo.Distributions.Bernoulli`
+- `PrismaticMonteCarlo.Distributions.Beta`
+- `PrismaticMonteCarlo.Distributions.Binomial`
+- `PrismaticMonteCarlo.Distributions.Cauchy`
+- `PrismaticMonteCarlo.Distributions.ChiSquared`
+- `PrismaticMonteCarlo.Distributions.Dirichlet`
+- `PrismaticMonteCarlo.Distributions.Exponential`
+- `PrismaticMonteCarlo.Distributions.FDistribution`
+- `PrismaticMonteCarlo.Distributions.Gamma`
+- `PrismaticMonteCarlo.Distributions.Geometric`
+- `PrismaticMonteCarlo.Distributions.Gumbel`
+- `PrismaticMonteCarlo.Distributions.Hypergeometric`
+- `PrismaticMonteCarlo.Distributions.Laplace`
+- `PrismaticMonteCarlo.Distributions.LogNormal`
+- `PrismaticMonteCarlo.Distributions.Multinomial`
+- `PrismaticMonteCarlo.Distributions.NegativeBinomial`
+- `PrismaticMonteCarlo.Distributions.Normal`
+- `PrismaticMonteCarlo.Distributions.Pareto`
+- `PrismaticMonteCarlo.Distributions.Poisson`
+- `PrismaticMonteCarlo.Distributions.StudentT`
+- `PrismaticMonteCarlo.Distributions.Triangular`
+- `PrismaticMonteCarlo.Distributions.Uniform`
+- `PrismaticMonteCarlo.Distributions.VonMises`
+- `PrismaticMonteCarlo.Distributions.Weibull`
+- `PrismaticMonteCarlo.Distributions.Zipf`
+- `PrismaticMonteCarlo.EpistemicCalibration`
+- `PrismaticMonteCarlo.Flow`
+- `PrismaticMonteCarlo.GenStage`
+- `PrismaticMonteCarlo.MendelIntegration`
+- `PrismaticMonteCarlo.Mycelial`
+- `PrismaticMonteCarlo.MycelialIntegration`
+- `PrismaticMonteCarlo.NablaIntegration`
+- `PrismaticMonteCarlo.Pipeline`
+- `PrismaticMonteCarlo.Pipeline.Consumer`
+- `PrismaticMonteCarlo.Pipeline.Processor`
+- `PrismaticMonteCarlo.Pipeline.Producer`
+- `PrismaticMonteCarlo.SocietiesIntegration`
+- `PrismaticMonteCarlo.Statistics`
+- `PrismaticMonteCarlo.Stream`
+- `PrismaticMonteCarlo.Streaming`
+- `PrismaticMonteCarlo.Tensor`
+- `PrismaticMonteCarlo.TrinityIntegration`
+- `PrismaticMonteCarlo.UnifiedOrchestrator`
+- `Producer`
+- `ProducerConsumer`
+<!-- /RDME:MODULE-INDEX -->

@@ -726,7 +726,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       for {function, args} <- functions_to_test do
         result = apply(function, args)
         # Should return error tuple or handle gracefully, never crash
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -734,15 +734,21 @@ defmodule PrismaticAcademyComprehensiveTest do
       long_string = String.duplicate("a", 10_000)
 
       # Should not crash with very long inputs
-      assert match?({:ok, _} | {:error, _}, PrismaticAcademy.search_cases(long_string))
-      assert match?({:ok, _} | {:error, _}, PrismaticAcademy.get_case(long_string))
+      assert match?({:ok, _}, PrismaticAcademy.search_cases(long_string)) or
+               match?({:error, _}, PrismaticAcademy.search_cases(long_string))
+
+      assert match?({:ok, _}, PrismaticAcademy.get_case(long_string)) or
+               match?({:error, _}, PrismaticAcademy.get_case(long_string))
     end
 
     test "handles unicode characters" do
       unicode_string = "test-🚀-émoji-ñ-中文"
 
-      assert match?({:ok, _} | {:error, _}, PrismaticAcademy.search_cases(unicode_string))
-      assert match?({:ok, _} | {:error, _}, PrismaticAcademy.get_case(unicode_string))
+      assert match?({:ok, _}, PrismaticAcademy.search_cases(unicode_string)) or
+               match?({:error, _}, PrismaticAcademy.search_cases(unicode_string))
+
+      assert match?({:ok, _}, PrismaticAcademy.get_case(unicode_string)) or
+               match?({:error, _}, PrismaticAcademy.get_case(unicode_string))
     end
   end
 

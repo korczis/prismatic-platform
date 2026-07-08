@@ -254,9 +254,19 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec permission_for_endpoint(String.t(), String.t()) :: permission() | nil
   def permission_for_endpoint(app_name, action_name) do
-    resource = String.to_existing_atom(app_name)
-    action = infer_action(action_name)
-    {resource, action}
+    case safe_resource_atom(app_name) do
+      nil -> nil
+      resource -> {resource, infer_action(action_name)}
+    end
+  end
+
+  # An unknown app_name string used to crash callers with ArgumentError. The
+  # @spec already advertises `permission() | nil`, so returning nil for an
+  # unregistered app preserves the contract without leaking a 500 (#1425).
+  defp safe_resource_atom(app_name) do
+    String.to_existing_atom(app_name)
+  rescue
+    ArgumentError -> nil
   end
 
   # Server Callbacks

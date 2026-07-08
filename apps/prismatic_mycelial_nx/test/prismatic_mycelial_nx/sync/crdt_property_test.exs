@@ -20,14 +20,16 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   # ============================================================================
 
   defp node_id_gen do
-    gen all id <- string(:alphanumeric, min_length: 1, max_length: 10) do
+    gen all(id <- string(:alphanumeric, min_length: 1, max_length: 10)) do
       "node-#{id}"
     end
   end
 
   defp gcounter_gen do
-    gen all node_id <- node_id_gen(),
-            increments <- list_of(positive_integer(), max_length: 20) do
+    gen all(
+          node_id <- node_id_gen(),
+          increments <- list_of(positive_integer(), max_length: 20)
+        ) do
       Enum.reduce(increments, GCounter.new(node_id), fn inc, counter ->
         GCounter.increment(counter, inc)
       end)
@@ -35,8 +37,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   end
 
   defp pncounter_gen do
-    gen all node_id <- node_id_gen(),
-            ops <- list_of(one_of([{:inc, positive_integer()}, {:dec, positive_integer()}]), max_length: 20) do
+    gen all(
+          node_id <- node_id_gen(),
+          ops <- list_of(one_of([{:inc, positive_integer()}, {:dec, positive_integer()}]), max_length: 20)
+        ) do
       Enum.reduce(ops, PNCounter.new(node_id), fn
         {:inc, n}, counter -> PNCounter.increment(counter, n)
         {:dec, n}, counter -> PNCounter.decrement(counter, n)
@@ -45,15 +49,19 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   end
 
   defp gset_gen do
-    gen all node_id <- node_id_gen(),
-            elements <- list_of(string(:alphanumeric, min_length: 1, max_length: 10), max_length: 20) do
+    gen all(
+          node_id <- node_id_gen(),
+          elements <- list_of(string(:alphanumeric, min_length: 1, max_length: 10), max_length: 20)
+        ) do
       Enum.reduce(elements, GSet.new(node_id), &GSet.add(&2, &1))
     end
   end
 
   defp orset_gen do
-    gen all node_id <- node_id_gen(),
-            ops <- list_of(one_of([{:add, string(:alphanumeric)}, {:remove, string(:alphanumeric)}]), max_length: 15) do
+    gen all(
+          node_id <- node_id_gen(),
+          ops <- list_of(one_of([{:add, string(:alphanumeric)}, {:remove, string(:alphanumeric)}]), max_length: 15)
+        ) do
       Enum.reduce(ops, ORSet.new(node_id), fn
         {:add, elem}, set -> ORSet.add(set, elem)
         {:remove, elem}, set -> ORSet.remove(set, elem)
@@ -62,9 +70,11 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   end
 
   defp lwwregister_gen do
-    gen all node_id <- node_id_gen(),
-            value <- one_of([integer(), string(:alphanumeric)]),
-            timestamp <- positive_integer() do
+    gen all(
+          node_id <- node_id_gen(),
+          value <- one_of([integer(), string(:alphanumeric)]),
+          timestamp <- positive_integer()
+        ) do
       LWWRegister.set_with_timestamp(LWWRegister.new(node_id), value, timestamp)
     end
   end
@@ -75,8 +85,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
 
   describe "GCounter CRDT properties" do
     property "merge is commutative" do
-      check all a <- gcounter_gen(),
-                b <- gcounter_gen() do
+      check all(
+              a <- gcounter_gen(),
+              b <- gcounter_gen()
+            ) do
         merged_ab = GCounter.merge(a, b)
         merged_ba = GCounter.merge(b, a)
 
@@ -85,9 +97,11 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "merge is associative" do
-      check all a <- gcounter_gen(),
-                b <- gcounter_gen(),
-                c <- gcounter_gen() do
+      check all(
+              a <- gcounter_gen(),
+              b <- gcounter_gen(),
+              c <- gcounter_gen()
+            ) do
         merged_ab_c = GCounter.merge(GCounter.merge(a, b), c)
         merged_a_bc = GCounter.merge(a, GCounter.merge(b, c))
 
@@ -96,7 +110,7 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "merge is idempotent" do
-      check all counter <- gcounter_gen() do
+      check all(counter <- gcounter_gen()) do
         merged = GCounter.merge(counter, counter)
 
         assert GCounter.value(merged) == GCounter.value(counter)
@@ -104,8 +118,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "value is monotonically increasing after increment" do
-      check all counter <- gcounter_gen(),
-                amount <- positive_integer() do
+      check all(
+              counter <- gcounter_gen(),
+              amount <- positive_integer()
+            ) do
         before_val = GCounter.value(counter)
         after_val = GCounter.value(GCounter.increment(counter, amount))
 
@@ -114,7 +130,7 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "encode/decode preserves value" do
-      check all counter <- gcounter_gen() do
+      check all(counter <- gcounter_gen()) do
         binary = GCounter.encode(counter)
         {:ok, decoded} = GCounter.decode(binary, counter.node_id)
 
@@ -128,9 +144,11 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   # ============================================================================
 
   describe "PNCounter CRDT properties" do
-    property "merge is commutative" do
-      check all a <- pncounter_gen(),
-                b <- pncounter_gen() do
+    property "merge is commutative (#2)" do
+      check all(
+              a <- pncounter_gen(),
+              b <- pncounter_gen()
+            ) do
         merged_ab = PNCounter.merge(a, b)
         merged_ba = PNCounter.merge(b, a)
 
@@ -138,10 +156,12 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is associative" do
-      check all a <- pncounter_gen(),
-                b <- pncounter_gen(),
-                c <- pncounter_gen() do
+    property "merge is associative (#2)" do
+      check all(
+              a <- pncounter_gen(),
+              b <- pncounter_gen(),
+              c <- pncounter_gen()
+            ) do
         merged_ab_c = PNCounter.merge(PNCounter.merge(a, b), c)
         merged_a_bc = PNCounter.merge(a, PNCounter.merge(b, c))
 
@@ -149,8 +169,8 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is idempotent" do
-      check all counter <- pncounter_gen() do
+    property "merge is idempotent (#2)" do
+      check all(counter <- pncounter_gen()) do
         merged = PNCounter.merge(counter, counter)
 
         assert PNCounter.value(merged) == PNCounter.value(counter)
@@ -158,8 +178,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "increment increases value" do
-      check all counter <- pncounter_gen(),
-                amount <- positive_integer() do
+      check all(
+              counter <- pncounter_gen(),
+              amount <- positive_integer()
+            ) do
         before_val = PNCounter.value(counter)
         after_val = PNCounter.value(PNCounter.increment(counter, amount))
 
@@ -168,8 +190,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "decrement decreases value" do
-      check all counter <- pncounter_gen(),
-                amount <- positive_integer() do
+      check all(
+              counter <- pncounter_gen(),
+              amount <- positive_integer()
+            ) do
         before_val = PNCounter.value(counter)
         after_val = PNCounter.value(PNCounter.decrement(counter, amount))
 
@@ -183,9 +207,11 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   # ============================================================================
 
   describe "GSet CRDT properties" do
-    property "merge is commutative" do
-      check all a <- gset_gen(),
-                b <- gset_gen() do
+    property "merge is commutative (#3)" do
+      check all(
+              a <- gset_gen(),
+              b <- gset_gen()
+            ) do
         merged_ab = GSet.merge(a, b)
         merged_ba = GSet.merge(b, a)
 
@@ -193,10 +219,12 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is associative" do
-      check all a <- gset_gen(),
-                b <- gset_gen(),
-                c <- gset_gen() do
+    property "merge is associative (#3)" do
+      check all(
+              a <- gset_gen(),
+              b <- gset_gen(),
+              c <- gset_gen()
+            ) do
         merged_ab_c = GSet.merge(GSet.merge(a, b), c)
         merged_a_bc = GSet.merge(a, GSet.merge(b, c))
 
@@ -204,8 +232,8 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is idempotent" do
-      check all set <- gset_gen() do
+    property "merge is idempotent (#3)" do
+      check all(set <- gset_gen()) do
         merged = GSet.merge(set, set)
 
         assert GSet.value(merged) == GSet.value(set)
@@ -213,8 +241,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "add is idempotent" do
-      check all set <- gset_gen(),
-                elem <- string(:alphanumeric, min_length: 1) do
+      check all(
+              set <- gset_gen(),
+              elem <- string(:alphanumeric, min_length: 1)
+            ) do
         set_once = GSet.add(set, elem)
         set_twice = GSet.add(set_once, elem)
 
@@ -223,8 +253,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "added element is always member" do
-      check all set <- gset_gen(),
-                elem <- string(:alphanumeric, min_length: 1) do
+      check all(
+              set <- gset_gen(),
+              elem <- string(:alphanumeric, min_length: 1)
+            ) do
         new_set = GSet.add(set, elem)
 
         assert GSet.member?(new_set, elem)
@@ -232,8 +264,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "merge preserves all elements from both sets" do
-      check all a <- gset_gen(),
-                b <- gset_gen() do
+      check all(
+              a <- gset_gen(),
+              b <- gset_gen()
+            ) do
         merged = GSet.merge(a, b)
 
         # All elements from A are in merged
@@ -254,9 +288,11 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   # ============================================================================
 
   describe "ORSet CRDT properties" do
-    property "merge is commutative" do
-      check all a <- orset_gen(),
-                b <- orset_gen() do
+    property "merge is commutative (#4)" do
+      check all(
+              a <- orset_gen(),
+              b <- orset_gen()
+            ) do
         merged_ab = ORSet.merge(a, b)
         merged_ba = ORSet.merge(b, a)
 
@@ -264,10 +300,12 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is associative" do
-      check all a <- orset_gen(),
-                b <- orset_gen(),
-                c <- orset_gen() do
+    property "merge is associative (#4)" do
+      check all(
+              a <- orset_gen(),
+              b <- orset_gen(),
+              c <- orset_gen()
+            ) do
         merged_ab_c = ORSet.merge(ORSet.merge(a, b), c)
         merged_a_bc = ORSet.merge(a, ORSet.merge(b, c))
 
@@ -275,8 +313,8 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is idempotent" do
-      check all set <- orset_gen() do
+    property "merge is idempotent (#4)" do
+      check all(set <- orset_gen()) do
         merged = ORSet.merge(set, set)
 
         assert ORSet.value(merged) == ORSet.value(set)
@@ -284,8 +322,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "add-remove-add restores element" do
-      check all node_id <- node_id_gen(),
-                elem <- string(:alphanumeric, min_length: 1) do
+      check all(
+              node_id <- node_id_gen(),
+              elem <- string(:alphanumeric, min_length: 1)
+            ) do
         set =
           ORSet.new(node_id)
           |> ORSet.add(elem)
@@ -297,8 +337,10 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "removed element is not member" do
-      check all node_id <- node_id_gen(),
-                elem <- string(:alphanumeric, min_length: 1) do
+      check all(
+              node_id <- node_id_gen(),
+              elem <- string(:alphanumeric, min_length: 1)
+            ) do
         set =
           ORSet.new(node_id)
           |> ORSet.add(elem)
@@ -318,11 +360,13 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       # LWW registers are only commutative when timestamps are strictly different
       # When timestamps are equal, the first argument wins, which breaks commutativity
       # This is expected behavior for LWW semantics
-      check all node_id <- node_id_gen(),
-                val_a <- integer(),
-                val_b <- integer(),
-                ts_a <- integer(1..1000),
-                ts_b <- integer(1001..2000) do
+      check all(
+              node_id <- node_id_gen(),
+              val_a <- integer(),
+              val_b <- integer(),
+              ts_a <- integer(1..1000),
+              ts_b <- integer(1001..2000)
+            ) do
         # Ensure different timestamps
         a = LWWRegister.set_with_timestamp(LWWRegister.new(node_id), val_a, ts_a)
         b = LWWRegister.set_with_timestamp(LWWRegister.new(node_id), val_b, ts_b)
@@ -336,10 +380,12 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is associative" do
-      check all a <- lwwregister_gen(),
-                b <- lwwregister_gen(),
-                c <- lwwregister_gen() do
+    property "merge is associative (#5)" do
+      check all(
+              a <- lwwregister_gen(),
+              b <- lwwregister_gen(),
+              c <- lwwregister_gen()
+            ) do
         merged_ab_c = LWWRegister.merge(LWWRegister.merge(a, b), c)
         merged_a_bc = LWWRegister.merge(a, LWWRegister.merge(b, c))
 
@@ -347,8 +393,8 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
       end
     end
 
-    property "merge is idempotent" do
-      check all reg <- lwwregister_gen() do
+    property "merge is idempotent (#5)" do
+      check all(reg <- lwwregister_gen()) do
         merged = LWWRegister.merge(reg, reg)
 
         assert LWWRegister.value(merged) == LWWRegister.value(reg)
@@ -356,11 +402,13 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "higher timestamp wins" do
-      check all node_id <- node_id_gen(),
-                val_a <- integer(),
-                val_b <- integer(),
-                ts_a <- integer(1..1000),
-                ts_b <- integer(1001..2000) do
+      check all(
+              node_id <- node_id_gen(),
+              val_a <- integer(),
+              val_b <- integer(),
+              ts_a <- integer(1..1000),
+              ts_b <- integer(1001..2000)
+            ) do
         reg_a = LWWRegister.set_with_timestamp(LWWRegister.new(node_id), val_a, ts_a)
         reg_b = LWWRegister.set_with_timestamp(LWWRegister.new(node_id), val_b, ts_b)
 
@@ -372,7 +420,7 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
     end
 
     property "encode/decode preserves value and timestamp" do
-      check all reg <- lwwregister_gen() do
+      check all(reg <- lwwregister_gen()) do
         binary = LWWRegister.encode(reg)
         {:ok, decoded} = LWWRegister.decode(binary, reg.node_id)
 
@@ -388,10 +436,12 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
 
   describe "convergence" do
     property "all CRDTs eventually converge when all operations are shared" do
-      check all node_id_a <- constant("node-a"),
-                node_id_b <- constant("node-b"),
-                ops_a <- list_of(positive_integer(), max_length: 10),
-                ops_b <- list_of(positive_integer(), max_length: 10) do
+      check all(
+              node_id_a <- constant("node-a"),
+              node_id_b <- constant("node-b"),
+              ops_a <- list_of(positive_integer(), max_length: 10),
+              ops_b <- list_of(positive_integer(), max_length: 10)
+            ) do
         # Create independent counters
         counter_a = Enum.reduce(ops_a, GCounter.new(node_id_a), &GCounter.increment(&2, &1))
         counter_b = Enum.reduce(ops_b, GCounter.new(node_id_b), &GCounter.increment(&2, &1))

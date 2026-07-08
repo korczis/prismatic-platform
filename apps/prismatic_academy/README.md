@@ -174,7 +174,7 @@ config :prismatic_academy,
 | **Prismatic Web** | Host application -- Academy UI is mounted as LiveView routes within the web interface on port 4000 | [prismatic_web](../prismatic_web/README.md) |
 | **Prismatic Telemetry** | Observability -- Academy operations emit telemetry events for learning analytics and performance monitoring | [prismatic_telemetry](../prismatic_telemetry/README.md) |
 | **Prismatic Core** | Core traits -- provides fundamental traits, protocols, and utilities used across Academy modules | [prismatic_core](../prismatic_core/README.md) |
-| **Prismatic Lean4** | Formal verification -- Lean4 Labs cases in the Academy use theorem proving and type checking | [prismatic_lean4](../prismatic_lean4/README.md) |
+| **Prismatic Lean** | Formal verification -- Lean4 Labs cases in the Academy use theorem proving and type checking | [prismatic_lean](../prismatic_lean/README.md) |
 | **Prismatic Blackboard** | Shared memory -- Blackboard Labs cases leverage the blackboard architecture for multi-agent coordination exercises | [prismatic_blackboard](../prismatic_blackboard/README.md) |
 
 ### Architecture Documentation
@@ -239,3 +239,68 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `ContentMetrics`
+- `CrisisTraining.CharacterVoice`
+- `CrisisTraining.CoachingSystem`
+- `CrisisTraining.SpeechProcessor`
+- `CrisisTraining.VideoRegistry`
+- `CrisisTraining.VideoScenarioEngine`
+- `CrisisTraining.VideoScenarioLive`
+- `CrisisTraining.VoiceNegotiation`
+- `Enhancement`
+- `Path`
+- `PrismaticAcademy`
+- `PrismaticAcademy.AIContentGenerator`
+- `PrismaticAcademy.AIContentGenerator.ContentCache`
+- `PrismaticAcademy.AIContentGenerator.TemplateEngine`
+- `PrismaticAcademy.AIContentGenerator.TypeStrategy`
+- `PrismaticAcademy.Application`
+- `PrismaticAcademy.Badges`
+- `PrismaticAcademy.Case`
+- `PrismaticAcademy.ContentAnalytics`
+- `PrismaticAcademy.ContentEnhancer`
+- `PrismaticAcademy.DdIntegration`
+- `PrismaticAcademy.Exercises.Catalog`
+- `PrismaticAcademy.Exercises.Exercise`
+- `PrismaticAcademy.GlossaryIntegration`
+- `PrismaticAcademy.InterconnectionEngine`
+- `PrismaticAcademy.LabsBridge`
+- `PrismaticAcademy.LabsIntegration`
+- `PrismaticAcademy.LearnTarget`
+- `PrismaticAcademy.LearningPaths`
+- `PrismaticAcademy.Progress`
+- `PrismaticAcademy.ProgressTracker`
+- `PrismaticAcademy.Session`
+- `PrismaticAcademy.SessionManager`
+- `PrismaticAcademy.Telemetry`
+- `PrismaticAcademy.Templates.P5VisualizationExamples`
+- `PrismaticAcademy.Topic`
+- `PrismaticAcademy.TopicRegistry`
+- `PrismaticAcademy.Topics.APISecurityAnalysis`
+- `PrismaticAcademy.Topics.AdvancedDataAnalysis`
+- `PrismaticAcademy.Topics.AdvancedThreatHunting`
+- `PrismaticAcademy.Topics.AiMlSecurityDefense`
+- `PrismaticAcademy.Topics.CognitiveLoadCrisisManagement`
+- `PrismaticAcademy.Topics.ComplianceAutomationFramework`
+- `PrismaticAcademy.Topics.CounterfactualGeneration`
+- `PrismaticAcademy.Topics.DataPreprocessing`
+- `PrismaticAcademy.Topics.DecisionIntegrity`
+- `PrismaticAcademy.Topics.DevOpsSecurityPipeline`
+- `PrismaticAcademy.Topics.DimensionalityReduction`
+- `PrismaticAcademy.Topics.DistributionDriftDetection`
+- `PrismaticAcademy.Topics.FeatureAttribution`
+- `PrismaticAcademy.Topics.MultiCriteriaAggregation`
+- `PrismaticAcademy.Topics.NetworkIntelligenceGathering`
+- `PrismaticAcademy.Topics.OSINTSignalSynthesis`
+- `PrismaticAcademy.Topics.ProbabilityCalibration`
+- `PrismaticAcademy.Topics.SensitivityAnalysis`
+- `PrismaticAcademy.Topics.SocialMediaOSINT`
+- `PrismaticAcademy.Topics.UncertaintyQuantification`
+- `PrismaticAcademy.UnifiedNavigation`
+- `PrismaticAcademy.UnifiedProgressTracker`
+- `ProgressRecord`
+- `Step`
+<!-- /RDME:MODULE-INDEX -->

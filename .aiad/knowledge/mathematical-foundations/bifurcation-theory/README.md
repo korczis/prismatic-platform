@@ -2,8 +2,8 @@
 
 ## Navigation
 
-- **[← Back to Mathematical Foundations](../README.md)** - Parent section
-- **[← AIAD Knowledge](../../README.md)** - Knowledge base root
+- **[← Back to Mathematical Foundations](../../../../README.md)** - Parent section
+- **[← AIAD Knowledge](../../../../README.md)** - Knowledge base root
 - **[Project Root](../../../../CLAUDE.md)** - System architecture
 
 ---

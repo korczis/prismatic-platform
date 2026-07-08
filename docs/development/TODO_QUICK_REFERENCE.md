@@ -340,9 +340,9 @@ Risk: MEDIUM (external API dependencies)
 
 ## Related Documents
 
-- **[TODO_COMPREHENSIVE_AUDIT.md](TODO_COMPREHENSIVE_AUDIT.md)** - Complete audit report with detailed analysis
+- **[TODO_COMPREHENSIVE_AUDIT.md](../reports/TODO_COMPREHENSIVE_AUDIT.md)** - Complete audit report with detailed analysis
 - **[TODO_DETAILED_LISTING.md](TODO_DETAILED_LISTING.md)** - Full listing of all TODOs by ticket
-- **[CLAUDE.md](CLAUDE.md)** - Project architecture and guidelines
+- **[CLAUDE.md](../../CLAUDE.md)** - Project architecture and guidelines
 - **[.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** - Agent specifications
 
 ---

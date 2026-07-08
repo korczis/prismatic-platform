@@ -536,7 +536,7 @@ find .claude -name "*.md" | head -100 | xargs ./.aiad/tools/timestamp-enforcer.e
 
 ### Documentation
 
-- [AIAD Standard](.aiad/README.md) - Core AIAD documentation
+- [AIAD Standard](../../README.md) - Core AIAD documentation
 - [AIAD Specification](.aiad/SPEC.md) - Technical specification
 - [Session Context Guide](.claude/docs/SESSION-CONTEXT-GUIDE.md) - Session management
 - [Git Hooks Guide](.claude/docs/GIT-HOOKS-GUIDE.md) - Hook integration

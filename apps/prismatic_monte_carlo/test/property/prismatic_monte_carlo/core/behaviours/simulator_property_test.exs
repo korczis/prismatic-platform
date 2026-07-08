@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.SimulatorPropertyTest do
   alias PrismaticMonteCarlo.Core.Behaviours.Simulator
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "default_summarize/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.SimulatorPropertyTest do
   end
 
   @tag :property
-  property "default_summarize/1 satisfies properties" do
+  property "default_summarize/1 satisfies properties (#2)" do
     check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(results)
@@ -53,7 +50,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.SimulatorPropertyTest do
   end
 
   @tag :property
-  property "default_converged?/2 satisfies properties" do
+  property "default_converged?/2 satisfies properties (#2)" do
     check all(
             results <- StreamData.term(),
             threshold <- StreamData.term()

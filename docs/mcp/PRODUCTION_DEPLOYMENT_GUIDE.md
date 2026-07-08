@@ -926,4 +926,4 @@ The configuration supports all 7 tool categories with appropriate security isola
 4. Implement capacity planning automation
 5. Configure CI/CD pipelines for automated deployments
 
-For additional support, see the main [Claude Code MCP Integration Guide](../CLAUDE_CODE_MCP.md) and [platform documentation](../../docs/).
+For additional support, see the main [Claude Code MCP Integration Guide](../../apps/prismatic_mcp/CLAUDE_CODE_MCP.md) and [platform documentation](../../docs/).

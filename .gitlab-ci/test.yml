@@ -36,8 +36,15 @@
     - mix local.rebar --force --if-missing
     # Only fetch if artifacts not available
     - test -d deps || mix deps.get
+    # Wait for the slow timescale postgres service before ecto.create (econnrefused race).
+    - bash scripts/ci/wait-for-postgres.sh
     - mix ecto.create --quiet 2>/dev/null || true
     - mix ecto.migrate --quiet 2>/dev/null || true
+    # Hawkeye is intentionally isolated from the umbrella ecto_repos (see the
+    # hawkeye:isolation job), so the umbrella create above skips
+    # hawkeye_test<partition>. Create + migrate its repo explicitly.
+    - mix ecto.create -r PrismaticHawkeye.Repo --quiet 2>/dev/null || true
+    - mix ecto.migrate -r PrismaticHawkeye.Repo --quiet 2>/dev/null || true
   artifacts:
     reports:
       junit: _build/test/lib/*/test-results.xml
@@ -66,8 +73,15 @@
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get
+    # Wait for the slow timescale postgres service before ecto.create (econnrefused race).
+    - bash scripts/ci/wait-for-postgres.sh
     - mix ecto.create --quiet 2>/dev/null || true
     - mix ecto.migrate --quiet 2>/dev/null || true
+    # Hawkeye is intentionally isolated from the umbrella ecto_repos (see the
+    # hawkeye:isolation job), so the umbrella create above skips
+    # hawkeye_test<partition>. Create + migrate its repo explicitly.
+    - mix ecto.create -r PrismaticHawkeye.Repo --quiet 2>/dev/null || true
+    - mix ecto.migrate -r PrismaticHawkeye.Repo --quiet 2>/dev/null || true
   artifacts:
     reports:
       junit: _build/test/lib/*/test-results.xml

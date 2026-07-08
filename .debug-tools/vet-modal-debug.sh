@@ -84,7 +84,7 @@ echo "" >> "$DEBUG_OUTPUT"
 echo "## 7. Automated Diagnosis" >> "$DEBUG_OUTPUT"
 
 # Quick pattern matching
-if grep -q "KeyError.*:name" <<< $(fly logs -a prismatic-prod --since=30m 2>/dev/null); then
+if grep -q "KeyError.*:name" <<< "$(fly logs -a prismatic-prod --since=30m 2>/dev/null)"; then
     echo "🔍 **PATTERN DETECTED**: String/Atom key mismatch" >> "$DEBUG_OUTPUT"
     echo "- Likely cause: Template expects atom keys, production data has string keys" >> "$DEBUG_OUTPUT"
     echo "- Fix: Add helper functions for dual key access" >> "$DEBUG_OUTPUT"

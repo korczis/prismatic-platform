@@ -148,8 +148,8 @@
 ### 🛠️ Technical References
 - [Architecture Documentation](../../architecture/README.md) - System integration architecture
 - [API Documentation](../../api/README.md) - Internal API reference
-- [Deployment Guide](../../deployment/README.md) - Integration deployment
-- [Troubleshooting Guide](../../troubleshooting/README.md) - Integration issues
+- [Deployment Guide](README.md) - Integration deployment
+- [Troubleshooting Guide](README.md) - Integration issues
 
 ---
 

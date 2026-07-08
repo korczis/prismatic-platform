@@ -16,9 +16,6 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   alias PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "process_text/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "process_text/1 satisfies properties" do
+  property "process_text/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.process_text(_)
@@ -51,7 +48,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "process_text/2 satisfies properties" do
+  property "process_text/2 satisfies properties (#2)" do
     check all(
             _ <- StreamData.term(),
             _ <- StreamData.term()
@@ -80,7 +77,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "normalize_diacritics/1 satisfies properties" do
+  property "normalize_diacritics/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.normalize_diacritics(_)
@@ -106,7 +103,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "has_diacritics?/1 satisfies properties" do
+  property "has_diacritics?/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.has_diacritics?(_)
@@ -124,7 +121,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "extract_legal_forms/1 satisfies properties" do
+  property "extract_legal_forms/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.extract_legal_forms(_)
@@ -144,7 +141,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "extract_company_identifiers/1 satisfies properties" do
+  property "extract_company_identifiers/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result =
@@ -164,7 +161,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "standardize_address/1 satisfies properties" do
+  property "standardize_address/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.standardize_address(_)
@@ -182,7 +179,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "filter_stop_words/1 satisfies properties" do
+  property "filter_stop_words/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.filter_stop_words(_)
@@ -200,7 +197,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessorPropertyTest do
   end
 
   @tag :property
-  property "extract_business_terms/1 satisfies properties" do
+  property "extract_business_terms/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor.extract_business_terms(_)

@@ -24,7 +24,7 @@ Comprehensive error handling patterns and logging strategies for building resili
 - [Coding Standards](coding-standards.md) - Code quality standards that support error handling
 - [Performance Optimization](../performance/performance-optimization.md) - Performance monitoring and error tracking
 - [Security Guidelines](../security/security-guidelines.md) - Security-related error handling
-- [Deployment Procedures](../deployment/deployment-procedures.md) - Production error monitoring and response
+- [Deployment Procedures](../../operations/deployment-procedures.md) - Production error monitoring and response
 <!-- NAV_END -->
 
 ---
@@ -2028,7 +2028,7 @@ end
 - **[Coding Standards](coding-standards.md)** - Code quality standards that support error handling
 - **[Performance Optimization](../performance/performance-optimization.md)** - Performance monitoring and error impact analysis
 - **[Security Guidelines](../security/security-guidelines.md)** - Security-related error handling and logging
-- **[Deployment Procedures](../deployment/deployment-procedures.md)** - Production error monitoring and incident response
+- **[Deployment Procedures](../../operations/deployment-procedures.md)** - Production error monitoring and incident response
 
 ---
 

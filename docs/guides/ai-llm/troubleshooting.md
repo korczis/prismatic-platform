@@ -18,8 +18,8 @@
 - [LLM Integration Patterns](llm-integration-patterns.md) - Technical integration patterns
 - [LLM Backend Implementation](../../../lib/prismatic/llm/backend.ex) - Core LLM system reference
 - [Best Practices for AI Development](best-practices.md) - Prevention strategies
-- [Performance Optimization](performance-optimization.md) - Performance-related troubleshooting
-- [Monitoring and Observability](monitoring-observability.md) - Monitoring and debugging
+- [Performance Optimization](../performance/performance-optimization.md) - Performance-related troubleshooting
+- [Monitoring and Observability](../performance/monitoring-observability.md) - Monitoring and debugging
 <!-- NAV_END -->
 
 ---
@@ -876,8 +876,8 @@ emergency_reset_all_circuit_breakers()
 
 - [LLM Integration Patterns](llm-integration-patterns.md) - Technical integration patterns
 - [Best Practices for AI Development](best-practices.md) - Prevention strategies
-- [Performance Optimization](performance-optimization.md) - Performance improvement guides
-- [Monitoring and Observability](monitoring-observability.md) - Advanced monitoring setup
+- [Performance Optimization](../performance/performance-optimization.md) - Performance improvement guides
+- [Monitoring and Observability](../performance/monitoring-observability.md) - Advanced monitoring setup
 - [LLM Backend Implementation](../../../lib/prismatic/llm/backend.ex) - Core system reference
 
 ---

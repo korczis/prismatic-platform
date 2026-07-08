@@ -351,6 +351,19 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
     "apply(#{inspect(module)}, :#{function}, function_args)"
   end
 
-  defp to_atom(key) when is_atom(key), do: key
-  defp to_atom(key) when is_binary(key), do: String.to_existing_atom(key)
+  # Exposed (`@doc false`) so AtomSafetyRegressionTest can exercise the
+  # atom-safety contract at runtime instead of asserting on source text.
+  @doc false
+  def to_atom(key) when is_atom(key), do: key
+
+  def to_atom(key) when is_binary(key) do
+    String.to_existing_atom(key)
+  rescue
+    # Client-supplied GraphQL arg keys that never existed as atoms used to
+    # crash the resolver with ArgumentError -> 500. Return the original
+    # string key; downstream apply/3 will either tolerate it in opts or
+    # surface a clean FunctionClauseError instead of a 500 in the resolver
+    # itself (#1425, ZERO).
+    ArgumentError -> key
+  end
 end

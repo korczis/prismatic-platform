@@ -17,8 +17,6 @@ defmodule PrismaticPrisc.DecisionInputPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "new/3 satisfies properties" do
@@ -159,7 +157,7 @@ defmodule PrismaticPrisc.DecisionInputPropertyTest do
   end
 
   @tag :property
-  property "calculate_aggregate_probability/1 satisfies properties" do
+  property "calculate_aggregate_probability/1 satisfies properties (#2)" do
     check all(inputs <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.DecisionInput.calculate_aggregate_probability(inputs)
@@ -177,7 +175,7 @@ defmodule PrismaticPrisc.DecisionInputPropertyTest do
   end
 
   @tag :property
-  property "interpret_probability/1 satisfies properties" do
+  property "interpret_probability/1 satisfies properties (#2)" do
     check all(probability <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.DecisionInput.interpret_probability(probability)
@@ -186,7 +184,7 @@ defmodule PrismaticPrisc.DecisionInputPropertyTest do
   end
 
   @tag :property
-  property "interpret_probability/1 satisfies properties" do
+  property "interpret_probability/1 satisfies properties (#3)" do
     check all(probability <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.DecisionInput.interpret_probability(probability)
@@ -195,7 +193,7 @@ defmodule PrismaticPrisc.DecisionInputPropertyTest do
   end
 
   @tag :property
-  property "interpret_probability/1 satisfies properties" do
+  property "interpret_probability/1 satisfies properties (#4)" do
     check all(_probability <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.DecisionInput.interpret_probability(_probability)

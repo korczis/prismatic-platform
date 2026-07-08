@@ -594,8 +594,8 @@ generate_html_report() {
                 <div class="stat-value">$successful_suites/$total_suites</div>
                 <div class="stat-label">Test Suites Passed</div>
             </div>
-            <div class="stat-card $(if (( $(echo "$overall_success_rate >= 0.9" | bc -l) )); then echo "success"; else echo "warning"; fi)">
-                <div class="stat-value">$(printf "%.1f%%" $(echo "$overall_success_rate * 100" | bc -l))</div>
+            <div class="stat-card $(if (( "$(echo "$overall_success_rate >= 0.9" | bc -l)" )); then echo "success"; else echo "warning"; fi)">
+                <div class="stat-value">$(printf "%.1f%%" "$(echo "$overall_success_rate * 100" | bc -l)")</div>
                 <div class="stat-label">Overall Success Rate</div>
             </div>
             <div class="stat-card">
@@ -707,7 +707,7 @@ display_test_summary() {
 
     echo -e "${CYAN}Test Suites:${NC} $successful_suites/$total_suites passed"
     echo -e "${CYAN}Individual Tests:${NC} $total_passed/$total_tests passed"
-    echo -e "${CYAN}Overall Success Rate:${NC} $(printf "%.1f%%" $(echo "$overall_success_rate * 100" | bc -l))"
+    echo -e "${CYAN}Overall Success Rate:${NC} $(printf "%.1f%%" "$(echo "$overall_success_rate * 100" | bc -l)")"
     echo -e "${CYAN}Total Execution Time:${NC} ${execution_time}s"
     echo -e "${CYAN}Execution Mode:${NC} $(if [[ "$PARALLEL_EXECUTION" == "true" ]]; then echo "Parallel"; else echo "Sequential"; fi)"
 

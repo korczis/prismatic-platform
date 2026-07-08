@@ -13,7 +13,7 @@ Architektura počítá s connection poolem (default 10, max 50), 5s timeoutem, a
 # PrismaticStorageRedis
 ## Abstract
 
-[PROMPT: Describe this application.]
+Redis cache backend integration for distributed caching, sessions, and high-performance data structures.
 
 
 
@@ -400,3 +400,11 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticStorageRedis`
+- `PrismaticStorageRedis.Application`
+- `PrismaticStorageRedis.ConnectionPool`
+- `PrismaticStorageRedis.Observable`
+<!-- /RDME:MODULE-INDEX -->

@@ -11,7 +11,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
   - NABLA ∇∞ processing tests
   """
 
-  use ExUnit.Case, async: false  # ETS named tables require sequential execution
+  # ETS named tables require sequential execution
+  use ExUnit.Case, async: false
   use PropCheck
 
   alias PrismaticWeb.Metrics.HistoryManager
@@ -37,6 +38,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
     # Clean up session context files for testing
     session_dir = ".claude/session-context"
+
     if File.exists?(session_dir) do
       File.ls!(session_dir)
       |> Enum.filter(&String.contains?(&1, "metrics-history"))
@@ -101,7 +103,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         File.ls!(".claude/session-context")
         |> Enum.filter(&String.contains?(&1, "metrics-history"))
 
-      assert not Enum.empty?(session_files)
+      refute Enum.empty?(session_files)
     end
   end
 
@@ -189,11 +191,12 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         Enum.map(1..num_processes, fn process_id ->
           Task.async(fn ->
             Enum.each(1..metrics_per_process, fn i ->
-              :ok = HistoryManager.record_metric(
-                "concurrent_#{process_id}",
-                i,
-                %{process: process_id}
-              )
+              :ok =
+                HistoryManager.record_metric(
+                  "concurrent_#{process_id}",
+                  i,
+                  %{process: process_id}
+                )
             end)
           end)
         end)
@@ -220,11 +223,16 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
       test_data = [
-        {DateTime.add(base_time, -300), 1.0},  # 5 minutes ago
-        {DateTime.add(base_time, -240), 2.0},  # 4 minutes ago
-        {DateTime.add(base_time, -180), 3.0},  # 3 minutes ago
-        {DateTime.add(base_time, -120), 4.0},  # 2 minutes ago
-        {DateTime.add(base_time, -60), 5.0}    # 1 minute ago
+        # 5 minutes ago
+        {DateTime.add(base_time, -300), 1.0},
+        # 4 minutes ago
+        {DateTime.add(base_time, -240), 2.0},
+        # 3 minutes ago
+        {DateTime.add(base_time, -180), 3.0},
+        # 2 minutes ago
+        {DateTime.add(base_time, -120), 4.0},
+        # 1 minute ago
+        {DateTime.add(base_time, -60), 5.0}
       ]
 
       # Manually insert with specific timestamps for testing
@@ -252,27 +260,32 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       assert length(limited_history) == 3
       values = Enum.map(limited_history, & &1.value)
-      assert values == [5.0, 4.0, 3.0]  # Most recent 3
+      # Most recent 3
+      assert values == [5.0, 4.0, 3.0]
     end
 
     test "filters by time range", %{base_time: base_time} do
-      since = DateTime.add(base_time, -200)  # Last 200 seconds
-      until_dt = DateTime.add(base_time, -100)  # Until 100 seconds ago
+      # Last 200 seconds
+      since = DateTime.add(base_time, -200)
+      # Until 100 seconds ago
+      until_dt = DateTime.add(base_time, -100)
 
-      {:ok, filtered_history} = HistoryManager.get_recent_history(
-        :test_history,
-        since: since,
-        until: until_dt
-      )
+      {:ok, filtered_history} =
+        HistoryManager.get_recent_history(
+          :test_history,
+          since: since,
+          until: until_dt
+        )
 
       # Should only include entries between 200s and 100s ago
       values = Enum.map(filtered_history, & &1.value)
-      assert values == [4.0, 3.0]  # 2 and 3 minutes ago
+      # 2 and 3 minutes ago
+      assert values == [4.0, 3.0]
     end
 
     test "returns error for non-existent metric" do
       assert {:error, :metric_not_found} =
-        HistoryManager.get_recent_history(:nonexistent_metric)
+               HistoryManager.get_recent_history(:nonexistent_metric)
     end
 
     test "handles empty history gracefully" do
@@ -283,7 +296,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       :ets.delete_all_objects(:metrics_history)
 
       assert {:error, :metric_not_found} =
-        HistoryManager.get_recent_history(:empty_test)
+               HistoryManager.get_recent_history(:empty_test)
     end
   end
 
@@ -335,7 +348,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       :ok = HistoryManager.record_metric(:anomaly_test, 1.0)
       :ok = HistoryManager.record_metric(:anomaly_test, 1.0)
       :ok = HistoryManager.record_metric(:anomaly_test, 1.0)
-      :ok = HistoryManager.record_metric(:anomaly_test, 10.0)  # Anomaly
+      # Anomaly
+      :ok = HistoryManager.record_metric(:anomaly_test, 10.0)
       :ok = HistoryManager.record_metric(:anomaly_test, 1.0)
 
       {:ok, analysis} = HistoryManager.analyze_trends(:anomaly_test)
@@ -349,14 +363,15 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       :ok = HistoryManager.record_metric(:insufficient_data, 1.0)
 
       assert {:error, :insufficient_data} =
-        HistoryManager.analyze_trends(:insufficient_data)
+               HistoryManager.analyze_trends(:insufficient_data)
     end
 
     test "respects analysis configuration" do
-      {:ok, trend_only} = HistoryManager.analyze_trends(
-        :increasing_trend,
-        analysis_types: [:trend]
-      )
+      {:ok, trend_only} =
+        HistoryManager.analyze_trends(
+          :increasing_trend,
+          analysis_types: [:trend]
+        )
 
       assert Map.has_key?(trend_only, :trend)
       refute Map.has_key?(trend_only, :anomalies)
@@ -397,7 +412,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
   describe "session context integration" do
     setup do
-      {:ok, _pid} = HistoryManager.start_link(session_save_interval: 0)  # Disable auto-save
+      # Disable auto-save
+      {:ok, _pid} = HistoryManager.start_link(session_save_interval: 0)
       :ok
     end
 
@@ -424,7 +440,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       # Load should happen automatically, but test explicit call
       {:ok, restored_count} = HistoryManager.load_from_session_context()
 
-      assert restored_count == 3  # 2 for session_test_1, 1 for session_test_2
+      # 2 for session_test_1, 1 for session_test_2
+      assert restored_count == 3
 
       # Verify data was restored
       {:ok, summary} = HistoryManager.get_all_metrics_summary()
@@ -497,7 +514,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       assert Map.has_key?(summary, :another_metric)
 
       summary_test = summary.summary_test
-      assert summary_test.current == 5.0  # Most recent
+      # Most recent
+      assert summary_test.current == 5.0
       assert summary_test.count == 5
       assert summary_test.min == 1.0
       assert summary_test.max == 5.0
@@ -599,12 +617,13 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
     property "trend analysis handles various value patterns correctly" do
       forall pattern <- oneof([:increasing, :decreasing, :random, :constant]) do
         # Generate values based on pattern
-        values = case pattern do
-          :increasing -> Enum.to_list(1..20)
-          :decreasing -> Enum.to_list(20..1//-1)
-          :constant -> List.duplicate(5.0, 20)
-          :random -> Enum.map(1..20, fn _ -> :rand.uniform() * 100 end)
-        end
+        values =
+          case pattern do
+            :increasing -> Enum.to_list(1..20)
+            :decreasing -> Enum.to_list(20..1//-1)
+            :constant -> List.duplicate(5.0, 20)
+            :random -> Enum.map(1..20, fn _ -> :rand.uniform() * 100 end)
+          end
 
         # Record values
         Enum.each(values, fn value ->
@@ -618,7 +637,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
               :increasing -> analysis.trend.direction == :increasing
               :decreasing -> analysis.trend.direction == :decreasing
               :constant -> analysis.trend.direction == :stable
-              :random -> true  # Any direction is acceptable for random
+              # Any direction is acceptable for random
+              :random -> true
             end
 
           {:error, :insufficient_data} ->
@@ -640,25 +660,29 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       num_values = 50
 
       # Measure recording performance
-      {record_time, :ok} = :timer.tc(fn ->
-        Enum.each(1..num_metrics, fn metric_id ->
-          Enum.each(1..num_values, fn value ->
-            :ok = HistoryManager.record_metric(:"perf_metric_#{metric_id}", value)
+      {record_time, :ok} =
+        :timer.tc(fn ->
+          Enum.each(1..num_metrics, fn metric_id ->
+            Enum.each(1..num_values, fn value ->
+              :ok = HistoryManager.record_metric(:"perf_metric_#{metric_id}", value)
+            end)
           end)
         end)
-      end)
 
       # Measure retrieval performance
-      {retrieval_time, {:ok, _summary}} = :timer.tc(fn ->
-        HistoryManager.get_all_metrics_summary()
-      end)
+      {retrieval_time, {:ok, _summary}} =
+        :timer.tc(fn ->
+          HistoryManager.get_all_metrics_summary()
+        end)
 
       # Performance assertions (adjust based on expected performance)
       record_time_ms = record_time / 1_000
       retrieval_time_ms = retrieval_time / 1_000
 
-      assert record_time_ms < 30_000  # Less than 30 seconds for recording
-      assert retrieval_time_ms < 5_000  # Less than 5 seconds for summary
+      # Less than 30 seconds for recording
+      assert record_time_ms < 30_000
+      # Less than 5 seconds for summary
+      assert retrieval_time_ms < 5_000
 
       IO.puts("\nPerformance Results:")
       IO.puts("  Recorded #{num_metrics * num_values} values in #{record_time_ms}ms")
@@ -681,7 +705,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       memory_growth = final_memory - initial_memory
 
       # Memory growth should be bounded (adjust threshold as needed)
-      assert memory_growth < 50_000_000  # Less than 50MB growth
+      # Less than 50MB growth
+      assert memory_growth < 50_000_000
 
       # Verify buffer limit was enforced
       {:ok, history} = HistoryManager.get_recent_history(:memory_test, limit: 1000)
@@ -698,21 +723,22 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       num_processes = 100
       operations_per_process = 10
 
-      {concurrent_time, results} = :timer.tc(fn ->
-        Enum.map(1..num_processes, fn process_id ->
-          Task.async(fn ->
-            Enum.each(1..operations_per_process, fn i ->
-              # Mix of read and write operations
-              if rem(i, 2) == 0 do
-                :ok = HistoryManager.record_metric(:"concurrent_#{process_id}", i)
-              else
-                HistoryManager.get_recent_history(:"concurrent_#{process_id}")
-              end
+      {concurrent_time, results} =
+        :timer.tc(fn ->
+          Enum.map(1..num_processes, fn process_id ->
+            Task.async(fn ->
+              Enum.each(1..operations_per_process, fn i ->
+                # Mix of read and write operations
+                if rem(i, 2) == 0 do
+                  :ok = HistoryManager.record_metric(:"concurrent_#{process_id}", i)
+                else
+                  HistoryManager.get_recent_history(:"concurrent_#{process_id}")
+                end
+              end)
             end)
           end)
+          |> Enum.map(&Task.await(&1, 10_000))
         end)
-        |> Enum.map(&Task.await(&1, 10_000))
-      end)
 
       # All tasks should complete successfully
       assert length(results) == num_processes
@@ -720,7 +746,8 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       concurrent_time_ms = concurrent_time / 1_000
       total_operations = num_processes * operations_per_process
 
-      assert concurrent_time_ms < 60_000  # Less than 1 minute
+      # Less than 1 minute
+      assert concurrent_time_ms < 60_000
 
       IO.puts("\nConcurrency Test Results:")
       IO.puts("  #{total_operations} operations across #{num_processes} processes")
@@ -755,7 +782,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       recommendations = analysis.recommendations
       assert is_list(recommendations)
-      assert not Enum.empty?(recommendations)
+      refute Enum.empty?(recommendations)
       assert Enum.all?(recommendations, &is_binary/1)
     end
   end
@@ -817,7 +844,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       result = HistoryManager.record_metric(:ets_test, 2.0)
 
       # Should either succeed (after table recreation) or return error
-      assert result in [:ok, {:error, _}]
+      assert result == :ok or match?({:error, _}, result)
     end
 
     test "handles invalid metric values" do
@@ -827,19 +854,20 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         {:neg_infinity, -1.0 / 0.0}
       ]
 
-      results = Enum.map(test_cases, fn {name, value} ->
-        {name, HistoryManager.record_metric(name, value)}
-      end)
+      results =
+        Enum.map(test_cases, fn {name, value} ->
+          {name, HistoryManager.record_metric(name, value)}
+        end)
 
       # Should handle invalid values gracefully (either accept or reject consistently)
       Enum.each(results, fn {name, result} ->
-        assert result in [:ok, {:error, _}], "Invalid handling for #{name}"
+        assert result == :ok or match?({:error, _}, result), "Invalid handling for #{name}"
       end)
     end
 
     test "handles very large context maps" do
       # Create large context
-      large_context = Enum.into(1..1000, %{}, fn i -> {"key_#{i}", "value_#{i}"} end)
+      large_context = Map.new(1..1000, fn i -> {"key_#{i}", "value_#{i}"} end)
 
       # Should handle large context without issues
       result = HistoryManager.record_metric(:large_context, 1.0, large_context)

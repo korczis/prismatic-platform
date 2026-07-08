@@ -1,8 +1,8 @@
 # AGENTS.md — Navigační uzel agentního ekosystému
 
-**Verze**: 14.5.0 (třiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX — SCTX přidáno 2026-05-23)
-**Poslední aktualizace**: 2026-06-07
-**Statistiky**: 552 agentů | 230 příkazů | 95 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
+**Verze**: 19.4.0 (čtyřiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST — FAST přidáno 2026-05-31)
+**Poslední aktualizace**: 2026-05-31
+**Statistiky**: 552 agentů | 231 příkazů | 95 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
 
 ## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
 
@@ -263,7 +263,7 @@ Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-purple-200 text-sm font-medium">AIAD Commands</p>
-                <p class="text-3xl font-bold text-purple-100">230</p>
+                <p class="text-3xl font-bold text-purple-100">228</p>
                 <p class="text-xs text-purple-300">verified AIAD commands</p>
             </div>
             <div class="p-3 bg-purple-600 rounded-lg">
@@ -605,7 +605,7 @@ Every Elixir agent MUST enforce:
 ### **Agent Resources**
 - **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** - Complete 552-agent catalog
 - **[📋 AIAD Standard](.aiad/README.md)** - AI-Assisted Development protocols
-- **[🔧 Command Registry](.claude/COMMAND_REGISTRY.md)** - 230 commands with usage patterns
+- **[🔧 Command Registry](.claude/COMMAND_REGISTRY.md)** - 228 commands with usage patterns
 
 ---
 
@@ -786,7 +786,7 @@ constraints:
 ### Platform Integration
 
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 230 AIAD commands with agent integration
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 228 AIAD commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 87 workflows leveraging agent coordination (47 Claude + 40 AIAD)
 
 ### Operational Documentation
@@ -833,7 +833,7 @@ mix mcp.cleanup_orphans --kill       # zabije pouze repo-local orphany
 **Statistics Source**: `.claude/AGENT_REGISTRY.md` (verified against filesystem)
 **Last Updated**: 2026-05-23 (Session Context Timestamp Enforcement doctrine #23 adoption)
 **Documentation Standard**: AIAD 2.0 + Modular Integration + SCTX enforcement
-**Verification Method**: `find .aiad/agents -name '*.agent.md' -not -path '*/backups/*' | wc -l` = 552 | `find .aiad/commands -name '*.md' | wc -l` = 230
+**Verification Method**: `find .aiad/agents/ -name '*.md' | wc -l` = 552 | `find .aiad/commands/ -name '*.md' | wc -l` = 228
 **New SCTX Doctrine**: Session-context files MUST use `YYYY-MM-DD-{mission-slug}.md` format; enforced via `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh`
 
 ---

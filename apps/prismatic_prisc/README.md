@@ -15,7 +15,7 @@ Konfigurovatelné: `heartbeat_timeout_days: 21`, `pending_duration_days: 21`, `f
 # Prismatic PRISC
 ## Abstract
 
-[PROMPT: Describe this application.]
+Cryptographically verifiable dead-man switch system with Guardian Council governance and controlled secret release management.
 
 
 
@@ -159,3 +159,29 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Binary`
+- `Map`
+- `PrismaticPrisc`
+- `PrismaticPrisc.Application`
+- `PrismaticPrisc.Audit.EventStore`
+- `PrismaticPrisc.DecisionInput`
+- `PrismaticPrisc.GrandFinale.Executor`
+- `PrismaticPrisc.Guardian.Council`
+- `PrismaticPrisc.Heartbeat`
+- `PrismaticPrisc.Repo`
+- `PrismaticPrisc.Schema.DecisionInput`
+- `PrismaticPrisc.Schema.Event`
+- `PrismaticPrisc.Schema.GuardianVote`
+- `PrismaticPrisc.Schema.Heartbeat`
+- `PrismaticPrisc.Schema.State`
+- `PrismaticPrisc.StateMachine`
+- `PrismaticPrisc.Vault`
+- `PrismaticPrisc.Vault.Encrypted`
+- `PrismaticPrisc.Vault.ReleaseController`
+- `PrismaticPrisc.Vault.SecretStorage`
+- `State`
+- `String`
+<!-- /RDME:MODULE-INDEX -->

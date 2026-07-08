@@ -104,7 +104,7 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
           capabilities: ["analysis", "coordination"]
         })
 
-      assert result in [:ok, {:partial, _}]
+      assert result == :ok or match?({:partial, _}, result)
 
       # Step 2: Get bridge health
       {:ok, health} = MycelialBridge.get_health()

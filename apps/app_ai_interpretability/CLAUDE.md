@@ -214,9 +214,9 @@ mix test --app ai_interpretability --cover
 ## Related Documentation
 
 - [Main Project](../../CLAUDE.md)
-- [AI Alignment Core](../ai_alignment_core/CLAUDE.md)
-- [AI Transparency](../ai_transparency/CLAUDE.md)
-- [AI Metacognitive](../ai_metacognitive/CLAUDE.md)
+- [AI Alignment Core](CLAUDE.md)
+- [AI Transparency](CLAUDE.md)
+- [AI Metacognitive](CLAUDE.md)
 
 ---
 

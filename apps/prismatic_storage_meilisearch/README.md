@@ -27,7 +27,7 @@
 # PrismaticStorageMeilisearch
 ## Abstract
 
-[PROMPT: Describe this application.]
+Meilisearch search engine integration for full-text search, faceting, and relevance-ranked result discovery.
 
 High-performance full-text search adapter using Meilisearch for instant search experiences.
 
@@ -301,3 +301,9 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticStorageMeilisearch`
+- `PrismaticStorageMeilisearch.Application`
+<!-- /RDME:MODULE-INDEX -->

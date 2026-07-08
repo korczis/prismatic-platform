@@ -14,7 +14,7 @@ Tato doktrína zakazuje použití absolutních URL adres v interním kódu, šab
 
 Hlavní motivace jsou tři. **Za prvé portabilita**: hardcoded doména v navigaci znemožňuje white-label nasazení a brání dev-prod parity. **Za druhé výkon**: relativní URL šetří DNS lookupy a redirect overhead. **Za třetí flexibilita prostředí**: stejný build artefakt musí jet ve všech prostředích bez přebuildu. Doktrína definuje úzce vymezené výjimky pro SEO meta tagy (`og:url`, `canonical`), e-mailové šablony, externí reference (cizí domény) a kanonické URL — kdekoliv jinde je absolutní URL zakázáno.
 
-Vynucování probíhá ve třech vrstvách: `scripts/eliminate-absolute-urls.sh --check-only` v pre-commit hooku, šablonová validace pro Zola (`templates/`) která hledá `{{ config.base_url }}` mimo dovolené sekce, a code review checklist. Porušení jsou klasifikována od L1 (single hardcoded localhost — varování + auto-fix) přes L2 (vícenásobné porušení — block merge) a L3 (systémové použití — architektonický review) až po L4 (porušení portability — supreme intervention). Dotčené anti-patterny zahrnují `https://prismatic-reality.com/page` (správně: `https://${DOMAIN:-prismatic-reality.com}/page`), `http://localhost:4000/api` (správně: `${API_BASE_URL:-http://localhost:4000}/api`) a podobné šablonové konstrukce.
+Vynucování probíhá ve třech vrstvách: `scripts/eliminate-absolute-urls.sh --check-only` v pre-commit hooku, šablonová validace pro Zola (`templates/`) která hledá `{{ config.base_url }}` mimo dovolené sekce, a code review checklist. Porušení jsou klasifikována od L1 (single hardcoded localhost — varování + auto-fix) přes L2 (vícenásobné porušení — block merge) a L3 (systémové použití — architektonický review) až po L4 (porušení portability — supreme intervention). Dotčené anti-patterny zahrnují `https://prismatic-platform.com/page` (správně: `https://${DOMAIN:-prismatic-platform.com}/page`), `http://localhost:4000/api` (správně: `${API_BASE_URL:-http://localhost:4000}/api`) a podobné šablonové konstrukce.
 
 Doktrína je úzce provázaná s pilíři DEPS (dependency hygiene), SEAL (security enforcement — předchází vendor lock-in) a NWB (no way back — permanentní eliminace, ne dočasné záplaty). Tým musí každou novou URL revidovat oproti tabulce povolených kontextů a v případě legitimní potřeby absolutní URL ji nakonfigurovat přes environment variable s defaultní hodnotou.
 
@@ -51,7 +51,7 @@ Internal links MUST be relative for portability, performance, and environment fl
 
 | Anti-pattern | Doctrine Pattern |
 |--------------|------------------|
-| `https://prismatic-reality.com/page` | `https://${DOMAIN:-prismatic-reality.com}/page` |
+| `https://prismatic-platform.com/page` | `https://${DOMAIN:-prismatic-platform.com}/page` |
 | `http://localhost:4000/api` | `${API_BASE_URL:-http://localhost:4000}/api` |
 | `127.0.0.1:1111` | `${DEV_SERVER:-127.0.0.1:1111}` |
 
@@ -76,7 +76,7 @@ grep -r "{{ config\.base_url }}" templates/ | grep -v "og:" | grep -v "twitter:"
 ### 3. Code Review Gates
 
 - [ ] No hardcoded `http://localhost` URLs
-- [ ] No hardcoded `https://prismatic-reality.com` in navigation
+- [ ] No hardcoded `https://prismatic-platform.com` in navigation
 - [ ] All internal links use relative paths
 - [ ] Meta tags preserve absolute URLs where required
 

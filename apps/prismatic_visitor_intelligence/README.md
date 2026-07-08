@@ -12,7 +12,7 @@ Klíčové features: Nabla Infinity epistemic honesty (abstention preferred over
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Visitor analytics and behavioral intelligence platform tracking user interactions, engagement patterns, and conversion analysis.
 
 
 
@@ -206,3 +206,71 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Gdpr.Validate`
+- `PrismaticVisitorIntelligence`
+- `PrismaticVisitorIntelligence.Analytics.BehaviorAggregator`
+- `PrismaticVisitorIntelligence.Application`
+- `PrismaticVisitorIntelligence.BroadwayIngest`
+- `PrismaticVisitorIntelligence.BroadwayIngest.CircuitBreaker`
+- `PrismaticVisitorIntelligence.BroadwayIngest.EnrichmentProcessor`
+- `PrismaticVisitorIntelligence.BroadwayIngest.EventProcessor`
+- `PrismaticVisitorIntelligence.BroadwayIngest.RealtimeBatcher`
+- `PrismaticVisitorIntelligence.BroadwayIngest.StorageBatcher`
+- `PrismaticVisitorIntelligence.BroadwayIngest.TelemetryReporter`
+- `PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler`
+- `PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer`
+- `PrismaticVisitorIntelligence.Cache`
+- `PrismaticVisitorIntelligence.Cache.MultiLayer`
+- `PrismaticVisitorIntelligence.Cache.SimpleAPI`
+- `PrismaticVisitorIntelligence.CandidateScorer`
+- `PrismaticVisitorIntelligence.Compliance.ConsentManager`
+- `PrismaticVisitorIntelligence.Compliance.DecisionEngine`
+- `PrismaticVisitorIntelligence.Context`
+- `PrismaticVisitorIntelligence.Enrichment.CompanyEnricher`
+- `PrismaticVisitorIntelligence.Enrichment.CompanyLookup`
+- `PrismaticVisitorIntelligence.Enrichment.GeoIntelligence`
+- `PrismaticVisitorIntelligence.Enrichment.IPInfoClient`
+- `PrismaticVisitorIntelligence.Enrichment.IPIntelligence`
+- `PrismaticVisitorIntelligence.Enrichment.PeopleDataFetcher`
+- `PrismaticVisitorIntelligence.FeatureExtractor`
+- `PrismaticVisitorIntelligence.Features.IntentExtractor`
+- `PrismaticVisitorIntelligence.Features.TimingExtractor`
+- `PrismaticVisitorIntelligence.Fingerprinting.Bridge`
+- `PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver`
+- `PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer`
+- `PrismaticVisitorIntelligence.Fingerprinting.EmailExtractor`
+- `PrismaticVisitorIntelligence.GDPR.API`
+- `PrismaticVisitorIntelligence.GDPR.AuditLogger`
+- `PrismaticVisitorIntelligence.GDPR.DataDeletionService`
+- `PrismaticVisitorIntelligence.GDPR.DataExportService`
+- `PrismaticVisitorIntelligence.GDPR.SuppressionList`
+- `PrismaticVisitorIntelligence.Guards.EpistemicGuard`
+- `PrismaticVisitorIntelligence.Heuristics.AbstentionEngine`
+- `PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine`
+- `PrismaticVisitorIntelligence.Ingestion.Endpoint`
+- `PrismaticVisitorIntelligence.Mycelial.Bridge`
+- `PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator`
+- `PrismaticVisitorIntelligence.Nmnd.DecisionEngine`
+- `PrismaticVisitorIntelligence.Notifications.EmailNotifier`
+- `PrismaticVisitorIntelligence.Notifications.SlackClient`
+- `PrismaticVisitorIntelligence.Osint.SourceCoordinator`
+- `PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline`
+- `PrismaticVisitorIntelligence.Pipeline.DatabaseStorage`
+- `PrismaticVisitorIntelligence.Pipeline.Producers.EventProducer`
+- `PrismaticVisitorIntelligence.Replay.SessionReplay`
+- `PrismaticVisitorIntelligence.SafeCandidate`
+- `PrismaticVisitorIntelligence.Schemas.CandidateScore`
+- `PrismaticVisitorIntelligence.Schemas.CompanyProfile`
+- `PrismaticVisitorIntelligence.Schemas.ComplianceConsent`
+- `PrismaticVisitorIntelligence.Schemas.VisitorEnrichment`
+- `PrismaticVisitorIntelligence.Schemas.VisitorFeature`
+- `PrismaticVisitorIntelligence.Schemas.VisitorSession`
+- `PrismaticVisitorIntelligence.Scoring.CandidateScorer`
+- `PrismaticVisitorIntelligence.Scoring.EngagementScorer`
+- `PrismaticVisitorIntelligence.Scoring.IntentAnalyzer`
+- `PrismaticVisitorIntelligence.Telemetry`
+- `PrismaticVisitorIntelligence.TelemetrySupervisor`
+<!-- /RDME:MODULE-INDEX -->

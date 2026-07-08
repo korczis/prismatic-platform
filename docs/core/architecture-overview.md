@@ -23,7 +23,7 @@ Prismatic System
 ```
 
 **Design Rationale**: See [ADR-0001: Umbrella
-Structure](../architecture/adr-0001-umbrella-structure.md) for detailed decision context.
+Structure](../adrs/adr-0001-umbrella-structure.md) for detailed decision context.
 
 ## Architectural Principles
 
@@ -141,10 +141,10 @@ HTTP Request → Controller → Context → Schema → Database
 ## Related Documentation
 
 - [Technical Stack Details](tech-stack.md) - Detailed technology information
-- [Project Structure](project-structure.md) - Directory organization and conventions
+- [Project Structure](../../sites/promo/content/glossary/project-structure.md) - Directory organization and conventions
 - [System Diagrams](../architecture/system-diagrams.md) - Visual architecture representations
-- [Performance Guidelines](../guides/performance-optimization.md) - Optimization strategies
-- [Security Guidelines](../guides/security-guidelines.md) - Security implementation details
+- [Performance Guidelines](../guides/performance/performance-optimization.md) - Optimization strategies
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security implementation details
 
 ---
 

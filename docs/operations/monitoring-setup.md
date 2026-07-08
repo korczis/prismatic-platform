@@ -15,8 +15,8 @@ Comprehensive guide for setting up monitoring, observability, and alerting for t
 
 ### Related Documentation
 
-- [Performance Optimization](../guides/performance-optimization.md) - Performance monitoring and tuning
-- [Security Guidelines](../guides/security-guidelines.md) - Security monitoring and alerting
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance monitoring and tuning
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security monitoring and alerting
 - [System Diagrams](../architecture/system-diagrams.md) - Monitoring architecture visualization
 - [Database Setup](database-setup.md) - Database monitoring configuration
 - [CI/CD Configuration](cicd-configuration.md) - Pipeline monitoring integration
@@ -1215,8 +1215,8 @@ filter {
 
 ## Related Documentation
 
-- [Performance Optimization](../guides/performance-optimization.md) - Performance monitoring and optimization strategies
-- [Security Guidelines](../guides/security-guidelines.md) - Security monitoring and alerting best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Performance monitoring and optimization strategies
+- [Security Guidelines](../guides/security/security-guidelines.md) - Security monitoring and alerting best practices
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of monitoring architecture
 - [Database Setup](database-setup.md) - Database monitoring and performance configuration
 - [CI/CD Configuration](cicd-configuration.md) - Pipeline monitoring and deployment health checks

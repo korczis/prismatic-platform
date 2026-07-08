@@ -653,7 +653,7 @@ chmod +x monthly-audit.sh
 ## References
 
 - [Keychain Strategy](.aiad/strategies/keychain-secrets-strategy.json)
-- [Implementation Guide](docs/security/keychain-implementation-guide.md)
+- [Implementation Guide](../security/keychain-implementation-guide.md)
 - [Security Policy](.aiad/policies/seal-security-enforcement.policy.md)
 
 ---

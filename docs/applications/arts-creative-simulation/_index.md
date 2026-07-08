@@ -147,7 +147,7 @@ Research framework for investigating physical and performative aspects of comput
 
 ### NABLA Infinity Framework Integration
 
-The Arts & Creative Simulation framework is designed to operate within the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework, ensuring rigorous academic standards and evidence-based creative research:
+The Arts & Creative Simulation framework is designed to operate within the [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic framework, ensuring rigorous academic standards and evidence-based creative research:
 
 **Creative Evidence Synthesis**
 - Multiple independent sources of creative evaluation and aesthetic judgment

@@ -105,8 +105,8 @@ This section provides comprehensive guidance for integrating AI and Large Langua
 | Guide | Time Estimate | Prerequisites | Description |
 |-------|---------------|---------------|-------------|
 | [**Troubleshooting LLM Integrations**](troubleshooting.md) | 30 min | Basic debugging | Common issues and solutions for LLM integration problems |
-| [**Performance Optimization**](performance-optimization.md) | 45 min | Performance tuning | Optimizing AI workflows for speed, cost, and reliability |
-| [**Monitoring and Observability**](monitoring-observability.md) | 60 min | Monitoring knowledge | Comprehensive monitoring setup for AI-assisted development workflows |
+| [**Performance Optimization**](../performance/performance-optimization.md) | 45 min | Performance tuning | Optimizing AI workflows for speed, cost, and reliability |
+| [**Monitoring and Observability**](../performance/monitoring-observability.md) | 60 min | Monitoring knowledge | Comprehensive monitoring setup for AI-assisted development workflows |
 
 ---
 
@@ -129,7 +129,7 @@ This section provides comprehensive guidance for integrating AI and Large Langua
 - **[AI-Assisted Analysis Workflows](ai-assisted-analysis.md)** - Sophisticated analysis patterns
 - **[Template-Driven Development](template-driven-development.md)** - Scalable development acceleration
 - **[Code Refactoring Assistance](code-refactoring-assistance.md)** - AI-powered modernization strategies
-- **[Performance Optimization](performance-optimization.md)** - Fine-tuning AI workflow performance
+- **[Performance Optimization](../performance/performance-optimization.md)** - Fine-tuning AI workflow performance
 
 ### 👨‍💼 Team Leads & Architects
 **Strategic guides for AI adoption and architecture integration**
@@ -137,14 +137,14 @@ This section provides comprehensive guidance for integrating AI and Large Langua
 - **[Team Adoption Strategies](team-adoption-strategies.md)** - Change management for AI integration
 - **[Technical Debt Analysis](technical-debt-analysis.md)** - Strategic debt management with AI
 - **[CI/CD Pipeline Enhancement](cicd-pipeline-enhancement.md)** - Infrastructure-level AI integration
-- **[Monitoring and Observability](monitoring-observability.md)** - Enterprise-grade AI monitoring
+- **[Monitoring and Observability](../performance/monitoring-observability.md)** - Enterprise-grade AI monitoring
 
 ### 🔧 DevOps & SRE
 **Infrastructure and operational excellence for AI workflows**
 
 - **[LLM Integration Patterns](llm-integration-patterns.md)** - Infrastructure patterns for AI services
-- **[Performance Optimization](performance-optimization.md)** - Optimizing AI infrastructure
-- **[Monitoring and Observability](monitoring-observability.md)** - Complete AI monitoring setup
+- **[Performance Optimization](../performance/performance-optimization.md)** - Optimizing AI infrastructure
+- **[Monitoring and Observability](../performance/monitoring-observability.md)** - Complete AI monitoring setup
 - **[Troubleshooting LLM Integrations](troubleshooting.md)** - Operational troubleshooting
 - **[CI/CD Pipeline Enhancement](cicd-pipeline-enhancement.md)** - Pipeline automation with AI
 
@@ -180,10 +180,10 @@ This section provides comprehensive guidance for integrating AI and Large Langua
 2. [Prompt Engineering Templates](prompt-engineering-templates.md)
 3. [LLM Integration Patterns](llm-integration-patterns.md)
 4. [Development Workflow Integration](development-workflow-integration.md)
-5. [Monitoring and Observability](monitoring-observability.md)
+5. [Monitoring and Observability](../performance/monitoring-observability.md)
 
 ### 📈 Scaling Existing AI Usage
-1. [Performance Optimization](performance-optimization.md)
+1. [Performance Optimization](../performance/performance-optimization.md)
 2. [Automated Code Generation](automated-code-generation.md)
 3. [CI/CD Pipeline Enhancement](cicd-pipeline-enhancement.md)
 4. [Technical Debt Analysis](technical-debt-analysis.md)
@@ -198,8 +198,8 @@ This section provides comprehensive guidance for integrating AI and Large Langua
 
 ### 🏢 Enterprise AI Adoption
 1. [Team Adoption Strategies](team-adoption-strategies.md)
-2. [Monitoring and Observability](monitoring-observability.md)
-3. [Performance Optimization](performance-optimization.md)
+2. [Monitoring and Observability](../performance/monitoring-observability.md)
+3. [Performance Optimization](../performance/performance-optimization.md)
 4. [CI/CD Pipeline Enhancement](cicd-pipeline-enhancement.md)
 5. [Development Workflow Integration](development-workflow-integration.md)
 
@@ -261,9 +261,9 @@ Prismatic's LLM backend supports multiple providers with robust error handling a
 ### 🔴 Advanced (Specialized AI knowledge required)
 - [Automated Code Generation](automated-code-generation.md)
 - [Code Refactoring Assistance](code-refactoring-assistance.md)
-- [Performance Optimization](performance-optimization.md)
+- [Performance Optimization](../performance/performance-optimization.md)
 - [CI/CD Pipeline Enhancement](cicd-pipeline-enhancement.md)
-- [Monitoring and Observability](monitoring-observability.md)
+- [Monitoring and Observability](../performance/monitoring-observability.md)
 
 ---
 

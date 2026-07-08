@@ -265,7 +265,7 @@ defmodule Prismatic.MCP.ToolsPropertyTest do
       end
     end
 
-    property "returns error for invalid tool names" do
+    property "returns error for invalid tool names (#2)" do
       check all(
               invalid_name <- string(:alphanumeric, min_length: 5, max_length: 20),
               max_runs: 20

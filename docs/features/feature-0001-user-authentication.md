@@ -62,7 +62,7 @@ accounts, log in, and manage their authentication credentials.
 ## Links
 
 - [ADR-0002](../adrs/adr-0002-project-instructions-and-workflow.md) - Project workflow alignment
-- [AGENTS.md](../AGENTS.md) - Updates regarding agent workflows for authentication
+- [AGENTS.md](../../AGENTS.md) - Updates regarding agent workflows for authentication
 
 ## Agent Impact
 

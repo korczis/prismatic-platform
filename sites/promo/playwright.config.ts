@@ -66,7 +66,7 @@ export default defineConfig({
   webServer: {
     // In CI, the test build (public-test/) is pre-built by the workflow.
     // Locally, rebuild Zola output with localhost base URL so asset paths
-    // resolve correctly. Production builds use prismatic-reality.com but
+    // resolve correctly. Production builds use prismatic-platform.com but
     // tests need all CSS/JS/font URLs to point to the local server.
     command: process.env.CI
       ? 'npx serve public-test -l 8787 --no-clipboard'

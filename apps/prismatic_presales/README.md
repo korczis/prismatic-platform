@@ -15,7 +15,7 @@ Klíčové moduly: `PrismaticPresales` (hlavní API), `PrismaticPresales.Competi
 # Prismatic Presales
 ## Abstract
 
-[PROMPT: Describe this application.]
+Presales intelligence platform providing competitive analysis, opportunity scoring, and deal qualification for sales teams.
 
 
 
@@ -200,3 +200,16 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticPresales`
+- `PrismaticPresales.Application`
+- `PrismaticPresales.CaseManager`
+- `PrismaticPresales.CompetitiveIntelligence`
+- `PrismaticPresales.MA.Deal`
+- `PrismaticPresales.MA.RiskEngine`
+- `PrismaticPresales.MA.ValuationEngine`
+- `PrismaticPresales.OpportunityScorer`
+- `PrismaticPresales.PricingEngine`
+<!-- /RDME:MODULE-INDEX -->

@@ -563,7 +563,7 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
       # Should have consistent failure handling
       Enum.each(results, fn result ->
-        assert {:error, _reason} = result or {:timeout, _reason} = result
+        assert match?({:error, _reason}, result) or match?({:timeout, _reason}, result)
       end)
 
       # Circuit breaker might kick in for subsequent requests

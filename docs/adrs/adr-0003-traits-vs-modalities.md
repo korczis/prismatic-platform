@@ -246,8 +246,8 @@ This comprehensive architecture enables Prismatic to achieve **unprecedented age
 ### Documentation and Standards
 
 - **[AGENTS.md](../../AGENTS.md)** — Agent rules and development standards
-- **[DOCUMENTATION_STANDARDS.md](../../DOCUMENTATION_STANDARDS.md)** — Unified documentation formatting
-- **[PROJECT_INSTRUCTIONS.md](../../PROJECT_INSTRUCTIONS.md)** — Detailed workflow and collaboration guidelines
+- **[DOCUMENTATION_STANDARDS.md](../DOCUMENTATION_STANDARDS.md)** — Unified documentation formatting
+- **[PROJECT_INSTRUCTIONS.md](../PROJECT_INSTRUCTIONS.md)** — Detailed workflow and collaboration guidelines
 
 ### Psychological Research Foundation
 

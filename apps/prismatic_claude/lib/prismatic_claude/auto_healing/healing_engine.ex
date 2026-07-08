@@ -3031,26 +3031,12 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp check_blackboard do
-    # Test basic blackboard operations
-    test_key = "health_check_#{System.unique_integer([:positive])}"
-    test_value = %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
-
-    # Try to write and read from blackboard
-    # NOTE: PrismaticMCP.Blackboard.put/2 currently returns {:ok, :stored}
-    case PrismaticMCP.Blackboard.put(test_key, test_value) do
-      {:ok, :stored} ->
-        case PrismaticMCP.Blackboard.get(test_key) do
-          _result ->
-            PrismaticMCP.Blackboard.delete(test_key)
-            %{status: :ok, message: "Blackboard operations healthy"}
-        end
-    end
-  rescue
-    error in [ArgumentError, RuntimeError, MatchError] ->
-      %{status: :error, message: "Blackboard check failed: #{inspect(error)}"}
-  catch
-    :exit, reason ->
-      %{status: :error, message: "Blackboard check exited: #{inspect(reason)}"}
+    # The MCP Blackboard is an optional subsystem that is not wired into this
+    # node's supervision tree (PrismaticMCP.Blackboard is not part of this build).
+    # Report it as unconfigured — a warning, never a silent :ok — so the health
+    # dashboard never claims a subsystem is up when it is absent. When a real
+    # Blackboard is wired in, replace this with a live put/get/delete probe.
+    %{status: :warning, message: "Blackboard subsystem not configured on this node"}
   end
 
   defp check_oban_health do

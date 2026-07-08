@@ -353,9 +353,9 @@ archer-supreme-integration:
 
 ### Knowledge Base Integration
 
-- **[CLAUDE.md](../../CLAUDE.md#gitlab-milestone-strategic-intelligence)** - Strategic overview
+- **[CLAUDE.md](../../../CLAUDE.md#gitlab-milestone-strategic-intelligence)** - Strategic overview
 - **[KNOWLEDGE_INDEX.md](../KNOWLEDGE_INDEX.md)** - GitLab intelligence section
-- **[AGENTS.md](../../AGENTS.md)** - Agent domain integration
+- **[AGENTS.md](../../../AGENTS.md)** - Agent domain integration
 - **[Session Context](../session-context/2026-01-28-archer-supreme-gitlab-milestone-strategic-analysis-session.md)** - Complete analysis
 
 ---

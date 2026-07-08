@@ -2,7 +2,7 @@
 
 > **Part of:** [Nabla Infinity Academic Framework](academic-paper.md)  
 > **Previous:** [∇¹² — Philosophical Override](14-nabla-12-philosophical-override.md) | **Next:** [NI12 Layer Mapping](16-ni12-layer-mapping.md)  
-> **Related:** [Consciousness Detection](../consciousness-detection.md) | [Applications](../applications/)
+> **Related:** [Consciousness Detection](../applications/consciousness-detection.md) | [Applications](../applications/)
 
 ---
 
@@ -76,7 +76,7 @@ Another:
 
 - **Previous:** [Chapter 14: ∇¹² — Philosophical Override and Meaning Structures](14-nabla-12-philosophical-override.md)
 - **Next:** [Chapter 16: NI12 Layer Mapping](16-ni12-layer-mapping.md)
-- **Related:** [Consciousness Detection](../consciousness-detection.md) | [Visualizations](17-visualizations-replay.md)
+- **Related:** [Consciousness Detection](../applications/consciousness-detection.md) | [Visualizations](17-visualizations-replay.md)
 
 ### Cross-References
 
@@ -87,8 +87,8 @@ Another:
 
 ### Related Concepts
 
-- **Consciousness Emergence:** See [Consciousness Detection](../consciousness-detection.md)
-- **Recursive Stability:** See [Agent Protocol Enhancement](../agent-protocol-enhancement.md)
+- **Consciousness Emergence:** See [Consciousness Detection](../applications/consciousness-detection.md)
+- **Recursive Stability:** See [Agent Protocol Enhancement](../implementation/agent-protocol-enhancement.md)
 - **Attractor Dynamics:** See [Visualizations Framework](17-visualizations-replay.md)
 
 ---

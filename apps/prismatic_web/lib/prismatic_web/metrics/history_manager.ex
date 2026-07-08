@@ -135,8 +135,18 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     :ets_table,
     :session_save_timer,
     :last_session_save,
-    metrics: %{}
+    metrics: %{},
+    session_load_status: :pending
   ]
+
+  @typedoc """
+  Outcome of the most recent session-context restore (startup or a manual reload).
+
+  - `:pending` — the deferred startup restore in `handle_continue/2` has not finished yet
+  - `:ok` — restore completed cleanly (history available, possibly empty on first run)
+  - `:degraded` — restore was attempted but failed; running on empty/stale history
+  """
+  @type session_load_status :: :pending | :ok | :degraded
 
   @type metric_name :: atom() | String.t()
   @type metric_value :: number()
@@ -300,6 +310,36 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     GenServer.call(__MODULE__, :load_from_session_context, 10_000)
   end
 
+  @doc """
+  Returns whether the deferred startup session-context load has reached a terminal state.
+
+  The 24 MB session restore is deferred to `handle_continue/2` so `init/1` returns
+  immediately. Because OTP processes the continuation before any mailbox message, every
+  `GenServer.call` read path already observes the restored data; this exists for
+  observability (health checks, tests) of the deferred load lifecycle.
+
+  `true` once the load has completed (whether cleanly or degraded). Use `load_status/0`
+  to distinguish a clean restore from a silent degradation to empty history.
+  """
+  @spec loaded?() :: boolean()
+  def loaded? do
+    load_status() != :pending
+  end
+
+  @doc """
+  Returns the outcome of the most recent session-context restore.
+
+  Unlike `loaded?/0`, this distinguishes a clean restore (`:ok`) from a failed one that
+  fell back to empty history (`:degraded`) — the meaningful signal for a health check, which
+  would otherwise read a degraded process as healthy. `:pending` before the startup load
+  completes. Tracks both the deferred startup restore and any later `load_from_session_context/0`
+  reload, so a degradation on manual reload is not masked by a clean boot.
+  """
+  @spec load_status() :: session_load_status()
+  def load_status do
+    GenServer.call(__MODULE__, :session_load_status, 10_000)
+  end
+
   ## GenServer Implementation
 
   @impl GenServer
@@ -327,9 +367,6 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       metrics: %{}
     }
 
-    # Load previous session data
-    {:ok, restored_count} = do_load_from_session_context(state)
-
     # Schedule periodic session saves
     state =
       if config.session_save_interval > 0 do
@@ -339,9 +376,48 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
         state
       end
 
-    Logger.info("[HistoryManager] Started with config: #{inspect(config)}, restored #{restored_count} entries")
+    Logger.info("[HistoryManager] Started with config: #{inspect(config)}")
 
-    {:ok, state}
+    # Defer the 24 MB session-context load so init/1 returns immediately
+    # and the supervisor tree (and MCP stdio server) can become ready without blocking.
+    {:ok, state, {:continue, :load_session_context}}
+  end
+
+  @impl GenServer
+  def handle_continue(:load_session_context, state) do
+    # OTP guarantee: a {:continue, _} returned from init/1 is processed BEFORE any
+    # message in the mailbox. Every read path (get_recent_history, get_all_metrics_summary)
+    # goes through handle_call, so those calls are serialized AFTER this load completes —
+    # there is no read-your-restore race for GenServer.call clients. The :metrics_history
+    # ETS table is not read directly by any module outside this one (verified), so direct-ETS
+    # readers are not a concern either.
+    #
+    # ZERO doctrine: session restore is best-effort. A failure to load historical metrics
+    # MUST NOT crash the process — crashing here would trigger a supervisor restart loop
+    # (init defers again → load fails again → crash again), so we degrade to empty history.
+    # The terminal status (:ok vs :degraded) is recorded so health checks can tell a clean
+    # restore apart from a silent fallback to empty history.
+    new_state =
+      case do_load_from_session_context(state) do
+        {:ok, restored_count} ->
+          Logger.info("[HistoryManager] Restored #{restored_count} entries from session context")
+          %{state | session_load_status: :ok}
+
+        {:degraded, reason} ->
+          Logger.warning("[HistoryManager] Session restore degraded to empty history: " <> inspect(reason))
+
+          %{state | session_load_status: :degraded}
+
+        {:error, reason} ->
+          Logger.error(
+            "[HistoryManager] Unexpected session restore failure, continuing empty: " <>
+              inspect(reason)
+          )
+
+          %{state | session_load_status: :degraded}
+      end
+
+    {:noreply, new_state}
   end
 
   @impl GenServer
@@ -377,8 +453,23 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
   @impl GenServer
   def handle_call(:load_from_session_context, _from, state) do
-    result = do_load_from_session_context(state)
-    {:reply, result, state}
+    # A manual reload is also a restore attempt: record its outcome in session_load_status
+    # so load_status/0 and health checks reflect the most recent state, not just boot.
+    # The public reply still honors the {:ok, non_neg_integer()} | {:error, term()} spec —
+    # a recoverable :degraded failure is, to a caller, a successful fresh start ({:ok, 0}).
+    {reply, status} =
+      case do_load_from_session_context(state) do
+        {:ok, count} -> {{:ok, count}, :ok}
+        {:degraded, _reason} -> {{:ok, 0}, :degraded}
+        {:error, reason} -> {{:error, reason}, :degraded}
+      end
+
+    {:reply, reply, %{state | session_load_status: status}}
+  end
+
+  @impl GenServer
+  def handle_call(:session_load_status, _from, state) do
+    {:reply, state.session_load_status, state}
   end
 
   @impl GenServer
@@ -406,6 +497,12 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
 
     # Schedule next cleanup (every hour)
     Process.send_after(self(), :cleanup, 3_600_000)
+    {:noreply, state}
+  end
+
+  @impl GenServer
+  def handle_info(msg, state) do
+    Logger.debug("[HistoryManager] Unhandled message: #{inspect(msg)}")
     {:noreply, state}
   end
 
@@ -687,8 +784,18 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
     end
   rescue
     error in [File.Error, Jason.DecodeError, RuntimeError, ArgumentError] ->
+      # Known-recoverable failures (missing dir, corrupt JSON, bad entry): documented
+      # graceful degradation to empty history. Signalled as :degraded so handle_continue/2
+      # can record it; handle_call normalizes it back to {:ok, 0} for public callers.
       Logger.warning("[HistoryManager] Session load failed, starting fresh: #{inspect(error)}")
-      {:ok, 0}
+      {:degraded, error}
+
+    error ->
+      # Catch-all: an unexpected exception MUST NOT escape this function and crash the
+      # GenServer in handle_continue (restart loop). Honor the {:error, term()} contract
+      # declared by load_from_session_context/0 instead.
+      Logger.error("[HistoryManager] Unexpected session load error: #{inspect(error)}")
+      {:error, error}
   end
 
   # Helper functions

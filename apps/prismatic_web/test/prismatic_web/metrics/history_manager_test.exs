@@ -830,4 +830,115 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       end
     end
   end
+
+  describe "deferred session-context load (P1 regression)" do
+    @session_dir ".claude/session-context"
+
+    # Plant a session-context file whose JSON shape forces an exception OUTSIDE the
+    # known-recoverable rescue list (a non-list "metrics" value makes Enum.reduce raise
+    # Protocol.UndefinedError). This exercises the catch-all -> {:error, _} branch that the
+    # old handle_continue/2 hard-match {:ok, _} would have crashed on (-> supervisor restart loop).
+    defp plant_session_file!(contents) do
+      File.mkdir_p!(@session_dir)
+      path = Path.join(@session_dir, "metrics-history-9999-12-31T23-59-59.json")
+      File.write!(path, contents)
+      path
+    end
+
+    test "loaded?/0 and load_status/0 report the booted instance reached a terminal state" do
+      # The application-started instance has already run handle_continue/2.
+      assert HistoryManager.loaded?() == true
+      assert HistoryManager.load_status() in [:ok, :degraded]
+    end
+
+    test "handle_continue/2 success path records :ok status and returns :noreply" do
+      state = struct(HistoryManager, ets_table: @ets_table, session_load_status: :pending)
+
+      assert {:noreply, new_state} =
+               HistoryManager.handle_continue(:load_session_context, state)
+
+      assert new_state.session_load_status == :ok
+    end
+
+    test "handle_continue/2 tolerates an unexpected {:error, _} load and records :degraded" do
+      # The actual restart-loop regression path: an unexpected load failure must NOT crash
+      # handle_continue/2. Without the fix, the bare {:ok, _} match raises here -> the
+      # supervisor restarts -> init defers -> load fails -> crash again (loop).
+      path = plant_session_file!(~s({"metrics": "not_a_list"}))
+
+      try do
+        state = struct(HistoryManager, ets_table: @ets_table, session_load_status: :pending)
+
+        assert {:noreply, new_state} =
+                 HistoryManager.handle_continue(:load_session_context, state)
+
+        assert new_state.session_load_status == :degraded
+      after
+        File.rm(path)
+      end
+    end
+
+    test "handle_continue/2 records :degraded for a recoverable (corrupt JSON) failure" do
+      path = plant_session_file!("{not valid json")
+
+      try do
+        state = struct(HistoryManager, ets_table: @ets_table, session_load_status: :pending)
+
+        assert {:noreply, new_state} =
+                 HistoryManager.handle_continue(:load_session_context, state)
+
+        assert new_state.session_load_status == :degraded
+      after
+        File.rm(path)
+      end
+    end
+
+    test "load_from_session_context/0 surfaces unexpected errors and the process survives" do
+      # Public-API contract + survival check (NOT the restart-loop test — that path is
+      # handle_continue/2, covered directly above). An unexpected error is surfaced per the
+      # declared {:error, term()} contract, and the live GenServer is not taken down by it.
+      path = plant_session_file!(~s({"metrics": "not_a_list"}))
+      pid = Process.whereis(HistoryManager)
+
+      try do
+        assert {:error, _reason} = HistoryManager.load_from_session_context()
+        assert Process.alive?(pid)
+        assert {:ok, _summary} = HistoryManager.get_all_metrics_summary()
+      after
+        File.rm(path)
+      end
+    end
+
+    test "load_from_session_context/0 normalizes recoverable degradation to a fresh start" do
+      path = plant_session_file!("{not valid json")
+
+      try do
+        # Known-recoverable (Jason.DecodeError) -> {:degraded, _} internally, normalized to
+        # the published {:ok, non_neg_integer()} contract for public callers.
+        assert {:ok, 0} = HistoryManager.load_from_session_context()
+      after
+        File.rm(path)
+      end
+    end
+
+    test "a manual reload updates load_status/0 and is not masked by a clean boot" do
+      # Regression: a manual load_from_session_context/0 that degrades must surface in
+      # load_status/0 — otherwise a clean boot's :ok would mask a later degradation.
+      # Asserted against the observable contract: the public reply stays within the declared
+      # {:ok, non_neg_integer()} | {:error, term()} spec, and load_status/0 reports :degraded.
+      path = plant_session_file!("{not valid json")
+
+      try do
+        assert match?({:ok, 0}, HistoryManager.load_from_session_context())
+        assert HistoryManager.load_status() == :degraded
+      after
+        File.rm(path)
+      end
+
+      # A subsequent clean reload (no session files) recovers the status to :ok, proving the
+      # status reflects the most recent attempt in both directions.
+      assert {:ok, 0} = HistoryManager.load_from_session_context()
+      assert HistoryManager.load_status() == :ok
+    end
+  end
 end

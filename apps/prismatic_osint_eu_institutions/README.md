@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for European Union institutional intelligence, unifying data from 13 EU institutional OSINT sources.
 
 
 
@@ -241,3 +241,29 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticOsintEuInstitutions`
+- `PrismaticOsintEuInstitutions.Adapters.EU.Agencies`
+- `PrismaticOsintEuInstitutions.Adapters.EU.Commission`
+- `PrismaticOsintEuInstitutions.Adapters.EU.CourtOfAuditors`
+- `PrismaticOsintEuInstitutions.Adapters.EU.ECB`
+- `PrismaticOsintEuInstitutions.Adapters.EU.ECJ`
+- `PrismaticOsintEuInstitutions.Adapters.EU.EDPS`
+- `PrismaticOsintEuInstitutions.Adapters.EU.EEAS`
+- `PrismaticOsintEuInstitutions.Adapters.EU.EurLex`
+- `PrismaticOsintEuInstitutions.Adapters.EU.Eurostat`
+- `PrismaticOsintEuInstitutions.Adapters.EU.Ombudsman`
+- `PrismaticOsintEuInstitutions.Adapters.EU.Parliament`
+- `PrismaticOsintEuInstitutions.Adapters.EU.TED`
+- `PrismaticOsintEuInstitutions.Adapters.EU.TransparencyRegister`
+- `PrismaticOsintEuInstitutions.Application`
+- `PrismaticOsintEuInstitutions.Domain`
+- `PrismaticOsintEuInstitutions.Domain.ComplianceMonitor`
+- `PrismaticOsintEuInstitutions.Domain.MultilingualSearch`
+- `PrismaticOsintEuInstitutions.Domain.PolicyTracker`
+- `PrismaticOsintEuInstitutions.Domain.ProcurementMatcher`
+- `PrismaticOsintEuInstitutions.Domain.RiskAssessor`
+- `PrismaticOsintEuInstitutions.Domain.VotingAnalyzer`
+<!-- /RDME:MODULE-INDEX -->

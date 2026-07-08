@@ -509,9 +509,9 @@ Consider integrating with:
 
 - [Production Health Dashboard](/monitoring/production-health)
 - [System Monitoring](/system/monitoring)
-- [Telemetry Documentation](../telemetry/README.md)
+- [Telemetry Documentation](README.md)
 - [Performance Optimization Guide](../performance/optimization.md)
-- [Incident Response Procedures](../operations/incident-response.md)
+- [Incident Response Procedures](../../sites/promo/content/glossary/incident-response.md)
 
 ---
 

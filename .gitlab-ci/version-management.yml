@@ -1,37 +1,50 @@
 # GitLab CI Version Management Pipeline
-# Automatically bumps version on merge to main branch
+# Automatically bumps version on merge to main branch.
+#
+# IMPORTANT: every job here is gated to `main` only. The bump scripts run
+# `git push origin HEAD:main --tags`, which on a feature branch would push
+# the branch HEAD directly to main, bypassing MR review. Restricting the
+# jobs to `main` removes that hazard AND keeps feature-branch pipelines free
+# of blocking-manual `.post` jobs (which previously held pipelines in the
+# "manual" state and blocked every MR merge under
+# only_allow_merge_if_pipeline_succeeds). See #1861.
 
 variables:
   GIT_STRATEGY: clone
   GIT_DEPTH: 0  # Full git history for version analysis
 
 # `stages:` is declared in the root .gitlab-ci.yml. We reuse the `.post`
-# stage so this job runs after everything else without introducing a new
+# stage so these jobs run after everything else without introducing a new
 # stage name that would need to be added upstream.
 
-# Auto Version Bump Job
-auto-version-bump:
+# Shared base for all version-bump jobs (DRY). The -slim hexpm/elixir image
+# ships without git/curl or a build toolchain; native NIF deps
+# (argon2_elixir) need make/gcc when the version mix tasks compile the
+# project. --no-install-recommends keeps the layer small.
+.version-bump-base:
   stage: .post
   image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
   variables:
     MIX_ENV: dev
-  rules:
-    # Only run on main branch pushes (merges).
-    # The script itself guards against version-bump loops by checking the
-    # previous commit message, so rules:changes is intentionally omitted.
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: always
-    # Manual trigger
-    - when: manual
-      allow_failure: false
   before_script:
-    # Configure git for committing
+    - apt-get update && apt-get install -y --no-install-recommends git curl build-essential
     - git config --global user.name "GitLab CI"
     - git config --global user.email "gitlab-ci@prismatic-platform.com"
-    # Install dependencies
     - mix local.hex --force
     - mix local.rebar --force
     - mix deps.get --only dev
+  tags:
+    - saas-linux-medium-amd64
+
+# Auto Version Bump Job — runs on every push to main.
+auto-version-bump:
+  extends: .version-bump-base
+  rules:
+    # main-only. The script guards against bump loops via the previous
+    # commit message, so rules:changes is intentionally omitted. No
+    # feature-branch / manual fallback (that path is the HEAD:main hazard).
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
   script:
     - echo "🔍 Checking if version bump is needed..."
     - |
@@ -77,72 +90,42 @@ auto-version-bump:
     paths:
       - version-bump.log
     expire_in: 1 week
-  tags:
-    - saas-linux-medium-amd64
 
-# Manual Version Bump Jobs
+# Manual Version Bump Jobs — main-only, triggered by a maintainer when a
+# specific bump is desired. main-only so they never appear in (and block)
+# feature-branch MR pipelines.
 manual-patch-bump:
-  stage: .post
-  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
-  variables:
-    MIX_ENV: dev
+  extends: .version-bump-base
   rules:
-    - when: manual
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
       allow_failure: false
-  before_script:
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "gitlab-ci@prismatic-platform.com"
-    - mix local.hex --force
-    - mix local.rebar --force
-    - mix deps.get --only dev
   script:
     - echo "🔧 Manual patch version bump"
     - mix version.bump patch
     - mix version.commit
     - git push origin HEAD:main --tags
-  tags:
-    - saas-linux-medium-amd64
 
 manual-minor-bump:
-  stage: .post
-  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
-  variables:
-    MIX_ENV: dev
+  extends: .version-bump-base
   rules:
-    - when: manual
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
       allow_failure: false
-  before_script:
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "gitlab-ci@prismatic-platform.com"
-    - mix local.hex --force
-    - mix local.rebar --force
-    - mix deps.get --only dev
   script:
     - echo "🎯 Manual minor version bump"
     - mix version.bump minor
     - mix version.commit
     - git push origin HEAD:main --tags
-  tags:
-    - saas-linux-medium-amd64
 
 manual-major-bump:
-  stage: .post
-  image: hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim
-  variables:
-    MIX_ENV: dev
+  extends: .version-bump-base
   rules:
-    - when: manual
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
       allow_failure: false
-  before_script:
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "gitlab-ci@prismatic-platform.com"
-    - mix local.hex --force
-    - mix local.rebar --force
-    - mix deps.get --only dev
   script:
     - echo "🚀 Manual major version bump"
     - mix version.bump major
     - mix version.commit
     - git push origin HEAD:main --tags
-  tags:
-    - saas-linux-medium-amd64

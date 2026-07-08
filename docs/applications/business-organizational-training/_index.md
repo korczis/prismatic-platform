@@ -244,8 +244,8 @@ The research framework implements comprehensive statistical methodologies for or
 
 - **[PrismaticIntelligence](@/glossary/prismatic-intelligence.md)**: Research data aggregation and competitive intelligence analysis for organizational research context
 - **[PrismaticAcademy](@/glossary/prismatic-academy.md)**: Academic curriculum development and research methodology education modules
-- **[PrismaticPerimeter](@/glossary/prismatic-perimeter.md)**: Organizational security research and risk assessment investigation frameworks
-- **[Color-Team Security](@/glossary/color-team-security.md)**: Systematic assessment of organizational process vulnerabilities for research purposes
+- **[PrismaticPerimeter](../../../sites/promo/content/apps/prismatic-perimeter.md)**: Organizational security research and risk assessment investigation frameworks
+- **[Color-Team Security](../../../sites/promo/content/academy/color-team-security.md)**: Systematic assessment of organizational process vulnerabilities for research purposes
 
 ## 🔬 Academic Research Agenda & Theoretical Development
 

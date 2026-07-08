@@ -14,7 +14,8 @@ import Ecto.Query
 
 # Stable constants for deterministic seeding
 test_user_email = "seed@sparkline.test"
-test_user_password = "SeedPassword123!"
+# Development-only seed fixture; override via env, never hardcode a production secret.
+test_user_password = System.get_env("SPARKLINE_SEED_PASSWORD") || "SeedPassword123!"
 test_workspace_slug = "test-workspace"
 test_workspace_name = "Test Workspace"
 test_api_key_name = "Test API Key"

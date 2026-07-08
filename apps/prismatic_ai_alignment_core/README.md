@@ -311,3 +311,32 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticAiAlignmentCore`
+- `PrismaticAiAlignmentCore.Adapter`
+- `PrismaticAiAlignmentCore.Application`
+- `PrismaticAiAlignmentCore.Behaviors.AlignmentEngine`
+- `PrismaticAiAlignmentCore.Behaviors.EvolutionObserver`
+- `PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer`
+- `PrismaticAiAlignmentCore.Behaviors.SafetyMonitor`
+- `PrismaticAiAlignmentCore.Behaviors.TransparencyTracker`
+- `PrismaticAiAlignmentCore.Behaviors.ValueAssessor`
+- `PrismaticAiAlignmentCore.ContractTest`
+- `PrismaticAiAlignmentCore.Health`
+- `PrismaticAiAlignmentCore.Telemetry`
+- `PrismaticAiAlignmentCore.Traits`
+- `PrismaticAiAlignmentCore.Traits.Alignable`
+- `PrismaticAiAlignmentCore.Traits.Configurable`
+- `PrismaticAiAlignmentCore.Traits.EpistemicAware`
+- `PrismaticAiAlignmentCore.Traits.Evolvable`
+- `PrismaticAiAlignmentCore.Traits.Interpretable`
+- `PrismaticAiAlignmentCore.Traits.Measurable`
+- `PrismaticAiAlignmentCore.Traits.Mycelializable`
+- `PrismaticAiAlignmentCore.Traits.Observable`
+- `PrismaticAiAlignmentCore.Traits.SafetyCheckable`
+- `PrismaticAiAlignmentCore.Traits.Transparent`
+- `PrismaticAiAlignmentCore.Traits.ValueAssessable`
+- `PrismaticAiAlignmentCore.Traits.Verifiable`
+<!-- /RDME:MODULE-INDEX -->

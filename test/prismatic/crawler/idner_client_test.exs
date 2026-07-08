@@ -63,7 +63,8 @@ defmodule Prismatic.Crawler.IdnerClientTest do
           assert is_integer(measurements.article_count)
           assert metadata.page == 1
       after
-        1000 -> :ok  # No telemetry if fetch fails (acceptable in test env)
+        # No telemetry if fetch fails (acceptable in test env)
+        1000 -> :ok
       end
 
       :telemetry.detach("test-fetch-page")
@@ -103,7 +104,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       since = DateTime.truncate(DateTime.utc_now(), :second)
       result = IdnerClient.fetch_articles_since(since)
 
-      assert {:ok, _articles} = result or {:error, _reason} = result
+      assert match?({:ok, _articles}, result) or match?({:error, _reason}, result)
     end
 
     test "emits telemetry on completion" do
@@ -174,7 +175,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       result = IdnerClient.fetch_category_articles("")
 
       # Empty category should still make request (may fail)
-      assert {:ok, _articles} = result or {:error, _reason} = result
+      assert match?({:ok, _articles}, result) or match?({:error, _reason}, result)
     end
 
     test "emits telemetry on successful category fetch" do
@@ -231,7 +232,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       result = IdnerClient.fetch_articles_since(since)
 
       # Should always return ok/error tuple, never raise
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles malformed HTML responses" do
@@ -241,14 +242,15 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       result = IdnerClient.fetch_articles_page(1)
 
       # Should return tuple even if HTML is malformed
-      assert {:ok, _} = result or {:error, _} = result
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles 404 responses for pages" do
       # Very high page number should 404
       result = IdnerClient.fetch_articles_page(99_999)
 
-      assert {:ok, []} = result  # Returns empty list on 404
+      # Returns empty list on 404
+      assert {:ok, []} = result
     end
 
     test "handles 404 responses for categories" do

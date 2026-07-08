@@ -66,6 +66,6 @@ Příliš agresivní testy mohou vést k disociaci nebo depresivním fázím. Po
 
 - [Hlavní index sebe-obrany](@/kompendium/self-defense-guides/_index.md)
 - [Kompendium epistemické anihilace](@/kompendium/_index.md)
-- [Akademie Prismatic](https://prismatic-reality.com/academy)
+- [Akademie Prismatic](https://prismatic-platform.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
 - [Kontakt](mailto:tomas.korcak@REDACTED)

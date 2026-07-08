@@ -37,9 +37,9 @@ cross_references = ["compiler-theory", "runtime-systems", "developer-experience"
 
 ## Abstract
 
-The Developer Tooling & Runtime Systems Research framework represents a comprehensive academic approach to investigating the effectiveness, performance, and usability characteristics of software development tools and runtime environments. This research domain addresses fundamental questions in [software engineering](../../glossary/software-engineering.md), [developer experience](../../glossary/developer-experience.md) optimization, and [runtime system](../../glossary/runtime-system.md) performance within the context of distributed AI agent ecosystems and contemporary software development challenges.
+The Developer Tooling & Runtime Systems Research framework represents a comprehensive academic approach to investigating the effectiveness, performance, and usability characteristics of software development tools and runtime environments. This research domain addresses fundamental questions in [software engineering](../../glossary/software-engineering.md), [developer experience](../../guides/getting-started/developer-experience.md) optimization, and [runtime system](../../glossary/runtime-system.md) performance within the context of distributed AI agent ecosystems and contemporary software development challenges.
 
-Designed to study the complex interactions between [development tools](../../glossary/development-tools.md), [runtime optimization](../../glossary/runtime-optimization.md), and developer productivity, this framework provides empirical methodologies for investigating compiler effectiveness, debugging tool usability, performance profiling accuracy, and integrated development environment (IDE) responsiveness. The research approach integrates established software engineering research principles with novel AI-enhanced development paradigms and distributed agent coordination systems.
+Designed to study the complex interactions between [development tools](../../guides/automation/development-tools.md), [runtime optimization](../../glossary/runtime-optimization.md), and developer productivity, this framework provides empirical methodologies for investigating compiler effectiveness, debugging tool usability, performance profiling accuracy, and integrated development environment (IDE) responsiveness. The research approach integrates established software engineering research principles with novel AI-enhanced development paradigms and distributed agent coordination systems.
 
 ## Introduction
 
@@ -67,7 +67,7 @@ The framework employs rigorous [empirical software engineering](../../glossary/e
 
 ### Integration with Prismatic Ecosystem
 
-The research framework leverages the Prismatic platform's [NABLA Infinity](../../glossary/nabla-infinity.md) epistemic framework for maintaining research rigor and evidence-based conclusions. Integration with the [Trinity Gate](../../glossary/trinity-gate.md) ensures structural consistency, logical coherence, and formal necessity in all research claims. The [3NL (Three-Layer Neural-Linguistic)](../../glossary/3nl.md) architecture provides multi-dimensional analysis capabilities for complex developer tooling interactions.
+The research framework leverages the Prismatic platform's [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) epistemic framework for maintaining research rigor and evidence-based conclusions. Integration with the [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) ensures structural consistency, logical coherence, and formal necessity in all research claims. The [3NL (Three-Layer Neural-Linguistic)](../../glossary/3nl.md) architecture provides multi-dimensional analysis capabilities for complex developer tooling interactions.
 
 **Platform Integration Benefits:**
 - **Evidence Preservation:** All research findings maintain provenance and contradiction tracking
@@ -355,7 +355,7 @@ The research framework integrates insights from multiple academic disciplines:
 
 ### NABLA Infinity Epistemic Framework Integration
 
-The research framework leverages [NABLA Infinity](../../glossary/nabla-infinity.md) for maintaining epistemic rigor:
+The research framework leverages [NABLA Infinity](../../../sites/promo/content/glossary/nabla-infinity.md) for maintaining epistemic rigor:
 
 **Signal Plurality Enforcement:**
 - Multiple measurement approaches for each research question
@@ -371,7 +371,7 @@ The research framework leverages [NABLA Infinity](../../glossary/nabla-infinity.
 
 ### Trinity Gate Compliance
 
-All research claims undergo [Trinity Gate](../../glossary/trinity-gate.md) validation:
+All research claims undergo [Trinity Gate](../../../sites/promo/content/glossary/trinity-gate.md) validation:
 
 **Structural Consistency:**
 - Research design coherence and methodological alignment
@@ -393,7 +393,7 @@ All research claims undergo [Trinity Gate](../../glossary/trinity-gate.md) valid
 
 ### AIAD Agent Integration
 
-The framework incorporates [AIAD](../../glossary/aiad.md) (AI Agent Development) standards:
+The framework incorporates [AIAD](../../../sites/promo/content/glossary/aiad.md) (AI Agent Development) standards:
 
 **Agent-Assisted Research:**
 - Automated data collection and preprocessing

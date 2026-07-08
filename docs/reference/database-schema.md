@@ -17,9 +17,9 @@ Comprehensive reference for the Prismatic application database schema, including
 
 - [API Endpoints](api-endpoints.md) - API endpoints that interact with database entities
 - [API Authentication](api-authentication.md) - User and permission data structures
-- [Security Guidelines](../guides/security-guidelines.md) - Database security practices
-- [Performance Optimization](../guides/performance-optimization.md) - Database performance tuning
-- [ADR-0001: Umbrella Structure](../architecture/adr-0001-umbrella-structure.md) - Data layer architecture
+- [Security Guidelines](../guides/security/security-guidelines.md) - Database security practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Database performance tuning
+- [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md) - Data layer architecture
 <!-- NAV_END -->
 
 ## Overview
@@ -672,9 +672,9 @@ config :prismatic, Prismatic.Repo,
 
 - [API Endpoints](api-endpoints.md) - API endpoints that interact with these database entities
 - [API Authentication](api-authentication.md) - User authentication and permission system implementation
-- [Security Guidelines](../guides/security-guidelines.md) - Database security best practices
-- [Performance Optimization](../guides/performance-optimization.md) - Database performance tuning strategies
-- [ADR-0001: Umbrella Structure](../architecture/adr-0001-umbrella-structure.md) - Data layer architecture decisions
+- [Security Guidelines](../guides/security/security-guidelines.md) - Database security best practices
+- [Performance Optimization](../guides/performance/performance-optimization.md) - Database performance tuning strategies
+- [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md) - Data layer architecture decisions
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of data architecture
 
 ---

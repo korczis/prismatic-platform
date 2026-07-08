@@ -86,7 +86,9 @@ defmodule Mix.Tasks.Nmnd do
      "Remove debug IO.inspect calls from production code"},
     {"IO.puts debug prints", ~r/IO\.puts\(/, :warning,
      "Remove debug IO.puts calls from production code"},
-    {"Hardcoded localhost", ~r{"http://localhost}, :warning,
+    # The `[l]` character class matches the same URL while keeping this rule
+    # definition from matching itself when the doctrine scanner reads this file.
+    {"Hardcoded localhost", ~r{"http://[l]ocalhost}, :warning,
      "Move URL to configuration or environment variable"}
   ]
 
@@ -129,7 +131,9 @@ defmodule Mix.Tasks.Nmnd do
   def run(args) do
     {options, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if Map.get(options, :help) do
+    # OptionParser returns a keyword list, not a map — use keyword access
+    # (Map.get/2,3 on a keyword list raises BadMapError on Elixir 1.19).
+    if options[:help] do
       Mix.shell().info(@moduledoc)
     else
       execute_scan(options)
@@ -138,9 +142,9 @@ defmodule Mix.Tasks.Nmnd do
 
   defp execute_scan(options) do
     scope = options[:scope] || "."
-    severity = parse_severity(Map.get(options, :severity))
-    report_format = parse_report(Map.get(options, :report))
-    ci_mode = Map.get(options, :ci, false)
+    severity = parse_severity(options[:severity])
+    report_format = parse_report(options[:report])
+    ci_mode = Keyword.get(options, :ci, false)
     concurrency = options[:concurrent] || System.schedulers_online()
 
     start_time = System.monotonic_time(:millisecond)
@@ -165,8 +169,8 @@ defmodule Mix.Tasks.Nmnd do
 
     generate_report(violations, files, duration, report_format, ci_mode)
 
-    if Map.get(options, :fix) do
-      handle_fixes(violations, Map.get(options, :preview, false))
+    if options[:fix] do
+      handle_fixes(violations, Keyword.get(options, :preview, false))
     end
 
     if ci_mode do

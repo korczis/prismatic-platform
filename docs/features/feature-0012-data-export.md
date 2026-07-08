@@ -67,7 +67,7 @@ accessibility.
 ## Links
 
 - [ADR-0012](../adrs/adr-0012-data-export.md) - Architectural decisions regarding data export features
-- [AGENTS.md](../AGENTS.md) - Updates related to agent workflows for managing data exports
+- [AGENTS.md](../../AGENTS.md) - Updates related to agent workflows for managing data exports
 
 ## Agent Impact
 

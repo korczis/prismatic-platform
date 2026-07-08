@@ -116,7 +116,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
       for {source, status} <- health do
         assert is_atom(source)
 
-        assert status in [:ok, {:error, term}] or match?({:error, _}, status),
+        assert status == :ok or match?({:error, _}, status),
                "Unexpected status for #{source}: #{inspect(status)}"
       end
     end

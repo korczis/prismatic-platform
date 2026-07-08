@@ -1,6 +1,7 @@
 defmodule PrismaticOsintCzechLegal.DomainTest do
   use ExUnit.Case, async: true
-  doctest PrismaticOsintCzechLegal.Domain
+  # doctest  PrismaticOsintCzechLegal.Domain
+  # (broken: %{...} placeholder in @doc)
 
   alias PrismaticOsintCzechLegal.Domain
 

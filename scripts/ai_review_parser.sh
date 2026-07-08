@@ -184,7 +184,7 @@ show_findings() {
             echo -e "   ${GREEN}Fix:${NC} $suggestion"
         fi
         echo ""
-    done <<< $(echo "$json" | jq -c '.findings[]')
+    done <<< "$(echo "$json" | jq -c '.findings[]')"
 }
 
 # Parse and display decision

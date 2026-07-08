@@ -204,3 +204,24 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `PrismaticIrPvmWeb.Application`
+- `PrismaticIrPvmWebWeb`
+- `PrismaticIrPvmWebWeb.CoreComponents`
+- `PrismaticIrPvmWebWeb.Endpoint`
+- `PrismaticIrPvmWebWeb.ErrorHTML`
+- `PrismaticIrPvmWebWeb.ExecutionLive.Index`
+- `PrismaticIrPvmWebWeb.ExecutionLive.Show`
+- `PrismaticIrPvmWebWeb.Gettext`
+- `PrismaticIrPvmWebWeb.PageController`
+- `PrismaticIrPvmWebWeb.Presence`
+- `PrismaticIrPvmWebWeb.Router`
+- `PrismaticIrPvmWebWeb.Telemetry`
+- `PrismaticIrPvmWebWeb.WorkflowLive.Edit`
+- `PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent`
+- `PrismaticIrPvmWebWeb.WorkflowLive.Index`
+- `PrismaticIrPvmWebWeb.WorkflowLive.New`
+- `PrismaticIrPvmWebWeb.WorkflowLive.Show`
+<!-- /RDME:MODULE-INDEX -->

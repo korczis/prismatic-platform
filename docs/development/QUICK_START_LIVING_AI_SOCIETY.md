@@ -400,7 +400,7 @@ Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:epistemic-lab")
 
 ## Next Steps
 
-1. Explore the [full implementation documentation](LIVING_AI_SOCIETY_IMPLEMENTATION.md)
+1. Explore the [full implementation documentation](../implementation/LIVING_AI_SOCIETY_IMPLEMENTATION.md)
 2. Check out the [Agent Registry](.claude/AGENT_REGISTRY.md) for all available agents
 3. Read the [MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md) for advanced coordination
 4. Review [Architecture Insights](tmp/self/architecture_insights/) for system design

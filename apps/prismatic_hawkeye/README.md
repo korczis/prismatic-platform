@@ -227,3 +227,24 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Mix.Tasks.Hawkeye.Isolation.Verify`
+- `Mix.Tasks.Hawkeye.SeedSmokeUser`
+- `Mix.Tasks.Hawkeye.Supervision`
+- `Mix.Tasks.Hawkeye.Tenants`
+- `Mix.Tasks.Hawkeye.VerifyConfig`
+- `PrismaticHawkeye`
+- `PrismaticHawkeye.Accounts`
+- `PrismaticHawkeye.Accounts.User`
+- `PrismaticHawkeye.Application`
+- `PrismaticHawkeye.Enrichment.IPInfoClient`
+- `PrismaticHawkeye.Enrichment.IPInfoServer`
+- `PrismaticHawkeye.Enrichment.Monitor`
+- `PrismaticHawkeye.MultiTenant`
+- `PrismaticHawkeye.MultiTenant.Context`
+- `PrismaticHawkeye.MultiTenant.SchemaManager`
+- `PrismaticHawkeye.MultiTenant.Tenant`
+- `PrismaticHawkeye.Repo`
+<!-- /RDME:MODULE-INDEX -->

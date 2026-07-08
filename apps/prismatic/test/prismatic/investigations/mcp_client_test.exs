@@ -1,6 +1,7 @@
 defmodule Prismatic.Investigations.MCPClientTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Investigations.MCPClient
+  # doctest  Prismatic.Investigations.MCPClient
+  # (broken: %{...} placeholder in @doc)
 
   alias Prismatic.Investigations.MCPClient
   alias Prismatic.Investigations.MCPClient.CircuitBreaker

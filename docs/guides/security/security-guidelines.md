@@ -20,7 +20,7 @@ Comprehensive security guidelines and best practices for developing, deploying, 
 ### Related Documentation
 
 - [Performance Optimization](../performance/performance-optimization.md) - Application performance best practices
-- [Architecture Security Model](../../architecture/adr-0003-security-model.md) - Security architecture decisions
+- [Architecture Security Model](../../adrs/adr-0003-security-model.md) - Security architecture decisions
 - [API Authentication](../../reference/api-authentication.md) - Authentication implementation reference
 - [Deployment Procedures](../../operations/deployment-procedures.md) - Secure deployment practices
 <!-- NAV_END -->
@@ -307,7 +307,7 @@ docker scan image:tag       # Container vulnerability scanning
 ## Related Documentation
 
 - [Performance Optimization](../performance/performance-optimization.md) - Performance considerations for security implementations
-- [Architecture Security Model](../../architecture/adr-0003-security-model.md) - Security architecture decisions and rationale
+- [Architecture Security Model](../../adrs/adr-0003-security-model.md) - Security architecture decisions and rationale
 - [API Authentication](../../reference/api-authentication.md) - Detailed authentication implementation reference
 - [Deployment Procedures](../../operations/deployment-procedures.md) - Secure deployment practices and procedures
 - [Monitoring Setup](../../operations/monitoring-setup.md) - Security monitoring and alerting configuration

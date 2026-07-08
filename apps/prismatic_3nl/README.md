@@ -285,3 +285,47 @@ Cross-cutting platform documentation and registries:
 - [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
 - [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
 
+<!-- RDME:MODULE-INDEX (auto-generated, do not edit) -->
+## Module Index
+
+- `Prismatic3NL`
+- `Prismatic3NL.Application`
+- `Prismatic3NL.Coordinator`
+- `Prismatic3NL.FusionEngine`
+- `Prismatic3NL.Integration.NI12CircuitBreaker`
+- `Prismatic3NL.L1Logic`
+- `Prismatic3NL.L1Logic.FactStore`
+- `Prismatic3NL.L1Logic.InferenceEngine`
+- `Prismatic3NL.L1Logic.PrologEngine`
+- `Prismatic3NL.L1Logic.RuleManager`
+- `Prismatic3NL.L1Logic.Supervisor`
+- `Prismatic3NL.L2Learning`
+- `Prismatic3NL.L2Learning.AdaptiveLearner`
+- `Prismatic3NL.L2Learning.Core.Behaviour`
+- `Prismatic3NL.L2Learning.Core.ModelRegistry`
+- `Prismatic3NL.L2Learning.Core.Types`
+- `Prismatic3NL.L2Learning.MemoryNetwork`
+- `Prismatic3NL.L2Learning.Networks.Attention`
+- `Prismatic3NL.L2Learning.Networks.CNN`
+- `Prismatic3NL.L2Learning.Networks.RNN`
+- `Prismatic3NL.L2Learning.Networks.Transformer`
+- `Prismatic3NL.L2Learning.NeuralEngine`
+- `Prismatic3NL.L2Learning.PatternRecognizer`
+- `Prismatic3NL.L2Learning.Supervisor`
+- `Prismatic3NL.L2Learning.Telemetry`
+- `Prismatic3NL.L3Language.ContextManager`
+- `Prismatic3NL.L3Language.ContextManager.Store`
+- `Prismatic3NL.L3Language.IntentClassifier`
+- `Prismatic3NL.L3Language.NLPEngine`
+- `Prismatic3NL.L3Language.ResponseGenerator`
+- `Prismatic3NL.Layers.L1AuthorityGuard`
+- `Prismatic3NL.Layers.L1Logic`
+- `Prismatic3NL.Layers.L2DependencyDetector`
+- `Prismatic3NL.Layers.L2Neural`
+- `Prismatic3NL.Layers.L3Linguistic`
+- `Prismatic3NL.Layers.L3NormativeFilter`
+- `Prismatic3NL.PerformanceMonitor`
+- `Prismatic3NL.Pipeline`
+- `Prismatic3NL.QeveBridge`
+- `Prismatic3NL.Telemetry`
+<!-- /RDME:MODULE-INDEX -->

@@ -121,9 +121,9 @@ All dates standardized to: `2025-01-27` format (ISO 8601 without quotes)
 ```
 
 **Examples of Standardized Links**:
-- `[Agent System](../agents/README.md) - Core agent architecture and implementation`
-- `[Crisis Intervention](../applications/crisis-intervention.md) - AI-powered crisis response`
-- `[Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection capabilities`
+- `[Agent System](README.md) - Core agent architecture and implementation`
+- `[Crisis Intervention](applications/crisis-intervention.md) - AI-powered crisis response`
+- `[Nabla-Infinity Framework](README.md) - Recursive introspection capabilities`
 
 ### 🔄 Links Requiring Validation
 

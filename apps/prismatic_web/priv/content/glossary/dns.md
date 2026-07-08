@@ -63,7 +63,7 @@ DNS operates through a strictly hierarchical namespace organized as an inverted 
 
 - **Root Zone** (`.`): The apex of the hierarchy, served by 13 logical root server clusters (A through M) operated by organizations including ICANN, Verisign, NASA, and the U.S. Army Research Lab. These servers contain delegation records pointing to TLD servers.
 - **Top-Level Domains (TLDs)**: Directly below the root, TLDs include generic TLDs (`.com`, `.org`, `.net`), country-code TLDs (`.cz`, `.de`, `.uk`), and new gTLDs (`.dev`, `.io`, `.app`). TLD servers contain delegation records pointing to authoritative nameservers for second-level domains.
-- **Second-Level Domains**: Registered by organizations and individuals (e.g., `prismatic-reality` in `prismatic-reality.com`). These are where most organizational DNS administration occurs.
+- **Second-Level Domains**: Registered by organizations and individuals (e.g., `prismatic-reality` in `prismatic-platform.com`). These are where most organizational DNS administration occurs.
 - **Subdomains**: Arbitrary subdivisions created by domain owners (e.g., `api.prismatic-prod.fly.dev`, `staging.prismatic-prod.fly.dev`). Subdomains can be nested to arbitrary depth.
 
 ### The Resolution Process
@@ -136,7 +136,7 @@ The Prismatic Platform depends on DNS at multiple infrastructure levels:
 
 **Fly.io DNS Resolution**: Production deployments at `prismatic-prod.fly.dev` and staging at `prismatic-staging.fly.dev` rely on Fly.io's DNS infrastructure for routing client requests to the nearest edge node. Fly.io uses Anycast DNS to direct traffic to the closest data center, minimizing latency.
 
-**Custom Domain Resolution**: The `prismatic-reality.com` domain uses external DNS providers with A and AAAA records pointing to Fly.io's edge network. CAA records restrict certificate issuance to Let's Encrypt, and TXT records carry SPF and domain verification entries.
+**Custom Domain Resolution**: The `prismatic-platform.com` domain uses external DNS providers with A and AAAA records pointing to Fly.io's edge network. CAA records restrict certificate issuance to Let's Encrypt, and TXT records carry SPF and domain verification entries.
 
 **GitHub Pages DNS**: The promo site at `korczis.github.io/prismatic-promo` uses GitHub's DNS infrastructure with CNAME records for custom domain configuration.
 

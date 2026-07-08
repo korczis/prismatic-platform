@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetricPropertyTest do
   alias PrismaticMonteCarlo.Core.Behaviours.RiskMetric
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "default_validate/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetricPropertyTest do
   end
 
   @tag :property
-  property "default_validate/1 satisfies properties" do
+  property "default_validate/1 satisfies properties (#2)" do
     check all(samples <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(samples)

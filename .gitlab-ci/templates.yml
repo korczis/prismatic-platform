@@ -10,7 +10,11 @@
 # -----------------------------------------------------------------------------
 
 .elixir_base:
-  image: elixir:1.17-otp-27
+  # Pinned to match .tool-versions (elixir 1.19.0-otp-28). The previous
+  # 1.17-otp-27 image surfaced ~deprecation warnings that fail
+  # --warnings-as-errors but do NOT occur on the project's declared/tested
+  # toolchain (verified: clean local 1.19.0 build exits 0). See #1861.
+  image: elixir:1.19.0-otp-28
   interruptible: true
   tags:
     - saas-linux-medium-amd64
@@ -71,39 +75,61 @@
     - key:
         files: [mix.lock]
         prefix: "v6-${CACHE_TYPE:-deps}"
-      paths: ["${CACHE_PATHS}"]
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+        - priv/plts/
       policy: "${CACHE_POLICY:-pull}"
       fallback_keys: ["v6-${CACHE_TYPE:-deps}-${CI_DEFAULT_BRANCH}"]
 
 # Dependency cache (read-only)
 .cache_deps:
-  variables:
-    CACHE_TYPE: "deps"
-    CACHE_PATHS: "deps\n_build/test\n_build/prod"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps"
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+      policy: pull
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
 
 # Dependency cache (read-write for warmup)
 .cache_deps_write:
-  variables:
-    CACHE_TYPE: "deps"
-    CACHE_PATHS: "deps\n_build/test\n_build/prod"
-    CACHE_POLICY: "pull-push"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-deps"
+      paths:
+        - deps/
+        - _build/test/
+        - _build/prod/
+      policy: pull-push
+      fallback_keys: ["v6-deps-${CI_DEFAULT_BRANCH}"]
 
 # PLT cache (optimized for Dialyzer)
 .cache_plt:
-  variables:
-    CACHE_TYPE: "plt"
-    CACHE_PATHS: "priv/plts"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt"
+      paths:
+        - priv/plts/
+      policy: pull
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
 
 # PLT cache (write for PLT builder)
 .cache_plt_write:
-  variables:
-    CACHE_TYPE: "plt"
-    CACHE_PATHS: "priv/plts"
-    CACHE_POLICY: "pull-push"
-  extends: .cache_v6_universal
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "v6-plt"
+      paths:
+        - priv/plts/
+      policy: pull-push
+      fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
 
 # Combined cache (deps + PLT) for heavy jobs
 .cache_all:
@@ -120,6 +146,36 @@
       paths: ["priv/plts"]
       policy: pull
       fallback_keys: ["v6-plt-${CI_DEFAULT_BRANCH}"]
+
+# -----------------------------------------------------------------------------
+# NPM Cache (v1) — frontend asset dependencies
+# -----------------------------------------------------------------------------
+# Jobs running `npm ci` (supply-chain npm audit, navigation, asset builds) re-download
+# the full dependency tree on every run (~30-45s per app, 2 apps). Caching the npm
+# download store (`.npm`) keyed on the per-app package-lock.json files lets `npm ci
+# --prefer-offline` install from cached tarballs (~1-2s warm), with no network.
+#
+# Usage: extend `.cache_npm` AND set the npm cache dir + offline flag, e.g.:
+#   variables:
+#     npm_config_cache: "${CI_PROJECT_DIR}/.npm"
+#   before_script:
+#     - cd apps/<app>/assets && npm ci --prefer-offline --no-audit --no-fund
+#
+# Caching `.npm` (the download store) rather than `node_modules` is deliberate:
+# `npm ci` always wipes `node_modules` first, so caching it is wasted; the store
+# is reusable across apps and survives the wipe.
+.cache_npm:
+  variables:
+    npm_config_cache: "${CI_PROJECT_DIR}/.npm"
+  cache:
+    - key:
+        files:
+          - apps/prismatic_web/assets/package-lock.json
+          - apps/prismatic_academy/assets/package-lock.json
+        prefix: "v1-npm"
+      paths: [".npm"]
+      policy: "${NPM_CACHE_POLICY:-pull-push}"
+      fallback_keys: ["v1-npm-${CI_DEFAULT_BRANCH}"]
 
 # -----------------------------------------------------------------------------
 # Legacy Cache Templates (v5 compatibility)
@@ -254,9 +310,25 @@
       alias: redis
       command: ["redis-server", "--appendonly", "yes"]
   variables:
+    # Scoped to DB-backed jobs (not global): give the runner longer to mark the
+    # timescaledb service healthy before starting the job. First-boot extension
+    # init can exceed the 30s default, so the job would otherwise race a
+    # not-yet-ready Postgres. Pairs with scripts/ci/wait-for-postgres.sh.
+    WAIT_FOR_SERVICES_TIMEOUT: "120"
     POSTGRES_DB: "prismatic_test"
     POSTGRES_USER: "postgres"
     POSTGRES_PASSWORD: "postgres"
+    # Tests read POSTGRES_HOST (config/test.exs falls back to "localhost" when
+    # unset). The service is reachable at the "postgres" alias, not localhost,
+    # so this line is what lets every DB-backed job connect on CI.
+    POSTGRES_HOST: "postgres"
+    # Do NOT set PGHOST globally: GitLab passes job variables into SERVICE
+    # containers too, so PGHOST=postgres leaks into the timescale service whose
+    # initdb hook (000_install_timescaledb.sh) then runs `psql` against host
+    # "postgres" (itself) during init — which doesn't resolve yet — and dies
+    # with "could not translate host name postgres". The service is then marked
+    # "didn't start properly" and EVERY DB-backed job fails. The app reads
+    # POSTGRES_HOST (config/test.exs); wait-for-postgres.sh passes -h explicitly.
     DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
     MEILISEARCH_HOST: "http://meilisearch:7700"
     MEILISEARCH_API_KEY: "test-master-key"
@@ -402,3 +474,20 @@
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
+
+# -----------------------------------------------------------------------------
+# Retry and Timeout Templates
+# -----------------------------------------------------------------------------
+
+# Infrastructure-only retry (for transient issues)
+.retry_infra_only:
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
+
+# Warmup timeout configuration
+.timeout_warmup:
+  timeout: 30 minutes

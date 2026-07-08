@@ -16,9 +16,6 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HtmlAnalyzerPropertyTest do
   alias PrismaticCzechAutocrawler.L1Pattern.HtmlAnalyzer
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_structure/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HtmlAnalyzerPropertyTest do
   end
 
   @tag :property
-  property "analyze_structure/1 satisfies properties" do
+  property "analyze_structure/1 satisfies properties (#2)" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.analyze_structure(_)

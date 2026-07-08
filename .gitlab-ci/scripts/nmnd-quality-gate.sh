@@ -47,23 +47,80 @@ validate_nmnd_compliance() {
     echo -e "\n${BOLD}🔍 NMND COMPLIANCE VALIDATION${NC}"
     echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
-    # Run comprehensive NMND validation
+    # Run comprehensive NMND validation.
+    # The current task is `mix nmnd` (the legacy nmnd.validate/fix/report
+    # subtasks no longer exist) and it emits the JSON report on stdout, so we
+    # capture it to the report file. The first `{`-anchored line onward is
+    # extracted to tolerate any leading mix preamble; `|| true` keeps a
+    # non-zero exit (violations present) from aborting under `set -e` — the
+    # gate decision is made downstream from the parsed counts.
     echo -e "${BLUE}Running NMND validation suite...${NC}"
 
-    if mix nmnd.validate --json --report "$NMND_REPORT"; then
-        echo -e "${GREEN}✅ NMND validation completed${NC}"
+    # Capture stdout (compile preamble + report) and stderr to separate logs so
+    # a CI failure is diagnosable. Previously stderr was sent to /dev/null and
+    # stdout was piped straight into sed, which hid the actual cause when
+    # `mix nmnd` produced no JSON (crash, compile error, OOM).
+    local nmnd_raw="${ARTIFACTS_DIR}/nmnd_raw_stdout.log"
+    local nmnd_err="${ARTIFACTS_DIR}/nmnd_stderr.log"
+
+    # Pre-compile separately so the scan's stdout is not polluted with mix's
+    # per-app "==> app" / "Generated app" / "Compiling N files" progress. On CI
+    # that compile output (95 apps, cold cache) preceded the JSON and defeated
+    # the brace extraction below — `mix nmnd` itself exited 0 with a valid
+    # report, but the report file came out empty. Output is discarded here;
+    # any genuine compile error still surfaces when the scan re-runs.
+    mix compile >/dev/null 2>&1 || true
+
+    local mix_exit=0
+    set +e
+    mix nmnd --report json >"$nmnd_raw" 2>"$nmnd_err"
+    mix_exit=$?
+    set -e
+    # Extract the JSON object from mix's mixed stdout. Even with the pre-compile
+    # above, `mix nmnd` recompiles its own app and emits Mix compile noise
+    # (==> app / Compiling N files / Generated app — always at column 0) INTO and
+    # around the pretty-printed JSON (whose value lines are all indented). We
+    # therefore DROP every column-0 compile-noise line wherever it appears
+    # (before, interleaved, or trailing) and slice from the first "{" CHARACTER
+    # (index(), tolerant of a leading ANSI escape the non-TTY runner may emit) to
+    # EOF. We deliberately do NOT stop at the first column-0 "}" — dropping the
+    # noise lines is sufficient and a brace-stop could truncate the report if a
+    # "}" ever appeared flush-left mid-stream (jq would then reject it, the very
+    # bug being fixed). Every emitted line is CR-stripped so jq never chokes on CRLF.
+    awk '
+      /^==>/ || /^Compiling / || /^Generated / || /^===>/ { next }
+      f { line = $0; sub(/\r$/, "", line); print line; next }
+      {
+        p = index($0, "{")
+        if (p > 0) { f = 1; line = substr($0, p); sub(/\r$/, "", line); print line }
+      }
+    ' "$nmnd_raw" > "$NMND_REPORT" 2>/dev/null || true
+
+    if [[ -s "$NMND_REPORT" ]] && jq empty "$NMND_REPORT" >/dev/null 2>&1; then
+        echo -e "${GREEN}✅ NMND scan completed${NC}"
     else
-        echo -e "${RED}❌ NMND validation failed${NC}"
+        echo -e "${RED}❌ NMND scan did not produce a valid JSON report${NC}"
+        echo -e "${YELLOW}   mix nmnd exit code: ${mix_exit}${NC}"
+        echo -e "${YELLOW}   --- mix stderr (last 50 lines) ---${NC}"
+        tail -n 50 "$nmnd_err" 2>/dev/null || echo "   (no stderr captured)"
+        echo -e "${YELLOW}   --- mix stdout (first 20 lines) ---${NC}"
+        head -n 20 "$nmnd_raw" 2>/dev/null || echo "   (no stdout captured)"
+        echo -e "${YELLOW}   --- mix stdout (last 20 lines) ---${NC}"
+        tail -n 20 "$nmnd_raw" 2>/dev/null
+        echo -e "${YELLOW}   --- bytes around first brace line (od -c) ---${NC}"
+        grep -n '{' "$nmnd_raw" 2>/dev/null | head -1 | cut -d: -f1 | xargs -I{} sed -n '{}p' "$nmnd_raw" 2>/dev/null | od -c | head -3
         return 1
     fi
 
-    # Parse results
+    # Parse results. Current schema (mix nmnd --report json):
+    #   .summary.{total,blocking,warning,architecture}, .compliance.percentage
+    # mapped onto the gate's critical/high/medium tiers (blocking == critical).
     if [[ -f "$NMND_REPORT" ]]; then
-        TOTAL_VIOLATIONS=$(jq -r '.total_violations' "$NMND_REPORT" 2>/dev/null || echo "0")
-        CRITICAL_VIOLATIONS=$(jq -r '.severity_counts.critical' "$NMND_REPORT" 2>/dev/null || echo "0")
-        HIGH_VIOLATIONS=$(jq -r '.severity_counts.high' "$NMND_REPORT" 2>/dev/null || echo "0")
-        MEDIUM_VIOLATIONS=$(jq -r '.severity_counts.medium' "$NMND_REPORT" 2>/dev/null || echo "0")
-        COMPLIANCE_STATUS=$(jq -r '.compliance_status[0]' "$NMND_REPORT" 2>/dev/null || echo "unknown")
+        TOTAL_VIOLATIONS=$(jq -r '.summary.total // 0' "$NMND_REPORT" 2>/dev/null || echo "0")
+        CRITICAL_VIOLATIONS=$(jq -r '.summary.blocking // 0' "$NMND_REPORT" 2>/dev/null || echo "0")
+        HIGH_VIOLATIONS=$(jq -r '.summary.warning // 0' "$NMND_REPORT" 2>/dev/null || echo "0")
+        MEDIUM_VIOLATIONS=$(jq -r '.summary.architecture // 0' "$NMND_REPORT" 2>/dev/null || echo "0")
+        COMPLIANCE_STATUS=$(jq -r 'if (.summary.blocking // 0) > 0 then "non_compliant" else "compliant" end' "$NMND_REPORT" 2>/dev/null || echo "unknown")
     else
         echo -e "${RED}❌ NMND report not generated${NC}"
         # Numeric defaults — downstream `[ "$VAR" -gt 0 ]` checks (lines ~174,
@@ -114,7 +171,7 @@ fix_nmnd_violations() {
     # Run automated fixing
     echo -e "${BLUE}Running NMND automated fixes...${NC}"
 
-    if mix nmnd.fix --no-backup --verbose; then
+    if mix nmnd --fix; then
         echo -e "${GREEN}✅ NMND fixes applied${NC}"
 
         # Re-validate after fixes
@@ -134,37 +191,57 @@ generate_nmnd_report() {
     echo -e "\n${BOLD}📊 NMND COMPREHENSIVE REPORTING${NC}"
     echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
-    # Generate HTML report for GitLab Pages
-    HTML_REPORT="$REPORTS_DIR/nmnd_report.html"
+    # The current `mix nmnd` task only emits summary/detailed/json — it has no
+    # html/markdown/prometheus formatters. We derive those artifacts from the
+    # JSON report produced during validation ($NMND_REPORT) so this remains a
+    # pure presentation step with no dependency on removed subtasks.
+    local total="${TOTAL_VIOLATIONS:-0}" crit="${CRITICAL_VIOLATIONS:-0}"
+    local high="${HIGH_VIOLATIONS:-0}" med="${MEDIUM_VIOLATIONS:-0}"
 
-    if mix nmnd.report --format html --output "$HTML_REPORT" --include-files --include-metrics; then
-        echo -e "${GREEN}✅ HTML report generated: $HTML_REPORT${NC}"
-    else
-        echo -e "${YELLOW}⚠️ HTML report generation failed${NC}"
-    fi
-
-    # Generate Markdown report for MR comments
+    # Markdown report (also used for MR comments) — the task's detailed format.
     MARKDOWN_REPORT="$REPORTS_DIR/nmnd_report.md"
+    {
+        echo "# NMND Quality Gate Report"
+        echo ""
+        echo "- Total violations: ${total}"
+        echo "- Blocking (critical): ${crit}"
+        echo "- Warning (high): ${high}"
+        echo "- Architecture (medium): ${med}"
+        echo "- Status: ${COMPLIANCE_STATUS:-unknown}"
+        echo ""
+        echo '```'
+        mix nmnd --report detailed 2>/dev/null || true
+        echo '```'
+    } > "$MARKDOWN_REPORT" 2>/dev/null \
+        && echo -e "${GREEN}✅ Markdown report generated: $MARKDOWN_REPORT${NC}" \
+        || echo -e "${YELLOW}⚠️ Markdown report generation failed${NC}"
 
-    if mix nmnd.report --format markdown --output "$MARKDOWN_REPORT"; then
-        echo -e "${GREEN}✅ Markdown report generated: $MARKDOWN_REPORT${NC}"
-
-        # Post MR comment if in MR context
-        if [[ -n "${CI_MERGE_REQUEST_IID:-}" ]]; then
-            post_mr_comment "$MARKDOWN_REPORT"
-        fi
-    else
-        echo -e "${YELLOW}⚠️ Markdown report generation failed${NC}"
+    if [[ -f "$MARKDOWN_REPORT" && -n "${CI_MERGE_REQUEST_IID:-}" ]]; then
+        post_mr_comment "$MARKDOWN_REPORT"
     fi
 
-    # Generate Prometheus metrics
+    # HTML report for GitLab Pages — minimal wrapper around the markdown body.
+    HTML_REPORT="$REPORTS_DIR/nmnd_report.html"
+    {
+        echo "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>NMND Quality Gate</title></head><body><pre>"
+        sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' "$MARKDOWN_REPORT" 2>/dev/null || true
+        echo "</pre></body></html>"
+    } > "$HTML_REPORT" 2>/dev/null \
+        && echo -e "${GREEN}✅ HTML report generated: $HTML_REPORT${NC}" \
+        || echo -e "${YELLOW}⚠️ HTML report generation failed${NC}"
+
+    # Prometheus metrics derived from the parsed counts.
     PROMETHEUS_REPORT="$ARTIFACTS_DIR/nmnd_metrics.txt"
-
-    if mix nmnd.report --format prometheus --output "$PROMETHEUS_REPORT"; then
-        echo -e "${GREEN}✅ Prometheus metrics generated: $PROMETHEUS_REPORT${NC}"
-    else
-        echo -e "${YELLOW}⚠️ Prometheus metrics generation failed${NC}"
-    fi
+    {
+        echo "# HELP nmnd_violations_total NMND doctrine violations by tier"
+        echo "# TYPE nmnd_violations_total gauge"
+        echo "nmnd_violations_total{tier=\"all\"} ${total}"
+        echo "nmnd_violations_total{tier=\"blocking\"} ${crit}"
+        echo "nmnd_violations_total{tier=\"warning\"} ${high}"
+        echo "nmnd_violations_total{tier=\"architecture\"} ${med}"
+    } > "$PROMETHEUS_REPORT" 2>/dev/null \
+        && echo -e "${GREEN}✅ Prometheus metrics generated: $PROMETHEUS_REPORT${NC}" \
+        || echo -e "${YELLOW}⚠️ Prometheus metrics generation failed${NC}"
 }
 
 # ============================================================================
@@ -250,26 +327,51 @@ determine_gate_status() {
 
     case "$action" in
         "enforce")
-            if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then
-                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
-                echo -e "${RED}   Critical NMND violations detected: $CRITICAL_VIOLATIONS${NC}"
-                echo -e "${RED}   PIPELINE BLOCKED${NC}"
-                exit 1
-            elif [[ "$HIGH_VIOLATIONS" -gt 10 ]]; then
-                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
-                echo -e "${RED}   Too many high-severity violations: $HIGH_VIOLATIONS${NC}"
-                echo -e "${RED}   PIPELINE BLOCKED${NC}"
-                exit 1
-            elif [[ "$MEDIUM_VIOLATIONS" -gt 50 ]]; then
-                echo -e "${YELLOW}⚠️ QUALITY GATE: WARNING${NC}"
-                echo -e "${YELLOW}   High number of medium violations: $MEDIUM_VIOLATIONS${NC}"
-                echo -e "${YELLOW}   Consider addressing technical debt${NC}"
-                exit 0
-            else
-                echo -e "${GREEN}✅ QUALITY GATE: PASSED${NC}"
-                echo -e "${GREEN}   NMND compliance requirements met${NC}"
-                exit 0
+            # NMND blocking ratchet: grandfather legacy debt, block only NEW
+            # blocking violations. Baseline tracked in
+            # .aiad/baselines/nmnd-blocking.count (monotonic decrease, same model
+            # as ZERO's zero-bare-rescue.count). A missing baseline defaults to 0
+            # (strict) so a fresh checkout never silently disables the gate.
+            local baseline_file="${NMND_BASELINE_FILE:-.aiad/baselines/nmnd-blocking.count}"
+            local baseline=0
+            if [[ -f "$baseline_file" ]]; then
+                local raw_baseline
+                raw_baseline="$(tr -d '[:space:]' < "$baseline_file")"
+                if [[ "$raw_baseline" =~ ^[0-9]+$ ]]; then
+                    baseline="$raw_baseline"
+                else
+                    # Fail loudly rather than silently coercing a malformed
+                    # baseline (comment/blank/corrupt write) to 0 (strict),
+                    # which would spuriously block on legacy debt.
+                    echo -e "${RED}❌ NMND baseline file is malformed${NC}"
+                    echo -e "${RED}   $baseline_file = '$raw_baseline' (expected a plain integer)${NC}"
+                    exit 1
+                fi
             fi
+
+            if [[ "$CRITICAL_VIOLATIONS" -gt "$baseline" ]]; then
+                echo -e "${RED}❌ QUALITY GATE: FAILED${NC}"
+                echo -e "${RED}   NEW blocking NMND violations: $CRITICAL_VIOLATIONS > baseline $baseline${NC}"
+                echo -e "${RED}   Introduced $((CRITICAL_VIOLATIONS - baseline)) new blocking violation(s).${NC}"
+                echo -e "${RED}   PIPELINE BLOCKED — fix the new violations (do not raise the baseline).${NC}"
+                exit 1
+            fi
+
+            if [[ "$CRITICAL_VIOLATIONS" -lt "$baseline" ]]; then
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED (ratchet improved)${NC}"
+                echo -e "${GREEN}   Blocking violations reduced: $CRITICAL_VIOLATIONS < baseline $baseline${NC}"
+                echo -e "${YELLOW}   ↓ Lock in the gain: echo $CRITICAL_VIOLATIONS > $baseline_file${NC}"
+            else
+                echo -e "${GREEN}✅ QUALITY GATE: PASSED (at grandfathered baseline)${NC}"
+                echo -e "${GREEN}   Blocking violations at baseline: $CRITICAL_VIOLATIONS${NC}"
+            fi
+
+            # Warning + architecture severities are legacy debt — advisory only,
+            # never hard-block (Phase 1). Tracked separately if/when ratcheted.
+            if [[ "${HIGH_VIOLATIONS:-0}" -gt 0 || "${MEDIUM_VIOLATIONS:-0}" -gt 0 ]]; then
+                echo -e "${YELLOW}   Advisory (non-blocking): ${HIGH_VIOLATIONS:-0} warning + ${MEDIUM_VIOLATIONS:-0} architecture${NC}"
+            fi
+            exit 0
             ;;
         "warn")
             if [[ "$CRITICAL_VIOLATIONS" -gt 0 ]]; then

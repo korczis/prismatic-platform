@@ -16,8 +16,6 @@ defmodule PrismaticMonteCarlo.StreamPropertyTest do
   alias PrismaticMonteCarlo.Stream
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
   defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
@@ -33,7 +31,7 @@ defmodule PrismaticMonteCarlo.StreamPropertyTest do
   end
 
   @tag :property
-  property "samples/2 satisfies properties" do
+  property "samples/2 satisfies properties (#2)" do
     check all(
             distribution <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
@@ -45,7 +43,7 @@ defmodule PrismaticMonteCarlo.StreamPropertyTest do
   end
 
   @tag :property
-  property "samples/2 satisfies properties" do
+  property "samples/2 satisfies properties (#3)" do
     check all(
             distribution <- StreamData.term(),
             _opts <- StreamData.keyword_of(StreamData.term())

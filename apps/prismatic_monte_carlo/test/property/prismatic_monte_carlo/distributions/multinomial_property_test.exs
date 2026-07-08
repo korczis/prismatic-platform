@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Distributions.MultinomialPropertyTest do
   alias PrismaticMonteCarlo.Distributions.Multinomial
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "new/1 satisfies properties" do
@@ -51,7 +48,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultinomialPropertyTest do
   end
 
   @tag :property
-  property "pmf/2 satisfies properties" do
+  property "pmf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()
@@ -75,7 +72,7 @@ defmodule PrismaticMonteCarlo.Distributions.MultinomialPropertyTest do
   end
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _x <- StreamData.term()

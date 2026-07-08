@@ -62,16 +62,27 @@ git add path/to/file1.ex path/to/file2.ex
 
 **Derive GitLab issue reference** (MANDATORY — GITL v3.0.0 STRICT, hook BLOCKS):
 1. Check branch name for issue number (e.g., `feature/1234-thing` -> `#1234`)
-2. Check conversation context for mentioned issues
-3. If none found, **create one** before committing — the hook v3.0.0 BLOCKS unconditionally (no exemption for `chore`/`refactor`/`docs` etc., no `[skip-gitl]`, no `GITL:EXEMPT`):
+2. Check conversation context for mentioned issues (the user may have referenced one)
+3. If neither yields one, **search for an existing related issue** before creating a new one:
 
    ```bash
-   just gitl-create-issue --from-staged          # auto-derive title + rich body from staged diff
-   # or:
-   just gitl-create-issue "fix(scope): brief title"
+   glab issue list --state opened --search "<keywords from staged scope>" --per-page 10
+   ```
+
+   Reuse an existing umbrella / parent issue when the current commit advances the same logical work unit (commit footer becomes `Part of #NNN` or `Refs: #NNN`).
+
+4. **Only if no related issue exists**, create ONE with an explicit descriptive title:
+
+   ```bash
+   # PREFERRED — explicit, descriptive title (human or agent authored):
+   just gitl-create-issue -t "fix(scope): clear specific statement of the problem"
    ```
 
    The script renders a 6-section rich body (Summary / Context / Impact / Technical Details / Acceptance Criteria / References — GITL v1.2.0 mandatory schema), auto-derives scope/type/priority/milestone, prints `#NNN` and copies `Refs: #NNN` to the clipboard. Paste it into the commit message footer.
+
+   **ANTI-PATTERN — DO NOT invoke** `just gitl-create-issue --from-staged` **without `-t`**: when the last commit is not a conventional-commit subject, the script will (since 2026-05-31) refuse and exit with a remediation hint. Historically, the templated fallback titles (`chore(repo): repository hygiene update (.aiad,.githooks)` etc.) produced the #1786-#1798 P2 noise cohort, failed the IINTEL specificity bar, and buried real signal. If you genuinely need a placeholder (e.g. unattended automation), opt in explicitly with `--allow-templated-title` — the resulting issue will be labelled `auto/triage` and is expected to be swept.
+
+   **Idempotency**: the script now refuses to create a duplicate when an open issue with the exact same title already exists — it prints the existing `#NNN` and exits cleanly. Bypass with `--no-dedup` only when an intentional duplicate is required.
 
 **Format** using HEREDOC. **MANDATORY**: every `git commit` invocation MUST be prefixed with the `CLAUDE_COMMIT_SKILL=1` sentinel — the `block-git-commit.sh` PreToolUse hook denies any `git commit` without this prefix (only the `/commit` skill is authorized to commit):
 

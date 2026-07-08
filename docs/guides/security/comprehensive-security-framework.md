@@ -889,7 +889,7 @@ end
 - [LLM Integration Security](llm-integration-security.md) - AI/LLM specific security measures
 - [Production Security Hardening](production-security-hardening.md) - Production deployment security
 - [Performance Security Considerations](../performance/comprehensive-performance-optimization.md) - Security impact on performance
-- [Compliance Automation](compliance-automation.md) - Automated compliance monitoring
+- [Compliance Automation](../../../sites/promo/content/executive/compliance-automation.md) - Automated compliance monitoring
 - [Incident Response Playbooks](incident-response-playbooks.md) - Detailed incident response procedures
 
 ---

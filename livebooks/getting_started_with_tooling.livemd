@@ -27,7 +27,7 @@ mix livebook
 # Connect to local with explicit flag
 mix livebook --local
 
-# Connect to remote Prismatic on prismatic-reality.com
+# Connect to remote Prismatic on prismatic-platform.com
 mix livebook --remote
 
 # Launch standalone (no node connection)

@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Core.Meta.InspectorPropertyTest do
   alias PrismaticMonteCarlo.Core.Meta.Inspector
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "info/1 satisfies properties" do
@@ -30,7 +27,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.InspectorPropertyTest do
   end
 
   @tag :property
-  property "info/1 satisfies properties" do
+  property "info/1 satisfies properties (#2)" do
     check all(dist <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Meta.Inspector.info(dist)
@@ -93,7 +90,7 @@ defmodule PrismaticMonteCarlo.Core.Meta.InspectorPropertyTest do
   end
 
   @tag :property
-  property "capabilities/1 satisfies properties" do
+  property "capabilities/1 satisfies properties (#2)" do
     check all(map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Meta.Inspector.capabilities(map)

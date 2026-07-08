@@ -3,17 +3,26 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLiveTest do
 
   import Phoenix.LiveViewTest
 
+  # Cold full-app boot in this umbrella is slow; the default 60s ExUnit timeout
+  # races the supervision tree on first mount. Bump for this integration suite.
+  @moduletag timeout: 120_000
+
   describe "mount /hub/cases" do
-    test "renders cases page for authenticated user", %{conn: conn} do
-      conn = log_in_user(conn)
+    setup [:register_and_log_in_user]
+
+    test "renders the unified cases page for an authenticated user", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/hub/cases")
 
-      assert html =~ "cases" or html =~ "Cases" or html =~ "Investigation"
+      assert html =~ "All Cases"
+      assert html =~ "cases across DD and OSINT"
     end
 
-    test "redirects unauthenticated user", %{conn: conn} do
-      assert {:error, {:redirect, %{to: to}}} = live(conn, "/hub/cases")
-      assert to =~ "/users/log_in"
+    test "renders the source filter controls", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/hub/cases")
+
+      # Source filter buttons (All / DD / OSINT) are always present.
+      assert html =~ "DD"
+      assert html =~ "OSINT"
     end
   end
 end

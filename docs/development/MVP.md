@@ -731,10 +731,10 @@ mix format                # Format code
 
 ### Project Documentation
 
-- [AGENTS.md](AGENTS.md) - Agent development standards and rules
+- [AGENTS.md](../../AGENTS.md) - Agent development standards and rules
 - [README.md](README.md) - Project overview and setup instructions
-- [ADR-0001](docs/adrs/adr-0001-core-system-instructions.md) through [ADR-0024](docs/adrs/adr-0024-prismatic-ui-ux-design-standards.md)
-- [IDEA-0001](docs/ideas/idea-0001-comprehensive-flowbite-liveview-ui-architecture.md) through [IDEA-0004](docs/ideas/idea-0004-accessibility-and-internationalization-standards.md)
+- [ADR-0001](../adrs/adr-0001-core-system-instructions.md) through [ADR-0024](../adrs/adr-0024-prismatic-ui-ux-design-standards.md)
+- [IDEA-0001](../ideas/idea-0001-comprehensive-flowbite-liveview-ui-architecture.md) through [IDEA-0004](../ideas/idea-0004-accessibility-and-internationalization-standards.md)
 
 ### External Dependencies
 

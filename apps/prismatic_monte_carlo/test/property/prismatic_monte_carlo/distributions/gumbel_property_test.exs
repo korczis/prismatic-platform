@@ -16,9 +16,6 @@ defmodule PrismaticMonteCarlo.Distributions.GumbelPropertyTest do
   alias PrismaticMonteCarlo.Distributions.Gumbel
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "new/1 satisfies properties" do
@@ -96,7 +93,7 @@ defmodule PrismaticMonteCarlo.Distributions.GumbelPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()
@@ -108,7 +105,7 @@ defmodule PrismaticMonteCarlo.Distributions.GumbelPropertyTest do
   end
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (#3)" do
     check all(
             arg <- StreamData.term(),
             p <- StreamData.term()
@@ -204,7 +201,7 @@ defmodule PrismaticMonteCarlo.Distributions.GumbelPropertyTest do
   end
 
   @tag :property
-  property "mgf/2 satisfies properties" do
+  property "mgf/2 satisfies properties (#2)" do
     check all(
             arg <- StreamData.term(),
             _t <- StreamData.term()

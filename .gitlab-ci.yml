@@ -26,7 +26,7 @@ include:
   - template: Security/Secret-Detection.gitlab-ci.yml
   # Platform-specific templates (ARCHER SUPREME v6 Ultra-Optimized)
   - local: '.gitlab-ci/templates.yml'
-  - local: '.gitlab-ci/warmup.yml'            # Warmup jobs for dependency caching and build optimization
+  - local: '.gitlab-ci/warmup.yml'            # Warmup jobs (build + PLT); warmup:plt overridden below
   - local: '.gitlab-ci/ultra-quality.yml'     # Replaces quality.yml + quality-gates.yml + six-sigma.yml
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/supply-chain.yml'      # ARCHER SUPREME Supply Chain Security (SBOM + CVE + License + Drift)
@@ -173,7 +173,7 @@ stages:
 #
 # Retry policy: only infrastructure failures retry. Script failures must fail.
 default:
-  image: elixir:1.17-otp-27
+  image: elixir:1.19.0-otp-28
   tags:
     - saas-linux-medium-amd64
   interruptible: true
@@ -189,6 +189,16 @@ variables:
 
   # SECURITY: Private submodules not fetched by default (ai_drift_standalone requires SSH access)
   GIT_SUBMODULE_STRATEGY: "none"
+
+  # ===========================================================================
+  # Service networking — per-build Docker network (CI Postgres outage fix)
+  # ===========================================================================
+  # Default GitLab networking gives each service its own namespace, so
+  # inter-service DNS (e.g. the timescale init contacting "postgres") is
+  # unreliable and the DB-backed test jobs fail with econnrefused. Per-build
+  # networking puts the job + all service containers on one network with
+  # working name resolution. Pairs with scripts/ci/wait-for-postgres.sh.
+  FF_NETWORK_PER_BUILD: "true"
 
   # ===========================================================================
   # Resource constraints for saas-linux-medium-amd64
@@ -291,6 +301,8 @@ warmup:ultra:
     - .elixir_base
     - .cache_deps_write
     - .cache_plt_write
+    - .retry_infra_only
+    - .timeout_warmup
   variables:
     # Constrain C++ parallelism + use precompiled EXLA NIF/XLA. Without these
     # the EXLA compile OOM-kills cc1plus inside the 8-minute budget.
@@ -317,46 +329,10 @@ warmup:ultra:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
-  timeout: 20 minutes  # Cold cache + 92-app umbrella + EXLA C++ doesn't fit in 8.
   allow_failure: true  # Don't block pipeline on warmup timeout
 
-# Build Warmup (Standard - for backward compatibility)
-warmup:build:
-  stage: .pre
-  extends:
-    - .elixir_base
-    - .cache_deps_write
-  variables:
-    # Same constraints as warmup:ultra — saas-linux-medium-amd64 cannot run
-    # `make -j N` on EXLA's XLA NIF without OOM. See warmup:ultra notes.
-    MAKEFLAGS: "-j2"
-    EXLA_BUILD: "false"
-    XLA_BUILD: "false"
-    EXLA_TARGET: "cpu"
-  script:
-    - echo "=== BUILD WARMUP ==="
-    - mix local.hex --force --if-missing
-    - mix local.rebar --force --if-missing
-    - mix deps.get
-    - mix compile
-    - echo "=== BUILD WARMUP COMPLETE ==="
-  artifacts:
-    name: "warmup-build-${CI_COMMIT_SHORT_SHA}"
-    paths:
-      - deps/
-      - _build/test
-      - _build/prod
-    expire_in: 2 days
-    exclude:
-      - _build/*/lib/*/consolidated/
-      - deps/*/src/
-      - deps/*/.git/
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-  timeout: 25 minutes  # 92-app umbrella + EXLA NIF compile from cold cache.
-  allow_failure: true  # Don't block pipeline on warmup timeout
+# Build Warmup - Job definition moved to .gitlab-ci/warmup.yml
+# to avoid duplication and ensure consistent configuration
 
 # PLT Warmup (Dialyzer)
 warmup:plt:
@@ -364,17 +340,25 @@ warmup:plt:
   extends:
     - .elixir_base
     - .cache_plt_write
+    - .retry_infra_only
   needs:
     - job: "warmup:build"
       artifacts: true
+  variables:
+    # Constrain BEAM memory during PLT build (12,627 modules) to avoid OOM on
+    # medium/small runners. dialyzer --plt builds a BEAM PLT and invokes no
+    # `make`, so ELIXIR_ERL_OPTIONS (not MAKEFLAGS) is the relevant knob.
+    ELIXIR_ERL_OPTIONS: "+sbwt very_short +swt very_low +MMmcs 30"
   script:
     - echo "=== PLT WARMUP ==="
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mkdir -p priv/plts
+    # App selection (incl. ML-app exclusion on medium/small runners) is driven
+    # by plt_add_apps/plt_ignore_apps in mix.exs — dialyxir has no --apps flag.
     - |
       if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
-        echo "Building PLT (this may take a while)..."
+        echo "Building PLT (cold/refresh)..."
         time mix dialyzer --plt
       else
         echo "PLT is up to date, skipping build"
@@ -387,9 +371,10 @@ warmup:plt:
     expire_in: 7 days
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Enable for MRs
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   allow_failure: true
-  timeout: 15 minutes
+  timeout: 35 minutes  # Extended from 15min - PLT needs 13-18min for 12,627 modules
 
 # Cache Maintenance (scheduled cleanup)
 cache:maintenance:
@@ -490,10 +475,16 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
-  image: alpine/git:latest
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]  # alpine/git's default entrypoint is `git`; clear it so the shell runs script:
+  before_script:
+    # check_submodule_integrity.sh has a bash shebang + `set -euo pipefail`;
+    # alpine/git ships only busybox sh, so install bash before invoking it.
+    - apk add --no-cache bash >/dev/null
   script:
     - echo "🔒 SUBMODULE INTEGRITY GUARD - Validating private submodule isolation"
-    - ./scripts/ci/check_submodule_integrity.sh
+    - bash ./scripts/ci/check_submodule_integrity.sh
   rules:
     # Run on all merge requests
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -505,4 +496,4 @@ submodule:integrity:guard:
     - if: '$CI_PIPELINE_SOURCE == "web"'
     - if: '$CI_PIPELINE_SOURCE == "api"'
   allow_failure: false  # STOP-THE-LINE: Pipeline fails if submodule integrity is compromised
-  timeout: 2 minutes
+  timeout: 5 minutes

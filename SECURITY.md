@@ -282,10 +282,10 @@ We align with industry-standard security frameworks:
 
 ### Security Documentation
 
-- [Security Architecture Guide](docs/security/ARCHITECTURE.md)
-- [Secure Development Guidelines](docs/security/DEVELOPMENT.md)
+- [Security Architecture Guide](docs/ARCHITECTURE.md)
+- [Secure Development Guidelines](apps/prismatic/lib/prismatic/orchestrator/DEVELOPMENT.md)
 - [Incident Response Playbook](docs/security/INCIDENT_RESPONSE.md)
-- [Security Testing Guide](docs/security/TESTING.md)
+- [Security Testing Guide](apps/prismatic_ir_pvm/docs/TESTING.md)
 - [Compliance Documentation](docs/security/COMPLIANCE.md)
 
 ### Training & Awareness

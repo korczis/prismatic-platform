@@ -444,12 +444,27 @@
   </div>
 </aside>
 
-<%!-- Main Content Area (offset by sidebar width) --%>
-<div class="sm:ml-64 flex flex-col min-h-[calc(100vh-4rem)]">
-  <div class="flex-1 p-4 bg-gray-950">
-    {Map.get(assigns, :inner_content, "")}
+<%!--
+  Main Content Area (offset by sidebar width).
+  Content is wrapped in the central <.page_shell> so every /hub page shares one
+  responsive container, padding, and (opt-in) header — see
+  PrismaticWeb.Components.PageShell. Shell options are read from LiveView assigns
+  with safe defaults so legacy pages that set nothing still get the unified
+  container without a double header.
+--%>
+<main class="sm:ml-64 flex flex-col min-h-[calc(100vh-4rem)] bg-gray-950">
+  <div class="flex-1">
+    <.page_shell
+      full_bleed={Map.get(assigns, :shell_full_bleed, false)}
+      max_width={Map.get(assigns, :shell_max_width, :wide)}
+      title={Map.get(assigns, :shell_title)}
+      subtitle={Map.get(assigns, :shell_subtitle)}
+      breadcrumbs={Map.get(assigns, :shell_breadcrumbs, [])}
+    >
+      {Map.get(assigns, :inner_content, "")}
+    </.page_shell>
     <%!-- Client-side Real User Monitoring (RUM) --%>
     <div id="page-perf" phx-hook="PagePerformance" class="hidden"></div>
   </div>
   <.platform_footer />
-</div>
+</main>

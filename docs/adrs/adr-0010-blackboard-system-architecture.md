@@ -404,9 +404,9 @@ Blackboard events automatically propagate to:
 
 ### Implementation Documentation
 
-- [Blackboard System README](../../lib/blackboard/README.md) - Technical implementation details
-- [Agent System Documentation](../../lib/sig/agents/README.md) - Agent-blackboard integration patterns
-- [Phoenix PubSub Integration](../../lib/sig_web/README.md) - Web layer event distribution
+- [Blackboard System README](../README.md) - Technical implementation details
+- [Agent System Documentation](../README.md) - Agent-blackboard integration patterns
+- [Phoenix PubSub Integration](../README.md) - Web layer event distribution
 
 ### Development Resources
 
