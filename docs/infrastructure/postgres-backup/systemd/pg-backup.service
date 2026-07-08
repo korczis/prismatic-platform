@@ -1,0 +1,11 @@
+# User systemd unit — one-shot daily Postgres backup. Paired with pg-backup.timer.
+# Install: 30-schedule.sh renders REPLACE_ME_HOME and enables the timer.
+
+[Unit]
+Description=Prismatic Postgres backup (pg_dump -Fc, read-only)
+After=postgresql@17-main.service
+
+[Service]
+Type=oneshot
+ExecStart=REPLACE_ME_HOME/dev/prismatic-platform/docs/infrastructure/postgres-backup/scripts/10-backup.sh
+# Weekly restore drill runs separately (heavier); keep the daily job light.

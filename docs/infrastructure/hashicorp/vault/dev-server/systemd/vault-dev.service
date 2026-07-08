@@ -1,0 +1,28 @@
+# User-level systemd unit for the persistent DEV Vault.
+# Install: cp to ~/.config/systemd/user/vault-dev.service (after REPLACE_ME_HOME
+# substitution done by 10-install.sh), then: systemctl --user enable --now vault-dev
+# DEV ONLY — no root, no /opt, no /var. Loopback listener on :8210.
+
+[Unit]
+Description=HashiCorp Vault (DEV, persistent raft, user-level, loopback :8210)
+Documentation=file://REPLACE_ME_HOME/dev/prismatic-platform/docs/infrastructure/hashicorp/vault/dev-server/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+Environment=PATH=REPLACE_ME_HOME/.local/bin:/usr/bin:/bin
+ExecStart=REPLACE_ME_HOME/.local/bin/vault server -config=REPLACE_ME_HOME/.vault-dev/vault-dev.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65536
+# mlock without root (user service): grant the capability to the binary.
+AmbientCapabilities=CAP_IPC_LOCK
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

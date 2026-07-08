@@ -1,0 +1,26 @@
+# User-level systemd unit for the persistent DEV Nomad agent.
+# Parallels vault-dev.service. DEV ONLY — loopback, no root, no /opt.
+# Install via 10-install.sh (renders REPLACE_ME_HOME).
+
+[Unit]
+Description=HashiCorp Nomad (DEV, single-node, user-level, loopback :4646)
+Documentation=file://REPLACE_ME_HOME/dev/prismatic-platform/docs/infrastructure/hashicorp/nomad/dev-service/README.md
+After=network-online.target vault-dev.service
+Wants=network-online.target
+# Nomad's Vault (workload identity) integration wants the DEV Vault reachable.
+After=vault-dev.service
+
+[Service]
+Type=exec
+Environment=PATH=REPLACE_ME_HOME/.local/bin:/usr/bin:/bin
+ExecStart=REPLACE_ME_HOME/.local/bin/nomad agent -config=REPLACE_ME_HOME/.nomad-dev/nomad-dev.hcl
+KillMode=process
+# Nomad drains on SIGINT; give allocations time to stop gracefully.
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

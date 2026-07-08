@@ -1,0 +1,99 @@
+# Cluster inventory — Prismatic Platform
+# Stav: 2026-07-07. Jediný EVIDENCÍ doložený uzel je aktuální workstation.
+# Všechny ostatní uzly (edge, Jetson/ARM, cloud) jsou hypotetické šablony s UNKNOWN.
+# Evidence pro node-01: nproc, /proc/cpuinfo, free -h, lsblk, /etc/os-release,
+# ip -brief addr, systemctl list-units (2026-07-07, read-only audit).
+
+inventory_version: 1
+last_verified: "2026-07-07"
+
+nodes:
+  - name: node-01            # hostname UNKNOWN — doplnit `hostnamectl --static`
+    role: all-in-one          # dnes: app + DB + search + object storage + dev workstation
+    location: home-lab
+    arch: x86_64
+    cpu_model: "Intel Core i7-2600 @ 3.40GHz"   # evidence: /proc/cpuinfo
+    cpu_cores: 4              # 8 threads (HT), evidence: nproc=8
+    ram_gb: 16                # evidence: free -h (15Gi)
+    gpu: none-usable          # Fermi GT 640 (CC 2.1) — bez CUDA, ML jen CPU
+    os: "Linux Mint 22.3"     # evidence: /etc/os-release
+    storage:
+      system: "sda 465.8G SSD (ROTA=0)"   # evidence: lsblk
+      data: same-disk          # DB/search/objects sdílí systémový disk — single point of failure
+    network:
+      interfaces:
+        - { name: enp3s0, ip: "192.168.100.10/24", type: lan }
+        - { name: tailscale0, ip: "100.65.22.118/32", type: overlay }
+      public_ingress: false    # přímý ingress neověřen; vzdálený přístup přes stunnel@ssh-tls (:443) + Tailscale
+      firewall_nat: UNKNOWN    # doplnit: router/NAT pravidla, ufw status
+      vlan: none
+    running_services:          # evidence: systemctl list-units, 2026-07-07
+      system:
+        - postgresql@17-main   # + Timescale/PostGIS (paměť: nativní systemd, ne docker)
+        - redis-server
+        - meilisearch
+        - minio                # S3-compatible object storage
+        - adminer
+        - stunnel@ssh-tls
+        - docker               # démon běží, 0 kontejnerů
+      user:
+        - prismatic-platform   # port 4100, MIX_ENV=dev, mix phx.server z worktree
+    storage_role: primary      # jediná kopie dat
+    backup_role: UNKNOWN       # žádná evidence o backup jobu — KRITICKÁ mezera, ověřit před čímkoli dalším
+    workloads:
+      suitable_for:
+        - vault-server         # single node, file/raft storage
+        - nomad-server+client  # single-node lab režim
+        - phoenix-app
+        - oban-workers
+        - cpu-only-inference   # whisper.cpp, piper (evidence: ~/.config/prismatic/audio.env)
+      avoid:
+        - gpu-inference        # žádná použitelná GPU
+        - HA-quorum            # 1 uzel = žádné kvorum, žádná HA
+    failure_domain: fd-home-power   # jeden byt, jeden přívod, jeden disk
+    trust_level: high
+    notes:
+      - "Secret v systemd unit: MEILISEARCH_API_KEY=prismatic_search_key (plaintext, ~/.config/systemd/user/prismatic-platform.service)"
+      - "Env soubory: ~/.config/prismatic/audio.env, perf.env"
+      - "Žádný HashiCorp binary nenainstalován (ověřeno command -v, 2026-07-07)"
+
+  # ---- ŠABLONY — uzly zatím NEDOLOŽENÉ, vše UNKNOWN dokud fyzicky neexistují ----
+  - name: edge-01
+    role: edge-worker          # crawlers / OSINT jobs blíž k cíli, jiná IP lokalita
+    location: UNKNOWN
+    arch: UNKNOWN              # x86_64 | aarch64
+    cpu_cores: UNKNOWN
+    ram_gb: UNKNOWN
+    gpu: UNKNOWN
+    os: UNKNOWN
+    storage: { system: UNKNOWN, data: UNKNOWN }
+    network:
+      ip: UNKNOWN
+      public_ingress: UNKNOWN
+      firewall_nat: UNKNOWN
+      overlay: tailscale-assumed   # předpoklad, ne evidence
+    workloads:
+      suitable_for: [nomad-client, crawler-jobs, osint-batch]
+      avoid: [vault-server, primary-db]
+    failure_domain: UNKNOWN
+    trust_level: medium        # mimo domácí perimetr → nižší default
+    backup_role: none
+    notes: [UNKNOWN]
+
+  - name: jetson-01
+    role: arm-inference        # hypotetický Jetson/ARM uzel z kontextu zadání — ŽÁDNÁ evidence v repu ani na hostu
+    location: UNKNOWN
+    arch: aarch64
+    cpu_cores: UNKNOWN
+    ram_gb: UNKNOWN
+    gpu: UNKNOWN               # Jetson SoC GPU — ověřit JetPack/CUDA verzi
+    os: UNKNOWN
+    storage: { system: UNKNOWN, data: UNKNOWN }
+    network: { ip: UNKNOWN, public_ingress: false, firewall_nat: UNKNOWN }
+    workloads:
+      suitable_for: [nomad-client, gpu-inference, ollama]
+      avoid: [vault-server, nomad-server, primary-db]   # eMMC/SD opotřebení, nízká RAM
+    failure_domain: UNKNOWN
+    trust_level: medium
+    backup_role: none
+    notes: [UNKNOWN]

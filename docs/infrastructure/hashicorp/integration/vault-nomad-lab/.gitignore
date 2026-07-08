@@ -1,0 +1,8 @@
+output/*.log
+output/*.pid
+output/*.json
+output/*.env
+output/*.token
+output/*.rendered
+output/*.hcl
+.vault-nomad-lab.*

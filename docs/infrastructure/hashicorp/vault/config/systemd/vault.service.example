@@ -1,0 +1,37 @@
+# Example only. Review before production use. (00-bootstrap-runbook.md §B step 4)
+# System-level unit (not user unit) — survives logout, starts at boot.
+
+[Unit]
+Description=HashiCorp Vault (single-node raft)
+Documentation=file:///home/korczis/dev/prismatic-platform/docs/infrastructure/hashicorp/vault/00-bootstrap-runbook.md
+Requires=network-online.target
+After=network-online.target
+ConditionFileNotEmpty=/etc/vault.d/vault.hcl
+
+[Service]
+Type=notify
+User=vault
+Group=vault
+EnvironmentFile=-/etc/vault.d/vault.env
+ExecStart=/usr/bin/vault server -config=/etc/vault.d/vault.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+# Hardening
+CapabilityBoundingSet=CAP_SYSLOG CAP_IPC_LOCK
+AmbientCapabilities=CAP_IPC_LOCK
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+SecureBits=keep-caps
+
+[Install]
+WantedBy=multi-user.target
