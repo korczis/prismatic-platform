@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% import "dev/macros.html" as do %}
+
+{% block title %}{{ section.title }} · Dev Observatory · {{ config.title }}{% endblock %}
+
+{% block head_styles %}
+<link rel="stylesheet" href="{{ config.base_url | safe }}/css/dev-observatory.css">
+{% endblock %}
+
+{% block content %}
+{% set kind = section.extra.kind | default(value="landing") %}
+{% set data = load_data(path="data/dev_projects.json") %}
+{% set health = load_data(path="data/dev_health.json") %}
+{% set active_nav = kind %}
+{% if kind == "system" %}{% set active_nav = "systems" %}{% endif %}
+
+<div class="do">
+<div class="do-shell">
+  {{ do::sidebar(active=active_nav) }}
+
+  <main>
+    <p class="do-crumbs"><a href="{{ config.base_url | safe }}/dev/">Dev Observatory</a> / {{ section.title }}</p>
+    <h1 class="do-h1">{{ section.title }}</h1>
+    <p class="do-lead">{{ section.extra.description }}</p>
+
+    {% if kind == "landing" %}
+      {# ---- stat cards ---- #}
+      <div class="do-stats">
+        <div class="do-stat is-cyan"><div class="n">{{ health.total }}</div><div class="l">Projects</div></div>
+        <div class="do-stat is-emerald"><div class="n">{{ health.active }}</div><div class="l">Active &lt;90d</div></div>
+        <div class="do-stat"><div class="n">{{ health.maintained }}</div><div class="l">Maintained</div></div>
+        <div class="do-stat is-amber"><div class="n">{{ health.stale }}</div><div class="l">Stale</div></div>
+        <div class="do-stat is-red"><div class="n">{{ health.dirty }}</div><div class="l">Dirty repos</div></div>
+        <div class="do-stat is-violet"><div class="n">{{ health.untested }}</div><div class="l">Untested</div></div>
+        <div class="do-stat"><div class="n">{{ health.undocumented }}</div><div class="l">No README</div></div>
+        <div class="do-stat"><div class="n">{{ health.stacks | length }}</div><div class="l">Stacks</div></div>
+      </div>
+
+      <div class="do-grid" style="margin-top:1.25rem">
+        {# ---- stack distribution ---- #}
+        <div class="col-5">
+          <div class="do-card">
+            <div class="do-h2">Stack distribution</div>
+            <div class="do-bars">
+              {% set maxn = health.total %}
+              {% for s, n in health.stacks %}{% if loop.index <= 10 %}
+                <div class="do-bar"><span>{{ s }}</span>
+                  <span class="track"><span class="fill" style="width: {{ (n * 100 / maxn) | round }}%"></span></span>
+                  <span class="v mono">{{ n }}</span></div>
+              {% endif %}{% endfor %}
+            </div>
+          </div>
+        </div>
+        {# ---- domains ---- #}
+        <div class="col-7">
+          <div class="do-card">
+            <div class="do-h2">Domains</div>
+            <div class="do-bars">
+              {% for d, n in health.domains %}
+                <div class="do-bar"><span>{{ d }}</span>
+                  <span class="track"><span class="fill" style="width: {{ (n * 100 / health.total) | round }}%; background: linear-gradient(90deg,var(--do-emerald),var(--do-cyan))"></span></span>
+                  <span class="v mono">{{ n }}</span></div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ---- recently active ---- #}
+      <div class="do-h2">Recently active <span class="do-count">last 90 days</span></div>
+      {% set active = data.projects | filter(attribute="status", value="active") %}
+      {{ do::matrix(projects=active, show_toolbar=false) }}
+
+      {# ---- full matrix link ---- #}
+      <p style="margin-top:1rem"><a href="{{ config.base_url | safe }}/dev/projects/">→ Full project matrix ({{ health.total }})</a>
+        &nbsp;·&nbsp; <a href="{{ config.base_url | safe }}/dev/health/">→ Attention queue</a></p>
+
+    {% elif kind == "projects" %}
+      {{ do::matrix(projects=data.projects, show_toolbar=true) }}
+
+    {% elif kind == "system" %}
+      {% set dom = section.extra.domain %}
+      {% set sub = data.projects | filter(attribute="domain", value=dom) %}
+      <div class="do-stats" style="margin-bottom:1rem">
+        <div class="do-stat is-cyan"><div class="n">{{ sub | length }}</div><div class="l">{{ dom }}</div></div>
+      </div>
+      {{ do::matrix(projects=sub, show_toolbar=true) }}
+
+    {% else %}
+      {# section index listing children (stacks/, systems/) #}
+      <div class="do-stats">
+        {% for sub in section.subsections %}{% set ss = get_section(path=sub) %}
+          <a class="do-stat is-violet" href="{{ ss.permalink }}" style="text-decoration:none">
+            <div class="n" style="font-size:1.1rem">{{ ss.title }}</div>
+            <div class="l">{{ ss.extra.count | default(value=ss.pages | length) }}</div></a>
+        {% endfor %}
+        {% for pg in section.pages %}
+          <a class="do-stat" href="{{ pg.permalink }}" style="text-decoration:none">
+            <div class="n" style="font-size:1.1rem">{{ pg.title }}</div>
+            <div class="l">{{ pg.extra.count | default(value="") }}</div></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </main>
+</div>
+</div>
+{% endblock %}

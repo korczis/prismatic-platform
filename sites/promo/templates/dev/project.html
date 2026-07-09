@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% import "dev/macros.html" as do %}
+
+{% block title %}{{ page.title }} · Dev Observatory · {{ config.title }}{% endblock %}
+
+{% block head_styles %}
+<link rel="stylesheet" href="{{ config.base_url | safe }}/css/dev-observatory.css">
+{% endblock %}
+
+{% block content %}
+{% set e = page.extra %}
+<div class="do">
+<div class="do-shell has-toc">
+  {{ do::sidebar(active="projects") }}
+
+  <main>
+    <p class="do-crumbs">
+      <a href="{{ config.base_url | safe }}/dev/">Observatory</a> /
+      <a href="{{ config.base_url | safe }}/dev/projects/">Projects</a> /
+      <span class="mono">{{ e.namespace }}</span></p>
+    <h1 class="do-h1">{{ page.title }}</h1>
+    <p class="do-lead">{{ e.summary }}</p>
+
+    <div class="do-chips">
+      <span class="do-badge is-{{ e.status }}">{{ e.status }}</span>
+      <span class="do-badge">{{ e.maturity }}</span>
+      <span class="do-badge">{{ e.ptype }}</span>
+      <span class="do-badge">{{ e.exposure }}</span>
+      {% if e.umbrella %}<span class="do-badge is-violet">umbrella</span>{% endif %}
+      {% if e.dirty %}<span class="do-badge is-dirty">dirty</span>{% endif %}
+      {% for s in e.stack %}<span class="do-badge is-stack">{{ s }}</span>{% endfor %}
+    </div>
+
+    <div class="do-grid" style="margin:1.1rem 0">
+      <div class="col-7">
+        <div class="do-card">
+          <table class="do-meta">
+            <tr><th>Path</th><td><code>{{ e.path_display }}</code></td></tr>
+            <tr><th>Namespace</th><td>{{ e.namespace }} <span class="dim">({{ e.host }})</span></td></tr>
+            <tr><th>Domain</th><td>{{ e.domain }}</td></tr>
+            <tr><th>Branch</th><td><code>{{ e.branch }}</code> {% if e.dirty %}<span class="do-badge is-dirty">dirty</span>{% endif %}</td></tr>
+            <tr><th>Last commit</th><td class="mono">{{ e.last_commit_at | default(value="unknown") }}{% if e.age_days >= 0 %} <span class="dim">({{ e.age_days }}d)</span>{% endif %}</td></tr>
+            {% if e.remote %}<tr><th>Remote</th><td><a href="{{ e.remote }}">{{ e.remote }}</a></td></tr>{% endif %}
+          </table>
+        </div>
+      </div>
+      <div class="col-5">
+        <div class="do-card">
+          <div class="do-stats" style="grid-template-columns:repeat(2,1fr)">
+            <div class="do-stat is-cyan"><div class="n">{{ e.src }}</div><div class="l">Source</div></div>
+            <div class="do-stat {% if e.tests > 0 %}is-emerald{% else %}is-red{% endif %}"><div class="n">{{ e.tests }}</div><div class="l">Tests</div></div>
+            <div class="do-stat is-violet"><div class="n">{{ e.docs }}</div><div class="l">Docs</div></div>
+            <div class="do-stat"><div class="n">{{ e.cfg }}</div><div class="l">Config</div></div>
+          </div>
+          <div class="do-chips" style="margin-top:.7rem">
+            {% if e.has_readme %}<span class="do-badge is-maintained">README</span>{% else %}<span class="do-badge is-dirty">no README</span>{% endif %}
+            {% if e.has_license %}<span class="do-badge is-maintained">license</span>{% else %}<span class="do-badge is-dirty">no license</span>{% endif %}
+            {% if e.has_ci %}<span class="do-badge is-maintained">CI</span>{% endif %}
+            {% if e.has_docker %}<span class="do-badge is-violet">Docker</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if e.risk_flags | length > 0 %}
+    <div class="do-chips" style="margin:-.3rem 0 1rem">
+      {% for r in e.risk_flags %}<span class="do-badge is-risk">⚠ {{ r }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="do-readme">{{ page.content | safe }}</div>
+  </main>
+
+  <aside class="do-toc">
+    <div class="do-side-h">On this page</div>
+    {% for h in page.toc %}
+      <a href="#{{ h.id }}">{{ h.title }}</a>
+    {% endfor %}
+  </aside>
+</div>
+</div>
+{% endblock %}

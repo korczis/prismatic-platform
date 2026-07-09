@@ -1,0 +1,76 @@
+{# Dev Observatory shared macros — sidebar, badges, project matrix. #}
+
+{% macro sidebar(active) %}
+<aside class="do-sidebar">
+  <div class="do-side-h">Observatory</div>
+  <nav>
+    <a href="{{ config.base_url | safe }}/dev/" class="{% if active == 'landing' %}is-active{% endif %}">Overview</a>
+    <a href="{{ config.base_url | safe }}/dev/projects/" class="{% if active == 'projects' %}is-active{% endif %}">Project Matrix</a>
+    <a href="{{ config.base_url | safe }}/dev/stacks/" class="{% if active == 'stacks' %}is-active{% endif %}">Stacks</a>
+    <a href="{{ config.base_url | safe }}/dev/systems/" class="{% if active == 'systems' %}is-active{% endif %}">Systems</a>
+    <a href="{{ config.base_url | safe }}/dev/health/" class="{% if active == 'health' %}is-active{% endif %}">Health Queue</a>
+  </nav>
+  <div class="do-side-h">Source</div>
+  <nav>
+    <a href="#" class="mono dim" style="color:var(--do-dim)">~/dev</a>
+  </nav>
+</aside>
+{% endmacro %}
+
+{% macro status_badge(s) %}
+<span class="do-badge is-{{ s }}">{{ s }}</span>
+{% endmacro %}
+
+{% macro matrix(projects, show_toolbar=true) %}
+<div x-data="{ q: '', st: '' }">
+  {% if show_toolbar %}
+  <div class="do-toolbar">
+    <input class="do-input" type="search" placeholder="filter by name, stack, namespace…" x-model="q">
+    <select class="do-select" x-model="st">
+      <option value="">all status</option>
+      <option value="active">active</option>
+      <option value="maintained">maintained</option>
+      <option value="stale">stale</option>
+      <option value="dormant">dormant</option>
+    </select>
+    <span class="do-count mono">{{ projects | length }} repos</span>
+  </div>
+  {% endif %}
+  <div class="do-tablewrap">
+    <table class="do-table">
+      <thead><tr>
+        <th>Project</th><th>Status</th><th>Stack</th><th>Domain</th>
+        <th class="num">Age d</th><th class="num">Src</th><th class="num">Tests</th>
+        <th>Docs</th><th class="num">Risk</th>
+      </tr></thead>
+      <tbody>
+      {% for p in projects %}
+        <tr x-show="(q==='' || '{{ p.name }} {{ p.stack | join(sep=' ') }} {{ p.namespace }}'.toLowerCase().includes(q.toLowerCase())) && (st==='' || '{{ p.status }}'===st)">
+          <td class="name"><a href="{{ config.base_url | safe }}/dev/projects/{{ p.slug }}/">{{ p.name }}</a>
+            <div class="dim mono" style="font-size:11px">{{ p.namespace }}</div></td>
+          <td>{{ self::status_badge(s=p.status) }}</td>
+          <td><span class="do-badge is-stack">{{ p.stack.0 }}</span></td>
+          <td class="dim">{{ p.domain }}</td>
+          <td class="num">{% if p.git.age_days and p.git.age_days >= 0 %}{{ p.git.age_days }}{% else %}—{% endif %}</td>
+          <td class="num">{{ p.signals.source_files }}</td>
+          <td class="num">{% if p.signals.test_files > 0 %}{{ p.signals.test_files }}{% else %}<span style="color:var(--do-red)">0</span>{% endif %}</td>
+          <td>{% if p.signals.readme %}<span class="do-badge is-maintained">readme</span>{% else %}<span class="do-badge is-dirty">none</span>{% endif %}</td>
+          <td class="num">{% if p.risk_flags | length > 0 %}<span style="color:var(--do-amber)">{{ p.risk_flags | length }}</span>{% else %}0{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro queue(title, slugs) %}
+<div class="do-card">
+  <h3>{{ title }} <span class="mono">{{ slugs | length }}</span></h3>
+  <ul>
+    {% for slug in slugs %}{% if loop.index <= 60 %}
+      <li><a href="{{ config.base_url | safe }}/dev/projects/{{ slug }}/">{{ slug }}</a></li>
+    {% endif %}{% endfor %}
+  </ul>
+</div>
+{% endmacro %}

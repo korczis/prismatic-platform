@@ -59,6 +59,9 @@ config :prismatic, Prismatic.Performance.ArcherSupremeMessaging,
   # ============================================================================
 
   # Message delivery optimization
+  # ZERO-LATENCY COMMUNICATION SYSTEM
+  # ============================================================================
+
   batch_size: 100,
   delivery_timeout: 1_000,
   retry_attempts: 3
@@ -218,6 +221,8 @@ config :prismatic, Prismatic.Repo,
   # ============================================================================
 
   # Performance-optimized settings
+  # PREDICTIVE AUTO-OPTIMIZATION
+  # ============================================================================
 
   stacktrace: false,
   log: false,
@@ -253,6 +258,7 @@ config :prismatic, Prismatic.Repo,
     # ============================================================================
     # Optimized for fast CPUs
     parallel_tuple_cost: "0.005",
+    # REAL-TIME PERFORMANCE MONITORING
     # Lower setup cost
     parallel_setup_cost: "50",
     # ============================================================================
@@ -294,6 +300,7 @@ config :prismatic, :archer_supreme_telemetry,
     # ============================================================================
     # 10% - high volume
     message_delivery: 0.1,
+    # MEMORY OPTIMIZATION
     # 1% - very high volume
     memory_usage: 0.01
   },

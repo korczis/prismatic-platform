@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "dev/macros.html" as do %}
+
+{% block title %}{{ page.title }} stack · Dev Observatory · {{ config.title }}{% endblock %}
+
+{% block head_styles %}
+<link rel="stylesheet" href="{{ config.base_url | safe }}/css/dev-observatory.css">
+{% endblock %}
+
+{% block content %}
+{% set data = load_data(path="data/dev_projects.json") %}
+{% set stack = page.extra.stack %}
+{% set sub = [] %}
+{% for p in data.projects %}{% if stack in p.stack %}{% set_global sub = sub | concat(with=p) %}{% endif %}{% endfor %}
+<div class="do">
+<div class="do-shell">
+  {{ do::sidebar(active="stacks") }}
+  <main>
+    <p class="do-crumbs"><a href="{{ config.base_url | safe }}/dev/">Observatory</a> /
+      <a href="{{ config.base_url | safe }}/dev/stacks/">Stacks</a> / {{ page.title }}</p>
+    <h1 class="do-h1">{{ page.title }} <span class="do-count">stack</span></h1>
+    <p class="do-lead">{{ sub | length }} catalogued projects using <code>{{ stack }}</code>.</p>
+
+    {% set active = sub | filter(attribute="status", value="active") | length %}
+    <div class="do-stats" style="margin-bottom:1rem">
+      <div class="do-stat is-violet"><div class="n">{{ sub | length }}</div><div class="l">Projects</div></div>
+      <div class="do-stat is-emerald"><div class="n">{{ active }}</div><div class="l">Active</div></div>
+    </div>
+    {{ do::matrix(projects=sub, show_toolbar=true) }}
+  </main>
+</div>
+</div>
+{% endblock %}

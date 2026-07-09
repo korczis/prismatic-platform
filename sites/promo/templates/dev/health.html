@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "dev/macros.html" as do %}
+
+{% block title %}Health & Attention · Dev Observatory · {{ config.title }}{% endblock %}
+
+{% block head_styles %}
+<link rel="stylesheet" href="{{ config.base_url | safe }}/css/dev-observatory.css">
+{% endblock %}
+
+{% block content %}
+{% set health = load_data(path="data/dev_health.json") %}
+{% set data = load_data(path="data/dev_projects.json") %}
+<div class="do">
+<div class="do-shell">
+  {{ do::sidebar(active="health") }}
+  <main>
+    <p class="do-crumbs"><a href="{{ config.base_url | safe }}/dev/">Observatory</a> / Health &amp; Attention</p>
+    <h1 class="do-h1">Health &amp; Attention Queue</h1>
+    <p class="do-lead">Cleanup signals across {{ health.total }} projects. Each queue lists the repositories needing attention.</p>
+
+    <div class="do-stats">
+      <div class="do-stat is-red"><div class="n">{{ health.attention.dirty | length }}</div><div class="l">Dirty repos</div></div>
+      <div class="do-stat is-amber"><div class="n">{{ health.attention.no_tests | length }}</div><div class="l">No tests</div></div>
+      <div class="do-stat"><div class="n">{{ health.attention.missing_readme | length }}</div><div class="l">No README</div></div>
+      <div class="do-stat is-amber"><div class="n">{{ health.attention.stale | length }}</div><div class="l">Stale</div></div>
+      <div class="do-stat"><div class="n">{{ health.attention.no_license | length }}</div><div class="l">No license</div></div>
+    </div>
+
+    <div class="do-h2">Attention queues</div>
+    <div class="do-queue">
+      {{ do::queue(title="Dirty working tree", slugs=health.attention.dirty) }}
+      {{ do::queue(title="Missing tests", slugs=health.attention.no_tests) }}
+      {{ do::queue(title="Missing README", slugs=health.attention.missing_readme) }}
+      {{ do::queue(title="Stale / dormant", slugs=health.attention.stale) }}
+      {{ do::queue(title="No license", slugs=health.attention.no_license) }}
+    </div>
+  </main>
+</div>
+</div>
+{% endblock %}
