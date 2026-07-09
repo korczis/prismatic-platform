@@ -303,6 +303,40 @@ Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_
 
 ---
 
+## 🛡  **COMMIT GATE ENFORCEMENT** (NON-BYPASSABLE — 2026-05-12)
+
+Every agent operating in this repository is bound by
+[`docs/ai-review/ENFORCEMENT_CONTRACT.md`](docs/ai-review/ENFORCEMENT_CONTRACT.md).
+The contract is the authority over hook output, override messages, and remediation guidance.
+
+**Mandatory agent behaviour**:
+
+1. **Never recommend `git commit --amend`** as remediation for a failed
+   pre-commit gate. The correct remediation is to fix the violation and commit again.
+2. **Never recommend "create a follow-up commit to address the issues"**. A failed
+   gate means the commit was not created; there is nothing to follow up on.
+3. **Never suggest `--no-verify`**. It is detected by `pre-commit.d/46-team-no-bypass-check`,
+   logged to `.aiad/audit/no_verify_attempts.jsonl`, and refused at push time.
+4. **Never suggest the deprecated env vars** `SKIP_AI_REVIEW`, `AI_REVIEW_BYPASS`,
+   or `EMERGENCY_PUSH`. They have no effect on the gate (contract §5.4).
+5. **Never suggest the deprecated commit-message tag** `[skip-ai-review]`.
+6. **If a hook prints "override possible" but the policy rejects it, the policy wins**.
+7. **Fail closed on ambiguity**. If it is unclear whether a gate result is PASS, treat it as FAIL.
+8. **Do not initiate an override on your own**. You MAY help a human prepare
+   the four `AIAD-Override-*` trailers, but only after the human explicitly asks
+   for an override and supplies a ticket/incident id.
+9. **Every DX-tooling change to hooks, gates, scripts/hooks/, or scripts/check-aiad-enforcement.sh
+   MUST include a regression test** in `test/hooks/aiad_commit_gate_test.sh`
+   that proves the new behaviour matches the contract.
+
+Reference: [Enforcement Contract](docs/ai-review/ENFORCEMENT_CONTRACT.md) ·
+[Fix Report](docs/ai-review/ENFORCEMENT_FIX_REPORT.md) ·
+Canonical runner: `scripts/hooks/aiad-commit-gate.sh` ·
+Override validator: `scripts/hooks/aiad-override-policy.sh` ·
+Static scanner: `scripts/check-aiad-enforcement.sh`.
+
+---
+
 ## ⚡ **UNIVERSAL DOCTRINE ENFORCEMENT** (MANDATORY - ALL SESSIONS)
 
 ### **3NL + NMND + NWB + FLLM + M5M ABSOLUTE COMPLIANCE** (NON-BYPASSABLE)

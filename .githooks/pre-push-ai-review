@@ -36,25 +36,38 @@ info() { log "INFO" "$@"; }
 warn() { log "WARN" "$@"; }
 error() { log "ERROR" "$@"; }
 
-# Check if push should be allowed without AI review
+# Per contract §5.4 the legacy soft-bypass env vars (SKIP_AI_REVIEW,
+# AI_REVIEW_BYPASS, EMERGENCY_PUSH) are deprecated and no longer skip the gate.
+# If any of them are set, we log the attempt and continue with full enforcement.
+# The only path that bypasses AI review at push time is the AIAD-Override-* trailer
+# system validated by `scripts/hooks/aiad-override-policy.sh`, and that path is
+# evaluated per-commit during pre-commit, not here.
 should_skip_ai_review() {
-    # Skip if explicitly disabled
-    if [[ "${SKIP_AI_REVIEW:-}" == "1" ]]; then
-        info "AI review disabled by SKIP_AI_REVIEW environment variable"
-        return 0
+    if [[ "${SKIP_AI_REVIEW:-}" == "1" || \
+          "${AI_REVIEW_BYPASS:-}" == "1" || \
+          "${EMERGENCY_PUSH:-}" == "1" ]]; then
+        warn "Legacy bypass env var ignored (deprecated per ENFORCEMENT_CONTRACT.md §5.4)"
+        local audit_dir="$PROJECT_ROOT/.aiad/audit"
+        mkdir -p "$audit_dir"
+        local ts
+        ts="$(date -u +%FT%TZ)"
+        printf '{"ts":"%s","type":"deprecated_bypass_ignored","SKIP_AI_REVIEW":"%s","AI_REVIEW_BYPASS":"%s","EMERGENCY_PUSH":"%s","user":"%s","hostname":"%s"}\n' \
+            "$ts" "${SKIP_AI_REVIEW:-}" "${AI_REVIEW_BYPASS:-}" "${EMERGENCY_PUSH:-}" \
+            "${USER:-unknown}" "$(hostname 2>/dev/null || echo unknown)" \
+            >> "$audit_dir/deprecated_bypass.jsonl"
     fi
 
-    # Skip if using bypass flag
-    if [[ "${AI_REVIEW_BYPASS:-}" == "1" ]]; then
-        warn "AI review bypassed by AI_REVIEW_BYPASS environment variable"
-        return 0
-    fi
-
-    # Skip for emergency pushes (with warning)
-    if [[ "${EMERGENCY_PUSH:-}" == "1" ]]; then
-        warn "Emergency push detected - AI review bypassed"
-        echo -e "${YELLOW}⚠️  EMERGENCY PUSH: AI review bypassed${NC}"
-        echo -e "${YELLOW}Remember to review changes manually${NC}"
+    # Bootstrap exception (contract §6.3): ledger missing + explicit env var.
+    local audit_passed="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+    if [[ ! -f "$audit_passed" && "${AIAD_PUSH_MARKER_BOOTSTRAP:-}" == "1" ]]; then
+        warn "BOOTSTRAP: audit ledger missing, treating AI review as advisory for this push"
+        local audit_dir="$PROJECT_ROOT/.aiad/audit"
+        mkdir -p "$audit_dir"
+        local ts
+        ts="$(date -u +%FT%TZ)"
+        printf '{"ts":"%s","type":"bootstrap_ai_review_skipped","user":"%s","hostname":"%s","reason":"audit ledger missing + AIAD_PUSH_MARKER_BOOTSTRAP=1"}\n' \
+            "$ts" "${USER:-unknown}" "$(hostname 2>/dev/null || echo unknown)" \
+            >> "$audit_dir/bootstrap_events.jsonl"
         return 0
     fi
 
@@ -122,6 +135,7 @@ review_commit() {
     "$AI_REVIEW_SCRIPT" --commit "$commit_hash"
     review_exit_code=$?
 
+    # Per contract §3 every non-PASS exit code MUST block. No fail-open paths.
     case $review_exit_code in
         0)
             info "✅ Commit passed AI review"
@@ -254,13 +268,12 @@ main() {
         exit 0
     else
         echo -e "\n${RED}❌ $failed_reviews out of $total_commits commit(s) failed AI review${NC}"
-        echo -e "${RED}Fix the issues above or use override mechanism${NC}"
-        echo -e "\n${YELLOW}Override options:${NC}"
-        echo -e "1. Fix the issues and commit again"
-        echo -e "2. Use: EMERGENCY_PUSH=1 git push (for emergencies only)"
-        echo -e "3. Use: AI_REVIEW_BYPASS=1 git push (development only)"
-        echo -e "4. Create override file for specific commits (see AI review output)"
-        exit 1
+        echo -e "${RED}Push BLOCKED per ENFORCEMENT_CONTRACT.md §4.5.${NC}"
+        echo -e "${YELLOW}Resolution path: fix the violations and commit again on a topic branch.${NC}"
+        echo -e "${YELLOW}There is no env-var bypass. The legacy variables SKIP_AI_REVIEW,${NC}"
+        echo -e "${YELLOW}AI_REVIEW_BYPASS, and EMERGENCY_PUSH are deprecated (contract §5.4).${NC}"
+        echo -e "${YELLOW}Audit report: .aiad/reports/commit-gate/latest.md${NC}"
+        exit 10
     fi
 }
 

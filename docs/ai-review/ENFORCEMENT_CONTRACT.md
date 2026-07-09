@@ -1,0 +1,310 @@
+# AIAD Commit Gate — Enforcement Contract
+
+> **Status**: NORMATIVE. This contract is the authority for every hook, runner, agent, and human acting on this repository. Any divergence is a bug.
+> **Version**: 1.0.0 (2026-05-12)
+> **Doctrine alignment**: TEAM (no bypass), NMND (no mercy, no doubts), NWB (no way back), ZERO (zero error runtime), SEAL (security absolute lock).
+> **Plain rule**: Prefer **no commit** over **bad commit**.
+
+---
+
+## 1. Why This Document Exists
+
+Until 2026-05-12 the AI review gate ran **post-commit**, printed banners like:
+
+```
+⚠️  AI Review: FAILED - Override possible
+Use override mechanism if you have valid justification
+
+⚠️  AI Review failed but commit is already created
+Consider running: git commit --amend
+Or create a follow-up commit to address issues
+```
+
+This was structurally wrong:
+
+1. The commit object already existed by the time the review ran.
+2. "Override possible" was generic advice, not policy-bound state.
+3. "Consider amend / follow-up" was recommended as **normal** remediation.
+4. Configuration errors and unexpected exit codes silently passed (fail-open).
+
+This contract makes that impossible.
+
+---
+
+## 2. States
+
+Every gate (AI review, doctrine check, bypass detector, no-verify sentinel) MUST emit exactly one of these terminal states:
+
+| State | Meaning | Commit Outcome |
+|-------|---------|---------------|
+| `PASS` | All required checks passed | proceed |
+| `SOFT_WARN` | Local advisory only; advisory state MUST NOT appear in any commit-creating path | proceed (advisory channels only) |
+| `FAIL` | At least one blocking check produced a verdict of FAIL | **block** |
+| `ERROR` | Internal error in the gate (crash, unreachable dep, malformed input) | **block** |
+| `MISSING` | A required artifact (review output, JSON report, audit log path) was not produced | **block** |
+| `TIMEOUT` | A required check exceeded its time budget | **block** |
+| `OVERRIDE_REQUESTED` | The commit carries override metadata, but policy has not yet evaluated it | **block** until policy evaluates |
+| `OVERRIDE_ACCEPTED` | Override metadata passed every clause of the override policy | proceed |
+| `OVERRIDE_REJECTED` | Override metadata failed at least one clause | **block** |
+
+**Forbidden states**: there is no "warn and continue", "soft fail", "informational fail", or "advisory block". Anything that is not strictly `PASS`, `SOFT_WARN` (advisory channel only), `OVERRIDE_ACCEPTED`, or absence-of-blocking-state MUST block.
+
+---
+
+## 3. Canonical Exit Codes
+
+| Code | Symbol | Meaning |
+|------|--------|---------|
+| `0` | `EXIT_PASS` | All required gates passed; commit may proceed |
+| `10` | `EXIT_AI_REVIEW_FAILED` | AI review returned FAIL |
+| `11` | `EXIT_DOCTRINE_FAILED` | Doctrine / quality gate returned FAIL |
+| `12` | `EXIT_MISSING_ARTIFACT` | Required artifact (review JSON, audit, gate report) is absent or unreadable |
+| `13` | `EXIT_HOOK_INTERNAL_ERROR` | Hook itself errored (bash trap, missing dep, malformed pipe) |
+| `14` | `EXIT_TIMEOUT` | A gate exceeded its time budget |
+| `15` | `EXIT_OVERRIDE_REJECTED` | Override policy refused the override |
+| `16` | `EXIT_NO_VERIFY_SUSPECTED` | `--no-verify` use detected (best-effort) |
+| `17` | `EXIT_PROTECTED_BRANCH_OVERRIDE_FORBIDDEN` | Override attempted on a protected branch |
+
+Hooks MUST propagate these exact codes to the parent process. Hooks MUST NOT `exit 0` after seeing any of these. Hooks MUST NOT use `|| true`, `|| exit 0`, or `set +e` around any command whose failure must block the commit.
+
+---
+
+## 4. Hook Phase Authority
+
+Enforcement happens **before** the commit object exists. Post-commit hooks are **sentinels**, never primary enforcement.
+
+### 4.1 `pre-commit`
+
+- MUST run the canonical gate runner (`scripts/hooks/aiad-commit-gate.sh`).
+- MUST exit with the canonical exit code on any blocking state.
+- MUST print the human-readable report path to stderr on block.
+- MUST NOT print "commit already created" or any post-hoc remediation guidance.
+- MUST NOT recommend `--amend` as the resolution path for a failed gate.
+
+### 4.2 `prepare-commit-msg`
+
+- MAY enrich the message (issue link, worktree tag, etc.).
+- MUST NOT execute AI review or doctrine checks (those belong to `pre-commit`).
+- MUST detect a no-verify sentinel marker if present (best-effort) and exit non-zero with `EXIT_NO_VERIFY_SUSPECTED` (16).
+
+### 4.3 `commit-msg`
+
+- MUST validate trailers.
+- MUST validate any `AIAD-Override:` trailer against the override policy.
+- MUST reject the commit if an override trailer is present on a protected branch (`EXIT_PROTECTED_BRANCH_OVERRIDE_FORBIDDEN` / 17).
+- MUST reject the commit if it requires an `AIAD-Gate:` trailer (per policy) and the trailer is absent.
+
+### 4.4 `post-commit`
+
+- MUST NOT be primary enforcement.
+- MAY emit success telemetry, knowledge sync, etc.
+- If post-commit detects a commit that **should have been blocked** but was created anyway (e.g. missing `AIAD-Gate:` trailer, missing entry in `.aiad/audit/commit-gate-passed.jsonl`), it MUST:
+  - Mark the commit in `.aiad/audit/enforcement-breach.jsonl` with timestamp, commit SHA, user, hostname, and the missing artifact.
+  - Print a clearly labelled `[SYSTEM BUG]` banner to stderr.
+  - Provide the **rollback** instruction (`git reset --keep HEAD~1`) — not "amend", not "follow-up".
+- Post-commit MUST NOT contain text suggesting that running `git commit --amend` or creating a follow-up commit is normal remediation for a failed gate. Those phrases are forbidden by the static scanner.
+
+### 4.5 `pre-push`
+
+- Second line of defence against `--no-verify`-bypassed commits.
+- MUST inspect every commit being pushed (`git log $remote..$local`).
+- For each commit, MUST verify either:
+  - the commit message carries an `AIAD-Gate: passed/<sha>` trailer, **OR**
+  - the commit SHA appears in `.aiad/audit/commit-gate-passed.jsonl` since gate adoption.
+- If any commit lacks both, pre-push MUST block with `EXIT_NO_VERIFY_SUSPECTED` (16).
+- Protected-branch overrides at push time are forbidden.
+
+---
+
+## 5. Override Policy
+
+Overrides exist for **exactly one** category of situation: a documented incident or human-approved emergency that the gate cannot evaluate. They are **not** a workflow shortcut.
+
+### 5.1 Allowed Trailer Format
+
+```
+AIAD-Override: <ticket-or-incident-id>
+AIAD-Override-Reason: <non-empty human reason, >= 12 chars>
+AIAD-Override-Approver: <git-identifiable name and email>
+AIAD-Override-Scope: <specific gate id, comma-separated>
+```
+
+All four trailers MUST be present. Any missing trailer rejects the override.
+
+### 5.2 Required Environment
+
+Override is rejected unless **all** of the following are true:
+
+1. `AIAD_ALLOW_COMMIT_OVERRIDE=1` is set in the environment.
+2. All four trailers above are present and well-formed.
+3. The current branch is **not** protected. Protected branches:
+   - `main`
+   - `master`
+   - `release/*`
+   - `prod/*`
+   - any branch listed in `.aiad/policies/protected-branches.txt` (if file present).
+4. The `AIAD-Override-Scope:` does **not** include any gate in the forbidden-override set:
+   - `seal` (security)
+   - `secrets`
+   - `nmnd` (placeholder/doubt)
+   - `tach` (regression test)
+   - `team` (no-bypass doctrine)
+   - any pillar marked `P0` or `P1` in `.aiad/policies/*`.
+5. The override is recorded in `.aiad/audit/overrides.jsonl` (one JSON object per line) with timestamp, branch, commit (will be filled by post-commit if accepted), approver, reason, scope, and hostname.
+
+### 5.3 Authority Cascade
+
+- Environment variable alone is **insufficient**.
+- Commit trailer alone is **insufficient**.
+- Trailer + env var + non-protected branch + non-forbidden scope + recorded audit = `OVERRIDE_ACCEPTED`.
+- Anything less = `OVERRIDE_REJECTED` (exit 15) or `EXIT_PROTECTED_BRANCH_OVERRIDE_FORBIDDEN` (exit 17) for branch violations.
+
+### 5.4 Forbidden Override Surface (Eradicated 2026-05-12)
+
+The following environment variables and commit tags are **no longer** override paths:
+
+| Surface | Status | Replacement |
+|---------|--------|-------------|
+| `SKIP_AI_REVIEW=1` | DEPRECATED. Treated as no-op or blocking, depending on policy revision. | Use the override trailer set above. |
+| `AI_REVIEW_BYPASS=1` | DEPRECATED. Treated as no-op. | Use the override trailer set above. |
+| `EMERGENCY_PUSH=1` | DEPRECATED. Treated as no-op for AI review. | Use the override trailer set above; `AIAD-Override-Scope: ai-review`. |
+| `[skip-ai-review]` commit tag | DEPRECATED. No effect. | Use the override trailer set above. |
+| `[skip-gitl]` commit tag | Already deprecated by `feedback_gitl_mandatory.md`. | Human-only emergency, documented separately. |
+| `--no-verify` | Forbidden by `pre-commit.d/46-team-no-bypass-check` (in commit message body) and detected by `scripts/git-no-verify-guard.sh`. | None. Fix the underlying violation. |
+
+Any of the above appearing in code, docs, or hook output is a **static-scanner failure**.
+
+### 5.5 Override on Protected Branches
+
+Forbidden, unconditionally. Exit 17. There is no env var that lifts this. The only path is to commit on a topic branch, open an MR, and let a human reviewer merge.
+
+---
+
+## 6. `--no-verify` Mitigation
+
+Local Git cannot fully prevent a user from running `git commit --no-verify` if they bypass the canonical `git` wrapper. This contract is honest about that.
+
+### 6.1 Defence in Depth
+
+1. **Wrapper**: `scripts/git-no-verify-guard.sh` intercepts the `--no-verify`, `-n`, and skip-hook env vars; logs to `.aiad/audit/no_verify_attempts.jsonl`; exits 16.
+2. **Hooks chain**: every `pre-commit` and `pre-push` hook writes a marker (`AIAD-Gate: passed/<sha>` trailer or audit-log entry).
+3. **Post-commit sentinel**: detects a commit that has no marker, records `enforcement-breach`.
+4. **Pre-push sentinel**: refuses to push commits that have no marker.
+5. **Server-side** (GitLab where available): pre-receive hook can reject pushes lacking the marker. **GitHub Actions billing is currently constrained**, so do not depend on GitHub-paid CI.
+
+### 6.2 Known Limits
+
+- A determined user with full local-shell access can:
+  - bypass the wrapper by calling `/usr/bin/git` directly,
+  - delete hooks under `.git/hooks/`,
+  - unset `core.hooksPath`,
+  - skip pre-push by pushing through a different machine.
+- These are documented limits, not silent fail-open. They are mitigated at the **server side** (push rejection) where the server is under our control.
+
+### 6.3 Bootstrap Exception (one-time)
+
+The very first commit deploying this contract cannot satisfy the gate (the gate did not exist in its parent). For exactly that case, the pre-push AI review honors a bootstrap path:
+
+- `AIAD_PUSH_MARKER_BOOTSTRAP=1` is set, **AND**
+- `.aiad/audit/commit-gate-passed.jsonl` does not yet exist.
+
+When both hold, AI review at push time is **advisory**, the event is recorded to `.aiad/audit/bootstrap_events.jsonl`, and the push proceeds. After the first successful pre-commit gate run, the ledger exists and bootstrap is no longer honored — even if the env var is set.
+
+This hatch is **not** an override path for ordinary commits. It is one-time, audit-visible, and self-disabling.
+
+### 6.4 Honest Boundary
+
+A local hook chain cannot prevent a determined adversary. It can prevent the **vast majority** of accidental and casual bypasses, and it can make every intentional bypass loud, audited, and policy-bound.
+
+---
+
+## 7. Artifact Locations
+
+| Artifact | Path | Producer | Consumer |
+|----------|------|----------|----------|
+| Latest gate report (JSON) | `.aiad/reports/commit-gate/latest.json` | `aiad-commit-gate.sh` | hooks, CI, agents |
+| Latest gate report (human) | `.aiad/reports/commit-gate/latest.md` | `aiad-commit-gate.sh` | humans |
+| Gate-passed audit ledger | `.aiad/audit/commit-gate-passed.jsonl` | post-commit | pre-push, sentinels |
+| Override ledger | `.aiad/audit/overrides.jsonl` | override validator | audit, humans |
+| Enforcement-breach ledger | `.aiad/audit/enforcement-breach.jsonl` | post-commit sentinel | humans, CI |
+| `--no-verify` attempts | `.aiad/audit/no_verify_attempts.jsonl` | `git-no-verify-guard.sh` | audit |
+| Bypass attempts | `.aiad/audit/bypass_attempts.jsonl` | `git-no-verify-blocker.sh` | audit |
+
+All ledgers are append-only JSONL. Each line is a single JSON object with a stable schema:
+
+```json
+{
+  "ts": "2026-05-12T22:00:00Z",
+  "type": "gate_passed | override_accepted | override_rejected | breach | no_verify_attempt",
+  "commit": "abc123…",
+  "branch": "feature/foo",
+  "user": "korczis",
+  "hostname": "host.local",
+  "details": { … gate-specific … }
+}
+```
+
+---
+
+## 8. Agent Doctrine
+
+### 8.1 Required Behaviour
+
+Every agent (Claude, Codex, ChatGPT, autoheal, human-in-CLI) MUST:
+
+- Refuse to recommend `git commit --amend` as remediation for a failed pre-commit gate. The correct remediation is **fix the violation, then commit again**.
+- Refuse to recommend "create a follow-up commit to address the issues". A follow-up commit cannot un-record a violation that the gate already blocked.
+- Refuse to suggest `--no-verify` as a workaround.
+- Refuse to suggest `SKIP_AI_REVIEW=1`, `AI_REVIEW_BYPASS=1`, `EMERGENCY_PUSH=1`, or `[skip-ai-review]`.
+- Treat the override policy in §5 as authoritative. If a hook message says "override possible" but the policy rejects it, the policy wins.
+- Fail closed on ambiguity: if it is not clear whether a gate result is PASS, treat as FAIL.
+- For any DX tooling change, include a regression test that demonstrates a failed gate blocks commit creation.
+
+### 8.2 Allowed Override Path (Agent)
+
+An agent MUST NOT initiate an override on its own. It MAY help a human prepare the four trailers in §5.1 and set `AIAD_ALLOW_COMMIT_OVERRIDE=1`, but only after the human has explicitly asked for an override and stated the incident or ticket id.
+
+---
+
+## 9. Forbidden Phrases
+
+The static scanner (`scripts/check-aiad-enforcement.sh`) fails the build if any of these strings appears in the repository outside this contract document or its dedicated tests:
+
+- `AI Review failed but commit is already created`
+- `Consider running: git commit --amend`
+- `Consider running git commit --amend`
+- `create a follow-up commit to address issues`
+- `Or create a follow-up commit to address issues`
+- `Override possible` (without immediate adjacent policy context)
+- `Use override mechanism if you have valid justification`
+
+The scanner also fails the build if any hook script contains:
+
+- `|| true` adjacent to a call to `ai_review`, `check.precommit`, `check.doctrines`, `quality.gates`, or the canonical gate runner.
+- `|| exit 0` immediately after a gate invocation.
+- `set +e` followed by a gate invocation without a paired re-enable.
+
+---
+
+## 10. Versioning and Change Control
+
+This contract is the authority. Any change requires:
+
+1. A PR/MR that updates this file and updates `version` in the header.
+2. Regression tests proving the new behaviour matches the contract.
+3. An update to `AGENTS.md` and `CLAUDE.md` cross-references.
+
+The contract is referenced by:
+
+- `scripts/hooks/aiad-commit-gate.sh` (canonical runner)
+- `scripts/hooks/aiad-override-policy.sh` (override validator)
+- `scripts/check-aiad-enforcement.sh` (static scanner)
+- `.githooks/pre-commit.d/03-ai-review-gate` (pre-commit wiring)
+- `.githooks/post-commit-ai-review` (post-commit sentinel)
+- `.githooks/pre-push-ai-review` (pre-push sentinel)
+- `test/hooks/aiad_commit_gate_test.sh` (regression suite)
+- `test/hooks/git_no_verify_guard_test.sh` (regression suite)
+- `AGENTS.md` §Doctrine
+- `CLAUDE.md` §Doctrine
+
+If the contract and any artifact disagree, the contract wins and the artifact is the bug.

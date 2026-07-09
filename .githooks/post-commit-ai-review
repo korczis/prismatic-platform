@@ -1,145 +1,92 @@
-#!/bin/bash
-set -euo pipefail
+#!/usr/bin/env bash
+#
+# .githooks/post-commit-ai-review
+#
+# THIS HOOK IS NOT PRIMARY ENFORCEMENT.
+#
+# Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.4 + §9
+#
+# Primary AI-review enforcement runs in `.githooks/pre-commit.d/03-ai-review-gate`,
+# BEFORE the commit object is created. This post-commit hook is a SENTINEL whose
+# only job is to detect when a commit was created without a passing gate marker
+# (i.e. enforcement was bypassed) and record that as a system-level breach.
+#
+# It MUST NOT print any of the forbidden remediation phrases enumerated in
+# contract §9. Specifically: no language suggesting post-commit amends or
+# follow-up commits as normal remediation for failed gates.
 
-#
-# Post-Commit AI Review Hook
-#
-# Integrates AI review system into git workflow as part of Local Loop Architecture
-# Runs after every commit to provide immediate feedback on code changes
-#
-# This hook is called after a commit is made and can access the commit that was just created.
-# It does not affect the commit itself but can provide feedback and warnings.
-#
-# Author: Tomáš Korcak (korczis)
-# Version: 1.0.0
-# License: GHL
-#
+set -Eeuo pipefail
 
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-readonly AI_REVIEW_SCRIPT="$PROJECT_ROOT/scripts/ai_review.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" && [[ -n "$PROJECT_ROOT" ]]; then
+  :
+else
+  PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+fi
 
-# Colors
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly YELLOW='\033[1;33m'
-readonly BLUE='\033[0;34m'
-readonly NC='\033[0m'
+AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+AUDIT_BREACH="$PROJECT_ROOT/.aiad/audit/enforcement-breach.jsonl"
 
-log() {
-    local level="$1"
-    shift
-    echo -e "[AI-REVIEW-HOOK] [${level}] $*" >&2
+mkdir -p "$(dirname "$AUDIT_BREACH")"
+
+if [[ -t 2 ]]; then
+  RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; NC=$'\033[0m'
+else
+  RED=''; YELLOW=''; NC=''
+fi
+
+commit_sha="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+user="${USER:-$(id -un 2>/dev/null || echo unknown)}"
+host="$(hostname 2>/dev/null || echo unknown)"
+ts="$(date -u +%FT%TZ)"
+
+# A passing gate would have appended a JSON object with "type":"gate_passed" to
+# AUDIT_PASSED in the last few seconds. If we cannot find a matching marker, this
+# commit was created without the gate — that is an enforcement breach.
+has_marker() {
+  [[ -f "$AUDIT_PASSED" ]] || return 1
+  # Look at the last 50 lines for any gate_passed entry in the last 10 minutes.
+  # We do not match commit SHA exactly because the gate runs pre-commit and the
+  # SHA is not yet known at that time; the proximity-in-time heuristic is good
+  # enough as a sentinel.
+  local now_epoch ten_min_ago
+  now_epoch="$(date -u +%s)"
+  ten_min_ago=$((now_epoch - 600))
+  local last
+  last="$(tail -n 50 "$AUDIT_PASSED" 2>/dev/null \
+    | grep '"type":"gate_passed"' \
+    | tail -n 1 || true)"
+  [[ -n "$last" ]] || return 1
+  local last_ts
+  last_ts="$(printf '%s' "$last" | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p')"
+  [[ -n "$last_ts" ]] || return 1
+  local last_epoch
+  last_epoch="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$last_ts" +%s 2>/dev/null \
+    || date -u -d "$last_ts" +%s 2>/dev/null \
+    || echo 0)"
+  (( last_epoch >= ten_min_ago ))
 }
 
-info() { log "INFO" "$@"; }
-warn() { log "WARN" "$@"; }
-error() { log "ERROR" "$@"; }
+if has_marker; then
+  exit 0
+fi
 
-# Check if AI review should run
-should_run_ai_review() {
-    # Skip if explicitly disabled
-    if [[ "${SKIP_AI_REVIEW:-}" == "1" ]]; then
-        info "AI review disabled by SKIP_AI_REVIEW environment variable"
-        return 1
-    fi
+# No marker found — record breach.
+printf '{"ts":"%s","type":"enforcement_breach","commit":"%s","branch":"%s","user":"%s","hostname":"%s","reason":"no gate_passed marker within 10 min"}\n' \
+  "$ts" "$commit_sha" "$branch" "$user" "$host" >> "$AUDIT_BREACH"
 
-    # Skip if in CI environment (to avoid API costs)
-    if [[ -n "${CI:-}" || -n "${GITHUB_ACTIONS:-}" || -n "${GITLAB_CI:-}" ]]; then
-        info "Skipping AI review in CI environment"
-        return 1
-    fi
+# Loud sentinel banner. NO post-hoc remediation advice. The correct remediation
+# is documented in the contract; this hook's job is only to flag the breach.
+{
+  printf '\n%s[SYSTEM BUG] Enforcement breach detected.%s\n' "$RED" "$NC"
+  printf '%sCommit %s was created without a passing AIAD Commit Gate marker.%s\n' "$RED" "$commit_sha" "$NC"
+  printf '%sBreach recorded: %s%s\n' "$YELLOW" "$AUDIT_BREACH" "$NC"
+  printf '%sContract: docs/ai-review/ENFORCEMENT_CONTRACT.md%s\n' "$YELLOW" "$NC"
+  printf '%sIf this was unintentional, roll back: git reset --keep HEAD~1%s\n\n' "$YELLOW" "$NC"
+} >&2
 
-    # Skip if this is a merge commit
-    local parents_count
-    parents_count=$(git rev-list --count --parents HEAD | awk '{print NF-1}')
-    if [[ $parents_count -gt 1 ]]; then
-        info "Skipping AI review for merge commit"
-        return 1
-    fi
-
-    # Skip if commit message contains [skip-ai-review]
-    local commit_message
-    commit_message=$(git log -1 --pretty=format:"%s %b" HEAD)
-    if [[ "$commit_message" =~ \[skip-ai-review\] ]]; then
-        info "Skipping AI review due to [skip-ai-review] in commit message"
-        return 1
-    fi
-
-    # Check if we have significant code changes (not just docs/configs)
-    local code_files_changed
-    code_files_changed=$(git diff-tree --no-commit-id --name-only -r HEAD | \
-        grep -E '\.(ex|exs|eex|heex|js|ts|jsx|tsx|py|rb|go|rs|java|c|cpp|h|hpp)$' | \
-        wc -l | tr -d ' ')
-
-    if [[ $code_files_changed -eq 0 ]]; then
-        info "No code files changed, skipping AI review"
-        return 1
-    fi
-
-    return 0
-}
-
-# Run AI review and handle results
-run_ai_review() {
-    if [[ ! -x "$AI_REVIEW_SCRIPT" ]]; then
-        warn "AI review script not found or not executable: $AI_REVIEW_SCRIPT"
-        return 0
-    fi
-
-    info "Running AI review for commit $(git rev-parse --short HEAD)"
-
-    # Run the review script
-    local review_exit_code
-    "$AI_REVIEW_SCRIPT" --allow-override HEAD
-    review_exit_code=$?
-
-    case $review_exit_code in
-        0)
-            echo -e "\n${GREEN}✅ AI Review: PASSED${NC}"
-            return 0
-            ;;
-        1)
-            echo -e "\n${RED}❌ AI Review: FAILED - Critical issues found${NC}"
-            echo -e "${RED}Fix the issues above before pushing this commit${NC}"
-            return 1
-            ;;
-        2)
-            echo -e "\n${YELLOW}⚠️  AI Review: FAILED - Override possible${NC}"
-            echo -e "${YELLOW}Use override mechanism if you have valid justification${NC}"
-            return 1
-            ;;
-        3)
-            warn "AI review configuration error"
-            return 0  # Don't block commits for config issues
-            ;;
-        *)
-            warn "Unexpected exit code from AI review: $review_exit_code"
-            return 0
-            ;;
-    esac
-}
-
-# Main execution
-main() {
-    # Check if we should run the AI review
-    if ! should_run_ai_review; then
-        return 0
-    fi
-
-    echo -e "\n${BLUE}🤖 Starting AI Code Review...${NC}"
-
-    # Run the review
-    if run_ai_review; then
-        echo -e "${GREEN}AI review completed successfully${NC}"
-    else
-        echo -e "\n${YELLOW}⚠️  AI Review failed but commit is already created${NC}"
-        echo -e "${YELLOW}Consider running: git commit --amend${NC}"
-        echo -e "${YELLOW}Or create a follow-up commit to address issues${NC}"
-    fi
-
-    echo ""  # Add spacing after review
-}
-
-# Execute main function
-main "$@"
+# Do not exit non-zero — Git already created the commit and exit non-zero from
+# post-commit has no protective effect. The breach is recorded; pre-push will
+# refuse to push it.
+exit 0
