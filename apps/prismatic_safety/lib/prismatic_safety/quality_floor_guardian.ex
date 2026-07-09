@@ -1281,7 +1281,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     else
       try do
         {agents_result, 0} = System.cmd("find", [".", "-name", "*.agent.md", "-type", "f"])
-        {commands_result, 0} = System.cmd("find", [".", "-name", "*.cmd.md", "-type", "f"])
+        {commands_result, 0} = System.cmd("find", [".", "-name", "*.md", "-type", "f"])
 
         actual_agents =
           agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()

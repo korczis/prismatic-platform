@@ -314,7 +314,7 @@ defmodule Prismatic.AIAD.BootstrapService do
   end
 
   defp extract_id(file_path, :commands) do
-    file_path |> Path.basename() |> String.replace(".md", "")
+    file_path |> Path.basename() |> String.replace_suffix(".md", "")
   end
 
   defp extract_id(file_path, :policies) do
