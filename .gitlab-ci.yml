@@ -192,16 +192,7 @@ variables:
 
   # ===========================================================================
   # Service networking — per-build Docker network (CI Postgres outage fix)
-  # ===========================================================================
-  # Default GitLab networking gives each service its own namespace, so
-  # inter-service DNS (e.g. the timescale init contacting "postgres") is
-  # unreliable and the DB-backed test jobs fail with econnrefused. Per-build
-  # networking puts the job + all service containers on one network with
-  # working name resolution. Pairs with scripts/ci/wait-for-postgres.sh.
-  FF_NETWORK_PER_BUILD: "true"
-
-  # ===========================================================================
-  # Resource constraints for saas-linux-medium-amd64
+  # ====================================================================  # Resource constraints for saas-linux-medium-amd64
   # ===========================================================================
   # The runner has ~4 GB RAM and 2 vCPU. EXLA's XLA NIF compile runs `make -j N`
   # which OOM-kills cc1plus (~1+ GB per process). MAKEFLAGS=-j2 fits.
