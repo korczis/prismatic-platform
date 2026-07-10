@@ -47,6 +47,16 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.TrackingKeyAuth
   alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
 
+  # Configurable mount path for the unified Hawkeye HTML landing page.
+  # The standalone PrismaticHawkeyeWeb.Endpoint is retired; its landing page is
+  # served here from the single PrismaticWeb endpoint. Override via
+  # `config :prismatic_web, :hawkeye_landing_path, "/your/path"`.
+  @hawkeye_landing_path Application.compile_env(
+                          :prismatic_web,
+                          :hawkeye_landing_path,
+                          "/hawkeye/landing"
+                        )
+
   # Pipeline for Trait Modality Browser
   pipeline :trait_modality_browser do
     plug(:accepts, ["json"])
@@ -489,6 +499,11 @@ defmodule PrismaticWeb.Router do
     # API-only backend service - no dedicated UI components
     # See /api/v1/visitor-intelligence/* for API endpoints
     get("/hawkeye", PageController, :hawkeye_redirect)
+
+    # UNIFIED HAWKEYE LANDING - HTML landing page folded in from the retired
+    # standalone PrismaticHawkeyeWeb.Endpoint. Served by this single endpoint.
+    # Path configurable via `config :prismatic_web, :hawkeye_landing_path`.
+    get(@hawkeye_landing_path, HawkeyeLandingPageController, :index)
 
     get("/visitors", PageController, :visitors_redirect)
 

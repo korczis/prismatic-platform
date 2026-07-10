@@ -839,6 +839,11 @@ config :prismatic_web, :hawkeye,
   disable_html_pipeline: true,
   api_only_routes: true
 
+# Mount path for the unified Hawkeye HTML landing page served by the single
+# PrismaticWeb endpoint (standalone PrismaticHawkeyeWeb.Endpoint is retired).
+# Read at compile time by PrismaticWeb.Router (@hawkeye_landing_path).
+config :prismatic_web, :hawkeye_landing_path, "/hawkeye/landing"
+
 config :prismatic_web, :llm,
   # Enable/disable streaming globally
   streaming_enabled: true,

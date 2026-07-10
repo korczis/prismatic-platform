@@ -1,0 +1,56 @@
+# Prismatic Platform - local systemd user-service TEMPLATE
+# ---------------------------------------------------------------------------
+# Install (per developer machine; this template is committed, the real unit is NOT):
+#
+#   cp ops/systemd/prismatic-platform.service.example \
+#      ~/.config/systemd/user/prismatic-platform.service
+#   # edit WorkingDirectory + any *_REPLACE_ME* values below
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now prismatic-platform.service
+#
+# Full runbook: docs/local-systemd-deployment.md
+#
+# DO NOT commit a copy that contains real secrets/keys. Keep secrets only in
+# the per-machine ~/.config/systemd/user/prismatic-platform.service.
+# ---------------------------------------------------------------------------
+[Unit]
+Description=Prismatic Platform - local systemd deployment (single endpoint)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Point this at your dedicated deployment worktree (NOT the default workdir):
+WorkingDirectory=/home/youruser/dev/prismatic-platform-systemd
+
+# --- Toolchain resolution ---
+# systemd user units do NOT source ~/.bashrc, so version-manager shims are not
+# on PATH. Set them explicitly for your setup. Example for asdf 0.16+:
+Environment=ASDF_DATA_DIR=/home/youruser/.asdf
+Environment=PATH=/home/youruser/.asdf/shims:/home/youruser/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=LANG=en_US.UTF-8
+Environment=ELIXIR_ERL_OPTIONS=+fnu
+
+# --- Runtime environment ---
+Environment=MIX_ENV=dev
+# Non-default port: the final deployment must NOT use 4000.
+Environment=PORT=4100
+# Keep MCP stdio disabled (prevents the _build/dev compile-lock contention that
+# stalls the dev code reloader and causes LiveView reconnect loops):
+Environment=PRISMATIC_MCP_DISABLED=1
+Environment=REDIS_URL=redis://localhost:6379/0
+Environment=MEILISEARCH_HOST=http://localhost:7700
+# Local Meilisearch dev key - set on your machine, do not commit a real value:
+Environment=MEILISEARCH_API_KEY=MEILI_KEY_REPLACE_ME
+
+# `exec` so SIGTERM reaches the BEAM; bash -lc loads asdf so `mix` resolves.
+ExecStart=/bin/bash -lc 'exec mix phx.server'
+
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=900
+TimeoutStopSec=45
+SyslogIdentifier=prismatic-platform
+
+[Install]
+WantedBy=default.target
