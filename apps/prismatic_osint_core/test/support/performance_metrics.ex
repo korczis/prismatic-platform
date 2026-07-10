@@ -107,11 +107,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
 
   ## Examples
 
-      iex> metrics = %PerformanceMetrics{latency_ms: 100, status: :success}
+      iex> metrics = PerformanceMetrics.new("test-tool", 0, 100_000, :success)
       iex> PerformanceMetrics.meets_sla?(metrics)
       true
 
-      iex> metrics = %PerformanceMetrics{latency_ms: 1000, status: :success}
+      iex> metrics = PerformanceMetrics.new("test-tool", 0, 1_000_000, :success)
       iex> PerformanceMetrics.meets_sla?(metrics)
       false
 
@@ -129,12 +129,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
 
   ## Examples
 
-      iex> metrics = %PerformanceMetrics{
-      ...>   tool_slug: "test-tool",
-      ...>   latency_ms: 100,
-      ...>   status: :success,
-      ...>   timestamp: ~U[2026-06-01 03:00:00Z]
-      ...> }
+      iex> metrics = PerformanceMetrics.new("test-tool", 0, 100_000, :success)
       iex> map = PerformanceMetrics.to_map(metrics)
       iex> map.tool_slug
       "test-tool"
@@ -163,9 +158,9 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
   ## Examples
 
       iex> metrics_list = [
-      ...>   %PerformanceMetrics{latency_ms: 100, status: :success},
-      ...>   %PerformanceMetrics{latency_ms: 200, status: :success},
-      ...>   %PerformanceMetrics{latency_ms: 150, status: :error}
+      ...>   PerformanceMetrics.new("tool-a", 0, 100_000, :success),
+      ...>   PerformanceMetrics.new("tool-b", 0, 200_000, :success),
+      ...>   PerformanceMetrics.new("tool-c", 0, 150_000, :error)
       ...> ]
       iex> stats = PerformanceMetrics.calculate_stats(metrics_list)
       iex> stats.total_executions
@@ -175,7 +170,14 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
 
   """
   @spec calculate_stats([t()]) :: map()
-  def calculate_stats([]), do: %{total_executions: 0, success_rate: 0.0, latency_stats: %{}}
+  def calculate_stats([]),
+    do: %{
+      total_executions: 0,
+      successful_executions: 0,
+      failed_executions: 0,
+      success_rate: 0.0,
+      latency_stats: calculate_latency_stats([])
+    }
 
   def calculate_stats(metrics_list) when is_list(metrics_list) do
     total = length(metrics_list)
@@ -209,10 +211,25 @@ defmodule PrismaticOsintCore.Testing.PerformanceMetrics do
     }
   end
 
-  defp percentile(sorted_list, percentile) do
+  @doc """
+  Returns the value at the given percentile (0.0–1.0) of a pre-sorted list.
+
+  Shared by `PerformanceMonitor` to avoid a duplicate definition (CDUP).
+
+  ## Examples
+
+      iex> PerformanceMetrics.percentile([10, 20, 30, 40], 0.5)
+      20
+
+  """
+  @spec percentile([number()], float()) :: number() | nil
+  def percentile([], _percentile), do: nil
+
+  def percentile(sorted_list, percentile) do
     count = length(sorted_list)
-    index = round(count * percentile) - 1
-    index = max(0, min(index, count - 1))
-    Enum.at(sorted_list, index)
+    # Nearest-rank method: rank = ceil(p * n), clamped to [1, n]. Consistent
+    # and monotonic across percentiles and list sizes (no half-to-even drift).
+    rank = (percentile * count) |> ceil() |> max(1) |> min(count)
+    Enum.at(sorted_list, rank - 1)
   end
 end

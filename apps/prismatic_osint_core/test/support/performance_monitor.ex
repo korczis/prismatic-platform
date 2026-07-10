@@ -20,7 +20,6 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   - **P95 latency**: <250ms for typical operations
   - **P50 latency**: <100ms for optimal user experience
   - **Success rate**: >95% minimum across all tools
-  - **Timeout**: 30 seconds maximum per tool execution
   - **Concurrent execution**: Support for parallel tool runs
 
   ## Usage
@@ -59,9 +58,13 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     p99_latency_ms: 500,
     p95_latency_ms: 250,
     p50_latency_ms: 100,
-    min_success_rate: 0.95,
-    max_timeout_ms: 30_000
+    min_success_rate: 0.95
   }
+
+  # Cap retained measurements to bound memory over long-running test suites.
+  # Aggregate counters (total/successful/failed) are tracked separately and
+  # stay exact; only the rolling latency window is bounded.
+  @max_measurements 10_000
 
   # State structure
   defstruct [
@@ -81,10 +84,16 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
 
   @doc """
   Starts the performance monitor.
+
+  Accepts a `:name` option (defaults to `#{inspect(__MODULE__)}`). Pass `name: nil`
+  to start an unnamed instance — useful in tests so concurrent or back-to-back
+  cases never collide on the registered name (`{:error, {:already_started, pid}}`).
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+    {name, opts} = Keyword.pop(opts, :name, __MODULE__)
+    gen_opts = if name, do: [name: name], else: []
+    GenServer.start_link(__MODULE__, opts, gen_opts)
   end
 
   @doc """
@@ -113,7 +122,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
         timestamp: DateTime.utc_now()
       }
 
-      GenServer.cast(monitor, {:record_measurement, metrics})
+      GenServer.call(monitor, {:record_measurement, metrics})
 
       {:ok, result, metrics}
     rescue
@@ -132,7 +141,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
           timestamp: DateTime.utc_now()
         }
 
-        GenServer.cast(monitor, {:record_measurement, metrics})
+        GenServer.call(monitor, {:record_measurement, metrics})
 
         {:error, exception, metrics}
     end
@@ -175,7 +184,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(monitor \\ __MODULE__) do
-    GenServer.cast(monitor, :reset)
+    GenServer.call(monitor, :reset)
   end
 
   @doc """
@@ -206,11 +215,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   end
 
   @impl GenServer
-  def handle_cast({:record_measurement, metrics}, state) do
-    # Update counters
+  def handle_call({:record_measurement, metrics}, _from, state) do
+    # Update counters (measurements window bounded; counters stay exact)
     new_state = %{
       state
-      | measurements: [metrics | state.measurements],
+      | measurements: Enum.take([metrics | state.measurements], @max_measurements),
         total_executions: state.total_executions + 1
     }
 
@@ -233,11 +242,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     # Emit telemetry
     emit_telemetry(metrics)
 
-    {:noreply, new_state}
+    {:reply, :ok, new_state}
   end
 
   @impl GenServer
-  def handle_cast(:reset, _state) do
+  def handle_call(:reset, _from, _state) do
     new_state = %__MODULE__{
       measurements: [],
       violations: [],
@@ -250,7 +259,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     }
 
     Logger.info("Performance monitor reset")
-    {:noreply, new_state}
+    {:reply, :ok, new_state}
   end
 
   @impl GenServer
@@ -282,50 +291,36 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
   # =============================================================================
 
   defp check_sla_violation(state, metrics) do
-    violations = []
-
-    # Check latency SLA
-    violations =
+    # Track latency violations against P99 threshold. Timeout is handled separately
+    # via async abort/Task timeout, not via latency measurement.
+    violation =
       if metrics.latency_ms > @sla_thresholds.p99_latency_ms do
-        violation = %{
-          type: :latency_violation,
-          tool_slug: metrics.tool_slug,
-          actual_latency: metrics.latency_ms,
-          threshold: @sla_thresholds.p99_latency_ms,
-          timestamp: metrics.timestamp
-        }
-
-        [violation | violations]
+        build_violation(:latency_violation, metrics, @sla_thresholds.p99_latency_ms)
       else
-        violations
+        nil
       end
 
-    # Check timeout SLA
-    violations =
-      if metrics.latency_ms > @sla_thresholds.max_timeout_ms do
-        violation = %{
-          type: :timeout_violation,
-          tool_slug: metrics.tool_slug,
-          actual_latency: metrics.latency_ms,
-          threshold: @sla_thresholds.max_timeout_ms,
-          timestamp: metrics.timestamp
-        }
-
-        [violation | violations]
-      else
-        violations
-      end
-
-    # Update state with new violations
-    if length(violations) > 0 do
-      %{
+    case violation do
+      nil ->
         state
-        | violations: violations ++ state.violations,
-          sla_violations: state.sla_violations + length(violations)
-      }
-    else
-      state
+
+      violation ->
+        %{
+          state
+          | violations: [violation | state.violations],
+            sla_violations: state.sla_violations + 1
+        }
     end
+  end
+
+  defp build_violation(type, metrics, threshold) do
+    %{
+      type: type,
+      tool_slug: metrics.tool_slug,
+      actual_latency: metrics.latency_ms,
+      threshold: threshold,
+      timestamp: metrics.timestamp
+    }
   end
 
   defp calculate_metrics(state) do
@@ -359,20 +354,14 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     count = length(sorted)
 
     %{
-      p50: percentile(sorted, 0.50),
-      p95: percentile(sorted, 0.95),
-      p99: percentile(sorted, 0.99),
+      # Delegate to PerformanceMetrics.percentile/2 (single source of truth, CDUP).
+      p50: PerformanceMetrics.percentile(sorted, 0.50),
+      p95: PerformanceMetrics.percentile(sorted, 0.95),
+      p99: PerformanceMetrics.percentile(sorted, 0.99),
       min: List.first(sorted),
       max: List.last(sorted),
       avg: Float.round(Enum.sum(latencies) / count, 2)
     }
-  end
-
-  defp percentile(sorted_list, percentile) do
-    count = length(sorted_list)
-    index = round(count * percentile) - 1
-    index = max(0, min(index, count - 1))
-    Enum.at(sorted_list, index)
   end
 
   defp validate_compliance(state) do

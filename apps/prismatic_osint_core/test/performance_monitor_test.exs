@@ -10,8 +10,11 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitorTest do
   alias PrismaticOsintCore.Testing.{PerformanceMonitor, PerformanceMetrics}
 
   setup do
-    # Start a fresh performance monitor for each test
-    {:ok, monitor} = PerformanceMonitor.start_link()
+    # Start a fresh, unnamed performance monitor under the ExUnit supervisor.
+    # WHY: start_supervised! guarantees the process is stopped before the next
+    # test's setup runs, and `name: nil` keeps it unregistered so back-to-back
+    # cases can never collide on the module name ({:error, {:already_started, _}}).
+    monitor = start_supervised!({PerformanceMonitor, [name: nil]})
     %{monitor: monitor}
   end
 
@@ -168,7 +171,6 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitorTest do
       assert thresholds.p95_latency_ms == 250
       assert thresholds.p50_latency_ms == 100
       assert thresholds.min_success_rate == 0.95
-      assert thresholds.max_timeout_ms == 30_000
     end
   end
 

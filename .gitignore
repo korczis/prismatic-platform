@@ -832,3 +832,6 @@ apps/*/coverage/
 
 # Dev-observer runtime artifacts (logs, pids, reports) — transient
 .claude/runtime/
+
+# Local CI harness cache (never committed)
+.local-ci/
