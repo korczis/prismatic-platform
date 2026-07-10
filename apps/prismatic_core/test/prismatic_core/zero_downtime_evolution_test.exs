@@ -667,8 +667,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       results = Task.await_many(evolution_tasks, 10_000)
 
       # Some should succeed, some might hit capacity limits
-      successful = Enum.count(results, fn {status, _} -> status == :ok end)
-      failed = Enum.count(results, fn {status, _} -> status == :error end)
+      successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
+      failed = Enum.count(results, fn {:error, _, _} -> true; _ -> false end)
 
       assert successful + failed == length(results)
       # At least one should succeed
@@ -723,7 +723,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
           _ -> false
         end)
 
-      successful = Enum.count(results, fn {status, _} -> status == :ok end)
+      successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
 
       # Should not crash - either succeed or gracefully reject
       assert successful + capacity_errors > 0
