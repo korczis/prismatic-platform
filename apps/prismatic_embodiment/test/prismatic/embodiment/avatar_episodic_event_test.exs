@@ -41,7 +41,7 @@ defmodule PrismaticEmbodiment.AvatarEpisodicEventTest do
       refute changeset.valid?
     end
 
-    test "auto-sets occurred_at" do
+    test "auto-sets occurred_at when missing" do
       attrs = %{
         "avatar_id" => 1,
         "session_id" => "session-abc",
@@ -49,7 +49,21 @@ defmodule PrismaticEmbodiment.AvatarEpisodicEventTest do
       }
 
       changeset = AvatarEpisodicEvent.changeset(%AvatarEpisodicEvent{}, attrs)
-      assert Ecto.Changeset.get_change(changeset, :occurred_at) != nil
+      assert %DateTime{} = Ecto.Changeset.get_change(changeset, :occurred_at)
+    end
+
+    test "preserves caller-supplied occurred_at" do
+      ts = ~U[2026-05-22 00:00:00.000000Z]
+
+      attrs = %{
+        "avatar_id" => 1,
+        "session_id" => "session-abc",
+        "event_type" => :utterance,
+        "occurred_at" => ts
+      }
+
+      changeset = AvatarEpisodicEvent.changeset(%AvatarEpisodicEvent{}, attrs)
+      assert Ecto.Changeset.get_field(changeset, :occurred_at) == ts
     end
   end
 
@@ -61,7 +75,7 @@ defmodule PrismaticEmbodiment.AvatarEpisodicEventTest do
       assert event.session_id == "session-xyz"
       assert event.event_type == :utterance
       assert event.payload == %{"text" => "hi"}
-      assert event.occurred_at != nil
+      assert %DateTime{} = event.occurred_at
     end
   end
 

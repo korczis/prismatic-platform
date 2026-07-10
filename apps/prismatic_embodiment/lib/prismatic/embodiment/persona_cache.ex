@@ -14,7 +14,10 @@ defmodule PrismaticEmbodiment.PersonaCache do
   @spec get(avatar_id()) :: {:ok, PrismaticEmbodiment.PersonaSignature.t()} | :miss
   def get(avatar_id) do
     case :ets.lookup(@table, avatar_id) do
-      [{^avatar_id, sig, expires_at}] ->
+      [{^avatar_id, sig, :infinity}] ->
+        {:ok, sig}
+
+      [{^avatar_id, sig, expires_at}] when is_integer(expires_at) ->
         if System.monotonic_time(:millisecond) < expires_at do
           {:ok, sig}
         else

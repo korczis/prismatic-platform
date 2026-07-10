@@ -36,7 +36,14 @@ defmodule PrismaticEmbodiment.AvatarEpisodicEvent do
     |> cast(attrs, [:avatar_id, :session_id, :event_type, :payload, :occurred_at])
     |> validate_required([:avatar_id, :session_id, :event_type])
     |> validate_length(:session_id, min: 1, max: 255)
-    |> put_change(:occurred_at, DateTime.utc_now())
+    |> ensure_occurred_at()
+  end
+
+  defp ensure_occurred_at(changeset) do
+    case get_field(changeset, :occurred_at) do
+      nil -> put_change(changeset, :occurred_at, DateTime.utc_now())
+      _ -> changeset
+    end
   end
 
   @spec utterance(integer(), String.t(), map()) :: t()
