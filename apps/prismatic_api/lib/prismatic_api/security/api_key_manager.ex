@@ -296,7 +296,10 @@ defmodule PrismaticApi.Security.ApiKeyManager do
         expires_at: Map.get(params, :expires_at),
         domain_restrictions: Map.get(params, :domain_restrictions),
         description: Map.get(params, :description),
-        rate_limits: params[:rate_limits] || default_rate_limits(params[:tier] || :free),
+        # Caller-supplied params may pass tier as string (JSON API); route through
+        # safe_tier/1 so default_rate_limits/1 always receives a known atom (#1425).
+        rate_limits:
+          params[:rate_limits] || default_rate_limits(safe_tier(params[:tier] || :free)),
         created_at: DateTime.utc_now(),
         last_used_at: nil,
         usage_count: 0
