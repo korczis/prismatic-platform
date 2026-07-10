@@ -25,12 +25,16 @@
       artifacts: true
       optional: true
   before_script:
+    # jq required by credo-nmnd-enforcement.sh for JSON metrics; the
+    # elixir:*-otp image (Debian) ships without it → "jq not available".
+    - command -v jq >/dev/null 2>&1 || { apt-get update && apt-get install -y --no-install-recommends jq; }
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - test -d deps || mix deps.get --only ${MIX_ENV:-test}
-  # 15m (was 8m): mix check.doctrines (20 pillars over 15k files) + full credo
-  # on a 92-app umbrella legitimately exceed 8 minutes on saas-linux-medium.
-  timeout: 15 minutes
+  # 30m (was 15m): mix check.doctrines (pillars over 15k files) + full credo +
+  # NMND JSON pass on a 92-app umbrella exceed 15m on saas-linux-medium when the
+  # warmup artifact is missing (cold compile). 15m was the observed fail cause.
+  timeout: 30 minutes
   retry:
     max: 1
     when: [runner_system_failure, stuck_or_timeout_failure]

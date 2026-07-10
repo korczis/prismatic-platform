@@ -36,7 +36,7 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
     ],
     moduletags: [:integration, :real_backend, :redis, timeout: 30_000]
 
-  alias PrismaticStorage.Test.{RealBackends, StorageFactory}
+  alias PrismaticStorageRedis.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageRedis
 
   # Module-level setup for Redis container

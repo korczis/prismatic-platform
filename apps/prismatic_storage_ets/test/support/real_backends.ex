@@ -1,4 +1,4 @@
-defmodule PrismaticStorage.Test.RealBackends do
+defmodule PrismaticStorageEts.Test.RealBackends do
   @moduledoc """
   Real backend test infrastructure for ETS storage adapter integration testing.
 

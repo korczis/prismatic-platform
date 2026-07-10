@@ -187,6 +187,21 @@ default:
 variables:
   MIX_ENV: "test"
 
+  # Service container readiness — the runner's default 30s TCP health check
+  # times out against the slow timescaledb service boot, leaving every DB-backed
+  # job with `tcp connect (postgres:5432): connection refused`. Raise the wait,
+  # and put services + build on a shared per-build network so service aliases
+  # (postgres/meilisearch) resolve — also fixes the timescaledb init hook's
+  # internal `psql -h postgres` self-DNS failure.
+  WAIT_FOR_SERVICES_TIMEOUT: "120"
+  FF_NETWORK_PER_BUILD: "true"
+
+  # Hex fetch resilience — duckdbex (native, large tarball) intermittently hits
+  # Hex's default per-request HTTP timeout in CI (warmup:build "Request failed
+  # (:timeout)" / "no cached copy available (duckdbex-*.tar)").
+  HEX_HTTP_TIMEOUT: "120"
+  HEX_HTTP_CONCURRENCY: "8"
+
   # SECURITY: Private submodules not fetched by default (ai_drift_standalone requires SSH access)
   GIT_SUBMODULE_STRATEGY: "none"
 

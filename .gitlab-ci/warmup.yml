@@ -25,7 +25,11 @@ warmup:build:
   script:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
-    - mix deps.get
+    # Retry deps.get once: large native tarballs (duckdbex) can hit a transient
+    # Hex HTTP timeout, and a Mix-level exit doesn't trigger GitLab's
+    # default.retry (only runner/stuck/api failures). HEX_HTTP_TIMEOUT is also
+    # raised globally in .gitlab-ci.yml.
+    - mix deps.get || (echo "deps.get failed, retrying in 5s..." && sleep 5 && mix deps.get)
     - mix compile --force --warnings-as-errors
   artifacts:
     paths:

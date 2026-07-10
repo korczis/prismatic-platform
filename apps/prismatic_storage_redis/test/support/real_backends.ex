@@ -1,4 +1,4 @@
-defmodule PrismaticStorage.Test.RealBackends do
+defmodule PrismaticStorageRedis.Test.RealBackends do
   @moduledoc """
   Real backend test infrastructure for Redis storage adapter integration testing.
 

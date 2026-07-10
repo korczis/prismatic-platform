@@ -38,7 +38,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
     ],
     moduletags: [:integration, :real_backend, :memory, timeout: 60_000]
 
-  alias PrismaticStorage.Test.{RealBackends, StorageFactory}
+  alias PrismaticStorageEts.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageEts
 
   # Module-level setup for ETS table
