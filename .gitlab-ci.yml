@@ -206,8 +206,7 @@ variables:
   GIT_SUBMODULE_STRATEGY: "none"
 
   # ===========================================================================
-  # Service networking — per-build Docker network (CI Postgres outage fix)
-  # ====================================================================  # Resource constraints for saas-linux-medium-amd64
+  # Resource constraints for saas-linux-medium-amd64
   # ===========================================================================
   # The runner has ~4 GB RAM and 2 vCPU. EXLA's XLA NIF compile runs `make -j N`
   # which OOM-kills cc1plus (~1+ GB per process). MAKEFLAGS=-j2 fits.
