@@ -2627,6 +2627,11 @@ defmodule PrismaticWeb.Router do
         # Renders DashboardTheme tokens + new Phase 1 components in isolation
         # so designers can inspect them without booting a full dashboard.
         live("/dashboards/_preview", PrismaticWeb.Dashboards.PreviewLive, :index)
+
+        # Prismatic Visual Runtime — dynamic widget substrate
+        # /dev/prismatic-ui/runtime renders the WidgetRegistry-backed dashboard.
+        # See PrismaticWeb.PrismaticUIRuntimeLive + Prismatic.PrismaticUI.*
+        live("/prismatic-ui/runtime", PrismaticWeb.PrismaticUIRuntimeLive, :index)
       end
     end
   end
