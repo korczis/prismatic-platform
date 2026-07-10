@@ -162,8 +162,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
       %Query{ordering: {:created_at, :desc}}
   """
   @spec order_by(t(), atom(), :asc | :desc) :: t()
-  def order_by(%__MODULE__{} = query, field, direction \\ :asc)
-      when is_atom(field) and direction in [:asc, :desc] do
+  def order_by(%__MODULE__{} = query, field, direction \\ :asc) when is_atom(field) and direction in [:asc, :desc] do
     %{query | ordering: {field, direction}}
   end
 
