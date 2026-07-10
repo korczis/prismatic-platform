@@ -184,8 +184,11 @@ defmodule Prismatic.Application do
         name: Prismatic.Supervisor
       )
 
-    # Post-startup tasks (non-blocking)
-    schedule_post_startup_tasks(result)
+    # Post-startup tasks (non-blocking) — skip in test env to avoid
+    # Ecto sandbox checkout conflicts from background tasks
+    if env != :test do
+      schedule_post_startup_tasks(result)
+    end
 
     result
   end

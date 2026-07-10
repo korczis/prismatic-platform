@@ -1,9 +1,9 @@
 defmodule IR.BeliefNetworkTest do
   use ExUnit.Case
 
-  doctest IR.BeliefNetwork
-
   alias IR.BeliefNetwork
+
+  doctest IR.BeliefNetwork
 
   describe "new/1 - network creation" do
     test "creates network with variables and factors" do
@@ -11,7 +11,7 @@ defmodule IR.BeliefNetworkTest do
         BeliefNetwork.new(
           variables: [
             %{id: "v1", name: "hypothesis_a", cardinality: 2},
-            %{id: "v2", name: "evidence_b", cardinality: 3}
+            %{id: "v2", name: "evidence_b", cardinality: 2}
           ],
           factors: [
             %{id: "f1", variables: ["v1", "v2"], potentials: [[0.9, 0.1], [0.3, 0.7]]}
@@ -57,7 +57,7 @@ defmodule IR.BeliefNetworkTest do
       # Check that v2 has uniform belief over 3 values
       {:ok, belief_v2} = BeliefNetwork.marginal_belief(network, "v2")
       assert Enum.count(belief_v2) == 3
-      assert Enum.all?(belief_v2, fn {_k, v} -> Float.round(v, 4) == 0.3333 end)
+      assert Enum.all?(belief_v2, fn {_k, v} -> abs(v - 1.0 / 3) < 1.0e-6 end)
     end
   end
 
@@ -99,15 +99,21 @@ defmodule IR.BeliefNetworkTest do
       {:ok, net1} = BeliefNetwork.set_evidence(network, %{"v1" => 0.8})
       {:ok, net2} = BeliefNetwork.infer(net1)
 
-      assert net2.status == :converged or net2.status == :diverged
-      assert net2.iteration_count > 0
+      assert net2.status in [:converged, :diverged]
 
-      # Set new evidence
+      # Set new evidence: must reset inference bookkeeping
       {:ok, net3} = BeliefNetwork.set_evidence(net2, %{"v2" => 0.5})
 
       assert net3.iteration_count == 0
       assert net3.status == :evidence_set
       assert Enum.empty?(net3.message_cache)
+
+      # After re-inference the beliefs should reflect the new evidence
+      {:ok, net4} = BeliefNetwork.infer(net3)
+      assert net4.status in [:converged, :diverged]
+      {:ok, belief_v2} = BeliefNetwork.marginal_belief(net4, "v2")
+      total = belief_v2 |> Map.values() |> Enum.sum()
+      assert Float.round(total, 4) == 1.0
     end
   end
 
@@ -128,7 +134,7 @@ defmodule IR.BeliefNetworkTest do
     test "performs inference and updates beliefs", %{network: network} do
       # Get initial belief
       {:ok, initial_belief_v1} = BeliefNetwork.marginal_belief(network, "v1")
-      initial_sum = initial_belief_v1 |> Map.values() |> Enum.sum()
+      _initial_sum = initial_belief_v1 |> Map.values() |> Enum.sum()
 
       # Set evidence on v1 and infer
       {:ok, network_with_evidence} = BeliefNetwork.set_evidence(network, %{"v1" => 0.9})
@@ -157,10 +163,59 @@ defmodule IR.BeliefNetworkTest do
       assert is_map(belief_v2)
     end
 
-    test "respects max_iterations parameter", %{network: network} do
-      {:ok, result} = BeliefNetwork.infer(network)
+    test "respects max_iterations parameter" do
+      # Asymmetric potentials that won't converge in 1 iteration under loopy BP.
+      # max_iterations: 2 ensures the cap is actually hit (not early convergence).
+      {:ok, network} =
+        BeliefNetwork.new(
+          variables: [
+            %{id: "v1", cardinality: 2},
+            %{id: "v2", cardinality: 2},
+            %{id: "v3", cardinality: 2}
+          ],
+          factors: [
+            %{id: "f1", variables: ["v1", "v2"], potentials: [[0.7, 0.3], [0.2, 0.8]]},
+            %{id: "f2", variables: ["v2", "v3"], potentials: [[0.6, 0.4], [0.3, 0.7]]}
+          ],
+          max_iterations: 2,
+          convergence_threshold: 1.0e-12,
+          inference_algorithm: :loopy_bp
+        )
 
-      assert result.iteration_count <= network.max_iterations
+      {:ok, with_evidence} = BeliefNetwork.set_evidence(network, %{"v1" => 0.9})
+      {:ok, result} = BeliefNetwork.infer(with_evidence)
+
+      # Cap must be respected
+      assert result.iteration_count <= 2
+      # With very tight threshold (1e-12) and asymmetric potentials, expect diverged or max-iter hit
+      assert result.status in [:converged, :diverged]
+      # Beliefs must still be normalized after hitting the cap
+      Enum.each(result.variable_ids, fn var_id ->
+        {:ok, belief} = BeliefNetwork.marginal_belief(result, var_id)
+        total = belief |> Map.values() |> Enum.sum()
+        assert Float.round(total, 4) == 1.0
+      end)
+    end
+
+    test "evidence shifts beliefs away from uniform" do
+      {:ok, network} =
+        BeliefNetwork.new(
+          variables: [
+            %{id: "v1", cardinality: 2},
+            %{id: "v2", cardinality: 2}
+          ],
+          factors: [
+            %{id: "f1", variables: ["v1", "v2"], potentials: [[0.9, 0.1], [0.1, 0.9]]}
+          ],
+          inference_algorithm: :loopy_bp
+        )
+
+      {:ok, net_with_evidence} = BeliefNetwork.set_evidence(network, %{"v1" => 0.9})
+      {:ok, result} = BeliefNetwork.infer(net_with_evidence)
+
+      {:ok, belief_v1} = BeliefNetwork.marginal_belief(result, "v1")
+      # With strong evidence on v1=0.9 (clamped to state 1), state 1 should dominate
+      assert Map.get(belief_v1, 1, 0.0) >= Map.get(belief_v1, 0, 0.0)
     end
   end
 
@@ -206,6 +261,7 @@ defmodule IR.BeliefNetworkTest do
       Enum.each(inferred.variable_ids, fn var_id ->
         {:ok, belief} = BeliefNetwork.marginal_belief(inferred, var_id)
         total = belief |> Map.values() |> Enum.sum()
+
         assert Float.round(total, 4) == 1.0,
                "Variable #{var_id} belief not normalized: sum=#{total}"
       end)

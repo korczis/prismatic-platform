@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
     test "returns a non-empty description string" do
       description = PatternRecognition.description()
       assert is_binary(description)
-      assert String.description() != []
+      assert String.length(description) > 0
 
       assert String.contains?(description, "pattern") or
                String.contains?(description, "archetypal")

@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
     test "returns a non-empty description string" do
       description = PhilosophicalOverride.description()
       assert is_binary(description)
-      assert String.description() != []
+      assert String.length(description) > 0
 
       assert String.contains?(description, "meaning") or
                String.contains?(description, "existential")

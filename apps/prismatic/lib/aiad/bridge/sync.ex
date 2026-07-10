@@ -287,7 +287,7 @@ defmodule AIAD.Bridge.Sync do
 
             case File.read(filepath) do
               {:ok, content} ->
-                case JSON.decode(content) do
+                case Jason.decode(content) do
                   {:ok, data} -> data
                   _ -> nil
                 end
@@ -317,7 +317,7 @@ defmodule AIAD.Bridge.Sync do
 
     case File.read(history_file) do
       {:ok, content} ->
-        case JSON.decode(content) do
+        case Jason.decode(content) do
           {:ok, data} -> {:ok, data}
           {:error, reason} -> {:error, "Failed to parse history: #{reason}"}
         end

@@ -613,7 +613,7 @@ defmodule PVM.Scheduler do
       state.work_stealing_queues ->
         state.work_stealing_queues
         |> Map.values()
-        |> Enum.sum_by(&:queue.len/1)
+        |> Enum.reduce(0, fn q, acc -> acc + :queue.len(q) end)
 
       true ->
         0

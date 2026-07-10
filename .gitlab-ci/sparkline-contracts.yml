@@ -17,6 +17,10 @@
 contract:validate:
   stage: quality
   extends: .elixir_base
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
   script:
     - echo "SPARKLINE Contract Lock Framework - Validation"
     - echo "=============================================="

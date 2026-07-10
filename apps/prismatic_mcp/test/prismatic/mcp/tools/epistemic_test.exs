@@ -1132,7 +1132,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         "confidence" => 0.9
       }
 
-      low_confidence_belief = %{
+      _low_confidence_belief = %{
         "agent_id" => "investigator-2",
         "belief_content" => %{"evidence_type" => "testimony", "claim" => "Weak evidence"},
         "confidence" => 0.3

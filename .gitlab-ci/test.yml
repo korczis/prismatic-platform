@@ -221,10 +221,16 @@ hawkeye:isolation:
   extends:
     - .elixir_base
     - .cache_deps_readonly
+    - .services_database
   needs:
     - job: "warmup:build"
       artifacts: true
       optional: true
+  variables:
+    PORT: "4001"
+    PRISMATIC_MODE: "hawkeye"
+    DATABASE_URL: "ecto://postgres:postgres@postgres/hawkeye_dev"
+    HAWKEYE_DATABASE_URL: "ecto://postgres:postgres@postgres/hawkeye_dev"
   before_script:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing

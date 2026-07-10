@@ -62,7 +62,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
       }
 
       # Via direct call
-      {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", %{
+      {:ok, result} = Prismatic.MCP.Tools.Epistemic.execute_tool("epistemic.insert_belief", %{
         "agent_id" => "specialist-osint",
         "belief_content" => %{"claim" => "Target owns company X"},
         "confidence" => 0.85,
@@ -72,7 +72,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
 
   ### Query Beliefs
 
-      {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", %{
+      {:ok, result} = Prismatic.MCP.Tools.Epistemic.execute_tool("epistemic.query_beliefs", %{
         "filters" => %{
           "type" => "belief",
           "min_confidence" => 0.8,

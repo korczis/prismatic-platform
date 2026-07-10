@@ -54,10 +54,10 @@ defmodule Prismatic.MCP.Orchestrator do
 
   ## Examples
 
-      iex> Orchestrator.get_leader()
+      iex> Prismatic.MCP.Orchestrator.get_leader()
       {:ok, "instance-1"}
 
-      iex> Orchestrator.get_leader()
+      iex> Prismatic.MCP.Orchestrator.get_leader()
       {:error, :no_leader}
   """
   @spec get_leader() :: {:ok, term()} | {:error, term()}
@@ -85,7 +85,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   ## Examples
 
-      iex> Orchestrator.assign_task(%{
+      iex> Prismatic.MCP.Orchestrator.assign_task(%{
       ...>   id: "task-123",
       ...>   type: :tool_execution,
       ...>   requirements: %{capability: "tools", version: "~> 1.0"}

@@ -262,7 +262,7 @@ defmodule AIAD.Bridge.ToolDetector do
     if File.exists?(aiad_index_path) do
       case File.read(aiad_index_path) do
         {:ok, content} ->
-          case JSON.decode(content) do
+          case Jason.decode(content) do
             {:ok, data} -> get_in(data, ["metadata", "claude_version"]) || "2.0.0"
             _ -> nil
           end
@@ -281,7 +281,7 @@ defmodule AIAD.Bridge.ToolDetector do
     if File.exists?(settings_path) do
       case File.read(settings_path) do
         {:ok, content} ->
-          case JSON.decode(content) do
+          case Jason.decode(content) do
             {:ok, data} -> get_in(data, ["zed", "version"]) || "0.140.0"
             _ -> nil
           end

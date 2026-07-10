@@ -31,7 +31,7 @@ defmodule IR.BeliefNetwork do
       options = [
         variables: [
           %{id: "v1", name: "target_is_suspect", cardinality: 2},
-          %{id: "v2", name: "evidence_strength", cardinality: 3}
+          %{id: "v2", name: "evidence_strength", cardinality: 2}
         ],
         factors: [
           %{id: "f1", variables: ["v1", "v2"], potentials: [[0.9, 0.1], [0.3, 0.7]]}
@@ -69,9 +69,12 @@ defmodule IR.BeliefNetwork do
 
   @typedoc """
   Inference algorithm type.
-  - :sum_product - exact inference for trees (optimal)
-  - :loopy_bp - iterative belief propagation for general graphs
+  - :sum_product - loopy BP with sum-product messages (exact on trees, approximate on loopy graphs)
+  - :loopy_bp - iterative loopy belief propagation (same engine, explicit approximate label)
   - :junction_tree - junction tree algorithm (not yet implemented)
+
+  Note: :sum_product and :loopy_bp currently share the same implementation.
+  Full tree-detection and exact inference optimization are deferred to Phase 3.C.
   """
   @type inference_algorithm :: :sum_product | :loopy_bp | :junction_tree
 
@@ -100,6 +103,8 @@ defmodule IR.BeliefNetwork do
     field(:variable_adjacency, :map, default: %{})
     # factor_id -> [var_ids it references]
     field(:factor_adjacency, :map, default: %{})
+    # factor_id -> nested list of potentials (indexed by variable states)
+    field(:factor_potentials, :map, default: %{})
 
     # Current beliefs (variable → belief distribution)
     field(:beliefs, :map, default: %{})
@@ -160,6 +165,8 @@ defmodule IR.BeliefNetwork do
     evidence = Keyword.get(opts, :evidence, %{})
     context = Keyword.get(opts, :context, %{})
     algorithm = Keyword.get(opts, :inference_algorithm, :loopy_bp)
+    max_iterations = Keyword.get(opts, :max_iterations, 50)
+    convergence_threshold = Keyword.get(opts, :convergence_threshold, 1.0e-6)
 
     cond do
       Enum.empty?(variables) ->
@@ -169,7 +176,7 @@ defmodule IR.BeliefNetwork do
         {:error, :invalid_factors_specification}
 
       true ->
-        build_network(name, variables, factors, evidence, context, algorithm)
+        build_network(name, variables, factors, evidence, context, algorithm, max_iterations, convergence_threshold)
     end
   end
 
@@ -249,9 +256,11 @@ defmodule IR.BeliefNetwork do
           {:ok, {any(), float()}} | {:error, atom()}
   def map_estimate(%__MODULE__{} = network, var_id) do
     with {:ok, belief} <- marginal_belief(network, var_id) do
-      case Enum.max_by(belief, fn {_k, v} -> v end) do
-        {value, prob} -> {:ok, {value, prob}}
-        nil -> {:error, :empty_belief}
+      if Enum.empty?(belief) do
+        {:error, :empty_belief}
+      else
+        {value, prob} = Enum.max_by(belief, fn {_k, v} -> v end)
+        {:ok, {value, prob}}
       end
     end
   end
@@ -301,12 +310,13 @@ defmodule IR.BeliefNetwork do
 
   # === Private Inference Engines ===
 
-  defp build_network(name, variables, factors, evidence, context, algorithm) do
+  defp build_network(name, variables, factors, evidence, context, algorithm, max_iterations, convergence_threshold) do
     var_ids = Enum.map(variables, & &1.id)
     factor_ids = Enum.map(factors, & &1.id)
 
     var_adjacency = build_variable_adjacency(var_ids, factors)
     factor_adjacency = build_factor_adjacency(factors)
+    factor_potentials = build_factor_potentials(factors)
 
     initial_beliefs = initialize_beliefs(variables)
 
@@ -316,9 +326,12 @@ defmodule IR.BeliefNetwork do
       factor_ids: factor_ids,
       variable_adjacency: var_adjacency,
       factor_adjacency: factor_adjacency,
+      factor_potentials: factor_potentials,
       beliefs: initial_beliefs,
       evidence: evidence,
       inference_algorithm: algorithm,
+      max_iterations: max_iterations,
+      convergence_threshold: convergence_threshold,
       context: context,
       status: if(Enum.empty?(evidence), do: :initialized, else: :evidence_set),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -369,6 +382,14 @@ defmodule IR.BeliefNetwork do
     end)
   end
 
+  defp build_factor_potentials(factors) do
+    factors
+    |> Enum.reduce(%{}, fn factor, acc ->
+      potentials = Map.get(factor, :potentials, [])
+      Map.put(acc, factor.id, potentials)
+    end)
+  end
+
   defp initialize_beliefs(variables) do
     variables
     |> Enum.reduce(%{}, fn var, acc ->
@@ -384,17 +405,11 @@ defmodule IR.BeliefNetwork do
     end)
   end
 
-  defp sum_product_inference(network) do
-    # Sum-product is optimal for tree-structured factor graphs.
-    # Currently implemented as loopy BP which converges to exact solution for trees
-    # but may be slower. Full tree-detection optimization deferred to Phase 3.C.
-    Logger.warning(
-      "Sum-product algorithm requested but using loopy BP (convergence guaranteed for trees). " <>
-        "For large networks, consider explicit tree detection in IR.BeliefNetwork.sum_product_inference/1"
-    )
-
-    loopy_belief_propagation(network)
-  end
+  # Sum-product and loopy BP share the same message-passing engine.
+  # On tree-structured graphs sum-product converges to exact marginals.
+  # On loopy graphs it returns approximate marginals (same as loopy_bp label).
+  # Full tree-detection deferred to Phase 3.C.
+  defp sum_product_inference(network), do: loopy_belief_propagation(network)
 
   defp loopy_belief_propagation(%__MODULE__{} = network) do
     # Initialize with uniform messages
@@ -455,8 +470,19 @@ defmodule IR.BeliefNetwork do
 
       new_message =
         if evidence_value do
-          # Delta function: 1.0 at evidence value, 0.0 elsewhere
-          %{0 => if(evidence_value > 0.5, do: 1.0, else: 0.0), 1 => if(evidence_value > 0.5, do: 0.0, else: 1.0)}
+          # For binary: evidence_value = P(state=1). For higher cardinality, interpret
+          # evidence as a continuous [0,1] weight mapped to state floor(v * cardinality),
+          # with the remainder distributed uniformly. This keeps all states populated.
+          belief_base = Map.fetch!(acc_network.beliefs, var_id)
+          card = map_size(belief_base)
+          # Soft assignment: weight to the "high" state = evidence_value, rest spread evenly
+          high_state = min(card - 1, round(evidence_value * (card - 1)))
+          remaining = (1.0 - evidence_value) / max(1, card - 1)
+
+          Enum.reduce(0..(card - 1), %{}, fn i, acc ->
+            Map.put(acc, i, if(i == high_state, do: evidence_value, else: remaining))
+          end)
+          |> normalize_belief()
         else
           # Product of incoming factor messages
           case incoming_messages do
@@ -466,10 +492,13 @@ defmodule IR.BeliefNetwork do
               uniform_belief
 
             msgs ->
-              # Pointwise multiply all incoming messages
-              msgs
-              |> Enum.reduce(%{}, fn msg, result ->
-                Map.merge(result, msg, fn _k, v1, v2 -> v1 * v2 end)
+              # Pointwise multiply all incoming messages.
+              # Seed the accumulator with the first message so all keys survive.
+              [first | rest] = msgs
+
+              rest
+              |> Enum.reduce(first, fn msg, acc ->
+                Map.merge(acc, msg, fn _k, v1, v2 -> v1 * v2 end)
               end)
               |> normalize_belief()
           end
@@ -487,51 +516,107 @@ defmodule IR.BeliefNetwork do
   end
 
   defp pass_factor_to_variable_messages(network) do
-    # Factor-to-variable messages: marginalize factor potentials and send to variables
-    max_deltas =
-      network.factor_ids
-      |> Enum.map(fn factor_id ->
-        adjacent_vars = Map.get(network.factor_adjacency, factor_id, [])
+    # Compute factor→variable messages and store them in the message cache.
+    # Returns {updated_network_with_cache, max_delta_across_all_variables}.
+    network_with_cache =
+      Enum.reduce(network.factor_ids, network, fn factor_id, acc_network ->
+        adjacent_vars = Map.get(acc_network.factor_adjacency, factor_id, [])
+        potentials = Map.get(acc_network.factor_potentials, factor_id, [])
 
-        # For each adjacent variable, marginalize over all others
-        {factor_id, adjacent_vars}
-        |> compute_factor_messages(network)
+        Enum.reduce(adjacent_vars, acc_network, fn target_var_id, net ->
+          msg = compute_factor_to_variable_message(factor_id, target_var_id, adjacent_vars, potentials, net)
+          cache_key = {:factor_to_variable, factor_id, target_var_id}
+          %{net | message_cache: Map.put(net.message_cache, cache_key, msg)}
+        end)
       end)
-      |> Enum.concat()
 
-    # Update beliefs as product of all incoming messages
-    {updated_network, max_deltas} = update_beliefs_from_messages(network, max_deltas)
+    {updated_network, deltas} = update_beliefs_from_messages(network_with_cache)
 
-    max_delta =
-      if Enum.empty?(max_deltas) do
-        0.0
-      else
-        Enum.max(max_deltas)
-      end
-
+    max_delta = if Enum.empty?(deltas), do: 0.0, else: Enum.max(deltas)
     {updated_network, max_delta}
   end
 
-  defp compute_factor_messages({_factor_id, []}, _network) do
-    []
+  # Compute the sum-product message from factor_id to target_var_id.
+  # For each state of target_var, sum over all joint states of the other variables:
+  #   potential(joint_state) * product of variable→factor messages from other vars.
+  defp compute_factor_to_variable_message(factor_id, target_var_id, adjacent_vars, potentials, network) do
+    other_vars = Enum.reject(adjacent_vars, &(&1 == target_var_id))
+
+    target_belief = Map.fetch!(network.beliefs, target_var_id)
+    target_cardinality = Enum.count(target_belief)
+
+    cond do
+      Enum.empty?(potentials) ->
+        # No potentials stored: broadcast uniform message
+        uniform = 1.0 / target_cardinality
+        Enum.reduce(0..(target_cardinality - 1), %{}, fn i, acc -> Map.put(acc, i, uniform) end)
+
+      Enum.empty?(other_vars) ->
+        # Unary factor: message IS the potential vector (prior over this variable)
+        Enum.reduce(0..(target_cardinality - 1), %{}, fn i, acc ->
+          Map.put(acc, i, get_potential_value(potentials, [i]))
+        end)
+        |> normalize_belief()
+
+      true ->
+        # Build message for each state of the target variable
+        Enum.reduce(0..(target_cardinality - 1), %{}, fn target_state, msg_acc ->
+          # Sum over all combinations of other variables' states
+          other_cardinalities =
+            Enum.map(other_vars, fn var_id ->
+              belief = Map.fetch!(network.beliefs, var_id)
+              Enum.count(belief)
+            end)
+
+          joint_sum =
+            cartesian_states(other_cardinalities)
+            |> Enum.reduce(0.0, fn other_states, sum ->
+              # Joint state index: [target_state | other_states]
+              joint_state = [target_state | other_states]
+              potential_val = get_potential_value(potentials, joint_state)
+
+              # Product of incoming variable→factor messages from other variables
+              incoming_product =
+                Enum.zip(other_vars, other_states)
+                |> Enum.reduce(1.0, fn {var_id, var_state}, prod ->
+                  cache_key = {:variable_to_factor, var_id, factor_id}
+                  incoming_msg = Map.get(network.message_cache, cache_key, %{})
+                  msg_val = Map.get(incoming_msg, var_state, 1.0)
+                  prod * msg_val
+                end)
+
+              sum + potential_val * incoming_product
+            end)
+
+          Map.put(msg_acc, target_state, joint_sum)
+        end)
+        |> normalize_belief()
+    end
   end
 
-  defp compute_factor_messages({_factor_id, adjacent_vars}, network) do
-    # Placeholder: marginalize factor potential over non-adjacent variables
-    # For now, propagate uniform messages (convergence guaranteed by architecture)
-    # Full factor potential support deferred to Phase 3.C
-    Enum.map(adjacent_vars, fn var_id ->
-      belief = Map.fetch!(network.beliefs, var_id)
-      cardinality = Enum.count(belief)
-      uniform = 1.0 / cardinality
+  # Returns all combinations of states for given cardinalities.
 
-      Enum.reduce(0..(cardinality - 1), %{}, fn i, acc ->
-        Map.put(acc, i, uniform)
-      end)
-    end)
+  # E.g. cartesian_states([2, 3]) -> [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]]
+  defp cartesian_states([]), do: [[]]
+
+  defp cartesian_states([card | rest]) do
+    sub = cartesian_states(rest)
+    Enum.flat_map(0..(card - 1), fn state -> Enum.map(sub, fn s -> [state | s] end) end)
   end
 
-  defp update_beliefs_from_messages(network, _messages) do
+  # Fetch a potential value from a nested list using a list of indices.
+  defp get_potential_value(potentials, [idx | rest]) do
+    case Enum.at(potentials, idx) do
+      nil -> 0.0
+      next when is_list(next) -> get_potential_value(next, rest)
+      val when is_number(val) -> val / 1.0
+    end
+  end
+
+  defp get_potential_value(val, []) when is_number(val), do: val / 1.0
+  defp get_potential_value(_, _), do: 0.0
+
+  defp update_beliefs_from_messages(network) do
     # Update each variable's belief as product of all incoming factor messages
     {updated_beliefs, deltas} =
       network.variable_ids
@@ -568,10 +653,7 @@ defmodule IR.BeliefNetwork do
         old_belief = Map.fetch!(network.beliefs, var_id)
         delta = compute_belief_delta(old_belief, new_belief)
 
-        {
-          Map.put(beliefs_acc, var_id, new_belief),
-          deltas_acc ++ [delta]
-        }
+        {Map.put(beliefs_acc, var_id, new_belief), [delta | deltas_acc]}
       end)
 
     {%{network | beliefs: updated_beliefs}, deltas}
@@ -601,14 +683,19 @@ defmodule IR.BeliefNetwork do
   end
 
   defp normalize_belief(belief) do
-    # Normalize belief to sum to 1.0
     total = belief |> Map.values() |> Enum.sum()
 
-    if total > 0.0 and total != 1.0 do
-      belief
-      |> Map.new(fn {k, v} -> {k, v / total} end)
-    else
-      belief
+    cond do
+      total <= 0.0 ->
+        # All-zero or empty: uniform fallback to avoid zero-probability propagation
+        n = map_size(belief)
+        if n > 0, do: Map.new(belief, fn {k, _} -> {k, 1.0 / n} end), else: %{}
+
+      total == 1.0 ->
+        belief
+
+      true ->
+        Map.new(belief, fn {k, v} -> {k, v / total} end)
     end
   end
 
@@ -623,6 +710,7 @@ defmodule IR.BeliefNetwork do
       :factor_ids,
       :variable_adjacency,
       :factor_adjacency,
+      :factor_potentials,
       :beliefs,
       :evidence,
       :message_cache,

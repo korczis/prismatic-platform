@@ -381,11 +381,11 @@ defmodule PVM.ProcessPool.Stats do
     # Overall pool performance metrics
     total_executions = state.execution_stats
     |> Map.values()
-    |> Enum.sum_by(& &1.total_count)
+    |> Enum.reduce(0, fn s, acc -> acc + s.total_count end)
 
     total_duration_us = state.execution_stats
     |> Map.values()
-    |> Enum.sum_by(& &1.total_duration_us)
+    |> Enum.reduce(0, fn s, acc -> acc + s.total_duration_us end)
 
     overall_avg_duration = if total_executions > 0 do
       total_duration_us / total_executions
@@ -458,11 +458,11 @@ defmodule PVM.ProcessPool.Stats do
   defp create_performance_snapshot(state) do
     total_executions = state.execution_stats
     |> Map.values()
-    |> Enum.sum_by(& &1.total_count)
+    |> Enum.reduce(0, fn s, acc -> acc + s.total_count end)
 
     total_duration_us = state.execution_stats
     |> Map.values()
-    |> Enum.sum_by(& &1.total_duration_us)
+    |> Enum.reduce(0, fn s, acc -> acc + s.total_duration_us end)
 
     overall_avg_duration = if total_executions > 0 do
       total_duration_us / total_executions

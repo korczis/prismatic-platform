@@ -56,6 +56,8 @@ defmodule PrismaticWeb.Routes.FullRoutePropertyTest do
   alias Phoenix.Router.NoRouteError
   alias PrismaticWeb.Test.RouteRegistry
 
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
   # ============================================================================
   # Type Definitions
   # ============================================================================

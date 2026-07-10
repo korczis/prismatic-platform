@@ -30,7 +30,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     test "returns a non-empty description string" do
       description = RecursiveConvergence.description()
       assert is_binary(description)
-      assert String.description() != []
+      assert String.length(description) > 0
 
       assert String.contains?(description, "attractor") or
                String.contains?(description, "integration")
