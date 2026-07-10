@@ -829,3 +829,6 @@ apps/*/coverage/
 # Build reports with non-canonical naming
 /[0-9][0-9] Build Reports/
 /[0-9]* */
+
+# Dev-observer runtime artifacts (logs, pids, reports) — transient
+.claude/runtime/
