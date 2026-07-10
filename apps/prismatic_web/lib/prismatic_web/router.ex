@@ -647,7 +647,7 @@ defmodule PrismaticWeb.Router do
       # New canonical orchestration dashboard built on Phase 1 foundation
       # (DashboardTheme + DashboardComponents.{Sparkline,Pipeline}).
       # Will eventually replace /orchestrator/dashboard per D1 (NWB).
-      live "/dashboards/orchestrate", Dashboards.OrchestrateLive, :index
+      live("/dashboards/orchestrate", Dashboards.OrchestrateLive, :index)
 
       # Prompt Queue Dashboard
       live("/queue/dashboard", PromptQueueDashboardLive, :index)
