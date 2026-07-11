@@ -5,6 +5,10 @@ defmodule Prismatic.PromptLibrary.ErrorTest do
 
   doctest Error
 
+  # Phase 1 domain codes plus the Phase 3 (provider), Phase 4 (execution),
+  # Phase 5 (cache), and Phase 8 (evaluation) codes added once those
+  # subsystems landed real callers. See error.ex's @error_codes for the
+  # single source of truth this list must track.
   @closed_set [
     :not_found,
     :version_not_found,
@@ -17,7 +21,18 @@ defmodule Prismatic.PromptLibrary.ErrorTest do
     :template_render_error,
     :output_contract_error,
     :conflict,
-    :import_invalid
+    :import_invalid,
+    :provider_not_configured,
+    :provider_unavailable,
+    :model_not_available,
+    :rate_limited,
+    :request_timeout,
+    :provider_error,
+    :response_parse_error,
+    :evaluation_error,
+    :invalid_request,
+    :response_validation_error,
+    :cache_error
   ]
 
   describe "codes/0" do
@@ -25,8 +40,8 @@ defmodule Prismatic.PromptLibrary.ErrorTest do
       assert Enum.sort(Error.codes()) == Enum.sort(@closed_set)
     end
 
-    test "does not leak provider/cache/execution codes" do
-      forbidden = [:provider_error, :cache_miss, :execution_timeout, :rate_limited]
+    test "does not leak still-unmodelled codes" do
+      forbidden = [:cache_miss, :execution_timeout, :not_a_real_code]
 
       for code <- forbidden do
         refute code in Error.codes()

@@ -8,9 +8,9 @@ defmodule Prismatic.PromptLibrary.Error do
   pattern-match exhaustively and lets tests assert that no stray/typo'd codes
   leak out of the domain.
 
-  This module is intentionally free of any provider/cache/execution concerns —
-  those belong to later phases and their codes are deliberately NOT modelled
-  here (no unused codes are invented).
+  Provider-execution codes (Phase 3) are included now that real provider
+  adapters (`Prismatic.PromptLibrary.Providers.*`) emit them; cache-layer codes
+  remain deliberately unmodelled until there is a real caller.
 
   ## Fields
 
@@ -23,10 +23,10 @@ defmodule Prismatic.PromptLibrary.Error do
   """
 
   @typedoc """
-  Closed set of Prompt Library domain error codes for Phase 1.
+  Closed set of Prompt Library domain error codes.
 
-  Provider/cache/execution codes are intentionally excluded — they belong to
-  later phases and are not modelled until there is a real caller.
+  Phase 1 domain codes plus Phase 3 provider-execution codes. Cache-layer codes
+  remain excluded until there is a real caller.
   """
   @type error_code ::
           :not_found
@@ -41,6 +41,20 @@ defmodule Prismatic.PromptLibrary.Error do
           | :output_contract_error
           | :conflict
           | :import_invalid
+          | :provider_not_configured
+          | :provider_unavailable
+          | :model_not_available
+          | :rate_limited
+          | :request_timeout
+          | :provider_error
+          | :response_parse_error
+          | :evaluation_error
+          # Phase 4 execution-engine codes (surgical additions; a later
+          # reconciliation phase merges these with the provider track's codes).
+          | :invalid_request
+          | :response_validation_error
+          # Phase 5 cache-layer code (surgical addition; reconciled later).
+          | :cache_error
 
   @type t :: %__MODULE__{
           code: error_code(),
@@ -66,7 +80,20 @@ defmodule Prismatic.PromptLibrary.Error do
     :template_render_error,
     :output_contract_error,
     :conflict,
-    :import_invalid
+    :import_invalid,
+    :provider_not_configured,
+    :provider_unavailable,
+    :model_not_available,
+    :rate_limited,
+    :request_timeout,
+    :provider_error,
+    :response_parse_error,
+    :evaluation_error,
+    # Phase 4 execution-engine codes (surgical additions).
+    :invalid_request,
+    :response_validation_error,
+    # Phase 5 cache-layer code (surgical addition).
+    :cache_error
   ]
 
   @doc """
