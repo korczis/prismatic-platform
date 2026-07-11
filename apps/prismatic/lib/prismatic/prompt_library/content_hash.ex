@@ -30,9 +30,13 @@ defmodule Prismatic.PromptLibrary.ContentHash do
   different insertion order therefore produce byte-identical JSON and an
   identical SHA-256 digest.
 
-  The public surface is a single pure function, `compute/1`, so the module is
-  independently testable and reusable (e.g. for cache-key generation in a later
-  phase).
+  The public surface is `compute/1` (the content hash) plus `canonicalize/1`
+  (the order-independent canonicalisation primitive), both pure functions, so
+  the module is independently testable and reusable. `canonicalize/1` is
+  deliberately public so that sibling modules
+  (e.g. `Prismatic.PromptLibrary.RenderCacheKey`) can reuse the exact same
+  recursive key-sorting canonicalisation for cache-key material instead of
+  copy-pasting the logic.
   """
 
   @executable_fields [
@@ -90,30 +94,39 @@ defmodule Prismatic.PromptLibrary.ContentHash do
     end
   end
 
-  # Recursively convert any nested map into a sorted list of [key, value] pairs
-  # so that JSON encoding is independent of map insertion order. Lists preserve
-  # their order (order IS semantically meaningful for lists), but their elements
-  # are canonicalised recursively.
+  @doc """
+  Recursively convert any nested map into a sorted list of `[key, value]` pairs
+  so that JSON encoding is independent of map insertion order.
+
+  Lists preserve their order (order IS semantically meaningful for lists), but
+  their elements are canonicalised recursively. Structs are converted to plain
+  maps (dropping `:__meta__`) before canonicalisation. Scalars pass through
+  unchanged.
+
+  This is a pure function reused by both `compute/1` and
+  `Prismatic.PromptLibrary.RenderCacheKey` so the sort-keys-recursively logic
+  lives in exactly one place.
+  """
   @spec canonicalize(term()) :: term()
-  defp canonicalize(%_{} = struct) do
+  def canonicalize(%_{} = struct) do
     struct
     |> Map.from_struct()
     |> Map.delete(:__meta__)
     |> canonicalize()
   end
 
-  defp canonicalize(map) when is_map(map) do
+  def canonicalize(map) when is_map(map) do
     map
     |> Enum.map(fn {k, v} -> {canonical_key(k), canonicalize(v)} end)
     |> Enum.sort_by(fn {k, _v} -> k end)
     |> Enum.map(fn {k, v} -> [k, v] end)
   end
 
-  defp canonicalize(list) when is_list(list) do
+  def canonicalize(list) when is_list(list) do
     Enum.map(list, &canonicalize/1)
   end
 
-  defp canonicalize(other), do: other
+  def canonicalize(other), do: other
 
   # Normalise a key to a stable string form for deterministic sorting.
   @spec canonical_key(term()) :: String.t()
