@@ -82,7 +82,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         error
     end
   rescue
-    error ->
+    error in [FunctionClauseError, Ecto.ConstraintError, DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -218,6 +218,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - orchestrates Repo + TemplateManager + EmailService/LinkedInService, whose
+    # heterogeneous failure modes (rendering, delivery, rate limiting) are not safely enumerable here
     error ->
       Logger.error("Exception during outreach send",
         prospect_id: prospect_id,
@@ -336,6 +338,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - orchestrates Repo + CalendarService (timezone shifting, provider API
+    # scaffolding); heterogeneous failure modes are not safely enumerable here
     error ->
       Logger.error("Exception during interview scheduling",
         prospect_id: prospect_id,
@@ -448,7 +452,13 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
-    error ->
+    error in [
+      Ecto.Query.CastError,
+      Ecto.ChangeError,
+      Ecto.ConstraintError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -523,7 +533,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
 
     Repo.all(query)
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -545,7 +555,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       prospect -> {:ok, prospect}
     end
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -588,7 +598,13 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
-    error ->
+    error in [
+      Ecto.Query.CastError,
+      FunctionClauseError,
+      Ecto.ConstraintError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -637,7 +653,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
-    error ->
+    error in [Ecto.Query.CastError, Ecto.ConstraintError, DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -691,7 +707,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       by_response_type: Map.new(Repo.all(by_response_type_query))
     }
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -793,7 +809,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       linkedin_rate_limit: LinkedInService.rate_limit_status()
     }
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Database error: #{inspect(error)}"}
   end
 
@@ -838,6 +854,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a FollowUpScheduler GenServer.call boundary; realistic failures there
+    # surface as process exits/timeouts (not rescuable raises), so no specific type is enumerable
     error ->
       Logger.error("Exception while scheduling initial follow-ups",
         prospect_id: prospect.id,
@@ -884,6 +902,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a FollowUpScheduler GenServer.call boundary; realistic failures there
+    # surface as process exits/timeouts (not rescuable raises), so no specific type is enumerable
     error ->
       Logger.error("Exception while scheduling interview follow-ups",
         prospect_id: prospect.id,
@@ -912,6 +932,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a FollowUpScheduler GenServer.call boundary; realistic failures there
+    # surface as process exits/timeouts (not rescuable raises), so no specific type is enumerable
     error ->
       Logger.error("Exception while cancelling initial outreach follow-ups",
         prospect_id: prospect.id,
@@ -964,6 +986,8 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a FollowUpScheduler GenServer.call boundary; realistic failures there
+    # surface as process exits/timeouts (not rescuable raises), so no specific type is enumerable
     error ->
       Logger.error("Exception while scheduling response follow-ups",
         prospect_id: prospect.id,

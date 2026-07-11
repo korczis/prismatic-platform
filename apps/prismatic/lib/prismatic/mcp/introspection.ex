@@ -379,8 +379,12 @@ defmodule Prismatic.MCP.Introspection do
       |> apply_module_filters(opts)
 
     {:ok, modules}
+    # Caller-supplied opts[:pattern]/opts[:application]/opts[:behaviours] have
+    # unconstrained types; a value that matches none of the filter_by_*
+    # clause guards (e.g. pattern that's neither binary nor %Regex{}) raises
+    # FunctionClauseError.
   rescue
-    error -> {:error, error}
+    error in [FunctionClauseError] -> {:error, error}
   end
 
   defp apply_module_filters(modules, opts) do
@@ -454,6 +458,10 @@ defmodule Prismatic.MCP.Introspection do
       {:error, reason} ->
         {:error, {:module_load_failed, reason}}
     end
+
+    # ZERO:RESCUE_OK - aggregates helpers that already guard their own BEAM
+    # introspection calls internally; no further failure source identified
+    # for this reflection API over an arbitrary caller-supplied module atom.
   rescue
     error -> {:error, error}
   end
@@ -471,8 +479,11 @@ defmodule Prismatic.MCP.Introspection do
     else
       {:error, :supervisor_not_found}
     end
+
+    # supervisor param is caller-supplied; if it's neither a pid nor an atom,
+    # the case above matches no clause and raises CaseClauseError.
   rescue
-    error -> {:error, error}
+    error in [CaseClauseError] -> {:error, error}
   end
 
   defp build_supervision_tree(pid) do
@@ -541,8 +552,12 @@ defmodule Prismatic.MCP.Introspection do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # Module was confirmed loaded above, but this module documents hot-reload
+    # support: a purge/reload race between ensure_loaded and module_info can
+    # raise UndefinedFunctionError.
   rescue
-    error -> {:error, error}
+    error in [UndefinedFunctionError] -> {:error, error}
   end
 
   defp do_reverse_dependencies(target_module) do
@@ -560,6 +575,9 @@ defmodule Prismatic.MCP.Introspection do
       end)
 
     {:ok, callers}
+    # ZERO:RESCUE_OK - iterates the full loaded-module set during a
+    # hot-reload-capable runtime; do_module_dependencies/1 already guards its
+    # own failures, no further failure source identified here.
   rescue
     error -> {:error, error}
   end
@@ -575,8 +593,10 @@ defmodule Prismatic.MCP.Introspection do
       |> apply_genserver_filter(filter)
 
     {:ok, processes}
+    # opts[:filter] is caller-supplied; a non-nil, non-binary value matches
+    # no apply_genserver_filter/2 clause and raises FunctionClauseError.
   rescue
-    error -> {:error, error}
+    error in [FunctionClauseError] -> {:error, error}
   end
 
   defp apply_genserver_filter(processes, nil), do: processes
@@ -612,8 +632,12 @@ defmodule Prismatic.MCP.Introspection do
     else
       {:error, :process_not_found}
     end
+
+    # pid_or_name is caller-supplied (CaseClauseError if neither pid nor atom);
+    # a process may also die between the alive? check and each Process.info
+    # call below, returning nil, and elem(nil, 1) raises ArgumentError.
   rescue
-    error -> {:error, error}
+    error in [CaseClauseError, ArgumentError] -> {:error, error}
   end
 
   defp do_code_path_info do
@@ -626,6 +650,8 @@ defmodule Prismatic.MCP.Introspection do
     }
 
     {:ok, info}
+    # ZERO:RESCUE_OK - queries global, argument-free BEAM runtime state; no
+    # realistic exception source identified, kept as defense-in-depth.
   rescue
     error -> {:error, error}
   end
@@ -643,8 +669,10 @@ defmodule Prismatic.MCP.Introspection do
 
   defp get_module_functions(module) do
     module.module_info(:exports)
+    # module is an arbitrary caller-supplied atom; module_info/1 raises
+    # UndefinedFunctionError if the module isn't loaded/doesn't exist.
   rescue
-    _ -> []
+    _ in [UndefinedFunctionError] -> []
   end
 
   defp get_module_types(module) do
@@ -652,6 +680,10 @@ defmodule Prismatic.MCP.Introspection do
       {:ok, types} -> types
       :error -> []
     end
+
+    # ZERO:RESCUE_OK - Code.Typespec.fetch_types/1 documents returning :error
+    # for a missing module rather than raising; no realistic exception source
+    # identified, kept as defense-in-depth for this reflection API.
   rescue
     _ -> []
   end
@@ -659,15 +691,21 @@ defmodule Prismatic.MCP.Introspection do
   defp get_module_behaviours(module) do
     module.module_info(:attributes)
     |> Keyword.get(:behaviour, [])
+
+    # module is an arbitrary caller-supplied atom; module_info/1 raises
+    # UndefinedFunctionError if the module isn't loaded/doesn't exist.
   rescue
-    _ -> []
+    _ in [UndefinedFunctionError] -> []
   end
 
   defp get_module_attributes(module) do
     module.module_info(:attributes)
     |> Enum.into(%{})
+
+    # module is an arbitrary caller-supplied atom; module_info/1 raises
+    # UndefinedFunctionError if the module isn't loaded/doesn't exist.
   rescue
-    _ -> %{}
+    _ in [UndefinedFunctionError] -> %{}
   end
 
   defp get_module_docs(module) do
@@ -675,6 +713,10 @@ defmodule Prismatic.MCP.Introspection do
       {:docs_v1, _, _, _, %{"en" => moduledoc}, _, _} -> moduledoc
       _ -> nil
     end
+
+    # ZERO:RESCUE_OK - Code.fetch_docs/1 documents returning an {:error, _}
+    # tuple for a missing module/chunk rather than raising; no realistic
+    # exception source identified, kept as defense-in-depth.
   rescue
     _ -> nil
   end
@@ -682,16 +724,22 @@ defmodule Prismatic.MCP.Introspection do
   defp get_compilation_info(module) do
     module.module_info(:compile)
     |> Enum.into(%{})
+
+    # module is an arbitrary caller-supplied atom; module_info/1 raises
+    # UndefinedFunctionError if the module isn't loaded/doesn't exist.
   rescue
-    _ -> %{}
+    _ in [UndefinedFunctionError] -> %{}
   end
 
   defp get_module_version(module) do
     module.module_info(:attributes)
     |> Keyword.get(:vsn, [])
     |> List.first()
+
+    # module is an arbitrary caller-supplied atom; module_info/1 raises
+    # UndefinedFunctionError if the module isn't loaded/doesn't exist.
   rescue
-    _ -> nil
+    _ in [UndefinedFunctionError] -> nil
   end
 
   defp get_module_size(module) do
@@ -723,8 +771,12 @@ defmodule Prismatic.MCP.Introspection do
       _ ->
         []
     end
+
+    # Release builds commonly strip debug_info/abstract_code from BEAM
+    # files; :beam_lib.chunks/2 then returns an {:error, ...} tuple instead
+    # of {:ok, {module, chunks}}, so the match above raises MatchError.
   rescue
-    _ -> []
+    _ in [MatchError] -> []
   end
 
   defp extract_calls_from_abstract(abstract_code) do
@@ -772,8 +824,12 @@ defmodule Prismatic.MCP.Introspection do
       memory: memory,
       message_queue_len: message_queue
     }
+
+    # pid comes from an earlier Process.list() snapshot and may have died by
+    # the time Process.info/2 is called; Process.info then returns nil, and
+    # elem(nil, 1) raises ArgumentError.
   rescue
-    _ -> nil
+    _ in [ArgumentError] -> nil
   end
 
   defp get_process_name(pid) do

@@ -83,6 +83,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
        last_updated: DateTime.utc_now()
      }}
   rescue
+    # ZERO:RESCUE_OK - dev-tools summary widget must survive TestRunner GenServer/ETS shape
+    # drift (arbitrary failure in whatever test data is currently stored) without crashing dashboard
     error ->
       {:error, {:test_runner_error, inspect(error)}}
   end
@@ -92,6 +94,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     TestRunner.run_tests()
     :ok
   rescue
+    # ZERO:RESCUE_OK - dev-tools refresh trigger must survive arbitrary TestRunner failures
+    # without crashing the devtool session
     error ->
       {:error, {:refresh_failed, inspect(error)}}
   end
@@ -108,6 +112,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
        timestamp: DateTime.utc_now()
      }}
   rescue
+    # ZERO:RESCUE_OK - realtime status widget must survive TestRunner GenServer/ETS failures
+    # without crashing the LiveView socket
     error ->
       {:error, {:realtime_data_error, inspect(error)}}
   end
@@ -122,6 +128,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
        timestamp: DateTime.utc_now()
      }}
   rescue
+    # ZERO:RESCUE_OK - realtime results widget must survive malformed/legacy ETS test-result
+    # shapes without crashing the LiveView socket
     error ->
       {:error, {:results_data_error, inspect(error)}}
   end
@@ -134,6 +142,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     TestRunner.run_tests(%{coverage: false, parallel: true})
     :ok
   rescue
+    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary TestRunner (mix test / Port
+    # execution) failures without crashing the devtool session
     error ->
       {:error, {:run_all_failed, inspect(error)}}
   end
@@ -151,6 +161,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
       :ok
     end
   rescue
+    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary TestRunner (mix test / Port
+    # execution) failures without crashing the devtool session
     error ->
       {:error, {:run_failed_failed, inspect(error)}}
   end
@@ -160,6 +172,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     TestRunner.run_tests(%{coverage: true, parallel: true})
     :ok
   rescue
+    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary TestRunner (mix test / Port
+    # execution) failures without crashing the devtool session
     error ->
       {:error, {:coverage_run_failed, inspect(error)}}
   end
@@ -170,6 +184,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     TestRunner.start_watcher()
     {:ok, %{action: :watcher_started}}
   rescue
+    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary file-watcher process failures
+    # without crashing the devtool session
     error ->
       {:error, {:watcher_toggle_failed, inspect(error)}}
   end
@@ -179,6 +195,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
     TestRunner.stop_tests()
     :ok
   rescue
+    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary TestRunner process-termination
+    # failures without crashing the devtool session
     error ->
       {:error, {:stop_failed, inspect(error)}}
   end
@@ -204,6 +222,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
     {:ok, widget_data}
   rescue
+    # ZERO:RESCUE_OK - stats widget must survive TestRunner GenServer/ETS shape drift without
+    # crashing the dashboard render
     error ->
       {:error, {:stats_widget_error, inspect(error)}}
   end
@@ -232,6 +252,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
     {:ok, timeline_data}
   rescue
+    # ZERO:RESCUE_OK - timeline widget formats historical ETS entries (DateTime/Float ops) whose
+    # shape isn't statically guaranteed here; must survive drift without crashing the dashboard
     error ->
       {:error, {:timeline_widget_error, inspect(error)}}
   end
@@ -256,6 +278,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
     {:ok, widget_data}
   rescue
+    # ZERO:RESCUE_OK - results widget formats ETS test-result records (Atom.to_string on stored
+    # status) whose shape isn't statically guaranteed here; must survive drift without crashing
     error ->
       {:error, {:results_widget_error, inspect(error)}}
   end
@@ -273,6 +297,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
     {:ok, status_data}
   rescue
+    # ZERO:RESCUE_OK - execution-status widget must survive TestRunner GenServer/ETS shape drift
+    # without crashing the dashboard render
     error ->
       {:error, {:execution_status_error, inspect(error)}}
   end
@@ -305,6 +331,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
     {:ok, formatted_results}
   rescue
+    # ZERO:RESCUE_OK - search filters ETS test-result records (String.contains?/downcase on
+    # potentially non-binary stored fields); must survive drift without crashing the dashboard
     error ->
       {:error, {:search_error, inspect(error)}}
   end
@@ -327,6 +355,8 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
       success_rate: if(stats.total > 0, do: stats.passed / stats.total * 100, else: 100)
     }
   rescue
+    # ZERO:RESCUE_OK - performance-metrics tile must never crash the dashboard; falls back to
+    # zeroed metrics on any TestRunner/ETS failure
     _error ->
       %{last_response_time: 0, memory_usage: 0, error: true}
   end

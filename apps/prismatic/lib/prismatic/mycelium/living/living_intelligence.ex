@@ -648,6 +648,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
           %{status: :monitoring_started, depth: :continuous}
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem Introspection; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -670,6 +671,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
           Map.put(stats, :patterns, patterns)
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem LiveAST; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -685,6 +687,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
         %{status: :disabled}
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem SelfEvolution; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -693,6 +696,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   defp get_swarm_status(_opts) do
     AgentSwarm.get_stats()
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem AgentSwarm; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -700,6 +704,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   defp get_formal_status(_opts) do
     FormalLayer.get_stats()
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -714,6 +719,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
           {:error, reason} -> %{status: :error, reason: reason}
         end
       rescue
+        # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem SelfEvolution; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
         e ->
           %{status: :error, reason: Exception.message(e)}
       end
@@ -739,6 +745,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
           %{status: :disabled}
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem MendelIREvolution; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -768,6 +775,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
           end
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem AgentSwarm; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -777,6 +785,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
     task = %{type: :analysis, target: :consciousness_assessment}
     coordinate_agent_swarm(task, opts, state)
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem AgentSwarm (via coordinate_agent_swarm); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -798,6 +807,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
         %{status: :static_mode, transformation: :none}
       end
     rescue
+      # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem LiveAST; must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
       e ->
         %{status: :error, reason: Exception.message(e)}
     end
@@ -822,6 +832,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       %{status: :skipped}
     end
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer (lean4_verify); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -840,6 +851,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       %{status: :skipped}
     end
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer (lean4_verify); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -862,6 +874,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       %{status: :disabled}
     end
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer (prolog_reason); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -882,6 +895,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       %{status: :disabled}
     end
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer (formal_analysis); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end
@@ -909,6 +923,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       %{status: :disabled}
     end
   rescue
+    # ZERO:RESCUE_OK - orchestration boundary over loosely-coupled experimental subsystem FormalLayer (prolog_reason); must return an error status map rather than crash the living-intelligence coordinator on unknown subsystem failures
     e ->
       %{status: :error, reason: Exception.message(e)}
   end

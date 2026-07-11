@@ -971,6 +971,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
     Blackboard.post_frame(frame)
   rescue
+    # ZERO:RESCUE_OK - frame built from literals/params only (no dot-access into externally-shaped data); Blackboard.post_frame/1 is internally exception-safe (delegate_call/2 already rescues apply/3), so this is a defensive net against future field-access changes
     error ->
       Logger.warning("Failed to register with blackboard: #{inspect(error)}")
       :ok
@@ -989,7 +990,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla confidence scoring result")
     {:ok, validation_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store confidence result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1006,7 +1007,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla uncertainty quantification result")
     {:ok, uncertainty_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store uncertainty result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1023,7 +1024,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla Bayesian update result")
     {:ok, update_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store Bayesian update result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1040,7 +1041,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla meta-epistemic analysis result")
     {:ok, meta_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store meta-analysis result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1057,7 +1058,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla confidence aggregation result")
     {:ok, aggregation_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store aggregation result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1084,7 +1085,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
       Logger.info("Stored investigation confidence validation for #{investigation_id}")
       {:ok, investigation_data}
     rescue
-      error ->
+      error in [KeyError, BadMapError] ->
         Logger.error("Failed to store investigation confidence validation: #{inspect(error)}")
         {:error, {:storage_failed, error}}
     end
@@ -1102,7 +1103,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Logger.info("Stored Nabla confidence calibration result")
     {:ok, calibration_data}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Failed to store calibration result: #{inspect(error)}")
       {:error, {:storage_failed, error}}
   end
@@ -1129,7 +1130,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish confidence to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end
@@ -1160,7 +1161,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish uncertainty to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end
@@ -1187,7 +1188,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish Bayesian update to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end
@@ -1215,7 +1216,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish meta-analysis to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end
@@ -1242,7 +1243,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish aggregation to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end
@@ -1281,7 +1282,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
       Blackboard.post_frame(frame)
       {:ok, frame}
     rescue
-      error ->
+      error in [KeyError, BadMapError] ->
         Logger.warning(
           "Failed to publish investigation confidence to blackboard: #{inspect(error)}"
         )
@@ -1311,7 +1312,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Blackboard.post_frame(frame)
     {:ok, frame}
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to publish calibration to blackboard: #{inspect(error)}")
       {:ok, :blackboard_unavailable}
   end

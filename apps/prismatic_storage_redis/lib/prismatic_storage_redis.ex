@@ -173,7 +173,7 @@ defmodule PrismaticStorageRedis do
           {:ok, deserialize_value(serialized_value, config.serializer)}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -185,7 +185,7 @@ defmodule PrismaticStorageRedis do
   @spec put(t(), key(), value(), opts()) :: :ok | {:error, term()}
   def put(%__MODULE__{config: config} = adapter, key, value, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, config.timeout)
-    ttl = Keyword.get(opts, :ttl, nil)
+    ttl = Keyword.get(opts, :ttl)
     serialized_value = serialize_value(value, config.serializer)
 
     try do
@@ -202,7 +202,7 @@ defmodule PrismaticStorageRedis do
           :ok
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -222,7 +222,7 @@ defmodule PrismaticStorageRedis do
           :ok
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -232,8 +232,7 @@ defmodule PrismaticStorageRedis do
   Validates a Redis key.
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512,
-    do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512, do: :ok
 
   def validate_key(_), do: {:error, :invalid_key}
 
@@ -278,7 +277,7 @@ defmodule PrismaticStorageRedis do
           {:ok, keys}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -294,7 +293,7 @@ defmodule PrismaticStorageRedis do
           {:ok, result}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -317,7 +316,7 @@ defmodule PrismaticStorageRedis do
           {:ok, num_subscribers}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -340,7 +339,7 @@ defmodule PrismaticStorageRedis do
           {:ok, subscription_id}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -362,6 +361,7 @@ defmodule PrismaticStorageRedis do
         {:error, reason} -> {:error, reason}
       end
     rescue
+      # ZERO:RESCUE_OK - case above already exhausts {:ok,_}/{:error,_} from execute_redis; no known raise source remains here, kept as defensive boundary
       error -> {:error, error}
     end
   end
@@ -381,7 +381,7 @@ defmodule PrismaticStorageRedis do
           {:ok, length}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -404,7 +404,7 @@ defmodule PrismaticStorageRedis do
           {:ok, deserialize_value(serialized_value, config.serializer)}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -424,7 +424,7 @@ defmodule PrismaticStorageRedis do
           {:ok, length}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -445,7 +445,7 @@ defmodule PrismaticStorageRedis do
           {:ok, count}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -466,7 +466,7 @@ defmodule PrismaticStorageRedis do
           {:ok, deserialized}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -486,7 +486,7 @@ defmodule PrismaticStorageRedis do
           {:ok, count}
       end
     rescue
-      error ->
+      error in [CaseClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -547,7 +547,7 @@ defmodule PrismaticStorageRedis do
 
       :ok
     rescue
-      error ->
+      error in [FunctionClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -571,6 +571,7 @@ defmodule PrismaticStorageRedis do
           end
       end
     rescue
+      # ZERO:RESCUE_OK - fun/1 is caller-supplied and may raise arbitrary exceptions mid-transaction; must always issue DISCARD and surface the error, narrowing would risk skipping rollback
       error ->
         execute_redis(adapter, ["DISCARD"], adapter.config.timeout)
         update_metrics(adapter, :error)
@@ -623,9 +624,11 @@ defmodule PrismaticStorageRedis do
 
       :ok
     rescue
+      # ZERO:RESCUE_OK - guards Jason.encode!/1 and :telemetry.execute/3 (arbitrary attached handlers); event emission must never break the calling storage operation
       error ->
         # Log but don't fail - event emission should not break operations
         require Logger
+
         Logger.debug("Failed to emit event #{event_type}: #{inspect(error)}")
         :ok
     end
@@ -643,11 +646,8 @@ defmodule PrismaticStorageRedis do
   @spec health_check(t()) :: :ok | {:error, term()}
   def health_check(%__MODULE__{} = adapter) do
     with :ok <- check_connection(adapter),
-         :ok <- check_command_execution(adapter),
-         :ok <- check_write_read_operations(adapter) do
-      :ok
-    else
-      {:error, reason} -> {:error, reason}
+         :ok <- check_command_execution(adapter) do
+      check_write_read_operations(adapter)
     end
   end
 
@@ -660,6 +660,7 @@ defmodule PrismaticStorageRedis do
       {:error, reason} -> {:error, {:connection_failed, reason}}
     end
   rescue
+    # ZERO:RESCUE_OK - health-check boundary; case above already exhausts execute_redis's {:ok,_}/{:error,_} contract, kept defensive so health checks never crash
     exception -> {:error, {:connection_exception, Exception.message(exception)}}
   end
 
@@ -669,6 +670,7 @@ defmodule PrismaticStorageRedis do
       {:error, reason} -> {:error, {:query_failed, reason}}
     end
   rescue
+    # ZERO:RESCUE_OK - health-check boundary; case above already exhausts execute_redis's {:ok,_}/{:error,_} contract, kept defensive so health checks never crash
     exception -> {:error, {:query_exception, Exception.message(exception)}}
   end
 
@@ -692,6 +694,7 @@ defmodule PrismaticStorageRedis do
           {:error, {:write_failed, reason}}
       end
     rescue
+      # ZERO:RESCUE_OK - health-check boundary; put/get/delete already return typed {:ok,_}/{:error,_} tuples exhaustively handled above, kept defensive so health checks never crash
       exception -> {:error, {:operation_exception, Exception.message(exception)}}
     end
   end
@@ -703,7 +706,7 @@ defmodule PrismaticStorageRedis do
       {:error, reason} -> {:error, reason}
     end
   rescue
-    error -> {:error, error}
+    error in [ArgumentError, NimbleOptions.ValidationError] -> {:error, error}
   end
 
   defp execute_redis(%__MODULE__{config: config}, command, timeout) do
@@ -723,7 +726,7 @@ defmodule PrismaticStorageRedis do
           {:error, {:redis_unavailable, reason}}
       end
     rescue
-      error ->
+      error in [ArgumentError, NimbleOptions.ValidationError] ->
         # ZERO TOLERANCE: Return proper error instead of simulation
         Logger.warning("[PrismaticStorageRedis] Redis error: #{inspect(error)}")
         {:error, {:redis_error, error}}
