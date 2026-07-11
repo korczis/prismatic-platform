@@ -89,14 +89,32 @@ The broader mission's security section (§16) covers more than Phase 1/2 has bui
 The following are **not** implemented in the landed modules and must not be
 assumed present:
 
-- **Resource limits beyond the single 100_000-byte template guard** — e.g. total
-  rendered-message size caps, per-request time/token budgets, and recursion/fan-out
-  limits are not implemented here.
+- **Recursion/fan-out limits, per-request time/token budgets** beyond
+  `ExecutionRequest.timeout_ms` and `RetryPolicy.max_attempts` are not implemented.
 - **Import security** — validation/sanitization of imported prompt bundles is not
   built (the `:import_invalid` error code exists in `Error`, but no importer does).
 - **Provider-call security** (auth handling, egress controls, prompt-injection
-  defenses at execution time) — the execution engine and provider adapters are a
-  separate in-progress track and are not in this window.
+  defenses at execution time) beyond the typed error model and the fact that
+  execution never falls back to a different/mock provider silently.
+
+## Resource limits (updated)
+
+In addition to the per-template 100_000-byte guard above, `VariableValidator` and
+`Renderer` enforce:
+
+- **Max variable count**: a `variable_schema` declaring more than 200 variables is
+  rejected as `:invalid_variable_schema` before any per-variable work happens.
+- **Max variable value size**: any `string`/`text` value exceeding 1,000,000 bytes
+  is rejected as `:invalid_variable`, independent of whatever `max_length`
+  constraint (if any) the schema itself declares.
+- **Max total rendered size**: after all four roles are rendered, their combined
+  byte size is capped at 500,000 bytes (`:template_parse_error` if exceeded) —
+  this catches the case where every individual template stays under the
+  per-template cap but their sum does not.
+- **Max message count**: not a separately-enforced limit — it is structurally
+  bounded to at most 4 messages by the Renderer's fixed
+  system/developer/user/assistant role set, so no unbounded message list can
+  ever be produced by this renderer.
 - **Cache-store access controls** — `RenderCacheKey` computes key material only; the
   cache store itself (and any tenancy/isolation on it) is a separate in-progress
   track.

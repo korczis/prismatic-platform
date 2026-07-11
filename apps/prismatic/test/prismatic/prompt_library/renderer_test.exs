@@ -12,6 +12,25 @@ defmodule Prismatic.PromptLibrary.RendererTest do
     )
   end
 
+  describe "resource limits" do
+    test "rejects a rendered prompt whose total size exceeds the max rendered bytes" do
+      v =
+        version(%{
+          variable_schema: %{"big" => %{"type" => "text"}},
+          system_template: "{{big}}",
+          developer_template: "{{big}}",
+          user_template: "{{big}}",
+          assistant_prefill_template: "{{big}}"
+        })
+
+      # Each role renders ~150_000 bytes; four roles sum past the 500_000 cap,
+      # while each individual template stays under the per-template cap.
+      big = String.duplicate("a", 150_000)
+
+      assert {:error, %Error{code: :template_parse_error}} = Renderer.render(v, %{"big" => big})
+    end
+  end
+
   describe "role ordering and presence" do
     test "renders all four roles in fixed order when all templates are present" do
       v =

@@ -7,6 +7,37 @@ defmodule Prismatic.PromptLibrary.VariableValidatorTest do
 
   defp schema(spec), do: %{"x" => spec}
 
+  describe "resource limits" do
+    test "rejects a variable_schema declaring more than the max variable count" do
+      huge_schema =
+        Map.new(1..201, fn i -> {"v#{i}", %{"type" => "string", "required" => false}} end)
+
+      assert {:error, %Error{code: :invalid_variable_schema}} =
+               VariableValidator.validate(huge_schema, %{})
+    end
+
+    test "accepts a variable_schema at exactly the max variable count" do
+      at_limit_schema =
+        Map.new(1..200, fn i -> {"v#{i}", %{"type" => "string", "required" => false}} end)
+
+      assert {:ok, _} = VariableValidator.validate(at_limit_schema, %{})
+    end
+
+    test "rejects a string value exceeding the max byte size" do
+      huge_value = String.duplicate("a", 1_000_001)
+
+      assert {:error, %Error{code: :invalid_variable}} =
+               VariableValidator.validate(schema(%{"type" => "string"}), %{"x" => huge_value})
+    end
+
+    test "accepts a string value at exactly the max byte size" do
+      at_limit_value = String.duplicate("a", 1_000_000)
+
+      assert {:ok, %{"x" => ^at_limit_value}} =
+               VariableValidator.validate(schema(%{"type" => "string"}), %{"x" => at_limit_value})
+    end
+  end
+
   describe "string / text" do
     test "accepts a binary" do
       assert {:ok, %{"x" => "hi"}} =

@@ -47,6 +47,11 @@ defmodule Prismatic.PromptLibrary.Renderer do
 
   @max_template_bytes 100_000
 
+  # Resource limit (mission §16.3): bounds the total rendered output across all
+  # roles, independent of the per-template cap above (a template near the cap
+  # on every one of the 4 roles could otherwise sum to an unbounded prompt).
+  @max_rendered_bytes 500_000
+
   # {role atom in output, Version struct field}, in canonical output order.
   @template_fields [
     {:system, :system_template},
@@ -105,8 +110,23 @@ defmodule Prismatic.PromptLibrary.Renderer do
       end)
 
     case result do
-      {:ok, messages} -> {:ok, Enum.reverse(messages)}
+      {:ok, messages} -> check_total_size(Enum.reverse(messages))
       err -> err
+    end
+  end
+
+  defp check_total_size(messages) do
+    total = Enum.reduce(messages, 0, fn %{content: content}, acc -> acc + byte_size(content) end)
+
+    if total > @max_rendered_bytes do
+      {:error,
+       Error.new(
+         :template_parse_error,
+         "rendered prompt totals #{total} bytes, exceeding the maximum of #{@max_rendered_bytes}",
+         details: %{max_bytes: @max_rendered_bytes, actual: total}
+       )}
+    else
+      {:ok, messages}
     end
   end
 

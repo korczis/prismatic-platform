@@ -48,6 +48,13 @@ defmodule Prismatic.PromptLibrary.VariableValidator do
 
   @redacted "[REDACTED]"
 
+  # Resource limits (mission §16.3) — defense-in-depth runtime bounds,
+  # independent of whatever a version's own variable_schema constraints
+  # declare, so a malicious/malformed schema or payload can never force
+  # unbounded work here.
+  @max_variable_count 200
+  @max_string_bytes 1_000_000
+
   # General 8-4-4-4-12 hex shape; deliberately not version/variant-strict.
   @uuid_regex ~r/\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\z/
 
@@ -73,6 +80,17 @@ defmodule Prismatic.PromptLibrary.VariableValidator do
   @spec validate(map(), map(), keyword()) ::
           {:ok, map()} | {:error, Error.t()}
   def validate(variable_schema, supplied, opts \\ [])
+
+  def validate(variable_schema, supplied, _opts)
+      when is_map(variable_schema) and is_map(supplied) and
+             map_size(variable_schema) > @max_variable_count do
+    {:error,
+     Error.new(
+       :invalid_variable_schema,
+       "variable schema declares #{map_size(variable_schema)} variables, exceeding the maximum of #{@max_variable_count}",
+       details: %{max_variable_count: @max_variable_count, actual: map_size(variable_schema)}
+     )}
+  end
 
   def validate(variable_schema, supplied, opts)
       when is_map(variable_schema) and is_map(supplied) do
@@ -212,6 +230,10 @@ defmodule Prismatic.PromptLibrary.VariableValidator do
   def validate_scalar("url", v, _c), do: validate_url(v)
   def validate_scalar("email", v, _c), do: validate_email(v)
   def validate_scalar(_unknown, _v, _c), do: {:error, "unknown variable type"}
+
+  defp validate_string(v, _c) when is_binary(v) and byte_size(v) > @max_string_bytes do
+    {:error, "exceeds the maximum of #{@max_string_bytes} bytes"}
+  end
 
   defp validate_string(v, c) when is_binary(v) do
     size = String.length(v)
