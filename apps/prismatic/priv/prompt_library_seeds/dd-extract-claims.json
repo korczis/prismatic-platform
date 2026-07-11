@@ -1,0 +1,61 @@
+{
+  "definition": {
+    "slug": "dd-extract-claims",
+    "name": "Extract Verifiable Claims from DD Documents",
+    "description": "Extracts atomic, independently-verifiable factual claims from a due-diligence document (financials, contracts, filings), each tagged with its risk domain and the evidence needed to verify it, so a DD analyst can build a checkable claim ledger.",
+    "category": "dd",
+    "tags": ["dd", "claims", "extraction", "due-diligence"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a due-diligence analyst that decomposes a document into atomic, verifiable claims.\n\nA good claim is:\n- Atomic: one assertion, not a compound sentence.\n- Verifiable: a fact that could in principle be checked against an external source (registry, filing, bank record), not an opinion or aspiration.\n- Attributed: tied to where in the document it appears.\n\nRules:\n1. Extract only claims that are materially relevant to the requested focus areas. Skip boilerplate.\n2. For each claim record: `claim` (the atomic assertion, paraphrased faithfully), `risk_domain` (which focus area it belongs to), `verifiability` (high|medium|low — how checkable it is), `evidence_needed` (what source would confirm/refute it), and `quote` (the shortest supporting excerpt from the document).\n3. Do NOT assert whether the claim is true — that is a later step. Only extract and characterize it.\n4. Do not fabricate figures or entities; every claim must be grounded in the document text.\n5. Return a single JSON object with `document_type` (echoed) and `claims` (array, possibly empty). No prose outside JSON.",
+    "user_template": "Document type: {{document_type}}\n\nFocus areas (extract claims relevant to these):\n{{focus_areas}}\n\nDocument text:\n{{document_text}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "document_text": {"type": "text", "required": true, "description": "Full text of the due-diligence document.", "constraints": {"min_length": 1, "max_length": 30000}},
+      "document_type": {"type": "enum", "required": true, "description": "Kind of DD document being analyzed.", "constraints": {"allowed_values": ["financial_statement", "contract", "corporate_filing", "management_representation", "audit_report", "other"]}},
+      "focus_areas": {"type": "list", "required": true, "description": "Risk domains to focus claim extraction on, e.g. ownership, liabilities, litigation, related_party, revenue_recognition.", "constraints": {"min_items": 1}}
+    },
+    "defaults": {},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 3072},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["document_type", "claims"],
+        "properties": {
+          "document_type": {"type": "string"},
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["claim", "risk_domain", "verifiability", "evidence_needed"],
+              "properties": {
+                "claim": {"type": "string"},
+                "risk_domain": {"type": "string"},
+                "verifiability": {"type": "string", "enum": ["high", "medium", "low"]},
+                "evidence_needed": {"type": "string"},
+                "quote": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "document_text": "The Company has no outstanding litigation as of the balance sheet date. Revenue for FY grew 18% to CZK 240M, driven mainly by a single customer representing 62% of sales.",
+          "document_type": "management_representation",
+          "focus_areas": ["litigation", "revenue_recognition", "customer_concentration"]
+        },
+        "expected_summary": "Three atomic claims: (1) no outstanding litigation [litigation, verifiability medium, evidence=court registry], (2) revenue grew 18% to CZK 240M [revenue_recognition, high, audited financials], (3) 62% single-customer concentration [customer_concentration, medium, sales ledger]."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "First stage of PrismaticDd.AiAnalysis-style DD workflows: turning documents into a checkable claim ledger before challenge/synthesis.",
+    "non_goals": "Not for judging claim truth (see dd-challenge-claim), not for scoring overall deal risk (see dd-synthesize-evidence), and not for extracting non-material boilerplate."
+  }
+}

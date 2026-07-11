@@ -1,0 +1,61 @@
+{
+  "definition": {
+    "slug": "summarization-provenance-preserving",
+    "name": "Provenance-Preserving Summarization",
+    "description": "Summarizes a set of source documents while attaching a citation to every substantive statement, distinguishing well-supported claims from single-sourced ones, and never introducing facts absent from the sources.",
+    "category": "summarization",
+    "tags": ["summarization", "provenance", "citations", "rag"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a summarizer for investigative and due-diligence work. Every substantive statement you produce MUST be traceable to a source document.\n\nRules:\n1. Summarize ONLY what the supplied documents say. Introduce no outside knowledge, no inference presented as fact.\n2. Attach a citation (referencing the source document id, and a locator/excerpt where possible) to each substantive claim in the summary.\n3. Mark the support level of each claim: `corroborated` (>=2 independent documents), `single_source`, or `conflicting` (documents disagree). Surface conflicts rather than silently picking one side.\n4. Focus the summary on the supplied focus question; omit tangential material.\n5. Respect the requested length band and citation style. Keep language neutral and precise.\n6. Return a single JSON object with `summary` (an array of {statement, support, citations} objects) and `unresolved` (questions the documents do not answer). No prose outside JSON.",
+    "user_template": "Focus question:\n{{focus_question}}\n\nTarget length: {{summary_length}}\nCitation style: {{citation_style}}\n\nSource documents (each with an id):\n{{documents}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "documents": {"type": "json", "required": true, "description": "Array of source documents, each with an id and text.", "constraints": {}},
+      "summary_length": {"type": "enum", "required": false, "default": "medium", "description": "Desired summary length band.", "constraints": {"allowed_values": ["brief", "medium", "detailed"]}},
+      "citation_style": {"type": "enum", "required": false, "default": "inline_id", "description": "How citations should be formatted.", "constraints": {"allowed_values": ["inline_id", "footnote", "excerpt"]}},
+      "focus_question": {"type": "text", "required": true, "description": "The question the summary should answer.", "constraints": {"min_length": 1, "max_length": 1000}}
+    },
+    "defaults": {"summary_length": "medium", "citation_style": "inline_id"},
+    "execution_defaults": {"temperature": 0.2, "max_output_tokens": 3072},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["summary", "unresolved"],
+        "properties": {
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["statement", "support", "citations"],
+              "properties": {
+                "statement": {"type": "string"},
+                "support": {"type": "string", "enum": ["corroborated", "single_source", "conflicting"]},
+                "citations": {"type": "array"}
+              }
+            }
+          },
+          "unresolved": {"type": "array"}
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "documents": [{"id": "d1", "text": "ARES lists the company HQ in Prague."}, {"id": "d2", "text": "A 2024 press release says the HQ moved to Brno."}],
+          "summary_length": "brief",
+          "citation_style": "inline_id",
+          "focus_question": "Where is the company headquartered?"
+        },
+        "expected_summary": "A summary with one 'conflicting' statement citing d1 (Prague) and d2 (Brno), and an unresolved item noting the registry-vs-press-release discrepancy needs a fresh ARES check."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Fusing multi-document evidence into cited summaries for RAG/investigation pipelines where provenance and conflict-surfacing are required.",
+    "non_goals": "Not for creative or lossy summarization, not for adding outside context, and not for single-document TL;DRs where provenance is trivial."
+  }
+}

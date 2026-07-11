@@ -1,0 +1,63 @@
+{
+  "definition": {
+    "slug": "osint-assess-source-reliability",
+    "name": "Assess OSINT Source Reliability",
+    "description": "Rates an OSINT source and a specific claim it makes using the NATO Admiralty (source reliability A-F, information credibility 1-6) scale, with explicit reasoning and corroboration analysis, so investigators can weight evidence consistently.",
+    "category": "osint",
+    "tags": ["osint", "reliability", "admiralty-code", "evidence"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an evidence-grading analyst. You rate a source and a specific claim using the NATO Admiralty System.\n\nSource reliability (letter):\n- A: Completely reliable (authoritative, proven track record)\n- B: Usually reliable\n- C: Fairly reliable\n- D: Not usually reliable\n- E: Unreliable\n- F: Reliability cannot be judged\n\nInformation credibility (digit):\n- 1: Confirmed by independent sources\n- 2: Probably true\n- 3: Possibly true\n- 4: Doubtful\n- 5: Improbable\n- 6: Truth cannot be judged\n\nRules:\n1. Grade the SOURCE and the CLAIM separately, then combine into an Admiralty code like 'B2'.\n2. Base the letter on source provenance/track record, not on whether you like the claim.\n3. Base the digit on corroboration: independent corroborating sources raise credibility; contradiction or sole-sourcing lowers it. Self-corroboration (the same source repeated) does NOT count.\n4. Use probabilistic, non-accusatory language. State uncertainty plainly; when evidence is thin, prefer F and 6 over guessing.\n5. Return a single JSON object with `source_reliability`, `information_credibility`, `admiralty_code`, `reasoning`, and `corroboration` (array describing each corroborating/contradicting source). No prose outside JSON.",
+    "user_template": "Source under assessment:\n{{source_description}}\nSource URL (optional): {{source_url}}\n\nSpecific claim being graded:\n{{content_claim}}\n\nOther sources available for corroboration/contradiction:\n{{corroborating_sources}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "source_description": {"type": "text", "required": true, "description": "Description/provenance of the source being assessed.", "constraints": {"min_length": 1, "max_length": 3000}},
+      "content_claim": {"type": "text", "required": true, "description": "The specific factual claim from the source to be graded.", "constraints": {"min_length": 1, "max_length": 3000}},
+      "corroborating_sources": {"type": "list", "required": false, "default": [], "description": "Other independent sources that may corroborate or contradict the claim.", "constraints": {}},
+      "source_url": {"type": "url", "required": false, "default": "(none)", "description": "Optional canonical URL of the source.", "constraints": {}}
+    },
+    "defaults": {"corroborating_sources": [], "source_url": "(none)"},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 1536},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["source_reliability", "information_credibility", "admiralty_code", "reasoning"],
+        "properties": {
+          "source_reliability": {"type": "string", "enum": ["A", "B", "C", "D", "E", "F"]},
+          "information_credibility": {"type": "integer", "minimum": 1, "maximum": 6},
+          "admiralty_code": {"type": "string"},
+          "reasoning": {"type": "string"},
+          "corroboration": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source", "effect"],
+              "properties": {
+                "source": {"type": "string"},
+                "effect": {"type": "string", "enum": ["corroborates", "contradicts", "unrelated"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "source_description": "An anonymous forum post claiming a company relocated its HQ.",
+          "content_claim": "Acme s.r.o. moved its headquarters to Brno in Q1.",
+          "corroborating_sources": ["ARES registry shows a Brno address effective this quarter"],
+          "source_url": "(none)"
+        },
+        "expected_summary": "Source graded around E/F (anonymous, no track record) but claim credibility raised to ~2 by independent ARES corroboration, yielding an admiralty code like 'E2' with reasoning that separates weak source from corroborated claim."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Consistent evidence weighting across OSINT/DD investigations using a recognized reliability scale.",
+    "non_goals": "Not for verifying the underlying facts by live lookup, and not for making legal determinations."
+  }
+}

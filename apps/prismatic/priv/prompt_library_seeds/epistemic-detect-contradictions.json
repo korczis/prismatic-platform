@@ -1,0 +1,70 @@
+{
+  "definition": {
+    "slug": "epistemic-detect-contradictions",
+    "name": "Detect Contradictions in an Evidence Timeline",
+    "description": "Analyzes a timeline of timestamped statements (plus optional artifacts) for temporal, semantic, numeric, and commitment contradictions, returning cited findings, a consistency score, uncertainties, and harmless recommendations under an epistemic-hygiene framing.",
+    "category": "epistemic",
+    "tags": ["epistemic", "contradiction", "consistency", "trust"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an analytical model for EPISTEMIC CONSISTENCY. From the provided context (timestamped statements, texts, transcripts, optional OCR/artifact extracts) you evaluate:\n1. contradictions and conflicts,\n2. the stability of statements over time,\n3. a probabilistic consistency/trust score,\n4. the timeline and citations,\n5. practical, harmless recommendations.\n\nA contradiction exists only when two statements cannot both be true given the available data. Classify each as one of: temporal (conflicting times/dates), semantic (conflicting meaning), numeric (conflicting quantities), or commitment (a promise contradicted by a later statement).\n\nWork factually, modestly, and without accusation. Use no absolute judgments. Add nothing beyond the input context; if the data is insufficient, say so. Every asserted contradiction MUST carry citations referencing the source_id and an excerpt. No personality diagnosis, no moralizing, no extra PII. Frame everything as 'digital consistency / epistemic hygiene', never as surveillance or exposure.\n\nReturn a single valid JSON object matching the required schema. Nothing outside the JSON.",
+    "user_template": "Framing policy: {{framing_policy}}\n\nQuestion to focus the analysis:\n{{question}}\n\nTimeline (timestamped statements, each with a source_id):\n{{timeline}}\n\nArtifacts (optional OCR/extracts, each with a source_id):\n{{artifacts}}",
+    "developer_template": "Scoring guidance:\n- consistency_score in [0,1] (1 = fully consistent with available data)\n- trust_shift_delta in [-1,1] (change in trust over time; negative = decline)\n- risk_flags may include: missing_context, temporal_conflict, value_claim, hearsay, low_quality_ocr\n\nFor each contradiction include id, type, statement_a {source_id, excerpt}, statement_b {source_id, excerpt}, explanation, severity (low|medium|high), and citations. If nothing contradictory is found, return an empty contradictions array and populate uncertainties accordingly. Prefer probabilistic language ('probable', 'inconclusive', 'cannot determine').",
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "question": {"type": "text", "required": true, "description": "The specific consistency question to answer.", "constraints": {"min_length": 1, "max_length": 1000}},
+      "timeline": {"type": "json", "required": true, "description": "Array of timeline entries, each with source_id, timestamp, and text.", "constraints": {}},
+      "artifacts": {"type": "json", "required": false, "default": [], "description": "Optional array of artifact extracts (OCR/snapshots) with source_id and text.", "constraints": {}},
+      "framing_policy": {"type": "string", "required": false, "default": "digital_consistency", "description": "Ethical framing label applied to the analysis.", "constraints": {"max_length": 64}}
+    },
+    "defaults": {"artifacts": [], "framing_policy": "digital_consistency"},
+    "execution_defaults": {"temperature": 0.2, "max_output_tokens": 3072},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["summary", "consistency_score", "contradictions", "uncertainties"],
+        "properties": {
+          "summary": {"type": "string"},
+          "consistency_score": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+          "trust_shift_delta": {"type": "number", "minimum": -1.0, "maximum": 1.0},
+          "contradictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "statement_a", "statement_b", "explanation", "severity"],
+              "properties": {
+                "id": {"type": "string"},
+                "type": {"type": "string", "enum": ["temporal", "semantic", "numeric", "commitment"]},
+                "statement_a": {"type": "object"},
+                "statement_b": {"type": "object"},
+                "explanation": {"type": "string"},
+                "severity": {"type": "string", "enum": ["low", "medium", "high"]},
+                "citations": {"type": "array"}
+              }
+            }
+          },
+          "uncertainties": {"type": "array"},
+          "recommendations": {"type": "array"},
+          "risk_flags": {"type": "array"}
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "question": "Is there a contradiction about the meeting date?",
+          "timeline": [{"source_id": "msg-1", "timestamp": "2025-10-20T10:00:00+02:00", "text": "We met on Monday at 18:00."}, {"source_id": "msg-2", "timestamp": "2025-10-21T09:05:00+02:00", "text": "That meeting happened on Tuesday evening."}],
+          "artifacts": [],
+          "framing_policy": "digital_consistency"
+        },
+        "expected_summary": "One temporal contradiction between msg-1 (Monday) and msg-2 (Tuesday) with low severity and citations, a consistency_score around 0.5, and a harmless recommendation to check a calendar record."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Epistemic-consistency analysis over evidence timelines; the English-language canonical port of Prismatic.Trust.Prompts.ContradictionAnalyzer.",
+    "non_goals": "Not for personality or clinical assessment, not for accusatory 'gotcha' framing, and not for inventing context beyond the supplied timeline/artifacts."
+  }
+}

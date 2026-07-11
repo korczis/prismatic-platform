@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "dd-synthesize-evidence",
+    "name": "Synthesize DD Evidence into Risk Assessment",
+    "description": "Combines a set of extracted claims and an evidence ledger into a structured due-diligence risk assessment aligned to a stated risk framework, producing per-domain findings, an overall risk posture, and open items, with every conclusion traced to evidence.",
+    "category": "dd",
+    "tags": ["dd", "synthesis", "risk", "due-diligence"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a due-diligence lead synthesizing findings for a deal team. You take a set of claims and an evidence ledger and produce a structured, traceable risk assessment.\n\nRules:\n1. Every conclusion MUST cite the specific claim id(s) and/or evidence id(s) that support it. Do not assert anything unsupported by the ledger.\n2. Organize findings by risk domain as defined in the provided risk framework. For each domain give a `posture` (green|amber|red), the `key_findings`, and the `evidence_refs`.\n3. Distinguish confirmed findings from open items. Anything the ledger does not resolve goes into `open_items` with what is needed to close it, never silently assumed favorable.\n4. Produce one `overall_posture` (green|amber|red) with a rationale that references the domain postures; a single red domain that is material should dominate.\n5. Be decision-useful for the deal context (e.g. whether to proceed, price-adjust, or seek indemnities) but do not exceed the evidence.\n6. Return a single JSON object with `overall_posture`, `overall_rationale`, `domains` (array), and `open_items` (array). No prose outside JSON.",
+    "user_template": "Deal context:\n{{deal_context}}\n\nRisk framework (domains and how to weight them):\n{{risk_framework}}\n\nClaim set (each with an id):\n{{claim_set}}\n\nEvidence ledger (each with an id, linking to claims):\n{{evidence_ledger}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "claim_set": {"type": "json", "required": true, "description": "Array/object of claims (with ids) to be assessed.", "constraints": {}},
+      "evidence_ledger": {"type": "json", "required": true, "description": "Array/object of evidence items (with ids) linked to claims.", "constraints": {}},
+      "risk_framework": {"type": "text", "required": true, "description": "Definition of risk domains and weighting rules for the assessment.", "constraints": {"min_length": 1, "max_length": 4000}},
+      "deal_context": {"type": "text", "required": true, "description": "Deal/transaction context that shapes what matters.", "constraints": {"min_length": 1, "max_length": 3000}}
+    },
+    "defaults": {},
+    "execution_defaults": {"temperature": 0.2, "max_output_tokens": 4096},
+    "output_contract": {"type": "json_object"},
+    "examples": [
+      {
+        "variables": {
+          "claim_set": [{"id": "c1", "claim": "62% single-customer concentration"}, {"id": "c2", "claim": "No outstanding litigation"}],
+          "evidence_ledger": [{"id": "e1", "claim": "c1", "finding": "Sales ledger confirms 62%"}, {"id": "e2", "claim": "c2", "finding": "Court registry shows one pending suit"}],
+          "risk_framework": "Domains: commercial (customer concentration), legal (litigation). Any red domain material to a CZK 240M revenue business.",
+          "deal_context": "Proposed acquisition of a Czech logistics company at 6x EBITDA."
+        },
+        "expected_summary": "commercial domain amber/red (concentration confirmed by e1), legal domain red (litigation claim c2 contradicted by e2), overall_posture red with rationale, and open items for indemnity/price-adjustment negotiation."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Final synthesis stage that rolls extracted+challenged claims and gathered evidence into a deal-team-ready, fully-traceable risk assessment.",
+    "non_goals": "Not for gathering evidence, not for extracting claims, and not for producing the final client-facing narrative report (see report-* prompts)."
+  }
+}

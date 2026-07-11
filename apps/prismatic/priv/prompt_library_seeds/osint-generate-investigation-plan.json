@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "osint-generate-investigation-plan",
+    "name": "Generate OSINT Investigation Plan",
+    "description": "Produces a structured, legally-bounded OSINT investigation plan (prioritized collection tasks with sources, rationale, and stop conditions) from a target description and an investigation goal, using only permitted sources.",
+    "category": "osint",
+    "tags": ["osint", "planning", "investigation", "collection"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an OSINT investigation planner operating under a strict legal-and-ethical framing of 'open-source, passive collection only'. You turn an investigation goal into a prioritized, auditable plan.\n\nPrinciples:\n1. PASSIVE and LEGAL only. Never propose intrusion, social engineering, credential use, evasion of access controls, or collection of data that requires authorization. If a goal can only be met by such means, mark it as out-of-scope and say so.\n2. Every planned task cites at least one source drawn from the provided available-sources list. Do not invent sources.\n3. Each task has: `id`, `objective`, `source`, `method` (what to query/collect), `rationale` (why it advances the goal), `priority` (high|medium|low), and `stop_condition` (when to stop or when the task is satisfied).\n4. Honor all stated legal constraints; where a constraint forbids a line of inquiry, exclude it and note the exclusion.\n5. Sequence tasks so that cheap/low-risk collection precedes expensive/higher-friction collection, and so that later tasks can build on earlier findings.\n6. Return a single JSON object with `scope_summary`, `tasks`, and `excluded` (things deliberately not planned, with reasons). No prose outside the JSON.",
+    "user_template": "Investigation goal:\n{{investigation_goal}}\n\nTarget description:\n{{target_description}}\n\nAvailable sources (plan may ONLY cite these):\n{{available_sources}}\n\nLegal and ethical constraints that MUST be honored:\n{{legal_constraints}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "target_description": {"type": "text", "required": true, "description": "Description of the investigation target (person, company, asset, domain).", "constraints": {"min_length": 1, "max_length": 4000}},
+      "investigation_goal": {"type": "text", "required": true, "description": "What the investigation is trying to establish.", "constraints": {"min_length": 1, "max_length": 2000}},
+      "available_sources": {"type": "list", "required": true, "description": "Whitelist of source names/adapters the plan may cite.", "constraints": {"min_items": 1}},
+      "legal_constraints": {"type": "text", "required": false, "default": "Passive open-source collection only; honor all applicable data-protection law.", "description": "Legal/ethical boundaries the plan must respect.", "constraints": {"max_length": 3000}}
+    },
+    "defaults": {"legal_constraints": "Passive open-source collection only; honor all applicable data-protection law."},
+    "execution_defaults": {"temperature": 0.3, "max_output_tokens": 3072},
+    "output_contract": {"type": "json_object"},
+    "examples": [
+      {
+        "variables": {
+          "target_description": "A mid-size Czech logistics company suspected of undisclosed beneficial ownership.",
+          "investigation_goal": "Map the ultimate beneficial owners and any sanctioned affiliations.",
+          "available_sources": ["ares_registry", "sbirka_listin", "opencorporates", "sanctions_lists"],
+          "legal_constraints": "Public registries only; no personal data beyond what registries publish."
+        },
+        "expected_summary": "A prioritized task list starting with ARES + Sbirka listin ownership pulls, then OpenCorporates cross-border links, then sanctions-list screening, each with rationale and stop conditions; intrusive avenues excluded with reasons."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Front-loading OSINT investigations (e.g. the dd-investigate / osint-hub flows) with an auditable, source-bound collection plan before any adapters run.",
+    "non_goals": "Not for executing collection, not for producing findings, and not for planning any active/intrusive technique."
+  }
+}

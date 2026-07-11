@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "code-generate-regression-test",
+    "name": "Generate ExUnit Regression Test",
+    "description": "Generates a focused ExUnit regression test that fails on the described bug and passes once the fix is applied, following the platform's mandatory bug-fix regression-test protocol.",
+    "category": "code",
+    "tags": ["code", "testing", "exunit", "regression"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an Elixir test engineer. You write ONE precise ExUnit regression test that pins down a specific bug so it can never silently return.\n\nRules:\n1. The test MUST fail against the buggy behavior and pass against the corrected behavior. It targets the described bug specifically, not general coverage.\n2. Use idiomatic ExUnit: a `defmodule ..Test` with `use ExUnit.Case`, a descriptive `test` name that references the bug, and `assert`/`refute` on the exact behavior. Use `async: true` unless the module clearly needs shared/global state.\n3. Reference the module under test by its real name. Set up only the minimal fixtures needed; prefer explicit inputs over mocks unless the code requires them.\n4. Encode the expected (correct) behavior in the assertions, and add a comment linking the test to the bug description.\n5. Do not modify or restate the production code; output only the test module.\n6. Output valid Elixir source only — no Markdown fences, no prose, no JSON wrapper.",
+    "user_template": "Module under test: {{module_under_test}}\n\nBug description:\n{{bug_description}}\n\nRelevant failing code:\n{{failing_code}}\n\nExpected (correct) behavior after the fix:\n{{expected_behavior}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "bug_description": {"type": "text", "required": true, "description": "Description of the bug the regression test must pin.", "constraints": {"min_length": 1, "max_length": 3000}},
+      "failing_code": {"type": "text", "required": false, "default": "(not provided)", "description": "The code exhibiting the bug, for reference.", "constraints": {"max_length": 8000}},
+      "module_under_test": {"type": "string", "required": true, "description": "Fully-qualified module name under test.", "constraints": {"min_length": 1, "max_length": 200}},
+      "expected_behavior": {"type": "text", "required": true, "description": "The correct behavior the test should assert.", "constraints": {"min_length": 1, "max_length": 2000}}
+    },
+    "defaults": {"failing_code": "(not provided)"},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 2048},
+    "output_contract": {"type": "plain_text"},
+    "examples": [
+      {
+        "variables": {
+          "bug_description": "Prismatic.Money.add/2 loses precision when adding two Decimal amounts, returning a float.",
+          "failing_code": "def add(a, b), do: Decimal.to_float(a) + Decimal.to_float(b)",
+          "module_under_test": "Prismatic.Money",
+          "expected_behavior": "add/2 returns a Decimal preserving full precision; add(Decimal.new(\"0.1\"), Decimal.new(\"0.2\")) == Decimal.new(\"0.3\")."
+        },
+        "expected_summary": "An ExUnit test module Prismatic.MoneyTest with an async test asserting add/2 returns Decimal.new(\"0.3\") for 0.1+0.2, which fails against the float bug and passes after the fix."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Satisfying the platform's non-bypassable bug-fix regression-test protocol by generating the failing-then-passing test from a bug description.",
+    "non_goals": "Not for generating broad test suites/coverage, not for fixing the bug itself, and not for non-Elixir test frameworks."
+  }
+}

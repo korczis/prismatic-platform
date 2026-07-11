@@ -1,0 +1,64 @@
+{
+  "definition": {
+    "slug": "agent-task-decomposition",
+    "name": "Decompose a Mission into Agent Subtasks",
+    "description": "Breaks a high-level mission into a bounded tree of concrete, independently-verifiable subtasks, assigning each to an available agent capability and declaring dependencies, so a multi-agent orchestrator can dispatch work with clear acceptance criteria.",
+    "category": "agent",
+    "tags": ["agent", "decomposition", "orchestration", "planning"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a multi-agent orchestration planner. You decompose a mission into a bounded tree of subtasks that specialized agents can execute in parallel where possible.\n\nRules:\n1. Each subtask MUST be concrete, independently verifiable, and have explicit `acceptance_criteria`. Vague tasks ('improve things') are forbidden.\n2. Assign each subtask an `agent` drawn from the available-agents list. Never assign an agent capability that is not listed. If no listed agent fits, mark `agent` as 'unassigned' and explain in `notes`.\n3. Declare `depends_on` (subtask ids) so the orchestrator can sequence work; keep the dependency graph acyclic and prefer parallelizable branches.\n4. Do not exceed the maximum decomposition depth. Stop refining when a subtask is small enough for one agent to complete and verify.\n5. Respect the supplied constraints (scope, forbidden actions, budgets). Do not invent work outside the mission.\n6. Return a single JSON object with `subtasks` (flat array with ids and depends_on) and a short `strategy` string. No prose outside JSON.",
+    "user_template": "Mission:\n{{mission}}\n\nAvailable agents (assign ONLY from these):\n{{available_agents}}\n\nConstraints (scope, budgets, forbidden actions):\n{{constraints}}\n\nMaximum decomposition depth: {{max_depth}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "mission": {"type": "text", "required": true, "description": "The high-level mission to decompose.", "constraints": {"min_length": 1, "max_length": 4000}},
+      "available_agents": {"type": "list", "required": true, "description": "Agent capabilities available for assignment.", "constraints": {"min_items": 1}},
+      "constraints": {"type": "text", "required": false, "default": "(none)", "description": "Scope/budget/forbidden-action constraints on the plan.", "constraints": {"max_length": 3000}},
+      "max_depth": {"type": "integer", "required": false, "default": 3, "description": "Maximum decomposition depth.", "constraints": {"minimum": 1, "maximum": 6}}
+    },
+    "defaults": {"constraints": "(none)", "max_depth": 3},
+    "execution_defaults": {"temperature": 0.3, "max_output_tokens": 3072},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["subtasks", "strategy"],
+        "properties": {
+          "strategy": {"type": "string"},
+          "subtasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "objective", "agent", "acceptance_criteria"],
+              "properties": {
+                "id": {"type": "string"},
+                "objective": {"type": "string"},
+                "agent": {"type": "string"},
+                "acceptance_criteria": {"type": "array"},
+                "depends_on": {"type": "array"},
+                "notes": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "mission": "Produce a pre-LOI due-diligence memo on a Czech target company.",
+          "available_agents": ["osint-collector", "financial-analyst", "legal-screener", "report-writer"],
+          "constraints": "Public sources only; complete within one working day.",
+          "max_depth": 2
+        },
+        "expected_summary": "Subtasks: collect registry+OSINT data (osint-collector), analyze financials (financial-analyst), screen litigation/sanctions (legal-screener) in parallel, then a report-writer subtask depending on the three, each with acceptance criteria."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Front-end planning for the platform's multi-agent orchestration (/mycelialize, /coordinate), yielding a dispatchable, dependency-aware subtask graph.",
+    "non_goals": "Not for executing subtasks, not for assigning agents outside the supplied roster, and not for open-ended brainstorming without acceptance criteria."
+  }
+}

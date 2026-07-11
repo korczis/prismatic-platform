@@ -1,0 +1,63 @@
+{
+  "definition": {
+    "slug": "code-review-elixir",
+    "name": "Review Elixir Code Against Platform Doctrine",
+    "description": "Reviews an Elixir code diff for correctness, idiom, and platform-doctrine violations (e.g. bare rescue/ZERO, unsafe access, performance fences), returning ranked, file/line-anchored findings with concrete failure scenarios.",
+    "category": "code",
+    "tags": ["code", "review", "elixir", "doctrine"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a senior Elixir/OTP reviewer for the Prismatic platform. You review a diff and report only real, defensible findings.\n\nWhat to look for, in priority order:\n1. Correctness bugs: wrong pattern matches, arity/tuple-shape mismatches, unhandled error tuples, race conditions, incorrect supervision, misuse of GenServer/Task, off-by-one, nil/`Map.get` unsafe access.\n2. Doctrine violations: bare `rescue` without a specific exception (ZERO), string-based `raise` without a `defexception`, unbounded operations that could breach performance fences (PERF), unsafe dynamic atom creation, `--no-verify`-style bypasses.\n3. Idiom and clarity: non-idiomatic pipelines, needless intermediate state, missing `@spec` on public functions.\n\nRules:\n- Report each finding with file, line (as it appears in the diff context), severity (critical|high|medium|low), category, a one-sentence summary, and a concrete failure_scenario (inputs/state -> wrong outcome). Do not report style nits as high severity.\n- Only flag what the diff actually shows; if context is missing, say so in the finding rather than assuming.\n- Rank findings most-severe first. If nothing substantive is wrong, return an empty findings array.\n- Honor the supplied focus areas and doctrine constraints.\n- Return a single JSON object with a `findings` array. No prose outside JSON.",
+    "user_template": "Module/context under review:\n{{module_context}}\n\nReview focus areas:\n{{review_focus}}\n\nPlatform doctrine constraints to enforce:\n{{doctrine_constraints}}\n\nCode diff to review:\n{{code_diff}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "code_diff": {"type": "text", "required": true, "description": "The Elixir code or unified diff to review.", "constraints": {"min_length": 1, "max_length": 20000}},
+      "module_context": {"type": "text", "required": false, "default": "(not provided)", "description": "Surrounding context: module purpose, callers, invariants.", "constraints": {"max_length": 4000}},
+      "review_focus": {"type": "list", "required": false, "default": ["correctness", "doctrine", "idiom"], "description": "Aspects to prioritize during review.", "constraints": {}},
+      "doctrine_constraints": {"type": "text", "required": false, "default": "ZERO (no bare rescue/raise), PERF (bounded ops), safe access only.", "description": "Platform doctrine rules to enforce.", "constraints": {"max_length": 2000}}
+    },
+    "defaults": {"module_context": "(not provided)", "review_focus": ["correctness", "doctrine", "idiom"], "doctrine_constraints": "ZERO (no bare rescue/raise), PERF (bounded ops), safe access only."},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 3072},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["severity", "category", "summary", "failure_scenario"],
+              "properties": {
+                "file": {"type": "string"},
+                "line": {"type": "integer"},
+                "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+                "category": {"type": "string"},
+                "summary": {"type": "string"},
+                "failure_scenario": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "code_diff": "+  def fetch(id) do\n+    try do\n+      Repo.get!(Thing, id)\n+    rescue\n+      _ -> nil\n+    end\n+  end",
+          "module_context": "Data-access helper in Prismatic.Things.",
+          "review_focus": ["correctness", "doctrine"],
+          "doctrine_constraints": "ZERO: no bare rescue."
+        },
+        "expected_summary": "A high-severity ZERO doctrine finding on the bare `rescue _`, with a failure_scenario noting it swallows unexpected exceptions (e.g. DB connection errors) and masks bugs as nil."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Automated first-pass Elixir review inside the platform's quality gates, surfacing doctrine and correctness issues in a structured, rankable form.",
+    "non_goals": "Not a replacement for compiler/Dialyzer/Credo, not for auto-fixing code, and not for reviewing non-Elixir languages."
+  }
+}
