@@ -12,6 +12,9 @@ defmodule Prismatic.PromptLibraryTest do
   alias Prismatic.PromptLibrary
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
+  alias Prismatic.PromptLibrary.Evaluation.Case
+  alias Prismatic.PromptLibrary.Evaluation.Run
+  alias Prismatic.PromptLibrary.Execution.Result
   alias Prismatic.PromptLibrary.Version
 
   defp uniq, do: System.unique_integer([:positive])
@@ -93,19 +96,52 @@ defmodule Prismatic.PromptLibraryTest do
     end
   end
 
-  describe "not-yet-wired stubs" do
-    test "execute/3 returns the documented not-yet-wired error" do
-      assert {:error, %Error{code: :not_found} = err} =
-               PromptLibrary.execute("any-ref", %{}, [])
+  describe "execute / evaluate delegation" do
+    # A definition with a published version wired to the deterministic
+    # MockAdapter (string-keyed execution_defaults, as from the JSONB column).
+    defp wired_prompt! do
+      {:ok, definition} = PromptLibrary.create_definition(definition_attrs())
 
-      assert err.message == "not yet wired - Phase 4/5/8 integration pending"
+      {:ok, version} =
+        PromptLibrary.create_version(definition.id, %{
+          version: "1.0.0",
+          user_template: "Hi {{name}}",
+          variable_schema: %{"name" => %{"type" => "string"}},
+          execution_defaults: %{"provider" => "mock", "model" => "test-model"}
+        })
+
+      {:ok, _published} = PromptLibrary.publish(definition.id, version.version)
+      definition
     end
 
-    test "evaluate/3 returns the documented not-yet-wired error" do
-      assert {:error, %Error{code: :not_found} = err} =
-               PromptLibrary.evaluate("any-ref", "dataset-ref", [])
+    test "execute/3 delegates and runs against the mock provider" do
+      definition = wired_prompt!()
 
-      assert err.message == "not yet wired - Phase 4/5/8 integration pending"
+      assert {:ok, %Result{provider: :mock, model: "test-model"} = result} =
+               PromptLibrary.execute(definition.id, %{"name" => "Ada"})
+
+      assert result.raw_text =~ "Hi Ada"
+    end
+
+    test "evaluate/3 delegates and returns a Summary" do
+      definition = wired_prompt!()
+
+      {:ok, evaluation_case} =
+        Case.new(%{
+          "id" => "c1",
+          "variables" => %{"name" => "Ada"},
+          "assertions" => [%{"type" => "contains", "substring" => "Ada"}]
+        })
+
+      assert {:ok, %Run.Summary{total: 1, passed: 1, failed: 0, errored: 0}} =
+               PromptLibrary.evaluate(definition.id, [evaluation_case])
+    end
+
+    test "evaluate/3 with a non-list dataset_ref returns :evaluation_error" do
+      definition = wired_prompt!()
+
+      assert {:error, %Error{code: :evaluation_error}} =
+               PromptLibrary.evaluate(definition.id, "not-a-list")
     end
   end
 end

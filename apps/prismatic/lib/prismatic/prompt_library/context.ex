@@ -34,12 +34,16 @@ defmodule Prismatic.PromptLibrary.Context do
     validates the params, performs the `active -> deprecated` status transition,
     and returns `{:ok, definition}`. Persisting `reason`/`replacement_ref`
     requires a dedicated schema column added in a later phase.
-  * **execute/3, evaluate/3**: execution (Phase 4), caching (Phase 5) and
-    evaluation (Phase 8) subsystems are being built in parallel and their
-    integration is a later, non-parallel step. These entry points are STUBBED to
-    return a `:not_found` error with the message
-    `"not yet wired - Phase 4/5/8 integration pending"`. They deliberately do NOT
-    alias/call the not-yet-existing modules.
+  * **execute/3 caching**: `execute/3` renders → resolves a provider → runs the
+    synchronous `Execution.Executor`. Caching integration is deferred — see
+    `Cache.{LookupCache,RenderCache,SingleFlight}` modules, not yet wired into
+    this path. Deciding cache keys, TTL policy per prompt, and stampede
+    coordination is a genuinely separate integration concern with its own design,
+    not a bolt-on here.
+  * **evaluate/3 dataset loading**: `dataset_ref` is, in this build, simply a
+    caller-supplied `[Evaluation.Case.t()]` list. There is no dataset-file
+    loading/persistence layer yet; a non-list `dataset_ref` returns an
+    `:evaluation_error` rather than guessing a file format.
   * **search/3**: this phase implements the "database lookup as source of truth"
     tier of the mission's search strategy — a plain SQL `ILIKE` scan over
     `name`/`description`/`slug`. The eventual Meilisearch projection is a
@@ -50,6 +54,12 @@ defmodule Prismatic.PromptLibrary.Context do
 
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
+  alias Prismatic.PromptLibrary.Evaluation.Case
+  alias Prismatic.PromptLibrary.Evaluation.Run
+  alias Prismatic.PromptLibrary.Execution.Executor
+  alias Prismatic.PromptLibrary.Execution.Result
+  alias Prismatic.PromptLibrary.ExecutionRequest
+  alias Prismatic.PromptLibrary.Providers.Registry
   alias Prismatic.PromptLibrary.Renderer
   alias Prismatic.PromptLibrary.VariableValidator
   alias Prismatic.PromptLibrary.Version
@@ -275,22 +285,171 @@ defmodule Prismatic.PromptLibrary.Context do
     end
   end
 
-  # --- stubs (integration deferred — see @moduledoc) ---
+  # --- execution (Phase 4/5/8 integration) ---
 
   @doc "See `Prismatic.PromptLibrary.execute/3`."
-  @spec execute(term(), map(), keyword()) :: {:error, Error.t()}
-  def execute(_prompt_ref, _variables, _execution_opts \\ []) do
-    # TODO(phase integration): wire to the Phase 4 execution + Phase 5 caching
-    # subsystems once those parallel agents' modules land and integration begins.
-    {:error, Error.new(:not_found, "not yet wired - Phase 4/5/8 integration pending")}
+  @spec execute(term(), map(), keyword()) :: {:ok, Result.t()} | {:error, Error.t()}
+  def execute(prompt_ref, variables, execution_opts \\ []) do
+    with {:ok, version} <- resolve_execution_version(prompt_ref, execution_opts) do
+      run_execution(version, variables, execution_opts)
+    end
   end
 
   @doc "See `Prismatic.PromptLibrary.evaluate/3`."
-  @spec evaluate(term(), term(), keyword()) :: {:error, Error.t()}
-  def evaluate(_prompt_ref, _dataset_ref, _opts \\ []) do
-    # TODO(phase integration): wire to the Phase 8 evaluation subsystem once that
-    # parallel agent's modules land and integration begins.
-    {:error, Error.new(:not_found, "not yet wired - Phase 4/5/8 integration pending")}
+  @spec evaluate(term(), [Case.t()] | term(), keyword()) ::
+          {:ok, Run.Summary.t()} | {:error, Error.t()}
+  def evaluate(prompt_ref, dataset_ref, opts \\ [])
+
+  def evaluate(prompt_ref, cases, opts) when is_list(cases) do
+    with {:ok, version} <- resolve_execution_version(prompt_ref, opts) do
+      execute_fn = fn variables -> execute_for_evaluation(version, variables, opts) end
+      run_opts = Keyword.take(opts, [:max_concurrency, :case_timeout_ms, :custom_registry])
+      {:ok, Run.run(cases, execute_fn, run_opts)}
+    end
+  end
+
+  def evaluate(_prompt_ref, _dataset_ref, _opts) do
+    {:error,
+     Error.new(
+       :evaluation_error,
+       "dataset_ref must be a list of Evaluation.Case structs in this build"
+     )}
+  end
+
+  # =====================================================================
+  # Private: execution pipeline (shared by execute/3 and evaluate/3)
+  # =====================================================================
+
+  # Resolves `prompt_ref` to a `Version` using the exact same semantics `render/3`
+  # uses: the `opts[:version]` ref (default `"default"`), respecting
+  # `opts[:allow_draft]`. An already-resolved `%Version{}` is passed straight
+  # through so a caller (e.g. evaluate/3) can resolve once and reuse.
+  @spec resolve_execution_version(term(), keyword()) ::
+          {:ok, Version.t()} | {:error, Error.t()}
+  defp resolve_execution_version(%Version{} = version, _opts), do: {:ok, version}
+
+  defp resolve_execution_version(prompt_ref, opts) do
+    version_ref = Keyword.get(opts, :version, "default")
+
+    with {:ok, definition} <- resolve_definition(prompt_ref, []) do
+      resolve_version(definition, version_ref, opts)
+    end
+  end
+
+  # The single render → request → executor pipeline, shared by execute/3 and the
+  # per-case closure built in evaluate/3. Returns the Executor's result as-is.
+  @spec run_execution(Version.t(), map(), keyword()) ::
+          {:ok, Result.t()} | {:error, Error.t()}
+  defp run_execution(%Version{} = version, variables, execution_opts) do
+    with {:ok, messages} <- Renderer.render(version, variables, execution_opts),
+         {:ok, provider} <- resolve_provider(version, execution_opts),
+         {:ok, provider_module} <- Registry.adapter_for(provider) do
+      request = build_execution_request(version, messages, provider, execution_opts)
+      Executor.execute(request, provider_module, execution_opts)
+    end
+  end
+
+  # Adapts an `Execution.Result` into the actual-output map shape that
+  # `Evaluation.Run.run/3`'s `execute_fn` contract expects.
+  defp execute_for_evaluation(version, variables, opts) do
+    case run_execution(version, variables, opts) do
+      {:ok, %Result{} = result} ->
+        {:ok,
+         %{
+           output: result.output,
+           raw_text: result.raw_text,
+           latency_ms: result.latency_ms,
+           usage: result.usage,
+           valid?: result.output_valid?
+         }}
+
+      {:error, %Error{}} = error ->
+        error
+    end
+  end
+
+  # Provider resolution precedence: explicit call-site `opts[:provider]` FIRST,
+  # then the version's own `execution_defaults["provider"]`, then a hard
+  # `:invalid_request` failure. There is deliberately NO platform-wide default
+  # provider (no silent mock/default fallback).
+  @spec resolve_provider(Version.t(), keyword()) :: {:ok, atom()} | {:error, Error.t()}
+  defp resolve_provider(version, execution_opts) do
+    case Keyword.get(execution_opts, :provider) do
+      nil -> provider_from_defaults(version)
+      provider -> coerce_provider(provider)
+    end
+  end
+
+  defp provider_from_defaults(%Version{execution_defaults: defaults}) when is_map(defaults) do
+    case Map.get(defaults, "provider") || Map.get(defaults, :provider) do
+      nil -> {:error, no_provider_error()}
+      provider -> coerce_provider(provider)
+    end
+  end
+
+  defp provider_from_defaults(_version), do: {:error, no_provider_error()}
+
+  defp no_provider_error do
+    Error.new(
+      :invalid_request,
+      "no provider specified: pass execution_opts[:provider] or declare " <>
+        "execution_defaults[\"provider\"] on the version"
+    )
+  end
+
+  # An atom is passed through (Registry.adapter_for/1 validates it — an unknown
+  # atom bubbles up as :provider_not_configured, we never fabricate a module).
+  # A string (the JSONB-backed execution_defaults case) is converted to an atom
+  # ONLY via a lookup against the Registry's closed allowlist — never via
+  # String.to_atom/1 on unbounded input (ZERO doctrine: UNSAFE_ATOM).
+  defp coerce_provider(provider) when is_atom(provider), do: {:ok, provider}
+
+  defp coerce_provider(provider) when is_binary(provider) do
+    known = Registry.list_providers()
+
+    case Enum.find(known, fn atom -> Atom.to_string(atom) == provider end) do
+      nil ->
+        {:error,
+         Error.new(:provider_not_configured, "unknown provider #{inspect(provider)}",
+           details: %{provider: provider, known: known}
+         )}
+
+      atom ->
+        {:ok, atom}
+    end
+  end
+
+  defp coerce_provider(provider) do
+    {:error,
+     Error.new(:invalid_request, "provider must be an atom or string",
+       details: %{provider: inspect(provider)}
+     )}
+  end
+
+  defp build_execution_request(%Version{} = version, messages, provider, execution_opts) do
+    defaults = version.execution_defaults || %{}
+
+    %ExecutionRequest{
+      messages: messages,
+      provider: provider,
+      model: param(execution_opts, :model, defaults, "model"),
+      temperature: param(execution_opts, :temperature, defaults, "temperature"),
+      top_p: param(execution_opts, :top_p, defaults, "top_p"),
+      max_output_tokens: param(execution_opts, :max_output_tokens, defaults, "max_output_tokens"),
+      timeout_ms: param(execution_opts, :timeout_ms, defaults, "timeout_ms") || 30_000,
+      response_contract: version.output_contract,
+      prompt_definition_id: version.prompt_definition_id,
+      prompt_version_id: version.id
+    }
+  end
+
+  # Call-site `opts[key]` wins; otherwise fall back to the version's
+  # `execution_defaults` (string-keyed, as it comes from a JSONB column); else nil.
+  defp param(opts, opt_key, defaults, string_key) do
+    case Keyword.fetch(opts, opt_key) do
+      {:ok, value} -> value
+      :error -> Map.get(defaults, string_key)
+    end
   end
 
   # =====================================================================

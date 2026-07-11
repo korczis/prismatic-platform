@@ -23,15 +23,18 @@ defmodule Prismatic.PromptLibrary do
   or one of the special refs `"default"` / `"latest"` (`"latest"` resolves
   chronologically by `inserted_at`, not by lexicographic version-string order).
 
-  ## Not-yet-wired entry points
+  ## Execution & evaluation
 
-  `execute/3` and `evaluate/3` are **stubs**. The execution (Phase 4), caching
-  (Phase 5) and evaluation (Phase 8) subsystems are being built in parallel and
-  their integration is a later, non-parallel step, so these functions currently
-  return
-  `{:error, %Prismatic.PromptLibrary.Error{code: :not_found, message: "not yet
-  wired - Phase 4/5/8 integration pending"}}`. They deliberately do not reference
-  the not-yet-existing modules.
+  `execute/3` renders a version, resolves a provider (call-site override →
+  version `execution_defaults` → hard `:invalid_request` failure; no silent
+  default provider), and runs the synchronous `Execution.Executor`, returning
+  `{:ok, %Execution.Result{}}`. Caching integration is deferred — see
+  `Prismatic.PromptLibrary.Cache.*`, not yet wired into this path.
+
+  `evaluate/3` takes a caller-supplied `[Evaluation.Case.t()]` list (no
+  dataset-file loading layer exists yet — a non-list `dataset_ref` returns an
+  `:evaluation_error`), runs every case through `execute/3`'s pipeline, and
+  returns `{:ok, %Evaluation.Run.Summary{}}`.
 
   See `Prismatic.PromptLibrary.Context` for per-function semantics and the full
   list of documented gaps (notably the `deprecate/4`
@@ -41,6 +44,9 @@ defmodule Prismatic.PromptLibrary do
   alias Prismatic.PromptLibrary.Context
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
+  alias Prismatic.PromptLibrary.Evaluation.Case
+  alias Prismatic.PromptLibrary.Evaluation.Run
+  alias Prismatic.PromptLibrary.Execution.Result
   alias Prismatic.PromptLibrary.Version
 
   @doc """
@@ -123,22 +129,30 @@ defmodule Prismatic.PromptLibrary do
     do: Context.rollback_default(prompt_ref, version_ref, actor_context)
 
   @doc """
-  STUB — execution integration pending (Phase 4/5).
+  Renders and executes `prompt_ref` against a provider, returning
+  `{:ok, %Prismatic.PromptLibrary.Execution.Result{}}`.
 
-  Returns `{:error, %Prismatic.PromptLibrary.Error{code: :not_found}}` with the
-  message `"not yet wired - Phase 4/5/8 integration pending"`.
+  Provider/model/params precedence: `execution_opts` (`:provider`, `:model`,
+  `:temperature`, `:top_p`, `:max_output_tokens`, `:timeout_ms`) → the version's
+  `execution_defaults` → for the provider, a hard `:invalid_request` error (no
+  silent default provider). Render, provider-resolution and execution errors
+  bubble through unchanged.
   """
-  @spec execute(term(), map(), keyword()) :: {:error, Error.t()}
+  @spec execute(term(), map(), keyword()) :: {:ok, Result.t()} | {:error, Error.t()}
   def execute(prompt_ref, variables, execution_opts \\ []),
     do: Context.execute(prompt_ref, variables, execution_opts)
 
   @doc """
-  STUB — evaluation integration pending (Phase 8).
+  Runs a golden-dataset evaluation of `prompt_ref` over `dataset_ref`, returning
+  `{:ok, %Prismatic.PromptLibrary.Evaluation.Run.Summary{}}`.
 
-  Returns `{:error, %Prismatic.PromptLibrary.Error{code: :not_found}}` with the
-  message `"not yet wired - Phase 4/5/8 integration pending"`.
+  In this build `dataset_ref` must be a `[Prismatic.PromptLibrary.Evaluation.Case.t()]`
+  list (no dataset-file loading layer yet); anything else returns an
+  `:evaluation_error`. Passes through `opts[:max_concurrency]`,
+  `opts[:case_timeout_ms]` and `opts[:custom_registry]`.
   """
-  @spec evaluate(term(), term(), keyword()) :: {:error, Error.t()}
+  @spec evaluate(term(), [Case.t()] | term(), keyword()) ::
+          {:ok, Run.Summary.t()} | {:error, Error.t()}
   def evaluate(prompt_ref, dataset_ref, opts \\ []),
     do: Context.evaluate(prompt_ref, dataset_ref, opts)
 end

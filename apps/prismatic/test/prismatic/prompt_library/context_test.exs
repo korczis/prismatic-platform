@@ -8,6 +8,9 @@ defmodule Prismatic.PromptLibrary.ContextTest do
   alias Prismatic.PromptLibrary.Context
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
+  alias Prismatic.PromptLibrary.Evaluation.Case
+  alias Prismatic.PromptLibrary.Evaluation.Run
+  alias Prismatic.PromptLibrary.Execution.Result
   alias Prismatic.PromptLibrary.Version
 
   # --- fixtures -------------------------------------------------------------
@@ -430,6 +433,129 @@ defmodule Prismatic.PromptLibrary.ContextTest do
 
       assert {:error, %Error{code: :invalid_status_transition}} =
                Context.rollback_default(definition.id, "2.0.0")
+    end
+  end
+
+  # --- execute / evaluate (Phase 4/5/8 wiring) ------------------------------
+
+  # Creates a definition with a published version wired to the deterministic
+  # MockAdapter via string-keyed execution_defaults (mirroring the JSONB column
+  # reality). `version_overrides` lets a test tweak the version (e.g. add an
+  # output_contract or a bogus provider default).
+  defp wired_prompt!(version_overrides \\ %{}) do
+    definition = create_definition!()
+
+    attrs =
+      version_attrs(
+        Map.merge(
+          %{execution_defaults: %{"provider" => "mock", "model" => "test-model"}},
+          version_overrides
+        )
+      )
+
+    {:ok, version} = Context.create_version(definition.id, attrs)
+    {:ok, _published} = Context.publish(definition.id, version.version)
+    definition
+  end
+
+  describe "execute/3" do
+    test "explicit execution_opts[:provider] overrides execution_defaults" do
+      # execution_defaults name a bogus provider; the explicit :mock override wins
+      # and is what actually runs (proving precedence, not the default).
+      definition =
+        wired_prompt!(%{
+          execution_defaults: %{"provider" => "no_such_provider", "model" => "test-model"}
+        })
+
+      assert {:ok, %Result{} = result} =
+               Context.execute(definition.id, %{"name" => "Ada"}, provider: :mock)
+
+      assert result.provider == :mock
+      assert result.raw_text =~ "Hello Ada"
+      assert result.output_valid?
+    end
+
+    test "falls back to execution_defaults provider when opts omit it" do
+      definition = wired_prompt!()
+
+      assert {:ok, %Result{provider: :mock, model: "test-model"}} =
+               Context.execute(definition.id, %{"name" => "Bo"})
+    end
+
+    test "no provider in opts or execution_defaults yields a clean :invalid_request" do
+      definition = wired_prompt!(%{execution_defaults: %{}})
+
+      assert {:error, %Error{code: :invalid_request}} =
+               Context.execute(definition.id, %{"name" => "Ada"})
+    end
+
+    test "render failure (missing required variable) bubbles through unchanged" do
+      definition = wired_prompt!()
+
+      # Still a Phase-2-shaped :missing_variable error, not wrapped as an
+      # execution/provider error.
+      assert {:error, %Error{code: :missing_variable}} =
+               Context.execute(definition.id, %{})
+    end
+
+    test "unknown provider bubbles the Registry's :provider_not_configured error" do
+      definition = wired_prompt!()
+
+      assert {:error, %Error{code: :provider_not_configured}} =
+               Context.execute(definition.id, %{"name" => "Ada"}, provider: :does_not_exist)
+    end
+
+    test "output contract validation failure surfaces as :response_validation_error" do
+      definition = wired_prompt!(%{output_contract: %{"type" => "json_object"}})
+
+      # Scripted mock returns text that is not valid JSON; the json_object
+      # contract rejects it as a content (non-retryable) validation failure.
+      assert {:error, %Error{code: :response_validation_error}} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 response: %{raw_text: "definitely not json"}
+               )
+    end
+  end
+
+  describe "evaluate/3" do
+    test "runs multiple cases against a mock-wired version and produces a Summary" do
+      definition = wired_prompt!()
+
+      {:ok, c1} =
+        Case.new(%{
+          "id" => "c1",
+          "variables" => %{"name" => "Ada"},
+          "assertions" => [%{"type" => "contains", "substring" => "Ada"}]
+        })
+
+      {:ok, c2} =
+        Case.new(%{
+          "id" => "c2",
+          "variables" => %{"name" => "Bo"},
+          "assertions" => [%{"type" => "response_not_empty"}]
+        })
+
+      {:ok, c3} =
+        Case.new(%{
+          "id" => "c3",
+          "variables" => %{"name" => "Cy"},
+          "assertions" => [%{"type" => "contains", "substring" => "absent-substring"}]
+        })
+
+      assert {:ok, %Run.Summary{} = summary} = Context.evaluate(definition.id, [c1, c2, c3])
+      assert summary.total == 3
+      assert summary.passed == 2
+      assert summary.failed == 1
+      assert summary.errored == 0
+    end
+
+    test "non-list dataset_ref returns the documented :evaluation_error" do
+      definition = wired_prompt!()
+
+      assert {:error, %Error{code: :evaluation_error} = err} =
+               Context.evaluate(definition.id, "not-a-list")
+
+      assert err.message =~ "must be a list"
     end
   end
 end
