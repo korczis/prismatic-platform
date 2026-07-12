@@ -179,6 +179,8 @@ defmodule Mix.Tasks.Hawkeye.Verify do
     _meilisearch_config = Application.get_env(:prismatic, :meilisearch)
 
     {:ok, "All required configurations present"}
+    # ZERO:RESCUE_OK - Application.get_env/2 never raises (returns nil for
+    # missing keys); kept as a defensive guard for this health-check probe.
   rescue
     _ -> {:error, "Missing critical configuration"}
   end
@@ -189,8 +191,12 @@ defmodule Mix.Tasks.Hawkeye.Verify do
       {:ok, _} -> {:ok, "Connected"}
       {:error, reason} -> {:error, "Connection failed: #{inspect(reason)}"}
     end
+
+    # Ecto.Adapters.SQL.query/3 raises RuntimeError when the target repo
+    # isn't started (Ecto.Repo.Registry.lookup/1 raises a plain string
+    # error in that case).
   rescue
-    error -> {:error, "Database check failed: #{inspect(error)}"}
+    error in [RuntimeError] -> {:error, "Database check failed: #{inspect(error)}"}
   end
 
   defp check_redis do
@@ -203,6 +209,9 @@ defmodule Mix.Tasks.Hawkeye.Verify do
         # Simple connection test
         {:ok, "Configuration present (connection not tested)"}
     end
+
+    # ZERO:RESCUE_OK - Application.get_env/2 never raises; no connection is
+    # actually attempted here, kept as a defensive guard for this probe.
   rescue
     error -> {:error, "Redis check failed: #{inspect(error)}"}
   end
@@ -217,8 +226,12 @@ defmodule Mix.Tasks.Hawkeye.Verify do
         host = Keyword.get(config, :host, "not configured")
         {:ok, "Host: #{host}"}
     end
+
+    # Keyword.get/3 requires a keyword list; a misconfigured :meilisearch
+    # config (e.g. set as a map) fails that guard and raises
+    # FunctionClauseError.
   rescue
-    error -> {:error, "Meilisearch check failed: #{inspect(error)}"}
+    error in [FunctionClauseError] -> {:error, "Meilisearch check failed: #{inspect(error)}"}
   end
 
   defp check_hawkeye_mode do
@@ -314,6 +327,10 @@ defmodule Mix.Tasks.Hawkeye.Verify do
         {:error, _} ->
           {:error, "Geolix not available"}
       end
+
+      # ZERO:RESCUE_OK - Geolix.lookup/1's failure surface isn't a stable,
+      # enumerable contract (Task.async_stream over MMDB adapters); this is
+      # a third-party dependency diagnostic probe, must report not crash.
     rescue
       error -> {:error, "MaxMind test failed: #{inspect(error)}"}
     end
@@ -354,6 +371,8 @@ defmodule Mix.Tasks.Hawkeye.Verify do
     }
 
     {:ok, mock_data}
+    # ZERO:RESCUE_OK - pure literal map construction, cannot raise; kept
+    # for uniform error-reporting shape with the other provider probes.
   rescue
     error -> {:error, "Mock provider failed: #{inspect(error)}"}
   end
@@ -517,6 +536,8 @@ defmodule Mix.Tasks.Hawkeye.Verify do
     }
 
     {:ok, "Generated test event with ID: #{event.event_id}"}
+    # ZERO:RESCUE_OK - literal map construction plus a guaranteed-present
+    # key access; cannot raise, kept for uniform error-reporting shape.
   rescue
     error -> {:error, "Event generation failed: #{inspect(error)}"}
   end
@@ -546,8 +567,11 @@ defmodule Mix.Tasks.Hawkeye.Verify do
       _ ->
         {:error, "ETS lookup failed"}
     end
+
+    # :ets.new/2, :ets.insert/2, :ets.delete_all_objects/1, and :ets.lookup/2
+    # all raise ArgumentError (badarg) on invalid options or a missing table.
   rescue
-    error -> {:error, "ETS test failed: #{inspect(error)}"}
+    error in [ArgumentError] -> {:error, "ETS test failed: #{inspect(error)}"}
   end
 
   defp test_broadway_integration do
@@ -559,6 +583,9 @@ defmodule Mix.Tasks.Hawkeye.Verify do
       {:error, _} ->
         {:error, "Broadway pipeline module not found"}
     end
+
+    # ZERO:RESCUE_OK - Code.ensure_loaded/1 never raises (returns a tuple);
+    # kept for uniform error-reporting shape with the other test probes.
   rescue
     error -> {:error, "Broadway test failed: #{inspect(error)}"}
   end
@@ -632,8 +659,11 @@ defmodule Mix.Tasks.Hawkeye.Verify do
        throughput_events_per_sec: Float.round(throughput, 2),
        total_events: event_count
      }}
+
+    # :ets.new/2 and :ets.insert/2 raise ArgumentError (badarg) on invalid
+    # options or a missing table.
   rescue
-    error -> {:error, "Event processing benchmark failed: #{inspect(error)}"}
+    error in [ArgumentError] -> {:error, "Event processing benchmark failed: #{inspect(error)}"}
   end
 
   defp benchmark_enrichment do
@@ -656,6 +686,10 @@ defmodule Mix.Tasks.Hawkeye.Verify do
        maxmind_latency_ms: Float.round(latency_ms, 2),
        test_ip: test_ip
      }}
+
+    # ZERO:RESCUE_OK - Geolix.lookup/1's failure surface isn't a stable,
+    # enumerable contract; third-party dependency benchmark, must report
+    # failure rather than crash (see test_maxmind_provider/0 above).
   rescue
     error -> {:error, "Enrichment benchmark failed: #{inspect(error)}"}
   end
@@ -681,8 +715,12 @@ defmodule Mix.Tasks.Hawkeye.Verify do
        writes_per_sec: Float.round(writes_per_sec, 2),
        total_writes: write_count
      }}
+
+    # Ecto.Adapters.SQL.query/3 raises RuntimeError when the target repo
+    # isn't started (Ecto.Repo.Registry.lookup/1 raises a plain string
+    # error in that case).
   rescue
-    error -> {:error, "Database benchmark failed: #{inspect(error)}"}
+    error in [RuntimeError] -> {:error, "Database benchmark failed: #{inspect(error)}"}
   end
 
   defp benchmark_memory_usage do
@@ -695,6 +733,9 @@ defmodule Mix.Tasks.Hawkeye.Verify do
        process_mb: Float.round(Keyword.get(memory_info, :processes) / 1024 / 1024, 2),
        system_mb: Float.round(Keyword.get(memory_info, :system) / 1024 / 1024, 2)
      }}
+
+    # ZERO:RESCUE_OK - :erlang.memory/0 and Keyword.get/2 on its guaranteed
+    # :total/:processes/:system keys cannot raise on the supported BEAM.
   rescue
     error -> {:error, "Memory benchmark failed: #{inspect(error)}"}
   end

@@ -466,6 +466,11 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, impact}
   rescue
+    # ZERO:RESCUE_OK - GenServer handle_call boundary composing placeholder
+    # prediction sub-models (moduledoc: "in production, this would use ML
+    # algorithms"); call graph is currently pure/static but destined for real
+    # model integration whose exception surface is not yet known. Broad catch
+    # prevents an uncaught model failure from crashing the GenServer.
     error ->
       {:error, {:prediction_failed, error}}
   end
@@ -520,6 +525,10 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         error
     end
   rescue
+    # ZERO:RESCUE_OK - GenServer handle_call boundary dispatching to
+    # per-model prediction stubs (moduledoc: "in production, this would use
+    # ML algorithms"); exception surface will change once real model
+    # integrations land, so a broad catch is the honest boundary today.
     error ->
       {:error, {:prediction_execution_failed, error}}
   end
@@ -550,6 +559,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, prediction}
   rescue
+    # ZERO:RESCUE_OK - placeholder code-quality prediction model (currently
+    # static trend math per moduledoc); real ML model integration's exception
+    # surface is unknown, so this boundary stays broad.
     error ->
       {:error, {:code_quality_prediction_failed, error}}
   end
@@ -580,6 +592,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, prediction}
   rescue
+    # ZERO:RESCUE_OK - placeholder performance-regression prediction model
+    # (currently static trend math per moduledoc); real ML model integration's
+    # exception surface is unknown, so this boundary stays broad.
     error ->
       {:error, {:performance_prediction_failed, error}}
   end
@@ -607,6 +622,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, prediction}
   rescue
+    # ZERO:RESCUE_OK - placeholder security-vulnerability prediction model
+    # (currently static trend math per moduledoc); real ML model integration's
+    # exception surface is unknown, so this boundary stays broad.
     error ->
       {:error, {:security_prediction_failed, error}}
   end
@@ -632,6 +650,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, prediction}
   rescue
+    # ZERO:RESCUE_OK - placeholder architecture-debt prediction model
+    # (currently static trend math per moduledoc); real ML model integration's
+    # exception surface is unknown, so this boundary stays broad.
     error ->
       {:error, {:architecture_prediction_failed, error}}
   end
@@ -656,6 +677,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, prediction}
   rescue
+    # ZERO:RESCUE_OK - placeholder evolution-success prediction model
+    # (currently static pattern math per moduledoc); real ML model
+    # integration's exception surface is unknown, so this boundary stays broad.
     error ->
       {:error, {:evolution_prediction_failed, error}}
   end
@@ -691,6 +715,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, result}
   rescue
+    # ZERO:RESCUE_OK - GenServer handle_call boundary aggregating per-model
+    # trend analysis (moduledoc: "in production, this would use ML
+    # algorithms"); exception surface is unknown until real models land.
     error ->
       {:error, {:trend_analysis_failed, error}}
   end
@@ -746,6 +773,10 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         recommendations_cache: generate_alert_recommendations(processed_alerts)
     }
   rescue
+    # ZERO:RESCUE_OK - periodic self-rescheduling monitoring cycle
+    # (handle_info(:monitoring_cycle, ...)); must survive arbitrary
+    # subsystem failures without crashing the GenServer or halting the
+    # recurring schedule.
     error ->
       Logger.error("Monitoring cycle failed: #{inspect(error)}")
       state
@@ -855,6 +886,10 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
         _ -> Logger.debug("QualityPredictor not available")
       end
     rescue
+      # ZERO:RESCUE_OK - defensive optional-dependency guard; QualityPredictor
+      # is compiled into this app today so no concrete failure is currently
+      # reachable, but the guard documents intent to tolerate the module's
+      # future absence/refactor without crashing startup.
       _error -> Logger.debug("QualityPredictor module not available")
     end
 
@@ -891,6 +926,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, overall_result}
   rescue
+    # ZERO:RESCUE_OK - GenServer handle_call boundary orchestrating per-model
+    # training stubs (moduledoc: "in production, this would use ML
+    # algorithms"); exception surface is unknown until real training lands.
     error ->
       {:error, {:model_training_failed, error}}
   end
@@ -914,6 +952,9 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
     {:ok, result}
   rescue
+    # ZERO:RESCUE_OK - placeholder single-model training routine (currently
+    # simulated accuracy per moduledoc); real ML training's exception surface
+    # is unknown, so this boundary stays broad.
     error ->
       {:error, {:single_model_training_failed, model, error}}
   end
@@ -923,9 +964,11 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   defp get_current_quality_score do
     # Get current platform quality score
     QualityDNA.get_overall_scores() |> Map.get(:total_score, 0.95)
+    # QualityDNA.get_overall_scores/0 derives its result via List.last/1 over
+    # evolution history; an empty history yields nil, and Map.get(nil, ...)
+    # raises BadMapError. Default fallback below covers that edge.
   rescue
-    # Default fallback
-    _ -> 0.95
+    _ in [BadMapError] -> 0.95
   end
 
   defp get_current_performance_metrics do

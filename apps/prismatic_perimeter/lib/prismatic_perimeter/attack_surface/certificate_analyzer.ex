@@ -45,6 +45,10 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       # Fallback to basic parsing from JSON data
       parse_from_json_data(raw_cert, log_id)
     end
+
+    # ZERO:RESCUE_OK - top-level entry point for parsing arbitrary external
+    # X.509 certificates from CT logs; :public_key ASN.1 decoding of untrusted
+    # DER/PEM bytes can raise unpredictable erlang/ASN.1 error shapes.
   rescue
     error ->
       Logger.debug("[CertificateAnalyzer] Parse error: #{inspect(error)}")
@@ -74,11 +78,16 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       _ ->
         nil
     end
+
+    # ZERO:RESCUE_OK - decodes arbitrary external PEM bytes via :public_key;
+    # malformed ASN.1/DER data can raise unpredictable erlang error shapes.
   rescue
     _ -> nil
   end
 
   defp decode_der_certificate(der) do
+    # ZERO:RESCUE_OK - decodes arbitrary external DER bytes via :public_key;
+    # malformed ASN.1/DER data can raise unpredictable erlang error shapes.
     :public_key.pkix_decode_cert(der, :otp)
   rescue
     _ -> nil
@@ -101,6 +110,10 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       serial_number: extract_serial_number(tbs),
       ct_log_id: log_id
     }
+
+    # ZERO:RESCUE_OK - broad safety net over the field-extraction pipeline
+    # (pkix_encode re-hash, elem/2 on a decoded ASN.1 record) for a cert
+    # parsed from external CT log data; unpredictable erlang error shapes.
   rescue
     error ->
       Logger.debug("[CertificateAnalyzer] Extraction error: #{inspect(error)}")
@@ -126,6 +139,7 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
 
   defp calculate_fingerprint(cert) do
     der = :public_key.pkix_encode(:OTPCertificate, cert, :der)
+
     :crypto.hash(:sha256, der)
     |> Base.encode16(case: :lower)
   end
@@ -133,10 +147,14 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
   defp generate_fingerprint_from_data(data) do
     # Generate a pseudo-fingerprint from available data
     content = "#{data[:common_name]}#{data[:serial_number]}#{data[:not_before]}"
+
     :crypto.hash(:sha256, content)
     |> Base.encode16(case: :lower)
   end
 
+  # elem/2 on a malformed/short ASN.1 tuple raises ArgumentError; to_string/1
+  # raises Protocol.UndefinedError if the decoded attribute value isn't a
+  # binary (e.g. a charlist for an unusual ASN.1 string type).
   defp extract_common_name(tbs_cert) do
     subject = elem(tbs_cert, 5)
 
@@ -146,9 +164,11 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       value -> to_string(value)
     end
   rescue
-    _ -> ""
+    _e in [ArgumentError, Protocol.UndefinedError] -> ""
   end
 
+  # Same rationale as extract_common_name/1: elem/2 index error or
+  # to_string/1 on a non-binary decoded ASN.1 attribute value.
   defp extract_issuer(tbs_cert) do
     issuer = elem(tbs_cert, 3)
 
@@ -157,9 +177,12 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       value -> to_string(value)
     end
   rescue
-    _ -> ""
+    _e in [ArgumentError, Protocol.UndefinedError] -> ""
   end
 
+  # elem(tbs_cert, 9) raises ArgumentError on a malformed/short ASN.1 tuple;
+  # extract_sans_from_extensions/1 rescues its own body, so nothing else
+  # propagates here.
   defp extract_sans(tbs_cert) do
     extensions = elem(tbs_cert, 9)
 
@@ -169,21 +192,23 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       _ -> []
     end
   rescue
-    _ -> []
+    _e in ArgumentError -> []
   end
 
+  # elem/2 index errors on malformed extension tuples raise ArgumentError;
+  # parse_san_extension/1 rescues its own body, so nothing else propagates here.
   defp extract_sans_from_extensions(extensions) do
     # SubjectAltName OID: 2.5.29.17
     san_oid = {2, 5, 29, 17}
 
     case Enum.find(extensions, fn ext ->
-      elem(ext, 0) == san_oid
-    end) do
+           elem(ext, 0) == san_oid
+         end) do
       nil -> []
       san_ext -> parse_san_extension(elem(san_ext, 2))
     end
   rescue
-    _ -> []
+    _e in ArgumentError -> []
   end
 
   defp parse_san_extension(san_value) when is_binary(san_value) do
@@ -195,6 +220,10 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
       _ -> nil
     end)
     |> Enum.reject(&is_nil/1)
+
+    # ZERO:RESCUE_OK - :public_key.der_decode/2 parses a raw ASN.1 extension
+    # value taken directly from an external, untrusted X.509 certificate;
+    # malformed DER bytes can raise unpredictable erlang/ASN.1 error shapes.
   rescue
     _ -> []
   end
@@ -225,23 +254,23 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
 
   defp parse_utc_time(time_string) do
     # Format: YYMMDDHHMMSSZ
-    with <<year::binary-2, month::binary-2, day::binary-2,
-           hour::binary-2, minute::binary-2, second::binary-2, _rest::binary>> <- time_string,
+    with <<year::binary-2, month::binary-2, day::binary-2, hour::binary-2, minute::binary-2, second::binary-2,
+           _rest::binary>> <- time_string,
          {year_int, ""} <- Integer.parse(year),
          {month_int, ""} <- Integer.parse(month),
          {day_int, ""} <- Integer.parse(day),
          {hour_int, ""} <- Integer.parse(hour),
          {minute_int, ""} <- Integer.parse(minute),
          {second_int, ""} <- Integer.parse(second) do
-
       # Convert 2-digit year to 4-digit
       full_year = if year_int >= 50, do: 1900 + year_int, else: 2000 + year_int
 
-      {:ok, datetime} = DateTime.new(
-        Date.new!(full_year, month_int, day_int),
-        Time.new!(hour_int, minute_int, second_int),
-        "Etc/UTC"
-      )
+      {:ok, datetime} =
+        DateTime.new(
+          Date.new!(full_year, month_int, day_int),
+          Time.new!(hour_int, minute_int, second_int),
+          "Etc/UTC"
+        )
 
       datetime
     else
@@ -251,20 +280,20 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
 
   defp parse_general_time(time_string) do
     # Format: YYYYMMDDHHMMSSZ
-    with <<year::binary-4, month::binary-2, day::binary-2,
-           hour::binary-2, minute::binary-2, second::binary-2, _rest::binary>> <- time_string,
+    with <<year::binary-4, month::binary-2, day::binary-2, hour::binary-2, minute::binary-2, second::binary-2,
+           _rest::binary>> <- time_string,
          {year_int, ""} <- Integer.parse(year),
          {month_int, ""} <- Integer.parse(month),
          {day_int, ""} <- Integer.parse(day),
          {hour_int, ""} <- Integer.parse(hour),
          {minute_int, ""} <- Integer.parse(minute),
          {second_int, ""} <- Integer.parse(second) do
-
-      {:ok, datetime} = DateTime.new(
-        Date.new!(year_int, month_int, day_int),
-        Time.new!(hour_int, minute_int, second_int),
-        "Etc/UTC"
-      )
+      {:ok, datetime} =
+        DateTime.new(
+          Date.new!(year_int, month_int, day_int),
+          Time.new!(hour_int, minute_int, second_int),
+          "Etc/UTC"
+        )
 
       datetime
     else
@@ -280,6 +309,8 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
     oid_to_algorithm_name(algorithm_oid)
   end
 
+  # elem/2 index errors on a malformed ASN.1 public-key tuple, or
+  # :binary.encode_unsigned/1 raising ArgumentError for a negative modulus.
   defp extract_key_size(tbs_cert) do
     public_key_info = elem(tbs_cert, 6)
     public_key = elem(public_key_info, 1)
@@ -290,10 +321,11 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
         bit_size(:binary.encode_unsigned(modulus))
 
       _ ->
-        2048  # Default assumption
+        # Default assumption
+        2048
     end
   rescue
-    _ -> 2048
+    _e in ArgumentError -> 2048
   end
 
   defp extract_signature_algorithm(cert) do
@@ -303,19 +335,22 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
     oid_to_algorithm_name(algorithm_oid)
   end
 
+  # elem(tbs_cert, 1) raises ArgumentError on a malformed ASN.1 tuple.
   defp extract_serial_number(tbs_cert) do
     serial = elem(tbs_cert, 1)
 
     case serial do
       num when is_integer(num) ->
         Integer.to_string(num, 16)
+
       _ ->
         ""
     end
   rescue
-    _ -> ""
+    _e in ArgumentError -> ""
   end
 
+  # elem/2 index errors on malformed RDN/attribute tuples raise ArgumentError.
   defp find_attribute_value(rdn_sequence, target_oid) do
     case rdn_sequence do
       {:rdnSequence, rdns} ->
@@ -326,11 +361,12 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
             end
           end)
         end)
+
       _ ->
         nil
     end
   rescue
-    _ -> nil
+    _e in ArgumentError -> nil
   end
 
   defp extract_attribute_string({:utf8String, value}), do: value
@@ -439,7 +475,8 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
   defp clean_domain(domain) when is_binary(domain) do
     domain
     |> String.trim()
-    |> String.replace(~r/^\*\./, "")  # Remove wildcard
+    # Remove wildcard
+    |> String.replace(~r/^\*\./, "")
     |> String.downcase()
     |> validate_domain()
   end
@@ -450,8 +487,6 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
     # Basic domain validation
     if String.match?(domain, ~r/^[a-z0-9.-]+\.[a-z]{2,}$/i) do
       domain
-    else
-      nil
     end
   end
 end

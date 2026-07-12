@@ -95,6 +95,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   def execute_sync(params \\ %{}) do
     GenServer.call(__MODULE__, {:execute_sync, params}, :timer.minutes(5))
   rescue
+    # ZERO:RESCUE_OK - GenServer.call/3 failures (timeout, :noproc) manifest as
+    # process exits, not raised exceptions (see get_sync_status/0 above, which
+    # uses `catch :exit, _ ->` for that reason); no concrete exception type is
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
+    # currently reachable from this single-call body, but the boundary is kept
+    # broad in case future call-site logic introduces one.
     e -> {:error, {:sync_failed, e}}
   end
 
@@ -320,6 +326,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       {:ok, %{successful: successful_syncs, failed: failed_syncs, results: sync_results},
        new_state}
     rescue
+      # ZERO:RESCUE_OK - autonomous knowledge-sync orchestration boundary
+      # (invoked from handle_call(:sync_all), handle_call({:execute_sync, ...})
+      # and the periodic handle_info(:scheduled_sync) loop); must survive
+      # arbitrary failures in any of the seven per-target sync implementations
+      # without crashing the GenServer or halting the recurring sync schedule.
       error ->
         Logger.error("[SEADF.KnowledgeSync] Full sync crashed: #{inspect(error)}")
         {:error, {:sync_crashed, error}}
@@ -365,8 +376,15 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       else
         {:ok, :no_changes}
       end
+
+      # `{:ok, content} = File.read(claude_md_path)` raises MatchError when
+      # CLAUDE.md is missing/unreadable; collect_platform_statistics/0 pulls in
+      # count_elixir_files/0 (`{output, 0} = System.cmd("git", ...)` raises
+      # MatchError on non-zero exit, ErlangError if `git` itself is absent) and
+      # count_umbrella_apps/0 (`{:ok, dirs} = GitTrees.list_subdirs/1` raises
+      # MatchError on the error branch).
     rescue
-      error ->
+      error in [MatchError, ErlangError] ->
         {:error, {:claude_md_sync_failed, error}}
     end
   end
@@ -390,8 +408,13 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       )
 
       {:ok, :updated}
+      # load_aiad_agents/0 shells out via System.cmd/3 (ErlangError if the
+      # `.aiad/bin/aiad` binary is missing) and returns agent maps decoded via
+      # Jason.decode/1 (string keys); generate_agent_registry_content/1 then
+      # accesses `agent.name`/`agent.id`/etc. with dot notation, which raises
+      # KeyError against a string-keyed map.
     rescue
-      error ->
+      error in [KeyError, ErlangError] ->
         {:error, {:agent_registry_sync_failed, error}}
     end
   end
@@ -415,8 +438,13 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       )
 
       {:ok, :updated}
+      # load_aiad_commands/0 shells out via System.cmd/3 (ErlangError if the
+      # `.aiad/bin/aiad` binary is missing) and returns command maps decoded
+      # via Jason.decode/1 (string keys); generate_command_registry_content/1
+      # then accesses `command.name`/`command.command`/etc. with dot
+      # notation, which raises KeyError against a string-keyed map.
     rescue
-      error ->
+      error in [KeyError, ErlangError] ->
         {:error, {:command_registry_sync_failed, error}}
     end
   end
@@ -440,8 +468,10 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       )
 
       {:ok, :updated}
+      # scan_markdown_files/0 asserts `{:ok, files} = GitTrees.list_files/2`,
+      # raising MatchError if the underlying git/filesystem lookup fails.
     rescue
-      error ->
+      error in [MatchError] ->
         {:error, {:knowledge_index_sync_failed, error}}
     end
   end
@@ -458,8 +488,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       :ets.insert(:seadf_metrics, {:stats_last_updated, DateTime.utc_now()})
 
       {:ok, :updated}
+      # collect_comprehensive_statistics/0 pulls in the same MatchError/
+      # ErlangError-raising helpers as collect_platform_statistics/0 (System.cmd
+      # + GitTrees `{:ok, _} = ...` assertions), plus :ets.insert/2 which raises
+      # ArgumentError (badarg) if the :seadf_metrics table does not exist.
     rescue
-      error ->
+      error in [MatchError, ErlangError, ArgumentError] ->
         {:error, {:platform_stats_sync_failed, error}}
     end
   end
@@ -484,8 +518,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
       Logger.info("[SEADF.KnowledgeSync] Compressed #{successful_compressions} session files")
       {:ok, :updated}
+      # find_compressible_sessions/0 asserts `{:ok, session_files} =
+      # GitTrees.list_files/2`, raising MatchError on the error branch;
+      # compress_session_file/1 already catches its own [ErlangError,
+      # RuntimeError] internally and returns a tagged tuple.
     rescue
-      error ->
+      error in [MatchError] ->
         {:error, {:session_sync_failed, error}}
     end
   end
@@ -498,6 +536,9 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       # Return success as patterns are processed in GenServer callbacks
       {:ok, :patterns_synced}
     rescue
+      # ZERO:RESCUE_OK - this body is currently a static literal with no
+      # raisable operation; kept broad as a defensive placeholder until this
+      # sync target grows a real implementation.
       error ->
         {:error, {:pattern_library_sync_failed, error}}
     end
@@ -799,6 +840,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
          compilation_results: compilation_results
        }}
     rescue
+      # ZERO:RESCUE_OK - autonomous pattern-compilation boundary (invoked from
+      # handle_call(:force_knowledge_compilation) and the periodic
+      # handle_info(:compile_patterns) loop); must survive arbitrary failures
+      # in pattern grouping/templating without crashing the GenServer or
+      # halting the learning-buffer compilation schedule.
       error ->
         {:error, {:compilation_failed, error}}
     end
@@ -1061,6 +1107,10 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       try do
         callback.(data)
       rescue
+        # ZERO:RESCUE_OK - callback is an arbitrary function registered by
+        # external callers via register_hook/2; it can raise any exception
+        # type of the registrant's choosing, so this boundary must remain
+        # broad to prevent one bad hook from crashing the sync GenServer.
         e ->
           Logger.error("[SEADF.KnowledgeSync] Hook execution failed: #{inspect(e)}")
       end

@@ -402,8 +402,13 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         cleanup_staging_environment(staging_pid, staging_crawler_pid)
         {:error, reason}
     end
+
+    # ZERO: {:ok, _} = start_staging_provider_registry/start_staging_autocrawler
+    # calls above raise MatchError if the underlying GenServer.start_link
+    # fails (e.g. :already_started); :ets.new on a still-registered staging
+    # table name raises ArgumentError under a concurrent-redeploy race.
   rescue
-    error ->
+    error in [ArgumentError, MatchError] ->
       Logger.error("Staging deployment exception: #{inspect(error)}")
       {:error, {:deployment_exception, error}}
   end
@@ -426,6 +431,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
             {:ok, result} -> {test_name, :passed, result}
             {:error, reason} -> {test_name, :failed, reason}
           end
+
+          # ZERO:RESCUE_OK - dispatches to 5 distinct validation fns
+          # (connectivity/quality/perf/storage/circuit-breaker); each
+          # has its own failure mode, so this stays a broad backstop.
         rescue
           error -> {test_name, :error, error}
         end
@@ -485,8 +494,15 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         cleanup_blue_environment(blue_version)
         {:error, {:smoke_tests_failed, smoke_error}}
     end
+
+    # ZERO: {:ok, blue_version} = deploy_to_blue_environment(...) above raises
+    # MatchError when that call's own rescue returns an {:error, _} tuple;
+    # cleanup_green_environment/cleanup_blue_environment's internal
+    # `case PrismaticStorage.get(...) do {:ok,_}; {:error,:not_found} end`
+    # has no fallback clause, so any other storage error shape raises
+    # CaseClauseError.
   rescue
-    error ->
+    error in [MatchError, CaseClauseError] ->
       Logger.error("Blue-green deployment exception: #{inspect(error)}")
       {:error, {:deployment_exception, error}}
   end
@@ -534,6 +550,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
           last_check: DateTime.utc_now()
         }
     end
+
+    # ZERO:RESCUE_OK - diagnostic health-check backstop over ProviderRegistry;
+    # must degrade to :critical rather than crash the health-check pipeline
+    # (or the owning GenServer) regardless of how the registry fails.
   rescue
     error ->
       %{
@@ -565,6 +585,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       status: health_status,
       last_check: DateTime.utc_now()
     })
+
+    # ZERO:RESCUE_OK - health-check backstop over
+    # Autocrawler.get_worker_statistics/0; degrade to :critical
+    # rather than crash the health-check pipeline.
   rescue
     error ->
       %{
@@ -619,6 +643,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
                  error: reason
                }}
           end
+
+          # ZERO:RESCUE_OK - iterates over 4 heterogeneous storage backends
+          # (ets/database/search/graph); each backend module can fail in a
+          # different way, so this stays a broad per-backend safety net.
         rescue
           error ->
             {backend,
@@ -721,6 +749,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         max_quality: Enum.max(recent_quality_scores)
       }
     end
+
+    # ZERO:RESCUE_OK - health-check backstop over
+    # QualityScorer.get_recent_quality_metrics/1; degrade to
+    # :unknown rather than crash the health-check pipeline.
   rescue
     _error ->
       %{status: :unknown, reason: :check_failed}
@@ -1036,6 +1068,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
                    reason: reason
                  }}
             end
+
+            # ZERO:RESCUE_OK - crawls live external Czech registries
+            # (ARES/Justice.cz/ISIR); unpredictable external response
+            # shapes are exactly the failure mode this must survive.
           rescue
             error ->
               {:error,
@@ -1234,8 +1270,13 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
 
       Logger.info("Blue environment deployment successful: #{blue_version}")
       {:ok, blue_version}
+      # ZERO: {:ok, blue_registry_pid} = ProviderRegistry.start_link(...) and
+      # {:ok, blue_autocrawler_pid} = Autocrawler.start_link(...) above raise
+      # MatchError if either GenServer fails to start (e.g. :already_started);
+      # :ets.new(table_name, ...) is called without a pre-check here, so a
+      # still-registered blue table name raises ArgumentError.
     rescue
-      error ->
+      error in [ArgumentError, MatchError] ->
         Logger.error("Blue environment deployment failed: #{inspect(error)}")
 
         # Cleanup on failure
@@ -1268,6 +1309,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
               {:ok, test_result} -> {:passed, test_result}
               {:error, reason} -> {:failed, reason}
             end
+
+            # ZERO:RESCUE_OK - dispatches to 5 distinct smoke tests
+            # (registry/autocrawler/extraction/storage/circuit-breaker);
+            # each exercises a different subsystem.
           rescue
             error -> {:error, error}
           catch
@@ -1354,6 +1399,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
           switch_traffic_to_green(nil)
           {:error, {:traffic_routing_failed, reason}}
       end
+
+      # ZERO:RESCUE_OK - touches Application config, Phoenix.PubSub,
+      # load-balancer config, and routing verification; heterogeneous
+      # infra calls, kept as a broad backstop.
     rescue
       error ->
         Logger.error("Traffic switch to blue failed: #{inspect(error)}")
@@ -1380,6 +1429,9 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
             result =
               try do
                 check_fn.(blue_version)
+                # ZERO:RESCUE_OK - dispatches to 4 structurally distinct
+                # accelerated health checks (response-time/error-rate/
+                # resource-usage/data-quality); each has its own failure mode.
               rescue
                 error -> {:error, error}
               end
@@ -1596,6 +1648,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         {:error, :not_found} ->
           {:error, {:rollback_deployment_not_found, rollback_version}}
       end
+
+      # ZERO:RESCUE_OK - chains storage lookup, validation, traffic
+      # switch, cleanup, and PubSub broadcast; a rollback must never
+      # itself crash regardless of which step misbehaves.
     rescue
       error ->
         Logger.error("Rollback exception: #{inspect(error)}")
@@ -1628,6 +1684,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
               {:ok, _response} -> {:connected, provider_id}
               {:error, reason} -> {:failed, provider_id, reason}
             end
+
+            # ZERO:RESCUE_OK - tests live connectivity to external
+            # Czech registries (ares_api/justice_cz/isir/cuzk);
+            # unpredictable network failures are what this survives.
           rescue
             error -> {:error, provider_id, error}
           end
@@ -1883,6 +1943,10 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
               {:ok, _} -> {:passed}
               {:error, reason} -> {:failed, reason}
             end
+
+            # ZERO:RESCUE_OK - runs 3 heterogeneous ETS storage operations
+            # (write/read/delete) via PrismaticStorage; each can fail
+            # differently depending on the underlying backend state.
           rescue
             error -> {:error, error}
           end

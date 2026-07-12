@@ -408,7 +408,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
     {:ok, intelligence}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error(
         "[RealIntelligenceSources] Czech business intelligence failed: #{inspect(error)}"
       )
@@ -433,7 +433,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     end)
     |> Task.await(@default_timeout)
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.warning("[RealIntelligenceSources] ARES fetch failed: #{inspect(e)}")
       {:error, :ares_failed}
   end
@@ -474,7 +474,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     end)
     |> Task.await(@default_timeout)
   rescue
-    _ -> {:ok, %{records: [], has_records: false}}
+    _ in [RuntimeError, ArgumentError, ErlangError] -> {:ok, %{records: [], has_records: false}}
   end
 
   # ============================================================================
@@ -524,7 +524,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
 
     {:ok, intelligence}
   rescue
-    error ->
+    error in [RuntimeError, ArgumentError, ErlangError] ->
       Logger.error("[RealIntelligenceSources] Domain intelligence failed: #{inspect(error)}")
       {:error, {:domain_intelligence_failed, error}}
   end
@@ -541,6 +541,10 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
        has_dkim: check_dkim(domain),
        has_dmarc: has_dmarc_record?(domain)
      }}
+
+    # ZERO:RESCUE_OK - final composition backstop over already self-rescuing
+    # DNS helper calls (get_a_records/get_aaaa_records/etc.); no additional
+    # exception type is identifiable beyond what those helpers already trap.
   rescue
     _ -> {:ok, %{error: :dns_lookup_failed}}
   end
@@ -644,7 +648,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       {:error, _} -> {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    _ in [FunctionClauseError, CaseClauseError] -> {:ok, []}
   end
 
   # ============================================================================
@@ -857,7 +861,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       records when is_list(records) -> true
     end
   rescue
-    _ -> false
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> false
   end
 
   defp get_mx_record_hosts(domain) do
@@ -869,7 +873,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_nameservers(domain) do
@@ -878,7 +882,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       _ -> []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_txt_records(domain) do
@@ -892,7 +896,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_a_records(domain) do
@@ -904,7 +908,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_aaaa_records(domain) do
@@ -918,7 +922,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp check_dkim(domain) do
@@ -933,7 +937,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       end
     end)
   rescue
-    _ -> false
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> false
   end
 
   defp has_spf_record?(domain) do
@@ -954,7 +958,7 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         false
     end
   rescue
-    _ -> false
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> false
   end
 
   defp valid_email_format?(email) do
