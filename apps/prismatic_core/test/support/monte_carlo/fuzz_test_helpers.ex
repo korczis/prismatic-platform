@@ -507,16 +507,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   defp try_sample(distribution, params) do
     result = MonteCarlo.sample(distribution, params)
     {:ok, %{distribution: distribution, params: params, result: result}}
-    # ZERO:BARE_RESCUE_OK - fuzz harness by design: generate_fuzz_params/1
-    # deliberately feeds type-invalid values (e.g. `min: :infinity`,
-    # `mean: :nan`, negative/zero std/alpha/beta/lambda) into
-    # MonteCarlo.sample/2, which has no input-validation layer (see
-    # monte_carlo.ex — no `raise` calls in the sampling functions), so the
-    # runtime error surfaced depends on which arithmetic/pattern-match
-    # operation trips first (ArithmeticError, FunctionClauseError,
-    # CaseClauseError, MatchError, ...). Discovering exactly which error
-    # each malformed input triggers is the explicit purpose of this fuzz
-    # helper, so the exception set cannot be pre-enumerated here.
+    # ZERO:BARE_RESCUE_OK - fuzz harness: discovering which error
+    # MonteCarlo.sample/2's unvalidated internals raise is the point.
   rescue
     e -> {:exception, %{distribution: distribution, params: params, error: Exception.message(e)}}
   end
@@ -534,12 +526,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
         )
 
       {:ok, %{params: params, result: result}}
-      # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_simulation_params/0
-      # deliberately produces invalid iteration/seed values (0, negative,
-      # 1_000_000_000, nil, 1.0e20) with no upstream validation in
-      # MonteCarlo.simulate/3, so the concrete runtime error depends on
-      # which internal check trips (see try_sample/2 above for the same
-      # reasoning); discovering that is this helper's purpose.
+      # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+      # above, for MonteCarlo.simulate/3.
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
     end
@@ -558,12 +546,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
         )
 
       {:ok, %{params: params, result: result}}
-      # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_convergence_params/0
-      # deliberately produces degenerate thresholds and inverted
-      # min/max_iterations (max < min) with no upstream validation in
-      # MonteCarlo.simulate_until_converged/3; same reasoning as
-      # try_sample/2 above — the exact runtime error is what this helper
-      # exists to discover.
+      # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+      # above, for MonteCarlo.simulate_until_converged/3.
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
     end
@@ -572,10 +556,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   defp try_compute_statistics(samples) do
     result = MonteCarlo.compute_statistics(samples)
     {:ok, %{samples: samples, result: result}}
-    # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_samples/0 produces
-    # empty lists, single-element lists, extreme-magnitude floats, and
-    # all-identical samples with no upstream validation in
-    # MonteCarlo.compute_statistics/1; same reasoning as try_sample/2 above.
+    # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+    # above, for MonteCarlo.compute_statistics/1.
   rescue
     e -> {:exception, %{samples: samples, error: Exception.message(e)}}
   end
@@ -583,10 +565,9 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   defp try_histogram(samples, bins) do
     result = MonteCarlo.histogram(samples, bins)
     {:ok, %{samples: samples, bins: bins, result: result}}
-    # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_bins/0 deliberately
-    # includes 0/negative bin counts combined with generate_fuzz_samples/0
-    # edge-case sample sets, with no upstream validation in
-    # MonteCarlo.histogram/2; same reasoning as try_sample/2 above.
+    # ZERO:BARE_RESCUE_OK - fuzz harness: 0/negative bin counts (see
+    # generate_fuzz_bins/0) trip whichever error MonteCarlo.histogram/2's
+    # unvalidated internals hit first; same reasoning as try_sample/2 above.
   rescue
     e -> {:exception, %{samples: samples, bins: bins, error: Exception.message(e)}}
   end
@@ -594,10 +575,9 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   defp try_var(samples, confidence) do
     result = MonteCarlo.value_at_risk(samples, confidence)
     {:ok, %{samples: samples, confidence: confidence, result: result}}
-    # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_confidence/0
-    # deliberately includes out-of-range confidence levels (0, 1, negative,
-    # >1) combined with edge-case sample sets, with no upstream validation
-    # in MonteCarlo.value_at_risk/2; same reasoning as try_sample/2 above.
+    # ZERO:BARE_RESCUE_OK - fuzz harness: out-of-range confidence levels
+    # (see generate_fuzz_confidence/0) trip whichever error
+    # MonteCarlo.value_at_risk/2's unvalidated internals hit first.
   rescue
     e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
   end
@@ -632,11 +612,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
         )
 
       {:ok, %{params: params, result: result}}
-      # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_mendel_params/0
-      # deliberately produces 0/negative generations & population sizes and
-      # out-of-range mutation rates, fed into MendelIntegration's genetic
-      # loop which has no upstream validation of these values; same
-      # reasoning as try_sample/2 above.
+      # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+      # above, for MendelIntegration's unvalidated genetic loop.
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
     end
@@ -658,11 +635,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
         )
 
       {:ok, %{params: params, result: result}}
-      # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_mycelial_params/0
-      # deliberately produces 0/1-node topologies and an invalid
-      # `:invalid_aggregation` atom, fed into MycelialIntegration which has
-      # no upstream validation of these values; same reasoning as
-      # try_sample/2 above.
+      # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+      # above, for MycelialIntegration's unvalidated internals.
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
     end
@@ -685,11 +659,8 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
         )
 
       {:ok, %{params: params, result: result}}
-      # ZERO:BARE_RESCUE_OK - fuzz harness: generate_fuzz_societies_params/0
-      # deliberately produces 0/1-agent societies, an invalid
-      # `:invalid_voting` atom, and out-of-range quorum values, fed into
-      # SocietiesIntegration which has no upstream validation of these
-      # values; same reasoning as try_sample/2 above.
+      # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as try_sample/2
+      # above, for SocietiesIntegration's unvalidated internals.
     rescue
       e -> {:exception, %{params: params, error: Exception.message(e)}}
     end
