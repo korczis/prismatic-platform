@@ -63,6 +63,14 @@ Output: ...
 13. **monetization/revenue-strategy.md** - Revenue optimization (directory)
 14. **README.md** - Prompts documentation (this file)
 
+### Mission Prompt Sets
+
+15. **exdoc-docs-portal/** (directory, 13 prompts + README) - Production-grade ExDoc documentation
+    portal integrated into Prismatic UI: discovery → architecture decision → ExDoc config/Mix tasks
+    → Phoenix serving/base-path → release/Docker → CI/CD → config/auth → testing/link validation →
+    DX/observability/performance → failure behavior/phased sequence → acceptance/validation/deliverables
+    → prohibitions. See [exdoc-docs-portal/README.md](exdoc-docs-portal/README.md) for the full index.
+
 ## Migration Status
 
 - **Source**: `.claude/prompts/` (14 files)
