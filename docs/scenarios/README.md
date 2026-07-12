@@ -395,12 +395,12 @@ Result: Significant trust increase, paranoia decrease, consciousness development
 ## 📚 Documentation Structure
 
 - [`crisis-negotiation.md`](../nabla-infinity/applications/crisis-negotiation.md) - Crisis negotiation training system
-- [`modality-tracking.md`](modality-tracking.md) - Real-time psychological state tracking
-- [`scenario-templates.md`](scenario-templates.md) - Pre-built scenario library
-- [`analytics-engine.md`](analytics-engine.md) - Performance analysis and metrics
-- [`replay-system.md`](replay-system.md) - Scenario replay and review
-- [`export-formats.md`](export-formats.md) - Report generation and export options
-- [`api-reference.md`](api-reference.md) - Complete API documentation
+- `modality-tracking.md` (planned — not yet written) - Real-time psychological state tracking
+- `scenario-templates.md` (planned — not yet written) - Pre-built scenario library
+- `analytics-engine.md` (planned — not yet written) - Performance analysis and metrics
+- `replay-system.md` (planned — not yet written) - Scenario replay and review
+- `export-formats.md` (planned — not yet written) - Report generation and export options
+- `api-reference.md` (planned — not yet written) - Complete API documentation
 
 ## 🚀 Quick Start
 

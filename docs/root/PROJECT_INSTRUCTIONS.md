@@ -99,7 +99,7 @@ mix version current     # ❌ FORBIDDEN
 - **Directory Structure**: EVERY garden project MUST have `docs/garden/<project>/README.md` AND `docs/garden/<project>/capability-overview.md`
 - **Consistent Headers**: ALL capability overview files MUST use exact format: `# 🌱 Garden Project Capability Sheet - <PROJECT_NAME>`
 - **Hierarchical Navigation**: ALL garden documentation MUST include consistent navigation headers with:
-  - Breadcrumb navigation: `**🏠 [Garden Documentation](../README.md)** → **🌱 [ProjectName](capability-overview.md)**`
+  - Breadcrumb navigation: `**🏠 Garden Documentation** → **🌱 ProjectName**` (first crumb links to the garden `README.md`, second to the project's `capability-overview.md`)
   - Quick Links section with Strategic Analysis, Provenance Log, and Garden Directory links
   - Related Garden Projects cross-references
   - Document History section with version tracking

@@ -254,7 +254,7 @@ Supervisor.start_link(children, strategy: :one_for_one)
 - **[Agent System README](../README.md)** - Complete agent system documentation
 - **[LLM System README](../README.md)** - Comprehensive LLM integration guide  
 - **[Garden Provenance Log](../../sites/promo/content/glossary/provenance.md)** - Complete attribution and licensing
-- **[Prismatic Analysis](docs/garden/prismatic/capability-overview.md)** - Source project analysis
+- **[Prismatic Analysis](../garden/prismatic/capability-overview.md)** - Source project analysis
 
 ### Architecture References
 
@@ -264,9 +264,9 @@ Supervisor.start_link(children, strategy: :one_for_one)
 
 ### Source Analysis  
 
-- **[Prismatic Garden](docs/garden/prismatic/)** - Complete source project analysis
-- **[Garden Portfolio](docs/garden/garden-analysis-summary.md)** - Strategic overview
-- **[Branch Analysis](docs/garden/prismatic/branch-analysis.md)** - Detailed branch examination
+- **[Prismatic Garden](../garden/prismatic/README.md)** - Complete source project analysis
+- **[Garden Portfolio](../garden/garden-analysis-summary.md)** - Strategic overview
+- **[Branch Analysis](../garden/prismatic/branch-analysis.md)** - Detailed branch examination
 
 ---
 

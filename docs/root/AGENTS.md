@@ -511,7 +511,7 @@ And **never** do this:
 - [Project Instructions](PROJECT_INSTRUCTIONS.md) - Detailed workflow and collaboration guidelines
 - [System Instructions](SYSTEM_INSTRUCTIONS.md) - Foundational system instructions for all contributors
 - [Documentation Standards](DOCUMENTATION_STANDARDS.md) - Unified formatting and cross-referencing standards
-- [Project Plan](PLAN.md) - Multi-agent coordination and current status
+- Project Plan (`PLAN.md`, historical — no longer in repo) - Multi-agent coordination and current status
 
 ### Architecture Decisions
 
@@ -520,9 +520,9 @@ And **never** do this:
 ### Environment and Development
 
 - [Environment Guide](../ENVIRONMENT.md) - Comprehensive environment setup documentation (635+ lines)
-- [Environment Setup Summary](ENVIRONMENT_SETUP.md) - Implementation overview and quick reference
-- [Development Tooling](lib/mix/TOOLING.md) - Comprehensive tooling documentation (496+ lines)
-- [Setup Script](scripts/setup-env.sh) - Automated environment setup (725 lines)
+- Environment Setup Summary (`ENVIRONMENT_SETUP.md`, historical — no longer in repo) - Implementation overview and quick reference
+- Development Tooling (`lib/mix/TOOLING.md`, historical — no longer in repo) - Comprehensive tooling documentation
+- Setup Script (`scripts/setup-env.sh`, historical — no longer in repo) - Automated environment setup
 
 ### Architecture Decisions
 
@@ -729,7 +729,7 @@ mix adr.ci.validate --format junit --output adr-report.xml
 **Cross-Reference Integrity**:
 
 - All document references must be valid and reachable
-- ADR references must use consistent format: `[ADR-NNNN](path)`
+- ADR references must use consistent `ADR-NNNN` link format, e.g. [`ADR-0009`](../adrs/adr-0009-mix-task-architecture-dot-notation.md)
 - Version numbers must be consistent across all documentation
 - Project references must use correct GitLab Project ID: 73713761
 

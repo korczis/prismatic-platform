@@ -469,9 +469,9 @@ end
 
 ## See Also
 
-- [Security: Keychain Strategy](.aiad/strategies/keychain-secrets-strategy.json)
-- [SEAL Pillar](.aiad/policies/seal-security-enforcement.policy.md)
-- [Operations: Secret Rotation Runbook](../operations/secret-rotation.md)
+- [Security: Keychain Strategy](../../.aiad/strategies/keychain-secrets-strategy.json)
+- [SEAL Pillar](../../.aiad/policies/seal-security-enforcement.policy.md)
+- Operations: Secret Rotation Runbook (`docs/operations/secret-rotation.md`, planned — not yet written)
 
 ---
 

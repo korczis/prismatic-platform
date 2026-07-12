@@ -104,14 +104,14 @@ Inspired by professional crisis negotiation training systems:
 
 ## 📚 Documentation Structure
 
-- [`society-types.md`](society-types.md) - Detailed society type implementations
-- [`scenarios.md`](scenarios.md) - Scenario system and crisis training
-- [`impersonation.md`](impersonation.md) - User impersonation system
-- [`communication.md`](communication.md) - Inter-agent communication patterns
-- [`persistence.md`](persistence.md) - Society state persistence
+- `society-types.md` (planned — not yet written) - Detailed society type implementations
+- `scenarios.md` (planned — not yet written) - Scenario system and crisis training
+- `impersonation.md` (planned — not yet written) - User impersonation system
+- `communication.md` (planned — not yet written) - Inter-agent communication patterns
+- `persistence.md` (planned — not yet written) - Society state persistence
 - [`analytics.md`](../../sites/promo/content/hub/analytics.md) - Real-time analytics and tracking
-- [`liverview-interface.md`](liverview-interface.md) - Web interface documentation
-- [`api-reference.md`](api-reference.md) - Complete API documentation
+- `liverview-interface.md` (planned — not yet written) - Web interface documentation
+- `api-reference.md` (planned — not yet written) - Complete API documentation
 
 ## 🚀 Quick Start
 

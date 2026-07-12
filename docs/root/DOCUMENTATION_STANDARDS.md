@@ -305,7 +305,7 @@ Cross-references to related content with consistent linking format.
 - [Another System](../README.md) - Brief description
 
 ### Applications
-- [Application Name](../applications/app-name.md) - Brief description
+- [Application Name](../applications/README.md) - Brief description
 
 ---
 
@@ -342,7 +342,7 @@ Cross-references to related content with consistent linking format.
 ### Link Format Standard
 
 ```markdown
-[Link Text](../section/file.md) - Brief description of linked content
+[Link Text](../agents/README.md) - Brief description of linked content
 ```
 
 ### Examples:

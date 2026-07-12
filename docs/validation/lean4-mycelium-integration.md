@@ -524,10 +524,10 @@ mix deploy
 
 ## References
 
-- [Mycelium Coordinator Documentation](../mycelium/coordinator.md)
+- Mycelium Coordinator Documentation (`docs/mycelium/coordinator.md`, planned — not yet written)
 - [Blackboard Pattern](../../sites/promo/content/glossary/blackboard.md)
-- [Validation Adapter Contract](../validation/adapter-contract.md)
-- [Lean4 Adapter Specification](./lean4-adapter-spec.md)
+- Validation Adapter Contract (`docs/validation/adapter-contract.md`, planned — not yet written)
+- Lean4 Adapter Specification (`docs/validation/lean4-adapter-spec.md`, planned — not yet written)
 
 ## Changelog
 

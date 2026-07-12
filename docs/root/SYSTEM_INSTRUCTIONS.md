@@ -522,7 +522,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 - [Project Instructions](PROJECT_INSTRUCTIONS.md) - Detailed workflow and collaboration guidelines
 - [Agent Rules](AGENTS.md) - Development standards and Phoenix 1.8 guidelines
 - [Documentation Standards](DOCUMENTATION_STANDARDS.md) - Formatting and cross-referencing standards
-- [Project Plan](PLAN.md) - Multi-agent coordination and current status
+- Project Plan (`PLAN.md`, historical — no longer in repo) - Multi-agent coordination and current status
 
 ### Architecture Decisions
 
@@ -546,7 +546,7 @@ Export last scenario/report in chosen format (replay/log friendly)
 1. **Read Foundation ADRs**: Start with [`ADR-0001`](../adrs/adr-0001-core-system-instructions.md) and [`ADR-0002`](../adrs/adr-0002-project-instructions-and-workflow.md)
 2. **Understand Workflow**: Review alpine-climbing methodology requirements
 3. **Validate Environment**: Run `mix adr.validate` to ensure documentation consistency
-4. **Review Current Status**: Check [PLAN.md](PLAN.md) for current project state
+4. **Review Current Status**: Check the project plan (`PLAN.md`, historical — no longer in repo) for current project state
 
 ### Development Process
 

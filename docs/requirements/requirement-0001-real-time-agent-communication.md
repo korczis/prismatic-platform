@@ -115,8 +115,8 @@ The system **SHALL** provide real-time bidirectional communication between human
 
 ### 🎯 Related Requirements
 
-- [REQUIREMENT-0002](requirement-0002-agent-personality-consistency.md) - Agent behavior
-- [REQUIREMENT-0003](requirement-0003-conversation-persistence.md) - Data storage
+- REQUIREMENT-0002 (`requirement-0002-agent-personality-consistency.md`, planned — not yet written) - Agent behavior
+- REQUIREMENT-0003 (`requirement-0003-conversation-persistence.md`, planned — not yet written) - Data storage
 
 ### 🏗️ Architecture References
 

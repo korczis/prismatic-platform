@@ -275,7 +275,7 @@ const telemetry = {
 ---
 
 **Related Guides**:
-- [Error Analysis Guide](error-analysis.md)
-- [Performance Troubleshooting](performance-issues.md)
-- [JavaScript Library Issues](javascript-library-conflicts.md)
-- [Network Connectivity Issues](network-troubleshooting.md)
+- Error Analysis Guide (`error-analysis.md`, planned — not yet written)
+- Performance Troubleshooting (`performance-issues.md`, planned — not yet written)
+- JavaScript Library Issues (`javascript-library-conflicts.md`, planned — not yet written)
+- Network Connectivity Issues (`network-troubleshooting.md`, planned — not yet written)
