@@ -34,12 +34,55 @@ defmodule Prismatic.PromptLibrary.Context do
     validates the params, performs the `active -> deprecated` status transition,
     and returns `{:ok, definition}`. Persisting `reason`/`replacement_ref`
     requires a dedicated schema column added in a later phase.
-  * **execute/3 caching**: `execute/3` renders → resolves a provider → runs the
-    synchronous `Execution.Executor`. Caching integration is deferred — see
-    `Cache.{LookupCache,RenderCache,SingleFlight}` modules, not yet wired into
-    this path. Deciding cache keys, TTL policy per prompt, and stampede
-    coordination is a genuinely separate integration concern with its own design,
-    not a bolt-on here.
+  ## Cache integration (execute/3 pipeline)
+
+  `execute/3` (and, via the shared `run_execution/3` pipeline, each per-case
+  execution inside `evaluate/3`) is wired to the `Cache.*` layers. All three
+  integration points are governed by an `execution_opts[:cache_policy]`
+  (`Cache.Policy.t()`, default `Cache.Policy.default/0`); `mode: :bypass` opts out
+  of every cache concern entirely.
+
+  1. **Definition/version lookup cache** — wired into `resolve_execution_version/2`
+     (the resolver shared by `execute/3` and `evaluate/3`, and *only* that path —
+     the CRUD-facing `get/2`, `get_version/3`, `render/3`, `validate/3` deliberately
+     resolve straight from the DB so their read semantics stay unambiguous). Keyed
+     by the caller-supplied `{prompt_ref, version_ref}` (the exact strings this
+     function already looks up by), so within the lookup cache's TTL a repeat
+     `execute/3` for the same ref skips the `resolve_definition`/`resolve_version`
+     DB queries. `mode` semantics: `:bypass`/`:write_only`/`:refresh` skip the
+     read, `:bypass`/`:read_only` skip the write.
+
+  2. **Render cache** — wraps the `Renderer.render/3` call in `run_execution/3`.
+     A version whose `variable_schema` declares ANY sensitive variable is NEVER
+     render-cached (`RenderCache.cacheable?/1`), regardless of policy — this is not
+     policy-overridable. The cache key is `RenderCacheKey.compute/3` over the
+     **raw supplied variables** (not the post-`VariableValidator` resolved map):
+     `Renderer.render/3` is the only render entry point and does not expose its
+     internal resolved-variables step, so keying on the resolved map would force a
+     redundant second validation pass. The raw map is a valid (if slightly coarser)
+     key — identical raw inputs for the same version always produce the same key
+     and therefore a byte-identical cached render; two distinct raw inputs that
+     happen to resolve identically simply miss and both render fresh (a lost dedup
+     opportunity, never a wrong answer). On write the entry is indexed by the
+     version's `content_hash` for targeted invalidation (a nil hash on a draft
+     version is simply not indexed).
+
+  3. **Single-flight** — wraps the `Executor.execute/3` provider call in
+     `SingleFlight.run/3`, keyed by a SHA-256 over the full canonicalised
+     `ExecutionRequest` (messages + provider + model + generation params), so two
+     *concurrent* identical executions coalesce into exactly ONE provider call.
+     This is call-level dedup of overlapping work, NOT a response cache: a second
+     *sequential* identical `execute/3` (after the first already returned) re-runs
+     the provider. Single-flight is always on except under `mode: :bypass`.
+
+  **Graceful degradation**: the `Cache.*` GenServers are not (yet) in this app's
+  supervision tree. Every cache touch here is defensive — `LookupCache`/
+  `RenderCache` calls hit ETS directly and raise `ArgumentError` when their tables
+  do not exist, so they are wrapped in `safe_cache/2`, which treats any such
+  failure as "cache absent" (a read miss / a no-op write). `SingleFlight.run/3`
+  already degrades to direct execution when its coordinator is not running. A
+  missing cache backend therefore only changes cost/latency, never the result of
+  `execute/3`.
   * **evaluate/3 dataset loading**: `dataset_ref` is, in this build, simply a
     caller-supplied `[Evaluation.Case.t()]` list. There is no dataset-file
     loading/persistence layer yet; a non-list `dataset_ref` returns an
@@ -52,6 +95,11 @@ defmodule Prismatic.PromptLibrary.Context do
 
   import Ecto.Query
 
+  alias Prismatic.PromptLibrary.Cache.LookupCache
+  alias Prismatic.PromptLibrary.Cache.Policy
+  alias Prismatic.PromptLibrary.Cache.RenderCache
+  alias Prismatic.PromptLibrary.Cache.SingleFlight
+  alias Prismatic.PromptLibrary.ContentHash
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
   alias Prismatic.PromptLibrary.Evaluation.Case
@@ -60,6 +108,7 @@ defmodule Prismatic.PromptLibrary.Context do
   alias Prismatic.PromptLibrary.Execution.Result
   alias Prismatic.PromptLibrary.ExecutionRequest
   alias Prismatic.PromptLibrary.Providers.Registry
+  alias Prismatic.PromptLibrary.RenderCacheKey
   alias Prismatic.PromptLibrary.Renderer
   alias Prismatic.PromptLibrary.VariableValidator
   alias Prismatic.PromptLibrary.Version
@@ -324,29 +373,228 @@ defmodule Prismatic.PromptLibrary.Context do
   # uses: the `opts[:version]` ref (default `"default"`), respecting
   # `opts[:allow_draft]`. An already-resolved `%Version{}` is passed straight
   # through so a caller (e.g. evaluate/3) can resolve once and reuse.
+  #
+  # Lookup-cache integration point (see @moduledoc §"Cache integration"): a cache
+  # hit returns the cached `%Version{}` and skips the DB resolution entirely; a
+  # miss resolves from the DB exactly as before, then populates the cache. Both
+  # sides respect `opts[:cache_policy].mode`; a missing/failed cache backend
+  # degrades to "always miss / no-op write" via `safe_cache/2`.
   @spec resolve_execution_version(term(), keyword()) ::
           {:ok, Version.t()} | {:error, Error.t()}
   defp resolve_execution_version(%Version{} = version, _opts), do: {:ok, version}
 
   defp resolve_execution_version(prompt_ref, opts) do
     version_ref = Keyword.get(opts, :version, "default")
+    policy = cache_policy(opts)
 
-    with {:ok, definition} <- resolve_definition(prompt_ref, []) do
-      resolve_version(definition, version_ref, opts)
+    case lookup_cache_read(prompt_ref, version_ref, policy) do
+      {:hit, %Version{} = version} ->
+        {:ok, version}
+
+      :miss ->
+        with {:ok, definition} <- resolve_definition(prompt_ref, []),
+             {:ok, version} <- resolve_version(definition, version_ref, opts) do
+          lookup_cache_write(prompt_ref, version_ref, version, policy)
+          {:ok, version}
+        end
     end
   end
 
   # The single render → request → executor pipeline, shared by execute/3 and the
   # per-case closure built in evaluate/3. Returns the Executor's result as-is.
+  #
+  # Two cache integration points live here (see @moduledoc §"Cache integration"):
+  # the render cache wraps `Renderer.render/3`, and single-flight wraps the
+  # `Executor.execute/3` provider call. Neither can change the observable result.
   @spec run_execution(Version.t(), map(), keyword()) ::
           {:ok, Result.t()} | {:error, Error.t()}
   defp run_execution(%Version{} = version, variables, execution_opts) do
-    with {:ok, messages} <- Renderer.render(version, variables, execution_opts),
+    policy = cache_policy(execution_opts)
+
+    with {:ok, messages} <- render_with_cache(version, variables, execution_opts, policy),
          {:ok, provider} <- resolve_provider(version, execution_opts),
          {:ok, provider_module} <- Registry.adapter_for(provider) do
       request = build_execution_request(version, messages, provider, execution_opts)
-      Executor.execute(request, provider_module, execution_opts)
+      execute_with_single_flight(request, provider_module, execution_opts, policy)
     end
+  end
+
+  # =====================================================================
+  # Private: cache integration (Phase 5 wiring)
+  # =====================================================================
+
+  # Resolve the effective cache policy for this execution. A caller supplies an
+  # explicit `%Policy{}`; anything else (including nil) falls back to the
+  # conservative `Policy.default/0` (read-write, all layers, sensitive denied).
+  @spec cache_policy(keyword()) :: Policy.t()
+  defp cache_policy(opts) do
+    case Keyword.get(opts, :cache_policy) do
+      %Policy{} = policy -> policy
+      _ -> Policy.default()
+    end
+  end
+
+  # `mode` read/write gating:
+  #   :read_write  -> read + write        :read_only   -> read only
+  #   :write_only  -> write only          :refresh     -> write only (force miss)
+  #   :bypass      -> neither
+  @spec mode_reads?(Policy.mode()) :: boolean()
+  defp mode_reads?(mode), do: mode in [:read_write, :read_only]
+
+  @spec mode_writes?(Policy.mode()) :: boolean()
+  defp mode_writes?(mode), do: mode in [:read_write, :write_only, :refresh]
+
+  # A cache backend that is not started raises `ArgumentError` on its ETS access
+  # (the tables are owned by a GenServer that isn't running). Treat that — and any
+  # coordinator exit — as "cache unavailable" and return `fallback` (`:miss` for
+  # reads, `:ok` for writes) so a missing backend never becomes a hard failure.
+  @spec safe_cache((-> result), result) :: result when result: term()
+  defp safe_cache(fun, fallback) do
+    fun.()
+  rescue
+    ArgumentError -> fallback
+  catch
+    :exit, _reason -> fallback
+  end
+
+  # --- lookup cache (definition/version resolution) ---
+
+  @spec lookup_cache_read(term(), term(), Policy.t()) :: {:hit, Version.t()} | :miss
+  defp lookup_cache_read(prompt_ref, version_ref, %Policy{} = policy)
+       when is_binary(prompt_ref) and is_binary(version_ref) do
+    if mode_reads?(policy.mode) do
+      safe_cache(fn -> LookupCache.get_version(prompt_ref, version_ref) end, :miss)
+    else
+      :miss
+    end
+  end
+
+  defp lookup_cache_read(_prompt_ref, _version_ref, _policy), do: :miss
+
+  @spec lookup_cache_write(term(), term(), Version.t(), Policy.t()) :: :ok
+  defp lookup_cache_write(prompt_ref, version_ref, %Version{} = version, %Policy{} = policy)
+       when is_binary(prompt_ref) and is_binary(version_ref) do
+    if mode_writes?(policy.mode) do
+      safe_cache(fn -> LookupCache.put_version(prompt_ref, version_ref, version) end, :ok)
+    end
+
+    :ok
+  end
+
+  defp lookup_cache_write(_prompt_ref, _version_ref, _version, _policy), do: :ok
+
+  # --- render cache ---
+
+  # Renders `version`, consulting/populating the render cache when the schema is
+  # cacheable AND the policy's layer/mode allow it. A sensitive schema is never
+  # cached (non-negotiable), so it renders fresh every time.
+  @spec render_with_cache(Version.t(), map(), keyword(), Policy.t()) ::
+          {:ok, [map()]} | {:error, Error.t()}
+  defp render_with_cache(%Version{} = version, variables, opts, %Policy{} = policy) do
+    schema = version.variable_schema || %{}
+
+    if render_cache_eligible?(schema, variables, policy) do
+      cached_render(version, variables, opts, policy)
+    else
+      Renderer.render(version, variables, opts)
+    end
+  end
+
+  # Cache path is entered only when: variables is a map (a non-map fails inside
+  # the Renderer with the correct error), the schema has NO sensitive variable
+  # (RenderCache.cacheable?/1 — never policy-overridable), the policy targets the
+  # render layer, and the policy is not a full bypass.
+  @spec render_cache_eligible?(map(), term(), Policy.t()) :: boolean()
+  defp render_cache_eligible?(schema, variables, %Policy{} = policy) do
+    is_map(variables) and RenderCache.cacheable?(schema) and
+      policy.layer in [:render, :all] and policy.mode != :bypass
+  end
+
+  @spec cached_render(Version.t(), map(), keyword(), Policy.t()) ::
+          {:ok, [map()]} | {:error, Error.t()}
+  defp cached_render(%Version{} = version, variables, opts, %Policy{} = policy) do
+    key = RenderCacheKey.compute(version, variables, %{})
+
+    case render_cache_read(key, policy) do
+      {:hit, messages} ->
+        {:ok, messages}
+
+      :miss ->
+        with {:ok, messages} <- Renderer.render(version, variables, opts) do
+          render_cache_write(key, messages, version, policy)
+          {:ok, messages}
+        end
+    end
+  end
+
+  @spec render_cache_read(String.t(), Policy.t()) :: {:hit, [map()]} | :miss
+  defp render_cache_read(key, %Policy{} = policy) do
+    if mode_reads?(policy.mode) do
+      safe_cache(fn -> RenderCache.get(key) end, :miss)
+    else
+      :miss
+    end
+  end
+
+  @spec render_cache_write(String.t(), [map()], Version.t(), Policy.t()) :: :ok
+  defp render_cache_write(key, messages, %Version{} = version, %Policy{} = policy) do
+    if mode_writes?(policy.mode) do
+      safe_cache(
+        fn ->
+          RenderCache.put(key, messages,
+            content_hash: version.content_hash,
+            variable_schema: version.variable_schema
+          )
+        end,
+        :ok
+      )
+    end
+
+    :ok
+  end
+
+  # --- single-flight (provider-call coalescing) ---
+
+  # Wrap the provider call in single-flight so N concurrent identical executions
+  # coalesce to ONE provider call. Skipped entirely under `mode: :bypass`.
+  # SingleFlight.run/3 self-degrades to direct execution when its coordinator is
+  # not running, so no `safe_cache/2` wrapper is needed here.
+  @spec execute_with_single_flight(ExecutionRequest.t(), module(), keyword(), Policy.t()) ::
+          {:ok, Result.t()} | {:error, Error.t()}
+  defp execute_with_single_flight(request, provider_module, opts, %Policy{mode: :bypass}) do
+    Executor.execute(request, provider_module, opts)
+  end
+
+  defp execute_with_single_flight(request, provider_module, opts, %Policy{}) do
+    key = single_flight_key(request)
+    SingleFlight.run(key, fn -> Executor.execute(request, provider_module, opts) end, [])
+  end
+
+  # Deterministic key over everything that affects the actual provider call —
+  # including the rendered messages — so two different variable substitutions can
+  # never coalesce into a single call. Reuses the canonical order-independent
+  # `ContentHash.canonicalize/1` so map key order never perturbs the key.
+  @spec single_flight_key(ExecutionRequest.t()) :: String.t()
+  defp single_flight_key(%ExecutionRequest{} = request) do
+    digest =
+      request
+      |> Map.take([
+        :messages,
+        :provider,
+        :model,
+        :temperature,
+        :top_p,
+        :max_output_tokens,
+        :stop,
+        :response_contract,
+        :timeout_ms
+      ])
+      |> ContentHash.canonicalize()
+      |> Jason.encode!()
+      |> then(&:crypto.hash(:sha256, &1))
+      |> Base.encode16(case: :lower)
+
+    "prompt_library_execute:" <> digest
   end
 
   # Adapts an `Execution.Result` into the actual-output map shape that

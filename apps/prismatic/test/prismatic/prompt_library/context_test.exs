@@ -2,15 +2,26 @@ defmodule Prismatic.PromptLibrary.ContextTest do
   @moduledoc """
   DB-backed tests for `Prismatic.PromptLibrary.Context` — the Ecto-backed
   implementation of the canonical Prompt Library subsystem (Phase 7).
-  """
-  use Prismatic.DataCase, async: true
 
+  Runs `async: false`: the cache-integration tests start the globally-named
+  `Cache.{LookupCache,RenderCache,SingleFlight}` GenServers via
+  `start_supervised!/1` (matching the cache unit tests' default names) and spawn
+  concurrent `Task`s, both of which require the shared Ecto sandbox and freedom
+  from cross-module name collisions.
+  """
+  use Prismatic.DataCase, async: false
+
+  alias Prismatic.PromptLibrary.Cache.LookupCache
+  alias Prismatic.PromptLibrary.Cache.Policy
+  alias Prismatic.PromptLibrary.Cache.RenderCache
+  alias Prismatic.PromptLibrary.Cache.SingleFlight
   alias Prismatic.PromptLibrary.Context
   alias Prismatic.PromptLibrary.Definition
   alias Prismatic.PromptLibrary.Error
   alias Prismatic.PromptLibrary.Evaluation.Case
   alias Prismatic.PromptLibrary.Evaluation.Run
   alias Prismatic.PromptLibrary.Execution.Result
+  alias Prismatic.PromptLibrary.Providers.MockAdapter
   alias Prismatic.PromptLibrary.Version
 
   # --- fixtures -------------------------------------------------------------
@@ -556,6 +567,205 @@ defmodule Prismatic.PromptLibrary.ContextTest do
                Context.evaluate(definition.id, "not-a-list")
 
       assert err.message =~ "must be a list"
+    end
+  end
+
+  # --- cache integration (Phase 5 wiring into the execute/3 path) -----------
+
+  describe "cache integration" do
+    # Starts the three cache GenServers under the test supervisor (default names,
+    # matching the cache unit tests). They are torn down automatically per test.
+    defp start_all_caches! do
+      start_supervised!({LookupCache, max_entries: 1_000, default_ttl_ms: 60_000})
+      start_supervised!({RenderCache, max_entries: 1_000, default_ttl_ms: 60_000})
+      start_supervised!(SingleFlight)
+      :ok
+    end
+
+    defp history_agent! do
+      {:ok, agent} = MockAdapter.start_history_agent()
+      agent
+    end
+
+    test "single-flight is concurrent-only: two SEQUENTIAL identical calls re-invoke the provider" do
+      # Proves the granularity boundary: there is NO response cache, so a second
+      # non-concurrent identical execute/3 hits the provider AGAIN. Only concurrent
+      # calls coalesce (see the next test).
+      start_all_caches!()
+      definition = wired_prompt!()
+      agent = history_agent!()
+
+      assert {:ok, %Result{} = r1} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 provider: :mock,
+                 history_agent: agent
+               )
+
+      assert {:ok, %Result{} = r2} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 provider: :mock,
+                 history_agent: agent
+               )
+
+      # Identical inputs -> identical observable output (cache never changes result).
+      assert r1.raw_text == r2.raw_text
+      assert r1.raw_text =~ "Hello Ada"
+
+      # Provider invoked once PER sequential call: single-flight does not dedup them.
+      assert length(MockAdapter.history(agent)) == 2
+
+      # But the lookup + render caches DID hit on the second call (DB + renderer
+      # work skipped), even though the provider still ran.
+      assert LookupCache.stats().hits >= 1
+      assert RenderCache.stats().hits >= 1
+    end
+
+    test "concurrent identical execute/3 calls coalesce to exactly ONE provider call" do
+      # Only SingleFlight is started; render/lookup caches are irrelevant to this
+      # proof. The version is resolved once here (DB access in the test process)
+      # and the %Version{} struct is passed straight to execute/3 so the spawned
+      # Tasks touch neither the DB nor any other cache — isolating single-flight.
+      start_supervised!(SingleFlight)
+      definition = wired_prompt!()
+      {:ok, version} = Context.get_version(definition.id, "default")
+      agent = history_agent!()
+
+      n = 12
+
+      tasks =
+        for _ <- 1..n do
+          Task.async(fn ->
+            Context.execute(version, %{"name" => "Ada"},
+              provider: :mock,
+              history_agent: agent,
+              # Hold the leader long enough for all N waiters to register.
+              latency_ms: 150
+            )
+          end)
+        end
+
+      results = Task.await_many(tasks, 10_000)
+
+      assert Enum.all?(results, &match?({:ok, %Result{}}, &1))
+      assert Enum.all?(results, fn {:ok, r} -> r.raw_text =~ "Hello Ada" end)
+
+      # The whole point: N concurrent identical calls -> exactly ONE provider call.
+      assert length(MockAdapter.history(agent)) == 1
+    end
+
+    test "render cache: second sequential call reuses the cached render (renderer skipped, output identical)" do
+      start_all_caches!()
+      definition = wired_prompt!()
+
+      assert {:ok, r1} = Context.execute(definition.id, %{"name" => "Grace"}, provider: :mock)
+      before_hits = RenderCache.stats().hits
+      assert {:ok, r2} = Context.execute(definition.id, %{"name" => "Grace"}, provider: :mock)
+
+      # Byte-identical output from a cached render vs a fresh one.
+      assert r1.raw_text == r2.raw_text
+      # The render was written once and read back at least once (renderer skipped).
+      assert RenderCache.stats().writes >= 1
+      assert RenderCache.stats().hits > before_hits
+    end
+
+    test "a version with a sensitive variable is NEVER render-cached (even under read_write policy)" do
+      start_all_caches!()
+
+      definition =
+        wired_prompt!(%{
+          user_template: "Reveal {{secret}}",
+          variable_schema: %{"secret" => %{"type" => "string", "sensitive" => true}}
+        })
+
+      {:ok, version} = Context.get_version(definition.id, "default")
+      # Sanity: the schema is genuinely non-cacheable.
+      refute RenderCache.cacheable?(version.variable_schema)
+
+      assert {:ok, r1} = Context.execute(definition.id, %{"secret" => "alpha"}, provider: :mock)
+      assert {:ok, r2} = Context.execute(definition.id, %{"secret" => "beta"}, provider: :mock)
+
+      # Two DIFFERENT secrets both render fresh (distinct outputs, nothing cached).
+      assert r1.raw_text =~ "alpha"
+      assert r2.raw_text =~ "beta"
+      refute r1.raw_text == r2.raw_text
+
+      # Nothing was ever written to the render cache for the sensitive prompt.
+      assert RenderCache.stats().writes == 0
+    end
+
+    test "cache_policy mode: :bypass skips every cache layer (zero hits/misses/writes)" do
+      start_all_caches!()
+      definition = wired_prompt!()
+      agent = history_agent!()
+
+      bypass = %Policy{mode: :bypass}
+
+      assert {:ok, %Result{} = r1} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 provider: :mock,
+                 history_agent: agent,
+                 cache_policy: bypass
+               )
+
+      assert {:ok, %Result{} = r2} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 provider: :mock,
+                 history_agent: agent,
+                 cache_policy: bypass
+               )
+
+      # Functionally identical to the default-policy result.
+      assert r1.raw_text == r2.raw_text
+      assert r1.raw_text =~ "Hello Ada"
+
+      # Every cache layer untouched: no reads, no writes recorded anywhere.
+      lookup = LookupCache.stats()
+      render = RenderCache.stats()
+      assert lookup.hits == 0 and lookup.misses == 0 and lookup.writes == 0
+      assert render.hits == 0 and render.misses == 0 and render.writes == 0
+
+      # And single-flight was skipped too (bypass path calls the executor directly),
+      # so both sequential provider calls ran.
+      assert length(MockAdapter.history(agent)) == 2
+    end
+
+    test "lookup cache reduces DB resolution work on the second call for the same ref" do
+      # Only the lookup cache is started; a second identical resolve hits it and
+      # skips resolve_definition/resolve_version entirely.
+      start_supervised!({LookupCache, max_entries: 1_000, default_ttl_ms: 60_000})
+      definition = wired_prompt!()
+
+      assert {:ok, _} = Context.execute(definition.id, %{"name" => "Ada"}, provider: :mock)
+      assert {:ok, _} = Context.execute(definition.id, %{"name" => "Ada"}, provider: :mock)
+
+      stats = LookupCache.stats()
+      # First call: miss + write. Second call: hit (DB resolution skipped).
+      assert stats.writes >= 1
+      assert stats.hits >= 1
+    end
+
+    test "graceful degradation: execute/3 returns the correct result with NO cache GenServer started" do
+      # Deliberately do NOT start any cache process. Default policy is read_write,
+      # so every integration point attempts a cache touch — each must degrade to
+      # "no cache" (miss / no-op / direct execution) rather than raising.
+      refute Process.whereis(LookupCache)
+      refute Process.whereis(RenderCache)
+      refute Process.whereis(SingleFlight)
+
+      definition = wired_prompt!()
+      agent = history_agent!()
+
+      assert {:ok, %Result{} = result} =
+               Context.execute(definition.id, %{"name" => "Ada"},
+                 provider: :mock,
+                 history_agent: agent
+               )
+
+      assert result.provider == :mock
+      assert result.raw_text =~ "Hello Ada"
+      assert result.output_valid?
+      # The provider still ran exactly once (single-flight degraded to direct call).
+      assert length(MockAdapter.history(agent)) == 1
     end
   end
 end
