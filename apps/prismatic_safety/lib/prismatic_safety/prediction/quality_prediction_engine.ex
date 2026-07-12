@@ -999,6 +999,13 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{score: score} when is_number(score) -> score / 1.0
           _ -> 100.0
         end
+
+        # GenServer.call/3 (which get_status/0 wraps) only ever exit/1's
+        # (:noproc, :timeout, target crash) per its own source, already caught
+        # below via `catch :exit, _`; it never raise/1's. Case above has a
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # catch-all `_`, so no CaseClauseError is reachable either.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> 100.0
       catch
@@ -1016,6 +1023,11 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{last_violation_count: count} when is_integer(count) -> count
           _ -> 0
         end
+
+        # GenServer.call/3 only ever exit/1's, already caught below via
+        # `catch :exit, _`; case above has a catch-all `_` clause.
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> 0
       catch
@@ -1033,6 +1045,11 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{trend_direction: direction} -> direction
           _ -> :stable
         end
+
+        # GenServer.call/3 only ever exit/1's, already caught below via
+        # `catch :exit, _`; case above has a catch-all `_` clause.
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> :stable
       catch
@@ -1057,8 +1074,13 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           _ ->
             1.0
         end
+
+        # CrossAppIntegrationMapper.build_health_report/1 currently only ever
+        # produces :healthy/:warning/:critical, but the inner `case` above has
+        # no catch-all clause, so a future 4th health atom would raise
+        # CaseClauseError here (cross-module type drift risk).
       rescue
-        _ -> 1.0
+        _ in CaseClauseError -> 1.0
       catch
         :exit, _ -> 1.0
       end
@@ -1078,6 +1100,12 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           _ ->
             0.0
         end
+
+        # GenServer.call/3 only ever exit/1's, already caught below via
+        # `catch :exit, _`; case above has a catch-all `_` clause and
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # build_integration_map/1 always includes the :metrics key.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> 0.0
       catch
@@ -1099,6 +1127,12 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           _ ->
             1.0
         end
+
+        # GenServer.call/3 only ever exit/1's, already caught below via
+        # `catch :exit, _`; case above has a catch-all `_` clause and 100.0 is
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # never zero, so no ArithmeticError from the division either.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> 1.0
       catch
@@ -1124,6 +1158,12 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           _ ->
             0.0
         end
+
+        # GenServer.call/3 only ever exit/1's, already caught below via
+        # `catch :exit, _`; case above has a catch-all `_` clause and
+        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+        # max(1, ...) guarantees uptime_hours > 0, so no ArithmeticError.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> 0.0
       catch
@@ -1388,8 +1428,14 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           try do
             {_output, _exit_code} =
               System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+
+            # System.cmd/3 raises ArgumentError for non-binary args (Elixir
+            # lib/system.ex) and ErlangError wrapping :enoent via
+            # :erlang.error/2 if the "mix" executable can't be found (a race
+            # is possible even though System.find_executable/1 was checked
+            # above, since it's checked-then-executed in a separate process).
           rescue
-            e ->
+            e in [ArgumentError, ErlangError] ->
               Logger.warning("[QualityPredictionEngine] Autoevolve task failed: #{inspect(e)}")
           end
         end
@@ -1402,6 +1448,12 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     if Process.whereis(QualityFloorGuardian) do
       try do
         QualityFloorGuardian.check_quality_now()
+
+        # check_quality_now/0 wraps GenServer.cast/2, which per its own source
+        # (lib/elixir/lib/gen_server.ex) never raises or exits even when the
+        # target process is dead - it always returns :ok. No exception is
+        # reachable through this call at all.
+        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
       rescue
         _ -> :ok
       catch

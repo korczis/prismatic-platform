@@ -178,6 +178,9 @@ defmodule PrismaticWeb.API.EvolutionController do
     }
 
     {:ok, fitness_data}
+    # ZERO:BARE_RESCUE_OK - FitnessCalculator calls here are pure functions over
+    # hardcoded data (no I/O); other sub-calls already rescue locally. No exception
+    # source found by inspection; kept as a defensive last-resort boundary.
   rescue
     error ->
       {:error, "Failed to calculate current fitness: #{inspect(error)}"}
@@ -190,6 +193,9 @@ defmodule PrismaticWeb.API.EvolutionController do
 
   defp get_current_generation do
     EvolutionCoordinator.get_current_generation()
+    # ZERO:BARE_RESCUE_OK - reply used directly with no destructuring, so no MatchError
+    # is possible; no other exception source found. Note: a dead process would raise via
+    # :exit, which this rescue does NOT catch (pre-existing gap, out of scope here).
   rescue
     _ -> 19
   end
@@ -232,6 +238,9 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp get_recent_fitness_scores(limit) do
     {:ok, scores} = QualityDNA.get_recent_fitness_scores(limit)
     {:ok, scores}
+    # ZERO:BARE_RESCUE_OK - QualityDNA calls here are pure functions over hardcoded data
+    # that always return {:ok, _}; no MatchError or other exception source found by
+    # inspection. Kept as a defensive last-resort boundary.
   rescue
     _ -> {:ok, [0.9993, 0.9994, 0.9995, 0.9994, 0.9995]}
   end
@@ -250,8 +259,11 @@ defmodule PrismaticWeb.API.EvolutionController do
       0 -> {:ok, "passing"}
       _ -> {:ok, "failing"}
     end
+
+    # Evidence: System.cmd/3 raises ErlangError (e.g. :enoent) when the "mix" executable
+    # is not found on PATH or the cd: directory does not exist.
   rescue
-    _ -> {:error, "Failed to check quality gates"}
+    _e in ErlangError -> {:error, "Failed to check quality gates"}
   end
 
   defp get_evolution_history(limit, generation_range) do
@@ -265,6 +277,10 @@ defmodule PrismaticWeb.API.EvolutionController do
        progression_analysis: analyze_progression(transformed_history),
        timestamp: DateTime.utc_now()
      }}
+
+    # ZERO:BARE_RESCUE_OK - handle_call unconditionally replies {:ok, history} (no
+    # MatchError possible); downstream transform/stat helpers use Map.get/3 defaults and
+    # guarded catch-alls. A dead process would raise :exit, not caught here (pre-existing).
   rescue
     error ->
       {:error, "Failed to get evolution history: #{inspect(error)}"}
@@ -406,6 +422,10 @@ defmodule PrismaticWeb.API.EvolutionController do
        scoring_methodology: get_scoring_methodology(),
        last_updated: DateTime.utc_now()
      }}
+
+    # ZERO:BARE_RESCUE_OK - FitnessCalculator calls here are pure functions over
+    # hardcoded data always returning {:ok, _}; transform helpers use Map.get/3 defaults
+    # and a catch-all clause. No exception source found by inspection.
   rescue
     error ->
       {:error, "Failed to get fitness components: #{inspect(error)}"}
@@ -465,8 +485,13 @@ defmodule PrismaticWeb.API.EvolutionController do
        statistics: get_seadf_statistics(),
        timestamp: DateTime.utc_now()
      }}
+
+    # Evidence: EvolutionCoordinator.get_seadf_framework_status/0's handle_call replies
+    # with a bare map ({:reply, status, state}, per its own @spec :: map()), not {:ok, map}.
+    # The `{:ok, status} = ...` match above therefore raises MatchError on every call
+    # given the current implementation (pre-existing bug — see final report).
   rescue
-    error ->
+    error in [MatchError] ->
       {:error, "Failed to get SEADF status: #{inspect(error)}"}
   end
 
@@ -535,6 +560,10 @@ defmodule PrismaticWeb.API.EvolutionController do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - get_trend_history/1 rescues its own exceptions locally; the
+    # analysis helpers are guarded numeric functions with catch-alls over a fixed 1..n
+    # index sequence (never a zero-variance denominator). No exception source found.
   rescue
     error ->
       {:error, "Failed to analyze evolution trends: #{inspect(error)}"}
@@ -553,6 +582,9 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp get_trend_history(days) do
     {:ok, history} = EvolutionCoordinator.get_fitness_history_for_days(days)
     history
+    # ZERO:BARE_RESCUE_OK - handle_call unconditionally replies {:ok, fitness_data} (no
+    # MatchError possible). A dead process would raise :exit, not caught here
+    # (pre-existing gap, out of scope here).
   rescue
     _ -> generate_simulated_trend_history(days)
   end

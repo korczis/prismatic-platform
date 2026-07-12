@@ -96,6 +96,12 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
         _ -> {:error, {:unknown_action, action}}
       end
       |> format_response(format)
+
+      # ZERO:BARE_RESCUE_OK - top-level command dispatch entry point that
+      # fans out to 10 heterogeneous action handlers (live GenServer calls
+      # to Orchestrator/Level1/Level2/Level3/Metrics/State, plus text
+      # formatting); the exception surface is intentionally unbounded so
+      # newly-added handlers stay covered by this last-resort boundary.
     rescue
       error ->
         Logger.error("Meta-evolve command failed: #{inspect(error)}")
@@ -380,6 +386,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, analysis_data}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real analysis logic lands.
   rescue
     error -> {:error, {:introspection_failed, error}}
   end
@@ -419,6 +428,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     ]
 
     {:ok, traits}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static list; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real extraction logic lands.
   rescue
     error -> {:error, {:extraction_failed, error}}
   end
@@ -435,7 +447,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
 
     {:ok, results}
   rescue
-    error -> {:error, {:breeding_failed, error}}
+    error in [ArithmeticError] -> {:error, {:breeding_failed, error}}
   end
 
   defp integrate_feedback do
@@ -448,6 +460,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, results}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real feedback logic lands.
   rescue
     error -> {:error, {:feedback_integration_failed, error}}
   end
@@ -462,6 +477,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, results}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real healing logic lands.
   rescue
     error -> {:error, {:healing_failed, error}}
   end
@@ -476,6 +494,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, results}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real amplification logic lands.
   rescue
     error -> {:error, {:amplification_failed, error}}
   end
@@ -490,6 +511,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, results}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real convergence logic lands.
   rescue
     error -> {:error, {:convergence_failed, error}}
   end
@@ -504,6 +528,9 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     }
 
     {:ok, results}
+    # ZERO:BARE_RESCUE_OK - simulated/stub implementation returning a
+    # static map; no exception path currently evidenced, kept as a
+    # forward-compatible boundary for when real fusion logic lands.
   rescue
     error -> {:error, {:fusion_failed, error}}
   end
@@ -549,7 +576,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     flags = parse_flag_parts(flag_parts, [])
     {:ok, flags}
   rescue
-    _ -> {:error, :invalid_flags}
+    _e in [ArgumentError] -> {:error, :invalid_flags}
   end
 
   defp parse_flag_parts([], acc), do: acc

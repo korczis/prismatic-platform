@@ -37,12 +37,13 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
       }
 
       # Add subdomain discovery for deeper scans
-      dns_data = if depth in [:standard, :deep] do
-        subdomains = discover_real_subdomains(domain, depth)
-        Map.put(dns_data, :subdomains, subdomains)
-      else
-        dns_data
-      end
+      dns_data =
+        if depth in [:standard, :deep] do
+          subdomains = discover_real_subdomains(domain, depth)
+          Map.put(dns_data, :subdomains, subdomains)
+        else
+          dns_data
+        end
 
       if valid_dns_data?(dns_data) do
         Logger.info("[NetworkAnalyzer] ✅ DNS analysis complete for #{domain}: #{inspect(dns_data.a_records)}")
@@ -51,24 +52,29 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
         Logger.warning("[NetworkAnalyzer] ❌ DNS analysis failed for #{domain} - no records found")
         {:error, :dns_failed}
       end
-      rescue
-        exception ->
-          Logger.error("[NetworkAnalyzer] ❌ DNS exception for #{domain}: #{inspect(exception)}")
-          {:error, :dns_failed}
-      end
+
+      # ZERO:BARE_RESCUE_OK - documented "ANY failure" boundary; inner calls
+      # already rescue their own known exceptions, this guards the unforeseen.
+    rescue
+      exception ->
+        Logger.error("[NetworkAnalyzer] ❌ DNS exception for #{domain}: #{inspect(exception)}")
+        {:error, :dns_failed}
+    end
   end
 
   @spec perform_dns_query(String.t(), atom()) :: [String.t()]
   defp perform_dns_query(domain, type) do
     case :inet_res.lookup(String.to_charlist(domain), :in, type) do
-      [] -> []
+      [] ->
+        []
+
       results when is_list(results) ->
         formatted = format_dns_results(results, type)
         Logger.debug("[NetworkAnalyzer] DNS #{type} query for #{domain}: #{inspect(formatted)}")
         formatted
     end
   rescue
-    exception ->
+    exception in [ArgumentError, FunctionClauseError, UnicodeConversionError, MatchError] ->
       Logger.debug("[NetworkAnalyzer] DNS #{type} query failed for #{domain}: #{inspect(exception)}")
       []
   end
@@ -90,6 +96,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
       {:ok, tls_data} ->
         Logger.info("[NetworkAnalyzer] ✅ TLS analysis complete for #{domain}")
         {:ok, tls_data}
+
       {:error, reason} ->
         Logger.warning("[NetworkAnalyzer] ❌ TLS analysis failed for #{domain}: #{inspect(reason)}")
         {:error, :tls_failed}
@@ -139,14 +146,17 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
               analyzed_at: DateTime.utc_now()
             }
 
-            Logger.info("[NetworkAnalyzer] ✅ HTTP analysis complete for #{domain} (HTTP fallback): status #{response.status}")
+            Logger.info(
+              "[NetworkAnalyzer] ✅ HTTP analysis complete for #{domain} (HTTP fallback): status #{response.status}"
+            )
+
             {:ok, http_data}
 
           {:error, reason} ->
             Logger.warning("[NetworkAnalyzer] ❌ HTTP analysis failed for #{domain}: #{inspect(reason)}")
             {:error, :http_failed}
         end
-      end
+    end
   end
 
   @spec perform_http_request(String.t()) :: {:ok, map()} | {:error, term()}
@@ -154,19 +164,21 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     # Ensure :inets is started
     :inets.start()
 
-    case :httpc.request(:get, {String.to_charlist(url), []},
-                       [{:timeout, @http_timeout}, {:autoredirect, false}],
-                       [{:body_format, :binary}]) do
+    case :httpc.request(:get, {String.to_charlist(url), []}, [{:timeout, @http_timeout}, {:autoredirect, false}], [
+           {:body_format, :binary}
+         ]) do
       {:ok, {{_version, status, _reason}, headers, _body}} ->
-        {:ok, %{
-          status: status,
-          headers: headers
-        }}
+        {:ok,
+         %{
+           status: status,
+           headers: headers
+         }}
+
       {:error, reason} ->
         {:error, reason}
     end
   rescue
-    exception ->
+    exception in [ArgumentError, FunctionClauseError, UnicodeConversionError] ->
       {:error, exception}
   end
 
@@ -180,7 +192,8 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
 
     # TLS connection options
     opts = [
-      {:verify, :verify_none},  # For MVP - in production should verify certs
+      # For MVP - in production should verify certs
+      {:verify, :verify_none},
       {:active, false},
       {:packet, 0},
       {:timeout, @tls_timeout}
@@ -196,17 +209,16 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
         {:error, reason}
     end
   rescue
-    exception ->
+    exception in [ArgumentError, FunctionClauseError, UnicodeConversionError] ->
       {:error, exception}
   end
 
   @spec format_http_headers([{charlist(), charlist()}]) :: map()
   defp format_http_headers(headers) do
     headers
-    |> Enum.map(fn {key, value} ->
+    |> Map.new(fn {key, value} ->
       {to_string(key) |> String.downcase(), to_string(value)}
     end)
-    |> Map.new()
   end
 
   @spec extract_server_header([{charlist(), charlist()}]) :: String.t() | nil
@@ -222,6 +234,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     case List.keyfind(headers, ~c"content-length", 0) do
       {_, length} ->
         length |> to_string() |> String.to_integer()
+
       nil ->
         nil
     end
@@ -238,8 +251,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     Enum.map(results, fn ip ->
       ip
       |> Tuple.to_list()
-      |> Enum.map(&Integer.to_string(&1, 16))
-      |> Enum.join(":")
+      |> Enum.map_join(":", &Integer.to_string(&1, 16))
     end)
   end
 
@@ -277,17 +289,18 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
   defp valid_dns_data?(dns_data) do
     # Must have at least one type of record
     Map.get(dns_data, :a_records) != [] or
-    Map.get(dns_data, :aaaa_records) != [] or
-    Map.get(dns_data, :mx_records) != [] or
-    Map.get(dns_data, :ns_records) != []
+      Map.get(dns_data, :aaaa_records) != [] or
+      Map.get(dns_data, :mx_records) != [] or
+      Map.get(dns_data, :ns_records) != []
   end
 
   @spec discover_real_subdomains(String.t(), atom()) :: [String.t()]
   defp discover_real_subdomains(domain, depth) do
-    prefixes = case depth do
-      :standard -> ["www", "mail", "api"]
-      :deep -> ["www", "mail", "ftp", "api", "admin", "portal", "dev", "staging", "test", "cdn"]
-    end
+    prefixes =
+      case depth do
+        :standard -> ["www", "mail", "api"]
+        :deep -> ["www", "mail", "ftp", "api", "admin", "portal", "dev", "staging", "test", "cdn"]
+      end
 
     prefixes
     |> Enum.map(fn prefix -> "#{prefix}.#{domain}" end)
@@ -316,8 +329,10 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
           trust_status: "unverified",
           security_warning: "Certificate verification disabled - connection not authenticated"
         }
+
       {:error, reason} ->
         Logger.debug("[NetworkAnalyzer] Failed to get TLS connection info: #{inspect(reason)}")
+
         %{
           protocol_version: "unknown",
           cipher_suite: "unknown",
@@ -362,12 +377,13 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
 
   @spec format_cipher_suite(tuple() | nil) :: String.t()
   defp format_cipher_suite(nil), do: "unknown"
+
   defp format_cipher_suite(suite) when is_tuple(suite) do
     suite
     |> Tuple.to_list()
-    |> Enum.map(&to_string/1)
-    |> Enum.join("_")
+    |> Enum.map_join("_", &to_string/1)
   end
+
   defp format_cipher_suite(_), do: "unknown"
 
   @spec extract_certificate_info(port()) :: map() | nil
@@ -378,6 +394,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
         case :public_key.pkix_decode_cert(cert_der, :otp) do
           {:OTPCertificate, _tbs_cert, _sign_algo, _signature} = cert ->
             parse_certificate_fields(cert)
+
           _ ->
             # Fallback for parsing errors - still provide structure
             %{
@@ -387,19 +404,22 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
               valid_until: nil
             }
         end
+
       {:error, reason} ->
         Logger.debug("[NetworkAnalyzer] Failed to get peer certificate: #{inspect(reason)}")
         nil
     end
   rescue
-    exception ->
+    exception in [ArgumentError, ErlangError] ->
       Logger.debug("[NetworkAnalyzer] Certificate parsing exception: #{inspect(exception)}")
       nil
   end
 
   @spec parse_certificate_fields(tuple()) :: map()
   defp parse_certificate_fields({:OTPCertificate, tbs_cert, _sign_algo, _signature}) do
-    {:OTPTBSCertificate, _version, _serial, _sign_algo2, issuer, validity, subject, _pub_key_info, _issuer_uid, _subject_uid, _extensions} = tbs_cert
+    {:OTPTBSCertificate, _version, _serial, _sign_algo2, issuer, validity, subject, _pub_key_info, _issuer_uid,
+     _subject_uid, _extensions} = tbs_cert
+
     {:Validity, {:utcTime, not_before}, {:utcTime, not_after}} = validity
 
     %{
@@ -409,8 +429,9 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
       valid_until: parse_utc_time(not_after)
     }
   rescue
-    exception ->
+    exception in [MatchError] ->
       Logger.debug("[NetworkAnalyzer] Certificate field parsing failed: #{inspect(exception)}")
+
       %{
         issuer: "Certificate Authority",
         subject: "Certificate",
@@ -429,6 +450,9 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
       {:AttributeTypeAndValue, {2, 5, 4, 3}, {:printableString, cn}} -> List.to_string(cn)
       _ -> nil
     end)
+
+    # ZERO:BARE_RESCUE_OK - Enum.find_value/3 above has a catch-all `_ -> nil`,
+    # kept as a defensive net against malformed ASN.1 RDN structures.
   rescue
     _ -> "Unknown"
   end
@@ -439,17 +463,22 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     time_string = List.to_string(utc_time)
 
     case String.length(time_string) do
-      13 -> # YYMMDDHHMMSSZ
+      # YYMMDDHHMMSSZ
+      13 ->
         "#{String.slice(time_string, 0, 2)}#{String.slice(time_string, 2, 10)}"
         |> parse_datetime_string()
-      15 -> # YYYYMMDDHHMMSSZ
+
+      # YYYYMMDDHHMMSSZ
+      15 ->
         parse_datetime_string(time_string)
+
       _ ->
         nil
     end
   rescue
-    _ -> nil
+    _ in [ArgumentError, UnicodeConversionError] -> nil
   end
+
   defp parse_utc_time(_), do: nil
 
   @spec parse_datetime_string(String.t()) :: DateTime.t() | nil
@@ -458,18 +487,18 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     case Regex.run(~r/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/, dt_string) do
       [_, year, month, day, hour, minute, second] ->
         case DateTime.new(
-          Date.new!(String.to_integer(year), String.to_integer(month), String.to_integer(day)),
-          Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second)),
-          "Etc/UTC"
-        ) do
+               Date.new!(String.to_integer(year), String.to_integer(month), String.to_integer(day)),
+               Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second)),
+               "Etc/UTC"
+             ) do
           {:ok, dt} -> dt
           _ -> nil
         end
+
       _ ->
         nil
     end
   rescue
-    _ -> nil
+    _ in [ArgumentError] -> nil
   end
-
 end

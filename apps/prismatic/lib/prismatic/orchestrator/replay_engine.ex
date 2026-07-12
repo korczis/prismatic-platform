@@ -317,8 +317,11 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
         |> validate_sequence_continuity()
 
       {:ok, prepared}
+      # Evidence: get_event_sequence/1 pattern-matches %Event{metadata: metadata}
+      # (FunctionClauseError if an element isn't an Event struct) then does
+      # Map.get(metadata, ...) (BadMapError if metadata isn't a map).
     rescue
-      error ->
+      error in [FunctionClauseError, BadMapError] ->
         {:error, {:event_preparation_failed, error}}
     end
   end
@@ -402,8 +405,15 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
         final_session = apply_session_updates(session, updates)
         {:ok, final_session}
     end
+
+    # Evidence: session_event?/1 and apply_single_session_update/2 call
+    # String.to_existing_atom/1 on event-derived data (ArgumentError for
+    # unknown atoms); `{:ok, session} = build_session_from_event(...)` raises
+    # MatchError if that helper's own rescue returns {:error, _}; and
+    # Session.update_status/complete/fail require a %Session{} struct
+    # (FunctionClauseError if the built value isn't one).
   rescue
-    error ->
+    error in [ArgumentError, MatchError, FunctionClauseError] ->
       {:error, {:session_reconstruction_failed, error}}
   end
 
@@ -431,8 +441,12 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
     session = Session.new(request, session_metadata, context)
 
     {:ok, session}
+
+    # Evidence: Map.get/3 on event_data (BadMapError if not a map) and
+    # Session.new/3's guard requires request/metadata/context to all be maps
+    # (FunctionClauseError if event-derived values are a different type).
   rescue
-    error ->
+    error in [BadMapError, FunctionClauseError] ->
       {:error, {:session_creation_failed, error}}
   end
 
@@ -513,8 +527,14 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
     else
       {:ok, []}
     end
+
+    # Evidence: job_event?/1 calls String.to_existing_atom/1 on event-derived
+    # data (ArgumentError); get_event_sequence/1 requires an %Event{} struct
+    # with map metadata (FunctionClauseError/BadMapError); build_single_job/3
+    # does `{:ok, job} = create_job_from_event(...)`, raising MatchError if
+    # that helper's own rescue returns {:error, _}.
   rescue
-    error ->
+    error in [ArgumentError, MatchError, FunctionClauseError, BadMapError] ->
       {:error, {:job_reconstruction_failed, error}}
   end
 
@@ -625,8 +645,13 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
     job = Job.new(session_id, sequence, job_type, payload, opts)
 
     {:ok, job}
+
+    # Evidence: String.to_existing_atom/1 on event-derived job_type/priority
+    # strings (ArgumentError for unknown atoms); Job.new/5's guard requires
+    # session_id/sequence/type/payload to be binary/integer/atom/map
+    # (FunctionClauseError); Map.get/3 on event_data (BadMapError).
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError, BadMapError] ->
       {:error, {:job_creation_failed, error}}
   end
 
@@ -694,8 +719,12 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
 
     artifacts = build_artifacts_from_events(artifact_events)
     {:ok, artifacts}
+
+    # Evidence: artifact_event?/1 calls String.to_existing_atom/1 on
+    # event-derived data (ArgumentError); get_event_sequence/1 requires an
+    # %Event{} struct with map metadata (FunctionClauseError/BadMapError).
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError, BadMapError] ->
       {:error, {:artifact_reconstruction_failed, error}}
   end
 
@@ -754,8 +783,14 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
           artifact
       end
     end
+
+    # Evidence: String.to_existing_atom/1 on event-derived artifact_type
+    # (ArgumentError for unknown atoms); Artifact.new/5 explicitly
+    # `raise ArgumentError` for an unsupported type and guards
+    # job_id/seq/type/metadata (FunctionClauseError); Map.get/3 on
+    # event_data (BadMapError).
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError, BadMapError] ->
       Logger.error("Failed to create artifact from event: #{inspect(error)}")
       nil
   end
@@ -960,8 +995,14 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
     sorted_jobs = Enum.sort_by(all_jobs, & &1.seq)
 
     {:ok, sorted_jobs}
+
+    # Evidence: job_event?/1 calls String.to_existing_atom/1 (ArgumentError);
+    # build_single_job/3 does `{:ok, job} = create_job_from_event(...)`
+    # (MatchError if that helper's own rescue returns {:error, _});
+    # get_event_sequence/1 requires an %Event{} struct with map metadata
+    # (FunctionClauseError/BadMapError).
   rescue
-    error ->
+    error in [ArgumentError, MatchError, FunctionClauseError, BadMapError] ->
       {:error, {:job_event_application_failed, error}}
   end
 
@@ -1003,8 +1044,12 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
       |> Enum.sort_by(& &1.seq)
 
     {:ok, final_artifacts}
+
+    # Evidence: artifact_event?/1 calls String.to_existing_atom/1
+    # (ArgumentError); get_event_sequence/1 requires an %Event{} struct with
+    # map metadata (FunctionClauseError/BadMapError).
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError, BadMapError] ->
       {:error, {:artifact_event_application_failed, error}}
   end
 
@@ -1114,8 +1159,17 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
         end)
 
       session_consistent and jobs_consistent and artifacts_consistent
+
+      # Evidence: `.session`/`.jobs`/`.artifacts` dot-access on the
+      # caller-supplied `original_result` map (public API argument, no
+      # struct enforcement) raises KeyError for a missing field or
+      # BadMapError if `original` isn't a map at all; DeterministicUUID's
+      # generate/3 guards `is_struct(timestamp, DateTime)`
+      # (FunctionClauseError if created_at is nil/malformed) and its
+      # Jason.encode!/1 call raises Jason.EncodeError for non-JSON-safe
+      # payload/data terms (e.g. PIDs, refs, functions).
     rescue
-      error ->
+      error in [FunctionClauseError, KeyError, BadMapError, Jason.EncodeError] ->
         Logger.warning("UUID consistency verification failed: #{inspect(error)}")
         false
     end

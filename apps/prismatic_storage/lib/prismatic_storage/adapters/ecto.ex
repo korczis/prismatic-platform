@@ -165,7 +165,12 @@ defmodule PrismaticStorage.Adapters.Ecto do
           {:ok, deserialize_value(serialized_value, config.serializer)}
       end
     rescue
-      error ->
+      error in [
+        Ecto.QueryError,
+        Ecto.Query.CastError,
+        DBConnection.ConnectionError,
+        Postgrex.Error
+      ] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -201,7 +206,7 @@ defmodule PrismaticStorage.Adapters.Ecto do
           {:error, error}
       end
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError, DBConnection.EncodeError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -223,7 +228,7 @@ defmodule PrismaticStorage.Adapters.Ecto do
           :ok
       end
     rescue
-      error ->
+      error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -290,7 +295,7 @@ defmodule PrismaticStorage.Adapters.Ecto do
       update_metrics(adapter, :query)
       {:ok, results}
     rescue
-      error ->
+      error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -309,7 +314,13 @@ defmodule PrismaticStorage.Adapters.Ecto do
     update_metrics(adapter, :query)
     {:ok, count}
   rescue
-    error ->
+    error in [
+      Ecto.NoResultsError,
+      Ecto.MultipleResultsError,
+      Ecto.QueryError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
       update_metrics(adapter, :error)
       {:error, error}
   end
@@ -375,7 +386,7 @@ defmodule PrismaticStorage.Adapters.Ecto do
 
       :ok
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError, DBConnection.EncodeError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -392,6 +403,9 @@ defmodule PrismaticStorage.Adapters.Ecto do
       result = repo.transaction(fun, timeout: timeout)
       update_metrics(adapter, :transaction)
       result
+      # ZERO:BARE_RESCUE_OK - fun is an arbitrary caller-supplied function passed
+      # straight into Repo.transaction/2; its exception surface cannot be
+      # enumerated in advance, so this is a deliberate catch-all boundary.
     rescue
       error ->
         update_metrics(adapter, :error)
@@ -427,7 +441,8 @@ defmodule PrismaticStorage.Adapters.Ecto do
       {:error, reason} -> {:error, {:connection_failed, reason}}
     end
   rescue
-    exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    exception in [Postgrex.Error, DBConnection.ConnectionError] ->
+      {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_query_execution(repo) do
@@ -436,7 +451,8 @@ defmodule PrismaticStorage.Adapters.Ecto do
       {:error, reason} -> {:error, {:query_failed, reason}}
     end
   rescue
-    exception -> {:error, {:query_exception, Exception.message(exception)}}
+    exception in [Postgrex.Error, DBConnection.ConnectionError] ->
+      {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do
@@ -466,6 +482,12 @@ defmodule PrismaticStorage.Adapters.Ecto do
         {:error, reason} ->
           {:error, {:write_failed, reason}}
       end
+
+      # Top-level health-check safety net; put/get/delete already convert
+      # known Ecto/DB exceptions to {:error, _} tuples, so anything still
+      # escaping here is by definition unanticipated and the health check
+      # must report it rather than crash the caller.
+      # ZERO:BARE_RESCUE_OK - see rationale above
     rescue
       exception -> {:error, {:operation_exception, Exception.message(exception)}}
     end
