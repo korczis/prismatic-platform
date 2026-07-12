@@ -352,7 +352,7 @@ deploy:preflight:
     # "test:unit:8/8"; the base name in `needs` depends on ALL parallel jobs.
     # The old "test:unit:1".."test:unit:4" refs never matched (silently skipped
     # under optional:true), so preflight ran WITHOUT gating on unit tests.
-    - job: "test:unit:"
+    - job: "test:unit"
       optional: true
   timeout: 5 minutes
 
@@ -909,7 +909,7 @@ deploy:api:staging:
   needs:
     - job: "quality:unified"
     # base name matches all parallel instances of test:unit (parallel: 8)
-    - job: "test:unit:"
+    - job: "test:unit"
       optional: true
   timeout: 12 minutes
 
