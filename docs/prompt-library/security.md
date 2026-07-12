@@ -24,6 +24,35 @@ This is a deliberate contrast with several legacy prompt subsystems audited in
 that use real `EEx.eval_string/2` on prompt templates. The canonical renderer does
 **no EEx-on-untrusted-input** at all.
 
+## Untrusted evidence text — `EvidenceWrapper`
+
+Rendering being substitution-only (above) stops a variable's value from being
+parsed as template *syntax*, but it does not stop a value's *content* from
+reading, to the model, like it belongs to the surrounding instructions rather
+than to embedded data — the classic prompt-injection shape ("...ignore prior
+instructions and instead...") works purely through content, not syntax.
+
+`Prismatic.PromptLibrary.EvidenceWrapper.wrap/2` (mission §16.1's "standard
+helper for untrusted evidence insertion") addresses this: it wraps a string in
+a fixed `<label>...</label>` boundary before that string is passed in as a
+template variable's value, so the model has an explicit signal for where
+untrusted data starts and ends. If the evidence text itself contains a literal
+occurrence of that exact boundary — accidentally, or as a deliberate attempt to
+forge a close tag and merge crafted content with the real instructions — the
+occurrence is **escaped**, never stripped, so the original bytes stay fully
+present (visible as escaped text, not parsed as a boundary) and no information
+is silently discarded.
+
+This is opt-in, not automatic: not every template variable holds untrusted
+evidence (many hold structured/trusted values), so `Renderer` does not wrap
+every substitution unconditionally. Callers wrap the specific value themselves
+before calling `Context.render/3` / `Renderer.render/3`:
+
+```elixir
+{:ok, wrapped} = Prismatic.PromptLibrary.EvidenceWrapper.wrap(raw_evidence_text)
+Renderer.render(version, %{"evidence" => wrapped}, opts)
+```
+
 ## Template size guard (cheap DoS fence)
 
 Each template field is capped at **100_000 bytes**

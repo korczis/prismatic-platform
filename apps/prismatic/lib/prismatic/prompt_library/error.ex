@@ -55,6 +55,8 @@ defmodule Prismatic.PromptLibrary.Error do
           | :response_validation_error
           # Phase 5 cache-layer code (surgical addition; reconciled later).
           | :cache_error
+          # EvidenceWrapper code (surgical addition; mission §16.1).
+          | :invalid_evidence_label
 
   @type t :: %__MODULE__{
           code: error_code(),
@@ -93,7 +95,9 @@ defmodule Prismatic.PromptLibrary.Error do
     :invalid_request,
     :response_validation_error,
     # Phase 5 cache-layer code (surgical addition).
-    :cache_error
+    :cache_error,
+    # EvidenceWrapper code (surgical addition; mission §16.1).
+    :invalid_evidence_label
   ]
 
   @doc """

@@ -7,8 +7,9 @@ defmodule Prismatic.PromptLibrary.ErrorTest do
 
   # Phase 1 domain codes plus the Phase 3 (provider), Phase 4 (execution),
   # Phase 5 (cache), and Phase 8 (evaluation) codes added once those
-  # subsystems landed real callers. See error.ex's @error_codes for the
-  # single source of truth this list must track.
+  # subsystems landed real callers, plus the EvidenceWrapper code (mission
+  # §16.1). See error.ex's @error_codes for the single source of truth this
+  # list must track.
   @closed_set [
     :not_found,
     :version_not_found,
@@ -32,7 +33,8 @@ defmodule Prismatic.PromptLibrary.ErrorTest do
     :evaluation_error,
     :invalid_request,
     :response_validation_error,
-    :cache_error
+    :cache_error,
+    :invalid_evidence_label
   ]
 
   describe "codes/0" do
