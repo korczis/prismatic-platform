@@ -3235,11 +3235,32 @@ docs command="generate":
         "generate")
             mix docs
             ;;
+        "build")
+            # Staged build + atomic swap into doc/ (see Prismatic.Docs.PortalBuild
+            # @moduledoc), used by the /docs portal served in-app.
+            mix prismatic.docs.build
+            ;;
+        "clean")
+            mix prismatic.docs.clean
+            ;;
+        "verify")
+            mix prismatic.docs.verify
+            ;;
+        "open")
+            mix prismatic.docs.open
+            ;;
         "serve")
+            # mix docs.serve is a real root mix.exs alias (see `aliases/0`):
+            # runs `mix docs` then starts phx.server under apps/prismatic_web.
             mix docs.serve
             ;;
         "validate")
-            mix docs.validate
+            # NOTE: `mix docs.validate` was never a real task or alias (it was
+            # an aspirational reference in this recipe). `mix prismatic.docs.verify`
+            # is the real equivalent: checks the already-built doc/ output
+            # (index page, module pages, search/sidebar data, CSS/JS assets)
+            # without regenerating it.
+            mix prismatic.docs.verify
             ;;
         *)
             echo -e "{{RED}}❌ Unknown docs command: {{command}}{{NC}}"

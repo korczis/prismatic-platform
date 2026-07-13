@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Components.Navigation do
   import PrismaticWeb.Nav, only: [smart_link: 1]
 
   alias Phoenix.LiveView.Rendered
+  alias Prismatic.DocsPortal
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.RoutingContext
 
@@ -459,6 +460,37 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   API Reference
+                </.smart_link>
+                <%!--
+                  Developer documentation portal (ExDoc static HTML). Static
+                  multi-page site, not a LiveView route, so this uses a plain
+                  `href=` (smart_link's :href branch renders a bare <a>, no
+                  navigate=/patch= client-side routing) per the ADR
+                  (.aiad/prompts/exdoc-docs-portal/ADR-2026-07-12-exdoc-docs-portal.md).
+                  Visibility is gated on Prismatic.DocsPortal.enabled?/0, the
+                  same runtime flag PrismaticWeb.Plugs.ExDocStatic checks
+                  server-side, so the link and the route can never drift out
+                  of sync. The server-side plug remains the authoritative
+                  access-control check (auth/guest gating happens there, not
+                  here) — this component doesn't have easy access to the
+                  current live_session's auth assigns, so a logged-out user
+                  may see the link and get redirected to /login on click,
+                  which is acceptable per mission prompt 05 §8.3.
+                --%>
+                <.smart_link
+                  :if={DocsPortal.enabled?()}
+                  href={DocsPortal.web_path()}
+                  class={@dropdown_item_classes}
+                >
+                  <svg class="w-4 h-4 text-fuchsia-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
+                    />
+                  </svg>
+                  Dokumentace pro vývojáře
                 </.smart_link>
                 <.smart_link from={assigns[:live_session]} navigate={~p"/hub/ide-revamped"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -67,6 +67,78 @@ RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
   mix deps.get --only $MIX_ENV
 
 # =============================================================================
+# STAGE 1b: Build ExDoc Documentation Portal (isolated MIX_ENV=dev stage)
+# =============================================================================
+# Generates the static ExDoc HTML served at /docs by PrismaticWeb.Plugs.ExDocStatic.
+# :ex_doc is intentionally `only: :dev, runtime: false` in mix.exs (unchanged here) -
+# this stage runs entirely under its OWN MIX_ENV=dev + deps tree so ex_doc becomes
+# available here without ever widening the dependency scope of the MIX_ENV=prod
+# `deps`/`builder` stages or the final runtime image. Only its `doc/` output is copied
+# forward (see the `runtime` stage below) - the rest of this stage is discarded by
+# Docker's multi-stage build and never reaches the production image.
+FROM ${BUILDER_IMAGE} AS docs-build
+
+RUN apt-get update -y && apt-get install -y \
+  build-essential git curl \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV MIX_ENV="dev" \
+  HEX_HTTP_CONCURRENCY=1 \
+  HEX_HTTP_TIMEOUT=120
+
+RUN mix local.hex --force && mix local.rebar --force
+
+# Copy dependency manifests + config needed to resolve deps/compile under MIX_ENV=dev
+# (same manifest set as the `deps` stage, swapping prod.exs for dev.exs since
+# config.exs does `import_config "#{config_env()}.exs"` and config_env() is now :dev)
+COPY mix.exs mix.lock ./
+COPY escript/build/mix_helpers.exs escript/build/
+COPY config/config.exs config/dev.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/phases.exs config/performance_optimizations.exs config/telemetry.exs config/intelligence_fusion_prod.exs config/api_transcendence.exs config/database_performance_revolution.exs config/
+COPY config/hardcoded_extraction/ config/hardcoded_extraction/
+
+# Full source is required here (unlike the `deps` stage): `mix docs` reads
+# @moduledoc/@doc from compiled BEAM Docs chunks, so every app's lib/ must be present
+# and compilable, not just its mix.exs.
+COPY apps apps
+# PrismaticWeb.Contexts.AgentRegistry probes .aiad/agents via a COMPILE-TIME module
+# attribute (@compile_time_root) - mirror the builder stage's copies so compilation
+# behaves identically here.
+COPY .aiad/agents/ .aiad/agents/
+RUN rm -rf .aiad/agents/backups
+COPY .claude/agents/ .claude/agents/
+COPY .claude/coordinators/ .claude/coordinators/
+COPY .claude/squads/ .claude/squads/
+# Excluded from the umbrella build (see builder stage below - mirrored here so
+# `mix compile` doesn't fail on this known-excluded app).
+RUN rm -rf apps/prismatic_property_intelligence
+
+# docs_config/0's docs_extras() (mix.exs) - curated markdown pulled into the portal.
+# docs_extras() filters missing files via File.exists?/1, but we copy the full set so
+# the generated portal isn't silently thinner than intended.
+COPY README.md CLAUDE.md AGENTS.md ./
+COPY docs/guides/api.md docs/guides/deployment.md docs/guides/backends.md docs/guides/
+COPY docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md docs/development/
+COPY docs/agent_coordination_architecture.md docs/
+COPY .aiad/policies/tach-testing-doctrine.policy.md .aiad/policies/docs-documentation-standard.policy.md .aiad/policies/
+
+# EXLA/XLA require a NIF (libexla.so) unavailable in this build image - strip them the
+# same way the deps/builder (MIX_ENV=prod) stages do, so `mix deps.get` never fetches
+# them under MIX_ENV=dev either (exla/xla are declared `optional: true`, not
+# only: :prod, so they'd otherwise be pulled in here).
+RUN find apps -name "mix.exs" -exec sed -i '/{:exla,/d' {} + && \
+  find apps -name "mix.exs" -exec sed -i '/{:xla,/d' {} +
+
+RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
+  --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
+  --mount=type=cache,id=build-dev,sharing=locked,target=/app/_build \
+  find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
+  mix deps.get && \
+  mix deps.compile && \
+  mix compile && \
+  mix docs
+
+# =============================================================================
 # STAGE 2: Build Assets (esbuild + TailwindCSS)
 # =============================================================================
 FROM node:20-bookworm-slim AS assets
@@ -166,7 +238,7 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
   echo "=== Phase 3: Compile ===" && \
   mix compile --force --no-debug-info && \
   if [ -d _build/prod/lib/exla ]; then echo "FATAL: exla recompiled!" && exit 1; fi && \
-  echo "=== Phase 3b: ExDoc skipped in Docker build ===" && \
+  echo "=== Phase 3b: ExDoc generated in dedicated docs-build stage (MIX_ENV=dev) ===" && \
   echo "=== Phase 4: Digest + Compress + Release ===" && \
   mix phx.digest && \
   echo "=== Phase 4b: Pre-compress assets (gzip + brotli) ===" && \
@@ -202,7 +274,10 @@ WORKDIR /app
 # Copy release from builder (was copied out of cache mount)
 COPY --from=builder --chown=prismatic:prismatic /app/_release ./
 
-# ExDoc not generated in Docker build - ExDocStatic plug redirects /docs to /api/perimeter/docs
+# Static ExDoc HTML, generated by the `docs-build` stage (MIX_ENV=dev). Lands at
+# /app/doc, which is exactly where PrismaticWeb.Plugs.ExDocStatic looks for it in
+# production (its `candidates` list checks "/app/doc" first). Served at /docs.
+COPY --from=docs-build --chown=prismatic:prismatic /app/doc ./doc
 
 # Copy AIAD agent definitions for Agent Registry (550 agents, ~4.3MB)
 # Excludes backups/ to minimize image size
