@@ -68,28 +68,43 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
   def wrap(text, label \\ @default_label)
 
   def wrap(text, label) when is_binary(text) and is_binary(label) do
-    if not Regex.match?(@label_pattern, label) do
-      {:error,
-       Error.new(
-         :invalid_evidence_label,
-         "label must match #{@label_pattern.source}",
-         details: %{label: label}
-       )}
-    else
-      wrapped = do_wrap(text, label)
-      wrapped_size = byte_size(wrapped)
-
-      if wrapped_size > @max_text_bytes do
+    cond do
+      not Regex.match?(@label_pattern, label) ->
         {:error,
          Error.new(
-           :invalid_variable,
-           "wrapped evidence text exceeds the maximum of #{@max_text_bytes} bytes",
-           details: %{byte_size: wrapped_size, max: @max_text_bytes}
+           :invalid_evidence_label,
+           "label must match #{@label_pattern.source}",
+           details: %{label: label}
          )}
-      else
-        {:ok, wrapped}
-      end
+
+      # Cheap short-circuit: wrapping only ever adds bytes (boundary-tag
+      # overhead, escaping expansion), so the wrapped output can never be
+      # smaller than the raw input. Rejecting here on the input size alone
+      # avoids running the escaping/concatenation work in do_wrap/2 on
+      # grossly oversized (megabyte-to-gigabyte) untrusted input before a
+      # cheap comparison would have rejected it anyway.
+      byte_size(text) > @max_text_bytes ->
+        oversized_error(byte_size(text))
+
+      true ->
+        wrapped = do_wrap(text, label)
+        wrapped_size = byte_size(wrapped)
+
+        if wrapped_size > @max_text_bytes do
+          oversized_error(wrapped_size)
+        else
+          {:ok, wrapped}
+        end
     end
+  end
+
+  defp oversized_error(byte_size) do
+    {:error,
+     Error.new(
+       :invalid_variable,
+       "wrapped evidence text exceeds the maximum of #{@max_text_bytes} bytes",
+       details: %{byte_size: byte_size, max: @max_text_bytes}
+     )}
   end
 
   defp do_wrap(text, label) do

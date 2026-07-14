@@ -127,6 +127,25 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
       assert error.code == :invalid_variable
     end
 
+    # Regression test for a P2 finding from an AI code review of the wrapped-
+    # size fix above: grossly oversized input must be rejected via the cheap
+    # byte_size(text) check BEFORE do_wrap/2 (escaping + concatenation) runs,
+    # not after — otherwise a multi-megabyte untrusted string pays the full
+    # escaping cost just to be rejected. Proven here via wall-clock: rejecting
+    # a 50MB input must be near-instant, not proportional to its size.
+    test "rejects grossly oversized input without paying the escaping cost" do
+      huge = String.duplicate("a", 50_000_000)
+
+      {time_us, result} = :timer.tc(fn -> EvidenceWrapper.wrap(huge) end)
+
+      assert {:error, error} = result
+      assert error.code == :invalid_variable
+      assert error.details.byte_size == 50_000_000
+      # do_wrap/2 on 50MB would take vastly longer than this on any machine;
+      # a generous 200ms ceiling proves the cheap short-circuit fired.
+      assert time_us < 200_000
+    end
+
     test "accepts input whose wrapped output is exactly at the maximum byte size" do
       input = String.duplicate("a", 1_000_000 - wrap_overhead())
       assert {:ok, wrapped} = EvidenceWrapper.wrap(input)
