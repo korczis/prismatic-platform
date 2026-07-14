@@ -11,6 +11,13 @@ defmodule Hawkeye.Billing.DodoClient do
 
   require Logger
 
+  defmodule ConfigError do
+    @moduledoc """
+    Raised when the Dodo Payments API key is missing or misconfigured.
+    """
+    defexception [:message]
+  end
+
   @type checkout_params :: %{
           user_id: String.t(),
           workspace_id: String.t(),
@@ -255,25 +262,28 @@ defmodule Hawkeye.Billing.DodoClient do
   defp get_api_key do
     case Application.get_env(:hawkeye, :dodo_payments_api_key) do
       nil ->
-        raise """
-        Dodo Payments API key not configured.
+        raise ConfigError,
+          message: """
+          Dodo Payments API key not configured.
 
-        Add to your configuration:
+          Add to your configuration:
 
-            config :hawkeye,
-              dodo_payments_api_key: System.get_env("DODO_PAYMENTS_API_KEY"),
-              dodo_payments_environment: System.get_env("DODO_PAYMENTS_ENVIRONMENT", "test_mode")
+              config :hawkeye,
+                dodo_payments_api_key: System.get_env("DODO_PAYMENTS_API_KEY"),
+                dodo_payments_environment: System.get_env("DODO_PAYMENTS_ENVIRONMENT", "test_mode")
 
-        Set environment variables:
-            export DODO_PAYMENTS_API_KEY="dodo_test_..."
-            export DODO_PAYMENTS_ENVIRONMENT="test_mode"  # or "live_mode"
-        """
+          Set environment variables:
+              export DODO_PAYMENTS_API_KEY=dodo_test_xxxxxxxxxxxxxxxx
+              export DODO_PAYMENTS_ENVIRONMENT=test_mode  # or live_mode
+          """
 
       api_key when is_binary(api_key) ->
         api_key
 
       invalid ->
-        raise "Invalid Dodo Payments API key configuration (expected binary, got #{typeof(invalid)})"
+        raise ConfigError,
+          message:
+            "Invalid Dodo Payments API key configuration (expected binary, got #{typeof(invalid)})"
     end
   end
 

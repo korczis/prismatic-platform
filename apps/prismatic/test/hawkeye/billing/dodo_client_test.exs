@@ -226,25 +226,41 @@ defmodule Hawkeye.Billing.DodoClientTest do
     end
   end
 
+  # Regression: get_api_key/0 used to `raise "..."` (a bare string raise, banned
+  # by the ZERO doctrine) for both the missing-key and invalid-type cases. It must
+  # now raise DodoClient.ConfigError with the same actionable message. get_api_key/0
+  # is a private helper, so these are exercised through the public create_checkout/1
+  # entry point (make_request/3 calls build_headers/0 -> get_api_key/0 *before* any
+  # HTTP request is issued, so this does not perform network I/O).
   describe "configuration validation" do
-    test "raises clear error when API key is missing" do
+    @checkout_params %{
+      user_id: "usr_123",
+      workspace_id: "ws_456",
+      price_id: "price_professional_monthly",
+      customer_email: "customer@example.com",
+      success_url: "https://app.example.com/billing/success",
+      cancel_url: "https://app.example.com/billing/cancel",
+      metadata: %{}
+    }
+
+    test "raises DodoClient.ConfigError when API key is missing" do
       original_key = Application.get_env(:hawkeye, :dodo_payments_api_key)
       Application.put_env(:hawkeye, :dodo_payments_api_key, nil)
 
-      assert_raise RuntimeError, ~r/Dodo Payments API key not configured/, fn ->
-        DodoClient.get_api_key()
+      assert_raise DodoClient.ConfigError, ~r/Dodo Payments API key not configured/, fn ->
+        DodoClient.create_checkout(@checkout_params)
       end
 
       # Restore original key
       Application.put_env(:hawkeye, :dodo_payments_api_key, original_key)
     end
 
-    test "raises clear error when API key is invalid type" do
+    test "raises DodoClient.ConfigError when API key is invalid type" do
       original_key = Application.get_env(:hawkeye, :dodo_payments_api_key)
       Application.put_env(:hawkeye, :dodo_payments_api_key, 123)
 
-      assert_raise RuntimeError, ~r/Invalid Dodo Payments API key/, fn ->
-        DodoClient.get_api_key()
+      assert_raise DodoClient.ConfigError, ~r/Invalid Dodo Payments API key/, fn ->
+        DodoClient.create_checkout(@checkout_params)
       end
 
       # Restore original key

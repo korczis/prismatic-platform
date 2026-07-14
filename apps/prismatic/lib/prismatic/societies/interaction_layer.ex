@@ -267,22 +267,31 @@ defmodule Prismatic.Societies.InteractionLayer do
   def get_direct_message_history(agent1_id, agent2_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
-    # Retrieve from Blackboard
-    messages =
-      Blackboard.get_frames_by_type(:event)
-      |> Enum.filter(fn frame ->
-        content = frame.content
+    # Retrieve from Blackboard. get_frames_by_type/1 is documented to also return
+    # {:error, term()}, so that case must be handled explicitly instead of relying
+    # on Enum.filter/2 to blow up with Protocol.UndefinedError.
+    case Blackboard.get_frames_by_type(:event) do
+      {:error, reason} ->
+        Logger.error("Error retrieving DM history: #{inspect(reason)}")
+        {:error, :retrieval_failed}
 
-        Map.get(content, :channel_type) == :direct &&
-          ((Map.get(content, :from) == agent1_id && Map.get(content, :to) == agent2_id) ||
-             (Map.get(content, :from) == agent2_id && Map.get(content, :to) == agent1_id))
-      end)
-      |> Enum.take(limit)
-      |> Enum.map(& &1.content)
+      frames when is_list(frames) ->
+        messages =
+          frames
+          |> Enum.filter(fn frame ->
+            content = frame.content
 
-    {:ok, messages}
+            Map.get(content, :channel_type) == :direct &&
+              ((Map.get(content, :from) == agent1_id && Map.get(content, :to) == agent2_id) ||
+                 (Map.get(content, :from) == agent2_id && Map.get(content, :to) == agent1_id))
+          end)
+          |> Enum.take(limit)
+          |> Enum.map(& &1.content)
+
+        {:ok, messages}
+    end
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.error("Error retrieving DM history: #{inspect(error)}")
       {:error, :retrieval_failed}
   end

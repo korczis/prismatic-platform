@@ -64,7 +64,7 @@ defmodule Prismatic.SessionContextIntegrationTest do
     end
 
     test "load! raises on not found" do
-      assert_raise RuntimeError, ~r/SessionContext not found/, fn ->
+      assert_raise SessionContext.NotFoundError, ~r/SessionContext not found/, fn ->
         SessionContext.load!(Ecto.UUID.generate())
       end
     end
@@ -506,17 +506,5 @@ defmodule Prismatic.SessionContextIntegrationTest do
       assert failed.status == :failed
       assert failed.error_message == "Test error"
     end
-  end
-
-  # ============================================================================
-  # Helper Functions
-  # ============================================================================
-
-  defp errors_on(changeset) do
-    Ecto.Changeset.traverse_errors(changeset, fn {message, opts} ->
-      Regex.replace(~r"%{(\w+)}", message, fn _, key ->
-        opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
-      end)
-    end)
   end
 end

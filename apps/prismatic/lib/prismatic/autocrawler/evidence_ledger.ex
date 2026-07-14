@@ -287,7 +287,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
     {:reply, {:ok, evidence_object.evidence_id}, updated_state}
   rescue
-    e ->
+    e in [KeyError, ArgumentError] ->
       Logger.error("Failed to record evidence: #{inspect(e)}")
       {:reply, {:error, :recording_failed}, state}
   end

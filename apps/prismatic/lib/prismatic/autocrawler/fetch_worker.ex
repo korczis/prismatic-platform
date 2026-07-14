@@ -655,7 +655,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
         url
     end
   rescue
-    _ -> nil
+    _ in ArgumentError -> nil
   end
 
   @spec valid_url?(String.t()) :: boolean()

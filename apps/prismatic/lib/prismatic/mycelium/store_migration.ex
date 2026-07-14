@@ -52,6 +52,15 @@ defmodule Prismatic.Mycelium.StoreMigration do
   alias Prismatic.Mycelium.KuzuStore
   require Logger
 
+  defmodule StoreUnavailableError do
+    @moduledoc """
+    Raised when the configured primary graph store (KuzuDB) is unavailable
+    and fallback to `Prismatic.Mycelium.EpistemicGraph.MemoryStore` is disabled
+    via `config :prismatic, Prismatic.Mycelium, fallback_enabled: false`.
+    """
+    defexception [:message]
+  end
+
   @type store_type :: :memory | :kuzu
   @type migration_stats :: %{
           nodes_migrated: non_neg_integer(),
@@ -87,7 +96,7 @@ defmodule Prismatic.Mycelium.StoreMigration do
       false
     end
   rescue
-    _ -> false
+    _ in [FunctionClauseError, ArgumentError, RuntimeError] -> false
   end
 
   @doc """
@@ -135,7 +144,7 @@ defmodule Prismatic.Mycelium.StoreMigration do
         MemoryStore
 
       {:kuzu, false} ->
-        raise "KuzuDB unavailable and fallback disabled"
+        raise StoreUnavailableError, message: "KuzuDB unavailable and fallback disabled"
 
       {:memory, _} ->
         MemoryStore

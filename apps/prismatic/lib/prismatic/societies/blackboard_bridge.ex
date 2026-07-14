@@ -272,7 +272,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
        }}
     end
   rescue
-    error ->
+    error in [KeyError, FunctionClauseError, UndefinedFunctionError, Protocol.UndefinedError] ->
       Logger.error("Failed to get coordination context for #{society_id}: #{inspect(error)}")
       {:error, :context_unavailable}
   end
@@ -322,7 +322,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
 
     {:ok, status}
   rescue
-    error ->
+    error in [UndefinedFunctionError, KeyError, ArgumentError] ->
       Logger.error("Society-Blackboard bridge health check failed: #{inspect(error)}")
       {:error, :bridge_unhealthy}
   end
@@ -529,7 +529,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
       100 -> :timeout
     end
   rescue
-    _ -> :error
+    _ in ArgumentError -> :error
   end
 
   defp get_integration_metrics do
@@ -547,7 +547,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
     # In a real implementation, this would fetch from a metrics store
     default
   rescue
-    _ -> default
+    _ in ArgumentError -> default
   end
 
   defp calculate_avg_task_duration do

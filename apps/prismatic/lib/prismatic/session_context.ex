@@ -100,6 +100,14 @@ defmodule Prismatic.SessionContext do
   use Ecto.Schema
   import Ecto.Changeset
 
+  defmodule NotFoundError do
+    @moduledoc """
+    Raised by `Prismatic.SessionContext.load!/1` when no SessionContext
+    exists for the given session id.
+    """
+    defexception [:message]
+  end
+
   @type investigation_type :: :email | :url | :domain | :ip | :phone | :generic
   @type status :: :created | :running | :paused | :completed | :failed | :timeout
 
@@ -246,18 +254,21 @@ defmodule Prismatic.SessionContext do
       %SessionContext{...}
 
       iex> SessionContext.load!("invalid-id")
-      ** (RuntimeError) SessionContext not found: invalid-id
+      ** (Prismatic.SessionContext.NotFoundError) SessionContext not found: invalid-id
 
   ## Returns
 
   - SessionContext struct
-  - Raises RuntimeError if not found
+  - Raises `Prismatic.SessionContext.NotFoundError` if not found
   """
   @spec load!(binary()) :: t()
   def load!(session_id) when is_binary(session_id) do
     case load(session_id) do
-      {:ok, ctx} -> ctx
-      {:error, :not_found} -> raise "SessionContext not found: #{session_id}"
+      {:ok, ctx} ->
+        ctx
+
+      {:error, :not_found} ->
+        raise NotFoundError, message: "SessionContext not found: #{session_id}"
     end
   end
 

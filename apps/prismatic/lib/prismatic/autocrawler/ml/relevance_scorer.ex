@@ -301,7 +301,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       new_state = %{state | stats: updated_stats}
       {:reply, {:ok, results}, new_state}
     rescue
-      e ->
+      e in [FunctionClauseError, ArgumentError] ->
         Logger.error("Batch relevance scoring failed: #{inspect(e)}")
         {:reply, {:error, :scoring_failed}, state}
     end
