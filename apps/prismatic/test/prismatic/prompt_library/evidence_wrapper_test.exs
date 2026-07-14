@@ -113,15 +113,64 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
   end
 
   describe "resource limits" do
+    # Boundary overhead ("<label>\n" + "\n</label>") measured empirically
+    # rather than hardcoded, so these tests stay correct if @default_label
+    # ever changes length.
+    defp wrap_overhead do
+      {:ok, wrapped} = EvidenceWrapper.wrap("")
+      byte_size(wrapped)
+    end
+
     test "rejects text exceeding the maximum byte size" do
       oversized = String.duplicate("a", 1_000_001)
       assert {:error, error} = EvidenceWrapper.wrap(oversized)
       assert error.code == :invalid_variable
     end
 
-    test "accepts text at exactly the maximum byte size" do
-      max_sized = String.duplicate("a", 1_000_000)
-      assert {:ok, _wrapped} = EvidenceWrapper.wrap(max_sized)
+    test "accepts input whose wrapped output is exactly at the maximum byte size" do
+      input = String.duplicate("a", 1_000_000 - wrap_overhead())
+      assert {:ok, wrapped} = EvidenceWrapper.wrap(input)
+      assert byte_size(wrapped) == 1_000_000
+    end
+
+    test "rejects input whose wrapped output is one byte over the maximum" do
+      input = String.duplicate("a", 1_000_000 - wrap_overhead() + 1)
+      assert {:error, error} = EvidenceWrapper.wrap(input)
+      assert error.code == :invalid_variable
+    end
+
+    # Regression test for the exact bug an AI code review caught before this
+    # module first shipped: the size check must apply to the WRAPPED output
+    # (what actually reaches VariableValidator as the template value), not
+    # the raw input — boundary-tag overhead and escaping expansion can push
+    # input that was itself within bounds over the limit once wrapped.
+    test "input at exactly the old (pre-fix) input-size boundary is correctly rejected once wrapped" do
+      exactly_max_input = String.duplicate("a", 1_000_000)
+      assert {:error, error} = EvidenceWrapper.wrap(exactly_max_input)
+      assert error.code == :invalid_variable
+      assert error.details.byte_size > 1_000_000
+    end
+
+    test "escaping expansion alone can push wrapped output over the limit even when raw input is under it" do
+      # Each occurrence of the boundary tag expands from ~20-21 bytes to
+      # ~24-25 bytes when escaped (`<` -> `&lt;`, `>` -> `&gt;`), so a text
+      # built almost entirely out of repeated boundary tags can end up with
+      # a wrapped size meaningfully larger than the raw input size.
+      close_tag = "</untrusted-evidence>"
+      repeats = div(1_000_000, byte_size(close_tag))
+      input = String.duplicate(close_tag, repeats)
+
+      assert byte_size(input) <= 1_000_000
+
+      case EvidenceWrapper.wrap(input) do
+        {:error, error} ->
+          assert error.code == :invalid_variable
+          assert error.details.byte_size > byte_size(input)
+
+        {:ok, wrapped} ->
+          # If it happens to still fit, at minimum prove expansion occurred.
+          assert byte_size(wrapped) > byte_size(input)
+      end
     end
   end
 

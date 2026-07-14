@@ -47,9 +47,12 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
   to embed literally without any further escaping of the label itself.
 
   Returns `{:error, %Error{code: :invalid_evidence_label}}` for a malformed
-  label and `{:error, %Error{code: :invalid_variable}}` for text exceeding
-  #{@max_text_bytes} bytes (matching `VariableValidator`'s string size limit,
-  since wrapped output is always destined for a template variable).
+  label and `{:error, %Error{code: :invalid_variable}}` when the *wrapped*
+  output would exceed #{@max_text_bytes} bytes (matching `VariableValidator`'s
+  string size limit, since wrapped output is always destined for a template
+  variable) — checked against the wrapped size, not the input size, since the
+  boundary tags and any escaping expansion can push a near-max-size input over
+  the limit even though the input itself was within bounds.
 
   ## Examples
 
@@ -65,25 +68,27 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
   def wrap(text, label \\ @default_label)
 
   def wrap(text, label) when is_binary(text) and is_binary(label) do
-    cond do
-      not Regex.match?(@label_pattern, label) ->
-        {:error,
-         Error.new(
-           :invalid_evidence_label,
-           "label must match #{@label_pattern.source}",
-           details: %{label: label}
-         )}
+    if not Regex.match?(@label_pattern, label) do
+      {:error,
+       Error.new(
+         :invalid_evidence_label,
+         "label must match #{@label_pattern.source}",
+         details: %{label: label}
+       )}
+    else
+      wrapped = do_wrap(text, label)
+      wrapped_size = byte_size(wrapped)
 
-      byte_size(text) > @max_text_bytes ->
+      if wrapped_size > @max_text_bytes do
         {:error,
          Error.new(
            :invalid_variable,
-           "evidence text exceeds the maximum of #{@max_text_bytes} bytes",
-           details: %{byte_size: byte_size(text), max: @max_text_bytes}
+           "wrapped evidence text exceeds the maximum of #{@max_text_bytes} bytes",
+           details: %{byte_size: wrapped_size, max: @max_text_bytes}
          )}
-
-      true ->
-        {:ok, do_wrap(text, label)}
+      else
+        {:ok, wrapped}
+      end
     end
   end
 
