@@ -115,6 +115,14 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
   end
 
   defp do_wrap(text, label) do
+    # Deterministic hook for the "short-circuit avoids the escaping cost"
+    # regression test: telemetry rather than a timing-based assertion, which
+    # proved genuinely flaky under this platform's variable machine load
+    # across two tuning attempts. Emitted unconditionally when this function
+    # runs (never on the byte_size(text) short-circuit path above), so a test
+    # can assert its presence/absence instead of comparing wall-clock timing.
+    :telemetry.execute([:prismatic, :prompt_library, :evidence_wrapper, :do_wrap], %{}, %{})
+
     open = "<#{label}>"
     close = "</#{label}>"
 

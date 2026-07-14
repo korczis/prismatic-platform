@@ -131,43 +131,58 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
     # size fix above: grossly oversized input must be rejected via the cheap
     # byte_size(text) check BEFORE do_wrap/2 (escaping + concatenation) runs,
     # not after — otherwise a multi-megabyte untrusted string pays the full
-    # escaping cost just to be rejected. Proven via a same-run, self-
-    # calibrating comparison (not an absolute wall-clock threshold, which
-    # would risk flaking under CI contention/parallel `async: true` load):
-    # wrap/2 on oversized input must be meaningfully faster than performing
-    # the equivalent escaping work directly on the same input, on this same
-    # machine, in this same run.
+    # escaping cost just to be rejected.
     #
-    # `huge` is 2x @max_text_bytes, not 50x: a P2 finding on an earlier
-    # version of this test noted that the comparison itself now does real
-    # work (two full-string String.replace/3 passes), so making `huge`
-    # unnecessarily large adds genuine CPU/memory cost (and contention with
-    # other `async: true` tests) to every test run for no extra assurance —
-    # 2x the limit is already "grossly oversized" for this module's purpose
-    # and keeps the comparison itself cheap.
+    # Originally verified via wall-clock timing comparison. Two rounds of AI
+    # review tuning (50MB -> 2MB -> 8MB + min-of-3 sampling) still produced
+    # real, confirmed failures under this session's heavy/variable machine
+    # load (up to 2 failures per 10 runs even after tuning) — a timing-based
+    # assertion is fundamentally the wrong tool here, not a tuning problem.
+    # Replaced with a deterministic telemetry-based check: do_wrap/2 emits
+    # [:prismatic, :prompt_library, :evidence_wrapper, :do_wrap] unconditionally
+    # when it runs, so this test attaches a handler and asserts that event is
+    # NEVER received when input is oversized — no timing, no flakiness, no
+    # need for a multi-megabyte string at all.
     test "rejects grossly oversized input without paying the escaping cost" do
-      huge = String.duplicate("a", 2_000_000)
+      handler_id = "evidence-wrapper-do-wrap-not-called-#{System.unique_integer([:positive])}"
+      test_pid = self()
 
-      {short_circuit_us, result} = :timer.tc(fn -> EvidenceWrapper.wrap(huge) end)
+      :telemetry.attach(
+        handler_id,
+        [:prismatic, :prompt_library, :evidence_wrapper, :do_wrap],
+        fn _event, _measurements, _metadata, _config -> send(test_pid, :do_wrap_called) end,
+        nil
+      )
 
-      assert {:error, error} = result
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      oversized = String.duplicate("a", 1_000_001)
+
+      assert {:error, error} = EvidenceWrapper.wrap(oversized)
       assert error.code == :invalid_variable
-      assert error.details.byte_size == 2_000_000
+      assert error.details.byte_size == 1_000_001
       # Wrapping never ran on this path, so the message must not claim it did.
       refute error.message =~ "wrapped"
+      refute_received :do_wrap_called
+    end
 
-      {full_escape_us, _} =
-        :timer.tc(fn ->
-          huge
-          |> String.replace("<untrusted-evidence>", "&lt;untrusted-evidence&gt;")
-          |> String.replace("</untrusted-evidence>", "&lt;/untrusted-evidence&gt;")
-        end)
+    test "do_wrap/2 telemetry DOES fire on the normal (non-short-circuit) path" do
+      # Sanity check for the test above: proves the instrumentation itself
+      # works (fires when expected) rather than silently never firing.
+      handler_id = "evidence-wrapper-do-wrap-called-#{System.unique_integer([:positive])}"
+      test_pid = self()
 
-      # The short-circuit must be at least an order of magnitude faster than
-      # doing the equivalent escaping work — self-calibrating to whatever
-      # this machine/run's actual throughput is, so it can't flake from
-      # absolute timing variance while still proving the cheap path fired.
-      assert short_circuit_us < full_escape_us / 10
+      :telemetry.attach(
+        handler_id,
+        [:prismatic, :prompt_library, :evidence_wrapper, :do_wrap],
+        fn _event, _measurements, _metadata, _config -> send(test_pid, :do_wrap_called) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      assert {:ok, _wrapped} = EvidenceWrapper.wrap("plain evidence")
+      assert_received :do_wrap_called
     end
 
     test "accepts input whose wrapped output is exactly at the maximum byte size" do
