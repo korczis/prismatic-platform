@@ -137,14 +137,22 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
     # wrap/2 on oversized input must be meaningfully faster than performing
     # the equivalent escaping work directly on the same input, on this same
     # machine, in this same run.
+    #
+    # `huge` is 2x @max_text_bytes, not 50x: a P2 finding on an earlier
+    # version of this test noted that the comparison itself now does real
+    # work (two full-string String.replace/3 passes), so making `huge`
+    # unnecessarily large adds genuine CPU/memory cost (and contention with
+    # other `async: true` tests) to every test run for no extra assurance —
+    # 2x the limit is already "grossly oversized" for this module's purpose
+    # and keeps the comparison itself cheap.
     test "rejects grossly oversized input without paying the escaping cost" do
-      huge = String.duplicate("a", 50_000_000)
+      huge = String.duplicate("a", 2_000_000)
 
       {short_circuit_us, result} = :timer.tc(fn -> EvidenceWrapper.wrap(huge) end)
 
       assert {:error, error} = result
       assert error.code == :invalid_variable
-      assert error.details.byte_size == 50_000_000
+      assert error.details.byte_size == 2_000_000
       # Wrapping never ran on this path, so the message must not claim it did.
       refute error.message =~ "wrapped"
 
