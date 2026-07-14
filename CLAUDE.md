@@ -525,7 +525,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](../../../AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 231 AIAD commands + mix tasks | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 232 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **[🔧 Type System Guide](../../../sites/promo/content/agents/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
