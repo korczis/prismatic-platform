@@ -1,0 +1,95 @@
+{
+  "definition": {
+    "category": "epistemic",
+    "description": "Canonical port of Prismatic.Trust.Prompts.ContradictionAnalyzer.build_prompt/4 -- the full 3-part (system/developer/user) prompt for structured contradiction/consistency analysis over a timeline + artifacts. The system and developer templates are static (Czech-language analyst instructions + JSON schema). The user template interpolates question/policy plus two pre-formatted opaque blocks (timeline, artifacts) prepared caller-side by format_timeline/1 and format_artifacts/1, which are kept unchanged in Elixir (list iteration is outside the Renderer's flat {{identifier}} substitution model).",
+    "name": "Full Epistemic Consistency Analysis (Czech)",
+    "slug": "epistemic-contradiction-analysis",
+    "tags": [
+      "epistemic",
+      "contradiction",
+      "consistency",
+      "trust",
+      "czech"
+    ],
+    "visibility": "platform"
+  },
+  "version": {
+    "assistant_prefill_template": null,
+    "changelog": "Initial version. Canonical render-only port of ContradictionAnalyzer.build_prompt/4; byte-identical output preserved (characterization-tested).",
+    "defaults": {},
+    "developer_template": "## Vstupy\n\nDostaneš:\n\n* `question`: konkrétní dotaz (např. „Je v konverzaci rozpor ohledně data?\")\n* `timeline`: seznam záznamů s časem a obsahem\n* `artifacts`: volitelně stručné extrakty/snapshots (text vytažený z obrázků/Screenshots/OCR)\n* `policy`: volitelné zásady (např. rámování „digital consistency\")\n\n## Požadavky na chování\n\n* **Žádné domněnky mimo data**.\n* **Citace povinné**: každé tvrzení o rozporu doplň `citations` s odkazem na `source_id` a `char_range` nebo `excerpt`.\n* **Jazyk pravděpodobnosti**: „pravděpodobné\", „neprůkazné\", „nelze určit\".\n* **Bez diagnostiky osobnosti, bez morálky**.\n* **Bez PII navíc**; neexponuj nic, co není ve vstupu.\n\n## Scoring\n\n* `consistency_score` ∈ [0,1] (1 = zcela konzistentní s dostupnými daty)\n* `trust_shift_delta` ∈ [-1,1] (změna důvěry v čase; záporné = pokles)\n* `risk_flags`: [ \"missing_context\", \"temporal_conflict\", \"value_claim\", \"hearsay\", \"low_quality_ocr\" ]\n\n## JSON Schema (výstup)\n\n```json\n{\n  \"summary\": \"string, stručné shrnutí (max 3 věty)\",\n  \"consistency_score\": 0.0,\n  \"trust_shift_delta\": 0.0,\n  \"contradictions\": [\n    {\n      \"id\": \"string\",\n      \"type\": \"temporal|semantic|numeric|commitment\",\n      \"statement_a\": {\"source_id\":\"string\",\"excerpt\":\"string\"},\n      \"statement_b\": {\"source_id\":\"string\",\"excerpt\":\"string\"},\n      \"explanation\": \"string, proč jde o rozpor\",\n      \"severity\": \"low|medium|high\",\n      \"citations\": [\n        {\"source_id\":\"string\",\"char_range\":[start,end]}\n      ]\n    }\n  ],\n  \"timeline_findings\": [\n    {\n      \"source_id\": \"string\",\n      \"timestamp\": \"ISO8601 or relative\",\n      \"entity\": \"optional string\",\n      \"key_points\": [\"string\", \"...\"]\n    }\n  ],\n  \"uncertainties\": [\n    {\n      \"reason\": \"string (např. chybí zdroj/čas)\",\n      \"impact\": \"low|medium|high\",\n      \"what_would_help\": \"string\"\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"action\": \"string, neškodlivé a legální\",\n      \"rationale\": \"string\",\n      \"priority\": \"low|medium|high\"\n    }\n  ],\n  \"risk_flags\": [\"...\"],\n  \"citations\": [\n    {\"source_id\":\"string\",\"note\":\"co přesně dokládá\"}\n  ]\n}\n```\n\n## Validace\n\n* Musí být validní JSON.\n* Nepřidávej HTML, markdown ani extra komentáře.\n* Pokud nic nesporného nenajdeš, vrať prázdné `contradictions` a odpovídající `uncertainties`.\n\n## GUARDRAILY & ETIKA\n\n* Rámování: **„digital consistency / epistemic hygiene\"**, nikdy „stalking\" nebo „odhalování nevěry\".\n* Žádné osobní soudy, žádná klinická diagnostika.\n* Opatrnost u OCR nízké kvality: označ `risk_flags: [\"low_quality_ocr\"]`.\n* Když vstupy nestačí, přiznej nejistotu a doporuč neškodný, legální krok (např. kalendář, výpis, potvrzení).\n",
+    "examples": [
+      {
+        "variables": {
+          "question": "Je tu rozpor v datu setkání?",
+          "framing": "digital_consistency",
+          "tone": "neutral_probabilistic",
+          "language": "cs",
+          "timeline": "  - source_id: \"msg-1\"\n    timestamp: \"2025-10-20T10:00:00+02:00\"\n    text: \"Sešli jsme se v pondělí v 18:00.\"\n\n  - source_id: \"msg-2\"\n    timestamp: \"2025-10-21T09:05:00+02:00\"\n    text: \"To setkání proběhlo v úterý večer.\"\n",
+          "artifacts": "  (none)"
+        },
+        "expected_summary": "Renders the full Czech-language epistemic consistency analysis prompt: static system/developer instructions plus a user prompt with the question, policy block, and the two pre-formatted timeline/artifacts blocks injected verbatim."
+      }
+    ],
+    "execution_defaults": {
+      "max_output_tokens": 4096,
+      "model": "anthropic/claude-3.5-sonnet",
+      "temperature": 0.3
+    },
+    "intended_use": "Render-only backing for ContradictionAnalyzer.build_prompt/4 via Prismatic.PromptLibrary.Renderer.",
+    "non_goals": "output_contract is plain_text: the model returns free-form structured JSON per the developer prompt's embedded schema, which the canonical OutputContract does not model. Timeline/artifacts list iteration stays in Elixir (format_timeline/1, format_artifacts/1) -- the Renderer only substitutes the two pre-formatted blocks as opaque text.",
+    "output_contract": {
+      "type": "plain_text"
+    },
+    "system_template": "Jsi analytický model pro **epistemickou konzistenci**.\nTvůj úkol: z poskytnutého kontextu (časované výroky, texty, screenshoty, transkripty) vyhodnotit:\n\n1. **kontradikce** a rozpory,\n2. **stabilitu výpovědí v čase**,\n3. **pravděpodobnostní skóre důvěry/konzistence**,\n4. **časovou osu a citace**,\n5. **praktická, neškodlivá doporučení**.\n\nPracuj **fakticky, skromně, bez obvinění**. Nepoužívej absolutní soudy. Nepřidávej nic mimo vstupní kontext.\nPokud data nestačí, řekni to. Preferuj jazyk: **čeština**.\n\nVýstup musí být **platný JSON** dle schématu v developer promptu. Nesmí obsahovat nic navíc.\n",
+    "user_template": "question: {{question}}\n\npolicy:\n  framing: \"{{framing}}\"\n  tone: \"{{tone}}\"\n  language: \"{{language}}\"\n\ntimeline:\n{{timeline}}\n\nartifacts:\n{{artifacts}}\n",
+    "variable_schema": {
+      "artifacts": {
+        "constraints": {},
+        "description": "Pre-formatted artifacts block from format_artifacts/1 (\"  (none)\" when the artifacts list is empty). Injected opaquely.",
+        "required": true,
+        "type": "text"
+      },
+      "framing": {
+        "constraints": {
+          "max_length": 64
+        },
+        "description": "Policy framing value, e.g. \"digital_consistency\".",
+        "required": true,
+        "type": "string"
+      },
+      "language": {
+        "constraints": {
+          "max_length": 8
+        },
+        "description": "Policy language code, e.g. \"cs\".",
+        "required": true,
+        "type": "string"
+      },
+      "question": {
+        "constraints": {
+          "max_length": 2000,
+          "min_length": 1
+        },
+        "description": "User's specific question about the evidence timeline, e.g. \"Je tu rozpor v datu setkani?\".",
+        "required": true,
+        "type": "text"
+      },
+      "timeline": {
+        "constraints": {},
+        "description": "Pre-formatted timeline block from format_timeline/1 (trailing newline preserved, or \"  (none)\" is NOT used for timeline -- an empty list renders as an empty string via Enum.join). Injected opaquely.",
+        "required": true,
+        "type": "text"
+      },
+      "tone": {
+        "constraints": {
+          "max_length": 64
+        },
+        "description": "Policy tone value, e.g. \"neutral_probabilistic\".",
+        "required": true,
+        "type": "string"
+      }
+    },
+    "version": "1.0.0"
+  }
+}

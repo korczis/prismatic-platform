@@ -18,110 +18,30 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
 
   Default output language: Czech (cs)
   Supports: cs, en, sk
+
+  ## Render-only migration
+
+  `build_prompt/4` renders through the canonical Prompt Library
+  (`Prismatic.PromptLibrary.Renderer`) against the `epistemic-contradiction-analysis`
+  seed rather than constructing the prompt via inline string interpolation. The
+  system/developer templates are static (authored once in the seed, not
+  duplicated here); `format_timeline/1` and `format_artifacts/1` stay in Elixir
+  and are passed to the Renderer as opaque pre-formatted text blocks, since list
+  iteration is outside the Renderer's flat `{{identifier}}` substitution model.
+  This is a render-only migration: byte-identical output to the previous
+  implementation is characterization-tested in `contradiction_analyzer_test.exs`.
   """
 
-  @system_prompt """
-  Jsi analytický model pro **epistemickou konzistenci**.
-  Tvůj úkol: z poskytnutého kontextu (časované výroky, texty, screenshoty, transkripty) vyhodnotit:
+  alias Prismatic.PromptLibrary.Renderer
+  alias Prismatic.PromptLibrary.SeedLoader
+  alias Prismatic.PromptLibrary.Version
 
-  1. **kontradikce** a rozpory,
-  2. **stabilitu výpovědí v čase**,
-  3. **pravděpodobnostní skóre důvěry/konzistence**,
-  4. **časovou osu a citace**,
-  5. **praktická, neškodlivá doporučení**.
+  @analysis_seed_slug "epistemic-contradiction-analysis"
 
-  Pracuj **fakticky, skromně, bez obvinění**. Nepoužívej absolutní soudy. Nepřidávej nic mimo vstupní kontext.
-  Pokud data nestačí, řekni to. Preferuj jazyk: **čeština**.
-
-  Výstup musí být **platný JSON** dle schématu v developer promptu. Nesmí obsahovat nic navíc.
-  """
-
-  @developer_prompt """
-  ## Vstupy
-
-  Dostaneš:
-
-  * `question`: konkrétní dotaz (např. „Je v konverzaci rozpor ohledně data?")
-  * `timeline`: seznam záznamů s časem a obsahem
-  * `artifacts`: volitelně stručné extrakty/snapshots (text vytažený z obrázků/Screenshots/OCR)
-  * `policy`: volitelné zásady (např. rámování „digital consistency")
-
-  ## Požadavky na chování
-
-  * **Žádné domněnky mimo data**.
-  * **Citace povinné**: každé tvrzení o rozporu doplň `citations` s odkazem na `source_id` a `char_range` nebo `excerpt`.
-  * **Jazyk pravděpodobnosti**: „pravděpodobné", „neprůkazné", „nelze určit".
-  * **Bez diagnostiky osobnosti, bez morálky**.
-  * **Bez PII navíc**; neexponuj nic, co není ve vstupu.
-
-  ## Scoring
-
-  * `consistency_score` ∈ [0,1] (1 = zcela konzistentní s dostupnými daty)
-  * `trust_shift_delta` ∈ [-1,1] (změna důvěry v čase; záporné = pokles)
-  * `risk_flags`: [ "missing_context", "temporal_conflict", "value_claim", "hearsay", "low_quality_ocr" ]
-
-  ## JSON Schema (výstup)
-
-  ```json
-  {
-    "summary": "string, stručné shrnutí (max 3 věty)",
-    "consistency_score": 0.0,
-    "trust_shift_delta": 0.0,
-    "contradictions": [
-      {
-        "id": "string",
-        "type": "temporal|semantic|numeric|commitment",
-        "statement_a": {"source_id":"string","excerpt":"string"},
-        "statement_b": {"source_id":"string","excerpt":"string"},
-        "explanation": "string, proč jde o rozpor",
-        "severity": "low|medium|high",
-        "citations": [
-          {"source_id":"string","char_range":[start,end]}
-        ]
-      }
-    ],
-    "timeline_findings": [
-      {
-        "source_id": "string",
-        "timestamp": "ISO8601 or relative",
-        "entity": "optional string",
-        "key_points": ["string", "..."]
-      }
-    ],
-    "uncertainties": [
-      {
-        "reason": "string (např. chybí zdroj/čas)",
-        "impact": "low|medium|high",
-        "what_would_help": "string"
-      }
-    ],
-    "recommendations": [
-      {
-        "action": "string, neškodlivé a legální",
-        "rationale": "string",
-        "priority": "low|medium|high"
-      }
-    ],
-    "risk_flags": ["..."],
-    "citations": [
-      {"source_id":"string","note":"co přesně dokládá"}
-    ]
-  }
-  ```
-
-  ## Validace
-
-  * Musí být validní JSON.
-  * Nepřidávej HTML, markdown ani extra komentáře.
-  * Pokud nic nesporného nenajdeš, vrať prázdné `contradictions` a odpovídající `uncertainties`.
-
-  ## GUARDRAILY & ETIKA
-
-  * Rámování: **„digital consistency / epistemic hygiene"**, nikdy „stalking" nebo „odhalování nevěry".
-  * Žádné osobní soudy, žádná klinická diagnostika.
-  * Opatrnost u OCR nízké kvality: označ `risk_flags: ["low_quality_ocr"]`.
-  * Když vstupy nestačí, přiznej nejistotu a doporuč neškodný, legální krok (např. kalendář, výpis, potvrzení).
-  """
+  # The system/developer prompt text (Czech-language analyst instructions +
+  # JSON output schema) now lives exactly once, in the
+  # epistemic-contradiction-analysis seed's system_template/developer_template
+  # -- not duplicated here as module attributes.
 
   @type timeline_entry :: %{
           source_id: String.t(),
@@ -168,9 +88,9 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
       ...>   %{source_id: "msg-2", timestamp: "2025-10-21T09:05:00+02:00",
       ...>     text: "To setkání proběhlo v úterý.", metadata: %{}}
       ...> ]
-      iex> prompt = build_prompt("Je tu rozpor v datu setkání?", timeline)
-      iex> Map.keys(prompt)
-      [:system, :developer, :user]
+      iex> prompt = Prismatic.Trust.Prompts.ContradictionAnalyzer.build_prompt("Je tu rozpor v datu setkání?", timeline)
+      iex> Enum.sort(Map.keys(prompt))
+      [:developer, :system, :user]
   """
   @spec build_prompt(
           question :: String.t(),
@@ -180,11 +100,28 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
         ) :: %{system: String.t(), developer: String.t(), user: String.t()}
   @spec build_prompt(term(), term(), term()) :: term()
   def build_prompt(question, timeline, artifacts \\ [], policy \\ default_policy()) do
-    %{
-      system: @system_prompt,
-      developer: @developer_prompt,
-      user: format_user_prompt(question, timeline, artifacts, policy)
+    variables = %{
+      "question" => question,
+      "framing" => policy.framing,
+      "tone" => policy.tone,
+      "language" => policy.language,
+      "timeline" => format_timeline(timeline),
+      "artifacts" => format_artifacts(artifacts)
     }
+
+    # The seed declares system/developer/user templates (no assistant
+    # prefill), and Renderer guarantees roles are always emitted in that
+    # fixed order, so a successful render always yields exactly this
+    # 3-element shape; anything else is a seed/config defect that should
+    # crash loudly rather than be silently worked around.
+    {:ok,
+     [
+       %{role: :system, content: system},
+       %{role: :developer, content: developer},
+       %{role: :user, content: user}
+     ]} = Renderer.render(analysis_version(), variables, [])
+
+    %{system: system, developer: developer, user: user}
   end
 
   @doc """
@@ -197,29 +134,6 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
       tone: "neutral_probabilistic",
       language: "cs"
     }
-  end
-
-  @doc """
-  Formats user prompt with timeline and artifacts.
-  """
-  @spec format_user_prompt(String.t(), [timeline_entry()], [artifact()], policy()) ::
-          String.t()
-  @spec format_user_prompt(term(), term(), term(), term()) :: term()
-  def format_user_prompt(question, timeline, artifacts, policy) do
-    """
-    question: #{question}
-
-    policy:
-      framing: "#{policy.framing}"
-      tone: "#{policy.tone}"
-      language: "#{policy.language}"
-
-    timeline:
-    #{format_timeline(timeline)}
-
-    artifacts:
-    #{format_artifacts(artifacts)}
-    """
   end
 
   defp format_timeline(timeline) do
@@ -253,6 +167,21 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
     |> String.replace("\"", "\\\"")
     |> String.replace("\n", " ")
     |> String.slice(0, 500)
+  end
+
+  # Builds an in-memory %Version{} from the canonical seed JSON (no DB row
+  # required) -- same pattern as ContradictionEngine.detection_prompt_version/0.
+  defp analysis_version do
+    path = Path.join(SeedLoader.seeds_dir(), "#{@analysis_seed_slug}.json")
+    {:ok, %{version: version_attrs}} = SeedLoader.load_seed_file(path)
+
+    %Version{
+      system_template: version_attrs["system_template"],
+      developer_template: version_attrs["developer_template"],
+      user_template: version_attrs["user_template"],
+      assistant_prefill_template: version_attrs["assistant_prefill_template"],
+      variable_schema: version_attrs["variable_schema"] || %{}
+    }
   end
 
   @doc """

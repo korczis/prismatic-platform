@@ -1,0 +1,52 @@
+{
+  "definition": {
+    "slug": "epistemic-detect-contradictions-by-type",
+    "name": "Detect Contradictions of a Single Type in a Timeline",
+    "description": "Single-type contradiction detector (temporal | logical | semantic | behavioral) over a pre-formatted timeline/statement block. This is the canonical port of the four near-duplicate inline prompts in Prismatic.Trust.ContradictionEngine's detect_*_contradictions/1 functions: one parameterized template renders each type byte-for-byte by varying the analysis framing, detection rules, example id/type/excerpts/severity, while the per-type timeline formatting is prepared caller-side and injected as an opaque timeline_text block.",
+    "category": "epistemic",
+    "tags": ["epistemic", "contradiction", "consistency", "trust", "temporal", "logical", "semantic", "behavioral"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": null,
+    "user_template": "Analyze the following {{analysis_target}}.\n\n{{timeline_label}}:\n{{timeline_text}}\n\nDetect contradictions where:\n{{detection_rules}}\n\nReturn a JSON array of contradictions in this format:\n[\n  {\n    \"id\": \"{{example_id_prefix}}-contradiction-1\",\n    \"type\": \"{{contradiction_type}}\",\n    \"statement_a\": {\"source_id\": \"entry-1\", \"excerpt\": \"{{excerpt_a}}\"},\n    \"statement_b\": {\"source_id\": \"entry-2\", \"excerpt\": \"{{excerpt_b}}\"},\n    \"explanation\": \"{{explanation_text}}\",\n    \"severity\": \"{{example_severity}}\",\n    \"citations\": [{\"source_id\": \"entry-1\", \"char_range\": [0, 100]}]\n  }\n]\n\nIf no contradictions found, return empty array: []\n",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "analysis_target": {"type": "text", "required": true, "description": "The framing phrase completing 'Analyze the following ...', e.g. 'timeline for temporal contradictions' or 'statements over time for behavioral contradictions'.", "constraints": {"min_length": 1, "max_length": 200}},
+      "timeline_label": {"type": "string", "required": true, "description": "The label heading the injected block: 'Timeline entries', 'Statements', or 'Timeline of statements'.", "constraints": {"max_length": 64}},
+      "timeline_text": {"type": "text", "required": true, "description": "The already-formatted, per-type timeline/statement block (prepared caller-side; trailing newline preserved). Injected opaquely; the template performs no per-entry formatting.", "constraints": {}},
+      "detection_rules": {"type": "text", "required": true, "description": "The type-specific bullet list (each line prefixed with '- '), pre-joined with newlines and WITHOUT a trailing newline.", "constraints": {"min_length": 1}},
+      "example_id_prefix": {"type": "string", "required": true, "description": "Prefix of the illustrative id in the JSON example. Note it differs from contradiction_type for two types: 'temp' (type temporal), 'logic' (type logical), 'semantic', 'behavioral'.", "constraints": {"max_length": 32}},
+      "contradiction_type": {"type": "enum", "required": true, "description": "The contradiction type placed in the example's 'type' field.", "constraints": {"allowed_values": ["temporal", "logical", "semantic", "behavioral"]}},
+      "excerpt_a": {"type": "string", "required": true, "description": "The illustrative statement_a excerpt description, e.g. 'excerpt from first entry' (temporal) or 'stated intention or commitment' (behavioral).", "constraints": {"max_length": 128}},
+      "excerpt_b": {"type": "string", "required": true, "description": "The illustrative statement_b excerpt description, e.g. 'excerpt from second statement' (logical) or 'later contradictory position' (semantic).", "constraints": {"max_length": 128}},
+      "explanation_text": {"type": "text", "required": true, "description": "The illustrative 'explanation' field text, e.g. 'Detailed explanation of the temporal impossibility'.", "constraints": {"min_length": 1, "max_length": 256}},
+      "example_severity": {"type": "string", "required": true, "description": "The illustrative 'severity' value: 'high' for temporal/logical, 'medium' for semantic/behavioral.", "constraints": {"max_length": 16}}
+    },
+    "defaults": {},
+    "execution_defaults": {"model": "anthropic/claude-3.5-sonnet", "temperature": 0.3, "max_output_tokens": 4096},
+    "output_contract": {"type": "plain_text"},
+    "examples": [
+      {
+        "variables": {
+          "analysis_target": "timeline for temporal contradictions",
+          "timeline_label": "Timeline entries",
+          "timeline_text": "[1] 2025-01-01T10:00:00Z\nSource: msg-1\nText: We met on Monday.\n",
+          "detection_rules": "- Same person/entity appears in multiple places at same time\n- Events have impossible chronology (effect before cause)\n- Time ranges overlap impossibly",
+          "example_id_prefix": "temp",
+          "contradiction_type": "temporal",
+          "excerpt_a": "excerpt from first entry",
+          "excerpt_b": "excerpt from second entry",
+          "explanation_text": "Detailed explanation of the temporal impossibility",
+          "example_severity": "high"
+        },
+        "expected_summary": "Renders the exact temporal detection prompt: a 'temporal contradictions' framing, the temporal detection rules, and a JSON example whose id is 'temp-contradiction-1', type 'temporal', and severity 'high'."
+      }
+    ],
+    "changelog": "Initial version. Canonical single-type contradiction-detection prompt extracted from Prismatic.Trust.ContradictionEngine's four inline detect_*_contradictions/1 prompts (render-only migration; byte-identical output preserved).",
+    "intended_use": "Render-only backing for ContradictionEngine.build_{temporal,logical,semantic,behavioral}_detection_prompt/1; author the four near-duplicate prompts once and vary them by variable values.",
+    "non_goals": "output_contract is deliberately plain_text, not json_object/json_schema: the model is asked for a top-level JSON ARRAY and the caller (parse_contradiction_response/1) does its own markdown-fence stripping and atom-keyed array decode, which the canonical OutputContract does not model — so this seed intentionally does not constrain the output shape. This seed is also NOT the evidence-timeline analyzer epistemic-detect-contradictions.json (different taxonomy temporal|semantic|numeric|commitment) and is unrelated to analyze_evidence/3."
+  }
+}

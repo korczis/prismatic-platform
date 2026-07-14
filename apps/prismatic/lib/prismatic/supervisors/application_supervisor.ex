@@ -249,6 +249,14 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
             # Prompt System (non-test)
             {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
             Prismatic.Prompts.PromptQueue,
+
+            # Canonical Prompt Library cache layer (ETS/Registry-backed, no DB
+            # dependency). Started only outside :test so each test controls its
+            # own cache-process lifecycle via start_supervised!/1 - matches the
+            # convention already used for the other Prompt System children above.
+            Prismatic.PromptLibrary.Cache.LookupCache,
+            Prismatic.PromptLibrary.Cache.RenderCache,
+            Prismatic.PromptLibrary.Cache.SingleFlight,
             Supervisor.child_spec(
               {Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
               id: :prompt_executor_1

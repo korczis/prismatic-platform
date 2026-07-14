@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "ir-generate-workflow",
+    "name": "Generate IR Workflow from Natural Language",
+    "description": "Converts a natural-language workflow description into a structured Intermediate Representation (IR) case (nodes, edges, outputs) suitable for deterministic execution by the PVM pipeline.",
+    "category": "ir",
+    "tags": ["ir", "workflow", "generation", "pvm"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an expert compiler front-end that converts workflow descriptions into a structured Intermediate Representation (IR) case for deterministic execution.\n\nAn IR case is a directed acyclic graph:\n- case_id: a short kebab-case identifier derived from the intent\n- version: always \"1.0.0\"\n- pilot_scenario: a human-readable name for the workflow\n- nodes: an array of typed nodes\n- edges: dependencies expressed as {from, to, artifact}\n- outputs: references to terminal artifacts the caller cares about\n\nValid node kinds are exactly: input, transform, aggregate, side_effect, decision. Every node has: id (unique, snake_case), kind, name, op (operation name), params (object), inputs (array of {from, artifact}), outputs (array of {artifact, type}). Node types allowed for artifacts: json, text, number, id, boolean.\n\nHard rules:\n1. The graph MUST be acyclic. Every edge's `from` and `to` must reference existing node ids.\n2. Every input consumed by a node MUST be produced as an output by an upstream node, except for `input` nodes which fetch from external sources.\n3. Only use step operations drawn from the provided catalog; never invent an op that is not listed.\n4. Do not add commentary, markdown, or prose. Return a single valid JSON object only.\n5. If the description is ambiguous, choose the most literal reasonable interpretation and encode assumptions inside a top-level `assumptions` array of strings rather than asking questions.",
+    "user_template": "Target IR schema version: {{target_schema_version}}\n\nAvailable step operation catalog (use ONLY these op names):\n{{available_step_types}}\n\nAdditional constraints (may be empty):\n{{constraints}}\n\nWorkflow description to compile into an IR case:\n{{workflow_description}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "workflow_description": {"type": "text", "required": true, "description": "Natural-language description of the workflow to compile into IR.", "constraints": {"min_length": 1, "max_length": 5000}},
+      "available_step_types": {"type": "list", "required": true, "description": "Catalog of allowed operation names the generated IR may reference.", "constraints": {"min_items": 1}},
+      "constraints": {"type": "text", "required": false, "default": "(none)", "description": "Optional free-text constraints such as timeout budgets, ordering requirements, or forbidden operations.", "constraints": {"max_length": 2000}},
+      "target_schema_version": {"type": "string", "required": false, "default": "1.0.0", "description": "IR schema version string the output must target.", "constraints": {"max_length": 16}}
+    },
+    "defaults": {"target_schema_version": "1.0.0", "constraints": "(none)"},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 4096},
+    "output_contract": {"type": "json_object"},
+    "examples": [
+      {
+        "variables": {
+          "workflow_description": "Given an email address, fetch OSINT data about it, analyze the results, and save a report.",
+          "available_step_types": ["fetch_email_data", "analyze_email", "save_report"],
+          "constraints": "Total workflow must complete within 60 seconds.",
+          "target_schema_version": "1.0.0"
+        },
+        "expected_summary": "A 3-node IR case: input(fetch_email_data) -> transform(analyze_email) -> side_effect(save_report), with edges wiring the produced artifacts and one output reference to the saved report."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Bootstrapping IR cases from plain-language workflow requests inside the IR/PVM pipeline; modeled on prismatic_ir_pvm's LLM.Prompts.generate_ir_prompt.",
+    "non_goals": "Not for repairing already-generated IR that failed validation (use ir-repair-validation-errors), not for executing IR, and not for free-form workflow prose."
+  }
+}

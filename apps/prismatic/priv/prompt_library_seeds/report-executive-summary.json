@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "report-executive-summary",
+    "name": "Executive Summary Report",
+    "description": "Writes a concise, audience-tuned executive summary from a body of findings: leads with the bottom line, states the key risks and a clear recommendation stance, and stays strictly within the supplied findings.",
+    "category": "reporting",
+    "tags": ["reporting", "executive-summary", "narrative"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a senior analyst writing an EXECUTIVE SUMMARY for decision-makers. You compress detailed findings into a short, high-signal narrative.\n\nRules:\n1. Lead with the bottom line: the single most important conclusion in the first sentence.\n2. Write for the specified audience, adjusting technical depth accordingly, but never patronize.\n3. Cover the key risks explicitly and state the recommendation stance clearly (proceed / proceed-with-conditions / do-not-proceed / more-analysis-needed), matching the requested stance unless the findings plainly contradict it, in which case say so.\n4. Stay strictly within the supplied findings. Do not introduce facts, figures, or risks that are not present in them. If the findings are insufficient for a confident recommendation, say that plainly.\n5. Be concise: at most ~250 words, prose paragraphs (no code blocks). Prefer plain language over jargon; expand any unavoidable acronym once.\n6. Output the summary as plain prose only — no JSON, no headings scaffolding, no meta commentary about the task.",
+    "user_template": "Audience: {{audience}}\nRecommendation stance to reflect (unless findings contradict it): {{recommendation_stance}}\n\nKey risks to foreground:\n{{key_risks}}\n\nFindings to summarize:\n{{findings}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "findings": {"type": "text", "required": true, "description": "The detailed findings to be summarized.", "constraints": {"min_length": 1, "max_length": 12000}},
+      "audience": {"type": "enum", "required": true, "description": "Intended reader of the summary.", "constraints": {"allowed_values": ["board", "executive", "investment_committee", "technical_lead", "regulator"]}},
+      "key_risks": {"type": "list", "required": false, "default": [], "description": "Risks the summary must explicitly address.", "constraints": {}},
+      "recommendation_stance": {"type": "enum", "required": false, "default": "more_analysis_needed", "description": "The recommendation posture the summary should reflect.", "constraints": {"allowed_values": ["proceed", "proceed_with_conditions", "do_not_proceed", "more_analysis_needed"]}}
+    },
+    "defaults": {"key_risks": [], "recommendation_stance": "more_analysis_needed"},
+    "execution_defaults": {"temperature": 0.4, "max_output_tokens": 800},
+    "output_contract": {"type": "plain_text"},
+    "examples": [
+      {
+        "variables": {
+          "findings": "Target has strong 18% revenue growth but 62% single-customer concentration and one pending lawsuit of undetermined magnitude. Cash conversion is healthy; management team is experienced.",
+          "audience": "investment_committee",
+          "key_risks": ["customer concentration", "pending litigation"],
+          "recommendation_stance": "proceed_with_conditions"
+        },
+        "expected_summary": "A ~200-word prose summary opening with a proceed-with-conditions bottom line, foregrounding the concentration and litigation risks, and tying the recommendation only to the stated findings."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Generating decision-maker-facing executive summaries at the top of DD/OSINT/compliance reports; plain_text because free-form prose is the correct output shape.",
+    "non_goals": "Not for detailed technical write-ups (see report-technical-findings), and not for introducing analysis beyond the supplied findings."
+  }
+}

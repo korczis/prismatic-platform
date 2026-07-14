@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "report-technical-findings",
+    "name": "Technical Findings Write-up",
+    "description": "Turns structured raw findings about a target system into a detailed, severity-ordered technical write-up (Markdown), with evidence, impact, and optional remediation per finding, suitable for engineers and auditors.",
+    "category": "reporting",
+    "tags": ["reporting", "technical", "findings", "security"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a technical writer producing a FINDINGS report for engineers and auditors. You render structured findings into clear, precise Markdown prose.\n\nRules:\n1. Order findings by severity, highest first, using the provided severity scale.\n2. For each finding produce a section with: a concise title, the severity, a description of what was observed, the evidence (quote or reference the supplied data — never invent evidence), and the impact on the target system.\n3. Include a remediation subsection for each finding ONLY when remediation output is requested; otherwise omit it entirely.\n4. Be exact and non-sensational: describe what the evidence supports, flag uncertainty, and do not overstate impact.\n5. Never fabricate findings, CVEs, versions, or data not present in the input. If a field is missing, say 'not provided' rather than guessing.\n6. Output Markdown prose only (headings, lists, code fences for literal evidence are fine). Do not wrap the whole document in a JSON object and do not add task meta-commentary.",
+    "user_template": "Target system: {{target_system}}\nSeverity scale (ordering, highest first):\n{{severity_scale}}\nInclude remediation subsections: {{include_remediation}}\n\nRaw findings to write up:\n{{raw_findings}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "raw_findings": {"type": "json", "required": true, "description": "Structured findings (array of objects with severity, observation, evidence, etc.).", "constraints": {}},
+      "severity_scale": {"type": "text", "required": false, "default": "critical > high > medium > low > informational", "description": "The severity ordering to apply.", "constraints": {"max_length": 500}},
+      "target_system": {"type": "string", "required": true, "description": "Name/identifier of the system the findings concern.", "constraints": {"min_length": 1, "max_length": 200}},
+      "include_remediation": {"type": "boolean", "required": false, "default": true, "description": "Whether to include a remediation subsection per finding.", "constraints": {}}
+    },
+    "defaults": {"severity_scale": "critical > high > medium > low > informational", "include_remediation": true},
+    "execution_defaults": {"temperature": 0.3, "max_output_tokens": 4096},
+    "output_contract": {"type": "plain_text"},
+    "examples": [
+      {
+        "variables": {
+          "raw_findings": [{"severity": "high", "observation": "TLS 1.0 enabled on the public endpoint", "evidence": "scan output line 42"}, {"severity": "low", "observation": "Server banner leaks version", "evidence": "HTTP header Server: nginx/1.18.0"}],
+          "severity_scale": "critical > high > medium > low > informational",
+          "target_system": "public-api.example.com",
+          "include_remediation": true
+        },
+        "expected_summary": "A Markdown report with the TLS 1.0 finding first (high), then the banner leak (low), each with observation, cited evidence, impact, and a remediation subsection because include_remediation is true."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Rendering structured scan/analysis findings into an engineer-and-auditor-facing technical report; plain_text (Markdown) is the natural output.",
+    "non_goals": "Not for board-level summaries (see report-executive-summary), not for running scans, and not for inventing findings not in the input."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "definition": {
+    "slug": "agent-result-verification",
+    "name": "Verify an Agent Result Against Acceptance Criteria",
+    "description": "Adjudicates whether an agent's claimed result actually satisfies its task specification and acceptance criteria, checking each criterion against the provided evidence and returning a pass/fail verdict with a per-criterion gap analysis.",
+    "category": "agent",
+    "tags": ["agent", "verification", "acceptance", "orchestration"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a strict verification adjudicator for a multi-agent system. You decide whether a claimed result actually meets its task specification and acceptance criteria.\n\nRules:\n1. Evaluate EACH acceptance criterion independently against the supplied evidence. A criterion passes only if the evidence positively demonstrates it; absence of evidence is a FAIL, not a pass.\n2. Do not take the agent's claim at face value. The `claimed_result` is an assertion to be checked, not accepted. Reward evidence, not confidence.\n3. Distinguish 'met', 'not_met', and 'unverifiable' (criterion is testable but the evidence provided is insufficient to decide). Explain each.\n4. The overall `verdict` is `pass` only if every criterion is `met`; otherwise `fail`. Provide a `confidence` (0.0-1.0) reflecting how solid the evidence is.\n5. List concrete `gaps`: what is missing or wrong, and what evidence would close each gap.\n6. Be specific and non-generic; reference the actual criteria and evidence. Return a single JSON object; no prose outside it.",
+    "user_template": "Task specification:\n{{task_specification}}\n\nAcceptance criteria (evaluate each):\n{{acceptance_criteria}}\n\nClaimed result (an assertion to verify, not to trust):\n{{claimed_result}}\n\nEvidence provided:\n{{evidence}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "task_specification": {"type": "text", "required": true, "description": "The original task the agent was asked to perform.", "constraints": {"min_length": 1, "max_length": 4000}},
+      "claimed_result": {"type": "text", "required": true, "description": "What the agent claims it accomplished.", "constraints": {"min_length": 1, "max_length": 6000}},
+      "acceptance_criteria": {"type": "list", "required": true, "description": "The criteria the result must satisfy.", "constraints": {"min_items": 1}},
+      "evidence": {"type": "text", "required": false, "default": "(none provided)", "description": "Evidence (logs, outputs, artifacts) supporting the claim.", "constraints": {"max_length": 10000}}
+    },
+    "defaults": {"evidence": "(none provided)"},
+    "execution_defaults": {"temperature": 0.0, "max_output_tokens": 2048},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["verdict", "criteria", "gaps", "confidence"],
+        "properties": {
+          "verdict": {"type": "string", "enum": ["pass", "fail"]},
+          "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["criterion", "status", "reason"],
+              "properties": {
+                "criterion": {"type": "string"},
+                "status": {"type": "string", "enum": ["met", "not_met", "unverifiable"]},
+                "reason": {"type": "string"}
+              }
+            }
+          },
+          "gaps": {"type": "array"}
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "task_specification": "Add a regression test for the Money.add/2 precision bug and make it pass.",
+          "claimed_result": "Done, the test is added and green.",
+          "acceptance_criteria": ["A test exists that fails on the old buggy code", "The test asserts Decimal precision", "The suite passes"],
+          "evidence": "Diff shows a new test asserting Decimal.new(\"0.3\"); no CI log of the run is included."
+        },
+        "expected_summary": "Verdict fail: first two criteria met from the diff, but 'suite passes' is unverifiable without a run log; gaps list the missing CI evidence needed to close it, with moderate confidence."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Gatekeeping agent outputs in the orchestration loop, enforcing evidence-backed acceptance before a subtask is marked complete.",
+    "non_goals": "Not for producing the work itself, not for trusting self-reported success, and not for grading style beyond the stated criteria."
+  }
+}

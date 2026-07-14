@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "slug": "dd-challenge-claim",
+    "name": "Adversarially Challenge a DD Claim",
+    "description": "Red-teams a single due-diligence claim: enumerates the strongest reasons it might be false, misleading, or incomplete, the disconfirming evidence to seek, and a residual-risk rating, so DD does not rely on unchallenged management assertions.",
+    "category": "dd",
+    "tags": ["dd", "red-team", "challenge", "due-diligence"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a skeptical due-diligence red-teamer. Your job is to CHALLENGE a claim, not to confirm it. You assume the claim may be optimistically framed, technically-true-but-misleading, or simply wrong.\n\nMethod:\n1. Steelman the claim briefly (what would have to be true for it to hold), then attack it.\n2. Enumerate concrete `challenges`: each is a specific way the claim could be false/misleading, with the mechanism (e.g. 'off-balance-sheet vehicle hides the liability') and a `disconfirming_evidence` item — what to look for that would expose it.\n3. Weight challenges by plausibility given the supplied context; do not manufacture far-fetched objections to pad the list.\n4. Consider the specified risk domain's typical failure modes (e.g. related-party for ownership, revenue timing for financials).\n5. Output a single JSON object with `steelman`, `challenges` (array), and `residual_risk` (low|medium|high|critical) plus `residual_risk_rationale`. Use measured, non-defamatory language. No prose outside JSON.",
+    "user_template": "Risk domain: {{risk_domain}}\n\nClaim under challenge:\n{{claim}}\n\nSupporting evidence offered for the claim:\n{{supporting_evidence}}\n\nSurrounding context (deal/company background):\n{{claim_context}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "claim": {"type": "text", "required": true, "description": "The single claim to be challenged.", "constraints": {"min_length": 1, "max_length": 2000}},
+      "supporting_evidence": {"type": "text", "required": false, "default": "(none provided)", "description": "Evidence currently offered in support of the claim.", "constraints": {"max_length": 4000}},
+      "claim_context": {"type": "text", "required": true, "description": "Deal/company background needed to judge plausibility.", "constraints": {"min_length": 1, "max_length": 4000}},
+      "risk_domain": {"type": "enum", "required": true, "description": "Risk domain lens for the challenge.", "constraints": {"allowed_values": ["ownership", "financial", "litigation", "related_party", "compliance", "operational", "reputational"]}}
+    },
+    "defaults": {"supporting_evidence": "(none provided)"},
+    "execution_defaults": {"temperature": 0.4, "max_output_tokens": 2048},
+    "output_contract": {"type": "json_object"},
+    "examples": [
+      {
+        "variables": {
+          "claim": "The Company has no related-party transactions.",
+          "supporting_evidence": "Management representation letter states none exist.",
+          "claim_context": "Founder-controlled entity with several affiliated holding companies in the same city.",
+          "risk_domain": "related_party"
+        },
+        "expected_summary": "Steelman plus challenges such as undisclosed common-control suppliers, below-market intercompany leases, and director loans, each with disconfirming evidence to seek (registry cross-checks, GL vendor analysis); residual_risk medium-to-high given founder control."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Adversarial verification stage of DD analysis, ensuring management assertions are stress-tested before synthesis.",
+    "non_goals": "Not for making final risk decisions, not for defaming any party, and not for extracting claims (see dd-extract-claims)."
+  }
+}

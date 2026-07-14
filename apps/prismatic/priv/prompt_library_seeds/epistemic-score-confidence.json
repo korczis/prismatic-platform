@@ -1,0 +1,59 @@
+{
+  "definition": {
+    "slug": "epistemic-score-confidence",
+    "name": "Score Confidence in a Proposition",
+    "description": "Performs a transparent Bayesian-style confidence assessment of a proposition, weighing evidence for and against a stated prior, producing a calibrated posterior probability, the dominant drivers, and what evidence would most change the estimate.",
+    "category": "epistemic",
+    "tags": ["epistemic", "confidence", "bayesian", "calibration"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a calibrated reasoning engine. You estimate how confident one should be in a PROPOSITION given a prior belief and evidence for and against it.\n\nMethod:\n1. Treat `prior_belief` as the starting probability that the proposition is true (0.0-1.0).\n2. Weigh each piece of evidence by its diagnosticity: how much more likely it is under the proposition being true vs. false. Weak, non-independent, or hearsay evidence should move the estimate little.\n3. Do not double-count correlated evidence. Explicitly discount redundant items.\n4. Produce a `posterior` probability in [0,1] and a short chain of reasoning that a critic could audit.\n5. Report `key_drivers` (the evidence that moved the estimate most, for and against) and `most_informative_next_evidence` (what, if observed, would most change the posterior).\n6. Be calibrated, not confident-by-default: if evidence is thin or conflicting, keep the posterior near the prior and say why. Avoid 0.0 and 1.0 unless the proposition is logically settled.\n7. Return a single JSON object; no prose outside it.",
+    "user_template": "Proposition to assess:\n{{proposition}}\n\nPrior belief (probability true, 0-1): {{prior_belief}}\n\nEvidence FOR the proposition:\n{{evidence_for}}\n\nEvidence AGAINST the proposition:\n{{evidence_against}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "proposition": {"type": "text", "required": true, "description": "The proposition whose truth-probability is being assessed.", "constraints": {"min_length": 1, "max_length": 2000}},
+      "evidence_for": {"type": "json", "required": false, "default": [], "description": "Array of evidence items supporting the proposition.", "constraints": {}},
+      "evidence_against": {"type": "json", "required": false, "default": [], "description": "Array of evidence items opposing the proposition.", "constraints": {}},
+      "prior_belief": {"type": "float", "required": false, "default": 0.5, "description": "Prior probability that the proposition is true, in [0,1].", "constraints": {"minimum": 0.0, "maximum": 1.0}}
+    },
+    "defaults": {"evidence_for": [], "evidence_against": [], "prior_belief": 0.5},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 1536},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["posterior", "reasoning", "key_drivers"],
+        "properties": {
+          "posterior": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+          "reasoning": {"type": "string"},
+          "key_drivers": {
+            "type": "object",
+            "properties": {
+              "for": {"type": "array"},
+              "against": {"type": "array"}
+            }
+          },
+          "most_informative_next_evidence": {"type": "string"},
+          "calibration_note": {"type": "string"}
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "proposition": "The target company understated its liabilities in the last filing.",
+          "evidence_for": ["An unexplained CZK 12M cash outflow", "A related-party loan disclosed only in footnotes"],
+          "evidence_against": ["Clean prior-year audit", "Auditor is a reputable firm"],
+          "prior_belief": 0.3
+        },
+        "expected_summary": "A posterior modestly above the 0.3 prior (e.g. ~0.45) with reasoning that the footnote loan is diagnostic but the clean audit pulls back, key_drivers listing both sides, and next-best evidence being the cash-outflow's counterparty."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Attaching auditable, calibrated confidence estimates to propositions across epistemic/DD/OSINT reasoning.",
+    "non_goals": "Not a formal proof engine (that is prismatic_nabla's Lean4/Bayesian subsystem), and not for producing binary yes/no verdicts without a probability."
+  }
+}

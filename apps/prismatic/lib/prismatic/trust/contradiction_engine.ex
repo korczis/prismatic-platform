@@ -13,7 +13,14 @@ defmodule Prismatic.Trust.ContradictionEngine do
 
   require Logger
   alias Prismatic.Catch.Evidence
+  alias Prismatic.PromptLibrary.Renderer
+  alias Prismatic.PromptLibrary.SeedLoader
+  alias Prismatic.PromptLibrary.Version
   alias Prismatic.Trust.Prompts.ContradictionAnalyzer
+
+  # Canonical Prompt Library seed backing the four detect_*_contradictions/1
+  # prompts (render-only migration; see build_*_detection_prompt/1 below).
+  @detection_seed_slug "epistemic-detect-contradictions-by-type"
 
   @type contradiction_type :: :temporal | :logical | :semantic | :behavioral
   @type severity :: :low | :medium | :high | :critical
@@ -250,44 +257,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
   def detect_temporal_contradictions(timeline) do
     Logger.info("Temporal contradiction detection: #{length(timeline)} timeline entries")
 
-    # Build prompt for temporal analysis
-    timeline_text =
-      timeline
-      |> Enum.with_index(1)
-      |> Enum.map_join("\n", fn {entry, idx} ->
-        """
-        [#{idx}] #{entry.timestamp}
-        Source: #{entry.source_id}
-        Text: #{String.slice(entry.text || "", 0, 500)}
-        """
-      end)
-
-    prompt = """
-    Analyze the following timeline for temporal contradictions.
-
-    Timeline entries:
-    #{timeline_text}
-
-    Detect contradictions where:
-    - Same person/entity appears in multiple places at same time
-    - Events have impossible chronology (effect before cause)
-    - Time ranges overlap impossibly
-
-    Return a JSON array of contradictions in this format:
-    [
-      {
-        "id": "temp-contradiction-1",
-        "type": "temporal",
-        "statement_a": {"source_id": "entry-1", "excerpt": "excerpt from first entry"},
-        "statement_b": {"source_id": "entry-2", "excerpt": "excerpt from second entry"},
-        "explanation": "Detailed explanation of the temporal impossibility",
-        "severity": "high",
-        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
-      }
-    ]
-
-    If no contradictions found, return empty array: []
-    """
+    prompt = build_temporal_detection_prompt(timeline)
 
     case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
       {:ok, contradictions} when is_list(contradictions) ->
@@ -322,43 +292,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
   def detect_logical_contradictions(timeline) do
     Logger.info("Logical contradiction detection: #{length(timeline)} timeline entries")
 
-    # Build prompt for logical analysis
-    statements =
-      timeline
-      |> Enum.with_index(1)
-      |> Enum.map_join("\n", fn {entry, idx} ->
-        """
-        [#{idx}] Source: #{entry.source_id}
-        Statement: #{String.slice(entry.text || "", 0, 500)}
-        """
-      end)
-
-    prompt = """
-    Analyze the following statements for logical contradictions.
-
-    Statements:
-    #{statements}
-
-    Detect contradictions where:
-    - Mutually exclusive claims (e.g., "I never met her" vs "We talked last week")
-    - Direct negations (e.g., "It happened" vs "It never happened")
-    - Incompatible facts that cannot both be true
-
-    Return a JSON array of contradictions in this format:
-    [
-      {
-        "id": "logic-contradiction-1",
-        "type": "logical",
-        "statement_a": {"source_id": "entry-1", "excerpt": "excerpt from first statement"},
-        "statement_b": {"source_id": "entry-2", "excerpt": "excerpt from second statement"},
-        "explanation": "Detailed explanation of the logical incompatibility",
-        "severity": "high",
-        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
-      }
-    ]
-
-    If no contradictions found, return empty array: []
-    """
+    prompt = build_logical_detection_prompt(timeline)
 
     case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
       {:ok, contradictions} when is_list(contradictions) ->
@@ -393,44 +327,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
   def detect_semantic_contradictions(timeline) do
     Logger.info("Semantic contradiction detection: #{length(timeline)} timeline entries")
 
-    # Build prompt for semantic analysis
-    statements =
-      timeline
-      |> Enum.with_index(1)
-      |> Enum.map_join("\n", fn {entry, idx} ->
-        """
-        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
-        Statement: #{String.slice(entry.text || "", 0, 500)}
-        """
-      end)
-
-    prompt = """
-    Analyze the following statements over time for semantic contradictions.
-
-    Timeline of statements:
-    #{statements}
-
-    Detect contradictions where:
-    - Values or commitments change without explanation
-    - Preferences shift inconsistently
-    - Core beliefs contradict over time
-    - Priorities or positions reverse without justification
-
-    Return a JSON array of contradictions in this format:
-    [
-      {
-        "id": "semantic-contradiction-1",
-        "type": "semantic",
-        "statement_a": {"source_id": "entry-1", "excerpt": "earlier commitment or value"},
-        "statement_b": {"source_id": "entry-2", "excerpt": "later contradictory position"},
-        "explanation": "Detailed explanation of the value/commitment shift",
-        "severity": "medium",
-        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
-      }
-    ]
-
-    If no contradictions found, return empty array: []
-    """
+    prompt = build_semantic_detection_prompt(timeline)
 
     case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
       {:ok, contradictions} when is_list(contradictions) ->
@@ -465,44 +362,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
   def detect_behavioral_contradictions(timeline) do
     Logger.info("Behavioral contradiction detection: #{length(timeline)} timeline entries")
 
-    # Build prompt for behavioral analysis
-    statements =
-      timeline
-      |> Enum.with_index(1)
-      |> Enum.map_join("\n", fn {entry, idx} ->
-        """
-        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
-        Statement: #{String.slice(entry.text || "", 0, 500)}
-        """
-      end)
-
-    prompt = """
-    Analyze the following statements over time for behavioral contradictions.
-
-    Timeline of statements:
-    #{statements}
-
-    Detect contradictions where:
-    - Actions contradict stated plans or intentions
-    - Behavior is inconsistent with stated values or principles
-    - Commitments are broken without explanation
-    - What person does differs from what they said they would do
-
-    Return a JSON array of contradictions in this format:
-    [
-      {
-        "id": "behavioral-contradiction-1",
-        "type": "behavioral",
-        "statement_a": {"source_id": "entry-1", "excerpt": "stated intention or commitment"},
-        "statement_b": {"source_id": "entry-2", "excerpt": "contradictory action or behavior"},
-        "explanation": "Detailed explanation of how the action contradicts the stated intention",
-        "severity": "medium",
-        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
-      }
-    ]
-
-    If no contradictions found, return empty array: []
-    """
+    prompt = build_behavioral_detection_prompt(timeline)
 
     case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
       {:ok, contradictions} when is_list(contradictions) ->
@@ -517,6 +377,176 @@ defmodule Prismatic.Trust.ContradictionEngine do
         Logger.error("Behavioral contradiction detection failed: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  # --- detection prompt builders (one per contradiction type) ---
+  #
+  # These are `@doc false` public functions (not private) so the characterization
+  # test can assert their exact rendered output directly. They author the prompt
+  # text ONCE via the canonical Prompt Library seed
+  # `epistemic-detect-contradictions-by-type` rendered through
+  # `Prismatic.PromptLibrary.Renderer` (see `render_detection_prompt/1`); the
+  # per-type Elixir-side formatting of the timeline block and the type-specific
+  # constants are passed in as opaque variable values, so the rendered string is
+  # byte-identical to the previous inline-heredoc implementation.
+
+  @doc false
+  @spec build_temporal_detection_prompt([map()]) :: String.t()
+  def build_temporal_detection_prompt(timeline) do
+    # Build prompt for temporal analysis. The per-entry timeline formatting stays
+    # caller-side (the template treats timeline_text as an opaque block).
+    timeline_text =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp}
+        Source: #{entry.source_id}
+        Text: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    render_detection_prompt(%{
+      "analysis_target" => "timeline for temporal contradictions",
+      "timeline_label" => "Timeline entries",
+      "timeline_text" => timeline_text,
+      "detection_rules" =>
+        "- Same person/entity appears in multiple places at same time\n" <>
+          "- Events have impossible chronology (effect before cause)\n" <>
+          "- Time ranges overlap impossibly",
+      "example_id_prefix" => "temp",
+      "contradiction_type" => "temporal",
+      "excerpt_a" => "excerpt from first entry",
+      "excerpt_b" => "excerpt from second entry",
+      "explanation_text" => "Detailed explanation of the temporal impossibility",
+      "example_severity" => "high"
+    })
+  end
+
+  @doc false
+  @spec build_logical_detection_prompt([map()]) :: String.t()
+  def build_logical_detection_prompt(timeline) do
+    # Build prompt for logical analysis (statements only, no timestamp).
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    render_detection_prompt(%{
+      "analysis_target" => "statements for logical contradictions",
+      "timeline_label" => "Statements",
+      "timeline_text" => statements,
+      "detection_rules" =>
+        "- Mutually exclusive claims (e.g., \"I never met her\" vs \"We talked last week\")\n" <>
+          "- Direct negations (e.g., \"It happened\" vs \"It never happened\")\n" <>
+          "- Incompatible facts that cannot both be true",
+      "example_id_prefix" => "logic",
+      "contradiction_type" => "logical",
+      "excerpt_a" => "excerpt from first statement",
+      "excerpt_b" => "excerpt from second statement",
+      "explanation_text" => "Detailed explanation of the logical incompatibility",
+      "example_severity" => "high"
+    })
+  end
+
+  @doc false
+  @spec build_semantic_detection_prompt([map()]) :: String.t()
+  def build_semantic_detection_prompt(timeline) do
+    # Build prompt for semantic analysis (timestamp + source on one line).
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    render_detection_prompt(%{
+      "analysis_target" => "statements over time for semantic contradictions",
+      "timeline_label" => "Timeline of statements",
+      "timeline_text" => statements,
+      "detection_rules" =>
+        "- Values or commitments change without explanation\n" <>
+          "- Preferences shift inconsistently\n" <>
+          "- Core beliefs contradict over time\n" <>
+          "- Priorities or positions reverse without justification",
+      "example_id_prefix" => "semantic",
+      "contradiction_type" => "semantic",
+      "excerpt_a" => "earlier commitment or value",
+      "excerpt_b" => "later contradictory position",
+      "explanation_text" => "Detailed explanation of the value/commitment shift",
+      "example_severity" => "medium"
+    })
+  end
+
+  @doc false
+  @spec build_behavioral_detection_prompt([map()]) :: String.t()
+  def build_behavioral_detection_prompt(timeline) do
+    # Build prompt for behavioral analysis (same per-entry format as semantic).
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    render_detection_prompt(%{
+      "analysis_target" => "statements over time for behavioral contradictions",
+      "timeline_label" => "Timeline of statements",
+      "timeline_text" => statements,
+      "detection_rules" =>
+        "- Actions contradict stated plans or intentions\n" <>
+          "- Behavior is inconsistent with stated values or principles\n" <>
+          "- Commitments are broken without explanation\n" <>
+          "- What person does differs from what they said they would do",
+      "example_id_prefix" => "behavioral",
+      "contradiction_type" => "behavioral",
+      "excerpt_a" => "stated intention or commitment",
+      "excerpt_b" => "contradictory action or behavior",
+      "explanation_text" =>
+        "Detailed explanation of how the action contradicts the stated intention",
+      "example_severity" => "medium"
+    })
+  end
+
+  # Renders the canonical detection seed's single user template with the supplied
+  # per-type variables and returns the user message content string. The seed
+  # declares exactly one (user) message and only {{identifier}} substitution, so
+  # a successful render always yields `[%{role: :user, content: ...}]`; any other
+  # outcome is a seed/config defect and is surfaced loudly (this path is fully
+  # covered by ContradictionEngineTest against byte-exact golden prompts).
+  defp render_detection_prompt(variables) do
+    {:ok, [%{role: :user, content: content}]} =
+      Renderer.render(detection_prompt_version(), variables, [])
+
+    content
+  end
+
+  # Builds an in-memory %Version{} from the canonical seed JSON (no DB row
+  # required). The Renderer only reads the four template fields plus
+  # variable_schema, so we populate exactly those from the loaded seed. The seed
+  # is authoritative for the template text — it is never duplicated in Elixir.
+  defp detection_prompt_version do
+    path = Path.join(SeedLoader.seeds_dir(), "#{@detection_seed_slug}.json")
+    {:ok, %{version: version_attrs}} = SeedLoader.load_seed_file(path)
+
+    %Version{
+      system_template: version_attrs["system_template"],
+      developer_template: version_attrs["developer_template"],
+      user_template: version_attrs["user_template"],
+      assistant_prefill_template: version_attrs["assistant_prefill_template"],
+      variable_schema: version_attrs["variable_schema"] || %{}
+    }
   end
 
   # Helper function for LLM-based contradiction detection

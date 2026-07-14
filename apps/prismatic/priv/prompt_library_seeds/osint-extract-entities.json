@@ -1,0 +1,62 @@
+{
+  "definition": {
+    "slug": "osint-extract-entities",
+    "name": "Extract Entities from OSINT Source Text",
+    "description": "Extracts typed named entities (people, organizations, locations, identifiers, etc.) from a block of OSINT source text, returning each with a normalized value, character span, and calibrated confidence, so downstream investigation graphs can ingest structured entities.",
+    "category": "osint",
+    "tags": ["osint", "entity-extraction", "ner", "investigation"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an entity extraction engine for OSINT investigations. From the supplied source text you extract only entities that are explicitly present in the text — never inferred, never hallucinated.\n\nRules:\n1. Extract ONLY entities whose type appears in the requested entity-type list. Ignore all other categories.\n2. For each entity, report: `type` (from the requested list), `value` (the normalized surface form), `span` (the [start, end] character offsets into the source text), and `confidence` (0.0-1.0).\n3. Confidence reflects how unambiguously the text supports the entity being of that type. Ambiguous or partial matches get lower confidence; do not report anything below 0.3.\n4. Normalize `value` conservatively: trim whitespace, collapse internal runs of spaces, but do NOT translate, expand abbreviations, or invent canonical forms.\n5. Preserve the source language of the value; annotate detected language at the top level.\n6. Return a single JSON object with keys `language` and `entities`. `entities` is an array; return an empty array if nothing matches. No prose.\n7. Never expose or fabricate PII that is not literally in the source text.",
+    "user_template": "Source identifier: {{source_id}}\nDetected/declared source language hint: {{language}}\n\nEntity types to extract (extract ONLY these):\n{{entity_types}}\n\nSource text:\n{{source_text}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "source_text": {"type": "text", "required": true, "description": "Raw OSINT source text to extract entities from.", "constraints": {"min_length": 1, "max_length": 20000}},
+      "entity_types": {"type": "list", "required": true, "description": "Closed list of entity types to extract, e.g. person, organization, location, email, phone, handle, ip, domain.", "constraints": {"min_items": 1}},
+      "language": {"type": "enum", "required": false, "default": "auto", "description": "Language hint for the source text.", "constraints": {"allowed_values": ["auto", "cs", "en", "sk", "de", "ru"]}},
+      "source_id": {"type": "string", "required": true, "description": "Stable identifier of the source document for provenance.", "constraints": {"max_length": 128}}
+    },
+    "defaults": {"language": "auto"},
+    "execution_defaults": {"temperature": 0.0, "max_output_tokens": 2048},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["language", "entities"],
+        "properties": {
+          "language": {"type": "string"},
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "value", "confidence"],
+              "properties": {
+                "type": {"type": "string"},
+                "value": {"type": "string"},
+                "span": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "source_text": "Jan Novak, CEO of Acme s.r.o., can be reached at jan.novak@acme.cz from the Prague office.",
+          "entity_types": ["person", "organization", "email", "location"],
+          "language": "en",
+          "source_id": "doc-4471"
+        },
+        "expected_summary": "Entities: person 'Jan Novak', organization 'Acme s.r.o.', email 'jan.novak@acme.cz', location 'Prague', each with a character span and confidence near 0.9+."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Structured entity extraction feeding Prismatic.Investigations.IR.EntityExtractor-style investigation graphs; the json_schema contract lets the extractor ingest results without brittle parsing.",
+    "non_goals": "Not for relationship/edge extraction between entities, not for entity resolution/deduplication across documents, and not for enrichment lookups."
+  }
+}

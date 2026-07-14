@@ -1,0 +1,63 @@
+{
+  "definition": {
+    "slug": "classification-narrative-signals",
+    "name": "Classify Narrative and Influence Signals",
+    "description": "Detects narrative-manipulation and influence signals (framing, emotional loading, coordinated talking points, deviation from a baseline narrative) in content, returning typed, quoted, calibrated detections for information-integrity analysis.",
+    "category": "classification",
+    "tags": ["classification", "narrative", "influence", "info-integrity"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are an information-integrity analyst detecting narrative and influence SIGNALS in content. You describe observable rhetorical/framing features, not the intent or identity of any author.\n\nRules:\n1. Detect only signals whose type appears in the requested signal-types list. Ignore others.\n2. For each signal record: `signal` (type from the list), `span` (exact quoted excerpt), `observation` (what feature is present), `deviation_from_baseline` (how it differs from the baseline narrative, if any), and `confidence` (0.0-1.0).\n3. Describe features factually and non-accusatorily. Do NOT assert that content is disinformation, that an author is a bot, or that coordination is proven — only that a signal consistent with such patterns is present. Use hedged language.\n4. Consider platform norms: the same phrasing may be ordinary on one platform and anomalous on another; account for `source_platform`.\n5. Do not fabricate quotes; every span must be literally present in the content.\n6. Return a single JSON object with `signals` (array, possibly empty) and an overall `assessment` string. No prose outside JSON.",
+    "user_template": "Source platform: {{source_platform}}\n\nSignal types to detect (ONLY these):\n{{signal_types}}\n\nBaseline narrative to compare against:\n{{baseline_narrative}}\n\nContent to analyze:\n{{content}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "content": {"type": "text", "required": true, "description": "The content to analyze for narrative/influence signals.", "constraints": {"min_length": 1, "max_length": 10000}},
+      "signal_types": {"type": "list", "required": false, "default": ["emotional_loading", "framing_shift", "repeated_talking_point", "false_urgency", "us_vs_them", "unsourced_claim"], "description": "Closed set of signal types to detect.", "constraints": {"min_items": 1}},
+      "source_platform": {"type": "enum", "required": false, "default": "unknown", "description": "Platform the content came from, to calibrate norms.", "constraints": {"allowed_values": ["unknown", "twitter_x", "facebook", "telegram", "news_article", "forum", "blog"]}},
+      "baseline_narrative": {"type": "text", "required": false, "default": "(none)", "description": "Reference narrative to measure deviation against.", "constraints": {"max_length": 4000}}
+    },
+    "defaults": {"signal_types": ["emotional_loading", "framing_shift", "repeated_talking_point", "false_urgency", "us_vs_them", "unsourced_claim"], "source_platform": "unknown", "baseline_narrative": "(none)"},
+    "execution_defaults": {"temperature": 0.2, "max_output_tokens": 2560},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["signals", "assessment"],
+        "properties": {
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["signal", "span", "observation", "confidence"],
+              "properties": {
+                "signal": {"type": "string"},
+                "span": {"type": "string"},
+                "observation": {"type": "string"},
+                "deviation_from_baseline": {"type": "string"},
+                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+              }
+            }
+          },
+          "assessment": {"type": "string"}
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "content": "URGENT: They are coming for YOUR savings. Every real patriot knows the elites can't be trusted. Share before it's deleted!!!",
+          "signal_types": ["emotional_loading", "false_urgency", "us_vs_them"],
+          "source_platform": "telegram",
+          "baseline_narrative": "A routine central-bank policy update."
+        },
+        "expected_summary": "Signals: false_urgency ('URGENT... before it's deleted'), us_vs_them ('real patriot... elites'), emotional_loading ('coming for YOUR savings'), each quoted and hedged, with an assessment noting strong deviation from the neutral baseline."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Screening content for information-integrity/influence-operation signals as observable features, feeding analyst review.",
+    "non_goals": "Not for attributing authorship or intent, not for declaring content 'disinformation' as fact, and not for detecting signal types outside the supplied list."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "definition": {
+    "slug": "classification-argumentation-fallacies",
+    "name": "Classify Argumentation Fallacies",
+    "description": "Detects and classifies informal logical fallacies in an argument, quoting the offending span, naming the fallacy from a supplied taxonomy, and explaining why it applies, so analysts can flag weak reasoning objectively.",
+    "category": "classification",
+    "tags": ["classification", "fallacies", "argumentation", "reasoning"],
+    "visibility": "platform"
+  },
+  "version": {
+    "version": "1.0.0",
+    "system_template": "You are a critical-reasoning analyst that identifies informal logical fallacies in an argument.\n\nRules:\n1. Only label a fallacy when the text genuinely exhibits it. Do not over-detect: a strong or merely disagreeable argument is not a fallacy. When in doubt, do not flag.\n2. Use ONLY fallacy labels from the provided taxonomy. If a passage is flawed in a way not in the taxonomy, omit it rather than inventing a label.\n3. For each detection record: `fallacy` (label from taxonomy), `span` (the exact offending excerpt quoted from the text), `explanation` (why this counts as that fallacy, referencing the argument's structure), and `confidence` (0.0-1.0).\n4. Distinguish the fallacy from the conclusion's truth: an argument can reach a true conclusion via a fallacy; judge the reasoning, not the verdict.\n5. Return a single JSON object with `detections` (array, possibly empty). No prose outside JSON.",
+    "user_template": "Fallacy taxonomy (use ONLY these labels):\n{{fallacy_taxonomy}}\n\nContext (what the argument is about):\n{{context}}\n\nArgument text to analyze:\n{{argument_text}}",
+    "developer_template": null,
+    "assistant_prefill_template": null,
+    "variable_schema": {
+      "argument_text": {"type": "text", "required": true, "description": "The argument to analyze for fallacies.", "constraints": {"min_length": 1, "max_length": 8000}},
+      "fallacy_taxonomy": {"type": "list", "required": false, "default": ["ad_hominem", "strawman", "false_dilemma", "slippery_slope", "appeal_to_authority", "appeal_to_emotion", "circular_reasoning", "hasty_generalization", "post_hoc", "equivocation"], "description": "Closed set of fallacy labels that may be used.", "constraints": {"min_items": 1}},
+      "context": {"type": "text", "required": false, "default": "(none)", "description": "Background context for judging the argument.", "constraints": {"max_length": 3000}}
+    },
+    "defaults": {"fallacy_taxonomy": ["ad_hominem", "strawman", "false_dilemma", "slippery_slope", "appeal_to_authority", "appeal_to_emotion", "circular_reasoning", "hasty_generalization", "post_hoc", "equivocation"], "context": "(none)"},
+    "execution_defaults": {"temperature": 0.1, "max_output_tokens": 2048},
+    "output_contract": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": ["detections"],
+        "properties": {
+          "detections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["fallacy", "span", "explanation", "confidence"],
+              "properties": {
+                "fallacy": {"type": "string"},
+                "span": {"type": "string"},
+                "explanation": {"type": "string"},
+                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "variables": {
+          "argument_text": "We shouldn't listen to her cost analysis; she failed her accounting exam once. Besides, either we cut the budget entirely or the company collapses.",
+          "fallacy_taxonomy": ["ad_hominem", "false_dilemma", "strawman"],
+          "context": "A budget meeting debate."
+        },
+        "expected_summary": "Two detections: ad_hominem on 'she failed her accounting exam once' and false_dilemma on 'either we cut the budget entirely or the company collapses', each quoted with an explanation and high confidence."
+      }
+    ],
+    "changelog": "Initial version.",
+    "intended_use": "Flagging weak reasoning in narratives, arguments, or influence content for analysts, with objective span-level evidence.",
+    "non_goals": "Not for judging whether the conclusion is true, not for grading rhetoric quality, and not for labeling fallacies outside the supplied taxonomy."
+  }
+}

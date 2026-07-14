@@ -1,0 +1,68 @@
+defmodule Prismatic.PromptLibrary.Providers.OpenAIAdapterTest do
+  @moduledoc """
+  Credential-free unit tests for `OpenAIAdapter`. `configured?/0` reads only
+  `OPENAI_API_KEY` (no network); `execute/2` short-circuits to a typed
+  `:provider_not_configured` error before any client call when it's absent.
+  """
+
+  # async: false — deletes/asserts on the shared OPENAI_API_KEY env var.
+  use ExUnit.Case, async: false
+
+  alias Prismatic.PromptLibrary.Error
+  alias Prismatic.PromptLibrary.ExecutionRequest
+  alias Prismatic.PromptLibrary.Providers.OpenAIAdapter
+
+  defp request do
+    %ExecutionRequest{
+      messages: [
+        %{role: :system, content: "You are terse."},
+        %{role: :user, content: "Say hi."}
+      ],
+      provider: :openai,
+      model: "some-model"
+    }
+  end
+
+  defp with_env_deleted(key, fun) do
+    original = System.get_env(key)
+    System.delete_env(key)
+
+    try do
+      fun.()
+    after
+      case original do
+        nil -> System.delete_env(key)
+        value -> System.put_env(key, value)
+      end
+    end
+  end
+
+  test "id/0 and capabilities/1" do
+    assert OpenAIAdapter.id() == :openai
+    assert is_map(OpenAIAdapter.capabilities(nil))
+    assert is_map(OpenAIAdapter.capabilities("some-model"))
+  end
+
+  test "count_tokens/3 returns a chars/4 estimate without a network call" do
+    messages = [%{role: :user, content: String.duplicate("y", 20)}]
+    assert {:ok, 5} = OpenAIAdapter.count_tokens(messages, "some-model", [])
+  end
+
+  test "configured?/0 returns false cleanly when OPENAI_API_KEY is absent" do
+    with_env_deleted("OPENAI_API_KEY", fn ->
+      refute OpenAIAdapter.configured?()
+    end)
+  end
+
+  test "execute/2 returns {:error, %Error{code: :provider_not_configured}} when unconfigured" do
+    with_env_deleted("OPENAI_API_KEY", fn ->
+      assert {:error, %Error{code: :provider_not_configured}} = OpenAIAdapter.execute(request())
+    end)
+  end
+
+  test "health_check/1 returns an error rather than raising or hitting the network when unconfigured" do
+    with_env_deleted("OPENAI_API_KEY", fn ->
+      assert {:error, _} = OpenAIAdapter.health_check([])
+    end)
+  end
+end
