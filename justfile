@@ -1393,6 +1393,14 @@ validate-nllb-xrefs:
 validate-all-doctrines: validate-tach validate-zero validate-perf validate-seal validate-deps validate-docs validate-otel validate-gitl validate-know validate-rdme validate-real validate-nllb
     @echo -e "{{GREEN}}✅ All doctrine validation complete (17 pillars){{NC}}"
 
+# Validate /doctrine-mission command integration (skill + command spec + workflow + prompt template stay in sync)
+[group('doctrine')]
+validate-doctrine-mission:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🧭 /doctrine-mission Command Integration Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    bash scripts/validate-doctrine-mission-integration.sh
+
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
 test-fast:

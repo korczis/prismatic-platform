@@ -146,6 +146,7 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 | **Platform Evolution** | [🔄 Evolution](../../../sites/promo/content/glossary/evolution.md) | Auto-evolution, SEADF framework, improvement |
 | **Command Reference** | [📋 Commands](.claude/modules/reference/commands/core-commands.md) | Platform commands, usage patterns |
 | **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 23-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
+| **Full-Repo Doctrine Mission** | [🧭 Doctrine Mission](#full-repository-doctrine-enforcement-mission-doctrine-mission) | Exhaustive repository-wide implementation, typing, testing, docs, doctrine pass |
 
 ---
 
@@ -292,6 +293,20 @@ Functional layer: skill `.claude/skills/route-align/` · spec `.aiad/commands/ro
 prompt `.aiad/prompts/route-align.prompt.md` · workflow `.aiad/workflows/route-alignment.workflow.md`.
 The Elixir analysis engine is an **experimental spike** (`experimental/route_alignment_gate/`,
 not in the umbrella build); the `mix`/`just` CLI is planned, not yet available.
+
+### Full-Repository Doctrine Enforcement Mission (`/doctrine-mission`)
+
+> 🇨🇿 **Účel**: Zatímco `/route-align` řeší úzký rozsah jedné route/topologie, `/doctrine-mission`
+> je vyhrazen pro **vyčerpávající, repository-wide** implementační misi — pokrývá dotčené moduly,
+> typy, testy, dokumentaci, registry, CI/CD i doktrínní pilíře (M5M, TACH, ZERO, DOCS, SEAL, PERF,
+> CZE, BURL, CDUP, TEAM, SCTX) v jednom průchodu, s explicitní evidence-based completion sémantikou
+> (`VERIFIED` / `PARTIALLY VERIFIED` / `BLOCKED`).
+
+Toto je nákladná, dlouhoběžící mise — vhodná pro substantivní implementační úkoly vyžadující
+plnou repository-wide konzistenci, nikoli pro rychlé opravy nebo drobné patche.
+
+Functional layer: skill `.claude/skills/doctrine-mission/` · spec `.aiad/commands/doctrine-mission.md` ·
+prompt `.aiad/prompts/full-repo-doctrine-enforcement-mission.prompt.md` · workflow `.aiad/workflows/doctrine-mission.workflow.md`.
 
 ---
 
@@ -525,7 +540,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](../../../AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 231 AIAD commands + mix tasks | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 232 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **[🔧 Type System Guide](../../../sites/promo/content/agents/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
