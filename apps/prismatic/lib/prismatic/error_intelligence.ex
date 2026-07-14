@@ -67,6 +67,7 @@ defmodule Prismatic.ErrorIntelligence do
   - `:status` - Filter by status atom (`:open`, `:acknowledged`, `:resolved`, `:ignored`)
   - `:severity` - Filter by severity atom
   - `:source` - Filter by error source atom
+  - `:finding_kind` - Filter by canonical Finding kind atom (`:runtime_error`, `:test_failure`, …)
   - `:route` - Filter by route string (prefix match)
   - `:since` - Only incidents with `last_seen_at` after this DateTime
   - `:search` - Full-text search on sample_message
@@ -178,6 +179,23 @@ defmodule Prismatic.ErrorIntelligence do
     |> where([i], i.status in [:open, :acknowledged])
     |> group_by([i], i.source)
     |> select([i], {i.source, count(i.id)})
+    |> limit(20)
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  Count open/acknowledged incidents grouped by canonical Finding kind.
+
+  Powers the generalized epistemic-maintenance dashboard (runtime errors vs.
+  test failures vs. doctrine violations vs. …).
+  """
+  @spec incident_counts_by_finding_kind() :: map()
+  def incident_counts_by_finding_kind do
+    Incident
+    |> where([i], i.status in [:open, :acknowledged])
+    |> group_by([i], i.finding_kind)
+    |> select([i], {i.finding_kind, count(i.id)})
     |> limit(20)
     |> Repo.all()
     |> Map.new()
@@ -297,6 +315,7 @@ defmodule Prismatic.ErrorIntelligence do
     |> maybe_filter_status(filters)
     |> maybe_filter_severity(filters)
     |> maybe_filter_source(filters)
+    |> maybe_filter_finding_kind(filters)
     |> maybe_filter_route(filters)
     |> maybe_filter_since(filters)
     |> maybe_filter_search(filters)
@@ -316,6 +335,11 @@ defmodule Prismatic.ErrorIntelligence do
     do: where(query, [i], i.source == ^source)
 
   defp maybe_filter_source(query, _), do: query
+
+  defp maybe_filter_finding_kind(query, %{finding_kind: kind}) when is_atom(kind),
+    do: where(query, [i], i.finding_kind == ^kind)
+
+  defp maybe_filter_finding_kind(query, _), do: query
 
   defp maybe_filter_route(query, %{route: route}) when is_binary(route) and route != "",
     do: where(query, [i], ilike(i.route, ^"#{route}%"))

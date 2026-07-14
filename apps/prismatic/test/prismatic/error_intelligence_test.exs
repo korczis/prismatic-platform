@@ -144,4 +144,93 @@ defmodule Prismatic.ErrorIntelligenceTest do
       Repo.delete(incident)
     end
   end
+
+  # Regression coverage for ADR-025 D4a: generalizing Incident into the canonical
+  # Finding via an additive `finding_kind` discriminator + broadened `source` enum.
+  # Builds valid Incident attrs with per-test overrides (ADR-025 D4a coverage).
+  defp finding_attrs(overrides) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Map.merge(
+      %{
+        fingerprint: :crypto.strong_rand_bytes(32) |> Base.encode16(case: :lower),
+        first_seen_at: now,
+        last_seen_at: now,
+        count: 1,
+        severity: :medium,
+        source: :frontend_js,
+        status: :open,
+        probable_cause: "test_cause"
+      },
+      overrides
+    )
+  end
+
+  @tag :integration
+  describe "canonical Finding generalization (ADR-025 D4a)" do
+    test "finding_kind defaults to :runtime_error when omitted (backward compatible)" do
+      {:ok, incident} =
+        %Incident{} |> Incident.changeset(finding_attrs(%{})) |> Repo.insert()
+
+      assert incident.finding_kind == :runtime_error
+      Repo.delete(incident)
+    end
+
+    test "accepts a non-runtime finding with an adapter source" do
+      attrs = finding_attrs(%{finding_kind: :test_failure, source: :test_suite})
+
+      {:ok, incident} = %Incident{} |> Incident.changeset(attrs) |> Repo.insert()
+
+      assert incident.finding_kind == :test_failure
+      assert incident.source == :test_suite
+      Repo.delete(incident)
+    end
+
+    test "rejects an invalid finding_kind" do
+      changeset = Incident.changeset(%Incident{}, finding_attrs(%{finding_kind: :not_a_kind}))
+      refute changeset.valid?
+      assert %{finding_kind: _} = errors_on(changeset)
+    end
+
+    test "rejects an invalid source" do
+      changeset = Incident.changeset(%Incident{}, finding_attrs(%{source: :not_a_source}))
+      refute changeset.valid?
+      assert %{source: _} = errors_on(changeset)
+    end
+
+    test "list_incidents/1 filters by finding_kind" do
+      {:ok, doctrine} =
+        %Incident{}
+        |> Incident.changeset(
+          finding_attrs(%{finding_kind: :doctrine_violation, source: :doctrine})
+        )
+        |> Repo.insert()
+
+      {:ok, runtime} =
+        %Incident{}
+        |> Incident.changeset(finding_attrs(%{finding_kind: :runtime_error}))
+        |> Repo.insert()
+
+      {:ok, filtered} =
+        ErrorIntelligence.list_incidents(%{finding_kind: :doctrine_violation, limit: 200})
+
+      ids = Enum.map(filtered, & &1.id)
+      assert doctrine.id in ids
+      refute runtime.id in ids
+
+      Repo.delete(doctrine)
+      Repo.delete(runtime)
+    end
+
+    test "incident_counts_by_finding_kind/0 returns a map" do
+      assert is_map(ErrorIntelligence.incident_counts_by_finding_kind())
+    end
+
+    test "source_values/0 and finding_kinds/0 expose the canonical lists" do
+      assert :test_suite in Incident.source_values()
+      assert :frontend_js in Incident.source_values()
+      assert :test_failure in Incident.finding_kinds()
+      assert :runtime_error in Incident.finding_kinds()
+    end
+  end
 end

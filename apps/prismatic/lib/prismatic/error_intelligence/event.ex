@@ -32,21 +32,14 @@ defmodule Prismatic.ErrorIntelligence.Event do
   @foreign_key_type :binary_id
   @timestamps_opts [type: :utc_datetime]
 
+  # Single source of truth for the canonical Finding source classification
+  # (ADR-025 D4a). Reuses the list defined on Incident to avoid drift between
+  # the two schemas, which must always agree.
+  @source_values Prismatic.ErrorIntelligence.Incident.source_values()
+
   schema "error_intelligence_events" do
     field :fingerprint, :string
-
-    field :source, Ecto.Enum,
-      values: [
-        :frontend_js,
-        :liveview,
-        :service_worker,
-        :network,
-        :ui_wiring,
-        :backend_surface,
-        :security,
-        :unknown
-      ]
-
+    field :source, Ecto.Enum, values: @source_values
     field :message, :string
     field :stack, :string
     field :file, :string
