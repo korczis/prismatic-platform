@@ -3,7 +3,7 @@ defmodule Prismatic.PromptLibrary.SeedLoaderTest do
 
   alias Prismatic.PromptLibrary.SeedLoader
 
-  @expected_seed_count 21
+  @expected_seed_count 22
 
   # The 15 valid variable-schema types, mirrored literally from
   # Prismatic.PromptLibrary.Version.variable_types/0 so this test is an
