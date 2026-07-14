@@ -128,6 +128,21 @@ suite_teardown() {
 # Test Execution
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Portable nanosecond-ish timestamp for duration measurement.
+# GNU date supports `%N`; BSD/macOS date silently emits a literal "N"
+# suffix instead of erroring, which previously corrupted the duration
+# arithmetic below on every macOS run. Detect that case explicitly and
+# fall back to second resolution (padded to nanosecond scale) instead.
+_test_framework_now_ns() {
+  local ts
+  ts=$(date +%s%N 2>/dev/null)
+  if [[ "$ts" =~ ^[0-9]+$ ]]; then
+    echo "$ts"
+  else
+    echo "$(date +%s)000000000"
+  fi
+}
+
 # Define and run a test case
 # Usage: test_case "test name" && { assertions } && pass || fail
 test_case() {
@@ -149,7 +164,7 @@ run_test() {
   local test_func="$1"
   local test_start test_end duration
 
-  test_start=$(date +%s%N 2>/dev/null || date +%s)
+  test_start=$(_test_framework_now_ns)
   CURRENT_TEST="$test_func"
   TEST_COUNT=$((TEST_COUNT + 1))
 
@@ -171,7 +186,7 @@ run_test() {
   # Run teardown
   teardown
 
-  test_end=$(date +%s%N 2>/dev/null || date +%s)
+  test_end=$(_test_framework_now_ns)
   if [[ ${#test_start} -gt 10 ]]; then
     duration=$(( (test_end - test_start) / 1000000 ))  # ms
   else

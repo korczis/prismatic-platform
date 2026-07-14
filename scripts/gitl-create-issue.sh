@@ -1193,7 +1193,7 @@ TP
        cat <<'TP'
 ```bash
 # 1. Lint pipeline definition
-bash scripts/lint_gitlab_ci.sh
+bash scripts/ci/lint_gitlab_ci.sh
 
 # 2. Push to a throwaway branch and observe pipeline (NEVER `main` for CI changes)
 git push origin HEAD:refs/heads/ci-test-$(date +%Y%m%d-%H%M%S)
