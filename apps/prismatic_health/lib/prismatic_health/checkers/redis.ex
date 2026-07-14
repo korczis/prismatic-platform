@@ -2,6 +2,9 @@
 # TACH:EXEMPT - Pre-existing module, marker-only change
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # Why: Redis health checker — backoff jitter is intentional defensive pattern.
+# SEAL:INSECURE_RANDOM_OK - :rand.uniform throughout this file generates
+# simulated metric values for a demo/fallback health-check path, not
+# security-sensitive data.
 defmodule PrismaticHealth.Checkers.Redis do
   @moduledoc """
   Redis health checker for monitoring Redis connectivity and performance.
@@ -116,6 +119,11 @@ defmodule PrismaticHealth.Checkers.Redis do
         instances when is_list(instances) ->
           check_multiple_instances(instances, config, start_time)
       end
+
+      # Top-level health-check safety net; must never crash its caller
+      # regardless of exception type (e.g. Protocol.UndefinedError from a
+      # malformed :instances entry, among others not fully enumerable
+      # from nested helper functions). # ZERO:BARE_RESCUE_OK
     rescue
       error ->
         duration = System.monotonic_time() - start_time
@@ -278,8 +286,12 @@ defmodule PrismaticHealth.Checkers.Redis do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # attempt_connection_with_retry/2 has clauses only for retries > 0 and
+    # retries == 0; a negative config.max_retries matches neither and
+    # raises FunctionClauseError.
   rescue
-    error ->
+    error in [FunctionClauseError] ->
       {:error, Exception.message(error)}
   catch
     kind, error ->
@@ -336,8 +348,11 @@ defmodule PrismaticHealth.Checkers.Redis do
         {:error, reason} ->
           {:error, reason}
       end
+
+      # String.to_charlist/1 requires a binary; a non-binary config.host
+      # raises FunctionClauseError.
     rescue
-      error ->
+      error in [FunctionClauseError] ->
         {:error, Exception.message(error)}
     catch
       kind, error ->
@@ -395,6 +410,9 @@ defmodule PrismaticHealth.Checkers.Redis do
       success: true,
       response_time_ms: :rand.uniform(10) + 1
     }
+
+    # ZERO:BARE_RESCUE_OK - body is a literal map with :rand.uniform(10)
+    # (always > 0); no concrete exception type is reachable here today.
   rescue
     error ->
       %{
@@ -417,6 +435,10 @@ defmodule PrismaticHealth.Checkers.Redis do
       multiplexing_api: "epoll",
       process_id: :rand.uniform(32_768) + 1000
     }
+
+    # ZERO:BARE_RESCUE_OK - body is literal map construction with
+    # :rand.uniform(N) on positive constants; no concrete exception
+    # type is reachable here today.
   rescue
     error ->
       %{error: Exception.message(error)}
@@ -439,6 +461,10 @@ defmodule PrismaticHealth.Checkers.Redis do
       maxmemory_human: "0B",
       mem_fragmentation_ratio: 1.0 + :rand.uniform(50) / 100
     }
+
+    # ZERO:BARE_RESCUE_OK - body is literal map construction plus
+    # format_bytes/1 (exhaustive guard clauses); no concrete exception
+    # type is reachable here today.
   rescue
     error ->
       %{error: Exception.message(error)}
@@ -465,6 +491,9 @@ defmodule PrismaticHealth.Checkers.Redis do
       end
 
     Map.new(keyspaces)
+    # ZERO:BARE_RESCUE_OK - :rand.uniform args here are always >= 1
+    # (10_000, then keys which is itself >= 1); no concrete exception
+    # type is reachable here today.
   rescue
     error ->
       %{error: Exception.message(error)}
@@ -504,6 +533,10 @@ defmodule PrismaticHealth.Checkers.Redis do
           slave_read_only: 1
         })
     end
+
+    # ZERO:BARE_RESCUE_OK - body is literal map construction plus
+    # :rand.uniform/Enum.random on constants; no concrete exception
+    # type is reachable here today.
   rescue
     error ->
       %{error: Exception.message(error)}

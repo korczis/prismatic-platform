@@ -71,7 +71,6 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
          :ok <- validate_rollback_integrity(evolution, snapshot),
          :ok <- restart_affected_processes(evolution),
          {:ok, post_rollback_state} <- capture_post_rollback_state(evolution) do
-
       duration = System.monotonic_time() - start_time
 
       rollback_info = %{
@@ -169,7 +168,6 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
          :ok <- coordinate_process_transitions(checkpoint_data),
          :ok <- validate_checkpoint_restoration(checkpoint_data),
          {:ok, final_state} <- capture_post_rollback_state(checkpoint_data) do
-
       duration = System.monotonic_time() - start_time
 
       rollback_info = %{
@@ -234,18 +232,25 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       configuration: capture_configuration_state(evolution),
       dependencies: analyze_dependencies(evolution)
     }
+
     {:ok, state}
+    # Map.get/2 raises BadMapError when its first argument isn't a map;
+    # `evolution` is typed as map() but not guard-enforced at the boundary.
   rescue
-    e -> {:error, {:state_capture_failed, Exception.message(e)}}
+    e in [BadMapError] -> {:error, {:state_capture_failed, Exception.message(e)}}
   end
 
   defp validate_rollback_safety(evolution, reason) do
     case SafetySystem.can_rollback?(evolution, reason) do
-      {:ok, :safe} -> :ok
+      {:ok, :safe} ->
+        :ok
+
       {:ok, :unsafe, warnings} ->
         Logging.warning("Rollback safety warnings", %{warnings: warnings})
         :ok
-      {:error, reason} -> {:error, {:safety_check_failed, reason}}
+
+      {:error, reason} ->
+        {:error, {:safety_check_failed, reason}}
     end
   end
 
@@ -271,6 +276,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     :ok = restore_process_state(evolution, snapshot)
 
     :ok
+    # ZERO:BARE_RESCUE_OK - all four calls above are stub helpers
+    # (lines 461-503) that ignore their args and always return :ok;
+    # no concrete exception type is reachable with the current stubs.
   rescue
     e -> {:error, {:rollback_operations_failed, Exception.message(e)}}
   end
@@ -294,7 +302,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
 
     Enum.each(processes, fn process_spec ->
       case restart_process(process_spec) do
-        {:ok, _pid} -> :ok
+        {:ok, _pid} ->
+          :ok
+
         {:error, reason} ->
           Logging.warning("Process restart warning", %{
             process: process_spec,
@@ -304,6 +314,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     end)
 
     :ok
+    # ZERO:BARE_RESCUE_OK - extract_affected_processes/1 is a stub that
+    # always returns [] and restart_process/1 pattern-matches exhaustively
+    # with a wildcard fallback; no concrete exception type reachable today.
   rescue
     e -> {:error, {:process_restart_failed, Exception.message(e)}}
   end
@@ -316,7 +329,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       configuration_hash: calculate_configuration_hash(),
       health_status: perform_health_checks()
     }
+
     {:ok, state}
+    # ZERO:BARE_RESCUE_OK - all sub-calls are stub helpers (lines
+    # 461-503) with hardcoded literal returns; no concrete exception
+    # type is reachable with the current stubs.
   rescue
     e -> {:error, {:post_state_capture_failed, Exception.message(e)}}
   end
@@ -336,8 +353,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   defp validate_rollback_compatibility(checkpoint_data, reason) do
     # Check if the checkpoint is compatible with current system state
     case check_version_compatibility(checkpoint_data) do
-      :compatible -> :ok
-      :incompatible -> {:error, {:incompatible_checkpoint, reason: reason}}
+      :compatible ->
+        :ok
+
+      :incompatible ->
+        {:error, {:incompatible_checkpoint, reason: reason}}
+
       {:warning, issues} ->
         Logging.warning("Rollback compatibility warnings", %{issues: issues})
         :ok
@@ -353,7 +374,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       configuration_snapshot: capture_full_configuration(),
       system_info: capture_system_info()
     }
+
     {:ok, state}
+    # ZERO:BARE_RESCUE_OK - :code.all_loaded/0 and
+    # Application.started_applications/0 are safe BIF-style calls that
+    # don't raise under normal operation; remaining calls are stubs.
   rescue
     e -> {:error, {:system_state_capture_failed, Exception.message(e)}}
   end
@@ -369,6 +394,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     :ok = setup_process_coordination()
 
     :ok
+    # ZERO:BARE_RESCUE_OK - all three calls above are stub helpers with
+    # hardcoded :ok returns; no concrete exception type reachable today.
   rescue
     e -> {:error, {:environment_preparation_failed, Exception.message(e)}}
   end
@@ -384,8 +411,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     :ok = restore_process_state_from_checkpoint(Map.get(checkpoint_data, :processes))
 
     :ok
+    # Map.get/2 raises BadMapError when its first argument isn't a map;
+    # `checkpoint_data` is not guard-enforced to be a map at this boundary.
   rescue
-    e -> {:error, {:state_restoration_failed, Exception.message(e)}}
+    e in [BadMapError] -> {:error, {:state_restoration_failed, Exception.message(e)}}
   end
 
   defp coordinate_process_transitions(checkpoint_data) do
@@ -396,6 +425,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     Enum.each(transition_plan, &execute_transition/1)
 
     :ok
+    # ZERO:BARE_RESCUE_OK - create_transition_plan/1 is a stub returning
+    # [] and execute_transition/1 is a stub returning :ok; no concrete
+    # exception type reachable with the current stubs.
   rescue
     e -> {:error, {:process_transition_failed, Exception.message(e)}}
   end
@@ -450,9 +482,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
     Telemetry.emit(
       [:prismatic, :core, :checkpoint, :rollback, phase],
       %{duration: duration},
-      Map.merge(metadata, %{
-        checkpoint_id: Map.get(checkpoint, :id)
-      })
+      Map.put(metadata, :checkpoint_id, Map.get(checkpoint, :id))
     )
   end
 
@@ -472,6 +502,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   defp validate_configuration_consistency(_evolution, _snapshot), do: {:ok, :consistent}
   defp validate_dependency_integrity(_evolution), do: {:ok, :valid}
   defp extract_affected_processes(_evolution), do: []
+
   defp restart_process(process_spec) do
     # More realistic stub - sometimes processes might fail to restart
     case process_spec do
@@ -480,10 +511,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       _ -> {:ok, self()}
     end
   end
-  defp list_current_processes , do: []
-  defp get_loaded_module_versions , do: %{}
-  defp calculate_configuration_hash , do: "hash123"
-  defp perform_health_checks , do: :healthy
+
+  defp list_current_processes, do: []
+  defp get_loaded_module_versions, do: %{}
+  defp calculate_configuration_hash, do: "hash123"
+  defp perform_health_checks, do: :healthy
+
   defp check_version_compatibility(checkpoint_data) do
     # More realistic stub - version compatibility can vary
     case Map.get(checkpoint_data, :version, "1.0.0") do
@@ -492,12 +525,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
       _ -> {:warning, ["Version compatibility uncertain"]}
     end
   end
-  defp list_all_registered_processes , do: []
-  defp capture_full_configuration , do: %{}
-  defp capture_system_info , do: %{}
-  defp setup_rollback_workspace , do: :ok
+
+  defp list_all_registered_processes, do: []
+  defp capture_full_configuration, do: %{}
+  defp capture_system_info, do: %{}
+  defp setup_rollback_workspace, do: :ok
   defp validate_rollback_resources(_checkpoint_data), do: :ok
-  defp setup_process_coordination , do: :ok
+  defp setup_process_coordination, do: :ok
   defp restore_application_configuration(_config), do: :ok
   defp restore_module_state(_state), do: :ok
   defp restore_process_state_from_checkpoint(_processes), do: :ok
@@ -506,7 +540,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   defp validate_restored_configuration(_checkpoint_data), do: {:ok, :valid}
   defp validate_restored_modules(_checkpoint_data), do: {:ok, :valid}
   defp validate_restored_processes(_checkpoint_data), do: {:ok, :valid}
-  defp validate_system_health_post_restore , do: {:ok, :healthy}
+  defp validate_system_health_post_restore, do: {:ok, :healthy}
   defp diff_configurations(_pre, _post), do: %{}
   defp diff_processes(_pre, _post), do: %{}
   defp diff_modules(_pre, _post), do: %{}

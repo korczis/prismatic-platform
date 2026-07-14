@@ -199,7 +199,10 @@ defmodule Mix.Tasks.Performance.Analyze do
         try do
           acc + :ets.info(table, :memory) * :erlang.system_info(:wordsize)
         rescue
-          _ -> acc
+          # :ets.info/2 returns :undefined (not a number) for a table that has
+          # been concurrently deleted since :ets.all/0 was snapshotted, so the
+          # multiplication above raises ArithmeticError (badarith).
+          _e in [ArithmeticError] -> acc
         end
       end)
 
@@ -208,7 +211,9 @@ defmodule Mix.Tasks.Performance.Analyze do
         try do
           acc + :ets.info(table, :size)
         rescue
-          _ -> acc
+          # Same race as above: :ets.info/2 on a deleted table returns
+          # :undefined, and `acc + :undefined` raises ArithmeticError.
+          _e in [ArithmeticError] -> acc
         end
       end)
 
@@ -235,6 +240,10 @@ defmodule Mix.Tasks.Performance.Analyze do
           _ -> %{}
         end
       rescue
+        # ZERO:BARE_RESCUE_OK - stats/0 is GenServer.call(__MODULE__, ...);
+        # a not-running server manifests as an exit signal (:noproc), a
+        # failure mode this rescue clause structurally cannot intercept.
+        # No evidenced :error-class exception exists for this call.
         _ -> %{}
       end
 
@@ -243,6 +252,8 @@ defmodule Mix.Tasks.Performance.Analyze do
       try do
         Prismatic.Database.PerformanceMonitor.current_metrics()
       rescue
+        # ZERO:BARE_RESCUE_OK - same GenServer.call(__MODULE__, ...) shape as
+        # QueryOptimizer.stats/0 above; a down server exits, it doesn't raise.
         _ -> %{}
       end
 
@@ -259,6 +270,8 @@ defmodule Mix.Tasks.Performance.Analyze do
       try do
         Prismatic.Database.QueryCache.stats()
       rescue
+        # ZERO:BARE_RESCUE_OK - same GenServer.call(__MODULE__, ...) shape as
+        # the query-metric rescues above; a down server exits, it doesn't raise.
         _ -> %{hits: 0, misses: 0, hit_rate: 0.0, size: 0}
       end
 
@@ -270,7 +283,11 @@ defmodule Mix.Tasks.Performance.Analyze do
           {:error, reason} -> %{status: :unhealthy, error: reason}
         end
       rescue
-        _ -> %{status: :unavailable}
+        # Redis.health_check/0 -> get_connection/1 computes
+        # :erlang.phash2(self(), pool_size) where pool_size comes from
+        # Keyword.get(config, :pool_size); a missing :pool_size config value
+        # (nil) makes phash2/2 raise ArgumentError (badarg).
+        _e in [ArgumentError] -> %{status: :unavailable}
       end
 
     %{
@@ -288,7 +305,8 @@ defmodule Mix.Tasks.Performance.Analyze do
           _ -> :unhealthy
         end
       rescue
-        _ -> :unavailable
+        # Same phash2/2-on-nil-pool_size ArgumentError as collect_cache_metrics/0.
+        _e in [ArgumentError] -> :unavailable
       end
 
     # Check Ecto pool
@@ -297,7 +315,10 @@ defmodule Mix.Tasks.Performance.Analyze do
         pool_size = Prismatic.Repo.config()[:pool_size] || 10
         %{pool_size: pool_size, status: :healthy}
       rescue
-        _ -> %{status: :unavailable}
+        # Ecto.Repo.Supervisor.init_config/4 (invoked by Repo.config/0) calls
+        # parse_url/1, which raises Ecto.InvalidURLError for a malformed
+        # :url config value (e.g. a bad DATABASE_URL).
+        _e in [Ecto.InvalidURLError] -> %{status: :unavailable}
       end
 
     %{
@@ -309,6 +330,9 @@ defmodule Mix.Tasks.Performance.Analyze do
   defp collect_config_metrics do
     Prismatic.Performance.Config.all()
   rescue
+    # ZERO:BARE_RESCUE_OK - all/0 is GenServer.call(__MODULE__, ...); a
+    # not-running server manifests as an :exit signal (:noproc), which
+    # `rescue` cannot catch. No evidenced :error-class exception exists here.
     _ -> %{error: "Performance.Config not available"}
   end
 

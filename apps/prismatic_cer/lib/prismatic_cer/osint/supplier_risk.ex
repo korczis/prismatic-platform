@@ -39,10 +39,10 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       # => [%{pattern: :contractor_pattern, confidence: 0.75, description: "..."}]
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Isir}
+
+  require Logger
 
   @type company_affiliation :: %{
           company_name: String.t(),
@@ -144,23 +144,26 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
          {:ok, verified_affiliations} <- verify_company_health(affiliations, params),
          {:ok, outsourcing_risks} <- detect_outsourcing_patterns(verified_affiliations, params),
          {:ok, risk_assessment} <- calculate_supplier_risk(verified_affiliations, outsourcing_risks) do
-      profile = build_risk_profile(
-        normalized_name,
-        verified_affiliations,
-        outsourcing_risks,
-        risk_assessment,
-        params
-      )
+      profile =
+        build_risk_profile(
+          normalized_name,
+          verified_affiliations,
+          outsourcing_risks,
+          risk_assessment,
+          params
+        )
 
       # Cache result
       cache_key = build_cache_key(normalized_name, Map.get(params, :birth_date))
-      Cache.put(:cer_supplier_risk, cache_key, profile, ttl: :timer.hours(4))
+      Cache.put(:cer_supplier_risk, cache_key, profile, ttl: to_timeout(hour: 4))
 
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_osint_stop(duration, %{source: :supplier_risk, risk_level: profile.risk_level})
 
-      Logger.info("Supplier risk analysis complete for #{normalized_name}: " <>
-        "affiliations=#{length(verified_affiliations)}, risk_level=#{profile.risk_level}")
+      Logger.info(
+        "Supplier risk analysis complete for #{normalized_name}: " <>
+          "affiliations=#{length(verified_affiliations)}, risk_level=#{profile.risk_level}"
+      )
 
       {:ok, profile}
     else
@@ -168,6 +171,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         Logger.warning("Supplier risk analysis failed for #{person_name}: #{inspect(reason)}")
         error
     end
+
+    # ZERO:BARE_RESCUE_OK - internal task boundaries (discover/verify) already rescue their own bodies
   rescue
     e ->
       Logger.error("Supplier risk analysis exception: #{inspect(e)}")
@@ -235,6 +240,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         Logger.debug("ARES person search failed: #{inspect(reason)}")
         {:error, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - Ares adapter is JSON/get_in based; no evidenced raise path
   rescue
     _ -> {:ok, []}
   end
@@ -253,8 +260,11 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         Logger.debug("Commercial Register search failed: #{inspect(reason)}")
         {:error, reason}
     end
+
+    # CommercialRegister scrapes HTML and parses dates/amounts via String.to_integer/to_float,
+    # which raise ArgumentError on malformed registry data.
   rescue
-    _ -> {:ok, []}
+    _e in [ArgumentError] -> {:ok, []}
   end
 
   defp parse_ares_affiliation(result) do
@@ -273,8 +283,10 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       end_date: parse_date(Map.get(data, :end_date) || Map.get(data, :datum_do)),
       source: :ares
     }
+
+    # result.data field access raises KeyError when an ARES search result lacks :data
   rescue
-    _ -> nil
+    _e in [KeyError] -> nil
   end
 
   defp parse_or_affiliation(result) do
@@ -293,11 +305,14 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       end_date: parse_date(Map.get(data, :end_date) || Map.get(data, :zanik_funkce)),
       source: :commercial_register
     }
+
+    # result.data field access raises KeyError when a Commercial Register result lacks :data
   rescue
-    _ -> nil
+    _e in [KeyError] -> nil
   end
 
   defp classify_role(nil), do: :employee
+
   defp classify_role(role) when is_binary(role) do
     role_lower = String.downcase(role)
 
@@ -314,9 +329,11 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       true -> :employee
     end
   end
+
   defp classify_role(_), do: :employee
 
   defp parse_company_status(nil), do: :unknown
+
   defp parse_company_status(status) when is_binary(status) do
     status_lower = String.downcase(status)
 
@@ -329,16 +346,19 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       true -> :unknown
     end
   end
+
   defp parse_company_status(_), do: :unknown
 
   defp parse_date(nil), do: nil
   defp parse_date(%Date{} = date), do: date
+
   defp parse_date(date_string) when is_binary(date_string) do
     case Date.from_iso8601(date_string) do
       {:ok, date} -> date
       _ -> nil
     end
   end
+
   defp parse_date(_), do: nil
 
   defp deduplicate_affiliations(affiliations) do
@@ -413,7 +433,14 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         {:ok, [_ | _] = cases} ->
           active_count = Enum.count(cases, &(Map.get(&1.data, :status) in ["active", "pending", "probiha"]))
 
-          new_factors = [%{type: :court_cases, total: length(cases), active: active_count, severity: severity_for_cases(active_count)}]
+          new_factors = [
+            %{
+              type: :court_cases,
+              total: length(cases),
+              active: active_count,
+              severity: severity_for_cases(active_count)
+            }
+          ]
 
           new_level = if active_count > 2, do: max_risk_level(company_risk_level, :high), else: company_risk_level
           {risk_factors ++ new_factors, new_level}
@@ -456,38 +483,48 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         risk_factors: risk_factors,
         verification_status: :verified
     }
+
+    # insolvency/court result items are accessed via `.data` (e.g. Map.get(&1.data, :status));
+    # a malformed record without :data raises KeyError.
   rescue
-    e ->
+    e in [KeyError] ->
       Logger.warning("Company verification failed for #{affiliation.ico}: #{inspect(e)}")
       %{affiliation | verification_status: :failed}
   end
 
   defp check_company_insolvency(ico) do
     Isir.search_by_ico(ico)
+    # Isir scrapes HTML and parses dates/counts via String.to_integer, which raises
+    # ArgumentError on malformed insolvency register data.
   rescue
-    _ -> {:ok, []}
+    _e in [ArgumentError] -> {:ok, []}
   end
 
   defp check_company_court_cases(ico) do
     CourtCases.search(ico, search_type: :ico)
+    # CourtCases scrapes HTML and parses dates via String.to_integer, which raises
+    # ArgumentError on malformed court register data.
   rescue
-    _ -> {:ok, []}
+    _e in [ArgumentError] -> {:ok, []}
   end
 
   defp get_company_details(ico) do
     case Ares.get_by_ico(ico) do
       {:ok, company} ->
-        {:ok, %{
-          status: parse_company_status(Map.get(company.data, :status) || Map.get(company.data, :stav)),
-          legal_form: Map.get(company.data, :legal_form) || Map.get(company.data, :pravni_forma),
-          capital: Map.get(company.data, :capital) || Map.get(company.data, :zakladni_kapital)
-        }}
+        {:ok,
+         %{
+           status: parse_company_status(Map.get(company.data, :status) || Map.get(company.data, :stav)),
+           legal_form: Map.get(company.data, :legal_form) || Map.get(company.data, :pravni_forma),
+           capital: Map.get(company.data, :capital) || Map.get(company.data, :zakladni_kapital)
+         }}
 
       {:error, reason} ->
         {:error, reason}
     end
+
+    # company.data field access raises KeyError when an ARES company record lacks :data
   rescue
-    _ -> {:error, :details_unavailable}
+    _e in [KeyError] -> {:error, :details_unavailable}
   end
 
   defp severity_for_cases(active_count) when active_count > 3, do: :critical
@@ -517,7 +554,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           %{
             pattern_type: :multiple_active_affiliations,
             confidence: min(0.9, 0.5 + length(active_roles) * 0.1),
-            description: "Osoba má #{length(active_roles)} aktivních firemních vazeb, což může naznačovat outsourcingový vzorec",
+            description:
+              "Osoba má #{length(active_roles)} aktivních firemních vazeb, což může naznačovat outsourcingový vzorec",
             indicators: Enum.map(active_roles, &"#{&1.company_name} (#{&1.role})"),
             severity: if(length(active_roles) > 4, do: :warning, else: :info)
           }
@@ -627,6 +665,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
     # Confidence based on data completeness
     verified_count = Enum.count(affiliations, &(&1.verification_status == :verified))
+
     confidence =
       case affiliations do
         [] -> 1.0
@@ -635,11 +674,12 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
     risk_level = score_to_risk_level(total_score)
 
-    {:ok, %{
-      risk_score: Float.round(total_score / 1.0, 3),
-      risk_level: risk_level,
-      confidence_level: Float.round(confidence / 1.0, 3)
-    }}
+    {:ok,
+     %{
+       risk_score: Float.round(total_score / 1.0, 3),
+       risk_level: risk_level,
+       confidence_level: Float.round(confidence / 1.0, 3)
+     }}
   end
 
   defp safe_float(nil), do: 0.0
@@ -806,7 +846,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       |> Enum.reject(&(&1 == "" or is_nil(&1)))
       |> Enum.join(", ")
 
-    if details != "", do: "#{base} - #{details}", else: base
+    if details == "", do: base, else: "#{base} - #{details}"
   end
 
   # ============================================================================
@@ -868,4 +908,3 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     "supplier_risk:#{String.downcase(name) |> String.replace(" ", "_")}:#{Date.to_iso8601(birth_date)}"
   end
 end
-

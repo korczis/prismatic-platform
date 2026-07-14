@@ -13,22 +13,22 @@ defmodule PrismaticClaude.Societies.Audit do
   detailed context for forensic analysis and compliance.
   """
 
-  require Logger
-
   alias PrismaticClaude.Storage
+
+  require Logger
 
   @storage_base "evolution/societies"
   @audit_version "1.0"
 
   @type audit_event :: %{
-    id: String.t(),
-    timestamp: DateTime.t(),
-    action: String.t(),
-    user: String.t(),
-    session_id: String.t(),
-    details: map(),
-    version: String.t()
-  }
+          id: String.t(),
+          timestamp: DateTime.t(),
+          action: String.t(),
+          user: String.t(),
+          session_id: String.t(),
+          details: map(),
+          version: String.t()
+        }
 
   @doc """
   Record an audit event for a society session.
@@ -201,7 +201,6 @@ defmodule PrismaticClaude.Societies.Audit do
     with {:ok, bundle_data} <- collect_bundle_data(session_id, include_results, include_diffs),
          {:ok, bundle_metadata} <- create_bundle_metadata(session_id, bundle_data),
          {:ok, bytes_written} <- write_bundle(bundle_data, bundle_metadata, output_path, format) do
-
       checksum = calculate_file_checksum(output_path)
 
       result = %{
@@ -228,9 +227,6 @@ defmodule PrismaticClaude.Societies.Audit do
       })
 
       {:ok, result}
-
-    else
-      error -> error
     end
   end
 
@@ -257,10 +253,11 @@ defmodule PrismaticClaude.Societies.Audit do
     dry_run = Keyword.get(opts, :dry_run, false)
     preserve_completed = Keyword.get(opts, :preserve_completed, true)
 
-    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-older_than_days * 24 * 3600, :second)
+    cutoff_date =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-older_than_days * 24 * 3600, :second)
 
-    with {:ok, sessions} <- list_audit_sessions(),
-         candidates <- filter_cleanup_candidates(sessions, cutoff_date, preserve_completed) do
+    with {:ok, sessions} <- list_audit_sessions() do
+      candidates = filter_cleanup_candidates(sessions, cutoff_date, preserve_completed)
 
       if dry_run do
         bytes_estimate = estimate_cleanup_bytes(candidates)
@@ -312,12 +309,14 @@ defmodule PrismaticClaude.Societies.Audit do
           # Call is safe due to ensure_loaded? check above
           # credo:disable-for-next-line Credo.Check.Warning.UnsafeToAtom
           accounts_module = PrismaticWeb.Accounts
+          # get_user!/1 wraps Repo.get!/2: raises Ecto.NoResultsError when
+          # missing, Ecto.Query.CastError when user_id has the wrong type.
           case apply(accounts_module, :get_user!, [user_id]) do
             nil -> "user_#{user_id}"
             user -> Map.get(user, :email) || "user_#{user.id}"
           end
         rescue
-          _ -> "user_#{user_id}"
+          _ in [Ecto.NoResultsError, Ecto.Query.CastError] -> "user_#{user_id}"
         end
 
       false ->
@@ -350,6 +349,7 @@ defmodule PrismaticClaude.Societies.Audit do
   end
 
   defp filter_by_since(events, nil), do: events
+
   defp filter_by_since(events, since_timestamp) do
     Enum.filter(events, fn event ->
       {:ok, event_time, _} = DateTime.from_iso8601(event["timestamp"])
@@ -358,13 +358,16 @@ defmodule PrismaticClaude.Societies.Audit do
   end
 
   defp filter_by_actions(events, nil), do: events
+
   defp filter_by_actions(events, actions) when is_list(actions) do
     Enum.filter(events, fn event -> event["action"] in actions end)
   end
 
   defp limit_results(events, limit) when is_integer(limit) and limit > 0 do
-    Enum.take(events, -limit)  # Take last N events (most recent)
+    # Take last N events (most recent)
+    Enum.take(events, -limit)
   end
+
   defp limit_results(events, _), do: events
 
   defp build_timeline(events) do
@@ -382,29 +385,29 @@ defmodule PrismaticClaude.Societies.Audit do
   defp build_action_summary(events) do
     events
     |> Enum.group_by(& &1["action"])
-    |> Enum.map(fn {action, action_events} ->
-      {action, %{
-        count: length(action_events),
-        first_occurrence: List.first(action_events)["timestamp"],
-        last_occurrence: List.last(action_events)["timestamp"],
-        users: action_events |> Enum.map(& &1["user"]) |> Enum.uniq()
-      }}
+    |> Map.new(fn {action, action_events} ->
+      {action,
+       %{
+         count: length(action_events),
+         first_occurrence: List.first(action_events)["timestamp"],
+         last_occurrence: List.last(action_events)["timestamp"],
+         users: action_events |> Enum.map(& &1["user"]) |> Enum.uniq()
+       }}
     end)
-    |> Enum.into(%{})
   end
 
   defp build_user_summary(events) do
     events
     |> Enum.group_by(& &1["user"])
-    |> Enum.map(fn {user, user_events} ->
-      {user, %{
-        action_count: length(user_events),
-        actions: user_events |> Enum.map(& &1["action"]) |> Enum.uniq(),
-        first_action: List.first(user_events)["timestamp"],
-        last_action: List.last(user_events)["timestamp"]
-      }}
+    |> Map.new(fn {user, user_events} ->
+      {user,
+       %{
+         action_count: length(user_events),
+         actions: user_events |> Enum.map(& &1["action"]) |> Enum.uniq(),
+         first_action: List.first(user_events)["timestamp"],
+         last_action: List.last(user_events)["timestamp"]
+       }}
     end)
-    |> Enum.into(%{})
   end
 
   defp calculate_session_duration(events) do
@@ -429,6 +432,7 @@ defmodule PrismaticClaude.Societies.Audit do
       "society.session.completed",
       "audit.bundle.exported"
     ]
+
     present_events = events |> Enum.map(& &1["action"]) |> Enum.uniq()
     missing_critical = expected_events -- present_events
     completeness_penalty = min(length(missing_critical) * 13, 40)
@@ -445,8 +449,9 @@ defmodule PrismaticClaude.Societies.Audit do
     # Audit trail integrity (10 points)
     integrity_penalty = validate_audit_integrity(events)
 
-    final_score = base_score - completeness_penalty - ordering_penalty -
-                  attribution_penalty - timestamp_penalty - integrity_penalty
+    final_score =
+      base_score - completeness_penalty - ordering_penalty -
+        attribution_penalty - timestamp_penalty - integrity_penalty
 
     max(final_score, 0)
   end
@@ -458,34 +463,37 @@ defmodule PrismaticClaude.Societies.Audit do
       {"society.run.started", "society.run.completed"}
     ]
 
-    violations = Enum.count(ordered_pairs, fn {first_action, second_action} ->
-      first_events = Enum.filter(events, fn e -> e["action"] == first_action end)
-      second_events = Enum.filter(events, fn e -> e["action"] == second_action end)
+    violations =
+      Enum.count(ordered_pairs, fn {first_action, second_action} ->
+        first_events = Enum.filter(events, fn e -> e["action"] == first_action end)
+        second_events = Enum.filter(events, fn e -> e["action"] == second_action end)
 
-      # Check if any second event occurs before corresponding first event
-      Enum.any?(second_events, fn second_event ->
-        {:ok, second_time, _} = DateTime.from_iso8601(second_event["timestamp"])
+        # Check if any second event occurs before corresponding first event
+        Enum.any?(second_events, fn second_event ->
+          {:ok, second_time, _} = DateTime.from_iso8601(second_event["timestamp"])
 
-        Enum.all?(first_events, fn first_event ->
-          {:ok, first_time, _} = DateTime.from_iso8601(first_event["timestamp"])
-          DateTime.compare(second_time, first_time) == :lt
+          Enum.all?(first_events, fn first_event ->
+            {:ok, first_time, _} = DateTime.from_iso8601(first_event["timestamp"])
+            DateTime.before?(second_time, first_time)
+          end)
         end)
       end)
-    end)
 
     min(violations * 10, 20)
   end
 
   defp validate_user_attribution(events) do
     # Validate that events have proper user attribution
-    missing_user = Enum.count(events, fn event ->
-      user = event["user"] || ""
-      user == "" || user == "unknown"
-    end)
+    missing_user =
+      Enum.count(events, fn event ->
+        user = event["user"] || ""
+        user == "" || user == "unknown"
+      end)
 
     total_events = length(events)
+
     if total_events > 0 do
-      percentage = (missing_user / total_events) * 100
+      percentage = missing_user / total_events * 100
       trunc(percentage * 0.15)
     else
       0
@@ -496,17 +504,18 @@ defmodule PrismaticClaude.Societies.Audit do
     # Validate timestamp consistency (no future timestamps, reasonable gaps)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    violations = Enum.count(events, fn event ->
-      case DateTime.from_iso8601(event["timestamp"]) do
-        {:ok, event_time, _} ->
-          # Check for future timestamps
-          DateTime.compare(event_time, now) == :gt
+    violations =
+      Enum.count(events, fn event ->
+        case DateTime.from_iso8601(event["timestamp"]) do
+          {:ok, event_time, _} ->
+            # Check for future timestamps
+            DateTime.after?(event_time, now)
 
-        _ ->
-          # Invalid timestamp format
-          true
-      end
-    end)
+          _ ->
+            # Invalid timestamp format
+            true
+        end
+      end)
 
     min(violations * 5, 15)
   end
@@ -516,12 +525,13 @@ defmodule PrismaticClaude.Societies.Audit do
     event_ids = Enum.map(events, & &1["id"])
     unique_ids = Enum.uniq(event_ids)
 
-    duplicate_penalty = if length(event_ids) != length(unique_ids), do: 5, else: 0
+    duplicate_penalty = if length(event_ids) == length(unique_ids), do: 0, else: 5
 
-    missing_fields = Enum.count(events, fn event ->
-      required_fields = ["id", "timestamp", "action", "user", "session_id"]
-      Enum.any?(required_fields, fn field -> !Map.has_key?(event, field) end)
-    end)
+    missing_fields =
+      Enum.count(events, fn event ->
+        required_fields = ["id", "timestamp", "action", "user", "session_id"]
+        Enum.any?(required_fields, fn field -> !Map.has_key?(event, field) end)
+      end)
 
     field_penalty = min(missing_fields, 5)
 
@@ -578,24 +588,29 @@ defmodule PrismaticClaude.Societies.Audit do
     artifacts = collect_session_artifacts(session_id, artifacts)
 
     # Run results (optional)
-    artifacts = if include_results do
-      collect_run_artifacts(session_id, artifacts)
-    else
-      artifacts
-    end
+    artifacts =
+      if include_results do
+        collect_run_artifacts(session_id, artifacts)
+      else
+        artifacts
+      end
 
     # DIFF files (optional)
-    artifacts = if include_diffs do
-      collect_diff_artifacts(session_id, artifacts)
-    else
-      artifacts
-    end
+    artifacts =
+      if include_diffs do
+        collect_diff_artifacts(session_id, artifacts)
+      else
+        artifacts
+      end
 
     # Reports and analysis (always included)
     artifacts = collect_report_artifacts(session_id, artifacts)
 
     {:ok, artifacts}
   rescue
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path: collect_*_artifacts
+    # helpers only call Storage.get/list, which are exhaustively pattern-
+    # matched to {:ok, _}/{:error, _} tuples and never raise.
     error ->
       Logger.error("Failed to collect bundle data for #{session_id}: #{inspect(error)}")
       {:error, {:bundle_collection_failed, error}}
@@ -606,12 +621,15 @@ defmodule PrismaticClaude.Societies.Audit do
 
     case Storage.get(@storage_base, audit_path) do
       {:ok, content} ->
-        [%{
-          path: "audit.jsonl",
-          content: content,
-          type: :audit,
-          size: byte_size(content)
-        } | artifacts]
+        [
+          %{
+            path: "audit.jsonl",
+            content: content,
+            type: :audit,
+            size: byte_size(content)
+          }
+          | artifacts
+        ]
 
       {:error, :not_found} ->
         artifacts
@@ -626,12 +644,15 @@ defmodule PrismaticClaude.Societies.Audit do
 
     case Storage.get(@storage_base, status_path) do
       {:ok, content} ->
-        [%{
-          path: "status.json",
-          content: content,
-          type: :session,
-          size: byte_size(content)
-        } | artifacts]
+        [
+          %{
+            path: "status.json",
+            content: content,
+            type: :session,
+            size: byte_size(content)
+          }
+          | artifacts
+        ]
 
       {:error, _} ->
         artifacts
@@ -648,12 +669,16 @@ defmodule PrismaticClaude.Societies.Audit do
           case Storage.get(@storage_base, path) do
             {:ok, content} ->
               relative_path = String.replace_prefix(path, "#{@storage_base}/#{session_id}/", "")
-              [%{
-                path: relative_path,
-                content: content,
-                type: :result,
-                size: byte_size(content)
-              } | acc]
+
+              [
+                %{
+                  path: relative_path,
+                  content: content,
+                  type: :result,
+                  size: byte_size(content)
+                }
+                | acc
+              ]
 
             {:error, _} ->
               acc
@@ -675,12 +700,16 @@ defmodule PrismaticClaude.Societies.Audit do
           case Storage.get(@storage_base, path) do
             {:ok, content} ->
               relative_path = String.replace_prefix(path, "#{@storage_base}/#{session_id}/", "")
-              [%{
-                path: relative_path,
-                content: content,
-                type: :diff,
-                size: byte_size(content)
-              } | acc]
+
+              [
+                %{
+                  path: relative_path,
+                  content: content,
+                  type: :diff,
+                  size: byte_size(content)
+                }
+                | acc
+              ]
 
             {:error, _} ->
               acc
@@ -698,12 +727,15 @@ defmodule PrismaticClaude.Societies.Audit do
 
     case Storage.get(@storage_base, report_path) do
       {:ok, content} ->
-        [%{
-          path: "eval_report.json",
-          content: content,
-          type: :report,
-          size: byte_size(content)
-        } | artifacts]
+        [
+          %{
+            path: "eval_report.json",
+            content: content,
+            type: :report,
+            size: byte_size(content)
+          }
+          | artifacts
+        ]
 
       {:error, _} ->
         artifacts
@@ -750,10 +782,10 @@ defmodule PrismaticClaude.Societies.Audit do
       zip_file_list_with_subdirs = collect_zip_files(temp_dir, "")
 
       case :zip.create(String.to_charlist(output_path), zip_file_list_with_subdirs, [
-        :memory,
-        {:compress, :all},
-        {:cwd, String.to_charlist(temp_dir)}
-      ]) do
+             :memory,
+             {:compress, :all},
+             {:cwd, String.to_charlist(temp_dir)}
+           ]) do
         {:ok, {_filename, zip_binary}} ->
           File.write!(output_path, zip_binary)
           bytes_written = byte_size(zip_binary)
@@ -766,8 +798,11 @@ defmodule PrismaticClaude.Societies.Audit do
       # Cleanup temporary directory
       File.rm_rf(temp_dir)
     end
+
+    # File.mkdir_p!/File.write!/File.read! (via collect_zip_files) raise
+    # File.Error; Jason.encode!(metadata) raises Jason.EncodeError.
   rescue
-    error ->
+    error in [File.Error, Jason.EncodeError] ->
       Logger.error("Failed to create ZIP bundle: #{inspect(error)}")
       {:error, {:zip_creation_failed, error}}
   end
@@ -800,7 +835,7 @@ defmodule PrismaticClaude.Societies.Audit do
 
   defp calculate_file_checksum(path) do
     # Production-grade SHA256 checksum calculation with streaming for large files
-    case File.stream!(path, [], 64 * 1024) do
+    case File.stream!(path, 64 * 1024, []) do
       stream ->
         hash =
           stream
@@ -812,8 +847,11 @@ defmodule PrismaticClaude.Societies.Audit do
 
         "sha256:#{hash}"
     end
+
+    # File.stream!/3 raises File.Error when the stream is consumed and the
+    # underlying file is missing/unreadable.
   rescue
-    error ->
+    error in File.Error ->
       Logger.error("Failed to calculate checksum for #{path}: #{inspect(error)}")
       "sha256:error_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
   end
@@ -830,7 +868,8 @@ defmodule PrismaticClaude.Societies.Audit do
           end)
           |> Enum.map(fn path ->
             # Extract session ID from path
-            session_id = path
+            session_id =
+              path
               |> String.replace_prefix("#{@storage_base}/", "")
               |> String.split("/")
               |> List.first()
@@ -846,6 +885,8 @@ defmodule PrismaticClaude.Societies.Audit do
         {:ok, []}
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path: Storage.list/2 never
+    # raises and extract_session_metadata/1 already catches its own errors.
     error ->
       Logger.error("Error listing audit sessions: #{inspect(error)}")
       {:ok, []}
@@ -880,8 +921,12 @@ defmodule PrismaticClaude.Societies.Audit do
           completed_runs: 0
         }
     end
+
+    # Jason.decode!/1 raises Jason.DecodeError on malformed status.json;
+    # length(status["completed_runs"] || []) raises ArgumentError (badarg)
+    # if that field decodes to something other than a list.
   rescue
-    _ -> nil
+    _ in [Jason.DecodeError, ArgumentError] -> nil
   end
 
   defp filter_cleanup_candidates(sessions, cutoff_date, preserve_completed) do
@@ -889,22 +934,28 @@ defmodule PrismaticClaude.Societies.Audit do
     sessions
     |> Enum.filter(fn session ->
       # Apply cutoff date filter
-      older_than_cutoff = case session.started_at do
-        nil -> false
-        timestamp ->
-          case DateTime.from_iso8601(timestamp) do
-            {:ok, started_time, _} ->
-              DateTime.compare(started_time, cutoff_date) == :lt
-            _ -> false
-          end
-      end
+      older_than_cutoff =
+        case session.started_at do
+          nil ->
+            false
+
+          timestamp ->
+            case DateTime.from_iso8601(timestamp) do
+              {:ok, started_time, _} ->
+                DateTime.before?(started_time, cutoff_date)
+
+              _ ->
+                false
+            end
+        end
 
       # Apply preservation policy
-      should_preserve = if preserve_completed do
-        session.status == "completed"
-      else
-        false
-      end
+      should_preserve =
+        if preserve_completed do
+          session.status == "completed"
+        else
+          false
+        end
 
       # Candidate if older than cutoff and not preserved
       older_than_cutoff && !should_preserve
@@ -919,6 +970,8 @@ defmodule PrismaticClaude.Societies.Audit do
       total_bytes + session_bytes
     end)
   rescue
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path: estimate_session_size/1
+    # only calls Storage.list/get (never raise) and byte_size/1 on binaries.
     error ->
       Logger.error("Failed to estimate cleanup bytes: #{inspect(error)}")
       0
@@ -937,12 +990,14 @@ defmodule PrismaticClaude.Societies.Audit do
     Enum.reduce(patterns, 0, fn pattern, total ->
       case Storage.list(@storage_base, pattern) do
         {:ok, paths} ->
-          path_sizes = Enum.map(paths, fn path ->
-            case Storage.get(@storage_base, path) do
-              {:ok, content} -> byte_size(content)
-              {:error, _} -> 0
-            end
-          end)
+          path_sizes =
+            Enum.map(paths, fn path ->
+              case Storage.get(@storage_base, path) do
+                {:ok, content} -> byte_size(content)
+                {:error, _} -> 0
+              end
+            end)
+
           total + Enum.sum(path_sizes)
 
         {:error, _} ->
@@ -953,43 +1008,50 @@ defmodule PrismaticClaude.Societies.Audit do
 
   defp perform_cleanup(candidates) do
     # Production-grade cleanup with comprehensive artifact removal and safety checks
-    {deleted_count, bytes_freed} = Enum.reduce(candidates, {0, 0}, fn session_id, {count, bytes} ->
-      # Estimate size before deletion
-      session_bytes = estimate_session_size(session_id)
+    {deleted_count, bytes_freed} =
+      Enum.reduce(candidates, {0, 0}, fn session_id, {count, bytes} ->
+        # Estimate size before deletion
+        session_bytes = estimate_session_size(session_id)
 
-      # Delete session artifacts
-      case delete_session_artifacts(session_id) do
-        :ok ->
-          # Record cleanup audit event
-          record_event(session_id, "audit.cleanup.completed", %{
-            session_id: session_id,
-            bytes_freed: session_bytes
-          })
+        # Delete session artifacts
+        case delete_session_artifacts(session_id) do
+          :ok ->
+            # Record cleanup audit event
+            record_event(session_id, "audit.cleanup.completed", %{
+              session_id: session_id,
+              bytes_freed: session_bytes
+            })
 
-          {count + 1, bytes + session_bytes}
+            {count + 1, bytes + session_bytes}
 
-        {:error, reason} ->
-          Logger.error("Failed to cleanup session #{session_id}: #{inspect(reason)}")
+          {:error, reason} ->
+            Logger.error("Failed to cleanup session #{session_id}: #{inspect(reason)}")
 
-          # Record cleanup failure
-          record_event(session_id, "audit.cleanup.failed", %{
-            session_id: session_id,
-            reason: inspect(reason)
-          })
+            # Record cleanup failure
+            record_event(session_id, "audit.cleanup.failed", %{
+              session_id: session_id,
+              reason: inspect(reason)
+            })
 
-          {count, bytes}
-      end
-    end)
+            {count, bytes}
+        end
+      end)
 
     # Emit telemetry
-    :telemetry.execute([:audit, :cleanup, :completed], %{
-      deleted_sessions: deleted_count,
-      bytes_freed: bytes_freed
-    }, %{})
+    :telemetry.execute(
+      [:audit, :cleanup, :completed],
+      %{
+        deleted_sessions: deleted_count,
+        bytes_freed: bytes_freed
+      },
+      %{}
+    )
 
     {deleted_count, bytes_freed}
+    # record_event/4 calls Jason.encode!/1 on the audit event, which raises
+    # Jason.EncodeError (or Protocol.UndefinedError for non-encodable terms).
   rescue
-    error ->
+    error in [Jason.EncodeError, Protocol.UndefinedError] ->
       Logger.error("Cleanup operation failed: #{inspect(error)}")
       {0, 0}
   end
@@ -1001,25 +1063,29 @@ defmodule PrismaticClaude.Societies.Audit do
       "#{session_id}"
     ]
 
-    results = Enum.map(patterns, fn pattern ->
-      case Storage.list(@storage_base, pattern) do
-        {:ok, paths} ->
-          Enum.each(paths, fn path ->
-            Storage.delete(@storage_base, path)
-          end)
-          :ok
+    results =
+      Enum.map(patterns, fn pattern ->
+        case Storage.list(@storage_base, pattern) do
+          {:ok, paths} ->
+            Enum.each(paths, fn path ->
+              Storage.delete(@storage_base, path)
+            end)
 
-        {:error, _} ->
-          :ok
-      end
-    end)
+            :ok
 
-    if Enum.all?(results, & &1 == :ok) do
+          {:error, _} ->
+            :ok
+        end
+      end)
+
+    if Enum.all?(results, &(&1 == :ok)) do
       :ok
     else
       {:error, :partial_cleanup}
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path: Storage.list/delete
+    # never raise (always {:ok, _} / {:error, _}); Enum.map/each are safe.
     error ->
       {:error, {:cleanup_failed, error}}
   end

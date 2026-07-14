@@ -498,6 +498,10 @@ defmodule Prismatic.Safety.SingularityMonitor do
         "Singularity proximity exceeded halt threshold: #{proximity}",
         %{proximity: proximity, threshold: @halt_threshold}
       )
+
+      # ZERO:BARE_RESCUE_OK - emergency_halt/2 is GenServer.call/3; its only
+      # failure mode is an :exit signal, already handled below by `catch`.
+      # No rescuable exception type is reachable from this call.
     rescue
       _ -> Logger.error("[SingularityMonitor] Failed to trigger TranscendentTrinityGate halt")
     catch
@@ -511,6 +515,9 @@ defmodule Prismatic.Safety.SingularityMonitor do
         :singularity_halt,
         %{proximity: proximity}
       )
+
+      # ZERO:BARE_RESCUE_OK - activate_emergency_brake/3 is GenServer.call/3;
+      # its only failure mode is an :exit signal, handled by `catch` below.
     rescue
       _ -> Logger.error("[SingularityMonitor] Failed to activate mycelial brake")
     catch
@@ -533,6 +540,10 @@ defmodule Prismatic.Safety.SingularityMonitor do
         "Singularity emergency threshold: #{proximity}",
         :critical
       )
+
+      # ZERO:BARE_RESCUE_OK - register_threat/2 is GenServer.cast/2, which
+      # always returns :ok even for an unregistered/dead server; neither
+      # this rescue nor the catch below is reachable.
     rescue
       _ -> :ok
     catch
@@ -555,6 +566,10 @@ defmodule Prismatic.Safety.SingularityMonitor do
         "Singularity warning threshold: #{proximity}",
         :high
       )
+
+      # ZERO:BARE_RESCUE_OK - register_threat/2 is GenServer.cast/2, which
+      # always returns :ok even for an unregistered/dead server; neither
+      # this rescue nor the catch below is reachable.
     rescue
       _ -> :ok
     catch
@@ -583,8 +598,11 @@ defmodule Prismatic.Safety.SingularityMonitor do
       "singularity:alerts",
       {:singularity_alert, state, proximity, DateTime.utc_now()}
     )
+
+    # Evidence: Phoenix.PubSub.broadcast/3 raises ArgumentError when the
+    # named PubSub registry isn't running (Registry.meta/2 lookup failure).
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp broadcast_system_halt(proximity) do
@@ -593,8 +611,11 @@ defmodule Prismatic.Safety.SingularityMonitor do
       "transcendence:emergency",
       {:system_halt, :singularity_threshold, proximity, DateTime.utc_now()}
     )
+
+    # Evidence: Phoenix.PubSub.broadcast/3 raises ArgumentError when the
+    # named PubSub registry isn't running (Registry.meta/2 lookup failure).
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   ## Private Implementation - Assessment
@@ -881,6 +902,10 @@ defmodule Prismatic.Safety.SingularityMonitor do
       "SingularityMonitor initialized - Generation 15 monitoring active",
       :low
     )
+
+    # ZERO:BARE_RESCUE_OK - register_threat/2 is GenServer.cast/2, which
+    # always returns :ok even for an unregistered/dead server; neither
+    # this rescue nor the catch below is reachable.
   rescue
     _ -> :ok
   catch
@@ -896,8 +921,11 @@ defmodule Prismatic.Safety.SingularityMonitor do
         "singularity:oversight",
         {:require_human_oversight, true, DateTime.utc_now()}
       )
+
+      # Evidence: Phoenix.PubSub.broadcast/3 raises ArgumentError when the
+      # named PubSub registry isn't running (Registry.meta/2 lookup failure).
     rescue
-      _ -> :ok
+      _ in [ArgumentError] -> :ok
     end
   end
 
