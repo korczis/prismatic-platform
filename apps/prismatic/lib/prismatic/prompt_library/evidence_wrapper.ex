@@ -47,12 +47,17 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
   to embed literally without any further escaping of the label itself.
 
   Returns `{:error, %Error{code: :invalid_evidence_label}}` for a malformed
-  label and `{:error, %Error{code: :invalid_variable}}` when the *wrapped*
+  label and `{:error, %Error{code: :invalid_variable}}` when the wrapped
   output would exceed #{@max_text_bytes} bytes (matching `VariableValidator`'s
   string size limit, since wrapped output is always destined for a template
-  variable) — checked against the wrapped size, not the input size, since the
-  boundary tags and any escaping expansion can push a near-max-size input over
-  the limit even though the input itself was within bounds.
+  variable). This is effectively a check on the wrapped size, not the raw
+  input size — the boundary tags and any escaping expansion can push a
+  near-max-size input over the limit even though the input itself was within
+  bounds — but oversized input is rejected via a cheap `byte_size(text)`
+  check *before* wrapping runs, since wrapping only ever adds bytes and can
+  never turn oversized input into an acceptable result. In that short-circuit
+  case the error's `details.byte_size` is the raw input size (wrapping never
+  ran), not a wrapped size.
 
   ## Examples
 
@@ -102,7 +107,7 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
     {:error,
      Error.new(
        :invalid_variable,
-       "wrapped evidence text exceeds the maximum of #{@max_text_bytes} bytes",
+       "evidence text (wrapped) exceeds the maximum of #{@max_text_bytes} bytes",
        details: %{byte_size: byte_size, max: @max_text_bytes}
      )}
   end

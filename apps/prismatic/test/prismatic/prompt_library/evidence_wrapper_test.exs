@@ -131,19 +131,33 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
     # size fix above: grossly oversized input must be rejected via the cheap
     # byte_size(text) check BEFORE do_wrap/2 (escaping + concatenation) runs,
     # not after — otherwise a multi-megabyte untrusted string pays the full
-    # escaping cost just to be rejected. Proven here via wall-clock: rejecting
-    # a 50MB input must be near-instant, not proportional to its size.
+    # escaping cost just to be rejected. Proven via a same-run, self-
+    # calibrating comparison (not an absolute wall-clock threshold, which
+    # would risk flaking under CI contention/parallel `async: true` load):
+    # wrap/2 on oversized input must be meaningfully faster than performing
+    # the equivalent escaping work directly on the same input, on this same
+    # machine, in this same run.
     test "rejects grossly oversized input without paying the escaping cost" do
       huge = String.duplicate("a", 50_000_000)
 
-      {time_us, result} = :timer.tc(fn -> EvidenceWrapper.wrap(huge) end)
+      {short_circuit_us, result} = :timer.tc(fn -> EvidenceWrapper.wrap(huge) end)
 
       assert {:error, error} = result
       assert error.code == :invalid_variable
       assert error.details.byte_size == 50_000_000
-      # do_wrap/2 on 50MB would take vastly longer than this on any machine;
-      # a generous 200ms ceiling proves the cheap short-circuit fired.
-      assert time_us < 200_000
+
+      {full_escape_us, _} =
+        :timer.tc(fn ->
+          huge
+          |> String.replace("<untrusted-evidence>", "&lt;untrusted-evidence&gt;")
+          |> String.replace("</untrusted-evidence>", "&lt;/untrusted-evidence&gt;")
+        end)
+
+      # The short-circuit must be at least an order of magnitude faster than
+      # doing the equivalent escaping work — self-calibrating to whatever
+      # this machine/run's actual throughput is, so it can't flake from
+      # absolute timing variance while still proving the cheap path fired.
+      assert short_circuit_us < full_escape_us / 10
     end
 
     test "accepts input whose wrapped output is exactly at the maximum byte size" do
