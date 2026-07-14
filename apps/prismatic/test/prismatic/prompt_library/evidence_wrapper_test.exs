@@ -145,6 +145,8 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
       assert {:error, error} = result
       assert error.code == :invalid_variable
       assert error.details.byte_size == 50_000_000
+      # Wrapping never ran on this path, so the message must not claim it did.
+      refute error.message =~ "wrapped"
 
       {full_escape_us, _} =
         :timer.tc(fn ->
@@ -182,6 +184,8 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapperTest do
       assert {:error, error} = EvidenceWrapper.wrap(exactly_max_input)
       assert error.code == :invalid_variable
       assert error.details.byte_size > 1_000_000
+      # Wrapping did run on this path, so the message correctly says so.
+      assert error.message =~ "wrapped"
     end
 
     test "escaping expansion alone can push wrapped output over the limit even when raw input is under it" do

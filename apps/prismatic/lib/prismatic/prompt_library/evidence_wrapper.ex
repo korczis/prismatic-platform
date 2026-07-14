@@ -89,25 +89,27 @@ defmodule Prismatic.PromptLibrary.EvidenceWrapper do
       # grossly oversized (megabyte-to-gigabyte) untrusted input before a
       # cheap comparison would have rejected it anyway.
       byte_size(text) > @max_text_bytes ->
-        oversized_error(byte_size(text))
+        oversized_error(byte_size(text), wrapped?: false)
 
       true ->
         wrapped = do_wrap(text, label)
         wrapped_size = byte_size(wrapped)
 
         if wrapped_size > @max_text_bytes do
-          oversized_error(wrapped_size)
+          oversized_error(wrapped_size, wrapped?: true)
         else
           {:ok, wrapped}
         end
     end
   end
 
-  defp oversized_error(byte_size) do
+  defp oversized_error(byte_size, wrapped?: wrapped?) do
+    qualifier = if wrapped?, do: " (wrapped)", else: ""
+
     {:error,
      Error.new(
        :invalid_variable,
-       "evidence text (wrapped) exceeds the maximum of #{@max_text_bytes} bytes",
+       "evidence text#{qualifier} exceeds the maximum of #{@max_text_bytes} bytes",
        details: %{byte_size: byte_size, max: @max_text_bytes}
      )}
   end
