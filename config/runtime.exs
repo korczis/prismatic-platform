@@ -13,13 +13,48 @@ is_prod =
 
 # Environment configuration (replaces Mix.env() for production compatibility)
 # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+#
+# The MIX_ENV OS env var is only actually set when a release's deploy
+# environment (systemd unit, container, etc.) explicitly exports it as a
+# runtime override — e.g. one release artifact built with MIX_ENV=prod reused
+# across staging by setting MIX_ENV=staging at deploy time. When it is NOT
+# set (the overwhelmingly common case for `mix test`/`mix run`/`mix phx.server`,
+# where nothing exports it as an OS env var), this used to silently default to
+# :prod, clobbering the correct `config :prismatic, :env, :test` set by
+# config/test.exs moments earlier and starting env-gated (non-test) children
+# — including the Prompt Library's cache GenServers and the legacy
+# PromptQueue/PromptExecutor workers — during test runs. Falling back to
+# `Config.config_env()` (already used for `is_prod` above, and always correct
+# for both mix tasks and compiled releases, since it reflects the env the
+# release was actually built/configured for) fixes this while preserving the
+# explicit-override behavior releases rely on.
 env_value =
-  case System.get_env("MIX_ENV", "prod") do
-    "prod" -> :prod
-    "dev" -> :dev
-    "test" -> :test
-    "staging" -> :staging
-    _other -> :prod
+  case System.get_env("MIX_ENV") do
+    "prod" ->
+      :prod
+
+    "dev" ->
+      :dev
+
+    "test" ->
+      :test
+
+    "staging" ->
+      :staging
+
+    nil ->
+      # Config.config_env() can raise in some release/boot contexts (see the
+      # is_prod try/rescue above) — guard it the same way instead of letting
+      # an unset MIX_ENV var turn into a hard boot crash. Defaults to :prod on
+      # rescue, matching is_prod's own "default to prod for releases" choice.
+      try do
+        Config.config_env()
+      rescue
+        _ -> :prod
+      end
+
+    _other ->
+      :prod
   end
 
 # High-level cache configuration with automatic JSON serialization
