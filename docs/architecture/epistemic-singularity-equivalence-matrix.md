@@ -2,6 +2,10 @@
 
 > Grounded v [evidence ledger](./epistemic-singularity-consolidation-evidence.md). Rozhodnutí:
 > KEEP · EXTEND · WRAP · MERGE · DEPRECATE · DELETE · QUARANTINE.
+>
+> **Deep per-subsystem dispositions** (Autoevolve/SEADF/Auto/Evolution/Epistemic/AutoHealing +
+> scheduler & doctrine discrepancies + fake-work catalog) → [subsystem inventory](./epistemic-singularity-subsystem-inventory.md)
+> (8-agent orchestration, 2026-07-15). Rows 17–21 below (INVENTORY→later) are resolved there.
 
 | # | Component | Evidence | Live? | Store | Disposition | Canonical target / reason |
 |---|-----------|----------|-------|-------|-------------|---------------------------|
