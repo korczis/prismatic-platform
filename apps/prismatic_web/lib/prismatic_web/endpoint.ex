@@ -71,21 +71,30 @@ defmodule PrismaticWeb.Endpoint do
     7. `Plug.RequestId` + `Plug.Telemetry` — every downstream plug now
        has a stable request id for log correlation and emits
        `[:phoenix, :endpoint, :*]` telemetry spans.
-    8. `PrismaticWeb.Plugs.ExDocStatic` — `/docs` static documentation.
-    9. `PrismaticWeb.Plugs.CSPNonce` — **must run before**
+    8. `PrismaticWeb.Plugs.CSPNonce` — **must run before**
        `SecurityHeaders` so the per-request nonce is in `conn.assigns`
        when the CSP header is built and is available to layouts as
        `@csp_nonce`.
-   10. `PrismaticWeb.Plugs.SecurityHeaders` — CSP, HSTS, X-Frame-Options,
+    9. `PrismaticWeb.Plugs.SecurityHeaders` — CSP, HSTS, X-Frame-Options,
        etc.
-   11. `PrismaticWeb.Plugs.PerformanceMonitor` + `HealthCheck` — early
+   10. `PrismaticWeb.Plugs.PerformanceMonitor` + `HealthCheck` — early
        observability hooks before body parsing.
-   12. `Plug.Parsers` — `:urlencoded`, `:multipart`, `:json` with
+   11. `Plug.Parsers` — `:urlencoded`, `:multipart`, `:json` with
        enterprise limits (50 MB max body, 8 MB read buffer, 30 s read
        timeout).
-   13. `Plug.MethodOverride` + `Plug.Head` — standard Phoenix shims.
-   14. `Plug.Session` (cookie store) — **must run before** anything that
+   12. `Plug.MethodOverride` + `Plug.Head` — standard Phoenix shims.
+   13. `Plug.Session` (cookie store) — **must run before** anything that
        reads session data.
+   14. `PrismaticWeb.Plugs.ExDocStatic` — `/docs` (configurable via
+       `Prismatic.DocsPortal.web_path/0`) static documentation. Moved here
+       (2026-07-12, was formerly position 8, mounted *before*
+       `CSPNonce`/`SecurityHeaders`/`Plug.Session`) so responses carry the
+       full security-header set and the plug can read session state — it
+       calls `PrismaticWeb.Plugs.Auth.call/2` directly to resolve
+       `assigns[:guest?]` for its own auth gate, since `Auth` is normally
+       only mounted inside router pipelines, not on the bare endpoint.
+       Runs after `Plug.Head` so `HEAD /docs/...` is handled for free
+       (rewritten to `GET` upstream, body stripped on the way out).
    15. `PrismaticWeb.Plugs.RateLimiter` — placed **after** the session
        plug so per-user/per-session rate keys are available.
    16. `PrismaticWeb.Router` — terminal dispatch.
@@ -279,9 +288,6 @@ defmodule PrismaticWeb.Endpoint do
   # DISABLING: Replaced by Phoenix LiveView ContentLoader and ContentLive
   # plug PrismaticWeb.Plugs.PromoSite
 
-  # ExDoc static documentation at /docs
-  plug PrismaticWeb.Plugs.ExDocStatic
-
   # CSP nonce must be set BEFORE SecurityHeaders so the per-request nonce
   # is available to the CSP header builder and to layouts (`@csp_nonce`).
   plug PrismaticWeb.Plugs.CSPNonce
@@ -308,6 +314,14 @@ defmodule PrismaticWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
+
+  # ExDoc static documentation at Prismatic.DocsPortal.web_path/0 (default
+  # /docs). Mounted after CSPNonce/SecurityHeaders/Plug.Session so responses
+  # carry the full security-header set and the plug can read session state
+  # for its own auth gate (see moduledoc "Plug Pipeline Order & Rationale"
+  # above and the plug's own moduledoc for the Auth-ordering rationale).
+  plug PrismaticWeb.Plugs.ExDocStatic
+
   # Rate limiting needs to be after session setup to access session data
   plug PrismaticWeb.Plugs.RateLimiter
   plug PrismaticWeb.Router

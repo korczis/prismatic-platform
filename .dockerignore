@@ -234,6 +234,21 @@ scripts/
 !config/database_performance_revolution.exs
 !config/memory_transcendence.exs
 
+# ExDoc docs-build stage extras (mix.exs docs_config/0 -> docs_extras()).
+# *.md is excluded above; these specific files are needed for the generated /docs
+# portal's Overview/Guides/Development/Policies extras and must be explicitly
+# re-included (directory-wide *.md exclusion does not cascade to sibling files).
+!README.md
+!CLAUDE.md
+!AGENTS.md
+!docs/guides/api.md
+!docs/guides/deployment.md
+!docs/guides/backends.md
+!docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md
+!docs/agent_coordination_architecture.md
+!.aiad/policies/tach-testing-doctrine.policy.md
+!.aiad/policies/docs-documentation-standard.policy.md
+
 # Build essentials
 !mix.exs
 !mix.lock

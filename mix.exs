@@ -7,6 +7,14 @@ defmodule Prismatic.Umbrella.MixProject do
   def project do
     [
       apps_path: "apps",
+      # ExDoc's `mix docs` task requires :name or :app at the top level of the
+      # project config (deps/ex_doc/lib/mix/tasks/docs.ex) - this umbrella root
+      # had neither by default (only apps_path), so `mix docs` raised
+      # "expected :name or :app to be found in the project definition in
+      # mix.exs". docs_config()'s own `name:` (below) is a *different*, nested
+      # key read only by ExDoc.generate/4, not by Mix.Tasks.Docs.run/3's own
+      # top-level check.
+      name: "Prismatic",
       version: "0.6.0",
       elixir: ">= 1.17.0",
       start_permanent: Mix.env() == :prod,

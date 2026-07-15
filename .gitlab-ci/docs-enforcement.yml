@@ -87,6 +87,122 @@ docs:links:
   timeout: 10 minutes
 
 # -----------------------------------------------------------------------------
+# ExDoc Documentation Portal Build (mission: exdoc-docs-portal, ADR 2026-07-12)
+# -----------------------------------------------------------------------------
+# Generates the static ExDoc HTML portal served at /docs by
+# PrismaticWeb.Plugs.ExDocStatic (see
+# .aiad/prompts/exdoc-docs-portal/ADR-2026-07-12-exdoc-docs-portal.md).
+# Uses the Mix.Tasks.Prismatic.Docs.* namespace (NOT mix docs.* above, which
+# is the unrelated pre-existing platform-doc-generator family) and forces
+# MIX_ENV=dev because :ex_doc is declared `only: :dev, runtime: false` in
+# mix.exs and would not be resolvable under the pipeline's default test env.
+docs:build:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_all
+  variables:
+    MIX_ENV: "dev"
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+  script:
+    - echo "================================================================="
+    - echo "EXDOC DOCUMENTATION PORTAL BUILD"
+    - echo "================================================================="
+    - mix prismatic.docs.build
+  artifacts:
+    name: "docs-portal-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - doc/
+    expire_in: 1 week
+    when: on_success
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "mix.exs"
+        - "mix.lock"
+        - "apps/**/*.ex"
+        - "apps/**/*.exs"
+        - "README.md"
+        - "docs/**/*.md"
+        - "Dockerfile"
+        - "config/**"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "mix.exs"
+        - "mix.lock"
+        - "apps/**/*.ex"
+        - "apps/**/*.exs"
+        - "README.md"
+        - "docs/**/*.md"
+        - "Dockerfile"
+        - "config/**"
+  timeout: 10 minutes
+  # NOTE: a full release/Docker-packaging smoke test (proving doc/ survives
+  # into the assembled release tree and the built Docker image) is a
+  # SEPARATE, larger job that a human should add later, once the Docker
+  # docs-build stage (parallel effort, see ADR step 3) has been validated
+  # with an actual `docker build`. Not attempted in this job.
+
+# -----------------------------------------------------------------------------
+# ExDoc Documentation Portal Verify (mission: exdoc-docs-portal, ADR 2026-07-12)
+# -----------------------------------------------------------------------------
+# Structural verification of the docs:build artifact (required files present,
+# e.g. doc/index.html). Fails the pipeline (non-zero exit) if the portal is
+# incomplete or malformed. Consumes docs:build's `doc/` artifact directly
+# rather than rebuilding it.
+docs:verify:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_all
+  variables:
+    MIX_ENV: "dev"
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+    - job: "docs:build"
+      artifacts: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+  script:
+    - echo "================================================================="
+    - echo "EXDOC DOCUMENTATION PORTAL VERIFY"
+    - echo "================================================================="
+    - mix prismatic.docs.verify
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "mix.exs"
+        - "mix.lock"
+        - "apps/**/*.ex"
+        - "apps/**/*.exs"
+        - "README.md"
+        - "docs/**/*.md"
+        - "Dockerfile"
+        - "config/**"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "mix.exs"
+        - "mix.lock"
+        - "apps/**/*.ex"
+        - "apps/**/*.exs"
+        - "README.md"
+        - "docs/**/*.md"
+        - "Dockerfile"
+        - "config/**"
+  timeout: 5 minutes
+
+# -----------------------------------------------------------------------------
 # Documentation Coverage Report (Scheduled)
 # -----------------------------------------------------------------------------
 docs:coverage-report:

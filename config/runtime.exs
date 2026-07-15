@@ -960,6 +960,20 @@ end
 # Enable via: PRISMATIC_DEMO_MODE=true
 config :prismatic, :demo_mode, enabled: System.get_env("PRISMATIC_DEMO_MODE", "false") == "true"
 
+# ============================================================================
+# EXDOC DEVELOPER DOCUMENTATION PORTAL CONFIGURATION
+# ============================================================================
+# Serves ExDoc-generated HTML (built by `mix prismatic.docs.build`, a separate
+# mission) at PRISMATIC_DOCS_PATH via PrismaticWeb.Plugs.ExDocStatic. Disabled
+# by default (opt-in, secure by default); when enabled, defaults to requiring
+# an authenticated (non-guest) session. See Prismatic.DocsPortal for the
+# reader API and path-validation rules, and the ADR at
+# .aiad/prompts/exdoc-docs-portal/ADR-2026-07-12-exdoc-docs-portal.md.
+config :prismatic, :docs_portal,
+  enabled: System.get_env("PRISMATIC_DOCS_ENABLED", "false") == "true",
+  require_auth: System.get_env("PRISMATIC_DOCS_REQUIRE_AUTH", "true") == "true",
+  path: System.get_env("PRISMATIC_DOCS_PATH", "/docs")
+
 # =============================================================================
 # ISDS (Czech Data Box) Authenticated SOAP Client
 # =============================================================================
