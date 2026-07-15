@@ -28,8 +28,17 @@ info() { echo -e "${BLUE}[$(date '+%Y-%m-%d %H:%M:%S')] $1${NC}"; }
 success() { echo -e "${PURPLE}[$(date '+%Y-%m-%d %H:%M:%S')] ✅ $1${NC}"; }
 
 # Script configuration
-DEPLOYMENT_ENV="${DEPLOYMENT_ENV:-production}"
-DRY_RUN="${DRY_RUN:-false}"
+#
+# DEPLOYMENT_ENV has no default: production must never be the implicit
+# target of a script run with no configuration. DRY_RUN defaults to true
+# for the same reason — a real deploy/migration requires explicit opt-in.
+if [[ -z "${DEPLOYMENT_ENV:-}" ]]; then
+    echo "error: DEPLOYMENT_ENV is required (no implicit default)." >&2
+    echo "Set DEPLOYMENT_ENV=production (or staging/etc.) explicitly." >&2
+    exit 2
+fi
+DEPLOYMENT_ENV="${DEPLOYMENT_ENV}"
+DRY_RUN="${DRY_RUN:-true}"
 HEALTH_CHECK_TIMEOUT="${HEALTH_CHECK_TIMEOUT:-300}"  # 5 minutes
 PERFORMANCE_THRESHOLD_MS="${PERFORMANCE_THRESHOLD_MS:-250}"  # 250ms page load requirement
 

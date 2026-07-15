@@ -22,7 +22,7 @@
 {% endmacro %}
 
 {% macro matrix(projects, show_toolbar=true) %}
-<div x-data="{ q: '', st: '' }">
+<div x-data="{ q: '', st: '' }" x-cloak>
   {% if show_toolbar %}
   <div class="do-toolbar">
     <input class="do-input" type="search" placeholder="filter by name, stack, namespace…" x-model="q">

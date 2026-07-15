@@ -31,7 +31,9 @@ defmodule Prismatic.Repo.Migrations.CreateReDomain do
     create table(:re_project_locations, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:lat, :float)
       add(:lon, :float)
@@ -47,7 +49,9 @@ defmodule Prismatic.Repo.Migrations.CreateReDomain do
     create table(:re_developments, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:etapa, :integer)
       add(:product, :string, null: false)
@@ -61,7 +65,9 @@ defmodule Prismatic.Repo.Migrations.CreateReDomain do
     create table(:re_business_plans, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:source_doc_ref, :string)
 
@@ -140,7 +146,9 @@ defmodule Prismatic.Repo.Migrations.CreateReDomain do
     create table(:re_competition_zones, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:radius_m, :integer)
       add(:competition_density_index, :float)
@@ -170,7 +178,9 @@ defmodule Prismatic.Repo.Migrations.CreateReDomain do
     create table(:re_absorption_models, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:project_id, references(:re_projects, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:scenario, :string, null: false)
       add(:monthly_absorption, :float)
