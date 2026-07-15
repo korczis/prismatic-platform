@@ -694,8 +694,7 @@ defmodule PrismaticWeb.Live.Public.LandingLive do
 
       <%!-- ========================= I. FINAL CTA ========================= --%>
       <section class="relative overflow-hidden">
-        <div class="from-purple-500/10 to-cyan-500/10 pointer-events-none absolute inset-0 bg-gradient-to-br">
-        </div>
+        <div class="from-purple-500/10 to-cyan-500/10 pointer-events-none absolute inset-0 bg-gradient-to-br"></div>
         <div class="relative z-10 mx-auto max-w-3xl px-6 py-24 text-center">
           <h2 class="mb-8 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
             Z veřejných signálů se rozhodnutí nestanou sama. Dejte jim strukturu.
