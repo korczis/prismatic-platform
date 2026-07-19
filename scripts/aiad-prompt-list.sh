@@ -1,373 +1,146 @@
 #!/usr/bin/env bash
-
-# AIAD Prompt Template Discovery and Listing
-# List available templates with metadata and usage information
-# Version: 1.0.0
-# Created: 2026-05-28
+# AIAD prompt artifact listing (read-only).
+#
+# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Discovery shared with render/validate via scripts/lib/aiad-prompt-lib.sh.
+#
+# Output columns: ID, TITLE, STATUS, VERSION, VARS, PATH — every field is read
+# from the file or the registry manifest; nothing is invented. Artifacts with
+# no manifest row are visibly marked UNREGISTERED (they are not hidden).
+#
+# Formats: table (default) | json (jq-assembled, guaranteed valid).
+# The former yaml and --details modes were removed with the v2 rewrite —
+# neither had a repository consumer (verified via rg before removal).
 
 set -euo pipefail
 
-# Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-TEMPLATE_DIR="${PROJECT_ROOT}/.aiad/prompts"
+# shellcheck source=lib/aiad-prompt-lib.sh
+source "${SCRIPT_DIR}/lib/aiad-prompt-lib.sh"
 
-# Color codes
 RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
 CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Options
 FORMAT="table"
-SHOW_DETAILS=false
 FILTER=""
 
 show_help() {
-    cat << EOF
-AIAD Prompt Template Discovery v1.0.0
+  cat << EOF
+AIAD Prompt Artifact Listing v2.0.0
 
 USAGE:
     $0 [options]
 
 OPTIONS:
-    --format=FORMAT     Output format: table|json|yaml [default: table]
-    --details          Show detailed template information
-    --filter=PATTERN   Filter templates by name pattern
-    --help, -h         Show this help
+    --format=FORMAT     Output format: table|json [default: table]
+    --filter=PATTERN    Substring filter on artifact id
+    --help, -h          Show this help
 
-EXAMPLES:
-    $0                          List all templates in table format
-    $0 --details                Show detailed template information
-    $0 --filter="bug"           Show only templates matching "bug"
-    $0 --format=json            Output in JSON format
+COLUMNS:
+    ID        artifact id (filename without .prompt.md)
+    TITLE     first H1 heading of the file
+    STATUS    manifest status (active|experimental|historical|deprecated)
+              or UNREGISTERED when no manifest row exists
+    VERSION   manifest version (or '-')
+    VARS      count of unique {{variable}} identifiers
+    PATH      path relative to the repository root
 
+Registry manifest: .aiad/prompts/PROMPT_REGISTRY.md (ADR-025 §7).
 EOF
 }
 
-# Parse arguments
 while [[ $# -gt 0 ]]; do
-    case $1 in
-        --format=*)
-            FORMAT="${1#*=}"
-            ;;
-        --details)
-            SHOW_DETAILS=true
-            ;;
-        --filter=*)
-            FILTER="${1#*=}"
-            ;;
-        --help|-h)
-            show_help
-            exit 0
-            ;;
-        *)
-            echo -e "${RED}[ERROR]${NC} Unknown option: $1" >&2
-            echo "Use --help for usage information." >&2
-            exit 1
-            ;;
-    esac
-    shift
+  case $1 in
+    --format=*) FORMAT="${1#*=}" ;;
+    --filter=*) FILTER="${1#*=}" ;;
+    --help|-h) show_help; exit 0 ;;
+    *)
+      echo -e "${RED}[ERROR]${NC} Unknown option: $1" >&2
+      echo "Use --help for usage information." >&2
+      exit 2
+      ;;
+  esac
+  shift
 done
 
-# Extract template metadata
-extract_metadata() {
-    local template_file="$1"
-    local template_name="$(basename "${template_file}" .prompt.md)"
+case "${FORMAT}" in
+  table|json) ;;
+  *)
+    echo -e "${RED}[ERROR]${NC} Invalid format: ${FORMAT}. Must be: table|json" >&2
+    exit 2
+    ;;
+esac
 
-    # Extract frontmatter if present, otherwise extract from content
-    local purpose=""
-    local focus=""
-    local variables=""
-    local complexity="medium"
-
-    if grep -q "^> \*\*Specialized Template\*\*" "${template_file}" 2>/dev/null; then
-        purpose=$(grep "^> \*\*Specialized Template\*\*" "${template_file}" | sed 's/.*: //' | head -1)
-        focus=$(grep "^> \*\*Focus\*\*" "${template_file}" | sed 's/.*: //' | head -1)
-        if [[ -z "${focus}" ]]; then
-            focus="General"
-        fi
-    elif grep -q "^> \*\*Template System\*\*" "${template_file}" 2>/dev/null; then
-        purpose="Base template with variable substitution"
-        focus="Route analysis foundation"
+# Emit one 'id<TAB>title<TAB>status<TAB>version<TAB>vars<TAB>relpath' line per artifact.
+collect_rows() {
+  local repo file id title status version vars relpath
+  repo="$(aiad_prompt_repo_root)" || repo=""
+  while IFS= read -r file; do
+    [[ -n "${file}" ]] || continue
+    id="$(aiad_prompt_id "${file}")"
+    if [[ -n "${FILTER}" && "${id}" != *"${FILTER}"* ]]; then
+      continue
+    fi
+    title="$(aiad_prompt_title "${file}")"
+    status="$(aiad_prompt_registry_status "${id}")" || status="UNREGISTERED"
+    version="$(aiad_prompt_registry_version "${id}")" || version="-"
+    vars="$(aiad_prompt_var_count "${file}")"
+    if [[ -n "${repo}" && "${file}" == "${repo}/"* ]]; then
+      relpath="${file#"${repo}"/}"
     else
-        purpose="Route analysis template"
-        focus="General"
+      relpath="${file}"
     fi
-
-    # Sanitize purpose and focus (remove special chars that might break parsing)
-    purpose="${purpose//|/ }"
-    focus="${focus//|/ }"
-
-    # Count variables in template
-    local var_count
-    var_count=$(grep -o "{{[^}]*}}" "${template_file}" 2>/dev/null | wc -l || echo "0")
-
-    # Remove leading whitespace from var_count
-    var_count=$(echo "${var_count}" | tr -d '[:space:]')
-
-    # Ensure var_count is numeric
-    if [[ ! "${var_count}" =~ ^[0-9]+$ ]]; then
-        var_count="0"
-    fi
-
-    # Determine complexity based on content size and variable count
-    local line_count
-    line_count=$(wc -l < "${template_file}" 2>/dev/null || echo "0")
-    line_count=$(echo "${line_count}" | tr -d '[:space:]')
-
-    # Ensure line_count is numeric
-    if [[ ! "${line_count}" =~ ^[0-9]+$ ]]; then
-        line_count="0"
-    fi
-
-    if [[ ${line_count} -gt 400 ]] || [[ ${var_count} -gt 15 ]]; then
-        complexity="high"
-    elif [[ ${line_count} -lt 200 ]] || [[ ${var_count} -lt 8 ]]; then
-        complexity="low"
-    fi
-
-    echo "${template_name}|${purpose}|${focus}|${var_count}|${complexity}|${line_count}"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${id}" "${title}" "${status}" "${version}" "${vars}" "${relpath}"
+  done < <(aiad_prompt_discover)
 }
 
-# List templates in table format
 list_table() {
-    echo -e "${BLUE}Available AIAD Prompt Templates${NC}"
-    echo -e "${BLUE}================================${NC}"
-    echo
-
-    printf "%-25s %-35s %-20s %-5s %-10s\n" "Template" "Purpose" "Focus" "Vars" "Complexity"
-    printf "%-25s %-35s %-20s %-5s %-10s\n" "--------" "-------" "-----" "----" "----------"
-
-    local templates=("${TEMPLATE_DIR}"/*.prompt.md)
-    for template in "${templates[@]}"; do
-        if [[ -f "${template}" ]]; then
-            local template_name="$(basename "${template}" .prompt.md)"
-
-            # Apply filter if specified
-            if [[ -n "${FILTER}" && ! "${template_name}" == *"${FILTER}"* ]]; then
-                continue
-            fi
-
-            local metadata
-            metadata=$(extract_metadata "${template}")
-
-            local name=$(echo "${metadata}" | cut -d'|' -f1)
-            local purpose=$(echo "${metadata}" | cut -d'|' -f2 | cut -c1-34)
-            local focus=$(echo "${metadata}" | cut -d'|' -f3 | cut -c1-19)
-            local vars=$(echo "${metadata}" | cut -d'|' -f4)
-            local complexity=$(echo "${metadata}" | cut -d'|' -f5)
-
-            # Color code complexity
-            local color_complexity
-            case "${complexity}" in
-                "low") color_complexity="${GREEN}${complexity}${NC}" ;;
-                "medium") color_complexity="${YELLOW}${complexity}${NC}" ;;
-                "high") color_complexity="${RED}${complexity}${NC}" ;;
-            esac
-
-            printf "%-25s %-35s %-20s %-5s %b\n" "${name}" "${purpose}" "${focus}" "${vars}" "${color_complexity}"
-        fi
-    done
-
-    echo
-    echo -e "${CYAN}Usage:${NC} aiad-prompt-render.sh <template>.prompt.md --route=<route> --goal=<goal>"
-    echo -e "${CYAN}Help:${NC}  aiad-prompt-render.sh --help"
+  echo -e "${BLUE}AIAD Prompt Artifacts${NC}"
+  echo -e "${BLUE}=====================${NC}"
+  echo
+  {
+    printf 'ID\tTITLE\tSTATUS\tVERSION\tVARS\tPATH\n'
+    collect_rows
+  } | awk -F'\t' '{ printf "%-40s %-45.45s %-13s %-8s %-5s %s\n", $1, $2, $3, $4, $5, $6 }'
+  echo
+  echo -e "${CYAN}Render:${NC}   scripts/aiad-prompt-render.sh <id> --route=<route> --goal=<goal>"
+  echo -e "${CYAN}Validate:${NC} scripts/aiad-prompt-validate.sh"
 }
 
-# List templates in JSON format
 list_json() {
-    echo "{"
-    echo '  "templates": ['
-
-    local first=true
-    local templates=("${TEMPLATE_DIR}"/*.prompt.md)
-    for template in "${templates[@]}"; do
-        if [[ -f "${template}" ]]; then
-            local template_name="$(basename "${template}" .prompt.md)"
-
-            # Apply filter if specified
-            if [[ -n "${FILTER}" && ! "${template_name}" == *"${FILTER}"* ]]; then
-                continue
-            fi
-
-            local metadata
-            metadata=$(extract_metadata "${template}")
-
-            local name=$(echo "${metadata}" | cut -d'|' -f1)
-            local purpose=$(echo "${metadata}" | cut -d'|' -f2)
-            local focus=$(echo "${metadata}" | cut -d'|' -f3)
-            local vars=$(echo "${metadata}" | cut -d'|' -f4)
-            local complexity=$(echo "${metadata}" | cut -d'|' -f5)
-            local lines=$(echo "${metadata}" | cut -d'|' -f6)
-
-            if [[ "${first}" == "true" ]]; then
-                first=false
-            else
-                echo ","
-            fi
-
-            cat << EOF
-    {
-      "name": "${name}",
-      "filename": "${template_name}.prompt.md",
-      "purpose": "${purpose}",
-      "focus": "${focus}",
-      "variables": ${vars},
-      "complexity": "${complexity}",
-      "lines": ${lines},
-      "path": "${template}"
-    }EOF
-        fi
-    done
-
-    echo
-    echo "  ],"
-    echo '  "metadata": {'
-    echo '    "version": "1.0.0",'
-    echo '    "generated": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'",'
-    echo '    "template_dir": "'${TEMPLATE_DIR}'"'
-    echo "  }"
-    echo "}"
+  collect_rows | jq -R -s '
+    split("\n")
+    | map(select(length > 0) | split("\t"))
+    | map({
+        id: .[0],
+        title: .[1],
+        status: .[2],
+        version: .[3],
+        variables: (.[4] | tonumber),
+        path: .[5]
+      })
+    | { artifacts: . }
+  '
 }
 
-# List templates in YAML format
-list_yaml() {
-    echo "templates:"
-
-    local templates=("${TEMPLATE_DIR}"/*.prompt.md)
-    for template in "${templates[@]}"; do
-        if [[ -f "${template}" ]]; then
-            local template_name="$(basename "${template}" .prompt.md)"
-
-            # Apply filter if specified
-            if [[ -n "${FILTER}" && ! "${template_name}" == *"${FILTER}"* ]]; then
-                continue
-            fi
-
-            local metadata
-            metadata=$(extract_metadata "${template}")
-
-            local name=$(echo "${metadata}" | cut -d'|' -f1)
-            local purpose=$(echo "${metadata}" | cut -d'|' -f2)
-            local focus=$(echo "${metadata}" | cut -d'|' -f3)
-            local vars=$(echo "${metadata}" | cut -d'|' -f4)
-            local complexity=$(echo "${metadata}" | cut -d'|' -f5)
-            local lines=$(echo "${metadata}" | cut -d'|' -f6)
-
-            cat << EOF
-  - name: ${name}
-    filename: ${template_name}.prompt.md
-    purpose: "${purpose}"
-    focus: "${focus}"
-    variables: ${vars}
-    complexity: ${complexity}
-    lines: ${lines}
-    path: ${template}
-EOF
-        fi
-    done
-
-    echo
-    echo "metadata:"
-    echo "  version: 1.0.0"
-    echo "  generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "  template_dir: ${TEMPLATE_DIR}"
-}
-
-# Show detailed information
-show_details() {
-    echo -e "${BLUE}AIAD Prompt Template Details${NC}"
-    echo -e "${BLUE}=============================${NC}"
-    echo
-
-    local templates=("${TEMPLATE_DIR}"/*.prompt.md)
-    for template in "${templates[@]}"; do
-        if [[ -f "${template}" ]]; then
-            local template_name="$(basename "${template}" .prompt.md)"
-
-            # Apply filter if specified
-            if [[ -n "${FILTER}" && ! "${template_name}" == *"${FILTER}"* ]]; then
-                continue
-            fi
-
-            echo -e "${CYAN}Template:${NC} ${template_name}.prompt.md"
-            echo -e "${CYAN}Path:${NC} ${template}"
-            echo -e "${CYAN}Size:${NC} $(wc -l < "${template}") lines, $(wc -c < "${template}") bytes"
-
-            # Extract description from first few lines
-            local description
-            description=$(head -10 "${template}" | grep "^>" | head -3 | sed 's/^> \*\*[^*]*\*\*: //' | tr '\n' ' ' | sed 's/  / /g')
-            if [[ -n "${description}" ]]; then
-                echo -e "${CYAN}Description:${NC} ${description}"
-            fi
-
-            # Count template variables
-            local variables
-            variables=$(grep -o "{{[^}]*}}" "${template}" | sort | uniq | head -5 | tr '\n' ' ')
-            if [[ -n "${variables}" ]]; then
-                echo -e "${CYAN}Key Variables:${NC} ${variables}..."
-            fi
-
-            # Show last modified
-            if [[ -f "${template}" ]]; then
-                local modified
-                modified=$(stat -f "%Sm" -t "%Y-%m-%d %H:%M" "${template}")
-                echo -e "${CYAN}Modified:${NC} ${modified}"
-            fi
-
-            echo
-        fi
-    done
-
-    echo -e "${GREEN}Template Usage:${NC}"
-    echo "  aiad-prompt-render.sh <template>.prompt.md --route=<route> --goal=<goal> [options]"
-    echo
-    echo -e "${GREEN}Template Development:${NC}"
-    echo "  Templates use Handlebars-style variable substitution: {{variable}}"
-    echo "  Default values: {{variable | default: \"fallback value\"}}"
-    echo "  See PROMPT_REGISTRY.md for full documentation"
-}
-
-# Main execution
 main() {
-    # Check if template directory exists
-    if [[ ! -d "${TEMPLATE_DIR}" ]]; then
-        echo -e "${RED}[ERROR]${NC} Template directory not found: ${TEMPLATE_DIR}" >&2
-        exit 1
-    fi
+  local root
+  if ! root="$(aiad_prompt_root)" || [[ ! -d "${root}" ]]; then
+    echo -e "${RED}[ERROR]${NC} Prompt root not found: ${root:-<unresolved>}" >&2
+    exit 2
+  fi
 
-    # Check if any templates exist
-    local template_count
-    template_count=$(find "${TEMPLATE_DIR}" -name "*.prompt.md" | wc -l)
-    if [[ ${template_count} -eq 0 ]]; then
-        echo -e "${RED}[ERROR]${NC} No prompt templates found in: ${TEMPLATE_DIR}" >&2
-        exit 1
-    fi
+  if ! command -v jq >/dev/null 2>&1 && [[ "${FORMAT}" == "json" ]]; then
+    echo -e "${RED}[ERROR]${NC} jq is required for --format=json" >&2
+    exit 2
+  fi
 
-    if [[ "${SHOW_DETAILS}" == "true" ]]; then
-        show_details
-    else
-        case "${FORMAT}" in
-            "table")
-                list_table
-                ;;
-            "json")
-                list_json
-                ;;
-            "yaml")
-                list_yaml
-                ;;
-            *)
-                echo -e "${RED}[ERROR]${NC} Invalid format: ${FORMAT}. Must be: table|json|yaml" >&2
-                exit 1
-                ;;
-        esac
-    fi
+  case "${FORMAT}" in
+    table) list_table ;;
+    json) list_json ;;
+  esac
 }
 
-# Execute
 main "$@"

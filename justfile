@@ -1401,6 +1401,14 @@ validate-doctrine-mission:
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     bash scripts/validate-doctrine-mission-integration.sh
 
+# Validate AIAD prompt registry integration (manifest ↔ corpus ↔ tooling ↔ references; ADR-025)
+[group('doctrine')]
+validate-prompt-registry:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📇 AIAD Prompt Registry Integration Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    bash scripts/validate-prompt-registry-integration.sh
+
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
 test-fast:

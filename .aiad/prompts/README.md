@@ -1,101 +1,83 @@
-# AIAD Prompts Registry
+# `.aiad/prompts/` — AIAD Prompt Artifacts
 
-## Overview
+> 🇨🇿 **Účel adresáře**: kanonický root souborových AIAD prompt-artefaktů (šablony pro route-align
+> rodinu, mission prompty a experimentální garden šablony). Kontrakt definuje
+> [ADR-025](../../docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md); statusy a verze drží
+> manifest v [PROMPT_REGISTRY.md](PROMPT_REGISTRY.md). Tento adresář **není** domovem legacy knihovny
+> `.claude/prompts/` — ta je samostatná a mimo tento kontrakt (dispozice odložena, viz Phase 02A report).
 
-This directory contains specialized LLM prompts for the Prismatic Platform AIAD ecosystem. Prompts follow the AIAD standard format with machine-readable metadata.
+## What belongs here
 
-## Prompt Format
+- **Artifacts**: files matching `*.prompt.md` directly in this directory (flat — subdirectories are
+  invisible to the tooling). Each artifact needs a manifest row in `PROMPT_REGISTRY.md`.
+- **Registry docs**: `PROMPT_REGISTRY.md` (manifest) and this `README.md`.
+- Nothing else. ADRs go to `docs/architecture/adr/`, reports to `docs/reports/`.
 
-```markdown
-# Prompt Title
+## Artifact contract (ADR-025, short form)
 
----
-prompt-spec:
-  id: "unique-prompt-id"
-  name: "Human Readable Name"
-  version: "1.0.0"
-  category: "development|osint|architecture|quality"
-  description: "Brief description"
-  target_models: ["claude-opus-4.5", "gpt-4", "gemini-pro"]
-  parameters:
-    - name: "parameter_name"
-      type: "string|integer|boolean|array"
-      required: true|false
-      description: "Parameter description"
-  usage:
-    command: "/command-name"
-    agent: "agent-name.agent.md"
-  tags: ["tag1", "tag2", "tag3"]
----
+- **Identity**: `id` = filename without `.prompt.md` (`route-align.prompt.md` → `route-align`).
+- **Mandatory metadata**: first non-empty line is a `# Title`; at least one `> **Key**: value` or
+  `**Key**: value` line within the first 15 lines.
+- **Status** (in the manifest): `active` | `experimental` | `historical` | `deprecated`.
+- **Variables**: `{{identifier}}` (snake_case), optional `{{identifier | default: "value"}}`,
+  Handlebars control tokens (`{{#if …}}`…) pass through. **Single braces are literal** — JSON and
+  Elixir map examples in prompt bodies are safe.
 
-## Prompt Content
-
-[Actual prompt text with {{parameter}} placeholders]
-
-## Examples
-
-### Example 1
-Input: ...
-Output: ...
-```
-
-## Registered Prompts (14)
-
-### Development Prompts
-1. **development-workflow.md** - Development workflow optimization
-2. **prismatic-storage-analysis.md** - Storage architecture analysis
-3. **storage-adapter-development.md** - Adapter pattern implementation
-4. **real-time-dashboard-development.md** - LiveView dashboard creation
-5. **flowbite-llm-prompt-library.md** - Flowbite component patterns
-
-### OSINT Prompts
-6. **comprehensive-european-osint-prompts-library.md** - European OSINT collection
-7. **systematic-global-osint-collection.md** - Global OSINT methodology
-8. **osint-intelligence-development.md** - OSINT system development
-9. **czech-business-registry-mastery.md** - Czech registry navigation
-10. **czech-due-diligence-comprehensive.md** - Czech due diligence
-
-### Quality & Automation Prompts
-11. **eliminator-agent.md** - Technical debt elimination
-12. **ULTIMATE-CLAUDE-CODE-PROMPT.md** - Claude Code optimization
-
-### Monetization Prompts
-13. **monetization/revenue-strategy.md** - Revenue optimization (directory)
-14. **README.md** - Prompts documentation (this file)
-
-## Migration Status
-
-- **Source**: `.claude/prompts/` (14 files)
-- **Target**: `.aiad/prompts/` (migration in progress)
-- **Format**: Converting to AIAD-standard `.prompt.md` format
-- **Registry**: Registered in `.aiad/manifest.toml`
-
-## Usage
+## Tooling
 
 ```bash
-# List all prompts
-./.aiad/bin/aiad index --prompts
+# List artifacts (table or JSON)
+scripts/aiad-prompt-list.sh
+scripts/aiad-prompt-list.sh --format=json --filter=garden
 
-# Use prompt with command
-/code --prompt development-workflow
+# Render an artifact (stdout by default; deterministic; read-only unless --output)
+scripts/aiad-prompt-render.sh route-align --route="/admin/users/:id/edit" --goal="align with CRUD pattern"
+scripts/aiad-prompt-render.sh full-repo-doctrine-enforcement-mission          # no variables required
+scripts/aiad-prompt-render.sh bug-fix --route="/api/v1/reports" --goal="fix 500" \
+    --bug-description="500 on large datasets" --strict
 
-# Use prompt with agent
-/orchestrate "Storage Adapter Specialist: Use storage-adapter-development prompt"
+# Validate the corpus (read-only; exit 0 = pass, 1 = validation errors, 2 = usage error)
+scripts/aiad-prompt-validate.sh
+scripts/aiad-prompt-validate.sh route-align --verbose
+
+# Full registry/corpus/reference integration check
+scripts/validate-prompt-registry-integration.sh
+just validate-prompt-registry
 ```
 
-## Standards Compliance
+Renderer safety: template resolution is confined to this directory — absolute paths, `../` traversal,
+nested paths and symlinks are rejected; `--help`/`--version`/error paths create no files or
+directories; `--output` refuses to overwrite without `--force` and writes atomically.
 
-- ✅ AIAD v1.0.0 compliant
-- ✅ Machine-readable metadata
-- ✅ Parameter validation
-- ✅ Usage documentation
-- ✅ Example-driven documentation
+## How to add a prompt
 
----
+1. Create `<id>.prompt.md` here (flat), starting with `# Title` + a metadata line
+   (e.g. `> **Template**: what it is`).
+2. Add a manifest row to `PROMPT_REGISTRY.md` (id, file, status, version, title). New prompts start
+   as `experimental` unless a command/workflow/skill consumes them.
+3. Run `scripts/aiad-prompt-validate.sh <id>` and `just validate-prompt-registry` — both must pass.
+4. If a command/skill/workflow dispatches the prompt, reference the artifact path
+   (`.aiad/prompts/<id>.prompt.md`) in that file; the integration validator checks the reference.
 
-## Connect & Contribute
+## How to deprecate a prompt
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+1. Change its manifest `status` to `deprecated` (or `historical` if kept for record).
+2. Remove or update references in `.aiad/commands/`, `.aiad/workflows/`, `.claude/skills/`.
+3. Run `just validate-prompt-registry`. Delete the file (and its manifest row) in a later change once
+   nothing references it.
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---------|-------------|
+| `not registered in PROMPT_REGISTRY.md manifest` | add the manifest row (step 2 above) |
+| `registry row without file` (integration validator) | manifest row points to a deleted/renamed file — fix the row |
+| `malformed variable '{{…}}'` | identifier must match `[a-z][a-z0-9_]*`; only `\| default: "…"` may follow it |
+| `Invalid artifact identifier` from render/validate | you passed a path — use the bare id or filename; traversal is rejected by design |
+| `Output file exists` from render | pass `--force` to overwrite |
+| empty corpus | validator warns and exits 0 (documented behavior); list prints an empty table |
+
+## Non-artifact files currently present
+
+`ecosystem-improvement.md` and `public-demo-master-prompt.md` are historical notes outside the
+artifact contract (documented in the registry). They are not listed, rendered, or validated.

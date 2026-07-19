@@ -291,8 +291,10 @@ call sites · skipping tests/rollback · ignoring auth/security boundaries or do
 
 Functional layer: skill `.claude/skills/route-align/` · spec `.aiad/commands/route-align.md` ·
 prompt `.aiad/prompts/route-align.prompt.md` · workflow `.aiad/workflows/route-alignment.workflow.md`.
-The Elixir analysis engine is an **experimental spike** (`experimental/route_alignment_gate/`,
-not in the umbrella build); the `mix`/`just` CLI is planned, not yet available.
+Current capability: **prompt- and workflow-backed only** — no Elixir analysis engine exists in the tree
+and no `mix`/`just` route-align CLI is available. Prompt template tooling:
+`scripts/aiad-prompt-{list,render,validate}.sh` + `just validate-prompt-registry`
+(contract: `docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md`).
 
 ### Full-Repository Doctrine Enforcement Mission (`/doctrine-mission`)
 
@@ -540,7 +542,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](../../../AGENTS.md)** | Complete agent ecosystem navigation | Root |
 | **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
-| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 232 AIAD commands + mix tasks | `.claude/` |
+| **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 233 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |
 | **[🔧 Type System Guide](../../../sites/promo/content/agents/quality.md#type-system-stability-achievement)** | Comprehensive type safety architecture | Quality Policy |
