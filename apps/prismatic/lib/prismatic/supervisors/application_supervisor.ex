@@ -18,10 +18,9 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
 
   ### Prompt System (non-test)
   5. **Prismatic.PromptEngine.Registry** - Prompt execution registry
-  6. **Prismatic.PromptEngine.ResultStore** - Prompt result storage
-  7. **Prismatic.Prompts.ExecutorRegistry** - Executor process registry
-  8. **Prismatic.Prompts.PromptQueue** - Volatile prompt queue
-  9. **Prompt Executors** - Legacy prompt execution workers
+  6. **Prismatic.Prompts.ExecutorRegistry** - Executor process registry
+  7. **Prismatic.Prompts.PromptQueue** - Volatile prompt queue
+  8. **Prompt Executors** - Legacy prompt execution workers
 
   ### Social and Intelligence
   10. **Prismatic.Social.Loaders.LoadersSupervisor** - Traits and modalities loading
@@ -192,7 +191,6 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
 
         # Prompt Engine
         Prismatic.PromptEngine.Registry,
-        Prismatic.PromptEngine.ResultStore,
 
         # Social Loaders
         Prismatic.Social.Loaders.LoadersSupervisor,
