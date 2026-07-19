@@ -1409,6 +1409,14 @@ validate-prompt-registry:
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     bash scripts/validate-prompt-registry-integration.sh
 
+# Validate docs prompt-corpus lifecycle (archive integrity, retired surface, no naked checklists; ADR-026)
+[group('doctrine')]
+validate-docs-prompt-corpus:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}🗂️ Docs Prompt-Corpus Lifecycle Validation{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    bash scripts/validate-docs-prompt-corpus.sh
+
 # Fast tests - exclude slow tests (~1-2min)
 [group('canonical')]
 test-fast:
