@@ -254,7 +254,11 @@ call_claude_api() {
         if [[ -f "$stderr_log" && $(wc -l <"$stderr_log") -gt 200 ]]; then
             tail -n 200 "$stderr_log" > "${stderr_log}.tmp" && mv "${stderr_log}.tmp" "$stderr_log"
         fi
-        timeout "$AI_REVIEW_TIMEOUT" claude --model sonnet < "$temp_file" 2>"$stderr_log" || {
+        # -p (print mode) is REQUIRED for non-interactive piped-stdin use;
+        # without it the CLI waits for an interactive session and hangs until
+        # the timeout, surfacing as "Claude CLI call failed or timed out"
+        # with an empty stderr log.
+        timeout "$AI_REVIEW_TIMEOUT" claude -p --model sonnet < "$temp_file" 2>"$stderr_log" || {
             error "Claude CLI call failed or timed out"
             if [[ -s "$stderr_log" ]]; then
                 error "Claude CLI stderr (first 500 chars):"

@@ -260,7 +260,8 @@ case "$HOOK_NAME" in
             FIX_PATTERN='^(fix|bugfix|hotfix)(\(|:)'
             if [[ "$COMMIT_MSG_LOWER" =~ $FIX_PATTERN ]]; then
                 # This is a bug fix commit - verify test files are staged
-                STAGED_TESTS=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '_test\.(exs|ex|ts|js)$|\.spec\.(ts|js)$' || true)
+                # Shell suites follow the repo's scripts/tests/test_*.sh convention
+                STAGED_TESTS=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '_test\.(exs|ex|ts|js)$|\.spec\.(ts|js)$|(^|/)test_[^/]+\.sh$|_test\.sh$|\.bats$' || true)
                 if [ -z "$STAGED_TESTS" ]; then
                     echo ""
                     echo "❌ REGRESSION TEST MISSING FOR BUG FIX"

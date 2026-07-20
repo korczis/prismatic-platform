@@ -52,21 +52,21 @@ debug() { log "DEBUG" "$@"; }
 # Test framework
 test_start() {
     local test_name="$1"
-    ((TESTS_TOTAL++))
+    TESTS_TOTAL=$((TESTS_TOTAL + 1))
     echo -e "${BLUE}▶ Testing: $test_name${NC}"
     debug "Starting test: $test_name"
 }
 
 test_pass() {
     local test_name="$1"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$((TESTS_PASSED + 1))
     echo -e "${GREEN}  ✓ PASS: $test_name${NC}"
 }
 
 test_fail() {
     local test_name="$1"
     local reason="${2:-Unknown failure}"
-    ((TESTS_FAILED++))
+    TESTS_FAILED=$((TESTS_FAILED + 1))
     echo -e "${RED}  ✗ FAIL: $test_name${NC}"
     echo -e "${RED}    Reason: $reason${NC}"
 }
@@ -74,7 +74,7 @@ test_fail() {
 test_skip() {
     local test_name="$1"
     local reason="${2:-Skipped}"
-    ((TESTS_SKIPPED++))
+    TESTS_SKIPPED=$((TESTS_SKIPPED + 1))
     echo -e "${YELLOW}  ⊘ SKIP: $test_name${NC}"
     echo -e "${YELLOW}    Reason: $reason${NC}"
 }
@@ -491,6 +491,25 @@ test_missing_fields_handling() {
     fi
 }
 
+test_claude_cli_print_mode() {
+    test_start "Claude CLI invoked in print mode (-p)"
+
+    # Regression guard (2026-07-20): `claude --model sonnet < file` without
+    # `-p` starts an interactive session on piped stdin and hangs until the
+    # timeout kills it — surfacing as "Claude CLI call failed or timed out"
+    # with an EMPTY stderr log. Every direct claude invocation in ai_review.sh
+    # must therefore use print mode.
+    local bad_invocations
+    bad_invocations=$(grep -En 'timeout "[^"]*" claude ' "$AI_REVIEW_SCRIPT" \
+        | grep -v ' claude -p ' || true)
+
+    if [[ -z "$bad_invocations" ]]; then
+        test_pass "All claude CLI invocations use print mode"
+    else
+        test_fail "claude invoked without -p (hangs on piped stdin)" "$bad_invocations"
+    fi
+}
+
 test_timeout_handling() {
     test_start "Timeout handling"
 
@@ -551,14 +570,17 @@ test_parser_performance() {
     local test_json
     test_json=$(generate_mock_review_warning)
 
+    # BSD date (macOS) has no %N — nanosecond timing silently produced the
+    # literal string "N" and broke the bc arithmetic. Use portable whole-second
+    # timing with a 2s ceiling (intent: catch pathological slowness, not
+    # sub-second jitter).
     local start_time end_time duration
-    start_time=$(date +%s.%N)
+    start_time=$(date +%s)
     "$AI_REVIEW_PARSER" --quiet <<< "$test_json" >/dev/null 2>&1
-    end_time=$(date +%s.%N)
-    duration=$(echo "$end_time - $start_time" | bc -l 2>/dev/null || echo "0")
+    end_time=$(date +%s)
+    duration=$((end_time - start_time))
 
-    # Parser should complete in under 1 second
-    if (( $(echo "$duration < 1.0" | bc -l 2>/dev/null || echo 0) )); then
+    if (( duration < 2 )); then
         test_pass "Parser performance acceptable (${duration}s)"
     else
         test_fail "Parser too slow" "Duration: ${duration}s"
@@ -621,6 +643,7 @@ run_all_tests() {
     # Error handling tests
     test_invalid_json_handling
     test_missing_fields_handling
+    test_claude_cli_print_mode
     test_timeout_handling
 
     # End-to-end tests
