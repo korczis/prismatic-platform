@@ -365,12 +365,12 @@ test_git_hooks_exist() {
 
     if [[ ! -f "$PROJECT_ROOT/.githooks/post-commit-ai-review" ]]; then
         warn "Post-commit AI review hook not found"
-        ((hooks_missing++))
+        hooks_missing=$((hooks_missing + 1))
     fi
 
     if [[ ! -f "$PROJECT_ROOT/.githooks/pre-push-ai-review" ]]; then
         warn "Pre-push AI review hook not found"
-        ((hooks_missing++))
+        hooks_missing=$((hooks_missing + 1))
     fi
 
     if [[ $hooks_missing -eq 0 ]]; then
@@ -387,12 +387,12 @@ test_git_hooks_executable() {
 
     if [[ -f "$PROJECT_ROOT/.githooks/post-commit-ai-review" && ! -x "$PROJECT_ROOT/.githooks/post-commit-ai-review" ]]; then
         warn "Post-commit AI review hook not executable"
-        ((hooks_not_executable++))
+        hooks_not_executable=$((hooks_not_executable + 1))
     fi
 
     if [[ -f "$PROJECT_ROOT/.githooks/pre-push-ai-review" && ! -x "$PROJECT_ROOT/.githooks/pre-push-ai-review" ]]; then
         warn "Pre-push AI review hook not executable"
-        ((hooks_not_executable++))
+        hooks_not_executable=$((hooks_not_executable + 1))
     fi
 
     if [[ $hooks_not_executable -eq 0 ]]; then
@@ -409,12 +409,12 @@ test_dependencies() {
 
     if ! command -v jq >/dev/null 2>&1; then
         warn "jq not found"
-        ((missing_deps++))
+        missing_deps=$((missing_deps + 1))
     fi
 
     if ! command -v git >/dev/null 2>&1; then
         warn "git not found"
-        ((missing_deps++))
+        missing_deps=$((missing_deps + 1))
     fi
 
     if [[ $missing_deps -eq 0 ]]; then
