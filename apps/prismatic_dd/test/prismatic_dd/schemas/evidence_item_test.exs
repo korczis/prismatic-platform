@@ -61,7 +61,9 @@ defmodule PrismaticDd.Schemas.EvidenceItemTest do
         category: "legal",
         risk_level: "high",
         confidence: 0.8,
-        source_ref: "court-records-2024"
+        source_ref: "court-records-2024",
+        # ADR-028 W3: machine-derived evidence must carry a custody link
+        tool_run_id: Ecto.UUID.generate()
       }
 
       changeset = EvidenceItem.from_finding(finding, Ecto.UUID.generate())
@@ -76,7 +78,9 @@ defmodule PrismaticDd.Schemas.EvidenceItemTest do
         title: "Clean audit report",
         category: "financial",
         risk_level: "low",
-        confidence: 0.9
+        confidence: 0.9,
+        # ADR-028 W3: machine-derived evidence must carry a custody link
+        artifact_hash: String.duplicate("ef", 32)
       }
 
       changeset = EvidenceItem.from_finding(finding, Ecto.UUID.generate())
