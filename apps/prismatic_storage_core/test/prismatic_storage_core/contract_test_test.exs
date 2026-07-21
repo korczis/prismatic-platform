@@ -22,7 +22,9 @@ defmodule PrismaticStorageCore.ContractTestTest do
 
   describe "behaviour compliance" do
     test "implements required callbacks" do
-      # Verify behaviour implementation
+      # function_exported?/3 does not trigger module loading, so ensure the
+      # module is loaded first — otherwise this is false on a cold VM.
+      assert Code.ensure_loaded?(PrismaticStorageCore.ContractTest)
       assert function_exported?(PrismaticStorageCore.ContractTest, :__info__, 1)
     end
   end
