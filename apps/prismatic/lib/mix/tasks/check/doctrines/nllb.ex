@@ -48,9 +48,31 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   - `--changed` (pre-commit): only checks staged .md files
   - Full (CI): checks all markdown files in scanned locations
+
+  ## Reference-graph extension (`--with-graph`, opt-in, full-scan only)
+
+  The typed platform reference graph (`Prismatic.Evidence.Reference`) is a
+  second, DB-backed source of "links" alongside markdown files: a
+  `reference_nodes` row's `source_path` claims a file exists on disk, and
+  every edge's `inverse_edge_type` claims to match the `EdgeType` registry.
+  Passing `--with-graph` extends this same "no link left behind" check to
+  that graph:
+
+  - `BROKEN_REFERENCE_NODE_PATH` — a node's `source_path` does not exist
+  - `EDGE_INVERSE_MISMATCH` — an edge's stored `inverse_edge_type` no
+    longer matches `EdgeType.inverse/1` for its `edge_type`
+
+  This starts `Prismatic.Repo`, so it is **not** wired into `--changed`
+  (pre-commit) — that path must stay DB-free and fast. It is intended for
+  full-scan/CI runs (`mix check.doctrines --pillar nllb --with-graph`) and
+  for local verification via `mix refs.validate`, which performs the same
+  checks plus orphan/alias-uniqueness validation the graph itself needs but
+  that isn't "a link" in the markdown sense NLLB otherwise governs.
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
+  alias Prismatic.Evidence.Reference.EdgeType
+  alias Prismatic.Evidence.Reference.Schemas.{EdgeSchema, NodeSchema}
 
   @md_globs [
     "CLAUDE.md",
@@ -85,9 +107,53 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
   def check(files, opts) do
     target_files = collect_markdown_files(files, opts)
 
-    target_files
-    |> Enum.flat_map(&check_file/1)
+    markdown_violations = target_files |> Enum.flat_map(&check_file/1)
+    graph_violations = if opts[:with_graph], do: check_reference_graph(), else: []
+
+    (markdown_violations ++ graph_violations)
     |> Helpers.to_result()
+  end
+
+  @doc """
+  Validates the reference graph's own "no link left behind" invariants:
+  every node's `source_path` (when set) must resolve on disk, and every
+  edge's stored `inverse_edge_type` must still match the `EdgeType`
+  registry. Requires `Prismatic.Repo` to be started — callers running this
+  outside an already-started application (e.g. a bare `mix check.doctrines`
+  invocation) get it started here via `Mix.Task.run("app.start")`.
+  """
+  @spec check_reference_graph() :: [Helpers.violation()]
+  def check_reference_graph do
+    Mix.Task.run("app.start")
+
+    node_violations =
+      Prismatic.Repo.all(NodeSchema)
+      |> Enum.filter(&(&1.source_path not in [nil, ""]))
+      |> Enum.reject(&File.exists?(&1.source_path))
+      |> Enum.map(fn node ->
+        Helpers.violation(
+          node.source_path,
+          "BROKEN_REFERENCE_NODE_PATH",
+          "reference node #{inspect(node.canonical_id)} claims source_path #{inspect(node.source_path)}, which does not exist on disk.",
+          :nllb
+        )
+      end)
+
+    edge_violations =
+      Prismatic.Repo.all(EdgeSchema)
+      |> Enum.reject(fn edge ->
+        Atom.to_string(EdgeType.inverse(edge.edge_type)) == Atom.to_string(edge.inverse_edge_type)
+      end)
+      |> Enum.map(fn edge ->
+        Helpers.violation(
+          "reference_edges/#{edge.id}",
+          "EDGE_INVERSE_MISMATCH",
+          "edge #{edge.id} (#{edge.edge_type}) has stored inverse_edge_type=#{edge.inverse_edge_type}, expected #{EdgeType.inverse(edge.edge_type)}.",
+          :nllb
+        )
+      end)
+
+    node_violations ++ edge_violations
   end
 
   @doc """
