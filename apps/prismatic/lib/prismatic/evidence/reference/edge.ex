@@ -23,6 +23,7 @@ defmodule Prismatic.Evidence.Reference.Edge do
   alias Prismatic.Evidence.Reference.EdgeType
   alias Prismatic.Evidence.Reference.Error
   alias Prismatic.Evidence.Reference.Schemas.EdgeSchema
+  alias Prismatic.Evidence.Reference.Telemetry
   alias Prismatic.Repo
 
   @type create_result :: {:ok, EdgeSchema.t()} | {:error, Error.t() | Ecto.Changeset.t()}
@@ -33,34 +34,50 @@ defmodule Prismatic.Evidence.Reference.Edge do
     target_id = fetch(attrs, :target_id)
     edge_type = fetch(attrs, :edge_type) |> to_atom()
 
-    cond do
-      source_id == target_id ->
-        {:error,
-         Error.new(:invalid_edge_type, "an edge cannot connect a node to itself",
-           source: source_id,
-           target: target_id,
-           edge_type: edge_type
-         )}
+    result =
+      cond do
+        source_id == target_id ->
+          Telemetry.emit_edge_rejected(:self_loop, edge_type)
 
-      not EdgeType.valid_type?(edge_type) ->
-        {:error,
-         Error.new(:invalid_edge_type, "unregistered edge type: #{inspect(edge_type)}",
-           edge_type: edge_type
-         )}
+          {:error,
+           Error.new(:invalid_edge_type, "an edge cannot connect a node to itself",
+             source: source_id,
+             target: target_id,
+             edge_type: edge_type
+           )}
 
-      EdgeType.cycle_policy(edge_type) == :forbidden and
-          would_create_cycle?(source_id, target_id, edge_type) ->
-        {:error,
-         Error.new(
-           :forbidden_cycle,
-           "creating this #{edge_type} edge would close a cycle, which #{edge_type} forbids",
-           source: source_id,
-           target: target_id,
-           edge_type: edge_type
-         )}
+        not EdgeType.valid_type?(edge_type) ->
+          Telemetry.emit_edge_rejected(:invalid_edge_type, edge_type)
 
-      true ->
-        %EdgeSchema{} |> EdgeSchema.changeset(attrs) |> Repo.insert()
+          {:error,
+           Error.new(:invalid_edge_type, "unregistered edge type: #{inspect(edge_type)}",
+             edge_type: edge_type
+           )}
+
+        EdgeType.cycle_policy(edge_type) == :forbidden and
+            would_create_cycle?(source_id, target_id, edge_type) ->
+          Telemetry.emit_edge_rejected(:forbidden_cycle, edge_type)
+
+          {:error,
+           Error.new(
+             :forbidden_cycle,
+             "creating this #{edge_type} edge would close a cycle, which #{edge_type} forbids",
+             source: source_id,
+             target: target_id,
+             edge_type: edge_type
+           )}
+
+        true ->
+          %EdgeSchema{} |> EdgeSchema.changeset(attrs) |> Repo.insert()
+      end
+
+    case result do
+      {:ok, edge} ->
+        Telemetry.emit_edge_created(edge_type, source_id, target_id)
+        {:ok, edge}
+
+      other ->
+        other
     end
   end
 
@@ -109,8 +126,5 @@ defmodule Prismatic.Evidence.Reference.Edge do
 
   defp to_atom(nil), do: nil
   defp to_atom(a) when is_atom(a), do: a
-
-  defp to_atom(s) when is_binary(s) do
-    Enum.find(EdgeType.all_types(), :__unregistered__, fn t -> Atom.to_string(t) == s end)
-  end
+  defp to_atom(s) when is_binary(s), do: EdgeType.from_string(s) || :__unregistered__
 end

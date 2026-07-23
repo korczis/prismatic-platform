@@ -205,6 +205,35 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
     end)
   end
 
+  @doc """
+  Resolves a markdown link `target` relative to `base_dir` (the linking
+  file's directory), applying the same Zola `_index.md` fallback
+  `check_file/1` uses. Returns `{:ok, resolved_path}` where `resolved_path`
+  is a path that actually exists on disk — for a Zola-fallback match
+  that's the `_index.md` file, NOT the literal (non-existent) target, so
+  callers never receive a "resolved" path that isn't real. Returns
+  `:broken` if neither the literal target nor its Zola fallback exists.
+
+  Exposed as a public function so `mix refs.scan` can reuse the exact same
+  resolution semantics NLLB validates against, rather than re-implementing
+  (and risking drifting from) this logic.
+  """
+  @spec resolve_link_target(String.t(), String.t()) :: {:ok, String.t()} | :broken
+  def resolve_link_target(target, base_dir) do
+    resolved = Path.expand(target, base_dir)
+
+    cond do
+      File.exists?(resolved) ->
+        {:ok, resolved}
+
+      zola_section_index_exists?(resolved) ->
+        {:ok, Path.join(Path.rootname(resolved), "_index.md")}
+
+      true ->
+        :broken
+    end
+  end
+
   # --- Private ---
 
   defp check_file(file) do
@@ -218,20 +247,20 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
       content
       |> extract_internal_links()
       |> Enum.flat_map(fn {line_number, _text, target} ->
-        resolved = Path.expand(target, base_dir)
+        case resolve_link_target(target, base_dir) do
+          {:ok, _resolved} ->
+            []
 
-        if link_resolves?(resolved) do
-          []
-        else
-          [
-            Helpers.violation(
-              file,
-              "BROKEN_LINK",
-              "Link target '#{target}' does not exist (resolved to #{resolved}).",
-              :nllb,
-              line_number
-            )
-          ]
+          :broken ->
+            [
+              Helpers.violation(
+                file,
+                "BROKEN_LINK",
+                "Link target '#{target}' does not exist (resolved to #{Path.expand(target, base_dir)}).",
+                :nllb,
+                line_number
+              )
+            ]
         end
       end)
     end
@@ -247,10 +276,6 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
   #   [medical-monitoring.md] → docs/applications/medical-monitoring/_index.md
   #
   # Without this fallback NLLB produces ~1,300 false positives in section pages.
-  defp link_resolves?(resolved) do
-    File.exists?(resolved) or zola_section_index_exists?(resolved)
-  end
-
   defp zola_section_index_exists?(resolved) do
     String.ends_with?(resolved, ".md") and
       File.exists?(Path.join(Path.rootname(resolved), "_index.md"))

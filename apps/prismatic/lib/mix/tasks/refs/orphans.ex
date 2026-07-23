@@ -13,6 +13,7 @@ defmodule Mix.Tasks.Refs.Orphans do
   use Mix.Task
 
   alias Prismatic.Evidence.Reference.Node
+  alias Prismatic.Evidence.Reference.Schemas.NodeSchema
 
   @shortdoc "List orphaned reference nodes"
 
@@ -22,16 +23,35 @@ defmodule Mix.Tasks.Refs.Orphans do
 
     {opts, _, _} = OptionParser.parse(args, strict: [json: :boolean, kind: :string])
 
-    node_opts = if opts[:kind], do: [kind: String.to_existing_atom(opts[:kind])], else: []
-    orphans = Node.orphans(node_opts)
+    case build_node_opts(opts) do
+      {:ok, node_opts} ->
+        orphans = Node.orphans(node_opts)
 
-    if opts[:json] do
-      payload =
-        Enum.map(orphans, &%{canonical_id: &1.canonical_id, kind: &1.kind, title: &1.title})
+        if opts[:json] do
+          payload =
+            Enum.map(orphans, &%{canonical_id: &1.canonical_id, kind: &1.kind, title: &1.title})
 
-      Mix.shell().info(Jason.encode!(payload))
-    else
-      report(orphans)
+          Mix.shell().info(Jason.encode!(payload))
+        else
+          report(orphans)
+        end
+
+      {:error, :unknown_kind} ->
+        Mix.shell().error("unrecognized --kind=#{opts[:kind]}")
+        exit({:shutdown, 1})
+    end
+  end
+
+  defp build_node_opts(opts) do
+    case opts[:kind] do
+      nil ->
+        {:ok, []}
+
+      s ->
+        case NodeSchema.kind_from_string(s) do
+          nil -> {:error, :unknown_kind}
+          kind -> {:ok, [kind: kind]}
+        end
     end
   end
 

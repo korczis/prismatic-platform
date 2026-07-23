@@ -19,6 +19,7 @@ defmodule Prismatic.Evidence.Reference.Node do
   import Ecto.Query
 
   alias Prismatic.Evidence.Reference.Schemas.{AliasSchema, EdgeSchema, NodeSchema}
+  alias Prismatic.Evidence.Reference.Telemetry
   alias Prismatic.Repo
 
   @type kind :: atom()
@@ -58,13 +59,18 @@ defmodule Prismatic.Evidence.Reference.Node do
   @doc "Finds a node by canonical id first, falling back to alias resolution."
   @spec resolve(String.t(), keyword()) :: NodeSchema.t() | nil
   def resolve(identifier, opts \\ []) do
+    started_at = System.monotonic_time()
     scope = Keyword.get(opts, :scope, "global")
 
-    get_by_canonical_id(identifier) ||
-      case Repo.get_by(AliasSchema, alias: identifier, scope: scope) do
-        nil -> nil
-        %AliasSchema{node_id: node_id} -> get_by_id(node_id)
-      end
+    result =
+      get_by_canonical_id(identifier) ||
+        case Repo.get_by(AliasSchema, alias: identifier, scope: scope) do
+          nil -> nil
+          %AliasSchema{node_id: node_id} -> get_by_id(node_id)
+        end
+
+    Telemetry.emit_resolve(identifier, result != nil, System.monotonic_time() - started_at)
+    result
   end
 
   @spec add_alias(NodeSchema.t(), String.t(), keyword()) ::

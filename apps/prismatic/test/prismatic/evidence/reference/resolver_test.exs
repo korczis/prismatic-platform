@@ -126,4 +126,62 @@ defmodule Prismatic.Evidence.Reference.ResolverTest do
       assert %{type: :cites, inverse: :cited_by} = Resolver.edge_type(:cites)
     end
   end
+
+  describe "find_cycles/2" do
+    test "reports no cycles for an acyclic subgraph" do
+      a = new_node!("a")
+      b = new_node!("b")
+      c = new_node!("c")
+
+      {:ok, _} = Edge.create(%{source_id: a.id, target_id: b.id, edge_type: :depends_on})
+      {:ok, _} = Edge.create(%{source_id: b.id, target_id: c.id, edge_type: :depends_on})
+
+      assert {:ok, %{cycles: [], truncated: false}} = Resolver.find_cycles(:depends_on)
+    end
+
+    test "finds a two-node cycle exactly once" do
+      a = new_node!("a")
+      b = new_node!("b")
+
+      {:ok, _} = Edge.create(%{source_id: a.id, target_id: b.id, edge_type: :depends_on})
+      {:ok, _} = Edge.create(%{source_id: b.id, target_id: a.id, edge_type: :depends_on})
+
+      assert {:ok, %{cycles: [cycle]}} = Resolver.find_cycles(:depends_on)
+      assert Enum.sort(cycle -- [List.last(cycle)]) == Enum.sort([a.id, b.id])
+    end
+
+    test "does not misfire on an unrelated node after finding a cycle elsewhere — regression for stale on_stack/visited state" do
+      a = new_node!("a")
+      b = new_node!("b")
+      unrelated = new_node!("unrelated")
+      other = new_node!("other")
+
+      {:ok, _} = Edge.create(%{source_id: a.id, target_id: b.id, edge_type: :depends_on})
+      {:ok, _} = Edge.create(%{source_id: b.id, target_id: a.id, edge_type: :depends_on})
+
+      {:ok, _} =
+        Edge.create(%{source_id: unrelated.id, target_id: other.id, edge_type: :depends_on})
+
+      assert {:ok, %{cycles: cycles}} = Resolver.find_cycles(:depends_on)
+      assert length(cycles) == 1
+
+      [cycle] = cycles
+      cycle_node_ids = MapSet.new(cycle)
+      refute MapSet.member?(cycle_node_ids, unrelated.id)
+      refute MapSet.member?(cycle_node_ids, other.id)
+    end
+
+    test "finds a three-node cycle" do
+      a = new_node!("a")
+      b = new_node!("b")
+      c = new_node!("c")
+
+      {:ok, _} = Edge.create(%{source_id: a.id, target_id: b.id, edge_type: :depends_on})
+      {:ok, _} = Edge.create(%{source_id: b.id, target_id: c.id, edge_type: :depends_on})
+      {:ok, _} = Edge.create(%{source_id: c.id, target_id: a.id, edge_type: :depends_on})
+
+      assert {:ok, %{cycles: [cycle]}} = Resolver.find_cycles(:depends_on)
+      assert length(cycle) == 4
+    end
+  end
 end

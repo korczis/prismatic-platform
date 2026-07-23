@@ -59,4 +59,17 @@ defmodule Prismatic.Evidence.Reference.Schemas.NodeSchema do
 
   def kinds, do: @kinds
   def statuses, do: @statuses
+
+  @doc """
+  Safely parses a user-supplied string into a registered `kind` atom, or
+  `nil` if it doesn't match one. Deliberately not
+  `String.to_existing_atom/1` — see
+  `Prismatic.Evidence.Reference.EdgeType.from_string/1` for why: atom
+  existence in a freshly started process depends on module-load order,
+  not on whether the kind is registered.
+  """
+  @spec kind_from_string(String.t()) :: atom() | nil
+  def kind_from_string(s) when is_binary(s) do
+    Enum.find(@kinds, fn k -> Atom.to_string(k) == s end)
+  end
 end

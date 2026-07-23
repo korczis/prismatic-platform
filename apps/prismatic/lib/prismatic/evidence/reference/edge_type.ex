@@ -190,6 +190,24 @@ defmodule Prismatic.Evidence.Reference.EdgeType do
   @spec all_relationship_atoms() :: [atom()]
   def all_relationship_atoms, do: @all_relationship_atoms
 
+  @doc """
+  Safely parses a user-supplied string (CLI flag, JSON payload, form
+  input) into a registered forward-authorable edge type atom, or `nil` if
+  it doesn't match one. Deliberately does NOT use
+  `String.to_existing_atom/1` — that raises whenever the target atom
+  hasn't been interned into the VM's atom table yet, which depends on
+  unrelated module-load ordering (e.g. a freshly started `mix refs.*`
+  process where nothing has referenced this module's atoms yet), not on
+  whether the type is actually registered. Comparing against
+  `all_types/0`'s already-loaded atoms (via `Atom.to_string/1`) sidesteps
+  that entirely, and this call itself guarantees `all_types/0`'s atoms
+  are loaded from here on.
+  """
+  @spec from_string(String.t()) :: atom() | nil
+  def from_string(s) when is_binary(s) do
+    Enum.find(all_types(), fn t -> Atom.to_string(t) == s end)
+  end
+
   @doc "Look up the full type definition. Returns `nil` for an unregistered type."
   @spec get(atom()) :: t() | nil
   def get(type) when is_atom(type) do

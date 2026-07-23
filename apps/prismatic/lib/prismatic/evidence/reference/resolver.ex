@@ -26,7 +26,7 @@ defmodule Prismatic.Evidence.Reference.Resolver do
 
   import Ecto.Query
 
-  alias Prismatic.Evidence.Reference.{EdgeType, Node}
+  alias Prismatic.Evidence.Reference.{EdgeType, Node, Telemetry}
   alias Prismatic.Evidence.Reference.Schemas.{EdgeSchema, NodeSchema}
   alias Prismatic.Repo
 
@@ -77,8 +77,21 @@ defmodule Prismatic.Evidence.Reference.Resolver do
   @spec traverse(Ecto.UUID.t(), direction(), keyword()) ::
           {:ok, %{nodes: [NodeSchema.t()], edges: [EdgeSchema.t()], truncated: boolean()}}
   def traverse(node_id, direction \\ :outgoing, opts \\ []) do
+    started_at = System.monotonic_time()
     max_depth = Keyword.get(opts, :max_depth, @default_max_depth)
-    do_traverse(MapSet.new([node_id]), [node_id], direction, opts, max_depth, 0, [], false)
+
+    {:ok, result} =
+      do_traverse(MapSet.new([node_id]), [node_id], direction, opts, max_depth, 0, [], false)
+
+    Telemetry.emit_traverse(
+      direction,
+      System.monotonic_time() - started_at,
+      length(result.nodes),
+      length(result.edges),
+      result.truncated
+    )
+
+    {:ok, result}
   end
 
   defp do_traverse(visited, [], _direction, _opts, _max_depth, _depth, acc_edges, truncated) do
@@ -189,4 +202,97 @@ defmodule Prismatic.Evidence.Reference.Resolver do
 
   @doc "Edge-type registry lookup, re-exported so callers don't need both aliases."
   defdelegate edge_type(type), to: EdgeType, as: :get
+
+  @doc """
+  Finds cycles within a single edge type's subgraph via DFS with an
+  `on_stack`/`visited` split (standard back-edge detection) — a defensive,
+  whole-graph audit distinct from `Edge.would_create_cycle?/4`'s pre-insert
+  check (which only asks "would adding *this* edge close a cycle", not
+  "does a cycle already exist"). This exists because data can enter the
+  table through paths other than `Edge.create/1` (a manual migration, a
+  bulk import), so the registry's `cycle_policy: :forbidden` guarantee is
+  worth re-verifying, not just trusted.
+
+  `visited` accumulates permanently (a node fully explored from one DFS
+  root must never be re-explored from another root); `on_stack` is scoped
+  to the current recursion branch only, so a node that closed a cycle
+  earlier doesn't leave stale state that misfires on the next, unrelated
+  root — every node's exploration always completes and gets marked
+  visited, even after a cycle is found under it, unlike a short-circuiting
+  DFS that stops at the first back-edge.
+
+  Bounded by `max_nodes` (default 10,000) — beyond that the scan halts and
+  reports `truncated: true` rather than running unbounded.
+
+  Returns `{:ok, %{cycles: [[node_id, ...], ...], truncated: boolean}}` —
+  each inner list is one cycle, node ids in traversal order.
+
+  # PERF:UNBOUNDED_OK (re-affirmed here — see moduledoc for the full
+  # rationale) — this function's own `Repo.all` fetches every edge of one
+  # `edge_type`, bounded after the fact by `max_nodes`, not by a query
+  # `limit()`: a `limit()` would silently drop edges before the cycle
+  # scan ever sees them, which could hide a real cycle instead of
+  # reporting it as truncated.
+  """
+  @spec find_cycles(atom(), keyword()) ::
+          {:ok, %{cycles: [[Ecto.UUID.t()]], truncated: boolean()}}
+  def find_cycles(edge_type, opts \\ []) do
+    max_nodes = Keyword.get(opts, :max_nodes, 10_000)
+
+    adjacency =
+      from(e in EdgeSchema, where: e.edge_type == ^Atom.to_string(edge_type))
+      |> Repo.all()
+      |> Enum.group_by(& &1.source_id, & &1.target_id)
+
+    node_ids =
+      adjacency
+      |> Enum.flat_map(fn {s, ts} -> [s | ts] end)
+      |> Enum.uniq()
+
+    {node_ids, truncated} =
+      if length(node_ids) > max_nodes,
+        do: {Enum.take(node_ids, max_nodes), true},
+        else: {node_ids, false}
+
+    {cycles, _visited} =
+      Enum.reduce(node_ids, {[], MapSet.new()}, fn node_id, {cycles_acc, visited} ->
+        if MapSet.member?(visited, node_id) do
+          {cycles_acc, visited}
+        else
+          {new_cycles, visited} = dfs_visit(node_id, adjacency, visited, MapSet.new(), [])
+          {cycles_acc ++ new_cycles, visited}
+        end
+      end)
+
+    if cycles != [] do
+      Telemetry.emit_cycle_detected(edge_type, EdgeType.cycle_policy(edge_type), length(cycles))
+    end
+
+    {:ok, %{cycles: cycles, truncated: truncated}}
+  end
+
+  defp dfs_visit(node_id, adjacency, visited, on_stack, path) do
+    on_stack = MapSet.put(on_stack, node_id)
+    path = [node_id | path]
+
+    {cycles, visited} =
+      Map.get(adjacency, node_id, [])
+      |> Enum.reduce({[], visited}, fn next_id, {cycles_acc, visited} ->
+        cond do
+          MapSet.member?(on_stack, next_id) ->
+            cycle_start_index = Enum.find_index(path, &(&1 == next_id)) || 0
+            cycle = Enum.reverse(Enum.take(path, cycle_start_index + 1)) ++ [next_id]
+            {[cycle | cycles_acc], visited}
+
+          MapSet.member?(visited, next_id) ->
+            {cycles_acc, visited}
+
+          true ->
+            {more_cycles, visited} = dfs_visit(next_id, adjacency, visited, on_stack, path)
+            {more_cycles ++ cycles_acc, visited}
+        end
+      end)
+
+    {cycles, MapSet.put(visited, node_id)}
+  end
 end

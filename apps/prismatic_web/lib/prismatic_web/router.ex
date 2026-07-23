@@ -1395,6 +1395,12 @@ defmodule PrismaticWeb.Router do
       live("/power-graph", PowerGraph.KnowledgeGraphLive, :index)
       live("/power-graph/:view", PowerGraph.KnowledgeGraphLive, :view)
 
+      # Reference Topology - Operator UI for the typed bidirectional reference
+      # graph (ADR-035). canonical_id may contain slashes/dots (e.g.
+      # "docs/foo.md"); the ~p sigil percent-encodes it into this single
+      # segment automatically (see Reference.NodeLive moduledoc).
+      live("/reference/nodes/:canonical_id", Reference.NodeLive, :show)
+
       # Meta Registry - Unified view of all platform entities
       live("/meta/registry", Meta.RegistryLive, :index)
 

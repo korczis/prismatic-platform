@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Refs.Outgoing do
   """
   use Mix.Task
 
-  alias Prismatic.Evidence.Reference.{Node, Resolver}
+  alias Prismatic.Evidence.Reference.{EdgeType, Node, Resolver}
 
   @shortdoc "List outgoing references from a node"
 
@@ -23,10 +23,8 @@ defmodule Mix.Tasks.Refs.Outgoing do
       OptionParser.parse(args, strict: [json: :boolean, edge_type: :string])
 
     with [identifier] <- positional,
-         %{} = node <- Node.resolve(identifier) do
-      resolver_opts =
-        if opts[:edge_type], do: [edge_type: String.to_existing_atom(opts[:edge_type])], else: []
-
+         %{} = node <- Node.resolve(identifier),
+         {:ok, resolver_opts} <- build_resolver_opts(opts) do
       edges = Resolver.outgoing(node.id, resolver_opts)
       report(node, edges, opts[:json])
     else
@@ -34,9 +32,26 @@ defmodule Mix.Tasks.Refs.Outgoing do
         Mix.shell().error("not found: #{Enum.at(positional, 0)}")
         exit({:shutdown, 1})
 
+      {:error, :unknown_edge_type} ->
+        Mix.shell().error("unrecognized --edge-type=#{opts[:edge_type]}")
+        exit({:shutdown, 1})
+
       _ ->
         Mix.shell().error("usage: mix refs.outgoing <identifier> [--edge-type=TYPE] [--json]")
         exit({:shutdown, 1})
+    end
+  end
+
+  defp build_resolver_opts(opts) do
+    case opts[:edge_type] do
+      nil ->
+        {:ok, []}
+
+      s ->
+        case EdgeType.from_string(s) do
+          nil -> {:error, :unknown_edge_type}
+          type -> {:ok, [edge_type: type]}
+        end
     end
   end
 

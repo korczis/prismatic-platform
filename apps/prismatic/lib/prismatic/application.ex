@@ -445,6 +445,7 @@ defmodule Prismatic.Application do
       Prismatic.Observability.LoggerHandler.attach(level: :info)
       Prismatic.Observability.EctoTelemetry.attach()
       Prismatic.Observability.PhoenixTelemetry.attach()
+      Prismatic.Evidence.Reference.Telemetry.attach()
     end)
 
     # Warm .claude MCP caches
