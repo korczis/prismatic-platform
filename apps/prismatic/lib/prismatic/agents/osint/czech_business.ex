@@ -25,8 +25,11 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
 
   require Logger
 
+  alias PrismaticOsintCore.ProvenanceArtifacts
+
   @ares_base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
   @http_timeout 15_000
+  @ares_source_id "czech-business-ares"
 
   @type ico :: String.t()
   @type params :: map()
@@ -71,7 +74,8 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
       # Fetch data from ARES
       case fetch_ares_data(normalized_ico) do
         {:ok, ares_data} ->
-          build_response(normalized_ico, ares_data)
+          artifact_hash = persist_ares_artifact(normalized_ico, ares_data)
+          build_response(normalized_ico, ares_data, artifact_hash)
 
         {:error, :not_found} ->
           build_not_found_response(normalized_ico)
@@ -162,8 +166,45 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
     end
   end
 
-  @spec build_response(String.t(), map()) :: result()
-  defp build_response(ico, ares_data) do
+  # ADR-028: persist the raw ARES response as a content-addressed provenance
+  # artifact so downstream report claims can carry a real custody link
+  # (claim -> ir_result -> artifact_hash -> artifact row). Best-effort: a
+  # persistence failure logs and returns nil rather than failing the whole
+  # investigation, since the ARES data itself was already retrieved.
+  #
+  # Not `defp`: this function has no network dependency of its own (it only
+  # persists an already-fetched `ares_data` map), so it's the seam
+  # `czech_business_test.exs` calls directly with synthetic ARES-shaped data
+  # to give the artifact-persistence success path deterministic CI coverage
+  # without requiring a live ares.gov.cz round-trip (per AI review gate
+  # finding, P1/tests). `@doc false` since it's still an internal
+  # implementation detail, not part of this module's public agent API.
+  @doc false
+  @spec persist_ares_artifact(String.t(), map()) :: String.t() | nil
+  def persist_ares_artifact(ico, ares_data) do
+    fingerprint = ProvenanceArtifacts.compute_request_fingerprint(@ares_source_id, ico, %{})
+
+    case ProvenanceArtifacts.create_from_raw(%{
+           raw_data: ares_data,
+           source_id: @ares_source_id,
+           request_fingerprint: fingerprint,
+           source_url: "#{@ares_base_url}/ekonomicke-subjekty/#{ico}",
+           entity_ref: ico
+         }) do
+      {:ok, artifact} ->
+        artifact.content_hash
+
+      {:error, reason} ->
+        Logger.warning(
+          "Failed to persist ARES provenance artifact for IČO #{ico}: #{inspect(reason)}"
+        )
+
+        nil
+    end
+  end
+
+  @spec build_response(String.t(), map(), String.t() | nil) :: result()
+  defp build_response(ico, ares_data, artifact_hash) do
     # Extract key fields from ARES response
     # Note: ARES API returns pravniForma as a string code (e.g., "112"), not a nested object
     company_name = Map.get(ares_data, "obchodniJmeno") || Map.get(ares_data, "nazev")
@@ -199,6 +240,7 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
        agent_id: "czech_business_intelligence_specialist",
        artifact_type: :osint_data,
        confidence: confidence,
+       artifact_hash: artifact_hash,
        data: %{
          ico: ico,
          company_name: company_name,
@@ -216,6 +258,7 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
        metadata: %{
          real_data: true,
          api_source: "ares",
+         artifact_hash: artifact_hash,
          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }
      }}

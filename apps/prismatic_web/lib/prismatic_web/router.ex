@@ -398,6 +398,10 @@ defmodule PrismaticWeb.Router do
       # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
       live("/investigate", GoldenPathInvestigationLive, :index)
 
+      # ADR-028: drill-down from a dossier citation to its raw provenance
+      # artifact (source response, fetch timestamp, integrity verification).
+      live("/investigate/artifact/:hash", ProvenanceArtifactLive, :show)
+
       # Universal Learn/Try System - Academy × Labs UI orchestration
       # Client-side routing with context preservation (NO new backend APIs)
       live("/learn/:type/:slug", LearnRouterLive, :show)

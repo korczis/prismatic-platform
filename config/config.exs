@@ -623,8 +623,16 @@ config :prismatic_osint_core, :circuit_breaker,
   # ETS cache TTL for local circuit state (ms)
   ets_cache_ttl: 5_000
 
-# OSINT Core persistence Repo (resolved at runtime to avoid circular deps)
-config :prismatic_osint_core, :repo, PrismaticWeb.Repo
+# OSINT Core persistence Repo. `PrismaticWeb.Repo` is a plain `defdelegate`
+# module (see apps/prismatic_web/lib/prismatic_web/repo.ex) with no
+# supervised Ecto process of its own, so `ProvenanceArtifacts.repo_running?/1`
+# (an `Ecto.Repo.Registry` lookup) always reported :repo_unavailable against
+# it outside of tests that manually override this key — silently disabling
+# the entire ADR-028 provenance spine (artifacts/assertions never persisted)
+# in real dev/prod runtime. Point at the real, supervised repo directly; this
+# is a plain config atom, not a compile-time reference, so it introduces no
+# circular dependency.
+config :prismatic_osint_core, :repo, Prismatic.Repo
 
 # ============================================================================
 # PRISMATIC PERIMETER CONFIGURATION
