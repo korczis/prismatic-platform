@@ -60,7 +60,11 @@ defmodule PrismaticApi.MixProject do
       {:prismatic_labs, in_umbrella: true},
       {:prismatic_academy, in_umbrella: true},
       # MCP service surface exposed through /api/mcp/* (Phase 1 productization)
-      {:prismatic_mcp, in_umbrella: true}
+      {:prismatic_mcp, in_umbrella: true},
+      # Real Monte Carlo simulation engine used by /api/openttd/decision
+      # (PrismaticApi.Controllers.OpenttdController) to evaluate candidate
+      # AI settings against live company state.
+      {:prismatic_monte_carlo, in_umbrella: true}
     ]
   end
 end

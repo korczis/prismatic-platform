@@ -58,6 +58,18 @@ defmodule PrismaticApi.Router do
     plug PrismaticApi.Plugs.McpRateLimit
   end
 
+  # OpenTTD ↔ Prismatic bridge decision surface (~/dev/openttd-prismatic-bridge).
+  # Same loopback-guard/optional-bearer-token shape as :mcp above, via
+  # dedicated OpenTTD-scoped plugs/env vars (PRISMATIC_OPENTTD_*) rather than
+  # sharing the MCP ones. No dedicated rate limiter: this is called by one
+  # local, low-frequency caller (the bridge's /decision/pull), not a public
+  # surface -- add PrismaticApi.Plugs.McpRateLimit-style protection if that
+  # changes.
+  pipeline :openttd do
+    plug PrismaticApi.Plugs.OpenttdLoopbackGuard
+    plug PrismaticApi.Plugs.OpenttdTokenAuth
+  end
+
   # Admin API pipeline - requires elevated permissions
   pipeline :admin do
     plug PrismaticApi.Security.ApiAuthPlug,
@@ -210,6 +222,17 @@ defmodule PrismaticApi.Router do
 
     get "/.well-known/mcp", McpController, :well_known
     get "/mcp.json", McpController, :mcp_json
+  end
+
+  # OpenTTD ↔ Prismatic bridge decision endpoint (see OpenttdController for
+  # the full contract). Declared before the /api/v1/:app/:action catch-all
+  # for the same shadowing reason as the MCP scope above, though it lives
+  # under a different prefix (/api/openttd, not /api/v1) so it wouldn't
+  # collide regardless.
+  scope "/api/openttd", PrismaticApi.Controllers do
+    pipe_through [:api, :openttd]
+
+    get "/decision", OpenttdController, :decision
   end
 
   # Auto-discovered endpoints (auth required)
