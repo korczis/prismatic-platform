@@ -120,6 +120,9 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec get_status(keyword()) :: {:ok, map()} | {:error, term()}
   def get_status(opts \\ []) do
     GenServer.call(__MODULE__, {:get_status, opts}, 10_000)
+    # ZERO:RESCUE_OK - GenServer.call failures (:noproc, timeout, target
+    # crash) surface as OTP exits, not raises; kept broad as a defensive
+    # boundary in case a future raise-based failure mode is introduced.
   rescue
     error -> {:error, {:bridge_unavailable, error}}
   end
@@ -141,6 +144,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec analyze(String.t(), atom(), keyword()) :: {:ok, map()} | {:error, term()}
   def analyze(input, type \\ :fusion, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze, input, type, opts}, 30_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:analysis_failed, error}}
   end
@@ -151,6 +156,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec healing_decision(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def healing_decision(issue_description, opts \\ []) do
     GenServer.call(__MODULE__, {:healing_decision, issue_description, opts}, 15_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:healing_failed, error}}
   end
@@ -161,6 +168,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec evolution_decision(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def evolution_decision(opportunity_description, opts \\ []) do
     GenServer.call(__MODULE__, {:evolution_decision, opportunity_description, opts}, 15_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:evolution_failed, error}}
   end
@@ -171,8 +180,10 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec subscribe() :: :ok | {:error, term()}
   def subscribe do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
+    # Registry.register/3 (used internally by PubSub.subscribe/2) raises
+    # ArgumentError when the Prismatic.PubSub registry isn't running.
   rescue
-    error -> {:error, error}
+    error in [ArgumentError] -> {:error, error}
   end
 
   @doc """
@@ -181,8 +192,10 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec unsubscribe() :: :ok | {:error, term()}
   def unsubscribe do
     Phoenix.PubSub.unsubscribe(Prismatic.PubSub, @pubsub_topic)
+    # Registry.unregister/2 (used internally by PubSub.unsubscribe/2) raises
+    # ArgumentError when the Prismatic.PubSub registry isn't running.
   rescue
-    error -> {:error, error}
+    error in [ArgumentError] -> {:error, error}
   end
 
   @doc """
@@ -191,6 +204,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec health() :: {:ok, map()} | {:error, term()}
   def health do
     GenServer.call(__MODULE__, :health, 5_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:health_check_failed, error}}
   end
@@ -201,6 +216,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec check_health_now() :: {:ok, map()} | {:error, term()}
   def check_health_now do
     GenServer.call(__MODULE__, :check_health_now, 10_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:health_check_failed, error}}
   end
@@ -211,6 +228,8 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
   @spec fusion_stats() :: {:ok, map()} | {:error, term()}
   def fusion_stats do
     GenServer.call(__MODULE__, :fusion_stats, 5_000)
+    # ZERO:RESCUE_OK - GenServer.call failures surface as OTP exits, not
+    # raises; kept broad as a defensive boundary (see get_status/1 above).
   rescue
     error -> {:error, {:stats_unavailable, error}}
   end
@@ -642,14 +661,19 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
       @pubsub_topic,
       {:three_nl_bridge, event, DateTime.utc_now() |> DateTime.truncate(:second)}
     )
+
+    # Registry.meta/2 (used internally by PubSub.broadcast/3) raises
+    # ArgumentError when the Prismatic.PubSub registry isn't running.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp subscribe_to_daemon_events do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, @daemon_topic)
+    # Registry.register/3 (used internally by PubSub.subscribe/2) raises
+    # ArgumentError when the Prismatic.PubSub registry isn't running.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp schedule_health_check(interval) do
@@ -680,6 +704,10 @@ defmodule Prismatic.MCP.Integration.ThreeNLBridge do
       {:error, reason} ->
         {:error, {:module_not_found, reason}}
     end
+
+    # apply(mod, :start_link, [[]]) invokes an arbitrary layer supervisor's
+    # own start_link/1; failure modes are opaque/implementation-specific.
+    # ZERO:RESCUE_OK - kept broad to guarantee a structured error tuple.
   rescue
     error -> {:error, {:initialization_failed, error}}
   end

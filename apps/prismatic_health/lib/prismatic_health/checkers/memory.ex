@@ -51,6 +51,9 @@ defmodule PrismaticHealth.Checkers.Memory do
         status = determine_status(memory_info, config)
 
         Checker.success_result(status, memory_info)
+        # ZERO:RESCUE_OK - top-level health-check boundary; must report
+        # degraded/error status rather than crash the health supervisor,
+        # regardless of which underlying VM/OS memory probe misbehaves.
       rescue
         error ->
           Telemetry.emit([:checker, :memory, :error], %{
@@ -154,8 +157,12 @@ defmodule PrismaticHealth.Checkers.Memory do
       _ ->
         estimate_system_memory()
     end
+
+    # :memsup is part of the os_mon application; if os_mon isn't
+    # included in the release, the module is absent and this raises
+    # UndefinedFunctionError.
   rescue
-    _ ->
+    _ in [UndefinedFunctionError] ->
       estimate_system_memory()
   end
 
@@ -181,6 +188,10 @@ defmodule PrismaticHealth.Checkers.Memory do
       words_reclaimed: words_reclaimed,
       recent_gc_info: get_recent_gc_info()
     }
+
+    # ZERO:RESCUE_OK - :erlang.statistics/1 (fixed atom) and
+    # get_recent_gc_info/0 (self-normalizing) don't raise normally;
+    # defensive boundary, no specific raisable type confirmed.
   rescue
     _ ->
       %{
@@ -216,6 +227,9 @@ defmodule PrismaticHealth.Checkers.Memory do
       end)
 
     Map.put(gc_info, :sampled_processes, sample_size)
+    # ZERO:RESCUE_OK - Process.list/0 and Process.info/2 (nil-safe for
+    # dead pids) don't raise normally; defensive boundary against
+    # process races, no specific raisable type confirmed.
   rescue
     _ ->
       %{error: "process_sampling_failed"}
@@ -238,6 +252,10 @@ defmodule PrismaticHealth.Checkers.Memory do
       process_usage_percentage: Float.round(process_count / process_limit * 100, 2),
       message_queue_analysis: analyze_message_queues()
     }
+
+    # ZERO:RESCUE_OK - :erlang.system_info/1 (fixed keys) and
+    # analyze_message_queues/0 (self-normalizing) don't raise
+    # normally; defensive boundary, no specific raisable type confirmed.
   rescue
     _ ->
       %{
@@ -267,6 +285,10 @@ defmodule PrismaticHealth.Checkers.Memory do
       processes_with_long_queues: Enum.count(queue_lengths, &(&1 > 100)),
       sampled_count: sample_size
     }
+
+    # ZERO:RESCUE_OK - Process.list/0, Process.info/2 (nil-safe) and
+    # Enum.max/2 with a default don't raise normally; defensive
+    # boundary against process races, no raisable type confirmed.
   rescue
     _ ->
       %{error: "message_queue_analysis_failed"}
@@ -292,8 +314,12 @@ defmodule PrismaticHealth.Checkers.Memory do
           {_, info} -> info
           nil -> []
         end
+
+        # :allocated_areas is an implementation-specific system_info
+        # key that may not be supported on all BEAM builds, raising
+        # ArgumentError.
       rescue
-        _ -> []
+        _ in [ArgumentError] -> []
       end
 
     %{
@@ -302,8 +328,11 @@ defmodule PrismaticHealth.Checkers.Memory do
       # 64KB threshold
       large_binary_threshold: 64 * 1024
     }
+
+    # :erlang.memory/0 raises with reason notsup (ErlangError) on
+    # emulator builds without memory instrumentation support.
   rescue
-    _ ->
+    _ in [ErlangError] ->
       %{
         error: "binary_stats_unavailable",
         total_binary_memory: 0
@@ -336,8 +365,13 @@ defmodule PrismaticHealth.Checkers.Memory do
             memory: Keyword.get(info, :memory, 0),
             type: Keyword.get(info, :type)
           }
+
+          # :ets.info/1 returns :undefined (not a keyword list) if the
+          # table was deleted between :ets.all() and this lookup — a
+          # real race condition — and Keyword.get/2 then raises
+          # FunctionClauseError.
         rescue
-          _ ->
+          _ in [FunctionClauseError] ->
             %{name: tab, size: 0, memory: 0, type: :unknown}
         end
       end)
@@ -350,6 +384,10 @@ defmodule PrismaticHealth.Checkers.Memory do
       table_info: table_info,
       total_ets_memory: total_ets_memory
     }
+
+    # ZERO:RESCUE_OK - :ets.all/0, Enum.take/2 and the inner per-table
+    # try/rescue (self-normalizing) don't raise normally; defensive
+    # boundary, no specific raisable type confirmed.
   rescue
     _ ->
       %{
@@ -369,6 +407,9 @@ defmodule PrismaticHealth.Checkers.Memory do
     }
 
     Map.put(info, :system_limits, limits)
+    # ZERO:RESCUE_OK - all :erlang.system_info/1 keys here are
+    # universally supported basic VM limits/counts; defensive
+    # boundary, no specific raisable type confirmed.
   rescue
     _ ->
       Map.put(info, :system_limits, %{error: "system_limits_unavailable"})

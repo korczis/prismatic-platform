@@ -149,8 +149,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     Logger.info("[Deployment] Deployment system initialized")
     :ok
+    # :ets.new/2 raises ArgumentError (badarg) for invalid options or a
+    # name collision with an already-registered named table.
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.error("[Deployment] Failed to initialize: #{inspect(e)}")
       {:error, {:initialization_failed, e}}
   end
@@ -259,8 +261,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     sorted_deployments = Enum.sort_by(deployments, & &1.start_time, {:desc, DateTime})
 
     {:ok, sorted_deployments}
+    # :ets.foldl/3 raises ArgumentError (badarg) if the storage table
+    # doesn't exist (e.g. initialize/0 was never called).
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.error("[Deployment] Failed to list deployments: #{inspect(e)}")
       {:error, {:list_failed, e}}
   end
@@ -337,6 +341,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
           deployment = update_deployment_status(deployment, :failed)
           create_deployment_result(deployment, false, reason)
       end
+
+      # ZERO:RESCUE_OK - orchestration boundary for the multi-step rolling
+      # update; must survive any failure raised in a strategy step so it
+      # can mark the deployment :failed instead of crashing the caller.
     rescue
       e ->
         Logger.error("[Deployment] Rolling update exception: #{inspect(e)}")
@@ -367,6 +375,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
           Logger.error("[Deployment] Green environment validation failed: #{inspect(reason)}")
           execute_blue_green_rollback(deployment, "green environment validation failed")
       end
+
+      # ZERO:RESCUE_OK - orchestration boundary for the blue-green sequence;
+      # each step's rescue returns a 3-tuple on failure, which raises
+      # MatchError against the `{:ok, deployment} = step(...)` calls above.
     rescue
       e ->
         Logger.error("[Deployment] Blue-green deployment exception: #{inspect(e)}")
@@ -395,6 +407,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
           Logger.error("[Deployment] Canary traffic increase failed: #{inspect(reason)}")
           execute_automatic_rollback(deployment, "canary traffic increase failed")
       end
+
+      # ZERO:RESCUE_OK - orchestration boundary for the canary sequence;
+      # deploy_canary_version/1 and complete_canary_deployment/1 return a
+      # 3-tuple on failure, raising MatchError against the `{:ok, _} = ...`
     rescue
       e ->
         Logger.error("[Deployment] Canary release exception: #{inspect(e)}")
@@ -564,8 +580,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
     # Check for simulated deployment failure (never fails in simulation)
     deployment = add_deployment_log(deployment, "Green environment deployment completed")
     {:ok, deployment}
+    # add_deployment_log/2 -> store_deployment/1 calls :ets.insert/2, which
+    # raises ArgumentError (badarg) if the storage table doesn't exist.
   rescue
-    e ->
+    e in [ArgumentError] ->
       deployment =
         add_deployment_log(deployment, "Green environment deployment failed: #{inspect(e)}")
 
@@ -587,8 +605,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Green environment warmup completed")
     {:ok, deployment}
+    # add_deployment_log/2 -> store_deployment/1 calls :ets.insert/2, which
+    # raises ArgumentError (badarg) if the storage table doesn't exist.
   rescue
-    e ->
+    e in [ArgumentError] ->
       deployment =
         add_deployment_log(deployment, "Green environment warmup failed: #{inspect(e)}")
 
@@ -613,8 +633,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Traffic switch to green environment completed")
     {:ok, deployment}
+    # add_deployment_log/2 -> store_deployment/1 calls :ets.insert/2, which
+    # raises ArgumentError (badarg) if the storage table doesn't exist.
   rescue
-    e ->
+    e in [ArgumentError] ->
       deployment = add_deployment_log(deployment, "Traffic switch to green failed: #{inspect(e)}")
       {:error, deployment, {:switch_traffic_failed, e}}
   end
@@ -693,8 +715,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Canary version deployed successfully")
     {:ok, deployment}
+    # add_deployment_log/2 -> store_deployment/1 calls :ets.insert/2, which
+    # raises ArgumentError (badarg) if the storage table doesn't exist.
   rescue
-    e ->
+    e in [ArgumentError] ->
       deployment =
         add_deployment_log(deployment, "Canary version deployment failed: #{inspect(e)}")
 
@@ -819,8 +843,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
     deployment = add_deployment_log(deployment, "Canary deployment completed successfully")
     {:ok, deployment}
+    # add_deployment_log/2 -> store_deployment/1 calls :ets.insert/2, which
+    # raises ArgumentError (badarg) if the storage table doesn't exist.
   rescue
-    e ->
+    e in [ArgumentError] ->
       deployment =
         add_deployment_log(deployment, "Complete canary deployment failed: #{inspect(e)}")
 
@@ -863,8 +889,13 @@ defmodule Prismatic.Transcendence.Production.Deployment do
 
           {:error, deployment, {:pre_deployment_health_failed, status}}
       end
+
+      # health_report.overall_status dot-access raises KeyError if the
+      # health report is ever missing that field; add_deployment_log/2 ->
+      # store_deployment/1 raises ArgumentError (badarg) if the storage
+      # table doesn't exist.
     rescue
-      e ->
+      e in [KeyError, ArgumentError] ->
         deployment =
           add_deployment_log(deployment, "Pre-deployment health check error: #{inspect(e)}")
 
@@ -951,8 +982,11 @@ defmodule Prismatic.Transcendence.Production.Deployment do
              critical_issues: Map.get(health_report, :critical_issues, []),
              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
            }}
+
+          # health_report.overall_status dot-access raises KeyError if the
+          # health report is ever missing that field.
         rescue
-          e -> {:error, {:health_check_exception, e}}
+          e in [KeyError] -> {:error, {:health_check_exception, e}}
         end
       end)
 
@@ -961,6 +995,10 @@ defmodule Prismatic.Transcendence.Production.Deployment do
         {:ok, health_status} -> {:ok, health_status}
         {:error, reason} -> {:error, reason}
       end
+
+      # ZERO:RESCUE_OK - Task.await/2's failure surface for a crashed
+      # linked task isn't a stable, rescuable exception set (crashes
+      # propagate as linked-process exits); last-resort health-check guard.
     rescue
       e ->
         Task.shutdown(task, :brutal_kill)
@@ -1006,8 +1044,13 @@ defmodule Prismatic.Transcendence.Production.Deployment do
         :canary_release ->
           execute_canary_rollback(deployment, reason)
       end
+
+      # The `case` above has no catch-all clause, so an unexpected strategy
+      # value raises CaseClauseError; add_deployment_log/2 ->
+      # store_deployment/1 raises ArgumentError (badarg) if the storage
+      # table doesn't exist.
     rescue
-      e ->
+      e in [CaseClauseError, ArgumentError] ->
         Logger.error("[Deployment] Rollback failed: #{inspect(e)}")
         deployment = update_deployment_status(deployment, :failed)
         deployment = add_deployment_log(deployment, "Rollback failed: #{inspect(e)}")

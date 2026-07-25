@@ -1439,6 +1439,9 @@ defmodule PrismaticWeb.AdapterLive do
   defp test_postgresql_connection do
     Prismatic.PostgreSQLHealth.test_connection(Prismatic.Repo)
   rescue
+    # ZERO:RESCUE_OK - live connectivity probe against the real PostgreSQL backend;
+    # kept broad as defense-in-depth since the exact failure mode depends on the
+    # underlying DB/driver state at the moment of the user-triggered test.
     error ->
       {:error, %{message: "PostgreSQL connection test failed: #{Exception.message(error)}"}}
   end
@@ -1453,8 +1456,11 @@ defmodule PrismaticWeb.AdapterLive do
     :ets.delete(table_name)
 
     {:ok, %{message: "ETS connection test successful"}}
+    # :ets.new/insert/lookup/delete raise ArgumentError (badarg) on table conflicts or
+    # missing tables; the `=` match above raises MatchError if lookup ever returns
+    # something other than the inserted tuple (e.g. concurrent access to the same name).
   rescue
-    error ->
+    error in [ArgumentError, MatchError] ->
       {:error, %{message: "ETS connection test failed: #{Exception.message(error)}"}}
   end
 
@@ -1467,6 +1473,8 @@ defmodule PrismaticWeb.AdapterLive do
   defp refresh_postgresql_metrics do
     Prismatic.PostgreSQLHealth.refresh_metrics(Prismatic.Repo)
   rescue
+    # ZERO:RESCUE_OK - live boundary against the real PostgreSQL backend; kept broad
+    # as defense-in-depth since the exact failure mode depends on DB/driver state.
     error ->
       {:error, "PostgreSQL metrics refresh failed: #{Exception.message(error)}"}
   end
@@ -1486,8 +1494,12 @@ defmodule PrismaticWeb.AdapterLive do
             size: Keyword.get(info, :size, 0),
             memory: Keyword.get(info, :memory, 0)
           }
+
+          # :ets.info/1 returns :undefined (not a raise) if the table was concurrently
+          # deleted between :ets.all/0 and this call; Keyword.get/3 then raises
+          # FunctionClauseError because :undefined isn't a keyword list.
         rescue
-          _ -> %{name: table, size: 0, memory: 0, error: "Access denied"}
+          _ in [FunctionClauseError] -> %{name: table, size: 0, memory: 0, error: "Access denied"}
         end
       end)
 
@@ -1502,6 +1514,10 @@ defmodule PrismaticWeb.AdapterLive do
        table_count: length(table_info)
      }}
   rescue
+    # ZERO:RESCUE_OK - outer defensive net for the ETS metrics refresh path triggered by
+    # handle_event("refresh_metrics"); per-table failures are already caught inline
+    # above, this guards against any residual/unforeseen failure so the event handler
+    # doesn't crash the socket.
     error ->
       {:error, "ETS metrics refresh failed: #{Exception.message(error)}"}
   end
@@ -1531,6 +1547,10 @@ defmodule PrismaticWeb.AdapterLive do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - live boundary feeding the adapter dashboard's PostgreSQL metrics
+    # (PostgreSQLHealth.get_metrics/1 and Repo-based latency probe); nested calls already
+    # guard their own failures, this catches any residual case so refresh_metrics
+    # doesn't crash the socket.
     error ->
       {:error, error}
   end
@@ -1555,6 +1575,9 @@ defmodule PrismaticWeb.AdapterLive do
       Prismatic.Repo.query("SELECT 1", [])
       System.monotonic_time(:millisecond) - start_time
     rescue
+      # ZERO:RESCUE_OK - direct probe against the live Repo/Postgres connection;
+      # failure mode depends on connection/pool state (e.g. repo not started) and
+      # cannot be safely enumerated here.
       _ -> 0
     end
   end
@@ -1607,6 +1630,9 @@ defmodule PrismaticWeb.AdapterLive do
          }}
     end
   rescue
+    # ZERO:RESCUE_OK - live boundary against the real PostgreSQL backend
+    # (PostgreSQLHealth.test_connection/1, get_metrics/1, and a Repo migrations probe);
+    # nested calls already guard their own failures, this catches any residual case.
     _ ->
       {:error, "Failed to check PostgreSQL connection status"}
   end
@@ -1622,6 +1648,8 @@ defmodule PrismaticWeb.AdapterLive do
 
     true
   rescue
+    # ZERO:RESCUE_OK - direct probe against the live Repo/Postgres connection;
+    # failure mode depends on connection/pool state and cannot be safely enumerated.
     _ -> false
   end
 
@@ -1637,8 +1665,11 @@ defmodule PrismaticWeb.AdapterLive do
           # Only clear tables that are likely user-created (not system tables)
           name = Keyword.get(info, :name, table)
           is_atom(name) and not String.starts_with?(Atom.to_string(name), "elixir_")
+          # :ets.info/1 returns :undefined (not a raise) if the table was concurrently
+          # deleted between :ets.all/0 and this call; Keyword.get/3 then raises
+          # FunctionClauseError because :undefined isn't a keyword list.
         rescue
-          _ -> false
+          _ in [FunctionClauseError] -> false
         end
       end)
 
@@ -1647,14 +1678,20 @@ defmodule PrismaticWeb.AdapterLive do
     Enum.each(user_tables, fn table ->
       try do
         :ets.delete_all_objects(table)
+        # Ignore errors for protected tables - :ets.delete_all_objects/1 raises
+        # ArgumentError (badarg) when the table is protected/inaccessible to this
+        # process, or was concurrently deleted.
       rescue
-        # Ignore errors for protected tables
-        _ -> :ok
+        _ in [ArgumentError] -> :ok
       end
     end)
 
     {:ok, "ETS cache cleared - #{cleared_count} tables emptied"}
   rescue
+    # ZERO:RESCUE_OK - outer defensive net for the ETS cache-clear path triggered by
+    # handle_event("clear_cache"); per-table failures are already caught inline above,
+    # this guards against any residual/unforeseen failure so the event handler doesn't
+    # crash the socket.
     error ->
       {:error, "ETS cache clear failed: #{Exception.message(error)}"}
   end
@@ -1665,6 +1702,9 @@ defmodule PrismaticWeb.AdapterLive do
     # For demonstration, we'll just reset some theoretical cache
     {:ok, "PostgreSQL cache cleared successfully"}
   rescue
+    # ZERO:RESCUE_OK - placeholder implementation (body is currently a static tuple and
+    # cannot raise); kept as a broad safety net for when real PostgreSQL cache-clearing
+    # logic replaces this stub, per the TODO above.
     error ->
       {:error, "PostgreSQL cache clear failed: #{Exception.message(error)}"}
   end
@@ -1698,8 +1738,12 @@ defmodule PrismaticWeb.AdapterLive do
             updated_at: adapter.updated_at
           }
         end)
+
+        # Prismatic.Adapters.list_adapters/0 goes through Repo.all/1 (Ecto) - these are
+        # the well-established failure modes for Repo boundaries elsewhere in this
+        # codebase (see PrismaticWeb.Apps.get_user_friendly_error_message/1).
       rescue
-        _ -> []
+        _ in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] -> []
       end
 
     assign(socket, :adapters, adapters)

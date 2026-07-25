@@ -502,6 +502,8 @@ defmodule PrismaticHealth.PlatformCoordinator do
     # PrismaticSupervisor.HealthMonitor not available during compilation
     {:ok, app, check_fn}
   rescue
+    # ZERO:RESCUE_OK - body only builds a closure and returns a tuple; check_fn is not
+    # invoked here (it runs later via get_app_health_status/2), so nothing here can raise.
     error -> {:error, {:registration_exception, app, error}}
   end
 
@@ -511,6 +513,8 @@ defmodule PrismaticHealth.PlatformCoordinator do
     # PrismaticSupervisor not available during compilation
     :unknown
   rescue
+    # ZERO:RESCUE_OK - body is a literal atom; it cannot raise. Kept for structural
+    # symmetry with the other Tier 1 check_* functions below.
     _ -> :unhealthy
   end
 
@@ -523,7 +527,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
           _ -> :degraded
         end
       rescue
-        _ -> :unhealthy
+        _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :unhealthy
       catch
         :exit, _ -> :unhealthy
       end
@@ -552,6 +556,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - only calls Application.get_application/1, Application.started_applications/0
+    # and Enum.any?/2 over the OTP-guaranteed {app, desc, vsn} tuple shape; none of these raise
+    # under normal use. Kept as a defensive safety net so a health probe can never crash the coordinator.
     _ -> :unhealthy
   end
 
@@ -568,6 +575,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
     end
   rescue
+    # ZERO:RESCUE_OK - only calls Application.started_applications/0 and Enum.any?/2 over the
+    # OTP-guaranteed {app, desc, vsn} tuple shape; neither raises under normal use. Kept as a
+    # defensive safety net so a health probe can never crash the coordinator.
     _ -> :unhealthy
   end
 
@@ -584,6 +594,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
     end
   rescue
+    # ZERO:RESCUE_OK - only calls Application.started_applications/0 and Enum.any?/2 over the
+    # OTP-guaranteed {app, desc, vsn} tuple shape; neither raises under normal use. Kept as a
+    # defensive safety net so a health probe can never crash the coordinator.
     _ -> :unhealthy
   end
 
@@ -600,6 +613,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
     end
   rescue
+    # ZERO:RESCUE_OK - only calls Application.started_applications/0 and Enum.any?/2 over the
+    # OTP-guaranteed {app, desc, vsn} tuple shape; neither raises under normal use. Kept as a
+    # defensive safety net so a health probe can never crash the coordinator.
     _ -> :unhealthy
   end
 
@@ -616,6 +632,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
     end
   rescue
+    # ZERO:RESCUE_OK - only calls Application.started_applications/0 and Enum.any?/2 over the
+    # OTP-guaranteed {app, desc, vsn} tuple shape; neither raises under normal use. Kept as a
+    # defensive safety net so a health probe can never crash the coordinator.
     _ -> :unhealthy
   end
 
@@ -652,6 +671,10 @@ defmodule PrismaticHealth.PlatformCoordinator do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - top-level orchestration wrapper; compute_tier_health/2 and
+    # extract_tier_health_data/1 already normalize their own failures into {:ok, _}/{:error, _}
+    # tuples, and the score/failure helpers only do pure arithmetic and cond logic on that
+    # normalized data. Kept as a final backstop for the platform-health computation pipeline.
     error -> {:error, {:computation_failed, error}}
   end
 
@@ -689,6 +712,10 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
         {:ok, tier_health}
       rescue
+        # ZERO:RESCUE_OK - get_app_health_status/2 already catches exceptions from the
+        # (potentially arbitrary caller-registered) check_fn and returns :unknown instead of
+        # raising; total is guaranteed > 0 here (guarded by the tier_apps == [] branch above),
+        # so no ArithmeticError from the score division either. Kept as a top-level backstop.
         error -> {:error, {:tier_health_computation_failed, tier, error}}
       end
     end
@@ -704,6 +731,10 @@ defmodule PrismaticHealth.PlatformCoordinator do
         try do
           check_fn.()
         rescue
+          # ZERO:RESCUE_OK - check_fn is an arbitrary zero-arity closure registered by any
+          # caller via the public register_app_health_check/2 API (see line ~250 above); its
+          # exception surface cannot be enumerated in advance. Broad catch keeps the health
+          # monitor alive regardless of what a badly-behaved custom check raises.
           _ -> :unknown
         end
     end
@@ -718,8 +749,12 @@ defmodule PrismaticHealth.PlatformCoordinator do
       end)
 
     {:ok, tier_data}
+    # The Map.new/2 anonymous function only matches {tier, {:ok, health}} and
+    # {tier, {:error, _reason}} shapes. compute_tier_health/2 always returns one of those two
+    # tuple shapes, so this should not fire in practice, but if that contract is ever violated
+    # the anonymous function raises FunctionClauseError (no catch-all clause).
   rescue
-    error -> {:error, {:extraction_failed, error}}
+    error in [FunctionClauseError] -> {:error, {:extraction_failed, error}}
   end
 
   defp error_tier_health do
@@ -816,7 +851,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
         try do
           PrismaticSystem.AutoHeal.get_available_actions(:generic) || []
         rescue
-          _ -> []
+          _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> []
         catch
           :exit, _ -> []
         end
@@ -832,6 +867,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
     {:ok, recovery_options}
   rescue
+    # ZERO:RESCUE_OK - top-level orchestration wrapper; determine_app_tier/1 is pure cond
+    # logic, the AutoHeal call above already normalizes its own failures to [], and Map.merge
+    # operates on two known maps. Kept as a final backstop for the recovery-options pipeline.
     error -> {:error, {:recovery_options_failed, error}}
   end
 
@@ -858,7 +896,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
           "Health monitoring detected issue"
         )
       rescue
-        error -> {:error, {:execution_failed, error}}
+        error in [RuntimeError, ArgumentError, UndefinedFunctionError] -> {:error, {:execution_failed, error}}
       catch
         :exit, reason -> {:error, {:autoheal_exit, reason}}
       end
@@ -886,7 +924,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
           _ -> 0
         end
       rescue
-        _ -> 0
+        _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> 0
       catch
         :exit, _ -> 0
       end
@@ -911,9 +949,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
       if supervisor_health_monitor_available?() do
         try do
           PrismaticSupervisor.HealthMonitor.register_check(app, check_fn)
-        rescue
           # Fallback to local registration
-          _ -> :ok
+        rescue
+          _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :ok
         catch
           # Fallback to local registration
           :exit, _ -> :ok
@@ -932,6 +970,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - top-level orchestration wrapper; the HealthMonitor call above already
+    # normalizes its own failures to :ok, and the remaining Map.put/state update is safe.
+    # Kept as a final backstop for the registration pipeline.
     error -> {:error, {:registration_failed, error}}
   end
 
@@ -953,7 +994,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
             _ -> :unhealthy
           end
         rescue
-          _ -> :unhealthy
+          _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :unhealthy
         catch
           :exit, _ -> :unhealthy
         end
@@ -970,7 +1011,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
             _ -> :unhealthy
           end
         rescue
-          _ -> :unhealthy
+          _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :unhealthy
         catch
           :exit, _ -> :unhealthy
         end
@@ -1001,6 +1042,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
     {overall_status, health_data}
   rescue
+    # ZERO:RESCUE_OK - top-level orchestration wrapper; both integration checks above already
+    # normalize their own failures, and the remaining logic is Enum.count/cond/map building plus
+    # DateTime calls, none of which raise here. Kept as a final backstop for this health check.
     error -> {:error, {:health_check_failed, error}}
   end
 

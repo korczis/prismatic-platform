@@ -112,6 +112,9 @@ defmodule PrismaticWeb.McpApiController do
     }
 
     render_success(conn, data)
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails across the orchestrator/servers/
+    # health aggregation spanning multiple GenServer-backed MCP subsystems.
   rescue
     error ->
       Logger.error("Failed to get infrastructure status: #{inspect(error)}")
@@ -147,6 +150,9 @@ defmodule PrismaticWeb.McpApiController do
       {:error, reason} ->
         render_error(conn, "Health check failed: #{inspect(reason)}", 503)
     end
+
+    # ZERO:RESCUE_OK - Load-balancer health-check endpoint; must always respond
+    # (200/503) regardless of any shape drift in HealthAggregator's GenServer state.
   rescue
     error ->
       Logger.error("Health check error: #{inspect(error)}")
@@ -172,6 +178,9 @@ defmodule PrismaticWeb.McpApiController do
     conn
     |> put_status(status_code)
     |> render_success(data)
+
+    # ZERO:RESCUE_OK - CI/CD readiness-check endpoint; must always respond
+    # (200/503) for automation regardless of orchestrator internal failures.
   rescue
     error ->
       Logger.error("Readiness check error: #{inspect(error)}")
@@ -202,6 +211,9 @@ defmodule PrismaticWeb.McpApiController do
     }
 
     render_success(conn, data)
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails in ServerManager's ETS-backed
+    # server registry aggregation.
   rescue
     error ->
       Logger.error("Failed to list servers: #{inspect(error)}")
@@ -279,6 +291,10 @@ defmodule PrismaticWeb.McpApiController do
       {:error, reason} ->
         render_error(conn, "Failed to start infrastructure: #{inspect(reason)}", 500)
     end
+
+    # ZERO:RESCUE_OK - Control-plane action boundary with side effects across
+    # the orchestrator; must return a graceful JSON error response regardless
+    # of what fails during startup.
   rescue
     error ->
       Logger.error("Failed to start infrastructure: #{inspect(error)}")
@@ -302,6 +318,10 @@ defmodule PrismaticWeb.McpApiController do
       {:error, reason} ->
         render_error(conn, "Failed to stop infrastructure: #{inspect(reason)}", 500)
     end
+
+    # ZERO:RESCUE_OK - Control-plane action boundary with side effects across
+    # the orchestrator; must return a graceful JSON error response regardless
+    # of what fails during shutdown.
   rescue
     error ->
       Logger.error("Failed to stop infrastructure: #{inspect(error)}")
@@ -347,6 +367,10 @@ defmodule PrismaticWeb.McpApiController do
       {:error, reason} ->
         render_error(conn, "Recovery failed: #{inspect(reason)}", 500)
     end
+
+    # ZERO:RESCUE_OK - Control-plane action boundary with side effects and a
+    # blocking `receive/after` wait; must return a graceful JSON error response
+    # regardless of what fails during recovery.
   rescue
     error ->
       Logger.error("Failed to recover infrastructure: #{inspect(error)}")
@@ -432,6 +456,10 @@ defmodule PrismaticWeb.McpApiController do
       %{} = status -> status
       {:error, reason} -> %{phase: :unavailable, error: reason}
     end
+
+    # ZERO:RESCUE_OK - Defensive boundary for a GenServer-backed status call;
+    # no concrete raise path currently identified in the call graph, kept to
+    # guard this admin/monitoring API against future upstream contract changes.
   rescue
     error -> %{phase: :unavailable, error: inspect(error)}
   end
@@ -446,6 +474,10 @@ defmodule PrismaticWeb.McpApiController do
       _ ->
         %{}
     end
+
+    # ZERO:RESCUE_OK - Defensive boundary for a GenServer-backed status call;
+    # no concrete raise path currently identified in the call graph, kept to
+    # guard this admin/monitoring API against future upstream contract changes.
   rescue
     _ -> %{}
   end
@@ -455,6 +487,10 @@ defmodule PrismaticWeb.McpApiController do
       {:ok, health} -> health
       {:error, reason} -> %{overall: %{level: :unavailable}, error: reason}
     end
+
+    # ZERO:RESCUE_OK - Defensive boundary for a GenServer-backed status call;
+    # no concrete raise path currently identified in the call graph, kept to
+    # guard this admin/monitoring API against future upstream contract changes.
   rescue
     error -> %{overall: %{level: :unavailable}, error: inspect(error)}
   end

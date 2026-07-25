@@ -332,6 +332,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     result = {:ok, successful}
     {result, new_state}
   rescue
+    # ZERO:BARE_RESCUE_OK - discovery/frame-build/storage calls above are
+    # pure or self-rescuing; no reachable typed exception found (traced).
     e ->
       Logger.error("[PatternPropagator] Agent propagation failed: #{inspect(e)}")
       {{:error, {:agent_propagation_failed, e}}, state}
@@ -384,6 +386,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     result = {:ok, successful}
     {result, new_state}
   rescue
+    # ZERO:BARE_RESCUE_OK - discovery/frame-build/storage calls above are
+    # pure or self-rescuing; no reachable typed exception found (traced).
     e ->
       Logger.error("[PatternPropagator] Command propagation failed: #{inspect(e)}")
       {{:error, {:command_propagation_failed, e}}, state}
@@ -437,6 +441,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     result = {:ok, successful}
     {result, new_state}
   rescue
+    # ZERO:BARE_RESCUE_OK - discovery/frame-build/storage calls above are
+    # pure or self-rescuing; no reachable typed exception found (traced).
     e ->
       Logger.error("[PatternPropagator] Pipeline propagation failed: #{inspect(e)}")
       {{:error, {:pipeline_propagation_failed, e}}, state}
@@ -518,6 +524,8 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     result = {:ok, successful}
     {result, new_state}
   rescue
+    # ZERO:BARE_RESCUE_OK - health-check functions and storage calls above
+    # are pure or self-rescuing; no reachable typed exception found (traced).
     e ->
       Logger.error("[PatternPropagator] Health propagation failed: #{inspect(e)}")
       {{:error, {:health_propagation_failed, e}}, state}
@@ -1048,8 +1056,11 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         end
       end)
     end
+
+    # Application.app_dir/1 raises ArgumentError ("unknown application")
+    # if :prismatic isn't loaded yet (early boot / test-only invocation).
   rescue
-    _ -> :error
+    _ in [ArgumentError] -> :error
   end
 
   defp store_frame_in_blackboard(key, frame) do
@@ -1060,8 +1071,12 @@ defmodule Prismatic.Mycelium.PatternPropagator do
           Map.put(FrameSchemas.to_map(frame), :frame_key, key),
           0.9
         ])
+
+        # :ets.insert/2 (inside record_pattern_emergence) raises ArgumentError
+        # if the Blackboard ETS tables aren't initialized; apply/3 raises
+        # UndefinedFunctionError if the target isn't exported.
       rescue
-        _ -> :ok
+        _ in [ArgumentError, UndefinedFunctionError] -> :ok
       end
     else
       :ok
@@ -1073,6 +1088,9 @@ defmodule Prismatic.Mycelium.PatternPropagator do
       Signals.emit(signal_type, strength, metadata)
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - Signals.emit/3 only does GenServer.cast, which
+    # never raises (send/2 failures are caught internally); no typed
+    # exception is reachable here.
     _ -> :ok
   end
 
@@ -1082,8 +1100,12 @@ defmodule Prismatic.Mycelium.PatternPropagator do
       "mycelial_propagation:events",
       {:mycelial_propagation, event, data}
     )
+
+    # Phoenix.PubSub.broadcast/4 -> Registry.meta/2 raises ArgumentError
+    # ("unknown registry") if the pubsub hasn't started, or MatchError if
+    # the :pubsub meta key isn't set (adapter not yet registered).
   rescue
-    _ -> :ok
+    _ in [ArgumentError, MatchError] -> :ok
   end
 
   defp generate_propagation_id do

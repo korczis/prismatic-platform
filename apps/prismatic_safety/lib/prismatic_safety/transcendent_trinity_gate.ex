@@ -541,6 +541,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       [] -> {:ok, :passed}
       errors -> {:error, {:structural_violations, errors}}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer processing an arbitrary caller-supplied
+    # operation map; failure mode spans BadMapError/ArgumentError/Protocol.UndefinedError
+    # depending on which sub-check trips, and this layer must never crash the gate.
   rescue
     e -> {:error, {:structural_validation_exception, Exception.message(e)}}
   end
@@ -601,6 +605,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       [] -> {:ok, :passed}
       errors -> {:error, {:logical_violations, errors}}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # precondition/invariant/postcondition lists; BadMapError/Protocol.UndefinedError
+    # depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:logical_validation_exception, Exception.message(e)}}
   end
@@ -687,6 +695,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       true ->
         {:ok, :passed}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # safety/liveness/modal-claim lists; BadMapError/Protocol.UndefinedError
+    # depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:formal_validation_exception, Exception.message(e)}}
   end
@@ -765,6 +777,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       [] -> {:ok, :passed}
       errors -> {:error, {:consciousness_violations, errors}}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # meta-cognitive/self-modeling data; BadMapError/ArgumentError (strict
+    # `and`/`not` boolean operands) depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:consciousness_validation_exception, Exception.message(e)}}
   end
@@ -842,6 +858,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       true ->
         {:ok, :passed}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # quantum-state data; BadMapError/Protocol.UndefinedError/ArithmeticError
+    # (decoherence-margin subtraction) depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:quantum_validation_exception, Exception.message(e)}}
   end
@@ -940,6 +960,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       true ->
         {:ok, :passed}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # transcendent/singularity data; BadMapError/ArgumentError (`not` boolean
+    # operand) depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:transcendent_validation_exception, Exception.message(e)}}
   end
@@ -1057,6 +1081,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       true ->
         {:ok, :passed}
     end
+
+    # ZERO:RESCUE_OK - safety-gate layer over arbitrary operation-supplied
+    # oversight/autonomy data; BadMapError/ArgumentError (`and`/`not` boolean
+    # operands) depending on shape, must never crash the gate.
   rescue
     e -> {:error, {:singularity_safety_exception, Exception.message(e)}}
   end
@@ -1309,6 +1337,9 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
 
   defp notify_nmnd_emergency_halt(reason, _context) do
     NMNDCoordinator.emergency_shutdown("TranscendentTrinityGate: #{reason}")
+    # ZERO:RESCUE_OK - `catch :exit` already handles a down coordinator; this
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
+    # is the remaining undetermined-error backstop (e.g. bad `reason` interp).
   rescue
     _ -> Logger.error("[TranscendentTrinityGate] Failed to notify NMND Coordinator")
   catch
@@ -1321,6 +1352,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       :singularity_safety,
       %{reason: reason}
     )
+
+    # ZERO:RESCUE_OK - `catch :exit` already handles a down brake process;
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
+    # this is the remaining undetermined-error backstop.
   rescue
     _ -> Logger.error("[TranscendentTrinityGate] Failed to activate mycelial brake")
   catch
@@ -1333,6 +1368,9 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       "transcendence:emergency",
       {:emergency_halt, reason, DateTime.utc_now()}
     )
+
+    # ZERO:RESCUE_OK - a missing/unregistered PubSub name can raise
+    # ArgumentError, but the exact failure mode isn't fully determinable here.
   rescue
     _ -> Logger.error("[TranscendentTrinityGate] Failed to broadcast emergency halt")
   end
@@ -1355,6 +1393,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       "TranscendentTrinityGate initialized - 7-layer verification active",
       :low
     )
+
+    # ZERO:RESCUE_OK - best-effort init notification; `catch :exit` already
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
+    # handles a down coordinator; this must never fail GenServer init.
   rescue
     _ -> :ok
   catch
@@ -1373,6 +1415,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
       "TranscendentTrinityGate: #{threat_type} - proximity: #{monitor_data.current_proximity}",
       severity
     )
+
+    # ZERO:RESCUE_OK - best-effort threat notification; `catch :exit` already
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
+    # handles a down coordinator; remaining backstop (e.g. malformed monitor_data).
   rescue
     _ -> :ok
   catch

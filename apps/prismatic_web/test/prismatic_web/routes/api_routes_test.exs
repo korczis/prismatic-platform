@@ -160,8 +160,14 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/investigations/123e4567-e89b-12d3-a456-426614174000")
         # May return 200 (found), 404 (not found), or 500 (service unavailable in test)
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - Expected if the DueDiligenceSociety GenServer
+        # (or its Ecto-backed summary lookup) is not running/migrated in the
+        # test environment; the concrete raised type depends on which
+        # dependency is missing (e.g. Ecto/DBConnection errors vs a
+        # FunctionClauseError from an incomplete summary struct), while a
+        # GenServer :noproc/:timeout surfaces as an :exit signal, handled by
+        # the `catch` clause below instead.
       rescue
-        # Expected if service not running in test
         _ -> :ok
       catch
         :exit, _ -> :ok
@@ -201,6 +207,11 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/osint/reports/123e4567-e89b-12d3-a456-426614174000/status")
         # 500 may occur due to database schema issues in test environment
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - covers database schema/connection issues in
+        # the test environment (per comment above); the report-status lookup
+        # can surface Ecto.NoResultsError, DBConnection.ConnectionError, or
+        # a Postgrex-level error depending on what's misconfigured, and a
+        # GenServer :noproc/:timeout is handled separately by `catch` below.
       rescue
         _ -> :ok
       catch
@@ -237,6 +248,11 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
 
         # 500 may occur if service not available in test
         assert conn.status in [200, 201, 400, 422, 500]
+        # ZERO:BARE_RESCUE_OK - the analyze pipeline dispatches to
+        # OSINT source adapters that may not be configured/available in the
+        # test environment; the concrete raised type depends on which
+        # adapter or downstream dependency is missing, and a GenServer
+        # :noproc/:timeout is handled separately by `catch` below.
       rescue
         _ -> :ok
       catch
@@ -260,6 +276,12 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
           response = json_response(conn, 200)
           assert is_list(response) or is_map(response)
         end
+
+        # ZERO:BARE_RESCUE_OK - EuOsintProviders.init/0 and the ETS-backed
+        # provider registry may not be initialized in the test environment;
+        # an uninitialized ETS table typically surfaces as ArgumentError, but
+        # the exact type depends on which registry call fails, and a
+        # GenServer :noproc/:timeout is handled separately by `catch` below.
       rescue
         _ -> :ok
       catch
@@ -272,6 +294,8 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/osint/eu/providers/cz-business-registry")
         # 500 may occur if service not available in test
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - same ETS-backed provider registry uncertainty
+        # as the list-providers test above.
       rescue
         _ -> :ok
       catch
@@ -284,6 +308,9 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = post(conn, "/api/osint/eu/providers/cz-business-registry/test", %{})
         # 500 may occur if service not available in test
         assert conn.status in [200, 201, 404, 500]
+        # ZERO:BARE_RESCUE_OK - same ETS-backed provider registry uncertainty
+        # as the list-providers test above; connectivity testing additionally
+        # depends on the target provider's adapter being reachable.
       rescue
         _ -> :ok
       catch
@@ -296,6 +323,8 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/osint/eu/providers/cz-business-registry/metrics")
         # 500 may occur if service not available in test
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - same ETS-backed provider registry uncertainty
+        # as the list-providers test above.
       rescue
         _ -> :ok
       catch
@@ -308,6 +337,8 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/osint/eu/providers/cz-business-registry/health")
         # 500 may occur if service not available in test
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - same ETS-backed provider registry uncertainty
+        # as the list-providers test above.
       rescue
         _ -> :ok
       catch
@@ -375,6 +406,10 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
         conn = get(conn, "/api/mcp/tools")
         # 500 may occur if MCP server not available in test
         assert conn.status in [200, 404, 429, 500]
+        # ZERO:BARE_RESCUE_OK - the MCP protocol server/tool registry may not
+        # be started in the test environment; the concrete raised type
+        # depends on which MCP dependency is missing, and a GenServer
+        # :noproc/:timeout is handled separately by `catch` below.
       rescue
         _ -> :ok
       catch

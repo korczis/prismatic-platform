@@ -180,6 +180,10 @@ defmodule PrismaticPerimeterWeb.Supervisor do
 
     {:ok, status}
   rescue
+    # ZERO:BARE_RESCUE_OK - defensive top-level boundary; get_supervisor_health/1,
+    # get_process_memory/1 and get_message_queue_length/1 already guard their own
+    # Process.info ArgumentError paths, and Supervisor calls fail via :exit (not
+    # rescue-catchable) — no other concrete raise path identified here.
     e ->
       Logger.error("[PrismaticPerimeterWeb.Supervisor] Health check failed: #{inspect(e)}")
       {:error, {:health_check_failed, Exception.message(e)}}
@@ -201,6 +205,8 @@ defmodule PrismaticPerimeterWeb.Supervisor do
     supervisor_module = domain_to_supervisor(domain)
     {:ok, get_supervisor_health(supervisor_module)}
   rescue
+    # ZERO:BARE_RESCUE_OK - domain_to_supervisor/1 and get_supervisor_health/1
+    # have no known raise path (see health/0 above); kept as defensive boundary.
     e ->
       {:error, {:domain_status_failed, Exception.message(e)}}
   end
@@ -324,6 +330,9 @@ defmodule PrismaticPerimeterWeb.Supervisor do
       }
     end)
   rescue
+    # ZERO:BARE_RESCUE_OK - Supervisor.which_children/1 failures on a dead/absent
+    # supervisor surface as an :exit signal, not a rescue-able exception; kept
+    # as a defensive catch-all for any other unexpected error in the mapping.
     _ -> []
   end
 
@@ -352,7 +361,8 @@ defmodule PrismaticPerimeterWeb.Supervisor do
 
   defp count_total_processes do
     # Count all processes under this supervision tree
-    base_count = 4 # Domain supervisors
+    # Domain supervisors
+    base_count = 4
 
     dynamic_count = count_dynamic_children(PrismaticPerimeterWeb.AttackSurface.MonitorSupervisor)
 
@@ -367,11 +377,15 @@ defmodule PrismaticPerimeterWeb.Supervisor do
 
   defp safe_children_count(supervisor) do
     case Process.whereis(supervisor) do
-      nil -> 0
+      nil ->
+        0
+
       _pid ->
         try do
           length(Supervisor.which_children(supervisor))
         rescue
+          # ZERO:BARE_RESCUE_OK - Supervisor.which_children/1 fails via :exit
+          # (not rescue-able) when the supervisor is dead; defensive fallback.
           _ -> 0
         end
     end
@@ -379,11 +393,15 @@ defmodule PrismaticPerimeterWeb.Supervisor do
 
   defp count_dynamic_children(supervisor) do
     case Process.whereis(supervisor) do
-      nil -> 0
+      nil ->
+        0
+
       _pid ->
         try do
           DynamicSupervisor.count_children(supervisor).active
         rescue
+          # ZERO:BARE_RESCUE_OK - DynamicSupervisor.count_children/1 fails via
+          # :exit (not rescue-able) when the supervisor is dead; defensive fallback.
           _ -> 0
         end
     end
@@ -411,8 +429,11 @@ defmodule PrismaticPerimeterWeb.Supervisor do
       {:memory, memory} -> memory
       nil -> 0
     end
+
+    # Process.info/2 raises ArgumentError (erlang:process_info/2 badarg) for
+    # a non-local pid.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp get_process_memory(_), do: 0
@@ -422,8 +443,11 @@ defmodule PrismaticPerimeterWeb.Supervisor do
       {:message_queue_len, len} -> len
       nil -> 0
     end
+
+    # Process.info/2 raises ArgumentError (erlang:process_info/2 badarg) for
+    # a non-local pid.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp get_message_queue_length(_), do: 0
@@ -441,7 +465,9 @@ defmodule PrismaticPerimeterWeb.Supervisor do
         0
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - :application.get_env/2 and :application.set_env/3
+    # do not raise for the literal atom key used here; no concrete raise path
+    # identified, kept as a defensive boundary.
     _ -> 0
   end
-
 end

@@ -56,6 +56,9 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
     {:ok, health_data}
   rescue
+    # ZERO:RESCUE_OK - top-level orchestration wrapper; every check_*_health/0 call above
+    # already has its own rescue clause and returns a normalized status map instead of raising.
+    # Kept as a final backstop in case the health_data literal construction itself changes.
     error ->
       Logger.error("[IntelligenceIntegration] Failed to get intelligence health: #{Exception.message(error)}")
       {:error, {:intelligence_health_failed, Exception.message(error)}}
@@ -86,6 +89,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - get_osint_tool_count/0, get_osint_registry_health/0, get_osint_categories_health/0
+    # and get_osint_last_scan/0 already have their own rescue clauses; the only remaining risk is
+    # string interpolation of an externally-sourced tool_count that could theoretically raise
+    # Protocol.UndefinedError if a future ToolRegistry implementation returns non-printable data,
+    # a case that can't be narrowed to one confident exception type. Kept as an orchestration backstop.
     error ->
       %{
         status: :unhealthy,
@@ -116,6 +124,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - get_agent_system_stats/0 already has its own rescue clause and returns a
+    # normalized stats map. The remaining risk is determine_agent_status/1 doing arithmetic
+    # (e.g. `failed > active / 10`) on externally-sourced values that might not be numeric,
+    # which could raise ArithmeticError, or Protocol.UndefinedError from string interpolation
+    # below - can't confidently narrow to one type. Kept as an orchestration backstop.
     error ->
       %{
         status: :unhealthy,
@@ -146,6 +159,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - get_workflow_stats/0 already has its own rescue clause and returns a
+    # normalized stats map. The remaining risk is determine_workflow_status/1 doing arithmetic
+    # (e.g. `failed / total_processed`) on externally-sourced values that might not be numeric,
+    # which could raise ArithmeticError - can't confidently narrow to one type here. Kept as an
+    # orchestration backstop.
     error ->
       %{
         status: :unhealthy,
@@ -172,6 +190,10 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       details: "AI systems integration health"
     }
   rescue
+    # ZERO:RESCUE_OK - check_claude_integration/0, check_ollama_integration/0 and
+    # check_mcp_integration/0 all already have their own rescue clauses and only ever return
+    # atoms; determine_ai_overall_status/1 is pure atom/list logic. Kept as an orchestration
+    # backstop even though nothing here should realistically raise.
     error ->
       %{
         status: :unhealthy,
@@ -199,6 +221,10 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       details: "Data processing pipelines health"
     })
   rescue
+    # ZERO:RESCUE_OK - check_intelligence_fusion_pipeline/0, check_data_enrichment_pipeline/0,
+    # check_signal_processing_pipeline/0 and check_storage_pipeline/0 all already have their own
+    # rescue clauses and only ever return atoms; Map.merge/2 and determine_pipeline_overall_status/1
+    # are safe. Kept as an orchestration backstop even though nothing here should realistically raise.
     error ->
       %{
         status: :unhealthy,
@@ -218,8 +244,10 @@ defmodule PrismaticHealth.IntelligenceIntegration do
         status = determine_overall_intelligence_status(intelligence_health)
 
         Checker.success_result(status, intelligence_health)
+        # The `{:ok, intelligence_health} = intelligence_health()` match above raises MatchError
+        # if intelligence_health/0 ever returns its {:error, _} rescue-path result instead of {:ok, _}.
       rescue
-        error ->
+        error in [MatchError] ->
           Telemetry.emit([:checker, :intelligence, :error], %{
             error: Exception.message(error),
             checker: :intelligence
@@ -248,7 +276,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       127
     end
   rescue
-    _ -> 0
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> 0
   end
 
   defp get_osint_registry_health do
@@ -258,7 +286,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       :unknown
     end
   rescue
-    _ -> :unhealthy
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :unhealthy
   end
 
   defp get_osint_categories_health do
@@ -272,6 +300,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       universal: get_category_tool_count(:universal)
     }
   rescue
+    # ZERO:RESCUE_OK - get_category_tool_count/1 already has its own rescue clause and always
+    # returns an integer; the surrounding map literal construction cannot raise.
     _ -> %{}
   end
 
@@ -287,7 +317,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       end
     end
   rescue
-    _ -> 0
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> 0
   end
 
   defp get_osint_last_scan do
@@ -295,7 +325,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       apply(PrismaticOsintCore.ToolRegistry, :last_scan_time, [])
     end
   rescue
-    _ -> nil
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] -> nil
   end
 
   defp determine_osint_status(tool_count, registry_health) do
@@ -328,7 +358,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       }
     end
   rescue
-    _ ->
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       %{
         total_agents: 0,
         active_agents: 0,
@@ -366,7 +396,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       }
     end
   rescue
-    _ ->
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
       %{
         active_count: 0,
         completed_count: 0,
@@ -402,8 +432,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
     else
       :unavailable
     end
+
+    # CaseClauseError covers PrismaticClaude.health_check/0 returning anything other than
+    # {:ok, _} or {:error, _} (no catch-all clause in the case above).
   rescue
-    _ -> :unhealthy
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError, CaseClauseError] -> :unhealthy
   end
 
   defp check_ollama_integration do
@@ -416,8 +449,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
     else
       :unavailable
     end
+
+    # CaseClauseError covers PrismaticOllama.health/0 returning anything other than
+    # {:ok, _} or {:error, _} (no catch-all clause in the case above).
   rescue
-    _ -> :unhealthy
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError, CaseClauseError] -> :unhealthy
   end
 
   defp check_mcp_integration do
@@ -430,8 +466,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
     else
       :unavailable
     end
+
+    # CaseClauseError covers PrismaticMcp.health_check/0 returning anything other than
+    # {:ok, _} or {:error, _} (no catch-all clause in the case above).
   rescue
-    _ -> :unhealthy
+    _ in [RuntimeError, ArgumentError, UndefinedFunctionError, CaseClauseError] -> :unhealthy
   end
 
   defp determine_ai_overall_status(health_checks) do
@@ -458,6 +497,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       :unavailable
     end
   rescue
+    # ZERO:RESCUE_OK - Code.ensure_loaded?/1 returns a boolean and never raises; body only
+    # returns literal atoms, so there is no realistic exception source here.
     _ -> :unhealthy
   end
 
@@ -465,6 +506,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
     # Check data enrichment systems
     :healthy
   rescue
+    # ZERO:RESCUE_OK - body is a literal atom; it cannot raise. Kept for structural symmetry
+    # with the other pipeline check_* functions.
     _ -> :unhealthy
   end
 
@@ -475,6 +518,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       :unavailable
     end
   rescue
+    # ZERO:RESCUE_OK - Code.ensure_loaded?/1 returns a boolean and never raises; body only
+    # returns literal atoms, so there is no realistic exception source here.
     _ -> :unhealthy
   end
 
@@ -486,6 +531,8 @@ defmodule PrismaticHealth.IntelligenceIntegration do
       :unavailable
     end
   rescue
+    # ZERO:RESCUE_OK - Code.ensure_loaded?/1 returns a boolean and never raises; body only
+    # returns literal atoms, so there is no realistic exception source here.
     _ -> :unhealthy
   end
 

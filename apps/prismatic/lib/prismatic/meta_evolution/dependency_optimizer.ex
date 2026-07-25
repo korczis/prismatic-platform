@@ -564,6 +564,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, analysis}, updated_state}
     rescue
+      # ZERO:BARE_RESCUE_OK - pipeline is stub-data only today (no live Hex/
+      # advisory calls); kept as a catch-all GenServer boundary pending real
+      # integration, where the failure surface is not yet known.
       error ->
         Logger.error("Dependency analysis failed: #{inspect(error)}")
         {:reply, {:error, {:analysis_failed, Exception.message(error)}}, state}
@@ -587,7 +590,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
       Logger.info("Generated #{length(update_plans)} dependency update plans")
       {:reply, {:ok, update_plans}, state}
     rescue
-      error ->
+      error in [KeyError, CaseClauseError] ->
         Logger.error("Dependency update planning failed: #{inspect(error)}")
         {:reply, {:error, {:planning_failed, Exception.message(error)}}, state}
     end
@@ -644,7 +647,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, result}, updated_state}
     rescue
-      error ->
+      error in [CaseClauseError, KeyError, BadMapError] ->
         Logger.error("Dependency update execution failed: #{inspect(error)}")
         {:reply, {:error, {:execution_failed, Exception.message(error)}}, state}
     end
@@ -693,7 +696,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, execution_result}, updated_state}
     rescue
-      error ->
+      error in [CaseClauseError, KeyError] ->
         Logger.error("Single dependency update execution failed: #{inspect(error)}")
         {:reply, {:error, {:update_execution_failed, Exception.message(error)}}, state}
     end
@@ -709,6 +712,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, vulnerabilities}, state}
     rescue
+      # ZERO:BARE_RESCUE_OK - scan_security_vulnerabilities/2 is stub-data
+      # only today (no live advisory feed call); no known exception surface
+      # until the real integration lands.
       error ->
         Logger.error("Security vulnerability scan failed: #{inspect(error)}")
         {:reply, {:error, {:vulnerability_scan_failed, Exception.message(error)}}, state}
@@ -726,6 +732,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, graph}, updated_state}
     rescue
+      # ZERO:BARE_RESCUE_OK - build_dependency_graph/1 is stub-data only
+      # today (no real dependency tree walk); no known exception surface
+      # until the real integration lands.
       error ->
         Logger.error("Dependency graph generation failed: #{inspect(error)}")
         {:reply, {:error, {:graph_generation_failed, Exception.message(error)}}, state}
@@ -743,6 +752,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, conflicts}, updated_state}
     rescue
+      # ZERO:BARE_RESCUE_OK - analyze_conflicts/1 is stub-data only today
+      # (no real lockfile resolution walk); no known exception surface
+      # until the real integration lands.
       error ->
         Logger.error("Dependency conflict analysis failed: #{inspect(error)}")
         {:reply, {:error, {:conflict_analysis_failed, Exception.message(error)}}, state}
@@ -761,6 +773,9 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
 
       {:reply, {:ok, recommendations}, state}
     rescue
+      # ZERO:BARE_RESCUE_OK - `analysis` here is always either nil or
+      # internally well-formed (produced by perform_comprehensive_dependency_
+      # analysis/1); no known exception surface until real integrations land.
       error ->
         Logger.error("Dependency recommendation generation failed: #{inspect(error)}")
         {:reply, {:error, {:recommendation_failed, Exception.message(error)}}, state}

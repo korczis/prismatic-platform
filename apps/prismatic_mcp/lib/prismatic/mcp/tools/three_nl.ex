@@ -718,6 +718,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
           {:ok, result} -> result
           {:error, _} -> fallback_l1_analysis(input, facts, rules, context)
         end
+
+        # ZERO:BARE_RESCUE_OK - dynamic apply/3 to a pluggable analyze/4 callback;
+        # exception surface of a future/external implementation is not enumerable.
       rescue
         _ -> fallback_l1_analysis(input, facts, rules, context)
       catch
@@ -761,6 +764,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
           {:ok, result} -> result
           {:error, _} -> fallback_l2_analysis(input, analysis_type, threshold)
         end
+
+        # ZERO:BARE_RESCUE_OK - dynamic apply/3 to a pluggable analyze/4 callback;
+        # exception surface of a future/external implementation is not enumerable.
       rescue
         _ -> fallback_l2_analysis(input, analysis_type, threshold)
       catch
@@ -820,6 +826,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
           {:ok, result} -> result
           {:error, _} -> fallback_l3_analysis(input, analysis_type, language)
         end
+
+        # ZERO:BARE_RESCUE_OK - dynamic apply/3 to a pluggable analyze/4 callback;
+        # exception surface of a future/external implementation is not enumerable.
       rescue
         _ -> fallback_l3_analysis(input, analysis_type, language)
       catch
@@ -913,6 +922,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
           {:ok, result} -> result
           {:error, _} -> fallback_fusion(input, strategy, weights, context)
         end
+
+        # ZERO:BARE_RESCUE_OK - dynamic apply/3 to a pluggable full_analysis/4 callback;
+        # exception surface of a future/external implementation is not enumerable.
       rescue
         _ -> fallback_fusion(input, strategy, weights, context)
       catch
@@ -1400,6 +1412,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp update_status_frame(status) do
     Blackboard.put(@frame_status, "current", status, ttl: 300)
     :ok
+    # ZERO:BARE_RESCUE_OK - Blackboard.put/4 only fails via GenServer.call exit
+    # (handled below via `catch :exit`); no rescue-catchable path identified.
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
   rescue
     _ -> :ok
   catch
@@ -1409,6 +1424,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp store_analysis_result(analysis_id, layer, result) do
     Blackboard.put(@frame_analysis, analysis_id, %{layer: layer, result: result}, ttl: 600)
     :ok
+    # ZERO:BARE_RESCUE_OK - Blackboard.put/4 only fails via GenServer.call exit
+    # (handled below via `catch :exit`); no rescue-catchable path identified.
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
   rescue
     _ -> :ok
   catch
@@ -1418,6 +1436,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp store_fusion_result(fusion_id, result) do
     Blackboard.put(@frame_fusion, fusion_id, result, ttl: 900)
     :ok
+    # ZERO:BARE_RESCUE_OK - Blackboard.put/4 only fails via GenServer.call exit
+    # (handled below via `catch :exit`); no rescue-catchable path identified.
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
   rescue
     _ -> :ok
   catch
@@ -1427,6 +1448,9 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp store_decision(decision_id, type, decision) do
     Blackboard.put(@frame_decisions, decision_id, %{type: type, decision: decision}, ttl: 1800)
     :ok
+    # ZERO:BARE_RESCUE_OK - Blackboard.put/4 only fails via GenServer.call exit
+    # (handled below via `catch :exit`); no rescue-catchable path identified.
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
   rescue
     _ -> :ok
   catch
@@ -1448,8 +1472,10 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
     )
 
     :ok
+    # Phoenix.PubSub.broadcast/3 -> Registry.meta/2 raises ArgumentError when the
+    # Prismatic.PubSub registry is not running (see Registry.meta/2 source).
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   catch
     :exit, _ -> :ok
   end

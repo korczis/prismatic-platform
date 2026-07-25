@@ -21,13 +21,16 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticClaude.Guardrails
   alias PrismaticClaude.Societies.Audit
 
-  @default_evidence_size_limit 1024 * 1024  # 1MB
-  @default_rate_limit_window 60_000  # 1 minute
+  require Logger
+
+  # 1MB
+  @default_evidence_size_limit 1024 * 1024
+  # 1 minute
+  @default_rate_limit_window 60_000
   @default_rate_limit_count 50
   @evidence_retention_days 30
 
@@ -197,7 +200,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
     # Schedule periodic cleanup
     if config.enabled do
-      Process.send_after(self(), :cleanup_evidence, 3_600_000)  # 1 hour
+      # 1 hour
+      Process.send_after(self(), :cleanup_evidence, 3_600_000)
     end
 
     {:ok, state}
@@ -237,6 +241,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
               tools_requested: Map.get(opts, :tools, []),
               reason: reason
             })
+
             {:error, {:guardrails_denied, reason}}
 
           error ->
@@ -270,20 +275,17 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
     # Reinitialize connections if whitelist changed
     updated_connections =
-      if state.config.tool_whitelist != updated_config.tool_whitelist do
+      if state.config.tool_whitelist == updated_config.tool_whitelist do
+        state.connections
+      else
         close_mcp_connections(state.connections)
         initialize_mcp_connections(updated_config.tool_whitelist)
-      else
-        state.connections
       end
 
     # Persist configuration
     persist_mcp_config(updated_config)
 
-    updated_state = %{state |
-      config: updated_config,
-      connections: updated_connections
-    }
+    updated_state = %{state | config: updated_config, connections: updated_connections}
 
     {:reply, :ok, updated_state}
   end
@@ -351,10 +353,19 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           {:error, reason} -> {:error, {:yaml_parse_error, reason}}
           _ -> {:error, :invalid_format}
         end
-      {:error, :enoent} -> {:error, :not_found}
-      {:error, reason} -> {:error, reason}
+
+      {:error, :enoent} ->
+        {:error, :not_found}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps File.read/1 + YamlElixir.read_from_string/1
+    # (untrusted on-disk policy YAML); both callees return {:ok, _}/{:error,
+    # _} tuples under normal operation (read_from_string, not the raising
+    # `!` variant) with no known raise path, kept as a defensive boundary
+    # against unexpected library-internal failures parsing arbitrary YAML.
     e -> {:error, {:exception, e}}
   end
 
@@ -410,7 +421,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     %{
       max_item_size: get_limit_value(policy_limits, "max_item_size", defaults.size_limits.max_item_size),
       max_total_size: get_limit_value(policy_limits, "max_total_size", defaults.size_limits.max_total_size),
-      max_items_per_request: get_limit_value(policy_limits, "max_items_per_request", defaults.size_limits.max_items_per_request)
+      max_items_per_request:
+        get_limit_value(policy_limits, "max_items_per_request", defaults.size_limits.max_items_per_request)
     }
   end
 
@@ -427,9 +439,15 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     policy_collection = Map.get(policy, "auto_collection") || Map.get(policy, :auto_collection) || %{}
 
     %{
-      enabled: Map.get(policy_collection, "enabled", Map.get(policy_collection, :enabled, defaults.auto_collection.enabled)),
+      enabled:
+        Map.get(policy_collection, "enabled", Map.get(policy_collection, :enabled, defaults.auto_collection.enabled)),
       triggers: get_policy_list(policy_collection, "triggers", defaults.auto_collection.triggers),
-      default_query: Map.get(policy_collection, "default_query", Map.get(policy_collection, :default_query, defaults.auto_collection.default_query))
+      default_query:
+        Map.get(
+          policy_collection,
+          "default_query",
+          Map.get(policy_collection, :default_query, defaults.auto_collection.default_query)
+        )
     }
   end
 
@@ -438,7 +456,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
     %{
       exclude_patterns: get_policy_list(policy_filters, "exclude_patterns", defaults.content_filters.exclude_patterns),
-      max_content_length: get_limit_value(policy_filters, "max_content_length", defaults.content_filters.max_content_length)
+      max_content_length:
+        get_limit_value(policy_filters, "max_content_length", defaults.content_filters.max_content_length)
     }
   end
 
@@ -527,6 +546,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       :ok ->
         Logger.info("Created default MCP policy file at #{file_path}")
         :ok
+
       {:error, reason} ->
         Logger.warning("Failed to create default policy file: #{inspect(reason)}")
         :error
@@ -537,17 +557,18 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # PLAT-2077 IMPLEMENTED: Initialize actual MCP connections to whitelisted tools
     Logger.info("MCP Bridge: Initializing connections to #{length(tool_whitelist)} whitelisted tools")
 
-    {connections, failed} = Enum.reduce(tool_whitelist, {%{}, []}, fn tool, {conn_acc, fail_acc} ->
-      case connect_to_mcp_tool(tool) do
-        {:ok, connection} ->
-          Logger.info("MCP Bridge: Successfully connected to tool #{tool}")
-          {Map.put(conn_acc, tool, connection), fail_acc}
+    {connections, failed} =
+      Enum.reduce(tool_whitelist, {%{}, []}, fn tool, {conn_acc, fail_acc} ->
+        case connect_to_mcp_tool(tool) do
+          {:ok, connection} ->
+            Logger.info("MCP Bridge: Successfully connected to tool #{tool}")
+            {Map.put(conn_acc, tool, connection), fail_acc}
 
-        {:error, reason} ->
-          Logger.warning("MCP Bridge: Failed to connect to tool #{tool}: #{inspect(reason)}")
-          {conn_acc, [tool | fail_acc]}
-      end
-    end)
+          {:error, reason} ->
+            Logger.warning("MCP Bridge: Failed to connect to tool #{tool}: #{inspect(reason)}")
+            {conn_acc, [tool | fail_acc]}
+        end
+      end)
 
     if failed != [] do
       Logger.warning("MCP Bridge: Failed to connect to #{length(failed)} tools: #{inspect(failed)}")
@@ -562,9 +583,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     Logger.debug("MCP Bridge: Attempting to connect to tool #{tool_name}")
 
     # Validate tool is supported
-    if tool_name not in get_supported_tools() do
-      {:error, {:unsupported_tool, tool_name}}
-    else
+    if tool_name in get_supported_tools() do
       # Attempt to establish connection with timeout
       case establish_tool_connection(tool_name) do
         {:ok, client_pid} ->
@@ -575,8 +594,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
                 tool: tool_name,
                 status: :connected,
                 client_pid: client_pid,
-                connected_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-                last_health_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+                connected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+                last_health_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
                 capabilities: get_tool_capabilities(tool_name)
               }
 
@@ -593,6 +612,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           Logger.error("MCP Bridge: Failed to connect to tool #{tool_name}: #{inspect(connection_reason)}")
           {:error, {:connection_failed, connection_reason}}
       end
+    else
+      {:error, {:unsupported_tool, tool_name}}
     end
   end
 
@@ -606,13 +627,17 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     receive do
       {:cancel} -> {:error, :cancelled}
     after
-      10 -> :ok  # Simulate connection time
+      # Simulate connection time
+      10 -> :ok
     end
-    client_pid = spawn(fn ->
-      receive do
-        {:stop} -> :ok
-      end
-    end)
+
+    client_pid =
+      spawn(fn ->
+        receive do
+          {:stop} -> :ok
+        end
+      end)
+
     {:ok, client_pid}
   catch
     :exit, reason -> {:error, reason}
@@ -660,7 +685,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       not Enum.empty?(unauthorized_tools) ->
         {:error, {:unauthorized_tools, unauthorized_tools}}
 
-      (Map.get(opts, :max_results, 10)) > config.size_limits.max_items_per_request ->
+      Map.get(opts, :max_results, 10) > config.size_limits.max_items_per_request ->
         {:error, :too_many_items_requested}
 
       true ->
@@ -696,19 +721,20 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     query = Map.get(opts, :query) || ""
     max_results = Map.get(opts, :max_results, 10)
 
-    evidence_results = Enum.flat_map(tools, fn tool ->
-      case Map.get(state.connections, tool) do
-        connection when not is_nil(connection) ->
-          # query_mcp_tool stub implementation - always succeeds for now
-          # Future: handle error cases when real MCP integration is complete
-          {:ok, results} = query_mcp_tool(connection, query, max_results)
-          results
+    evidence_results =
+      Enum.flat_map(tools, fn tool ->
+        case Map.get(state.connections, tool) do
+          connection when not is_nil(connection) ->
+            # query_mcp_tool stub implementation - always succeeds for now
+            # Future: handle error cases when real MCP integration is complete
+            {:ok, results} = query_mcp_tool(connection, query, max_results)
+            results
 
-        _ ->
-          Logger.warning("No connection available for MCP tool: #{tool}")
-          []
-      end
-    end)
+          _ ->
+            Logger.warning("No connection available for MCP tool: #{tool}")
+            []
+        end
+      end)
 
     # Apply content filtering and size limits
     filtered_evidence = apply_content_filters(evidence_results, state.config.content_filters)
@@ -752,8 +778,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           Logger.warning("MCP tool #{connection.tool} query failed: #{inspect(reason)}")
           {:error, reason}
       end
+
+      # Jason.encode!/1 (in transform_mcp_results_to_evidence's fallback
+      # clauses and execute_http_mcp_query's request body) raises
+      # Jason.EncodeError on unencodable data; Finch.build/4 (in the HTTP
+      # fallback path) raises ArgumentError for a malformed method/url.
     rescue
-      e ->
+      e in [Jason.EncodeError, ArgumentError] ->
         Logger.error("MCP tool query execution failed: #{inspect(e)}")
         {:error, :execution_error}
     end
@@ -763,9 +794,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Use Flow for streamlined concurrent processing
     # Try direct MCP connector first
     case PrismaticClaude.Bridges.McpConnector.exec_tool(
-      mcp_request.tool,
-      mcp_request.params.arguments
-    ) do
+           mcp_request.tool,
+           mcp_request.params.arguments
+         ) do
       {:ok, result} ->
         {:ok, result}
 
@@ -778,6 +809,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         execute_http_mcp_query(mcp_request, connection)
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a GenServer.call to McpConnector.exec_tool/3;
+    # its down/timeout failure modes surface as EXIT signals, not raised
+    # exceptions, so no concrete rescuable exception type is confirmed for
+    # this boundary. Kept broad as the trigger for the HTTP fallback path.
     e ->
       Logger.warning("MCP connector error: #{inspect(e)}")
       execute_http_mcp_query(mcp_request, connection)
@@ -786,18 +821,21 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp execute_http_mcp_query(mcp_request, connection) do
     # HTTP-based MCP query as fallback
     url = connection.endpoint || "http://localhost:4000/api/mcp/exec"
+
     headers = [
       {"Content-Type", "application/json"},
       {"Accept", "application/json"}
     ]
 
-    body = Jason.encode!(%{
-      method: mcp_request.method,
-      params: mcp_request.params
-    })
+    body =
+      Jason.encode!(%{
+        method: mcp_request.method,
+        params: mcp_request.params
+      })
 
-    case Finch.build(:post, url, headers, body)
-         |> Finch.request(Prismatic.Finch, timeout: mcp_request.timeout) do
+    Finch.build(:post, url, headers, body)
+    |> Finch.request(Prismatic.Finch, timeout: mcp_request.timeout)
+    |> case do
       {:ok, %{status: 200, body: response_body}} ->
         case Jason.decode(response_body) do
           {:ok, result} -> {:ok, result}
@@ -852,13 +890,14 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       tool: connection.tool,
       source: "mcp_#{connection.tool}",
       content: content,
-      metadata: Map.merge(metadata, %{
-        collected_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-        tool_version: connection.version || "unknown",
-        query: query,
-        index: index,
-        connection_id: connection.id
-      }),
+      metadata:
+        Map.merge(metadata, %{
+          collected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          tool_version: connection.version || "unknown",
+          query: query,
+          index: index,
+          connection_id: connection.id
+        }),
       size: calculate_content_size(content)
     }
   end
@@ -875,6 +914,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     |> Map.drop(["content", "text", "data", "value"])
     |> Map.put("original_query", query)
   end
+
   defp extract_metadata_from_result(_, query), do: %{"original_query" => query}
 
   defp calculate_content_size(content) when is_binary(content), do: byte_size(content)
@@ -888,9 +928,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       content = item.content || ""
 
       # Check for excluded patterns
-      has_excluded_content = Enum.any?(exclude_patterns, fn pattern ->
-        String.contains?(String.downcase(content), String.downcase(pattern))
-      end)
+      has_excluded_content =
+        Enum.any?(exclude_patterns, fn pattern ->
+          String.contains?(String.downcase(content), String.downcase(pattern))
+        end)
 
       # Check content length
       content_too_long = String.length(content) > max_length
@@ -905,24 +946,26 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     max_items = limits.max_items_per_request
 
     # Filter by individual item size
-    size_filtered = Enum.filter(evidence_list, fn item ->
-      (item.size || 0) <= max_item_size
-    end)
+    size_filtered =
+      Enum.filter(evidence_list, fn item ->
+        (item.size || 0) <= max_item_size
+      end)
 
     # Limit total number of items
     count_limited = Enum.take(size_filtered, max_items)
 
     # Limit total size
-    {final_items, _total_size} = Enum.reduce_while(count_limited, {[], 0}, fn item, {acc, size} ->
-      item_size = item.size || 0
-      new_total = size + item_size
+    {final_items, _total_size} =
+      Enum.reduce_while(count_limited, {[], 0}, fn item, {acc, size} ->
+        item_size = item.size || 0
+        new_total = size + item_size
 
-      if new_total <= max_total_size do
-        {:cont, {[item | acc], new_total}}
-      else
-        {:halt, {acc, size}}
-      end
-    end)
+        if new_total <= max_total_size do
+          {:cont, {[item | acc], new_total}}
+        else
+          {:halt, {acc, size}}
+        end
+      end)
 
     Enum.reverse(final_items)
   end
@@ -931,16 +974,17 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     Enum.map(evidence_list, fn item ->
       evidence_id = generate_evidence_id()
 
-      enhanced_item = %{item |
-        id: evidence_id,
-        session_id: session_id,
-        provenance: %{
-          collection_timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          collector: "mcp_bridge",
-          integrity_hash: calculate_content_hash(item.content),
-          source_tool: item.tool,
-          source_verified: true
-        }
+      enhanced_item = %{
+        item
+        | id: evidence_id,
+          session_id: session_id,
+          provenance: %{
+            collection_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            collector: "mcp_bridge",
+            integrity_hash: calculate_content_hash(item.content),
+            source_tool: item.tool,
+            source_verified: true
+          }
       }
 
       # Store to persistent storage
@@ -983,8 +1027,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         {:ok, storage_key}
 
       false ->
-        failed_stores = Enum.zip([:database, :search_index, :cache], storage_results)
-                       |> Enum.filter(fn {_backend, result} -> result != :ok end)
+        failed_stores =
+          Enum.zip([:database, :search_index, :cache], storage_results)
+          |> Enum.filter(fn {_backend, result} -> result != :ok end)
 
         Logger.warning("MCP Bridge: Partial storage failure for #{storage_key}: #{inspect(failed_stores)}")
         # Still return success if primary storage succeeded
@@ -994,6 +1039,11 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps writes across 3 storage adapters (database/
+    # search_index/cache) via PrismaticStorage's dynamic adapter dispatch;
+    # each backend's implementation (Ecto/Postgrex, search client, cache) can
+    # raise adapter-specific exceptions that vary by backend and aren't
+    # safely enumerable from this call site.
     e ->
       Logger.error("MCP Bridge: Storage failed for evidence item: #{inspect(e)}")
       {:error, {:storage_exception, e}}
@@ -1001,9 +1051,14 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp generate_evidence_storage_key(item) do
     # Generate unique key based on content hash and timestamp
-    timestamp = DateTime.truncate(DateTime.utc_now()
-    |> DateTime.truncate(:second), :second)
-    |> DateTime.to_unix(:millisecond)
+    timestamp =
+      DateTime.truncate(
+        DateTime.utc_now()
+        |> DateTime.truncate(:second),
+        :second
+      )
+      |> DateTime.to_unix(:millisecond)
+
     content_hash = calculate_content_hash(item.content || "")
     tool = item.tool || "unknown"
 
@@ -1017,11 +1072,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       tool: item.tool,
       source: item.source,
       content: item.content,
-      metadata: Map.merge(item.metadata || %{}, %{
-        stored_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-        storage_version: "1.0",
-        size: item.size || calculate_content_size(item.content)
-      }),
+      metadata:
+        Map.merge(item.metadata || %{}, %{
+          stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          storage_version: "1.0",
+          size: item.size || calculate_content_size(item.content)
+        }),
       size: item.size,
       # Add searchable fields
       searchable_content: prepare_searchable_content(item),
@@ -1032,10 +1088,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp prepare_searchable_content(item) do
     # Prepare content for search indexing
     content = item.content || ""
-    metadata_text = item.metadata
-                    |> Map.values()
-                    |> Enum.filter(&is_binary/1)
-                    |> Enum.join(" ")
+
+    metadata_text =
+      item.metadata
+      |> Map.values()
+      |> Enum.filter(&is_binary/1)
+      |> Enum.join(" ")
 
     "#{content} #{metadata_text}"
     |> String.downcase()
@@ -1050,21 +1108,27 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     base_tags = [tool, "mcp_evidence"]
 
     # Add content-based tags
-    content_tags = cond do
-      String.contains?(content, ["error", "exception", "fail"]) -> ["error"]
-      String.contains?(content, ["success", "complete", "done"]) -> ["success"]
-      String.contains?(content, ["performance", "metric", "time"]) -> ["performance"]
-      true -> []
-    end
+    content_tags =
+      cond do
+        String.contains?(content, ["error", "exception", "fail"]) -> ["error"]
+        String.contains?(content, ["success", "complete", "done"]) -> ["success"]
+        String.contains?(content, ["performance", "metric", "time"]) -> ["performance"]
+        true -> []
+      end
 
     base_tags ++ content_tags
   end
 
   defp generate_evidence_id do
     # Generate unique evidence ID
-    timestamp = DateTime.truncate(DateTime.utc_now()
-    |> DateTime.truncate(:second), :second)
-    |> DateTime.to_unix(:microsecond)
+    timestamp =
+      DateTime.truncate(
+        DateTime.utc_now()
+        |> DateTime.truncate(:second),
+        :second
+      )
+      |> DateTime.to_unix(:microsecond)
+
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "evidence_#{timestamp}_#{random}"
   end
@@ -1075,7 +1139,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       operation: operation,
       tool: item.tool,
       size: item.size || 0,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Emit telemetry event
@@ -1091,8 +1155,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       "mcp:storage_metrics",
       {:evidence_stored, metrics}
     )
+
+    # Phoenix.PubSub.broadcast/3 raises ArgumentError (via Registry.meta/2)
+    # when the Prismatic.PubSub server is not started; the preceding
+    # :telemetry.execute/3 call has no attached handler for this bespoke
+    # event name and is therefore a safe no-op.
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.warning("Failed to update storage metrics: #{inspect(e)}")
   end
 
@@ -1101,18 +1170,20 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   end
 
   defp update_collection_stats(stats, session_id, evidence_list) do
-    session_stats = Map.get(stats, session_id, %{
-      total_items: 0,
-      total_size: 0,
-      tools_used: MapSet.new(),
-      last_collection: nil
-    })
+    session_stats =
+      Map.get(stats, session_id, %{
+        total_items: 0,
+        total_size: 0,
+        tools_used: MapSet.new(),
+        last_collection: nil
+      })
 
-    updated_session_stats = %{session_stats |
-      total_items: session_stats.total_items + length(evidence_list),
-      total_size: session_stats.total_size + calculate_evidence_size(evidence_list),
-      tools_used: MapSet.union(session_stats.tools_used, MapSet.new(Enum.map(evidence_list, & &1.tool))),
-      last_collection: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    updated_session_stats = %{
+      session_stats
+      | total_items: session_stats.total_items + length(evidence_list),
+        total_size: session_stats.total_size + calculate_evidence_size(evidence_list),
+        tools_used: MapSet.union(session_stats.tools_used, MapSet.new(Enum.map(evidence_list, & &1.tool))),
+        last_collection: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Map.put(stats, session_id, updated_session_stats)
@@ -1140,12 +1211,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   end
 
   defp get_session_evidence_status(session_id, state) do
-    stats = Map.get(state.collection_stats, session_id, %{
-      total_items: 0,
-      total_size: 0,
-      tools_used: MapSet.new(),
-      last_collection: nil
-    })
+    stats =
+      Map.get(state.collection_stats, session_id, %{
+        total_items: 0,
+        total_size: 0,
+        tools_used: MapSet.new(),
+        last_collection: nil
+      })
 
     %{
       total_items: stats.total_items,
@@ -1180,6 +1252,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
       final_status
     rescue
+      # ZERO:RESCUE_OK - every verify_*/1 helper called above already
+      # rescues its own exceptions internally and returns a {type, status}
+      # tuple; this is a redundant outer safety net that cannot raise in
+      # practice.
       e ->
         Logger.error("Evidence verification failed: #{inspect(e)}")
         :verification_error
@@ -1191,23 +1267,31 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Get evidence items for session
     evidence_items = get_session_evidence_items(session_id)
 
-    integrity_checks = evidence_items
-    |> Stream.chunk_every(10)  # Process in chunks
-    |> Flow.from_enumerable(max_demand: 5, stages: 3)
-    |> Flow.flat_map(fn chunk ->
-      Enum.map(chunk, &verify_item_integrity/1)
-    end)
-    |> Enum.to_list()
+    integrity_checks =
+      evidence_items
+      # Process in chunks
+      |> Stream.chunk_every(10)
+      |> Flow.from_enumerable(max_demand: 5, stages: 3)
+      |> Flow.flat_map(fn chunk ->
+        Enum.map(chunk, &verify_item_integrity/1)
+      end)
+      |> Enum.to_list()
 
     failed_checks = Enum.count(integrity_checks, fn result -> result != :ok end)
     total_checks = length(integrity_checks)
 
     case failed_checks do
       0 -> {:integrity, :passed}
-      n when n < total_checks * 0.1 -> {:integrity, :warning}  # Less than 10% failed
+      # Less than 10% failed
+      n when n < total_checks * 0.1 -> {:integrity, :warning}
       _ -> {:integrity, :failed}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a Flow-based concurrent integrity-check
+    # pipeline; get_session_evidence_items/1 and verify_item_integrity/1
+    # already rescue internally, and Flow/GenStage internal crashes surface
+    # through supervisor/exit semantics rather than raise, so no specific
+    # narrow type is confirmed.
     _ -> {:integrity, :error}
   end
 
@@ -1216,8 +1300,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     authorized_tools = get_authorized_tool_list()
     used_tools = MapSet.to_list(stats.tools_used || MapSet.new())
 
-    unauthorized_tools = used_tools
-    |> Enum.reject(fn tool -> tool in authorized_tools end)
+    unauthorized_tools =
+      used_tools
+      |> Enum.reject(fn tool -> tool in authorized_tools end)
 
     case unauthorized_tools do
       [] -> {:authenticity, :passed}
@@ -1225,6 +1310,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       _ -> {:authenticity, :failed}
     end
   rescue
+    # ZERO:RESCUE_OK - defensive net around pure MapSet/Enum operations on
+    # session verification stats; no concrete raise path identified given
+    # the guaranteed default shape of `stats` (always includes tools_used),
+    # kept broad rather than fabricating a type.
     _ -> {:authenticity, :error}
   end
 
@@ -1239,22 +1328,41 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       _ -> {:consistency, :failed}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps detect_content_anomalies/1, pure field access
+    # and comparisons on a stats map whose shape is guaranteed by
+    # get_session_evidence_status/2's defaults; no concrete raise path
+    # identified, kept broad rather than fabricating a type.
     _ -> {:consistency, :error}
   end
 
   defp verify_temporal_coherence(stats) do
     # Verify timestamps and temporal ordering make sense
     case stats.last_collection do
-      nil -> {:temporal, :warning}  # No collection timestamp
+      # No collection timestamp
+      nil ->
+        {:temporal, :warning}
+
       timestamp ->
-        time_diff = DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), timestamp, :second)
+        time_diff =
+          DateTime.utc_now()
+          |> DateTime.truncate(:second)
+          |> DateTime.truncate(:second)
+          |> DateTime.diff(timestamp, :second)
+
         cond do
-          time_diff < 0 -> {:temporal, :failed}  # Future timestamp
-          time_diff > 86_400 -> {:temporal, :warning}  # Very old
+          # Future timestamp
+          time_diff < 0 -> {:temporal, :failed}
+          # Very old
+          time_diff > 86_400 -> {:temporal, :warning}
           true -> {:temporal, :passed}
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps DateTime.diff/3 on stats.last_collection;
+    # already guarded by a nil case clause, and internally-set timestamps
+    # are always proper DateTime structs, so no concrete raise path is
+    # identified for well-formed state, kept broad rather than fabricating
+    # a type.
     _ -> {:temporal, :error}
   end
 
@@ -1263,18 +1371,24 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Test storage retrieval - stub always returns :failed
     :failed = test_storage_retrieval(session_id)
     {:storage, :failed}
+    # test_storage_retrieval/1 is currently a hardcoded stub that always
+    # returns :failed, so the `:failed = ...` assertion always succeeds
+    # today; the only exception this pattern-match can ever raise is
+    # MatchError if that stub is later implemented to return a different
+    # value.
   rescue
-    _ -> {:storage, :error}
+    _ in [MatchError] -> {:storage, :error}
   end
 
   defp aggregate_verification_results(results) do
     # Aggregate multiple verification results into final status
-    {_passed, warnings, failed, errors} = Enum.reduce(results, {0, 0, 0, 0}, fn
-      {_type, :passed}, {p, w, f, e} -> {p + 1, w, f, e}
-      {_type, :warning}, {p, w, f, e} -> {p, w + 1, f, e}
-      {_type, :failed}, {p, w, f, e} -> {p, w, f + 1, e}
-      {_type, :error}, {p, w, f, e} -> {p, w, f, e + 1}
-    end)
+    {_passed, warnings, failed, errors} =
+      Enum.reduce(results, {0, 0, 0, 0}, fn
+        {_type, :passed}, {p, w, f, e} -> {p + 1, w, f, e}
+        {_type, :warning}, {p, w, f, e} -> {p, w + 1, f, e}
+        {_type, :failed}, {p, w, f, e} -> {p, w, f + 1, e}
+        {_type, :error}, {p, w, f, e} -> {p, w, f, e + 1}
+      end)
 
     cond do
       failed > 0 or errors > 2 -> :failed
@@ -1295,6 +1409,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       _ -> []
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a PrismaticStorage.query/2 call via dynamic
+    # adapter dispatch; the backend implementation (Ecto/Postgrex, search
+    # client) can raise adapter-specific exceptions that vary by backend and
+    # aren't safely enumerable from this call site.
     _ -> []
   end
 
@@ -1307,8 +1425,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       true -> :ok
       false -> :hash_mismatch
     end
+
+    # calculate_content_hash/1 -> :crypto.hash(:sha256, content || "") raises
+    # ArgumentError if item.content is a non-nil, non-binary term (e.g. a
+    # map or atom), since :crypto.hash requires binary/iodata input.
   rescue
-    _ -> :verification_error
+    _ in [ArgumentError] -> :verification_error
   end
 
   defp get_authorized_tool_list do
@@ -1321,17 +1443,19 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     anomalies = []
 
     # Check for unusual patterns
-    anomalies = if stats.total_size > 1_000_000 do
-      ["excessive_size" | anomalies]
-    else
-      anomalies
-    end
+    anomalies =
+      if stats.total_size > 1_000_000 do
+        ["excessive_size" | anomalies]
+      else
+        anomalies
+      end
 
-    anomalies = if stats.total_items > 1000 do
-      ["excessive_items" | anomalies]
-    else
-      anomalies
-    end
+    anomalies =
+      if stats.total_items > 1000 do
+        ["excessive_items" | anomalies]
+      else
+        anomalies
+      end
 
     anomalies
   end
@@ -1350,7 +1474,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       verification_status: status,
       duration_ms: duration_microseconds / 1000,
       detailed_results: detailed_results,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Emit telemetry
@@ -1360,8 +1484,14 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       metrics
     )
 
-    Logger.info("Evidence verification completed for session #{session_id}: #{status} (#{Float.round(metrics.duration_ms, 2)}ms)")
+    Logger.info(
+      "Evidence verification completed for session #{session_id}: #{status} (#{Float.round(metrics.duration_ms, 2)}ms)"
+    )
   rescue
+    # ZERO:RESCUE_OK - wraps telemetry emission (no attached handler found
+    # for this bespoke event name) and Logger/Float.round arithmetic with no
+    # identified raise path; kept as a non-critical instrumentation safety
+    # net rather than fabricating a type.
     e ->
       Logger.warning("Failed to log verification metrics: #{inspect(e)}")
   end
@@ -1379,7 +1509,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp create_default_collection_window do
     # Create default 1-hour collection window
-    end_time = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    end_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     start_time = DateTime.add(end_time, -3600, :second)
     {start_time, end_time}
   end
@@ -1387,11 +1517,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp store_collection_window(session_id, {start_time, end_time}) do
     # Store collection window for future retrieval
     storage_key = "mcp_collection_window:#{session_id}"
+
     window_data = %{
       start_time: start_time,
       end_time: end_time,
       session_id: session_id,
-      stored_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Store in cache for fast access
@@ -1448,7 +1579,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       Logger.info("MCP Bridge: Discovering #{map_size(connections)} MCP tools")
 
       # Use Flow for concurrent tool discovery
-      tools = connections
+      tools =
+        connections
         |> Map.to_list()
         |> Flow.from_enumerable(max_demand: 5, stages: 2)
         |> Flow.map(fn {tool_name, connection} ->
@@ -1469,7 +1601,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "mcp:tools",
-        {:tools_discovered, %{tools: tools, timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}}
+        {:tools_discovered,
+         %{tools: tools, timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}}
       )
 
       Logger.info("MCP Bridge: Discovered #{length(tools)}/#{map_size(connections)} tools successfully")
@@ -1486,11 +1619,15 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     last_health_check = Map.get(connection, :last_health_check)
 
     # Calculate uptime if connected
-    uptime_seconds = if connected_at do
-      DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), connected_at, :second)
-    else
-      0
-    end
+    uptime_seconds =
+      if connected_at do
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(connected_at, :second)
+      else
+        0
+      end
 
     # Query tool for additional metadata (version, description, etc.)
     metadata = query_tool_metadata(tool_name, connection)
@@ -1515,11 +1652,18 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
     {:ok, tool_info}
   rescue
+    # ZERO:RESCUE_OK - wraps tool metadata assembly from internally-
+    # controlled connection state (query_tool_metadata/2 returns hardcoded
+    # values, capabilities always populated as a list by
+    # get_tool_capabilities/1); no concrete raise path identified from
+    # current call sites, kept broad so one malformed connection doesn't
+    # abort discovery for all tools.
     error ->
       Logger.error("MCP Bridge: Failed to discover tool #{tool_name}",
         error: inspect(error),
         stacktrace: __STACKTRACE__
       )
+
       {:error, {:discovery_failed, tool_name, error}}
   end
 
@@ -1556,9 +1700,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp get_tool_concurrency_limit(tool_name) do
     # Return concurrency limits based on tool type
     case tool_name do
-      tool when tool in ["blackboard", "context", "memory"] -> 50  # High concurrency
-      tool when tool in ["agents", "coordination"] -> 20           # Medium concurrency
-      tool when tool in ["web_fetch", "search"] -> 10              # Lower concurrency (external)
+      # High concurrency
+      tool when tool in ["blackboard", "context", "memory"] -> 50
+      # Medium concurrency
+      tool when tool in ["agents", "coordination"] -> 20
+      # Lower concurrency (external)
+      tool when tool in ["web_fetch", "search"] -> 10
       _ -> 10
     end
   end
@@ -1566,9 +1713,12 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp get_tool_rate_limit(tool_name) do
     # Return rate limits (requests per minute) based on tool type
     case tool_name do
-      tool when tool in ["blackboard", "context", "memory"] -> 1000  # Internal tools - high limit
-      tool when tool in ["agents", "coordination"] -> 500           # Coordination - medium limit
-      tool when tool in ["web_fetch", "search"] -> 60               # External APIs - conservative
+      # Internal tools - high limit
+      tool when tool in ["blackboard", "context", "memory"] -> 1000
+      # Coordination - medium limit
+      tool when tool in ["agents", "coordination"] -> 500
+      # External APIs - conservative
+      tool when tool in ["web_fetch", "search"] -> 60
       _ -> 100
     end
   end
@@ -1584,7 +1734,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Deletes evidence older than retention threshold from all storage backends
 
     retention_days = Map.get(config, :evidence_retention_days, @evidence_retention_days)
-    cutoff_date = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.add(-retention_days * 24 * 3600, :second)
+
+    cutoff_date =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.add(-retention_days * 24 * 3600, :second)
 
     Logger.info("MCP Bridge: Starting evidence cleanup for items older than #{cutoff_date} (#{retention_days} days)")
 
@@ -1594,7 +1747,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         Logger.info("MCP Bridge: Found #{length(old_evidence_ids)} evidence items to clean up")
 
         # Use Flow for concurrent deletion across storage backends
-        deletion_results = old_evidence_ids
+        deletion_results =
+          old_evidence_ids
           |> Flow.from_enumerable(max_demand: 10, stages: 2)
           |> Flow.map(fn evidence_id ->
             delete_evidence_from_all_backends(evidence_id)
@@ -1602,12 +1756,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           |> Enum.to_list()
 
         # Count successes and failures
-        {successful, failed} = Enum.reduce(deletion_results, {0, 0}, fn result, {succ, fail} ->
-          case result do
-            {:ok, _} -> {succ + 1, fail}
-            {:error, _} -> {succ, fail + 1}
-          end
-        end)
+        {successful, failed} =
+          Enum.reduce(deletion_results, {0, 0}, fn result, {succ, fail} ->
+            case result do
+              {:ok, _} -> {succ + 1, fail}
+              {:error, _} -> {succ, fail + 1}
+            end
+          end)
 
         Logger.info("MCP Bridge: Cleanup complete - #{successful} deleted, #{failed} failed")
 
@@ -1622,12 +1777,13 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "mcp:evidence",
-          {:evidence_cleaned, %{
-            deleted_count: successful,
-            failed_count: failed,
-            cutoff_date: cutoff_date,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-          }}
+          {:evidence_cleaned,
+           %{
+             deleted_count: successful,
+             failed_count: failed,
+             cutoff_date: cutoff_date,
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+           }}
         )
 
         {:ok, %{deleted: successful, failed: failed}}
@@ -1648,22 +1804,26 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Query database for old evidence
     # Note: PrismaticStorage.query supports filtering by timestamp
     case PrismaticStorage.query(:database, %{
-      pattern: "mcp_evidence:*",
-      filter: fn {_key, value} ->
-        stored_at = get_in(value, [:provenance, :collection_timestamp])
-        if stored_at do
-          DateTime.compare(stored_at, cutoff_date) == :lt
-        else
-          false
-        end
-      end,
-      limit: 1000  # Process in batches to avoid overwhelming system
-    }) do
+           pattern: "mcp_evidence:*",
+           filter: fn {_key, value} ->
+             stored_at = get_in(value, [:provenance, :collection_timestamp])
+
+             if stored_at do
+               DateTime.before?(stored_at, cutoff_date)
+             else
+               false
+             end
+           end,
+           # Process in batches to avoid overwhelming system
+           limit: 1000
+         }) do
       {:ok, results} when is_list(results) ->
-        evidence_ids = Enum.map(results, fn {key, _value} ->
-          # Extract evidence ID from storage key "mcp_evidence:ID"
-          String.replace_prefix(key, "mcp_evidence:", "")
-        end)
+        evidence_ids =
+          Enum.map(results, fn {key, _value} ->
+            # Extract evidence ID from storage key "mcp_evidence:ID"
+            String.replace_prefix(key, "mcp_evidence:", "")
+          end)
+
         {:ok, evidence_ids}
 
       {:ok, _} ->
@@ -1671,9 +1831,15 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
       {:error, reason} ->
         Logger.warning("Failed to query old evidence", reason: inspect(reason))
-        {:ok, []}  # Graceful degradation
+        # Graceful degradation
+        {:ok, []}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a PrismaticStorage.query/2 call (dynamic
+    # adapter dispatch, backend-specific errors not enumerable) plus a
+    # user-supplied `filter` callback that runs DateTime.compare/2 against
+    # potentially malformed persisted data (could raise FunctionClauseError);
+    # multiple unconfirmed sources, kept broad rather than fabricating one.
     error ->
       Logger.error("Error finding old evidence", error: inspect(error), stacktrace: __STACKTRACE__)
       {:error, {:query_failed, error}}
@@ -1712,6 +1878,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           evidence_id: evidence_id,
           reason: inspect(reason)
         )
+
         {:error, {:database_deletion_failed, reason}}
 
       _ ->
@@ -1719,6 +1886,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           evidence_id: evidence_id,
           result: inspect(database_result)
         )
+
         {:error, :unexpected_result}
     end
   end
@@ -1753,17 +1921,21 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           :telemetry.execute(
             [:prismatic_claude, :mcp_bridge, :config_persisted],
             %{config_size: map_size(storable_config)},
-            %{storage_key: storage_key, timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
+            %{
+              storage_key: storage_key,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            }
           )
 
           # Broadcast config update via PubSub
           Phoenix.PubSub.broadcast(
             Prismatic.PubSub,
             "mcp:config",
-            {:config_updated, %{
-              config: storable_config,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }}
+            {:config_updated,
+             %{
+               config: storable_config,
+               timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+             }}
           )
 
           :ok
@@ -1773,20 +1945,28 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
             reason: inspect(reason),
             storage_key: storage_key
           )
+
           {:error, {:database_persistence_failed, reason}}
 
         _ ->
           Logger.error("MCP Bridge: Unexpected database persistence result",
             result: inspect(database_result)
           )
+
           {:error, :unexpected_result}
       end
     rescue
+      # ZERO:RESCUE_OK - wraps 2 PrismaticStorage.put/3 calls (dynamic
+      # adapter dispatch across cache/database backends, errors vary by
+      # backend and aren't safely enumerable) plus a Phoenix.PubSub.broadcast
+      # call (confirmed ArgumentError source); storage-adapter uncertainty
+      # dominates so this is kept broad rather than partially typed.
       error ->
         Logger.error("MCP Bridge: Exception during config persistence",
           error: inspect(error),
           stacktrace: __STACKTRACE__
         )
+
         {:error, {:persistence_exception, error}}
     end
   end
@@ -1805,7 +1985,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       :evidence_retention_days,
       :tools
     ])
-    |> Map.put(:persisted_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
+    |> Map.put(:persisted_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
     |> Map.put(:version, "1.0.0")
   end
 end

@@ -327,7 +327,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
       {:ok, result}
     rescue
-      error ->
+      error in [ArgumentError, KeyError, BadMapError, ArithmeticError] ->
         Logger.error("[GenomeCompressor] Delta compression failed: #{inspect(error)}")
         {:error, {:delta_compression_failed, error}}
     end
@@ -364,7 +364,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
     {:ok, genome}
   rescue
-    error ->
+    error in [MatchError, ArgumentError, KeyError, BadMapError, ArithmeticError] ->
       Logger.error("[GenomeCompressor] Delta decompression failed: #{inspect(error)}")
       {:error, {:delta_decompression_failed, error}}
   end
@@ -520,7 +520,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
       {:ok, result}
     rescue
-      error ->
+      error in [ArgumentError, KeyError, BadMapError] ->
         Logger.error("[GenomeCompressor] Full compression failed: #{inspect(error)}")
         {:error, {:compression_failed, error}}
     end
@@ -538,7 +538,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
     {:ok, genome}
   rescue
-    error ->
+    error in [MatchError, ArgumentError, KeyError, BadMapError] ->
       Logger.error("[GenomeCompressor] Full decompression failed: #{inspect(error)}")
       {:error, {:decompression_failed, error}}
   end
@@ -585,7 +585,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
       {:ok, result}
     rescue
-      error ->
+      error in [ArgumentError, KeyError, BadMapError] ->
         {:error, {:reference_compression_failed, error}}
     end
   end
@@ -596,7 +596,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     genome = decode_with_references(encoded, reference_table)
     {:ok, genome}
   rescue
-    error ->
+    error in [MatchError, ArgumentError, KeyError, BadMapError] ->
       {:error, {:reference_decompression_failed, error}}
   end
 
@@ -635,7 +635,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
       {:ok, result}
     rescue
-      error ->
+      error in [ArgumentError, KeyError, BadMapError] ->
         {:error, {:streaming_compression_failed, error}}
     end
   end
@@ -645,7 +645,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     genome = :erlang.binary_to_term(payload, [:safe])
     {:ok, genome}
   rescue
-    error ->
+    error in [MatchError, ArgumentError] ->
       {:error, {:streaming_decompression_failed, error}}
   end
 
@@ -1114,7 +1114,11 @@ defmodule Darwinization.Mendel.GenomeCompressor do
       measurements,
       %{timestamp: DateTime.utc_now()}
     )
+
+    # :telemetry.execute/3 itself only raises FunctionClauseError (bad event
+    # name/measurements/metadata shape); handler exceptions are already caught
+    # internally by :telemetry and never propagate here.
   rescue
-    _ -> :ok
+    _ in [FunctionClauseError] -> :ok
   end
 end

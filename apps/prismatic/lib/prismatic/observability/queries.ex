@@ -48,7 +48,8 @@ defmodule Prismatic.Observability.Queries do
     |> offset(^offset)
     |> repo.all()
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+      []
   end
 
   @doc "Total count for the same filter set (used for pagination)."
@@ -60,7 +61,14 @@ defmodule Prismatic.Observability.Queries do
     |> repo.one()
     |> Kernel.||(0)
   rescue
-    _ -> 0
+    _e in [
+      Ecto.QueryError,
+      Ecto.Query.CastError,
+      Ecto.MultipleResultsError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
+      0
   end
 
   @doc "Fetch a single event by id, or nil."
@@ -68,7 +76,14 @@ defmodule Prismatic.Observability.Queries do
   def get(repo \\ Prismatic.Repo, id) when is_binary(id) do
     repo.get(LogEvent, id)
   rescue
-    _ -> nil
+    _e in [
+      Ecto.QueryError,
+      Ecto.Query.CastError,
+      Ecto.MultipleResultsError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
+      nil
   end
 
   @doc """
@@ -84,7 +99,8 @@ defmodule Prismatic.Observability.Queries do
     |> limit(^limit)
     |> repo.all()
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+      []
   end
 
   @doc "Returns events sharing a trace_id."
@@ -97,7 +113,8 @@ defmodule Prismatic.Observability.Queries do
     |> limit(^limit)
     |> repo.all()
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+      []
   end
 
   @doc "Returns events sharing a case_id."
@@ -110,7 +127,8 @@ defmodule Prismatic.Observability.Queries do
     |> limit(^limit)
     |> repo.all()
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+      []
   end
 
   @doc """
@@ -148,7 +166,14 @@ defmodule Prismatic.Observability.Queries do
 
     Map.put(stats, :sample, sample)
   rescue
-    _ -> %{count: 0, first_seen: nil, last_seen: nil, max_severity: 0, sample: []}
+    _e in [
+      Ecto.QueryError,
+      Ecto.Query.CastError,
+      Ecto.MultipleResultsError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
+      %{count: 0, first_seen: nil, last_seen: nil, max_severity: 0, sample: []}
   end
 
   @doc """
@@ -172,7 +197,8 @@ defmodule Prismatic.Observability.Queries do
     )
     |> repo.all()
   rescue
-    _ -> []
+    _e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+      []
   end
 
   # ---- private filter helpers

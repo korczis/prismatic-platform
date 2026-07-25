@@ -133,8 +133,17 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
       Logger.debug("Converted #{length(jobs)} YAML jobs to canonical format")
       {:ok, jobs}
+      # ZERO: YamlElixir.read_from_string! raises YamlElixir.ParsingError for
+      # malformed YAML; a non-map root or missing "jobs" key raises
+      # BadMapError/Protocol.UndefinedError; a job entry missing "agent"
+      # raises FunctionClauseError in determine_job_kind_from_agent/1.
     rescue
-      error ->
+      error in [
+        YamlElixir.ParsingError,
+        BadMapError,
+        Protocol.UndefinedError,
+        FunctionClauseError
+      ] ->
         Logger.error("Failed to parse YAML workflow: #{inspect(error)}")
         {:error, :invalid_yaml}
     end
@@ -184,6 +193,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
           {:ok, completed_job} = Job.complete(running_job, completion_metadata)
           {:ok, completed_job, artifacts}
+          # ZERO:RESCUE_OK - dispatches across 6 heterogeneous job kinds
+          # (collection/risk/report/email/business/generic) calling into
+          # different OSINT sources; must survive whatever any of them raise.
         rescue
           error ->
             error_metadata = %{
@@ -274,6 +286,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
       Logger.debug("Successfully exported to Investigations format")
       {:ok, export_result}
+      # ZERO:RESCUE_OK - bridges canonical orchestration structs to the
+      # legacy Investigations Case/EpistemicRun schema; a broad backstop
+      # since either schema can drift independently over time.
     rescue
       error ->
         Logger.error("Failed to export to Investigations format: #{inspect(error)}")
@@ -1143,7 +1158,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_dns_aaaa_records(domain) do
@@ -1157,7 +1172,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_dns_mx_records(domain) do
@@ -1171,7 +1186,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_dns_ns_records(domain) do
@@ -1180,7 +1195,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       _ -> []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp get_dns_txt_records(domain) do
@@ -1194,7 +1209,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> []
   end
 
   defp calculate_dns_response_time(a_records) do
@@ -1235,7 +1250,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         %{connected: false, note: "SSL connection failed"}
     end
   rescue
-    _ -> %{connected: false, note: "SSL check error"}
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] ->
+      %{connected: false, note: "SSL check error"}
   end
 
   defp extract_ssl_cert_info(socket) do
@@ -1252,7 +1268,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         %{has_certificate: false}
     end
   rescue
-    _ -> %{has_certificate: false}
+    _ in [FunctionClauseError] -> %{has_certificate: false}
   end
 
   defp get_ssl_version(socket) do
@@ -1261,7 +1277,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       _ -> "unknown"
     end
   rescue
-    _ -> "unknown"
+    _ in [FunctionClauseError] -> "unknown"
   end
 
   defp get_cipher_suite(socket) do
@@ -1270,7 +1286,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       _ -> "unknown"
     end
   rescue
-    _ -> "unknown"
+    _ in [FunctionClauseError] -> "unknown"
   end
 
   defp detect_identifier_type(target) do
@@ -1514,7 +1530,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       _ -> false
     end
   rescue
-    _ -> false
+    _ in [ArgumentError, FunctionClauseError, UnicodeConversionError] -> false
   end
 
   defp valid_email_format_check?(email) do

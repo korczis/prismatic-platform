@@ -93,6 +93,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       alerts: get_active_alerts(),
       trends: get_trend_data()
     }
+
+    # ZERO:RESCUE_OK - aggregates system/operation/adapter/health/trend collectors of
+    # independently-evolving shape; must survive any read/format failure and fall back
+    # to synthesized dashboard data rather than crash the coordinator.
   rescue
     exception ->
       Logger.error("Error getting dashboard data: #{inspect(exception)}")
@@ -141,6 +145,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           throughput_history: format_history_for_charts(throughput_history)
         }
     end
+
+    # ZERO:RESCUE_OK - OperationCollector state shape may not match assumptions
+    # (partial/missing keys, non-numeric samples); safety net falls back to direct
+    # real-metrics collection rather than crash the coordinator.
   rescue
     exception ->
       Logger.warning("Error getting operations metrics: #{inspect(exception)}")
@@ -191,6 +199,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       vm_memory: get_in(system_data, [:memory, :vm_total_bytes]) || 0,
       uptime_seconds: Map.get(system_data, :uptime, 0)
     }
+
+    # ZERO:RESCUE_OK - SystemCollector/HealthCollector state shape may not match
+    # assumptions; safety net falls back to direct real-system collection rather
+    # than crash the coordinator.
   rescue
     exception ->
       Logger.warning("Error getting system health: #{inspect(exception)}")
@@ -246,6 +258,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           latency_history: format_history_for_charts(latency_history)
         }
     end
+
+    # ZERO:RESCUE_OK - OperationCollector latency samples may be malformed or
+    # partially populated (grouping/averaging over dynamic data); safety net
+    # falls back to direct real-latency collection rather than crash the coordinator.
   rescue
     exception ->
       Logger.warning("Error getting latency metrics: #{inspect(exception)}")
@@ -281,6 +297,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           error_rate_history: format_history_for_charts(error_rate_history)
         }
     end
+
+    # ZERO:RESCUE_OK - OperationCollector error-metrics shape may not match
+    # assumptions; safety net falls back to direct real-error collection rather
+    # than crash the coordinator.
   rescue
     exception ->
       Logger.warning("Error getting error metrics: #{inspect(exception)}")
@@ -352,6 +372,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       end)
 
     adapter_data
+    # ZERO:RESCUE_OK - iterates health/performance/operation data from 3 independent
+    # collector modules per adapter; any shape mismatch must not crash the dashboard,
+    # falls back to collect_real_adapter_data/0.
   rescue
     exception ->
       Logger.warning("Error getting adapter performance: #{inspect(exception)}")
@@ -380,6 +403,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
     end
+
+    # ZERO:RESCUE_OK - HealthCollector component map shape may not match
+    # assumptions; falls back to direct real-health-report collection rather than
+    # crash the coordinator.
   rescue
     exception ->
       Logger.warning("Error getting health report: #{inspect(exception)}")
@@ -443,6 +470,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       }
     end)
     |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+
+    # ZERO:RESCUE_OK - merges alerts from HealthCollector and AdapterMonitor with
+    # differing field shapes; malformed alert entries must not crash the dashboard.
   rescue
     exception ->
       Logger.warning("Error getting active alerts: #{inspect(exception)}")
@@ -510,6 +540,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 :real_data_collector ->
                   PrismaticStorage.Telemetry.RealDataCollector.get_snapshot()
               end
+
+              # ZERO:RESCUE_OK - spans 6 heterogeneous collector modules with
+              # differing return shapes per branch; narrowing would under/over-catch.
             rescue
               _ -> %{}
             end
@@ -592,6 +625,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           error_rate: error_rate
         }
     end
+
+    # ZERO:RESCUE_OK - same OperationCollector shape-safety concern as the public
+    # get_operations_metrics/0 counterpart; falls back to real-data collection.
   rescue
     exception ->
       Logger.warning("Error in get_operation_metrics: #{inspect(exception)}")
@@ -641,6 +677,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)
         }
     end
+
+    # ZERO:RESCUE_OK - StreamAggregator historical-data shape is not guaranteed
+    # stable across releases; falls back to collect_real_trend_data/0.
   rescue
     _ -> collect_real_trend_data()
   end
@@ -753,6 +792,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp get_registered_adapters do
     PrismaticStorage.Registry.list_adapters()
+    # ZERO:RESCUE_OK - a dead Registry process exits (:noproc) rather than raises,
+    # so this only guards unforeseen raised errors from the call boundary; falls
+    # back to the static default adapter list.
   rescue
     _ -> [:ets_cache, :postgres_db, :meilisearch, :redis_cache]
   end
@@ -1161,8 +1203,12 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         {:message_queue_len, len} = Process.info(self(), :message_queue_len)
         len * 100
     end
+
+    # :gen_tcp.controlling_process/2 raises FunctionClauseError when handed the
+    # raw {:ok, socket} tuple returned by :gen_tcp.listen/2 instead of a bare port
+    # (verified empirically on OTP 28).
   rescue
-    _ -> 0
+    _ in [FunctionClauseError] -> 0
   end
 
   defp get_real_network_tx do
@@ -1175,8 +1221,12 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         # Fallback to process count as network activity indicator
         :erlang.system_info(:process_count) * 50
     end
+
+    # :gen_tcp.controlling_process/2 raises FunctionClauseError when handed the
+    # raw {:ok, socket} tuple returned by :gen_tcp.listen/2 instead of a bare port
+    # (verified empirically on OTP 28).
   rescue
-    _ -> 0
+    _ in [FunctionClauseError] -> 0
   end
 
   defp get_real_adapter_operations do

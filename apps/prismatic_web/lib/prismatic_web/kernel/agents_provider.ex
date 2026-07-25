@@ -107,6 +107,10 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     }
 
     {:ok, metrics}
+    # ZERO:BARE_RESCUE_OK - get_agent_registry/1 and get_registry_stats/0 already
+    # normalize their own failures into safe return values (empty list / zero
+    # map); no raise path from this function's pure post-processing has been
+    # identified.
   rescue
     error ->
       Logger.error("Failed to collect agent metrics: #{inspect(error)}")
@@ -152,8 +156,13 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
         |> Enum.take(limit)
 
       agents
+      # Evidence: Registry.list_agents/0 returns a bare list (never a tagged
+      # tuple), so the `case ... {:ok, agents} -> ...; {:error, _} -> [] end`
+      # above always raises CaseClauseError; build_agent_info/1 dot-accesses
+      # agent_spec.agent_id/.module without a guaranteed key (Registry only
+      # injects :id/:status/:registered_at on register), raising KeyError.
     rescue
-      error ->
+      error in [CaseClauseError, KeyError] ->
         Logger.error("Failed to get agent registry: #{inspect(error)}")
         []
     end
@@ -182,8 +191,12 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       {:error, :not_found} ->
         {:error, :agent_not_found}
     end
+
+    # Evidence: perform_health_check/1 dot-accesses agent_spec.agent_id, which
+    # is not a guaranteed map key (Registry.register_agent/2 only injects
+    # :id/:status/:registered_at), raising KeyError.
   rescue
-    error ->
+    error in [KeyError] ->
       Logger.error("Failed to check agent health for #{agent_id}: #{inspect(error)}")
       {:error, {:health_check_failed, error}}
   end
@@ -200,6 +213,10 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       memory_mb: Float.round(memory_bytes / 1_048_576, 2),
       process_count: count_agent_processes()
     }
+
+    # ZERO:BARE_RESCUE_OK - Process.info/1-2, Map.get/3 and Float.round/2 here
+    # are all defensively nil-guarded against dead processes; no concrete
+    # raise path has been identified for this stats computation.
   rescue
     _ ->
       %{memory_mb: 0.0, process_count: 0}
@@ -273,6 +290,12 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       {:ok, timestamp} -> timestamp
       _ -> DateTime.truncate(DateTime.utc_now(), :second)
     end
+
+    # ZERO:BARE_RESCUE_OK - GenServer.call/3 signals process-unavailable/timeout
+    # failures via exit/1, which `rescue` cannot intercept (only `catch :exit,
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # reason` can); no exception type raised by this function body has been
+    # identified. Pre-existing gap (see final report), not introduced/fixed here.
   rescue
     _ ->
       # Fallback to process start time
@@ -329,8 +352,13 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
             nil
         end
     end
+
+    # Evidence: :ets.lookup/2 raises ArgumentError (normalized from :badarg)
+    # when the :agent_last_seen table doesn't exist; DateTime.from_unix!/2
+    # (used in this same fallback) raises ArgumentError for out-of-range
+    # timestamps.
   rescue
-    _ ->
+    _ in [ArgumentError] ->
       # Process might have died, check ETS as fallback
       case :ets.lookup(:agent_last_seen, agent_id) do
         [{^agent_id, timestamp}] when is_integer(timestamp) ->
@@ -372,6 +400,11 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
         _ -> [:generic]
       end
     end
+
+    # ZERO:BARE_RESCUE_OK - dispatches to `apply(module, :get_capabilities, [])`
+    # on arbitrary, dynamically-loaded agent modules; the exception surface is
+    # controlled by third-party/plugin code, not by this function, so no
+    # single exception type can be asserted with evidence.
   rescue
     _ -> [:unknown]
   end
@@ -388,6 +421,11 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       _ ->
         nil
     end
+
+    # ZERO:BARE_RESCUE_OK - GenServer.call/3 failures propagate via exit/1, not
+    # catchable by `rescue`; no exception type raised by this ping measurement
+    # has been identified. Pre-existing gap (see final report), not
+    # introduced/fixed here.
   rescue
     _ -> nil
   end
@@ -413,6 +451,11 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
           measured_at: DateTime.utc_now()
         }
     end
+
+    # ZERO:BARE_RESCUE_OK - GenServer.call/3 failures propagate via exit/1, not
+    # catchable by `rescue`; no exception type raised by this function body has
+    # been identified. Pre-existing gap (see final report), not
+    # introduced/fixed here.
   rescue
     _ ->
       # Agent doesn't respond to :ping, try process info as fallback

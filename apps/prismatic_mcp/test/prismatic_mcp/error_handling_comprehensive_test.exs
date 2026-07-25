@@ -55,8 +55,10 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         try do
           File.chmod!(test_repo, 0o755)
           File.rm_rf!(test_repo)
+          # File.chmod!/2 and File.rm_rf!/1 both raise File.Error on failure
+          # (e.g. already-removed dir); best-effort cleanup, safe to ignore.
         rescue
-          _ -> :ok
+          _ in [File.Error] -> :ok
         end
       end
     end
@@ -183,6 +185,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             GitTrees.analyze_repository(path_input)
+            # ZERO:RESCUE_OK - property test feeds arbitrary/adversarial path
+            # input on purpose; the exception type raised is exactly what's
+            # under test (unknown ahead of time), not something to narrow.
           rescue
             e -> {:rescued, e}
           catch
@@ -281,6 +286,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Client.connect(config)
+            # ZERO:RESCUE_OK - deliberately feeds malformed/adversarial
+            # configs (nil, wrong types, "not a map"); the raised exception
+            # type is unpredictable by design and is what's under test.
           rescue
             e -> {:rescued, e}
           end
@@ -370,6 +378,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Transport.decode_message(message)
+            # ZERO:RESCUE_OK - deliberately feeds malformed/adversarial
+            # message payloads; the raised exception type is unpredictable
+            # by design and is what's under test.
           rescue
             e -> {:rescued, e}
           end
@@ -392,6 +403,8 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       result =
         try do
           Transport.decode_message(oversized_message)
+          # ZERO:RESCUE_OK - deliberately feeds a 10MB adversarial payload;
+          # the raised exception type is unpredictable by design.
         rescue
           e -> {:rescued, e}
         end
@@ -443,6 +456,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Transport.decode_message(message_input)
+            # ZERO:RESCUE_OK - property test feeds arbitrary/adversarial
+            # input on purpose; the raised exception type is unpredictable
+            # by design and is what's under test.
           rescue
             e -> {:rescued, e}
           catch
@@ -506,6 +522,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             HealthChecker.parse_health_response(response)
+            # ZERO:RESCUE_OK - deliberately feeds malformed/adversarial
+            # response payloads; the raised exception type is unpredictable
+            # by design and is what's under test.
           rescue
             e -> {:rescued, e}
           end
@@ -600,6 +619,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Daemon.start_link(config)
+            # ZERO:RESCUE_OK - deliberately feeds malformed/adversarial
+            # startup configs; the raised exception type is unpredictable
+            # by design and is what's under test.
           rescue
             e -> {:rescued, e}
           catch
@@ -681,6 +703,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Daemon.parse_request(request)
+            # ZERO:RESCUE_OK - deliberately feeds malformed/adversarial
+            # request payloads; the raised exception type is unpredictable
+            # by design and is what's under test.
           rescue
             e -> {:rescued, e}
           end
@@ -733,8 +758,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         try do
           # This would normally report an error, but reporter is "down"
           raise "Simulated error reporter failure"
+          # raise/1 with a string literal always raises RuntimeError.
         rescue
-          e ->
+          e in [RuntimeError] ->
             # Should have fallback error handling
             {:error, :error_reporter_failed, Exception.message(e)}
         end
@@ -752,8 +778,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
           try do
             # Simulate nested error with context
             raise "Child process error"
+            # raise/1 with a string literal always raises RuntimeError.
           rescue
-            e ->
+            e in [RuntimeError] ->
               error_context = %{
                 process: self(),
                 timestamp: DateTime.utc_now(),
@@ -792,8 +819,10 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
               else
                 {:ok, "success"}
               end
+
+              # raise/1 with a string literal always raises RuntimeError.
             rescue
-              _e ->
+              _e in [RuntimeError] ->
                 # Calculate backoff delay
                 # Cap at 10 seconds
                 delay = min(1000 * :math.pow(2, attempt), 10_000)
@@ -909,6 +938,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         try do
           # This might fail on some systems, that's okay
           File.ln_s(circular_repo, circular_link)
+          # ZERO:RESCUE_OK - File.ln_s/2 itself returns :ok/{:error, reason}
+          # and never raises; kept as a defensive no-op in case chardata
+          # conversion of the path args ever raises on an unusual platform.
         rescue
           _ -> :ok
         end
@@ -939,6 +971,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
         result =
           try do
             Client.negotiate_protocol_version(version)
+            # Feeds malformed/adversarial version strings (nil, "", etc).
+            # ZERO:RESCUE_OK - raised exception type is unpredictable by
+            # design and is what's under test.
           rescue
             e -> {:rescued, e}
           end
@@ -989,8 +1024,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       Enum.each(1..1000, fn i ->
         try do
           raise "Test error #{i}"
+          # raise/1 with a string literal always raises RuntimeError.
         rescue
-          e ->
+          e in [RuntimeError] ->
             # Error context should not accumulate indefinitely
             error_context = %{
               error: Exception.message(e),
@@ -1050,8 +1086,9 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
       # Simulate error and recovery
       try do
         raise "Test error"
+        # raise/1 with a string literal always raises RuntimeError.
       rescue
-        _e ->
+        _e in [RuntimeError] ->
           # Recovery operations
           # Simulate brief recovery delay
           :timer.sleep(10)

@@ -445,7 +445,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:error, :redis_unavailable}
     end
   rescue
-    _ -> {:error, :redis_unavailable}
+    _ in [ArgumentError, CaseClauseError] -> {:error, :redis_unavailable}
   end
 
   defp put_to_redis(key, value, ttl) do
@@ -464,7 +464,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:error, :encode_error}
     end
   rescue
-    _ ->
+    _ in ArgumentError ->
       # Redis unavailable, continue without error
       :ok
   end
@@ -495,7 +495,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:ok, %{}}
     end
   rescue
-    _ -> {:ok, %{}}
+    _ in ArgumentError -> {:ok, %{}}
   end
 
   defp put_many_to_redis(items, ttl) do
@@ -522,7 +522,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         end
     end
   rescue
-    _ -> :ok
+    _ in ArgumentError -> :ok
   end
 
   defp delete_from_redis(key) do
@@ -531,7 +531,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
       _ -> :ok
     end
   rescue
-    _ -> :ok
+    _ in ArgumentError -> :ok
   end
 
   defp clear_redis do
@@ -541,7 +541,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
       _ -> :ok
     end
   rescue
-    _ -> :ok
+    _ in ArgumentError -> :ok
   end
 
   defp get_redis_keys(pattern, _state) do
@@ -564,20 +564,20 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:ok, acc}
     end
   rescue
-    _ -> {:ok, acc}
+    _ in ArgumentError -> {:ok, acc}
   end
 
   # Safe serialization helpers
   defp safe_term_to_binary(term) do
     {:ok, :erlang.term_to_binary(term)}
   rescue
-    _ -> {:error, :cannot_encode}
+    _ in ArgumentError -> {:error, :cannot_encode}
   end
 
   defp safe_binary_to_term(binary) when is_binary(binary) do
     {:ok, :erlang.binary_to_term(binary, [:safe])}
   rescue
-    _ -> {:error, :cannot_decode}
+    _ in ArgumentError -> {:error, :cannot_decode}
   end
 
   defp safe_binary_to_term(_), do: {:error, :invalid_binary}

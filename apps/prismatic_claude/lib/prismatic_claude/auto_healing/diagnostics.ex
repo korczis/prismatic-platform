@@ -1,7 +1,4 @@
 defmodule PrismaticClaude.AutoHealing.Diagnostics do
-  # Suppress warnings for optional :cpu_sup module (from os_mon application)
-  @compile {:no_warn_undefined, :cpu_sup}
-
   @moduledoc """
   Comprehensive system diagnostics and health scoring.
 
@@ -118,8 +115,9 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   - :observer - Process inspection
   - :recon - Production debugging
   """
-
   require Logger
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
 
   # PLAT-12081: Comprehensive health checks (profiling, resources, dependencies) [priority:low]
   # PLAT-12082: System component health checks (disk, network, ETS, GenServers, supervision) [priority:low]
@@ -378,6 +376,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         query_check = check_query_performance()
 
         [connectivity_check, pool_check, query_check]
+        # ZERO:RESCUE_OK - outer safety net: sub-checks already have their own typed rescues;
+        # this only guards a truly unanticipated failure so one bad check can't crash the category.
       rescue
         error ->
           Logger.error("Database health check failed: #{inspect(error)}")
@@ -391,7 +391,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Database health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           ]
       end
@@ -399,7 +399,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     :telemetry.execute(
       [:prismatic_claude, :auto_healing, :diagnostics, :database],
       %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
-      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+      %{status: if(Enum.all?(checks, &(&1.status == :healthy)), do: :healthy, else: :degraded)}
     )
 
     checks
@@ -434,10 +434,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_warning: 200
         },
         duration_ms: duration_ms,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # Prismatic.Repo.query! raises the adapter's error struct on failure.
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError] ->
         %{
           name: "database_connectivity",
           category: :database,
@@ -446,7 +448,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Database connection failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -465,7 +467,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       message: "Unable to check connection pool status",
       details: %{error: "pool checking not implemented"},
       duration_ms: System.monotonic_time(:millisecond) - started_at,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -487,8 +489,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         [],
         timeout: 5_000
       )
+
+      # Prismatic.Repo.query! raises the adapter's error struct on failure.
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError] ->
         Logger.warning("Query performance check failed: #{inspect(error)}")
 
         %{
@@ -499,7 +503,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze query performance",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -536,6 +540,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         gc_check = check_garbage_collection()
 
         [utilization_check, allocation_check, gc_check]
+        # ZERO:RESCUE_OK - outer safety net: sub-checks already have their own typed rescues;
+        # this only guards a truly unanticipated failure so one bad check can't crash the category.
       rescue
         error ->
           Logger.error("Memory health check failed: #{inspect(error)}")
@@ -549,7 +555,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Memory health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           ]
       end
@@ -557,7 +563,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     :telemetry.execute(
       [:prismatic_claude, :auto_healing, :diagnostics, :memory],
       %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
-      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+      %{status: if(Enum.all?(checks, &(&1.status == :healthy)), do: :healthy, else: :degraded)}
     )
 
     checks
@@ -612,10 +618,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_critical: 85
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.memory/0 values feed arithmetic (Float.round/division); malformed/missing
+      # keys would surface as ArithmeticError, and :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         %{
           name: "memory_utilization",
           category: :memory,
@@ -624,7 +633,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Memory utilization check failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -704,10 +713,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           issues: issues
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.memory/0 values feed percentage arithmetic; malformed data surfaces as
+      # ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("Memory allocation check failed: #{inspect(error)}")
 
         %{
@@ -718,7 +730,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze memory allocation",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -758,11 +770,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         end)
 
       avg_heap_size =
-        if processes != [] do
+        if processes == [] do
+          0
+        else
           total_heap = Enum.reduce(processes, 0, fn {_pid, _mem, heap, _gc}, acc -> acc + heap end)
           Float.round(total_heap / length(processes) / 1_024, 2)
-        else
-          0
         end
 
       # Determine GC health
@@ -794,10 +806,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           top_processes_count: length(processes)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.statistics/:erlang.process_info feed arithmetic (heap averaging); malformed
+      # data surfaces as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("GC statistics check failed: #{inspect(error)}")
 
         %{
@@ -808,7 +823,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze GC statistics",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -845,6 +860,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         run_queue_check = check_run_queues()
 
         [cpu_util_check, scheduler_check, run_queue_check]
+        # ZERO:RESCUE_OK - outer safety net: sub-checks already have their own typed rescues;
+        # this only guards a truly unanticipated failure so one bad check can't crash the category.
       rescue
         error ->
           Logger.error("CPU health check failed: #{inspect(error)}")
@@ -858,7 +875,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "CPU health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           ]
       end
@@ -866,7 +883,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     :telemetry.execute(
       [:prismatic_claude, :auto_healing, :diagnostics, :cpu],
       %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
-      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+      %{status: if(Enum.all?(checks, &(&1.status == :healthy)), do: :healthy, else: :degraded)}
     )
 
     checks
@@ -915,7 +932,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
                   active_diff = active2 - active1
                   total_diff = total2 - total1
 
-                  util = if total_diff > 0, do: (active_diff / total_diff) * 100, else: 0.0
+                  util = if total_diff > 0, do: active_diff / total_diff * 100, else: 0.0
                   acc + util
 
                 _ ->
@@ -953,10 +970,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           measurement_method: if(Code.ensure_loaded?(:cpu_sup), do: "cpu_sup", else: "scheduler_estimate")
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :cpu_sup/:erlang.statistics feed arithmetic (utilization sum/averaging); malformed
+      # data surfaces as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("CPU utilization check failed: #{inspect(error)}")
 
         %{
@@ -967,7 +987,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check CPU utilization",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -993,7 +1013,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               active_diff = active2 - active1
               total_diff = total2 - total1
 
-              util = if total_diff > 0, do: Float.round((active_diff / total_diff) * 100, 2), else: 0.0
+              util = if total_diff > 0, do: Float.round(active_diff / total_diff * 100, 2), else: 0.0
               {scheduler_id, util}
 
             _ ->
@@ -1002,11 +1022,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         end)
 
       avg_utilization =
-        if utilizations != [] do
+        if utilizations == [] do
+          0.0
+        else
           total_util = Enum.reduce(utilizations, 0, fn {_id, util}, acc -> acc + util end)
           Float.round(total_util / length(utilizations), 2)
-        else
-          0.0
         end
 
       max_utilization =
@@ -1037,10 +1057,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           per_scheduler: utilizations
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.statistics feeds arithmetic (utilization averaging); malformed data surfaces
+      # as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("Scheduler utilization check failed: #{inspect(error)}")
 
         %{
@@ -1051,7 +1074,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check scheduler utilization",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1105,10 +1128,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           per_scheduler: scheduler_run_queues
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.statistics feeds arithmetic (run-queue averaging); malformed data surfaces
+      # as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("Run queue check failed: #{inspect(error)}")
 
         %{
@@ -1119,7 +1145,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check run queues",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1135,7 +1161,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       disk_checks =
         disk_info
         |> Enum.map(fn {path, total_kb, used_pct} ->
-          available_gb = Float.round((total_kb * (100 - used_pct) / 100) / 1_048_576, 2)
+          available_gb = Float.round(total_kb * (100 - used_pct) / 100 / 1_048_576, 2)
           total_gb = Float.round(total_kb / 1_048_576, 2)
 
           {status, score, message} =
@@ -1166,7 +1192,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               total_gb: total_gb
             },
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         end)
 
@@ -1175,8 +1201,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       else
         disk_checks
       end
+
+      # :disksup is an optional os_mon module: if os_mon isn't started, calling it raises
+      # UndefinedFunctionError; the ensuing arithmetic on disk stats could also raise
+      # ArithmeticError on malformed data.
     rescue
-      error ->
+      error in [UndefinedFunctionError, ArithmeticError] ->
         Logger.warning("Disk check failed: #{inspect(error)}, using fallback")
         [create_fallback_disk_check(started_at)]
     end
@@ -1196,7 +1226,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Disk accessible (detailed metrics unavailable)",
           details: %{path: cwd, note: "disksup not available"},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -1208,7 +1238,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Disk access failed: #{reason}",
           details: %{path: cwd, error: reason},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1225,8 +1255,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       ports_check = check_network_ports(started_at)
 
       [local_check, ports_check]
+      # check_local_network/check_network_ports use :erlang.ports and :erlang.port_info,
+      # which raise ArgumentError (badarg) if a port closes mid-inspection.
     rescue
-      error ->
+      error in [ArgumentError] ->
         Logger.warning("Network check failed: #{inspect(error)}")
 
         [
@@ -1238,7 +1270,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             message: "Network check failed",
             details: %{error: inspect(error)},
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         ]
     end
@@ -1278,7 +1310,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             total_interfaces: length(interfaces)
           },
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -1290,7 +1322,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Cannot enumerate network interfaces: #{reason}",
           details: %{error: reason},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1334,7 +1366,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         socket_ports: socket_ports
       },
       duration_ms: System.monotonic_time(:millisecond) - started_at,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -1373,6 +1405,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         queue_check = check_message_queues()
 
         [count_check, memory_check, cpu_check, queue_check]
+        # ZERO:RESCUE_OK - outer safety net: sub-checks already have their own typed rescues;
+        # this only guards a truly unanticipated failure so one bad check can't crash the category.
       rescue
         error ->
           Logger.error("Process health check failed: #{inspect(error)}")
@@ -1386,7 +1420,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Process health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           ]
       end
@@ -1394,7 +1428,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     :telemetry.execute(
       [:prismatic_claude, :auto_healing, :diagnostics, :processes],
       %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
-      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+      %{status: if(Enum.all?(checks, &(&1.status == :healthy)), do: :healthy, else: :degraded)}
     )
 
     checks
@@ -1434,10 +1468,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_critical: 80
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.processes/:erlang.system_info feed usage-percentage arithmetic; malformed
+      # data surfaces as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         %{
           name: "process_count",
           category: :processes,
@@ -1446,7 +1483,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Process count check failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1515,10 +1552,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.process_info feeds memory arithmetic (MB conversion, totals); malformed
+      # data surfaces as ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("Process memory check failed: #{inspect(error)}")
 
         %{
@@ -1529,7 +1569,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze process memory",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1596,10 +1636,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.process_info feeds reduction-count arithmetic; malformed data surfaces as
+      # ArithmeticError, :erlang BIF misuse as ArgumentError.
     rescue
-      error ->
+      error in [ArithmeticError, ArgumentError] ->
         Logger.warning("Process CPU check failed: #{inspect(error)}")
 
         %{
@@ -1610,7 +1653,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze process CPU usage",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1638,11 +1681,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         |> Enum.sort_by(fn {_pid, queue_len, _name} -> queue_len end, :desc)
 
       max_queue_len =
-        if large_queue_processes != [] do
+        if large_queue_processes == [] do
+          0
+        else
           {_pid, max_len, _name} = hd(large_queue_processes)
           max_len
-        else
-          0
         end
 
       {status, score, message} =
@@ -1677,10 +1720,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
+
+      # :erlang.process_info raises ArgumentError (badarg) if a pid dies mid-inspection.
     rescue
-      error ->
+      error in [ArgumentError] ->
         Logger.warning("Message queue check failed: #{inspect(error)}")
 
         %{
@@ -1691,7 +1736,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze message queues",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -1713,14 +1758,20 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             memory = Keyword.get(info, :memory, 0) * :erlang.system_info(:wordsize)
             size = Keyword.get(info, :size, 0)
             {table, memory, size}
+            # :ets.info/1 raises ArgumentError (badarg) if the table is deleted between
+            # :ets.all/0 and this call (race condition).
           rescue
-            _ -> {table, 0, 0}
+            _ in [ArgumentError] -> {table, 0, 0}
           end
         end)
         |> Enum.sort_by(fn {_table, memory, _size} -> memory end, :desc)
 
-      total_memory_mb = table_info |> Enum.reduce(0, fn {_, mem, _}, acc -> acc + mem end) |> Kernel./(1_048_576) |> Float.round(2)
-      top_5_tables = Enum.take(table_info, 5) |> Enum.map(fn {t, m, s} -> %{table: inspect(t), memory_mb: Float.round(m / 1_048_576, 2), size: s} end)
+      total_memory_mb =
+        table_info |> Enum.reduce(0, fn {_, mem, _}, acc -> acc + mem end) |> Kernel./(1_048_576) |> Float.round(2)
+
+      top_5_tables =
+        Enum.take(table_info, 5)
+        |> Enum.map(fn {t, m, s} -> %{table: inspect(t), memory_mb: Float.round(m / 1_048_576, 2), size: s} end)
 
       {status, score, message} =
         cond do
@@ -1750,9 +1801,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             top_tables: top_5_tables
           },
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ]
+
+      # ZERO:RESCUE_OK - outer safety net: per-table :ets.info/1 calls above already have a
+      # typed rescue; this only guards a truly unanticipated failure in the sort/aggregation.
     rescue
       error ->
         Logger.warning("ETS check failed: #{inspect(error)}")
@@ -1766,7 +1820,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             message: "ETS check failed",
             details: %{error: inspect(error)},
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         ]
     end
@@ -1788,7 +1842,9 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         critical_genservers
         |> Enum.map(fn module ->
           case Process.whereis(module) do
-            nil -> {module, :not_running, 0}
+            nil ->
+              {module, :not_running, 0}
+
             pid ->
               check_start = System.monotonic_time(:millisecond)
 
@@ -1799,8 +1855,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
                     state when is_map(state) or is_tuple(state) or is_list(state) -> true
                     _ -> true
                   end
+
+                  # :sys.get_state/2 raises ArgumentError (badarg) for an invalid pid;
+                  # timeouts/dead process EXIT signals are handled by the catch clause below.
                 rescue
-                  _ -> false
+                  _ in [ArgumentError] -> false
                 catch
                   :exit, _ -> false
                 end
@@ -1812,7 +1871,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       responsive_count = Enum.count(results, fn {_, status, _} -> status == :responsive end)
       total_count = length(results)
-      unresponsive = results |> Enum.filter(fn {_, status, _} -> status != :responsive end) |> Enum.map(fn {m, s, _} -> %{module: inspect(m), status: s} end)
+
+      unresponsive =
+        results
+        |> Enum.filter(fn {_, status, _} -> status != :responsive end)
+        |> Enum.map(fn {m, s, _} -> %{module: inspect(m), status: s} end)
 
       {status, score, message} =
         cond do
@@ -1842,9 +1905,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             unresponsive: unresponsive
           },
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ]
+
+      # ZERO:RESCUE_OK - outer safety net: the per-GenServer :sys.get_state/2 check above
+      # already has a typed rescue+catch; this only guards the enclosing Enum.map itself.
     rescue
       error ->
         Logger.warning("GenServer check failed: #{inspect(error)}")
@@ -1858,7 +1924,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             message: "GenServer check failed",
             details: %{error: inspect(error)},
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         ]
     end
@@ -1877,7 +1943,9 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         prismatic_apps
         |> Enum.map(fn {app, _, _} ->
           case Application.get_application(app) do
-            nil -> {app, :no_supervisor, 0}
+            nil ->
+              {app, :no_supervisor, 0}
+
             _ ->
               # Try to get supervisor child count
               try do
@@ -1886,7 +1954,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
                     list when is_list(list) -> length(list)
                     _ -> 0
                   end
+
                 {app, :healthy, children}
+                # ZERO:RESCUE_OK - Supervisor.which_children/1 against a dynamically-constructed
+                # module name has an unverifiable exception surface (may not be a real
+                # supervisor); kept broad so one app's lookup can't abort the whole scan.
               rescue
                 _ -> {app, :unknown, 0}
               end
@@ -1921,9 +1993,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             apps_checked: length(prismatic_apps)
           },
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ]
+
+      # ZERO:RESCUE_OK - outer safety net: the per-app Supervisor.which_children/1 lookup
+      # above already has its own rescue; this only guards the enclosing scan/aggregation.
     rescue
       error ->
         Logger.warning("Supervision check failed: #{inspect(error)}")
@@ -1937,7 +2012,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             message: "Supervision check failed",
             details: %{error: inspect(error)},
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         ]
     end
@@ -1956,7 +2031,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       healthy_count = Enum.count(dependency_checks, fn check -> check.status == :healthy end)
       total_count = length(dependency_checks)
 
-      overall_score = if total_count > 0, do: div(Enum.reduce(dependency_checks, 0, fn c, acc -> acc + c.score end), total_count), else: 0
+      overall_score =
+        if total_count > 0,
+          do: div(Enum.reduce(dependency_checks, 0, fn c, acc -> acc + c.score end), total_count),
+          else: 0
 
       {status, message} =
         cond do
@@ -1981,10 +2059,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             checks: Enum.map(dependency_checks, fn c -> %{name: c.name, status: c.status} end)
           },
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
         | dependency_checks
       ]
+
+      # ZERO:RESCUE_OK - outer safety net: check_database_dependency/1 already has its own
+      # typed rescue; this only guards the enclosing aggregation of dependency checks.
     rescue
       error ->
         Logger.warning("Dependency check failed: #{inspect(error)}")
@@ -1998,7 +2079,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             message: "Dependency check failed",
             details: %{error: inspect(error)},
             duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         ]
     end
@@ -2015,7 +2096,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Database connection healthy",
           details: %{},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -2027,11 +2108,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Database connection failed",
           details: %{error: inspect(reason)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
+
+    # Prismatic.Repo.query/1 checkout/execution can raise the adapter's error struct.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       %{
         name: "database",
         category: :dependencies,
@@ -2040,7 +2123,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "Database check failed",
         details: %{error: inspect(error)},
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
   end
 
@@ -2055,7 +2138,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "PubSub not running",
           details: %{},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
       pid when is_pid(pid) ->
@@ -2067,7 +2150,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "PubSub running",
           details: %{pid: inspect(pid)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
     end
   end
@@ -2079,11 +2162,11 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       |> Enum.map(& &1.score)
       |> Enum.sum()
 
-    overall_score = if checks != [], do: div(total_score, length(checks)), else: 0
+    overall_score = if checks == [], do: 0, else: div(total_score, length(checks))
 
     # Determine overall status
-    critical_count = Enum.count(checks, & &1.status == :critical)
-    warning_count = Enum.count(checks, & &1.status == :warning)
+    critical_count = Enum.count(checks, &(&1.status == :critical))
+    warning_count = Enum.count(checks, &(&1.status == :warning))
 
     overall_status =
       cond do
@@ -2096,12 +2179,12 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     # Extract critical issues and warnings
     critical_issues =
       checks
-      |> Enum.filter(& &1.status == :critical)
+      |> Enum.filter(&(&1.status == :critical))
       |> Enum.map(& &1.message)
 
     warnings =
       checks
-      |> Enum.filter(& &1.status == :warning)
+      |> Enum.filter(&(&1.status == :warning))
       |> Enum.map(& &1.message)
 
     # Generate recommendations
@@ -2114,7 +2197,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       critical_issues: critical_issues,
       warnings: warnings,
       recommendations: recommendations,
-      generated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -2131,10 +2214,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       end
 
     # Check for specific issues
-    memory_checks = Enum.filter(checks, & &1.category == :memory)
+    memory_checks = Enum.filter(checks, &(&1.category == :memory))
 
     recommendations =
-      if Enum.any?(memory_checks, & &1.status in [:warning, :critical]) do
+      if Enum.any?(memory_checks, &(&1.status in [:warning, :critical])) do
         ["High memory usage detected - consider optimization" | recommendations]
       else
         recommendations
@@ -2143,4 +2226,3 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     recommendations
   end
 end
-

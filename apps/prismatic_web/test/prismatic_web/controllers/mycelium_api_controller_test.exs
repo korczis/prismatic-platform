@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.MyceliumApiControllerTest do
-  @moduledoc false
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.MyceliumApiController.
 

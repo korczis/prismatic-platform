@@ -275,6 +275,10 @@ defmodule PrismaticBlackboard.Distributed do
               :pang -> :disconnected
             end
           rescue
+            # ZERO:BARE_RESCUE_OK - :net_adm.ping/1 internally catches all
+            # failure modes and only ever returns :pong/:pang (verified against
+            # OTP kernel source); this is defensive boilerplate with no evidenced
+            # exception type to narrow to.
             _ -> :disconnected
           end
 
@@ -520,7 +524,11 @@ defmodule PrismaticBlackboard.Distributed do
       Logger.warning("Phoenix.PubSub not available, distributed sync disabled")
     end
   rescue
-    _ ->
+    # Registry.register/3 (used by Phoenix.PubSub.subscribe/2) raises
+    # ArgumentError when the pubsub server isn't started; the public
+    # subscribe/3 guard clause raises FunctionClauseError for a
+    # non-atom pubsub or non-binary topic.
+    _e in [ArgumentError, FunctionClauseError] ->
       Logger.warning("Failed to subscribe to PubSub topic: #{topic}")
   end
 
@@ -552,7 +560,10 @@ defmodule PrismaticBlackboard.Distributed do
             :ok
         end
       rescue
-        e ->
+        # DateTime.compare/2 (used deeper in diff_summaries/2) pattern-matches
+        # on %DateTime{} in its clause head, so a version-skewed or malformed
+        # sync payload from the remote node raises FunctionClauseError here.
+        e in [FunctionClauseError] ->
           {:error, {:sync_error, Exception.message(e)}}
       end
     else
@@ -574,7 +585,10 @@ defmodule PrismaticBlackboard.Distributed do
       :ok
     end
   rescue
-    e ->
+    # Phoenix.PubSub.broadcast/4 raises ArgumentError via Registry.meta/2 when
+    # the pubsub server isn't started, and FunctionClauseError from its own
+    # guard clause when pubsub/topic have the wrong type.
+    e in [ArgumentError, FunctionClauseError] ->
       Logger.error("Broadcast failed", error: Exception.message(e))
       {:error, {:broadcast_failed, Exception.message(e)}}
   end
@@ -642,7 +656,11 @@ defmodule PrismaticBlackboard.Distributed do
         local
     end
   rescue
-    _ -> local
+    # :erlang.process_info(self(), :registered_name) returns [] (not a
+    # 2-tuple) when the calling process isn't registered, so elem(..., 1)
+    # in the :eq tiebreak branch raises ArgumentError; DateTime.compare/2
+    # raises FunctionClauseError on a malformed/non-DateTime timestamp.
+    _e in [ArgumentError, FunctionClauseError] -> local
   end
 
   defp happens_before?(clock_a, clock_b) when map_size(clock_a) == 0, do: map_size(clock_b) > 0
@@ -682,13 +700,16 @@ defmodule PrismaticBlackboard.Distributed do
   defp apply_remote_update({:put, frame}, state) do
     Memory.put(state.blackboard, frame)
   rescue
-    _ -> :ok
+    # GenServer.call/3 dispatches through GenServer.whereis/1 in the caller's
+    # own process before the actual call; a malformed `state.blackboard`
+    # server identifier (wrong type/shape) raises FunctionClauseError there.
+    _e in [FunctionClauseError] -> :ok
   end
 
   defp apply_remote_update({:delete, frame_id}, state) do
     Memory.delete(state.blackboard, frame_id)
   rescue
-    _ -> :ok
+    _e in [FunctionClauseError] -> :ok
   end
 
   defp apply_remote_update(_update, _state), do: :ok
@@ -742,7 +763,11 @@ defmodule PrismaticBlackboard.Distributed do
 
     {:ok, summary}
   rescue
-    e -> {:error, Exception.message(e)}
+    # :ets.tab2list/1 raises ArgumentError (badarg) when the tier table has
+    # been concurrently dropped/recreated by a Memory breathing cycle
+    # (see PrismaticBlackboard.Memory moduledoc) between get_tables/1 and
+    # this read.
+    e in [ArgumentError] -> {:error, Exception.message(e)}
   end
 
   defp get_local_sync_summary(state) do
@@ -816,6 +841,9 @@ defmodule PrismaticBlackboard.Distributed do
       end
     end)
   rescue
-    _ -> :ok
+    # Same GenServer.whereis/1 dispatch concern as apply_remote_update/2:
+    # a malformed `state.blackboard` identifier raises FunctionClauseError
+    # in the caller before the :rpc.call/Memory.put GenServer dispatch.
+    _e in [FunctionClauseError] -> :ok
   end
 end

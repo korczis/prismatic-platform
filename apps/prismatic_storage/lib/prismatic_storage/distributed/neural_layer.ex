@@ -118,8 +118,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       }
 
       {:ok, analysis}
+      # Evidence: Map.get/get_in on non-map state raises BadMapError/
+      # FunctionClauseError; missing struct field raises KeyError.
     rescue
-      error ->
+      error in [BadMapError, KeyError, FunctionClauseError] ->
         Logger.error("❌ Neural pattern analysis failed: #{inspect(error)}")
         {:error, {:neural_analysis_failed, error}}
     end
@@ -152,8 +154,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
         )
 
       {:ok, optimal_topology}
+      # Evidence: Map.get/get_in on non-map state raises BadMapError/
+      # FunctionClauseError; missing struct field raises KeyError.
     rescue
-      error ->
+      error in [BadMapError, KeyError, FunctionClauseError] ->
         Logger.error("❌ Topology prediction failed: #{inspect(error)}")
         {:error, {:topology_prediction_failed, error}}
     end
@@ -201,8 +205,11 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
               else: state.last_training
             )
       }
+
+      # Evidence: calculate_improvement_score/2 divides by prev_efficiency,
+      # which can be 0.0 -> ArithmeticError; Map.get on non-map -> BadMapError.
     rescue
-      error ->
+      error in [ArithmeticError, BadMapError] ->
         Logger.warning("⚠️ Learning from optimization failed: #{inspect(error)}")
         state
     end
@@ -236,8 +243,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       }
 
       {:ok, updated_state}
+      # Evidence: Map.take/Map.update in extract_learning_features and
+      # update_performance_metrics raise BadMapError on non-map input.
     rescue
-      error ->
+      error in [BadMapError] ->
         Logger.error("❌ Background learning failed: #{inspect(error)}")
         {:error, {:background_learning_failed, error}}
     end
@@ -366,6 +375,9 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       error_rate: extract_error_rate(),
       health_score: extract_health_score()
     }
+
+    # ZERO:BARE_RESCUE_OK - defensive top-level catch-all; each extract_*
+    # helper already rescues its own errors, so no specific type is reachable.
   rescue
     error ->
       Logger.warning("⚠️ Failed to collect cluster features: #{inspect(error)}")
@@ -595,8 +607,9 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
     total_memory = :erlang.memory(:total)
     system_memory = :erlang.memory(:system)
     system_memory / total_memory * 100
+    # Evidence: division by total_memory raises ArithmeticError if 0.
   rescue
-    _ -> 0.0
+    _ in [ArithmeticError] -> 0.0
   end
 
   defp extract_cpu_usage do
@@ -612,8 +625,11 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
       _ ->
         0.0
     end
+
+    # Evidence: division by (schedulers * 1_000_000) raises ArithmeticError
+    # if schedulers_online were ever 0.
   rescue
-    _ -> 0.0
+    _ in [ArithmeticError] -> 0.0
   end
 
   defp extract_network_latency do
@@ -627,6 +643,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayer do
         :rpc.call(first_node, :erlang, :node, [], 1000)
         :timer.now_diff(:os.timestamp(), start) / 1000
     end
+
+    # ZERO:BARE_RESCUE_OK - :rpc.call/5 returns {:badrpc, _} rather than
+    # raising, and the /1000 divisor is a constant; no reachable exception
+    # type identified for this defensive boundary.
   rescue
     _ -> 0
   end

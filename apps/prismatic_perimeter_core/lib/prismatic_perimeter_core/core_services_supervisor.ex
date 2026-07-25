@@ -40,9 +40,9 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
   use Supervisor
 
-  require Logger
-
   alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, TrustBoundary, WorkspaceManager}
+
+  require Logger
 
   @doc """
   Start the CoreServicesSupervisor.
@@ -124,7 +124,7 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
           {id, service_info}
         end)
-        |> Enum.into(%{})
+        |> Map.new()
 
       status = %{
         supervisor: __MODULE__,
@@ -137,6 +137,10 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
       {:ok, status}
     rescue
+      # ZERO:BARE_RESCUE_OK - Supervisor.which_children/1 fails via :exit (not
+      # rescue-able) on a dead/absent supervisor; kept as a defensive fallback
+      # since get_process_memory_usage/1 and get_message_queue_length/1
+      # already guard their own Process.info ArgumentError paths.
       e ->
         Logger.error("[CoreServicesSupervisor] Failed to gather services status: #{Exception.message(e)}")
         {:error, {:status_collection_failed, Exception.message(e)}}
@@ -161,6 +165,7 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
           {:ok, _pid} ->
             Logger.info("[CoreServicesSupervisor] Service #{service_id} restarted successfully")
             :ok
+
           {:error, reason} ->
             Logger.error("[CoreServicesSupervisor] Failed to restart #{service_id}: #{inspect(reason)}")
             {:error, {:restart_failed, reason}}
@@ -196,8 +201,10 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
         case service.health_check() do
           :ok ->
             acc
+
           {:error, service_errors} when is_list(service_errors) ->
             [{service, service_errors} | acc]
+
           {:error, error} ->
             [{service, error} | acc]
         end
@@ -211,6 +218,7 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
       [] ->
         Logger.debug("[CoreServicesSupervisor] Health check passed for all services")
         :ok
+
       errors ->
         Logger.warning("[CoreServicesSupervisor] Health check failed: #{inspect(errors)}")
         {:error, Enum.reverse(errors)}
@@ -251,6 +259,9 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
       {:ok, result}
     rescue
+      # ZERO:BARE_RESCUE_OK - safe_get_service_status/1, get_supervisor_uptime/0
+      # and calculate_total_memory_usage/0 already guard their own known raise
+      # paths individually; no other concrete raise path identified here.
       e ->
         Logger.error("[CoreServicesSupervisor] Failed to collect metrics: #{Exception.message(e)}")
         {:error, {:metrics_collection_failed, Exception.message(e)}}
@@ -262,9 +273,7 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
   defp sanitize_config(config) do
     # Remove sensitive data from config for logging
     config
-    |> Keyword.delete(:secret_key)
-    |> Keyword.delete(:encryption_key)
-    |> Keyword.delete(:private_key)
+    |> Keyword.drop([:secret_key, :encryption_key, :private_key])
   end
 
   defp get_process_memory_usage(pid) when is_pid(pid) do
@@ -272,8 +281,11 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
       {:memory, memory} -> memory
       nil -> 0
     end
+
+    # Process.info/2 raises ArgumentError (erlang:process_info/2 badarg) for
+    # a non-local pid.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp get_process_memory_usage(_), do: 0
@@ -283,8 +295,11 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
       {:message_queue_len, len} -> len
       nil -> 0
     end
+
+    # Process.info/2 raises ArgumentError (erlang:process_info/2 badarg) for
+    # a non-local pid.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp get_message_queue_length(_), do: 0
@@ -301,7 +316,9 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
     # Check if supervisor process is alive
     errors =
       case Process.whereis(__MODULE__) do
-        nil -> [{:supervisor, :not_found} | errors]
+        nil ->
+          [{:supervisor, :not_found} | errors]
+
         pid when is_pid(pid) ->
           if Process.alive?(pid), do: errors, else: [{:supervisor, :not_alive} | errors]
       end
@@ -309,15 +326,19 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
     # Check children status
     try do
       children = Supervisor.which_children(__MODULE__)
-      dead_children = Enum.filter(children, fn {_id, pid, _type, _modules} ->
-        not (is_pid(pid) and Process.alive?(pid))
-      end)
+
+      dead_children =
+        Enum.filter(children, fn {_id, pid, _type, _modules} ->
+          not (is_pid(pid) and Process.alive?(pid))
+        end)
 
       case dead_children do
         [_ | _] -> [{:dead_children, dead_children} | errors]
         [] -> errors
       end
     rescue
+      # ZERO:BARE_RESCUE_OK - Supervisor.which_children/1 fails via :exit (not
+      # rescue-able) when the supervisor is dead/absent; defensive fallback.
       e ->
         [{:children_check_failed, Exception.message(e)} | errors]
     end
@@ -329,25 +350,35 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
       {:error, reason} -> %{error: reason, service: service_module}
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - get_system_status/0 on each service module is a
+    # GenServer.call/3; a dead service exits (not rescue-able), so the raise
+    # path here is unclear — documented honestly rather than guessing a type.
     e -> %{error: Exception.message(e), service: service_module}
   end
 
   defp get_supervisor_uptime do
     case Process.info(Process.whereis(__MODULE__), :current_stacktrace) do
-      nil -> 0
+      nil ->
+        0
+
       _ ->
         # Simplified uptime calculation
         case :application.get_env(:prismatic_perimeter_core, :supervisor_start_time) do
           {:ok, start_time} ->
             System.monotonic_time(:millisecond) - start_time
+
           :undefined ->
             start_time = System.monotonic_time(:millisecond)
             :application.set_env(:prismatic_perimeter_core, :supervisor_start_time, start_time)
             0
         end
     end
+
+    # Process.info/2 raises ArgumentError (erlang:process_info/2 badarg) when
+    # Process.whereis(__MODULE__) returns nil (supervisor not registered yet)
+    # and that nil is passed straight through as the pid argument.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp get_restart_count do
@@ -363,6 +394,9 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
       acc + get_process_memory_usage(pid)
     end)
   rescue
+    # ZERO:BARE_RESCUE_OK - Supervisor.which_children/1 fails via :exit (not
+    # rescue-able) when the supervisor is dead; get_process_memory_usage/1
+    # already guards its own ArgumentError path. Defensive fallback only.
     _ -> 0
   end
 end
