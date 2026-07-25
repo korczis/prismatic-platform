@@ -644,8 +644,11 @@ defmodule PrismaticWeb.MigrationLive do
         started_at: started_at
       }
     end)
+
+    # ArgumentError: :ets.match_object/2 badarg if :prismatic_migrations
+    # is missing/racy (get_migration_details/1 handles its own errors).
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.error("Failed to get active migrations: #{inspect(error)}")
       []
   end
@@ -673,8 +676,12 @@ defmodule PrismaticWeb.MigrationLive do
       }
     end)
     |> Enum.sort_by(& &1.completed_at, {:desc, DateTime})
+
+    # ArgumentError: :ets.match_object/2 badarg if the table is missing/racy.
+    # FunctionClauseError: anonymous fn heads above require a {_, %{status: _}, _, _}
+    # shape; defends against a corrupted/legacy ets entry not matching it.
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError] ->
       Logger.error("Failed to get migration history: #{inspect(error)}")
       []
   end
@@ -727,8 +734,12 @@ defmodule PrismaticWeb.MigrationLive do
           eta: "N/A"
         }
     end
+
+    # ArgumentError: :ets.lookup/2 badarg if the table is missing/racy.
+    # ArithmeticError: `rate = migrated / (duration_ms / 1000)` divides by
+    # zero when duration_ms is 0 (state read back within the same ms).
   rescue
-    error ->
+    error in [ArgumentError, ArithmeticError] ->
       Logger.error("Failed to get migration details for #{migration_id}: #{inspect(error)}")
 
       %{
@@ -772,8 +783,10 @@ defmodule PrismaticWeb.MigrationLive do
           }
         ]
     end
+
+    # ArgumentError: :ets.lookup/2 badarg if the table is missing/racy.
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.error("Failed to get migration logs for #{migration_id}: #{inspect(error)}")
 
       [
@@ -834,8 +847,14 @@ defmodule PrismaticWeb.MigrationLive do
     )
 
     migration_id
+
+    # ArgumentError: :ets.insert/2 badarg if the table is missing/racy, or
+    # Phoenix.PubSub.broadcast/3 badarg if the PubSub server isn't up.
+    # KeyError: `migration.source`/`migration.target` if this is reached with
+    # a `new_migration` map lacking those keys (e.g. an out-of-band
+    # "start_migration" event dispatched before "show_new_migration" ran).
   rescue
-    error ->
+    error in [ArgumentError, KeyError] ->
       Logger.error("Failed to start migration: #{inspect(error)}")
       "error_#{System.system_time(:millisecond)}"
   end
@@ -888,8 +907,12 @@ defmodule PrismaticWeb.MigrationLive do
       [] ->
         {:error, :not_found}
     end
+
+    # ArgumentError: :ets.lookup/insert badarg, or Phoenix.PubSub.broadcast/3
+    # badarg if the PubSub server isn't up. KeyError: `%{state | ...}` update
+    # syntax raises if `state` ever lacks the updated keys.
   rescue
-    error ->
+    error in [ArgumentError, KeyError] ->
       Logger.error("Failed to cancel migration #{migration_id}: #{inspect(error)}")
       {:error, :internal_error}
   end
@@ -947,8 +970,12 @@ defmodule PrismaticWeb.MigrationLive do
       [] ->
         {:error, :not_found}
     end
+
+    # ArgumentError: :ets.lookup/insert badarg, or Phoenix.PubSub.broadcast/3
+    # badarg if the PubSub server isn't up. KeyError: `%{state | ...}` update
+    # syntax raises if `state` ever lacks the updated keys.
   rescue
-    error ->
+    error in [ArgumentError, KeyError] ->
       Logger.error("Failed to rollback migration #{migration_id}: #{inspect(error)}")
       {:error, :internal_error}
   end
@@ -1008,8 +1035,13 @@ defmodule PrismaticWeb.MigrationLive do
 
     # Complete migration
     complete_migration(migration_id, :completed)
+
+    # ArgumentError: :ets.lookup/insert badarg, or Phoenix.PubSub.broadcast/3
+    # badarg if the PubSub server isn't up (via update_migration_progress/2,
+    # complete_migration/2). KeyError: `%{state | ...}` update syntax raises
+    # if `state` ever lacks the updated keys.
   rescue
-    error ->
+    error in [ArgumentError, KeyError] ->
       Logger.error("Migration #{migration_id} failed: #{inspect(error)}")
       complete_migration(migration_id, :failed)
   catch

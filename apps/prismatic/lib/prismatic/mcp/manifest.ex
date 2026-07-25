@@ -122,8 +122,13 @@ defmodule Prismatic.MCP.Manifest do
         last_activity: agent.last_activity
       }
     end)
+
+    # Agent entries come from get_agent_registry/0, whose shape is not
+    # statically guaranteed; dot-access on a non-map (BadMapError) or a
+    # map missing an expected field (KeyError) are the only raises that
+    # can occur in this block.
   rescue
-    error ->
+    error in [KeyError, BadMapError] ->
       Logger.warning("Failed to get agent registry: #{inspect(error)}")
       []
   end
@@ -385,8 +390,12 @@ defmodule Prismatic.MCP.Manifest do
       _ ->
         []
     end
+
+    # Registry.list_agents/0 GenServer.call failures surface as OTP exits,
+    # not raises; the only exceptions reachable here come from &1.name on
+    # entries that aren't maps (BadMapError) or lack a :name key (KeyError).
   rescue
-    _ -> []
+    _ in [KeyError, BadMapError] -> []
   end
 
   defp blackboard_available? do
@@ -400,25 +409,35 @@ defmodule Prismatic.MCP.Manifest do
   defp get_available_llm_providers do
     config = Application.get_env(:prismatic, :llm_providers, [])
     Enum.map(config, fn {provider, _config} -> to_string(provider) end)
+    # Malformed config entries (not 2-tuples) fail the anonymous fn clause
+    # (FunctionClauseError); non-Chars provider keys fail to_string/1
+    # (Protocol.UndefinedError).
   rescue
-    _ -> ["openai", "anthropic", "ollama", "mock"]
+    _ in [FunctionClauseError, Protocol.UndefinedError] ->
+      ["openai", "anthropic", "ollama", "mock"]
   end
 
   defp get_available_storage_adapters do
     config = Application.get_env(:prismatic_storage, :adapters, [])
     Enum.map(config, fn {adapter, _config} -> to_string(adapter) end)
+    # Malformed config entries (not 2-tuples) fail the anonymous fn clause
+    # (FunctionClauseError); non-Chars adapter keys fail to_string/1
+    # (Protocol.UndefinedError).
   rescue
-    _ -> ["ets_cache", "database", "search", "graph"]
+    _ in [FunctionClauseError, Protocol.UndefinedError] ->
+      ["ets_cache", "database", "search", "graph"]
   end
 
   defp count_osint_sources do
     # Count OSINT sources if available
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
     osint_path = ".claude/knowledge/06-osint/27k-sources"
+    # GitTrees.list_files/2's documented @spec allows {:error, term()};
+    # the {:ok, files} destructure raises MatchError on that branch.
     {:ok, files} = PrismaticCore.GitTrees.list_files(osint_path, extension: ".md")
     length(files)
   rescue
-    _ -> 0
+    _ in [MatchError] -> 0
   end
 
   defp agent_coordination_available? do
@@ -450,6 +469,8 @@ defmodule Prismatic.MCP.Manifest do
     # Get active PubSub topics if possible
     # This is a simplified implementation
     ["system_events", "agent_events", "blackboard_updates", "metrics"]
+    # ZERO:RESCUE_OK - body is a static list literal, nothing here can raise;
+    # kept as a defensive placeholder for future dynamic topic discovery.
   rescue
     _ -> []
   end
@@ -461,6 +482,9 @@ defmodule Prismatic.MCP.Manifest do
       # Placeholder count
       _pid -> 5
     end
+
+    # ZERO:RESCUE_OK - Process.whereis/1 never raises and the case above is
+    # exhaustive (nil | _pid); nothing here can raise.
   rescue
     _ -> 0
   end
@@ -480,8 +504,12 @@ defmodule Prismatic.MCP.Manifest do
       false ->
         []
     end
+
+    # Prismatic.Blackboard.get_all_frames/0 always returns a list (its
+    # internal delegate_call/2 already absorbs all errors); the only raise
+    # reachable here is Map.get(&1, :type) on a non-map frame (BadMapError).
   rescue
-    _ -> []
+    _ in [BadMapError] -> []
   end
 
   defp count_blackboard_messages do
@@ -494,6 +522,9 @@ defmodule Prismatic.MCP.Manifest do
       false ->
         0
     end
+
+    # ZERO:RESCUE_OK - get_all_frames/0 always returns a list and length/1
+    # on a list never raises; nothing here can raise.
   rescue
     _ -> 0
   end
@@ -523,8 +554,11 @@ defmodule Prismatic.MCP.Manifest do
       _ ->
         "unknown"
     end
+
+    # Postgrex.Error/DBConnection.ConnectionError can raise from Repo.query/2
+    # on pool checkout failure or connection loss during query execution.
   rescue
-    _ -> "error"
+    _ in [Postgrex.Error, DBConnection.ConnectionError] -> "error"
   end
 
   defp get_adapter_capabilities(adapter) do
@@ -582,8 +616,11 @@ defmodule Prismatic.MCP.Manifest do
       vsn when is_list(vsn) -> to_string(vsn)
       _ -> "unknown"
     end
+
+    # to_string/1 on a charlist raises UnicodeConversionError if the vsn
+    # charlist (sourced from a dependency's own app spec) isn't valid Unicode.
   rescue
-    _ -> "unknown"
+    _ in [UnicodeConversionError] -> "unknown"
   end
 
   @doc """
@@ -615,6 +652,10 @@ defmodule Prismatic.MCP.Manifest do
       available: true,
       path: ".claude/commands"
     }
+
+    # get_categories/0 walks a multi-stage file scan + markdown/frontmatter
+    # parse pipeline (own internal broad rescue + fs fallback in commands.ex).
+    # ZERO:RESCUE_OK - opaque failure surface isn't safely enumerable.
   rescue
     _ ->
       %{
@@ -640,6 +681,10 @@ defmodule Prismatic.MCP.Manifest do
       discovery_enabled: true,
       path: ".claude/agents"
     }
+
+    # get_stats/0 walks a multi-stage agent-file scan + frontmatter parse
+    # pipeline across 550+ agent files (same shape as commands_info above).
+    # ZERO:RESCUE_OK - opaque failure surface isn't safely enumerable.
   rescue
     _ ->
       %{

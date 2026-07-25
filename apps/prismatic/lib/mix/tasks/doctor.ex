@@ -184,7 +184,9 @@ defmodule Mix.Tasks.Prismatic.Doctor do
       {:error, %{count: 0, status: "not_compiled", fix: "mix deps.get && mix compile"}}
     end
   rescue
-    _ -> {:error, %{status: "check_failed"}}
+    # File.cwd!/0 and File.ls!/1 both raise File.Error on failure
+    # (e.g. cwd deleted, permission denied listing _build/dev/lib).
+    _e in [File.Error] -> {:error, %{status: "check_failed"}}
   end
 
   defp check_dep_conflicts(_opts) do
@@ -205,7 +207,9 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:skip, %{status: "check_failed"}}
     end
   rescue
-    _ -> {:skip, %{status: "check_failed"}}
+    # System.cmd/3 raises ErlangError (:enoent, wrapping :os.find_executable
+    # failure) when the "mix" executable can't be located on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "check_failed"}}
   end
 
   # Configuration checks
@@ -263,7 +267,8 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:warn, %{status: "not_available", message: "PostgreSQL not responding"}}
     end
   rescue
-    _ -> {:skip, %{status: "pg_isready not found"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "pg_isready" isn't on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "pg_isready not found"}}
   end
 
   defp check_redis(_opts) do
@@ -275,7 +280,8 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:info, %{status: "not_available", message: "Redis not running (optional)"}}
     end
   rescue
-    _ -> {:skip, %{status: "redis-cli not found"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "redis-cli" isn't on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "redis-cli not found"}}
   end
 
   defp check_meilisearch(_opts) do
@@ -291,7 +297,8 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:info, %{status: "not_available", message: "Meilisearch not running (optional)"}}
     end
   rescue
-    _ -> {:skip, %{status: "curl not found"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "curl" isn't on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "curl not found"}}
   end
 
   # File system checks
@@ -327,7 +334,10 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:skip, %{status: "check_failed"}}
     end
   rescue
-    _ -> {:skip, %{status: "check_failed"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "df" isn't on PATH; the
+    # use_percent parsing (String.to_integer/1 on a non-numeric "%" field,
+    # e.g. "-" on some filesystems) raises ArgumentError (badarg).
+    _e in [ErlangError, ArgumentError] -> {:skip, %{status: "check_failed"}}
   end
 
   defp check_temp_files(_opts) do
@@ -367,7 +377,11 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         0
     end
   rescue
-    _ -> 0
+    # System.cmd/3 raises ErlangError (:enoent) when "du" isn't on PATH;
+    # List.first(String.split(output))/String.to_integer parsing raises
+    # FunctionClauseError on nil (empty output) or ArgumentError (badarg)
+    # on a non-numeric token.
+    _e in [ErlangError, FunctionClauseError, ArgumentError] -> 0
   end
 
   # Platform checks
@@ -415,7 +429,8 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:warn, %{status: "violations", count: violations}}
     end
   rescue
-    _ -> {:skip, %{status: "check_failed"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "mix" isn't on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "check_failed"}}
   end
 
   defp check_git_status(_opts) do
@@ -431,7 +446,8 @@ defmodule Mix.Tasks.Prismatic.Doctor do
         {:skip, %{status: "not_git_repo"}}
     end
   rescue
-    _ -> {:skip, %{status: "git not available"}}
+    # System.cmd/3 raises ErlangError (:enoent) when "git" isn't on PATH.
+    _e in [ErlangError] -> {:skip, %{status: "git not available"}}
   end
 
   # Helpers

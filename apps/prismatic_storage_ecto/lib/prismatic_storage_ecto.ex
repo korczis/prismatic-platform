@@ -165,7 +165,7 @@ defmodule PrismaticStorageEcto do
           {:ok, deserialize_value(serialized_value, config.serializer)}
       end
     rescue
-      error ->
+      error in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -201,7 +201,7 @@ defmodule PrismaticStorageEcto do
           {:error, error}
       end
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError, DBConnection.EncodeError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -223,7 +223,7 @@ defmodule PrismaticStorageEcto do
           :ok
       end
     rescue
-      error ->
+      error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -233,8 +233,7 @@ defmodule PrismaticStorageEcto do
   Validates a key according to database constraints.
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 255,
-    do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 255, do: :ok
 
   def validate_key(_), do: {:error, :invalid_key}
 
@@ -290,7 +289,7 @@ defmodule PrismaticStorageEcto do
       update_metrics(adapter, :query)
       {:ok, results}
     rescue
-      error ->
+      error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -309,7 +308,13 @@ defmodule PrismaticStorageEcto do
     update_metrics(adapter, :query)
     {:ok, count}
   rescue
-    error ->
+    error in [
+      Ecto.NoResultsError,
+      Ecto.MultipleResultsError,
+      Ecto.QueryError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
       update_metrics(adapter, :error)
       {:error, error}
   end
@@ -375,7 +380,7 @@ defmodule PrismaticStorageEcto do
 
       :ok
     rescue
-      error ->
+      error in [Postgrex.Error, DBConnection.ConnectionError, DBConnection.EncodeError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -392,6 +397,9 @@ defmodule PrismaticStorageEcto do
       result = repo.transaction(fun, timeout: timeout)
       update_metrics(adapter, :transaction)
       result
+      # ZERO:BARE_RESCUE_OK - fun is an arbitrary caller-supplied function passed
+      # straight into Repo.transaction/2; its exception surface cannot be
+      # enumerated in advance, so this is a deliberate catch-all boundary.
     rescue
       error ->
         update_metrics(adapter, :error)
@@ -411,11 +419,8 @@ defmodule PrismaticStorageEcto do
   @spec health_check(t()) :: :ok | {:error, term()}
   def health_check(%__MODULE__{repo: repo} = adapter) do
     with :ok <- check_database_connection(repo),
-         :ok <- check_query_execution(repo),
-         :ok <- check_write_read_operations(adapter) do
-      :ok
-    else
-      {:error, reason} -> {:error, reason}
+         :ok <- check_query_execution(repo) do
+      check_write_read_operations(adapter)
     end
   end
 
@@ -427,7 +432,8 @@ defmodule PrismaticStorageEcto do
       {:error, reason} -> {:error, {:connection_failed, reason}}
     end
   rescue
-    exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    exception in [Postgrex.Error, DBConnection.ConnectionError] ->
+      {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_query_execution(repo) do
@@ -436,7 +442,8 @@ defmodule PrismaticStorageEcto do
       {:error, reason} -> {:error, {:query_failed, reason}}
     end
   rescue
-    exception -> {:error, {:query_exception, Exception.message(exception)}}
+    exception in [Postgrex.Error, DBConnection.ConnectionError] ->
+      {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do
@@ -466,6 +473,12 @@ defmodule PrismaticStorageEcto do
         {:error, reason} ->
           {:error, {:write_failed, reason}}
       end
+
+      # Top-level health-check safety net; put/get/delete already convert
+      # known Ecto/DB exceptions to {:error, _} tuples, so anything still
+      # escaping here is by definition unanticipated and the health check
+      # must report it rather than crash the caller.
+      # ZERO:BARE_RESCUE_OK - see rationale above
     rescue
       exception -> {:error, {:operation_exception, Exception.message(exception)}}
     end
@@ -527,4 +540,3 @@ defmodule PrismaticStorageEcto do
     Process.put({:metrics, id}, updated)
   end
 end
-

@@ -361,6 +361,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
         []
     end
   rescue
+    # ZERO:RESCUE_OK - File.ls/1 and File.exists?/1 return error tuples rather
+    # than raising, so no specific exception is currently reachable here; kept
+    # broad as this feeds the whole dependency-graph discovery pipeline and
+    # must not crash BuildIntelligence in constrained environments (containers,
+    # partial checkouts) where filesystem semantics may differ.
     _ -> []
   end
 
@@ -405,8 +410,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
     else
       []
     end
+
+    # File.read!/1 is the only call here that can raise, and it always raises
+    # File.Error (e.g. race condition where the file is removed/becomes
+    # unreadable between the File.exists?/1 check and the read).
   rescue
-    _ -> []
+    _ in [File.Error] -> []
   end
 
   @spec extract_dependency_name(String.t()) :: String.t() | nil
@@ -461,8 +470,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Generate fingerprint
     content = mix_content <> lib_files
     :crypto.hash(:sha256, content) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+    # File.read!/1 and File.stat!/1 are the only calls here that can raise,
+    # and both always raise File.Error (e.g. a race condition where a file
+    # disappears/becomes unreadable between the File.exists?/1 check or the
+    # wildcard listing and the actual read/stat).
   rescue
-    _ -> "unknown"
+    _ in [File.Error] -> "unknown"
   end
 
   @spec perform_dependency_analysis(t()) :: t()
@@ -621,6 +634,10 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
       {:ok, Enum.reverse(compiled_apps)}
     rescue
+      # ZERO:RESCUE_OK - outer safety net around the multi-app selective
+      # compilation loop; compile_single_application/1 already catches its own
+      # System.cmd exceptions, so this guards the reduce/Logger plumbing
+      # itself against future failures without crashing the whole batch.
       e -> {:error, e}
     end
   end
@@ -643,8 +660,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
     else
       {:error, "Compilation failed: #{output}"}
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts, including an
+    # invalid :cd directory) or ErlangError (POSIX failure such as :enoent);
+    # the caller already expects {:error, e} so the exception is forwarded.
   rescue
-    e -> {:error, e}
+    e in [ArgumentError, ErlangError] -> {:error, e}
   end
 
   @spec calculate_cache_hit_rate([String.t()], [String.t()]) :: float()
@@ -695,16 +716,23 @@ defmodule Prismatic.Safety.BuildIntelligence do
   defp get_cache_directory_size(cache_dir) do
     {result, 0} = System.cmd("du", ["-s", cache_dir])
     result |> String.trim() |> String.split() |> List.first() |> String.to_integer()
+    # MatchError if "du" exits non-zero (e.g. cache_dir doesn't exist yet);
+    # String.to_integer/1 raises ArgumentError on unparsable/empty input;
+    # System.cmd/3 itself only raises ArgumentError or ErlangError (POSIX
+    # failure such as :enoent).
   rescue
-    _ -> 0
+    _ in [MatchError, ArgumentError, ErlangError] -> 0
   end
 
   @spec count_beam_files_in_cache() :: non_neg_integer()
   defp count_beam_files_in_cache do
     {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
     result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+    # MatchError if "find" exits non-zero (e.g. _build doesn't exist yet on a
+    # fresh checkout); System.cmd/3 itself only raises ArgumentError (bad
+    # args/opts) or ErlangError (POSIX failure such as :enoent).
   rescue
-    _ -> 0
+    _ in [MatchError, ArgumentError, ErlangError] -> 0
   end
 
   @spec get_cache_age() :: non_neg_integer()
@@ -717,8 +745,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
       _ ->
         0
     end
+
+    # NaiveDateTime.from_erl!/1 and DateTime.from_naive!/2 are the only calls
+    # here that can raise, and both raise ArgumentError exclusively; File.stat/1
+    # never raises (returns an error tuple, handled by the `_ -> 0` case clause).
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   @spec analyze_dependency_cache() :: map()
@@ -742,8 +774,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
         status: :missing
       }
     end
+
+    # File.ls/1 never raises, but the `{:ok, deps} = ...` match raises
+    # MatchError on a race condition where deps_dir is removed between the
+    # File.exists?/1 check and the listing.
   rescue
-    _ -> %{status: :error}
+    _ in [MatchError] -> %{status: :error}
   end
 
   @spec count_external_dependencies([String.t()]) :: non_neg_integer()
@@ -871,8 +907,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
           cleaned_at: DateTime.utc_now(),
           reason: "Cache size or age threshold exceeded"
         }
+
+        # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+        # (POSIX failure such as :enoent when "find" isn't on PATH); exit code
+        # is bound to a variable (not matched against a literal) so no
+        # MatchError risk from the tuple destructure.
       rescue
-        _ ->
+        _ in [ArgumentError, ErlangError] ->
           %{
             status: :failed,
             cleaned_at: DateTime.utc_now(),
@@ -913,6 +954,10 @@ defmodule Prismatic.Safety.BuildIntelligence do
          emergency_rebuild_at: DateTime.utc_now()
        }}
     rescue
+      # ZERO:RESCUE_OK - top-level emergency-rebuild orchestrator; each step
+      # (execute_cache_bust/0, refresh_dependencies/0, perform_full_recompile/0)
+      # already self-protects and returns a map, so this is a last-resort net
+      # guarding the sequencing/timing plumbing itself during crisis recovery.
       e -> {:error, e}
     end
   end
@@ -931,6 +976,12 @@ defmodule Prismatic.Safety.BuildIntelligence do
           %{status: :failed, reason: inspect(reason)}
       end
     rescue
+      # ZERO:RESCUE_OK - File.rm_rf/1 is documented to only return {:ok, _} or
+      # {:error, reason, file} tuples (both handled above), so no specific
+      # exception is currently reachable; kept broad since this is a
+      # destructive filesystem operation during crisis recovery and must
+      # never crash the emergency-rebuild sequence regardless of OS-level
+      # edge cases (permissions, symlink loops, device files).
       e -> %{status: :error, reason: inspect(e)}
     end
   end
@@ -947,8 +998,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
       else
         %{status: :failed, output: String.slice(output, 0, 500)}
       end
+
+      # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+      # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+      # bound to a variable (not matched against a literal) so no MatchError
+      # risk from the tuple destructure.
     rescue
-      e -> %{status: :error, reason: inspect(e)}
+      e in [ArgumentError, ErlangError] -> %{status: :error, reason: inspect(e)}
     end
   end
 
@@ -964,8 +1020,13 @@ defmodule Prismatic.Safety.BuildIntelligence do
       else
         %{status: :failed, output: String.slice(output, 0, 500)}
       end
+
+      # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+      # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+      # bound to a variable (not matched against a literal) so no MatchError
+      # risk from the tuple destructure.
     rescue
-      e -> %{status: :error, reason: inspect(e)}
+      e in [ArgumentError, ErlangError] -> %{status: :error, reason: inspect(e)}
     end
   end
 
@@ -1002,6 +1063,11 @@ defmodule Prismatic.Safety.BuildIntelligence do
       analyzed_at: DateTime.utc_now()
     }
   rescue
+    # ZERO:RESCUE_OK - get_cpu_utilization/0 and get_memory_utilization/0
+    # already self-protect and always return floats; kept as a redundant
+    # top-level safety net for system-resource introspection, which is
+    # explicitly platform-dependent (see get_cpu_utilization/0) and may grow
+    # further OS-specific probes in the future.
     _ ->
       %{
         cpu_utilization: 0.0,
@@ -1022,8 +1088,14 @@ defmodule Prismatic.Safety.BuildIntelligence do
       [_, cpu_str] -> String.to_float(cpu_str) / 100.0
       _ -> 0.0
     end
+
+    # MatchError is highly likely here: the "-l"/"-n" flags and output format
+    # ("CPU usage: ...") are macOS-specific `top` syntax and exit non-zero (or
+    # produce unparsable output) on Linux/other platforms and in minimal CI
+    # containers; System.cmd/3 itself only raises ArgumentError or ErlangError
+    # (POSIX failure such as :enoent if "top" isn't on PATH).
   rescue
-    _ -> 0.0
+    _ in [MatchError, ArgumentError, ErlangError] -> 0.0
   end
 
   @spec get_memory_utilization() :: float()
@@ -1031,8 +1103,10 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Simplified memory utilization
     # Convert to GB
     :erlang.memory(:total) / (1024 * 1024 * 1024)
+    # :erlang.memory/1 raises ErlangError with reason :notsup on emulators
+    # built without memory instrumentation support.
   rescue
-    _ -> 0.0
+    _ in [ErlangError] -> 0.0
   end
 
   @spec get_disk_io_stats() :: float()

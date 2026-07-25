@@ -141,6 +141,8 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         socket = put_flash(socket, :error, "Failed to update #{field}")
         {:noreply, socket}
     end
+
+    # ZERO:RESCUE_OK - top-level handle_event boundary; must keep socket alive across arbitrary downstream failures
   rescue
     error ->
       Logger.error("Property update error: #{inspect(error)}")
@@ -214,6 +216,8 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         socket = put_flash(socket, :error, "Failed to insert prompt")
         {:noreply, socket}
     end
+
+    # ZERO:RESCUE_OK - top-level handle_event boundary; must keep socket alive across arbitrary downstream failures
   rescue
     error ->
       Logger.error("Prompt insertion error: #{inspect(error)}")
@@ -321,6 +325,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
             end
         end
     end
+
+    # ZERO:RESCUE_OK - dispatches to load_agent_from_registry/1 (external PrismaticAgents.Registry
+    # module, exception surface not verifiable from this file), plus load_agent_from_database/1 and
+    # create_placeholder_agent/1 which already self-guard DB failures - kept broad rather than guess
   rescue
     error ->
       require Logger
@@ -388,8 +396,12 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
+
+    # Ecto.Query.CastError: conversation_id is an external string that must cast to the
+    # :binary_id primary key of LlmConversations (via Repo.get/2 and the LlmTurns join in
+    # count_turns_for_conversation/1); DBConnection/Postgrex cover connection/DB failures.
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
       require Logger
 
       Logger.error("Failed to load conversation #{conversation_id}: #{inspect(error)}")
@@ -462,8 +474,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
+
+    # Ecto.Query.CastError: thread_id is an external string that must cast to the :binary_id
+    # primary key of LlmThreads via Repo.get/2; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
       require Logger
 
       Logger.error("Failed to load thread #{thread_id}: #{inspect(error)}")
@@ -523,8 +538,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
+
+    # Ecto.Query.CastError: turn_id is an external string that must cast to the :binary_id
+    # primary key of LlmTurns via Repo.get/2; DBConnection/Postgrex cover connection/DB failures;
+    # ArithmeticError: load_turn_from_db/1's tokens_used calculation does
+    # `get_in(turn.usage, [...]) || 0 + get_in(turn.usage, [...])`, which evaluates `0 + nil` and
+    # raises ArithmeticError whenever a persisted turn's :usage map is nil or missing output_tokens.
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error, ArithmeticError] ->
       require Logger
 
       Logger.error("Failed to load turn #{turn_id}: #{inspect(error)}")
@@ -587,6 +608,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
+
+    # ZERO:RESCUE_OK - delegates to Prismatic.Prompts.get/1, whose storage backend
+    # (ETS/Ecto/Meilisearch/KuzuDB) is selected at runtime via Prismatic.Prompts.adapter/0; the
+    # exception surface depends on deployment config and can't be pinned to a fixed type list here
   rescue
     error ->
       require Logger
@@ -647,6 +672,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
+
+    # ZERO:RESCUE_OK - delegates to Prismatic.Prompts.get/1, whose storage backend
+    # (ETS/Ecto/Meilisearch/KuzuDB) is selected at runtime via Prismatic.Prompts.adapter/0; the
+    # exception surface depends on deployment config and can't be pinned to a fixed type list here
   rescue
     error ->
       require Logger
@@ -862,8 +891,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       )
 
     {:ok, turns}
+    # Ecto.Query.CastError: thread_id is an external string pinned against the :binary_id
+    # turn.thread_id column; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Failed to query thread turns: #{inspect(error)}")
       {:error, :query_failed}
   end
@@ -1046,8 +1077,12 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
         {:error, reason}
     end
+
+    # DBConnection/Postgrex: PromptLibrary.get_latest_by_slug/1 is a plain Repo.one/1 query (slug
+    # is :string, no UUID-cast risk); ArgumentError: bump_version/1 calls String.to_integer/1 on
+    # the stored version's patch segment, which raises if that segment isn't numeric.
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error, ArgumentError] ->
       Logger.error("Prompt save error: #{inspect(error)}",
         prompt_id: prompt_id,
         error: Exception.format(:error, error, __STACKTRACE__)
@@ -1153,6 +1188,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         Logger.error("Property update for #{entity_type} not supported")
         {:error, :unsupported_entity_type}
     end
+
+    # dispatcher across 5 entity types: agent/conversation/thread/turn branches are plain
+    # Repo.get+changeset+Repo.update (DBConnection/Postgrex + ArgumentError from
+    # map_field_to_column/2's String.to_existing_atom/1 fallback), but prompt/prompt_version
+    # branches call into Prismatic.Prompts (pluggable ETS/Ecto/Meilisearch/KuzuDB adapter) via
+    # apply/3, whose exception surface isn't verifiable from this file.
+    # ZERO:RESCUE_OK - kept broad rather than produce an incomplete type list that could
+    # silently drop real errors from the Prismatic.Prompts branch
   rescue
     error ->
       Logger.error("Error updating entity property: #{inspect(error)}")
@@ -1180,8 +1223,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       else
         {:error, :agent_not_found}
       end
+
+      # Ecto.Query.CastError: agent_id is an external string that must cast to the :binary_id
+      # primary key of LlmAgents via Repo.get/2; DBConnection/Postgrex cover connection/DB failures.
     rescue
-      error ->
+      error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
         Logger.error("Error inserting prompt into agent: #{inspect(error)}")
         {:error, :insertion_failed}
     end
@@ -1248,8 +1294,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
            source: :database
          }}
     end
+
+    # Ecto.Query.CastError: agent_id is an external string that must cast to the :binary_id
+    # primary key of LlmAgents via Repo.get/2; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    error ->
+    error in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Database agent lookup failed: #{inspect(error)}")
       {:error, :database_error}
   end
@@ -1290,8 +1339,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         Logger.error("Failed to create placeholder agent: #{inspect(changeset.errors)}")
         {:error, :creation_failed}
     end
+
+    # LlmAgents.changeset/2 doesn't cast :id (autogenerated), so agent_id never reaches a UUID
+    # cast; only real exposure is Repo.insert/1's DB connection/driver failure.
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Placeholder agent creation error: #{inspect(error)}")
       {:error, :creation_error}
   end
@@ -1323,8 +1375,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
     # Return updated entity structure
     {:ok, %{field => value, id: entity_id, updated_at: DateTime.utc_now()}}
+    # ArgumentError: String.to_existing_atom/1 raises if "#{entity_type}_updates" was never
+    # referenced elsewhere in compiled code; :ets.new/2 also raises ArgumentError on a
+    # named_table race (two processes creating the same table concurrently).
   rescue
-    error ->
+    error in [ArgumentError] ->
       Logger.error("Local storage update failed: #{inspect(error)}")
       {:error, :storage_failed}
   end

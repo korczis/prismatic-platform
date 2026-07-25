@@ -70,8 +70,14 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
        stats: stats,
        last_updated: DateTime.utc_now()
      }}
+
+    # Evidence: DocBrowser.list_apps/0 dot-accesses `entry.app`/`entry.module`
+    # on maps pulled from the :dev_tools_docs ETS table; those keys are
+    # populated by this module's own writers today, but nothing at the type
+    # level guarantees a stored entry always has them, so a malformed entry
+    # raises KeyError on read.
   rescue
-    error ->
+    error in [KeyError] ->
       {:error, {:doc_browser_error, inspect(error)}}
   end
 
@@ -79,6 +85,9 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
   def refresh_enhanced do
     DocBrowser.regenerate_docs()
     :ok
+    # ZERO:BARE_RESCUE_OK - DocBrowser.regenerate_docs/0 is a GenServer.cast,
+    # which always returns :ok even if the target process is dead; no
+    # exception type has been identified for this call.
   rescue
     error ->
       {:error, {:refresh_failed, inspect(error)}}
@@ -95,8 +104,12 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
        generation_status: status,
        timestamp: DateTime.utc_now()
      }}
+
+    # Evidence: DocBrowser.list_apps/0 dot-accesses entry.app/entry.module on
+    # dynamically-built ETS-table maps with no compile-time key guarantee,
+    # raising KeyError if an entry is malformed.
   rescue
-    error ->
+    error in [KeyError] ->
       {:error, {:realtime_data_error, inspect(error)}}
   end
 
@@ -104,6 +117,10 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
   def get_realtime_data("doc_generation_progress") do
     status = DocBrowser.get_generation_status()
     {:ok, status}
+    # ZERO:BARE_RESCUE_OK - DocBrowser.get_generation_status/0 is a
+    # GenServer.call whose only failure mode (process not alive/timeout)
+    # propagates via exit/1, which `rescue` cannot intercept; no exception
+    # type raised by this function body has been identified.
   rescue
     error ->
       {:error, {:progress_data_error, inspect(error)}}
@@ -116,6 +133,9 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
   def handle_shortcut(:regenerate_all) do
     DocBrowser.regenerate_docs()
     :ok
+    # ZERO:BARE_RESCUE_OK - DocBrowser.regenerate_docs/0 is a GenServer.cast,
+    # which always returns :ok regardless of process liveness; no exception
+    # type has been identified for this call.
   rescue
     error ->
       {:error, {:regeneration_failed, inspect(error)}}
@@ -154,8 +174,11 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
     }
 
     {:ok, widget_data}
+    # Evidence: this row-mapping reads app.app/app.modules/app.status off
+    # DocBrowser.list_apps/0's dynamically-built maps (no compile-time key
+    # guarantee), raising KeyError if an entry is malformed.
   rescue
-    error ->
+    error in [KeyError] ->
       {:error, {:widget_data_error, inspect(error)}}
   end
 
@@ -171,8 +194,11 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
     }
 
     {:ok, stats}
+    # Evidence: this stats computation reads app.status/app.modules off
+    # DocBrowser.list_apps/0's dynamically-built maps (no compile-time key
+    # guarantee), raising KeyError if an entry is malformed.
   rescue
-    error ->
+    error in [KeyError] ->
       {:error, {:stats_error, inspect(error)}}
   end
 
@@ -180,6 +206,10 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
   def get_widget_data(:generation_status, _params) do
     status = DocBrowser.get_generation_status()
     {:ok, status}
+    # ZERO:BARE_RESCUE_OK - DocBrowser.get_generation_status/0 is a
+    # GenServer.call whose only failure mode (process not alive/timeout)
+    # propagates via exit/1, which `rescue` cannot intercept; no exception
+    # type raised by this function body has been identified.
   rescue
     error ->
       {:error, {:status_error, inspect(error)}}
@@ -205,8 +235,12 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
       end)
 
     {:ok, formatted_results}
+    # Evidence: entry.title/.module/.app/.type/.doc dot-access on
+    # DocBrowser.search_docs/1's dynamically-built maps (no compile-time key
+    # guarantee) raises KeyError if malformed; String.slice(entry.doc, 0, 200)
+    # raises FunctionClauseError if entry.doc is not a binary (e.g. nil).
   rescue
-    error ->
+    error in [KeyError, FunctionClauseError] ->
       {:error, {:search_error, inspect(error)}}
   end
 
@@ -227,8 +261,12 @@ defmodule PrismaticWeb.DevTools.DocBrowserTool do
       # Default value - would be tracked by ETS access patterns
       cache_hit_rate: 95.0
     }
+
+    # Evidence: DocBrowser.list_apps/0 dot-accesses entry.app/entry.module on
+    # dynamically-built ETS-table maps with no compile-time key guarantee,
+    # raising KeyError if an entry is malformed.
   rescue
-    _error ->
+    _error in [KeyError] ->
       %{last_response_time: 0, memory_usage: 0, error: true}
   end
 end

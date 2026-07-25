@@ -57,6 +57,9 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
         status = determine_status(disk_info, config)
 
         Checker.success_result(status, disk_info)
+        # ZERO:RESCUE_OK - top-level health-check boundary; must report
+        # degraded/error status rather than crash the health supervisor,
+        # regardless of which underlying OS disk probe misbehaves.
       rescue
         error ->
           Telemetry.emit([:checker, :disk_space, :error], %{
@@ -144,6 +147,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       else
         %{base_info | error: "path_not_accessible"}
       end
+
+      # ZERO:RESCUE_OK - per-path probe boundary; must record `error`
+      # for this one path and continue the loop rather than crash the
+      # whole disk-space health check on an unexpected OS/file quirk.
     rescue
       error ->
         %{base_info | error: Exception.message(error)}
@@ -176,8 +183,12 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _error ->
         {:error, :disksup_unavailable}
     end
+
+    # :disksup is part of the os_mon application; if os_mon isn't
+    # included in the release, the module is absent and this raises
+    # UndefinedFunctionError.
   rescue
-    _ ->
+    _ in [UndefinedFunctionError] ->
       {:error, :disksup_failed}
   end
 
@@ -240,8 +251,12 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _ ->
         get_disk_space_fallback(path)
     end
+
+    # `df` may be missing from PATH (ErlangError), or exit non-zero on
+    # an inaccessible/exotic mount point, which fails the
+    # `{output, 0} = ...` match (MatchError).
   rescue
-    _ ->
+    _ in [ErlangError, MatchError] ->
       get_disk_space_fallback(path)
   end
 
@@ -266,8 +281,11 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _ ->
         get_disk_space_fallback("")
     end
+
+    # String.to_integer/1 raises ArgumentError when `df` output
+    # columns are non-numeric (locale formatting, corrupted output).
   rescue
-    _ ->
+    _ in [ArgumentError] ->
       get_disk_space_fallback("")
   end
 
@@ -279,8 +297,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     {output, 0} = System.cmd("powershell", ["-Command", script], stderr_to_stdout: true)
 
     parse_windows_output(output)
+    # `powershell` may be missing (ErlangError), or exit non-zero,
+    # which fails the `{output, 0} = ...` match (MatchError).
   rescue
-    _ ->
+    _ in [ErlangError, MatchError] ->
       get_disk_space_fallback(path)
   end
 
@@ -325,8 +345,12 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _ ->
         %{error: "inodes_not_supported_on_platform"}
     end
+
+    # `df -i` may be missing (ErlangError), or exit non-zero on
+    # filesystems without inode reporting, which fails the
+    # `{output, 0} = ...` match (MatchError).
   rescue
-    _ ->
+    _ in [ErlangError, MatchError] ->
       %{error: "inode_info_unavailable"}
   end
 
@@ -389,8 +413,12 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _ ->
         %{filesystem_type: "unknown", mount_options: []}
     end
+
+    # `df -T` may be missing (ErlangError), or exit non-zero (e.g.
+    # `-T` unsupported on this platform's df), which fails the
+    # `{output, 0} = ...` match (MatchError).
   rescue
-    _ ->
+    _ in [ErlangError, MatchError] ->
       %{error: "filesystem_info_unavailable"}
   end
 
@@ -450,6 +478,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       _ ->
         %{error: "mount_info_not_supported"}
     end
+
+    # ZERO:RESCUE_OK - File.read/1 and the case matches below are
+    # already exhaustive/non-raising; kept as a defensive boundary for
+    # this probe since no specific raisable type could be confirmed.
   rescue
     _ ->
       %{error: "mount_info_unavailable"}
@@ -524,15 +556,21 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp check_disksup_availability do
     :disksup.get_disk_data()
     true
+    # :disksup is part of the os_mon application; if os_mon isn't
+    # included in the release, the module is absent and this raises
+    # UndefinedFunctionError.
   rescue
-    _ -> false
+    _ in [UndefinedFunctionError] -> false
   end
 
   defp check_df_availability do
     {_output, 0} = System.cmd("df", ["--version"], stderr_to_stdout: true)
     true
+    # `df` may be missing from PATH (ErlangError), or `--version` may
+    # exit non-zero on some df implementations, which fails the match
+    # (MatchError).
   rescue
-    _ -> false
+    _ in [ErlangError, MatchError] -> false
   end
 
   defp check_system_commands_availability do
@@ -561,8 +599,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp command_available?(command) do
     {_output, _code} = System.cmd("which", [command], stderr_to_stdout: true)
     true
+    # `which` itself may be missing from PATH on minimal/non-POSIX
+    # environments (ErlangError).
   rescue
-    _ -> false
+    _ in [ErlangError] -> false
   end
 
   defp add_growth_analysis(info, paths_info) do

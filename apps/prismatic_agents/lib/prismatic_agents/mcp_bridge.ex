@@ -124,6 +124,10 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) registry module whose exports/return shapes cannot be
+    # statically guaranteed; must survive arbitrary agent metadata.
   rescue
     error ->
       Logger.error("Failed to list agents: #{inspect(error)}")
@@ -178,6 +182,10 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) registry module whose exports/return shapes cannot be
+    # statically guaranteed; must survive arbitrary agent metadata.
   rescue
     error ->
       Logger.error("Failed to discover agents: #{inspect(error)}")
@@ -221,6 +229,10 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) registry module; capability terms are stringified via
+    # to_string/1 which can raise Protocol.UndefinedError for arbitrary terms.
   rescue
     error ->
       Logger.error("Failed to get agent capabilities: #{inspect(error)}")
@@ -283,6 +295,10 @@ defmodule PrismaticAgents.MCPBridge do
              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
            }}
       end
+
+      # ZERO:RESCUE_OK - MCP bridge boundary around do_execute_agent/3, which
+      # runs arbitrary agent business logic (agents_module.execute_task/2) via
+      # Task; must survive any exception the executed agent code raises.
     rescue
       error ->
         end_time = System.monotonic_time(:microsecond)
@@ -349,6 +365,10 @@ defmodule PrismaticAgents.MCPBridge do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge routing boundary composing discover_agents/1
+    # and execute_agent/3 (each self-rescuing); retained as belt-and-suspenders
+    # against unexpected agent map shapes from the routing decision.
   rescue
     error ->
       Logger.error("Task routing failed: #{inspect(error)}")
@@ -404,6 +424,10 @@ defmodule PrismaticAgents.MCPBridge do
         # Fallback to sequential execution
         execute_workflow_sequentially(workflow, opts, start_time)
       end
+
+      # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+      # (Module.concat) mycelium module coordinating arbitrary multi-agent
+      # workflow steps; must survive any exception from the coordination logic.
     rescue
       error ->
         Logger.error("Workflow coordination failed: #{inspect(error)}")
@@ -448,6 +472,10 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) registry module; format_status/1 has a single is_map/1
+    # guarded clause and will FunctionClauseError on unexpected status shapes.
   rescue
     error ->
       Logger.error("Failed to get agent status: #{inspect(error)}")
@@ -506,6 +534,10 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) registry module's ping_agent/2; must survive arbitrary
+    # health-check response shapes from the target agent.
   rescue
     error ->
       Logger.error("Health check failed: #{inspect(error)}")
@@ -553,6 +585,10 @@ defmodule PrismaticAgents.MCPBridge do
          status: :mycelium_not_available
        }}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) mycelium module's network_stats/0; must survive
+    # arbitrary network statistics response shapes.
   rescue
     error ->
       Logger.error("Failed to get mycelium state: #{inspect(error)}")
@@ -593,6 +629,10 @@ defmodule PrismaticAgents.MCPBridge do
       # Fallback: build from registry
       build_system_health_from_registry()
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over a runtime-resolved
+    # (Module.concat) agents module's system_health/0; must survive arbitrary
+    # system-health response shapes.
   rescue
     error ->
       Logger.error("Failed to get system health: #{inspect(error)}")
@@ -629,6 +669,9 @@ defmodule PrismaticAgents.MCPBridge do
     else
       {:error, {:module_not_available, registry_module}}
     end
+
+    # ZERO:RESCUE_OK - MCP bridge boundary over runtime-resolved get_statistics/0
+    # (unwrapped, no {:ok,_}/{:error,_}); survives UndefinedFunctionError/non-map.
   rescue
     error ->
       Logger.error("Failed to get statistics: #{inspect(error)}")

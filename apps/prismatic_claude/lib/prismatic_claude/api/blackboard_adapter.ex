@@ -35,7 +35,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   require Logger
 
   @replay_dir Application.compile_env(:prismatic_claude, __MODULE__, [])
-               |> Keyword.get(:replay_dir, "priv/replays")
+              |> Keyword.get(:replay_dir, "priv/replays")
 
   @doc """
   Stores data in organism memory or fallback to disk.
@@ -56,8 +56,13 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
       true ->
         disk_storage_fallback(scope, key, value, opts)
     end
+
+    # disk_storage_fallback/4 raises File.Error (mkdir_p!/write!) or
+    # Jason.EncodeError (encode!) when the final fallback tier fails, and
+    # try_organism_storage/try_enterprise_storage re-raise the same into
+    # this outer boundary when their own disk fallback also fails.
   rescue
-    error ->
+    error in [File.Error, Jason.EncodeError] ->
       Logger.error("BlackboardAdapter storage failed: #{inspect(error)}")
 
       :telemetry.execute([:blackboard, :error], %{}, %{
@@ -89,6 +94,10 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
         disk_retrieval_fallback(scope, key, default)
     end
   rescue
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path: try_organism_retrieval
+    # and try_enterprise_retrieval already catch their own errors and fall
+    # back to disk_retrieval_fallback/3, which only uses non-bang File.read
+    # and Jason.decode (never raise).
     error ->
       Logger.error("BlackboardAdapter retrieval failed: #{inspect(error)}")
       default
@@ -123,6 +132,8 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
     Code.ensure_loaded?(PrismaticBlackboard.Storage.Supervisor) and
       function_exported?(PrismaticBlackboard.Storage.Supervisor, :default_memory, 0) and
       PrismaticBlackboard.Storage.Supervisor.default_memory() != nil
+
+    # ZERO:BARE_RESCUE_OK - no evidenced raise path (see call graph above)
   rescue
     _ -> false
   end
@@ -145,13 +156,17 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
 
     case PrismaticBlackboard.put(blackboard, frame) do
       :ok ->
-        :telemetry.execute([:blackboard, :write], %{
-          bytes: estimate_byte_size(value)
-        }, %{
-          scope: scope,
-          key: key,
-          storage: :enterprise
-        })
+        :telemetry.execute(
+          [:blackboard, :write],
+          %{
+            bytes: estimate_byte_size(value)
+          },
+          %{
+            scope: scope,
+            key: key,
+            storage: :enterprise
+          }
+        )
 
         :ok
 
@@ -159,8 +174,12 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
         Logger.warning("Enterprise storage failed: #{inspect(reason)}, falling back to disk")
         disk_storage_fallback(scope, key, value, [])
     end
+
+    # sanitize_key/1's to_string(key) fallback raises Protocol.UndefinedError
+    # for non-String.Chars keys; disk_storage_fallback/4 (called above on
+    # enterprise error) raises File.Error/Jason.EncodeError on its own failure.
   rescue
-    error ->
+    error in [File.Error, Jason.EncodeError, Protocol.UndefinedError] ->
       Logger.warning("Enterprise storage error: #{inspect(error)}, falling back to disk")
       disk_storage_fallback(scope, key, value, [])
   end
@@ -187,8 +206,11 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
       {:error, _reason} ->
         default
     end
+
+    # sanitize_key/1's to_string(key) fallback raises Protocol.UndefinedError
+    # for non-String.Chars keys used to build frame_id.
   rescue
-    error ->
+    error in Protocol.UndefinedError ->
       Logger.warning("Enterprise retrieval error: #{inspect(error)}, using default")
       default
   end
@@ -213,17 +235,24 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
         store_generic_in_organism(scope, key, value)
     end
 
-    :telemetry.execute([:blackboard, :write], %{
-      bytes: estimate_byte_size(value)
-    }, %{
-      scope: scope,
-      key: key,
-      storage: :organism
-    })
+    :telemetry.execute(
+      [:blackboard, :write],
+      %{
+        bytes: estimate_byte_size(value)
+      },
+      %{
+        scope: scope,
+        key: key,
+        storage: :organism
+      }
+    )
 
     :ok
+    # store_replay/metrics_in_organism write via :ets.insert, which raises
+    # ArgumentError (badarg) if the target table isn't up; store_generic
+    # falls back to disk_storage_fallback/4, raising File.Error/Jason.EncodeError.
   rescue
-    error ->
+    error in [ArgumentError, File.Error, Jason.EncodeError] ->
       Logger.warning("Organism storage failed, falling back to disk: #{inspect(error)}")
       disk_storage_fallback(scope, key, value, [])
   end
@@ -243,8 +272,11 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
       _ ->
         retrieve_generic_from_organism(scope, key, default)
     end
+
+    # retrieve_metrics_from_organism reads via :ets.tab2list/1, which raises
+    # ArgumentError (badarg) if the metrics table isn't up.
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.warning("Organism retrieval failed, falling back to disk: #{inspect(error)}")
       disk_retrieval_fallback(scope, key, default)
   end
@@ -277,7 +309,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   defp store_metrics_in_organism(key, value) do
     # Store metrics using organism's telemetry system
     if Code.ensure_loaded?(PrismaticClaude.Telemetry) and
-       function_exported?(PrismaticClaude.Telemetry, :record_metric, 3) do
+         function_exported?(PrismaticClaude.Telemetry, :record_metric, 3) do
       PrismaticClaude.Telemetry.record_metric(key, value)
     else
       store_generic_in_organism(:metrics, key, value)
@@ -312,7 +344,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   defp retrieve_metrics_from_organism(key, default) do
     # Try to retrieve metrics from organism telemetry
     if Code.ensure_loaded?(PrismaticClaude.Telemetry) and
-       function_exported?(PrismaticClaude.Telemetry, :get_metric_history, 2) do
+         function_exported?(PrismaticClaude.Telemetry, :get_metric_history, 2) do
       case PrismaticClaude.Telemetry.get_metric_history(key, :all) do
         [] -> default
         metrics -> List.last(metrics).value
@@ -359,13 +391,17 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
 
     File.write!(file_path, Jason.encode!(storage_data, pretty: true))
 
-    :telemetry.execute([:blackboard, :write], %{
-      bytes: estimate_byte_size(storage_data)
-    }, %{
-      scope: :file,
-      key: file_path,
-      storage: :disk_fallback
-    })
+    :telemetry.execute(
+      [:blackboard, :write],
+      %{
+        bytes: estimate_byte_size(storage_data)
+      },
+      %{
+        scope: :file,
+        key: file_path,
+        storage: :disk_fallback
+      }
+    )
 
     Logger.debug("Stored #{scope}/#{key} to disk fallback: #{file_path}")
     :ok
@@ -380,7 +416,8 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
         {:ok, content} ->
           case Jason.decode(content) do
             {:ok, %{"value" => value}} -> atomify_keys(value)
-            {:ok, data} -> atomify_keys(data)  # Legacy format
+            # Legacy format
+            {:ok, data} -> atomify_keys(data)
             _ -> default
           end
 
@@ -395,7 +432,8 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   defp sanitize_key(key) when is_binary(key) do
     key
     |> String.replace(~r/[^a-zA-Z0-9\-\_\:\.]/u, "_")
-    |> String.slice(0, 100)  # Limit length
+    # Limit length
+    |> String.slice(0, 100)
   end
 
   defp sanitize_key(key) do
@@ -408,39 +446,49 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
     value
     |> Jason.encode!()
     |> byte_size()
+
+    # Jason.encode!/1 raises Jason.EncodeError, or Protocol.UndefinedError
+    # when value contains a term without a Jason.Encoder implementation.
   rescue
-    _ -> 0
+    _ in [Jason.EncodeError, Protocol.UndefinedError] -> 0
   end
 
   # Helper to convert string keys to atoms for consistent access patterns
   defp atomify_keys(map) when is_map(map) do
     map
-    |> Enum.map(fn
+    |> Map.new(fn
       {key, value} when is_binary(key) ->
-        atom_key = try do
-          String.to_existing_atom(key)
-        rescue
-          ArgumentError -> key
-        end
+        atom_key =
+          try do
+            String.to_existing_atom(key)
+          rescue
+            ArgumentError -> key
+          end
 
         # Handle special cases for status and final_state field conversion
-        converted_value = case {atom_key, value} do
-          {:status, status_string} when is_binary(status_string) ->
-            safe_string_to_atom(status_string)
-          {"status", status_string} when is_binary(status_string) ->
-            safe_string_to_atom(status_string)
-          {:final_state, state_string} when is_binary(state_string) ->
-            safe_string_to_atom(state_string)
-          {"final_state", state_string} when is_binary(state_string) ->
-            safe_string_to_atom(state_string)
-          _ ->
-            atomify_keys(value)
-        end
+        converted_value =
+          case {atom_key, value} do
+            {:status, status_string} when is_binary(status_string) ->
+              safe_string_to_atom(status_string)
+
+            {"status", status_string} when is_binary(status_string) ->
+              safe_string_to_atom(status_string)
+
+            {:final_state, state_string} when is_binary(state_string) ->
+              safe_string_to_atom(state_string)
+
+            {"final_state", state_string} when is_binary(state_string) ->
+              safe_string_to_atom(state_string)
+
+            _ ->
+              atomify_keys(value)
+          end
 
         {atom_key, converted_value}
-      {key, value} -> {key, atomify_keys(value)}
+
+      {key, value} ->
+        {key, atomify_keys(value)}
     end)
-    |> Enum.into(%{})
   end
 
   defp atomify_keys(list) when is_list(list) do

@@ -459,8 +459,11 @@ defmodule Darwinization.Mycelial.IRPropagator do
 
       {:ok, %{state | patterns: new_patterns, metrics: new_metrics}}
     end
+
+    # DateTime.add/3 above only matches when the ttl arg is an integer;
+    # a non-integer config.pattern_ttl_ms raises FunctionClauseError.
   rescue
-    e ->
+    e in [FunctionClauseError] ->
       Logger.error("[IRPropagator] Pattern propagation failed: #{inspect(e)}")
       {:error, {:propagation_failed, e}}
   end
@@ -557,8 +560,14 @@ defmodule Darwinization.Mycelial.IRPropagator do
       {:error, reason} ->
         {:error, {:lineage_not_found, reason}}
     end
+
+    # DarwinEngine.get_lineage/1 guards on is_binary(lineage_id); a
+    # non-binary lineage_id raises FunctionClauseError. (Note: if the
+    # DarwinEngine process itself is down, GenServer.call/3 inside
+    # get_lineage/1 raises an :exit signal, which this rescue cannot
+    # catch — that failure mode is not addressed here.)
   rescue
-    e ->
+    e in [FunctionClauseError] ->
       {:ok, %{applied: false, reason: inspect(e)}}
   end
 
@@ -688,6 +697,8 @@ defmodule Darwinization.Mycelial.IRPropagator do
     new_metrics = %{state.metrics | blackboard_syncs: state.metrics.blackboard_syncs + 1}
 
     {:ok, frames_created + 1, %{state | metrics: new_metrics}}
+    # ZERO:BARE_RESCUE_OK - store_blackboard_frame/2 already swallows its
+    # own errors internally; no concrete exception type identified here.
   rescue
     e ->
       Logger.error("[IRPropagator] Blackboard sync failed: #{inspect(e)}")
@@ -740,6 +751,8 @@ defmodule Darwinization.Mycelial.IRPropagator do
 
         Logger.debug("[IRPropagator] Cross-domain propagation for pattern #{pattern.id}")
         {:ok, %{state | metrics: new_metrics}}
+        # ZERO:BARE_RESCUE_OK - store_blackboard_frame/2 already swallows
+        # its own errors; no other exception type identified in this block.
       rescue
         _ -> {:ok, state}
       end
@@ -753,8 +766,10 @@ defmodule Darwinization.Mycelial.IRPropagator do
     if Code.ensure_loaded?(Prismatic.Mycelium.Signals) do
       try do
         apply(Prismatic.Mycelium.Signals, :emit, [signal_type, strength, metadata])
+        # Code.ensure_loaded?/1 only confirms the module is loaded, not
+        # that emit/3 is exported -> apply/3 raises UndefinedFunctionError.
       rescue
-        _ -> :ok
+        _ in [UndefinedFunctionError] -> :ok
       end
     end
 
@@ -768,8 +783,12 @@ defmodule Darwinization.Mycelial.IRPropagator do
       "ir_propagation:events",
       {:ir_propagation, event_type, data}
     )
+
+    # Phoenix.PubSub.broadcast/3 does {:ok, {adapter, name}} = Registry.meta(...)
+    # internally; if the PubSub server isn't registered/running that match
+    # fails and raises MatchError.
   rescue
-    _ -> :ok
+    _ in [MatchError] -> :ok
   end
 
   defp broadcast_signal(signal_type, strength, metadata) do
@@ -778,8 +797,10 @@ defmodule Darwinization.Mycelial.IRPropagator do
       "ir_propagation:signals",
       {:ir_signal, signal_type, strength, metadata}
     )
+
+    # Same reasoning as broadcast_propagation_event/2 above.
   rescue
-    _ -> :ok
+    _ in [MatchError] -> :ok
   end
 
   defp store_blackboard_frame(key, frame) do
@@ -790,8 +811,11 @@ defmodule Darwinization.Mycelial.IRPropagator do
           Map.put(frame, :frame_key, key),
           0.85
         ])
+
+        # Code.ensure_loaded?/1 only confirms the module is loaded, not
+        # that record_pattern_emergence/3 is exported -> UndefinedFunctionError.
       rescue
-        _ -> :ok
+        _ in [UndefinedFunctionError] -> :ok
       end
     else
       :ok

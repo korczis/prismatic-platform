@@ -781,6 +781,7 @@ defmodule Prismatic.Registries.JusticeClient do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting case number: #{inspect(e)}")
       nil
@@ -820,6 +821,7 @@ defmodule Prismatic.Registries.JusticeClient do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting court name: #{inspect(e)}")
       nil
@@ -845,6 +847,7 @@ defmodule Prismatic.Registries.JusticeClient do
             end
         end
       rescue
+        # ZERO:RESCUE_OK - Floki CSS selector matching has no documented exception contract; multi-selector fallback loop must survive any internal parser failure on untrusted external HTML
         _ -> {:cont, nil}
       end
     end)
@@ -877,6 +880,7 @@ defmodule Prismatic.Registries.JusticeClient do
         parse_czech_date(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting filing date: #{inspect(e)}")
       nil
@@ -894,7 +898,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
           Date.to_string(date)
         rescue
-          _ -> nil
+          _ in [ArgumentError] -> nil
         end
 
       nil ->
@@ -911,7 +915,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
               Date.to_string(date)
             rescue
-              _ -> nil
+              _ in [ArgumentError] -> nil
             end
 
           nil ->
@@ -928,7 +932,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
                   Date.to_string(date)
                 rescue
-                  _ -> nil
+                  _ in [ArgumentError] -> nil
                 end
 
               nil ->
@@ -965,6 +969,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_case_status(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting case status: #{inspect(e)}")
       nil
@@ -1017,6 +1022,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_debtor_name(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting debtor name: #{inspect(e)}")
       nil
@@ -1063,6 +1069,7 @@ defmodule Prismatic.Registries.JusticeClient do
         extract_ico_from_text(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting debtor IČO: #{inspect(e)}")
       nil
@@ -1135,6 +1142,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_address(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting debtor address: #{inspect(e)}")
       nil
@@ -1190,6 +1198,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_debtor_type(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting debtor type: #{inspect(e)}")
       nil
@@ -1272,6 +1281,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_administrator_name(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting administrator name: #{inspect(e)}")
       nil
@@ -1317,6 +1327,7 @@ defmodule Prismatic.Registries.JusticeClient do
         normalize_address(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting administrator address: #{inspect(e)}")
       nil
@@ -1348,6 +1359,7 @@ defmodule Prismatic.Registries.JusticeClient do
         extract_phone_number(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting administrator phone: #{inspect(e)}")
       nil
@@ -1378,6 +1390,7 @@ defmodule Prismatic.Registries.JusticeClient do
         extract_email_address(text)
     end
   rescue
+    # ZERO:RESCUE_OK - defensive boundary around Floki/regex parsing of unpredictable external justice.cz HTML; extract_text_by_selectors already guards known Floki failures internally, this is a last-resort net
     e ->
       Logger.warning("[JusticeClient] Error extracting administrator email: #{inspect(e)}")
       nil

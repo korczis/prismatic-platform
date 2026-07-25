@@ -132,6 +132,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
 
   use GenServer
+
   require Logger
 
   @type health_score :: 0..100
@@ -333,10 +334,8 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
           :forecast_horizon,
           Keyword.get(config, :forecast_horizon, @forecast_horizon)
         ),
-      alert_cooldown:
-        Keyword.get(opts, :alert_cooldown, Keyword.get(config, :alert_cooldown, @alert_cooldown)),
-      retention_days:
-        Keyword.get(opts, :retention_days, Keyword.get(config, :retention_days, @retention_days)),
+      alert_cooldown: Keyword.get(opts, :alert_cooldown, Keyword.get(config, :alert_cooldown, @alert_cooldown)),
+      retention_days: Keyword.get(opts, :retention_days, Keyword.get(config, :retention_days, @retention_days)),
       enable_pubsub: Keyword.get(opts, :enable_pubsub, Keyword.get(config, :enable_pubsub, true)),
       last_collection_at: nil,
       last_alert_at: nil,
@@ -353,8 +352,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         _tid ->
           Logger.info("[AnalyticsEngine] Reusing existing ETS table: #{state.cache_table}")
       end
+
+      # :ets.new/2 raises ArgumentError on bad options or a name collision
+      # with an already-existing named table (TOCTOU race with the
+      # :ets.whereis/1 check above).
     rescue
-      error ->
+      error in [ArgumentError] ->
         Logger.error("[AnalyticsEngine] Failed to create ETS cache: #{Exception.message(error)}")
         {:stop, {:ets_error, error}}
     end
@@ -396,10 +399,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         compute_session_analytics(time_range, state)
       rescue
+        # ZERO:RESCUE_OK - compute_session_analytics/2 already rescues every
+        # exception internally and returns {:error, _}; this is a redundant
+        # outer safety net that cannot raise in practice, so it cannot be
+        # usefully narrowed without fabricating a type.
         error ->
-          Logger.error(
-            "[AnalyticsEngine] Exception in session analytics: #{Exception.message(error)}"
-          )
+          Logger.error("[AnalyticsEngine] Exception in session analytics: #{Exception.message(error)}")
 
           {:error, {:exception, Exception.message(error)}}
       end
@@ -433,10 +438,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         compute_forecast(metric, horizon, state)
       rescue
+        # ZERO:RESCUE_OK - compute_forecast/3 already rescues every exception
+        # internally and returns {:error, _}; this is a redundant outer
+        # safety net that cannot raise in practice, so it cannot be usefully
+        # narrowed without fabricating a type.
         error ->
-          Logger.error(
-            "[AnalyticsEngine] Exception in forecast computation: #{Exception.message(error)}"
-          )
+          Logger.error("[AnalyticsEngine] Exception in forecast computation: #{Exception.message(error)}")
 
           {:error, {:exception, Exception.message(error)}}
       end
@@ -459,10 +466,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         detect_platform_anomalies(threshold, state)
       rescue
+        # ZERO:RESCUE_OK - detect_platform_anomalies/2 already rescues every
+        # exception internally and returns {:error, _}; this is a redundant
+        # outer safety net that cannot raise in practice, so it cannot be
+        # usefully narrowed without fabricating a type.
         error ->
-          Logger.error(
-            "[AnalyticsEngine] Exception in anomaly detection: #{Exception.message(error)}"
-          )
+          Logger.error("[AnalyticsEngine] Exception in anomaly detection: #{Exception.message(error)}")
 
           {:error, {:exception, Exception.message(error)}}
       end
@@ -473,10 +482,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
           try do
             broadcast_anomalies(anomalies)
           rescue
+            # ZERO:RESCUE_OK - broadcast_anomalies/1 already rescues its own
+            # Phoenix.PubSub.broadcast/3 call and never raises; this is a
+            # redundant outer safety net kept broad rather than fabricating
+            # a type for a path that cannot actually raise.
             error ->
-              Logger.error(
-                "[AnalyticsEngine] Failed to broadcast anomalies: #{Exception.message(error)}"
-              )
+              Logger.error("[AnalyticsEngine] Failed to broadcast anomalies: #{Exception.message(error)}")
           end
         end
 
@@ -522,10 +533,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         collect_analytics_data(state)
       rescue
+        # ZERO:RESCUE_OK - collect_analytics_data/1 already rescues every
+        # exception internally and returns metrics_history; this is a
+        # redundant outer safety net that cannot raise in practice, so it
+        # cannot be usefully narrowed without fabricating a type.
         error ->
-          Logger.error(
-            "[AnalyticsEngine] Analytics collection failed: #{Exception.message(error)}"
-          )
+          Logger.error("[AnalyticsEngine] Analytics collection failed: #{Exception.message(error)}")
 
           state.metrics_history
       end
@@ -564,9 +577,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
             {:error, _reason} = error ->
               case :ets.lookup(table, key) do
                 [{^key, stale_value, _expires_at}] ->
-                  Logger.warning(
-                    "[AnalyticsEngine] Using stale cache for #{key} due to computation error"
-                  )
+                  Logger.warning("[AnalyticsEngine] Using stale cache for #{key} due to computation error")
 
                   {:ok, stale_value}
 
@@ -575,11 +586,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
               end
           end
       end
+
+      # :ets.lookup/2 and :ets.insert/2 raise ArgumentError if the cache
+      # table has been deleted/died between calls (the compute_fn callbacks
+      # passed in already rescue their own exceptions internally).
     rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Cache operation failed for #{key}: #{Exception.message(error)}"
-        )
+      error in [ArgumentError] ->
+        Logger.error("[AnalyticsEngine] Cache operation failed for #{key}: #{Exception.message(error)}")
 
         {:error, {:cache_error, error}}
     end
@@ -655,10 +668,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     {:ok, health}
   rescue
+    # ZERO:RESCUE_OK - broad safety net over VM introspection (:erlang.memory,
+    # :erlang.system_info, :erlang.statistics) and arithmetic that is already
+    # guarded against division by zero; no concrete raise path is confirmed
+    # for these BIFs, kept broad so one bad metric never crashes the
+    # GenServer handler rather than fabricating a type.
     error ->
-      Logger.error(
-        "[AnalyticsEngine] Platform health computation failed: #{Exception.message(error)}"
-      )
+      Logger.error("[AnalyticsEngine] Platform health computation failed: #{Exception.message(error)}")
 
       {:error, {:computation_failed, Exception.message(error)}}
   end
@@ -689,8 +705,11 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       _ ->
         25.0
     end
+
+    # :disksup.get_disk_data/0 raises UndefinedFunctionError when the os_mon
+    # application (which provides the :disksup module) is not started/loaded.
   rescue
-    _ -> 25.0
+    _ in [UndefinedFunctionError] -> 25.0
   end
 
   # Enterprise-grade quality debt analysis
@@ -800,10 +819,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     {:ok, analytics}
   rescue
+    # ZERO:RESCUE_OK - broad safety net over VM introspection, arithmetic
+    # (already guarded against division by zero), and Map/Enum processing;
+    # no concrete raise path is confirmed for these operations given the
+    # existing guards, kept broad rather than fabricating a type.
     error ->
-      Logger.error(
-        "[AnalyticsEngine] Session analytics failed: #{Exception.message(error)}"
-      )
+      Logger.error("[AnalyticsEngine] Session analytics failed: #{Exception.message(error)}")
 
       {:error, {:computation_failed, Exception.message(error)}}
   end
@@ -898,10 +919,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     {:ok, performance}
   rescue
+    # ZERO:RESCUE_OK - broad safety net over Process introspection
+    # (analyze_agent_process/1 already self-rescues) and Enum/sort
+    # processing; no concrete raise path is confirmed, kept broad rather
+    # than fabricating a type.
     error ->
-      Logger.error(
-        "[AnalyticsEngine] Agent performance analysis failed: #{Exception.message(error)}"
-      )
+      Logger.error("[AnalyticsEngine] Agent performance analysis failed: #{Exception.message(error)}")
 
       {:error, {:computation_failed, Exception.message(error)}}
   end
@@ -943,11 +966,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
             memory_mb: Float.round(memory / (1024 * 1024), 2),
             message_queue: queue_len
           }
-        else
-          nil
         end
     end
   rescue
+    # ZERO:RESCUE_OK - defensive net against a process dying mid-computation
+    # (race between Process.whereis/1 and Process.info/2) in concurrent VM
+    # introspection; the specific failure mode is not reliably reproducible
+    # so a narrow type cannot be confirmed without fabricating one.
     _ -> nil
   end
 
@@ -1006,10 +1031,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     {:ok, forecast}
   rescue
+    # ZERO:RESCUE_OK - broad safety net over exponential-smoothing/trend
+    # arithmetic (division already guarded via `if denominator == 0`) and
+    # List/Enum processing; no concrete raise path is confirmed, kept broad
+    # rather than fabricating a type.
     error ->
-      Logger.error(
-        "[AnalyticsEngine] Forecast computation failed: #{Exception.message(error)}"
-      )
+      Logger.error("[AnalyticsEngine] Forecast computation failed: #{Exception.message(error)}")
 
       {:error, {:computation_failed, Exception.message(error)}}
   end
@@ -1234,10 +1261,11 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
     {:ok, anomalies}
   rescue
+    # ZERO:RESCUE_OK - broad safety net over VM introspection and threshold
+    # arithmetic (divisors are always >= 1 by VM invariant); no concrete
+    # raise path is confirmed, kept broad rather than fabricating a type.
     error ->
-      Logger.error(
-        "[AnalyticsEngine] Anomaly detection failed: #{Exception.message(error)}"
-      )
+      Logger.error("[AnalyticsEngine] Anomaly detection failed: #{Exception.message(error)}")
 
       {:error, {:computation_failed, Exception.message(error)}}
   end
@@ -1251,10 +1279,11 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         compute_agent_performance(state)
       rescue
+        # ZERO:RESCUE_OK - compute_agent_performance/1 already rescues every
+        # exception internally and returns {:error, _}; this is a redundant
+        # outer safety net that cannot raise in practice.
         error ->
-          Logger.warning(
-            "[AnalyticsEngine] Exception computing agent performance: #{Exception.message(error)}"
-          )
+          Logger.warning("[AnalyticsEngine] Exception computing agent performance: #{Exception.message(error)}")
 
           {:error, {:exception, Exception.message(error)}}
       end
@@ -1263,10 +1292,11 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       try do
         detect_platform_anomalies(state.anomaly_threshold, state)
       rescue
+        # ZERO:RESCUE_OK - detect_platform_anomalies/2 already rescues every
+        # exception internally and returns {:error, _}; this is a redundant
+        # outer safety net that cannot raise in practice.
         error ->
-          Logger.warning(
-            "[AnalyticsEngine] Exception detecting anomalies: #{Exception.message(error)}"
-          )
+          Logger.warning("[AnalyticsEngine] Exception detecting anomalies: #{Exception.message(error)}")
 
           {:error, {:exception, Exception.message(error)}}
       end
@@ -1376,6 +1406,9 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     # Keep last 100 snapshots
     [snapshot | Enum.take(state.metrics_history || [], 99)]
   rescue
+    # ZERO:RESCUE_OK - wraps stable :erlang.memory/1, :erlang.system_info/1,
+    # and :erlang.statistics/1 BIFs plus list construction; no concrete
+    # raise path is confirmed, kept broad rather than fabricating a type.
     _ -> state.metrics_history || []
   end
 
@@ -1387,8 +1420,11 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
           "analytics:anomalies",
           {:anomalies_detected, anomalies}
         )
+
+        # Phoenix.PubSub.broadcast/3 raises ArgumentError (via
+        # Registry.meta/2) when the Prismatic.PubSub server is not started.
       rescue
-        _ -> :ok
+        _ in [ArgumentError] -> :ok
       end
     end
 

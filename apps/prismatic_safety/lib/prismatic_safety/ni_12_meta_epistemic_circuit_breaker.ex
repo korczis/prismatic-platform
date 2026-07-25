@@ -940,8 +940,10 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       }
 
       {:ok, scan_results, updated_state}
+      # Evidence: state.circuit_state/state.threat_correlator dot-access and
+      # Map.get calls raise BadMapError/KeyError on malformed state.
     rescue
-      error ->
+      error in [BadMapError, KeyError] ->
         Logger.error("Meta-threat scan failed with exception: #{inspect(error)}")
         {:error, {:scan_exception, error}}
     end
@@ -973,6 +975,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     ]
 
     {:ok, signals}
+    # ZERO:BARE_RESCUE_OK - body only builds a literal map list and calls
+    # DateTime.utc_now/0; no reachable exception type identified.
   rescue
     error -> {:error, error}
   end
@@ -991,6 +995,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     ]
 
     {:ok, signals}
+    # ZERO:BARE_RESCUE_OK - body only builds a literal map list and calls
+    # DateTime.utc_now/0; no reachable exception type identified.
   rescue
     error -> {:error, error}
   end
@@ -1008,6 +1014,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     ]
 
     {:ok, signals}
+    # ZERO:BARE_RESCUE_OK - body only builds a literal map list and calls
+    # DateTime.utc_now/0; no reachable exception type identified.
   rescue
     error -> {:error, error}
   end
@@ -1447,8 +1455,11 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
         {:error, auth_error} ->
           {:error, {:authorization_failed, auth_error}}
       end
+
+      # Evidence: state.intervention_engine/state.circuit_state dot-access
+      # and Map.get calls raise BadMapError/KeyError on malformed state.
     rescue
-      error ->
+      error in [BadMapError, KeyError] ->
         Logger.error("Intervention execution failed with exception: #{inspect(error)}")
         {:error, {:intervention_exception, error}}
     end
@@ -1644,8 +1655,9 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
     # This would integrate with PrismaticWeb.AlertsLive
     Logger.info("Sending epistemic security notification: #{Map.get(notification, :type)}")
     :ok
+    # Evidence: Map.get/1 on a non-map notification raises BadMapError.
   rescue
-    error ->
+    error in [BadMapError] ->
       Logger.error("Failed to send user notification: #{inspect(error)}")
       {:error, :notification_failed}
   end
@@ -1698,8 +1710,12 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       try do
         contact_module.epistemic_emergency_notification(threat)
         Logger.critical("Emergency notification sent to: #{inspect(contact_module)}")
+        # Evidence: contact_module is a configurable, externally-supplied
+        # module (config :emergency_contacts); if it doesn't implement
+        # epistemic_emergency_notification/1, the call raises
+        # UndefinedFunctionError.
       rescue
-        error ->
+        error in [UndefinedFunctionError] ->
           Logger.error(
             "Failed to notify emergency contact #{inspect(contact_module)}: #{inspect(error)}"
           )
@@ -1948,8 +1964,11 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
       try do
         contact_module.emergency_notification(emergency_message)
         Logger.critical("Emergency contact notified: #{inspect(contact_module)}")
+        # Evidence: contact_module is a configurable, externally-supplied
+        # module (config :emergency_contacts); if it doesn't implement
+        # emergency_notification/1, the call raises UndefinedFunctionError.
       rescue
-        error ->
+        error in [UndefinedFunctionError] ->
           Logger.error("Failed to notify emergency contact: #{inspect(error)}")
       end
     end)

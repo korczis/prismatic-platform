@@ -35,29 +35,30 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   @type algorithm :: :rsa | :ecdsa | :ed25519
   @type signature_format :: :detached | :enveloped | :embedded
-  @type key_size :: 2048 | 4096 | 256 | 384 | 521  # RSA bits or ECDSA curve size
+  # RSA bits or ECDSA curve size
+  @type key_size :: 2048 | 4096 | 256 | 384 | 521
 
   @type signature_data :: %{
-    signature: binary(),
-    algorithm: algorithm(),
-    key_id: String.t(),
-    signer: String.t(),
-    timestamp: DateTime.t(),
-    timestamp_token: binary() | nil,
-    certificate: binary() | nil,
-    metadata: map()
-  }
+          signature: binary(),
+          algorithm: algorithm(),
+          key_id: String.t(),
+          signer: String.t(),
+          timestamp: DateTime.t(),
+          timestamp_token: binary() | nil,
+          certificate: binary() | nil,
+          metadata: map()
+        }
 
   @type verification_result :: %{
-    valid: boolean(),
-    signer: String.t() | nil,
-    signed_at: DateTime.t() | nil,
-    algorithm: algorithm(),
-    key_id: String.t() | nil,
-    certificate_valid: boolean() | nil,
-    timestamp_valid: boolean() | nil,
-    details: map()
-  }
+          valid: boolean(),
+          signer: String.t() | nil,
+          signed_at: DateTime.t() | nil,
+          algorithm: algorithm(),
+          key_id: String.t() | nil,
+          certificate_valid: boolean() | nil,
+          timestamp_valid: boolean() | nil,
+          details: map()
+        }
 
   # Default settings
   @default_algorithm :rsa
@@ -118,7 +119,6 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
          :ok <- store_key_in_kms(key_id, encrypted_key, opts),
          :ok <- deprecate_old_key(key_id),
          :ok <- log_key_rotation(key_id) do
-
       rotation_result = %{
         key_id: "#{key_id}_#{:os.system_time(:second)}",
         algorithm: algorithm,
@@ -143,7 +143,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
         age_days >= @key_rotation_interval_days
 
       _ ->
-        true  # If we can't determine age, rotate to be safe
+        # If we can't determine age, rotate to be safe
+        true
     end
   end
 
@@ -226,7 +227,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   defp encrypt_key_for_storage(key_data) do
     master_key = get_master_key()
-    iv = :crypto.strong_rand_bytes(12)  # GCM uses 12-byte IV
+    # GCM uses 12-byte IV
+    iv = :crypto.strong_rand_bytes(12)
     plaintext = :erlang.term_to_binary(key_data)
     aad = "prismatic_key_storage_v1"
 
@@ -249,7 +251,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
         {:error, :decryption_failed}
     end
   rescue
-    error ->
+    error in [MatchError, ArgumentError] ->
       Logger.error("[AuditSigner] Key decryption failed: #{inspect(error)}")
       {:error, :decryption_failed}
   end
@@ -266,7 +268,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
     case File.rename(key_path, deprecated_path) do
       :ok -> :ok
-      {:error, :enoent} -> :ok  # Key didn't exist
+      # Key didn't exist
+      {:error, :enoent} -> :ok
       error -> error
     end
   end
@@ -340,15 +343,15 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
          {:ok, raw_signature} <- create_signature(hash, key_pair, algorithm),
          {:ok, timestamp_token} <- maybe_add_timestamp(hash, add_timestamp?),
          {:ok, certificate} <- maybe_get_certificate(key_pair.key_id, include_cert?),
-         {:ok, signature_data} <- package_signature(
-           raw_signature,
-           algorithm,
-           key_pair,
-           timestamp_token,
-           certificate,
-           opts
-         ) do
-
+         {:ok, signature_data} <-
+           package_signature(
+             raw_signature,
+             algorithm,
+             key_pair,
+             timestamp_token,
+             certificate,
+             opts
+           ) do
       :telemetry.execute(
         [:prismatic_perimeter, :audit, :sign, :stop],
         %{duration: System.monotonic_time(:millisecond) - start_time},
@@ -379,9 +382,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     key_size = Keyword.get(opts, :key_size, @default_key_size)
 
     with {:ok, key_pair} <- get_or_generate_key(algorithm, key_size, opts),
-         {:ok, hash} <- hash_document(data),
-         {:ok, signature} <- create_signature(hash, key_pair, algorithm) do
-      {:ok, signature}
+         {:ok, hash} <- hash_document(data) do
+      create_signature(hash, key_pair, algorithm)
     end
   end
 
@@ -402,15 +404,15 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
     with {:ok, hash} <- hash_document(document),
          {:ok, key_pair} <- get_verification_key(signature_data),
-         {:ok, sig_valid} <- verify_raw_signature(
-           hash,
-           signature_data.signature,
-           key_pair,
-           signature_data.algorithm
-         ),
+         {:ok, sig_valid} <-
+           verify_raw_signature(
+             hash,
+             signature_data.signature,
+             key_pair,
+             signature_data.algorithm
+           ),
          {:ok, cert_valid} <- verify_certificate(signature_data.certificate),
          {:ok, ts_valid} <- verify_timestamp(signature_data.timestamp_token, hash) do
-
       result = %{
         valid: sig_valid && cert_valid && ts_valid,
         signer: signature_data.signer,
@@ -433,25 +435,25 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
         Logger.error("[AuditSigner] Signature verification failed: #{inspect(reason)}")
         log_signature_event(%{error: reason}, :verify_failed)
 
-        {:ok, %{
-          valid: false,
-          signer: nil,
-          signed_at: nil,
-          algorithm: Map.get(signature_data, :algorithm),
-          key_id: Map.get(signature_data, :key_id),
-          certificate_valid: false,
-          timestamp_valid: false,
-          details: %{error: reason}
-        }}
+        {:ok,
+         %{
+           valid: false,
+           signer: nil,
+           signed_at: nil,
+           algorithm: Map.get(signature_data, :algorithm),
+           key_id: Map.get(signature_data, :key_id),
+           certificate_valid: false,
+           timestamp_valid: false,
+           details: %{error: reason}
+         }}
     end
   end
 
   def verify_signature(data, raw_signature) when is_binary(raw_signature) do
     # Simple signature verification without metadata
     with {:ok, hash} <- hash_document(data),
-         {:ok, key_pair} <- get_default_verification_key(),
-         {:ok, valid} <- verify_raw_signature(hash, raw_signature, key_pair, @default_algorithm) do
-      {:ok, valid}
+         {:ok, key_pair} <- get_default_verification_key() do
+      verify_raw_signature(hash, raw_signature, key_pair, @default_algorithm)
     end
   end
 
@@ -487,22 +489,23 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   @spec list_keys() :: {:ok, [map()]} | {:error, term()}
   def list_keys do
     # In production, would query key management service
-    {:ok, [
-      %{
-        key_id: "default_rsa",
-        algorithm: :rsa,
-        key_size: 4096,
-        created_at: DateTime.utc_now(),
-        status: :active
-      },
-      %{
-        key_id: "default_ecdsa",
-        algorithm: :ecdsa,
-        key_size: 384,
-        created_at: DateTime.utc_now(),
-        status: :active
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         key_id: "default_rsa",
+         algorithm: :rsa,
+         key_size: 4096,
+         created_at: DateTime.utc_now(),
+         status: :active
+       },
+       %{
+         key_id: "default_ecdsa",
+         algorithm: :ecdsa,
+         key_size: 384,
+         created_at: DateTime.utc_now(),
+         status: :active
+       }
+     ]}
   end
 
   @doc """
@@ -546,7 +549,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     -----BEGIN CERTIFICATE-----
     Subject: #{subject}
     Valid From: #{DateTime.utc_now() |> DateTime.to_iso8601()}
-    Valid To: #{DateTime.utc_now() |> DateTime.add(validity_days * 86400) |> DateTime.to_iso8601()}
+    Valid To: #{DateTime.utc_now() |> DateTime.add(validity_days * 86_400) |> DateTime.to_iso8601()}
     Signature Algorithm: SHA256-RSA
     -----END CERTIFICATE-----
     """
@@ -565,12 +568,10 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   def validate_certificate(cert_data) when is_binary(cert_data) do
     # Certificate validation logic
     # Check: validity period, signature, chain of trust, revocation
-    cond do
-      String.contains?(cert_data, "BEGIN CERTIFICATE") ->
-        {:ok, true}
-
-      true ->
-        {:ok, false}
+    if String.contains?(cert_data, "BEGIN CERTIFICATE") do
+      {:ok, true}
+    else
+      {:ok, false}
     end
   end
 
@@ -650,12 +651,14 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     private_key = :public_key.generate_key({:rsa, key_size, 65_537})
 
     # Extract public key from private key
-    public_key = case private_key do
-      {:RSAPrivateKey, _, modulus, public_exp, _, _, _, _, _, _, _} ->
-        {:RSAPublicKey, modulus, public_exp}
-      _ ->
-        {:error, :invalid_private_key}
-    end
+    public_key =
+      case private_key do
+        {:RSAPrivateKey, _, modulus, public_exp, _, _, _, _, _, _, _} ->
+          {:RSAPublicKey, modulus, public_exp}
+
+        _ ->
+          {:error, :invalid_private_key}
+      end
 
     case public_key do
       {:error, reason} ->
@@ -666,18 +669,19 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
         private_key_der = :public_key.der_encode(:RSAPrivateKey, private_key)
         public_key_der = :public_key.der_encode(:RSAPublicKey, valid_public_key)
 
-        {:ok, %{
-          algorithm: :rsa,
-          key_size: key_size,
-          private_key: private_key_der,
-          public_key: public_key_der,
-          structured_private_key: private_key,
-          structured_public_key: valid_public_key,
-          created_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           algorithm: :rsa,
+           key_size: key_size,
+           private_key: private_key_der,
+           public_key: public_key_der,
+           structured_private_key: private_key,
+           structured_public_key: valid_public_key,
+           created_at: DateTime.utc_now()
+         }}
     end
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] RSA key generation failed: #{inspect(error)}")
       {:error, :key_generation_failed}
   end
@@ -691,18 +695,21 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     private_key_struct = {:ECPrivateKey, 1, private_key, {:namedCurve, curve}, public_key, :asn1_NOVALUE}
     public_key_struct = {public_key, {:namedCurve, curve}}
 
-    {:ok, %{
-      algorithm: :ecdsa,
-      curve: curve,
-      key_size: curve_size,
-      private_key: private_key,  # Raw binary for compatibility
-      public_key: public_key,   # Raw binary for compatibility
-      structured_private_key: private_key_struct,
-      structured_public_key: public_key_struct,
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       algorithm: :ecdsa,
+       curve: curve,
+       key_size: curve_size,
+       # Raw binary for compatibility
+       private_key: private_key,
+       # Raw binary for compatibility
+       public_key: public_key,
+       structured_private_key: private_key_struct,
+       structured_public_key: public_key_struct,
+       created_at: DateTime.utc_now()
+     }}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ECDSA key generation failed: #{inspect(error)}")
       {:error, :key_generation_failed}
   end
@@ -717,17 +724,20 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     private_key_struct = {:ed_pri, :ed25519, public_key, private_key}
     public_key_struct = {:ed_pub, :ed25519, public_key}
 
-    {:ok, %{
-      algorithm: :ed25519,
-      key_size: 256,
-      private_key: private_key,  # Raw binary for compatibility
-      public_key: public_key,   # Raw binary for compatibility
-      structured_private_key: private_key_struct,
-      structured_public_key: public_key_struct,
-      created_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       algorithm: :ed25519,
+       key_size: 256,
+       # Raw binary for compatibility
+       private_key: private_key,
+       # Raw binary for compatibility
+       public_key: public_key,
+       structured_private_key: private_key_struct,
+       structured_public_key: public_key_struct,
+       created_at: DateTime.utc_now()
+     }}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ED25519 key generation failed: #{inspect(error)}")
       {:error, :key_generation_failed}
   end
@@ -749,7 +759,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     signature = :public_key.sign(hash, :sha256, private_key)
     {:ok, signature}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] RSA signature creation failed: #{inspect(error)}")
       {:error, :signature_creation_failed}
   end
@@ -761,7 +771,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     signature = :public_key.sign(hash, :sha256, private_key_struct)
     {:ok, signature}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ECDSA signature creation failed: #{inspect(error)}")
       {:error, :signature_creation_failed}
   end
@@ -769,16 +779,17 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   defp create_signature(hash, key_pair, :ed25519) do
     # SECURITY FIX: Proper ED25519 signature using :crypto.sign
     # Extract private key binary from structured key
-    private_key_binary = case Map.get(key_pair, :structured_private_key, key_pair.private_key) do
-      {:ed_pri, :ed25519, _pub, priv} -> priv
-      binary when is_binary(binary) -> binary
-      _ -> Map.get(key_pair, :private_key)
-    end
+    private_key_binary =
+      case Map.get(key_pair, :structured_private_key, key_pair.private_key) do
+        {:ed_pri, :ed25519, _pub, priv} -> priv
+        binary when is_binary(binary) -> binary
+        _ -> Map.get(key_pair, :private_key)
+      end
 
     signature = :crypto.sign(:eddsa, :none, hash, [private_key_binary, :ed25519])
     {:ok, signature}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ED25519 signature creation failed: #{inspect(error)}")
       {:error, :signature_creation_failed}
   end
@@ -852,23 +863,26 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   defp verify_raw_signature(hash, signature, key_pair, :rsa) do
     # SECURITY FIX: Proper RSA signature verification using :public_key
     # Use structured public key for verification, fallback to binary format
-    public_key = case Map.get(key_pair, :structured_public_key) do
-      nil ->
-        # Try to decode from binary
-        case key_pair.public_key do
-          binary when is_binary(binary) ->
-            :public_key.der_decode(:RSAPublicKey, binary)
-          other ->
-            other
-        end
-      structured_key ->
-        structured_key
-    end
+    public_key =
+      case Map.get(key_pair, :structured_public_key) do
+        nil ->
+          # Try to decode from binary
+          case key_pair.public_key do
+            binary when is_binary(binary) ->
+              :public_key.der_decode(:RSAPublicKey, binary)
+
+            other ->
+              other
+          end
+
+        structured_key ->
+          structured_key
+      end
 
     valid = :public_key.verify(hash, :sha256, signature, public_key)
     {:ok, valid}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] RSA signature verification failed: #{inspect(error)}")
       {:ok, false}
   end
@@ -880,7 +894,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
     valid = :public_key.verify(hash, :sha256, signature, public_key_struct)
     {:ok, valid}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ECDSA signature verification failed: #{inspect(error)}")
       {:ok, false}
   end
@@ -888,16 +902,17 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   defp verify_raw_signature(hash, signature, key_pair, :ed25519) do
     # SECURITY FIX: Proper ED25519 signature verification using :crypto.verify
     # Extract public key binary from structured key
-    public_key_binary = case Map.get(key_pair, :structured_public_key, key_pair.public_key) do
-      {:ed_pub, :ed25519, pub} -> pub
-      binary when is_binary(binary) -> binary
-      _ -> Map.get(key_pair, :public_key)
-    end
+    public_key_binary =
+      case Map.get(key_pair, :structured_public_key, key_pair.public_key) do
+        {:ed_pub, :ed25519, pub} -> pub
+        binary when is_binary(binary) -> binary
+        _ -> Map.get(key_pair, :public_key)
+      end
 
     valid = :crypto.verify(:eddsa, :none, hash, signature, [public_key_binary, :ed25519])
     {:ok, valid}
   rescue
-    error ->
+    error in [ArgumentError, ErlangError] ->
       Logger.error("[AuditSigner] ED25519 signature verification failed: #{inspect(error)}")
       {:ok, false}
   end

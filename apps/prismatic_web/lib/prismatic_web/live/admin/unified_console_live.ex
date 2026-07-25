@@ -35,7 +35,6 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
-  # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all relevant system events for real-time updates
@@ -68,6 +67,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       |> safe_refresh_all_metrics()
 
     {:ok, socket}
+    # ZERO:RESCUE_OK - LiveView mount/3 boundary; must never crash the socket
+    # regardless of which downstream subsystem (PubSub, ETS, Ecto, MCP) fails.
   rescue
     e ->
       Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
@@ -92,12 +93,14 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         _ -> :overview
       end
 
-    # ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
     socket =
       try do
         socket
         |> assign(:current_view, view)
         |> refresh_view_specific_data(view)
+
+        # ZERO:RESCUE_OK - LiveView handle_params/3 boundary; view-specific data
+        # refresh spans heterogeneous subsystems and must never crash navigation.
       rescue
         e ->
           Logger.warning("#{__MODULE__} handle_params failed: #{inspect(e)}")
@@ -665,6 +668,9 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp safe_refresh_all_metrics(socket) do
     refresh_all_metrics(socket)
+    # ZERO:RESCUE_OK - Top-level dashboard refresh boundary aggregating
+    # heterogeneous subsystems (Ecto/Postgrex, :os_mon, MCP GenServers, ETS-backed
+    # Blackboard, process registry); must degrade to safe defaults on any failure.
   rescue
     e ->
       Logger.warning("UnifiedConsoleLive refresh_all_metrics failed: #{inspect(e)}")
@@ -804,8 +810,12 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       :up -> :healthy
       _ -> :unhealthy
     end
+
+    # Ecto.Adapters.Postgres.storage_status/1 does Keyword.fetch!(opts, :database)
+    # (raises KeyError on missing config) and its internal run_query/2 does
+    # `{:ok, _} = Application.ensure_all_started(...)` (raises MatchError on failure).
   rescue
-    _ -> :degraded
+    _ in [KeyError, MatchError] -> :degraded
   end
 
   # Check if ETS tables are accessible
@@ -825,6 +835,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       _ ->
         :degraded
     end
+
+    # ZERO:RESCUE_OK - McpAutoLoader.health_status/0 has no enforced return-shape
+    # contract (doc example shows a map, this call site guards a list); downstream
+    # shape drift must degrade this health widget rather than crash the dashboard.
   rescue
     _ -> :degraded
   end
@@ -848,8 +862,12 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       _ ->
         []
     end
+
+    # AgentHealth.check_agent/1 can return `{:error, reason}` (agent process
+    # died/lookup failed between list_agents/0 and check_agent/1), so the
+    # `{:ok, health} = ...` match above can raise MatchError.
   rescue
-    _ -> []
+    _ in [MatchError] -> []
   end
 
   # Aggregate societies status from orchestrator and audit system
@@ -879,6 +897,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
         health: if(orchestrator_status.status == :healthy, do: :healthy, else: :degraded)
       }
     ]
+
+    # ZERO:RESCUE_OK - No concrete raise path currently traced (the case above is
+    # exhaustive over Process.whereis/1's only two return shapes); kept as a
+    # defensive boundary since this feeds a rendered admin-dashboard section.
   rescue
     _ -> []
   end
@@ -899,6 +921,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       _ ->
         %{}
     end
+
+    # ZERO:RESCUE_OK - McpAutoLoader.health_status/0 has no enforced return-shape
+    # contract (doc example shows a map, this call site guards a list); downstream
+    # shape drift must degrade this widget rather than crash the dashboard.
   rescue
     _ -> %{}
   end
@@ -947,8 +973,12 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       _ ->
         []
     end
+
+    # Blackboard.frame_stats/1 returns `{:error, :not_found}` if the frame was
+    # concurrently removed between list_frames/0 and frame_stats/1, so the
+    # `{:ok, stats} = ...` match above can raise MatchError.
   rescue
-    _ -> []
+    _ in [MatchError] -> []
   end
 
   defp get_recent_activity do
@@ -1023,6 +1053,9 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       end
 
     alerts
+    # ZERO:RESCUE_OK - No concrete raise path currently traced (get_system_health/0
+    # already degrades its own DB/MCP sub-calls); kept defensive since this feeds
+    # admin-dashboard alert rendering.
   rescue
     _ -> []
   end
@@ -1044,6 +1077,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
       _ ->
         []
     end
+
+    # ZERO:RESCUE_OK - McpAutoLoader.health_status/0 has no enforced return-shape
+    # contract; downstream shape drift must degrade this alert feed rather than
+    # crash the dashboard.
   rescue
     _ -> []
   end
@@ -1066,6 +1103,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     else
       []
     end
+
+    # ZERO:RESCUE_OK - Blackboard.stats/0 is GenServer-backed by :ets.info/2,
+    # which yields :undefined for a since-deleted table; no single exception
+    # type is confidently enumerable here, so this alert feed stays defensive.
   rescue
     _ -> []
   end

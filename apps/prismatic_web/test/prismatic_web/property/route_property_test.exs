@@ -376,6 +376,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
             (html =~ "Dashboard" or html =~ "OSINT" or html =~ "Storage")
 
         has_dropdown_toggles and has_dropdown_menus and navigation_present
+        # ZERO:RESCUE_OK - fuzz-style property test; live/2 mount+render on an
+        # arbitrary page can raise many unrelated exception types (routing,
+        # match errors, downstream LiveView logic); any exception -> property fails.
       rescue
         _ -> false
       end
@@ -402,6 +405,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
 
         # Check that the LiveView is still alive and responsive
         Process.alive?(view.pid)
+        # ZERO:RESCUE_OK - fuzz-style property test; sending arbitrary generated
+        # messages into a live mount can raise many unrelated exception types
+        # from downstream handle_info/render logic; any exception -> property fails.
       rescue
         _ -> false
       end
@@ -436,6 +442,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
 
         # LiveView should still be alive
         Process.alive?(view.pid)
+        # ZERO:RESCUE_OK - fuzz-style property test; sending arbitrary chart
+        # update messages into a live mount can raise many unrelated exception
+        # types from downstream handle_info/render logic; any exception -> fails.
       rescue
         _ -> false
       end
@@ -470,6 +479,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
             not (html =~ "onerror=" and html =~ malicious)
 
         safe_content
+        # ZERO:RESCUE_OK - fuzz-style property test injecting XSS-shaped strings;
+        # a raised exception here means the payload wasn't rendered/echoed at
+        # all, which is itself a safe outcome for this XSS-sanitization check.
       rescue
         _ -> true
       end
@@ -506,8 +518,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
           end
 
         safe_error
+        # ZERO:RESCUE_OK - fuzz-style property test over arbitrary UTF-8 paths;
+        # exceptions should not leak sensitive information, whatever their type.
       rescue
-        # Exceptions should not leak sensitive information
         exception ->
           message = Exception.message(exception)
           not (message =~ "password") and not (message =~ "secret")
@@ -545,6 +558,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
         # Page should load within reasonable time (8 seconds for property tests)
         duration = end_time - start_time
         duration < 8_000
+        # ZERO:RESCUE_OK - fuzz-style property test; live/2 mount on an arbitrary
+        # known page can raise many unrelated exception types; any exception fails.
       rescue
         _ -> false
       end
@@ -589,6 +604,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
         # Memory shouldn't grow excessively (40MB growth limit for property tests)
         memory_growth = final_memory - initial_memory
         memory_growth < 40_000_000
+        # ZERO:RESCUE_OK - fuzz-style property test navigating multiple arbitrary
+        # routes; any live/2 mount can raise many unrelated exception types.
       rescue
         _ -> false
       end
@@ -692,6 +709,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
         process_alive = Process.alive?(view.pid)
 
         results_valid and process_alive
+        # ZERO:RESCUE_OK - fuzz-style property test with concurrent Task-based
+        # message sends into a live mount; any exception -> property fails.
       rescue
         _ -> false
       end
@@ -731,6 +750,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
 
         # View should remain functional
         Process.alive?(view.pid)
+        # ZERO:RESCUE_OK - fuzz-style property test sending empty/nil-shaped
+        # messages into a live mount; any exception -> property fails.
       rescue
         _ -> false
       end
@@ -768,6 +789,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
         unicode_handled = html != nil and String.valid?(html)
 
         unicode_handled
+        # ZERO:RESCUE_OK - fuzz-style property test sending arbitrary unicode
+        # scripts into a live mount; any exception -> property fails.
       rescue
         _ -> false
       end

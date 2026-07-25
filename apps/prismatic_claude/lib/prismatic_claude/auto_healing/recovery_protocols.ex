@@ -207,11 +207,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
         [success_count, total_count] = hd(rows)
 
-        rate = if total_count > 0 do
-          success_count / total_count
-        else
-          0.85  # Default for new components
-        end
+        rate =
+          if total_count > 0 do
+            success_count / total_count
+          else
+            # Default for new components
+            0.85
+          end
 
         Logger.info(
           "[RecoveryProtocols] Success rate for #{component}: #{Float.round(rate, 3)} (#{success_count}/#{total_count})"
@@ -228,26 +230,30 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         Logger.info("[RecoveryProtocols] Database query not available, using component-based estimation")
 
         # Component-specific fallback rates based on complexity and criticality
-        fallback_rate = case component do
-          :database -> 0.95  # High success rate, simple restarts usually work
-          :meilisearch -> 0.90  # Good success rate, well-behaved service
-          :redis -> 0.93  # Very good success rate, stateless
-          :mcp_server -> 0.75  # Lower rate, complex protocol layer
-          :genserver -> 0.88  # Good rate, OTP supervision helps
-          :filesystem -> 0.82  # Moderate rate, depends on underlying issues
-          _ -> 0.85  # Conservative default for unknown components
-        end
+        fallback_rate =
+          case component do
+            # High success rate, simple restarts usually work
+            :database -> 0.95
+            # Good success rate, well-behaved service
+            :meilisearch -> 0.90
+            # Very good success rate, stateless
+            :redis -> 0.93
+            # Lower rate, complex protocol layer
+            :mcp_server -> 0.75
+            # Good rate, OTP supervision helps
+            :genserver -> 0.88
+            # Moderate rate, depends on underlying issues
+            :filesystem -> 0.82
+            # Conservative default for unknown components
+            _ -> 0.85
+          end
 
-        Logger.info(
-          "[RecoveryProtocols] Using fallback success rate for #{component}: #{fallback_rate}"
-        )
+        Logger.info("[RecoveryProtocols] Using fallback success rate for #{component}: #{fallback_rate}")
 
         {:ok, fallback_rate}
 
       {:error, reason} ->
-        Logger.error(
-          "[RecoveryProtocols] Database query failed for #{component}: #{inspect(reason)}"
-        )
+        Logger.error("[RecoveryProtocols] Database query failed for #{component}: #{inspect(reason)}")
 
         # Emit telemetry for monitoring
         :telemetry.execute(
@@ -257,10 +263,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         )
 
         # Still provide a fallback rate to avoid blocking recovery
-        {:ok, 0.75}  # Conservative fallback when database is unavailable
+        # Conservative fallback when database is unavailable
+        {:ok, 0.75}
     end
+
+    # Prismatic.Repo.query/2 checkout/execution can raise the adapter's error struct.
   rescue
-    e ->
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("[RecoveryProtocols] Success rate query exception: #{inspect(e)}")
       {:ok, 0.85}
   end
@@ -290,11 +299,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       :ets.insert(:custom_recovery_protocols, {component, protocol_fn})
       Logger.info("[RecoveryProtocols] Custom protocol registered for: #{component}")
       :ok
+      # :ets.insert/2 raises ArgumentError (badarg) if the table doesn't exist.
     rescue
-      e ->
-        Logger.error(
-          "[RecoveryProtocols] Failed to register custom protocol for #{component}: #{inspect(e)}"
-        )
+      e in [ArgumentError] ->
+        Logger.error("[RecoveryProtocols] Failed to register custom protocol for #{component}: #{inspect(e)}")
 
         {:error, :registration_failed}
     end
@@ -340,7 +348,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:error, reason} when attempt < max_attempts ->
         # Retry with backoff
         backoff = calculate_backoff(attempt)
-        Logger.warning("[RecoveryProtocols] Recovery attempt #{attempt} failed: #{inspect(reason)}, retrying in #{backoff}ms")
+
+        Logger.warning(
+          "[RecoveryProtocols] Recovery attempt #{attempt} failed: #{inspect(reason)}, retrying in #{backoff}ms"
+        )
 
         # ARCHER SUPREME FIX: Non-blocking backoff using receive/after pattern
         receive do
@@ -457,6 +468,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               {:error, {:reconnection_failed, reason}}
           end
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected DB/pool
+      # failure without crashing the healing engine; sub-steps already have their own guards.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Database] Recovery failed with exception: #{inspect(e)}")
@@ -475,6 +489,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       queue_target: Keyword.get(pool_config, :queue_target, 50),
       queue_interval: Keyword.get(pool_config, :queue_interval, 1_000)
     }
+
+    # ZERO:RESCUE_OK - defensive fallback for repo.config/0 + Keyword.get; the config shape
+    # is controlled by our own app config so no verified failure mode exists, kept as a
+    # last-resort guard returning a safe default.
   rescue
     _ -> %{error: "Unable to fetch pool status"}
   end
@@ -504,9 +522,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
                 acc + 1
 
               {:error, reason} ->
-                Logger.warning(
-                  "[RecoveryProtocols.Database] Failed to terminate connection #{pid}: #{inspect(reason)}"
-                )
+                Logger.warning("[RecoveryProtocols.Database] Failed to terminate connection #{pid}: #{inspect(reason)}")
 
                 acc
             end
@@ -518,17 +534,15 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         {actions ++ ["No stuck connections found"], 0}
 
       {:error, reason} ->
-        Logger.warning(
-          "[RecoveryProtocols.Database] Failed to query stuck connections: #{inspect(reason)}"
-        )
+        Logger.warning("[RecoveryProtocols.Database] Failed to query stuck connections: #{inspect(reason)}")
 
         {actions, 0}
     end
+
+    # repo.query/1 checkout/execution can raise the adapter's error struct.
   rescue
-    e ->
-      Logger.error(
-        "[RecoveryProtocols.Database] Exception while killing stuck connections: #{inspect(e)}"
-      )
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.error("[RecoveryProtocols.Database] Exception while killing stuck connections: #{inspect(e)}")
 
       {actions, 0}
   end
@@ -545,8 +559,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         {:error, _reason} ->
           {:error, :connection_failed}
       end
+
+      # repo.query/1 checkout/execution can raise the adapter's error struct.
     rescue
-      _ -> {:error, :connection_failed}
+      _ in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, :connection_failed}
     end
   end
 
@@ -562,8 +578,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:ok, %{rows: [[count]]}} -> {:ok, count}
       {:error, reason} -> {:error, reason}
     end
+
+    # repo.query/1 checkout/execution can raise the adapter's error struct.
   rescue
-    e -> {:error, e}
+    e in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, e}
   end
 
   defp attempt_reconnection(repo) do
@@ -573,8 +591,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
     # Verify connection works
     verify_database_connection(repo)
+    # repo.checkout/0 and repo.checkin/1 raise DBConnection.ConnectionError on pool failure.
   rescue
-    e -> {:error, e}
+    e in [DBConnection.ConnectionError] -> {:error, e}
   end
 
   defp recover_redis(_opts) do
@@ -616,6 +635,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
              duration_ms: duration_ms
            }}
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol for an optional dependency: Redis may
+      # not be configured/running, and this must survive any Redix/connection failure
+      # without crashing the healing engine.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Redis] Recovery failed with exception: #{inspect(e)}")
@@ -661,20 +684,26 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
           Logger.info("[RecoveryProtocols] Redis module not available, using connection estimation")
 
           # Fallback: Check if Redix module is loaded and configured
-          redix_available = case Code.ensure_loaded(Redix) do
-            {:module, Redix} ->
-              # Module exists, check if connection pool is configured
-              case Process.whereis(conn_name) do
-                nil -> false  # No process found
-                pid when is_pid(pid) -> Process.alive?(pid)  # Check if alive
-              end
-            {:error, :nofile} -> false
-          end
+          redix_available =
+            case Code.ensure_loaded(Redix) do
+              {:module, Redix} ->
+                # Module exists, check if connection pool is configured
+                case Process.whereis(conn_name) do
+                  # No process found
+                  nil -> false
+                  # Check if alive
+                  pid when is_pid(pid) -> Process.alive?(pid)
+                end
+
+              {:error, :nofile} ->
+                false
+            end
 
           if redix_available do
             # Connection exists but command interface not available
             Logger.info("[RecoveryProtocols] Redis connection exists but command interface unavailable")
-            {:ok, 50}  # Assume reasonable response time
+            # Assume reasonable response time
+            {:ok, 50}
           else
             Logger.warning("[RecoveryProtocols] Redis connection #{conn_name} not available")
             {:error, :connection_not_configured}
@@ -692,6 +721,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
           {:error, reason}
       end
+
+      # ZERO:RESCUE_OK - optional Redix dependency call; exact exception surface of the
+      # Redix client internals isn't reliably enumerable and this must not crash recovery.
     rescue
       _e -> {:error, :connection_failed}
     end
@@ -763,19 +795,28 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
                 {:error, reason} ->
                   Logger.warning("[RecoveryProtocols.Meilisearch] Index check failed: #{inspect(reason)}")
-                  {:ok, %{actions_taken: actions ++ ["Index check failed but not critical"], meilisearch_healthy: false}}
+
+                  {:ok,
+                   %{actions_taken: actions ++ ["Index check failed but not critical"], meilisearch_healthy: false}}
               end
 
             {:error, reason} ->
               Logger.warning("[RecoveryProtocols.Meilisearch] Health check failed: #{inspect(reason)}")
-              {:ok, %{actions_taken: actions ++ ["Meilisearch unavailable but not critical"], meilisearch_healthy: false}}
+
+              {:ok,
+               %{actions_taken: actions ++ ["Meilisearch unavailable but not critical"], meilisearch_healthy: false}}
           end
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol for an optional dependency: Meilisearch
+      # may not be configured/running, and this must survive any HTTP/JSON failure without
+      # crashing the healing engine.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Meilisearch] Recovery failed with exception: #{inspect(e)}")
         # Meilisearch is optional, don't fail recovery
-        {:ok, %{actions_taken: actions ++ ["Meilisearch recovery failed but not critical"], meilisearch_configured: false}}
+        {:ok,
+         %{actions_taken: actions ++ ["Meilisearch recovery failed but not critical"], meilisearch_configured: false}}
     end
   end
 
@@ -797,6 +838,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         case Jason.decode(body) do
           {:ok, health_data} ->
             {:ok, %{version: Map.get(health_data, "version", "unknown"), status: :healthy}}
+
           {:error, _} ->
             {:ok, %{version: "unknown", status: :healthy}}
         end
@@ -807,6 +849,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # ZERO:RESCUE_OK - optional Meilisearch HTTP dependency; HTTPoison/hackney/Jason failure
+    # surface for an external network call isn't reliably enumerable and must not crash
+    # recovery.
   rescue
     _e -> {:error, :connection_failed}
   end
@@ -819,8 +865,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         case Jason.decode(body) do
           {:ok, %{"results" => indexes}} when is_list(indexes) ->
             {:ok, length(indexes)}
+
           {:ok, indexes} when is_list(indexes) ->
             {:ok, length(indexes)}
+
           _ ->
             {:ok, 0}
         end
@@ -828,6 +876,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:error, reason} ->
         {:error, reason}
     end
+
+    # ZERO:RESCUE_OK - optional Meilisearch HTTP dependency; HTTPoison/hackney/Jason failure
+    # surface for an external network call isn't reliably enumerable and must not crash
+    # recovery.
   rescue
     _e -> {:error, :index_check_failed}
   end
@@ -843,6 +895,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       _ ->
         {:error, :search_failed}
     end
+
+    # ZERO:RESCUE_OK - optional Meilisearch HTTP dependency; HTTPoison/hackney failure
+    # surface for an external network call isn't reliably enumerable and must not crash
+    # recovery.
   rescue
     _e -> {:error, :search_test_failed}
   end
@@ -870,9 +926,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         # Step 2: Verify tool availability (stub always fails)
         # verify_tool_availability() always returns {:error, :tools_module_unavailable} - go to error handling
         {:error, reason} = verify_tool_availability()
-        Logger.error(
-          "[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}"
-        )
+        Logger.error("[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}")
 
         {:error, {:tool_check_failed, reason}}
 
@@ -884,9 +938,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
           {:ok, :restarted} ->
             # Tool verification after restart (stub always fails)
             {:error, reason} = verify_tool_availability()
-            Logger.error(
-              "[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}"
-            )
+            Logger.error("[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}")
 
             {:error, {:post_restart_tool_check_failed, reason}}
 
@@ -895,6 +947,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
             {:error, {:restart_failed, reason}}
         end
     end
+
+    # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected failure
+    # restarting/probing the MCP Exec.Server without crashing the healing engine itself.
   rescue
     e ->
       Logger.error("[RecoveryProtocols.MCP] Recovery failed with exception: #{inspect(e)}")
@@ -1023,6 +1078,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         # Already running, no need to restart
         {:ok, :restarted}
     end
+
+    # ZERO:RESCUE_OK - restarting an external GenServer whose init/1 failure modes aren't
+    # controlled by this module; broad net so a failed restart attempt can't crash recovery.
   rescue
     e -> {:error, e}
   end
@@ -1101,6 +1159,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
           {:error, :tables_missing_restart_needed}
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected Blackboard
+      # process/ETS failure without crashing the healing engine itself.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Blackboard] Recovery failed with exception: #{inspect(e)}")
@@ -1151,8 +1212,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       [] ->
         {:error, :read_failed}
     end
+
+    # :ets.insert/2 and :ets.lookup/2 raise ArgumentError (badarg) if the table is missing.
   rescue
-    _e -> {:error, :operations_failed}
+    _e in [ArgumentError] -> {:error, :operations_failed}
   end
 
   defp recover_oban(opts) do
@@ -1191,7 +1254,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               actions = actions ++ ["Fetching queue statistics"]
 
               queue_stats = get_oban_queue_stats(oban_instance)
-              actions = actions ++ ["Queue stats: #{queue_stats.total_jobs} total jobs, #{queue_stats.executing} executing"]
+
+              actions =
+                actions ++ ["Queue stats: #{queue_stats.total_jobs} total jobs, #{queue_stats.executing} executing"]
 
               # Step 4: Check for stuck jobs (optional - won't fail recovery)
               actions = actions ++ ["Checking for stuck jobs"]
@@ -1222,6 +1287,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               {:ok, %{actions_taken: actions ++ ["Oban supervisor not running but not critical"], oban_running: false}}
           end
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol for an optional dependency: Oban may
+      # not be configured/running, and this must survive any unexpected failure without
+      # crashing the healing engine.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Oban] Recovery failed with exception: #{inspect(e)}")
@@ -1272,13 +1341,17 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       available: Map.get(queue_info, :available, 0),
       scheduled: Map.get(queue_info, :scheduled, 0)
     }
+
+    # ZERO:RESCUE_OK - Oban is an optional dependency; Oban.check_queue/2 internal failure
+    # surface isn't reliably enumerable from this module, kept broad to return safe defaults.
   rescue
     _e ->
       %{total_jobs: 0, executing: 0, available: 0, scheduled: 0}
   end
 
   defp check_stuck_oban_jobs(oban_instance, opts) do
-    stuck_threshold_seconds = Keyword.get(opts, :stuck_job_threshold, 3600)  # 1 hour default
+    # 1 hour default
+    stuck_threshold_seconds = Keyword.get(opts, :stuck_job_threshold, 3600)
 
     # Query for jobs that have been executing for too long
     # This is a simplified check - real implementation would use Oban's built-in functions
@@ -1299,13 +1372,17 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     else
       0
     end
+
+    # repo.query/1 checkout/execution can raise the adapter's error struct.
   rescue
-    _e -> 0
+    _e in [Postgrex.Error, DBConnection.ConnectionError] -> 0
   end
 
   defp get_oban_repo(oban_instance) do
     config = Oban.config(oban_instance)
     Map.get(config, :repo)
+    # ZERO:RESCUE_OK - Oban is an optional dependency; Oban.config/1 internal failure
+    # surface isn't reliably enumerable from this module, kept broad to return nil safely.
   rescue
     _ -> nil
   end
@@ -1373,6 +1450,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
              duration_ms: duration_ms
            }}
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol testing PubSub itself: must tolerate
+      # arbitrary broadcast/subscribe failures without crashing the healing engine.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.PubSub] Recovery failed with exception: #{inspect(e)}")
@@ -1405,12 +1485,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
       if monitored_tables == [] do
         # No specific tables to monitor, just report stats
-        total_memory = Enum.reduce(all_tables, 0, fn table, acc ->
-          case :ets.info(table, :memory) do
-            :undefined -> acc
-            memory -> acc + memory
-          end
-        end)
+        total_memory =
+          Enum.reduce(all_tables, 0, fn table, acc ->
+            case :ets.info(table, :memory) do
+              :undefined -> acc
+              memory -> acc + memory
+            end
+          end)
 
         actions = actions ++ ["Total ETS memory: #{format_bytes(total_memory * :erlang.system_info(:wordsize))}"]
 
@@ -1423,35 +1504,38 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
          }}
       else
         # Check specific monitored tables
-        table_stats = Enum.map(monitored_tables, fn table_name ->
-          case :ets.info(table_name) do
-            :undefined ->
-              %{name: table_name, status: :missing, size: 0, memory: 0}
+        table_stats =
+          Enum.map(monitored_tables, fn table_name ->
+            case :ets.info(table_name) do
+              :undefined ->
+                %{name: table_name, status: :missing, size: 0, memory: 0}
 
-            _info ->
-              size = :ets.info(table_name, :size)
-              memory = :ets.info(table_name, :memory)
+              _info ->
+                size = :ets.info(table_name, :size)
+                memory = :ets.info(table_name, :memory)
 
-              # Test read/write access
-              test_key = :"recovery_test_#{:erlang.unique_integer()}"
+                # Test read/write access
+                test_key = :"recovery_test_#{:erlang.unique_integer()}"
 
-              access_ok =
-                try do
-                  :ets.insert(table_name, {test_key, :test_value})
-                  :ets.delete(table_name, test_key)
-                  true
-                rescue
-                  _ -> false
-                end
+                access_ok =
+                  try do
+                    :ets.insert(table_name, {test_key, :test_value})
+                    :ets.delete(table_name, test_key)
+                    true
+                    # :ets.insert/2 and :ets.delete/2 raise ArgumentError (badarg) if the
+                    # table is missing.
+                  rescue
+                    _ in [ArgumentError] -> false
+                  end
 
-              %{
-                name: table_name,
-                status: if(access_ok, do: :healthy, else: :access_error),
-                size: size,
-                memory: memory
-              }
-          end
-        end)
+                %{
+                  name: table_name,
+                  status: if(access_ok, do: :healthy, else: :access_error),
+                  size: size,
+                  memory: memory
+                }
+            end
+          end)
 
         healthy_count = Enum.count(table_stats, fn stat -> stat.status == :healthy end)
         missing_count = Enum.count(table_stats, fn stat -> stat.status == :missing end)
@@ -1468,6 +1552,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
            duration_ms: System.monotonic_time(:millisecond) - started_at
          }}
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: the per-table access check above
+      # already has a typed rescue; this only guards the enclosing scan/aggregation.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.ETS] Recovery failed with exception: #{inspect(e)}")
@@ -1517,6 +1604,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
          processes_gc: gc_count,
          duration_ms: duration_ms
        }}
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected failure
+      # in the :erlang memory/GC calls below without crashing the healing engine itself.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Memory] Recovery failed with exception: #{inspect(e)}")
@@ -1527,21 +1617,24 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   # Helper functions for memory recovery
 
   defp force_gc_on_high_memory_processes(opts) do
-    threshold_bytes = Keyword.get(opts, :memory_threshold, 100 * 1024 * 1024)  # 100MB default
+    # 100MB default
+    threshold_bytes = Keyword.get(opts, :memory_threshold, 100 * 1024 * 1024)
 
-    high_memory_pids = Process.list()
-    |> Enum.filter(fn pid ->
-      case Process.info(pid, :memory) do
-        {:memory, memory} -> memory > threshold_bytes
-        nil -> false
-      end
-    end)
+    high_memory_pids =
+      Process.list()
+      |> Enum.filter(fn pid ->
+        case Process.info(pid, :memory) do
+          {:memory, memory} -> memory > threshold_bytes
+          nil -> false
+        end
+      end)
 
     Enum.each(high_memory_pids, fn pid ->
       try do
         :erlang.garbage_collect(pid)
+        # :erlang.garbage_collect/1 raises ArgumentError (badarg) for a dead/invalid pid.
       rescue
-        _ -> :ok  # Process might have terminated
+        _ in [ArgumentError] -> :ok
       end
     end)
 
@@ -1606,6 +1699,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
          connectivity_results: connectivity_results,
          duration_ms: duration_ms
        }}
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected DNS/
+      # connectivity failure without crashing the healing engine itself.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Network] Recovery failed with exception: #{inspect(e)}")
@@ -1621,6 +1717,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       {:ok, _hostent} -> {:ok, :working}
       {:error, reason} -> {:error, reason}
     end
+
+    # ZERO:RESCUE_OK - defensive net around :inet DNS lookup; :inet failure modes beyond
+    # the tagged-tuple return already handled aren't a verified/enumerable risk, kept for
+    # network-layer surprises.
   rescue
     _e -> {:error, :dns_test_failed}
   end
@@ -1690,8 +1790,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
                     :ets.insert(table_name, {test_key, :test_value, System.system_time(:second)})
                     :ets.delete(table_name, test_key)
                     true
+                    # :ets.insert/2 and :ets.delete/2 raise ArgumentError (badarg) if the
+                    # table is missing.
                   rescue
-                    _ -> false
+                    _ in [ArgumentError] -> false
                   end
 
                 %{
@@ -1719,6 +1821,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
            duration_ms: System.monotonic_time(:millisecond) - started_at
          }}
       end
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: the per-table access check above
+      # already has a typed rescue; this only guards the enclosing scan/aggregation.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Cache] Recovery failed with exception: #{inspect(e)}")
@@ -1758,11 +1863,12 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       actions = actions ++ ["Identified #{length(safe_to_terminate)} processes safe to terminate"]
 
       # Step 4: Terminate stuck processes (if any and if option is enabled)
-      terminated_count = if Keyword.get(opts, :terminate_stuck, false) do
-        terminate_stuck_processes(safe_to_terminate)
-      else
-        0
-      end
+      terminated_count =
+        if Keyword.get(opts, :terminate_stuck, false) do
+          terminate_stuck_processes(safe_to_terminate)
+        else
+          0
+        end
 
       if terminated_count > 0 do
         _actions = actions ++ ["Terminated #{terminated_count} stuck processes"]
@@ -1780,6 +1886,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
          processes_terminated: terminated_count,
          duration_ms: duration_ms
        }}
+
+      # ZERO:RESCUE_OK - top-level recovery protocol: must survive any unexpected failure
+      # scanning/terminating processes without crashing the healing engine itself.
     rescue
       e ->
         Logger.error("[RecoveryProtocols.Process] Recovery failed with exception: #{inspect(e)}")
@@ -1833,7 +1942,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     Enum.filter(processes, fn pid ->
       case Process.info(pid, :registered_name) do
         {:registered_name, name} -> name not in critical_names
-        nil -> true  # Unnamed processes can be terminated if stuck
+        # Unnamed processes can be terminated if stuck
+        nil -> true
       end
     end)
   end
@@ -1844,8 +1954,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         Process.exit(pid, :kill)
         Logger.warning("[RecoveryProtocols.Process] Terminated stuck process: #{inspect(pid)}")
         acc + 1
+        # ZERO:RESCUE_OK - Process.exit/2 does not typically raise even for a dead pid; kept
+        # as a defensive last-resort guard so one problematic pid can't abort the batch.
       rescue
-        _ -> acc  # Process might have already terminated
+        _ -> acc
       end
     end)
   end

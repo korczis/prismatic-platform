@@ -360,7 +360,7 @@ defmodule PVM.Dashboard.CostProfiler do
 
     {:noreply, new_state}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to record cost: #{inspect(error)}")
       {:noreply, state}
   end
@@ -392,7 +392,7 @@ defmodule PVM.Dashboard.CostProfiler do
 
     {:noreply, new_state}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to record costs batch: #{inspect(error)}")
       {:noreply, state}
   end
@@ -418,7 +418,7 @@ defmodule PVM.Dashboard.CostProfiler do
     summary = calculate_cost_summary(state, opts)
     {:reply, {:ok, summary}, state}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to get cost summary: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -428,7 +428,7 @@ defmodule PVM.Dashboard.CostProfiler do
     breakdown = calculate_cost_breakdown(dimension, state, opts)
     {:reply, {:ok, breakdown}, state}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to get cost breakdown: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -445,7 +445,7 @@ defmodule PVM.Dashboard.CostProfiler do
 
     {:reply, {:ok, recommendations}, %{state | stats: new_stats}}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to get recommendations: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -456,7 +456,7 @@ defmodule PVM.Dashboard.CostProfiler do
     new_stats = %{state.stats | last_analysis: DateTime.utc_now()}
     {:reply, {:ok, dashboard}, %{state | stats: new_stats}}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to get dashboard data: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -467,7 +467,7 @@ defmodule PVM.Dashboard.CostProfiler do
     status = calculate_budget_status(state)
     {:reply, {:ok, status}, state}
   rescue
-    error ->
+    error in [ArithmeticError] ->
       Logger.error("[CostProfiler] Failed to get budget status: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -477,7 +477,7 @@ defmodule PVM.Dashboard.CostProfiler do
     forecast = generate_cost_forecast(state, opts)
     {:reply, {:ok, forecast}, state}
   rescue
-    error ->
+    error in [ArithmeticError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Failed to get forecast: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end
@@ -530,7 +530,7 @@ defmodule PVM.Dashboard.CostProfiler do
 
     {:reply, export_result, state}
   rescue
-    error ->
+    error in [Protocol.UndefinedError, FunctionClauseError] ->
       Logger.error("[CostProfiler] Export failed: #{inspect(error)}")
       {:reply, {:error, error}, state}
   end

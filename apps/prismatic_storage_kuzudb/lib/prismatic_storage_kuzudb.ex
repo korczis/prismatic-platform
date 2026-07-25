@@ -215,12 +215,12 @@ defmodule PrismaticStorageKuzudb do
             db = KuzuNif.create_database(config.db_path)
             conn = KuzuNif.create_connection(db)
             {db, conn, false}
-          rescue
             # ZERO:RESCUE_OK — narrow set covers documented NIF runtime failures
             # (ErlangError = GLIBC mismatch / shared-lib load failure;
             #  UndefinedFunctionError = NIF function not exported;
             #  ArgumentError = bad input to native call;
             #  RuntimeError = generic NIF panic).
+          rescue
             _ in [ErlangError, UndefinedFunctionError, ArgumentError, RuntimeError] ->
               {:fallback, nil, true}
           end
@@ -348,7 +348,7 @@ defmodule PrismaticStorageKuzudb do
       result = KuzuNif.query(conn, cypher_query)
       handle_get_result(adapter, result)
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -426,7 +426,7 @@ defmodule PrismaticStorageKuzudb do
       result = KuzuNif.query(conn, create_query)
       handle_write_result(adapter, result)
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -466,7 +466,7 @@ defmodule PrismaticStorageKuzudb do
       result = KuzuNif.query(conn, cypher_query)
       handle_write_result(adapter, result)
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -531,7 +531,7 @@ defmodule PrismaticStorageKuzudb do
           {:ok, [other]}
       end
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -602,7 +602,7 @@ defmodule PrismaticStorageKuzudb do
           :ok
       end
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -654,7 +654,7 @@ defmodule PrismaticStorageKuzudb do
           {:ok, 0}
       end
     rescue
-      error ->
+      error in [ErlangError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -712,7 +712,7 @@ defmodule PrismaticStorageKuzudb do
 
       :ok
     rescue
-      error ->
+      error in [FunctionClauseError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -768,6 +768,7 @@ defmodule PrismaticStorageKuzudb do
           end
       end
     rescue
+      # ZERO:RESCUE_OK - fun/1 is caller-supplied and KuzuNif.query/2 calls can panic across the native NIF boundary; must always attempt ROLLBACK and surface the error
       error ->
         # Attempt rollback on error
         KuzuNif.query(conn, "ROLLBACK")
@@ -803,7 +804,7 @@ defmodule PrismaticStorageKuzudb do
       _ -> :ok
     end
   rescue
-    exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    exception in [ErlangError] -> {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_query_execution(%__MODULE__{connection: conn}) do
@@ -814,7 +815,7 @@ defmodule PrismaticStorageKuzudb do
       _ -> :ok
     end
   rescue
-    exception -> {:error, {:query_exception, Exception.message(exception)}}
+    exception in [ErlangError] -> {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do
@@ -843,6 +844,7 @@ defmodule PrismaticStorageKuzudb do
           {:error, {:write_failed, reason}}
       end
     rescue
+      # ZERO:RESCUE_OK - health-check boundary; put/get/delete already return typed {:ok,_}/{:error,_} tuples (native-panic and fallback-JSON exceptions handled internally), kept defensive so health checks never crash
       exception -> {:error, {:operation_exception, Exception.message(exception)}}
     end
   end
@@ -919,7 +921,7 @@ defmodule PrismaticStorageKuzudb do
           {:error, :not_found}
       end
     rescue
-      _ ->
+      _ in [Jason.DecodeError] ->
         update_metrics(adapter, :error)
         {:error, :read_error}
     end
@@ -950,7 +952,7 @@ defmodule PrismaticStorageKuzudb do
           {:error, reason}
       end
     rescue
-      error ->
+      error in [Jason.DecodeError, Jason.EncodeError, Protocol.UndefinedError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end
@@ -981,7 +983,7 @@ defmodule PrismaticStorageKuzudb do
           {:error, reason}
       end
     rescue
-      error ->
+      error in [Jason.DecodeError, Jason.EncodeError, Protocol.UndefinedError] ->
         update_metrics(adapter, :error)
         {:error, error}
     end

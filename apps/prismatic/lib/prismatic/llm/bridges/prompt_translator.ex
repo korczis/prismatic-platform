@@ -103,6 +103,9 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       |> normalize_whitespace()
 
     {:ok, translated}
+    # ZERO:BARE_RESCUE_OK - pure String/Regex pipeline on a guard-verified
+    # binary; empirically verified (incl. invalid-UTF-8 input) to raise
+    # nothing. No typed exception found.
   rescue
     e -> {:error, {:translation_error, Exception.message(e)}}
   end
@@ -136,6 +139,9 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       |> normalize_whitespace()
 
     {:ok, translated}
+    # ZERO:BARE_RESCUE_OK - pure String/Regex pipeline on a guard-verified
+    # binary; empirically verified (incl. invalid-UTF-8 input) to raise
+    # nothing. No typed exception found.
   rescue
     e -> {:error, {:translation_error, Exception.message(e)}}
   end
@@ -202,6 +208,9 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       |> apply_model_optimizations(model)
 
     {:ok, optimized}
+    # ZERO:BARE_RESCUE_OK - pure String/Regex pipeline on a guard-verified
+    # binary; empirically verified (incl. invalid-UTF-8 input) to raise
+    # nothing. No typed exception found.
   rescue
     e -> {:error, {:optimization_error, Exception.message(e)}}
   end
@@ -242,8 +251,11 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     }
 
     {:ok, function}
+    # mcp_tool["name"] etc. (Access bracket-syntax) raises UndefinedFunctionError
+    # if mcp_tool is a struct without a fetch/2 implementation (is_map/1 permits
+    # structs too). Verified empirically via Access.get/3.
   rescue
-    e -> {:error, {:schema_conversion_error, Exception.message(e)}}
+    e in [UndefinedFunctionError] -> {:error, {:schema_conversion_error, Exception.message(e)}}
   end
 
   @doc """
@@ -260,8 +272,12 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     }
 
     {:ok, tool}
+    # Bracket access raises UndefinedFunctionError for a struct without fetch/2,
+    # or FunctionClauseError if `func` (from openai_function["function"]) is a
+    # non-map/struct/nil term, e.g. a string. Verified empirically via Access.get/3.
   rescue
-    e -> {:error, {:schema_conversion_error, Exception.message(e)}}
+    e in [FunctionClauseError, UndefinedFunctionError] ->
+      {:error, {:schema_conversion_error, Exception.message(e)}}
   end
 
   @doc """
@@ -315,8 +331,12 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     }
 
     {:ok, openai_response}
+    # Bracket access / get_in raise UndefinedFunctionError for a struct
+    # without fetch/2, or FunctionClauseError if a nested value (e.g. the
+    # "usage" field) isn't a map. Verified empirically via Access.get/3.
   rescue
-    e -> {:error, {:response_conversion_error, Exception.message(e)}}
+    e in [FunctionClauseError, UndefinedFunctionError] ->
+      {:error, {:response_conversion_error, Exception.message(e)}}
   end
 
   @doc """
@@ -346,8 +366,13 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     }
 
     {:ok, claude_response}
+    # Bracket access / get_in raise UndefinedFunctionError for a struct
+    # without fetch/2, or FunctionClauseError if `choice`/`message` (list
+    # elements, not guaranteed to be maps) are non-map terms. Verified
+    # empirically via Access.get/3.
   rescue
-    e -> {:error, {:response_conversion_error, Exception.message(e)}}
+    e in [FunctionClauseError, UndefinedFunctionError] ->
+      {:error, {:response_conversion_error, Exception.message(e)}}
   end
 
   # ============================================================================
@@ -372,8 +397,12 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       end)
 
     {:ok, converted}
+    # msg["role"]/msg["content"] (Access bracket-syntax) raise UndefinedFunctionError
+    # for a struct without fetch/2, or FunctionClauseError since list elements
+    # aren't guaranteed to be maps. Verified empirically via Access.get/3.
   rescue
-    e -> {:error, {:conversation_conversion_error, Exception.message(e)}}
+    e in [FunctionClauseError, UndefinedFunctionError] ->
+      {:error, {:conversation_conversion_error, Exception.message(e)}}
   end
 
   @doc """
@@ -394,8 +423,12 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
       end)
 
     {:ok, converted}
+    # msg["role"]/msg["content"] (Access bracket-syntax) raise UndefinedFunctionError
+    # for a struct without fetch/2, or FunctionClauseError since list elements
+    # aren't guaranteed to be maps. Verified empirically via Access.get/3.
   rescue
-    e -> {:error, {:conversation_conversion_error, Exception.message(e)}}
+    e in [FunctionClauseError, UndefinedFunctionError] ->
+      {:error, {:conversation_conversion_error, Exception.message(e)}}
   end
 
   # ============================================================================

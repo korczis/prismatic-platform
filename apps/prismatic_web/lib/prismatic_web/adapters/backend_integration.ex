@@ -67,6 +67,9 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends (ETS/Ecto/Redis/Meilisearch/KuzuDB/DuckDB) with unpredictable,
+    # backend-specific exception types that cannot be safely enumerated here.
     error ->
       Logger.error("Failed to list adapters: #{inspect(error)}")
       {:error, :fetch_failed}
@@ -90,6 +93,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to get adapter #{adapter_id}: #{inspect(error)}")
       {:error, :fetch_failed}
@@ -111,6 +116,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       {:ok, result}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to create adapter: #{inspect(error)}")
       {:error, :creation_failed}
@@ -132,6 +139,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       {:ok, result}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to update adapter #{adapter_id}: #{inspect(error)}")
       {:error, :update_failed}
@@ -152,6 +161,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       {:ok, adapter_id}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to delete adapter #{adapter_id}: #{inspect(error)}")
       {:error, :deletion_failed}
@@ -165,6 +176,9 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
     # Don't cache connection tests
     test_connection_via_api(adapter_id)
   rescue
+    # ZERO:RESCUE_OK - direct connectivity probe against a real, uncontrolled backend
+    # (Ecto/Redis/Meilisearch/KuzuDB/etc.) via PrismaticStorage; exception shape depends
+    # on which live backend is being tested and cannot be enumerated safely.
     error ->
       Logger.error("Failed to test connection for adapter #{adapter_id}: #{inspect(error)}")
       {:error, :test_failed}
@@ -190,6 +204,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to get adapter metrics: #{inspect(error)}")
       {:error, :metrics_fetch_failed}
@@ -215,6 +231,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       Logger.error("Failed to get adapter health: #{inspect(error)}")
       {:error, :health_fetch_failed}
@@ -237,6 +255,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       {:ok, result}
     end
   rescue
+    # ZERO:RESCUE_OK - wraps calls into PrismaticStorage, a facade over heterogeneous
+    # storage backends with unpredictable, backend-specific exception types.
     error ->
       action_name = if enabled, do: "enable", else: "disable"
       Logger.error("Failed to #{action_name} adapter #{adapter_id}: #{inspect(error)}")
@@ -258,15 +278,18 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       [] ->
         :miss
     end
+
+    # :ets badarg (e.g. table not yet created) surfaces as ArgumentError in Elixir.
   rescue
-    _ -> :miss
+    _ in [ArgumentError] -> :miss
   end
 
   defp cache_put(key, value, ttl) do
     expires_at = System.monotonic_time(:millisecond) + ttl
     :ets.insert(:adapter_cache, {key, value, expires_at})
+    # :ets badarg (e.g. table not yet created) surfaces as ArgumentError in Elixir.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp invalidate_adapter_caches do
@@ -274,15 +297,17 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
     :ets.match_delete(:adapter_cache, {{:adapters_list, :_}, :_, :_})
     :ets.match_delete(:adapter_cache, {{:adapter_metrics, :_}, :_, :_})
     :ets.match_delete(:adapter_cache, {{:adapter_health, :_}, :_, :_})
+    # :ets badarg (e.g. table not yet created) surfaces as ArgumentError in Elixir.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp invalidate_adapter_cache(adapter_id) do
     :ets.match_delete(:adapter_cache, {{:adapter_details, adapter_id}, :_, :_})
     invalidate_adapter_caches()
+    # :ets badarg (e.g. table not yet created) surfaces as ArgumentError in Elixir.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   # API integration functions (mocked for now)
@@ -322,6 +347,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_list_adapters(opts)
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.list_adapters/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.list_adapters: #{inspect(error)}")
       fallback_list_adapters(opts)
@@ -430,6 +457,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_get_adapter(adapter_id)
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.get_adapter/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.get_adapter: #{inspect(error)}")
       {:error, :fetch_failed}
@@ -470,6 +499,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_create_adapter(config)
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.create_adapter/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.create_adapter: #{inspect(error)}")
       {:error, :creation_failed}
@@ -503,6 +534,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_update_adapter(adapter_id, updates)
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.update_adapter/2, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.update_adapter: #{inspect(error)}")
       {:error, :update_failed}
@@ -534,6 +567,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       {:ok, adapter_id}
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.delete_adapter/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.delete_adapter: #{inspect(error)}")
       {:error, :deletion_failed}
@@ -554,6 +589,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_test_connection(adapter_id)
     end
   rescue
+    # ZERO:RESCUE_OK - direct connectivity probe via PrismaticStorage.test_connection/1
+    # against a real, live backend; exception shape depends on which backend is under test.
     error ->
       Logger.error("Error calling PrismaticStorage.test_connection: #{inspect(error)}")
       {:error, :test_failed}
@@ -581,6 +618,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_get_metrics()
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.get_metrics/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.get_metrics: #{inspect(error)}")
       fallback_get_metrics()
@@ -613,6 +652,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_health_check()
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.health_check/1, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.health_check: #{inspect(error)}")
       fallback_health_check()
@@ -645,6 +686,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       fallback_toggle_adapter(adapter_id, action)
     end
   rescue
+    # ZERO:RESCUE_OK - direct call into PrismaticStorage.toggle_adapter/2, a facade over
+    # heterogeneous backends whose exception shape depends on the live backend in use.
     error ->
       Logger.error("Error calling PrismaticStorage.toggle_adapter: #{inspect(error)}")
       {:error, :toggle_failed}

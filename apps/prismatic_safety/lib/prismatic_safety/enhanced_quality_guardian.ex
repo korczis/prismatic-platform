@@ -470,8 +470,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     else
       []
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # ignored here so no MatchError risk from the tuple destructure.
   rescue
-    _ -> []
+    _ in [ArgumentError, ErlangError] -> []
   end
 
   @spec detect_memory_safety_patterns() :: [pattern_signature()]
@@ -495,6 +499,10 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
         []
     end
   rescue
+    # ZERO:RESCUE_OK - Mix.Task.run/2 invokes an arbitrary in-repo mix task
+    # (quality.memory_safety); that task's implementation is out of this
+    # module's control and can evolve to raise anything, so this must stay a
+    # broad safety net to keep the guardian from crashing on it.
     _ -> []
   end
 
@@ -518,8 +526,13 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       _ ->
         []
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); Jason.decode/1
+    # returns a tagged tuple rather than raising, and the case above already
+    # handles any non-matching shape via its catch-all clause.
   rescue
-    _ -> []
+    _ in [ArgumentError, ErlangError] -> []
   end
 
   @spec detect_dialyzer_patterns() :: [pattern_signature()]
@@ -546,8 +559,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     else
       []
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # ignored here so no MatchError risk from the tuple destructure.
   rescue
-    _ -> []
+    _ in [ArgumentError, ErlangError] -> []
   end
 
   ## Predictive Analysis Functions
@@ -625,8 +642,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     try do
       System.cmd("rm", ["-rf", "_build"])
       {:ok, :cache_bust}
+      # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+      # (POSIX failure such as :enoent if "rm" isn't on PATH); the caller
+      # already expects {:error, e} back so the exception is forwarded rather
+      # than swallowed.
     rescue
-      e -> {:error, e}
+      e in [ArgumentError, ErlangError] -> {:error, e}
     end
   end
 
@@ -648,8 +669,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp get_quality_score_from_guardian do
     status = QualityFloorGuardian.get_status()
     Map.get(status, :score, 100)
+    # BadMapError is the only exception reachable here: get_status/0 is a
+    # GenServer.call (which exits, not raises, if the process is down) and its
+    # reply is always a map today, so Map.get/3 can only fail if that
+    # cross-process contract is violated in the future.
   rescue
-    _ -> 100
+    _ in [BadMapError] -> 100
   end
 
   @spec count_current_violations() :: non_neg_integer()
@@ -667,8 +692,11 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp count_compilation_violations do
     {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
     output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # ignored here so no MatchError risk from the tuple destructure.
   rescue
-    _ -> 0
+    _ in [ArgumentError, ErlangError] -> 0
   end
 
   @spec count_memory_violations() :: non_neg_integer()
@@ -678,6 +706,10 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       {:error, count} -> count
     end
   rescue
+    # ZERO:RESCUE_OK - Mix.Task.run/2 invokes an arbitrary in-repo mix task
+    # whose implementation and return shape are out of this module's control
+    # (the case above has no catch-all, so an unexpected shape would raise
+    # CaseClauseError too); must stay a broad safety net for the counter.
     _ -> 0
   end
 
@@ -689,16 +721,24 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       {:ok, %{"issues" => issues}} -> length(issues)
       _ -> 0
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); Jason.decode/1
+    # returns a tagged tuple rather than raising, and the case above already
+    # handles any non-matching shape via its catch-all clause.
   rescue
-    _ -> 0
+    _ in [ArgumentError, ErlangError] -> 0
   end
 
   @spec count_dialyzer_violations() :: non_neg_integer()
   defp count_dialyzer_violations do
     {output, _} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
     output |> String.split("\n") |> Enum.count(&(String.trim(&1) != ""))
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # ignored here so no MatchError risk from the tuple destructure.
   rescue
-    _ -> 0
+    _ in [ArgumentError, ErlangError] -> 0
   end
 
   @spec determine_enhancement_level(integer() | nil, float()) :: enhancement_level()
@@ -805,16 +845,22 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp count_beam_files do
     {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
     result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+    # MatchError if "find" exits non-zero (e.g. _build doesn't exist yet on a
+    # fresh checkout); System.cmd/3 itself only raises ArgumentError (bad
+    # args/opts) or ErlangError (POSIX failure such as :enoent).
   rescue
-    _ -> 0
+    _ in [MatchError, ArgumentError, ErlangError] -> 0
   end
 
   @spec generate_compilation_fingerprint() :: String.t()
   defp generate_compilation_fingerprint do
     {output, _} = System.cmd("mix", ["compile", "--verbose"], stderr_to_stdout: true)
     :crypto.hash(:sha256, output) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # ignored here so no MatchError risk from the tuple destructure.
   rescue
-    _ -> "unknown"
+    _ in [ArgumentError, ErlangError] -> "unknown"
   end
 
   @spec check_dependency_integrity() :: :healthy | :degraded | :compromised
@@ -825,8 +871,12 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       0 -> :healthy
       _ -> :degraded
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); exit code is
+    # bound to a variable (not matched against a literal) so no MatchError risk.
   rescue
-    _ -> :compromised
+    _ in [ArgumentError, ErlangError] -> :compromised
   end
 
   @spec check_warning_cache_consistency() :: :consistent | :inconsistent
@@ -845,8 +895,13 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
     else
       :consistent
     end
+
+    # System.cmd/3 only raises ArgumentError (bad args/opts) or ErlangError
+    # (POSIX failure such as :enoent when "mix" isn't on PATH); the nested
+    # get_quality_score_from_guardian/0 call already catches its own
+    # BadMapError internally.
   rescue
-    _ -> :inconsistent
+    _ in [ArgumentError, ErlangError] -> :inconsistent
   end
 
   @spec get_build_timestamp() :: DateTime.t() | nil
@@ -858,16 +913,24 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       _ ->
         nil
     end
+
+    # NaiveDateTime.from_erl!/1 and DateTime.from_naive!/2 are the only calls
+    # here that can raise, and both raise ArgumentError exclusively; File.stat/1
+    # never raises (returns an error tuple, handled by the `_ -> nil` clause).
   rescue
-    _ -> nil
+    _ in [ArgumentError] -> nil
   end
 
   @spec get_cache_size() :: non_neg_integer()
   defp get_cache_size do
     {result, 0} = System.cmd("du", ["-s", "_build"])
     result |> String.split() |> List.first() |> String.to_integer()
+    # MatchError if "du" exits non-zero (e.g. _build doesn't exist yet);
+    # String.to_integer/1 raises ArgumentError on unparsable/empty input;
+    # System.cmd/3 itself only raises ArgumentError or ErlangError (POSIX
+    # failure such as :enoent).
   rescue
-    _ -> 0
+    _ in [MatchError, ArgumentError, ErlangError] -> 0
   end
 
   @spec determine_integrity_status(map()) :: :healthy | :degraded | :compromised
@@ -965,8 +1028,13 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
       "supreme_commander",
       {event_type, Map.put(data, :timestamp, DateTime.utc_now())}
     )
+
+    # Phoenix.PubSub.broadcast/4 does {:ok, {adapter, name}} = Registry.meta(...)
+    # internally: Registry.meta/2 raises ArgumentError if the pubsub registry
+    # isn't running, and the match itself raises MatchError if the registry
+    # exists but has no :pubsub meta (e.g. mismatched/partial boot in tests).
   rescue
-    _ -> :ok
+    _ in [ArgumentError, MatchError] -> :ok
   end
 
   @spec start_autonomous_recovery() :: :ok

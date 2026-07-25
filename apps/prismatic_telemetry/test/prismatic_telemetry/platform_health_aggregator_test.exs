@@ -8,11 +8,38 @@ defmodule PrismaticTelemetry.PlatformHealthAggregatorTest do
   - Trend prediction logic
   - History management
   - Alert evaluation
+  - GenServer singleton lifecycle (start_link/1, trigger_refresh/0,
+    record_metric/4, subscribe/0)
+
+  PlatformHealthAggregator is started as a named singleton
+  (`name: __MODULE__`) under `PrismaticTelemetry.Supervisor` as part of this
+  app's normal boot (see `PrismaticTelemetry.Application`). Its ETS tables
+  (`:platform_health_aggregator`, `:platform_health_history`) and PubSub
+  server name (`Prismatic.PubSub`) are hardcoded module attributes, so tests
+  exercise the already-running process via its public API rather than
+  spawning a second instance under a different name (that would just clash
+  on the same table/registered names).
   """
 
-  use ExUnit.Case, async: true
+  # async: false — record_metric/4 and trigger_refresh/0 mutate the shared,
+  # globally-named singleton's ETS-backed state; running in parallel with
+  # other test files touching the same aggregator would be flaky.
+  use ExUnit.Case, async: false
 
   alias PrismaticTelemetry.PlatformHealthAggregator
+
+  setup do
+    # PlatformHealthAggregator.subscribe/0 broadcasts through the hardcoded
+    # `Prismatic.PubSub` name with no compile-time dependency on the app that
+    # normally starts it (prismatic_web/prismatic core). Start a real PubSub
+    # server under that exact name for this test run if one isn't already up.
+    case Process.whereis(Prismatic.PubSub) do
+      nil -> start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
+      _pid -> :ok
+    end
+
+    :ok
+  end
 
   # ============================================================================
   # Helper wrappers for private scoring functions via public API
@@ -238,6 +265,85 @@ defmodule PrismaticTelemetry.PlatformHealthAggregatorTest do
       alerts_critical = PlatformHealthAggregator.get_alerts(min_severity: :critical)
 
       assert length(alerts_critical) <= length(alerts_all)
+    end
+  end
+
+  describe "get_predictions/0" do
+    test "returns a list" do
+      predictions = PlatformHealthAggregator.get_predictions()
+      assert is_list(predictions)
+    end
+
+    test "each prediction (when present) carries domain/severity/trend fields" do
+      predictions = PlatformHealthAggregator.get_predictions()
+
+      Enum.each(predictions, fn prediction ->
+        assert Map.has_key?(prediction, :domain)
+        assert Map.has_key?(prediction, :severity)
+        assert Map.has_key?(prediction, :trend_per_interval)
+      end)
+    end
+  end
+
+  describe "start_link/1" do
+    test "returns {:error, {:already_started, pid}} — singleton already running under supervision" do
+      existing_pid = Process.whereis(PlatformHealthAggregator)
+      assert is_pid(existing_pid)
+      assert Process.alive?(existing_pid)
+
+      assert {:error, {:already_started, ^existing_pid}} = PlatformHealthAggregator.start_link([])
+    end
+  end
+
+  describe "record_metric/4" do
+    test "accepts a domain metric cast without crashing the singleton" do
+      pid_before = Process.whereis(PlatformHealthAggregator)
+
+      assert :ok =
+               PlatformHealthAggregator.record_metric(:quality, :test_metric, 42, %{source: :test})
+
+      # Cast is async — give the mailbox a beat to drain, then confirm the
+      # process survived and remains responsive to other public API calls.
+      Process.sleep(50)
+
+      assert Process.whereis(PlatformHealthAggregator) == pid_before
+      assert Process.alive?(pid_before)
+      assert is_map(PlatformHealthAggregator.get_snapshot())
+    end
+
+    test "accepts default empty meta" do
+      assert :ok = PlatformHealthAggregator.record_metric(:performance, :latency_ms, 12.5, %{})
+      Process.sleep(20)
+      assert Process.alive?(Process.whereis(PlatformHealthAggregator))
+    end
+  end
+
+  describe "trigger_refresh/0" do
+    test "recomputes and republishes the snapshot to ETS" do
+      before_snapshot = PlatformHealthAggregator.get_snapshot()
+
+      assert :ok = PlatformHealthAggregator.trigger_refresh()
+      # Refresh is an async cast handled by collect_and_update/1; wait for it
+      # to land and write the new snapshot to the public ETS table.
+      Process.sleep(200)
+
+      after_snapshot = PlatformHealthAggregator.get_snapshot()
+
+      assert DateTime.compare(after_snapshot.timestamp, before_snapshot.timestamp) in [:gt, :eq]
+      assert is_float(after_snapshot.overall_score)
+      assert after_snapshot.overall_level in [:optimal, :healthy, :warning, :degraded, :critical, :emergency]
+    end
+  end
+
+  describe "subscribe/0" do
+    test "subscribes the caller to health/alert/prediction topics and receives real broadcasts" do
+      assert :ok = PlatformHealthAggregator.subscribe()
+
+      assert :ok = PlatformHealthAggregator.trigger_refresh()
+
+      assert_receive {:platform_health_updated, snapshot}, 1_000
+      assert is_map(snapshot)
+      assert Map.has_key?(snapshot, :overall_score)
     end
   end
 

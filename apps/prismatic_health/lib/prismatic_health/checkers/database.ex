@@ -54,6 +54,15 @@ defmodule PrismaticHealth.Checkers.Database do
         status = determine_status(db_info, config)
 
         Checker.success_result(status, db_info)
+        # ZERO:BARE_RESCUE_OK - outermost health-check safety net; wraps the
+        # entire collection pipeline over dynamically-discovered Ecto repos
+        # across arbitrary adapters (Postgres/MySQL/SQLite/custom, per
+        # moduledoc). The concrete exception module raised by a failing
+        # query/connection varies per adapter (Postgrex.Error, MyXQL.Error,
+        # Exqlite.Error, DBConnection.*) and this checker must keep working
+        # even when those adapter packages are not compiled in ("may not be
+        # available in all environments" per the note above), so the set
+        # cannot be enumerated without adding hard deps on every adapter.
       rescue
         error ->
           Telemetry.emit([:checker, :database, :error], %{
@@ -101,18 +110,26 @@ defmodule PrismaticHealth.Checkers.Database do
         # Fallback to common repo names
         []
     end
+
+    # ZERO:BARE_RESCUE_OK - defensive boundary only; :application.get_key/2 is
+    # called with a compile-time literal app name (never raises) and
+    # repo_module?/1 already rescues its own FunctionClauseError internally,
+    # so no known exception can actually reach here. Kept as belt-and-suspenders
+    # in case those callees change.
   rescue
     _ ->
       []
   end
 
+  # Code.ensure_loaded/1 raises FunctionClauseError when `module` is not
+  # an atom (verified: "no function clause matching in Code.ensure_loaded/1").
   defp repo_module?(module) do
     Code.ensure_loaded(module)
 
     function_exported?(module, :__adapter__, 0) and
       function_exported?(module, :query, 2)
   rescue
-    _ -> false
+    _e in [FunctionClauseError] -> false
   end
 
   defp collect_database_info(config) do
@@ -164,6 +181,13 @@ defmodule PrismaticHealth.Checkers.Database do
       else
         %{base_info | error: "repo_not_available"}
       end
+
+      # ZERO:BARE_RESCUE_OK - defense-in-depth boundary around the whole
+      # per-repo pipeline (repo_available?/1, test_connection/2,
+      # get_adapter_name/1, add_basic_queries/3, add_adapter_specific_checks/3).
+      # Each of those already rescues its own known exception types, so this
+      # is a belt-and-suspenders catch-all in case a future callee stops doing
+      # so; no currently-reachable exception type to enumerate here.
     rescue
       error ->
         %{base_info | error: Exception.message(error)}
@@ -173,11 +197,13 @@ defmodule PrismaticHealth.Checkers.Database do
     end
   end
 
+  # Code.ensure_loaded/1 raises FunctionClauseError when `repo` is not an
+  # atom (verified empirically, same as repo_module?/1 above).
   defp repo_available?(repo) do
     Code.ensure_loaded(repo) == {:module, repo} and
       function_exported?(repo, :__adapter__, 0)
   rescue
-    _ -> false
+    _e in [FunctionClauseError] -> false
   end
 
   defp test_connection(repo, config) do
@@ -215,6 +241,15 @@ defmodule PrismaticHealth.Checkers.Database do
             timestamp: DateTime.utc_now()
           }
       end
+
+      # ZERO:BARE_RESCUE_OK - repo.query/3 is dispatched against a
+      # dynamically-discovered, arbitrary adapter (Postgres/MySQL/SQLite/
+      # custom, per moduledoc). Each adapter raises its own driver-specific
+      # exception on query/connection failure (Postgrex.Error, MyXQL.Error,
+      # Exqlite.Error, DBConnection.*), and this checker intentionally works
+      # even when those optional adapter packages aren't compiled in, so the
+      # set of possible exception modules cannot be enumerated here without
+      # adding a hard dependency on every adapter.
     rescue
       error ->
         duration = calculate_duration(start_time)
@@ -344,6 +379,13 @@ defmodule PrismaticHealth.Checkers.Database do
             timestamp: DateTime.utc_now()
           }
       end
+
+      # ZERO:BARE_RESCUE_OK - same reasoning as test_connection/2 above:
+      # repo.query/3 dispatches to a dynamically-discovered, arbitrary
+      # adapter, each of which raises its own driver-specific exception on
+      # failure (Postgrex.Error, MyXQL.Error, Exqlite.Error, DBConnection.*),
+      # and those optional adapter packages may not be compiled in, so no
+      # fixed exception list can be enumerated here.
     rescue
       error ->
         duration = calculate_duration(start_time)
@@ -396,11 +438,14 @@ defmodule PrismaticHealth.Checkers.Database do
     end
   end
 
+  # repo.__adapter__() raises UndefinedFunctionError when `repo` doesn't
+  # define __adapter__/0, or ArgumentError when `repo` isn't even an atom
+  # module reference (both verified empirically).
   defp get_adapter_name(repo) do
     adapter = repo.__adapter__()
     to_string(adapter)
   rescue
-    _ -> "unknown"
+    _e in [ArgumentError, UndefinedFunctionError] -> "unknown"
   end
 
   defp get_version_query(repo) do
@@ -461,6 +506,10 @@ defmodule PrismaticHealth.Checkers.Database do
     }
   end
 
+  # repo.get_dynamic_repo() raises UndefinedFunctionError when `repo`
+  # doesn't define that callback, or ArgumentError when `repo` isn't an
+  # atom module reference (same dispatch mechanics as get_adapter_name/1,
+  # verified empirically).
   defp get_pool_info(repo) do
     # Try to get DBConnection pool stats - handle case when DBConnection not available
     pool_name = repo.get_dynamic_repo() || repo
@@ -474,7 +523,7 @@ defmodule PrismaticHealth.Checkers.Database do
       %{error: "dbconnection_not_available"}
     end
   rescue
-    _ ->
+    _e in [ArgumentError, UndefinedFunctionError] ->
       %{error: "pool_info_unavailable"}
   end
 

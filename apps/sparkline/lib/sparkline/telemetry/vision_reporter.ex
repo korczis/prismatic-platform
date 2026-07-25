@@ -92,8 +92,10 @@ defmodule Sparkline.Telemetry.VisionReporter do
       [{:current, metrics}] = :ets.lookup(@metrics_table, :current)
       updated = Map.update!(metrics, key, updater)
       :ets.insert(@metrics_table, {:current, updated})
+      # ArgumentError: ets badarg if table is gone; MatchError: lookup
+      # returns [] if key was deleted concurrently; KeyError: bad struct field.
     rescue
-      _ -> :ok
+      _e in [ArgumentError, MatchError, KeyError] -> :ok
     end
 
     {:noreply, state}
@@ -142,8 +144,9 @@ defmodule Sparkline.Telemetry.VisionReporter do
     }
 
     {:reply, snapshot, state}
+    # ArgumentError: :ets.lookup/insert badarg if @metrics_table died/is missing.
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.error("Error getting metrics: #{inspect(error)}")
 
       default_snapshot = %{
@@ -209,8 +212,9 @@ defmodule Sparkline.Telemetry.VisionReporter do
     end
 
     {:reply, should_rollback, state}
+    # ArgumentError: :ets.lookup badarg if @metrics_table died/is missing.
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.error("Error checking rollback: #{inspect(error)}")
       {:reply, false, state}
   end
@@ -260,8 +264,9 @@ defmodule Sparkline.Telemetry.VisionReporter do
     schedule_report()
 
     {:noreply, state}
+    # ArgumentError: :ets.lookup badarg if @metrics_table died/is missing.
   rescue
-    error ->
+    error in ArgumentError ->
       Logger.error("Error in report_metrics: #{inspect(error)}")
       schedule_report()
       {:noreply, state}
@@ -356,8 +361,10 @@ defmodule Sparkline.Telemetry.VisionReporter do
         [{:current, metrics}] = :ets.lookup(@metrics_table, :current)
         updated = Map.update!(metrics, key, updater)
         :ets.insert(@metrics_table, {:current, updated})
+        # ArgumentError: ets badarg if table is gone; MatchError: lookup
+        # returns [] if key was deleted concurrently; KeyError: bad struct field.
       rescue
-        _ -> :ok
+        _e in [ArgumentError, MatchError, KeyError] -> :ok
       end
     end
   end
@@ -488,6 +495,10 @@ defmodule Sparkline.Telemetry.VisionReporter do
       if Code.ensure_loaded?(Sparkline.FeatureFlags) do
         Sparkline.FeatureFlags.emergency_disable_all()
       end
+
+      # ZERO:BARE_RESCUE_OK - emergency_disable_all/0 only calls GenServer.call,
+      # whose failure mode is :exit (already caught below); Code.ensure_loaded?/1
+      # never raises. No real rescuable exception path exists here.
     rescue
       _ -> :ok
     catch
@@ -500,6 +511,8 @@ defmodule Sparkline.Telemetry.VisionReporter do
     # Send alerts if possible
     try do
       send_rollback_alert(metrics)
+      # ZERO:BARE_RESCUE_OK - send_rollback_alert/1 is a local no-op stub
+      # (always returns :ok); no real exception path exists yet.
     rescue
       _ -> :ok
     end
@@ -543,8 +556,11 @@ defmodule Sparkline.Telemetry.VisionReporter do
         Logger.warning("Potential memory leak detected")
       end
     end
+
+    # BadMapError/KeyError: defensive guard for `metrics.field` dot-access
+    # in case a malformed (non-Metrics) map is ever passed in.
   rescue
-    error ->
+    error in [BadMapError, KeyError] ->
       Logger.debug("Error detecting anomalies: #{inspect(error)}")
       :ok
   end

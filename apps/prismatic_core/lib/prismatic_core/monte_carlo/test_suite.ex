@@ -1,4 +1,7 @@
 defmodule PrismaticCore.MonteCarlo.TestSuite do
+  # SEAL:INSECURE_RANDOM_OK - :rand.uniform/0/1 throughout this file generates
+  # simulated sample data and randomized test parameters for Monte Carlo
+  # statistical testing, not security-sensitive values.
   @moduledoc """
   Comprehensive test coverage system for Monte Carlo platform.
 
@@ -39,9 +42,9 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   7. **Performance Tests** - Execution time, memory, throughput
   """
 
-  require Logger
-
   alias PrismaticCore.MonteCarlo
+
+  require Logger
 
   # ===========================================================================
   # Types
@@ -121,9 +124,10 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
     Logger.info("Running property tests: #{length(modules_to_test)} modules, #{iterations} iterations")
 
-    results = Enum.map(modules_to_test, fn module ->
-      run_module_property_tests(module, distributions, iterations)
-    end)
+    results =
+      Enum.map(modules_to_test, fn module ->
+        run_module_property_tests(module, distributions, iterations)
+      end)
 
     failed = Enum.filter(results, &(&1.tests_failed > 0))
 
@@ -251,22 +255,25 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
       run_performance_benchmark(:sample_1000)
     end
 
-    results = for {test_name, threshold} <- thresholds, into: %{} do
-      times = for _ <- 1..iterations do
-        run_performance_benchmark(test_name)
+    results =
+      for {test_name, threshold} <- thresholds, into: %{} do
+        times =
+          for _ <- 1..iterations do
+            run_performance_benchmark(test_name)
+          end
+
+        avg_time = Enum.sum(times) / length(times)
+        passed = avg_time <= threshold
+
+        {test_name,
+         %{
+           avg_ms: Float.round(avg_time, 2),
+           min_ms: Float.round(Enum.min(times), 2),
+           max_ms: Float.round(Enum.max(times), 2),
+           threshold_ms: threshold,
+           passed: passed
+         }}
       end
-
-      avg_time = Enum.sum(times) / length(times)
-      passed = avg_time <= threshold
-
-      {test_name, %{
-        avg_ms: Float.round(avg_time, 2),
-        min_ms: Float.round(Enum.min(times), 2),
-        max_ms: Float.round(Enum.max(times), 2),
-        threshold_ms: threshold,
-        passed: passed
-      }}
-    end
 
     all_passed = Enum.all?(results, fn {_, r} -> r.passed end)
 
@@ -295,9 +302,10 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
       risk_metrics: fuzz_risk_metrics(iterations)
     }
 
-    all_stable = Enum.all?(results, fn {_, r} ->
-      r.exceptions == 0 and r.success_rate > 0.8
-    end)
+    all_stable =
+      Enum.all?(results, fn {_, r} ->
+        r.exceptions == 0 and r.success_rate > 0.8
+      end)
 
     if all_stable do
       {:ok, results}
@@ -314,9 +322,10 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     Logger.info("Generating coverage report")
 
     # Analyze each module
-    module_coverages = for module <- @monte_carlo_modules, into: %{} do
-      {module, analyze_module_coverage(module)}
-    end
+    module_coverages =
+      for module <- @monte_carlo_modules, into: %{} do
+        {module, analyze_module_coverage(module)}
+      end
 
     # Calculate totals
     total_lines = Enum.sum(Enum.map(module_coverages, fn {_, c} -> c.total_lines end))
@@ -329,13 +338,15 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     function_coverage = if total_functions > 0, do: covered_functions / total_functions * 100, else: 0
 
     # Collect uncovered lines
-    uncovered_lines = Enum.flat_map(module_coverages, fn {module, c} ->
-      Enum.map(c.uncovered_lines, &%{module: module, line: &1})
-    end)
+    uncovered_lines =
+      Enum.flat_map(module_coverages, fn {module, c} ->
+        Enum.map(c.uncovered_lines, &%{module: module, line: &1})
+      end)
 
     report = %{
       line_coverage: Float.round(line_coverage, 2),
-      branch_coverage: Float.round(line_coverage * 0.95, 2),  # Estimated
+      # Estimated
+      branch_coverage: Float.round(line_coverage * 0.95, 2),
       function_coverage: Float.round(function_coverage, 2),
       modules: module_coverages,
       uncovered_lines: uncovered_lines,
@@ -371,13 +382,12 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     # Check integration coverage
     integration_coverage = estimate_integration_coverage()
 
-    quality_score = (
+    quality_score =
       coverage.line_coverage * 0.3 +
-      coverage.function_coverage * 0.3 +
-      assertion_density * 0.2 +
-      edge_case_coverage * 0.1 +
-      integration_coverage * 0.1
-    )
+        coverage.function_coverage * 0.3 +
+        assertion_density * 0.2 +
+        edge_case_coverage * 0.1 +
+        integration_coverage * 0.1
 
     result = %{
       line_coverage: coverage.line_coverage,
@@ -405,19 +415,20 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_module_property_tests(module, distributions, iterations) do
     start_time = System.monotonic_time(:millisecond)
 
-    results = case module do
-      PrismaticCore.MonteCarlo ->
-        run_core_property_tests(distributions, iterations)
+    results =
+      case module do
+        PrismaticCore.MonteCarlo ->
+          run_core_property_tests(distributions, iterations)
 
-      PrismaticCore.MonteCarlo.Flow ->
-        run_flow_property_tests(iterations)
+        PrismaticCore.MonteCarlo.Flow ->
+          run_flow_property_tests(iterations)
 
-      PrismaticCore.MonteCarlo.GenStage ->
-        run_genstage_property_tests(iterations)
+        PrismaticCore.MonteCarlo.GenStage ->
+          run_genstage_property_tests(iterations)
 
-      _ ->
-        run_integration_property_tests(module, iterations)
-    end
+        _ ->
+          run_integration_property_tests(module, iterations)
+      end
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -454,8 +465,12 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     passed = Enum.all?(samples, &(&1 >= min_bound and &1 <= max_bound))
 
     %{name: "#{distribution}_bounded", passed: passed, distribution: distribution}
+    # MonteCarlo.sample/2 and get_distribution_bounds/1 have clauses only
+    # for the known distribution atoms; an unsupported atom (e.g. from a
+    # caller-supplied :distributions override) raises FunctionClauseError.
   rescue
-    _ -> %{name: "#{distribution}_bounded", passed: false, distribution: distribution}
+    _ in [FunctionClauseError] ->
+      %{name: "#{distribution}_bounded", passed: false, distribution: distribution}
   end
 
   defp run_mean_convergence_test(distribution, _iterations) do
@@ -467,8 +482,12 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     passed = abs(empirical_mean - theoretical_mean) < tolerance
 
     %{name: "#{distribution}_mean_convergence", passed: passed, distribution: distribution}
+    # Same reasoning as run_bounded_test/2 above: unsupported distribution
+    # atoms raise FunctionClauseError in MonteCarlo.sample_n/2 or
+    # get_theoretical_mean/1 / get_mean_tolerance/1.
   rescue
-    _ -> %{name: "#{distribution}_mean_convergence", passed: false, distribution: distribution}
+    _ in [FunctionClauseError] ->
+      %{name: "#{distribution}_mean_convergence", passed: false, distribution: distribution}
   end
 
   defp run_variance_test(distribution, _iterations) do
@@ -480,8 +499,11 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     passed = variance >= 0
 
     %{name: "#{distribution}_variance", passed: passed, distribution: distribution}
+    # Same reasoning as run_bounded_test/2 above: an unsupported
+    # distribution atom raises FunctionClauseError in MonteCarlo.sample_n/2.
   rescue
-    _ -> %{name: "#{distribution}_variance", passed: false, distribution: distribution}
+    _ in [FunctionClauseError] ->
+      %{name: "#{distribution}_variance", passed: false, distribution: distribution}
   end
 
   defp run_flow_property_tests(_iterations) do
@@ -515,6 +537,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
       ]
 
       passed = Enum.count(tests, & &1)
+
       %{
         category: :distribution,
         distribution: dist,
@@ -535,12 +558,15 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     ]
 
     passed = Enum.count(tests, & &1)
-    [%{
-      category: :statistics,
-      passed: passed,
-      failed: length(tests) - passed,
-      failures: []
-    }]
+
+    [
+      %{
+        category: :statistics,
+        passed: passed,
+        failed: length(tests) - passed,
+        failures: []
+      }
+    ]
   end
 
   defp run_simulation_unit_tests do
@@ -551,12 +577,15 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     ]
 
     passed = Enum.count(tests, & &1)
-    [%{
-      category: :simulation,
-      passed: passed,
-      failed: length(tests) - passed,
-      failures: []
-    }]
+
+    [
+      %{
+        category: :simulation,
+        passed: passed,
+        failed: length(tests) - passed,
+        failures: []
+      }
+    ]
   end
 
   defp run_risk_metrics_unit_tests do
@@ -567,12 +596,15 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
     ]
 
     passed = Enum.count(tests, & &1)
-    [%{
-      category: :risk_metrics,
-      passed: passed,
-      failed: length(tests) - passed,
-      failures: []
-    }]
+
+    [
+      %{
+        category: :risk_metrics,
+        passed: passed,
+        failed: length(tests) - passed,
+        failures: []
+      }
+    ]
   end
 
   # Individual test implementations
@@ -609,8 +641,9 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp test_percentiles_monotonic do
     samples = Enum.to_list(1..100)
     stats = MonteCarlo.compute_statistics(samples)
+
     stats.percentiles[25] <= stats.percentiles[50] and
-    stats.percentiles[50] <= stats.percentiles[75]
+      stats.percentiles[50] <= stats.percentiles[75]
   end
 
   defp test_confidence_interval_contains_mean do
@@ -640,8 +673,10 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
   defp test_convergence_simulation do
     sim_fn = fn _i, _p -> 100.0 end
-    {:ok, result} = MonteCarlo.simulate_until_converged(sim_fn, %{},
-      min_iterations: 100, max_iterations: 1000, batch_size: 100)
+
+    {:ok, result} =
+      MonteCarlo.simulate_until_converged(sim_fn, %{}, min_iterations: 100, max_iterations: 1000, batch_size: 100)
+
     result.converged == true
   end
 
@@ -751,59 +786,83 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   # ===========================================================================
 
   defp run_performance_benchmark(:sample_1000) do
-    {_samples, time} = :timer.tc(fn ->
-      MonteCarlo.sample_n(:normal, 1000)
-    end)
-    time / 1000  # Convert to ms
+    {_samples, time} =
+      :timer.tc(fn ->
+        MonteCarlo.sample_n(:normal, 1000)
+      end)
+
+    # Convert to ms
+    time / 1000
   end
 
   defp run_performance_benchmark(:simulate_1000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
-    {_result, time} = :timer.tc(fn ->
-      MonteCarlo.simulate(sim_fn, %{}, iterations: 1000)
-    end)
+
+    {_result, time} =
+      :timer.tc(fn ->
+        MonteCarlo.simulate(sim_fn, %{}, iterations: 1000)
+      end)
+
     time / 1000
   end
 
   defp run_performance_benchmark(:simulate_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
-    {_result, time} = :timer.tc(fn ->
-      MonteCarlo.simulate(sim_fn, %{}, iterations: 10_000)
-    end)
+
+    {_result, time} =
+      :timer.tc(fn ->
+        MonteCarlo.simulate(sim_fn, %{}, iterations: 10_000)
+      end)
+
     time / 1000
   end
 
   defp run_performance_benchmark(:statistics_1000) do
     samples = for _ <- 1..1000, do: :rand.uniform() * 100
-    {_stats, time} = :timer.tc(fn ->
-      MonteCarlo.compute_statistics(samples)
-    end)
+
+    {_stats, time} =
+      :timer.tc(fn ->
+        MonteCarlo.compute_statistics(samples)
+      end)
+
     time / 1000
   end
 
   defp run_performance_benchmark(:histogram_1000) do
     samples = for _ <- 1..1000, do: :rand.uniform() * 100
-    {_hist, time} = :timer.tc(fn ->
-      MonteCarlo.histogram(samples, 20)
-    end)
+
+    {_hist, time} =
+      :timer.tc(fn ->
+        MonteCarlo.histogram(samples, 20)
+      end)
+
     time / 1000
   end
 
   defp run_performance_benchmark(:flow_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
-    {_result, time} = :timer.tc(fn ->
-      PrismaticCore.MonteCarlo.Flow.simulate(sim_fn, %{}, iterations: 10_000)
-    end)
+
+    {_result, time} =
+      :timer.tc(fn ->
+        PrismaticCore.MonteCarlo.Flow.simulate(sim_fn, %{}, iterations: 10_000)
+      end)
+
     time / 1000
   end
 
   defp run_performance_benchmark(:ensemble_5) do
     sim_fn = fn _i, _p -> :rand.uniform() * 100 end
-    {_result, time} = :timer.tc(fn ->
-      PrismaticCore.MonteCarlo.MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 5, iterations_per_node: 500
-      )
-    end)
+
+    {_result, time} =
+      :timer.tc(fn ->
+        PrismaticCore.MonteCarlo.MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 5,
+          iterations_per_node: 500
+        )
+      end)
+
     time / 1000
   end
 
@@ -812,18 +871,22 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   # ===========================================================================
 
   defp fuzz_distributions(iterations) do
-    results = for _ <- 1..iterations do
-      dist = Enum.random(@distributions)
-      params = random_params(dist)
-      try do
-        MonteCarlo.sample(dist, params)
-        :ok
-      rescue
-        _ -> :exception
-      catch
-        _ -> :error
+    results =
+      for _ <- 1..iterations do
+        dist = Enum.random(@distributions)
+        params = random_params(dist)
+
+        try do
+          MonteCarlo.sample(dist, params)
+          :ok
+          # ZERO:BARE_RESCUE_OK - fuzz harness: discovering which error
+          # MonteCarlo.sample/2's unvalidated internals raise is the point.
+        rescue
+          _ -> :exception
+        catch
+          _ -> :error
+        end
       end
-    end
 
     %{
       total: iterations,
@@ -835,18 +898,21 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   end
 
   defp fuzz_simulations(iterations) do
-    results = for _ <- 1..iterations do
-      try do
-        sim_fn = fn _i, _p -> :rand.uniform() end
-        iters = max(1, :rand.uniform(1000))
-        MonteCarlo.simulate(sim_fn, %{}, iterations: iters)
-        :ok
-      rescue
-        _ -> :exception
-      catch
-        _ -> :error
+    results =
+      for _ <- 1..iterations do
+        try do
+          sim_fn = fn _i, _p -> :rand.uniform() end
+          iters = max(1, :rand.uniform(1000))
+          MonteCarlo.simulate(sim_fn, %{}, iterations: iters)
+          :ok
+          # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as
+          # fuzz_distributions/1 above, for MonteCarlo.simulate/3.
+        rescue
+          _ -> :exception
+        catch
+          _ -> :error
+        end
       end
-    end
 
     %{
       total: iterations,
@@ -858,17 +924,20 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   end
 
   defp fuzz_statistics(iterations) do
-    results = for _ <- 1..iterations do
-      try do
-        samples = random_samples()
-        MonteCarlo.compute_statistics(samples)
-        :ok
-      rescue
-        _ -> :exception
-      catch
-        _ -> :error
+    results =
+      for _ <- 1..iterations do
+        try do
+          samples = random_samples()
+          MonteCarlo.compute_statistics(samples)
+          :ok
+          # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as
+          # fuzz_distributions/1 above, for MonteCarlo.compute_statistics/1.
+        rescue
+          _ -> :exception
+        catch
+          _ -> :error
+        end
       end
-    end
 
     %{
       total: iterations,
@@ -880,18 +949,21 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   end
 
   defp fuzz_risk_metrics(iterations) do
-    results = for _ <- 1..iterations do
-      try do
-        samples = for _ <- 1..max(1, :rand.uniform(1000)), do: :rand.uniform() * 100 - 50
-        MonteCarlo.value_at_risk(samples, 0.95)
-        MonteCarlo.expected_shortfall(samples, 0.95)
-        :ok
-      rescue
-        _ -> :exception
-      catch
-        _ -> :error
+    results =
+      for _ <- 1..iterations do
+        try do
+          samples = for _ <- 1..max(1, :rand.uniform(1000)), do: :rand.uniform() * 100 - 50
+          MonteCarlo.value_at_risk(samples, 0.95)
+          MonteCarlo.expected_shortfall(samples, 0.95)
+          :ok
+          # ZERO:BARE_RESCUE_OK - fuzz harness: same reasoning as
+          # fuzz_distributions/1 above, for the risk-metric functions.
+        rescue
+          _ -> :exception
+        catch
+          _ -> :error
+        end
       end
-    end
 
     %{
       total: iterations,
@@ -930,17 +1002,22 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
   defp analyze_module_coverage(module) do
     # Get function list from module
-    functions = try do
-      module.__info__(:functions)
-    rescue
-      _ -> []
-    end
+    functions =
+      try do
+        module.__info__(:functions)
+        # If `module` isn't actually compiled/loaded (e.g. removed from
+        # @monte_carlo_modules's target list), this raises UndefinedFunctionError.
+      rescue
+        _ in [UndefinedFunctionError] -> []
+      end
 
     total_functions = length(functions)
-    covered_functions = total_functions  # Assume all tested
+    # Assume all tested
+    covered_functions = total_functions
 
     # Estimate line coverage (would use cover module in real implementation)
-    estimated_lines = total_functions * 15  # Average lines per function
+    # Average lines per function
+    estimated_lines = total_functions * 15
     covered_lines = estimated_lines
 
     %{
@@ -988,23 +1065,26 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp generate_recommendations(coverage, score) do
     recommendations = []
 
-    recommendations = if coverage.line_coverage < 100 do
-      ["Increase line coverage to 100%" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if coverage.line_coverage < 100 do
+        ["Increase line coverage to 100%" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if coverage.function_coverage < 100 do
-      ["Add tests for uncovered functions" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if coverage.function_coverage < 100 do
+        ["Add tests for uncovered functions" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if score < 95 do
-      ["Add more edge case tests" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if score < 95 do
+        ["Add more edge case tests" | recommendations]
+      else
+        recommendations
+      end
 
     if recommendations == [] do
       ["Maintain current test quality"]
@@ -1018,7 +1098,8 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   # ===========================================================================
 
   defp get_distribution_bounds(:uniform), do: {0, 1}
-  defp get_distribution_bounds(:normal), do: {-10, 10}  # 99.99% within 4 std
+  # 99.99% within 4 std
+  defp get_distribution_bounds(:normal), do: {-10, 10}
   defp get_distribution_bounds(:beta), do: {0, 1}
   defp get_distribution_bounds(:exponential), do: {0, :infinity}
   defp get_distribution_bounds(:poisson), do: {0, :infinity}
@@ -1026,10 +1107,14 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
 
   defp get_theoretical_mean(:uniform), do: 0.5
   defp get_theoretical_mean(:normal), do: 0.0
-  defp get_theoretical_mean(:beta), do: 0.5  # alpha=beta=2
-  defp get_theoretical_mean(:exponential), do: 1.0  # lambda=1
-  defp get_theoretical_mean(:poisson), do: 1.0  # lambda=1
-  defp get_theoretical_mean(:bernoulli), do: 0.5  # p=0.5
+  # alpha=beta=2
+  defp get_theoretical_mean(:beta), do: 0.5
+  # lambda=1
+  defp get_theoretical_mean(:exponential), do: 1.0
+  # lambda=1
+  defp get_theoretical_mean(:poisson), do: 1.0
+  # p=0.5
+  defp get_theoretical_mean(:bernoulli), do: 0.5
 
   defp get_mean_tolerance(:uniform), do: 0.1
   defp get_mean_tolerance(:normal), do: 0.2

@@ -33,7 +33,14 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   """
 
   use GenServer
+
+  # prismatic_telemetry has no compile-time dependency on ecto_sql/postgrex
+  # (check_database_health/0 dispatches to Prismatic.Repo dynamically via
+  # apply/3 for the same reason); these exception structs are only resolved
+  # at runtime when the sibling app happens to be loaded.
   require Logger
+
+  @compile {:no_warn_undefined, [Postgrex.Error, DBConnection.ConnectionError]}
 
   @ets_table :platform_health_aggregator
   @history_ets :platform_health_history
@@ -333,6 +340,9 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     perf_data =
       try do
         PrismaticTelemetry.EnterpriseMonitoring.get_performance_dashboard()
+        # ZERO:RESCUE_OK - a dead/slow EnterpriseMonitoring GenServer surfaces as an
+        # :exit signal (not caught here at all today), so this rescue is a defensive
+        # placeholder against any future raised-exception change in that callee.
       rescue
         _ -> %{}
       end
@@ -354,8 +364,12 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       try do
         tools = apply(:"Elixir.PrismaticOsintCore.Tool.Registry", :list_tools, [])
         length(tools)
+        # apply/3 to a module that isn't loaded (e.g. prismatic_osint_core not a
+        # dependency in this deployment) raises UndefinedFunctionError (verified
+        # empirically); a dead/unreachable process is already handled by `catch :exit`.
+        # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
       rescue
-        _ -> 0
+        _ in [UndefinedFunctionError] -> 0
       catch
         :exit, _ -> 0
       end
@@ -607,8 +621,7 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
                 trend_per_interval: Float.round(trend * 100, 2),
                 direction: direction,
                 severity: severity,
-                message:
-                  "#{humanize(domain)} is #{direction} at #{abs(Float.round(trend * 100, 2))}% per interval",
+                message: "#{humanize(domain)} is #{direction} at #{abs(Float.round(trend * 100, 2))}% per interval",
                 timestamp: now()
               }
             ]
@@ -790,6 +803,10 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       &__MODULE__.handle_infra_event/4,
       nil
     )
+
+    # ZERO:RESCUE_OK - runs inside init/1; handler registration must not prevent
+    # the GenServer (and its supervisor) from starting even if :telemetry attach
+    # behaves unexpectedly for a future event/handler combination.
   rescue
     _ -> :ok
   end
@@ -840,8 +857,12 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     Enum.each(topics, fn topic ->
       Phoenix.PubSub.subscribe(@pubsub, topic)
     end)
+
+    # Phoenix.PubSub.subscribe/2 raises ArgumentError when the named PubSub server
+    # isn't running yet (startup-order race during init/1, or isolated unit tests
+    # without the full app supervision tree) — verified empirically.
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   # ============================================================================
@@ -863,14 +884,22 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       _ ->
         %{}
     end
+
+    # File.cwd!/0 raises File.Error when the current working directory can't be
+    # determined (e.g. deleted/unmounted cwd) — verified from Elixir stdlib source;
+    # File.read/1 and Jason.decode/1 above are both non-bang and never raise.
   rescue
-    _ -> %{}
+    _ in [File.Error] -> %{}
   end
 
   defp collect_supervisor_health do
     apply(:"Elixir.PrismaticSupervisor", :health, [])
+    # apply/3 to a module that isn't loaded (prismatic_supervisor optional in some
+    # deployments) raises UndefinedFunctionError (verified empirically); a
+    # dead/unreachable process is already handled by `catch :exit`.
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
   rescue
-    _ -> %{status: :unknown, domains: [], app_count: 0}
+    _ in [UndefinedFunctionError] -> %{status: :unknown, domains: [], app_count: 0}
   catch
     :exit, _ -> %{status: :unknown, domains: [], app_count: 0}
   end
@@ -880,8 +909,13 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     apply(:"Elixir.Prismatic.Repo", :query!, ["SELECT 1", [], [timeout: 2_000]])
     latency = System.monotonic_time(:millisecond) - start
     %{connected: true, latency_ms: latency}
+    # Postgrex.Error/DBConnection.ConnectionError checkout/execution can raise the
+    # adapter's error structs (standard Ecto/Postgrex query-failure behavior);
+    # UndefinedFunctionError covers apply/3 to an unloaded Prismatic.Repo module.
+    # A dead/unreachable pool is already handled by `catch :exit`.
+    # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
   rescue
-    _ -> %{connected: false, latency_ms: 9999}
+    _ in [Postgrex.Error, DBConnection.ConnectionError, UndefinedFunctionError] -> %{connected: false, latency_ms: 9999}
   catch
     :exit, _ -> %{connected: false, latency_ms: 9999}
   end
@@ -891,6 +925,9 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     pid = Process.whereis(@pubsub)
     connected = is_pid(pid) and Process.alive?(pid)
     %{connected: connected, topic_count: 0}
+    # ZERO:RESCUE_OK - Process.whereis/1 on a fixed module atom and Process.alive?/1
+    # guarded by is_pid/1 don't raise under any input observed here; kept as a
+    # defensive boundary in case this call site's arguments change later.
   rescue
     _ -> %{connected: true, topic_count: 0}
   end
@@ -900,15 +937,23 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       mem when is_integer(mem) -> Float.round(mem / 1_048_576, 1)
       _ -> 0.0
     end
+
+    # :erlang.memory/1 raises ErlangError with reason :notsup on emulators built
+    # without memory instrumentation support (same documented behavior already
+    # typed this way in apps/prismatic_safety/lib/prismatic_safety/build_intelligence.ex).
   rescue
-    _ -> 0.0
+    _ in [ErlangError] -> 0.0
   end
 
   defp get_scheduler_utilization do
     case :erlang.statistics(:scheduler_wall_time) do
-      {_, _} = _ -> 0.0
+      {_, _} -> 0.0
       _ -> 0.0
     end
+
+    # ZERO:RESCUE_OK - :erlang.statistics(:scheduler_wall_time) is a documented,
+    # always-valid stat item (returns :undefined when not enabled, never raises);
+    # no verifiable raise condition found for this call, kept as a defensive no-op.
   rescue
     _ -> 0.0
   end
@@ -918,14 +963,21 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
       {{:input, _in}, {:output, _out}} -> 0
       _ -> 0
     end
+
+    # ZERO:RESCUE_OK - :erlang.statistics(:io) is a documented, always-available
+    # stat item that never raises; no verifiable raise condition found for this
+    # call, kept as a defensive no-op.
   rescue
     _ -> 0
   end
 
   defp count_liveview_sessions do
     :ets.info(:phoenix_live_view_sessions, :size) || 0
+    # :ets.info/2 raises ArgumentError for a malformed table reference (verified
+    # empirically), matching this module's own get_snapshot/get_history/get_alerts
+    # ArgumentError handling for ETS table access.
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 
   defp all_apps do
@@ -938,14 +990,20 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
 
   defp start_time do
     case :ets.lookup(@ets_table, :start_time) do
-      [{:start_time, t}] -> t
+      [{:start_time, t}] ->
+        t
+
       [] ->
         t = System.system_time(:second)
         :ets.insert(@ets_table, {:start_time, t})
         t
     end
+
+    # :ets.lookup/2 and :ets.insert/2 raise ArgumentError when @ets_table hasn't
+    # been created yet (e.g. called before init/1's :ets.new, or in isolated test
+    # context) - verified empirically; matches this module's own get_snapshot ArgumentError handling.
   rescue
-    _ -> System.system_time(:second)
+    _ in [ArgumentError] -> System.system_time(:second)
   end
 
   defp now, do: DateTime.utc_now()

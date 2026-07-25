@@ -542,6 +542,11 @@ defmodule Prismatic.AutonomousCoordinator do
             %{score: 100, data: %{}, status: :ok}
         end
       rescue
+        # ZERO:RESCUE_OK - get_auto_healing_health/0 dynamically dispatches
+        # (Code.ensure_loaded? + apply/3) to the optional Prismatic.AutoHealing
+        # module; this is the platform's autonomous health-assessment phase
+        # and must survive arbitrary failures in that dynamically-loaded
+        # subsystem without crashing the coordinator's GenServer loop.
         e ->
           Logger.error("[AutonomousCoordinator] Health check exception: #{inspect(e)}")
           %{score: 0, data: %{}, status: :exception, error: e}
@@ -622,6 +627,11 @@ defmodule Prismatic.AutonomousCoordinator do
             %{status: :blocked, error: reason, fixes_applied: 0}
         end
       rescue
+        # ZERO:RESCUE_OK - perform_auto_healing/1 dynamically dispatches
+        # (Code.ensure_loaded? + apply/3) to the optional Prismatic.AutoHealing
+        # module; this is the platform's autonomous self-healing phase and
+        # must survive arbitrary failures in that dynamically-loaded
+        # subsystem without crashing the coordinator's GenServer loop.
         e ->
           Logger.error("[AutonomousCoordinator] Healing exception: #{inspect(e)}")
           %{status: :exception, error: e, fixes_applied: 0}
@@ -717,6 +727,11 @@ defmodule Prismatic.AutonomousCoordinator do
             %{status: :blocked, error: reason, improvements: 0}
         end
       rescue
+        # ZERO:RESCUE_OK - perform_auto_evolution/1 dynamically dispatches
+        # (Code.ensure_loaded? + apply/3) to the optional Prismatic.AutoEvolution
+        # module; this is the platform's autonomous self-evolution phase and
+        # must survive arbitrary failures in that dynamically-loaded
+        # subsystem without crashing the coordinator's GenServer loop.
         e ->
           Logger.error("[AutonomousCoordinator] Evolution exception: #{inspect(e)}")
           %{status: :exception, error: e, improvements: 0}
@@ -806,6 +821,10 @@ defmodule Prismatic.AutonomousCoordinator do
         :ok
     end
   rescue
+    # ZERO:RESCUE_OK - request_safety_modification/1 dynamically dispatches
+    # (Code.ensure_loaded? + apply/3) to the optional safety-limits module;
+    # this coordinator must proceed safely rather than crash if that
+    # dynamically-loaded subsystem misbehaves.
     e ->
       Logger.warning(
         "[AutonomousCoordinator] Safety limits check failed: #{inspect(e)}, proceeding"
@@ -892,6 +911,9 @@ defmodule Prismatic.AutonomousCoordinator do
       ])
     end
   rescue
+    # ZERO:RESCUE_OK - :telemetry.execute/3 invokes handlers attached by
+    # arbitrary, unrelated instrumentation code; a misbehaving handler must
+    # not crash the autonomous coordinator's GenServer loop.
     _ -> :ok
   end
 
@@ -914,6 +936,10 @@ defmodule Prismatic.AutonomousCoordinator do
         ])
       end
     rescue
+      # ZERO:RESCUE_OK - Phoenix.PubSub is an optional runtime dependency
+      # dispatched dynamically (Code.ensure_loaded? + apply/3); a broadcast
+      # failure (e.g. PubSub not started, unserializable message) must not
+      # crash the autonomous coordinator's GenServer loop.
       _ -> :ok
     end
   end
@@ -952,6 +978,10 @@ defmodule Prismatic.AutonomousCoordinator do
       {:error, :gitlab_not_available}
     end
   rescue
+    # ZERO:RESCUE_OK - GitLabIntegration.create_healing_issue/1 is dispatched
+    # via apply/3 to an optional integration module (guarded by
+    # gitlab_available?/0); GitLab issue tracking is best-effort and must not
+    # crash the autonomous healing phase if the integration misbehaves.
     e ->
       Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
       {:error, e}
@@ -991,6 +1021,10 @@ defmodule Prismatic.AutonomousCoordinator do
       {:error, :gitlab_not_available}
     end
   rescue
+    # ZERO:RESCUE_OK - GitLabIntegration.create_evolution_issue/1 is
+    # dispatched via apply/3 to an optional integration module (guarded by
+    # gitlab_available?/0); GitLab issue tracking is best-effort and must not
+    # crash the autonomous evolution phase if the integration misbehaves.
     e ->
       Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
       {:error, e}
@@ -1023,6 +1057,10 @@ defmodule Prismatic.AutonomousCoordinator do
       end
     end
   rescue
+    # ZERO:RESCUE_OK - GitLabIntegration.close_issue/2 and
+    # update_issue_progress/2 are dispatched via apply/3 to an optional
+    # integration module; updating the tracking issue is best-effort and
+    # must not crash the autonomous coordinator if the integration misbehaves.
     _ -> :ok
   catch
     :exit, _ -> :ok
@@ -1085,6 +1123,10 @@ defmodule Prismatic.AutonomousCoordinator do
       {:error, :aiad_not_available}
     end
   rescue
+    # ZERO:RESCUE_OK - AIADOrchestrator.dispatch_healing_task/1 is dispatched
+    # via apply/3 to an optional integration module (guarded by
+    # aiad_available?/0); AIAD task dispatch is best-effort and must not
+    # crash the autonomous healing phase if the integration misbehaves.
     e ->
       Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
       {:error, e}
@@ -1119,6 +1161,10 @@ defmodule Prismatic.AutonomousCoordinator do
       {:error, :aiad_not_available}
     end
   rescue
+    # ZERO:RESCUE_OK - AIADOrchestrator.dispatch_evolution_task/1 is
+    # dispatched via apply/3 to an optional integration module (guarded by
+    # aiad_available?/0); AIAD task dispatch is best-effort and must not
+    # crash the autonomous evolution phase if the integration misbehaves.
     e ->
       Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
       {:error, e}

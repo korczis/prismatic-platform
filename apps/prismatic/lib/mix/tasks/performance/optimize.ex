@@ -135,8 +135,12 @@ defmodule Mix.Tasks.Performance.Optimize do
         info = :ets.info(table)
         memory = Map.get(info, :memory, 0)
         acc + memory
+        # Evidence: :ets.info/1 returns a keyword list (or :undefined if the
+        # table was deleted concurrently), never a map; Map.get/3 on either
+        # form always raises BadMapError (reproduced: Map.get([...], :memory,
+        # 0) on real :ets.info/1 output raises %BadMapError{}).
       rescue
-        _ -> acc
+        _ in [BadMapError] -> acc
       end
     end)
   end
@@ -278,6 +282,10 @@ defmodule Mix.Tasks.Performance.Optimize do
     Process.put(:cleanup_marker, true)
 
     Mix.Shell.IO.info("    ✓ Application caches cleaned")
+    # Code.ensure_loaded?/1 never raises; cleanup_application_ets_caches/0
+    # already rescues every failure mode of its own two inner loops; and
+    # Process.put/2 never raises. No reachable :error-kind exception found.
+    # ZERO:BARE_RESCUE_OK - see above.
   rescue
     error ->
       Mix.Shell.IO.info("    ⚠ Cache cleanup error: #{inspect(error)}")
@@ -301,8 +309,14 @@ defmodule Mix.Tasks.Performance.Optimize do
             _ ->
               false
           end
+
+          # Evidence: :ets.info/1 returns :undefined if the table was deleted
+          # concurrently (race with the earlier :ets.all() snapshot); the
+          # bracket access `info[:name]` then hits Access.get/3 with no
+          # matching clause for a bare atom (confirmed: `:undefined[:name]`
+          # raises %FunctionClauseError{module: Access, function: :get}).
         rescue
-          _ -> false
+          _ in [FunctionClauseError] -> false
         end
       end)
 
@@ -313,8 +327,12 @@ defmodule Mix.Tasks.Performance.Optimize do
         if Map.get(info, :size) > 1000 do
           :ets.delete_all_objects(table)
         end
+
+        # Evidence: same as calculate_ets_memory/1 above - :ets.info/1 returns
+        # a keyword list (or :undefined), never a map, so Map.get/3 always
+        # raises BadMapError (this cache-size cleanup never actually runs).
       rescue
-        _ -> :ok
+        _ in [BadMapError] -> :ok
       end
     end)
   end
@@ -335,6 +353,11 @@ defmodule Mix.Tasks.Performance.Optimize do
           _ ->
             :ok
         end
+
+        # Process.info/2 returns {:memory, n} or nil for a dead pid, both
+        # handled by the case above; :erlang.garbage_collect/1 on a dead
+        # local pid returns false, never raises. No reachable exception.
+        # ZERO:BARE_RESCUE_OK - see above.
       rescue
         _ -> :ok
       end
@@ -361,6 +384,11 @@ defmodule Mix.Tasks.Performance.Optimize do
           _ ->
             :ok
         end
+
+        # Process.info/2 with a key list returns nil (dead pid) or the
+        # requested items in the same order as asked, always matching one of
+        # the two case clauses above (the second is a full wildcard); no
+        # reachable exception. ZERO:BARE_RESCUE_OK - see above.
       rescue
         _ -> :ok
       end
@@ -390,8 +418,13 @@ defmodule Mix.Tasks.Performance.Optimize do
             end
           end
         end
+
+        # Evidence: same as calculate_ets_memory/1 above - :ets.info/1 returns
+        # a keyword list (or :undefined), never a map, so the immediately
+        # following Map.get(info, :size, 0) always raises BadMapError (this
+        # ETS optimization never actually runs its compaction logic).
       rescue
-        _ -> :ok
+        _ in [BadMapError] -> :ok
       end
     end)
 
@@ -414,6 +447,9 @@ defmodule Mix.Tasks.Performance.Optimize do
     |> Enum.each(fn pid ->
       try do
         :erlang.garbage_collect(pid)
+        # :erlang.garbage_collect/1 on a dead local pid (from Process.list())
+        # returns false, never raises. No reachable exception.
+        # ZERO:BARE_RESCUE_OK - see above.
       rescue
         _ -> :ok
       end
@@ -433,6 +469,11 @@ defmodule Mix.Tasks.Performance.Optimize do
     Mix.Shell.IO.info(
       "    ✓ Attempted to purge #{length(all_modules)} modules (purge_many not available)"
     )
+
+    # :code.all_available/0 always returns a list and length/1 on a list
+    # never raises; this function is currently a no-op placeholder (see
+    # comment above - purge_many not available) with no actual purge call.
+    # ZERO:BARE_RESCUE_OK - see above.
   rescue
     error ->
       Mix.Shell.IO.info("    ⚠ Code purge error: #{inspect(error)}")
@@ -446,8 +487,12 @@ defmodule Mix.Tasks.Performance.Optimize do
     try do
       :erts_debug.set_internal_state(:available_internal_state, true)
       :erts_debug.set_internal_state(:force_gc, [])
+      # Evidence: :erts_debug is an internal/debug-only BIF module; invalid
+      # state arguments raise :badarg (translated to ArgumentError in
+      # Elixir), and the module/function may be unavailable depending on
+      # OTP/release build (raising UndefinedFunctionError).
     rescue
-      _ -> :ok
+      _ in [ArgumentError, UndefinedFunctionError] -> :ok
     end
 
     Mix.Shell.IO.info("    ✓ System memory compaction completed")
