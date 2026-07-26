@@ -804,10 +804,34 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
       assert heal_result.health_after >= heal_result.health_before - 0.1
     end
 
-    test "evolution improves fitness" do
-      {:ok, result} = Commander.evolve()
+    test "fitness_improvement is a signed delta, zero until a baseline exists" do
+      # It used to be synthetically positive (0.05 + rand() * 0.1), so asserting
+      # `>= 0.0` proved nothing. It is now fitness - last_fitness, which may
+      # legitimately be negative; the only guaranteed value is the first run's 0.0,
+      # because there is no previous measurement to compare against.
+      {:ok, first} = Commander.evolve()
 
-      assert result.fitness_improvement >= 0.0
+      assert first.fitness_improvement == 0.0
+      assert is_float(first.fitness)
+      assert first.fitness >= 0.0 and first.fitness <= 1.0
+
+      # A second run compares against the first run's measured fitness, so the
+      # delta must equal the difference between the two readings.
+      {:ok, second} = Commander.evolve()
+
+      assert_in_delta second.fitness_improvement, second.fitness - first.fitness, 1.0e-4
+    end
+
+    test "a dry run does not move the fitness baseline" do
+      {:ok, _first} = Commander.evolve()
+      {:ok, preview} = Commander.evolve(dry_run: true)
+      {:ok, after_preview} = Commander.evolve()
+
+      assert preview.dry_run == true
+      # The preview must not have become the baseline for the next real run.
+      assert_in_delta after_preview.fitness_improvement,
+                      after_preview.fitness - preview.fitness,
+                      1.0e-4
     end
   end
 end

@@ -781,10 +781,14 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     original_fitness = calculate_average_fitness(pattern_flows)
     evolved_fitness = calculate_average_fitness(mutated)
 
+    # 0.0, not 0: the result feeds Float.round/2 below, which raises a
+    # FunctionClauseError on an integer. With no pattern flows — the normal case
+    # when the mycelium network is unavailable — original_fitness is 0, so an
+    # integer fallback crashed evolve_patterns_genetically/1 outright.
     improvement =
       if original_fitness > 0,
         do: (evolved_fitness - original_fitness) / original_fitness,
-        else: 0
+        else: 0.0
 
     {:ok,
      %{

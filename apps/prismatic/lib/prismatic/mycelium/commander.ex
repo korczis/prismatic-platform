@@ -773,7 +773,13 @@ defmodule Prismatic.Mycelium.Commander do
        pattern_flows: flows,
        events_emitted: 0,
        success_rate: 0.0,
-       network_health: Float.round(calculate_network_health(connections, []), 4),
+       # Health must account for issues the module already knows how to detect;
+       # passing [] understated problems here while execute_evolution/3 did detect them.
+       network_health:
+         Float.round(
+           calculate_network_health(connections, detect_network_issues(connections, "all")),
+           4
+         ),
        emergence_count: length(raw_patterns),
        data_source: if(raw_patterns == [], do: :unavailable, else: :network),
        dry_run: true
@@ -825,7 +831,13 @@ defmodule Prismatic.Mycelium.Commander do
        pattern_flows: build_pattern_flows(results, bidirectional),
        events_emitted: total,
        success_rate: Float.round(success_rate, 4),
-       network_health: Float.round(calculate_network_health(connections, []), 4),
+       # Health must account for issues the module already knows how to detect;
+       # passing [] understated problems here while execute_evolution/3 did detect them.
+       network_health:
+         Float.round(
+           calculate_network_health(connections, detect_network_issues(connections, "all")),
+           4
+         ),
        emergence_count: success_count,
        data_source: if(raw_patterns == [], do: :unavailable, else: :network)
      }}
@@ -868,11 +880,26 @@ defmodule Prismatic.Mycelium.Commander do
     end
   end
 
-  # Real pattern flows aggregated from actual propagation results (counts and
-  # average confidence are measured, not invented).
+  @doc """
+  Aggregates real propagation results into per-pair flows.
+
+  Counts and average confidence are measured from the results, not invented.
+  Public (but internal) so the success filtering can be unit-tested directly: the
+  propagation path only produces results when the meta-registry yields patterns,
+  which a test environment does not guarantee.
+  """
+  @doc since: "1.1.0"
   @spec build_pattern_flows([map()], boolean()) :: [map()]
-  defp build_pattern_flows(results, _bidirectional) do
+  def build_pattern_flows(results, _bidirectional) do
+    # Only successful propagations are flows. Propagator emits :rejected entries
+    # (confidence 0.0) for pairs it refused — notably reason: :same_domain, which
+    # every source produces because the default target list is @domains and
+    # therefore contains the source itself. Folding those into count/avg_confidence
+    # would report refusals as propagations and drag the average toward zero, and
+    # it made the real run disagree with the dry run, which filters through
+    # compatible_domains/1 before it ever builds a flow.
     results
+    |> Enum.filter(fn r -> Map.get(r, :status) == :success end)
     |> Enum.group_by(fn r -> {r.source_domain, r.target_domain} end)
     |> Enum.map(fn {{src, tgt}, group} ->
       confidences = Enum.map(group, & &1.confidence)
