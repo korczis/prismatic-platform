@@ -76,6 +76,27 @@ else
   pass "no bare AI review invocation remains"
 fi
 
+# 6. The review hook must scope to the ref being pushed, never to this worktree's
+#    HEAD. Reviewing HEAD meant pushing N new branches inspected the same
+#    unrelated commit N times instead of each branch's own commits (§4.5).
+REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
+if [[ -f "$REVIEW_HOOK" ]]; then
+  # Match code only — a comment explaining the old defect must not trip the guard.
+  if grep -vE '^[[:space:]]*#' "$REVIEW_HOOK" | grep -qE 'git rev-parse HEAD'; then
+    fail "pre-push-ai-review still falls back to 'git rev-parse HEAD' instead of the pushed ref"
+  else
+    pass "pre-push-ai-review scopes to the pushed ref, not this worktree's HEAD"
+  fi
+
+  if grep -qE 'git rev-list "\$local_ref" --not --remotes' "$REVIEW_HOOK"; then
+    pass "new branches review commits unique to the pushed ref"
+  else
+    fail "new-branch path does not enumerate commits unique to the pushed ref"
+  fi
+else
+  fail "pre-push-ai-review not found"
+fi
+
 printf '\n'
 if [[ "$failures" -eq 0 ]]; then
   printf '✅ pre-push stdin forwarding: all checks passed\n\n'

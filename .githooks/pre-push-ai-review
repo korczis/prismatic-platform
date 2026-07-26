@@ -94,14 +94,14 @@ get_commits_to_review() {
         local target_ref="${remote}/${target}"
         if git rev-parse --verify "$target_ref" >/dev/null 2>&1; then
             git rev-list "${target_ref}..${local_ref}" 2>/dev/null || {
-                git rev-parse HEAD 2>/dev/null || echo ""
+                git rev-parse "$local_ref" 2>/dev/null || echo ""
             }
         else
-            # target_ref missing (remote not fetched yet) — review latest commit
+            # target_ref missing (remote not fetched yet) — review this ref's tip
             # only, matching main()'s count=1 fallback in the same condition.
             # Falling through to remote-tracking logic would defeat the whole
             # point of target-branch scope on a fresh clone / rebase push.
-            git rev-parse HEAD 2>/dev/null || echo ""
+            git rev-parse "$local_ref" 2>/dev/null || echo ""
         fi
         return
     fi
@@ -110,12 +110,25 @@ get_commits_to_review() {
     if git rev-parse --verify "$remote_tracking_branch" >/dev/null 2>&1; then
         # Get commits that are in local branch but not in remote
         git rev-list "${remote_tracking_branch}..${local_ref}" 2>/dev/null || {
-            # If range is invalid, review just the latest commit
-            git rev-parse HEAD 2>/dev/null || echo ""
+            # If range is invalid, review the ref's own tip — never this
+            # worktree's HEAD, which may be an unrelated branch.
+            git rev-parse "$local_ref" 2>/dev/null || echo ""
         }
     else
-        # New branch - review latest commit only
-        git rev-parse HEAD 2>/dev/null || echo ""
+        # Brand-new branch: "every commit being pushed" (contract §4.5) is
+        # everything reachable from this ref but not from any remote ref.
+        # Reviewing `git rev-parse HEAD` here was a defect — it inspected the
+        # pushing worktree's HEAD instead of the branch, so pushing N new
+        # branches reviewed the same unrelated commit N times.
+        local new_commits
+        new_commits="$(git rev-list "$local_ref" --not --remotes 2>/dev/null |
+            head -n "${AI_REVIEW_MAX_NEW_BRANCH:-50}")"
+
+        if [[ -n "$new_commits" ]]; then
+            printf '%s\n' "$new_commits"
+        else
+            git rev-parse "$local_ref" 2>/dev/null || echo ""
+        fi
     fi
 }
 
@@ -210,7 +223,10 @@ main() {
         elif git rev-parse --verify "$tracking" >/dev/null 2>&1; then
             count=$(git rev-list --count "${tracking}..${local_sha}" 2>/dev/null || echo 0)
         else
-            count=1
+            # New branch: count what get_commits_to_review/3 will actually return,
+            # so the batch-size guard reflects the real review load.
+            count=$(git rev-list --count "$local_sha" --not --remotes 2>/dev/null || echo 1)
+            [[ "$count" -eq 0 ]] && count=1
         fi
         total_to_review=$((total_to_review + count))
     done <<< "$stdin_data"

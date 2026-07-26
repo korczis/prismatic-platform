@@ -892,14 +892,51 @@ defmodule Prismatic.Mycelium.Commander do
   defp maybe_stream_patterns(raw_patterns, target_domains, async) do
     if Code.ensure_loaded?(PatternStreamingPropagator) and
          Process.whereis(PatternStreamingPropagator) != nil do
-      _ =
-        PatternStreamingPropagator.propagate_batch(raw_patterns,
-          target_domains: target_domains,
-          async: async
-        )
+      stream_patterns_best_effort(raw_patterns, target_domains, async)
     end
 
     :ok
+  end
+
+  @doc """
+  Streams patterns to `PatternStreamingPropagator`, containing any failure.
+
+  Streaming is genuinely best-effort: its outcome never feeds the reported
+  metrics, so a failure here must not turn an already-successful propagation
+  into `{:error, _}` via the outer rescue in `handle_call({:propagate, ...})`.
+  Both raises and exits are contained — `propagate_batch/2` reaches a GenServer,
+  so a timeout or a dead propagator surfaces as an exit, which `rescue` alone
+  would not catch.
+
+  Public (but internal) so the containment can be unit-tested directly: the
+  propagation path only reaches it when the meta-registry yields patterns, which
+  is not guaranteed in a test environment.
+  """
+  @doc since: "1.1.0"
+  @spec stream_patterns_best_effort([map()], [atom()], boolean()) :: :ok
+  def stream_patterns_best_effort(raw_patterns, target_domains, async) do
+    _ =
+      PatternStreamingPropagator.propagate_batch(raw_patterns,
+        target_domains: target_domains,
+        async: async
+      )
+
+    :ok
+  rescue
+    error in [ArgumentError, FunctionClauseError, RuntimeError, ErlangError] ->
+      Logger.warning(
+        "[MyceliumCommander] pattern streaming failed (best-effort, ignored): " <>
+          Exception.message(error)
+      )
+
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "[MyceliumCommander] pattern streaming exited (best-effort, ignored): #{inspect(reason)}"
+      )
+
+      :ok
   end
 
   @spec mean([number()]) :: float()
