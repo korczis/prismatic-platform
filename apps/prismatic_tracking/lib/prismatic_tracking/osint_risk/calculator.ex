@@ -915,13 +915,41 @@ defmodule PrismaticTracking.OSINTRisk.Calculator do
     signal_count = (if has_behavioral, do: 2, else: 0) + if has_osint, do: 3, else: 0
     confidence = signal_confidence(signal_count, 5)
 
+    detected_patterns = identify_detected_patterns(osint_context, behavioral_data)
+
     %{
       score: Float.round(clamped, 2),
       level: score_to_risk_level(clamped),
       confidence: confidence,
       factors: Enum.reverse(factors),
-      detected_patterns: identify_detected_patterns(osint_context, behavioral_data)
+      detected_patterns: detected_patterns,
+      mitigation_suggestions: identify_behavioral_mitigations(detected_patterns)
     }
+  end
+
+  @spec identify_behavioral_mitigations([String.t()]) :: [String.t()]
+  defp identify_behavioral_mitigations(detected_patterns) do
+    base = ["Vary browsing patterns to reduce behavioral fingerprinting risk"]
+
+    Enum.reduce(detected_patterns, base, fn pattern, acc ->
+      cond do
+        String.contains?(pattern, "navigation") ->
+          ["Randomize navigation order and timing" | acc]
+
+        String.contains?(pattern, "schedule") ->
+          ["Avoid predictable, regularly-scheduled access patterns" | acc]
+
+        String.contains?(pattern, "queries") ->
+          ["Space out repeated queries over time" | acc]
+
+        String.contains?(pattern, "entropy") ->
+          ["Use privacy-focused browser settings to reduce behavioral entropy" | acc]
+
+        true ->
+          acc
+      end
+    end)
+    |> Enum.uniq()
   end
 
   @spec assess_input_pattern_uniqueness(map(), [map()]) :: {float(), [map()]}
