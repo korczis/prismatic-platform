@@ -62,11 +62,14 @@ defmodule Prismatic.Mycelium.Commander do
   """
 
   use GenServer
-  require Logger
 
   alias Prismatic.Mycelium.Coordinator
   alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Mycelium.Propagator
+  alias Prismatic.Mycelium.RealSources
+  alias Prismatic.Mycelium.Topology
+
+  require Logger
 
   @type propagation_opts :: [
           bidirectional: boolean(),
@@ -309,6 +312,9 @@ defmodule Prismatic.Mycelium.Commander do
       opts: opts,
       propagation_history: [],
       evolution_generation: 0,
+      # Mean pattern confidence measured by the previous evolve/1 run. `nil` until
+      # the first run, so generation 1 reports no improvement instead of inventing one.
+      last_fitness: nil,
       network_connections: initialize_network_connections(),
       metrics: %{
         propagations: 0,
@@ -339,11 +345,11 @@ defmodule Prismatic.Mycelium.Commander do
         )
 
         if dry_run do
-          # Dry run - just calculate what would be done
-          simulate_propagation(source_domains, target_domains, opts)
+          # Dry run - project from real current state (no execution)
+          simulate_propagation(source_domains, target_domains, state.network_connections, opts)
         else
           # Real propagation
-          execute_propagation(source_domains, target_domains, opts)
+          execute_propagation(source_domains, target_domains, state.network_connections, opts)
         end
       rescue
         e ->
@@ -392,26 +398,19 @@ defmodule Prismatic.Mycelium.Commander do
 
     result =
       try do
-        # Get emergent patterns from Coordinator if running
+        # Get emergent patterns from real sources (Coordinator, else meta-registry)
         emergent_patterns =
           if discover_emergence do
-            case get_coordinator_patterns() do
-              {:ok, patterns} -> patterns
-              {:error, _} -> generate_mock_patterns()
-            end
+            real_emergent_patterns()
           else
             []
           end
 
-        # Build topology information
+        # Build topology from REAL connection-graph state (computed graph metrics,
+        # no hardcoded/fabricated values)
         topology =
           if detailed do
-            %{
-              nodes: length(@domains) * 30,
-              connections: calculate_total_connections(state.network_connections),
-              clustering: 0.72,
-              avg_path: 2.3
-            }
+            build_topology(state.network_connections)
           else
             %{}
           end
@@ -538,19 +537,13 @@ defmodule Prismatic.Mycelium.Commander do
 
     result =
       try do
+        # execute_evolution/3 only reads state, so the dry run reports exactly the
+        # numbers the real run would produce instead of hardcoded placeholders.
+        evolution_result = execute_evolution(scope, generation, state)
+
         if dry_run do
-          {:ok,
-           %{
-             generation: generation,
-             patterns_evolved: 0,
-             fitness_improvement: 0.0,
-             network_health: 0.9,
-             adaptability: 0.85,
-             dry_run: true
-           }}
+          {:ok, Map.put(evolution_result, :dry_run, true)}
         else
-          # Execute evolutionary improvements
-          evolution_result = execute_evolution(scope, generation, state)
           {:ok, evolution_result}
         end
       rescue
@@ -565,10 +558,20 @@ defmodule Prismatic.Mycelium.Commander do
       {:ok, evolution_result} ->
         enhanced_result = Map.put(evolution_result, :duration_ms, duration_ms)
 
+        # The operation counter tracks attempts, including previews — consistent with
+        # propagate/heal_network. But a dry run must not advance the generation or move
+        # the fitness baseline the next real run measures its delta against; otherwise
+        # repeated previews inflate the generation number with no evolution behind it.
+        counted = update_in(state, [:metrics, :evolutions], &(&1 + 1))
+
         new_state =
-          state
-          |> update_in([:metrics, :evolutions], &(&1 + 1))
-          |> Map.put(:evolution_generation, generation)
+          if dry_run do
+            counted
+          else
+            counted
+            |> Map.put(:evolution_generation, generation)
+            |> Map.put(:last_fitness, evolution_result.fitness)
+          end
 
         {:reply, {:ok, enhanced_result}, new_state}
 
@@ -583,8 +586,9 @@ defmodule Prismatic.Mycelium.Commander do
       status: :active,
       commander_id: state.commander_id,
       uptime_seconds:
-        DateTime.diff(
-          DateTime.utc_now() |> DateTime.truncate(:second),
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(
           state.started_at,
           :second
         ),
@@ -636,8 +640,9 @@ defmodule Prismatic.Mycelium.Commander do
            recommendations: recommendations,
            metrics: state.metrics,
            uptime_seconds:
-             DateTime.diff(
-               DateTime.utc_now() |> DateTime.truncate(:second),
+             DateTime.utc_now()
+             |> DateTime.truncate(:second)
+             |> DateTime.diff(
                state.started_at,
                :second
              )
@@ -686,127 +691,184 @@ defmodule Prismatic.Mycelium.Commander do
     {valid_sources, target_domains}
   end
 
-  @spec simulate_propagation([atom()], [atom()], keyword()) :: {:ok, map()}
-  # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_propagation(source_domains, target_domains, _opts) do
-    # Simulate pattern discovery and propagation
-    patterns_per_domain = 5 + :rand.uniform(10)
-    total_patterns = length(source_domains) * patterns_per_domain
+  @spec simulate_propagation([atom()], [atom()], map(), keyword()) :: {:ok, map()}
+  # Dry-run: project from REAL current state (available patterns + real network
+  # health from the connection graph). No propagation is executed, so success and
+  # events are honest zeros. No RNG.
+  defp simulate_propagation(source_domains, target_domains, connections, _opts) do
+    raw_patterns = real_domain_patterns(source_domains)
 
-    pattern_flows =
-      for source <- source_domains,
-          target <- target_domains,
-          target in compatible_domains(source) do
-        %{
-          source: source,
-          target: target,
-          count: :rand.uniform(5) + 2,
-          avg_confidence: 0.85 + :rand.uniform() * 0.15
-        }
-      end
+    # A non-empty target list restricts the projection to those domains; an empty
+    # list means "no external targets requested" -> project over all compatible
+    # domains (internal flows). Honouring `target_domains` keeps the dry-run
+    # preview consistent with the real execution path.
+    target_filter = if target_domains == [], do: nil, else: MapSet.new(target_domains)
 
-    {:ok,
-     %{
-       patterns_discovered: total_patterns,
-       pattern_flows: pattern_flows,
-       events_emitted: length(pattern_flows) * 3,
-       success_rate: 0.95 + :rand.uniform() * 0.05,
-       network_health: 0.9 + :rand.uniform() * 0.1,
-       emergence_count: :rand.uniform(3),
-       dry_run: true
-     }}
-  end
-
-  @spec execute_propagation([atom()], [atom()], keyword()) :: {:ok, map()}
-  defp execute_propagation(source_domains, target_domains, opts) do
-    async = Keyword.get(opts, :async, true)
-    bidirectional = Keyword.get(opts, :bidirectional, false)
-
-    # Generate patterns for each source domain
-    raw_patterns =
-      source_domains
-      |> Enum.flat_map(fn domain ->
-        generate_domain_patterns(domain, 3 + :rand.uniform(7))
+    # Dry-run projects the flows that WOULD occur, over the real compatibility
+    # graph and real patterns — no execution, no RNG. Each pattern on source S
+    # projects a flow to every requested domain compatible with S.
+    flows =
+      raw_patterns
+      |> Enum.flat_map(fn p ->
+        for tgt <- projected_targets(p.domain, target_filter),
+            do: {p.domain, tgt, p.success_metrics.accuracy}
       end)
+      |> Enum.group_by(fn {src, tgt, _conf} -> {src, tgt} end)
+      |> Enum.map(fn {{src, tgt}, group} ->
+        confidences = Enum.map(group, fn {_src, _tgt, conf} -> conf end)
 
-    # Use PatternStreamingPropagator if available
-    propagation_result =
-      if Code.ensure_loaded?(PatternStreamingPropagator) do
-        try do
-          PatternStreamingPropagator.propagate_batch(raw_patterns,
-            target_domains: target_domains,
-            async: async
-          )
-        rescue
-          _ -> {:ok, []}
-        end
-      else
-        {:ok, []}
-      end
-
-    # Also use Propagator if available
-    _propagator_result =
-      if Code.ensure_loaded?(Propagator) do
-        try do
-          Propagator.propagate_patterns(raw_patterns, target_domains, opts)
-        rescue
-          _ -> :ok
-        end
-      else
-        :ok
-      end
-
-    # Build pattern flows
-    pattern_flows =
-      for source <- source_domains,
-          target <- target_domains,
-          target in compatible_domains(source) or bidirectional do
         %{
-          source: source,
-          target: target,
-          count: :rand.uniform(5) + 2,
-          avg_confidence: 0.85 + :rand.uniform() * 0.15
+          source: src,
+          target: tgt,
+          count: length(group),
+          avg_confidence: confidences |> mean() |> Float.round(4)
         }
-      end
-
-    events_count =
-      case propagation_result do
-        {:ok, results} when is_list(results) ->
-          Enum.sum(Enum.map(results, &Map.get(&1, :events_emitted, 1)))
-
-        _ ->
-          length(pattern_flows) * 3
-      end
+      end)
 
     {:ok,
      %{
        patterns_discovered: length(raw_patterns),
-       pattern_flows: pattern_flows,
-       events_emitted: events_count,
-       success_rate: 0.95 + :rand.uniform() * 0.05,
-       network_health: 0.9 + :rand.uniform() * 0.1,
-       emergence_count: :rand.uniform(3)
+       pattern_flows: flows,
+       events_emitted: 0,
+       success_rate: 0.0,
+       network_health: Float.round(calculate_network_health(connections, []), 4),
+       emergence_count: length(raw_patterns),
+       data_source: if(raw_patterns == [], do: :unavailable, else: :network),
+       dry_run: true
      }}
   end
 
-  @spec generate_domain_patterns(atom(), pos_integer()) :: [map()]
-  defp generate_domain_patterns(domain, count) do
-    Enum.map(1..count, fn _ ->
+  # Compatible targets for a source domain, optionally restricted to a requested
+  # target set (nil = no restriction).
+  @spec projected_targets(atom(), MapSet.t() | nil) :: [atom()]
+  defp projected_targets(source, nil), do: compatible_domains(source)
+
+  defp projected_targets(source, target_filter) do
+    source
+    |> compatible_domains()
+    |> Enum.filter(&MapSet.member?(target_filter, &1))
+  end
+
+  @spec execute_propagation([atom()], [atom()], map(), keyword()) :: {:ok, map()}
+  defp execute_propagation(source_domains, target_domains, connections, opts) do
+    async = Keyword.get(opts, :async, true)
+    bidirectional = Keyword.get(opts, :bidirectional, false)
+
+    # Real patterns from the meta-registry (empty, honestly, if unavailable)
+    raw_patterns = real_domain_patterns(source_domains)
+
+    # Real deterministic propagation via Propagator — capture actual per-pattern
+    # results (status/source/target/confidence) rather than fabricating metrics.
+    results =
+      if raw_patterns != [] and Code.ensure_loaded?(Propagator) do
+        case Propagator.propagate_patterns(raw_patterns, target_domains, opts) do
+          {:ok, res} when is_list(res) -> res
+          _ -> []
+        end
+      else
+        []
+      end
+
+    # Best-effort real event streaming (emits real telemetry); its outcome does
+    # not feed the reported metrics, which come from `results` above.
+    maybe_stream_patterns(raw_patterns, target_domains, async)
+
+    success_count = Enum.count(results, &(&1.status == :success))
+    total = length(results)
+    success_rate = if total > 0, do: success_count / total, else: 0.0
+
+    {:ok,
+     %{
+       patterns_discovered: length(raw_patterns),
+       pattern_flows: build_pattern_flows(results, bidirectional),
+       events_emitted: total,
+       success_rate: Float.round(success_rate, 4),
+       network_health: Float.round(calculate_network_health(connections, []), 4),
+       emergence_count: success_count,
+       data_source: if(raw_patterns == [], do: :unavailable, else: :network)
+     }}
+  end
+
+  # Real patterns from the platform meta-registry, mapped onto source domains in a
+  # deterministic (hash-based, non-random) way, in the shape `Propagator` expects.
+  @spec real_domain_patterns([atom()]) :: [map()]
+  defp real_domain_patterns([]), do: []
+
+  defp real_domain_patterns(source_domains) do
+    case RealSources.patterns(limit: 100) do
+      {:ok, patterns} ->
+        domain_count = length(source_domains)
+
+        Enum.map(patterns, fn p ->
+          domain = Enum.at(source_domains, rem(:erlang.phash2(p.entity_slug), domain_count))
+
+          %{
+            domain: domain,
+            agent_id: p.entity_slug,
+            # Real, deterministic fingerprint from the registry entity identity.
+            fingerprint: "meta:#{p.type}:#{p.entity_slug}",
+            success_metrics: %{
+              accuracy: p.confidence,
+              processing_time_ms: 0,
+              efficiency: p.confidence
+            },
+            context: %{
+              pattern_type: p.type,
+              original_domain: domain,
+              capabilities: p.capabilities,
+              generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          }
+        end)
+
+      {:error, :unavailable} ->
+        []
+    end
+  end
+
+  # Real pattern flows aggregated from actual propagation results (counts and
+  # average confidence are measured, not invented).
+  @spec build_pattern_flows([map()], boolean()) :: [map()]
+  defp build_pattern_flows(results, _bidirectional) do
+    results
+    |> Enum.group_by(fn r -> {r.source_domain, r.target_domain} end)
+    |> Enum.map(fn {{src, tgt}, group} ->
+      confidences = Enum.map(group, & &1.confidence)
+
       %{
-        domain: domain,
-        agent_id: "agent-#{domain}-#{:rand.uniform(1000)}",
-        success_metrics: %{
-          accuracy: 0.7 + :rand.uniform() * 0.3,
-          processing_time_ms: 100 + :rand.uniform(2000),
-          efficiency: 0.7 + :rand.uniform() * 0.3
-        },
-        context: %{
-          pattern_type: Enum.random([:optimization, :coordination, :intelligence]),
-          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+        source: src,
+        target: tgt,
+        count: length(group),
+        avg_confidence: confidences |> mean() |> Float.round(4)
       }
     end)
   end
+
+  @spec maybe_stream_patterns([map()], [atom()], boolean()) :: :ok
+  defp maybe_stream_patterns([], _target_domains, _async), do: :ok
+
+  defp maybe_stream_patterns(raw_patterns, target_domains, async) do
+    if Code.ensure_loaded?(PatternStreamingPropagator) and
+         Process.whereis(PatternStreamingPropagator) != nil do
+      _ =
+        PatternStreamingPropagator.propagate_batch(raw_patterns,
+          target_domains: target_domains,
+          async: async
+        )
+    end
+
+    :ok
+  end
+
+  @spec mean([number()]) :: float()
+  defp mean([]), do: 0.0
+  defp mean(nums), do: Enum.sum(nums) / length(nums)
+
+  # Real network topology measured from the connection adjacency graph. The graph
+  # maths lives in `Prismatic.Mycelium.Topology`, where it is verified against
+  # hand-computed graphs (triangle, path, star) instead of only asserting key presence.
+  @spec build_topology(map()) :: map()
+  defp build_topology(connections), do: Topology.build(connections)
 
   @spec get_coordinator_patterns() :: {:ok, [map()]} | {:error, term()}
   defp get_coordinator_patterns do
@@ -819,34 +881,33 @@ defmodule Prismatic.Mycelium.Commander do
     end
   end
 
-  @spec generate_mock_patterns() :: [map()]
-  defp generate_mock_patterns do
-    [
-      %{
-        type: :collective_decision_making,
-        confidence: 0.85 + :rand.uniform() * 0.15,
-        participants: 5 + :rand.uniform(15),
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        stability: 0.8,
-        impact_assessment: :positive
-      },
-      %{
-        type: :swarm_coordination,
-        confidence: 0.8 + :rand.uniform() * 0.15,
-        participants: 10 + :rand.uniform(20),
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        stability: 0.75,
-        impact_assessment: :positive
-      },
-      %{
-        type: :self_organization,
-        confidence: 0.75 + :rand.uniform() * 0.2,
-        participants: 8 + :rand.uniform(12),
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        stability: 0.7,
-        impact_assessment: :neutral
-      }
-    ]
+  # Real emergent patterns: prefer live Coordinator detections; if none, fall back
+  # to real meta-registry patterns; never fabricate. Honest empty list if neither
+  # backend has data.
+  @spec real_emergent_patterns() :: [map()]
+  defp real_emergent_patterns do
+    case get_coordinator_patterns() do
+      {:ok, patterns} when patterns != [] ->
+        Enum.map(patterns, &normalize_pattern_confidence/1)
+
+      _ ->
+        case RealSources.patterns(limit: 20) do
+          {:ok, patterns} -> patterns
+          {:error, :unavailable} -> []
+        end
+    end
+  end
+
+  # Coordinator-sourced patterns expose `:strength`; downstream consumers read
+  # `:confidence`. Guarantee a `:confidence` key (derived from `:strength`) so real
+  # emergent patterns are never silently zeroed by a field-name mismatch.
+  @spec normalize_pattern_confidence(map()) :: map()
+  defp normalize_pattern_confidence(pattern) do
+    case pattern do
+      %{confidence: _} -> pattern
+      %{strength: strength} -> Map.put(pattern, :confidence, strength)
+      _ -> Map.put(pattern, :confidence, 0.0)
+    end
   end
 
   @spec calculate_total_connections(map()) :: non_neg_integer()
@@ -901,19 +962,7 @@ defmodule Prismatic.Mycelium.Commander do
             detect_degraded_channels()
       end
 
-    # Randomly include some issues for demonstration
-    if base_issues == [] and :rand.uniform(10) > 7 do
-      [
-        %{
-          type: :minor_latency,
-          description: "Minor latency detected on osint -> nabla pathway",
-          severity: :low,
-          healed: false
-        }
-      ]
-    else
-      base_issues
-    end
+    base_issues
   end
 
   @spec detect_broken_links(map()) :: [map()]
@@ -935,17 +984,23 @@ defmodule Prismatic.Mycelium.Commander do
     []
   end
 
+  # No automated remediation backend exists yet: the detectors above are the only
+  # implemented half of the loop. Report every detected issue as unhealed with an
+  # explicit reason rather than inventing a success rate — a caller acting on a
+  # fabricated `healed: true` would believe a fault was fixed when it was not.
   @spec heal_issues([map()], map()) :: [map()]
+  defp heal_issues([], _connections), do: []
+
   defp heal_issues(issues, _connections) do
+    Logger.warning(
+      "[MyceliumCommander] #{length(issues)} issue(s) detected but no automated " <>
+        "remediation is implemented; reporting them as unhealed"
+    )
+
     Enum.map(issues, fn issue ->
-      # Attempt to heal each issue
-      healed = :rand.uniform(10) > 2
-
-      if healed do
-        Logger.info("[MyceliumCommander] Healed issue: #{issue.description}")
-      end
-
-      Map.put(issue, :healed, healed)
+      issue
+      |> Map.put(:healed, false)
+      |> Map.put(:heal_status, :no_remediation_available)
     end)
   end
 
@@ -972,22 +1027,38 @@ defmodule Prismatic.Mycelium.Commander do
     max(0.0, min(1.0, connection_health - issue_penalty))
   end
 
+  # Every figure below is measured: pattern count and fitness come from the real
+  # meta-registry patterns, health from the connection graph, adaptability from the
+  # graph's clustering coefficient. `fitness_improvement` is a delta against the
+  # previous run's measured fitness and is 0.0 until a baseline exists.
   @spec execute_evolution(atom() | [atom()], pos_integer(), map()) :: map()
   defp execute_evolution(_scope, generation, state) do
-    # Execute evolutionary improvements
-    patterns_evolved = 10 + :rand.uniform(30)
-    fitness_improvement = 0.05 + :rand.uniform() * 0.1
+    patterns =
+      case RealSources.patterns(limit: 100) do
+        {:ok, patterns} -> patterns
+        {:error, :unavailable} -> []
+      end
 
-    # Calculate current health
     issues = detect_network_issues(state.network_connections, "all")
     network_health = calculate_network_health(state.network_connections, issues)
+    topology = build_topology(state.network_connections)
+
+    fitness = patterns |> Enum.map(& &1.confidence) |> mean() |> Float.round(4)
+
+    fitness_improvement =
+      case state.last_fitness do
+        nil -> 0.0
+        previous -> Float.round(fitness - previous, 4)
+      end
 
     %{
       generation: generation,
-      patterns_evolved: patterns_evolved,
+      patterns_evolved: length(patterns),
+      fitness: fitness,
       fitness_improvement: fitness_improvement,
-      network_health: network_health + fitness_improvement * 0.5,
-      adaptability: 0.8 + :rand.uniform() * 0.15
+      network_health: network_health,
+      adaptability: topology.clustering,
+      data_source: if(patterns == [], do: :unavailable, else: :meta_registry)
     }
   end
 

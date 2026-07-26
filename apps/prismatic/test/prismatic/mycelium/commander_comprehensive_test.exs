@@ -784,8 +784,17 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
     test "propagation across all domains" do
       {:ok, result} = Commander.propagate(@domains, dry_run: true)
 
-      assert result.patterns_discovered > 0
-      assert !Enum.empty?(result.pattern_flows)
+      # The pattern source is the optional meta-registry backend; when it is not
+      # running the honest result is an empty one, not a failure.
+      case result.data_source do
+        :network ->
+          assert result.patterns_discovered > 0
+          assert !Enum.empty?(result.pattern_flows)
+
+        :unavailable ->
+          assert result.patterns_discovered == 0
+          assert Enum.empty?(result.pattern_flows)
+      end
     end
 
     test "healing improves or maintains health" do

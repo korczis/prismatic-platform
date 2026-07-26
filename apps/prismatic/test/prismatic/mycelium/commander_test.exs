@@ -112,7 +112,18 @@ defmodule Prismatic.Mycelium.CommanderTest do
       result = Commander.propagate([:osint, :nabla])
 
       assert {:ok, propagation_result} = result
-      assert propagation_result.patterns_discovered > 0
+
+      # patterns_discovered comes from the meta-registry, which is an optional
+      # backend rather than a compile-time dependency of :prismatic. Assert the
+      # contract for both states instead of assuming the backend is live.
+      case propagation_result.data_source do
+        :network ->
+          assert propagation_result.patterns_discovered > 0
+
+        :unavailable ->
+          assert propagation_result.patterns_discovered == 0
+          assert propagation_result.pattern_flows == []
+      end
     end
 
     test "includes duration_ms in propagation result" do
