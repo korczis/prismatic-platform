@@ -118,13 +118,19 @@ fi
 # This is primary enforcement: every staged commit MUST pass AI review
 # or be reviewed by an authorized approver (AIAD-Override trailer system).
 # Positioned after Layer 3 (OSINT) so fast-fail checks run first.
-# NOTE: Activation deferred until ENFORCEMENT_CONTRACT.md + scripts/hooks/aiad-commit-gate.sh
-# land in main (MR !19). Hook file exists at .githooks/pre-commit.d/03-ai-review-gate
-# but wiring is dormant. Re-enable via:
-#   if [ -x ".githooks/pre-commit.d/03-ai-review-gate" ]; then
-#     bash .githooks/pre-commit.d/03-ai-review-gate || exit 1
-#   fi
-# See issue #1703 and ENFORCEMENT_CONTRACT.md for activation procedure.
+#
+# ACTIVATED 2026-07-26 (issue #1890). Activation was deferred pending
+# ENFORCEMENT_CONTRACT.md + scripts/hooks/aiad-commit-gate.sh landing in main
+# (MR !19); both are in main, as is .githooks/pre-commit.d/03-ai-review-gate.
+#
+# Leaving it dormant deadlocked the repository: this gate is the only producer of
+# the AIAD-Gate marker, while .githooks/pre-push-aiad-gate-marker demands that
+# marker on every pushed commit. No commit could earn one, so no branch could be
+# pushed — the marker ledger held 3 entries and .aiad/audit/enforcement-breach.jsonl
+# had accumulated push_blocked_no_marker records since May 2026.
+if [ -x ".githooks/pre-commit.d/03-ai-review-gate" ]; then
+  bash .githooks/pre-commit.d/03-ai-review-gate || exit 1
+fi
 
 # Layer 4: CZE advisory (pillar #19, non-blocking)
 # Czech-Language Excellence — flags EN-dominant governance docs as advisory
