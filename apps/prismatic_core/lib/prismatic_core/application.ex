@@ -47,11 +47,14 @@ defmodule PrismaticCore.Application do
       PrismaticCore.Auth.RBAC,
 
       # Rate limiting system (depends on feature flags)
-      PrismaticCore.Auth.RateLimiter
+      PrismaticCore.Auth.RateLimiter,
+
+      # Live runtime configuration store (used by AdaptiveSupervisor and
+      # other domains for hot-swappable settings)
+      PrismaticCore.LiveConfiguration
 
       # Note: Telemetry and Config modules will be added when implemented
       # PrismaticCore.Telemetry.Supervisor,
-      # PrismaticCore.Config.Manager,
       # {ETS, name: PrismaticCore.Cache, read_concurrency: true, write_concurrency: true}
     ]
 

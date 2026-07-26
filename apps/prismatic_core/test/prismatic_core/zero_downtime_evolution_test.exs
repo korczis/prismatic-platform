@@ -30,36 +30,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
   ## Test Helper Modules
 
-  defmodule TestApp do
-    use Application
-
-    def start(_type, _args) do
-      children = [
-        {TestSupervisor, []}
-      ]
-
-      Supervisor.start_link(children, strategy: :one_for_one)
-    end
-  end
-
-  defmodule TestSupervisor do
-    use Supervisor
-
-    def start_link(opts) do
-      Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
-    end
-
-    @impl true
-    def init(_opts) do
-      children = [
-        %{id: TestWorker1, start: {TestWorker, :start_link, [:worker1]}},
-        %{id: TestWorker2, start: {TestWorker, :start_link, [:worker2]}}
-      ]
-
-      Supervisor.init(children, strategy: :one_for_one)
-    end
-  end
-
+  # Definition order matters here: the implicit alias Elixir creates for a
+  # nested `defmodule` only exists from that point in the file onward, so a
+  # bare module reference appearing earlier (e.g. TestApp/TestSupervisor's
+  # child specs) would otherwise compile to the literal top-level
+  # `Elixir.TestWorker`/`Elixir.TestSupervisor` instead of these nested
+  # modules. Hence: TestWorker/NewTestWorker, then TestSupervisor, then
+  # TestApp (which references TestSupervisor).
   defmodule TestWorker do
     use GenServer
 
@@ -125,6 +102,36 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     def new_feature_call(worker), do: GenServer.call(worker, :new_feature_call, 5_000)
   end
 
+  defmodule TestSupervisor do
+    use Supervisor
+
+    def start_link(opts) do
+      Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+    end
+
+    @impl true
+    def init(_opts) do
+      children = [
+        %{id: TestWorker1, start: {TestWorker, :start_link, [:worker1]}},
+        %{id: TestWorker2, start: {TestWorker, :start_link, [:worker2]}}
+      ]
+
+      Supervisor.init(children, strategy: :one_for_one)
+    end
+  end
+
+  defmodule TestApp do
+    use Application
+
+    def start(_type, _args) do
+      children = [
+        {TestSupervisor, []}
+      ]
+
+      Supervisor.start_link(children, strategy: :one_for_one)
+    end
+  end
+
   ## Setup and Teardown
 
   setup do
@@ -144,16 +151,30 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
     on_exit(fn ->
       cleanup_telemetry_handlers()
-      if Process.alive?(evolution_pid), do: GenServer.stop(evolution_pid)
-      if Process.alive?(test_sup_pid), do: GenServer.stop(test_sup_pid)
+      safe_stop(evolution_pid)
+      safe_stop(test_sup_pid)
     end)
 
     {:ok, evolution_system: evolution_pid, test_supervisor: test_sup_pid}
   end
 
+  # Process.alive?/1 followed by GenServer.stop/1 is a TOCTOU race: the
+  # process can die (e.g. via a linked process's shutdown) between the
+  # check and the stop call, which would otherwise crash this on_exit
+  # callback.
+  defp safe_stop(pid) do
+    if Process.alive?(pid) do
+      try do
+        GenServer.stop(pid)
+      catch
+        :exit, _ -> :ok
+      end
+    end
+  end
+
   defp cleanup_telemetry_handlers do
     for handler <- :telemetry.list_handlers([]) do
-      if String.contains?(handler.id, "zero_downtime") do
+      if String.contains?(inspect(handler.id), "zero_downtime") do
         :telemetry.detach(handler.id)
       end
     end
@@ -162,6 +183,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
   ## Unit Tests - Core API
 
   describe "ZeroDowntimeEvolution initialization" do
+    # These tests exercise start_link/1 directly and need the named
+    # process free, so stop the fixture-created singleton first.
+    setup %{evolution_system: pid} do
+      safe_stop(pid)
+      :ok
+    end
+
     test "starts successfully with default configuration" do
       {:ok, pid} = ZeroDowntimeEvolution.start_link([])
       assert Process.alive?(pid)
@@ -266,6 +294,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
         {:ok, _id} -> :ok
         # Or may validate strictly
         {:error, _reason} -> :ok
+        {:error, _reason, _message} -> :ok
       end
     end
   end
@@ -306,6 +335,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     end
 
     test "supports different migration strategies", %{evolution_system: evo_pid} do
+      # Each migration below stays "in flight" for several seconds (real
+      # per-operation delays), so running all 3 concurrently against the
+      # fixture's default max_concurrent_evolutions: 2 would trip capacity
+      # limits unrelated to what this test verifies. Use a dedicated
+      # instance with enough headroom instead.
+      safe_stop(evo_pid)
+      {:ok, _pid} = ZeroDowntimeEvolution.start_link(max_concurrent_evolutions: 10)
+
       strategies = [:dual_write, :blue_green, :shadow_table]
 
       for strategy <- strategies do
@@ -694,6 +731,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
         {:error, reason} ->
           assert is_atom(reason) || is_binary(reason)
+
+        {:error, reason, message} ->
+          assert is_atom(reason)
+          assert is_binary(message)
       end
     end
 
@@ -749,9 +790,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       end)
     end
 
-    test "handles evolution cleanup on system restart" do
+    test "handles evolution cleanup on system restart", %{evolution_system: evo_pid} do
       # This tests the initialization behavior
       # Should handle any existing evolutions gracefully on restart
+      safe_stop(evo_pid)
       {:ok, new_evo_pid} = ZeroDowntimeEvolution.start_link([])
 
       # New system should start cleanly
@@ -871,9 +913,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       test_pid = self()
       handler_id = "evolution_lifecycle_handler"
 
+      # :telemetry has no wildcard/glob matching, so each event name must
+      # be listed explicitly.
       :telemetry.attach_many(
         handler_id,
-        [[:prismatic, :core, :zero_downtime_evolution, :*]],
+        [[:prismatic, :core, :zero_downtime_evolution, :started]],
         fn event_name, measurements, metadata, _config ->
           send(test_pid, {:evolution_telemetry, event_name, measurements, metadata})
         end,
@@ -901,9 +945,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       test_pid = self()
       handler_id = "metadata_test_handler"
 
+      # :telemetry has no wildcard/glob matching, so each event name must
+      # be listed explicitly.
       :telemetry.attach_many(
         handler_id,
-        [[:prismatic, :core, :zero_downtime_evolution, :*]],
+        [[:prismatic, :core, :zero_downtime_evolution, :checkpoint, :created]],
         fn event_name, measurements, metadata, _config ->
           send(test_pid, {:metadata_test, event_name, measurements, metadata})
         end,

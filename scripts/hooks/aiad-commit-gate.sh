@@ -335,8 +335,18 @@ run_override_policy() {
   set +e
   "$OVERRIDE_POLICY" --context=pre-commit
   rc=$?
-  set -e
-  trap 'on_err $LINENO' ERR
+
+  # NOTE: do NOT re-enable `set -e`/the ERR trap before the `case` below.
+  # `return 2` on the accepted path is an intentional non-zero signal to the
+  # caller (main(), which is itself invoking this function as a bare
+  # statement under `set +e`) — but `set -e`/`set +e` are global shell
+  # flags, not function-scoped, so turning errexit back on here would make
+  # that `return 2` trip errexit immediately, aborting the whole script
+  # before main() ever sees the return value (and before it can run
+  # _record_pass for the accepted override). main() already restores both
+  # `set -e` and the ERR trap itself right after capturing this function's
+  # return code, so it's redundant (and actively harmful) to do it here too.
+  # The `block()` calls below exit directly and don't depend on this state.
 
   case "$rc" in
     0)

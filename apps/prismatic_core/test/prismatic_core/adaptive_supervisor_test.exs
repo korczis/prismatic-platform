@@ -20,33 +20,12 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
   doctest PrismaticCore.AdaptiveSupervisor
 
   # Test helper modules
-  defmodule TestSupervisor do
-    use Supervisor
-
-    def start_link(opts) do
-      Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
-    end
-
-    @impl true
-    def init(opts) do
-      worker_count = Keyword.get(opts, :worker_count, 2)
-      strategy = Keyword.get(opts, :strategy, :one_for_one)
-
-      children =
-        for i <- 1..worker_count do
-          %{
-            id: :"test_worker_#{i}",
-            start: {TestWorker, :start_link, [i]},
-            restart: :permanent,
-            shutdown: 5000,
-            type: :worker
-          }
-        end
-
-      Supervisor.init(children, strategy: strategy)
-    end
-  end
-
+  #
+  # TestWorker must be defined before TestSupervisor: the implicit alias
+  # Elixir creates for a nested `defmodule` only exists from that point in
+  # the file onward, so a bare `TestWorker` reference appearing earlier
+  # (inside TestSupervisor.init/1's child spec) would otherwise compile to
+  # the literal top-level `Elixir.TestWorker` instead of this nested module.
   defmodule TestWorker do
     use GenServer
 
@@ -79,25 +58,56 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
   end
 
+  defmodule TestSupervisor do
+    use Supervisor
+
+    def start_link(opts) do
+      Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+    end
+
+    @impl true
+    def init(opts) do
+      worker_count = Keyword.get(opts, :worker_count, 2)
+      strategy = Keyword.get(opts, :strategy, :one_for_one)
+
+      children =
+        for i <- 1..worker_count do
+          %{
+            id: :"test_worker_#{i}",
+            start: {TestWorker, :start_link, [i]},
+            restart: :permanent,
+            shutdown: 5000,
+            type: :worker
+          }
+        end
+
+      Supervisor.init(children, strategy: strategy)
+    end
+  end
+
   setup do
     # Start test supervisor
     {:ok, test_supervisor_pid} = TestSupervisor.start_link(worker_count: 3, strategy: :one_for_one)
 
     # Clean up any existing telemetry handlers
     for handler <- :telemetry.list_handlers([]) do
-      if String.contains?(handler.id, "adaptive_supervisor") do
+      if String.contains?(inspect(handler.id), "adaptive_supervisor") do
         :telemetry.detach(handler.id)
       end
     end
 
     on_exit(fn ->
       if Process.alive?(test_supervisor_pid) do
-        GenServer.stop(test_supervisor_pid)
+        try do
+          GenServer.stop(test_supervisor_pid)
+        catch
+          :exit, _ -> :ok
+        end
       end
 
       # Clean up telemetry handlers
       for handler <- :telemetry.list_handlers([]) do
-        if String.contains?(handler.id, "adaptive_supervisor") do
+        if String.contains?(inspect(handler.id), "adaptive_supervisor") do
           :telemetry.detach(handler.id)
         end
       end
@@ -125,6 +135,10 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     test "fails to start with invalid target supervisor" do
+      # init/1 returns {:stop, reason}; without trapping exits the linked
+      # EXIT signal would kill this test process before it can assert.
+      Process.flag(:trap_exit, true)
+
       assert {:error, {:invalid_supervisor, :nonexistent_supervisor}} =
                AdaptiveSupervisor.start_link(target_supervisor: :nonexistent_supervisor)
     end
@@ -284,11 +298,18 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     test "calculate_optimal_topology produces valid recommendations" do
+      # analyze_current_load/1 requires at least 5 historical data points
+      # to avoid returning {:error, :insufficient_data}.
+      metrics_history =
+        for i <- 1..5 do
+          %{cpu_usage: 0.5 + i * 0.01, memory_usage: 0.4 + i * 0.01, failure_rate: 0.01}
+        end
+
       adaptation_state = %{
         target_supervisor: TestSupervisor,
         current_strategy: :one_for_one,
         current_children: [],
-        metrics_history: [],
+        metrics_history: metrics_history,
         learned_patterns: %{},
         adaptation_count: 0,
         last_adaptation: System.system_time(:millisecond),
@@ -368,10 +389,12 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       test_pid = self()
       handler_id = "test_telemetry_handler"
 
-      # Attach handler for all adaptive supervisor events
+      # Attach handler for the adaptive supervisor events exercised below.
+      # :telemetry has no wildcard/glob matching, so each event name must
+      # be listed explicitly.
       :telemetry.attach_many(
         handler_id,
-        [[:prismatic, :core, :adaptive_supervisor, :*]],
+        [[:prismatic, :core, :adaptive_supervisor, :initialized]],
         fn event_name, measurements, metadata, _config ->
           send(test_pid, {:telemetry_event, event_name, measurements, metadata})
         end,
@@ -458,6 +481,11 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       test_supervisor: supervisor,
       test_supervisor_pid: test_supervisor_pid
     } do
+      # adaptive_pid stops with reason {:supervisor_died, _} (non-normal);
+      # since start_link links it to this test process, trap exits so that
+      # link doesn't crash us before the :DOWN assertion below runs.
+      Process.flag(:trap_exit, true)
+
       {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(target_supervisor: supervisor)
 
       # Monitor the adaptive supervisor
@@ -879,10 +907,7 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     @tag :benchmark
-    test "memory usage remains bounded during long operation" do
-      # Start adaptive supervisor
-      {:ok, test_sup} = TestSupervisor.start_link(worker_count: 3)
-
+    test "memory usage remains bounded during long operation", %{test_supervisor: test_sup} do
       {:ok, adaptive_pid} =
         AdaptiveSupervisor.start_link(
           target_supervisor: test_sup,
@@ -902,7 +927,6 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       assert final_memory < initial_memory * 10
 
       GenServer.stop(adaptive_pid)
-      GenServer.stop(test_sup)
     end
   end
 end
