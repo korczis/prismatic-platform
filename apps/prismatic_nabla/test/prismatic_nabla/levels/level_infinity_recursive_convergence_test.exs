@@ -484,7 +484,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
       assert Map.has_key?(result.synthesis, :statement)
       assert is_binary(result.synthesis.statement)
-      assert String.result().synthesis.statement != []
+      assert result.synthesis.statement != ""
     end
 
     test "synthesis includes insights" do

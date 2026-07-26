@@ -60,7 +60,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
     test "returns a non-empty string" do
       name = RecursiveBelief.name()
       assert is_binary(name)
-      assert String.name() != []
+      assert name != ""
     end
   end
 
