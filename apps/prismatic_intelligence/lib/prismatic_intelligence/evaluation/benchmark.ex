@@ -654,8 +654,8 @@ defmodule PrismaticIntelligence.Evaluation.Benchmark do
   @spec generate_hypotheses_from_input(map()) :: [Hypothesis.t()]
   defp generate_hypotheses_from_input(input) do
     # Generate risk-level hypotheses based on available signals
-    sanctions = Map.get(input, :sanctions_hits, 0)
-    adverse = Map.get(input, :adverse_media, 0)
+    sanctions = Map.get(input, :sanctions_hits, 0) || 0
+    adverse = Map.get(input, :adverse_media, 0) || 0
     _status = Map.get(input, :registry_status)
 
     # Compute initial confidence based on signals
@@ -672,8 +672,8 @@ defmodule PrismaticIntelligence.Evaluation.Benchmark do
 
   @spec maybe_add_evidence([Hypothesis.t()], map()) :: [Hypothesis.t()]
   defp maybe_add_evidence(hypotheses, input) do
-    sanctions = Map.get(input, :sanctions_hits, 0)
-    adverse = Map.get(input, :adverse_media, 0)
+    sanctions = Map.get(input, :sanctions_hits, 0) || 0
+    adverse = Map.get(input, :adverse_media, 0) || 0
     status = Map.get(input, :registry_status)
 
     # Add supporting/contradicting evidence to hypotheses
@@ -713,9 +713,11 @@ defmodule PrismaticIntelligence.Evaluation.Benchmark do
         evidence
       end
 
+    sanctions_hits = Map.get(input, :sanctions_hits, 0) || 0
+
     evidence =
-      if Map.get(input, :sanctions_hits, 0) > 0 do
-        [%{id: "sanctions", type: :sanctions, content: "#{Map.get(input, :sanctions_hits)} hits",
+      if sanctions_hits > 0 do
+        [%{id: "sanctions", type: :sanctions, content: "#{sanctions_hits} hits",
            weight: 0.95, source: "ofac", timestamp: DateTime.utc_now()} | evidence]
       else
         evidence

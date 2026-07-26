@@ -81,8 +81,8 @@ defmodule PrismaticDeduction.Rules do
   @spec rule_implication_contradiction(Graph.t(), rule_options(), Findings.t()) :: Findings.t()
   def rule_implication_contradiction(%Graph{} = graph, opts, %Findings{} = findings) do
     implications = Graph.relations_of_type(graph, :implies)
-    min_confidence = Map.get(opts, :min_confidence)
-    min_weight = Map.get(opts, :min_weight)
+    min_confidence = Keyword.get(opts, :min_confidence)
+    min_weight = Keyword.get(opts, :min_weight)
 
     contradictions =
       for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <- implications,
@@ -121,8 +121,8 @@ defmodule PrismaticDeduction.Rules do
   @spec rule_direct_contradiction(Graph.t(), rule_options(), Findings.t()) :: Findings.t()
   def rule_direct_contradiction(%Graph{} = graph, opts, %Findings{} = findings) do
     contradictions_relations = Graph.relations_of_type(graph, :contradicts)
-    min_confidence = Map.get(opts, :min_confidence)
-    min_weight = Map.get(opts, :min_weight)
+    min_confidence = Keyword.get(opts, :min_confidence)
+    min_weight = Keyword.get(opts, :min_weight)
 
     contradictions =
       for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <-
@@ -159,8 +159,8 @@ defmodule PrismaticDeduction.Rules do
   @spec rule_missing_requirement(Graph.t(), rule_options(), Findings.t()) :: Findings.t()
   def rule_missing_requirement(%Graph{} = graph, opts, %Findings{} = findings) do
     requirements = Graph.relations_of_type(graph, :requires)
-    min_confidence = Map.get(opts, :min_confidence)
-    min_weight = Map.get(opts, :min_weight)
+    min_confidence = Keyword.get(opts, :min_confidence)
+    min_weight = Keyword.get(opts, :min_weight)
 
     missing_requirements =
       for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <- requirements,
@@ -194,8 +194,8 @@ defmodule PrismaticDeduction.Rules do
   @spec rule_implied_missing(Graph.t(), rule_options(), Findings.t()) :: Findings.t()
   def rule_implied_missing(%Graph{} = graph, opts, %Findings{} = findings) do
     implications = Graph.relations_of_type(graph, :implies)
-    min_confidence = Map.get(opts, :min_confidence)
-    min_weight = Map.get(opts, :min_weight)
+    min_confidence = Keyword.get(opts, :min_confidence)
+    min_weight = Keyword.get(opts, :min_weight)
 
     implied_missing =
       for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <- implications,

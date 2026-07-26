@@ -49,16 +49,30 @@ defmodule Credo.Check.Regression.MissingErrorHandling do
 
   defp traverse({:try, meta, [try_block]} = ast, issues, issue_meta) do
     rescue_clauses = Keyword.get(try_block, :rescue, [])
+    check_rescue_clauses(ast, rescue_clauses, meta, issues, issue_meta)
+  end
 
-    if has_silent_rescue?(rescue_clauses) do
-      {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
-    else
-      {ast, issues}
+  # `def`/`defp` with a bare `rescue` (no explicit `try`) desugars to
+  # `{:def, meta, [head, [do: body, rescue: clauses]]}` rather than wrapping
+  # the body in a `:try` node, so it needs its own match here.
+  defp traverse({def_kind, meta, [_head, opts]} = ast, issues, issue_meta)
+       when def_kind in [:def, :defp] and is_list(opts) do
+    case Keyword.get(opts, :rescue) do
+      nil -> {ast, issues}
+      rescue_clauses -> check_rescue_clauses(ast, rescue_clauses, meta, issues, issue_meta)
     end
   end
 
   defp traverse(ast, issues, _issue_meta) do
     {ast, issues}
+  end
+
+  defp check_rescue_clauses(ast, rescue_clauses, meta, issues, issue_meta) do
+    if has_silent_rescue?(rescue_clauses) do
+      {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
+    else
+      {ast, issues}
+    end
   end
 
   defp has_silent_rescue?(rescue_clauses) do

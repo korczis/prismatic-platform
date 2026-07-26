@@ -712,48 +712,48 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   # Deletion Functions - Full Implementation
   defp delete_agent(name) do
     case ConnectionPool.query("DELETE FROM agents WHERE name = ?", [name]) do
-      {:ok, %{num_rows: 1}} -> {:ok, name}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, name}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp delete_command(name) do
     case ConnectionPool.query("DELETE FROM commands WHERE name = ?", [name]) do
-      {:ok, %{num_rows: 1}} -> {:ok, name}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, name}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp delete_workflow(id) do
     case ConnectionPool.query("DELETE FROM workflows WHERE id = ?", [id]) do
-      {:ok, %{num_rows: 1}} -> {:ok, id}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, id}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp delete_documentation(id) do
     case ConnectionPool.query("DELETE FROM documentation WHERE id = ?", [id]) do
-      {:ok, %{num_rows: 1}} -> {:ok, id}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, id}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp delete_session_context(id) do
     case ConnectionPool.query("DELETE FROM session_context WHERE id = ?", [id]) do
-      {:ok, %{num_rows: 1}} -> {:ok, id}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, id}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp delete_generic(key) do
     case ConnectionPool.query("DELETE FROM generic_storage WHERE key = ?", [key]) do
-      {:ok, %{num_rows: 1}} -> {:ok, key}
-      {:ok, %{num_rows: 0}} -> {:error, :not_found}
+      {:ok, %{rows: [[1]]}} -> {:ok, key}
+      {:ok, %{rows: [[0]]}} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
     end
   end

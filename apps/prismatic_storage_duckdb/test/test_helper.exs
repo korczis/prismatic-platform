@@ -7,5 +7,7 @@ ExUnit.start(
   # Better test reporting
   formatters: [ExUnit.CLIFormatter],
   # Capture logs for debugging
-  capture_log: true
+  capture_log: true,
+  # Property/integration tests tagged :skip are known-incomplete and excluded by default
+  exclude: [:skip]
 )
