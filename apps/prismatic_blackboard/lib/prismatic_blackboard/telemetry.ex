@@ -79,12 +79,33 @@ defmodule PrismaticBlackboard.Telemetry do
 
   @spec start_link(keyword()) :: {:ok, pid()}
   def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+    {name, init_opts} = Keyword.pop(opts, :name, __MODULE__)
+    gen_opts = if name, do: [name: name], else: []
+    GenServer.start_link(__MODULE__, init_opts, gen_opts)
   end
 
-  @spec execute(event(), measurements(), metadata()) :: :ok
-  def execute(event, measurements \\ %{}, metadata \\ %{}) do
-    if should_sample?() do
+  @spec execute(event(), measurements(), metadata(), GenServer.server()) :: :ok
+  def execute(event, measurements \\ %{}, metadata \\ %{}, server \\ __MODULE__)
+
+  def execute(event, measurements, metadata, server)
+      when is_list(event) and event != [] and is_atom(hd(event)) do
+    if Enum.all?(event, &is_atom/1) do
+      do_execute(event, measurements, metadata, server)
+    else
+      :ok
+    end
+  end
+
+  # A list event with bad content (empty, or non-atom components) degrades to
+  # a no-op; a non-list event is a caller bug and raises FunctionClauseError
+  # by falling through unmatched.
+  def execute(event, _measurements, _metadata, _server) when is_list(event), do: :ok
+
+  defp do_execute(event, measurements, metadata, server) do
+    measurements = measurements || %{}
+    metadata = metadata || %{}
+
+    if should_sample?(server) do
       :telemetry.execute(event, measurements, metadata)
       update_stats(event, measurements, metadata)
     end
@@ -205,6 +226,15 @@ defmodule PrismaticBlackboard.Telemetry do
   @spec reset_stats() :: :ok
   def reset_stats do
     :ets.delete_all_objects(@stats_table)
+
+    :ets.insert(@stats_table, {:query_count, 0})
+    :ets.insert(@stats_table, {:query_duration_total, 0})
+    :ets.insert(@stats_table, {:error_count, 0})
+    :ets.insert(@stats_table, {:memory_ops_count, 0})
+    :ets.insert(@stats_table, {:circuit_breaker_opens, 0})
+    :ets.insert(@stats_table, {:cache_hits, 0})
+    :ets.insert(@stats_table, {:cache_misses, 0})
+
     :ok
   rescue
     ArgumentError -> :ok
@@ -326,14 +356,20 @@ defmodule PrismaticBlackboard.Telemetry do
   def init(opts) do
     sampling_rate = Keyword.get(opts, :sampling_rate, @default_sampling_rate)
 
-    # Create ETS table for statistics
-    :ets.new(@stats_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS table for statistics. The table is shared process-wide (all
+    # Telemetry instances record into the same counters), so concurrently
+    # started instances must not recreate — only initialize — it once.
+    new_table? = :ets.whereis(@stats_table) == :undefined
+
+    if new_table? do
+      :ets.new(@stats_table, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
+    end
 
     # Initialize counters
     :ets.insert(@stats_table, {:query_count, 0})
@@ -371,10 +407,15 @@ defmodule PrismaticBlackboard.Telemetry do
     {:reply, :ok, %{state | sampling_rate: rate}}
   end
 
+  @impl true
+  def handle_call({:set_sampling_rate, _rate}, _from, state) do
+    {:reply, {:error, :invalid_sampling_rate}, state}
+  end
+
   # Private Functions
 
-  defp should_sample? do
-    case GenServer.whereis(__MODULE__) do
+  defp should_sample?(server) do
+    case GenServer.whereis(server) do
       nil ->
         true
 

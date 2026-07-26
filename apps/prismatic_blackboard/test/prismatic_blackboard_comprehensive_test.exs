@@ -283,7 +283,7 @@ defmodule PrismaticBlackboardComprehensiveTest do
     end
 
     test "executes query with limit", %{blackboard: pid} do
-      query = Builder.new() |> Builder.limit(2)
+      query = Builder.new() |> Builder.where(:type, "task") |> Builder.limit(2)
 
       {:ok, result} = PrismaticBlackboard.query(pid, query)
 
@@ -291,7 +291,7 @@ defmodule PrismaticBlackboardComprehensiveTest do
     end
 
     test "executes query with memory tier filter", %{blackboard: pid} do
-      query = Builder.new() |> Builder.memory_tier(:hot)
+      query = Builder.new() |> Builder.where(:type, "task") |> Builder.memory_tier(:hot)
 
       {:ok, result} = PrismaticBlackboard.query(pid, query)
 
@@ -300,7 +300,7 @@ defmodule PrismaticBlackboardComprehensiveTest do
     end
 
     test "query returns execution time", %{blackboard: pid} do
-      query = Builder.new()
+      query = Builder.new() |> Builder.where(:type, "task")
 
       {:ok, result} = PrismaticBlackboard.query(pid, query)
 

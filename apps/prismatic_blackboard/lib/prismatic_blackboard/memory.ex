@@ -245,11 +245,21 @@ defmodule PrismaticBlackboard.Memory do
             frame
             |> Map.put(:tier, :hot)
             |> Map.put(:access_count, 0)
-            |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
-            |> Map.put_new(:created_at, DateTime.utc_now() |> DateTime.truncate(:second))
+            |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:millisecond))
+            |> Map.update(
+              :created_at,
+              DateTime.utc_now() |> DateTime.truncate(:second),
+              &(&1 || DateTime.utc_now() |> DateTime.truncate(:second))
+            )
 
-          :ets.insert(state.tables.hot, {frame_with_metadata.id, frame_with_metadata})
-          :ok
+          case Map.fetch(frame_with_metadata, :id) do
+            {:ok, id} ->
+              :ets.insert(state.tables.hot, {id, frame_with_metadata})
+              :ok
+
+            :error ->
+              {:error, :missing_id}
+          end
         end,
         %{tier: :hot}
       )
@@ -270,7 +280,7 @@ defmodule PrismaticBlackboard.Memory do
               updated_frame =
                 frame
                 |> Map.update(:access_count, 1, &(&1 + 1))
-                |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
+                |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:millisecond))
 
               # Write back to same tier
               table = tier_to_table(tier, state.tables)
@@ -349,13 +359,21 @@ defmodule PrismaticBlackboard.Memory do
   @impl true
   @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
   def handle_cast(:breathing_cycle, state) do
-    send(self(), :breathing_cycle)
-    {:noreply, state}
+    # Run synchronously (rather than `send(self(), :breathing_cycle)`) so the
+    # counters are updated before this cast returns. A self-send would queue
+    # the actual work behind whatever messages arrive in the meantime,
+    # letting a synchronous stats call issued right after this cast observe
+    # stale (pre-cycle) counters.
+    {:noreply, run_breathing_cycle(state)}
   end
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
   def handle_info(:breathing_cycle, state) do
+    {:noreply, run_breathing_cycle(state)}
+  end
+
+  defp run_breathing_cycle(state) do
     start_time = System.monotonic_time(:nanosecond)
 
     # Perform breathing cycle operations
@@ -368,17 +386,17 @@ defmodule PrismaticBlackboard.Memory do
       cycle: state.breathing_cycles + 1
     )
 
-    # Schedule next breathing cycle
+    # Cancel any pending timer and schedule the next periodic cycle so a
+    # manual trigger doesn't cause a cycle to run twice in quick succession.
+    if state.breathing_timer, do: Process.cancel_timer(state.breathing_timer)
     timer = Process.send_after(self(), :breathing_cycle, @breathing_interval)
 
-    new_state = %{
+    %{
       state
       | breathing_cycles: state.breathing_cycles + 1,
         last_breathing_cycle: DateTime.utc_now() |> DateTime.truncate(:second),
         breathing_timer: timer
     }
-
-    {:noreply, new_state}
   end
 
   # Private Functions

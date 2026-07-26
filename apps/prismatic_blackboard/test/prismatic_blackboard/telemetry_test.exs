@@ -682,7 +682,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
 
       # Execute many events
       Enum.each(1..100, fn _ ->
-        Telemetry.execute([:blackboard, :query, :executed])
+        Telemetry.execute([:blackboard, :query, :executed], %{}, %{}, telemetry)
       end)
 
       stats = Telemetry.get_stats()

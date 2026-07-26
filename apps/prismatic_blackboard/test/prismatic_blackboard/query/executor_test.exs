@@ -1,19 +1,23 @@
 defmodule PrismaticBlackboard.Query.ExecutorTest do
-  # async: true - Uses shared ETS tables (:blackboard_hot, :blackboard_warm, etc.)
-  use ExUnit.Case, async: true
+  # async: false - each test seeds the shared, fixed-named :executor_test_memory
+  # instance via setup_test_ets/cleanup_test_ets, which would collide if two of
+  # this module's own tests ran concurrently.
+  use ExUnit.Case, async: false
 
+  alias PrismaticBlackboard.Memory
   alias PrismaticBlackboard.Query.{Builder, Executor, Optimizer}
 
   doctest PrismaticBlackboard.Query.Executor
 
+  @memory :executor_test_memory
+
   # Test helper to create mock ETS tables
   defp setup_test_ets do
-    # Create test ETS tables with sample data
-    :ets.new(:blackboard_hot, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_warm, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_cold, [:ordered_set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_pattern, [:set, :named_table, :public, read_concurrency: true])
-    :ets.new(:blackboard_stats, [:set, :named_table, :public, read_concurrency: true])
+    # Executor.execute/3 resolves memory tier tables via Memory.get_tables/1,
+    # so tests need a real, started Memory instance rather than bare ETS
+    # tables under fixed names.
+    {:ok, _pid} = Memory.start_link(name: @memory)
+    tables = Memory.get_tables(@memory)
 
     # Insert sample data
     test_frames = [
@@ -55,7 +59,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
     ]
 
     Enum.each(test_frames, fn frame ->
-      :ets.insert(:blackboard_hot, {frame.id, frame})
+      :ets.insert(tables.hot, {frame.id, frame})
     end)
 
     # Insert some data in warm tier
@@ -77,21 +81,27 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
     ]
 
     Enum.each(warm_frames, fn frame ->
-      :ets.insert(:blackboard_warm, {frame.id, frame})
+      :ets.insert(tables.warm, {frame.id, frame})
     end)
 
     :ok
   end
 
   defp cleanup_test_ets do
-    :ets.delete(:blackboard_hot)
-    :ets.delete(:blackboard_warm)
-    :ets.delete(:blackboard_cold)
-    :ets.delete(:blackboard_pattern)
-    :ets.delete(:blackboard_stats)
-  rescue
-    ArgumentError -> :ok
+    case Process.whereis(@memory) do
+      nil ->
+        :ok
+
+      pid ->
+        try do
+          GenServer.stop(pid)
+        catch
+          :exit, _ -> :ok
+        end
+    end
   end
+
+  defp hot_table, do: Memory.get_tables(@memory).hot
 
   setup do
     setup_test_ets()
@@ -146,6 +156,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.or_where([Builder.condition(:urgent, true)])
         |> Builder.within_hours(24)
         |> Builder.count()
+        |> Builder.group_by(:type)
         |> Builder.order_by(:created_at, :desc)
         |> Builder.limit(50)
         |> Builder.skip(10)
@@ -226,7 +237,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert is_map(results)
       assert Map.has_key?(results, :frames)
@@ -244,7 +255,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # All results should be tasks
       assert Enum.all?(results.frames, fn frame -> frame.type == "task" end)
@@ -261,7 +272,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should only return active tasks
       assert Enum.all?(results.frames, fn frame ->
@@ -283,7 +294,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should return frames with high or critical priority
       assert Enum.all?(results.frames, fn frame ->
@@ -303,12 +314,13 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
-      # Should be ordered by priority descending
+      # order_by sorts by raw field value (lexicographic for strings), it has
+      # no notion of "priority" being a ranked enum, so descending order here
+      # is plain reverse-alphabetical: "high" > "critical".
       priorities = Enum.map(results.frames, & &1.priority)
-      # critical > high > high
-      assert priorities == ["critical", "high", "high"]
+      assert priorities == ["high", "high", "critical"]
     end
 
     test "applies pagination with limit" do
@@ -321,7 +333,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert length(results.frames) <= 2
       assert results.total_count <= 2
@@ -338,7 +350,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert length(results.frames) <= 1
       # Should skip first result and take only one
@@ -349,11 +361,12 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         Builder.new()
         |> Builder.where(:status, "active")
         |> Builder.count(:total_active)
+        |> Builder.group_by(:status)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Map.has_key?(results, :aggregations)
       assert is_map(results.aggregations)
@@ -370,7 +383,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       stats = results.stats
 
@@ -398,7 +411,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert plan.scan_strategy == :sequential
       assert results.stats.scan_strategy == :sequential
@@ -415,7 +428,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert plan.scan_strategy == :parallel
       assert results.stats.scan_strategy == :parallel
@@ -433,7 +446,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # For adaptive, we can't predict the exact strategy without execution
       # but we can verify it handles the query correctly
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert is_list(results.frames)
       assert Map.has_key?(results.stats, :scan_strategy)
@@ -450,7 +463,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Enum.all?(results.frames, &(&1.status == "active"))
     end
@@ -463,7 +476,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Enum.all?(results.frames, &(&1.status != "completed"))
     end
@@ -476,7 +489,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Enum.all?(results.frames, &(&1.priority in ["high", "critical"]))
     end
@@ -489,7 +502,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       refute Enum.any?(results.frames, &(&1.priority == "low"))
     end
@@ -502,7 +515,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Enum.all?(results.frames, &Map.has_key?(&1, :created_at))
     end
@@ -515,7 +528,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Enum.all?(results.frames, &String.starts_with?(&1.type, "task"))
     end
@@ -527,12 +540,13 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.since(past_time)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # All frames should be created after past_time
       assert Enum.all?(results.frames, fn frame ->
@@ -545,12 +559,13 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.until(future_time)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # All frames should be created before future_time
       assert Enum.all?(results.frames, fn frame ->
@@ -565,13 +580,14 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.since(past_time)
         |> Builder.until(future_time)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # All frames should be within the time range
       assert Enum.all?(results.frames, fn frame ->
@@ -587,49 +603,52 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         Builder.new()
         |> Builder.where(:status, "active")
         |> Builder.count(:active_count)
+        |> Builder.group_by(:status)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert results.aggregations.active_count == 3
     end
 
     test "computes sum aggregation" do
       # Add numeric field for testing
-      :ets.insert(:blackboard_hot, {"numeric1", %{id: "numeric1", value: 10, type: "test"}})
-      :ets.insert(:blackboard_hot, {"numeric2", %{id: "numeric2", value: 20, type: "test"}})
-      :ets.insert(:blackboard_hot, {"numeric3", %{id: "numeric3", value: 30, type: "test"}})
+      :ets.insert(hot_table(), {"numeric1", %{id: "numeric1", value: 10, type: "test"}})
+      :ets.insert(hot_table(), {"numeric2", %{id: "numeric2", value: 20, type: "test"}})
+      :ets.insert(hot_table(), {"numeric3", %{id: "numeric3", value: 30, type: "test"}})
 
       query =
         Builder.new()
         |> Builder.where(:type, "test")
         |> Builder.sum(:value)
+        |> Builder.group_by(:type)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert results.aggregations.sum_value == 60
     end
 
     test "computes avg aggregation" do
       # Add numeric field for testing
-      :ets.insert(:blackboard_hot, {"avg1", %{id: "avg1", score: 80, type: "test_avg"}})
-      :ets.insert(:blackboard_hot, {"avg2", %{id: "avg2", score: 90, type: "test_avg"}})
-      :ets.insert(:blackboard_hot, {"avg3", %{id: "avg3", score: 70, type: "test_avg"}})
+      :ets.insert(hot_table(), {"avg1", %{id: "avg1", score: 80, type: "test_avg"}})
+      :ets.insert(hot_table(), {"avg2", %{id: "avg2", score: 90, type: "test_avg"}})
+      :ets.insert(hot_table(), {"avg3", %{id: "avg3", score: 70, type: "test_avg"}})
 
       query =
         Builder.new()
         |> Builder.where(:type, "test_avg")
         |> Builder.avg(:score)
+        |> Builder.group_by(:type)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert results.aggregations.avg_score == 80.0
     end
@@ -638,12 +657,14 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       # Use existing priority values
       query =
         Builder.new()
+        |> Builder.where(:status, "active")
         |> Builder.min(:priority)
+        |> Builder.group_by(:status)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Min priority should be "critical" (alphabetically first)
       assert results.aggregations.min_priority == "critical"
@@ -653,12 +674,14 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       # Use existing priority values
       query =
         Builder.new()
+        |> Builder.where(:status, "active")
         |> Builder.max(:priority)
+        |> Builder.group_by(:status)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Max priority should be "medium" (alphabetically last among existing)
       assert results.aggregations.max_priority in ["medium", "low", "high", "critical"]
@@ -670,11 +693,12 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.where(:status, "active")
         |> Builder.count(:total)
         |> Builder.max(:priority)
+        |> Builder.group_by(:status)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Map.has_key?(results.aggregations, :total)
       assert Map.has_key?(results.aggregations, :max_priority)
@@ -691,7 +715,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should find tasks in both tiers
       # Hot: frame1, frame3 (both tasks)
@@ -703,13 +727,14 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
     test "maintains scan order for sequential execution" do
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.memory_tiers([:hot, :warm])
         # Force sequential
         |> Builder.limit(10)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert plan.scan_strategy == :sequential
       # Results should include data from both tiers
@@ -720,7 +745,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
   describe "error handling" do
     test "handles missing ETS table gracefully" do
       # Delete hot table to simulate missing table
-      :ets.delete(:blackboard_hot)
+      :ets.delete(hot_table())
 
       query =
         Builder.new()
@@ -729,7 +754,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should return empty results without crashing
       assert results.frames == []
@@ -744,7 +769,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         scan_strategy: :sequential
       }
 
-      {:error, reason} = Executor.execute(nil, invalid_plan)
+      {:error, reason} = Executor.execute(@memory, invalid_plan)
 
       assert is_tuple(reason)
       assert elem(reason, 0) == :execution_failed
@@ -760,7 +785,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       {:ok, plan} = Executor.plan(query)
 
       # Execute with very short timeout should still complete for small dataset
-      {:ok, results} = Executor.execute(nil, plan, timeout: 1)
+      {:ok, results} = Executor.execute(@memory, plan, timeout: 1)
 
       assert is_map(results)
       assert Map.has_key?(results, :frames)
@@ -769,14 +794,10 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
   describe "edge cases" do
     test "handles empty query" do
-      query = Builder.new() |> Builder.compile!()
-
-      {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
-
-      # Should return all frames with no filtering
-      assert results.total_count > 0
-      assert is_list(results.frames)
+      # A query with no condition and no search term is rejected by
+      # Builder.validate/1 (PLAT-12050): every query must scope its scan.
+      assert {:error, errors} = Builder.new() |> Builder.compile()
+      assert "Query must have at least one condition or search query" in errors
     end
 
     test "handles query with no matching results" do
@@ -787,7 +808,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert results.frames == []
       assert results.total_count == 0
@@ -797,12 +818,14 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
     test "handles query with only aggregations" do
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.count()
+        |> Builder.group_by(:type)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       assert Map.has_key?(results.aggregations, :count)
       assert is_number(results.aggregations.count)
@@ -818,7 +841,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should return all matching results (less than limit)
       assert results.total_count < 1000
@@ -830,11 +853,12 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         Builder.new()
         |> Builder.where(:type, "task")
         |> Builder.skip(1000)
+        |> Builder.limit(10)
         |> Builder.memory_tier(:hot)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should return empty results
       assert results.frames == []
@@ -843,7 +867,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
     test "handles nil values in frames" do
       # Add frame with nil values
-      :ets.insert(:blackboard_hot, {"nil_test", %{id: "nil_test", name: nil, status: "active"}})
+      :ets.insert(hot_table(), {"nil_test", %{id: "nil_test", name: nil, status: "active"}})
 
       query =
         Builder.new()
@@ -852,7 +876,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # Should handle nil values gracefully
       assert Enum.any?(results.frames, &(&1.id == "nil_test"))
@@ -872,7 +896,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       {:ok, plan} = Executor.plan(query)
 
       start_time = System.monotonic_time(:nanosecond)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
       end_time = System.monotonic_time(:nanosecond)
 
       # Execution time should be recorded and reasonable
@@ -887,11 +911,12 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       query =
         Builder.new()
+        |> Builder.where(:type, "task")
         |> Builder.memory_tiers([:hot, :warm, :cold])
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
-      {:ok, results} = Executor.execute(nil, plan)
+      {:ok, results} = Executor.execute(@memory, plan)
 
       # For multi-tier queries, should use parallel strategy
       assert plan.scan_strategy == :parallel

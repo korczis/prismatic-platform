@@ -51,9 +51,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
 
   # Client API
 
-  @spec start_circuit_breaker(String.t(), list()) :: {:ok, pid()} | {:error, term()}
+  @spec start_circuit_breaker(atom() | String.t(), keyword()) :: {:ok, pid()} | {:error, term()}
   def start_circuit_breaker(name, opts \\ []) do
-    GenServer.start_link(__MODULE__, {name, opts})
+    {reg_name, config_opts} = Keyword.pop(opts, :name)
+    start_opts = if reg_name, do: [name: reg_name], else: []
+    GenServer.start_link(__MODULE__, {name, config_opts}, start_opts)
   end
 
   @doc """
@@ -174,8 +176,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
         last_failure: System.monotonic_time(:millisecond)
     }
 
+    should_open? =
+      (state.state == :closed and new_count >= state.failure_threshold) or
+        state.state == :half_open
+
     new_state =
-      if new_count >= state.failure_threshold and state.state == :closed do
+      if should_open? do
         Logger.error("Circuit breaker opened",
           name: state.name,
           failures: new_count,
@@ -199,20 +205,39 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   # Private Functions
 
   defp execute_with_protection(pid, fun, timeout) do
-    task = Task.async(fun)
+    # `fun` is caller-supplied and may raise; catching that *inside* the task
+    # turns it into a normal return value instead of a crash. A linked
+    # Task.async that actually crashes takes the awaiting process down with
+    # it (the caller exits with the task's reason) before any try/catch
+    # around Task.await/2 gets a chance to run.
+    task =
+      Task.async(fn ->
+        try do
+          {:ok, fun.()}
+        rescue
+          # ZERO:BARE_RESCUE_OK - fun/0 is caller-supplied and may raise any
+          # exception type; this wrapper's whole purpose is to convert that
+          # into a safe {:error, _} result for the caller.
+          error -> {:error, {:error, error}}
+        catch
+          kind, reason -> {:error, {kind, reason}}
+        end
+      end)
 
     try do
-      result = Task.await(task, timeout)
-      GenServer.call(pid, {:record_success}, 30_000)
-      {:ok, result}
+      case Task.await(task, timeout) do
+        {:ok, result} ->
+          GenServer.call(pid, {:record_success}, 30_000)
+          {:ok, result}
+
+        {:error, _} = error ->
+          GenServer.call(pid, {:record_failure}, 30_000)
+          error
+      end
     catch
       :exit, {:timeout, _} ->
         GenServer.call(pid, {:record_failure}, 30_000)
         {:error, :timeout}
-
-      kind, reason ->
-        GenServer.call(pid, {:record_failure}, 30_000)
-        {:error, {kind, reason}}
     end
   end
 
@@ -244,37 +269,40 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
     result = fun.()
     {:ok, result}
   rescue
-    e ->
-      if attempt < max_retries do
-        delay = calculate_delay(attempt, base_delay, max_delay, jitter)
+    reason -> retry_or_give_up(reason, fun, attempt, max_retries, base_delay, max_delay, jitter)
+  end
 
-        Logger.debug("Retry attempt",
-          attempt: attempt + 1,
-          max_retries: max_retries,
-          delay_ms: delay
-        )
+  defp retry_or_give_up(reason, fun, attempt, max_retries, base_delay, max_delay, jitter) do
+    if attempt < max_retries do
+      delay = calculate_delay(attempt, base_delay, max_delay, jitter)
 
-        Telemetry.execute(
-          [:blackboard, :error, :retry],
-          %{attempt: attempt + 1, delay_ms: delay},
-          %{error: inspect(e)}
-        )
+      Logger.debug("Retry attempt",
+        attempt: attempt + 1,
+        max_retries: max_retries,
+        delay_ms: delay
+      )
 
-        # Non-blocking retry delay with receive/after
-        receive do
-          :cancel -> {:error, :retry_cancelled}
-        after
-          delay ->
-            do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
-        end
-      else
-        Logger.error("Retry exhausted",
-          attempts: max_retries,
-          error: inspect(e)
-        )
+      Telemetry.execute(
+        [:blackboard, :error, :retry],
+        %{attempt: attempt + 1, delay_ms: delay},
+        %{error: inspect(reason)}
+      )
 
-        {:error, {:max_retries_exceeded, e}}
+      # Non-blocking retry delay with receive/after
+      receive do
+        :cancel -> {:error, :retry_cancelled}
+      after
+        delay ->
+          do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
       end
+    else
+      Logger.error("Retry exhausted",
+        attempts: max_retries,
+        error: inspect(reason)
+      )
+
+      {:error, {:max_retries_exceeded, reason}}
+    end
   end
 
   defp calculate_delay(attempt, base_delay, max_delay, jitter) do
@@ -282,10 +310,17 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
     delay = (base_delay * :math.pow(2, attempt)) |> round()
     delay = min(delay, max_delay)
 
-    if jitter do
+    if jitter and delay > 0 do
       # Add jitter: ±25% of delay
       jitter_amount = div(delay, 4)
-      delay + :rand.uniform(jitter_amount * 2) - jitter_amount
+
+      if jitter_amount > 0 do
+        # SEAL:INSECURE_RANDOM_OK - retry-delay jitter is not a security
+        # context; it only needs to avoid a thundering herd.
+        delay + :rand.uniform(jitter_amount * 2) - jitter_amount
+      else
+        delay
+      end
     else
       delay
     end

@@ -442,12 +442,16 @@ defmodule PrismaticBlackboard.CoordinationTest do
           timeout_ms: 60_000
         })
 
-      # Step 7: Cast votes
+      # Step 7: Cast votes. With 3 agents, majority is reached at 2 matching
+      # votes (a 3rd vote can no longer change the outcome), so consensus
+      # decides on the 2nd vote already and further voting is closed.
       {:ok, :voted} = Coordination.cast_vote(coord, consensus.id, "analyzer", :medium)
-      {:ok, :voted} = Coordination.cast_vote(coord, consensus.id, "scanner", :medium)
 
       {:ok, :decided, :medium} =
-        Coordination.cast_vote(coord, consensus.id, "reporter", :medium)
+        Coordination.cast_vote(coord, consensus.id, "scanner", :medium)
+
+      assert {:error, :voting_closed} =
+               Coordination.cast_vote(coord, consensus.id, "reporter", :medium)
 
       # Step 8: Verify context is accessible
       {:ok, ctx} = Coordination.get_shared_context(coord, "investigation:example.com")

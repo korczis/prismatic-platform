@@ -34,9 +34,14 @@ defmodule PrismaticBlackboard.DistributedTest do
     end
 
     test "requires blackboard option" do
-      assert_raise KeyError, fn ->
-        Distributed.start_link(name: :dist_no_bb)
-      end
+      # GenServer.start_link/2-3 only converts an init/1 crash into a clean
+      # {:error, reason} return when the caller traps exits; otherwise the
+      # crash kills the caller via the link (ExUnit test processes don't
+      # trap exits by default), so assert_raise can't observe it here.
+      Process.flag(:trap_exit, true)
+
+      assert {:error, {%KeyError{key: :blackboard}, _stacktrace}} =
+               Distributed.start_link(name: :dist_no_bb)
     end
   end
 

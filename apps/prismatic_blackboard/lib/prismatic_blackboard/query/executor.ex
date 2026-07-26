@@ -258,7 +258,7 @@ defmodule PrismaticBlackboard.Query.Executor do
   end
 
   defp evaluate_condition(frame, {field, operator, value}) do
-    frame_value = Map.get(frame, field) || Map.get(frame, to_string(field))
+    frame_value = get_field_value(frame, field)
 
     case operator do
       :eq -> frame_value == value
@@ -412,20 +412,45 @@ defmodule PrismaticBlackboard.Query.Executor do
   defp compute_single_aggregation(frames, :min, field) do
     frames
     |> Enum.map(&get_field_value(&1, field))
-    |> Enum.filter(&is_number/1)
+    |> Enum.reject(&is_nil/1)
     |> Enum.min(fn -> nil end)
   end
 
   defp compute_single_aggregation(frames, :max, field) do
     frames
     |> Enum.map(&get_field_value(&1, field))
-    |> Enum.filter(&is_number/1)
+    |> Enum.reject(&is_nil/1)
     |> Enum.max(fn -> nil end)
   end
 
+  # Frames commonly nest arbitrary data under a container key (:content,
+  # :data, :metadata, ...); if `field` isn't found at the top level, fall
+  # back to a recursive search through nested maps so queries can target
+  # those fields directly (e.g. `where(:status, ...)` matching
+  # `frame.content.status`) without callers needing a dotted path.
   defp get_field_value(frame, field) do
-    Map.get(frame, field) || Map.get(frame, to_string(field))
+    field_str = to_string(field)
+
+    case Map.get(frame, field) || Map.get(frame, field_str) do
+      nil -> search_nested(frame, field, field_str)
+      value -> value
+    end
   end
+
+  defp search_nested(frame, field, field_str) when is_map(frame) do
+    Enum.find_value(frame, fn
+      {_key, nested} when is_map(nested) and not is_struct(nested) ->
+        case Map.get(nested, field) || Map.get(nested, field_str) do
+          nil -> search_nested(nested, field, field_str)
+          value -> value
+        end
+
+      _ ->
+        nil
+    end)
+  end
+
+  defp search_nested(_frame, _field, _field_str), do: nil
 
   # Ordering
 

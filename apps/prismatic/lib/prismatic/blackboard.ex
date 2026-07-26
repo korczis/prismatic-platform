@@ -526,6 +526,11 @@ defmodule Prismatic.Blackboard do
       case apply(@production_module, :start_link, [opts]) do
         {:ok, pid} -> {:ok, pid}
         :ignore -> :ignore
+        # The production module is already running under its own name
+        # (Prismatic.MCP.Blackboard) — from this facade's perspective that
+        # means the delegate is available, so surface its pid as success
+        # rather than propagating the registration conflict.
+        {:error, {:already_started, pid}} -> {:ok, pid}
         {:error, reason} -> {:error, reason}
         _other -> :ignore
       end
@@ -590,6 +595,18 @@ defmodule Prismatic.Blackboard do
   @spec update_frame(frame_id(), frame_data()) :: :ok | {:error, term()}
   def update_frame(frame_id, updates) when is_binary(frame_id) and is_map(updates) do
     case delegate_call(:update_frame, [frame_id, updates]) do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _other -> :ok
+    end
+  end
+
+  @doc false
+  @spec delete_frame(frame_id()) :: :ok | {:error, term()}
+  def delete_frame(frame_id) when is_binary(frame_id) do
+    case delegate_call(:delete_frame, [frame_id]) do
       :ok -> :ok
       {:ok, _} -> :ok
       {:error, :blackboard_unavailable} -> :ok
