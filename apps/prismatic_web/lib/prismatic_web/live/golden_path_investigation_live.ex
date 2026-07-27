@@ -21,6 +21,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   alias Phoenix.PubSub
   alias Prismatic.Investigations
+  alias Prismatic.Investigations.ProvenanceManifests
   alias PrismaticWeb.Analytics.GoldenPathAnalytics
   alias PrismaticWeb.Components.UnifiedTable
 
@@ -700,7 +701,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     cond do
                       i <= @agents_completed -> "bg-green-500/30"
                       i == @agents_completed + 1 -> "bg-indigo-500/30 animate-pulse"
-                      true -> "bg-white/5/30"
+                      true -> "bg-white/5"
                     end}>
                       <div class={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold " <>
                       cond do
@@ -850,7 +851,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </h3>
                     <ul class="space-y-3">
                       <%= for finding <- @result.key_findings do %>
-                        <li class="flex items-start bg-white/5/30 rounded-lg p-4">
+                        <li class="flex items-start bg-white/5 rounded-lg p-4">
                           <svg
                             class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0"
                             fill="currentColor"
@@ -901,6 +902,46 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                         </div>
                       <% end %>
                     </div>
+                  </div>
+                  
+    <!-- Sources & Citations -->
+                  <div :if={@result.citations != []} class="mb-8">
+                    <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                      <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fill-rule="evenodd"
+                          d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm2 10a1 1 0 100 2h4a1 1 0 100-2H8zm0-4a1 1 0 100 2h4a1 1 0 100-2H8z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                      Sources &amp; Citations
+                      <span
+                        :if={@result.manifest_status == :verified}
+                        class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-500/20 text-green-300"
+                      >
+                        Custody chain verified
+                      </span>
+                      <span
+                        :if={@result.manifest_status == :invalid}
+                        class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/20 text-red-300"
+                      >
+                        Manifest verification failed
+                      </span>
+                    </h3>
+                    <ul class="space-y-2">
+                      <%= for citation <- @result.citations do %>
+                        <li class="flex items-start justify-between bg-white/5 rounded-lg p-4 gap-4">
+                          <span class="text-gray-300 text-sm">{citation.text}</span>
+                          <.link
+                            :if={citation.artifact_hash}
+                            navigate={~p"/investigate/artifact/#{citation.artifact_hash}"}
+                            class="shrink-0 text-xs font-medium text-indigo-400 hover:text-indigo-300 whitespace-nowrap"
+                          >
+                            View source →
+                          </.link>
+                        </li>
+                      <% end %>
+                    </ul>
                   </div>
                   
     <!-- Report Footer -->
@@ -1057,10 +1098,54 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       risk_level: extract_risk_level(report),
       key_findings: extract_key_findings(report),
       data_sources: format_ir_results_as_sources(ir_results),
+      citations: format_claims_for_display(report),
+      manifest_status: manifest_status(report),
       full_report: report,
       generated_at: report.generated_at
     }
   end
+
+  # ADR-028: surface each custody-linked claim with a drill-down link to its
+  # raw provenance artifact, so a dossier reader can verify every citation
+  # against the actual source response rather than trusting narrative text.
+  # Not `defp`: exposed so a deterministic test can call the citation
+  # rendering logic directly, instead of only through the :live_network-
+  # gated Playwright test (per AI review gate finding, P1/tests — this was
+  # the primary Golden Path UI surface this commit ships, with zero
+  # default-CI coverage). `@doc false` since it's still an internal
+  # implementation detail, not part of this LiveView's public callback API.
+  @doc false
+  def format_claims_for_display(%{claims: claims}) when is_list(claims) do
+    Enum.map(claims, fn claim ->
+      %{
+        text: Map.get(claim, "text") || Map.get(claim, :text) || "Unlabeled claim",
+        artifact_hash: Map.get(claim, "artifact_hash") || Map.get(claim, :artifact_hash)
+      }
+    end)
+  end
+
+  def format_claims_for_display(_report), do: []
+
+  # Best-effort: verifies the signed custody manifest for this report, if
+  # one was created. Returns nil (not rendered) when the identifier type's
+  # agents don't yet emit custody-linked claims (grandfathered).
+  #
+  # Not `defp`: same reasoning as format_claims_for_display/1 above.
+  @doc false
+  def manifest_status(%{id: report_id}) do
+    case ProvenanceManifests.get_by_report_id(report_id) do
+      nil ->
+        nil
+
+      manifest ->
+        case ProvenanceManifests.verify(manifest) do
+          {:ok, :valid} -> :verified
+          {:error, _reason} -> :invalid
+        end
+    end
+  end
+
+  def manifest_status(_report), do: nil
 
   defp extract_target_from_report(report) do
     # Extract target identifier from the report's summary or case data

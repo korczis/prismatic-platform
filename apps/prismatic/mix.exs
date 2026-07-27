@@ -83,6 +83,10 @@ defmodule Prismatic.MixProject do
       # OSINT sources (Czech registries, etc.)
       {:prismatic_osint_sources, in_umbrella: true},
 
+      # ADR-028 provenance spine (artifacts/assertions custody chain) — used
+      # directly by Agents.Osint.CzechBusiness to persist raw ARES responses.
+      {:prismatic_osint_core, in_umbrella: true},
+
       # Due diligence bulk processing (mix dd.seed.* tasks)
       {:prismatic_dd, in_umbrella: true},
 

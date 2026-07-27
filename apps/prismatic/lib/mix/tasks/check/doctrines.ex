@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Check.Doctrines do
       mix check.doctrines --pillar zero,seal # Multiple pillars
       mix check.doctrines --fix              # Auto-fix where possible
       mix check.doctrines --format json      # JSON output for CI
+      mix check.doctrines --pillar nllb --with-graph  # NLLB + reference-graph integrity (starts Repo, CI/full-scan only — not for pre-commit's --changed fast path)
 
   ## Pillars
 
@@ -107,7 +108,8 @@ defmodule Mix.Tasks.Check.Doctrines do
           pillar: :string,
           fix: :boolean,
           format: :string,
-          verbose: :boolean
+          verbose: :boolean,
+          with_graph: :boolean
         ],
         aliases: [c: :changed, p: :pillar, f: :fix, v: :verbose]
       )

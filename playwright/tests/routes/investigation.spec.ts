@@ -142,6 +142,87 @@ test.describe('Golden Path Investigation', () => {
 });
 
 // ============================================================================
+// GOLDEN PATH INVESTIGATION - CITED DOSSIER (ADR-028 provenance spine)
+// ============================================================================
+//
+// Unlike the smoke tests above (status-code only), this exercises the real
+// production pipeline end-to-end for a real, legally safe Czech public
+// institution (Ceska narodni banka, ICO 00177041 - already used as a real
+// test subject elsewhere in this repo) and asserts on actual dossier
+// content: a rendered citation with a working drill-down link to its raw
+// provenance artifact, not merely "the page didn't crash". Requires network
+// access to ares.gov.cz; this is the one live-source path the mission
+// requires beyond fixture-based tests.
+test.describe('Golden Path Investigation - Cited Dossier', () => {
+  test('IČO investigation renders a citation with a verifiable evidence drill-down', async ({
+    page,
+  }) => {
+    // Mirrors the Elixir suite's :live_network tag (apps/prismatic/test/test_helper.exs,
+    // which excludes it BY DEFAULT so CI isn't gated on ares.gov.cz uptime).
+    // This must default the same way -- skipped unless explicitly opted
+    // into -- rather than defaulting to on with an opt-out, which left the
+    // two suites' default CI behavior inconsistent (per AI review gate
+    // finding, P1/tests).
+    test.skip(
+      process.env.RUN_LIVE_NETWORK_TESTS !== '1',
+      'Set RUN_LIVE_NETWORK_TESTS=1 to run this test against real ares.gov.cz'
+    );
+
+    // Real ARES network latency plus the explicit waits below can exceed the
+    // global per-test timeout; this is the one test in the suite that hits a
+    // live external source end-to-end.
+    test.setTimeout(90_000);
+
+    const capture = new ConsoleCapture();
+    capture.attach(page);
+
+    const response = await page.goto('/investigate');
+    expect(response?.status()).toBe(200);
+
+    // NOTE: `.fill()` sets the value without dispatching real keyup events,
+    // so LiveView's `phx-keyup="validate_input"` binding never fires. Type
+    // character-by-character instead so the server-side assigns update.
+    await page.locator('#input').pressSequentially('00177041', { delay: 20 });
+
+    // Don't rely on input-format auto-detection to select the target type —
+    // click the "Company ID" card explicitly (phx-click="select_type") so
+    // `can_submit?/1`'s type clause is satisfied deterministically.
+    await page.getByRole('button', { name: /Company ID/i }).click();
+
+    // Wait for phx-debounce (300ms) validation before submitting.
+    // NOTE: `button[type="submit"]` alone is ambiguous on this page — the app
+    // shell's locale switcher (e.g. "🇨🇿 Čeština") also renders a
+    // type="submit" button, so scope by accessible name to the real one.
+    const submit = page.getByRole('button', { name: /Start Intelligence/i });
+    await expect(submit).toBeEnabled({ timeout: 5000 });
+    await submit.click();
+
+    // Real OSINT collection -> IR analysis -> report synthesis over a live
+    // network call; generous timeout to accommodate ARES latency.
+    await expect(page.getByText('Investigation Complete')).toBeVisible({ timeout: 45_000 });
+
+    const citationsHeading = page.getByText('Sources & Citations');
+    await expect(citationsHeading).toBeVisible({ timeout: 5_000 });
+
+    const viewSourceLink = page.getByRole('link', { name: /View source/i }).first();
+    await expect(viewSourceLink).toBeVisible();
+
+    // The citation link is a same-tab LiveView <.link navigate={...}>, not a
+    // target="_blank" anchor — no popup is ever opened, so navigate on `page`
+    // directly rather than racing a popup event that will never fire.
+    await viewSourceLink.click();
+
+    await page.waitForURL(/\/investigate\/artifact\//, { timeout: 10_000 });
+    await expect(page.getByText(/Integrity verified|Integrity check failed/)).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.getByText('czech-business-ares')).toBeVisible();
+
+    expect(capture.hasRealErrors()).toBe(false);
+  });
+});
+
+// ============================================================================
 // OSINT INVESTIGATION ROUTES
 // ============================================================================
 

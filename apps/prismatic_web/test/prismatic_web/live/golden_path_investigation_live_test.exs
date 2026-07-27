@@ -407,4 +407,118 @@ defmodule PrismaticWeb.GoldenPathInvestigationLiveTest do
       end
     end
   end
+
+  describe "format_claims_for_display/1 (ADR-028 citation rendering)" do
+    # Previously the only test path reaching this function was the
+    # :live_network / RUN_LIVE_NETWORK_TESTS Playwright acceptance test
+    # (per AI review gate finding, P1/tests) -- this covers the actual
+    # extraction logic deterministically.
+    alias PrismaticWeb.GoldenPathInvestigationLive
+
+    test "extracts text and artifact_hash from string-keyed claims" do
+      report = %{
+        claims: [
+          %{"text" => "ACME s.r.o. is registered in ARES.", "artifact_hash" => "abc123"}
+        ]
+      }
+
+      assert GoldenPathInvestigationLive.format_claims_for_display(report) == [
+               %{text: "ACME s.r.o. is registered in ARES.", artifact_hash: "abc123"}
+             ]
+    end
+
+    test "extracts text and artifact_hash from atom-keyed claims" do
+      report = %{claims: [%{text: "Some claim", artifact_hash: "def456"}]}
+
+      assert GoldenPathInvestigationLive.format_claims_for_display(report) == [
+               %{text: "Some claim", artifact_hash: "def456"}
+             ]
+    end
+
+    test "falls back to a placeholder label when text is missing" do
+      report = %{claims: [%{"artifact_hash" => "abc123"}]}
+
+      assert [%{text: "Unlabeled claim", artifact_hash: "abc123"}] =
+               GoldenPathInvestigationLive.format_claims_for_display(report)
+    end
+
+    test "artifact_hash is nil when a claim has no custody link" do
+      report = %{claims: [%{"text" => "Uncited finding"}]}
+
+      assert [%{text: "Uncited finding", artifact_hash: nil}] =
+               GoldenPathInvestigationLive.format_claims_for_display(report)
+    end
+
+    test "returns an empty list for an empty claims list" do
+      assert GoldenPathInvestigationLive.format_claims_for_display(%{claims: []}) == []
+    end
+
+    test "returns an empty list when the report has no :claims key at all" do
+      assert GoldenPathInvestigationLive.format_claims_for_display(%{}) == []
+    end
+  end
+
+  @tag :integration
+  describe "manifest_status/1 (ADR-028 custody-chain verification badge)" do
+    alias Prismatic.Investigations
+    alias Prismatic.Investigations.ProvenanceManifests
+    alias PrismaticWeb.GoldenPathInvestigationLive
+
+    setup do
+      previous = Application.get_env(:prismatic_osint_core, :repo)
+      Application.put_env(:prismatic_osint_core, :repo, Prismatic.Repo)
+      on_exit(fn -> Application.put_env(:prismatic_osint_core, :repo, previous) end)
+      :ok
+    end
+
+    test "returns nil when the report has no manifest" do
+      {:ok, case_record} =
+        Investigations.create_case(%{identifier: "11111111", identifier_type: :ico})
+
+      {:ok, run} = Investigations.start_epistemic_run(case_record)
+
+      {:ok, report} =
+        Investigations.create_report(%{
+          run_id: run.id,
+          case_id: case_record.id,
+          summary: "test report with no manifest"
+        })
+
+      assert GoldenPathInvestigationLive.manifest_status(report) == nil
+    end
+
+    test "returns :verified when a signed manifest exists and verifies" do
+      alias PrismaticOsintCore.ProvenanceArtifacts
+
+      {:ok, case_record} =
+        Investigations.create_case(%{identifier: "22222222", identifier_type: :ico})
+
+      {:ok, run} = Investigations.start_epistemic_run(case_record)
+
+      fingerprint =
+        ProvenanceArtifacts.compute_request_fingerprint("manifest-test", "check", %{})
+
+      {:ok, artifact} =
+        ProvenanceArtifacts.create_from_raw(%{
+          raw_data: %{"probe" => true},
+          source_id: "manifest-test",
+          request_fingerprint: fingerprint
+        })
+
+      {:ok, report} =
+        Investigations.create_report(%{
+          run_id: run.id,
+          case_id: case_record.id,
+          summary: "test report with a signed manifest",
+          claims: [%{"text" => "probe claim", "artifact_hash" => artifact.content_hash}]
+        })
+
+      assert {:ok, _manifest} = ProvenanceManifests.create_for_report(report)
+      assert GoldenPathInvestigationLive.manifest_status(report) == :verified
+    end
+
+    test "returns nil for a report struct with no :id key" do
+      assert GoldenPathInvestigationLive.manifest_status(%{}) == nil
+    end
+  end
 end

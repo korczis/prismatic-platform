@@ -36,6 +36,53 @@ doctrine:enforcement:
   allow_failure: true
 
 # -----------------------------------------------------------------------------
+# Reference Graph Full Validation (NLLB --with-graph)
+# -----------------------------------------------------------------------------
+# Separate job, not folded into `doctrine:enforcement` above, because it's the
+# only doctrine check that needs a live Postgres: `--with-graph` starts
+# Prismatic.Repo to validate every reference_nodes row's source_path and every
+# reference_edges row's inverse_edge_type against the EdgeType registry (see
+# Mix.Tasks.Check.Doctrines.Nllb.check_reference_graph/0). The base
+# `doctrine:enforcement` job intentionally stays DB-free so it doesn't inherit
+# this job's Postgres dependency.
+#
+# NOTE (honesty, not confidence): this job's YAML follows the
+# services/POSTGRES_*/DATABASE_URL convention used elsewhere in this pipeline
+# (see the root `variables:` block and `.gitlab-ci-core-engine.yml`), but has
+# not been exercised by an actual GitLab CI run as of this commit — there is
+# no local way to trigger and observe a real pipeline. Treat it as "written to
+# match established convention," not "verified green," until it has actually
+# run once in CI.
+reference_graph:validate:
+  stage: quality
+  extends: .elixir_base
+  services:
+    - postgres:14-alpine
+  timeout: 15 minutes
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only ${MIX_ENV:-test}
+    - mix ecto.create --quiet
+    - mix ecto.migrate --quiet
+  script:
+    - echo "Running reference-graph full validation (NLLB --with-graph)..."
+    - mix check.doctrines --pillar nllb --with-graph --format json 2>&1 | tee reference-graph-report.json
+    - echo "Reference-graph validation complete."
+  artifacts:
+    paths:
+      - reference-graph-report.json
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  # Advisory for now, matching `doctrine:enforcement`'s posture above — the
+  # reference graph has no platform-wide populate step yet (ADR-035), so
+  # there's no established "clean" baseline to gate on until refs.scan exists.
+  allow_failure: true
+
+# -----------------------------------------------------------------------------
 # No-Verify Bypass Detection
 # -----------------------------------------------------------------------------
 doctrine:no-verify-detector:
