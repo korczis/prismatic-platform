@@ -358,8 +358,12 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
             crisis_signals_found: count_crisis_signals(patterns)
           }
         }
+
+        # count_crisis_signals/1 does Map.get/3 on pattern entries, which
+        # raises BadMapError if a malformed (non-map) entry ever slips
+        # through correlate_osint_signals/0.
       rescue
-        e ->
+        e in [BadMapError] ->
           Logger.warning(
             "[CrisisIntelligenceBridge] OSINT propagation error: #{Exception.message(e)}"
           )
@@ -403,8 +407,12 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
             high_risk_entities: count_high_risk(patterns)
           }
         }
+
+        # count_high_risk/1 does Map.get/3 on pattern entries, which raises
+        # BadMapError if a malformed (non-map) entry ever slips through
+        # analyze_power_graph_for_crisis/0.
       rescue
-        e ->
+        e in [BadMapError] ->
           Logger.warning(
             "[CrisisIntelligenceBridge] Power Graph propagation error: #{Exception.message(e)}"
           )
@@ -447,8 +455,12 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
             crisis_scenarios_created: count_scenarios(training_patterns)
           }
         }
+
+        # generate_training_patterns/1 does Map.get/3 on crisis records, which
+        # raises BadMapError if a malformed (non-map) crisis ever slips into
+        # active_crises.
       rescue
-        e ->
+        e in [BadMapError] ->
           Logger.warning(
             "[CrisisIntelligenceBridge] Academy propagation error: #{Exception.message(e)}"
           )
@@ -491,8 +503,12 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
             emergency_protocols: count_emergency_protocols(coordination_patterns)
           }
         }
+
+        # generate_agent_coordination/1 does Map.get/3 on crisis records,
+        # which raises BadMapError if a malformed (non-map) crisis ever
+        # slips into active_crises.
       rescue
-        e ->
+        e in [BadMapError] ->
           Logger.warning(
             "[CrisisIntelligenceBridge] Agents propagation error: #{Exception.message(e)}"
           )
@@ -537,8 +553,13 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
               %{type: :network_anomaly, source: :osint, relevance: 0.75}
             ]
         end
+
+        # apply/3 raises UndefinedFunctionError if ToolRegistry.list_tools/0
+        # isn't exported (module partially loaded). Note: if the ToolRegistry
+        # GenServer itself is dead/slow, GenServer.call inside list_tools/0
+        # exits (uncatchable by rescue) - this clause cannot protect against that.
       rescue
-        _ -> []
+        _ in [UndefinedFunctionError] -> []
       end
 
     patterns
@@ -629,8 +650,13 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
               }
             ]
         end
+
+        # apply/3 raises UndefinedFunctionError if GraphAnalytics.centrality_analysis/1
+        # isn't exported (module partially loaded). Note: if the underlying
+        # VersionedStore.Coordinator GenServer is dead/slow, its GenServer.call
+        # exits (uncatchable by rescue) - this clause cannot protect against that.
       rescue
-        _ -> []
+        _ in [UndefinedFunctionError] -> []
       end
 
     patterns
@@ -767,8 +793,10 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
     Phoenix.PubSub.subscribe(@pubsub, "osint:signals")
     Phoenix.PubSub.subscribe(@pubsub, "power_graph:events")
     Phoenix.PubSub.subscribe(@pubsub, "agents:coordination")
+    # Phoenix.PubSub.subscribe/2 -> Registry.register/3 raises ArgumentError
+    # ("unknown registry") if @pubsub hasn't started yet (init-order race).
   rescue
-    _ -> :ok
+    _ in [ArgumentError] -> :ok
   end
 
   defp generate_propagation_id do
@@ -809,6 +837,9 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
       try do
         Signals.emit(signal_type, strength, metadata)
       rescue
+        # ZERO:BARE_RESCUE_OK - Signals.emit/3 only does GenServer.cast, which
+        # never raises (send/2 failures are caught internally); no typed
+        # exception is reachable here.
         _ -> :ok
       end
     end
@@ -820,7 +851,11 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
       "crisis_intelligence:events",
       {:crisis_intelligence, event, data}
     )
+
+    # Phoenix.PubSub.broadcast/4 -> Registry.meta/2 raises ArgumentError
+    # ("unknown registry") if @pubsub hasn't started yet, or MatchError if the
+    # :pubsub meta key isn't set (adapter not yet registered).
   rescue
-    _ -> :ok
+    _ in [ArgumentError, MatchError] -> :ok
   end
 end

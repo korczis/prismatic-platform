@@ -119,10 +119,7 @@ defmodule PrismaticOsintCore.ToolExecutor do
     try do
       case PrismaticOsintCore.Tool.default_execute(module, query, params, []) do
         {:ok, result} ->
-          ToolRunStore.update_run(run.id, %{status: :completed, result: result})
-          {:ok, updated_run} = ToolRunStore.get_run(run.id)
-          broadcast(run.id, run.tool_slug, {:run_status, :completed, updated_run})
-          {:ok, updated_run}
+          complete_run(run, result)
 
         {:error, reason} ->
           error_str = if is_binary(reason), do: reason, else: inspect(reason)
@@ -139,6 +136,45 @@ defmodule PrismaticOsintCore.ToolExecutor do
         broadcast(run.id, run.tool_slug, {:run_status, :failed, updated_run})
         Logger.error("Tool execution failed for #{run.tool_slug}: #{error_msg}")
         {:error, {:execution_error, error_msg}}
+    end
+  end
+
+  # ADR-028 Workstream 1+4: a completed run is only reported as completed
+  # when its provenance (artifact + tool run row) was durably recorded or
+  # explicitly degraded. A failed provenance write marks the run failed -
+  # never silent success.
+  defp complete_run(run, result) do
+    case ToolRunStore.update_run(run.id, %{status: :completed, result: result}) do
+      {:ok, updated_run} ->
+        broadcast(run.id, run.tool_slug, {:run_status, :completed, updated_run})
+        {:ok, updated_run}
+
+      {:error, :provenance_write_failed} ->
+        ToolRunStore.update_run(run.id, %{
+          status: :failed,
+          error: "provenance_write_failed: run result could not be durably recorded"
+        })
+
+        failed_run =
+          case ToolRunStore.get_run(run.id) do
+            {:ok, current} -> current
+            {:error, :not_found} -> Map.merge(run, %{status: :failed})
+          end
+
+        broadcast(run.id, run.tool_slug, {:run_status, :failed, failed_run})
+
+        Logger.error(
+          "Provenance write failed for run #{run.id} (#{run.tool_slug}); run marked failed"
+        )
+
+        {:error, :provenance_write_failed}
+
+      {:error, reason} ->
+        Logger.error(
+          "Failed to record completion for run #{run.id} (#{run.tool_slug}): #{inspect(reason)}"
+        )
+
+        {:error, reason}
     end
   end
 

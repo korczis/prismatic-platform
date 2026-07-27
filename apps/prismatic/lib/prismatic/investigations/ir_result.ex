@@ -106,6 +106,10 @@ defmodule Prismatic.Investigations.IRResult do
     field :timestamp, :utc_datetime
     field :metadata, :map, default: %{}
 
+    # ADR-028 W3: SHA-256 hashes of the raw provenance artifacts this
+    # result was derived from (logical references into provenance_artifacts)
+    field :artifact_hashes, {:array, :string}, default: []
+
     timestamps(type: :utc_datetime)
   end
 
@@ -147,15 +151,32 @@ defmodule Prismatic.Investigations.IRResult do
       :data,
       :source,
       :timestamp,
-      :metadata
+      :metadata,
+      :artifact_hashes
     ])
     |> validate_required([:run_id, :agent_id, :artifact_type, :confidence, :data])
     |> validate_length(:agent_id, min: 1, max: 255)
     |> validate_length(:source, max: 500)
     |> validate_number(:confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_data_is_map()
+    |> validate_artifact_hashes()
     |> put_timestamp()
     |> foreign_key_constraint(:run_id)
+  end
+
+  # ADR-028 W3: every custody hash must be a lowercase SHA-256 hex digest
+  defp validate_artifact_hashes(changeset) do
+    hashes = get_field(changeset, :artifact_hashes) || []
+
+    if Enum.all?(hashes, &(is_binary(&1) and Regex.match?(~r/^[a-f0-9]{64}$/, &1))) do
+      changeset
+    else
+      add_error(
+        changeset,
+        :artifact_hashes,
+        "every entry must be a lowercase SHA-256 hex digest (ADR-028 W3)"
+      )
+    end
   end
 
   @doc """

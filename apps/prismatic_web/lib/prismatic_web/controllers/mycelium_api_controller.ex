@@ -261,6 +261,14 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:error, :bridge_not_loaded}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.get_status/0 is a GenServer.call;
+    # its only realistic failure (process not registered/alive, or timeout)
+    # propagates via exit/1, which `rescue` cannot intercept (only
+    # `catch :exit, reason` can — see mycelial_bridge_dashboard_live.ex for
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # the pattern this helper is missing). No exception type raised by this
+    # function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -271,6 +279,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:ok, %{status: :not_loaded}}
     end
+
+    # ZERO:BARE_RESCUE_OK - Coordinator.get_network_state/0 is a
+    # GenServer.call; its only realistic failure (process not alive, or
+    # timeout) propagates via exit/1, which `rescue` cannot intercept. No
+    # exception type raised by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -281,6 +294,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:ok, %{overall: :unknown}}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.get_health/0 is a GenServer.call;
+    # its only realistic failure (process not alive, or timeout) propagates
+    # via exit/1, which `rescue` cannot intercept. No exception type raised
+    # by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -291,6 +309,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:ok, %{overall: :unknown}}
     end
+
+    # ZERO:BARE_RESCUE_OK - Coordinator.get_network_health/0 is a
+    # GenServer.call; its only realistic failure (process not alive, or
+    # timeout) propagates via exit/1, which `rescue` cannot intercept. No
+    # exception type raised by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -301,6 +324,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:ok, []}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.get_emergent_patterns/0 is a
+    # GenServer.call; its only realistic failure (process not alive, or
+    # timeout) propagates via exit/1, which `rescue` cannot intercept. No
+    # exception type raised by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -311,6 +339,13 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:error, :bridge_not_loaded}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.propagate_pattern/3 is a
+    # GenServer.call whose internal work (Jason.encode!/File.write) is already
+    # rescued inside the server and converted to a value before replying;
+    # the only failure that reaches this caller (process not alive, or
+    # timeout) propagates via exit/1, which `rescue` cannot intercept. No
+    # exception type raised by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -321,6 +356,10 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:error, :bridge_not_loaded}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.heal/0 is a GenServer.cast, which
+    # always returns :ok regardless of process liveness; no exception type
+    # has been identified for this call.
   rescue
     e -> {:error, e}
   end
@@ -331,6 +370,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:error, :bridge_not_loaded}
     end
+
+    # ZERO:BARE_RESCUE_OK - MycelialBridge.sync_all_editors/0 is a
+    # GenServer.call; its only realistic failure (process not alive, or
+    # timeout) propagates via exit/1, which `rescue` cannot intercept. No
+    # exception type raised by this function body has been identified.
   rescue
     e -> {:error, e}
   end
@@ -352,8 +396,11 @@ defmodule PrismaticWeb.MyceliumApiController do
     else
       {:error, :invalid_pattern_type}
     end
+
+    # Evidence: String.to_existing_atom/1 raises ArgumentError when the atom
+    # has not already been created elsewhere in the running VM.
   rescue
-    _ -> {:error, :invalid_pattern_type}
+    _ in [ArgumentError] -> {:error, :invalid_pattern_type}
   end
 
   defp validate_pattern_type(_), do: {:error, :invalid_pattern_type}

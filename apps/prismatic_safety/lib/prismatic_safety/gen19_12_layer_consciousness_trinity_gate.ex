@@ -1381,6 +1381,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   defp notify_containment_activation(reason, _context) do
     try do
       NMNDCoordinator.emergency_shutdown("Gen19 Containment: #{reason}")
+      # ZERO:BARE_RESCUE_OK - emergency_shutdown/1 is GenServer.call; real
+      # failure mode is :exit (handled by catch below), not a rescuable error.
     rescue
       _ -> :notification_failed
     catch
@@ -1393,8 +1395,11 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         "consciousness:emergency",
         {:containment_activated, reason, DateTime.utc_now()}
       )
+
+      # ArgumentError: Registry.meta/2 raises when the PubSub registry isn't
+      # started. MatchError: :pubsub meta key unset (startup/shutdown race).
     rescue
-      _ -> :ok
+      _e in [ArgumentError, MatchError] -> :ok
     end
   end
 
@@ -1418,6 +1423,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
     )
 
     :activated
+    # ZERO:BARE_RESCUE_OK - activate_emergency_brake/3 is GenServer.call; real
+    # failure mode is :exit (handled by catch below), not a rescuable error.
   rescue
     _ -> :activation_failed
   catch
@@ -1433,6 +1440,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
     quality_status =
       try do
         QualityFloorGuardian.get_status()
+        # ZERO:BARE_RESCUE_OK - get_status/0 is GenServer.call; real failure
+        # mode is :exit (handled by catch below), not a rescuable error.
       rescue
         _ -> %{score: 100, level: :optimal}
       catch
@@ -1598,6 +1607,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
 
     try do
       NMNDCoordinator.emergency_shutdown("Gen19ConsciousnessTrinityGate: #{reason}")
+      # ZERO:BARE_RESCUE_OK - emergency_shutdown/1 is GenServer.call; real
+      # failure mode is :exit (handled by catch below), not a rescuable error.
     rescue
       _ -> Logger.error("[Gen19ConsciousnessTrinityGate] Failed to notify NMND Coordinator")
     catch
@@ -1610,6 +1621,9 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         :consciousness_emergency,
         %{reason: reason, context: context}
       )
+
+      # ZERO:BARE_RESCUE_OK - activate_emergency_brake/3 is GenServer.call;
+      # real failure mode is :exit (handled by catch below), not rescuable.
     rescue
       _ -> Logger.error("[Gen19ConsciousnessTrinityGate] Failed to activate mycelial brake")
     catch
@@ -1623,8 +1637,11 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
         "consciousness:emergency",
         {:generation_19_emergency_halt, reason, DateTime.utc_now()}
       )
+
+      # ArgumentError: Registry.meta/2 raises when the PubSub registry isn't
+      # started. MatchError: :pubsub meta key unset (startup/shutdown race).
     rescue
-      _ -> :ok
+      _e in [ArgumentError, MatchError] -> :ok
     end
 
     Logger.critical("[Gen19ConsciousnessTrinityGate] Emergency halt sequence complete")
@@ -1863,6 +1880,9 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
       "Gen19ConsciousnessTrinityGate initialized - 12-layer verification active",
       :low
     )
+
+    # ZERO:BARE_RESCUE_OK - register_threat/2 is GenServer.cast (fire-and-
+    # forget, no raise/exit in practice); kept defensive, no narrower type.
   rescue
     _ -> :ok
   catch

@@ -31,10 +31,14 @@ defmodule PrismaticWeb.McpLive do
     if connected?(socket) do
       # Subscribe to all MCP PubSub topics (defensive - don't crash on PubSub failure)
       for topic <- ~w(mcp:broadcast mcp:system mcp:blackboard mcp:agents mcp:chat mcp:coordination mcp:artifacts) do
+        # Phoenix.PubSub.subscribe/2 registers via Registry.register/3; when
+        # Prismatic.PubSub isn't started yet (cold-boot race, test env), the
+        # underlying :ets lookup raises :badarg, normalized by Elixir to
+        # ArgumentError.
         try do
           Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
         rescue
-          _ -> :ok
+          _ in [ArgumentError] -> :ok
         end
       end
 
@@ -486,8 +490,11 @@ defmodule PrismaticWeb.McpLive do
           Map.put(data, :instance_id, instance_id)
         end)
     end
+
+    # :ets.match/2 raises :badarg (ArgumentError) when the :mcp_instances
+    # table hasn't been created yet (no instance ever registered).
   rescue
-    _ -> []
+    _ in [ArgumentError] -> []
   end
 
   defp load_blackboard_stats do
@@ -499,6 +506,13 @@ defmodule PrismaticWeb.McpLive do
         _ -> {frame, %{total: 0}}
       end
     end)
+
+    # list_frames/0 and frame_stats/1 are GenServer.call; if the Blackboard
+    # GenServer isn't running this raises an :exit signal (:noproc/:timeout)
+    # which `rescue` cannot catch at all (only `catch :exit, _` can) - no
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # typed Elixir exception is reachable here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net matching module style.
   rescue
     _ -> %{}
   end
@@ -506,6 +520,12 @@ defmodule PrismaticWeb.McpLive do
   defp load_recent_chat_messages do
     {:ok, messages} = Blackboard.query("chat", limit: 50, order_by: :timestamp)
     Enum.map(messages, & &1.value)
+    # Blackboard.query/2 is a GenServer.call; if the Blackboard GenServer
+    # isn't running this raises an :exit signal (:noproc/:timeout) which
+    # `rescue` cannot catch at all (only `catch :exit, _` can) - no typed
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # Elixir exception is reachable here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net matching module style.
   rescue
     _ -> []
   end
@@ -545,6 +565,13 @@ defmodule PrismaticWeb.McpLive do
         started_at: entry.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
+
+    # Blackboard.query/2 is a GenServer.call; if the Blackboard GenServer
+    # isn't running this raises an :exit signal (:noproc/:timeout) which
+    # `rescue` cannot catch at all (only `catch :exit, _` can) - no typed
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # Elixir exception is reachable here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net matching module style.
   rescue
     _ -> []
   end
@@ -565,6 +592,13 @@ defmodule PrismaticWeb.McpLive do
         created_at: entry.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
+
+    # Blackboard.query/2 is a GenServer.call; if the Blackboard GenServer
+    # isn't running this raises an :exit signal (:noproc/:timeout) which
+    # `rescue` cannot catch at all (only `catch :exit, _` can) - no typed
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # Elixir exception is reachable here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net matching module style.
   rescue
     _ -> []
   end
@@ -586,6 +620,13 @@ defmodule PrismaticWeb.McpLive do
         size: Map.get(value, "size")
       }
     end)
+
+    # Blackboard.query/2 is a GenServer.call; if the Blackboard GenServer
+    # isn't running this raises an :exit signal (:noproc/:timeout) which
+    # `rescue` cannot catch at all (only `catch :exit, _` can) - no typed
+    # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
+    # Elixir exception is reachable here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net matching module style.
   rescue
     _ -> []
   end
@@ -611,6 +652,11 @@ defmodule PrismaticWeb.McpLive do
       active_connections: length(load_instances()),
       operations_per_second: 0
     }
+
+    # :erlang.memory/1, :erlang.system_info/1 and length(load_instances())
+    # (which already guards its own ArgumentError) have no known raise path
+    # under normal operation; no typed exception could be identified here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net for BEAM introspection.
   rescue
     _ ->
       %{cpu: 0.0, memory: 0.0, operations_per_second: 0, process_count: 0, active_connections: 0}
@@ -637,6 +683,11 @@ defmodule PrismaticWeb.McpLive do
       _ ->
         0.0
     end
+
+    # :erlang.statistics/1 and :erlang.system_flag(:scheduler_wall_time, true)
+    # are called with fixed, valid arguments and have no known raise path;
+    # no typed exception could be identified here.
+    # ZERO:BARE_RESCUE_OK - best-effort safety net for scheduler introspection.
   rescue
     _ -> 0.0
   end

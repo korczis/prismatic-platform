@@ -101,6 +101,10 @@ defmodule Prismatic.Investigations.EpistemicReport do
     field :risk_assessment, :map, default: %{}
     field :evidence, {:array, :map}, default: []
 
+    # ADR-028 W3: structured claims with chain-of-custody keys; each claim
+    # must reference the ir_result and/or raw artifact it derives from
+    field :claims, {:array, :map}, default: []
+
     field :export_formats, {:array, Ecto.Enum},
       values: [:markdown, :pdf, :json, :html],
       default: [:markdown]
@@ -150,6 +154,7 @@ defmodule Prismatic.Investigations.EpistemicReport do
       :sources,
       :risk_assessment,
       :evidence,
+      :claims,
       :export_formats,
       :generated_at,
       :metadata
@@ -157,9 +162,53 @@ defmodule Prismatic.Investigations.EpistemicReport do
     |> validate_required([:case_id, :run_id, :summary, :sections])
     |> validate_length(:summary, max: 5000)
     |> validate_sections_structure()
+    |> validate_claims_structure()
     |> put_generated_at()
     |> foreign_key_constraint(:case_id)
     |> foreign_key_constraint(:run_id)
+  end
+
+  # ADR-028 W3: each claim must carry claim text plus at least one custody
+  # link ("ir_result_id" and/or "artifact_hash"). The claims list itself is
+  # optional (grandfathered reports have none), but no claim may enter the
+  # store without a custody link.
+  defp validate_claims_structure(changeset) do
+    claims = get_field(changeset, :claims) || []
+
+    invalid_index =
+      Enum.find_index(claims, fn claim ->
+        not (is_map(claim) and claim_text_present?(claim) and claim_custody_present?(claim))
+      end)
+
+    case invalid_index do
+      nil ->
+        changeset
+
+      index ->
+        add_error(
+          changeset,
+          :claims,
+          "claim at index #{index} must have \"text\" and at least one custody link " <>
+            "(\"ir_result_id\" or \"artifact_hash\") — ADR-028 W3"
+        )
+    end
+  end
+
+  defp claim_text_present?(claim) do
+    text = Map.get(claim, "text") || Map.get(claim, :text)
+    is_binary(text) and text != ""
+  end
+
+  defp claim_custody_present?(claim) do
+    Enum.any?(
+      ["ir_result_id", :ir_result_id, "artifact_hash", :artifact_hash],
+      fn key ->
+        case Map.get(claim, key) do
+          value when is_binary(value) and value != "" -> true
+          _ -> false
+        end
+      end
+    )
   end
 
   @doc """

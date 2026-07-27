@@ -33,6 +33,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get realtime chart data: #{inspect(error)}")
@@ -60,6 +64,10 @@ defmodule PrismaticWeb.ChartDataController do
         status: "ok",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
+
+      # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+      # error response regardless of what fails inside the ChartData aggregation
+      # pipeline (large ETS-backed/computed data module with chained map access).
     rescue
       error ->
         Logger.error("Failed to get system health data: #{inspect(error)}")
@@ -92,6 +100,10 @@ defmodule PrismaticWeb.ChartDataController do
         status: "ok",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
+
+      # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+      # error response regardless of what fails inside the ChartData aggregation
+      # pipeline (large ETS-backed/computed data module with chained map access).
     rescue
       error ->
         Logger.error("Failed to get adapter performance data: #{inspect(error)}")
@@ -115,6 +127,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get operations analytics data: #{inspect(error)}")
@@ -137,6 +153,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get latency analytics data: #{inspect(error)}")
@@ -167,6 +187,10 @@ defmodule PrismaticWeb.ChartDataController do
         status: "ok",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
+
+      # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+      # error response regardless of what fails inside the ChartData aggregation
+      # pipeline (large ETS-backed/computed data module with chained map access).
     rescue
       error ->
         Logger.error("Failed to get historical data: #{inspect(error)}")
@@ -190,6 +214,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get capacity planning data: #{inspect(error)}")
@@ -212,6 +240,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get migration metrics: #{inspect(error)}")
@@ -238,6 +270,10 @@ defmodule PrismaticWeb.ChartDataController do
         status: "ok",
         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
+
+      # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+      # error response regardless of what fails inside the ChartData aggregation
+      # pipeline (large ETS-backed/computed data module with chained map access).
     rescue
       error ->
         Logger.error("Failed to get adapter detail data: #{inspect(error)}")
@@ -274,6 +310,10 @@ defmodule PrismaticWeb.ChartDataController do
       status: "ok",
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails inside the ChartData aggregation
+    # pipeline (large ETS-backed/computed data module with chained map access).
   rescue
     error ->
       Logger.error("Failed to get health summary: #{inspect(error)}")
@@ -301,6 +341,10 @@ defmodule PrismaticWeb.ChartDataController do
         |> put_status(:bad_request)
         |> json(%{error: reason, status: "error"})
     end
+
+    # ZERO:RESCUE_OK - Controller action boundary; must return a graceful JSON
+    # error response regardless of what fails while processing an externally
+    # supplied webhook payload and its downstream telemetry emission.
   rescue
     error ->
       Logger.error("Failed to process webhook: #{inspect(error)}")

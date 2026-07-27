@@ -72,8 +72,11 @@ defmodule Prismatic.IR.BEAM.Scanner do
       try do
         modules = get_loaded_modules(opts)
         scan_modules(modules, opts)
+        # get_loaded_modules/1's internal `case max_modules do ... end` has no
+        # fallback clause, so a caller-supplied :max_modules that is neither
+        # :infinity nor an integer raises CaseClauseError here.
       rescue
-        e -> {:error, e}
+        e in [CaseClauseError] -> {:error, e}
       end
 
     if telemetry_enabled do
@@ -153,6 +156,8 @@ defmodule Prismatic.IR.BEAM.Scanner do
     end
 
     {:ok, capabilities}
+    # ZERO:BARE_RESCUE_OK - last-resort net; every sub-helper below already
+    # has its own local rescue, residual surface isn't enumerable.
   rescue
     e -> {:error, e}
   end
@@ -205,8 +210,11 @@ defmodule Prismatic.IR.BEAM.Scanner do
       functions when is_list(functions) -> functions
       _ -> []
     end
+
+    # module.__info__/1 raises UndefinedFunctionError if the module isn't
+    # loaded/compiled, or ArgumentError if `module` isn't an atom.
   rescue
-    _ -> []
+    _ in [UndefinedFunctionError, ArgumentError] -> []
   end
 
   defp get_module_docs(module) do
@@ -223,8 +231,11 @@ defmodule Prismatic.IR.BEAM.Scanner do
       _ ->
         %{}
     end
+
+    # Code.fetch_docs/1 decodes the BEAM "Docs" chunk via binary_to_term;
+    # a malformed/corrupt chunk raises ArgumentError.
   rescue
-    _ -> %{}
+    _ in [ArgumentError] -> %{}
   end
 
   defp get_module_specs(module) do
@@ -237,14 +248,19 @@ defmodule Prismatic.IR.BEAM.Scanner do
       _ ->
         %{}
     end
+
+    # Code.Typespec.fetch_specs/1 decodes a BEAM chunk via binary_to_term;
+    # a malformed/corrupt chunk raises ArgumentError.
   rescue
-    _ -> %{}
+    _ in [ArgumentError] -> %{}
   end
 
   defp get_module_attributes(module) do
     module.__info__(:attributes)
+    # module.__info__/1 raises UndefinedFunctionError if the module isn't
+    # loaded/compiled, or ArgumentError if `module` isn't an atom.
   rescue
-    _ -> []
+    _ in [UndefinedFunctionError, ArgumentError] -> []
   end
 
   defp extract_capability(module, function, arity, docs, specs, attributes) do
@@ -286,6 +302,8 @@ defmodule Prismatic.IR.BEAM.Scanner do
     )
 
     capability
+    # ZERO:BARE_RESCUE_OK - metadata extraction over every loaded BEAM module
+    # (incl. third-party deps/NIFs); residual failure surface isn't enumerable.
   rescue
     e ->
       Logger.warning("Failed to extract capability for #{module}.#{function}/#{arity}: #{inspect(e)}")
@@ -396,14 +414,17 @@ defmodule Prismatic.IR.BEAM.Scanner do
       path when is_list(path) -> List.to_string(path)
       _ -> nil
     end
+
+    # :code.which/1 raises FunctionClauseError if `module` isn't an atom.
   rescue
-    _ -> nil
+    _ in [FunctionClauseError] -> nil
   end
 
   defp module_function_exported?(module, function, arity) do
     Kernel.function_exported?(module, function, arity)
+    # Kernel.function_exported?/3 raises ArgumentError for non-atom/non-integer args.
   rescue
-    _ -> false
+    _ in [ArgumentError] -> false
   end
 
   defp apply_filters(capabilities, []), do: capabilities

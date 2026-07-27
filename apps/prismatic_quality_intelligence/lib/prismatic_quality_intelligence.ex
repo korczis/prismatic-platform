@@ -324,8 +324,10 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_evolve(state, [])
+        # BadMapError: run_genetic_algorithm/2 reads state.evolution_engine.elite_size;
+        # evolution_engine is nil until :initialize_subsystems runs (async init race).
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [BadMapError] -> {:error, Exception.message(e)}
       end
 
     case result do
@@ -351,8 +353,10 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_heal(state, [], level: :predictive)
+        # ErlangError: apply_fixes/2 shells out via System.cmd("mix", ["format"], ...)
+        # for :run_formatter fixes; raises ErlangError (:enoent) if mix isn't on PATH.
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [ErlangError] -> {:error, Exception.message(e)}
       end
 
     case result do
@@ -374,6 +378,8 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_sync_gitlab(state, [])
+        # ZERO:BARE_RESCUE_OK - callees (run_quality_gates, sync_quality_issues,
+        # sync_mr_quality_comments) already self-guard; no evidenced raise path.
       rescue
         e -> {:error, Exception.message(e)}
       end
@@ -416,8 +422,10 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_evolve(state, opts)
+        # BadMapError: run_genetic_algorithm/2 reads state.evolution_engine.elite_size;
+        # evolution_engine is nil until :initialize_subsystems runs (async init race).
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [BadMapError] -> {:error, Exception.message(e)}
       end
 
     case result do
@@ -444,8 +452,10 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_heal(state, violations, opts)
+        # ErlangError: apply_fixes/2 shells out via System.cmd("mix", ["format"], ...)
+        # for :run_formatter fixes; raises ErlangError (:enoent) if mix isn't on PATH.
       rescue
-        e -> {:error, Exception.message(e)}
+        e in [ErlangError] -> {:error, Exception.message(e)}
       end
 
     case result do
@@ -470,6 +480,8 @@ defmodule PrismaticQualityIntelligence do
     result =
       try do
         do_sync_gitlab(state, opts)
+        # ZERO:BARE_RESCUE_OK - callees (run_quality_gates, sync_quality_issues,
+        # sync_mr_quality_comments) already self-guard; no evidenced raise path.
       rescue
         e -> {:error, Exception.message(e)}
       end
@@ -1089,8 +1101,10 @@ defmodule PrismaticQualityIntelligence do
     if Code.ensure_loaded?(Prismatic.Autoevolve.QualityGates) do
       try do
         apply(Prismatic.Autoevolve.QualityGates, :run_quality_gates, [%{include_dialyzer: false}])
+        # UndefinedFunctionError: Code.ensure_loaded?/1 only checks the module
+        # loads, not that run_quality_gates/1 exists at this arity/version.
       rescue
-        _ -> {:error, :quality_gates_unavailable}
+        _e in [UndefinedFunctionError] -> {:error, :quality_gates_unavailable}
       end
     else
       # Fallback: run basic quality checks directly
@@ -1117,8 +1131,10 @@ defmodule PrismaticQualityIntelligence do
       end
 
     {:ok, %{gates: [compilation_result, format_result] ++ gates}}
+    # ErlangError: System.cmd/3 raises (:enoent) when the "mix" executable
+    # isn't found on PATH, e.g. in a compiled release without mix installed.
   rescue
-    _ -> {:error, :quality_checks_failed}
+    _e in [ErlangError] -> {:error, :quality_checks_failed}
   end
 
   defp check_quality_rules(_state) do

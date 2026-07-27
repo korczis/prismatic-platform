@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
-  @moduledoc false
-
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.DevTools.DocBrowserTool.
 

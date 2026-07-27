@@ -337,6 +337,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
 
       {:ok, gate_status, all_results}
     rescue
+      # ZERO:RESCUE_OK - top-level gate orchestrator; all 13 layers already self-protect
+      # via their own rescue blocks, so this is a last-resort net against future layers
+      # or plumbing changes that don't yet have their own protection.
       e ->
         Logger.error("Trinity Gate validation exception: #{inspect(e)}")
         {:error, e}
@@ -378,6 +381,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable structural-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real DAG-consistency analyzer raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -409,6 +415,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable structural-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real interface-consistency analyzer raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -447,6 +456,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable structural-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real data-flow analyzer raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -489,6 +501,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable structural-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real resource-dependency checker raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -528,6 +543,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps verify_cache_validity/0, itself already a
+      # self-protected call into EnhancedQualityGuardian; kept as a redundant
+      # safety net so a future real cache analyzer can't crash the gate.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -582,6 +600,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable logical-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real business-rule engine raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -620,6 +641,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable logical-validation check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real pattern-matching engine raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -662,6 +686,10 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps validate_quality_gates_compliance/0, itself
+      # already a self-protected call into QualityFloorGuardian; kept as a
+      # redundant safety net so a future real quality-gate engine can't crash
+      # the gate.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -700,6 +728,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps detect_regression_patterns/0, itself
+      # already a self-protected call into EnhancedQualityGuardian; kept as a
+      # redundant safety net for a future real pattern-detection engine.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -759,6 +790,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - formal-verification layer is explicitly optional/not-yet
+      # implemented (see verify_modal_logic_properties/0); must not crash the
+      # gate when a future real modal-logic verifier is wired in and fails.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -803,6 +837,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - formal-verification layer is explicitly optional/not-yet
+      # implemented (see validate_lean4_proofs/0); must not crash the gate when
+      # a future real Lean4 proof-checker is wired in and fails.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -845,6 +882,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps a pluggable formal-verification check
+      # (currently a static placeholder analysis); must not crash the gate
+      # regardless of what a future real contract-compliance verifier raises.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -887,6 +927,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validated_at: DateTime.utc_now()
       }
     rescue
+      # ZERO:RESCUE_OK - layer wraps validate_crisis_prevention_protocols/0,
+      # which itself calls check_protocol_health/1 (a self-protected call into
+      # sibling guardian GenServers); kept as a redundant crisis-path safety net.
       e ->
         end_time = System.monotonic_time(:millisecond)
 
@@ -931,6 +974,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         validation_result -> {:ok, validation_result}
       end
     rescue
+      # ZERO:RESCUE_OK - dispatches to the same 13 already self-protected layer
+      # functions above; kept as a redundant safety net around the dispatch
+      # itself (e.g. Logger/case plumbing) so it never crashes the caller.
       e -> {:error, e}
     end
   end
@@ -1019,6 +1065,10 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - EnhancedQualityGuardian.validate_cache_integrity/0 is a
+    # GenServer.call whose reply shape is presently guaranteed {:ok, map()},
+    # but this is a cross-process contract that could change independently;
+    # must not crash Trinity Gate if the sibling guardian misbehaves.
     _ ->
       %{
         validity_status: :questionable,
@@ -1085,6 +1135,10 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - QualityFloorGuardian.get_status/0 is a GenServer.call
+    # whose reply shape is presently guaranteed map(), but this is a
+    # cross-process contract that could change independently; must not crash
+    # Trinity Gate if the sibling guardian misbehaves.
     _ ->
       %{
         quality_score: 80,
@@ -1116,6 +1170,10 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
       }
     end
   rescue
+    # ZERO:RESCUE_OK - EnhancedQualityGuardian.get_risk_assessment/0 is a
+    # GenServer.call whose reply shape is presently guaranteed map(), but this
+    # is a cross-process contract that could change independently; must not
+    # crash Trinity Gate if the sibling guardian misbehaves.
     _ ->
       %{
         regression_risk: 0.5,
@@ -1204,16 +1262,25 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
             try do
               status = QualityFloorGuardian.get_status()
               if Map.get(status, :emergency_active, false), do: :warning, else: :healthy
+              # BadMapError is the only exception reachable here: get_status/0
+              # is a GenServer.call (which exits, not raises, if the process is
+              # down) and its reply is always a map today, so Map.get/3 can
+              # only fail if that contract is violated in the future.
             rescue
-              _ -> :degraded
+              _ in [BadMapError] -> :degraded
             end
 
           :enhanced_quality_guardian ->
             try do
               status = EnhancedQualityGuardian.get_enhancement_status()
               if status.crisis_mode_active, do: :critical, else: :healthy
+              # get_enhancement_status/0 is a GenServer.call (which exits, not
+              # raises, if the process is down); the only reachable exceptions
+              # are BadMapError (reply isn't a map) or KeyError (dot-access on
+              # a map missing :crisis_mode_active), both only if that
+              # cross-process contract is violated in the future.
             rescue
-              _ -> :degraded
+              _ in [BadMapError, KeyError] -> :degraded
             end
 
           _ ->
@@ -1412,6 +1479,11 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
     try do
       EnhancedQualityGuardian.activate_crisis_mode("Trinity Gate Emergency: #{reason}")
     rescue
+      # ZERO:RESCUE_OK - best-effort notification; the call's result is
+      # discarded and GenServer.call exits (rather than raises) if the sibling
+      # guardian process isn't running, so no specific exception type is
+      # actually reachable here today - kept broad in case a future change
+      # makes the callee raise directly.
       _ -> :ok
     end
 
@@ -1422,8 +1494,13 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
         "trinity_gate_emergency",
         {:emergency_activated, %{reason: reason, timestamp: DateTime.utc_now()}}
       )
+
+      # Phoenix.PubSub.broadcast/4 does {:ok, {adapter, name}} = Registry.meta(...)
+      # internally: Registry.meta/2 raises ArgumentError if the pubsub registry
+      # isn't running, and the match itself raises MatchError if the registry
+      # exists but has no :pubsub meta (e.g. mismatched/partial boot in tests).
     rescue
-      _ -> :ok
+      _ in [ArgumentError, MatchError] -> :ok
     end
 
     :ok

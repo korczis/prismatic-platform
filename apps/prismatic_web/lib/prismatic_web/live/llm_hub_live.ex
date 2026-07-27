@@ -396,8 +396,12 @@ defmodule PrismaticWeb.LlmHubLive do
       |> put_flash(:info, "Stream cancelled successfully")
 
     {:noreply, socket}
+    # Task.shutdown/2 pattern-matches on %Task{} in every clause (raising
+    # FunctionClauseError for anything else) and explicitly raises
+    # ArgumentError when the task's owner isn't the calling process
+    # (see Task.shutdown/2 in the Elixir stdlib).
   rescue
-    error ->
+    error in [ArgumentError, FunctionClauseError] ->
       Logger.error("Stream cancellation failed: #{inspect(error)}")
       socket = put_flash(socket, :error, "Failed to cancel stream")
       {:noreply, socket}
@@ -470,8 +474,13 @@ defmodule PrismaticWeb.LlmHubLive do
             })
 
           {:noreply, socket}
+          # Jason.encode!/2 raises Jason.EncodeError on unencodable data;
+          # Calendar.strftime/2 (used for markdown/CSV export) and
+          # String.replace/3 (CSV escaping) both guard on their first
+          # argument being the right shape and raise FunctionClauseError
+          # when a turn/conversation timestamp or content field is nil.
         rescue
-          error ->
+          error in [Jason.EncodeError, FunctionClauseError] ->
             Logger.error("Export failed: #{inspect(error)}")
             {:noreply, put_flash(socket, :error, "Export failed")}
         end
@@ -602,8 +611,13 @@ defmodule PrismaticWeb.LlmHubLive do
             {:noreply, put_flash(socket, :error, "Failed to clear memory")}
         end
     end
+
+    # BlackboardBridge.Real.clear_short_term_memory/1 deletes facts through
+    # Prismatic.Kernel.Blackboard, whose ensure_table/0 does a non-atomic
+    # :ets.whereis check + :ets.new - a concurrent caller can lose the race
+    # and hit :ets.new's :badarg (ArgumentError) on the already-created table.
   rescue
-    error ->
+    error in [ArgumentError] ->
       Logger.error("Memory clearing error: #{inspect(error)}")
       {:noreply, put_flash(socket, :error, "Memory clearing failed")}
   end
@@ -641,8 +655,14 @@ defmodule PrismaticWeb.LlmHubLive do
             {:noreply, put_flash(socket, :error, "Failed to consolidate memory")}
         end
     end
+
+    # BlackboardBridge.Real.consolidate_memory/1 reads/writes/deletes facts
+    # through Prismatic.Kernel.Blackboard, whose ensure_table/0 does a
+    # non-atomic :ets.whereis check + :ets.new - a concurrent caller can lose
+    # the race and hit :ets.new's :badarg (ArgumentError) on the
+    # already-created table.
   rescue
-    error ->
+    error in [ArgumentError] ->
       Logger.error("Memory consolidation error: #{inspect(error)}")
       {:noreply, put_flash(socket, :error, "Memory consolidation failed")}
   end
@@ -739,6 +759,11 @@ defmodule PrismaticWeb.LlmHubLive do
     socket
     |> assign(:societies, societies)
     |> assign(:prompts, prompts)
+
+    # load_societies/0 already rescues its own Ecto/DB exceptions (see below)
+    # and load_prompts/0 exhaustively matches {:ok,_}/anything-else; no
+    # additional raise source was found in this wrapper.
+    # ZERO:BARE_RESCUE_OK - defensive wrapper kept for symmetry with mount/1.
   rescue
     e ->
       Logger.warning("LlmHubLive load_initial_data failed: #{inspect(e)}")
@@ -756,8 +781,13 @@ defmodule PrismaticWeb.LlmHubLive do
         limit: 1000
       )
     )
+
+    # Repo.all/1 on a live connection can raise Postgrex.Error (query
+    # execution failure) or DBConnection.ConnectionError (pool/connection
+    # unavailable); Ecto.QueryError for query-building issues surfaced at
+    # runtime.
   rescue
-    _ -> []
+    _ in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] -> []
   end
 
   defp load_agents_for_society(society_id) do
@@ -861,8 +891,15 @@ defmodule PrismaticWeb.LlmHubLive do
         Logger.error("Failed to load memory timeline: #{inspect(reason)}")
         assign(socket, :memory_timeline, [])
     end
+
+    # BlackboardBridge.Real.get_agent_memory_timeline/1 returns entries shaped
+    # as %{timestamp:, type:, key:, value:, metadata:} but this function reads
+    # entry.id / entry.content / entry.inserted_at - fields that don't exist
+    # on that shape. Dot-access on a map raises KeyError for any missing key,
+    # so any non-empty real timeline hits this today (pre-existing field-name
+    # mismatch bug between the two modules - not fixed here, see report).
   rescue
-    error ->
+    error in [KeyError] ->
       Logger.error("Memory timeline loading error: #{inspect(error)}")
       assign(socket, :memory_timeline, [])
   end
@@ -924,8 +961,14 @@ defmodule PrismaticWeb.LlmHubLive do
 
         assign(socket, :cost_summary, summary)
     end
+
+    # Repo.all/1 can raise Postgrex.Error/DBConnection.ConnectionError/
+    # Ecto.QueryError; Decimal.to_float/1 raises FunctionClauseError for a
+    # non-%Decimal{} argument and an explicit ArgumentError for NaN/Infinity
+    # decimals; :erlang.float_to_binary/2 raises ArgumentError (badarg) if
+    # given a non-float.
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error, FunctionClauseError, ArgumentError] ->
       Logger.error("Cost summary loading error: #{inspect(error)}")
 
       # Fallback to zero summary on error
@@ -1075,8 +1118,11 @@ defmodule PrismaticWeb.LlmHubLive do
     )
 
     :ok
+    # Repo.update_all/2 can raise Postgrex.Error (query execution failure),
+    # DBConnection.ConnectionError (pool/connection unavailable), or
+    # Ecto.QueryError for query-building issues surfaced at runtime.
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Failed to mark stream as cancelled: #{inspect(error)}")
       {:error, :update_failed}
   end

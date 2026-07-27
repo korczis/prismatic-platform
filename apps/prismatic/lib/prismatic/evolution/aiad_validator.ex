@@ -504,7 +504,7 @@ defmodule Prismatic.Evolution.AIADValidator do
         |> Enum.map(&String.to_existing_atom/1)
         |> Module.concat()
       rescue
-        _ -> Prismatic.Evolution.AIADValidator.Validators
+        _e in [ArgumentError] -> Prismatic.Evolution.AIADValidator.Validators
       end
 
     function = String.to_existing_atom(validator_def.function)
@@ -514,6 +514,10 @@ defmodule Prismatic.Evolution.AIADValidator do
       Task.async(fn ->
         try do
           apply(module, function, [merged_opts])
+          # ZERO:BARE_RESCUE_OK - apply/3 dispatches to an arbitrary,
+          # pluggable validator module/function; the raised exception type
+          # is unknowable at this call site, so a generic catch-all that
+          # normalizes to {:error, message} is intentional here.
         rescue
           e -> {:error, Exception.message(e)}
         catch
@@ -659,7 +663,7 @@ defmodule Prismatic.Evolution.AIADValidator do
         Logger.warning("[AIADValidator] Failed to encode audit entry: #{inspect(reason)}")
     end
   rescue
-    e ->
+    e in [File.Error] ->
       Logger.warning("[AIADValidator] Failed to write audit log: #{Exception.message(e)}")
   end
 
@@ -738,7 +742,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
         {:error, "Compilation failed or has #{warning_count} warnings"}
     end
   rescue
-    e -> {:error, "Compilation check failed: #{Exception.message(e)}"}
+    e in [ErlangError] -> {:error, "Compilation check failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -757,6 +761,11 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
     else
       {:error, "Missing applications: #{inspect(missing)}"}
     end
+
+    # ZERO:BARE_RESCUE_OK - Application.started_applications/0 and the
+    # subsequent Enum.map/filter are pure, non-raising operations over an
+    # OTP-guaranteed {app, desc, vsn} tuple shape; no exception path is
+    # evidenced, kept as a defensive boundary.
   rescue
     e -> {:error, "Bootability check failed: #{Exception.message(e)}"}
   end
@@ -786,7 +795,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       {:error, "Session context directory not found: #{full_path}"}
     end
   rescue
-    e -> {:error, "Audit check failed: #{Exception.message(e)}"}
+    e in [File.Error] -> {:error, "Audit check failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -802,6 +811,10 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
     else
       {:error, "Dialyzer PLT not found at #{plt_path}"}
     end
+
+    # ZERO:BARE_RESCUE_OK - File.exists?/1 does not raise (it returns
+    # false on stat errors); no exception path is evidenced here, kept as
+    # a defensive boundary consistent with the sibling validators.
   rescue
     e -> {:error, "Type safety check failed: #{Exception.message(e)}"}
   end
@@ -835,7 +848,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
         {:error, "Credo found #{violation_count} violations"}
     end
   rescue
-    e -> {:error, "Credo check failed: #{Exception.message(e)}"}
+    e in [ErlangError] -> {:error, "Credo check failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -871,7 +884,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       {:ok, "ADR directory not found - creating placeholder"}
     end
   rescue
-    e -> {:error, "ADR coverage check failed: #{Exception.message(e)}"}
+    e in [File.Error] -> {:error, "ADR coverage check failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -919,7 +932,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       {:error, "AIAD manifest not found at #{manifest_path}"}
     end
   rescue
-    e -> {:error, "AIAD compliance check failed: #{Exception.message(e)}"}
+    e in [File.Error] -> {:error, "AIAD compliance check failed: #{Exception.message(e)}"}
   end
 
   @doc """

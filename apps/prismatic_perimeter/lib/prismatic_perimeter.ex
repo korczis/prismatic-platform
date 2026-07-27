@@ -57,12 +57,12 @@ defmodule PrismaticPerimeter do
   - Czech-language reporting
   """
 
-  require Logger
-
   alias PrismaticPerimeter.AttackSurface
   alias PrismaticPerimeter.Compliance
   alias PrismaticPerimeter.Reporting
   alias PrismaticPerimeter.Risk
+
+  require Logger
 
   @type domain :: String.t()
   @type ip_address :: String.t()
@@ -471,8 +471,11 @@ defmodule PrismaticPerimeter do
           _ -> {:ok, []}
         end
     end
+
+    # Registry.lookup/2 raises ArgumentError if the registry is not started
+    # (e.g. in tests that don't boot the PrismaticPerimeter supervision tree).
   rescue
-    _ -> {:ok, []}
+    _e in ArgumentError -> {:ok, []}
   end
 
   @doc """
@@ -493,7 +496,8 @@ defmodule PrismaticPerimeter do
   end
 
   defp do_add_organization(tenant_id, attrs) do
-    domain = Map.get(attrs, :domain, "example.com") # REAL:DOCTEST_OK - documentation/test example
+    # REAL:DOCTEST_OK - documentation/test example
+    domain = Map.get(attrs, :domain, "example.com")
 
     org = %{
       id: "org-#{:erlang.unique_integer([:positive])}",
@@ -547,12 +551,17 @@ defmodule PrismaticPerimeter do
 
         [{_pid, existing_domains}] ->
           updated_domains = Enum.uniq_by(existing_domains ++ domain_data, & &1.domain)
+
           Registry.update_value(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, fn _ ->
             updated_domains
           end)
       end
+
+      # Registry.lookup/register/update_value raise ArgumentError if the
+      # registry is not started (e.g. in tests that don't boot the
+      # PrismaticPerimeter supervision tree).
     rescue
-      _ ->
+      _e in ArgumentError ->
         Logger.warning("Could not store data in registry for tenant #{tenant_id}")
     end
 
@@ -589,8 +598,12 @@ defmodule PrismaticPerimeter do
             updated_domains
           end)
       end
+
+      # Registry.lookup/register/update_value raise ArgumentError if the
+      # registry is not started (e.g. in tests that don't boot the
+      # PrismaticPerimeter supervision tree).
     rescue
-      _ -> :ok
+      _e in ArgumentError -> :ok
     end
   end
 
@@ -695,6 +708,9 @@ defmodule PrismaticPerimeter do
     }
 
     {:ok, metrics}
+    # ZERO:RESCUE_OK - aggregator over 6 heterogeneous metric-builder pipelines
+    # (unenforced-shape tenant data, arithmetic, Risk/ThreatIntel subsystems);
+    # exact failure mode varies per builder, must never crash the dashboard.
   rescue
     error ->
       Logger.error("[Perimeter.Dashboard] Failed to build metrics for tenant #{tenant_id}: #{inspect(error)}")
@@ -747,8 +763,10 @@ defmodule PrismaticPerimeter do
         try do
           Registry.register(PrismaticPerimeter.TenantRegistry, {:tenant_domains, tenant_id}, sample_domains)
           sample_domains
+          # Registry.register/3 raises ArgumentError if the registry is not
+          # started (e.g. in tests that don't boot the supervision tree).
         rescue
-          _ -> []
+          _e in ArgumentError -> []
         end
 
       existing_domains ->
@@ -763,7 +781,7 @@ defmodule PrismaticPerimeter do
 
     # Calculate average security score
     scores = Enum.map(domains, & &1.security_score) |> Enum.filter(&(&1 > 0))
-    avg_score = if Enum.empty?(scores), do: 0, else: Enum.sum(scores) / length(scores) |> round()
+    avg_score = if Enum.empty?(scores), do: 0, else: (Enum.sum(scores) / length(scores)) |> round()
 
     %{
       total_domains: length(domains),
@@ -861,8 +879,11 @@ defmodule PrismaticPerimeter do
       [{_pid, domains}] when is_list(domains) -> domains
       _ -> []
     end
+
+    # Registry.lookup/2 raises ArgumentError if the registry is not started
+    # (e.g. in tests that don't boot the PrismaticPerimeter supervision tree).
   rescue
-    _ -> []
+    _e in ArgumentError -> []
   end
 
   defp score_to_grade(score) when is_number(score) do
@@ -913,8 +934,13 @@ defmodule PrismaticPerimeter do
       _ ->
         :stable
     end
+
+    # Risk.UnifiedScorer.get_trend/1 is a GenServer.call, so a down/unavailable
+    # scorer surfaces as an EXIT signal (not rescue-catchable) - the only
+    # rescue-catchable failure here is Map.get/3 raising BadMapError if a
+    # trend-data element isn't a map.
   rescue
-    _ -> :stable
+    _e in BadMapError -> :stable
   end
 
   defp get_last_scan_time(tenant_id) do
@@ -930,6 +956,10 @@ defmodule PrismaticPerimeter do
       _ ->
         DateTime.utc_now()
     end
+
+    # ZERO:RESCUE_OK - Monitor.discover/1 falls back to real, in-process DNS/
+    # cert/host/cloud network discovery; unpredictable network/HTTP failures
+    # are possible and must not crash dashboard rendering.
   rescue
     _ -> DateTime.utc_now()
   end
@@ -959,8 +989,14 @@ defmodule PrismaticPerimeter do
           acc
       end
     end)
+
+    # ThreatIntelligence.Aggregator.query/1 is a GenServer.call, so a down/
+    # unavailable aggregator surfaces as an EXIT signal (not rescue-catchable).
+    # The only rescue-catchable failures here are post-reply shape errors:
+    # Map.get/3 raising BadMapError if `result` isn't a map, or length/1
+    # raising ArgumentError if `:correlations` isn't a proper list.
   rescue
-    _ -> 0
+    _e in [BadMapError, ArgumentError] -> 0
   end
 
   defp count_new_threats(tenant_id, opts) do
@@ -978,7 +1014,7 @@ defmodule PrismaticPerimeter do
           count =
             Enum.count(correlations, fn c ->
               case Map.get(c, :timestamp) do
-                %DateTime{} = dt -> DateTime.compare(dt, since) == :gt
+                %DateTime{} = dt -> DateTime.after?(dt, since)
                 _ -> false
               end
             end)
@@ -989,6 +1025,10 @@ defmodule PrismaticPerimeter do
           acc
       end
     end)
+
+    # ZERO:RESCUE_OK - query/1 is a GenServer.call (EXIT, not rescue-catchable);
+    # remaining risk is Map.get/Enum.count/DateTime.compare shape errors on
+    # correlation data of unenforced shape (BadMapError/Protocol.UndefinedError).
   rescue
     _ -> 0
   end
@@ -1012,7 +1052,7 @@ defmodule PrismaticPerimeter do
 
               resolved and
                 match?(%DateTime{}, resolved_at) and
-                DateTime.compare(resolved_at, since) == :gt
+                DateTime.after?(resolved_at, since)
             end)
 
           acc + count
@@ -1021,6 +1061,10 @@ defmodule PrismaticPerimeter do
           acc
       end
     end)
+
+    # ZERO:RESCUE_OK - query/1 is a GenServer.call (EXIT, not rescue-catchable);
+    # remaining risk is Map.get/Enum.count/`and`-chain/DateTime.compare shape
+    # errors on correlation data of unenforced shape (multiple error types).
   rescue
     _ -> 0
   end

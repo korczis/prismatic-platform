@@ -153,6 +153,10 @@ defmodule Prismatic.MCP.Exec do
            %{type: "registration_failed", message: "MCP registration failed", reason: reason}}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!/String.to_existing_atom) + Enforcement delegate whose full
+    # exception surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] agent.deploy execution failed: #{inspect(e)}")
@@ -424,6 +428,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!/String.to_existing_atom) + Ecto.Repo insert whose full
+    # exception surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] society.create execution failed: #{inspect(e)}")
@@ -495,6 +503,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + Ecto.Repo.get/all queries whose full exception surface
+    # isn't enumerable here; must become execution_error rather than crash.
   rescue
     e ->
       Logger.error("[MCP.Exec] society.status execution failed: #{inspect(e)}")
@@ -546,6 +558,10 @@ defmodule Prismatic.MCP.Exec do
          count: length(agents)
        }}
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + Ecto.Repo.all query whose full exception surface isn't
+    # enumerable here; must become execution_error rather than crash.
   rescue
     e ->
       Logger.error("[MCP.Exec] society.agents.list execution failed: #{inspect(e)}")
@@ -602,6 +618,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!/String.to_existing_atom) + Ecto.Repo.insert whose full
+    # exception surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] society.agents.add execution failed: #{inspect(e)}")
@@ -649,6 +669,10 @@ defmodule Prismatic.MCP.Exec do
           end
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + Ecto.Repo.get_by/delete whose full exception surface
+    # isn't enumerable here; must become execution_error rather than crash.
   rescue
     e ->
       Logger.error("[MCP.Exec] society.agents.remove execution failed: #{inspect(e)}")
@@ -697,6 +721,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + DueDiligenceSociety.start delegate whose full exception
+    # surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] investigation.create execution failed: #{inspect(e)}")
@@ -767,8 +795,12 @@ defmodule Prismatic.MCP.Exec do
            |> DateTime.to_iso8601()
        }}
     end
+
+    # Body is a fully local, static plan builder (no DB/delegate calls);
+    # the only real failure source is Map.fetch!/2 raising KeyError for a
+    # missing "case_id"/"subject" arg.
   rescue
-    e ->
+    e in [KeyError] ->
       Logger.error("[MCP.Exec] investigation.plan execution failed: #{inspect(e)}")
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
@@ -811,8 +843,12 @@ defmodule Prismatic.MCP.Exec do
            |> DateTime.to_iso8601()
        }}
     end
+
+    # Body is fully local (crypto/DateTime/Logger, no DB/delegate calls);
+    # the only real failure source is Map.fetch!/2 raising KeyError for a
+    # missing "investigation_id"/"step_id"/"provider" arg.
   rescue
-    e ->
+    e in [KeyError] ->
       Logger.error("[MCP.Exec] investigation.step execution failed: #{inspect(e)}")
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
@@ -863,6 +899,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + DueDiligenceSociety.get_status delegate whose full
+    # exception surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] investigation.autorun execution failed: #{inspect(e)}")
@@ -905,8 +945,12 @@ defmodule Prismatic.MCP.Exec do
          file_path: "/tmp/snapshots/#{snapshot_id}.json"
        }}
     end
+
+    # Body is fully local (crypto/DateTime, no DB/delegate calls); the only
+    # real failure source is Map.fetch!/2 raising KeyError for a missing
+    # "society_id" arg.
   rescue
-    e ->
+    e in [KeyError] ->
       Logger.error("[MCP.Exec] investigation.snapshot execution failed: #{inspect(e)}")
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
@@ -943,6 +987,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + LlmPvm.Compiler.compile delegate over arbitrary
+    # caller-supplied code, whose parser exceptions aren't enumerable here.
   rescue
     e ->
       Logger.error("[MCP.Exec] pvm.compile execution failed: #{inspect(e)}")
@@ -976,6 +1024,10 @@ defmodule Prismatic.MCP.Exec do
            }}
       end
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + LlmPvm.Compiler.validate_macros delegate over arbitrary
+    # caller-supplied code, whose parser exceptions aren't enumerable here.
   rescue
     e ->
       Logger.error("[MCP.Exec] pvm.validate_macros execution failed: #{inspect(e)}")
@@ -1017,6 +1069,10 @@ defmodule Prismatic.MCP.Exec do
          characters_per_token: Float.round(String.length(text) / token_count, 2)
        }}
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: Map.fetch! (KeyError) +
+    # LlmPvm.Tokenizer delegate (unverified exceptions) + division by
+    # token_count that can be 0 (ArithmeticError) for pathological input.
   rescue
     e ->
       Logger.error("[MCP.Exec] pvm.tokenize execution failed: #{inspect(e)}")
@@ -1038,6 +1094,10 @@ defmodule Prismatic.MCP.Exec do
          count: length(macros)
        }}
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: LlmPvm.MacroRegistry
+    # delegate whose full exception surface isn't enumerable here; must
+    # become execution_error rather than crash the dispatcher.
   rescue
     e ->
       Logger.error("[MCP.Exec] pvm.macro_registry execution failed: #{inspect(e)}")
@@ -1062,6 +1122,10 @@ defmodule Prismatic.MCP.Exec do
          count: length(suggestions)
        }}
     end
+
+    # ZERO:RESCUE_OK - MCP tool-dispatch boundary: unvalidated caller args
+    # (Map.fetch!) + LlmPvm.MacroRegistry.get_suggestions delegate whose full
+    # exception surface isn't enumerable here; must become execution_error.
   rescue
     e ->
       Logger.error("[MCP.Exec] pvm.macro_suggestions execution failed: #{inspect(e)}")

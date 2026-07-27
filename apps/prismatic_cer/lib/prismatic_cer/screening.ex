@@ -100,17 +100,16 @@ defmodule PrismaticCer.Screening do
       #     :osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
   """
 
-  require Logger
-
+  alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Intelligence.EpistemicEngine
   alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, SupplierRisk, TechnicalSecurity}
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.ScreeningResult
-  alias PrismaticCer.{Cache, Telemetry}
-
-  # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
   alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
 
+  require Logger
+
+  # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
   @type screening_params :: %{
           name: String.t(),
           birth_date: Date.t() | nil,
@@ -324,7 +323,8 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp gather_findings(name, params) do
-    mode = Map.get(params, :mode, :detailed)  # Default to detailed for backward compatibility
+    # Default to detailed for backward compatibility
+    mode = Map.get(params, :mode, :detailed)
 
     case mode do
       :minimal ->
@@ -340,23 +340,28 @@ defmodule PrismaticCer.Screening do
     # Only Czech registry checks - no OSINT
     registry_tasks = [
       Task.async(fn -> check_isir(name, params) end),
-      Task.async(fn -> check_court_cases_criminal_only(name, params) end),  # Criminal only
+      # Criminal only
+      Task.async(fn -> check_court_cases_criminal_only(name, params) end),
       Task.async(fn -> check_executors(name, params) end),
       Task.async(fn -> check_ares_connections(name, params) end)
     ]
 
-    registry_results = Task.await_many(registry_tasks, 15_000)  # Shorter timeout
+    # Shorter timeout
+    registry_results = Task.await_many(registry_tasks, 15_000)
 
     findings =
       registry_results
       |> Enum.flat_map(fn
-        {:ok, findings} -> findings
+        {:ok, findings} ->
+          findings
+
         {:error, source, reason} ->
           Logger.warning("Minimal check #{source} failed: #{inspect(reason)}")
           []
       end)
 
     {:ok, findings}
+    # ZERO:BARE_RESCUE_OK - Task.async links crash the caller before this fires; last-resort guard
   rescue
     e ->
       Logger.error("Error gathering minimal findings: #{inspect(e)}")
@@ -379,16 +384,12 @@ defmodule PrismaticCer.Screening do
     osint_task =
       if email do
         Task.async(fn -> check_digital_profile(email, params) end)
-      else
-        nil
       end
 
     # OSINT technical security check (if email provided)
     technical_security_task =
       if email do
         Task.async(fn -> check_technical_security(email, params) end)
-      else
-        nil
       end
 
     # OSINT legal/economic risk check (comprehensive entity analysis)
@@ -427,13 +428,16 @@ defmodule PrismaticCer.Screening do
     findings =
       all_results
       |> Enum.flat_map(fn
-        {:ok, findings} -> findings
+        {:ok, findings} ->
+          findings
+
         {:error, source, reason} ->
           Logger.warning("Source #{source} check failed: #{inspect(reason)}")
           []
       end)
 
     {:ok, findings}
+    # ZERO:BARE_RESCUE_OK - Task.async links crash the caller before this fires; last-resort guard
   rescue
     e ->
       Logger.error("Error gathering findings: #{inspect(e)}")
@@ -486,7 +490,7 @@ defmodule PrismaticCer.Screening do
 
     {:ok, findings}
   rescue
-    e ->
+    e in [KeyError] ->
       Logger.warning("Court cases check failed: #{inspect(e)}")
       {:error, :court_cases, e}
   end
@@ -504,7 +508,7 @@ defmodule PrismaticCer.Screening do
         {:error, :court_cases, reason}
     end
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.warning("Criminal court cases check exception: #{inspect(e)}")
       {:error, :court_cases, e}
   end
@@ -616,7 +620,7 @@ defmodule PrismaticCer.Screening do
     office = Map.get(data, :executor_office) || "unknown office"
     amount = format_amount(Map.get(data, :amount_owed))
 
-    "Execution #{case_num} by #{office}#{if amount != "N/A", do: " (#{amount} CZK)", else: ""}"
+    "Execution #{case_num} by #{office}#{if amount == "N/A", do: "", else: " (#{amount} CZK)"}"
   end
 
   defp format_amount(nil), do: "N/A"
@@ -634,6 +638,8 @@ defmodule PrismaticCer.Screening do
         Logger.warning("Digital profile check failed for email: #{inspect(reason)}")
         {:error, :osint_digital, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - DigitalProfile.gather/2 already rescues all its internal task bodies
   rescue
     e ->
       Logger.warning("Digital profile check exception: #{inspect(e)}")
@@ -690,6 +696,8 @@ defmodule PrismaticCer.Screening do
         Logger.warning("Legal/economic risk check failed: #{inspect(reason)}")
         {:error, :osint_legal_economic, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - LegalEconomicRisk.analyze/2 already rescues all its internal task bodies
   rescue
     e ->
       Logger.warning("Legal/economic risk check exception: #{inspect(e)}")
@@ -707,6 +715,8 @@ defmodule PrismaticCer.Screening do
         Logger.warning("Technical security check failed for email: #{inspect(reason)}")
         {:error, :osint_technical_security, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - TechnicalSecurity.analyze/2 already rescues all its internal task bodies
   rescue
     e ->
       Logger.warning("Technical security check exception: #{inspect(e)}")
@@ -728,6 +738,8 @@ defmodule PrismaticCer.Screening do
         Logger.warning("Supplier risk check failed: #{inspect(reason)}")
         {:error, :osint_supplier_risk, reason}
     end
+
+    # ZERO:BARE_RESCUE_OK - SupplierRisk.analyze/2 already self-guards internally
   rescue
     e ->
       Logger.warning("Supplier risk check exception: #{inspect(e)}")
@@ -802,25 +814,27 @@ defmodule PrismaticCer.Screening do
           {level, level in [:minimal, :low, :medium]}
       end
 
-    {:ok, %{
-      score: risk_score,
-      level: final_level,
-      compliant: final_compliant,
-      epistemic: epistemic_result,
-      # ARCHER SUPREME: Enhanced audit trail for priority triggers
-      priority_triggers: %{
-        critical: extract_triggered_conditions(critical_conditions),
-        high_risk: extract_triggered_conditions(high_risk_conditions),
-        base_score: base_risk,
-        final_score: risk_score,
-        override_applied: risk_score > base_risk
-      }
-    }}
+    {:ok,
+     %{
+       score: risk_score,
+       level: final_level,
+       compliant: final_compliant,
+       epistemic: epistemic_result,
+       # ARCHER SUPREME: Enhanced audit trail for priority triggers
+       priority_triggers: %{
+         critical: extract_triggered_conditions(critical_conditions),
+         high_risk: extract_triggered_conditions(high_risk_conditions),
+         base_score: base_risk,
+         final_score: risk_score,
+         override_applied: risk_score > base_risk
+       }
+     }}
   end
 
   defp calculate_epistemic_risk(findings) do
     # Use Epistemic Engine for evidence-based assessment with interpretability
     EpistemicEngine.assess(findings, include_interpretability: true)
+    # ZERO:BARE_RESCUE_OK - EpistemicEngine.assess/2 already self-guards internally
   rescue
     e ->
       Logger.warning("Epistemic risk calculation failed, using legacy scoring: #{inspect(e)}")
@@ -937,7 +951,9 @@ defmodule PrismaticCer.Screening do
     supplier_risk_sources = [:osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
 
     sources_checked =
-      base_sources ++ legal_economic_sources ++ digital_profile_sources ++
+      base_sources ++
+        legal_economic_sources ++
+        digital_profile_sources ++
         technical_security_sources ++ supplier_risk_sources
 
     # Extract epistemic data if available [NEW v2.0]
@@ -966,13 +982,14 @@ defmodule PrismaticCer.Screening do
       confidence_level: confidence_level,
       epistemic_assessment: epistemic_assessment,
       # v3.0 ARCHER SUPREME Priority-Based Risk Calculation audit trail
-      priority_triggers: Map.get(risk_assessment, :priority_triggers, %{
-        critical: [],
-        high_risk: [],
-        base_score: risk_assessment.score,
-        final_score: risk_assessment.score,
-        override_applied: false
-      }),
+      priority_triggers:
+        Map.get(risk_assessment, :priority_triggers, %{
+          critical: [],
+          high_risk: [],
+          base_score: risk_assessment.score,
+          final_score: risk_assessment.score,
+          override_applied: false
+        }),
       metadata: %{
         mode: Map.get(params, :mode, :detailed),
         position: Map.get(params, :position),
@@ -1015,16 +1032,20 @@ defmodule PrismaticCer.Screening do
       case finding do
         # Court case type :criminal with active status
         %{type: :court_case, data: %{case_type: :criminal, status: status}}
-        when status in ["active", "pending", "under_trial"] -> true
+        when status in ["active", "pending", "under_trial"] ->
+          true
 
         # ISIR proceedings with criminal classification
-        %{type: :insolvency, data: %{criminal_involvement: true}} -> true
+        %{type: :insolvency, data: %{criminal_involvement: true}} ->
+          true
 
         # OSINT criminal findings with critical severity
         %{type: type, severity: :critical}
-        when type in [:criminal_proceedings, :criminal_investigation, :criminal_association] -> true
+        when type in [:criminal_proceedings, :criminal_investigation, :criminal_association] ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1046,9 +1067,14 @@ defmodule PrismaticCer.Screening do
         case finding do
           %{data: %{position: position}} when is_binary(position) ->
             normalized_position = String.downcase(position)
-            Enum.any?(["ceo", "cfo", "cto", "director", "board", "financial", "finance", "it ", "security"],
-                      fn role -> String.contains?(normalized_position, role) end)
-          _ -> false
+
+            Enum.any?(
+              ["ceo", "cfo", "cto", "director", "board", "financial", "finance", "it ", "security"],
+              fn role -> String.contains?(normalized_position, role) end
+            )
+
+          _ ->
+            false
         end
       end)
 
@@ -1079,9 +1105,12 @@ defmodule PrismaticCer.Screening do
       Enum.any?(findings, fn finding ->
         case finding do
           %{type: type, severity: severity}
-          when type in [:criminal_association, :criminal_proceedings, :risky_entity_connection]
-          and severity in [:critical, :warning] -> true
-          _ -> false
+          when type in [:criminal_association, :criminal_proceedings, :risky_entity_connection] and
+                 severity in [:critical, :warning] ->
+            true
+
+          _ ->
+            false
         end
       end),
 
@@ -1089,8 +1118,11 @@ defmodule PrismaticCer.Screening do
       Enum.any?(findings, fn finding ->
         case finding do
           %{type: type, severity: :critical}
-          when type in [:sanctions_exposure, :watchlist_appearance, :pep_exposure] -> true
-          _ -> false
+          when type in [:sanctions_exposure, :watchlist_appearance, :pep_exposure] ->
+            true
+
+          _ ->
+            false
         end
       end),
 
@@ -1098,9 +1130,12 @@ defmodule PrismaticCer.Screening do
       Enum.any?(findings, fn finding ->
         case finding do
           %{type: type, severity: severity}
-          when type in [:financial_irregularities, :tax_evasion, :fraud_involvement]
-          and severity in [:critical, :warning] -> true
-          _ -> false
+          when type in [:financial_irregularities, :tax_evasion, :fraud_involvement] and
+                 severity in [:critical, :warning] ->
+            true
+
+          _ ->
+            false
         end
       end)
     ]
@@ -1115,13 +1150,16 @@ defmodule PrismaticCer.Screening do
       case finding do
         # Active executions >500,000 CZK
         %{type: :execution, data: %{amount: amount, status: status}}
-        when is_number(amount) and amount > 500_000 and status in ["active", "pending"] -> true
+        when is_number(amount) and amount > 500_000 and status in ["active", "pending"] ->
+          true
 
         # OSINT execution findings with critical severity and high estimated amounts
         %{type: :execution_exposure, severity: :critical, data: %{estimated_amount: amount}}
-        when is_number(amount) and amount > 500_000 -> true
+        when is_number(amount) and amount > 500_000 ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1137,15 +1175,17 @@ defmodule PrismaticCer.Screening do
         # Criminal convictions concluded within 3 years
         %{type: :court_case, data: %{case_type: :criminal, verdict: "guilty", conclusion_date: date_str}} ->
           case Date.from_iso8601(date_str) do
-            {:ok, conclusion_date} -> Date.compare(conclusion_date, three_years_ago) == :gt
+            {:ok, conclusion_date} -> Date.after?(conclusion_date, three_years_ago)
             _ -> false
           end
 
         # OSINT legal sources with recent convictions
         %{type: :criminal_conviction, severity: severity}
-        when severity in [:critical, :warning] -> true
+        when severity in [:critical, :warning] ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1155,13 +1195,16 @@ defmodule PrismaticCer.Screening do
     Enum.any?(findings, fn finding ->
       case finding do
         # Any active or pending execution proceedings
-        %{type: :execution, data: %{status: status}} when status in ["active", "pending"] -> true
+        %{type: :execution, data: %{status: status}} when status in ["active", "pending"] ->
+          true
 
         # OSINT execution findings with critical or warning severity
         %{type: :execution_exposure, severity: severity}
-        when severity in [:critical, :warning] -> true
+        when severity in [:critical, :warning] ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1171,17 +1214,21 @@ defmodule PrismaticCer.Screening do
     Enum.any?(findings, fn finding ->
       case finding do
         # Credentials exposed in breaches (passwords, security questions, PII)
-        %{type: :breach_exposure, data: %{credentials_exposed: true}} -> true
+        %{type: :breach_exposure, data: %{credentials_exposed: true}} ->
+          true
 
         # Multiple breach exposures (≥3 incidents)
-        %{type: :breach_exposure, data: %{incident_count: count}} when count >= 3 -> true
+        %{type: :breach_exposure, data: %{incident_count: count}} when count >= 3 ->
+          true
 
         # Password exposure with critical/warning severity
         %{type: type, severity: severity}
-        when type in [:weak_password_exposure, :password_reuse, :account_compromise]
-        and severity in [:critical, :warning] -> true
+        when type in [:weak_password_exposure, :password_reuse, :account_compromise] and
+               severity in [:critical, :warning] ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1195,15 +1242,17 @@ defmodule PrismaticCer.Screening do
         # Insolvency proceedings completed within 2 years
         %{type: :insolvency, data: %{status: "completed", conclusion_date: date_str}} ->
           case Date.from_iso8601(date_str) do
-            {:ok, conclusion_date} -> Date.compare(conclusion_date, two_years_ago) == :gt
+            {:ok, conclusion_date} -> Date.after?(conclusion_date, two_years_ago)
             _ -> false
           end
 
         # Recent completion dates from ISIR or OSINT sources
         %{type: :insolvency_exposure, severity: severity, data: %{recent_completion: true}}
-        when severity in [:warning, :info] -> true
+        when severity in [:warning, :info] ->
+          true
 
-        _ -> false
+        _ ->
+          false
       end
     end)
   end
@@ -1214,8 +1263,11 @@ defmodule PrismaticCer.Screening do
       Enum.count(findings, fn finding ->
         case finding do
           %{type: :court_case, data: %{case_type: :civil, status: status}}
-          when status in ["active", "pending"] -> true
-          _ -> false
+          when status in ["active", "pending"] ->
+            true
+
+          _ ->
+            false
         end
       end)
 

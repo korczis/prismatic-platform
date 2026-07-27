@@ -247,6 +247,8 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:error, "Failed to load snapshot")
         |> then(&{:noreply, &1})
     end
+
+    # ZERO:RESCUE_OK - top-level handle_event boundary; must keep socket alive across arbitrary downstream failures
   rescue
     error ->
       Logger.error("Replay start error: #{inspect(error)}")
@@ -287,6 +289,8 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:error, "Failed to load usage graph")
         |> then(&{:noreply, &1})
     end
+
+    # ZERO:RESCUE_OK - top-level handle_event boundary; must keep socket alive across arbitrary downstream failures
   rescue
     error ->
       Logger.error("Where-used graph error: #{inspect(error)}")
@@ -328,6 +332,8 @@ defmodule PrismaticWeb.IdeLive do
 
       {:noreply, socket}
     end
+
+    # ZERO:RESCUE_OK - top-level handle_event boundary; must keep socket alive across arbitrary downstream failures
   rescue
     error ->
       Logger.error("Search error: #{inspect(error)}")
@@ -358,6 +364,10 @@ defmodule PrismaticWeb.IdeLive do
     end)
     |> Enum.sort_by(& &1.score, :desc)
     |> Enum.take(50)
+
+    # ZERO:RESCUE_OK - aggregates 4 already self-guarded Task-based sub-searches; Task timeouts/
+    # linked-process crashes are exit signals (not raise) so unreachable via rescue anyway, and no
+    # concrete raise path was identified here beyond that - kept as defense-in-depth for the search UI
   rescue
     error ->
       Logger.error("Comprehensive search error: #{inspect(error)}")
@@ -393,7 +403,7 @@ defmodule PrismaticWeb.IdeLive do
         {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> {:ok, []}
   end
 
   # Search conversations from database
@@ -426,7 +436,7 @@ defmodule PrismaticWeb.IdeLive do
 
     {:ok, results}
   rescue
-    _ -> {:ok, []}
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> {:ok, []}
   end
 
   # Search turns using Meilisearch if available
@@ -462,8 +472,12 @@ defmodule PrismaticWeb.IdeLive do
       _ ->
         {:ok, []}
     end
+
+    # KeyError: turn["role"]/turn["provider"] fall back to turn.role/turn.provider, but the maps
+    # returned by MeilisearchBridge.search/1 never carry top-level :role or :provider keys (only
+    # :id/:content/:score/:highlights/:metadata) - dot access on the missing atom key raises KeyError.
   rescue
-    _ -> {:ok, []}
+    _ in [KeyError] -> {:ok, []}
   end
 
   # Search blackboard entries
@@ -495,8 +509,12 @@ defmodule PrismaticWeb.IdeLive do
       _ ->
         {:ok, []}
     end
+
+    # KeyError: facts are arbitrary caller-supplied maps (see BlackboardBridge.put_fact/2 doc
+    # example, which stores type/key/value/confidence/source with no :content/:scope/:type
+    # guarantee); dot access on a fact missing one of those keys raises KeyError.
   rescue
-    _ -> {:ok, []}
+    _ in [KeyError] -> {:ok, []}
   end
 
   # Simple relevance scoring based on query match
@@ -630,7 +648,7 @@ defmodule PrismaticWeb.IdeLive do
     |> assign(:search_panel_open, true)
     |> put_flash(:info, "Found #{total} prompts matching '#{query}'")
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Prompt search error: #{inspect(error)}")
       put_flash(socket, :error, "Search failed: #{Exception.message(error)}")
   end
@@ -684,7 +702,7 @@ defmodule PrismaticWeb.IdeLive do
         put_flash(socket, :error, "Failed to create agent")
     end
   rescue
-    error ->
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Agent creation error: #{inspect(error)}")
       put_flash(socket, :error, "Creation failed: #{Exception.message(error)}")
   end
@@ -737,8 +755,11 @@ defmodule PrismaticWeb.IdeLive do
         Logger.error("Conversation creation failed: #{inspect(changeset)}")
         put_flash(socket, :error, "Failed to create conversation")
     end
+
+    # RuntimeError covers the explicit `raise "No agent selected or specified"` above;
+    # DBConnection/Postgrex cover the Repo.insert/1 failure path.
   rescue
-    error ->
+    error in [RuntimeError, DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.error("Conversation creation error: #{inspect(error)}")
       put_flash(socket, :error, "Creation failed: #{Exception.message(error)}")
   end
@@ -783,6 +804,9 @@ defmodule PrismaticWeb.IdeLive do
         Logger.error("Turn replay failed: #{inspect(reason)}")
         put_flash(socket, :error, "Failed to load turn")
     end
+
+    # ZERO:RESCUE_OK - load_turn_for_replay/1 already returns {:ok,_}/{:error,_} for all DB
+    # failures; no other concrete raise path identified in this command-boundary handler
   rescue
     error ->
       Logger.error("Turn replay error: #{inspect(error)}")
@@ -841,6 +865,9 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:error, "Failed to load agent")
         |> then(&{:noreply, &1})
     end
+
+    # ZERO:RESCUE_OK - load_agent_for_execution/1 and get_or_create_active_conversation/1 already
+    # return {:ok,_}/{:error,_} for all DB failures; no other concrete raise path identified here
   rescue
     error ->
       Logger.error("Agent execution error: #{inspect(error)}")
@@ -890,6 +917,9 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:error, "Failed to load prompt")
         |> then(&{:noreply, &1})
     end
+
+    # ZERO:RESCUE_OK - load_prompt_for_execution/1 already returns {:ok,_}/{:error,_} for all DB
+    # failures; no other concrete raise path identified in this command-boundary handler
   rescue
     error ->
       Logger.error("Prompt execution error: #{inspect(error)}")
@@ -940,6 +970,9 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:error, "Failed to load thread")
         |> then(&{:noreply, &1})
     end
+
+    # ZERO:RESCUE_OK - load_thread_for_continuation/1 already returns {:ok,_}/{:error,_} for all DB
+    # failures; no other concrete raise path identified in this command-boundary handler
   rescue
     error ->
       Logger.error("Thread continuation error: #{inspect(error)}")
@@ -1094,8 +1127,11 @@ defmodule PrismaticWeb.IdeLive do
     |> assign(:cost_today, Float.round(new_cost, 4))
     |> assign(:p95_latency, new_p95)
     |> assign(:last_turn_at, DateTime.truncate(DateTime.utc_now(), :second))
+
+    # ArithmeticError: cost/latency_ms come from an external "llm:stream" PubSub payload with no
+    # enforced numeric type; `current_cost + cost` raises ArithmeticError if cost isn't a number.
   rescue
-    error ->
+    error in [ArithmeticError] ->
       Logger.error("Stats update failed: #{inspect(error)}")
       socket
   end
@@ -1125,6 +1161,9 @@ defmodule PrismaticWeb.IdeLive do
     }
 
     {:ok, snapshot}
+    # ZERO:RESCUE_OK - body only builds static mock data (comment above notes "In production, this
+    # would load from a snapshots table"); no I/O, no concrete raise path identified today - kept
+    # as a guard for when this is replaced with a real DB-backed lookup
   rescue
     _ -> {:error, :load_failed}
   end
@@ -1143,8 +1182,11 @@ defmodule PrismaticWeb.IdeLive do
       turn ->
         {:ok, turn}
     end
+
+    # Ecto.Query.CastError: turn_id is an external, user-supplied string that must cast to the
+    # :binary_id (UUID) primary key of LlmTurns; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    _ -> {:error, :load_failed}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> {:error, :load_failed}
   end
 
   # PLAT-1265: Agent execution helpers
@@ -1156,8 +1198,11 @@ defmodule PrismaticWeb.IdeLive do
       nil -> {:error, :not_found}
       agent -> {:ok, agent}
     end
+
+    # Ecto.Query.CastError: agent_id is an external string that must cast to the :binary_id
+    # (UUID) primary key of LlmAgents; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    _ -> {:error, :load_failed}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> {:error, :load_failed}
   end
 
   defp get_or_create_active_conversation(agent_id) do
@@ -1190,8 +1235,12 @@ defmodule PrismaticWeb.IdeLive do
       conversation ->
         {:ok, conversation}
     end
+
+    # Ecto.Query.CastError: agent_id is an external string used as a query pin (c.agent_id ==
+    # ^agent_id) against the :binary_id column; DBConnection/Postgrex cover connection/DB failures
+    # from either the Repo.one/1 lookup or the Repo.insert/1 fallback.
   rescue
-    _ -> {:error, :failed}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> {:error, :failed}
   end
 
   defp execute_agent_with_conversation(agent, conversation) do
@@ -1227,8 +1276,11 @@ defmodule PrismaticWeb.IdeLive do
       {:ok, prompt} -> {:ok, prompt}
       _ -> {:error, :not_found}
     end
+
+    # get_latest_by_slug/1 queries on the :string `slug` column (no UUID cast risk); only real
+    # exposure is DB connection/driver failure.
   rescue
-    _ -> {:error, :load_failed}
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> {:error, :load_failed}
   end
 
   defp execute_prompt_standalone(prompt) do
@@ -1260,8 +1312,11 @@ defmodule PrismaticWeb.IdeLive do
       nil -> {:error, :not_found}
       thread -> {:ok, thread}
     end
+
+    # Ecto.Query.CastError: thread_id is an external string pinned against the :binary_id
+    # primary key of LlmThreads; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    _ -> {:error, :load_failed}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> {:error, :load_failed}
   end
 
   defp continue_thread_conversation(thread) do
@@ -1330,6 +1385,9 @@ defmodule PrismaticWeb.IdeLive do
       end
 
     {:ok, graph}
+    # ZERO:RESCUE_OK - dispatches to per-entity-type loaders (load_prompt_relationships/
+    # load_agent_relationships/load_conversation_relationships/load_society_relationships) that
+    # already self-guard DB failures with an empty-graph fallback; no further raise path identified
   rescue
     error ->
       Logger.error("Where-used graph load failed for #{entity_type} #{entity_id}: #{inspect(error)}")
@@ -1372,8 +1430,10 @@ defmodule PrismaticWeb.IdeLive do
       end)
 
     %{nodes: nodes, edges: edges, count: length(agents)}
+    # Ecto.Query.CastError: prompt_id is an external string pinned against the :binary_id
+    # a.system_prompt_id column; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    _ -> %{nodes: [], edges: [], count: 0}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> %{nodes: [], edges: [], count: 0}
   end
 
   # Load agent relationships (conversations and society)
@@ -1447,8 +1507,11 @@ defmodule PrismaticWeb.IdeLive do
     else
       return_empty.()
     end
+
+    # Ecto.Query.CastError: agent_id is an external string pinned against the :binary_id
+    # primary key of LlmAgents / a.id column; DBConnection/Postgrex cover connection/DB failures.
   rescue
-    _ -> %{nodes: [], edges: [], count: 0}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> %{nodes: [], edges: [], count: 0}
   end
 
   # Load conversation relationships (turns and agent)
@@ -1494,8 +1557,12 @@ defmodule PrismaticWeb.IdeLive do
     else
       return_empty.()
     end
+
+    # Ecto.Query.CastError: conversation_id is an external string pinned against the :binary_id
+    # primary key of LlmConversations / c.id column; DBConnection/Postgrex cover connection/DB
+    # failures.
   rescue
-    _ -> %{nodes: [], edges: [], count: 0}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> %{nodes: [], edges: [], count: 0}
   end
 
   # Load society relationships (agents)
@@ -1544,7 +1611,11 @@ defmodule PrismaticWeb.IdeLive do
     else
       return_empty.()
     end
+
+    # Ecto.Query.CastError: society_id is an external string pinned against the :binary_id
+    # primary key of LlmSocieties / s.id column; DBConnection/Postgrex cover connection/DB
+    # failures.
   rescue
-    _ -> %{nodes: [], edges: [], count: 0}
+    _ in [Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] -> %{nodes: [], edges: [], count: 0}
   end
 end

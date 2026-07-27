@@ -88,6 +88,10 @@ defmodule PrismaticWeb.Billing.Analytics do
 
       {:ok, growth_rate}
     end
+
+    # ZERO:RESCUE_OK - calculate_mrr/0 and calculate_previous_month_mrr/0 already
+    # rescue+convert their own exceptions to {:error, _} tuples, so no known
+    # exception type reliably reaches this boundary; kept as defense-in-depth.
   rescue
     error ->
       Logger.error("Failed to calculate MRR growth rate: #{inspect(error)}")
@@ -127,8 +131,9 @@ defmodule PrismaticWeb.Billing.Analytics do
       end
 
     {:ok, churn_rate}
+    # Repo.one/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to calculate churn rate: #{inspect(error)}")
       {:error, error}
   end
@@ -150,8 +155,9 @@ defmodule PrismaticWeb.Billing.Analytics do
     distribution = query |> limit(1000) |> Repo.all() |> Map.new()
 
     {:ok, distribution}
+    # Repo.all/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to get subscription distribution: #{inspect(error)}")
       {:error, error}
   end
@@ -180,8 +186,9 @@ defmodule PrismaticWeb.Billing.Analytics do
     growth_data = query |> limit(1000) |> Repo.all()
 
     {:ok, growth_data}
+    # Repo.all/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to get subscription growth: #{inspect(error)}")
       {:error, error}
   end
@@ -199,8 +206,12 @@ defmodule PrismaticWeb.Billing.Analytics do
 
       {:ok, Float.round(ltv, 2)}
     end
+
+    # calculate_average_mrr_per_customer/0 issues its own Repo.one/1 (adapter
+    # errors) and can divide by a zero customer_count (ArithmeticError) when
+    # there are no active/trialing subscriptions; neither is rescued locally.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError, ArithmeticError] ->
       Logger.error("Failed to calculate customer LTV: #{inspect(error)}")
       {:error, error}
   end
@@ -285,8 +296,9 @@ defmodule PrismaticWeb.Billing.Analytics do
     csv_content = Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
 
     {:ok, csv_content}
+    # Repo.all/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to export to CSV: #{inspect(error)}")
       {:error, error}
   end
@@ -302,6 +314,10 @@ defmodule PrismaticWeb.Billing.Analytics do
       {:ok, json} -> {:ok, json}
       {:error, reason} -> {:error, reason}
     end
+
+    # ZERO:RESCUE_OK - get_dashboard_analytics/0 metrics already swallow their
+    # own exceptions into {:error, _}/safe defaults, and Jason.encode/2 (non-bang)
+    # never raises; no known exception type reaches this boundary reliably.
   rescue
     error ->
       Logger.error("Failed to export to JSON: #{inspect(error)}")
@@ -339,8 +355,9 @@ defmodule PrismaticWeb.Billing.Analytics do
       |> Enum.sum()
 
     {:ok, total_mrr}
+    # Repo.all/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to calculate previous month MRR: #{inspect(error)}")
       {:error, error}
   end
@@ -381,8 +398,10 @@ defmodule PrismaticWeb.Billing.Analytics do
       avg_lifetime_months = avg_lifetime_seconds / (30 * 24 * 60 * 60)
       {:ok, Float.round(avg_lifetime_months, 1)}
     end
+
+    # Repo.all/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    error ->
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.error("Failed to calculate average customer lifetime: #{inspect(error)}")
       {:ok, 12.0}
   end
@@ -395,8 +414,9 @@ defmodule PrismaticWeb.Billing.Analytics do
       )
 
     Repo.one(query) || 0
+    # Repo.one/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    e ->
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.warning("#{__MODULE__}.count_active_subscriptions/0 failed: #{Exception.message(e)}")
       0
   end
@@ -409,8 +429,9 @@ defmodule PrismaticWeb.Billing.Analytics do
       )
 
     Repo.one(query) || 0
+    # Repo.one/1 checkout+execution can raise the adapter's connection/query errors.
   rescue
-    e ->
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
       Logger.warning("#{__MODULE__}.count_trialing_subscriptions/0 failed: #{Exception.message(e)}")
       0
   end

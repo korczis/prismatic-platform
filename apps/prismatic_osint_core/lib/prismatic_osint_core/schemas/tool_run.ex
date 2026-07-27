@@ -18,6 +18,8 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   - `error` - Error message if execution failed
   - `started_at` - When the execution started
   - `completed_at` - When the execution finished
+  - `artifact_id` - Provenance artifact holding the raw response (ADR-028)
+  - `content_hash` - SHA-256 of the raw response payload (ADR-028)
   """
 
   use Ecto.Schema
@@ -37,6 +39,8 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
           status: String.t(),
           result: map() | nil,
           error: String.t() | nil,
+          artifact_id: Ecto.UUID.t() | nil,
+          content_hash: String.t() | nil,
           started_at: DateTime.t(),
           completed_at: DateTime.t() | nil,
           inserted_at: DateTime.t(),
@@ -54,6 +58,8 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
     field(:error, :string)
     field(:entity_id, Ecto.UUID)
     field(:dd_case_id, :string)
+    field(:artifact_id, Ecto.UUID)
+    field(:content_hash, :string)
     field(:started_at, :utc_datetime)
     field(:completed_at, :utc_datetime)
 
@@ -61,7 +67,17 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
   end
 
   @required_fields [:tool_slug, :tool_module, :query, :status, :started_at]
-  @optional_fields [:user_id, :params, :result, :error, :completed_at, :entity_id, :dd_case_id]
+  @optional_fields [
+    :user_id,
+    :params,
+    :result,
+    :error,
+    :completed_at,
+    :entity_id,
+    :dd_case_id,
+    :artifact_id,
+    :content_hash
+  ]
 
   @doc """
   Changeset for creating a new tool run.
@@ -72,6 +88,9 @@ defmodule PrismaticOsintCore.Schemas.ToolRun do
     |> cast(attrs, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields)
     |> validate_inclusion(:status, ["pending", "running", "completed", "failed"])
+    |> validate_format(:content_hash, ~r/^[a-f0-9]{64}$/,
+      message: "must be a lowercase 64-character hex SHA-256 digest"
+    )
   end
 
   @doc """

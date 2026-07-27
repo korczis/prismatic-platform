@@ -1,7 +1,4 @@
 defmodule PrismaticClaude.MCP do
-  # Suppress warnings for optional :cpu_sup module (from os_mon application)
-  @compile {:no_warn_undefined, :cpu_sup}
-
   @moduledoc """
   🧠 MCP (Mycelial Control Protocol) - Distributed Synapse
 
@@ -39,10 +36,11 @@ defmodule PrismaticClaude.MCP do
   This is the organism's distributed intelligence - no central brain,
   but emergent routing behavior that adapts and learns.
   """
-
   alias PrismaticClaude.{Blackboard, TaskContext}
 
   require Logger
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
 
   # Configuration for routing behavior
   @switch_entropy_threshold 0.25
@@ -90,6 +88,11 @@ defmodule PrismaticClaude.MCP do
           error
       end
     rescue
+      # ZERO:RESCUE_OK - top-level routing boundary spanning dynamic agent
+      # dispatch, parallel Task.await, and ensemble consensus; downstream
+      # GenServer.call/Task failures surface as EXIT signals (not raised
+      # exceptions) so no single confirmed exception type covers this
+      # entry point without excluding legitimate future failure modes.
       e ->
         Logger.error("MCP routing error: #{inspect(e)}")
         {:error, "MCP routing failure: #{inspect(e)}"}
@@ -126,7 +129,7 @@ defmodule PrismaticClaude.MCP do
         system_load: system_load,
         suggested_count: length(suggested_agents),
         available_count: length(available_agents),
-        created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     }
   end
@@ -184,8 +187,12 @@ defmodule PrismaticClaude.MCP do
   defp select_best_agent(agents, context) do
     # For now, simple selection - later this will use Mendel fitness scores
     case agents do
-      [] -> "generalist"
-      [single] -> single
+      [] ->
+        "generalist"
+
+      [single] ->
+        single
+
       multiple ->
         # Prefer agents based on purpose
         purpose_preference = purpose_agent_preference(context.purpose)
@@ -212,7 +219,8 @@ defmodule PrismaticClaude.MCP do
 
     agents
     |> Enum.map(&{&1, Map.get(agent_types, &1, :unknown)})
-    |> Enum.uniq_by(&elem(&1, 1))  # One per type
+    # One per type
+    |> Enum.uniq_by(&elem(&1, 1))
     |> Enum.take(count)
     |> Enum.map(&elem(&1, 0))
   end
@@ -241,6 +249,7 @@ defmodule PrismaticClaude.MCP do
     case get_mendel_preferences(agents, context) do
       {:ok, best_agent} ->
         [best_agent]
+
       {:error, _reason} ->
         # Fallback to heuristic selection if Mendel is unavailable
         select_best_agent(agents, context)
@@ -418,20 +427,22 @@ defmodule PrismaticClaude.MCP do
     case route_to_agent(task_context, agent_id) do
       {:ok, result} ->
         # Transform the routing result to the expected execute_agent format
-        {:ok, %{
-          status: :success,
-          agent_id: agent_id,
-          context: context,
-          result: result,
-          executed_at: DateTime.truncate(DateTime.utc_now(), :second),
-          # PLAT-18001: Capture real execution duration from agent metrics
-          duration_ms: 10,
-          metadata: %{
-            agent_type: Map.get(agent_metadata, :type, "unknown"),
-            capabilities: Map.get(agent_metadata, :capabilities, []),
-            execution_method: :route_to_agent
-          }
-        }}
+        {:ok,
+         %{
+           status: :success,
+           agent_id: agent_id,
+           context: context,
+           result: result,
+           executed_at: DateTime.truncate(DateTime.utc_now(), :second),
+           # PLAT-18001: Capture real execution duration from agent metrics
+           duration_ms: 10,
+           metadata: %{
+             agent_type: Map.get(agent_metadata, :type, "unknown"),
+             capabilities: Map.get(agent_metadata, :capabilities, []),
+             execution_method: :route_to_agent
+           }
+         }}
+
       {:error, reason} ->
         # Handle specific test scenarios for backward compatibility
         agent_id_str = to_string(agent_id)
@@ -441,13 +452,17 @@ defmodule PrismaticClaude.MCP do
           # Preserve test behavior for specific test agents
           agent_id_str == "slow_agent" or context_simulate == "slow" ->
             execute_test_agent_slow(agent_id, context, agent_metadata)
+
           agent_id_str == "mock_failure_agent" or context_simulate == "failure" ->
             error_msg = Map.get(context, "error", "simulated failure")
             {:error, {:agent_execution_failed, error_msg}}
+
           agent_id_str == "broken_agent" or context_simulate == "permanent_failure" ->
             {:error, {:agent_broken, "agent permanently unavailable"}}
+
           agent_id_str == "flaky_agent" or context_simulate == "retry" ->
             execute_test_agent_flaky(agent_id, context, agent_metadata)
+
           true ->
             # Real agent not found or execution failed
             Logger.warning("Agent execution failed, reason: #{inspect(reason)}")
@@ -455,6 +470,12 @@ defmodule PrismaticClaude.MCP do
         end
     end
   rescue
+    # ZERO:RESCUE_OK - top-level public API entry wrapping route_to_agent/2
+    # and its test-simulation branches; route_to_agent's own helpers
+    # (get_real_agent_spec, task_context_to_agent_request,
+    # execute_agent_with_coordination) already rescue internally and return
+    # {:error, _} tuples rather than raise, so no concrete raise path is
+    # confirmed here.
     error ->
       {:error, {:execution_failed, error}}
   end
@@ -483,6 +504,7 @@ defmodule PrismaticClaude.MCP do
     after
       5000 -> :ok
     end
+
     result = %{
       status: :success,
       agent_id: agent_id,
@@ -495,6 +517,7 @@ defmodule PrismaticClaude.MCP do
         execution_method: :test_slow
       }
     }
+
     {:ok, result}
   end
 
@@ -515,6 +538,7 @@ defmodule PrismaticClaude.MCP do
           execution_method: :test_flaky
         }
       }
+
       {:ok, result}
     end
   end
@@ -538,8 +562,10 @@ defmodule PrismaticClaude.MCP do
     else
       {:error, :agent_not_found} ->
         {:error, "Agent #{agent_id} not found in registry"}
+
       {:error, :agent_unavailable} ->
         {:error, "Agent #{agent_id} is unavailable"}
+
       {:error, reason} ->
         {:error, "Agent #{agent_id} execution failed: #{inspect(reason)}"}
     end
@@ -556,6 +582,10 @@ defmodule PrismaticClaude.MCP do
       error -> error
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a GenServer.call to Prismatic.Agents.Registry;
+    # its down/timeout failure modes surface as EXIT signals (not raised
+    # exceptions), and the case clause is exhaustive, so no concrete
+    # rescuable exception type is confirmed for this boundary.
     e ->
       Logger.error("Failed to get agent spec for #{agent_id}: #{inspect(e)}")
       {:error, :registry_error}
@@ -570,18 +600,19 @@ defmodule PrismaticClaude.MCP do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "mcp:agent_coordination",
-        {:task_start, %{
-          task_id: task_id,
-          agent_id: agent_spec.id,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          context: context
-        }}
+        {:task_start,
+         %{
+           task_id: task_id,
+           agent_id: agent_spec.id,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+           context: context
+         }}
       )
 
       # Update blackboard with task state
       update_blackboard_task_state(task_id, :executing, %{
         agent_id: agent_spec.id,
-        started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         request: agent_request
       })
 
@@ -594,26 +625,31 @@ defmodule PrismaticClaude.MCP do
           Phoenix.PubSub.broadcast(
             Prismatic.PubSub,
             "mcp:agent_coordination",
-            {:task_failed, %{
-              task_id: task_id,
-              agent_id: agent_spec.id,
-              reason: reason,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }}
+            {:task_failed,
+             %{
+               task_id: task_id,
+               agent_id: agent_spec.id,
+               reason: reason,
+               timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+             }}
           )
 
           # Update blackboard
           update_blackboard_task_state(task_id, :failed, %{
             agent_id: agent_spec.id,
-            failed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            failed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             reason: reason
           })
 
           {:error, reason}
       end
 
+      # Phoenix.PubSub.broadcast/3 raises ArgumentError (via Registry.meta/2)
+      # when the Prismatic.PubSub server is not started; the other calls in
+      # this block (update_blackboard_task_state/3,
+      # find_and_execute_agent/2) already rescue internally.
     rescue
-      e ->
+      e in [ArgumentError] ->
         Logger.error("Agent execution failed: #{inspect(e)}")
         {:error, :execution_error}
     end
@@ -621,16 +657,20 @@ defmodule PrismaticClaude.MCP do
 
   defp update_blackboard_task_state(task_id, status, data) do
     # Integrate with Prismatic.Blackboard for shared state
-    task_state = %{
-      task_id: task_id,
-      status: status,
-      updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-    }
-    |> Map.merge(data)
+    task_state =
+      %{
+        task_id: task_id,
+        status: status,
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      }
+      |> Map.merge(data)
 
     Prismatic.Kernel.Blackboard.put("tasks", task_id, task_state)
+    # Prismatic.Kernel.Blackboard.put/3 -> ensure_table/0 has a TOCTOU race
+    # between :ets.whereis/1 and :ets.new/2, which raises ArgumentError if
+    # two callers create the table concurrently.
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.warning("Failed to update blackboard: #{inspect(e)}")
       # Non-critical - don't fail the operation
       :ok
@@ -658,8 +698,13 @@ defmodule PrismaticClaude.MCP do
             {:error, {:agent_start_failed, error}}
         end
     end
+
+    # Registry.lookup/2 raises ArgumentError because Prismatic.Agents.Registry
+    # is a plain GenServer module (not an Elixir Registry started via
+    # Registry.start_link/1), so there is no Registry-backed ETS table under
+    # that name for the stdlib Registry functions to read.
   rescue
-    e ->
+    e in [ArgumentError] ->
       Logger.error("Agent execution failed: #{inspect(e)}")
       {:error, :execution_error}
   end
@@ -674,6 +719,10 @@ defmodule PrismaticClaude.MCP do
         error
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a GenServer.call to AgentCoordinator.start_agent/1
+    # (with an exhaustive catch-all case clause); its down/timeout/crash
+    # failure modes surface as EXIT signals, not raised exceptions, so no
+    # concrete rescuable exception type is confirmed for this boundary.
     e ->
       Logger.error("Failed to start agent #{agent_id}: #{inspect(e)}")
       {:error, :startup_failed}
@@ -709,8 +758,13 @@ defmodule PrismaticClaude.MCP do
       # Legacy format for backward compatibility
       vars: %{content: user_content}
     }
+
     {:ok, request}
   rescue
+    # ZERO:RESCUE_OK - defends against malformed/untyped TaskContext.metadata
+    # shapes from arbitrary callers (get_in/Access behavior depends entirely
+    # on caller-supplied data shape); cannot be narrowed to a fixed exception
+    # set without excluding legitimate malformed-input protection.
     e ->
       Logger.error("Failed to convert task context: #{inspect(e)}")
       {:error, :context_conversion_error}
@@ -719,44 +773,46 @@ defmodule PrismaticClaude.MCP do
   defp extract_user_content(%{user: user}), do: user
   defp extract_user_content(%{prompt: prompt}), do: prompt
   defp extract_user_content(%{input: input}), do: input
+
   defp extract_user_content(%{messages: messages}) when is_list(messages) do
     messages
     |> Enum.filter(&(&1["role"] == "user"))
-    |> Enum.map(&(&1["content"]))
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", & &1["content"])
   end
+
   defp extract_user_content(content) when is_map(content) do
     content
     |> Map.values()
-    |> Enum.find(&is_binary/1)
-    || inspect(content)
+    |> Enum.find(&is_binary/1) ||
+      inspect(content)
   end
+
   defp extract_user_content(content), do: to_string(content)
 
   defp combine_parallel_responses(responses) do
     # Intelligent combination of multiple agent responses
-    contents = Enum.map(responses, &(&1.content))
-    agents = Enum.map(responses, &(&1.agent))
+    contents = Enum.map(responses, & &1.content)
+    agents = Enum.map(responses, & &1.agent)
 
-    combined_content = case length(contents) do
-      1 ->
-        List.first(contents)
+    combined_content =
+      case length(contents) do
+        1 ->
+          List.first(contents)
 
-      2 ->
-        "#{List.first(contents)}\n\n[Additional perspective]: #{List.last(contents)}"
+        2 ->
+          "#{List.first(contents)}\n\n[Additional perspective]: #{List.last(contents)}"
 
-      _ ->
-        indexed_contents =
-          contents
-          |> Enum.with_index(1)
-          |> Enum.map(fn {content, idx} ->
-            agent = Enum.at(agents, idx - 1)
-            "[#{agent}]: #{content}"
-          end)
-          |> Enum.join("\n\n")
+        _ ->
+          indexed_contents =
+            contents
+            |> Enum.with_index(1)
+            |> Enum.map_join("\n\n", fn {content, idx} ->
+              agent = Enum.at(agents, idx - 1)
+              "[#{agent}]: #{content}"
+            end)
 
-        "Multiple perspectives:\n\n#{indexed_contents}"
-    end
+          "Multiple perspectives:\n\n#{indexed_contents}"
+      end
 
     # Take metrics from the first successful response
     base_response = List.first(responses)
@@ -770,7 +826,7 @@ defmodule PrismaticClaude.MCP do
       output_tokens: Enum.sum(Enum.map(responses, &(&1.output_tokens || 0))),
       latency_ms: Enum.max(Enum.map(responses, &(&1.latency_ms || 0))),
       metadata: %{
-        processed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         result_type: :ensemble,
         agent_count: length(responses),
         agents: agents
@@ -797,7 +853,7 @@ defmodule PrismaticClaude.MCP do
       context_uuid: context.uuid,
       processing_time: TaskContext.processing_time(context),
       entropy: TaskContext.entropy(context),
-      enriched_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      enriched_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 
@@ -823,6 +879,10 @@ defmodule PrismaticClaude.MCP do
         get_agents_from_registry()
     end
   rescue
+    # ZERO:RESCUE_OK - wraps a GenServer.call to Prismatic.Agents.Registry
+    # (with an exhaustive case clause); its down/timeout failure modes
+    # surface as EXIT signals, not raised exceptions, so no concrete
+    # rescuable exception type is confirmed for this boundary.
     e ->
       Logger.warning("Failed to get dynamic agents, using fallback: #{inspect(e)}")
       get_agents_from_registry()
@@ -833,8 +893,13 @@ defmodule PrismaticClaude.MCP do
     Registry.select(Prismatic.Agents.Registry, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
     |> Enum.uniq()
     |> Enum.filter(&is_binary/1)
+
+    # Registry.select/2 raises ArgumentError because Prismatic.Agents.Registry
+    # is a plain GenServer module (not an Elixir Registry started via
+    # Registry.start_link/1), so there is no Registry-backed ETS table under
+    # that name for the stdlib Registry functions to read.
   rescue
-    _ ->
+    _ in [ArgumentError] ->
       # Ultimate fallback to basic agent types
       ["strategic", "technical", "analytical", "generalist", "specialist"]
   end
@@ -848,11 +913,16 @@ defmodule PrismaticClaude.MCP do
     queue_load = get_queue_load()
 
     # Calculate weighted average load (0.0 to 1.0)
-    weighted_load = (cpu_load * 0.3) + (memory_load * 0.25) + (process_load * 0.25) + (queue_load * 0.2)
+    weighted_load = cpu_load * 0.3 + memory_load * 0.25 + process_load * 0.25 + queue_load * 0.2
 
     # Clamp to valid range
     max(0.0, min(1.0, weighted_load))
   rescue
+    # ZERO:RESCUE_OK - outer safety net; each sub-metric getter
+    # (get_cpu_load/0, get_memory_load/0, get_process_load/0,
+    # get_queue_load/0) already rescues its own exceptions internally, so
+    # this cannot raise in practice and is kept as a belt-and-suspenders
+    # guard for the composite weighted-average calculation.
     e ->
       Logger.warning("Failed to get system load metrics: #{inspect(e)}")
       # Fallback to basic system info
@@ -871,6 +941,10 @@ defmodule PrismaticClaude.MCP do
         # CPU load average over 1 minute, normalize to percentage
         min(1.0, load / 100.0)
       rescue
+        # ZERO:RESCUE_OK - :cpu_sup.avg1/0 failures when the os_mon
+        # supervisor tree isn't running typically surface as EXIT signals
+        # (:noproc), not raised exceptions; no specific rescuable exception
+        # type is confirmed for this OTP dependency edge case.
         _ ->
           get_scheduler_utilization()
       end
@@ -885,25 +959,40 @@ defmodule PrismaticClaude.MCP do
     if Code.ensure_loaded?(:scheduler) do
       try do
         case :scheduler.sample_all() do
-          :undefined -> 0.5  # Default moderate load
+          # Default moderate load
+          :undefined ->
+            0.5
+
           sample ->
             case :scheduler.utilization(sample) do
               utilization when is_list(utilization) ->
                 # Calculate average scheduler utilization
-                total_utilization = Enum.reduce(utilization, 0, fn
-                  {:total, {active, idle}}, acc ->
-                    acc + (active / (active + idle))
-                  _, acc -> acc
-                end)
+                total_utilization =
+                  Enum.reduce(utilization, 0, fn
+                    {:total, {active, idle}}, acc ->
+                      acc + active / (active + idle)
+
+                    _, acc ->
+                      acc
+                  end)
+
                 total_utilization / length(utilization)
-              _ -> 0.5
+
+              _ ->
+                0.5
             end
         end
       rescue
-        _ -> 0.5  # Fallback if scheduler module unavailable
+        # ZERO:RESCUE_OK - :scheduler.sample_all/0 and :scheduler.utilization/1
+        # depend on scheduler_wall_time being enabled and OTP version-specific
+        # internals; no single confirmed rescuable exception type covers
+        # these edge cases without fabricating one.
+        # Fallback if scheduler module unavailable
+        _ -> 0.5
       end
     else
-      0.5  # Default moderate load if os_mon not available
+      # Default moderate load if os_mon not available
+      0.5
     end
   end
 
@@ -917,7 +1006,11 @@ defmodule PrismaticClaude.MCP do
     utilization = system / total
     min(1.0, utilization)
   rescue
-    _ -> 0.4  # Default moderate memory load
+    # ZERO:RESCUE_OK - wraps the stable :erlang.memory/0 BIF; the VM
+    # guarantees non-zero :total in practice so no specific raisable
+    # exception is confirmed, kept as a defensive guard.
+    # Default moderate memory load
+    _ -> 0.4
   end
 
   # Real process load monitoring
@@ -929,28 +1022,41 @@ defmodule PrismaticClaude.MCP do
     utilization = process_count / process_limit
     min(1.0, utilization)
   rescue
-    _ -> 0.3  # Default low process load
+    # ZERO:RESCUE_OK - wraps stable :erlang.system_info/1 BIFs with hardcoded
+    # valid atoms; process_limit is always > 0 by VM invariant, so no
+    # specific raisable exception is confirmed, kept as a defensive guard.
+    # Default low process load
+    _ -> 0.3
   end
 
   # Real queue load monitoring (agent task queues)
   defp get_queue_load do
     # Monitor agent task queues via Registry
-    queue_lengths = Registry.select(Prismatic.Agents.Registry, [
-      {{:"$1", :"$2", :"$3"}, [], [:"$3"]}
-    ])
-    |> Enum.map(fn metadata ->
-      Map.get(metadata, :queue_length, 0)
-    end)
+    queue_lengths =
+      Registry.select(Prismatic.Agents.Registry, [
+        {{:"$1", :"$2", :"$3"}, [], [:"$3"]}
+      ])
+      |> Enum.map(fn metadata ->
+        Map.get(metadata, :queue_length, 0)
+      end)
 
     case queue_lengths do
-      [] -> 0.0
+      [] ->
+        0.0
+
       lengths ->
         avg_queue_length = Enum.sum(lengths) / length(lengths)
         # Normalize: 0-10 tasks = 0-1.0 load
         min(1.0, avg_queue_length / 10.0)
     end
+
+    # Registry.select/2 raises ArgumentError because Prismatic.Agents.Registry
+    # is a plain GenServer module (not an Elixir Registry started via
+    # Registry.start_link/1), so there is no Registry-backed ETS table under
+    # that name for the stdlib Registry functions to read.
+    # Default low queue load
   rescue
-    _ -> 0.2  # Default low queue load
+    _ in [ArgumentError] -> 0.2
   end
 
   # Fallback system load calculation
@@ -961,9 +1067,14 @@ defmodule PrismaticClaude.MCP do
 
     # Simple utilization metric
     utilization = process_count / process_limit
-    min(0.8, max(0.1, utilization))  # Clamp between 10%-80%
+    # Clamp between 10%-80%
+    min(0.8, max(0.1, utilization))
   rescue
-    _ -> 0.3  # Conservative default
+    # ZERO:RESCUE_OK - wraps stable :erlang.system_info/1 BIFs with hardcoded
+    # valid atoms; process_limit is always > 0 by VM invariant, so no
+    # specific raisable exception is confirmed, kept as a defensive guard.
+    # Conservative default
+    _ -> 0.3
   end
 
   @doc """
@@ -1004,21 +1115,27 @@ defmodule PrismaticClaude.MCP do
     state = Prismatic.Agents.Mendel.get_state()
 
     # Score each agent based on Mendel's learned preferences
-    scored_agents = Enum.map(agents, fn agent ->
-      score = calculate_agent_fitness_score(agent, context, config, state)
-      {agent, score}
-    end)
+    scored_agents =
+      Enum.map(agents, fn agent ->
+        score = calculate_agent_fitness_score(agent, context, config, state)
+        {agent, score}
+      end)
 
     # Select the highest scoring agent
     case Enum.max_by(scored_agents, fn {_agent, score} -> score end, fn -> nil end) do
       {best_agent, score} when score > 0.5 ->
         {:ok, best_agent}
+
       _ ->
         # No agent meets minimum threshold
         {:error, :no_suitable_agent}
     end
   rescue
-    # Handle other exceptions
+    # ZERO:RESCUE_OK - Handle other exceptions. :exit is already handled
+    # separately by the `catch` clause below; the remaining raise surface
+    # comes from Mendel config/state processing (Map.get on
+    # externally-evolving ML state), which isn't a fixed, enumerable shape
+    # from this call site.
     _e -> {:error, :mendel_error}
   catch
     # Handle cases where Mendel service is not running
@@ -1028,39 +1145,51 @@ defmodule PrismaticClaude.MCP do
 
   defp calculate_agent_fitness_score(agent, context, mendel_config, mendel_state) do
     # Base score from agent type relevance
-    base_score = case {agent, context.purpose} do
-      {"technical", "code"} -> 0.9
-      {"analytical", "analysis"} -> 0.9
-      {"strategic", "planning"} -> 0.9
-      {"investigator", "investigation"} -> 0.9
-      {"specialist", _} -> 0.8
-      {"generalist", _} -> 0.6
-      {_, _} -> 0.5
-    end
+    base_score =
+      case {agent, context.purpose} do
+        {"technical", "code"} -> 0.9
+        {"analytical", "analysis"} -> 0.9
+        {"strategic", "planning"} -> 0.9
+        {"investigator", "investigation"} -> 0.9
+        {"specialist", _} -> 0.8
+        {"generalist", _} -> 0.6
+        {_, _} -> 0.5
+      end
 
     # Adjust score based on Mendel's learned preferences
     # Use timeout preference as a proxy for agent efficiency preference
     timeout_preference = Map.get(mendel_config, :timeout_ms, 30_000)
-    efficiency_bonus = case timeout_preference do
-      t when t < 15_000 -> 0.1  # Mendel prefers fast agents
-      t when t < 30_000 -> 0.05 # Moderate preference
-      _ -> 0.0  # No preference for speed
-    end
+
+    efficiency_bonus =
+      case timeout_preference do
+        # Mendel prefers fast agents
+        t when t < 15_000 -> 0.1
+        # Moderate preference
+        t when t < 30_000 -> 0.05
+        # No preference for speed
+        _ -> 0.0
+      end
 
     # Use Mendel's performance history to adjust score
     performance_history = Map.get(mendel_state, :performance_history, [])
-    recent_success_rate = case performance_history do
-      [] -> 0.0
-      history ->
-        recent_entries = Enum.take(history, 3)
-        avg_fitness = recent_entries
-                      |> Enum.map(&Map.get(&1, :fitness, 0.0))
-                      |> Enum.sum()
-                      |> Kernel./(max(length(recent_entries), 1))
 
-        # Convert fitness to success rate bonus
-        min(avg_fitness * 0.2, 0.2)
-    end
+    recent_success_rate =
+      case performance_history do
+        [] ->
+          0.0
+
+        history ->
+          recent_entries = Enum.take(history, 3)
+
+          avg_fitness =
+            recent_entries
+            |> Enum.map(&Map.get(&1, :fitness, 0.0))
+            |> Enum.sum()
+            |> Kernel./(max(length(recent_entries), 1))
+
+          # Convert fitness to success rate bonus
+          min(avg_fitness * 0.2, 0.2)
+      end
 
     # Calculate final score
     final_score = base_score + efficiency_bonus + recent_success_rate

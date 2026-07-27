@@ -213,8 +213,10 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         }
 
         {:ok, result}
+        # Nx tensor introspection (to_flat_list/shape/type) raises ArgumentError
+        # for malformed or backend-incompatible tensors.
       rescue
-        e -> {:error, {:tensor_conversion_failed, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:tensor_conversion_failed, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -258,8 +260,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         norm = Nx.LinAlg.norm(tensor, axes: [axis], keepdims: true)
         normalized = Nx.divide(tensor, Nx.add(norm, 1.0e-8))
         {:ok, normalized}
+        # Nx.LinAlg.norm/Nx.divide/Nx.add raise ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :normalize, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:computation_failed, :normalize, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -272,8 +275,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         axis = Keyword.get(opts, :axis, -1)
         result = Nx.exp(tensor) |> softmax_impl(axis)
         {:ok, result}
+        # Nx.exp/softmax_impl (Nx ops) raise ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :softmax, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:computation_failed, :softmax, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -285,8 +289,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
       try do
         result = Nx.divide(1, Nx.add(1, Nx.exp(Nx.negate(tensor))))
         {:ok, result}
+        # Nx.divide/Nx.add/Nx.exp/Nx.negate raise ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :sigmoid, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:computation_failed, :sigmoid, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -298,8 +303,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
       try do
         result = Nx.tanh(tensor)
         {:ok, result}
+        # Nx.tanh raises ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :tanh, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:computation_failed, :tanh, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -311,8 +317,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
       try do
         result = Nx.max(tensor, 0)
         {:ok, result}
+        # Nx.max raises ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :relu, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:computation_failed, :relu, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -327,8 +334,11 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         std = Nx.standard_deviation(tensor, axes: [axis], keepdims: true)
         result = Nx.divide(Nx.subtract(tensor, mean), Nx.add(std, 1.0e-8))
         {:ok, result}
+        # Nx.mean/standard_deviation/divide/subtract/add raise ArgumentError for
+        # shape/type mismatches.
       rescue
-        e -> {:error, {:computation_failed, :standardize, Exception.message(e)}}
+        e in [ArgumentError] ->
+          {:error, {:computation_failed, :standardize, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -413,8 +423,10 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
           end
 
         {:ok, result}
+        # Nx.stack/mean/add/reduce_max/reduce_min/sort/slice_along_axis/squeeze
+        # raise ArgumentError for shape/type/axis mismatches.
       rescue
-        e -> {:error, {:aggregation_failed, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:aggregation_failed, Exception.message(e)}}
       catch
         {:unknown_strategy, s} -> {:error, {:unknown_strategy, s}}
       end
@@ -480,6 +492,9 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         grad_tensor = Nx.tensor(gradients) |> Nx.reshape(shape)
         {:ok, grad_tensor}
       rescue
+        # ZERO:RESCUE_OK - loss_fn is a caller-supplied arbitrary function invoked
+        # twice per element; it can raise any exception type of the caller's choosing,
+        # so this boundary must remain broad to avoid crashing gradient computation.
         e -> {:error, {:gradient_computation_failed, Exception.message(e)}}
       end
     else
@@ -525,8 +540,13 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
     Logger.debug("[NxBridge] Processed #{length(items)} items in #{duration_ms}ms")
 
     {:ok, results}
+    # Chunking (Enum.chunk_every) raises FunctionClauseError for a non-positive
+    # batch_size; per-item to_tensor/1 dispatches the Propagatable protocol and
+    # raises Protocol.UndefinedError for structs without an implementation;
+    # nested Nx tensor ops raise ArgumentError for shape/type mismatches.
   rescue
-    e -> {:error, {:batch_processing_failed, Exception.message(e)}}
+    e in [ArgumentError, FunctionClauseError, Protocol.UndefinedError] ->
+      {:error, {:batch_processing_failed, Exception.message(e)}}
   end
 
   # ============================================================================
@@ -596,8 +616,10 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         }
 
         {:ok, stats}
+        # Nx.flatten/sort/size/mean/standard_deviation/reduce_min/reduce_max/
+        # slice_along_axis/to_number raise ArgumentError for shape/type mismatches.
       rescue
-        e -> {:error, {:statistics_failed, Exception.message(e)}}
+        e in [ArgumentError] -> {:error, {:statistics_failed, Exception.message(e)}}
       end
     else
       {:error, :nx_not_available}
@@ -655,6 +677,11 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
         :binary
     end
   rescue
+    # ZERO:RESCUE_OK - defensive fallback for tensor struct introspection; the
+    # `case` above already covers all shapes via its catch-all `_` clause, so
+    # no specific exception is known to be raisable here, but backend structs
+    # are third-party (EXLA/Torchx) and their field access shape is not
+    # contractually guaranteed.
     _ -> :binary
   end
 

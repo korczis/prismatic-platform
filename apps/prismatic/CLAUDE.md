@@ -1838,14 +1838,16 @@ metadata: jsonb
 **epistemic_reports**:
 ```elixir
 id: uuid (PK)
-run_id: uuid (FK → epistemic_runs, unique)
+case_id: uuid (FK → investigation_cases)
+run_id: uuid (FK → epistemic_runs)
 summary: text (required)
+sections: jsonb                           # Array of report section objects
 sources: jsonb                            # Array of source objects with URLs, timestamps
 risk_assessment: jsonb                    # {level, factors, mitigation, score}
 evidence: jsonb                           # Array of evidence objects
-recommendations: jsonb                    # Array of recommendation objects
-confidence_score: float
+export_formats: array                     # [:markdown, :pdf, :json, :html]
 generated_at: datetime
+metadata: jsonb
 ```
 
 ### Usage Examples
@@ -1927,12 +1929,7 @@ alias Prismatic.Investigations
   evidence: [
     %{type: "breach", source: "LinkedIn 2021", severity: "high"},
     %{type: "domain", source: "WHOIS", data: %{...}}
-  ],
-  recommendations: [
-    %{priority: "high", action: "Enable multi-factor authentication"},
-    %{priority: "medium", action: "Monitor email for suspicious activity"}
-  ],
-  confidence_score: 0.85
+  ]
 })
 
 # Export to markdown

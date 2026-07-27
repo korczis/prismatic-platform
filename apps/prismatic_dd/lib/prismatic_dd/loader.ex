@@ -181,6 +181,10 @@ defmodule PrismaticDd.Loader do
       {:ok, entity, action} ->
         Repo.update_fetch_record_status(fetch_record.id, "loaded")
 
+        # ADR-028 W2: best-effort provenance assertion linking the normalized
+        # entity back to the fetch record's content hash - never fails the load
+        emit_provenance_assertion(fetch_record, entity_attrs)
+
         # Sync to Entity.Store ETS cache so GraphLive sees the entity immediately
         sync_entity_to_cache(entity)
 
@@ -219,6 +223,16 @@ defmodule PrismaticDd.Loader do
         count
       end
     end)
+  end
+
+  # ADR-028 W2: assertions are DERIVED data - the fetch record is the custody
+  # anchor. Emission failures are surfaced by ProvenanceEmission itself
+  # (telemetry + log); the load result is never affected.
+  defp emit_provenance_assertion(fetch_record, entity_attrs) do
+    case PrismaticDd.ProvenanceEmission.emit_from_fetch_record(fetch_record, entity_attrs) do
+      {:ok, _assertions} -> :ok
+      {:error, _reason} -> :ok
+    end
   end
 
   defp resolve_source_module(group) do

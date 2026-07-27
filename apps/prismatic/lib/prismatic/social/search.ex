@@ -92,7 +92,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -126,7 +127,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -155,7 +157,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -203,7 +206,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -236,7 +240,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -267,7 +272,8 @@ defmodule Prismatic.Social.Search do
 
       {:ok, results}
     rescue
-      e -> {:error, e}
+      e in [Ecto.QueryError, Ecto.Query.CastError, DBConnection.ConnectionError, Postgrex.Error] ->
+        {:error, e}
     end
   end
 
@@ -306,7 +312,15 @@ defmodule Prismatic.Social.Search do
 
     {:ok, %{total: total, by_category: by_category}}
   rescue
-    e -> {:error, e}
+    e in [
+      Ecto.QueryError,
+      Ecto.Query.CastError,
+      Ecto.NoResultsError,
+      Ecto.MultipleResultsError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
+      {:error, e}
   end
 
   @doc """
@@ -340,7 +354,15 @@ defmodule Prismatic.Social.Search do
 
     {:ok, %{total: total, by_dimension: by_dimension}}
   rescue
-    e -> {:error, e}
+    e in [
+      Ecto.QueryError,
+      Ecto.Query.CastError,
+      Ecto.NoResultsError,
+      Ecto.MultipleResultsError,
+      DBConnection.ConnectionError,
+      Postgrex.Error
+    ] ->
+      {:error, e}
   end
 
   # =============================================================================

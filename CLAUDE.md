@@ -2,7 +2,7 @@
 
 **Verze**: 19.4.0 (FAST Pillar Implementation — Loop-Speed Invariant Doctrine — 2026-05-31)
 **Poslední aktualizace**: 2026-05-31
-**Statistiky platformy**: 552 AIAD agentů | 231 AIAD příkazů | 95 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
+**Statistiky platformy**: 546 AIAD agentů | 233 AIAD příkazů | 98 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
 **Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST** — 24 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
@@ -11,7 +11,7 @@
 
 ## 🇨🇿 Manažerské shrnutí — co tato platforma dělá a proč
 
-Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 95 umbrella aplikacemi, 552 specializovanými AIAD agenty a 231 příkazy AIAD doménového jazyka.
+Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 98 umbrella aplikacemi, 546 specializovanými AIAD agenty a 233 příkazy AIAD doménového jazyka.
 
 Klíčový princip: **každý uživatelsky orientovaný text musí být v češtině, každý technický identifikátor musí zůstat v angličtině**. Tato dualita je vynucována pilířem CZE jako blokující pre-commit kontrola na nejvýše postavených dokumentech (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md). Pro ostatní řídící dokumenty platí poradní (advisory) režim, který signalizuje, kde je třeba doplnit českou hlavičku nebo vysvětlující odstavec.
 
@@ -137,7 +137,7 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 | **Worktree workflow** | [🌳 Worktree OS](../../../docs/development/git-worktree-operating-system.md) | Paralelní session bez kolizí, 17 `just wt-*` příkazů |
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
 | **Platform Milestones** | [🏁 Milestones](.claude/modules/core/milestones.md) | Type system, dynamic stats, browser compat |
-| **Agent Selection/Usage** | [🤖 Agent Hub](../../../AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |
+| **Agent Selection/Usage** | [🤖 Agent Hub](../../../AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 546 agents, command patterns, routing |
 | **Development Work** | [💻 Development](../../../docs/guides/development.md) | Elixir/OTP standards, best practices, tools |
 | **Feature Usage** | [⚡ Features](.claude/modules/domains/features/features.md) | OSINT, Academy, API, Perimeter, DD systems |
 | **Security Tasks** | [🛡️ Security](../../../docs/applications/sectors/security.md) | Color-teams, threat analysis, security ops |
@@ -314,7 +314,7 @@ prompt `.aiad/prompts/full-repo-doctrine-enforcement-mission.prompt.md` · workf
 
 ## 🚀 Production Deployment Status & Readiness
 
-> 🇨🇿 **Aktuální stav produkčního nasazení** (2026-05-30): Platforma je 95% připravena na produkční nasazení. Hlavní blokátor: 5,349 ZERO bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations) vyžadující rezoluci před nasazením.
+> 🇨🇿 **Aktuální stav produkčního nasazení** (2026-05-30): Platforma je 95% připravena na produkční nasazení. Hlavní blokátor: 5,303 ZERO bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations) vyžadující rezoluci před nasazením.
 
 ### Current Production State
 
@@ -329,7 +329,7 @@ prompt `.aiad/prompts/full-repo-doctrine-enforcement-mission.prompt.md` · workf
 
 ### Production Blockers (P0)
 
-**ZERO Doctrine Violations**: 5,349 bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations)
+**ZERO Doctrine Violations**: 5,303 bare-rescue baseline violations (tracked in `.aiad/baselines/zero-bare-rescue.count`, grandfathered legacy debt, ratchet blocks NEW violations)
 ```
 Categories (legacy baseline):
 ├─ PORT_ENV_BINARY: ~2,000 violations (binary env strings in Port.open)
@@ -447,9 +447,9 @@ just production-rollback --graceful
 
 | Metric | Value | Notes |
 |--------|-------|-------|
-| AIAD Agents | 552 | All domains + real-time discovery |
-| AIAD Commands | 230 | Verified AIAD commands |
-| Umbrella Apps | 95 | Dynamic — run `mix prismatic.stats.validate` |
+| AIAD Agents | 546 | All domains + real-time discovery |
+| AIAD Commands | 233 | Verified AIAD commands |
+| Umbrella Apps | 98 | Dynamic — run `mix prismatic.stats.validate` |
 | Health Score | `mix health.score` | DYNAMIC (no hand-maintained values) |
 | Enforcement | 8 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME pre-commit |
 | Doctrine | 24 pillars | 9 pre-commit BLOCK + 1 pre-commit advisory + 17 CI via mix check.doctrines + CZE bash hook + 3NL architectural + FAST advisory |
@@ -541,7 +541,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 | Resource | Purpose | Location |
 |-------------|-------------|--------------|
 | **[🤖 Agent Hub](../../../AGENTS.md)** | Complete agent ecosystem navigation | Root |
-| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 552-agent catalog with search | `.claude/` |
+| **[📋 Agent Registry](.claude/AGENT_REGISTRY.md)** | 546-agent catalog with search | `.claude/` |
 | **[⚡ Command Registry](.claude/COMMAND_REGISTRY.md)** | 233 AIAD commands + mix tasks | `.claude/` |
 | **[🔍 Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** | 21,001+ document cross-reference | `.claude/` |
 | **[📊 Architecture Graphs](.claude/graphs/)** | AIAD/Claude infrastructure visualizations | `.claude/graphs/` |

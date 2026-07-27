@@ -62,6 +62,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:ok, socket}
   rescue
+    # ZERO:RESCUE_OK - LiveView mount boundary; must survive arbitrary init failures
+    # (PubSub subscribe, Apps context, permission lookups) without crashing the process.
     error ->
       Logger.error("Critical error during LiveView mount: #{inspect(error)}")
 
@@ -101,6 +103,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary filter/search
+    # failures without crashing the socket.
     error ->
       Logger.error("Search event failed: #{inspect(error)}")
 
@@ -125,6 +129,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary filter
+    # failures without crashing the socket.
     error ->
       Logger.error("Filter capability event failed: #{inspect(error)}")
 
@@ -149,6 +155,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary filter
+    # failures without crashing the socket.
     error ->
       Logger.error("Filter status event failed: #{inspect(error)}")
 
@@ -170,6 +178,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary filter
+    # failures without crashing the socket.
     error ->
       Logger.error("Filter classification event failed: #{inspect(error)}")
 
@@ -191,6 +201,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary filter
+    # failures without crashing the socket.
     error ->
       Logger.error("Filter health event failed: #{inspect(error)}")
 
@@ -213,6 +225,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary sort
+    # failures without crashing the socket.
     error ->
       Logger.error("Sort event failed: #{inspect(error)}")
 
@@ -229,6 +243,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
     socket = assign(socket, :view_mode, mode_atom)
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary view-toggle
+    # failures without crashing the socket.
     error ->
       Logger.error("Toggle view event failed: #{inspect(error)}")
 
@@ -262,8 +278,11 @@ defmodule PrismaticWeb.Apps.AppsLive do
         if user do
           try do
             Apps.record_app_usage(user, app)
+            # Apps.record_app_usage/2 goes through Repo.update/1 (Ecto) - these are the
+            # documented failure modes for this Repo boundary elsewhere in this module
+            # (see get_user_friendly_error_message/1).
           rescue
-            usage_error ->
+            usage_error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
               Logger.warning("Failed to record app usage: #{inspect(usage_error)}")
               # Continue with launch even if usage recording fails
           end
@@ -283,6 +302,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
         {:noreply, put_flash(socket, :error, "Unable to launch app. Please try again.")}
     end
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary launch
+    # failures without crashing the socket.
     error ->
       Logger.error("Launch app event failed for app_id #{app_id}: #{inspect(error)}")
 
@@ -306,6 +327,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - handle_event boundary; must survive arbitrary refresh/reload
+    # failures without crashing the socket.
     error ->
       Logger.error("Refresh event failed: #{inspect(error)}")
 
@@ -335,6 +358,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - PubSub handle_info boundary; must survive arbitrary message
+    # handling failures without crashing the LiveView process.
     error ->
       Logger.error("Failed to handle app_registered message: #{inspect(error)}")
 
@@ -365,6 +390,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - PubSub handle_info boundary; must survive arbitrary message
+    # handling failures without crashing the LiveView process.
     error ->
       Logger.error("Failed to handle app_updated message: #{inspect(error)}")
 
@@ -388,6 +415,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - PubSub handle_info boundary; must survive arbitrary message
+    # handling failures without crashing the LiveView process.
     error ->
       Logger.error("Failed to handle app_deleted message: #{inspect(error)}")
 
@@ -417,6 +446,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - PubSub handle_info boundary; must survive arbitrary message
+    # handling failures without crashing the LiveView process.
     error ->
       Logger.error("Failed to handle health_status_changed message: #{inspect(error)}")
 
@@ -444,6 +475,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     {:noreply, socket}
   rescue
+    # ZERO:RESCUE_OK - PubSub handle_info boundary; must survive arbitrary message
+    # handling failures without crashing the LiveView process.
     error ->
       Logger.error("Failed to handle metrics_updated message: #{inspect(error)}")
 
@@ -472,6 +505,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
           {:noreply, assign(socket, :retry_count, 0)}
       end
     rescue
+      # ZERO:RESCUE_OK - handle_info retry boundary; must survive arbitrary load_apps
+      # failures so the exponential-backoff retry loop keeps running.
       error ->
         Logger.error("Retry load apps failed (attempt #{attempt}): #{inspect(error)}")
         Process.send_after(self(), {:retry_load_apps, attempt + 1}, to_timeout(second: attempt * 2))
@@ -645,8 +680,12 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
           Apps.list_apps(mock_user)
         end
+
+        # Apps.list_apps/3 goes through Repo.all/1 (Ecto) - these are the documented
+        # failure modes for this Repo boundary elsewhere in this module (see
+        # get_user_friendly_error_message/1).
       rescue
-        error ->
+        error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
           require Logger
 
           Logger.error("Failed to load apps: #{inspect(error)}")
@@ -706,6 +745,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
   defp load_apps_safely(socket) do
     load_apps(socket)
   rescue
+    # ZERO:RESCUE_OK - mount-time safety net wrapping load_apps/1 (filter/stats pipeline
+    # over arbitrary app data); must survive to keep the initial socket render alive.
     error ->
       Logger.error("Failed to load apps: #{inspect(error)}")
 
@@ -730,6 +771,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
   defp load_apps_with_retry(socket) do
     load_apps(socket)
   rescue
+    # ZERO:RESCUE_OK - refresh-event safety net wrapping load_apps/1; must survive to
+    # keep the socket alive and schedule the retry/backoff path.
     error ->
       Logger.error("Failed to load apps, initiating retry mechanism: #{inspect(error)}")
 
@@ -942,8 +985,10 @@ defmodule PrismaticWeb.Apps.AppsLive do
       [%{role: %{name: role_name}} | _] -> String.to_existing_atom(role_name)
       _ -> :viewer
     end
+
+    # String.to_existing_atom/1 raises ArgumentError when the atom doesn't already exist.
   rescue
-    _ -> :viewer
+    _ in [ArgumentError] -> :viewer
   end
 
   defp can_view_app?(nil, _app), do: false

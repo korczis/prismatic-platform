@@ -38,27 +38,44 @@ defmodule PrismaticDd.Schemas.EvidenceItem do
   @source_types ~w(manual osint_finding investigation document public_record stakeholder_input system)
   @directions ~w(positive negative neutral contradictory)
 
-  schema "dd_evidence_items" do
-    field :title, :string
-    field :content, :string
-    field :category, :string
-    field :source_type, :string, default: "manual"
-    field :source_ref, :string
-    field :reliability, :float, default: 0.5
-    field :direction, :string, default: "neutral"
-    field :finding_id, Ecto.UUID
-    field :metadata, :map, default: %{}
+  # Machine-derived source types must carry at least one custody link
+  # (ADR-028 W3 ratchet); human-entered types are exempt — their custody
+  # anchor is the recording actor, not a tool run.
+  @machine_source_types ~w(osint_finding investigation system)
+  @sha256_hex ~r/^[a-f0-9]{64}$/
 
-    belongs_to :decision_case, PrismaticDd.Schemas.DecisionCase
+  schema "dd_evidence_items" do
+    field(:title, :string)
+    field(:content, :string)
+    field(:category, :string)
+    field(:source_type, :string, default: "manual")
+    field(:source_ref, :string)
+    field(:reliability, :float, default: 0.5)
+    field(:direction, :string, default: "neutral")
+    field(:finding_id, Ecto.UUID)
+    field(:metadata, :map, default: %{})
+
+    # ADR-028 W3 custody links (logical references — osint_tool_runs and
+    # provenance_artifacts live in PrismaticWeb.Repo, so no DB-level FK)
+    field(:tool_run_id, Ecto.UUID)
+    field(:fetch_record_id, Ecto.UUID)
+    field(:artifact_hash, :string)
+
+    belongs_to(:decision_case, PrismaticDd.Schemas.DecisionCase)
 
     timestamps(type: :utc_datetime_usec)
   end
 
   @required_fields ~w(title category decision_case_id)a
-  @optional_fields ~w(content source_type source_ref reliability direction finding_id metadata)a
+  @optional_fields ~w(content source_type source_ref reliability direction finding_id metadata tool_run_id fetch_record_id artifact_hash)a
 
   @doc """
   Changeset for creating or updating an evidence item.
+
+  New machine-derived items (`source_type` in #{inspect(@machine_source_types)})
+  must carry at least one custody link (`tool_run_id`, `fetch_record_id`, or
+  `artifact_hash`). Existing rows are grandfathered — the ratchet applies to
+  inserts only.
   """
   @spec changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(evidence, attrs) do
@@ -70,7 +87,33 @@ defmodule PrismaticDd.Schemas.EvidenceItem do
     |> validate_inclusion(:direction, @directions)
     |> validate_number(:reliability, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_length(:title, min: 1, max: 500)
+    |> validate_format(:artifact_hash, @sha256_hex, message: "must be a lowercase SHA-256 hex digest")
+    |> validate_custody_ratchet()
     |> foreign_key_constraint(:decision_case_id)
+  end
+
+  # ADR-028 W3: a NEW machine-derived evidence item without a custody link
+  # fails validation. Updates of grandfathered rows are untouched.
+  defp validate_custody_ratchet(changeset) do
+    new_record? = is_nil(changeset.data.id)
+    source_type = get_field(changeset, :source_type)
+
+    custody_present? =
+      Enum.any?(
+        [:tool_run_id, :fetch_record_id, :artifact_hash],
+        &(get_field(changeset, &1) != nil)
+      )
+
+    if new_record? and source_type in @machine_source_types and not custody_present? do
+      add_error(
+        changeset,
+        :artifact_hash,
+        "machine-derived evidence requires at least one custody link " <>
+          "(tool_run_id, fetch_record_id, or artifact_hash) — ADR-028 W3"
+      )
+    else
+      changeset
+    end
   end
 
   @doc """
@@ -97,6 +140,9 @@ defmodule PrismaticDd.Schemas.EvidenceItem do
       reliability: normalize_confidence(Map.get(finding, :confidence) || Map.get(finding, "confidence")),
       direction: direction,
       finding_id: Map.get(finding, :id) || Map.get(finding, "id"),
+      tool_run_id: custody_value(finding, :tool_run_id),
+      fetch_record_id: custody_value(finding, :fetch_record_id),
+      artifact_hash: custody_value(finding, :artifact_hash),
       metadata: %{
         "original_category" => to_string(Map.get(finding, :category) || ""),
         "original_risk_level" => to_string(Map.get(finding, :risk_level) || ""),
@@ -105,6 +151,17 @@ defmodule PrismaticDd.Schemas.EvidenceItem do
     }
 
     changeset(%__MODULE__{}, attrs)
+  end
+
+  # ADR-028 W3: custody links travel on the finding either as top-level keys
+  # or inside its metadata map (FindingRecord has no dedicated columns).
+  defp custody_value(finding, key) do
+    string_key = Atom.to_string(key)
+    metadata = Map.get(finding, :metadata) || Map.get(finding, "metadata") || %{}
+
+    Map.get(finding, key) ||
+      Map.get(finding, string_key) ||
+      Map.get(metadata, string_key)
   end
 
   @doc """

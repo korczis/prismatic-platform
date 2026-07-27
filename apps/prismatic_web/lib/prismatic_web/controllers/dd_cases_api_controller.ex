@@ -65,8 +65,12 @@ defmodule PrismaticWeb.DdCasesApiController do
         else
           PrismaticDd.list_cases(status)
         end
+
+        # Evidence: String.to_existing_atom/1 on params["status"] raises ArgumentError for
+        # an unrecognized atom; String.length/1 on a non-binary params["q"] (e.g. a list
+        # from a duplicate query key) raises FunctionClauseError.
       rescue
-        _ -> []
+        _e in [ArgumentError, FunctionClauseError] -> []
       catch
         :exit, _ -> []
       end
@@ -125,8 +129,12 @@ defmodule PrismaticWeb.DdCasesApiController do
         {:error, r} -> conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
       end
     end
+
+    # Evidence: safe_atom/3 (status, risk_level) has no clause for non-nil/non-binary
+    # input (e.g. a list from a duplicate query key), raising FunctionClauseError; the
+    # same applies to String.trim/1 on a non-binary params["name"].
   rescue
-    e -> conn |> put_status(500) |> json(%{ok: false, error: Exception.message(e)})
+    e in FunctionClauseError -> conn |> put_status(500) |> json(%{ok: false, error: Exception.message(e)})
   catch
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
@@ -155,6 +163,10 @@ defmodule PrismaticWeb.DdCasesApiController do
       {:ok, c} -> json(conn, %{ok: true, data: case_json(c)})
       {:error, :not_found} -> conn |> put_status(:not_found) |> json(%{ok: false, error: "not found"})
     end
+
+    # ZERO:BARE_RESCUE_OK - get_case/1 + case_json/1 only touch ETS/struct/to_string on
+    # internally-controlled data; no exception source found by inspection. Dead CaseStore
+    # failures surface as :exit (see catch below), not a rescuable exception.
   rescue
     _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   catch
@@ -213,6 +225,10 @@ defmodule PrismaticWeb.DdCasesApiController do
       {:error, :not_found} ->
         conn |> put_status(:not_found) |> json(%{ok: false, error: "not found"})
     end
+
+    # ZERO:BARE_RESCUE_OK - maybe_put/3 + maybe_put_atom/4 both have catch-all clauses and
+    # safe_atom/3's ArgumentError is already rescued locally; no exception source found
+    # by inspection. Dead CaseStore failures surface as :exit (see catch below).
   rescue
     _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   catch
@@ -243,6 +259,10 @@ defmodule PrismaticWeb.DdCasesApiController do
       :ok -> json(conn, %{ok: true, message: "deleted"})
       {:error, :not_found} -> conn |> put_status(:not_found) |> json(%{ok: false, error: "not found"})
     end
+
+    # ZERO:BARE_RESCUE_OK - delete_case/1 only touches ETS/File.rm_rf inside the
+    # CaseStore GenServer (not this process); no exception source found here by
+    # inspection. Dead-process failures surface as :exit (see catch below).
   rescue
     _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   catch
@@ -304,8 +324,12 @@ defmodule PrismaticWeb.DdCasesApiController do
           conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
       end
     end
+
+    # Evidence: safe_atom/3 has no clause for a non-nil/non-binary params["type"] (e.g. a
+    # list from a duplicate query key), raising FunctionClauseError; the same applies to
+    # String.trim/1 on a non-binary params["name"].
   rescue
-    e -> conn |> put_status(500) |> json(%{ok: false, error: Exception.message(e)})
+    e in FunctionClauseError -> conn |> put_status(500) |> json(%{ok: false, error: Exception.message(e)})
   catch
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end
@@ -345,8 +369,11 @@ defmodule PrismaticWeb.DdCasesApiController do
     entities =
       try do
         if q = params["q"], do: PrismaticDd.search_entities(q), else: PrismaticDd.list_entities(type)
+        # Evidence: PrismaticDd.search_entities/1 -> EntityStore.search/1 calls
+        # String.downcase/1 on the query, which raises FunctionClauseError for a
+        # non-binary params["q"] (e.g. a list from a duplicate query key).
       rescue
-        _ -> []
+        _e in FunctionClauseError -> []
       catch
         :exit, _ -> []
       end
@@ -379,6 +406,10 @@ defmodule PrismaticWeb.DdCasesApiController do
       {:ok, c} -> json(conn, %{ok: true, data: case_json(c)})
       {:error, r} -> conn |> put_status(404) |> json(%{ok: false, error: inspect(r)})
     end
+
+    # ZERO:BARE_RESCUE_OK - PrismaticDd.add_entity_to_case/2 -> Case.add_entity/2 only
+    # does a list membership test and struct update; no exception source was found by
+    # inspection. Dead-process failures surface as :exit (see catch below).
   rescue
     _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   catch
@@ -450,8 +481,11 @@ defmodule PrismaticWeb.DdCasesApiController do
       {:error, r} ->
         conn |> put_status(500) |> json(%{ok: false, error: inspect(r)})
     end
+
+    # Evidence: safe_atom/3 has no clause for a non-nil/non-binary params["type"] (e.g. a
+    # list from a duplicate query key), raising FunctionClauseError.
   rescue
-    _ -> conn |> put_status(500) |> json(%{ok: false, error: "create failed"})
+    _e in FunctionClauseError -> conn |> put_status(500) |> json(%{ok: false, error: "create failed"})
   catch
     :exit, _ -> conn |> put_status(503) |> json(%{ok: false, error: "service unavailable"})
   end

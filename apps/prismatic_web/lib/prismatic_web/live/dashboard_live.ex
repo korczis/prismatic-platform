@@ -19,6 +19,10 @@ defmodule PrismaticWeb.DashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates (consolidated to essential topics)
+      # Phoenix.PubSub.subscribe/2 registers via Registry.register/3; when
+      # Prismatic.PubSub isn't started yet (cold-boot race, test env), the
+      # underlying :ets lookup raises :badarg, normalized by Elixir to
+      # ArgumentError.
       try do
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
@@ -28,8 +32,7 @@ defmodule PrismaticWeb.DashboardLive do
         # Optimized: 5s interval (was 1s) to reduce server load
         Process.send_after(self(), :update_metrics, 5000)
       rescue
-        # PubSub not available in test environment
-        error ->
+        error in [ArgumentError] ->
           Logger.warning("Dashboard PubSub subscription failed", error: inspect(error))
           :ok
       end
@@ -68,10 +71,15 @@ defmodule PrismaticWeb.DashboardLive do
        # dead-render path; the connected-mount pass + :update_metrics tick at
        # line 25 populate real data once the LV channel joins.
        if connected?(socket) do
+         # load_initial_data/1 -> load_adapter_data/1 -> Adapters.list_adapters_for_dashboard/0
+         # and load_system_metrics/1 -> Adapters.get_dashboard_stats/0 both hit
+         # Repo.all/Repo.one, which can raise Postgrex.Error (query execution
+         # failure), DBConnection.ConnectionError (pool/connection
+         # unavailable), or Ecto.QueryError for runtime query-building issues.
          try do
            load_initial_data(socket)
          rescue
-           e ->
+           e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
              Logger.error("Dashboard mount data loading failed: #{inspect(e)}")
              socket
          end
@@ -166,8 +174,14 @@ defmodule PrismaticWeb.DashboardLive do
        |> update_real_time_metrics(current_ops, current_latency)
        |> push_event("update_operations", %{operations: current_ops})
        |> push_event("update_latency", %{latency: current_latency})}
+
+      # Adapters.get_dashboard_stats/0 and load_adapter_data/1 (via
+      # Adapters.list_adapters_for_dashboard/0) hit Repo.all/Repo.one, which
+      # can raise Postgrex.Error (query execution failure),
+      # DBConnection.ConnectionError (pool/connection unavailable), or
+      # Ecto.QueryError for runtime query-building issues.
     rescue
-      error ->
+      error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
         Logger.error("Dashboard metrics update failed: #{inspect(error)}")
         # Don't crash, just keep old state
         {:noreply, socket}
@@ -403,8 +417,12 @@ defmodule PrismaticWeb.DashboardLive do
       |> put_flash(:info, "Adapters refreshed successfully")
 
     {:noreply, socket}
+    # load_initial_data/1 hits Repo.all/Repo.one (via Adapters.list_adapters_for_dashboard/0
+    # and Adapters.get_dashboard_stats/0), which can raise Postgrex.Error
+    # (query execution failure), DBConnection.ConnectionError (pool/connection
+    # unavailable), or Ecto.QueryError for runtime query-building issues.
   rescue
-    error ->
+    error in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
       emit_error_telemetry(socket, "refresh_adapters", error, __STACKTRACE__, %{})
 
       {:noreply,
@@ -652,6 +670,11 @@ defmodule PrismaticWeb.DashboardLive do
     socket = put_flash(socket, :info, "Exporting #{scope} data as #{format}...")
 
     {:noreply, socket}
+    # This handler body only calls :telemetry.execute/3, Blackboard.post_frame/1
+    # and put_flash/3 with params already pattern-matched as binaries; no
+    # identifiable raise source was found here - defensive boilerplate
+    # matching sibling handlers in this module.
+    # ZERO:BARE_RESCUE_OK - see comment above.
   rescue
     error ->
       emit_error_telemetry(socket, "export_data", error, __STACKTRACE__, %{format: format, scope: scope})
@@ -2102,8 +2125,14 @@ defmodule PrismaticWeb.DashboardLive do
 
         {:error, errors}
     end
+
+    # Adapters.create_adapter/1 -> Repo.insert/1 can raise Ecto.ConstraintError
+    # for a DB constraint violation not covered by the changeset's own
+    # unique_constraint/foreign_key_constraint declarations, or
+    # DBConnection.ConnectionError/Postgrex.Error for connection/query
+    # failures.
   rescue
-    error ->
+    error in [Ecto.ConstraintError, DBConnection.ConnectionError, Postgrex.Error] ->
       {:error, "Failed to create adapter: #{inspect(error)}"}
   end
 
@@ -2133,6 +2162,13 @@ defmodule PrismaticWeb.DashboardLive do
       %{"ACTIVE" => count} when is_integer(count) -> count
       _ -> get_fallback_metric(:agents, 0)
     end
+
+    # get_cached_metric/2 already rescues ArgumentError and has its own
+    # catch-all `_ ->` clause internally (see below), and this `case` is
+    # itself exhaustive via its trailing `_ ->` branch - no exception can
+    # reach this point.
+    # ZERO:BARE_RESCUE_OK - unreachable defensive layering, kept for symmetry
+    # with the two sibling functions below.
   rescue
     error ->
       Logger.debug("Failed to get active agents count: #{inspect(error)}")
@@ -2147,6 +2183,13 @@ defmodule PrismaticWeb.DashboardLive do
       %{total_reports: count} when is_integer(count) -> count
       _ -> get_fallback_metric(:osint_reports, 0)
     end
+
+    # get_cached_metric/2 already rescues ArgumentError and has its own
+    # catch-all `_ ->` clause internally, and this `case` is itself
+    # exhaustive via its trailing `_ ->` branch - no exception can reach
+    # this point.
+    # ZERO:BARE_RESCUE_OK - unreachable defensive layering, kept for symmetry
+    # with the sibling metric functions in this module.
   rescue
     error ->
       Logger.debug("Failed to get OSINT reports count: #{inspect(error)}")
@@ -2161,6 +2204,13 @@ defmodule PrismaticWeb.DashboardLive do
       count when is_integer(count) -> count
       _ -> get_fallback_metric(:investigations, 0)
     end
+
+    # get_cached_metric/2 already rescues ArgumentError and has its own
+    # catch-all `_ ->` clause internally, and this `case` is itself
+    # exhaustive via its trailing `_ ->` branch - no exception can reach
+    # this point.
+    # ZERO:BARE_RESCUE_OK - unreachable defensive layering, kept for symmetry
+    # with the sibling metric functions in this module.
   rescue
     error ->
       Logger.debug("Failed to get investigations count: #{inspect(error)}")
