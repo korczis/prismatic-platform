@@ -298,14 +298,14 @@ defmodule PrismaticCore do
   ## Examples
 
       iex> version = PrismaticCore.version()
-      iex> String.match?(version, ~r/^\d+\.\d+\.\d+/)
+      iex> String.match?(version, ~r/^\\d+\\.\\d+\\.\\d+/)
       true
 
       iex> # Version should be parseable as semantic version
       iex> version = PrismaticCore.version()
       iex> [major, minor, patch] = String.split(version, ".")
       iex> Enum.all?([major, minor, patch], fn part ->
-      ...>   String.match?(part, ~r/^\d+$/)
+      ...>   String.match?(part, ~r/^\\d+$/)
       ...> end)
       true
 
@@ -357,7 +357,7 @@ defmodule PrismaticCore do
       iex> info = PrismaticCore.info()
       iex> all_modules = info.schemas ++ info.behaviors ++ info.utilities
       iex> Enum.all?(all_modules, fn module ->
-      ...>   is_atom(module) and function_exported?(module, :__info__, 1)
+      ...>   is_atom(module) and Code.ensure_loaded?(module) and function_exported?(module, :__info__, 1)
       ...> end)
       true
 
@@ -408,7 +408,7 @@ defmodule PrismaticCore do
 
       iex> # All schemas should be valid modules
       iex> schemas = PrismaticCore.schemas()
-      iex> Enum.all?(schemas, &function_exported?(&1, :__schema__, 1))
+      iex> Enum.all?(schemas, fn schema -> Code.ensure_loaded?(schema) and function_exported?(schema, :__schema__, 1) end)
       true
 
   """
@@ -455,7 +455,7 @@ defmodule PrismaticCore do
       iex> # All behaviors should define callback specifications
       iex> behaviors = PrismaticCore.behaviors()
       iex> Enum.all?(behaviors, fn behavior ->
-      ...>   function_exported?(behavior, :behaviour_info, 1)
+      ...>   Code.ensure_loaded?(behavior) and function_exported?(behavior, :behaviour_info, 1)
       ...> end)
       true
 
@@ -500,7 +500,7 @@ defmodule PrismaticCore do
 
       iex> # All utilities should be valid modules
       iex> utilities = PrismaticCore.utilities()
-      iex> Enum.all?(utilities, &function_exported?(&1, :__info__, 1))
+      iex> Enum.all?(utilities, fn utility -> Code.ensure_loaded?(utility) and function_exported?(utility, :__info__, 1) end)
       true
 
   """

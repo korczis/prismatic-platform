@@ -72,7 +72,8 @@ defmodule PrismaticCore.FeatureFlags do
   @type feature_config :: %{
           enabled: boolean(),
           rollout_percentage: percentage(),
-          user_overrides: %{user_id() => boolean()}
+          user_overrides: %{user_id() => boolean()},
+          configured: boolean()
         }
 
   @doc """
@@ -176,7 +177,7 @@ defmodule PrismaticCore.FeatureFlags do
   ## Examples
 
       iex> PrismaticCore.FeatureFlags.get_config(:mcp)
-      {:ok, %{enabled: true, rollout_percentage: 100, user_overrides: %{}}}
+      {:ok, %{enabled: true, rollout_percentage: 100, user_overrides: %{}, configured: true}}
   """
   @spec get_config(feature()) :: {:ok, feature_config()} | {:error, :not_found}
   def get_config(feature) when is_atom(feature) do
@@ -242,19 +243,37 @@ defmodule PrismaticCore.FeatureFlags do
 
   @impl true
   def handle_call({:enable, feature}, _from, state) do
-    update_feature(feature, fn config -> %{config | enabled: true} end, state)
+    # A feature initialized while the master toggle was off starts at
+    # rollout_percentage: 0 (see initialize_features/1). Since
+    # check_rollout/2 requires exactly 100% for the no-user-id case,
+    # enabling it must also restore full rollout or it stays a no-op.
+    #
+    # `configured: true` marks this feature as explicitly set, so
+    # check_enabled/3 uses its own value instead of falling through to the
+    # parent's state (see check_enabled/3 for the inheritance logic).
+    update_feature(
+      feature,
+      fn config -> %{config | enabled: true, rollout_percentage: 100, configured: true} end,
+      state
+    )
+
     {:reply, :ok, state}
   end
 
   @impl true
   def handle_call({:disable, feature}, _from, state) do
-    update_feature(feature, fn config -> %{config | enabled: false} end, state)
+    update_feature(feature, fn config -> %{config | enabled: false, configured: true} end, state)
     {:reply, :ok, state}
   end
 
   @impl true
   def handle_call({:set_rollout, feature, percentage}, _from, state) do
-    update_feature(feature, fn config -> %{config | rollout_percentage: percentage} end, state)
+    update_feature(
+      feature,
+      fn config -> %{config | rollout_percentage: percentage, configured: true} end,
+      state
+    )
+
     {:reply, :ok, state}
   end
 
@@ -321,7 +340,14 @@ defmodule PrismaticCore.FeatureFlags do
     default_config = %{
       enabled: state.master_enabled,
       rollout_percentage: if(state.master_enabled, do: 100, else: 0),
-      user_overrides: %{}
+      user_overrides: %{},
+      # `configured: false` means this feature has never been explicitly
+      # toggled via enable/1, disable/1, or set_rollout/2 — its ETS entry
+      # only exists so get_config/1 and list_features/0 can see it. Since it
+      # is not explicitly configured, check_enabled/3 lets it inherit from
+      # its parent in the hierarchy (if any) rather than treating this
+      # seeded default as an authoritative per-feature setting.
+      configured: false
     }
 
     # Initialize all features in hierarchy
@@ -348,13 +374,7 @@ defmodule PrismaticCore.FeatureFlags do
         # Check user override first
         case Map.get(config.user_overrides, user_id) do
           nil ->
-            # If feature is explicitly configured, use its value
-            if config.enabled do
-              check_rollout(user_id, config.rollout_percentage)
-            else
-              # Feature is explicitly disabled
-              false
-            end
+            check_own_or_inherited(feature, user_id, config, state)
 
           override ->
             override
@@ -363,6 +383,33 @@ defmodule PrismaticCore.FeatureFlags do
       [] ->
         # Feature not found in config, check parent
         check_parent_enabled(feature, user_id, state)
+    end
+  end
+
+  # Every feature in the hierarchy gets a seeded ETS entry at init (see
+  # initialize_features/1), so the `[] ->` branch above never fires for
+  # hierarchy members. `config.configured` is what actually distinguishes
+  # "explicitly set via enable/disable/set_rollout" from "still at its
+  # seeded default" — only the former should be treated as authoritative.
+  # An unconfigured feature defers to its parent so hierarchical
+  # inheritance works; a feature with no parent (or not in the hierarchy)
+  # falls back to using its own (seeded default) value.
+  defp check_own_or_inherited(feature, user_id, config, state) do
+    if config.configured do
+      check_own_value(config, user_id)
+    else
+      case find_parent(feature, state.hierarchy) do
+        nil -> check_own_value(config, user_id)
+        parent -> check_enabled(parent, user_id, state)
+      end
+    end
+  end
+
+  defp check_own_value(config, user_id) do
+    if config.enabled do
+      check_rollout(user_id, config.rollout_percentage)
+    else
+      false
     end
   end
 
@@ -398,10 +445,14 @@ defmodule PrismaticCore.FeatureFlags do
           update_fn.(existing_config)
 
         [] ->
+          # Feature outside the known hierarchy (not seeded by
+          # initialize_features/1) is being configured for the first time
+          # here, so mark it as explicitly configured immediately.
           default_config = %{
             enabled: false,
             rollout_percentage: 0,
-            user_overrides: %{}
+            user_overrides: %{},
+            configured: true
           }
 
           update_fn.(default_config)

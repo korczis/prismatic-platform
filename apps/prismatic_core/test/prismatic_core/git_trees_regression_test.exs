@@ -26,8 +26,9 @@ defmodule PrismaticCore.GitTreesRegressionTest do
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "list_dirs accepts keyword list options" do
-      result = GitTrees.list_dirs(".", extension: ".ex")
+    test "list_dir accepts keyword list options" do
+      # GitTrees.list_dir/2 exercises the same apply_filters/2 regression fix.
+      result = GitTrees.list_dir(".", extension: ".ex")
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end

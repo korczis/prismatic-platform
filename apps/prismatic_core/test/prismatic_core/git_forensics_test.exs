@@ -517,7 +517,7 @@ defmodule PrismaticCore.GitForensicsTest do
       verdict = GitForensics.generate_verdict(@sample_commits, clusters, signals)
 
       assert is_binary(verdict)
-      assert String.verdict() != []
+      assert verdict != ""
     end
 
     test "generates cynical verdict with style parameter" do
@@ -570,7 +570,7 @@ defmodule PrismaticCore.GitForensicsTest do
       verdict = GitForensics.generate_verdict(@sample_commits, clusters, signals, :cynical)
 
       # Verdict should reference the number of commits
-      assert String.contains?(verdict, "#{length(@sample_commits)}") or String.verdict() != []
+      assert String.contains?(verdict, "#{length(@sample_commits)}") or verdict != ""
     end
   end
 

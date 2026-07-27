@@ -260,14 +260,26 @@ defmodule PrismaticCore.Utils.Config do
   """
   @spec env() :: atom()
   def env do
-    Application.get_env(:prismatic_core, :environment,
+    Application.get_env(:prismatic_core, :environment, detect_env())
+  end
+
+  # Determines the running environment. Prefers `Mix.env/0` (available in
+  # dev/test and any context where the `:mix` application is loaded) since it
+  # reflects the actual compile/runtime environment. Falls back to the
+  # `MIX_ENV` OS environment variable (which may not be exported by the
+  # calling shell) and finally defaults to `:prod` for compiled releases
+  # where Mix is not present at all.
+  defp detect_env do
+    if Code.ensure_loaded?(Mix) and function_exported?(Mix, :env, 0) do
+      Mix.env()
+    else
       case System.get_env("MIX_ENV") do
         "prod" -> :prod
         "test" -> :test
         "dev" -> :dev
         _ -> :prod
       end
-    )
+    end
   end
 
   @doc """
