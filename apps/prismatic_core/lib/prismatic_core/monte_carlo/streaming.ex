@@ -127,6 +127,11 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
           keyword()
         ) :: {:ok, stream_id()} | {:error, term()}
   def start_stream(simulation_fn, params \\ %{}, opts \\ []) do
+    # Registry must exist before start_link/3 attempts :via name registration,
+    # since via-tuple registration happens synchronously during :gen.start,
+    # before init/1 (where registry startup used to live) ever runs.
+    ensure_registry_started()
+
     stream_id = generate_stream_id()
 
     config = %{
@@ -149,6 +154,8 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   """
   @spec stop_stream(stream_id()) :: :ok | {:error, :not_found}
   def stop_stream(stream_id) do
+    ensure_registry_started()
+
     case Registry.lookup(@registry_name, stream_id) do
       [{pid, _}] ->
         GenServer.stop(pid, :normal)
@@ -215,6 +222,7 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   """
   @spec list_streams() :: [stream_id()]
   def list_streams do
+    ensure_registry_started()
     Registry.select(@registry_name, [{{:"$1", :_, :_}, [], [:"$1"]}])
   end
 
@@ -249,14 +257,13 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   def create_stats_stream(simulation_fn, params \\ %{}, opts \\ []) do
     max_iterations = Keyword.get(opts, :max_iterations, 10_000)
 
-    Stream.iterate({1, [], nil}, fn {i, samples, _stats} ->
+    Stream.unfold({1, []}, fn {i, samples} ->
       sample = simulation_fn.(i, params)
       new_samples = [sample | samples]
       stats = MonteCarlo.compute_statistics(Enum.take(new_samples, 1000))
-      {i + 1, new_samples, stats}
+      {{i, sample, stats}, {i + 1, new_samples}}
     end)
     |> Stream.take(max_iterations)
-    |> Stream.map(fn {i, [sample | _], stats} -> {i, sample, stats} end)
   end
 
   # ===========================================================================
@@ -402,9 +409,24 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   end
 
   defp call_stream(stream_id, message) do
+    ensure_registry_started()
+
     case Registry.lookup(@registry_name, stream_id) do
-      [{pid, _}] -> GenServer.call(pid, message, 15_000)
-      [] -> {:error, :not_found}
+      [{pid, _}] ->
+        # Registry's own DOWN-based cleanup of the :via entry runs
+        # asynchronously relative to the monitored process actually
+        # exiting, so a stale {pid, _} can still be looked up here right
+        # after e.g. GenServer.stop/2 (which itself is synchronous) has
+        # returned. Treat a dead-process exit as :not_found rather than
+        # letting it crash the caller.
+        try do
+          GenServer.call(pid, message, 15_000)
+        catch
+          :exit, _ -> {:error, :not_found}
+        end
+
+      [] ->
+        {:error, :not_found}
     end
   end
 
