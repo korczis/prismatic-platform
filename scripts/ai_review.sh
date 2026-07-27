@@ -37,6 +37,19 @@ AI_REVIEW_MAX_DIFF_SIZE="${AI_REVIEW_MAX_DIFF_SIZE:-102400}"
 # Prompt file path — can be overridden via env
 REVIEW_PROMPT_FILE="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
 
+# Sentinel used in place of a commit-ish when reviewing the staged index.
+#
+# Pre-commit has no commit object to review. The gate previously fell back to HEAD,
+# which meant it inspected the PREVIOUS commit: a finding there blocked every
+# subsequent commit, including the one that fixed it.
+#
+# Note this is NOT an inert string to git: `:<path>` is valid rev-parse syntax for
+# stage 0 of the index, so `git rev-parse ":staged"` would resolve if a path named
+# `staged` were ever tracked at the repo root. Nothing may therefore rely on it
+# failing to parse — code that must not run in staged mode compares against this
+# constant explicitly instead.
+readonly STAGED_REF=":staged"
+
 # Colors for output
 readonly RED='\033[0;31m'
 readonly GREEN='\033[0;32m'
@@ -106,14 +119,23 @@ get_recent_changes() {
     local commit_hash="${1:-HEAD}"
     local max_size="${2:-$AI_REVIEW_MAX_DIFF_SIZE}"
 
-    debug "Getting changes for commit: $commit_hash"
+    debug "Getting changes for: $commit_hash"
 
-    # Get the diff for the most recent commit
     local diff_output
-    diff_output=$(git show --format="" "$commit_hash" 2>/dev/null || {
-        warn "Failed to get diff for commit $commit_hash"
-        return 1
-    })
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        # Pre-commit: the commit object does not exist yet, so the only thing that
+        # can be reviewed is what is about to become it.
+        diff_output=$(git diff --cached 2>/dev/null || {
+            warn "Failed to get staged diff"
+            return 1
+        })
+    else
+        # Get the diff for the most recent commit
+        diff_output=$(git show --format="" "$commit_hash" 2>/dev/null || {
+            warn "Failed to get diff for commit $commit_hash"
+            return 1
+        })
+    fi
 
     local diff_size=${#diff_output}
     if [[ $diff_size -gt $max_size ]]; then
@@ -125,8 +147,35 @@ get_recent_changes() {
     echo "$diff_output"
 }
 
+# Human-readable subject for whatever is under review.
+#
+# In staged mode there is deliberately no subject. Git's hook contract states that
+# pre-commit "is invoked before obtaining the proposed commit log message", so
+# .git/COMMIT_EDITMSG still holds a stale message at that point — from a previous
+# attempt, an amend, or a merge. Feeding that to the reviewer would describe the
+# diff with someone else's message, which is the same review-stale-state bug the
+# --staged mode exists to remove. Better to say plainly that there is no message.
+describe_subject() {
+    local commit_hash="${1:-HEAD}"
+
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        echo "(staged changes; commit message not yet available at pre-commit)"
+        return
+    fi
+
+    git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit"
+}
+
 get_changed_files() {
     local commit_hash="${1:-HEAD}"
+
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        git diff --cached --name-only 2>/dev/null || {
+            warn "Failed to get staged file list"
+            echo ""
+        }
+        return
+    fi
 
     git diff-tree --no-commit-id --name-only -r "$commit_hash" 2>/dev/null || {
         warn "Failed to get changed files for commit $commit_hash"
@@ -305,7 +354,7 @@ perform_review() {
 
     # Get commit information
     local commit_message
-    commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+    commit_message=$(describe_subject "$commit_hash")
 
     # Get changes
     local diff_content changed_files
@@ -425,6 +474,21 @@ process_review_result() {
 check_override() {
     local commit_hash="${1:-HEAD}"
 
+    # The override file is keyed to a commit SHA (create_override_template writes
+    # `git rev-parse HEAD`). In staged mode there is no such SHA yet, so no override
+    # can be validated against what is being committed. Say so rather than relying
+    # on a rev-parse failure to produce an accidental mismatch — the sentinel is not
+    # guaranteed to fail parsing, and a silent non-match would hide the fact that
+    # the override path is inert here. Pre-commit overrides go through the
+    # AIAD-Override-* trailer system (aiad-override-policy.sh), not this file.
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        if [[ -f "$OVERRIDE_FILE" ]]; then
+            warn "Override file ignored in staged mode: it is keyed to a commit SHA that does not exist yet"
+        fi
+
+        return 1
+    fi
+
     if [[ ! -f "$OVERRIDE_FILE" ]]; then
         return 1
     fi
@@ -515,6 +579,10 @@ OPTIONS:
     -o, --allow-override    Allow override mechanism for failed reviews
     -v, --verbose           Enable verbose debug output
     -c, --commit HASH       Review specific commit (default: HEAD)
+    --staged                Review the staged index instead of a commit. Use this
+                            from pre-commit, where the commit object does not
+                            exist yet and reviewing HEAD would inspect the
+                            PREVIOUS commit.
     --dry-run              Show what would be reviewed without calling AI
     --skip-ai              Skip AI review and return PASS
 
@@ -565,6 +633,10 @@ main() {
                 commit_hash="$2"
                 shift 2
                 ;;
+            --staged)
+                commit_hash="$STAGED_REF"
+                shift
+                ;;
             --dry-run)
                 dry_run=true
                 shift
@@ -596,7 +668,7 @@ main() {
         local diff_content changed_files commit_message
         diff_content=$(get_recent_changes "$commit_hash")
         changed_files=$(get_changed_files "$commit_hash")
-        commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+        commit_message=$(describe_subject "$commit_hash")
 
         echo -e "\n${BLUE}Would review:${NC}"
         echo "Commit: $commit_hash"

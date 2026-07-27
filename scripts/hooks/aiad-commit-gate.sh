@@ -234,7 +234,14 @@ run_ai_review() {
   local out
   # No --preserve-status: we WANT timeout's distinct exit 124 to detect
   # timeouts, and we WANT to convert that into a deterministic TIMEOUT verdict.
-  out="$(timeout "${AI_REVIEW_TIMEOUT}" "$AI_REVIEW_SCRIPT" --commit HEAD 2>&1)"
+  # Pre-commit has no commit object yet. Reviewing HEAD there inspected the
+  # PREVIOUS commit, so a finding on it blocked every later commit — including
+  # the one that fixed the finding. Review the staged index instead: that is what
+  # is actually about to become a commit (contract §4.1).
+  local review_target=(--commit HEAD)
+  [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]] && review_target=(--staged)
+
+  out="$(timeout "${AI_REVIEW_TIMEOUT}" "$AI_REVIEW_SCRIPT" "${review_target[@]}" 2>&1)"
   rc=$?
   set -e
   trap 'on_err $LINENO' ERR
@@ -362,6 +369,8 @@ run_override_policy() {
 
 main() {
   local mode="${1:-pre-commit}"
+  # Exported for run_ai_review, which picks the review target from the phase.
+  GATE_MODE="$mode"
 
   cd "$PROJECT_ROOT"
 
