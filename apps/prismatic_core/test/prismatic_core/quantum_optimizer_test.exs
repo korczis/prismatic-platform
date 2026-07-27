@@ -10,7 +10,18 @@ defmodule PrismaticCore.QuantumOptimizerTest do
   alias PrismaticCore.QuantumOptimizer.QuantumTunneling
   alias PrismaticCore.QuantumOptimizer.SuperpositionSearch
 
-  doctest QuantumOptimizer
+  # doctest-generated tests aren't nested in any describe block by default;
+  # wrapping the doctest call in its own describe block scopes this setup
+  # (start the named GenServer) to just those tests, leaving "start_link/1"
+  # below free to test starting from a clean slate.
+  describe "doctests" do
+    setup do
+      {:ok, _pid} = start_supervised(QuantumOptimizer)
+      :ok
+    end
+
+    doctest QuantumOptimizer
+  end
 
   describe "start_link/1" do
     test "starts the QuantumOptimizer GenServer" do
@@ -112,9 +123,14 @@ defmodule PrismaticCore.QuantumOptimizerTest do
         variables: [:route],
         constraints: [],
         objective_function: fn %{route: route} ->
-          # Simple distance calculation (minimize total distance)
-          # Minimize to find route = 5.0
-          -abs(route - 5.0)
+          # Simple distance calculation (minimize total distance).
+          # This library minimizes objective_function (see e.g.
+          # PrismaticCore.QuantumOptimizer.SuperpositionSearch's moduledoc
+          # and every other problem in this suite: x*x, (x-1)*(x-1), etc).
+          # -abs(route - 5.0) is MAXIMIZED (= 0) at route = 5 and minimized
+          # at the search space's extremes, i.e. the opposite of the
+          # comment's stated intent — abs(...) is minimized at route = 5.
+          abs(route - 5.0)
         end,
         search_space: %{
           route: 0..10

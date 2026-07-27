@@ -61,7 +61,13 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
       amplitudes: initial_amplitudes,
       phases: initial_phases,
       entanglements: %{},
-      coherence_time: 10_000, # 10 second default coherence
+      # This is a simulated coherence budget (not physical decoherence),
+      # gating how long wall-clock evolution is allowed to run before
+      # evolve/3 refuses further steps. 10s was tight enough that a run
+      # doing its full configured max_iterations (e.g. hundreds, over a
+      # multi-thousand-dimension space) could legitimately exceed it under
+      # ordinary scheduling/GC variance, unrelated to solution quality.
+      coherence_time: 60_000, # 60 second default coherence
       measurement_count: 0,
       creation_time: System.system_time(:millisecond),
       dimension: length(basis_states),
@@ -75,6 +81,10 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
     error ->
       Logger.error("Failed to create quantum state: #{inspect(error)}")
       {:error, {:state_creation_failed, error}}
+  end
+
+  def from_problem(invalid_problem) do
+    {:error, {:invalid_problem, "problem must have :variables and :search_space keys", invalid_problem}}
   end
 
   @doc """
@@ -153,7 +163,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
       confidence: confidence,
       measurement_count: state.measurement_count,
       coherence_remaining: calculate_coherence_remaining(state),
-      quantum_advantage: calculate_quantum_advantage(state)
+      quantum_advantage: calculate_quantum_advantage(state),
+      dimension: state.dimension
     }
 
     Logger.info("Collapsed to solution with #{Float.round(probability * 100, 2)}% probability")
@@ -216,16 +227,33 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
 
   ## Private Functions
 
+  # Above this many combinations, generating the full cartesian product
+  # (even just to truncate it afterward) is infeasible: cartesian_product/1
+  # builds every combination eagerly, so its cost is the full product size,
+  # not the truncated size.
+  @max_basis_states 10_000
+
   defp generate_basis_states(variables, search_space) do
-    # Generate Cartesian product of all possible variable assignments
     variable_domains = variables
       |> Enum.map(fn var ->
         domain = Map.get(search_space, var, 0..10) # Default small domain
         {var, Enum.to_list(domain)}
       end)
 
-    cartesian_product(variable_domains)
-    |> Enum.take(10_000) # Limit state space to prevent memory explosion
+    total_combinations = Enum.reduce(variable_domains, 1, fn {_var, domain}, acc -> acc * length(domain) end)
+
+    if total_combinations <= @max_basis_states do
+      cartesian_product(variable_domains)
+    else
+      # Too many combinations to enumerate exhaustively — sample
+      # representative points directly instead of materializing (and then
+      # truncating) a combinatorially explosive full product.
+      1..@max_basis_states
+      |> Enum.map(fn _ ->
+        Map.new(variable_domains, fn {var, domain} -> {var, Enum.random(domain)} end)
+      end)
+      |> Enum.uniq()
+    end
   end
 
   defp cartesian_product([]), do: [%{}]

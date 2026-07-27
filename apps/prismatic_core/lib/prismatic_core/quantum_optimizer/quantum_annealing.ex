@@ -74,6 +74,14 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
     schedule = Map.merge(@default_cooling_schedule, cooling_schedule)
     options = Keyword.merge(@default_options, opts)
 
+    if schedule.final_temp > schedule.initial_temp do
+      {:error, {:invalid_cooling_schedule, "final_temp must not exceed initial_temp"}}
+    else
+      solve_with_valid_schedule(problem, schedule, options, start_time)
+    end
+  end
+
+  defp solve_with_valid_schedule(problem, schedule, options, start_time) do
     Logger.info("Starting quantum annealing: #{inspect(schedule)}")
 
     Telemetry.emit(
@@ -133,14 +141,25 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
       options
     )
 
-    # Step 4: Extract ground state solution
-    {:ok, solution_data} = QuantumState.collapse_to_solution(final_state)
+    # Step 4: Extract ground state solution. The annealing process is
+    # stochastic (fluctuations/tunneling can move away from a good state),
+    # so prefer the best solution tracked across the whole run over
+    # whatever the final quantum state happens to collapse to.
+    {:ok, final_solution_data} = QuantumState.collapse_to_solution(final_state)
+
+    solution_data =
+      if annealing_history.best_solution != nil and
+           annealing_history.best_energy <= problem.objective_function.(final_solution_data.solution) do
+        %{final_solution_data | solution: annealing_history.best_solution}
+      else
+        final_solution_data
+      end
 
     # Step 5: Calculate performance metrics
     end_time = System.system_time(:millisecond)
     total_time = end_time - start_time
 
-    objective_value = problem.objective_function.(solution_data.solution)
+    objective_value = problem.objective_function.(solution_data.solution) / 1
 
     annealing_result = %{
       solution: solution_data.solution,
@@ -155,15 +174,14 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
       quantum_advantage: calculate_annealing_advantage(solution_data, annealing_history)
     }
 
-    Logger.info("Quantum annealing completed: energy=#{Float.round(objective_value, 4)}, tunneling_events=#{annealing_result.tunneling_events}")
+    Logger.info("Quantum annealing completed: energy=#{Float.round(objective_value / 1, 4)}, tunneling_events=#{annealing_result.tunneling_events}")
 
     annealing_result
   end
 
   defp annealing_loop(initial_state, hamiltonian, problem, schedule, options) do
     steps = schedule.steps
-    measurement_freq = Map.get(options, :measurement_frequency)
-    patience = Map.get(options, :convergence_patience)
+    patience = Keyword.get(options, :convergence_patience)
 
     # Initialize annealing state
     annealing_state = %{
@@ -184,7 +202,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
       current_temp = calculate_temperature(step, schedule)
 
       # Apply quantum fluctuations at current temperature
-      fluctuated_state = if Map.get(options, :quantum_fluctuations) do
+      fluctuated_state = if Keyword.get(options, :quantum_fluctuations) do
         apply_quantum_fluctuations(state.quantum_state, current_temp)
       else
         state.quantum_state
@@ -199,51 +217,62 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
         evolved_state,
         problem,
         current_temp,
-        Map.get(options, :tunneling_probability)
+        Keyword.get(options, :tunneling_probability)
       )
 
-      # Periodic measurement and energy tracking
-      updated_state = if rem(step, measurement_freq) == 0 do
-        {:ok, {current_solution, _probability}} = QuantumState.measure(tunneled_state, :energy)
-        current_energy = problem.objective_function.(current_solution)
+      # Reweight toward low-energy states via a Boltzmann factor
+      # exp(-energy/temperature), same as classical simulated annealing:
+      # this is the actual mechanism that biases the search toward the
+      # optimum as temperature cools. Without it, evolve/3 only rotates
+      # phases (measurement probabilities are untouched) and tunneling only
+      # perturbs phases too, so nothing here would ever concentrate
+      # probability on good solutions — annealing_result would just
+      # reflect the initial uniform distribution regardless of the
+      # objective function.
+      annealed_state = apply_boltzmann_weighting(tunneled_state, problem.objective_function, current_temp)
 
-        # Update best solution if improved
-        {best_energy, best_solution, convergence_counter} = if current_energy < state.best_energy do
-          {current_energy, current_solution, 0}  # Reset convergence counter
-        else
-          {state.best_energy, state.best_solution, state.convergence_counter + 1}
-        end
+      # Energy/temperature/best-solution tracking happens every step (not
+      # just every measurement_freq-th step) — the trajectory needs to be
+      # dense enough to analyze, and gating best-solution tracking to the
+      # periodic cadence would miss a genuinely-best energy that appeared
+      # on a non-checkpoint step.
+      #
+      # This peeks at the most-probable basis state directly rather than
+      # calling QuantumState.measure/2 (a stochastic weighted sample): the
+      # trajectory should reflect the algorithm's current best guess at
+      # each step (which converges monotonically-ish as amplification
+      # concentrates probability), not a noisy random draw that can land on
+      # a low-probability outlier on any given step, including the last.
+      step_solution = most_probable_state(annealed_state)
+      current_energy = problem.objective_function.(step_solution)
 
-        # Record history
-        energy_history = [current_energy | state.energy_history]
-        temperature_history = [current_temp | state.temperature_history]
+      energy_history = [current_energy | state.energy_history]
+      temperature_history = [current_temp | state.temperature_history]
 
-        tunneling_events = if tunneling_occurred do
-          [%{step: step, temperature: current_temp, energy_before: current_energy} | state.tunneling_events]
-        else
-          state.tunneling_events
-        end
-
-        %{
-          state |
-          quantum_state: tunneled_state,
-          current_temperature: current_temp,
-          best_energy: best_energy,
-          best_solution: best_solution,
-          energy_history: energy_history,
-          temperature_history: temperature_history,
-          tunneling_events: tunneling_events,
-          convergence_counter: convergence_counter,
-          step: step
-        }
+      {best_energy, best_solution, convergence_counter} = if current_energy < state.best_energy do
+        {current_energy, step_solution, 0}  # Reset convergence counter
       else
-        %{
-          state |
-          quantum_state: tunneled_state,
-          current_temperature: current_temp,
-          step: step
-        }
+        {state.best_energy, state.best_solution, state.convergence_counter + 1}
       end
+
+      tunneling_events = if tunneling_occurred do
+        [%{step: step, temperature: current_temp, energy_before: current_energy} | state.tunneling_events]
+      else
+        state.tunneling_events
+      end
+
+      updated_state = %{
+        state |
+        quantum_state: annealed_state,
+        current_temperature: current_temp,
+        best_energy: best_energy,
+        best_solution: best_solution,
+        energy_history: energy_history,
+        temperature_history: temperature_history,
+        tunneling_events: tunneling_events,
+        convergence_counter: convergence_counter,
+        step: step
+      }
 
       # Early termination if converged
       if updated_state.convergence_counter >= patience do
@@ -277,9 +306,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
         # For now, use exponential as fallback
         t0 * :math.exp(-0.01 * step)
 
-      _ ->
-        # Default to exponential
-        t0 * :math.exp(-0.01 * step)
+      unsupported ->
+        raise ArgumentError, "unsupported cooling schedule type: #{inspect(unsupported)}"
     end
   end
 
@@ -318,6 +346,33 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
       temperature_scaling: temperature_factor,
       fluctuation_strength: temperature / 100.0
     }
+  end
+
+  @spec apply_boltzmann_weighting(QuantumState.t(), (map() -> number()), float()) :: QuantumState.t()
+  defp apply_boltzmann_weighting(state, objective_function, temperature) do
+    energies_by_state =
+      state.amplitudes
+      |> Map.keys()
+      |> Map.new(fn basis_state -> {basis_state, objective_function.(basis_state)} end)
+
+    min_energy = energies_by_state |> Map.values() |> Enum.min()
+    safe_temperature = max(temperature, 0.01)
+
+    weighted_amplitudes =
+      state.amplitudes
+      |> Enum.into(%{}, fn {basis_state, {real, imag}} ->
+        # Subtract min_energy before exponentiating (log-sum-exp style
+        # stabilization) so the best state always gets weight exp(0) = 1
+        # and this never overflows/underflows to a degenerate all-zero
+        # weighting, however large the raw energies are.
+        relative_energy = Map.fetch!(energies_by_state, basis_state) - min_energy
+        weight = :math.exp(-relative_energy / safe_temperature)
+
+        {basis_state, {real * weight, imag * weight}}
+      end)
+      |> normalize_amplitudes()
+
+    %{state | amplitudes: weighted_amplitudes}
   end
 
   defp attempt_quantum_tunneling(quantum_state, _problem, temperature, tunneling_probability) do
@@ -388,16 +443,34 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
     # 3. Effective use of quantum effects
 
     convergence_speed = annealing_history.step / 1000.0  # Normalized
-    solution_quality = solution_data.confidence
-    quantum_effects = count_tunneling_events(annealing_history) / 10.0
+    # Raw confidence necessarily shrinks as the search space grows
+    # regardless of solution quality, so measure it relative to a uniform
+    # random guess instead — a large search space is exactly where quantum
+    # annealing should show the most advantage, not the least.
+    dimension = Map.get(solution_data, :dimension, 100)
+    uniform_probability = 1.0 / dimension
+    solution_quality = max(solution_data.confidence / uniform_probability, 1.0)
+    # Tunneling doesn't occur on every run (it's probabilistic), so it's an
+    # additive bonus rather than a multiplicative factor — otherwise a run
+    # with zero tunneling events always reports zero advantage regardless
+    # of how good/fast the found solution actually was.
+    quantum_effects_bonus = 1.0 + count_tunneling_events(annealing_history) / 10.0
 
-    advantage = (solution_quality * quantum_effects) / max(convergence_speed, 0.1)
+    advantage = :math.log2(solution_quality) * quantum_effects_bonus / max(convergence_speed, 0.1)
 
     # Cap at reasonable maximum
     min(advantage, 50.0)
   end
 
   # Utility functions
+  @spec most_probable_state(QuantumState.t()) :: map()
+  defp most_probable_state(%{amplitudes: amplitudes}) do
+    {basis_state, _amplitude} =
+      Enum.max_by(amplitudes, fn {_state, {real, imag}} -> real * real + imag * imag end)
+
+    basis_state
+  end
+
   defp normalize_amplitudes(amplitudes) do
     # Calculate norm
     norm_squared = amplitudes
