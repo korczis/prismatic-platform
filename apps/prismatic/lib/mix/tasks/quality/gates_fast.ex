@@ -256,22 +256,31 @@ defmodule Mix.Tasks.Quality.GatesFast do
       function is not actually callable.
   """
   @spec real_warning?(String.t()) :: boolean()
-  def real_warning?(line) do
+  def real_warning?(line), do: real_warning?(line, plug_crypto_secure_compare_available?())
+
+  @doc """
+  `real_warning?/1` with the Plug.Crypto availability probe injected.
+
+  Exists so the negative branch — probe false, therefore the artefact counts as
+  a real warning again — is testable without uninstalling the dependency.
+  """
+  @spec real_warning?(String.t(), boolean()) :: boolean()
+  def real_warning?(line, plug_crypto_available?) do
     String.contains?(line, "warning:") and
       not String.contains?(line, "KuzuNif") and
       not String.contains?(line, "redefining module") and
-      not plug_crypto_visibility_warning?(line)
+      not plug_crypto_visibility_warning?(line, plug_crypto_available?)
   end
 
   # The exemption is self-verifying: it applies only while the function really is
   # callable. A genuine removal of :plug_crypto emits the identical compiler line,
   # so a content-only match would swallow it; this check makes the gate resolve the
   # module itself at the moment it decides, and count the warning when it cannot.
-  @spec plug_crypto_visibility_warning?(String.t()) :: boolean()
-  defp plug_crypto_visibility_warning?(line) do
-    String.contains?(line, "Plug.Crypto.secure_compare/2 is undefined") and
-      String.contains?(line, "module Plug.Crypto is not available") and
-      plug_crypto_secure_compare_available?()
+  @spec plug_crypto_visibility_warning?(String.t(), boolean()) :: boolean()
+  defp plug_crypto_visibility_warning?(line, plug_crypto_available?) do
+    plug_crypto_available? and
+      String.contains?(line, "Plug.Crypto.secure_compare/2 is undefined") and
+      String.contains?(line, "module Plug.Crypto is not available")
   end
 
   @doc """

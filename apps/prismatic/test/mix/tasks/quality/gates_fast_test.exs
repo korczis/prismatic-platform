@@ -124,13 +124,30 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
                   function_exported?(Plug.Crypto, :secure_compare, 2))
     end
 
-    test "the exemption only applies while the probe holds" do
-      # If the probe ever goes false — dependency dropped, function renamed —
-      # the identical compiler line must start counting again.
-      assert GatesFast.plug_crypto_secure_compare_available?(),
-             "probe is false: the exemption is now inert and the warning counts"
+    test "the exemption applies while the probe holds" do
+      refute GatesFast.real_warning?(@plug_crypto_line, true)
+    end
 
-      refute GatesFast.real_warning?(@plug_crypto_line)
+    test "the identical line counts again once the probe goes false" do
+      # This is the branch the self-verifying probe exists for: :plug_crypto
+      # genuinely removed, or secure_compare/2 renamed. The compiler emits the
+      # very same text, so only the probe can tell the two apart.
+      assert GatesFast.real_warning?(@plug_crypto_line, false)
+    end
+
+    test "a false probe does not resurrect the other exemptions" do
+      # KuzuNif and redefining-module stay filtered regardless — the probe
+      # governs the Plug.Crypto case only.
+      refute GatesFast.real_warning?("warning: KuzuNif.load/1 is undefined", false)
+      refute GatesFast.real_warning?("warning: redefining module Foo", false)
+    end
+
+    test "the zero-arity entry point delegates to the live probe" do
+      assert GatesFast.real_warning?(@plug_crypto_line) ==
+               GatesFast.real_warning?(
+                 @plug_crypto_line,
+                 GatesFast.plug_crypto_secure_compare_available?()
+               )
     end
 
     test "secure_compare/2 is actually exported" do
