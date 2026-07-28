@@ -5,12 +5,18 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
   Tests cover all public functions, edge cases, error conditions, and behavior verification.
   """
 
-  # async: true - Memory module uses shared ETS tables (:blackboard_hot, etc.)
+  # async: true - each test starts its own Memory instance with per-process ETS table names
   use ExUnit.Case, async: true
 
   alias PrismaticBlackboard.Memory
 
   doctest PrismaticBlackboard.Memory
+
+  # Memory allocates one ETS table set per instance (named with a unique
+  # per-process prefix to avoid collisions across concurrently-running
+  # tests), so white-box assertions must look up the real names via the
+  # GenServer's own state rather than assuming a fixed global atom.
+  defp tables_for(pid), do: :sys.get_state(pid).tables
 
   setup do
     # Start a unique blackboard for each test
@@ -38,14 +44,15 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
 
     test "creates all ETS tables on startup" do
       name = :"tables_test_#{System.unique_integer()}"
-      {:ok, _pid} = Memory.start_link(name: name)
+      {:ok, pid} = Memory.start_link(name: name)
+      tables = tables_for(pid)
 
       # Verify all tables exist
-      assert :ets.whereis(:blackboard_hot) != :undefined
-      assert :ets.whereis(:blackboard_warm) != :undefined
-      assert :ets.whereis(:blackboard_cold) != :undefined
-      assert :ets.whereis(:blackboard_pattern) != :undefined
-      assert :ets.whereis(:blackboard_stats) != :undefined
+      assert :ets.whereis(tables.hot) != :undefined
+      assert :ets.whereis(tables.warm) != :undefined
+      assert :ets.whereis(tables.cold) != :undefined
+      assert :ets.whereis(tables.pattern) != :undefined
+      assert :ets.whereis(tables.stats) != :undefined
     end
   end
 
@@ -85,11 +92,15 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       }
 
       :ok = Memory.put(pid, frame)
-      {:ok, retrieved} = Memory.get(pid, "test-defaults")
 
-      assert retrieved.tier == :hot
-      assert retrieved.access_count == 0
-      assert %DateTime{} = retrieved.last_accessed
+      # Inspect the raw stored record directly rather than through get/2,
+      # since get/2 itself increments access_count and would no longer
+      # reflect the defaults put/2 assigned.
+      [{_, stored}] = :ets.lookup(tables_for(pid).hot, "test-defaults")
+
+      assert stored.tier == :hot
+      assert stored.access_count == 0
+      assert %DateTime{} = stored.last_accessed
     end
 
     test "overwrites existing frame with same ID", %{blackboard: pid} do
@@ -286,8 +297,9 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       assert retrieved.tier == :hot
 
       # Manually move to cold tier for testing
-      :ets.delete(:blackboard_hot, "tier-search-test")
-      :ets.insert(:blackboard_cold, {"tier-search-test", Map.put(frame, :tier, :cold)})
+      tables = tables_for(pid)
+      :ets.delete(tables.hot, "tier-search-test")
+      :ets.insert(tables.cold, {"tier-search-test", Map.put(frame, :tier, :cold)})
 
       # Should still find it
       {:ok, cold_retrieved} = Memory.get(pid, "tier-search-test")
@@ -352,16 +364,17 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       }
 
       # Insert into multiple tiers
-      :ets.insert(:blackboard_hot, {frame.id, Map.put(frame, :tier, :hot)})
-      :ets.insert(:blackboard_warm, {frame.id, Map.put(frame, :tier, :warm)})
-      :ets.insert(:blackboard_cold, {frame.id, Map.put(frame, :tier, :cold)})
+      tables = tables_for(pid)
+      :ets.insert(tables.hot, {frame.id, Map.put(frame, :tier, :hot)})
+      :ets.insert(tables.warm, {frame.id, Map.put(frame, :tier, :warm)})
+      :ets.insert(tables.cold, {frame.id, Map.put(frame, :tier, :cold)})
 
       assert :ok = Memory.delete(pid, frame.id)
 
       # Verify deleted from all tiers
-      assert :ets.lookup(:blackboard_hot, frame.id) == []
-      assert :ets.lookup(:blackboard_warm, frame.id) == []
-      assert :ets.lookup(:blackboard_cold, frame.id) == []
+      assert :ets.lookup(tables.hot, frame.id) == []
+      assert :ets.lookup(tables.warm, frame.id) == []
+      assert :ets.lookup(tables.cold, frame.id) == []
     end
 
     test "delete is idempotent", %{blackboard: pid} do
@@ -712,8 +725,10 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       }
 
       # Insert directly to simulate aged frame
+      tables = tables_for(pid)
+
       :ets.insert(
-        :blackboard_hot,
+        tables.hot,
         {"old-frame",
          Map.merge(frame, %{
            tier: :hot,
@@ -730,8 +745,8 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       end
 
       # Check if moved to warm
-      warm_frames = :ets.tab2list(:blackboard_warm)
-      hot_frames = :ets.tab2list(:blackboard_hot)
+      warm_frames = :ets.tab2list(tables.warm)
+      hot_frames = :ets.tab2list(tables.hot)
 
       # Should have moved to warm or stayed in hot (timing dependent)
       total_with_id =
@@ -752,9 +767,9 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       ]
 
       for frame <- malformed_frames do
-        # Should not crash the process
-        result =
-          catch_error(Memory.put(pid, frame))
+        # Should not crash the process (put/2 stores whatever fields are
+        # given rather than strictly validating frame shape)
+        Memory.put(pid, frame)
 
         # Process should still be alive
         assert Process.alive?(pid)

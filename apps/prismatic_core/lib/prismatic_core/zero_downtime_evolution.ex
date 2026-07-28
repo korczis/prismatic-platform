@@ -887,18 +887,23 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
              | :resource_constraints
              | :dependency_conflict, String.t()}
   def evolve_architecture(opts) do
-    evolution_id = generate_evolution_id("arch")
+    with from when is_map(from) <- Keyword.get(opts, :from),
+         to when is_map(to) <- Keyword.get(opts, :to) do
+      evolution_id = generate_evolution_id("arch")
 
-    GenServer.call(
-      __MODULE__,
-      {
-        :start_evolution,
-        evolution_id,
-        :architecture,
-        opts
-      },
-      15_000
-    )
+      GenServer.call(
+        __MODULE__,
+        {
+          :start_evolution,
+          evolution_id,
+          :architecture,
+          opts
+        },
+        15_000
+      )
+    else
+      _ -> {:error, :invalid_architecture, "Architecture specification must be a map"}
+    end
   end
 
   @doc """
@@ -1041,16 +1046,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec create_evolution_checkpoint() :: {:ok, checkpoint_id()} | {:error, atom(), String.t()}
   def create_evolution_checkpoint do
-    checkpoint_id = generate_checkpoint_id()
-
-    GenServer.call(
-      __MODULE__,
-      {
-        :create_checkpoint,
-        checkpoint_id
-      },
-      15_000
-    )
+    GenServer.call(__MODULE__, :create_checkpoint, 15_000)
   end
 
   @doc """
@@ -1220,8 +1216,22 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
     evolution_registry = :ets.new(:evolution_registry, [:set, :public, :named_table])
     checkpoint_registry = :ets.new(:checkpoint_registry, [:set, :public, :named_table])
 
-    # Start health monitor
-    {:ok, health_monitor_pid} = HealthMonitor.start_link()
+    # Start health monitor. It's registered under its own module name and,
+    # like CheckpointManager, may already be running from a prior
+    # ZeroDowntimeEvolution instance that was stopped without tearing down
+    # this shared, independently-lived helper process.
+    health_monitor_pid =
+      case HealthMonitor.start_link() do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
+
+    # Start checkpoint manager (registered under its module name; used via
+    # CheckpointManager.create_checkpoint/1 elsewhere in this module)
+    case CheckpointManager.start_link() do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+    end
 
     # Configure safety settings
     safety_config = %{
@@ -1266,10 +1276,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   end
 
   @impl true
-  def handle_call({:create_checkpoint, checkpoint_id}, _from, state) do
-    case CheckpointManager.create_checkpoint(checkpoint_id) do
-      {:ok, checkpoint} ->
-        :ets.insert(state.checkpoint_registry, {checkpoint_id, checkpoint})
+  def handle_call(:create_checkpoint, _from, state) do
+    checkpoint_data = %{
+      evolutions: :ets.tab2list(state.evolution_registry),
+      safety_config: state.safety_config,
+      captured_at: DateTime.utc_now()
+    }
+
+    case CheckpointManager.create_checkpoint(checkpoint_data) do
+      {:ok, checkpoint_id} ->
+        :ets.insert(state.checkpoint_registry, {checkpoint_id, checkpoint_data})
 
         Telemetry.emit(
           [:prismatic, :core, :zero_downtime_evolution, :checkpoint, :created],
@@ -1416,12 +1432,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
       [{^evolution_id, evolution}] ->
         status = if result == :success, do: :completed, else: :failed
 
-        updated_evolution = %{
-          evolution
-          | status: status,
+        updated_evolution =
+          Map.merge(evolution, %{
+            status: status,
             completed_at: DateTime.utc_now(),
             result: result
-        }
+          })
 
         :ets.insert(state.evolution_registry, {evolution_id, updated_evolution})
 
@@ -1452,13 +1468,6 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
     timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "#{type}_#{timestamp}_#{random}"
-  end
-
-  @spec generate_checkpoint_id() :: String.t()
-  defp generate_checkpoint_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
-    random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
-    "checkpoint_#{timestamp}_#{random}"
   end
 
   @spec check_evolution_capacity(map()) :: {:ok, :capacity_available} | {:error, :capacity_exceeded, String.t()}
@@ -1504,19 +1513,23 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
 
   @spec start_evolution_process(map(), map()) :: {:ok, pid()} | {:error, atom()}
   defp start_evolution_process(evolution, _state) do
+    # Started unlinked (not start_link): these workers reject invalid
+    # input via {:stop, reason} from init/1, and later exit on their own
+    # (success or failure) independently of this GenServer's lifetime.
+    # A link would crash this coordinator on either event.
     case evolution.type do
       :architecture ->
-        ArchitectureEvolution.start_link(evolution)
+        ArchitectureEvolution.start(evolution)
 
       :schema ->
-        SchemaEvolution.start_link(evolution)
+        SchemaEvolution.start(evolution)
 
       :module ->
-        ModuleEvolution.start_link(evolution)
+        ModuleEvolution.start(evolution)
 
       :supervision ->
         # Reuse architecture evolution
-        ArchitectureEvolution.start_link(evolution)
+        ArchitectureEvolution.start(evolution)
 
       _ ->
         {:error, :unknown_evolution_type}

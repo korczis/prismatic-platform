@@ -458,8 +458,17 @@ defmodule Prismatic.Investigations.OsintCollector do
     end)
   end
 
+  # Not `defp`: exposed so a deterministic test can call the actual
+  # artifact_hash -> IRResult.artifact_hashes extraction directly with a
+  # synthetic agent result, instead of only through a :live_network test
+  # or by bypassing this function entirely and inserting IRResult rows
+  # with artifact_hashes pre-set (per AI review gate finding, P1/tests --
+  # this exact glue code had zero deterministic coverage). `@doc false`
+  # since it's still an internal implementation detail, not part of this
+  # module's public collection API.
+  @doc false
   @spec create_ir_result(run_id(), agent_id(), map()) :: {:ok, IRResult.t()} | {:error, term()}
-  defp create_ir_result(run_id, agent_id, data) do
+  def create_ir_result(run_id, agent_id, data) do
     # Extract fields from agent response
     artifact_type = Map.get(data, :artifact_type, :osint_data)
     confidence = Map.get(data, :confidence, 0.5)
@@ -467,11 +476,21 @@ defmodule Prismatic.Investigations.OsintCollector do
     result_data = Map.get(data, :data, data)
     metadata = Map.get(data, :metadata, %{})
 
+    # ADR-028: agents that persisted a raw provenance artifact (e.g.
+    # CzechBusiness/ARES) surface its content hash here so the IRResult
+    # carries a real custody link back to the raw source response.
+    artifact_hashes =
+      case Map.get(data, :artifact_hash) do
+        hash when is_binary(hash) and hash != "" -> [hash]
+        _ -> []
+      end
+
     ir_attrs = %{
       run_id: run_id,
       agent_id: normalize_agent_id(agent_id, data),
       artifact_type: artifact_type,
       confidence: confidence,
+      artifact_hashes: artifact_hashes,
       data: result_data,
       source: source,
       metadata:

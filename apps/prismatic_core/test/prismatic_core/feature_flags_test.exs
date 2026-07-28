@@ -27,7 +27,12 @@ defmodule PrismaticCore.FeatureFlagsTest do
       # Reset to ensure clean state
       FeatureFlags.reset()
 
-      # In test environment, mcp_enabled defaults to true (configured in test.exs)
+      # config/test.exs deliberately sets :mcp_enabled to false (other test
+      # suites rely on MCP being off by default), so the master toggle is
+      # simulated at runtime via enable/1 rather than via application config.
+      FeatureFlags.enable(:mcp)
+      FeatureFlags.set_rollout(:mcp, 100)
+
       assert FeatureFlags.enabled?(:mcp)
       # Children inherit from enabled parent
       assert FeatureFlags.enabled?(:mcp_manifest)
@@ -304,18 +309,21 @@ defmodule PrismaticCore.FeatureFlagsTest do
   describe "reset/0" do
     test "resets all features to default configuration" do
       # Make some changes
-      FeatureFlags.disable(:mcp)
+      FeatureFlags.enable(:mcp)
       FeatureFlags.set_rollout(:mcp_exec, 50)
       FeatureFlags.set_user_override(:mcp_tools, "user-123", true)
 
       # Reset
       assert :ok = FeatureFlags.reset()
 
-      # All features should be back to default (enabled in test environment)
-      assert FeatureFlags.enabled?(:mcp)
+      # config/test.exs deliberately sets :mcp_enabled to false, so after a
+      # reset every feature falls back to that disabled default
+      # configuration (the explicit enable/set_rollout/override above are
+      # all wiped).
+      refute FeatureFlags.enabled?(:mcp)
 
       assert {:ok, config} = FeatureFlags.get_config(:mcp_exec)
-      assert config.rollout_percentage == 100
+      assert config.rollout_percentage == 0
 
       assert {:ok, config} = FeatureFlags.get_config(:mcp_tools)
       assert config.user_overrides == %{}

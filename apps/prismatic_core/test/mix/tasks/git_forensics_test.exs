@@ -622,6 +622,16 @@ defmodule Mix.Tasks.GitForensicsTest do
       assert is_binary(output)
     end
 
+    # `--days 10000` covers this repo's entire git history (real `git log
+    # --numstat` shells out against this actual repository - it is not
+    # mocked). On this monorepo that means ~6k+ commits and tens of MB of
+    # numstat output, which reliably takes several minutes wall-clock -
+    # far beyond ExUnit's 60s default test timeout. That is a property of
+    # this repo's size, not a lib bug, so the test is tagged `:slow`
+    # (excluded from the fast default run alongside :integration/:e2e/etc.)
+    # and given a generous explicit timeout for when it is deliberately run.
+    @tag :slow
+    @tag timeout: 600_000
     test "handles very large days parameter" do
       output =
         capture_io(fn ->

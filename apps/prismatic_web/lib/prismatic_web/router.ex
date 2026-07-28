@@ -398,6 +398,10 @@ defmodule PrismaticWeb.Router do
       # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
       live("/investigate", GoldenPathInvestigationLive, :index)
 
+      # ADR-028: drill-down from a dossier citation to its raw provenance
+      # artifact (source response, fetch timestamp, integrity verification).
+      live("/investigate/artifact/:hash", ProvenanceArtifactLive, :show)
+
       # Universal Learn/Try System - Academy × Labs UI orchestration
       # Client-side routing with context preservation (NO new backend APIs)
       live("/learn/:type/:slug", LearnRouterLive, :show)
@@ -1394,6 +1398,12 @@ defmodule PrismaticWeb.Router do
       # Power Graph - Knowledge Intelligence Graph (OSINT + KuzuDB)
       live("/power-graph", PowerGraph.KnowledgeGraphLive, :index)
       live("/power-graph/:view", PowerGraph.KnowledgeGraphLive, :view)
+
+      # Reference Topology - Operator UI for the typed bidirectional reference
+      # graph (ADR-035). canonical_id may contain slashes/dots (e.g.
+      # "docs/foo.md"); the ~p sigil percent-encodes it into this single
+      # segment automatically (see Reference.NodeLive moduledoc).
+      live("/reference/nodes/:canonical_id", Reference.NodeLive, :show)
 
       # Meta Registry - Unified view of all platform entities
       live("/meta/registry", Meta.RegistryLive, :index)

@@ -607,18 +607,23 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
     test "circuit breaker protects external service calls" do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:external_service, @fast_opts)
 
-      # Simulate flaky external service
-      service_call = fn ->
-        if :rand.uniform() < 0.7 do
-          raise "service unavailable"
-        else
-          "service response"
-        end
-      end
-
-      # Make multiple calls
+      # Simulate a flaky external service deterministically: alternating
+      # success/failure never accumulates 2 *consecutive* failures (each
+      # success resets the breaker's failure count), so it can never trip
+      # open — guaranteeing both a success and a failure occur across the
+      # 10 calls without relying on true randomness (which, at
+      # failure_threshold: 2 with a 70% failure chance, had a ~49% chance
+      # of tripping the circuit before any success was ever recorded).
       results =
-        Enum.map(1..10, fn _ ->
+        Enum.map(1..10, fn i ->
+          service_call = fn ->
+            if rem(i, 2) == 0 do
+              "service response"
+            else
+              raise "service unavailable"
+            end
+          end
+
           ErrorHandling.call_with_circuit_breaker(pid, service_call)
         end)
 
@@ -652,10 +657,14 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
 
       result = robust_operation.()
 
-      # Should handle nested error structures
+      # call_with_circuit_breaker/3 always catches the wrapped function's
+      # exception and returns {:error, _} rather than raising, so
+      # retry_with_backoff/2 (which only retries on a *raised* exception)
+      # never retries here — it just wraps whatever the first attempt
+      # returned.
       case result do
         {:ok, {:ok, "operation success"}} -> :ok
-        {:error, {:max_retries_exceeded, _}} -> :ok
+        {:ok, {:error, {:error, %RuntimeError{}}}} -> :ok
         _ -> flunk("Unexpected result format")
       end
 

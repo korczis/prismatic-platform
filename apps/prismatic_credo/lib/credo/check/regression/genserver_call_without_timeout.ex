@@ -24,7 +24,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeout do
 
       # Bad - uses default 5000ms timeout
       def get_state(pid) do
-        GenServer.call(pid, :get_state, 30_000)
+        GenServer.call(pid, :get_state)
       end
 
       # Good - explicit timeout

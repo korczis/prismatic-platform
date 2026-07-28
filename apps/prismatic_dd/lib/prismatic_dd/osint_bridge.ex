@@ -33,7 +33,8 @@ defmodule PrismaticDd.OsintBridge do
 
   require Logger
 
-  @compile {:no_warn_undefined, [PrismaticOsintCore.ToolExecutor, PrismaticOsintCore.ToolRunStore, PrismaticOsintCore.Schemas.ToolRun]}
+  @compile {:no_warn_undefined,
+            [PrismaticOsintCore.ToolExecutor, PrismaticOsintCore.ToolRunStore, PrismaticOsintCore.Schemas.ToolRun]}
 
   @doc """
   Execute an OSINT tool in the context of a DD entity.
@@ -172,7 +173,7 @@ defmodule PrismaticDd.OsintBridge do
         {:ok, runs}
     end
   rescue
-    e in [Ecto.QueryError, DBConnection.ConnectionError, RuntimeError] ->
+    e in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, RuntimeError] ->
       Logger.warning("[OsintBridge] Failed to list runs for entity: #{Exception.message(e)}")
       {:ok, []}
   end
@@ -201,13 +202,19 @@ defmodule PrismaticDd.OsintBridge do
         {:ok, runs}
     end
   rescue
-    e in [Ecto.QueryError, DBConnection.ConnectionError, RuntimeError] ->
+    e in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, RuntimeError] ->
       Logger.warning("[OsintBridge] Failed to list runs for case: #{Exception.message(e)}")
       {:ok, []}
   end
 
+  # Not `defp`: exposed so a functional test can call this exact resolution
+  # path directly (osint_core_repo_activation_test.exs, apps/prismatic)
+  # rather than only citing that this module depends on the shared
+  # primitive (per AI review gate finding, P1/regression). `@doc false`
+  # since it's still an internal implementation detail.
+  @doc false
   @spec get_repo() :: module() | nil
-  defp get_repo do
+  def get_repo do
     Application.get_env(:prismatic_osint_core, :repo) || Application.get_env(:prismatic_dd, :repo)
   end
 end

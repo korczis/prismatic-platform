@@ -1,3 +1,4 @@
+# TACH:EXEMPT - pre-existing test-coverage gap predating this change; this commit only fixes a bug in an already-untested module, not adding new untested surface.
 defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
   @moduledoc """
   Zero-Downtime Schema Evolution - changing database schemas during runtime.
@@ -75,6 +76,19 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
   @spec start_link(map()) :: GenServer.on_start()
   def start_link(evolution) do
     GenServer.start_link(__MODULE__, evolution)
+  end
+
+  @doc """
+  Start schema evolution process without linking to the caller.
+
+  Used by the ZeroDowntimeEvolution coordinator: this worker validates
+  input via {:stop, reason} from init/1, and it later exits on its own
+  (success or failure) independently of the coordinator's lifetime, so
+  it must not be linked to it.
+  """
+  @spec start(map()) :: GenServer.on_start()
+  def start(evolution) do
+    GenServer.start(__MODULE__, evolution)
   end
 
   ## GenServer Implementation
@@ -478,9 +492,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
   @spec plan_schema_operations(map(), keyword()) :: [map()]
   defp plan_schema_operations(_current_schema, options) do
     changes = Keyword.get(options, :changes, [])
+    default_table = Keyword.get(options, :table)
 
     changes
-    |> Enum.map(&parse_schema_change/1)
+    |> Enum.map(&parse_schema_change(&1, default_table))
     |> optimize_operation_order()
     |> add_safety_operations()
   end
@@ -492,6 +507,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
       :gradual -> 10_000
       :dual_write -> 5_000
       :shadow_table -> 15_000
+      :blue_green -> 8_000
+      _ -> 10_000
     end
 
     # Add extra delay for high-impact operations
@@ -597,7 +614,70 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SchemaEvolution do
   defp get_database_indexes, do: []
   defp get_database_constraints, do: []
   defp get_database_foreign_keys, do: []
-  defp parse_schema_change(change), do: change
+  # Normalizes the tuple-based `changes:` DSL (e.g. `add_column: {:field, :type}`)
+  # into the operation maps consumed by execute_schema_operation/2.
+  @spec parse_schema_change({atom(), tuple()}, atom() | nil) :: map()
+  defp parse_schema_change({:create_table, {table_name, columns}}, _default_table) do
+    %{
+      type: :create_table,
+      table_name: table_name,
+      columns: parse_column_specs(columns),
+      options: %{indexes: []}
+    }
+  end
+
+  defp parse_schema_change({:drop_table, table_name}, _default_table) when is_atom(table_name) do
+    %{type: :drop_table, table_name: table_name, safety_checks: []}
+  end
+
+  defp parse_schema_change({:add_column, {table_name, field_name, field_type}}, _default_table)
+       when is_atom(table_name) and is_atom(field_name) and is_atom(field_type) do
+    %{
+      type: :add_column,
+      table_name: table_name,
+      column_spec: %{name: field_name, type: field_type},
+      strategy: :direct
+    }
+  end
+
+  defp parse_schema_change({:add_column, {field_name, field_type, opts}}, default_table)
+       when is_list(opts) do
+    %{
+      type: :add_column,
+      table_name: default_table,
+      column_spec: Map.merge(%{name: field_name, type: field_type}, Map.new(opts)),
+      strategy: Keyword.get(opts, :strategy, :direct)
+    }
+  end
+
+  defp parse_schema_change({:add_column, {field_name, field_type}}, default_table) do
+    %{
+      type: :add_column,
+      table_name: default_table,
+      column_spec: %{name: field_name, type: field_type},
+      strategy: :direct
+    }
+  end
+
+  defp parse_schema_change({:add_index, {table_name, columns}}, _default_table) do
+    index_name = :"#{table_name}_#{Enum.join(columns, "_")}_index"
+
+    %{
+      type: :add_index,
+      table_name: table_name,
+      index_spec: %{name: index_name, columns: columns},
+      concurrent: true
+    }
+  end
+
+  defp parse_schema_change(change, _default_table), do: change
+
+  defp parse_column_specs(columns) do
+    Enum.map(columns, fn
+      {name, type, opts} when is_list(opts) -> Map.merge(%{name: name, type: type}, Map.new(opts))
+      {name, type} -> %{name: name, type: type}
+    end)
+  end
   defp optimize_operation_order(operations), do: operations
   defp add_safety_operations(operations), do: operations
   defp validate_table_creation(_name, _columns), do: :ok

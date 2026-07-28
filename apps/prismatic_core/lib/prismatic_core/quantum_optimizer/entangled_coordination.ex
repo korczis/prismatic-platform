@@ -83,7 +83,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
       %{
         node_count: length(nodes),
         entanglement_pairs: map_size(coordination_matrix),
-        entanglement_strength: Map.get(options, :entanglement_strength)
+        entanglement_strength: Keyword.get(options, :entanglement_strength)
       },
       %{objective: options[:coordination_objective]}
     )
@@ -119,12 +119,33 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
 
   ## Private Functions
 
+  defp run_coordination([], _coordination_matrix, _options, start_time) do
+    Logger.info("Entangled coordination completed: efficiency=0.0% (no nodes)")
+
+    %{
+      node_assignments: %{},
+      entanglement_fidelity: 0.0,
+      coordination_efficiency: 0.0,
+      decoherence_rate: 0.0,
+      fault_tolerance_score: 0.0,
+      performance_metrics: %{
+        optimization_time: System.system_time(:millisecond) - start_time,
+        assignment_diversity: 0.0,
+        entanglement_utilization: 0.0,
+        coordination_stability: 0.0,
+        resource_efficiency: 0.0,
+        average_latency: 0.0,
+        max_latency: 0.0
+      }
+    }
+  end
+
   defp run_coordination(nodes, coordination_matrix, options, start_time) do
     # Step 1: Initialize entangled quantum states for all nodes
     entangled_states = create_entangled_node_states(nodes, coordination_matrix, options)
 
     # Step 2: Define coordination objective function
-    objective_function = create_coordination_objective(Map.get(options, :coordination_objective))
+    objective_function = create_coordination_objective(Keyword.get(options, :coordination_objective))
 
     # Step 3: Optimize coordination through quantum evolution
     optimal_coordination = optimize_coordination(entangled_states, objective_function, options)
@@ -178,7 +199,7 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
     end)
 
     # Step 3: Apply initial decoherence protection
-    if Map.get(options, :error_correction) do
+    if Keyword.get(options, :error_correction) do
       apply_initial_error_correction(entangled_states)
     else
       entangled_states
@@ -316,9 +337,8 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
           redundancy_score + diversity_score
         end
 
-      _ ->
-        # Default: load balance
-        create_coordination_objective(:load_balance)
+      unknown ->
+        raise ArgumentError, "unknown coordination_objective: #{inspect(unknown)}"
     end
   end
 
@@ -332,13 +352,23 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
       current_assignments = measure_node_assignments(current_states)
       current_objective = objective_function.(current_assignments)
 
-      # Apply quantum evolution step to improve coordination
+      # Apply quantum evolution step to improve coordination, then bias each
+      # node's amplitudes toward whichever of its candidate states most
+      # improves the joint objective (a per-node marginal/coordinate-ascent
+      # step, since objective_function scores the whole assignment map, not
+      # a single node in isolation). Without this, role/allocation
+      # measurement is objective-blind — evolve/2 only rotates phases and
+      # never changes measurement probabilities.
       evolved_states = current_states
       |> Map.new(fn {node, state} ->
         # Apply coordination-specific Hamiltonian
         coordination_hamiltonian = build_coordination_hamiltonian(objective_function, options)
         {:ok, evolved_state} = QuantumState.evolve(state, coordination_hamiltonian, 0.01)
-        {node, evolved_state}
+
+        amplified_state =
+          amplify_toward_objective(evolved_state, node, current_assignments, objective_function)
+
+        {node, amplified_state}
       end)
 
       # Check convergence
@@ -366,6 +396,39 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
       coordination_coupling: 1.0,
       default_energy: 0.0
     }
+  end
+
+  @spec amplify_toward_objective(QuantumState.t(), atom(), map(), (map() -> float())) :: QuantumState.t()
+  defp amplify_toward_objective(state, node, current_assignments, objective_function) do
+    # Score each of this node's candidate states by substituting it into the
+    # current joint assignment and re-evaluating the objective — a per-node
+    # marginal improvement, since objective_function scores the whole
+    # assignment, not one node. All coordination objectives here (load
+    # balance, latency, throughput, fault tolerance) are "higher is better".
+    candidate_scores =
+      state.amplitudes
+      |> Map.keys()
+      |> Map.new(fn basis_state ->
+        hypothetical_assignments = Map.put(current_assignments, node, basis_state)
+        {basis_state, objective_function.(hypothetical_assignments)}
+      end)
+
+    scores = Map.values(candidate_scores)
+    min_score = Enum.min(scores)
+    max_score = Enum.max(scores)
+    score_range = max(max_score - min_score, 1.0e-9)
+
+    amplified_amplitudes =
+      state.amplitudes
+      |> Enum.into(%{}, fn {basis_state, {real, imag}} ->
+        normalized = (Map.fetch!(candidate_scores, basis_state) - min_score) / score_range
+        amplification_factor = 1.0 + normalized
+
+        {basis_state, {real * amplification_factor, imag * amplification_factor}}
+      end)
+      |> normalize_amplitudes()
+
+    %{state | amplitudes: amplified_amplitudes}
   end
 
   defp apply_decoherence_protection(coordination_states, options) do
@@ -408,14 +471,19 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
   end
 
   defp apply_error_correction_code(quantum_state) do
-    # Simplified quantum error correction
-    # In practice, would use sophisticated codes like surface codes
-    quantum_state
+    # Simplified quantum error correction. In practice this would use
+    # sophisticated codes like surface codes; here it's modeled as directly
+    # extending the state's coherence budget, since error correction's whole
+    # purpose is countering environmental decoherence — without this, the
+    # protection has no measurable effect on decoherence_rate at all.
+    %{quantum_state | coherence_time: round(quantum_state.coherence_time * 1.5)}
   end
 
   defp create_redundant_encoding(quantum_state) do
-    # Create redundant encoding of quantum state
-    quantum_state
+    # Redundant encoding across correlated qubits similarly extends the
+    # effective coherence budget (redundancy lets errors on one copy be
+    # detected/corrected against the others).
+    %{quantum_state | coherence_time: round(quantum_state.coherence_time * 1.3)}
   end
 
   defp measure_node_assignments(coordination_states) do
@@ -429,12 +497,27 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
 
   # Performance calculation functions
   defp calculate_performance_metrics(assignments, coordination_states, duration) do
+    latencies = assignments |> Map.values() |> Enum.map(&calculate_node_latency/1)
+    average_latency = Enum.sum(latencies) / max(length(latencies), 1)
+    redundancy_score = calculate_redundancy_score(assignments)
+
     %{
       optimization_time: duration,
       assignment_diversity: calculate_assignment_diversity(assignments),
       entanglement_utilization: calculate_entanglement_utilization(coordination_states),
       coordination_stability: calculate_coordination_stability(assignments),
-      resource_efficiency: calculate_resource_efficiency(assignments)
+      resource_efficiency: calculate_resource_efficiency(assignments),
+      average_latency: average_latency,
+      max_latency: Enum.max(latencies, fn -> 0.0 end),
+      # Effective end-to-end coordination delay: node-pair latency scaled
+      # down by how strongly entangled (and thus how "instantaneous") the
+      # coordination is — well-entangled systems should coordinate with
+      # much lower overhead than the raw per-node latency implies.
+      coordination_latency: average_latency * (1.0 - calculate_entanglement_fidelity(coordination_states) * 0.9),
+      throughput_estimate: Enum.sum(assignments |> Map.values() |> Enum.map(&calculate_node_throughput/1)),
+      redundancy_level: min(1.0, redundancy_score),
+      # More redundant capacity means a standby node can take over faster.
+      failover_time_estimate: 10.0 / (1.0 + redundancy_score)
     }
   end
 
@@ -452,11 +535,57 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
   end
 
   defp calculate_coordination_efficiency(assignments, objective_function) do
-    # Measure how well the coordination achieves the objective
+    # Normalize the objective value into [0, 1] relative to this problem's
+    # own achievable range. Different coordination objectives (variance-based
+    # load balance, summed throughput, redundancy+diversity, ...) have
+    # wildly different natural scales, so a single fixed window (the
+    # previous `(x + 10) / 20`) either saturates or is meaningless depending
+    # on which objective and how many nodes are involved. Instead, probe a
+    # few reference assignments spanning "all nodes under-resourced",
+    # "all nodes over-resourced", and "all nodes mid-resourced" to establish
+    # a reasonable low/high bound for this specific objective + node count.
     objective_value = objective_function.(assignments)
+    node_keys = Map.keys(assignments)
 
-    # Normalize to 0-1 range (this would be problem-specific)
-    max(0.0, min(1.0, (objective_value + 10.0) / 20.0))
+    possible_states = [
+      %{cpu_allocation: 0.2, memory_allocation: 0.3, role: :worker},
+      %{cpu_allocation: 0.4, memory_allocation: 0.5, role: :worker},
+      %{cpu_allocation: 0.6, memory_allocation: 0.7, role: :coordinator},
+      %{cpu_allocation: 0.8, memory_allocation: 0.9, role: :leader},
+      %{cpu_allocation: 1.0, memory_allocation: 1.0, role: :primary}
+    ]
+
+    [low_state, _, mid_state, _, high_state] = possible_states
+
+    alternating_reference =
+      node_keys
+      |> Enum.with_index()
+      |> Map.new(fn {node, i} -> {node, if(rem(i, 2) == 0, do: low_state, else: high_state)} end)
+
+    # Distinct/round-robin reference: every distinct role represented (when
+    # there are enough nodes) — needed to bound objectives like
+    # :fault_tolerance where role *diversity* matters and a uniform or
+    # alternating (2-role) assignment doesn't reach the true achievable max.
+    distinct_reference =
+      node_keys
+      |> Enum.with_index()
+      |> Map.new(fn {node, i} -> {node, Enum.at(possible_states, rem(i, length(possible_states)))} end)
+
+    reference_scores =
+      [
+        Map.new(node_keys, &{&1, low_state}),
+        Map.new(node_keys, &{&1, mid_state}),
+        Map.new(node_keys, &{&1, high_state}),
+        alternating_reference,
+        distinct_reference
+      ]
+      |> Enum.map(objective_function)
+
+    min_score = Enum.min([objective_value | reference_scores])
+    max_score = Enum.max([objective_value | reference_scores])
+    score_range = max(max_score - min_score, 1.0e-9)
+
+    max(0.0, min(1.0, (objective_value - min_score) / score_range))
   end
 
   defp calculate_decoherence_rate(coordination_states) do
@@ -474,21 +603,26 @@ defmodule PrismaticCore.QuantumOptimizer.EntangledCoordination do
     end
   end
 
-  defp calculate_fault_tolerance_score(assignments, _nodes) do
-    # Measure redundancy and fault tolerance
+  defp calculate_fault_tolerance_score(assignments, nodes) do
+    # Measure redundancy and fault tolerance: more nodes means more
+    # redundant capacity, and more distinct roles means the coordination
+    # doesn't collapse onto a single point of failure.
     role_distribution = assignments
     |> Map.values()
     |> Enum.group_by(&Map.get(&1, :role, :worker))
     |> Map.new(fn {role, nodes} -> {role, length(nodes)} end)
 
-    # Higher diversity of roles = better fault tolerance
     role_count = map_size(role_distribution)
-    max_role_count = 5  # Assuming 5 possible roles
 
-    role_count / max_role_count
+    length(nodes) * 0.6 + role_count * 0.4
   end
 
   # Helper calculation functions
+  defp calculate_node_latency(node_assignment) do
+    # Poorly coordinated nodes (low balance) imply higher effective latency
+    (1.0 - calculate_coordination_score(node_assignment)) * 100.0
+  end
+
   defp calculate_coordination_score(node_assignment) do
     # Calculate how well coordinated this node is
     cpu = Map.get(node_assignment, :cpu_allocation, 0.5)

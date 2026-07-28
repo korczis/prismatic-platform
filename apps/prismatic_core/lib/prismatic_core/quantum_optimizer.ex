@@ -961,17 +961,16 @@ defmodule PrismaticCore.QuantumOptimizer do
       utilization_score - contention_penalty + fairness_bonus
     end
 
+    # search_space must be keyed the same way as `variables` above
+    # ({app, resource} tuples) — generate_basis_states/2 looks up each
+    # variable's domain by exact key match.
     search_space =
       apps
-      |> Map.new(fn app ->
-        {app,
-         %{
-           cpu: 0..available_resources.cpu,
-           memory: 0..available_resources.memory,
-           disk: 0..available_resources.disk,
-           network: 0..available_resources.network
-         }}
+      |> Enum.flat_map(fn app ->
+        [:cpu, :memory, :disk, :network]
+        |> Enum.map(fn resource -> {{app, resource}, 0..Map.fetch!(available_resources, resource)} end)
       end)
+      |> Map.new()
 
     %{
       variables: variables,

@@ -434,7 +434,7 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
       Enum.each(result.conclusions, fn conclusion ->
         assert is_binary(conclusion.explanation)
-        assert String.conclusion().explanation != []
+        assert conclusion.explanation != []
       end)
     end
   end

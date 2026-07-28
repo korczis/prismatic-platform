@@ -56,6 +56,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
   alias Prismatic.Investigations
   alias Prismatic.Investigations.Storage.IRResultStorage
   alias Prismatic.Investigations.{EpistemicReport, EpistemicRun, IRResult}
+  alias Prismatic.Investigations.ProvenanceManifests
   alias Prismatic.Repo
 
   # Types
@@ -263,6 +264,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
     recommendations = generate_recommendations(risk_assessment, evidence)
     confidence_score = calculate_confidence(ir_results)
     sections = build_sections(ir_results, context)
+    claims = build_claims(ir_results)
 
     report_data = %{
       summary: summary,
@@ -270,6 +272,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
       sources: sources,
       risk_assessment: risk_assessment,
       evidence: evidence,
+      claims: claims,
       recommendations: recommendations,
       confidence_score: confidence_score,
       metadata: %{
@@ -842,6 +845,66 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
     end)
   end
 
+  # ADR-028 W3: one custody-linked claim per IRResult that carries a real
+  # provenance artifact hash. Results without a persisted artifact (agents
+  # that haven't been wired into the provenance spine yet) are silently
+  # excluded here rather than emitting a claim with no custody link — the
+  # EpistemicReport changeset would reject that anyway.
+  @spec build_claims([IRResult.t()]) :: [map()]
+  defp build_claims(ir_results) do
+    ir_results
+    |> Enum.filter(fn r -> is_list(r.artifact_hashes) and r.artifact_hashes != [] end)
+    |> Enum.map(fn r ->
+      # Only the first hash becomes this claim's citation today (one claim
+      # -> one drill-down link, matching the current UI). If an IRResult
+      # ever carries more than one, log the discarded ones rather than
+      # silently dropping provenance links (per AI review gate finding,
+      # P2/correctness) -- widening to multiple citations per claim is a
+      # separate UI change, not made here.
+      case r.artifact_hashes do
+        [only_hash] ->
+          only_hash
+
+        [first_hash | rest] ->
+          Logger.warning(
+            "IRResult #{r.id} has #{length(rest)} additional artifact hash(es) beyond the one used for this claim's citation: #{inspect(rest)}"
+          )
+
+          first_hash
+      end
+      |> then(fn hash ->
+        %{"text" => claim_text(r), "ir_result_id" => r.id, "artifact_hash" => hash}
+      end)
+    end)
+  end
+
+  # Exact agent id, not a substring match — a substring check against a
+  # free-form agent_id (e.g. String.contains?(agent_id, "business")) would
+  # silently misfire for any future unrelated agent whose id happens to
+  # contain the same fragment.
+  @czech_business_agent_id "czech_business_intelligence_specialist"
+
+  @spec claim_text(IRResult.t()) :: String.t()
+  defp claim_text(%{agent_id: agent_id, data: data}) when is_binary(agent_id) do
+    if agent_id == @czech_business_agent_id do
+      company_name = get_in(data, ["company_name"]) || "The subject company"
+      ico = get_in(data, ["ico"]) || "unknown"
+
+      status =
+        case get_in(data, ["is_active"]) do
+          true -> "active"
+          false -> "not active"
+          _ -> "of unknown status"
+        end
+
+      "#{company_name} (IČO #{ico}) is registered in the Czech ARES business registry, status: #{status}."
+    else
+      "Finding reported by #{agent_id}."
+    end
+  end
+
+  defp claim_text(_result), do: "Finding from an unidentified source."
+
   @spec build_email_section([IRResult.t()]) :: map()
   defp build_email_section([result | _]) do
     breaches = get_in(result.data, ["breaches"]) || []
@@ -992,6 +1055,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
       sources: report_data.sources,
       risk_assessment: report_data.risk_assessment,
       evidence: report_data.evidence,
+      claims: report_data.claims,
       export_formats: export_formats,
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata:
@@ -1001,7 +1065,69 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
         })
     }
 
-    Investigations.create_report(attrs)
+    case Investigations.create_report(attrs) do
+      {:ok, report} = success ->
+        maybe_create_manifest(report)
+        success
+
+      error ->
+        error
+    end
+  end
+
+  # ADR-028 W5: best-effort signed manifest creation. A report with no
+  # custody-linked claims (identifier types whose agents aren't yet wired
+  # into the provenance spine) intentionally cannot be manifested — that is
+  # not a synthesis failure, so it must not block report creation. A genuine
+  # signing failure is logged loudly rather than swallowed.
+  #
+  # ZERO:BARE_RESCUE_OK — this is the process-boundary case the ZERO policy
+  # itself names as the legitimate use of a bare rescue ("bare rescue at a
+  # process boundary where we want to catch anything and log"):
+  # `ProvenanceManifests.create_for_report/1` runs strictly *after*
+  # `Investigations.create_report/1` has already committed the report row,
+  # so absolutely no exception it can raise — Ecto/Postgrex, a JSON
+  # encoding error serializing manifest content, an HTTP/signing-client
+  # transport error, or anything else — may be allowed to propagate and
+  # strand the caller without the report it already has. An enumerated
+  # exception-type list was tried across two prior review rounds (adding
+  # Ecto.ConstraintError, then Postgrex.Error, then DBConnection.ConnectionError/
+  # ArgumentError/RuntimeError) and correctly kept getting rejected: any
+  # finite list is falsifiable by construction for a "must never crash"
+  # guarantee, so the specific-types approach was the wrong tool for this
+  # particular boundary (per AI review gate findings, P1/correctness,
+  # across multiple rounds).
+  @spec maybe_create_manifest(EpistemicReport.t()) :: :created | :skipped_no_claims | :failed
+  defp maybe_create_manifest(report) do
+    case ProvenanceManifests.create_for_report(report) do
+      {:ok, _manifest} ->
+        Logger.info("Signed provenance manifest created for report #{report.id}")
+        :created
+
+      {:error, :no_claims} ->
+        Logger.info(
+          "No custody-linked claims for report #{report.id} — skipping manifest (grandfathered)"
+        )
+
+        :skipped_no_claims
+
+      {:error, reason} ->
+        Logger.error(
+          "Failed to create provenance manifest for report #{report.id}: #{inspect(reason)}"
+        )
+
+        :failed
+    end
+
+    # ZERO:BARE_RESCUE_OK (rationale in the function doc above; must be
+    # within 3 lines of `rescue` below for the doctrine scanners to see it)
+  rescue
+    e ->
+      Logger.error(
+        "Manifest creation raised for report #{report.id}: #{Exception.message(e)} (#{inspect(e.__struct__)})"
+      )
+
+      :failed
   end
 
   # Private Functions - Broadcasting

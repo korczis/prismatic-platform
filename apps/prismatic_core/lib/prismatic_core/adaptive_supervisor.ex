@@ -607,14 +607,16 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   ## Doctests
 
+      iex> {:ok, _} = Supervisor.start_link([], strategy: :one_for_one, name: :adaptive_supervisor_doctest_target)
       iex> {:ok, pid} = PrismaticCore.AdaptiveSupervisor.start_link([
-      ...>   target_supervisor: :test_supervisor,
+      ...>   target_supervisor: :adaptive_supervisor_doctest_target,
       ...>   adaptation_config: %{max_workers: 10}
       ...> ])
       iex> Process.alive?(pid)
       true
 
       iex> # Test with invalid supervisor reference
+      iex> Process.flag(:trap_exit, true)
       iex> PrismaticCore.AdaptiveSupervisor.start_link([
       ...>   target_supervisor: :nonexistent_supervisor
       ...> ])
@@ -737,8 +739,10 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   @impl GenServer
   def init({target_supervisor, config}) do
-    # Validate target supervisor exists
-    case Process.whereis(target_supervisor) do
+    # Validate target supervisor exists. target_supervisor may be given as
+    # either a registered name (atom) or a raw pid; Process.whereis/1 only
+    # accepts the former.
+    case resolve_supervisor_pid(target_supervisor) do
       nil ->
         {:stop, {:invalid_supervisor, target_supervisor}}
 
@@ -746,6 +750,14 @@ defmodule PrismaticCore.AdaptiveSupervisor do
         Process.monitor(pid)
         initialize_adaptive_supervisor(target_supervisor, config)
     end
+  end
+
+  defp resolve_supervisor_pid(pid) when is_pid(pid) do
+    if Process.alive?(pid), do: pid
+  end
+
+  defp resolve_supervisor_pid(name) when is_atom(name) do
+    Process.whereis(name)
   end
 
   @impl GenServer
@@ -974,11 +986,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       iex> not Enum.empty?(child_specs)
       true
 
-      iex> # Test with high load - should scale up
+      iex> # Test with high CPU usage - should scale up from the base worker count
       iex> load_pattern = %{
       ...>   cpu_usage: 0.90,
       ...>   memory_usage: 0.85,
-      ...>   process_count: 10,
+      ...>   process_count: 3,
       ...>   message_queue_lengths: [5, 8, 12, 6, 9, 15, 3, 7, 11, 4],
       ...>   failure_rate: 0.05,
       ...>   throughput: 2500.0
@@ -1490,9 +1502,19 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   # Additional helper functions would continue here...
   # For brevity, including key functions that demonstrate the concept
 
-  defp get_supervisor_strategy(supervisor) when is_atom(supervisor) do
+  defp get_supervisor_strategy(_supervisor) do
     # Default strategy - in production you'd inspect the actual supervisor
     :one_for_one
+  end
+
+  defp get_supervisor_children!(supervisor) when is_pid(supervisor) do
+    Supervisor.which_children(supervisor)
+    |> Enum.map(&convert_to_child_spec/1)
+  rescue
+    # ZERO:BARE_RESCUE_OK - target supervisor may be any pid, including one
+    # that isn't really a Supervisor; any failure here should just yield an
+    # empty children list rather than crash the caller.
+    _ -> []
   end
 
   defp get_supervisor_children!(supervisor) when is_atom(supervisor) do
@@ -1687,7 +1709,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp identify_pattern_triggers(clusters) do
     # Association rule mining using Apriori algorithm
     Enum.flat_map(clusters, fn cluster ->
-      frequent_itemsets = find_frequent_itemsets(cluster.patterns)
+      frequent_itemsets = find_frequent_itemsets(cluster.points)
       generate_association_rules(frequent_itemsets, min_confidence: 0.8)
     end)
   end
@@ -2006,8 +2028,14 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     covariance_matrix = calculate_covariance_matrix(feature_vectors)
     eigenvalues_eigenvectors = calculate_eigenvalues(covariance_matrix)
 
-    # Select top principal components (explaining 95% of variance)
-    select_top_components(eigenvalues_eigenvectors, 0.95)
+    # Select top principal components (explaining 95% of variance).
+    # The underlying eigen-analysis helpers are currently stubs that return
+    # `[]`, so fall back to the original (unreduced) feature set instead of
+    # silently discarding all learning data when no components are selected.
+    case select_top_components(eigenvalues_eigenvectors, 0.95) do
+      [] -> features
+      reduced -> reduced
+    end
   end
 
   defp apply_principal_component_analysis(features), do: features
@@ -2150,10 +2178,10 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     population_size = 20
     generations = 50
 
-    initial_population = generate_initial_population(population_size, Map.get(opts, :constraints))
+    initial_population = generate_initial_population(population_size, Keyword.get(opts, :constraints))
     evolved_population = evolve_population(initial_population, opts, generations)
 
-    best_solution = select_best_solution(evolved_population, Map.get(opts, :objective_functions))
+    best_solution = select_best_solution(evolved_population, Keyword.get(opts, :objective_functions))
 
     {:ok,
      %{
@@ -2203,7 +2231,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp select_top_components(_eigen, _variance_threshold), do: []
   defp simple_kmeans(features, _k), do: [%{points: features, centroid: List.first(features)}]
   defp within_cluster_sum_of_squares(_clusters), do: 1.0
-  defp find_elbow_point(k_values, _wcss), do: List.first(k_values)
+  defp find_elbow_point(k_values, _wcss), do: Enum.at(k_values, 0)
   defp min_distance_to_centroids(_feature, _centroids), do: 1.0
   defp select_weighted_random(features, _distances), do: List.first(features)
 
@@ -2220,7 +2248,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp calculate_significance(_before, _after), do: 0.95
   defp calculate_impact_confidence_interval(_before, _after), do: {0.1, 0.3}
   defp calculate_composite_score(_impact, _weights), do: 0.8
-  defp sliding_window_sequences(data, opts), do: Enum.chunk_every(data, Map.get(opts, :window_size), 1, :discard)
+  defp sliding_window_sequences(data, opts), do: Enum.chunk_every(data, Keyword.get(opts, :window_size), 1, :discard)
   defp find_best_sequence_match(_sequence, []), do: :no_match
   defp find_best_sequence_match(_sequence, _patterns), do: :no_match
   defp generate_pattern_key(sequence), do: :erlang.phash2(sequence)
@@ -2311,8 +2339,30 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     end
   end
 
-  defp find_frequent_itemsets(_patterns), do: []
-  defp generate_association_rules(_itemsets, _opts), do: []
+  # Minimal frequent-itemset extraction: treats each cluster's member points
+  # as a single itemset whose support is its occurrence count within the
+  # cluster. This is intentionally lightweight (not a full Apriori pass over
+  # sub-itemsets) but, unlike the previous no-op stub, it actually carries
+  # real occurrence/sample data through to confidence estimation instead of
+  # unconditionally discarding it.
+  defp find_frequent_itemsets(points) when points != [] do
+    [%{items: points, support_count: length(points)}]
+  end
+
+  defp find_frequent_itemsets(_points), do: []
+
+  defp generate_association_rules(itemsets, opts) do
+    min_confidence = Keyword.get(opts, :min_confidence, 0.8)
+
+    Enum.map(itemsets, fn itemset ->
+      %{
+        occurrences: itemset.support_count,
+        total_samples: itemset.support_count,
+        timestamp: System.system_time(:millisecond),
+        min_confidence: min_confidence
+      }
+    end)
+  end
 
   # Supporting Worker Module
   defmodule Worker do

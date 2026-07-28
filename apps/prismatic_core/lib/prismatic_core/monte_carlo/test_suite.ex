@@ -786,7 +786,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   # ===========================================================================
 
   defp run_performance_benchmark(:sample_1000) do
-    {_samples, time} =
+    {time, _samples} =
       :timer.tc(fn ->
         MonteCarlo.sample_n(:normal, 1000)
       end)
@@ -798,7 +798,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:simulate_1000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
 
-    {_result, time} =
+    {time, _result} =
       :timer.tc(fn ->
         MonteCarlo.simulate(sim_fn, %{}, iterations: 1000)
       end)
@@ -809,7 +809,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:simulate_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
 
-    {_result, time} =
+    {time, _result} =
       :timer.tc(fn ->
         MonteCarlo.simulate(sim_fn, %{}, iterations: 10_000)
       end)
@@ -820,7 +820,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:statistics_1000) do
     samples = for _ <- 1..1000, do: :rand.uniform() * 100
 
-    {_stats, time} =
+    {time, _stats} =
       :timer.tc(fn ->
         MonteCarlo.compute_statistics(samples)
       end)
@@ -831,7 +831,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:histogram_1000) do
     samples = for _ <- 1..1000, do: :rand.uniform() * 100
 
-    {_hist, time} =
+    {time, _hist} =
       :timer.tc(fn ->
         MonteCarlo.histogram(samples, 20)
       end)
@@ -842,7 +842,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:flow_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
 
-    {_result, time} =
+    {time, _result} =
       :timer.tc(fn ->
         PrismaticCore.MonteCarlo.Flow.simulate(sim_fn, %{}, iterations: 10_000)
       end)
@@ -853,7 +853,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:ensemble_5) do
     sim_fn = fn _i, _p -> :rand.uniform() * 100 end
 
-    {_result, time} =
+    {time, _result} =
       :timer.tc(fn ->
         PrismaticCore.MonteCarlo.MycelialIntegration.mycelial_ensemble_simulate(
           sim_fn,

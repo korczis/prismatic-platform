@@ -21,6 +21,14 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
 
   alias PrismaticCore.AdaptiveSupervisor
 
+  # Established early and deliberately: SelfModifyingSupervisor (defined
+  # below) references SelfModifyingWorker in its child specs before that
+  # module's own `defmodule` block runs. Elixir only creates the implicit
+  # alias for a nested module from its `defmodule` point onward, so without
+  # this the bare reference would compile to the literal top-level
+  # `Elixir.SelfModifyingWorker` instead of this nested module.
+  alias __MODULE__.SelfModifyingWorker
+
   @moduletag :self_modification
   @moduletag :revolutionary_testing
   # 3 minutes for complex self-modification tests
@@ -771,7 +779,7 @@ defmodule PrismaticCore.AdaptiveSupervisorSelfModificationTest do
         }
 
         # Execute gradual evolution
-        for {phase_num, load_pattern} <- Enum.with_index(evolution_phases, 1) do
+        for {load_pattern, phase_num} <- Enum.with_index(evolution_phases, 1) do
           # Evolve topology for this phase
           {:ok, child_specs} = AdaptiveSupervisor.evolve_topology(load_pattern, performance_metrics)
           assert is_list(child_specs)

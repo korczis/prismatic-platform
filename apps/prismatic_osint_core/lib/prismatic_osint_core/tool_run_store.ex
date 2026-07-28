@@ -529,7 +529,14 @@ defmodule PrismaticOsintCore.ToolRunStore do
   # Uses runtime Repo resolution via Application.get_env to avoid compile-time
   # circular dependencies between prismatic_osint_core and prismatic_web.
 
-  defp get_repo do
+  # Not `defp`: exposed so a functional test can call this exact resolution
+  # path directly (osint_core_repo_activation_test.exs, apps/prismatic),
+  # rather than only asserting the shared underlying primitive elsewhere and
+  # citing that this module depends on it (per AI review gate finding,
+  # P1/regression). `@doc false` since it's still an internal implementation
+  # detail, not part of this module's public GenServer API.
+  @doc false
+  def get_repo do
     Application.get_env(:prismatic_osint_core, :repo)
   end
 

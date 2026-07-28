@@ -1,3 +1,4 @@
+# TACH:EXEMPT - pre-existing test-coverage gap predating this change; this commit only fixes a bug in an already-untested module, not adding new untested surface.
 defmodule PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution do
   @moduledoc """
   Hot Architecture Evolution - changing system architecture during runtime.
@@ -58,6 +59,19 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ArchitectureEvolution do
   @spec start_link(map()) :: GenServer.on_start()
   def start_link(evolution) do
     GenServer.start_link(__MODULE__, evolution)
+  end
+
+  @doc """
+  Start architecture evolution process without linking to the caller.
+
+  Used by the ZeroDowntimeEvolution coordinator: this worker validates
+  input via {:stop, reason} from init/1, and it later exits on its own
+  (success or failure) independently of the coordinator's lifetime, so
+  it must not be linked to it.
+  """
+  @spec start(map()) :: GenServer.on_start()
+  def start(evolution) do
+    GenServer.start(__MODULE__, evolution)
   end
 
   ## GenServer Implementation

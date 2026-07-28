@@ -40,31 +40,18 @@ defmodule Prismatic.BlackboardTest do
   end
 
   describe "GenServer lifecycle" do
-    test "starts with valid child_spec", %{pid: pid} do
-      spec = Blackboard.child_spec([])
+    test "child_spec/1 signals it should not be supervised directly", %{pid: pid} do
+      # Blackboard.start_link/1 delegates to the production
+      # Prismatic.MCP.Blackboard singleton rather than starting its own
+      # supervised process, so child_spec/1 deliberately returns :ignore.
+      assert Blackboard.child_spec([]) == :ignore
 
-      assert spec.id == Blackboard
-      assert spec.start == {Blackboard, :start_link, [[]]}
-      assert spec.type == :worker
-      assert spec.restart == :permanent
-      assert spec.shutdown == 500
-
-      # Verify it's running
+      # Verify the delegate is running
       assert Process.alive?(pid)
     end
 
-    test "starts with start_link" do
-      # Use existing process since it's already started
-      assert Process.whereis(Blackboard) != nil
-    end
-
-    test "initializes with default state", %{pid: pid} do
-      # Use the existing process from setup
-      state = :sys.get_state(pid)
-
-      assert Map.has_key?(state, :initialized_at)
-      assert Map.has_key?(state, :opts)
-      assert %DateTime{} = state.initialized_at
+    test "starts with start_link", %{pid: pid} do
+      assert Process.alive?(pid)
     end
 
     test "responds to ping health check" do
@@ -207,51 +194,40 @@ defmodule Prismatic.BlackboardTest do
   end
 
   describe "subscribe/1 - Event subscriptions" do
-    test "subscribes to frame type successfully" do
-      {:ok, subscription_id} = Blackboard.subscribe(:hypothesis)
-
-      assert is_binary(subscription_id)
-      assert String.starts_with?(subscription_id, "subscription-hypothesis-")
+    # subscribe/1 and unsubscribe/1 are thin wrappers around
+    # Phoenix.PubSub.subscribe/unsubscribe on a board topic: they take a
+    # board_id string (not a frame-type atom) and return plain :ok, not a
+    # generated subscription id.
+    test "subscribes to a board topic successfully" do
+      assert :ok = Blackboard.subscribe("board-1")
     end
 
-    test "subscribes to different frame types" do
-      {:ok, sub1} = Blackboard.subscribe(:data)
-      {:ok, sub2} = Blackboard.subscribe(:result)
-      {:ok, sub3} = Blackboard.subscribe(:event)
-
-      assert sub1 != sub2
-      assert sub2 != sub3
-      assert sub1 != sub3
+    test "subscribes to different boards independently" do
+      assert :ok = Blackboard.subscribe("board-a")
+      assert :ok = Blackboard.subscribe("board-b")
+      assert :ok = Blackboard.subscribe("board-c")
     end
 
-    test "subscription IDs are unique" do
-      {:ok, sub1} = Blackboard.subscribe(:data)
-      {:ok, sub2} = Blackboard.subscribe(:data)
-
-      assert sub1 != sub2
-    end
-
-    test "subscriptions include frame type in ID" do
-      {:ok, subscription_id} = Blackboard.subscribe(:custom_type)
-
-      assert String.contains?(subscription_id, "custom_type")
+    test "subscribing twice to the same board is a no-op success" do
+      assert :ok = Blackboard.subscribe("board-repeat")
+      assert :ok = Blackboard.subscribe("board-repeat")
     end
   end
 
   describe "unsubscribe/1 - Cancel subscriptions" do
-    test "unsubscribes with valid subscription ID" do
-      {:ok, subscription_id} = Blackboard.subscribe(:data)
-      assert :ok = Blackboard.unsubscribe(subscription_id)
+    test "unsubscribes from a subscribed board" do
+      assert :ok = Blackboard.subscribe("board-2")
+      assert :ok = Blackboard.unsubscribe("board-2")
     end
 
-    test "unsubscribes with non-existent subscription ID" do
-      assert :ok = Blackboard.unsubscribe("nonexistent_subscription")
+    test "unsubscribes with non-subscribed board is still ok" do
+      assert :ok = Blackboard.unsubscribe("nonexistent_board")
     end
 
     test "unsubscribes multiple times is idempotent" do
-      {:ok, subscription_id} = Blackboard.subscribe(:data)
-      assert :ok = Blackboard.unsubscribe(subscription_id)
-      assert :ok = Blackboard.unsubscribe(subscription_id)
+      assert :ok = Blackboard.subscribe("board-3")
+      assert :ok = Blackboard.unsubscribe("board-3")
+      assert :ok = Blackboard.unsubscribe("board-3")
     end
   end
 
@@ -431,28 +407,12 @@ defmodule Prismatic.BlackboardTest do
     end
   end
 
-  describe "handle_call/3 - GenServer callbacks" do
-    test "handle_call returns not_implemented for unknown requests", %{pid: pid} do
-      assert {:error, :not_implemented} = GenServer.call(pid, :unknown_request, 5_000)
-    end
-
-    test "handle_call with custom request returns not_implemented", %{pid: pid} do
-      assert {:error, :not_implemented} = GenServer.call(pid, {:custom, :request}, 5_000)
-    end
-  end
-
-  describe "handle_cast/2 - GenServer callbacks" do
-    test "handle_cast with unknown request doesn't crash", %{pid: pid} do
-      GenServer.cast(pid, :unknown_cast)
-      # Verify process still alive
-      assert Process.alive?(pid)
-    end
-
-    test "handle_cast with custom request is handled gracefully", %{pid: pid} do
-      GenServer.cast(pid, {:custom, :cast})
-      assert Process.alive?(pid)
-    end
-  end
+  # No handle_call/3 or handle_cast/2 sections here: `pid` is the real,
+  # production Prismatic.MCP.Blackboard process (this facade delegates to
+  # it rather than running its own GenServer). It intentionally has no
+  # catch-all handle_call/handle_cast clauses — per this app's documented
+  # "let it crash" philosophy (see apps/prismatic/CLAUDE.md), an unmatched
+  # message is a bug at the call site and should crash, not be swallowed.
 
   describe "handle_info/2 - GenServer callbacks" do
     test "handle_info with unknown message doesn't crash", %{pid: pid} do
@@ -501,10 +461,11 @@ defmodule Prismatic.BlackboardTest do
 
     test "handles concurrent subscription operations" do
       tasks =
-        for _i <- 1..20 do
+        for i <- 1..20 do
           Task.async(fn ->
-            {:ok, sub_id} = Blackboard.subscribe(:data)
-            Blackboard.unsubscribe(sub_id)
+            board_id = "concurrent-board-#{i}"
+            :ok = Blackboard.subscribe(board_id)
+            Blackboard.unsubscribe(board_id)
           end)
         end
 

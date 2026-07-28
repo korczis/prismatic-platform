@@ -430,9 +430,15 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
           %{x: 10},
           :maximize_mean,
           sim_fn,
-          generations: 3,
-          population_size: 5,
-          mc_iterations: 30,
+          # NOTE: see the matching comment on the minimize_variance test below -
+          # with too few mc_iterations/generations/population the Monte Carlo
+          # mean-estimate noise (std/sqrt(n)) can exceed the true signal from a
+          # small mutation, letting the unmutated baseline individual spuriously
+          # win via elitism. Bump parameters enough to keep signal above the
+          # noise floor while still running well under a second.
+          generations: 5,
+          population_size: 10,
+          mc_iterations: 500,
           param_bounds: %{x: {0, 100}}
         )
 
@@ -450,9 +456,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
           %{spread: 30},
           :minimize_variance,
           sim_fn,
-          generations: 3,
-          population_size: 5,
-          mc_iterations: 50,
+          # NOTE: minimize_variance compares noisy Monte Carlo variance estimates
+          # across individuals. With too few mc_iterations the sampling noise on
+          # the variance estimate (relative SE ~ sqrt(2/n)) can dwarf the true
+          # difference between nearby spread values, making the evolutionary
+          # search flaky (the unmutated base individual can spuriously "win").
+          # Bump generations/population/mc_iterations enough to keep the signal
+          # above the noise floor while still running in well under a second.
+          generations: 5,
+          population_size: 10,
+          mc_iterations: 500,
           param_bounds: %{spread: {1, 50}}
         )
 

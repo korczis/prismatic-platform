@@ -75,7 +75,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     test "returns a non-empty string" do
       name = ContradictionDetection.name()
       assert is_binary(name)
-      assert String.name() != []
+      assert name != ""
     end
   end
 

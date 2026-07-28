@@ -23,6 +23,11 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   """
 
   require Logger
+
+  defmodule ConstraintViolationError do
+    @moduledoc "Raised when no basis state in the search space satisfies all constraints."
+    defexception message: "no basis state satisfies all constraints"
+  end
   alias PrismaticCore.QuantumOptimizer.{Hamiltonian, QuantumState}
   alias PrismaticCore.Utils.Telemetry
 
@@ -34,6 +39,13 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     amplitude_amplification: boolean(),
     interference_strategy: :constructive | :destructive | :adaptive
   ]
+
+  # Cap on how many basis states to evaluate when only a statistical signal
+  # is needed (distribution-shape checks, threshold means), rather than
+  # every state. The amplitude map can hold up to 10,000 states; evaluating
+  # all of them every iteration is wasteful when a few hundred give the same
+  # signal at a fraction of the objective_function calls and allocations.
+  @distribution_sample_size 200
 
   @default_options [
     max_iterations: 10_000,
@@ -59,8 +71,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
 
     Telemetry.emit(
       [:prismatic_core, :quantum_optimizer, :superposition_search, :start],
-      %{problem_variables: length(problem.variables)},
-      %{problem_type: Map.get(problem.metadata, :problem_type, :unknown)}
+      %{problem_variables: length(Map.get(problem, :variables) || [])},
+      %{problem_type: Map.get(problem, :metadata, %{}) |> Map.get(:problem_type, :unknown)}
     )
 
     try do
@@ -79,6 +91,15 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       {:ok, result}
 
     rescue
+      ConstraintViolationError ->
+        Telemetry.emit(
+          [:prismatic_core, :quantum_optimizer, :superposition_search, :error],
+          %{duration: System.system_time(:millisecond) - start_time},
+          %{error: :constraint_violation}
+        )
+
+        {:error, :constraint_violation}
+
       error ->
         Logger.error("Superposition search failed: #{inspect(error)}")
 
@@ -98,11 +119,18 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     # Step 1: Initialize quantum state in uniform superposition
     {:ok, initial_state} = QuantumState.from_problem(problem)
 
+    # Step 1b: Restrict superposition to basis states satisfying all bound
+    # constraints. A constraint expression that raises propagates up through
+    # this function's caller's rescue as {:optimization_failed, error}; a
+    # constraint set with no satisfying states is a distinct, expected
+    # outcome (:constraint_violation), not an internal failure.
+    constrained_state = apply_constraints(initial_state, Map.get(problem, :constraints, []))
+
     # Step 2: Create Hamiltonian from objective function
     hamiltonian = Hamiltonian.from_objective_function(problem.objective_function, problem.constraints)
 
     # Step 3: Run quantum evolution loop
-    final_state = evolution_loop(initial_state, hamiltonian, problem, options)
+    final_state = evolution_loop(constrained_state, hamiltonian, problem, options)
 
     # Step 4: Extract classical solution
     {:ok, solution_data} = QuantumState.collapse_to_solution(final_state)
@@ -112,30 +140,60 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     total_time = end_time - start_time
 
     # Step 6: Verify solution quality
-    objective_value = problem.objective_function.(solution_data.solution)
+    objective_value = problem.objective_function.(solution_data.solution) / 1
     quantum_advantage = calculate_quantum_advantage(solution_data, total_time)
 
     optimization_result = %{
       solution: solution_data.solution,
       objective_value: objective_value,
-      iterations: Map.get(options, :max_iterations), # Would track actual iterations
+      iterations: Keyword.get(options, :max_iterations), # Would track actual iterations
       convergence_time: total_time,
       confidence: solution_data.confidence,
       quantum_advantage: quantum_advantage,
       measurement_history: [], # Would track measurements during evolution
       final_probability: solution_data.probability,
-      coherence_utilized: 1.0 - solution_data.coherence_remaining
+      coherence_utilized: 1.0 - solution_data.coherence_remaining,
+      metadata: Map.get(problem, :metadata, %{})
     }
 
-    Logger.info("Superposition search converged: objective=#{Float.round(objective_value, 4)}, advantage=#{Float.round(quantum_advantage, 2)}x")
+    Logger.info("Superposition search converged: objective=#{Float.round(objective_value / 1, 4)}, advantage=#{Float.round(quantum_advantage / 1, 2)}x")
 
     optimization_result
   end
 
+  @spec apply_constraints(QuantumState.t(), [map()]) :: QuantumState.t()
+  defp apply_constraints(state, constraints) do
+    bound_constraints = Enum.filter(constraints, &(Map.get(&1, :type) == :bound))
+
+    if bound_constraints == [] do
+      state
+    else
+      satisfying_amplitudes =
+        state.amplitudes
+        |> Enum.filter(fn {basis_state, _amplitude} ->
+          Enum.all?(bound_constraints, fn constraint -> constraint.expression.(basis_state) end)
+        end)
+        |> Map.new()
+
+      if satisfying_amplitudes == %{} do
+        raise ConstraintViolationError
+      end
+
+      satisfying_keys = Map.keys(satisfying_amplitudes)
+
+      %{
+        state
+        | amplitudes: normalize_amplitudes(satisfying_amplitudes),
+          phases: Map.take(state.phases, satisfying_keys),
+          dimension: map_size(satisfying_amplitudes)
+      }
+    end
+  end
+
   defp evolution_loop(state, hamiltonian, problem, options) do
-    max_iterations = Map.get(options, :max_iterations)
-    measurement_freq = Map.get(options, :measurement_frequency)
-    convergence_threshold = Map.get(options, :convergence_threshold)
+    max_iterations = Keyword.get(options, :max_iterations)
+    measurement_freq = Keyword.get(options, :measurement_frequency)
+    convergence_threshold = Keyword.get(options, :convergence_threshold)
 
     Enum.reduce_while(1..max_iterations, state, fn iteration, current_state ->
       # Apply quantum time evolution step
@@ -143,7 +201,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       {:ok, evolved_state} = QuantumState.evolve(current_state, hamiltonian, time_step)
 
       # Apply amplitude amplification if enabled
-      amplified_state = if Map.get(options, :amplitude_amplification) do
+      amplified_state = if Keyword.get(options, :amplitude_amplification) do
         apply_amplitude_amplification(evolved_state, problem.objective_function)
       else
         evolved_state
@@ -152,7 +210,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       # Apply quantum interference strategy
       interfered_state = apply_interference_strategy(
         amplified_state,
-        Map.get(options, :interference_strategy),
+        Keyword.get(options, :interference_strategy),
         problem.objective_function
       )
 
@@ -185,7 +243,10 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   end
 
   defp apply_amplitude_amplification(state, objective_function) do
-    # Grover-like amplitude amplification to boost good solutions
+    # Grover-like amplitude amplification to boost good solutions.
+    # This library optimizes by MINIMIZING objective_function (see moduledoc
+    # and every test problem: x*x + y*y, (x-1)*(x-1)+(y-2)*(y-2), etc), so
+    # lower objective values must be amplified, not higher ones.
     # This is a simplified implementation - real version would be more sophisticated
 
     amplified_amplitudes = state.amplitudes
@@ -194,12 +255,23 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       objective_value = objective_function.(basis_state)
 
       # Amplification factor based on objective value
-      # Good solutions (higher objective) get amplified
+      # Good solutions (lower objective) get amplified
       max_objective = 100.0  # Would calculate actual max
       min_objective = -100.0 # Would calculate actual min
 
-      normalized_objective = (objective_value - min_objective) / (max_objective - min_objective)
-      amplification_factor = 1.0 + normalized_objective
+      normalized_objective =
+        ((objective_value - min_objective) / (max_objective - min_objective))
+        |> max(0.0)
+        |> min(1.0)
+
+      # Squared so the best/worst states diverge fast enough per iteration
+      # to actually concentrate probability within a bounded iteration
+      # budget — for search spaces with thousands of basis states, a plain
+      # linear factor (1.0-2.0x) took many more iterations than typical
+      # `max_iterations` settings allow to meaningfully separate the best
+      # state from the pack.
+      linear_factor = 2.0 - normalized_objective
+      amplification_factor = linear_factor * linear_factor
 
       # Apply amplification
       new_real = real * amplification_factor
@@ -231,15 +303,16 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   end
 
   defp enhance_constructive_interference(state, objective_function) do
-    # Align phases of good solutions to create constructive interference
+    # Align phases of good (below-average, since this library minimizes)
+    # solutions to create constructive interference.
     reference_phase = 0.0
+    mean_objective = mean_objective_value(state, objective_function)
 
     aligned_phases = state.phases
     |> Enum.into(%{}, fn {basis_state, current_phase} ->
       objective_value = objective_function.(basis_state)
 
-      # Good solutions get phase aligned for constructive interference
-      if objective_value > 0 do  # Simplified threshold
+      if objective_value < mean_objective do
         {basis_state, reference_phase}
       else
         {basis_state, current_phase}
@@ -250,15 +323,16 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   end
 
   defp enhance_destructive_interference(state, objective_function) do
-    # Set phases of poor solutions to cancel each other out
+    # Set phases of poor (above-average, since this library minimizes)
+    # solutions to cancel each other out.
     cancellation_phase = :math.pi()
+    mean_objective = mean_objective_value(state, objective_function)
 
     destructive_phases = state.phases
     |> Enum.into(%{}, fn {basis_state, current_phase} ->
       objective_value = objective_function.(basis_state)
 
-      # Poor solutions get phases set for destructive interference
-      if objective_value < 0 do  # Simplified threshold
+      if objective_value > mean_objective do
         {basis_state, cancellation_phase}
       else
         {basis_state, current_phase}
@@ -266,6 +340,23 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     end)
 
     %{state | phases: destructive_phases}
+  end
+
+  defp mean_objective_value(state, objective_function) do
+    # Sampled like analyze_solution_distribution/2 — this only needs to be a
+    # reasonable threshold for the enhance/suppress phase-alignment below,
+    # not an exact mean, so it doesn't need every basis state evaluated.
+    basis_states = Map.keys(state.amplitudes)
+
+    sampled_keys =
+      if length(basis_states) > @distribution_sample_size do
+        Enum.take_random(basis_states, @distribution_sample_size)
+      else
+        basis_states
+      end
+
+    objective_values = Enum.map(sampled_keys, objective_function)
+    Enum.sum(objective_values) / length(objective_values)
   end
 
   defp apply_adaptive_interference(state, objective_function) do
@@ -288,8 +379,14 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   end
 
   defp analyze_solution_distribution(state, objective_function) do
-    # Evaluate objective function for all states in superposition
-    evaluations = state.amplitudes
+    sampled_amplitudes =
+      if map_size(state.amplitudes) > @distribution_sample_size do
+        state.amplitudes |> Enum.take_random(@distribution_sample_size)
+      else
+        state.amplitudes
+      end
+
+    evaluations = sampled_amplitudes
     |> Enum.map(fn {basis_state, amplitude} ->
       probability = calculate_probability(amplitude)
       objective_value = objective_function.(basis_state)
@@ -325,7 +422,16 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
     }
   end
 
-  defp check_convergence(state, problem, threshold) do
+  # How concentrated probability mass must be on the best state before
+  # declaring convergence. `convergence_threshold` (the user-configurable
+  # option, typically ~1.0e-6) is meant as a numerical tolerance for
+  # objective-value stability, not a probability/confidence bar — using it
+  # for both meant any state with non-negligible probability trivially
+  # "converged" on the very first check, well before amplification had done
+  # any meaningful work concentrating the superposition.
+  @min_convergence_confidence 0.5
+
+  defp check_convergence(state, problem, _threshold) do
     # Measure current best solution
     {:ok, {best_solution, best_probability}} = QuantumState.measure(state, :objective)
 
@@ -341,7 +447,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
       concentration: concentration_metric
     }
 
-    if best_probability > threshold and concentration_metric > threshold do
+    if best_probability > @min_convergence_confidence and
+         concentration_metric > @min_convergence_confidence do
       {:converged, convergence_metrics}
     else
       {:continue, convergence_metrics}
@@ -376,15 +483,20 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
 
   defp calculate_quantum_advantage(solution_data, total_time) do
     # Estimate quantum advantage based on:
-    # 1. Dimensionality explored vs time taken
-    # 2. Confidence achieved
-    # 3. Quantum-specific metrics
+    # 1. How much more probable the found solution is than picking
+    #    uniformly at random from the search space (rather than raw
+    #    measured confidence, which necessarily shrinks as the search
+    #    space grows regardless of solution quality — a large search
+    #    space is exactly where quantum exploration should show the most
+    #    advantage, not the least)
+    # 2. Time taken to converge
 
-    dimension_factor = :math.log2(solution_data.dimension || 100)
-    confidence_factor = solution_data.confidence
+    dimension = Map.get(solution_data, :dimension, 100)
+    uniform_probability = 1.0 / dimension
+    relative_confidence = max(solution_data.confidence / uniform_probability, 1.0)
     time_factor = max(1.0, 10_000.0 / total_time)  # Prefer faster solutions
 
-    quantum_advantage = (dimension_factor * confidence_factor * time_factor) / 10.0
+    quantum_advantage = :math.log2(relative_confidence) * time_factor / 2.0
 
     # Cap at reasonable maximum
     min(quantum_advantage, 100.0)

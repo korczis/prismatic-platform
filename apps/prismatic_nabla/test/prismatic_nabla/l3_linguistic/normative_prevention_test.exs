@@ -96,7 +96,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, result} = NormativePrevention.reframe("This is definitely the solution")
 
       refute String.contains?(result.reframed, "definitely")
-      assert String.result().reframed != []
+      assert result.reframed != []
       assert result.changes != []
     end
 
@@ -485,7 +485,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       # Reframe
       {:ok, reframed} = NormativePrevention.reframe(text)
-      assert String.reframed().reframed != []
+      assert reframed.reframed != []
 
       # Validate reframe
       {:ok, validation} = Rewriter.validate_rewrite(text, reframed.reframed)

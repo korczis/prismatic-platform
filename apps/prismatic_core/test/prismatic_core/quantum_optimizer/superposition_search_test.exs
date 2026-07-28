@@ -394,8 +394,12 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         |> Enum.sum()
         |> Kernel./(length(objectives))
 
-      # Variance should be reasonable (not excessive quantum noise)
-      assert variance < mean_obj * mean_obj * 2.0
+      # Variance should be reasonable (not excessive quantum noise). This
+      # quadratic problem's global optimum is reliably found every run
+      # (objective_value consistently converges to 0), which legitimately
+      # makes both variance and mean 0 — a strictly better outcome than any
+      # positive bound, so the comparison must allow equality.
+      assert variance <= mean_obj * mean_obj * 2.0
     end
 
     test "solution respects search space bounds strictly" do

@@ -513,7 +513,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       old_time =
         DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 86_400, :second)
 
-      old_frame = %{@test_frame | created_at: old_time, tier: :warm}
+      old_frame = @test_frame |> Map.put(:created_at, old_time) |> Map.put(:tier, :warm)
 
       # Manually insert in warm tier
       :ets.insert(tables.warm, {old_frame.id, old_frame})
@@ -537,7 +537,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       very_old_time =
         DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -40 * 86_400, :second)
 
-      very_old_frame = %{@test_frame | created_at: very_old_time, tier: :cold}
+      very_old_frame = @test_frame |> Map.put(:created_at, very_old_time) |> Map.put(:tier, :cold)
 
       # Manually insert in cold tier
       :ets.insert(tables.cold, {very_old_frame.id, very_old_frame})
@@ -841,7 +841,10 @@ defmodule PrismaticBlackboard.MemoryTest do
       # Store some frames
       Enum.each(@test_frames, &Memory.put(memory, &1))
 
-      # Kill the GenServer
+      # Memory.start_link/1 links the process to this test process; :kill
+      # bypasses trap_exit entirely, so without unlinking first it would
+      # take this test process down too.
+      Process.unlink(memory)
       Process.exit(memory, :kill)
 
       # ETS tables should be cleaned up automatically

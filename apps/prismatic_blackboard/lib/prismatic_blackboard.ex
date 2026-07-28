@@ -176,7 +176,21 @@ defmodule PrismaticBlackboard do
 
   @spec memory_stats(blackboard_pid()) :: map()
   def memory_stats(blackboard) do
-    Memory.get_statistics(blackboard)
+    raw = Memory.get_statistics(blackboard)
+
+    %{
+      total_count: raw.total_count,
+      memory_tiers: %{
+        hot: raw.hot_count,
+        warm: raw.warm_count,
+        cold: raw.cold_count,
+        pattern: raw.pattern_count,
+        stats: raw.stats_count
+      },
+      memory_usage_bytes: raw.total_memory_bytes,
+      breathing_cycles_completed: raw.breathing_cycles,
+      last_breathing_cycle: raw.last_breathing_cycle
+    }
   end
 
   @spec breathe(blackboard_pid()) :: :ok | {:error, term()}
@@ -209,6 +223,7 @@ defmodule PrismaticBlackboard do
 
   defp with_circuit_protection(blackboard, operation, fun) do
     circuit_name = circuit_breaker_name(blackboard, operation)
+    ensure_circuit_breaker_started(circuit_name)
 
     case ProductionErrorHandling.call_with_circuit_breaker(circuit_name, fun) do
       {:ok, result} ->
@@ -237,6 +252,22 @@ defmodule PrismaticBlackboard do
 
   defp circuit_breaker_name(blackboard, operation) when is_pid(blackboard) do
     :"blackboard_#{:erlang.pid_to_list(blackboard)}_#{operation}_circuit"
+  end
+
+  # Circuit breakers are named per (blackboard, operation) pair but nothing
+  # else in the supervision tree starts them ahead of time, so the first
+  # caller for a given name lazily starts (and registers) it.
+  defp ensure_circuit_breaker_started(circuit_name) do
+    case Process.whereis(circuit_name) do
+      nil ->
+        case ProductionErrorHandling.start_circuit_breaker(circuit_name, name: circuit_name) do
+          {:ok, _pid} -> :ok
+          {:error, {:already_started, _pid}} -> :ok
+        end
+
+      _pid ->
+        :ok
+    end
   end
 
   defp get_performance_summary(_blackboard) do

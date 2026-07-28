@@ -26,26 +26,25 @@ config :chromic_pdf,
   on_demand: true,
   discard: true
 
-config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
-
-config :logger, :console, level: :warning
-
 # Initialize plugs at runtime for faster test compilation
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 #   hostname: System.get_env("POSTGRES_HOST") || "localhost",
 #   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
 #   pool: Sandbox,
+config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
+
+config :logger, :console, level: :warning
+
 config :phoenix, :plug_init_mode, :runtime
 
 # Enable helpful, but potentially expensive runtime checks
 #   pool_size: System.schedulers_online() * 2,
 #   ownership_timeout: 120_000,
 #   timeout: 60_000
-
+# Configure embeddings for test environment
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
-# Configure embeddings for test environment
 config :prismatic, Prismatic.Embeddings,
   provider: :openai,
   providers: %{
@@ -297,6 +296,14 @@ config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
 # ============================================================================
 # Use in-memory database for tests to avoid file lock contention
 config :prismatic_storage_duckdb, use_memory_db: true
+
+config :prismatic_storage_ecto, TestRepo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "prismatic_storage_ecto_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
 # PrismaticTooling test configuration
 config :prismatic_tooling,
