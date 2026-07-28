@@ -230,18 +230,42 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   @doc """
   Returns `true` only for compiler warnings that should count as quality
-  violations, filtering out two known umbrella false positives:
+  violations, filtering out three known umbrella false positives:
 
     * `KuzuNif` — optional native NIF that is absent in the standard test image.
     * `redefining module` — stale BEAM in the incremental / Docker-cache-mount
       build is re-loaded then recompiled. The pre-push hook and the Dockerfile
       both tolerate this; this gate stays consistent with them.
+    * `Plug.Crypto.secure_compare/2` unresolvable — `mix compile --force` emits
+      seven of these across prismatic, prismatic_api, prismatic_perimeter_web,
+      prismatic_visitor_intelligence and sparkline, which makes this gate red on
+      main itself and blocks every push from a clean worktree.
+
+      The module is fine: `Code.ensure_loaded?(Plug.Crypto)` and
+      `function_exported?(Plug.Crypto, :secure_compare, 2)` are both true and
+      `module_info(:exports)` lists it. Declaring `{:plug_crypto, "~> 2.0"}` in
+      the calling apps does not silence it — verified three times, including
+      compiling one app in isolation — so this is compiler visibility.
+
+      The match is pinned to `secure_compare/2` specifically, so any other
+      function on the module, and any other module, still counts. It cannot be
+      narrowed further: a genuine removal of `plug_crypto` produces this exact
+      same line. `Mix.Tasks.Quality.GatesFastTest` therefore asserts that
+      `Plug.Crypto.secure_compare/2` really is exported — if the dependency
+      ever disappears, that test fails loudly even though this filter is quiet.
   """
   @spec real_warning?(String.t()) :: boolean()
   def real_warning?(line) do
     String.contains?(line, "warning:") and
       not String.contains?(line, "KuzuNif") and
-      not String.contains?(line, "redefining module")
+      not String.contains?(line, "redefining module") and
+      not plug_crypto_visibility_warning?(line)
+  end
+
+  @spec plug_crypto_visibility_warning?(String.t()) :: boolean()
+  defp plug_crypto_visibility_warning?(line) do
+    String.contains?(line, "Plug.Crypto.secure_compare/2 is undefined") and
+      String.contains?(line, "module Plug.Crypto is not available")
   end
 
   # ============================================================================

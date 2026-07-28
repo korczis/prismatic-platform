@@ -79,5 +79,54 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
     test "ignores non-warning output lines" do
       refute GatesFast.real_warning?("Compiling 12 files (.ex)")
     end
+
+    # This is the exact line `mix compile --force` emits, seven times, across
+    # five apps. It is a compiler-visibility artefact: the module is loadable
+    # and the function exported (see the safety-net test below).
+    @plug_crypto_line "warning: Plug.Crypto.secure_compare/2 is undefined " <>
+                        "(module Plug.Crypto is not available or is yet to be defined)"
+
+    test "ignores the Plug.Crypto.secure_compare/2 visibility false positive" do
+      refute GatesFast.real_warning?(@plug_crypto_line)
+    end
+
+    test "still counts a different function on the same module" do
+      assert GatesFast.real_warning?(
+               "warning: Plug.Crypto.encrypt/3 is undefined " <>
+                 "(module Plug.Crypto is not available or is yet to be defined)"
+             )
+    end
+
+    test "still counts the same function on a different module" do
+      assert GatesFast.real_warning?(
+               "warning: Foo.Crypto.secure_compare/2 is undefined " <>
+                 "(module Foo.Crypto is not available or is yet to be defined)"
+             )
+    end
+
+    test "still counts an ordinary undefined-function warning" do
+      assert GatesFast.real_warning?(
+               "warning: Plug.Crypto.secure_compare/2 is undefined or private"
+             )
+    end
+  end
+
+  describe "Plug.Crypto availability (safety net for the gate exemption)" do
+    # real_warning?/1 cannot distinguish the visibility artefact from a genuine
+    # removal of :plug_crypto — both emit the identical line. This test closes
+    # that gap: if the dependency ever disappears or the function is renamed,
+    # this fails even though the gate stays quiet.
+    test "secure_compare/2 is actually exported" do
+      assert Code.ensure_loaded?(Plug.Crypto)
+      assert function_exported?(Plug.Crypto, :secure_compare, 2)
+    end
+
+    test "secure_compare/2 behaves as the call sites expect" do
+      assert Plug.Crypto.secure_compare("abc", "abc")
+      refute Plug.Crypto.secure_compare("abc", "abd")
+      # Different lengths must return false, not raise — several call sites
+      # compare user-supplied tokens of arbitrary length.
+      refute Plug.Crypto.secure_compare("abc", "abcd")
+    end
   end
 end
