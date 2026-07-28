@@ -111,11 +111,28 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
     end
   end
 
-  describe "Plug.Crypto availability (safety net for the gate exemption)" do
+  describe "Plug.Crypto availability (guards the gate exemption)" do
+    alias Mix.Tasks.Quality.GatesFast
+
     # real_warning?/1 cannot distinguish the visibility artefact from a genuine
-    # removal of :plug_crypto — both emit the identical line. This test closes
-    # that gap: if the dependency ever disappears or the function is renamed,
-    # this fails even though the gate stays quiet.
+    # removal of :plug_crypto — both emit the identical line. The gate therefore
+    # resolves the module itself before exempting anything, so the guard runs as
+    # part of `mix quality.gates_fast` and not only when this suite happens to.
+    test "the gate's own availability probe agrees with the runtime" do
+      assert GatesFast.plug_crypto_secure_compare_available?() ==
+               (Code.ensure_loaded?(Plug.Crypto) and
+                  function_exported?(Plug.Crypto, :secure_compare, 2))
+    end
+
+    test "the exemption only applies while the probe holds" do
+      # If the probe ever goes false — dependency dropped, function renamed —
+      # the identical compiler line must start counting again.
+      assert GatesFast.plug_crypto_secure_compare_available?(),
+             "probe is false: the exemption is now inert and the warning counts"
+
+      refute GatesFast.real_warning?(@plug_crypto_line)
+    end
+
     test "secure_compare/2 is actually exported" do
       assert Code.ensure_loaded?(Plug.Crypto)
       assert function_exported?(Plug.Crypto, :secure_compare, 2)

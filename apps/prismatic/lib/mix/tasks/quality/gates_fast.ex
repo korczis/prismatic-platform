@@ -248,11 +248,12 @@ defmodule Mix.Tasks.Quality.GatesFast do
       compiling one app in isolation — so this is compiler visibility.
 
       The match is pinned to `secure_compare/2` specifically, so any other
-      function on the module, and any other module, still counts. It cannot be
-      narrowed further: a genuine removal of `plug_crypto` produces this exact
-      same line. `Mix.Tasks.Quality.GatesFastTest` therefore asserts that
-      `Plug.Crypto.secure_compare/2` really is exported — if the dependency
-      ever disappears, that test fails loudly even though this filter is quiet.
+      function on the module, and any other module, still counts. Text alone
+      cannot separate the artefact from a genuine removal of `plug_crypto` —
+      both emit this exact line — so the exemption additionally requires
+      `plug_crypto_secure_compare_available?/0` to hold. The gate resolves the
+      module itself at decision time and counts the warning whenever the
+      function is not actually callable.
   """
   @spec real_warning?(String.t()) :: boolean()
   def real_warning?(line) do
@@ -262,10 +263,28 @@ defmodule Mix.Tasks.Quality.GatesFast do
       not plug_crypto_visibility_warning?(line)
   end
 
+  # The exemption is self-verifying: it applies only while the function really is
+  # callable. A genuine removal of :plug_crypto emits the identical compiler line,
+  # so a content-only match would swallow it; this check makes the gate resolve the
+  # module itself at the moment it decides, and count the warning when it cannot.
   @spec plug_crypto_visibility_warning?(String.t()) :: boolean()
   defp plug_crypto_visibility_warning?(line) do
     String.contains?(line, "Plug.Crypto.secure_compare/2 is undefined") and
-      String.contains?(line, "module Plug.Crypto is not available")
+      String.contains?(line, "module Plug.Crypto is not available") and
+      plug_crypto_secure_compare_available?()
+  end
+
+  @doc """
+  Whether `Plug.Crypto.secure_compare/2` can actually be resolved right now.
+
+  Guards the visibility exemption in `real_warning?/1`. Deliberately uses
+  `Code.ensure_loaded?/1` rather than a direct call, so this task keeps no
+  compile-time dependency on `plug_crypto` and does not itself emit the warning
+  it is filtering.
+  """
+  @spec plug_crypto_secure_compare_available?() :: boolean()
+  def plug_crypto_secure_compare_available? do
+    Code.ensure_loaded?(Plug.Crypto) and function_exported?(Plug.Crypto, :secure_compare, 2)
   end
 
   # ============================================================================
