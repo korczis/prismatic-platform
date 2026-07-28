@@ -41,17 +41,23 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
     if Helpers.exempt?(full_content, file, :perf) or Helpers.comment_only_changes?(file) do
       []
     else
-      # In --changed mode, only scan newly-added lines to avoid
-      # false positives from pre-existing violations in unchanged code.
-      scan_content = Helpers.scannable_content(file, opts)
+      # Scan the whole source, then report only the lines this commit touches.
+      # Narrowing the *input* instead would blind the context-sensitive checks:
+      # N+1 detection tracks the enclosing `Enum` call across lines, so feeding
+      # it a bare list of added lines makes it miss real violations and invent
+      # others, and every reported line number would be a position within the
+      # added-line stream rather than in the file.
+      scan_content = Helpers.scan_source(file, opts)
 
-      List.flatten([
+      [
         check_n_plus_one(file, scan_content),
         check_unbounded_query(file, scan_content),
         check_string_concat_loop(file, scan_content),
         check_enum_count_empty(file, scan_content),
         check_sync_in_async(file, scan_content)
-      ])
+      ]
+      |> List.flatten()
+      |> Helpers.only_changed_lines(file, opts)
     end
   end
 

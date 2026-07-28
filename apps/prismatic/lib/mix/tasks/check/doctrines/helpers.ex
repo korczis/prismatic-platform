@@ -170,54 +170,182 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   end
 
   @doc """
-  Gets only the newly-added lines from git diff for a file.
-  """
-  @spec new_lines(String.t()) :: String.t()
-  def new_lines(file) do
-    case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
-      {output, 0} ->
-        output
-        |> String.split("\n")
-        |> Enum.filter(&String.starts_with?(&1, "+"))
-        |> Enum.reject(&String.starts_with?(&1, "+++"))
-        |> Enum.join("\n")
+  Line numbers (1-based, **in the file**) that the staged diff adds to `file`.
 
-      _ ->
-        ""
+  Returns `nil` when there is no staged diff for the file — an untracked or
+  unstaged file has no "added lines" to speak of, and callers should fall back to
+  scanning everything rather than scanning nothing.
+
+  🇨🇿 **Proč to existuje**: dřívější přístup slepil přidané řádky do jednoho proudu
+  bez jejich pozic, takže „řádek 3" znamenalo „třetí přidaný řádek", ne třetí řádek
+  souboru. Kontroly, které se dívají na sousední řádek (typovaný `rescue` má
+  klauzuli na dalším řádku) pak četly nesouvisející hunk, a hlášená čísla řádků
+  i dosah `# ZERO:*_OK` markerů mířily jinam.
+  """
+  @spec changed_line_numbers(String.t()) :: MapSet.t(pos_integer()) | nil
+  def changed_line_numbers(file) do
+    case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
+      {output, 0} -> parse_added_line_numbers(output)
+      _ -> nil
     end
   end
 
   @doc """
-  Returns the content to scan for a file based on mode.
+  Walks a unified diff, tracking the new-file line counter through each hunk
+  header (`@@ -a,b +c,d @@`) so every `+` line is recorded at its real position.
 
-  In `--changed` mode, returns only the newly-added lines from the staged diff
-  (reconstructed as a single string). This prevents false positives from
-  pre-existing violations in unchanged code.
+  Returns `nil` when the diff contains no hunk header — there is nothing to
+  count from, which callers treat as "no staged diff" rather than "no changes".
 
-  In full-scan mode, returns the entire file content.
+  Public so the position arithmetic can be tested directly against synthetic
+  diffs, without a repository fixture.
+  """
+  @spec parse_added_line_numbers(String.t()) :: MapSet.t(pos_integer()) | nil
+  def parse_added_line_numbers(diff) do
+    diff
+    |> String.split("\n")
+    |> Enum.reduce({MapSet.new(), nil}, &accumulate_added_line/2)
+    |> case do
+      {_added, nil} -> nil
+      {added, _cursor} -> added
+    end
+  end
+
+  @spec accumulate_added_line(String.t(), {MapSet.t(pos_integer()), pos_integer() | nil}) ::
+          {MapSet.t(pos_integer()), pos_integer() | nil}
+  defp accumulate_added_line(line, {added, cursor}) do
+    cond do
+      hunk_start = hunk_new_start(line) ->
+        {added, hunk_start}
+
+      # Nothing counts before the first hunk header — there is no position to
+      # count from. The `+++ b/path` header lives in that preamble, so it is
+      # skipped here rather than by matching on "+++": once a hunk has started,
+      # a line rendered as `+++i;` is an ADDED line whose content begins with
+      # `++`, and treating it as a header would drop it and shift every later
+      # position by one.
+      cursor == nil ->
+        {added, cursor}
+
+      String.starts_with?(line, "+") ->
+        {MapSet.put(added, cursor), cursor + 1}
+
+      # Removals do not advance the new-file counter.
+      String.starts_with?(line, "-") ->
+        {added, cursor}
+
+      # `\ No newline at end of file` annotates the preceding line rather than
+      # being one; counting it would shift every subsequent position by one.
+      String.starts_with?(line, "\\") ->
+        {added, cursor}
+
+      true ->
+        # Context lines do advance it. `-U0` should not emit any, but a caller
+        # passing a wider diff must not silently skew every later line number.
+        {added, cursor + 1}
+    end
+  end
+
+  @spec hunk_new_start(String.t()) :: pos_integer() | nil
+  defp hunk_new_start(line) do
+    case Regex.run(~r/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/, line) do
+      [_, start] -> String.to_integer(start)
+      nil -> nil
+    end
+  end
+
+  @doc """
+  Lines to scan, each carrying its **line number in the file**: `[{line, text}]`.
+
+  In `--changed` mode only the newly-added lines are returned, which keeps
+  pre-existing violations in untouched code from being reported. The numbering
+  stays absolute, so a reported violation points at the real location,
+  `# ZERO:*_OK` markers resolve against the right lines, and a check may
+  legitimately consult a neighbouring line in the file.
+
+  Untracked or unstaged files have no staged diff to narrow by, so everything is
+  scanned rather than nothing.
 
   Exemption markers are always checked against the full file content.
   """
-  @spec scannable_content(String.t(), keyword()) :: String.t()
-  def scannable_content(file, opts) do
+  @spec scannable_lines(String.t(), keyword()) :: [{pos_integer(), String.t()}]
+  def scannable_lines(file, opts) do
     if opts[:changed] do
-      diff_content = new_lines(file)
+      case changed_line_numbers(file) do
+        # Untracked or unstaged — nothing to narrow by, so scan everything.
+        nil ->
+          numbered(read_file(file))
 
-      if diff_content == "" do
-        # Untracked file (no cached diff) — scan entire file
-        read_file(file)
-      else
-        # Strip leading "+" from diff lines to get clean content
-        diff_content
-        |> String.split("\n")
-        |> Enum.map(fn
-          "+" <> rest -> rest
-          line -> line
-        end)
-        |> Enum.join("\n")
+        changed ->
+          # Read the INDEX, not the working tree. changed_line_numbers/1 derives
+          # its positions from `git diff --cached`, so mixing in working-tree
+          # content would misalign every line as soon as unstaged edits sit on top
+          # of staged ones (`git add -p`). The commit gate judges what is about to
+          # be committed, which is the index.
+          file
+          |> staged_content()
+          |> numbered()
+          |> Enum.filter(fn {line, _text} -> MapSet.member?(changed, line) end)
       end
     else
-      read_file(file)
+      numbered(read_file(file))
+    end
+  end
+
+  @doc """
+  File content as staged in the index, falling back to the working tree when the
+  path is not in the index (untracked, or deleted from the index).
+  """
+  @spec staged_content(String.t()) :: String.t()
+  def staged_content(file) do
+    case System.cmd("git", ["show", ":#{file}"], stderr_to_stdout: true) do
+      {content, 0} -> content
+      _ -> read_file(file)
+    end
+  end
+
+  @spec numbered(String.t()) :: [{pos_integer(), String.t()}]
+  defp numbered(content) do
+    content
+    |> String.split("\n")
+    |> Enum.with_index(1)
+    |> Enum.map(fn {text, line} -> {line, text} end)
+  end
+
+  @doc """
+  Whole source a pillar should scan, as one string with intact line numbering.
+
+  For checks that need surrounding context (a multi-line construct, an enclosing
+  `Enum` call) the added lines alone are not enough to decide anything, so this
+  hands back the complete text either way. In `--changed` mode that text comes
+  from the index, matching what is about to be committed; narrow the *result*
+  with `only_changed_lines/3` rather than narrowing the input.
+
+  Use `scannable_lines/2` instead when a check is purely line-local.
+  """
+  @spec scan_source(String.t(), keyword()) :: String.t()
+  def scan_source(file, opts) do
+    if opts[:changed], do: staged_content(file), else: read_file(file)
+  end
+
+  @doc """
+  Drops violations on lines this commit did not touch.
+
+  The counterpart to `scan_source/2`: scan with full context, then report only
+  what the commit is responsible for. File-scope violations (`line: nil`) survive
+  — the file is staged, so they are this commit's to answer for.
+
+  Outside `--changed` mode, or when the file has no staged diff to narrow by
+  (untracked, unstaged), everything is kept.
+  """
+  @spec only_changed_lines([violation()], String.t(), keyword()) :: [violation()]
+  def only_changed_lines(violations, file, opts) do
+    changed = if opts[:changed], do: changed_line_numbers(file)
+
+    if changed do
+      Enum.filter(violations, fn v -> v.line == nil or MapSet.member?(changed, v.line) end)
+    else
+      violations
     end
   end
 
