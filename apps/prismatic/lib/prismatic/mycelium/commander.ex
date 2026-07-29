@@ -603,9 +603,17 @@ defmodule Prismatic.Mycelium.Commander do
           if dry_run do
             counted
           else
+            # A run with no measurement must not erase the baseline the next
+            # measured run compares against.
+            baseline =
+              case evolution_result.fitness do
+                nil -> state.last_fitness
+                measured -> measured
+              end
+
             counted
             |> Map.put(:evolution_generation, generation)
-            |> Map.put(:last_fitness, evolution_result.fitness)
+            |> Map.put(:last_fitness, baseline)
           end
 
         {:reply, {:ok, enhanced_result}, new_state}
@@ -773,7 +781,13 @@ defmodule Prismatic.Mycelium.Commander do
        pattern_flows: flows,
        events_emitted: 0,
        success_rate: 0.0,
-       network_health: Float.round(calculate_network_health(connections, []), 4),
+       # Health must account for issues the module already knows how to detect;
+       # passing [] understated problems here while execute_evolution/3 did detect them.
+       network_health:
+         Float.round(
+           calculate_network_health(connections, detect_network_issues(connections, "all")),
+           4
+         ),
        emergence_count: length(raw_patterns),
        data_source: if(raw_patterns == [], do: :unavailable, else: :network),
        dry_run: true
@@ -825,7 +839,13 @@ defmodule Prismatic.Mycelium.Commander do
        pattern_flows: build_pattern_flows(results, bidirectional),
        events_emitted: total,
        success_rate: Float.round(success_rate, 4),
-       network_health: Float.round(calculate_network_health(connections, []), 4),
+       # Health must account for issues the module already knows how to detect;
+       # passing [] understated problems here while execute_evolution/3 did detect them.
+       network_health:
+         Float.round(
+           calculate_network_health(connections, detect_network_issues(connections, "all")),
+           4
+         ),
        emergence_count: success_count,
        data_source: if(raw_patterns == [], do: :unavailable, else: :network)
      }}
@@ -868,11 +888,26 @@ defmodule Prismatic.Mycelium.Commander do
     end
   end
 
-  # Real pattern flows aggregated from actual propagation results (counts and
-  # average confidence are measured, not invented).
+  @doc """
+  Aggregates real propagation results into per-pair flows.
+
+  Counts and average confidence are measured from the results, not invented.
+  Public (but internal) so the success filtering can be unit-tested directly: the
+  propagation path only produces results when the meta-registry yields patterns,
+  which a test environment does not guarantee.
+  """
+  @doc since: "1.1.0"
   @spec build_pattern_flows([map()], boolean()) :: [map()]
-  defp build_pattern_flows(results, _bidirectional) do
+  def build_pattern_flows(results, _bidirectional) do
+    # Only successful propagations are flows. Propagator emits :rejected entries
+    # (confidence 0.0) for pairs it refused — notably reason: :same_domain, which
+    # every source produces because the default target list is @domains and
+    # therefore contains the source itself. Folding those into count/avg_confidence
+    # would report refusals as propagations and drag the average toward zero, and
+    # it made the real run disagree with the dry run, which filters through
+    # compatible_domains/1 before it ever builds a flow.
     results
+    |> Enum.filter(fn r -> Map.get(r, :status) == :success end)
     |> Enum.group_by(fn r -> {r.source_domain, r.target_domain} end)
     |> Enum.map(fn {{src, tgt}, group} ->
       confidences = Enum.map(group, & &1.confidence)
@@ -892,12 +927,45 @@ defmodule Prismatic.Mycelium.Commander do
   defp maybe_stream_patterns(raw_patterns, target_domains, async) do
     if Code.ensure_loaded?(PatternStreamingPropagator) and
          Process.whereis(PatternStreamingPropagator) != nil do
-      _ =
+      stream_patterns_best_effort(raw_patterns, target_domains, async)
+    end
+
+    :ok
+  end
+
+  @doc """
+  Streams patterns to `PatternStreamingPropagator`, containing any failure.
+
+  Streaming is genuinely best-effort: its outcome never feeds the reported
+  metrics, so a failure here must not turn an already-successful propagation
+  into `{:error, _}` via the outer rescue in `handle_call({:propagate, ...})`.
+  Both raises and exits are contained — `propagate_batch/2` reaches a GenServer,
+  so a timeout or a dead propagator surfaces as an exit, which `rescue` alone
+  would not catch.
+
+  Public (but internal) so the containment can be unit-tested directly: the
+  propagation path only reaches it when the meta-registry yields patterns, which
+  is not guaranteed in a test environment.
+  """
+  @doc since: "1.1.0"
+  @spec stream_patterns_best_effort([map()], [atom()], boolean()) :: :ok
+  def stream_patterns_best_effort(raw_patterns, target_domains, async) do
+    # Isolated by process, not by rescue. The streaming stack can fail in several
+    # unrelated ways — propagate_batch/2 runs
+    # `{:ok, targets} = determine_target_domains(pattern, opts)`, which raises
+    # MatchError when the resolved target list is empty, and it reaches
+    # EventWriter.write_event/3, a GenServer.call that exits on a dead or slow
+    # writer. An unlinked task contains every one of those uniformly: the failure
+    # dies with that process and cannot reach the propagation result. Catching
+    # exits and an ever-growing list of exception types would only approximate
+    # what the BEAM already guarantees here.
+    {:ok, _pid} =
+      Task.start(fn ->
         PatternStreamingPropagator.propagate_batch(raw_patterns,
           target_domains: target_domains,
           async: async
         )
-    end
+      end)
 
     :ok
   end
@@ -1075,22 +1143,34 @@ defmodule Prismatic.Mycelium.Commander do
   # previous run's measured fitness and is 0.0 until a baseline exists.
   @spec execute_evolution(atom() | [atom()], pos_integer(), map()) :: map()
   defp execute_evolution(_scope, generation, state) do
-    patterns =
+    # An unavailable backend is the absence of a measurement, not a measurement of
+    # zero. Collapsing it to 0.0 made a backend flap look like a catastrophic
+    # regression: a previous run measuring 0.6 followed by an outage reported
+    # fitness_improvement: -0.6, a number describing nothing that happened to the
+    # network. `nil` fitness therefore yields no delta and leaves the baseline alone.
+    measured =
       case RealSources.patterns(limit: 100) do
         {:ok, patterns} -> patterns
-        {:error, :unavailable} -> []
+        {:error, :unavailable} -> :unavailable
       end
 
     issues = detect_network_issues(state.network_connections, "all")
     network_health = calculate_network_health(state.network_connections, issues)
     topology = build_topology(state.network_connections)
 
-    fitness = patterns |> Enum.map(& &1.confidence) |> mean() |> Float.round(4)
+    patterns = if measured == :unavailable, do: [], else: measured
+
+    fitness =
+      case measured do
+        :unavailable -> nil
+        patterns -> patterns |> Enum.map(& &1.confidence) |> mean() |> Float.round(4)
+      end
 
     fitness_improvement =
-      case state.last_fitness do
-        nil -> 0.0
-        previous -> Float.round(fitness - previous, 4)
+      case {fitness, state.last_fitness} do
+        {nil, _} -> 0.0
+        {_measured, nil} -> 0.0
+        {measured_fitness, previous} -> Float.round(measured_fitness - previous, 4)
       end
 
     %{
@@ -1100,7 +1180,7 @@ defmodule Prismatic.Mycelium.Commander do
       fitness_improvement: fitness_improvement,
       network_health: network_health,
       adaptability: topology.clustering,
-      data_source: if(patterns == [], do: :unavailable, else: :meta_registry)
+      data_source: if(measured == :unavailable, do: :unavailable, else: :meta_registry)
     }
   end
 

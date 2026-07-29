@@ -27,9 +27,30 @@ defmodule Prismatic.Mycelium.RealSources do
 
   require Logger
 
-  @meta_registry PrismaticMetaRegistry.MetaRegistry
+  @default_meta_registry PrismaticMetaRegistry.MetaRegistry
+  @default_meta_registry_api PrismaticMetaRegistry
   @event_aggregator PrismaticTelemetry.EventAggregator
   @blackboard_memory :prismatic_blackboard_memory
+
+  # The meta-registry is deliberately NOT a dependency of :prismatic — declaring it
+  # would close a prismatic_meta_registry -> prismatic_academy -> prismatic cycle —
+  # so it is reached reflectively at runtime. That also means Process.whereis/1
+  # returns nil whenever this app's suite runs in isolation, which would leave the
+  # real-data branch of patterns/1 with no executed coverage at all: every test
+  # would silently take the {:error, :unavailable} path and still pass.
+  #
+  # Resolving the registry through application config keeps production behaviour
+  # identical while letting a test point both names at a stub, so the measured
+  # branch is exercised for real rather than assumed.
+  @spec meta_registry() :: atom()
+  defp meta_registry do
+    Application.get_env(:prismatic, :mycelium_meta_registry, @default_meta_registry)
+  end
+
+  @spec meta_registry_api() :: module()
+  defp meta_registry_api do
+    Application.get_env(:prismatic, :mycelium_meta_registry_api, @default_meta_registry_api)
+  end
 
   @type pattern :: %{
           type: atom(),
@@ -60,11 +81,13 @@ defmodule Prismatic.Mycelium.RealSources do
   def patterns(opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
-    with pid when is_pid(pid) <- Process.whereis(@meta_registry),
+    api = meta_registry_api()
+
+    with pid when is_pid(pid) <- Process.whereis(meta_registry()),
          {:ok, entities} when is_list(entities) <-
-           safe_apply(PrismaticMetaRegistry, :get_all_entities, [[]]),
+           safe_apply(api, :get_all_entities, [[]]),
          {:ok, stats} when is_map(stats) <-
-           safe_apply(PrismaticMetaRegistry, :get_statistics, []) do
+           safe_apply(api, :get_statistics, []) do
       freq = Map.get(stats, :by_capability, %{})
       max_freq = freq |> Map.values() |> Enum.max(fn -> 1 end) |> max(1)
 

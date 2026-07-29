@@ -12,7 +12,9 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
   Phase 3: Evolution Cycle - E2E Workflow Testing
   """
 
-  use ExUnit.Case, async: true
+  # The Commander registers itself under a global name and no supervisor owns
+  # it, so concurrent modules race each other's start/stop calls.
+  use ExUnit.Case, async: false
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Coordinator

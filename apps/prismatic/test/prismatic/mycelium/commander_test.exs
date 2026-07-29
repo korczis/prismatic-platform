@@ -10,7 +10,10 @@ defmodule Prismatic.Mycelium.CommanderTest do
   - Network health assessment
   """
 
-  use ExUnit.Case, async: true
+  # Commander registers itself under a global name and is supervised by nobody,
+  # so every test that starts it mutates process-registry state shared with the
+  # whole suite. Running this module concurrently races those start/stop calls.
+  use ExUnit.Case, async: false
 
   alias Prismatic.Mycelium.Commander
 
@@ -25,7 +28,10 @@ defmodule Prismatic.Mycelium.CommanderTest do
     case Process.whereis(Commander) do
       nil ->
         {:ok, pid} = Commander.start_link([])
-        on_exit(fn -> GenServer.stop(pid, :normal, 5000) end)
+        # start_link/1 links the commander to the test process, so it is usually
+        # already gone by the time on_exit runs; stopping it unconditionally
+        # exits with :noproc and fails a test whose body passed.
+        on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 5000) end)
         {:ok, commander_pid: pid}
 
       pid ->

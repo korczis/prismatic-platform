@@ -354,24 +354,32 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
         # Emit telemetry
         emit_fusion_telemetry(:cycle_completed, enhanced_result)
 
-        # Update state metrics
-        new_metrics = %{
-          state.metrics
-          | fusion_cycles: state.metrics.fusion_cycles + 1,
-            intelligence_gain_total:
-              state.metrics.intelligence_gain_total +
-                Map.get(fusion_result, :intelligence_gain, 0)
-        }
+        # A dry run is a projection: it must leave no trace. Recording its
+        # session_id, mode, scope and completed_at made status/0 describe a cycle
+        # that never ran, and counting it in fusion_cycles inflated the denominator
+        # of every average while contributing intelligence_gain: 0.0.
+        new_state =
+          if dry_run do
+            state
+          else
+            new_metrics = %{
+              state.metrics
+              | fusion_cycles: state.metrics.fusion_cycles + 1,
+                intelligence_gain_total:
+                  state.metrics.intelligence_gain_total +
+                    Map.get(fusion_result, :intelligence_gain, 0)
+            }
 
-        new_state = %{
-          state
-          | session_id: session_id,
-            mode: mode,
-            scope: scope,
-            intelligence_level: intelligence_level,
-            metrics: new_metrics,
-            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+            %{
+              state
+              | session_id: session_id,
+                mode: mode,
+                scope: scope,
+                intelligence_level: intelligence_level,
+                metrics: new_metrics,
+                completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          end
 
         {:reply, {:ok, enhanced_result}, new_state}
 
@@ -630,6 +638,11 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     }
   end
 
+  # Read-only despite the name: it queries the mycelial network (Commander.analyze/1),
+  # filters by the confidence threshold and summarises. Nothing is written anywhere,
+  # which is what makes it safe for simulate_fusion_cycle/3 to reuse — a dry run must
+  # project from real state without causing the effects it is previewing.
+  # `commander_dry_run_purity_test.exs` pins that.
   @spec do_inject_mycelial_patterns(map()) :: {:ok, map()}
   defp do_inject_mycelial_patterns(_evolution_context) do
     # Query mycelial network for patterns (gracefully handle missing Commander)
@@ -781,10 +794,14 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     original_fitness = calculate_average_fitness(pattern_flows)
     evolved_fitness = calculate_average_fitness(mutated)
 
+    # 0.0, not 0: the result feeds Float.round/2 below, which raises a
+    # FunctionClauseError on an integer. With no pattern flows — the normal case
+    # when the mycelium network is unavailable — original_fitness is 0, so an
+    # integer fallback crashed evolve_patterns_genetically/1 outright.
     improvement =
       if original_fitness > 0,
         do: (evolved_fitness - original_fitness) / original_fitness,
-        else: 0
+        else: 0.0
 
     {:ok,
      %{
