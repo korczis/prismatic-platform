@@ -338,34 +338,76 @@ defmodule Prismatic.Mycelium.Commander do
   @impl true
   def handle_call({:propagate, scope, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
-    dry_run = Keyword.get(opts, :dry_run, false)
 
-    result =
+    # Argument resolution is guarded on its own, because it is the only part of
+    # this handler whose failure mode is enumerable. `propagate/2` takes `scope`
+    # and `opts` with no type guards; resolve_propagation_domains/2 has no
+    # catch-all clause (only :platform, is_atom, is_list), so a non-atom/non-list
+    # scope raises FunctionClauseError, as does Keyword.get/3 - which requires
+    # is_list/1 - when `opts` is a map, string or any other non-list.
+    #
+    # The dry_run read belongs inside this guard, not above it: it was the one
+    # line of argument handling left outside, so propagate(:platform, %{}) still
+    # killed the singleton on a caller's typo.
+    resolved =
       try do
-        # Determine source and target domains
         {source_domains, target_domains} = resolve_propagation_domains(scope, opts)
-
-        Logger.info(
-          "[MyceliumCommander] Propagating patterns: #{inspect(source_domains)} -> #{inspect(target_domains)}"
-        )
-
-        if dry_run do
-          # Dry run - project from real current state (no execution)
-          simulate_propagation(source_domains, target_domains, state.network_connections, opts)
-        else
-          # Real propagation
-          execute_propagation(source_domains, target_domains, state.network_connections, opts)
-        end
-
-        # Evidence: `propagate/2` takes `scope` with no type guard;
-        # resolve_propagation_domains/2 has no catch-all clause (only
-        # :platform, is_atom, is_list), so a non-atom/non-list scope raises
-        # FunctionClauseError. Same helper's Keyword.get/3 calls also raise
-        # FunctionClauseError if `opts` isn't a keyword list.
+        {:ok, source_domains, target_domains, Keyword.get(opts, :dry_run, false)}
       rescue
         e in [FunctionClauseError] ->
-          Logger.error("[MyceliumCommander] Propagation error: #{inspect(e)}")
+          Logger.error("[MyceliumCommander] Invalid propagation arguments: #{inspect(e)}")
           {:error, e}
+      end
+
+    result =
+      case resolved do
+        {:error, _} = error ->
+          error
+
+        {:ok, source_domains, target_domains, dry_run} ->
+          Logger.info(
+            "[MyceliumCommander] Propagating patterns: #{inspect(source_domains)} -> #{inspect(target_domains)}"
+          )
+
+          # The propagation work needs its own guard: narrowing it to the
+          # argument-error type would let anything raised deeper in
+          # simulate_propagation/4 or execute_propagation/4 escape and kill the
+          # GenServer, where callers previously got {:error, e}.
+          #
+          # Catch-all, like the four sibling handlers, plus a catch for exits.
+          # An enumerated list was tried here and reverted: execute_propagation/4
+          # reaches real_domain_patterns/1, build_pattern_flows/2 and the
+          # external Propagator.propagate_patterns/3, so any custom defexception
+          # from that call graph would escape the list and kill the singleton
+          # rather than failing this one request.
+          #
+          # The exit clause is additive, not a substitute. Propagation reaches a
+          # separate GenServer, whose call timeout or death arrives as an exit,
+          # and `rescue` does not catch exits at all - so the siblings' bare
+          # rescue alone would have missed the likeliest failure while looking
+          # exhaustive. Same pairing as stream_patterns_best_effort/3 below.
+          try do
+            if dry_run do
+              simulate_propagation(
+                source_domains,
+                target_domains,
+                state.network_connections,
+                opts
+              )
+            else
+              execute_propagation(source_domains, target_domains, state.network_connections, opts)
+            end
+
+            # ZERO:BARE_RESCUE_OK - singleton GenServer callback boundary, see above.
+          rescue
+            e ->
+              Logger.error("[MyceliumCommander] Propagation error: #{inspect(e)}")
+              {:error, e}
+          catch
+            :exit, reason ->
+              Logger.error("[MyceliumCommander] Propagation exited: #{inspect(reason)}")
+              {:error, {:exit, reason}}
+          end
       end
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -439,7 +481,13 @@ defmodule Prismatic.Mycelium.Commander do
         # (always {:ok, patterns}, verified in coordinator.ex) and
         # calculate_total_connections/1 only ever receives the always-a-map
         # `state.network_connections`; no reachable :error-kind exception.
-        # ZERO:BARE_RESCUE_OK - no evidence-based type found, see above.
+        # Deliberately still a catch-all. Commander is a globally-registered
+        # singleton: an exception outside an enumerated list would not fail this
+        # one request, it would kill the process and take every in-flight and
+        # subsequent mycelium operation with it until the supervisor restarts it.
+        # Narrowing was tried and reverted for exactly that reason. The error is
+        # logged and returned, not swallowed.
+        # ZERO:BARE_RESCUE_OK - singleton GenServer callback boundary, see above.
       rescue
         e ->
           Logger.error("[MyceliumCommander] Analysis error: #{inspect(e)}")
@@ -544,7 +592,13 @@ defmodule Prismatic.Mycelium.Commander do
         # return [] or a well-formed literal issue map; calculate_network_health/2
         # and calculate_total_connections/1 only ever see the always-a-map
         # `state.network_connections`; no reachable :error-kind exception.
-        # ZERO:BARE_RESCUE_OK - no evidence-based type found, see above.
+        # Deliberately still a catch-all. Commander is a globally-registered
+        # singleton: an exception outside an enumerated list would not fail this
+        # one request, it would kill the process and take every in-flight and
+        # subsequent mycelium operation with it until the supervisor restarts it.
+        # Narrowing was tried and reverted for exactly that reason. The error is
+        # logged and returned, not swallowed.
+        # ZERO:BARE_RESCUE_OK - singleton GenServer callback boundary, see above.
       rescue
         e ->
           Logger.error("[MyceliumCommander] Healing error: #{inspect(e)}")
@@ -580,7 +634,13 @@ defmodule Prismatic.Mycelium.Commander do
         # and only calls detect_network_issues/2 + calculate_network_health/2,
         # both established (see heal_network above) to have no reachable
         # :error-kind exception against this module's current state shape.
-        # ZERO:BARE_RESCUE_OK - no evidence-based type found, see above.
+        # Deliberately still a catch-all. Commander is a globally-registered
+        # singleton: an exception outside an enumerated list would not fail this
+        # one request, it would kill the process and take every in-flight and
+        # subsequent mycelium operation with it until the supervisor restarts it.
+        # Narrowing was tried and reverted for exactly that reason. The error is
+        # logged and returned, not swallowed.
+        # ZERO:BARE_RESCUE_OK - singleton GenServer callback boundary, see above.
       rescue
         e ->
           Logger.error("[MyceliumCommander] Evolution error: #{inspect(e)}")
@@ -688,7 +748,13 @@ defmodule Prismatic.Mycelium.Commander do
         # generate_recommendations/2 operates on a component_health map
         # literal built immediately above; detect_network_issues/2 and
         # calculate_network_health/2 established safe (see heal_network).
-        # ZERO:BARE_RESCUE_OK - no evidence-based type found, see above.
+        # Deliberately still a catch-all. Commander is a globally-registered
+        # singleton: an exception outside an enumerated list would not fail this
+        # one request, it would kill the process and take every in-flight and
+        # subsequent mycelium operation with it until the supervisor restarts it.
+        # Narrowing was tried and reverted for exactly that reason. The error is
+        # logged and returned, not swallowed.
+        # ZERO:BARE_RESCUE_OK - singleton GenServer callback boundary, see above.
       rescue
         e ->
           Logger.error("[MyceliumCommander] Health check error: #{inspect(e)}")
