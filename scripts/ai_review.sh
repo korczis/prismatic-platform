@@ -31,11 +31,31 @@ REVIEW_LOG_FILE="$REVIEW_CACHE_DIR/review.log"
 OVERRIDE_FILE="$REVIEW_CACHE_DIR/override.json"
 
 # Timeouts and limits — can be overridden via env
-AI_REVIEW_TIMEOUT="${AI_REVIEW_TIMEOUT:-120}"
+# Budget for ONE reviewer call, not for the whole review. Measured, not guessed:
+# the same staged diff reviewed in 154s, 229s and over 300s on 2026-07-28, so the
+# figure is set for the slow tail rather than the median. The former 120s killed
+# every attempt on a normal-sized commit mid-answer, and the result surfaced as an
+# unreachable reviewer. Exceeding this ends the run — see the retry loop for why a
+# timeout is not worth another attempt. The commit gate overrides this with its
+# own per-attempt figure.
+AI_REVIEW_TIMEOUT="${AI_REVIEW_TIMEOUT:-600}"
 AI_REVIEW_MAX_DIFF_SIZE="${AI_REVIEW_MAX_DIFF_SIZE:-102400}"
 
 # Prompt file path — can be overridden via env
 REVIEW_PROMPT_FILE="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
+
+# Sentinel used in place of a commit-ish when reviewing the staged index.
+#
+# Pre-commit has no commit object to review. The gate previously fell back to HEAD,
+# which meant it inspected the PREVIOUS commit: a finding there blocked every
+# subsequent commit, including the one that fixed it.
+#
+# Note this is NOT an inert string to git: `:<path>` is valid rev-parse syntax for
+# stage 0 of the index, so `git rev-parse ":staged"` would resolve if a path named
+# `staged` were ever tracked at the repo root. Nothing may therefore rely on it
+# failing to parse — code that must not run in staged mode compares against this
+# constant explicitly instead.
+readonly STAGED_REF=":staged"
 
 # Colors for output
 readonly RED='\033[0;31m'
@@ -106,14 +126,35 @@ get_recent_changes() {
     local commit_hash="${1:-HEAD}"
     local max_size="${2:-$AI_REVIEW_MAX_DIFF_SIZE}"
 
-    debug "Getting changes for commit: $commit_hash"
+    debug "Getting changes for: $commit_hash"
 
-    # Get the diff for the most recent commit
-    local diff_output
-    diff_output=$(git show --format="" "$commit_hash" 2>/dev/null || {
-        warn "Failed to get diff for commit $commit_hash"
-        return 1
-    })
+    # The exit status is captured outside the command substitution.
+    #
+    # `x=$(cmd || { warn; return 1; })` does not do what it appears to: `return`
+    # inside `$(...)` leaves only the subshell, so the function carried on with an
+    # empty diff and reported success. Since perform_review reads an empty diff as
+    # "no changes" and short-circuits to PASS, a git failure — index lock
+    # contention, a corrupt index, an unreadable object — was indistinguishable
+    # from a clean tree and waved the commit through. That is the opposite of the
+    # fail-closed contract this gate exists to uphold.
+    local diff_output diff_rc=0
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        # Pre-commit: the commit object does not exist yet, so the only thing that
+        # can be reviewed is what is about to become it.
+        diff_output=$(git diff --cached 2>/dev/null) || diff_rc=$?
+
+        if [[ $diff_rc -ne 0 ]]; then
+            warn "Failed to read the staged diff (git exit ${diff_rc})"
+            return 1
+        fi
+    else
+        diff_output=$(git show --format="" "$commit_hash" 2>/dev/null) || diff_rc=$?
+
+        if [[ $diff_rc -ne 0 ]]; then
+            warn "Failed to read the diff for commit $commit_hash (git exit ${diff_rc})"
+            return 1
+        fi
+    fi
 
     local diff_size=${#diff_output}
     if [[ $diff_size -gt $max_size ]]; then
@@ -125,8 +166,35 @@ get_recent_changes() {
     echo "$diff_output"
 }
 
+# Human-readable subject for whatever is under review.
+#
+# In staged mode there is deliberately no subject. Git's hook contract states that
+# pre-commit "is invoked before obtaining the proposed commit log message", so
+# .git/COMMIT_EDITMSG still holds a stale message at that point — from a previous
+# attempt, an amend, or a merge. Feeding that to the reviewer would describe the
+# diff with someone else's message, which is the same review-stale-state bug the
+# --staged mode exists to remove. Better to say plainly that there is no message.
+describe_subject() {
+    local commit_hash="${1:-HEAD}"
+
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        echo "(staged changes; commit message not yet available at pre-commit)"
+        return
+    fi
+
+    git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit"
+}
+
 get_changed_files() {
     local commit_hash="${1:-HEAD}"
+
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        git diff --cached --name-only 2>/dev/null || {
+            warn "Failed to get staged file list"
+            echo ""
+        }
+        return
+    fi
 
     git diff-tree --no-commit-id --name-only -r "$commit_hash" 2>/dev/null || {
         warn "Failed to get changed files for commit $commit_hash"
@@ -216,6 +284,64 @@ IMPORTANT:
 EOF
 }
 
+# Run a command under a deadline, without relying on `timeout`.
+#
+# 🇨🇿 Proč ne `timeout`: GNU `timeout` staví na SIGALRM, a v řetězu git hooků
+# spuštěném uvnitř Claude Code session ten budík nikdy nedojde — 2026-07-28 běžel
+# `timeout -k 15 600 claude -p` 45 minut, a potomek zemřel na TERM poslaný ručně
+# okamžitě. Časovač tedy vůbec nevystřelil; ani `-k` na tom nic nezmění, protože
+# ten se odvíjí od stejného budíku. Blokovaný SIGALRM se dědí v masce signálů a
+# instalace handleru ho neodblokuje. Hlídač postavený na `sleep` a `kill -0`
+# nezávisí na doručení signálu, takže rozpočet platí i tam.
+#
+# stdout of the command goes to $1; returns the command's exit code, or 124 on
+# expiry — matching `timeout`, so callers keep their existing contract.
+#
+# Descendants are killed depth-first, not just the direct child: the reviewer CLI
+# spawns its own processes, and leaving them alive keeps the inherited stdout open
+# so whoever called this waits on a pipe nobody will close.
+kill_tree() {
+    local pid="$1" sig="${2:-TERM}" child
+    for child in $(pgrep -P "$pid" 2>/dev/null); do
+        kill_tree "$child" "$sig"
+    done
+    kill "-${sig}" "$pid" 2>/dev/null || true
+}
+
+run_with_deadline() {
+    local out_file="$1" err_file="$2" seconds="$3" stdin_file="$4"
+    shift 4
+
+    "$@" < "$stdin_file" > "$out_file" 2> "$err_file" &
+    local child=$!
+
+    local waited=0
+    while kill -0 "$child" 2>/dev/null; do
+        if [[ $waited -ge $seconds ]]; then
+            kill_tree "$child" TERM
+
+            # Grace, then force. A KILL cannot be caught, so this terminates even
+            # a child that ignores TERM — the case a bare `timeout` cannot handle.
+            local grace=0
+            while kill -0 "$child" 2>/dev/null && [[ $grace -lt 15 ]]; do
+                sleep 1
+                grace=$((grace + 1))
+            done
+            kill_tree "$child" KILL
+
+            wait "$child" 2>/dev/null || true
+            return 124
+        fi
+
+        sleep 1
+        waited=$((waited + 1))
+    done
+
+    local rc=0
+    wait "$child" || rc=$?
+    return $rc
+}
+
 call_claude_api() {
     local prompt="$1"
     local temp_file="$REVIEW_CACHE_DIR/prompt.txt"
@@ -235,8 +361,98 @@ call_claude_api() {
             fail)
                 echo '{"review_status": "FAIL", "summary": "Mock review: FAIL", "findings": [{"level": "P0", "file": "test.ex", "issue": "Mock failure"}], "decision": {"allow_merge": false, "requires_override": true, "reasoning": "Mock mode: P0 issue"}}'
                 ;;
+            call_failure)
+                # The call itself fails — no response at all. Distinct from a
+                # malformed response and must be reported as such.
+                local counter="${AI_REVIEW_MOCK_STATE:-$REVIEW_CACHE_DIR/mock_attempts}"
+                local seen=0
+                [[ -f "$counter" ]] && seen=$(cat "$counter" 2>/dev/null || echo 0)
+                echo "$((seen + 1))" > "$counter"
+
+                error "Mock: simulated reviewer transport failure"
+                return 1
+                ;;
+            prose_then_call_failure)
+                # Mixed sequence: the reviewer answers unparseably, then goes
+                # away. The final cause is that it is unreachable, and a sticky
+                # "we got a response once" flag reported it as a schema failure.
+                local counter="${AI_REVIEW_MOCK_STATE:-$REVIEW_CACHE_DIR/mock_attempts}"
+                local seen=0
+                [[ -f "$counter" ]] && seen=$(cat "$counter" 2>/dev/null || echo 0)
+                seen=$((seen + 1))
+                echo "$seen" > "$counter"
+
+                if [[ $seen -le 1 ]]; then
+                    echo '**Review: PASS** — everything looks fine to me.'
+                else
+                    error "Mock: simulated reviewer transport failure"
+                    return 1
+                fi
+                ;;
+            call_timeout)
+                # Exit 124 is what `timeout` reports. Retrying it costs another
+                # full budget for the same answer, so the loop must stop here —
+                # this mock exists to prove it does.
+                local counter="${AI_REVIEW_MOCK_STATE:-$REVIEW_CACHE_DIR/mock_attempts}"
+                local seen=0
+                [[ -f "$counter" ]] && seen=$(cat "$counter" 2>/dev/null || echo 0)
+                echo "$((seen + 1))" > "$counter"
+
+                error "Mock: simulated reviewer timeout"
+                return 124
+                ;;
+            slow_prose_then_json)
+                # Slow AND unparseable on the first attempt, so the run really
+                # spans two calls. A mock that returns a valid verdict on the
+                # first call cannot exercise the budget across retries at all —
+                # it never retries.
+                local counter="${AI_REVIEW_MOCK_STATE:-$REVIEW_CACHE_DIR/mock_attempts}"
+                local seen=0
+                [[ -f "$counter" ]] && seen=$(cat "$counter" 2>/dev/null || echo 0)
+                seen=$((seen + 1))
+                echo "$seen" > "$counter"
+
+                sleep "${AI_REVIEW_MOCK_SLEEP:-1}"
+
+                if [[ $seen -le 1 ]]; then
+                    echo '**Review: PASS** — slow, and no JSON this time.'
+                else
+                    echo '{"review_status": "PASS", "summary": "Mock review: slow, recovered on retry", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: slow retry"}}'
+                fi
+                ;;
+            prose)
+                # A verdict stated in words only. Must NOT be honoured — reading
+                # a decision out of prose is guessing, not enforcement.
+                echo '**Review: PASS (with one P2 advisory).** Everything checks out; the arithmetic is correct and all tests pass locally.'
+                ;;
+            json_in_prose)
+                echo 'Here is my review of the staged changes:'
+                echo '{"review_status": "PASS", "summary": "Mock review: JSON wrapped in prose", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: prose-wrapped"}}'
+                echo 'Let me know if you want more detail.'
+                ;;
+            fenced)
+                # Regression guard for the 2026-05-04 incident.
+                echo '```json'
+                echo '{"review_status": "PASS", "summary": "Mock review: fenced", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: fenced"}}'
+                echo '```'
+                ;;
+            prose_then_json)
+                # Drives the retry path: prose first, valid JSON afterwards. The
+                # counter file is per-invocation state, cleaned up by the caller.
+                local counter="${AI_REVIEW_MOCK_STATE:-$REVIEW_CACHE_DIR/mock_attempts}"
+                local seen=0
+                [[ -f "$counter" ]] && seen=$(cat "$counter" 2>/dev/null || echo 0)
+                seen=$((seen + 1))
+                echo "$seen" > "$counter"
+
+                if [[ $seen -le 1 ]]; then
+                    echo '**Review: PASS** — no JSON this time.'
+                else
+                    echo '{"review_status": "PASS", "summary": "Mock review: recovered on retry", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: retry"}}'
+                fi
+                ;;
             *)
-                error "Invalid mock result: $mock_result (expected: pass|warning|fail)"
+                error "Invalid mock result: $mock_result (expected: pass|warning|fail|prose|json_in_prose|fenced|prose_then_json)"
                 return 1
                 ;;
         esac
@@ -258,16 +474,38 @@ call_claude_api() {
         # without it the CLI waits for an interactive session and hangs until
         # the timeout, surfacing as "Claude CLI call failed or timed out"
         # with an empty stderr log.
-        timeout "$AI_REVIEW_TIMEOUT" claude -p --model sonnet < "$temp_file" 2>"$stderr_log" || {
-            error "Claude CLI call failed or timed out"
+        local cli_rc=0
+        local cli_out="$REVIEW_CACHE_DIR/claude_stdout.txt"
+
+        # run_with_deadline, not `timeout` — see its comment: the alarm `timeout`
+        # depends on does not arrive in this hook chain, so the budget was never
+        # enforced at all.
+        run_with_deadline "$cli_out" "$stderr_log" "$AI_REVIEW_TIMEOUT" "$temp_file" \
+            claude -p --model sonnet || cli_rc=$?
+
+        [[ $cli_rc -eq 0 ]] && cat "$cli_out"
+
+        if [[ $cli_rc -ne 0 ]]; then
+            if [[ $cli_rc -eq 124 || $cli_rc -eq 137 ]]; then
+                error "Claude CLI exceeded the ${AI_REVIEW_TIMEOUT}s per-attempt budget"
+            else
+                error "Claude CLI call failed (exit ${cli_rc})"
+            fi
+
             if [[ -s "$stderr_log" ]]; then
                 error "Claude CLI stderr (first 500 chars):"
                 head -c 500 "$stderr_log" | while IFS= read -r line; do
                     error "  $line"
                 done
             fi
-            return 1
-        }
+
+            # Propagate 124 so the retry loop can tell a timeout apart from a
+            # transient failure. Retrying a timeout costs another full budget to
+            # learn the same thing, and three of those overrun the gate's outer
+            # timeout — the run is then reported as a gate TIMEOUT rather than as
+            # the reviewer being too slow.
+            return "$cli_rc"
+        fi
     elif [[ "$CLAUDE_CLI" == "curl" && -n "${ANTHROPIC_API_KEY:-}" ]]; then
         # Use API directly
         local payload
@@ -280,16 +518,34 @@ call_claude_api() {
                 messages: [{role: "user", content: $content}]
             }')
 
-        timeout "$AI_REVIEW_TIMEOUT" curl -s \
-            -H "Content-Type: application/json" \
-            -H "x-api-key: $ANTHROPIC_API_KEY" \
-            -H "anthropic-version: 2023-06-01" \
-            -d "$payload" \
-            "https://api.anthropic.com/v1/messages" | \
-            jq -r '.content[0].text' 2>/dev/null || {
-                error "Claude API call failed or timed out"
-                return 1
-            }
+        # Same deadline mechanism as the CLI path, and for the same reason.
+        local api_out="$REVIEW_CACHE_DIR/api_stdout.json"
+        local api_err="$REVIEW_CACHE_DIR/api_stderr.log"
+        local api_rc=0
+
+        run_with_deadline "$api_out" "$api_err" "$AI_REVIEW_TIMEOUT" /dev/null \
+            curl -s \
+                -H "Content-Type: application/json" \
+                -H "x-api-key: $ANTHROPIC_API_KEY" \
+                -H "anthropic-version: 2023-06-01" \
+                -d "$payload" \
+                "https://api.anthropic.com/v1/messages" || api_rc=$?
+
+        if [[ $api_rc -ne 0 ]]; then
+            if [[ $api_rc -eq 124 ]]; then
+                error "Claude API exceeded the ${AI_REVIEW_TIMEOUT}s per-attempt budget"
+            else
+                error "Claude API call failed (exit ${api_rc})"
+            fi
+            # 124 is propagated for the same reason as the CLI path: the retry
+            # loop must not spend another full budget on a timeout.
+            return "$api_rc"
+        fi
+
+        jq -r '.content[0].text' < "$api_out" 2>/dev/null || {
+            error "Claude API returned an unreadable payload"
+            return 1
+        }
     else
         warn "No Claude CLI or API available - returning mock review"
         echo '{"review_status": "PASS", "summary": "Review skipped - no AI available", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "No AI review service available"}}'
@@ -305,11 +561,20 @@ perform_review() {
 
     # Get commit information
     local commit_message
-    commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+    commit_message=$(describe_subject "$commit_hash")
 
-    # Get changes
-    local diff_content changed_files
-    diff_content=$(get_recent_changes "$commit_hash")
+    # Get changes. "Could not read the diff" and "there is no diff" must not
+    # collapse into the same branch: the second is a legitimate PASS, the first is
+    # a gate that does not know what it is judging and has to refuse.
+    local diff_content changed_files diff_rc=0
+    diff_content=$(get_recent_changes "$commit_hash") || diff_rc=$?
+
+    if [[ $diff_rc -ne 0 ]]; then
+        error "Could not read the changes under review — refusing to return a verdict"
+        error "See the warning above; the review was not performed."
+        return 3
+    fi
+
     changed_files=$(get_changed_files "$commit_hash")
 
     if [[ -z "$diff_content" ]]; then
@@ -322,39 +587,99 @@ perform_review() {
     local prompt
     prompt=$(generate_review_prompt "$diff_content" "$changed_files" "$commit_message")
 
-    # Call Claude for review
-    local review_response
-    review_response=$(call_claude_api "$prompt") || {
-        error "Failed to get AI review"
-        return 1
-    }
+    # Call the reviewer, retrying when it answers with something that carries no
+    # parseable verdict.
+    #
+    # A model that replies in prose ("**Review: PASS**, everything checks out")
+    # is a formatting slip, not a verdict. Treating the first such reply as
+    # terminal blocked commits that had actually passed, and reported it as an
+    # "AI review configuration error" — sending people to hunt for broken config
+    # instead of a disobedient response. Observed on 3 of 8 runs on 2026-07-27.
+    #
+    # Retrying does NOT soften the gate: the verdict still has to arrive as
+    # structure, and after the last attempt this fails closed.
+    local max_attempts="${AI_REVIEW_MAX_ATTEMPTS:-2}"
+    local attempt=1
+    local review_response extracted
+    # Distinguishes "the reviewer answered badly" from "the reviewer never
+    # answered". Reporting a transport or auth failure as a schema violation is
+    # the same misdiagnosis this function exists to remove, just pointing the
+    # other way.
+    # Records how the MOST RECENT attempt failed, not whether any attempt ever
+    # produced text. A sticky "we got a response once" flag misreports the mixed
+    # sequence — an unparseable answer followed by the reviewer going away is a
+    # reviewer that is now unreachable, not one that ignored the schema, and
+    # sending people to read raw responses that are no longer the cause repeats
+    # the misdiagnosis this loop exists to remove.
+    local last_failure="none"
 
-    # 2026-05-04: Claude CLI wraps JSON in markdown code fences (```json ... ```)
-    # by default. Strip them before jq validation. This was the actual root
-    # cause of "Invalid JSON response" failures blocking gh remote pushes —
-    # the AI review verdict was PASS, just unparseable as raw JSON.
-    # Pattern matches any language tag (json, JSON, javascript, yaml, etc.) or
-    # bare ``` fence; POSIX-compliant for macOS/Linux/BSD.
-    review_response=$(printf '%s' "$review_response" | sed -E '/^[[:space:]]*```[a-zA-Z]*[[:space:]]*$/d')
+    while [[ $attempt -le $max_attempts ]]; do
+        local attempt_prompt="$prompt"
 
-    # Validate JSON response
-    if ! echo "$review_response" | jq . >/dev/null 2>&1; then
-        error "Invalid JSON response from AI review"
-        # 2026-05-04: was `debug` (hidden by default), changed to `error` so
-        # the actual response is visible in pre-push hook output. Truncated to
-        # 500 chars to avoid leaking long error pages.
-        error "Response (first 500 chars): ${review_response:0:500}"
+        # Only correct the model when there was something to correct. After a
+        # transport failure there was no previous answer at all, and telling the
+        # reviewer its last reply was unparseable describes something that never
+        # happened.
+        if [[ $attempt -gt 1 && "$last_failure" == "unparseable" ]]; then
+            attempt_prompt="$prompt
 
-        # Save raw response for diagnostics (never leak API key)
-        echo "$review_response" > "$REVIEW_CACHE_DIR/last_raw_response.txt"
-        return 1
+CRITICAL: the previous answer could not be parsed. Return ONLY the JSON object
+described above — no prose before or after it, no markdown fences, no commentary."
+        fi
+
+        local call_rc=0
+        review_response=$(call_claude_api "$attempt_prompt") || call_rc=$?
+
+        if [[ $call_rc -ne 0 ]]; then
+            # A timeout is not a formatting slip. Another attempt costs the same
+            # budget to reach the same verdict, and the attempts together overrun
+            # the caller's outer timeout — which then blames the gate rather than
+            # naming the reviewer as too slow for the budget it was given.
+            if [[ $call_rc -eq 124 || $call_rc -eq 137 ]]; then
+                error "AI review timed out after ${AI_REVIEW_TIMEOUT}s on attempt ${attempt}/${max_attempts} — not retrying"
+                error "Raise AI_REVIEW_TIMEOUT (or AIAD_GATE_AI_TIMEOUT for the commit gate) if this diff is genuinely large."
+                return 3
+            fi
+
+            warn "AI review call failed (attempt ${attempt}/${max_attempts})"
+            last_failure="unreachable"
+            attempt=$((attempt + 1))
+            continue
+        fi
+
+        # Keep every raw attempt: when this ends in a block, the responses are
+        # the only evidence of why.
+        printf '%s' "$review_response" > "$REVIEW_CACHE_DIR/last_raw_response.${attempt}.txt"
+
+        if extracted=$("$SCRIPT_DIR/ai_review_parser.sh" extract-json <<< "$review_response"); then
+            printf '%s' "$extracted" > "$REVIEW_CACHE_DIR/last_raw_response.txt"
+            printf '%s' "$extracted" | jq . > "$REVIEW_CACHE_DIR/last_review.json"
+
+            [[ $attempt -gt 1 ]] && info "Verdict parsed on attempt ${attempt}/${max_attempts}"
+
+            printf '%s' "$extracted"
+            return 0
+        fi
+
+        warn "No parseable verdict in response (attempt ${attempt}/${max_attempts})"
+        warn "Response (first 300 chars): ${review_response:0:300}"
+        last_failure="unparseable"
+        attempt=$((attempt + 1))
+    done
+
+    if [[ "$last_failure" != "unparseable" ]]; then
+        # Never got anything back at all: transport, auth or CLI failure. Saying
+        # "did not follow the schema" here would point at the wrong thing.
+        error "AI review could not be reached after ${max_attempts} attempt(s) — no response received"
+        error "Check the reviewer CLI/credentials; stderr: ${REVIEW_CACHE_DIR}/claude_stderr.log"
+        return 3
     fi
 
-    # Save both raw and parsed responses for diagnostics
-    echo "$review_response" > "$REVIEW_CACHE_DIR/last_raw_response.txt"
-    echo "$review_response" | jq . > "$REVIEW_CACHE_DIR/last_review.json"
+    error "AI review returned no parseable verdict after ${max_attempts} attempt(s)"
+    error "The reviewer did not follow the required JSON schema — this is not a configuration error."
+    error "Raw responses: ${REVIEW_CACHE_DIR}/last_raw_response.*.txt"
+    return 4
 
-    echo "$review_response"
 }
 
 # ============================================================================
@@ -424,6 +749,21 @@ process_review_result() {
 
 check_override() {
     local commit_hash="${1:-HEAD}"
+
+    # The override file is keyed to a commit SHA (create_override_template writes
+    # `git rev-parse HEAD`). In staged mode there is no such SHA yet, so no override
+    # can be validated against what is being committed. Say so rather than relying
+    # on a rev-parse failure to produce an accidental mismatch — the sentinel is not
+    # guaranteed to fail parsing, and a silent non-match would hide the fact that
+    # the override path is inert here. Pre-commit overrides go through the
+    # AIAD-Override-* trailer system (aiad-override-policy.sh), not this file.
+    if [[ "$commit_hash" == "$STAGED_REF" ]]; then
+        if [[ -f "$OVERRIDE_FILE" ]]; then
+            warn "Override file ignored in staged mode: it is keyed to a commit SHA that does not exist yet"
+        fi
+
+        return 1
+    fi
 
     if [[ ! -f "$OVERRIDE_FILE" ]]; then
         return 1
@@ -515,6 +855,10 @@ OPTIONS:
     -o, --allow-override    Allow override mechanism for failed reviews
     -v, --verbose           Enable verbose debug output
     -c, --commit HASH       Review specific commit (default: HEAD)
+    --staged                Review the staged index instead of a commit. Use this
+                            from pre-commit, where the commit object does not
+                            exist yet and reviewing HEAD would inspect the
+                            PREVIOUS commit.
     --dry-run              Show what would be reviewed without calling AI
     --skip-ai              Skip AI review and return PASS
 
@@ -528,12 +872,20 @@ EXIT CODES:
     0 - Review passed
     1 - Review failed (hard block)
     2 - Review failed but override is possible
-    3 - Configuration or setup error
+    3 - Setup error, or the reviewer could not be reached at all
+    4 - The reviewer answered, but never in the required JSON schema
 
 ENVIRONMENT VARIABLES:
     ANTHROPIC_API_KEY       API key for Claude
     DEBUG                   Enable debug logging (DEBUG=1)
-    AI_REVIEW_TIMEOUT       Override review timeout in seconds (default: 120s)
+    AI_REVIEW_TIMEOUT       Budget for ONE reviewer call, in seconds
+                            (default: 600s). Exceeding it ends the run — a
+                            timeout is not retried, since another attempt costs
+                            the same budget to reach the same answer.
+    AI_REVIEW_MAX_ATTEMPTS  Calls before giving up on an unparseable answer
+                            (default: 2). Applies only to answers that arrived
+                            but carried no verdict. The commit gate sizes its own
+                            outer budget from this count and AIAD_GATE_AI_TIMEOUT.
     AI_REVIEW_MAX_DIFF_SIZE Override max diff size in chars (default: 102400)
     AI_REVIEW_CACHE_DIR     Override cache directory (default: .cache/ai_review)
     AI_REVIEW_PROMPT_FILE   Override prompt file path
@@ -565,6 +917,10 @@ main() {
                 commit_hash="$2"
                 shift 2
                 ;;
+            --staged)
+                commit_hash="$STAGED_REF"
+                shift
+                ;;
             --dry-run)
                 dry_run=true
                 shift
@@ -589,6 +945,11 @@ main() {
 
     info "Starting AI review for commit: $commit_hash"
     info "Allow override: $allow_override"
+    # Stated explicitly so the effective budget is observable from outside. The
+    # commit gate sets this across a process boundary; when that handoff breaks
+    # the review still runs, just on a different budget than the caller believes,
+    # and nothing else in the output would reveal it.
+    info "Reviewer budget: ${AI_REVIEW_TIMEOUT}s per attempt, max ${AI_REVIEW_MAX_ATTEMPTS:-2} attempt(s)"
 
     # Dry run mode
     if [[ "$dry_run" == "true" ]]; then
@@ -596,7 +957,7 @@ main() {
         local diff_content changed_files commit_message
         diff_content=$(get_recent_changes "$commit_hash")
         changed_files=$(get_changed_files "$commit_hash")
-        commit_message=$(git log -1 --pretty=format:"%s" "$commit_hash" 2>/dev/null || echo "Unknown commit")
+        commit_message=$(describe_subject "$commit_hash")
 
         echo -e "\n${BLUE}Would review:${NC}"
         echo "Commit: $commit_hash"
@@ -613,12 +974,26 @@ main() {
         exit 0
     fi
 
-    # Perform the review
-    local review_result
-    review_result=$(perform_review "$commit_hash") || {
+    # Perform the review. Exit 4 is kept distinct from 3 so a reviewer that
+    # never produced a parseable verdict is not reported as a broken
+    # configuration — both block, but only one of them is worth debugging.
+    # `|| review_rc=$?` is load-bearing: under `set -euo pipefail` a bare
+    # `var=$(cmd)` assignment is NOT exempt from errexit, so the script would die
+    # on the assignment line and every branch below - including the message this
+    # exists to print - would be unreachable while the exit code still looked
+    # right by accident.
+    local review_result review_rc=0
+    review_result=$(perform_review "$commit_hash") || review_rc=$?
+
+    if [[ $review_rc -ne 0 ]]; then
+        if [[ $review_rc -eq 4 ]]; then
+            error "Blocking: no parseable verdict was produced (contract §3, fail closed)"
+            exit 4
+        fi
+
         error "Review failed to complete"
         exit 3
-    }
+    fi
 
     # Check for existing override (pass commit hash for validation)
     if check_override "$commit_hash"; then

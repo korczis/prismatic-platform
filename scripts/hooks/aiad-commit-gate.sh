@@ -39,7 +39,64 @@ readonly GATE_VERSION="1.0.0"
 readonly CONTRACT_PATH="docs/ai-review/ENFORCEMENT_CONTRACT.md"
 
 # Time budgets (seconds). Configurable via env, fail-closed if unset would cause silent skip.
-readonly AI_REVIEW_TIMEOUT="${AIAD_GATE_AI_TIMEOUT:-90}"
+#
+# Two distinct budgets, two distinct names.
+#
+# AIAD_GATE_AI_ATTEMPT_TIMEOUT bounds ONE reviewer call. AIAD_GATE_AI_TIMEOUT
+# bounds the whole review, which is what its name has always suggested to anyone
+# setting it. They were previously the same variable, silently multiplied by the
+# attempt count — so an operator or CI job that set it to bound the entire review
+# got a budget several times larger than intended, and there was no way to express
+# "cap the whole thing at N seconds" at all.
+#
+# The per-attempt figure is sized from real commits, not a guess. The same staged
+# diff was reviewed three times on 2026-07-28 in 154s, 229s and over 300s — the
+# reviewer's latency varies by more than 2x on identical input, so the budget is
+# set for the slow tail, not the median. The earlier 90s and 300s both left
+# attempts killed mid-answer, which the gate reported as a TIMEOUT block: a gate
+# that cannot pass a passing commit.
+#
+# ai_review.sh must be told the per-attempt figure (it defaults to its own cap
+# otherwise) or the two disagree and the smaller one wins silently.
+readonly AI_REVIEW_ATTEMPT_TIMEOUT="${AIAD_GATE_AI_ATTEMPT_TIMEOUT:-600}"
+readonly AI_REVIEW_ATTEMPTS="${AI_REVIEW_MAX_ATTEMPTS:-2}"
+# Whole-review budget. An explicit AIAD_GATE_AI_TIMEOUT is honoured verbatim —
+# it means what it says, and an operator who caps the review at N seconds gets N.
+# The derived default is the attempts plus a proportional margin: without the
+# margin the outer timeout fires exactly as the last attempt would finish, so a
+# run that used its full allowance is always reported as a gate TIMEOUT rather
+# than on its merits. Proportional rather than a fixed constant, so it does not
+# swamp the small budgets the retry tests configure.
+#
+# The derived ceiling (~22 min, plus the doctrine layer) is deliberate for the
+# pre-commit path and does sit in tension with the FAST loop-speed pillar. It is
+# kept because the alternative is worse and was tried twice: at 90s and again at
+# 300s per attempt, every review on a normal-sized commit was cut off mid-answer
+# and the gate blocked commits it had never actually judged. A gate that cannot
+# pass a passing commit costs more loop speed than a slow one.
+#
+# What reaches the ceiling matters more than its size: a timeout ends the run
+# immediately (ai_review.sh does not retry one), so a stalled reviewer costs one
+# attempt, not all of them, and an unparseable answer comes back in roughly the
+# time a normal review takes. Attempts are held at 2 for the same reason — a
+# reviewer that ignores the schema twice is rarely persuaded by a third ask.
+#
+# Contexts that genuinely need a different shape set AIAD_GATE_AI_ATTEMPT_TIMEOUT
+# (per call) or AIAD_GATE_AI_TIMEOUT (whole review); both are honoured verbatim.
+readonly AI_REVIEW_TIMEOUT="${AIAD_GATE_AI_TIMEOUT:-$((AI_REVIEW_ATTEMPT_TIMEOUT * AI_REVIEW_ATTEMPTS * 11 / 10 + 5))}"
+
+# A total smaller than a single attempt cannot produce a verdict: the outer
+# timeout fires mid-answer every time and the commit is blocked as a gate TIMEOUT
+# no matter what the reviewer would have said. Say so rather than failing that way
+# repeatedly — the operator asked for something the two budgets cannot both honour.
+#
+# Written straight to stderr: the logging helpers are defined further down, and
+# moving this check below them would put it after path resolution, which is
+# already too late to be the first thing an operator sees.
+if [[ "$AI_REVIEW_TIMEOUT" -lt "$AI_REVIEW_ATTEMPT_TIMEOUT" ]]; then
+  printf '[aiad-commit-gate] [WARN] AIAD_GATE_AI_TIMEOUT=%ss is below the %ss per-attempt budget; every review will be cut off mid-answer. Lower AIAD_GATE_AI_ATTEMPT_TIMEOUT to match.\n' \
+    "$AI_REVIEW_TIMEOUT" "$AI_REVIEW_ATTEMPT_TIMEOUT" >&2
+fi
 readonly DOCTRINE_TIMEOUT="${AIAD_GATE_DOCTRINE_TIMEOUT:-180}"
 
 # ---------------------------------------------------------------------------
@@ -91,6 +148,65 @@ _log() {
 info()  { _log INFO  "$@"; }
 warn()  { _log WARN  "$@"; }
 error() { _log ERROR "$@"; }
+
+# Run a command under a deadline, without relying on `timeout`.
+#
+# 🇨🇿 GNU `timeout` staví na SIGALRM, a ten se v tomhle řetězu git hooků nedoručí:
+# 2026-07-28 běžel `timeout -k 15 600 claude -p` 45 minut, zatímco ručně poslaný
+# TERM potomka zabil okamžitě — budík tedy nikdy nevystřelil a rozpočet nikdy
+# neplatil. `-k` to neřeší, protože vychází ze stejného budíku. Blokovaný SIGALRM
+# se dědí v masce signálů a instalace handleru ho neodblokuje.
+#
+# Combined stdout+stderr goes to $1. Returns the command's exit code, or 124 on
+# expiry — the same code `timeout` uses, so callers keep their contract.
+#
+# Signalling only the direct child is not enough. ai_review.sh runs a reviewer of
+# its own, and killing the wrapper leaves that grandchild alive holding the
+# inherited stdout — the gate returns TIMEOUT while the hook that called it waits
+# on a pipe nobody will close, so the commit stays open anyway. Observed
+# 2026-07-28: the gate reported TIMEOUT and reviewer processes were still running
+# 20 minutes later. Descendants are therefore killed depth-first.
+_kill_tree() {
+  local pid="$1" sig="${2:-TERM}" child
+  for child in $(pgrep -P "$pid" 2>/dev/null); do
+    _kill_tree "$child" "$sig"
+  done
+  kill "-${sig}" "$pid" 2>/dev/null || true
+}
+
+_run_with_deadline() {
+  local out_file="$1" seconds="$2"
+  shift 2
+
+  "$@" > "$out_file" 2>&1 &
+  local child=$!
+
+  local waited=0
+  while kill -0 "$child" 2>/dev/null; do
+    if [[ $waited -ge $seconds ]]; then
+      _kill_tree "$child" TERM
+
+      # Grace, then force. KILL cannot be caught, so this terminates even a
+      # child that ignores TERM — the case `timeout` alone cannot handle.
+      local grace=0
+      while kill -0 "$child" 2>/dev/null && [[ $grace -lt 15 ]]; do
+        sleep 1
+        grace=$((grace + 1))
+      done
+      _kill_tree "$child" KILL
+
+      wait "$child" 2>/dev/null || true
+      return 124
+    fi
+
+    sleep 2
+    waited=$((waited + 2))
+  done
+
+  local child_rc=0
+  wait "$child" || child_rc=$?
+  return $child_rc
+}
 
 # Hard-fail wrapper. Used inside the gate to fail closed on any unexpected error.
 on_err() {
@@ -234,8 +350,34 @@ run_ai_review() {
   local out
   # No --preserve-status: we WANT timeout's distinct exit 124 to detect
   # timeouts, and we WANT to convert that into a deterministic TIMEOUT verdict.
-  out="$(timeout "${AI_REVIEW_TIMEOUT}" "$AI_REVIEW_SCRIPT" --commit HEAD 2>&1)"
-  rc=$?
+  # Pre-commit has no commit object yet. Reviewing HEAD there inspected the
+  # PREVIOUS commit, so a finding on it blocked every later commit — including
+  # the one that fixed the finding. Review the staged index instead: that is what
+  # is actually about to become a commit (contract §4.1).
+  local review_target=(--commit HEAD)
+  [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]] && review_target=(--staged)
+
+  # Hand the inner script the same per-attempt figure. ai_review.sh otherwise
+  # applies its own default, and if that is smaller every attempt is killed
+  # early while the outer budget still has time left — the gate then blocks a
+  # commit that the reviewer never actually got to judge.
+  #
+  # `env` rather than a `VAR=… cmd` prefix: AI_REVIEW_TIMEOUT is readonly in
+  # this shell (it names the OUTER budget here), so the prefix form aborts the
+  # assignment with "readonly variable" and the child silently keeps its own
+  # default. That failure is invisible — the review still runs, just not on the
+  # budget the gate believes it set.
+  local deadline_out
+  deadline_out="$(mktemp)"
+
+  _run_with_deadline "$deadline_out" "$AI_REVIEW_TIMEOUT" \
+    env \
+      AI_REVIEW_TIMEOUT="${AI_REVIEW_ATTEMPT_TIMEOUT}" \
+      AI_REVIEW_MAX_ATTEMPTS="${AI_REVIEW_ATTEMPTS}" \
+      "$AI_REVIEW_SCRIPT" "${review_target[@]}" || rc=$?
+
+  out="$(cat "$deadline_out" 2>/dev/null || true)"
+  rm -f "$deadline_out"
   set -e
   trap 'on_err $LINENO' ERR
 
@@ -256,10 +398,26 @@ run_ai_review() {
         "{\"ai_review_exit\":$rc}"
       ;;
     3)
-      # Configuration error. Contract §3 says fail closed.
+      # The reviewer was never reached: transport, auth, a missing CLI, or a call
+      # that exceeded its per-attempt budget. Contract §3 says fail closed.
+      #
+      # Deliberately NOT called a configuration error. Exit 3 covers timeouts and
+      # unreachable reviewers as well as genuine misconfiguration, and labelling
+      # all of them "configuration" reproduces one level up the exact misdiagnosis
+      # the retry work removed inside ai_review.sh — people go hunting for broken
+      # config while the reviewer was simply slow or unreachable.
       block "$EXIT_MISSING_ARTIFACT" "ERROR" \
-        "AI review configuration error (exit=3); contract §3 mandates fail-closed" \
-        "{\"ai_review_exit\":3}"
+        "AI review could not be completed (exit=3): the reviewer was unreachable or exceeded its ${AI_REVIEW_ATTEMPT_TIMEOUT}s per-attempt budget — see .cache/ai_review/review.log and claude_stderr.log" \
+        "{\"ai_review_exit\":3,\"attempt_timeout_s\":${AI_REVIEW_ATTEMPT_TIMEOUT}}"
+      ;;
+    4)
+      # The reviewer answered, but never in the required schema — after retries.
+      # Still fail closed (an unparseable answer is not a verdict), but say so
+      # plainly: reporting this as a configuration error sent people looking for
+      # broken config while the real cause sat in the response itself.
+      block "$EXIT_AI_REVIEW_FAILED" "ERROR" \
+        "AI review produced no parseable verdict after retries (exit=4); the reviewer did not follow the response schema — see .cache/ai_review/last_raw_response.*.txt" \
+        "{\"ai_review_exit\":4}"
       ;;
     *)
       block "$EXIT_AI_REVIEW_FAILED" "ERROR" \
@@ -291,9 +449,15 @@ run_doctrine_check() {
   local rc=0
   trap - ERR
   set +e
-  local out
-  out="$(timeout "${DOCTRINE_TIMEOUT}" mix check.precommit 2>&1)"
+  local out doctrine_out
+  doctrine_out="$(mktemp)"
+  # Same deadline mechanism as the AI layer, and for the same reason: a bare
+  # `timeout` here never fired either, which is how a 180s doctrine budget turned
+  # into a `mix check.precommit` that sat for half an hour.
+  _run_with_deadline "$doctrine_out" "$DOCTRINE_TIMEOUT" mix check.precommit
   rc=$?
+  out="$(cat "$doctrine_out" 2>/dev/null || true)"
+  rm -f "$doctrine_out"
   set -e
   trap 'on_err $LINENO' ERR
 
@@ -372,6 +536,8 @@ run_override_policy() {
 
 main() {
   local mode="${1:-pre-commit}"
+  # Exported for run_ai_review, which picks the review target from the phase.
+  GATE_MODE="$mode"
 
   cd "$PROJECT_ROOT"
 
