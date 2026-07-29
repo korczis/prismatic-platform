@@ -17,7 +17,9 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
   Target: 50+ comprehensive tests for mycelialize functionality
   """
 
-  use ExUnit.Case, async: true
+  # This module stops and restarts the globally-named Commander for every test,
+  # which is only sound when nothing else runs at the same time.
+  use ExUnit.Case, async: false
 
   alias Prismatic.Mycelium.Commander
 
@@ -28,10 +30,12 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
   # ============================================================================
 
   setup do
-    # Stop any existing Commander
+    # Stop any existing Commander. Process.whereis/1 can hand back a pid that has
+    # already exited (it is linked to whichever test process started it), and
+    # GenServer.stop/3 on a dead pid exits with :noproc, so check liveness first.
     case Process.whereis(Commander) do
       nil -> :ok
-      pid -> GenServer.stop(pid, :normal, 5000)
+      pid -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 5000)
     end
 
     # Start fresh Commander for each test
@@ -784,8 +788,17 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
     test "propagation across all domains" do
       {:ok, result} = Commander.propagate(@domains, dry_run: true)
 
-      assert result.patterns_discovered > 0
-      assert !Enum.empty?(result.pattern_flows)
+      # The pattern source is the optional meta-registry backend; when it is not
+      # running the honest result is an empty one, not a failure.
+      case result.data_source do
+        :network ->
+          assert result.patterns_discovered > 0
+          assert !Enum.empty?(result.pattern_flows)
+
+        :unavailable ->
+          assert result.patterns_discovered == 0
+          assert Enum.empty?(result.pattern_flows)
+      end
     end
 
     test "healing improves or maintains health" do
@@ -795,10 +808,34 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
       assert heal_result.health_after >= heal_result.health_before - 0.1
     end
 
-    test "evolution improves fitness" do
-      {:ok, result} = Commander.evolve()
+    test "fitness_improvement is a signed delta, zero until a baseline exists" do
+      # It used to be synthetically positive (0.05 + rand() * 0.1), so asserting
+      # `>= 0.0` proved nothing. It is now fitness - last_fitness, which may
+      # legitimately be negative; the only guaranteed value is the first run's 0.0,
+      # because there is no previous measurement to compare against.
+      {:ok, first} = Commander.evolve()
 
-      assert result.fitness_improvement >= 0.0
+      assert first.fitness_improvement == 0.0
+      assert is_float(first.fitness)
+      assert first.fitness >= 0.0 and first.fitness <= 1.0
+
+      # A second run compares against the first run's measured fitness, so the
+      # delta must equal the difference between the two readings.
+      {:ok, second} = Commander.evolve()
+
+      assert_in_delta second.fitness_improvement, second.fitness - first.fitness, 1.0e-4
+    end
+
+    test "a dry run does not move the fitness baseline" do
+      {:ok, _first} = Commander.evolve()
+      {:ok, preview} = Commander.evolve(dry_run: true)
+      {:ok, after_preview} = Commander.evolve()
+
+      assert preview.dry_run == true
+      # The preview must not have become the baseline for the next real run.
+      assert_in_delta after_preview.fitness_improvement,
+                      after_preview.fitness - preview.fitness,
+                      1.0e-4
     end
   end
 end

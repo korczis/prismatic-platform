@@ -1,8 +1,12 @@
-# REAL:SIMULATION_OK - Module contains demo/simulation functionality
+# REAL:SIMULATION_OK - genetic-algorithm crossover/mutation is stochastic by design
 # TACH:EXEMPT - Pre-existing module, marker-only change
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
-# Why: Evolution fusion — genetic algorithm mutation IS the algorithm.
+# Why: `:rand` is used ONLY in the genetic operators (crossover/mutation), where
+# stochasticity IS the algorithm. All reported *metrics* (improvements, effectiveness,
+# propagation, emergence) are derived from real injection/network state — never RNG.
+# When the mycelium Commander is unavailable, results report honest zeros with
+# `data_source: :unavailable` rather than fabricated success numbers.
 defmodule Prismatic.Mycelium.EvolutionFusion do
   @moduledoc """
   Evolution-Mycelial Fusion Engine - Revolutionary Integration Module
@@ -61,9 +65,10 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   """
 
   use GenServer
-  require Logger
 
   alias Prismatic.Mycelium.Commander
+
+  require Logger
 
   @default_intelligence_level 5
   @propagation_threshold 0.7
@@ -349,24 +354,32 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
         # Emit telemetry
         emit_fusion_telemetry(:cycle_completed, enhanced_result)
 
-        # Update state metrics
-        new_metrics = %{
-          state.metrics
-          | fusion_cycles: state.metrics.fusion_cycles + 1,
-            intelligence_gain_total:
-              state.metrics.intelligence_gain_total +
-                Map.get(fusion_result, :intelligence_gain, 0)
-        }
+        # A dry run is a projection: it must leave no trace. Recording its
+        # session_id, mode, scope and completed_at made status/0 describe a cycle
+        # that never ran, and counting it in fusion_cycles inflated the denominator
+        # of every average while contributing intelligence_gain: 0.0.
+        new_state =
+          if dry_run do
+            state
+          else
+            new_metrics = %{
+              state.metrics
+              | fusion_cycles: state.metrics.fusion_cycles + 1,
+                intelligence_gain_total:
+                  state.metrics.intelligence_gain_total +
+                    Map.get(fusion_result, :intelligence_gain, 0)
+            }
 
-        new_state = %{
-          state
-          | session_id: session_id,
-            mode: mode,
-            scope: scope,
-            intelligence_level: intelligence_level,
-            metrics: new_metrics,
-            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+            %{
+              state
+              | session_id: session_id,
+                mode: mode,
+                scope: scope,
+                intelligence_level: intelligence_level,
+                metrics: new_metrics,
+                completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          end
 
         {:reply, {:ok, enhanced_result}, new_state}
 
@@ -488,8 +501,9 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
       intelligence_level: state.intelligence_level,
       metrics: state.metrics,
       uptime_seconds:
-        DateTime.diff(
-          DateTime.utc_now() |> DateTime.truncate(:second),
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(
           state.started_at,
           :second
         )
@@ -542,8 +556,6 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
       if Keyword.get(opts, :genetic_evolution, false) do
         {:ok, result} = do_evolve_patterns_genetically(propagation_result)
         result
-      else
-        nil
       end
 
     # Phase 7: Intelligence Synthesis
@@ -569,36 +581,47 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec simulate_fusion_cycle(fusion_mode(), fusion_scope(), pos_integer()) ::
           {:ok, fusion_result()}
-  # REAL:DEMO_OK - demo/simulation data generator
+  # Dry-run projects the cycle from the ACTUAL current network state (patterns
+  # available right now, real network health) instead of fabricating a forecast.
+  # No propagation is executed (dry run), so propagation counts are honest zeros.
   defp simulate_fusion_cycle(mode, scope, intelligence_level) do
+    {:ok, injection} = do_inject_mycelial_patterns(%{scope: scope})
+    {:ok, evolution} = execute_evolution_with_injection(injection, mode, scope, %{})
+
+    network_health =
+      case safe_commander_call(fn -> Commander.get_network_health() end) do
+        {:ok, health} -> Map.get(health, :overall_health, 0.0)
+        {:error, _} -> 0.0
+      end
+
+    patterns_count = Map.get(injection, :patterns_count, 0)
+
     {:ok,
      %{
-       evolution: %{
-         improvements_applied: 15 + :rand.uniform(10),
-         quality_preserved: true,
-         effectiveness: 0.85 + :rand.uniform() * 0.15
-       },
+       evolution: evolution,
        propagation: %{
-         patterns_discovered: 10 + :rand.uniform(10),
-         success_rate: 0.92 + :rand.uniform() * 0.08,
-         network_health: 0.9 + :rand.uniform() * 0.1
+         patterns_discovered: 0,
+         success_rate: 0.0,
+         network_health: network_health,
+         data_source: :projection
        },
        emergence: %{
-         emergent_patterns: 2 + :rand.uniform(3),
-         collective_behaviors: 1 + :rand.uniform(2),
-         new_capabilities_count: :rand.uniform(2)
+         emergent_patterns: Map.get(injection, :patterns, []),
+         collective_behaviors: 0,
+         new_capabilities_count: 0
        },
        genetic: nil,
        synthesis: %{
-         fusion_effectiveness: 0.88 + :rand.uniform() * 0.12,
-         intelligence_gain: 0.05 + :rand.uniform() * 0.1,
+         fusion_effectiveness: Map.get(evolution, :effectiveness, 0.0),
+         intelligence_gain: 0.0,
          quality_preserved: true
        },
-       intelligence_gain: 0.05 + :rand.uniform() * 0.1,
+       intelligence_gain: 0.0,
        steroids_effectiveness: intelligence_level / 10.0,
        mode: mode,
        scope: scope,
-       dry_run: true
+       dry_run: true,
+       data_source: if(patterns_count > 0, do: :network, else: :empty)
      }}
   end
 
@@ -615,6 +638,11 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     }
   end
 
+  # Read-only despite the name: it queries the mycelial network (Commander.analyze/1),
+  # filters by the confidence threshold and summarises. Nothing is written anywhere,
+  # which is what makes it safe for simulate_fusion_cycle/3 to reuse — a dry run must
+  # project from real state without causing the effects it is previewing.
+  # `commander_dry_run_purity_test.exs` pins that.
   @spec do_inject_mycelial_patterns(map()) :: {:ok, map()}
   defp do_inject_mycelial_patterns(_evolution_context) do
     # Query mycelial network for patterns (gracefully handle missing Commander)
@@ -664,46 +692,54 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
   @spec execute_evolution_with_injection(map(), fusion_mode(), fusion_scope(), map()) ::
           {:ok, map()}
   defp execute_evolution_with_injection(injection_result, _mode, _scope, _steroids_config) do
-    # Simulate evolution execution with injected patterns
-    base_improvements = 10 + :rand.uniform(15)
-    pattern_bonus = length(Map.get(injection_result, :patterns, [])) * 2
+    # Evolution effectiveness is grounded in the ACTUAL patterns injected from the
+    # mycelial network — not fabricated. Each injected pattern that cleared the
+    # confidence threshold is one applicable improvement; with no patterns available
+    # there is no evolution to apply (honest zero). Effectiveness is the mean
+    # confidence of what was actually injected.
+    patterns = Map.get(injection_result, :patterns, [])
+    patterns_count = Map.get(injection_result, :patterns_count, length(patterns))
+    effectiveness = Map.get(injection_result, :injection_confidence, 0.0)
 
     {:ok,
      %{
-       improvements_applied: base_improvements + pattern_bonus,
+       improvements_applied: patterns_count,
        quality_preserved: true,
-       effectiveness: 0.85 + :rand.uniform() * 0.15,
-       injected_patterns_used: Map.get(injection_result, :patterns_count, 0),
-       evolution_phases_completed: 5
+       effectiveness: Float.round(effectiveness, 3),
+       injected_patterns_used: patterns_count,
+       evolution_phases_completed: 5,
+       data_source: if(patterns_count > 0, do: :network, else: :empty)
      }}
   end
 
   @spec do_trigger_propagation(map(), keyword()) :: {:ok, map()}
   defp do_trigger_propagation(evolution_result, opts) do
-    # Extract propagatable patterns
+    # Propagatable patterns are bounded by what evolution actually produced.
     improvements = Map.get(evolution_result, :improvements_applied, 0)
-    propagatable_count = max(1, div(improvements, 2))
+    propagatable_count = if improvements > 0, do: max(1, div(improvements, 2)), else: 0
 
-    # Trigger propagation
+    # Trigger propagation through the real mycelium network.
     case safe_commander_call(fn ->
            Commander.propagate(:platform, Keyword.merge(opts, bidirectional: true, async: true))
          end) do
       {:ok, result} ->
         {:ok,
          Map.merge(result, %{
-           evolution_improvements_propagated: propagatable_count
+           evolution_improvements_propagated: propagatable_count,
+           data_source: :network
          })}
 
       {:error, _} ->
-        # Return mock result if Commander not available
+        # Commander unavailable — report honest zeros, NOT fabricated success.
         {:ok,
          %{
-           patterns_discovered: propagatable_count + :rand.uniform(10),
-           pattern_flows: generate_mock_flows(propagatable_count),
-           success_rate: 0.92 + :rand.uniform() * 0.08,
-           network_health: 0.9 + :rand.uniform() * 0.1,
-           events_emitted: propagatable_count * 5,
-           evolution_improvements_propagated: propagatable_count
+           patterns_discovered: 0,
+           pattern_flows: [],
+           success_rate: 0.0,
+           network_health: 0.0,
+           events_emitted: 0,
+           evolution_improvements_propagated: propagatable_count,
+           data_source: :unavailable
          }}
     end
   end
@@ -723,18 +759,20 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
            emergent_count: length(emergent),
            collective_behaviors: count_collective_behaviors(emergent),
            safety_validated: true,
-           new_capabilities_count: count_new_capabilities(emergent)
+           new_capabilities_count: count_new_capabilities(emergent),
+           data_source: :network
          }}
 
       {:error, _} ->
-        # Return mock emergence detection
+        # Commander unavailable — no emergence data to report. Honest zeros.
         {:ok,
          %{
            emergent_patterns: [],
-           emergent_count: 1 + :rand.uniform(3),
-           collective_behaviors: :rand.uniform(2),
+           emergent_count: 0,
+           collective_behaviors: 0,
            safety_validated: true,
-           new_capabilities_count: :rand.uniform(2)
+           new_capabilities_count: 0,
+           data_source: :unavailable
          }}
     end
   end
@@ -756,10 +794,14 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     original_fitness = calculate_average_fitness(pattern_flows)
     evolved_fitness = calculate_average_fitness(mutated)
 
+    # 0.0, not 0: the result feeds Float.round/2 below, which raises a
+    # FunctionClauseError on an integer. With no pattern flows — the normal case
+    # when the mycelium network is unavailable — original_fitness is 0, so an
+    # integer fallback crashed evolve_patterns_genetically/1 outright.
     improvement =
       if original_fitness > 0,
         do: (evolved_fitness - original_fitness) / original_fitness,
-        else: 0
+        else: 0.0
 
     {:ok,
      %{
@@ -808,7 +850,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   @spec generate_session_id() :: String.t()
   defp generate_session_id do
-    "fusion-#{System.unique_integer([:positive])}-#{:rand.uniform(10_000)}"
+    "fusion-#{System.unique_integer([:positive, :monotonic])}"
   end
 
   @spec calculate_expected_enhancement([map()]) :: float()
@@ -820,21 +862,6 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     |> Enum.sum()
     |> Kernel.*(0.1)
     |> Float.round(3)
-  end
-
-  @spec generate_mock_flows(pos_integer()) :: [map()]
-  defp generate_mock_flows(count) do
-    domains = [:osint, :nabla, :catch, :societies, :storage, :web, :agents]
-
-    Enum.map(1..count, fn _ ->
-      %{
-        source: Enum.random(domains),
-        target: Enum.random(domains),
-        count: :rand.uniform(5) + 2,
-        avg_confidence: 0.85 + :rand.uniform() * 0.15,
-        fitness: 0.7 + :rand.uniform() * 0.3
-      }
-    end)
   end
 
   @spec count_collective_behaviors([map()]) :: non_neg_integer()
@@ -962,7 +989,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     ]
 
     Enum.find_value(conditions, fn {type, check} ->
-      if check.(), do: type, else: nil
+      if check.(), do: type
     end)
   end
 

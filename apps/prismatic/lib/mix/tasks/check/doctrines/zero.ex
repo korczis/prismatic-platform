@@ -93,19 +93,31 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
       if Helpers.comment_only_changes?(file) do
         []
       else
-        # In --changed mode, only scan newly-added lines to avoid
-        # false positives from pre-existing violations in unchanged code.
-        scan_content = Helpers.scannable_content(file, opts)
+        # In --changed mode only newly-added lines are scanned, so pre-existing
+        # violations in untouched code are not reported. The line numbers stay
+        # absolute, which is what lets the checks below look at the real
+        # neighbouring line and lets markers resolve against the real file.
+        scan_lines = Helpers.scannable_lines(file, opts)
+
+        # Same source as the scanned lines: in --changed mode the positions come
+        # from the index, so the clause lookahead and marker scoping must read the
+        # index too or they land on the wrong lines under partial staging.
+        file_lines =
+          if opts[:changed] do
+            file |> Helpers.staged_content() |> String.split("\n")
+          else
+            String.split(full_content, "\n")
+          end
 
         Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          check_pattern(file, full_content, scan_content, pattern, check_name, message, marker)
+          check_pattern(file, file_lines, scan_lines, pattern, check_name, message, marker)
         end)
       end
     end
   end
 
-  defp check_pattern(file, _full_content, scan_content, pattern, check_name, message, marker) do
-    matches = Helpers.scan_lines(scan_content, pattern)
+  defp check_pattern(file, file_lines, scan_lines, pattern, check_name, message, marker) do
+    matches = Enum.filter(scan_lines, fn {_line, text} -> Regex.match?(pattern, text) end)
 
     # Special case: unsafe_binary - skip if [:safe] is present on same line
     matches =
@@ -129,17 +141,19 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     #
     # Pattern 3 was missing for >55 sites platform-wide before this filter
     # was extended; canonical example is sparkline's safe_parsers.ex:21.
-    lines_list = String.split(scan_content, "\n")
+    #
+    # The clause is looked up in the FILE, not in the scanned subset. In
+    # --changed mode the subset holds only added lines, so "the next line" there
+    # is whatever the next hunk happens to add — a correctly typed rescue whose
+    # clause line was not itself modified got reported as bare. Blank lines and
+    # comments between `rescue` and its clause are skipped for the same reason:
+    # documenting why a rescue is typed must not make it look untyped.
+    lines_list = file_lines
 
     matches =
       if check_name == "BARE_RESCUE" do
         Enum.reject(matches, fn {line_num, _text} ->
-          next = Enum.at(lines_list, line_num)
-
-          next != nil and
-            (Regex.match?(~r/^\s+\w+\s+in\s+\[/, next) or
-               Regex.match?(~r/^\s+[A-Z]\w+(\.\w+)*\s*->/, next) or
-               Regex.match?(~r/^\s+\w+\s+in\s+[A-Z]\w+(\.\w+)*/, next))
+          typed_rescue_clause?(lines_list, line_num)
         end)
       else
         matches
@@ -166,5 +180,38 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     Enum.map(matches, fn {line, _text} ->
       Helpers.violation(file, check_name, message, :zero, line)
     end)
+  end
+
+  # Does the rescue at `line_num` (1-based) have a typed clause?
+  #
+  # `rescue` on its own line is ordinary Elixir — the clause sits on the next
+  # meaningful line. Blank lines and comments are skipped so that explaining a
+  # rescue does not turn it into a violation.
+  @spec typed_rescue_clause?([String.t()], pos_integer()) :: boolean()
+  defp typed_rescue_clause?(lines, line_num) do
+    lines
+    # `line_num` is 1-based, so this drops everything up to and including it.
+    |> Enum.drop(line_num)
+    |> Enum.drop_while(&skippable_line?/1)
+    |> case do
+      [] -> false
+      [clause | _] -> typed_clause?(clause)
+    end
+  end
+
+  @spec skippable_line?(String.t()) :: boolean()
+  defp skippable_line?(line) do
+    trimmed = String.trim(line)
+    trimmed == "" or String.starts_with?(trimmed, "#")
+  end
+
+  @spec typed_clause?(String.t()) :: boolean()
+  defp typed_clause?(clause) do
+    # `e in [Foo, Bar]` — typed var with a bracketed exception list
+    # `Foo ->` — a bare module name, one exception, no binding
+    # `e in Foo.Bar` — typed var with a single qualified module
+    Regex.match?(~r/^\s*\w+\s+in\s+\[/, clause) or
+      Regex.match?(~r/^\s*[A-Z]\w*(\.\w+)*\s*->/, clause) or
+      Regex.match?(~r/^\s*\w+\s+in\s+[A-Z]\w*(\.\w+)*/, clause)
   end
 end

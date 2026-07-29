@@ -12,7 +12,9 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
   Phase 3: Evolution Cycle - E2E Workflow Testing
   """
 
-  use ExUnit.Case, async: true
+  # The Commander registers itself under a global name and no supervisor owns
+  # it, so concurrent modules race each other's start/stop calls.
+  use ExUnit.Case, async: false
 
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Coordinator
@@ -434,7 +436,12 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
       # Then evolve
       {:ok, evolve_result} = Commander.evolve()
 
-      assert evolve_result.patterns_evolved > 0
+      # patterns_evolved counts real meta-registry patterns; that backend is
+      # optional, so assert the contract for both states rather than requiring it.
+      case evolve_result.data_source do
+        :meta_registry -> assert evolve_result.patterns_evolved > 0
+        :unavailable -> assert evolve_result.patterns_evolved == 0
+      end
     end
   end
 

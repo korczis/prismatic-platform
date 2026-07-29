@@ -157,9 +157,12 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
     if Helpers.exempt?(full_content, file, :seal) or Helpers.comment_only_changes?(file) do
       []
     else
-      # In --changed mode, only scan newly-added lines to avoid
-      # false positives from pre-existing violations in unchanged code.
-      scan_content = Helpers.scannable_content(file, opts)
+      # Scan the whole source, then report only the lines this commit touches
+      # (see the tail of this function). Narrowing the *input* instead would
+      # renumber every line to its position in the added-line stream, which both
+      # misreports locations and makes `reject_marked/3` resolve `# SEAL:*_OK`
+      # markers against unrelated lines.
+      scan_content = Helpers.scan_source(file, opts)
       lines_list = String.split(scan_content, "\n")
 
       pattern_violations =
@@ -212,7 +215,8 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
           end)
         end
 
-      pattern_violations ++ secret_violations ++ log_violations
+      (pattern_violations ++ secret_violations ++ log_violations)
+      |> Helpers.only_changed_lines(file, opts)
     end
   end
 

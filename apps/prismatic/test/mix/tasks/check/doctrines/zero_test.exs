@@ -238,4 +238,97 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
       refute Helpers.line_scoped_skip?(["a"], 0, "# X")
     end
   end
+
+  # 🇨🇿 Regrese: `rescue` na vlastním řádku je běžný Elixir a klauzule sedí na
+  # dalším řádku. Filtr falešných pozitiv se ale díval na „další řádek" ve
+  # filtrovaném obsahu (--changed skenuje jen přidané řádky), takže správně
+  # otypovaný rescue byl hlášen jako bare — a komentář mezi `rescue` a klauzulí
+  # ho shodil vždycky, tedy vysvětlit, proč je rescue typovaný, ho označilo za
+  # netypovaný.
+  describe "BARE_RESCUE typed-clause lookahead" do
+    test "a comment between rescue and its typed clause is not a violation" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar do
+            risky()
+          rescue
+            # MatchError is not hypothetical here — documented on purpose.
+            error in [ArgumentError, MatchError] -> {:error, error}
+          end
+        end
+        """)
+
+      assert :ok = Zero.check([file], [])
+    end
+
+    test "a blank line between rescue and its typed clause is not a violation" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar do
+            risky()
+          rescue
+
+            error in [ArgumentError] -> {:error, error}
+          end
+        end
+        """)
+
+      assert :ok = Zero.check([file], [])
+    end
+
+    test "a comment before a genuinely bare clause is still a violation" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar do
+            risky()
+          rescue
+            # explaining it does not type it
+            _ -> :error
+          end
+        end
+        """)
+
+      assert {:violations, vs} = Zero.check([file], [])
+      assert Enum.any?(vs, &(&1.check == "BARE_RESCUE"))
+    end
+
+    test "a single bare module clause is not a violation" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar do
+            risky()
+          rescue
+            ArgumentError -> :error
+          end
+        end
+        """)
+
+      assert :ok = Zero.check([file], [])
+    end
+
+    test "reports the line of the rescue, not a position in a filtered subset" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          @moduledoc "padding"
+
+          def bar do
+            risky()
+          rescue
+            _ -> :error
+          end
+        end
+        """)
+
+      assert {:violations, vs} = Zero.check([file], [])
+      violation = Enum.find(vs, &(&1.check == "BARE_RESCUE"))
+
+      # `rescue` sits on line 6 of the fixture above.
+      assert violation.line == 6
+    end
+  end
 end

@@ -49,6 +49,178 @@ die() {
 }
 
 # Validate JSON structure
+# Extract a review verdict object from a response that may be wrapped in prose.
+#
+# Models routinely answer with a sentence or two around the JSON, or with a
+# markdown-fenced block. That is a formatting slip, not a verdict — the verdict
+# itself must still come from STRUCTURE. This scans for the first balanced
+# `{...}` region that parses as JSON and carries the required keys, and prints
+# it. Nothing here reads meaning out of prose: a response that merely says
+# "PASS" in words yields no verdict and the caller must treat that as a failure.
+#
+# Prints the extracted JSON on stdout, returns 1 when there is none.
+extract_review_json() {
+    local response="$1"
+
+    # Fast path: already valid on its own.
+    if validate_json_quiet "$response"; then
+        printf '%s' "$response"
+        return 0
+    fi
+
+    # Strip markdown fences (any language tag or bare ```), then retry.
+    local unfenced
+    unfenced=$(printf '%s' "$response" | sed -E '/^[[:space:]]*```[a-zA-Z]*[[:space:]]*$/d')
+
+    if validate_json_quiet "$unfenced"; then
+        printf '%s' "$unfenced"
+        return 0
+    fi
+
+    # Walk the text and carve out balanced {...} regions, testing each. Braces
+    # inside JSON strings are skipped so a diff quoted in the response cannot
+    # unbalance the scan. Every region carrying the required keys is collected;
+    # the selection rule for multiple candidates is documented at the point where
+    # the choice is made, below.
+    local candidates_file
+    candidates_file=$(mktemp)
+    printf '%s' "$unfenced" | awk '
+      # Read the whole response as one record: a verdict is pretty-printed across
+      # many lines, and a line-at-a-time scan cannot see it whole.
+      BEGIN { RS = "\004" }
+      {
+        text = $0
+        n = length(text)
+
+        # Candidate starts are tried individually, rather than one running depth
+        # counter carried across the response.
+        #
+        # A single counter cannot recover from a stray unmatched "{": once one
+        # appears in prose, depth never returns to zero again and every later
+        # object — including the real verdict — is treated as nested inside it and
+        # never emitted. The reviewer reads diffs full of bash ${...} fragments,
+        # Elixir %{...} literals and half-quoted blocks, so that input is ordinary.
+        #
+        # Trying EVERY brace would be quadratic, and this runs after the reviewer
+        # call has returned — outside the deadline that bounds everything else, so
+        # a pathological response would hang with nothing to stop it (3k stray
+        # braces took 1.4s, 12k took 32s). A verdict is an object whose first
+        # member is a quoted key, so only "{" followed by optional space and a
+        # quote can begin one. Prose braces are followed by words, and drop out.
+        for (start = 1; start <= n; start++) {
+          if (substr(text, start, 1) != "{") continue
+          # A bounded window, not the whole tail: taking substr(text, start) for
+          # every brace would allocate a fresh copy of the remainder each time and
+          # be quadratic on its own, which is the cost this guard exists to avoid.
+          if (substr(text, start, 24) !~ /^\{[ \t\r\n]*"/) continue
+
+          depth = 0; in_str = 0; esc = 0
+
+          for (i = start; i <= n; i++) {
+            c = substr(text, i, 1)
+
+            if (esc) { esc = 0; continue }
+            if (c == "\\") { esc = 1; continue }
+            if (c == "\"") { in_str = !in_str; continue }
+            if (in_str) continue
+
+            if (c == "{") depth++
+            else if (c == "}") {
+              depth--
+              if (depth == 0) {
+                # Blocks are separated by RS (\036) on the way out, not newline.
+                printf "%s\036", substr(text, start, i - start + 1)
+                break
+              }
+            }
+          }
+        }
+      }
+    ' | while IFS= read -r -d $'\036' block || [[ -n "$block" ]]; do
+        if validate_json_quiet "$block"; then
+            printf '%s\036' "$block" >> "$candidates_file"
+        fi
+    done
+
+    # More than one verdict-shaped object: the most BLOCKING one wins.
+    #
+    # A response legitimately carries several — a reviewer quoting an example
+    # back, or reviewing a diff that itself contains one. This repository's own
+    # test fixtures are full of them, so any review touching those files meets
+    # this case, and refusing outright reported "did not follow the response
+    # schema" against answers that were in fact correct.
+    #
+    # Position cannot decide it. Taking the last looked natural — quoted material
+    # usually precedes the answer — but it is a gate bypass: a model that states
+    # its real FAIL and then appends an illustrative PASS hands the run a PASS,
+    # and process_review_result acts on `allow_merge: true`. An example must never
+    # be able to overturn a verdict.
+    #
+    # So selection is by severity, not by order, and ties go to the last such
+    # candidate. The failure mode this leaves is the safe one: a quoted FAIL
+    # example alongside a real PASS blocks a commit that would have passed, and
+    # the author sees the reason and can re-run. Contract §3 wants exactly that
+    # asymmetry.
+    local count
+    count=$(tr -cd '\036' < "$candidates_file" | wc -c | tr -d ' ')
+
+    if [[ "${count:-0}" -ge 1 ]]; then
+        local best="" best_rank=-1 rank status allow_merge
+
+        while IFS= read -r -d $'\036' candidate || [[ -n "$candidate" ]]; do
+            [[ -n "$candidate" ]] || continue
+
+            status=$(jq -r '.review_status // ""' <<< "$candidate" 2>/dev/null)
+            allow_merge=$(jq -r '.decision.allow_merge // true' <<< "$candidate" 2>/dev/null)
+
+            case "$status" in
+                FAIL) rank=2 ;;
+                WARNING) rank=1 ;;
+                *) rank=0 ;;
+            esac
+
+            # A PASS that still refuses the merge is blocking whatever it calls
+            # itself; rank on the effect, not only on the label.
+            [[ "$allow_merge" == "false" && $rank -lt 2 ]] && rank=2
+
+            # >= keeps the LAST candidate at the winning severity, so equal
+            # verdicts resolve to the one the reviewer finished with.
+            if [[ $rank -ge $best_rank ]]; then
+                best_rank=$rank
+                best="$candidate"
+            fi
+        done < "$candidates_file"
+
+        if [[ "$count" -gt 1 ]]; then
+            warn "Response carried ${count} verdict-shaped objects; took the most blocking one"
+        fi
+
+        rm -f "$candidates_file"
+        printf '%s' "$best"
+        return 0
+    fi
+
+    rm -f "$candidates_file"
+    return 1
+}
+
+# Structural check without logging — used while probing candidates, where a
+# failed probe is expected and must not look like an error.
+validate_json_quiet() {
+    local json="$1"
+
+    echo "$json" | jq . >/dev/null 2>&1 || return 1
+
+    local field
+    for field in review_status summary findings decision; do
+        echo "$json" | jq -e ".$field" >/dev/null 2>&1 || return 1
+    done
+
+    local status
+    status=$(echo "$json" | jq -r '.review_status' 2>/dev/null)
+    [[ "$status" =~ ^(PASS|FAIL|WARNING)$ ]]
+}
+
 validate_json() {
     local json="$1"
 
@@ -363,6 +535,17 @@ EOF
 
 # Main execution
 main() {
+    # Subcommand: read a possibly prose-wrapped response on stdin and print the
+    # verdict object. Exposed as a subcommand rather than a sourceable function
+    # because both scripts declare the same `readonly` colour variables, so
+    # sourcing one into the other aborts under `set -u`.
+    if [[ "${1:-}" == "extract-json" ]]; then
+        local raw
+        raw=$(cat)
+        extract_review_json "$raw"
+        exit $?
+    fi
+
     local input_json=""
     local show_summary=false
     local quiet_mode=false
@@ -496,5 +679,8 @@ main() {
     esac
 }
 
-# Execute main function with all arguments
-main "$@"
+# Execute main only when run directly. Without this guard, sourcing the file to
+# reuse its parsing helpers also runs the CLI, which blocks reading stdin.
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

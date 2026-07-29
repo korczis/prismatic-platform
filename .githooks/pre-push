@@ -284,12 +284,17 @@ case "$HOOK_NAME" in
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi
 
+            # Git sends one "<local_ref> <local_sha> <remote_ref> <remote_sha>"
+            # line per pushed ref on stdin, and it can only be read once. Capture
+            # it here so every downstream gate gets the full ref list.
+            PUSH_REFS_STDIN="$(cat 2>/dev/null || true)"
+
             # AIAD Gate Marker Sentinel (contract §4.5)
             # Refuses to push commits that lack a passing-gate marker.
             trinity_log "Running AIAD gate marker sentinel..."
             MARKER_HOOK="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
             if [[ -x "$MARKER_HOOK" ]]; then
-                MARKER_STDIN="$(cat 2>/dev/null || true)"
+                MARKER_STDIN="$PUSH_REFS_STDIN"
                 set +e
                 printf '%s\n' "$MARKER_STDIN" | "$MARKER_HOOK" "$remote_name" "$remote_url"
                 MARKER_EXIT=$?
@@ -312,7 +317,11 @@ case "$HOOK_NAME" in
             AI_REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
             if [[ -x "$AI_REVIEW_HOOK" ]]; then
                 set +e
-                "$AI_REVIEW_HOOK" "$remote_name" "$remote_url"
+                # Replay the captured ref lines: git's stdin is drained once above,
+                # and without it the review hook sees no refs and silently falls
+                # back to reviewing this worktree's HEAD instead of the commits
+                # actually being pushed (§4.5).
+                printf '%s\n' "$PUSH_REFS_STDIN" | "$AI_REVIEW_HOOK" "$remote_name" "$remote_url"
                 AI_REVIEW_EXIT=$?
                 set -e
                 if [ "$AI_REVIEW_EXIT" -ne 0 ]; then
