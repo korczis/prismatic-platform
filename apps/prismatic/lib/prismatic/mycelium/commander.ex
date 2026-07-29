@@ -888,15 +888,14 @@ defmodule Prismatic.Mycelium.Commander do
     end
   end
 
-  @doc """
-  Aggregates real propagation results into per-pair flows.
-
-  Counts and average confidence are measured from the results, not invented.
-  Public (but internal) so the success filtering can be unit-tested directly: the
-  propagation path only produces results when the meta-registry yields patterns,
-  which a test environment does not guarantee.
-  """
-  @doc since: "1.1.0"
+  # Aggregates real propagation results into per-pair flows. Counts and average
+  # confidence are measured from the results, not invented.
+  #
+  # `@doc false`: public only so the success filtering can be unit-tested directly
+  # (the propagation path produces results only when the meta-registry yields
+  # patterns, which a test environment does not guarantee). Not API to build on,
+  # and documenting it publicly is an invitation to do exactly that.
+  @doc false
   @spec build_pattern_flows([map()], boolean()) :: [map()]
   def build_pattern_flows(results, _bidirectional) do
     # Only successful propagations are flows. Propagator emits :rejected entries
@@ -933,21 +932,20 @@ defmodule Prismatic.Mycelium.Commander do
     :ok
   end
 
-  @doc """
-  Streams patterns to `PatternStreamingPropagator`, containing any failure.
-
-  Streaming is genuinely best-effort: its outcome never feeds the reported
-  metrics, so a failure here must not turn an already-successful propagation
-  into `{:error, _}` via the outer rescue in `handle_call({:propagate, ...})`.
-  Both raises and exits are contained — `propagate_batch/2` reaches a GenServer,
-  so a timeout or a dead propagator surfaces as an exit, which `rescue` alone
-  would not catch.
-
-  Public (but internal) so the containment can be unit-tested directly: the
-  propagation path only reaches it when the meta-registry yields patterns, which
-  is not guaranteed in a test environment.
-  """
-  @doc since: "1.1.0"
+  # Streams patterns to `PatternStreamingPropagator`, containing any failure.
+  #
+  # Streaming is genuinely best-effort: its outcome never feeds the reported
+  # metrics, so a failure here must not turn an already-successful propagation
+  # into `{:error, _}` via the outer rescue in `handle_call({:propagate, ...})`.
+  # Both raises and exits are contained — `propagate_batch/2` reaches a GenServer,
+  # so a timeout or a dead propagator surfaces as an exit, which `rescue` alone
+  # would not catch.
+  #
+  # `@doc false`: public only so the containment can be unit-tested directly (the
+  # propagation path reaches it only when the meta-registry yields patterns, which
+  # a test environment does not guarantee). It is not part of the API callers
+  # should build on, and documenting it as such invites exactly that.
+  @doc false
   @spec stream_patterns_best_effort([map()], [atom()], boolean()) :: :ok
   def stream_patterns_best_effort(raw_patterns, target_domains, async) do
     # Isolated by process, not by rescue. The streaming stack can fail in several
@@ -959,7 +957,7 @@ defmodule Prismatic.Mycelium.Commander do
     # dies with that process and cannot reach the propagation result. Catching
     # exits and an ever-growing list of exception types would only approximate
     # what the BEAM already guarantees here.
-    {:ok, _pid} =
+    {:ok, _streaming_pid} =
       Task.start(fn ->
         PatternStreamingPropagator.propagate_batch(raw_patterns,
           target_domains: target_domains,
@@ -967,6 +965,18 @@ defmodule Prismatic.Mycelium.Commander do
         )
       end)
 
+    # Detached whatever `async` says, and deliberately so.
+    #
+    # `async` belongs to `propagate_batch/2` — it selects how the propagator
+    # writes its events — and is forwarded unchanged. It is NOT a promise that
+    # this function waits. Making it one was tried and reverted: this runs inside
+    # `handle_call({:propagate, ...})` on the singleton, named Commander, where
+    # GenServer calls are serialized, so waiting here stalls every other caller
+    # (`Commander.status/0` has a 5s client timeout of its own). Mycelial
+    # evolution calls `propagate(:platform, async: false)` on a periodic cycle, so
+    # a slow or wedged EventWriter would have frozen the shared process on a
+    # schedule. Streaming is best-effort; its result feeds nothing here, and no
+    # caller may pay for it with head-of-line blocking.
     :ok
   end
 
