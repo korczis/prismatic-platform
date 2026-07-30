@@ -11,6 +11,14 @@
 
 set -Eeuo pipefail
 
+# Drop inherited git location vars before any test touches a repo. The header
+# above promises no test mutates the working repo, and that only held while the
+# caller left these unset: a commit driven through a private GIT_INDEX_FILE had
+# the fixture's `git add a.txt` land in ITS index, pointing at a blob that lived
+# only in a temp repo, and failed with "invalid object … for 'a.txt' / Error
+# building trees" once that temp dir was cleaned up.
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
@@ -227,7 +235,16 @@ t6() {
   WORKDIR="$(make_repo t6)"
   install_fake_ai_review "$WORKDIR" 0 5
   set +e
-  AIAD_GATE_AI_TIMEOUT=1 run_gate_in "$WORKDIR" >/dev/null 2>&1
+  # The gate's outer timeout is budget + grace, not the budget alone: ai_review.sh
+  # enforces the budget itself and the wrapper is only a backstop for a child
+  # that wedges first. This stub ignores the exported AI_REVIEW_TIMEOUT, so the
+  # grace has to be pinned down for the wrapper to fire inside the stub's 5s
+  # sleep. Attempts are pinned to 1 so the assertion is about the TIMEOUT
+  # verdict rather than about retry.
+  AIAD_GATE_AI_TIMEOUT=1 \
+    AIAD_GATE_AI_GRACE=1 \
+    AIAD_GATE_AI_ATTEMPTS=1 \
+    run_gate_in "$WORKDIR" >/dev/null 2>&1
   local rc=$?
   set -e
   if [[ "$rc" -eq 14 ]]; then

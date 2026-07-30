@@ -42,6 +42,7 @@ fail() {
 # reports or audit trail.
 make_sandbox() {
   local stub_exit="$1"
+  local stub_sleep="${2:-0}"
   local sandbox
   sandbox="$(mktemp -d)"
 
@@ -54,6 +55,7 @@ make_sandbox() {
   cat >"$sandbox/scripts/ai_review.sh" <<STUB
 #!/usr/bin/env bash
 echo "\${AI_REVIEW_TIMEOUT:-unset}" >> "$sandbox/calls.log"
+sleep $stub_sleep
 exit $stub_exit
 STUB
   chmod +x "$sandbox/scripts/ai_review.sh"
@@ -70,6 +72,18 @@ run_gate() {
     env "$@" bash scripts/hooks/aiad-commit-gate.sh >/dev/null 2>&1
   )
   wc -l <"$sandbox/calls.log" | tr -d ' '
+}
+
+# As above, but echo "<calls> <gate_exit_code>" so a verdict can be asserted.
+run_gate_rc() {
+  local sandbox="$1"
+  shift
+  local rc=0
+  (
+    cd "$sandbox" || exit 99
+    env "$@" bash scripts/hooks/aiad-commit-gate.sh >/dev/null 2>&1
+  ) || rc=$?
+  printf '%s %s' "$(wc -l <"$sandbox/calls.log" | tr -d ' ')" "$rc"
 }
 
 printf '\n🔁 AIAD commit gate — retry policy\n\n'
@@ -129,7 +143,75 @@ else
 fi
 rm -rf "$sandbox"
 
-# --- 6. the default budget clears a measured real review ----------------------
+# --- 6. the deadline cuts retries short ---------------------------------------
+# ai_review.sh returns 3 both for a fast config failure and for its own timeout,
+# so the gate cannot tell them apart by exit code. Retrying stays right (a real
+# run passed on its third attempt), but attempts x budget alone would hold a
+# commit for ~16 min with the shipped defaults. Each attempt here burns 2s
+# against a 3s deadline, so only the first fits and the second is never started.
+sandbox="$(make_sandbox 3 2)"
+calls="$(run_gate "$sandbox" \
+  AIAD_GATE_AI_ATTEMPTS=5 \
+  AIAD_GATE_AI_RETRY_DELAY=0 \
+  AIAD_GATE_AI_TIMEOUT=2 \
+  AIAD_GATE_AI_DEADLINE=3)"
+if [[ "$calls" == "1" ]]; then
+  pass "deadline stops retrying: 1 attempt of an allowed 5"
+else
+  fail "deadline should have stopped after 1 attempt, ran ${calls}x"
+fi
+rm -rf "$sandbox"
+
+# Same stub, deadline wide enough for every attempt — proves the cut above came
+# from the deadline and not from the stub or the budget.
+sandbox="$(make_sandbox 3 2)"
+calls="$(run_gate "$sandbox" \
+  AIAD_GATE_AI_ATTEMPTS=3 \
+  AIAD_GATE_AI_RETRY_DELAY=0 \
+  AIAD_GATE_AI_TIMEOUT=2 \
+  AIAD_GATE_AI_DEADLINE=600)"
+if [[ "$calls" == "3" ]]; then
+  pass "a wide deadline leaves all 3 attempts intact"
+else
+  fail "with a wide deadline all 3 attempts should run, ran ${calls}x"
+fi
+rm -rf "$sandbox"
+
+# --- 7. the outer timeout fires and yields a TIMEOUT verdict -------------------
+# Everything above lets the stub exit on its own, so rc is always the stub's
+# code and the outer `timeout` wrapper never fires. Here the stub outlives
+# budget + grace (1 + 1 = 2s vs a 10s sleep), so the wrapper kills it, rc is
+# 124, and the gate must report TIMEOUT (exit 14) rather than a review verdict.
+sandbox="$(make_sandbox 0 10)"
+result="$(run_gate_rc "$sandbox" \
+  AIAD_GATE_AI_ATTEMPTS=1 \
+  AIAD_GATE_AI_RETRY_DELAY=0 \
+  AIAD_GATE_AI_TIMEOUT=1 \
+  AIAD_GATE_AI_GRACE=1 \
+  AIAD_GATE_AI_DEADLINE=600)"
+if [[ "${result#* }" == "14" ]]; then
+  pass "outer timeout kill produces a TIMEOUT verdict (exit 14)"
+else
+  fail "a killed review should exit 14 (TIMEOUT), got '${result#* }'"
+fi
+rm -rf "$sandbox"
+
+# --- 8. a killed review is retried like any other transient failure ------------
+sandbox="$(make_sandbox 0 10)"
+calls="$(run_gate "$sandbox" \
+  AIAD_GATE_AI_ATTEMPTS=3 \
+  AIAD_GATE_AI_RETRY_DELAY=0 \
+  AIAD_GATE_AI_TIMEOUT=1 \
+  AIAD_GATE_AI_GRACE=1 \
+  AIAD_GATE_AI_DEADLINE=600)"
+if [[ "$calls" == "3" ]]; then
+  pass "rc=124 from the outer timeout is retried: 3 attempts"
+else
+  fail "a killed review should be retried 3x, ran ${calls}x"
+fi
+rm -rf "$sandbox"
+
+# --- 9. the default budget clears a measured real review ----------------------
 # A 16 KB staged diff measured 132 s. A default below that makes every
 # non-trivial commit time out, and retry would just burn the budget three times.
 default_budget="$(grep -oE 'AI_REVIEW_BUDGET="\$\{AIAD_GATE_AI_TIMEOUT:-[0-9]+\}"' "$GATE_RUNNER" |

@@ -39,7 +39,36 @@ readonly GATE_VERSION="1.0.0"
 readonly CONTRACT_PATH="docs/ai-review/ENFORCEMENT_CONTRACT.md"
 
 # Time budgets (seconds). Configurable via env, fail-closed if unset would cause silent skip.
-readonly AI_REVIEW_TIMEOUT="${AIAD_GATE_AI_TIMEOUT:-90}"
+#
+# 90 was below what a real review costs: a 16 KB staged diff measured 132 s, so
+# every non-trivial commit hit the ceiling. Measure before lowering this again.
+readonly AI_REVIEW_BUDGET="${AIAD_GATE_AI_TIMEOUT:-300}"
+
+# ai_review.sh enforces its own AI_REVIEW_TIMEOUT and defaults it to 120. That
+# default is what actually applied here, because this budget was never exported
+# to the child - so raising AIAD_GATE_AI_TIMEOUT appeared to do nothing, and a
+# review that needed more than 120 s came back as a config error (exit 3) rather
+# than a timeout. The budget is now exported at the call site so both agree, and
+# the outer `timeout` runs with a grace margin as a backstop for the case where
+# the child wedges before arming its own alarm.
+readonly AI_REVIEW_GRACE_S="${AIAD_GATE_AI_GRACE:-20}"
+
+# Retry is for infrastructure flakiness only - see run_ai_review().
+readonly AI_REVIEW_ATTEMPTS="${AIAD_GATE_AI_ATTEMPTS:-3}"
+readonly AI_REVIEW_RETRY_DELAY_S="${AIAD_GATE_AI_RETRY_DELAY:-5}"
+
+# Ceiling on total time spent across ALL attempts, not per attempt.
+#
+# ai_review.sh returns 3 both for a fast configuration failure and for its own
+# timeout, so the gate cannot tell "the CLI died in 200 ms" from "this review
+# needs more than the budget" by exit code alone. Retrying is still right - a
+# real run passed on its third attempt after two budget-length failures, so
+# review duration varies with load rather than being a fixed property of the
+# diff - but attempts * (budget + grace) alone would let a commit sit for 16
+# minutes. The deadline bounds that: no attempt is started that cannot finish
+# inside it, so the worst case is one grace margin over this value.
+readonly AI_REVIEW_DEADLINE_S="${AIAD_GATE_AI_DEADLINE:-660}"
+
 readonly DOCTRINE_TIMEOUT="${AIAD_GATE_DOCTRINE_TIMEOUT:-180}"
 
 # ---------------------------------------------------------------------------
@@ -223,17 +252,8 @@ run_ai_review() {
       "{\"missing\":\"$AI_REVIEW_SCRIPT\"}"
   fi
 
-  info "running AI review (timeout ${AI_REVIEW_TIMEOUT}s)…"
+  info "running AI review (budget ${AI_REVIEW_BUDGET}s, up to ${AI_REVIEW_ATTEMPTS} attempt(s))…"
 
-  # Capture exit code without firing ERR trap. We disable errtrace before the
-  # call and restore both options after — `set +e` alone is not enough because
-  # `set -E` propagates ERR into command substitutions in some bash versions.
-  local rc=0
-  trap - ERR
-  set +e
-  local out
-  # No --preserve-status: we WANT timeout's distinct exit 124 to detect
-  # timeouts, and we WANT to convert that into a deterministic TIMEOUT verdict.
   # Pre-commit has no commit object yet. Reviewing HEAD there inspected the
   # PREVIOUS commit, so a finding on it blocked every later commit — including
   # the one that fixed the finding. Review the staged index instead: that is what
@@ -241,37 +261,103 @@ run_ai_review() {
   local review_target=(--commit HEAD)
   [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]] && review_target=(--staged)
 
-  out="$(timeout "${AI_REVIEW_TIMEOUT}" "$AI_REVIEW_SCRIPT" "${review_target[@]}" 2>&1)"
-  rc=$?
-  set -e
-  trap 'on_err $LINENO' ERR
+  local rc=0
+  local attempt=1
+  local out=''
+  local gate_start=$SECONDS
+  local spent=0
+  # Comma-separated exit codes of the attempts that failed transiently, so the
+  # report shows what was retried instead of hiding it. Kept as a string, not an
+  # array: macOS ships bash 3.2, where `${arr[@]}` on an empty array trips set -u.
+  local retry_log=''
+
+  while :; do
+    # Capture exit code without firing ERR trap. We disable errtrace before the
+    # call and restore both options after — `set +e` alone is not enough because
+    # `set -E` propagates ERR into command substitutions in some bash versions.
+    trap - ERR
+    set +e
+    # No --preserve-status: we WANT timeout's distinct exit 124 to detect
+    # timeouts, and we WANT to convert that into a deterministic TIMEOUT verdict.
+    out="$(AI_REVIEW_TIMEOUT="$AI_REVIEW_BUDGET" \
+      timeout "$((AI_REVIEW_BUDGET + AI_REVIEW_GRACE_S))" \
+      "$AI_REVIEW_SCRIPT" "${review_target[@]}" 2>&1)"
+    rc=$?
+    set -e
+    trap 'on_err $LINENO' ERR
+
+    # Retry infrastructure failures ONLY: a wedged or timed-out CLI (124/137)
+    # and ai_review.sh's own setup/CLI failure (3). A FAIL verdict (1|2) is the
+    # review working as intended — re-rolling it until it passes would be a
+    # bypass with extra steps, so it breaks out on the first attempt. Anything
+    # unrecognised also breaks out rather than being retried blind.
+    case "$rc" in
+      124|137|3) ;;
+      *) break ;;
+    esac
+
+    retry_log="${retry_log:+$retry_log,}$rc"
+
+    if [[ $attempt -ge $AI_REVIEW_ATTEMPTS ]]; then
+      break
+    fi
+
+    # Stop before starting an attempt that cannot finish inside the deadline,
+    # rather than after burning it. Keeps a slow-but-legitimate review from
+    # holding the commit for the full attempts * budget product.
+    spent=$((SECONDS - gate_start))
+    if [[ $((AI_REVIEW_DEADLINE_S - spent)) -lt $AI_REVIEW_BUDGET ]]; then
+      warn "AI review deadline reached (${spent}s of ${AI_REVIEW_DEADLINE_S}s); not starting attempt $((attempt + 1))"
+      break
+    fi
+
+    warn "AI review attempt ${attempt}/${AI_REVIEW_ATTEMPTS} failed transiently (exit=${rc}); retrying in ${AI_REVIEW_RETRY_DELAY_S}s"
+    sleep "$AI_REVIEW_RETRY_DELAY_S"
+    attempt=$((attempt + 1))
+  done
+
+  spent=$((SECONDS - gate_start))
+  local attempt_json="\"attempts\":${attempt},\"transient_exits\":[${retry_log}],\"elapsed_s\":${spent},\"deadline_s\":${AI_REVIEW_DEADLINE_S}"
+
+  # Surface the review's own output when it did not pass. Without this the
+  # report carries only the exit code, so an exhausted retry looks identical to
+  # a verdict and the developer has to re-run ai_review.sh by hand to find out
+  # which it was.
+  if [[ $rc -ne 0 && -n "$out" ]]; then
+    printf '%s\n' "$out" >&2
+  fi
 
   if [[ $rc -eq 124 || $rc -eq 137 ]]; then
     block "$EXIT_TIMEOUT" "TIMEOUT" \
-      "AI review exceeded ${AI_REVIEW_TIMEOUT}s budget" \
-      "{\"timeout_s\":${AI_REVIEW_TIMEOUT}}"
+      "AI review exceeded ${AI_REVIEW_BUDGET}s budget on ${attempt} attempt(s)" \
+      "{\"budget_s\":${AI_REVIEW_BUDGET},${attempt_json}}"
   fi
 
   case "$rc" in
     0)
-      info "AI review PASS"
+      if [[ -n "$retry_log" ]]; then
+        info "AI review PASS (after ${attempt} attempt(s); transient exits: ${retry_log})"
+      else
+        info "AI review PASS"
+      fi
       return 0
       ;;
     1|2)
       block "$EXIT_AI_REVIEW_FAILED" "FAIL" \
         "AI review reported blocking issues (exit=$rc)" \
-        "{\"ai_review_exit\":$rc}"
+        "{\"ai_review_exit\":$rc,${attempt_json}}"
       ;;
     3)
-      # Configuration error. Contract §3 says fail closed.
+      # Configuration error, still failing after every retry. Contract §3 says
+      # fail closed.
       block "$EXIT_MISSING_ARTIFACT" "ERROR" \
-        "AI review configuration error (exit=3); contract §3 mandates fail-closed" \
-        "{\"ai_review_exit\":3}"
+        "AI review configuration error (exit=3) on ${attempt} attempt(s); contract §3 mandates fail-closed" \
+        "{\"ai_review_exit\":3,${attempt_json}}"
       ;;
     *)
       block "$EXIT_AI_REVIEW_FAILED" "ERROR" \
         "AI review returned unexpected exit code $rc" \
-        "{\"ai_review_exit\":$rc}"
+        "{\"ai_review_exit\":$rc,${attempt_json}}"
       ;;
   esac
 }
