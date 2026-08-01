@@ -643,11 +643,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrRateLimitTest do
 
   use ExUnit.Case, async: false
 
+  alias PrismaticOsintCore.Infrastructure.CircuitBreaker
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.Ares
   alias PrismaticOsintSources.Adapters.Czech.AresVr
 
   setup do
-    on_exit(fn -> RateLimiter.reset("czech_ares") end)
+    # Both the token bucket and the circuit breaker are process-global and
+    # shared with every other ARES test, so start from a known state rather
+    # than inheriting whatever an earlier test left behind.
+    RateLimiter.reset("czech_ares")
+    CircuitBreaker.reset(:ares)
+
+    on_exit(fn ->
+      RateLimiter.reset("czech_ares")
+      CircuitBreaker.reset(:ares)
+    end)
+
     :ok
   end
 
@@ -668,5 +680,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrRateLimitTest do
     assert AresVr.fetch("nope") == {:error, :invalid_ico}
 
     assert RateLimiter.get_status("czech_ares") == before
+  end
+
+  test "business outcomes do not open the breaker shared with search and get_details" do
+    # Regression: the breaker is one instance per module, and
+    # CircuitBreaker.handle_call_result/3 records every {:error, _} as a
+    # failure. A subject with no commercial-register record — the ordinary case
+    # for a sole trader — would therefore trip it after failure_threshold (5)
+    # perfectly healthy lookups, and unrelated search/2 and get_details/2 calls
+    # would fail with :service_unavailable for the whole recovery window.
+    #
+    # :invalid_ico is used here because it returns before any network call, so
+    # the test is deterministic and offline while exercising the same path.
+    assert {:ok, :closed} = Ares.circuit_breaker_status()
+
+    Enum.each(1..12, fn _ ->
+      assert {:error, :invalid_ico} = Ares.get_registry_relations("not-an-ico")
+    end)
+
+    assert {:ok, :closed} = Ares.circuit_breaker_status(),
+           "twelve ordinary 'no record' answers must not open a breaker whose " <>
+             "threshold is five failures"
   end
 end
