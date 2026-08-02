@@ -311,7 +311,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   # {:error, _} as a failure, and a subject that simply holds no trade licence is
   # an ordinary answer. Counting those would let a handful of healthy lookups
   # open a breaker shared with every other call this module makes.
-  @business_outcomes [:not_found, :no_records, :invalid_ico, :rate_limited]
+  @business_outcomes [
+    :not_found,
+    :no_records,
+    :invalid_ico,
+    :rate_limited,
+    :too_many_results,
+    :empty_query
+  ]
 
   defp guarded_fetch(ico, opts) do
     fn -> AresRzp.fetch(ico, opts) |> wrap_business_outcome() end

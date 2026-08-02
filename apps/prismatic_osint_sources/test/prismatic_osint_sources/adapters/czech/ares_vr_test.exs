@@ -727,4 +727,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrLiveTest do
       end
     end
   end
+
+  test "an over-broad name search is classified, not reported as an API error" do
+    # ARES refuses a query matching more than the 1000 results it will return.
+    # A common Czech surname reaches that routinely, so it is an answer a caller
+    # can act on by narrowing the query — not an outage. Reported as a generic
+    # {:api_error, 400, _} it would also count as a failure wherever the result
+    # is fed to a circuit breaker, letting healthy answers open one.
+    case with_ares_capacity(fn -> Ares.search_by_name("Nováková") end) do
+      {:error, :too_many_results} ->
+        :ok
+
+      {:ok, results} ->
+        # ARES narrowed its index; the assertion still holds if it now answers.
+        assert is_list(results)
+
+      {:error, reason} ->
+        flunk("expected :too_many_results or a result list, got #{inspect(reason)}")
+    end
+  end
 end

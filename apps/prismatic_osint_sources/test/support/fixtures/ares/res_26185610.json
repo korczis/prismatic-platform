@@ -1,0 +1,82 @@
+{
+  "icoId": "26185610",
+  "zaznamy": [
+    {
+      "ico": "26185610",
+      "obchodniJmeno": "AGROFERT, a.s.",
+      "sidlo": {
+        "kodStatu": "CZ",
+        "nazevStatu": "Česká republika",
+        "kodKraje": 19,
+        "nazevKraje": "Hlavní město Praha",
+        "kodObce": 554782,
+        "nazevObce": "Praha",
+        "kodSpravnihoObvodu": 116,
+        "nazevSpravnihoObvodu": "Praha 11",
+        "kodMestskehoObvodu": 43,
+        "nazevMestskehoObvodu": "Praha 4",
+        "kodMestskeCastiObvodu": 547034,
+        "kodUlice": 770078,
+        "nazevMestskeCastiObvodu": "Praha 11",
+        "nazevUlice": "Pyšelská",
+        "cisloDomovni": 2327,
+        "kodCastiObce": 400211,
+        "cisloOrientacni": 2,
+        "nazevCastiObce": "Chodov",
+        "kodAdresnihoMista": 26628031,
+        "psc": 14900,
+        "textovaAdresa": "Pyšelská 2327/2, Chodov, 14900 Praha 4",
+        "standardizaceAdresy": true,
+        "typCisloDomovni": 1
+      },
+      "pravniForma": "121",
+      "pravniFormaRos": "121",
+      "financniUrad": "011",
+      "datumVzniku": "2000-07-01",
+      "datumAktualizace": "2023-12-15",
+      "czNace": [
+        "20130",
+        "46850",
+        "62",
+        "662",
+        "016",
+        "471",
+        "68200",
+        "63",
+        "49410",
+        "70200",
+        "711",
+        "77310",
+        "10910",
+        "69200",
+        "74"
+      ],
+      "czNace2008": [
+        "016",
+        "10910",
+        "20130",
+        "46750",
+        "471",
+        "49410",
+        "620",
+        "63",
+        "662",
+        "6820",
+        "69200",
+        "702",
+        "711",
+        "74",
+        "77310"
+      ],
+      "statistickeUdaje": {
+        "institucionalniSektor2010": "11002",
+        "kategoriePoctuPracovniku": "310"
+      },
+      "zakladniUzemniJednotka": "547034",
+      "primarniZaznam": true,
+      "czNacePrevazujici": "46850",
+      "czNacePrevazujici2008": "46750",
+      "okresNutsLau": "CZ0100"
+    }
+  ]
+}

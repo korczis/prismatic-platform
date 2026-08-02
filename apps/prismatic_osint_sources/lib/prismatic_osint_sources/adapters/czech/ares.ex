@@ -104,6 +104,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.AresCommon
   alias PrismaticOsintSources.Adapters.Czech.AresVr
 
   @base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
@@ -408,8 +409,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
           {:error, _} -> {:error, :invalid_json}
         end
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+      {:ok, %{status: 404, body: body}} ->
+        {:error, AresCommon.classify_404(body)}
+
+      {:ok, %{status: 400, body: body}} ->
+        # ARES rejects a query matching more than the 1000 results it will
+        # return, which a common surname reaches routinely, and a request naming
+        # a field it does not index. Both are answers a caller can act on;
+        # reporting them as a generic API error sends an operator to look for an
+        # outage that is not happening, and lets a healthy answer count as a
+        # failure wherever the result is fed to a circuit breaker.
+        {:error, AresCommon.classify_400(body)}
 
       {:ok, %{status: status, body: body}} ->
         Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
@@ -450,8 +460,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
           {:error, _} -> {:error, :invalid_json}
         end
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+      {:ok, %{status: 404, body: body}} ->
+        {:error, AresCommon.classify_404(body)}
+
+      {:ok, %{status: 400, body: body}} ->
+        # ARES rejects a query matching more than the 1000 results it will
+        # return, which a common surname reaches routinely, and a request naming
+        # a field it does not index. Both are answers a caller can act on;
+        # reporting them as a generic API error sends an operator to look for an
+        # outage that is not happening, and lets a healthy answer count as a
+        # failure wherever the result is fed to a circuit breaker.
+        {:error, AresCommon.classify_400(body)}
 
       {:ok, %{status: status, body: body}} ->
         Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
