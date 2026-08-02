@@ -13,6 +13,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchrankyPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  # Runs by default, unlike the RZP and RES property files.
+  #
+  # It was excluded here too, on the reasoning that its assertions —
+  # `result != nil or is_nil(result)`, true for every value — proved nothing.
+  # That reasoning was wrong: a property that asserts nothing still *runs* the
+  # code, and a crash fails the test whatever the assertion says. Excluding it
+  # hid a real FunctionClauseError, raised because several public functions were
+  # guarded on a binary with no fallback clause.
+  #
+  # It also stays offline in practice. This adapter's name path refuses without
+  # issuing a request, and neither StreamData.term() nor a random alphanumeric
+  # string realistically produces the eight digits the IČO path needs, so the
+  # whole file completes in under two seconds without touching the network.
+
   alias PrismaticOsintSources.Adapters.Czech.DatoveSchranky
 
   @tag :property

@@ -6,63 +6,66 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   electronic communication channels used for official correspondence with
   government institutions and between legal entities in the Czech Republic.
 
-  ## Features
+  ## What this answers, and what it does not
 
-  - Search by mailbox ID (ISDS ID)
-  - Search by name (natural person, legal entity)
-  - Search by IČO (business identification number)
-  - Retrieve mailbox type and status
-  - Owner information lookup
-  - Address verification
-  - ETS caching with configurable TTL (default: 12 hours)
-  - Rate limiting integration
+  The question it answers is "which data box does this IČO hold". ISDS itself
+  publishes its holder list as a periodic bulk file rather than a lookup
+  service, so everything here comes from the subject's ROS record in ARES, which
+  carries `datoveSchranky`.
 
-  ## API Documentation
+  That source is keyed by IČO, which bounds what can be asked:
 
-  - Base URL: https://www.mojedatovaschranka.cz/
-  - Public API: https://www.mojedatovaschranka.cz/sds/
-  - Documentation: https://www.mojedatovaschranka.cz/sds/p/web/help
+  | Question                                   | Answer |
+  |--------------------------------------------|--------|
+  | boxes held by an IČO                       | `search_by_ico/2`, `get_details/2` |
+  | which subject holds identifier X           | refused — no public service resolves it |
+  | boxes held by a named subject              | refused — resolve the name to an IČO first |
 
-  ## Rate Limiting
+  A refusal is `{:error, {:not_implemented, reason}}` with the reason in it, so
+  a caller learns why rather than receiving an empty or invented result.
 
-  - No official rate limit documented
-  - Implemented: Conservative 20 requests/minute (5 burst, 1/3sec refill)
-  - Cache TTL: 12 hours
+  ## API
 
-  ## Data Structure
+  - Base URL: https://ares.gov.cz/ekonomicke-subjekty-v-be/rest
+  - Reader: `PrismaticOsintSources.Adapters.Czech.AresRos`
+  - Requests are charged to the `czech_ares` bucket every ARES reader shares,
+    and run under this module's circuit breaker
 
-  Mailbox record includes:
-  - ISDS ID (mailbox identifier)
-  - Type (legal entity, natural person, public authority)
-  - Status (active, inactive, suspended)
-  - Owner name
-  - IČO (for legal entities)
-  - Address
-  - Effective dates
+  ## What a record contains
 
-  ## Mailbox Types
+  Only what the register publishes: the ISDS identifier, the box type as ARES's
+  own `typDatoveSchranky` code, the IČO, the subject's registration status, a
+  citable source URL and the retrieval time.
 
-  - **PO** - Legal entity (právnická osoba)
-  - **FO** - Natural person (fyzická osoba)
-  - **PFO** - Natural person entrepreneur (podnikající FO)
-  - **OVM** - Public authority (orgán veřejné moci)
+  The type is a numeric code ("20", "40", …) and is passed through rather than
+  labelled. An earlier version mapped an older alphabetic vocabulary
+  ("PO", "OVM"), which no real record matched, so every result read "Unknown".
+  The ISDS codebook is not in this repository and a mapping invented from
+  context would be indistinguishable from one taken from it.
+
+  Owner names, addresses and effective dates are *not* available from this
+  source, and are not synthesised.
 
   ## Examples
 
-      # Search by mailbox ID
-      {:ok, mailbox} = DatoveSchranky.search("abc123xyz")
+      # Boxes held by an IČO
+      {:ok, [box | _]} = DatoveSchranky.search_by_ico("26185610")
+      box.isds_id
 
-      # Search by company IČO
-      {:ok, results} = DatoveSchranky.search_by_ico("12345678")
+      # Same, through the Source callback the tool dispatcher uses
+      {:ok, results} = DatoveSchranky.search("26185610")
 
-      # Search by name
-      {:ok, results} = DatoveSchranky.search_by_name("Jan Novák")
+      # First box for an IČO
+      {:ok, box} = DatoveSchranky.get_details("26185610")
 
-      # Get mailbox details
-      {:ok, details} = DatoveSchranky.get_details("abc123xyz")
+      # A subject that exists but holds no box is not the same as one the
+      # register has never heard of
+      {:error, :no_data_box} = DatoveSchranky.get_details("...")
+      {:error, :not_found} = DatoveSchranky.get_details("00000000")
 
-      # Check mailbox status
-      {:ok, status} = DatoveSchranky.get_status("abc123xyz")
+      # Questions this source cannot answer
+      {:error, {:not_implemented, _}} = DatoveSchranky.get_status("abc123xyz")
+      {:error, {:not_implemented, _}} = DatoveSchranky.search_by_name("Jan Novák")
 
       # Health check
       :ok = DatoveSchranky.health_check()
@@ -108,41 +111,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.AresRos
 
-  @base_url "https://www.mojedatovaschranka.cz/sds"
   @source_name "czech_datove_schranky"
-  @cache_table :datove_schranky_cache
-  @cache_ttl 43_200
+  @health_check_ico "26185610"
 
   # Mailbox type codes
-  @mailbox_types %{
-    "PO" => "Legal Entity",
-    "FO" => "Natural Person",
-    "PFO" => "Natural Person Entrepreneur",
-    "OVM" => "Public Authority"
-  }
-
-  # ETS cache management
-
-  @doc false
-  @spec ensure_cache_table() :: :ok
-  def ensure_cache_table do
-    case :ets.whereis(@cache_table) do
-      :undefined ->
-        :ets.new(@cache_table, [:set, :public, :named_table, read_concurrency: true])
-        :ok
-
-      _ref ->
-        :ok
-    end
-  end
 
   ## Source Behaviour Implementation
 
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
-  def search(query, opts \\ []) do
+  def search(query, opts \\ [])
+
+  def search(query, _opts) when not is_binary(query), do: {:error, :invalid_query}
+
+  def search(query, opts) do
     limit = Keyword.get(opts, :limit, 100)
 
     with :ok <- RateLimiter.check_rate_limit(@source_name),
@@ -161,22 +146,40 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   @impl Source
   @spec get_details(String.t(), keyword()) ::
           {:ok, Source.details()} | {:error, Source.error_reason()}
-  def get_details(source_id, _opts \\ []) do
-    # source_id is ISDS ID
+  def get_details(source_id, opts \\ [])
+
+  def get_details(source_id, _opts) when not is_binary(source_id),
+    do: {:error, :invalid_query}
+
+  def get_details(source_id, opts) do
+    # `:not_found` means the register has no record of the subject;
+    # `:no_data_box` means it does, and the subject holds none. A sole trader is
+    # frequently not required to hold one, so the two are common and different.
+    #
+    # `source_id` is an IČO, as it is for every other Czech register adapter
+    # here. It used to be an ISDS identifier, delegating to `get_by_id/1` —
+    # which nothing can answer, since no public service resolves an identifier
+    # back to its holder. Callers such as the visitor-intelligence source
+    # coordinator would have got an error for every subject.
     with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, mailbox_data} <- get_by_id(source_id) do
-      {:ok, mailbox_data}
-    else
-      {:error, reason} -> {:error, reason}
+         {:ok, boxes} <- search_by_ico(source_id, opts) do
+      case boxes do
+        [box | _] -> {:ok, box}
+        [] -> {:error, :no_data_box}
+      end
     end
   end
 
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    # Test with a basic search query
-    case make_request("/p/download/searchDataBox", %{"ic" => "00000000"}) do
-      {:ok, _} -> :ok
+    # Probes the register this adapter actually reads. The previous check hit
+    # mojedatovaschranka.cz expecting a JSON search API that does not exist, so
+    # it could only ever report the adapter as unwell.
+    #
+    # `:not_found` counts as healthy: it means the register answered.
+    case guarded(fn -> AresRos.fetch(@health_check_ico) end) do
+      {:ok, _extract} -> :ok
       {:error, :not_found} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -225,19 +228,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   """
   @spec search_mailbox(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_mailbox(query, opts \\ []) when is_binary(query) do
+  def search_mailbox(query, opts \\ [])
+
+  def search_mailbox(query, _opts) when not is_binary(query), do: {:error, :invalid_query}
+
+  def search_mailbox(query, opts) do
     Logger.info("Searching data mailboxes for: #{query}")
 
     cond do
-      # ISDS ID pattern (7+ alphanumeric)
-      String.match?(query, ~r/^[a-zA-Z0-9]{7,}$/) ->
-        search_by_id(query)
-
-      # IČO pattern (8 digits)
+      # IČO first: it is the more specific pattern, and eight digits also
+      # satisfy the alphanumeric ISDS shape below. Tested the other way round,
+      # every IČO was routed to the identifier branch — which nothing can
+      # answer — and the ARES-backed lookup was unreachable through this
+      # module's Source callback, the entry point the platform's tool
+      # dispatcher actually calls.
       String.match?(query, ~r/^\d{8}$/) ->
         search_by_ico(query, opts)
 
-      # Name search
+      # ISDS identifier: 7 or more alphanumeric characters
+      String.match?(query, ~r/^[a-zA-Z0-9]{7,}$/) ->
+        search_by_id(query)
+
       true ->
         search_by_name(query, opts)
     end
@@ -252,46 +263,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
       {:ok, %{isds_id: "abc123xyz", type: "PO", status: :active, ...}}
   """
   @spec get_by_id(String.t()) :: {:ok, map()} | {:error, Source.error_reason()}
-  def get_by_id(isds_id) when is_binary(isds_id) do
-    Logger.info("Fetching data mailbox details for ID: #{isds_id}")
+  def get_by_id(isds_id) when not is_binary(isds_id), do: {:error, :invalid_query}
 
-    case get_from_cache(isds_id) do
-      {:ok, cached_data} ->
-        Logger.debug("Data mailbox cache hit for ID: #{isds_id}")
-        {:ok, cached_data}
+  def get_by_id(isds_id) do
+    # The ARES record carrying a data-box identifier is keyed by IČO, and no
+    # public service resolves the identifier back to its holder: ISDS publishes
+    # its holder list as a periodic bulk file, which this adapter does not
+    # ingest. Answering from an identifier alone would mean inventing the
+    # subject, so it is refused with the reason instead.
+    _ = isds_id
 
-      :miss ->
-        fetch_and_cache_by_id(isds_id)
-    end
-  end
-
-  @doc """
-  Search for data mailbox by IČO.
-
-  ## Examples
-
-      iex> DatoveSchranky.search_by_ico("12345678")
-      {:ok, [%{ico: "12345678", isds_id: "abc123", ...}]}
-  """
-  @spec search_by_ico(String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_ico(ico, _opts \\ []) when is_binary(ico) do
-    Logger.info("Searching data mailbox by IČO: #{ico}")
-
-    case make_request("/p/download/searchDataBox", %{"ic" => ico}) do
-      {:ok, %{"dataBoxes" => [_ | _] = mailboxes}} ->
-        formatted = Enum.map(mailboxes, &format_mailbox/1)
-        {:ok, formatted}
-
-      {:ok, %{"dataBoxes" => []}} ->
-        {:ok, []}
-
-      {:ok, _other} ->
-        {:ok, []}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:error,
+     {:not_implemented,
+      "no public service resolves an ISDS identifier to its holder; look the subject up by ICO"}}
   end
 
   @doc """
@@ -304,37 +288,42 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   """
   @spec search_by_name(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_name(name, opts \\ []) when is_binary(name) do
-    Logger.info("Searching data mailbox by name: #{name}")
+  def search_by_name(name, opts \\ [])
 
-    limit = Keyword.get(opts, :limit, 50)
+  def search_by_name(name, _opts) when not is_binary(name), do: {:error, :invalid_query}
 
-    case make_request("/p/download/searchDataBox", %{"name" => name, "count" => limit}) do
-      {:ok, %{"dataBoxes" => [_ | _] = mailboxes}} ->
-        formatted = Enum.map(mailboxes, &format_mailbox/1)
-        {:ok, formatted}
-
-      {:ok, %{"dataBoxes" => []}} ->
-        {:ok, []}
-
-      {:ok, _other} ->
-        {:ok, []}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+  def search_by_name(_name, _opts) do
+    # ISDS publishes its holder list as a periodic bulk file rather than a
+    # lookup service, and the ARES record that does carry the identifier is
+    # keyed by IČO. There is therefore no name→data-box lookup to make, and
+    # inventing one by resolving the name and then fetching per match would
+    # issue an unbounded number of requests behind a single call.
+    #
+    # Resolve the name to an IČO first — `Czech.Ares.search_by_name/2` does
+    # that — then call `search_by_ico/2`.
+    {:error,
+     {:not_implemented,
+      "ISDS has no name lookup; resolve the name to an ICO (Czech.Ares.search_by_name/2) " <>
+        "and call search_by_ico/2"}}
   end
 
   @doc """
   Search by ISDS ID directly.
   """
   @spec search_by_id(String.t()) :: {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_id(isds_id) when is_binary(isds_id) do
-    case get_by_id(isds_id) do
-      {:ok, mailbox} -> {:ok, [mailbox]}
-      {:error, :not_found} -> {:ok, []}
-      {:error, reason} -> {:error, reason}
-    end
+  def search_by_id(isds_id) when not is_binary(isds_id), do: {:error, :invalid_query}
+
+  def search_by_id(isds_id) do
+    # The ARES record carrying a data-box identifier is keyed by IČO, and no
+    # public service resolves the identifier back to its holder: ISDS publishes
+    # its holder list as a periodic bulk file, which this adapter does not
+    # ingest. Answering from an identifier alone would mean inventing the
+    # subject, so it is refused with the reason instead.
+    _ = isds_id
+
+    {:error,
+     {:not_implemented,
+      "no public service resolves an ISDS identifier to its holder; look the subject up by ICO"}}
   end
 
   @doc """
@@ -343,269 +332,147 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
   Returns current status of the mailbox (active, inactive, suspended).
   """
   @spec get_status(String.t()) :: {:ok, atom()} | {:error, Source.error_reason()}
-  def get_status(isds_id) when is_binary(isds_id) do
-    case get_by_id(isds_id) do
-      {:ok, mailbox} -> {:ok, mailbox.status}
-      {:error, reason} -> {:error, reason}
-    end
+  def get_status(isds_id) when not is_binary(isds_id), do: {:error, :invalid_query}
+
+  def get_status(isds_id) do
+    # The ARES record carrying a data-box identifier is keyed by IČO, and no
+    # public service resolves the identifier back to its holder: ISDS publishes
+    # its holder list as a periodic bulk file, which this adapter does not
+    # ingest. Answering from an identifier alone would mean inventing the
+    # subject, so it is refused with the reason instead.
+    _ = isds_id
+
+    {:error,
+     {:not_implemented,
+      "no public service resolves an ISDS identifier to its holder; look the subject up by ICO"}}
   end
 
-  ## Private Functions - HTTP Requests
+  @doc """
+  Data boxes held by the subject with the given IČO.
 
-  defp make_request(endpoint, params) do
-    url = @base_url <> endpoint
+  ISDS publishes its holder list as a periodic bulk file, not as a lookup
+  service; the identifier is however part of the subject's ROS record in ARES,
+  which does answer per subject.
+  """
+  @spec search_by_ico(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def search_by_ico(ico, opts \\ [])
 
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "application/json"},
-        {"User-Agent", "Prismatic OSINT Platform/1.0"}
-      ],
-      receive_timeout: 30_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 3
-    ]
+  def search_by_ico(ico, _opts) when not is_binary(ico), do: {:error, :invalid_query}
 
-    with_circuit_breaker(
-      fn ->
-        case Req.get(options) do
-          {:ok, %{status: 200, body: body}} when is_map(body) ->
-            {:ok, body}
+  def search_by_ico(ico, opts) do
+    Logger.info("Data box lookup by IČO via ARES base register: #{ico}")
 
-          {:ok, %{status: 200, body: body}} when is_binary(body) ->
-            case Jason.decode(body) do
-              {:ok, decoded} -> {:ok, decoded}
-              {:error, _} -> {:error, :invalid_json}
-            end
-
-          {:ok, %{status: 404}} ->
-            {:error, :not_found}
-
-          {:ok, %{status: status, body: body}} ->
-            Logger.error("Data mailbox API error: status=#{status}, body=#{inspect(body)}")
-            {:error, {:api_error, status, inspect(body)}}
-
-          {:error, %{reason: reason}} ->
-            Logger.error("Data mailbox request failed: #{inspect(reason)}")
-            {:error, {:request_failed, reason}}
-
-          {:error, reason} ->
-            Logger.error("Data mailbox unexpected error: #{inspect(reason)}")
-            {:error, {:unexpected_error, reason}}
-        end
-      end,
-      fallback: fn -> {:error, :circuit_open} end
-    )
-  end
-
-  ## Private Functions - Caching
-
-  defp get_from_cache(isds_id) do
-    ensure_cache_table()
-
-    case :ets.lookup(@cache_table, isds_id) do
-      [{^isds_id, data, cached_at}] ->
-        if cache_valid?(cached_at) do
-          {:ok, data}
-        else
-          :miss
-        end
-
-      [] ->
-        :miss
-    end
-  end
-
-  defp put_in_cache(isds_id, data) do
-    ensure_cache_table()
-    :ets.insert(@cache_table, {isds_id, data, DateTime.utc_now() |> DateTime.truncate(:second)})
-    :ok
-  end
-
-  defp cache_valid?(cached_at) do
-    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < @cache_ttl
-  end
-
-  defp fetch_and_cache_by_id(isds_id) do
-    case make_request("/p/download/dataBox", %{"id" => isds_id}) do
-      {:ok, data} ->
-        formatted = format_detailed_mailbox(data)
-        put_in_cache(isds_id, formatted)
-        {:ok, formatted}
+    case guarded(fn -> AresRos.fetch(ico, opts) end) do
+      {:ok, extract} ->
+        # An empty list here means the subject is in the register and holds no
+        # box. `:not_found` below means the register has no record of it at all.
+        # Collapsing the two would tell a caller that a sole trader — who is
+        # frequently not required to hold a box — does not exist.
+        {:ok, Enum.map(extract.data_boxes, &format_box(&1, extract))}
 
       {:error, reason} ->
         {:error, reason}
     end
   end
 
+  # Every register read runs under this module's circuit breaker. AresRos
+  # reaches the register through AresCommon, which takes its own token from the
+  # shared bucket, so nothing is charged again here — charging twice would spend
+  # two tokens per lookup while accounting for one.
+  #
+  # Business outcomes pass through the breaker as successes: a subject holding
+  # no data box is an answer, and counting it as a failure would let healthy
+  # lookups open a breaker shared with every other call this module makes.
+  @business_outcomes [
+    :not_found,
+    :no_records,
+    :invalid_ico,
+    :rate_limited,
+    :too_many_results,
+    :empty_query
+  ]
+
+  defp guarded(fun) do
+    fn -> fun.() |> wrap_business_outcome() end
+    |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
+    |> unwrap_business_outcome()
+  end
+
+  defp wrap_business_outcome({:error, reason}) when reason in @business_outcomes do
+    {:ok, {:no_register_record, reason}}
+  end
+
+  defp wrap_business_outcome(result), do: result
+
+  defp unwrap_business_outcome({:ok, {:no_register_record, reason}}), do: {:error, reason}
+  defp unwrap_business_outcome(result), do: result
+
+  @doc """
+  Shapes one ARES data-box record into this adapter's mailbox shape.
+
+  Public so the mapping can be exercised without network access; callers should
+  use `search_by_ico/2`.
+  """
+  @spec format_box(map(), map()) :: map()
+  def format_box(box, extract) do
+    %{
+      isds_id: box.id,
+      box_type: box.type,
+      ico: extract.ico,
+      status: extract.status,
+      source_url: extract.source_url,
+      retrieved_at: extract.retrieved_at
+    }
+  end
+
+  ## Private Functions - HTTP Requests
+
+  ## Private Functions - Caching
+
   ## Private Functions - Formatting
 
-  defp format_as_search_result(mailbox) do
+  @doc """
+  Shapes one data-box record into a `Source.search_result`.
+
+  Public so the whole mapping chain — `format_box/2` into this — can be checked
+  without network access. The two are written apart and read each other's keys;
+  when they disagreed, `search/2` raised `KeyError` on every successful lookup
+  and no test noticed, because they all called `search_by_ico/2` and skipped
+  this step. Callers should use `search/2`.
+  """
+  @spec format_as_search_result(map()) :: map()
+  def format_as_search_result(box) do
     %{
       source: :czech_datove_schranky,
-      source_id: mailbox.isds_id,
-      title: build_title(mailbox),
-      url: build_url(mailbox),
-      data: mailbox,
-      confidence: calculate_confidence(mailbox),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      source_id: box.isds_id,
+      title: build_title(box),
+      url: box.source_url,
+      data: box,
+      confidence: calculate_confidence(box),
+      timestamp: box.retrieved_at,
       metadata: %{
-        mailbox_type: mailbox.type,
-        status: mailbox.status,
-        has_ico: mailbox.ico != nil
+        mailbox_type: box.box_type,
+        status: box.status,
+        has_ico: box.ico != nil
       }
     }
   end
 
-  defp build_title(mailbox) do
-    type_label = Map.get(@mailbox_types, mailbox.type, "Unknown")
-    status_label = format_status_label(mailbox.status)
-    "#{mailbox.name || "Unknown"} (#{type_label}) - #{status_label}"
+  defp build_title(box) do
+    # The type is ARES's `typDatoveSchranky` code ("20", "40", …). It is shown
+    # as given rather than mapped to a label: the map this used to consult held
+    # the older alphabetic vocabulary ("PO", "OVM"), so every real record fell
+    # through to "Unknown", and inventing a numeric mapping would produce labels
+    # indistinguishable from ones taken from the ISDS codebook, which is not in
+    # this repository.
+    "#{box.isds_id || "Unknown"} (type #{box.box_type || "unknown"}) - #{box.ico || "no ICO"}"
   end
 
-  defp format_status_label(status) do
-    case status do
-      :active -> "Active"
-      :inactive -> "Inactive"
-      :suspended -> "Suspended"
-      _ -> "Unknown"
-    end
-  end
-
-  defp build_url(mailbox) do
-    "https://www.mojedatovaschranka.cz/sds/p/web/box/#{mailbox.isds_id}"
-  end
-
-  defp calculate_confidence(mailbox) do
-    # Calculate confidence based on data completeness
-    fields = [
-      mailbox.isds_id,
-      mailbox.name,
-      mailbox.type,
-      mailbox.status,
-      mailbox.address
-    ]
-
-    present_count = Enum.count(fields, &(&1 != nil))
-
-    # Base confidence: 0.60 + 0.08 per field = max 1.0
-    base = 0.60
-    per_field = 0.08
-
-    min(base + present_count * per_field, 1.0)
-  end
-
-  defp format_mailbox(mailbox_data) do
-    %{
-      isds_id: get_in(mailbox_data, ["id"]) || get_in(mailbox_data, ["dbID"]),
-      type: get_in(mailbox_data, ["type"]) || get_in(mailbox_data, ["dbType"]),
-      name: get_in(mailbox_data, ["name"]) || get_in(mailbox_data, ["dbName"]),
-      ico: get_in(mailbox_data, ["ic"]),
-      status: parse_status(get_in(mailbox_data, ["status"]) || get_in(mailbox_data, ["dbState"])),
-      effective_from: parse_date(get_in(mailbox_data, ["dbEffectiveOVM"])),
-      address: format_address(mailbox_data)
-    }
-  end
-
-  defp format_detailed_mailbox(mailbox_data) do
-    basic_info = format_mailbox(mailbox_data)
-
-    Map.merge(basic_info, %{
-      full_details: %{
-        birth_date: parse_date(get_in(mailbox_data, ["birthDate"])),
-        nationality: get_in(mailbox_data, ["nationality"]),
-        email: get_in(mailbox_data, ["email"]),
-        phone: get_in(mailbox_data, ["phone"]),
-        pdu_enabled: get_in(mailbox_data, ["pduEnabled"]) == true,
-        ovm_code: get_in(mailbox_data, ["ovmCode"]),
-        registry_code: get_in(mailbox_data, ["registryCode"])
-      }
-    })
-  end
-
-  defp format_address(mailbox_data) do
-    address_data = get_in(mailbox_data, ["address"]) || get_in(mailbox_data, ["dbAddress"])
-
-    case address_data do
-      %{} = addr ->
-        %{
-          street: get_in(addr, ["street"]) || get_in(addr, ["adStreet"]),
-          house_number: get_in(addr, ["houseNumber"]) || get_in(addr, ["adNumberInStreet"]),
-          city: get_in(addr, ["city"]) || get_in(addr, ["adCity"]),
-          postal_code: get_in(addr, ["postalCode"]) || get_in(addr, ["adZipCode"]),
-          district: get_in(addr, ["district"]),
-          region: get_in(addr, ["region"]),
-          country: get_in(addr, ["country"]) || "CZ"
-        }
-
-      _ ->
-        nil
-    end
-  end
-
-  defp parse_status(nil), do: :unknown
-
-  defp parse_status(status) when is_binary(status) do
-    case String.downcase(status) do
-      "aktivní" -> :active
-      "aktivni" -> :active
-      "active" -> :active
-      "1" -> :active
-      "neaktivní" -> :inactive
-      "neaktivni" -> :inactive
-      "inactive" -> :inactive
-      "0" -> :inactive
-      "pozastavený" -> :suspended
-      "pozastaveny" -> :suspended
-      "suspended" -> :suspended
-      "2" -> :suspended
-      _ -> :unknown
-    end
-  end
-
-  defp parse_status(status) when is_integer(status) do
-    case status do
-      1 -> :active
-      0 -> :inactive
-      2 -> :suspended
-      _ -> :unknown
-    end
-  end
-
-  defp parse_status(_), do: :unknown
-
-  defp parse_date(nil), do: nil
-
-  defp parse_date(date_string) when is_binary(date_string) do
-    # Try ISO 8601 format first
-    case Date.from_iso8601(date_string) do
-      {:ok, date} ->
-        date
-
-      {:error, _} ->
-        # Try Czech format: DD.MM.YYYY
-        case parse_czech_date(date_string) do
-          {:ok, date} -> date
-          {:error, _} -> nil
-        end
-    end
-  end
-
-  defp parse_date(_), do: nil
-
-  defp parse_czech_date(date_string) do
-    case String.split(date_string, ".") do
-      [day, month, year] ->
-        Date.new(
-          String.to_integer(year),
-          String.to_integer(month),
-          String.to_integer(day)
-        )
-
-      _ ->
-        {:error, :invalid_format}
-    end
+  # The register either records a box for the subject or it does not; there are
+  # no partially-known boxes to score. Confidence reflects how much of the
+  # record came back, not how likely it is to be true.
+  defp calculate_confidence(box) do
+    present = Enum.count([box.isds_id, box.box_type, box.ico], &(&1 != nil))
+    min(0.7 + present * 0.1, 1.0)
   end
 end
