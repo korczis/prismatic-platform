@@ -12,6 +12,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrTest do
 
   use ExUnit.Case, async: true
   use ExUnitProperties
+  import PrismaticOsintSources.AresTestHelper
 
   alias PrismaticOsintSources.Adapters.Czech.Ares
   alias PrismaticOsintSources.Adapters.Czech.AresVr
@@ -514,102 +515,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrTest do
     end
   end
 
-  describe "live endpoint" do
-    @describetag :integration
-
-    test "returns statutory bodies for a real IČO" do
-      case AresVr.fetch("26185610") do
-        {:ok, extract} ->
-          assert extract.ico == "26185610"
-          assert extract.bodies != []
-          assert AresVr.current_members(extract) != []
-
-        {:error, reason} ->
-          flunk("live ARES VR lookup failed: #{inspect(reason)}")
-      end
-    end
-
-    test "get_details/2 does not enrich unless asked, so bulk callers pay one request" do
-      # PrismaticHydra.Pipeline.Processor calls adapter_module.get_details(id, opts)
-      # generically under a Broadway timeout and a shared Czech request budget.
-      # Enriching by default would double its latency and token spend for a
-      # consumer that never asked for registry relations.
-      case Ares.get_details("26185610") do
-        {:ok, details} ->
-          refute Map.has_key?(details, :statutory_representatives)
-          refute Map.has_key?(details, :shareholders)
-
-        {:error, reason} ->
-          flunk("live ARES detail lookup failed: #{inspect(reason)}")
-      end
-    end
-
-    test "get_registry_relations/2 returns bodies, shareholders and a citable source" do
-      case Ares.get_registry_relations("26185610") do
-        {:ok, extract} ->
-          assert extract.ico == "26185610"
-          assert extract.bodies != []
-          assert extract.shareholders != []
-          assert extract.source_url =~ "ares.gov.cz"
-
-        {:error, reason} ->
-          flunk("live registry relations lookup failed: #{inspect(reason)}")
-      end
-    end
-
-    test "Ares.get_details/2 surfaces registry relations that it previously never returned" do
-      case Ares.get_details("26185610", include_registry: true) do
-        {:ok, details} ->
-          assert is_list(details[:statutory_representatives])
-
-          assert details[:statutory_representatives] != [],
-                 "this is the regression: the field existed but was structurally always empty"
-
-          assert Enum.any?(details[:statutory_representatives], & &1.current?)
-          assert details[:shareholders] != []
-          assert is_binary(details[:court_registration])
-          assert details[:registry_source] =~ "ares.gov.cz"
-
-          refute details[:insolvency_info],
-                 "ARES cannot answer insolvency; asserting has_insolvency: false was a false negative"
-
-        {:error, reason} ->
-          flunk("live ARES detail lookup failed: #{inspect(reason)}")
-      end
-    end
-
-    test "get_by_ico/1 leaves registry keys absent so Map.get/3 defaults still fire" do
-      # Regression: emitting the registry keys as present-and-nil defeats every
-      # `Map.get(company_info, :statutory_representatives, [])` in the tree,
-      # because that default only fires on a *missing* key. The nil then reaches
-      # `Enum.map/2` and crashes. `PrismaticCer.Vetting`'s legacy
-      # beneficial-owner fallback is reached exactly this way — via get_by_ico/1,
-      # which never enriches from VR.
-      case Ares.get_by_ico("26185610") do
-        {:ok, company} ->
-          refute Map.has_key?(company, :statutory_representatives)
-          assert Map.get(company, :statutory_representatives, []) == []
-          assert company[:statutory_representatives] == nil
-
-        {:error, reason} ->
-          flunk("live ARES lookup failed: #{inspect(reason)}")
-      end
-    end
-
-    test "include_registry: false leaves registry fields unestablished rather than empty" do
-      case Ares.get_details("26185610", include_registry: false) do
-        {:ok, details} ->
-          assert details[:statutory_representatives] == nil,
-                 "nil means not established here; [] would claim the company has no officers"
-
-          assert details[:shareholders] == nil
-
-        {:error, reason} ->
-          flunk("live ARES detail lookup failed: #{inspect(reason)}")
-      end
-    end
-  end
-
   ## Helpers
 
   defp all_members(extract) do
@@ -701,5 +606,125 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrRateLimitTest do
     assert {:ok, :closed} = Ares.circuit_breaker_status(),
            "twelve ordinary 'no record' answers must not open a breaker whose " <>
              "threshold is five failures"
+  end
+end
+
+defmodule PrismaticOsintSources.Adapters.Czech.AresVrLiveTest do
+  @moduledoc """
+  Live-endpoint tests for the VR sub-register.
+
+  `async: false` because every ARES reader draws on one `czech_ares` token
+  bucket of ten, refilling two per second. Running these alongside the other
+  live suites exhausted it and produced failures that said the limiter worked
+  rather than that the adapter was wrong. ExUnit runs synchronous modules one at
+  a time, which is exactly the serialisation a strict shared throttle needs.
+  """
+
+  use ExUnit.Case, async: false
+  import PrismaticOsintSources.AresTestHelper
+
+  alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintSources.Adapters.Czech.AresVr
+
+  @moduletag :integration
+
+  describe "live endpoint" do
+    @describetag :integration
+
+    test "returns statutory bodies for a real IČO" do
+      case with_ares_capacity(fn -> AresVr.fetch("26185610") end) do
+        {:ok, extract} ->
+          assert extract.ico == "26185610"
+          assert extract.bodies != []
+          assert AresVr.current_members(extract) != []
+
+        {:error, reason} ->
+          flunk("live ARES VR lookup failed: #{inspect(reason)}")
+      end
+    end
+
+    test "get_details/2 does not enrich unless asked, so bulk callers pay one request" do
+      # PrismaticHydra.Pipeline.Processor calls adapter_module.get_details(id, opts)
+      # generically under a Broadway timeout and a shared Czech request budget.
+      # Enriching by default would double its latency and token spend for a
+      # consumer that never asked for registry relations.
+      case with_ares_capacity(fn -> Ares.get_details("26185610") end) do
+        {:ok, details} ->
+          refute Map.has_key?(details, :statutory_representatives)
+          refute Map.has_key?(details, :shareholders)
+
+        {:error, reason} ->
+          flunk("live ARES detail lookup failed: #{inspect(reason)}")
+      end
+    end
+
+    test "get_registry_relations/2 returns bodies, shareholders and a citable source" do
+      case with_ares_capacity(fn -> Ares.get_registry_relations("26185610") end) do
+        {:ok, extract} ->
+          assert extract.ico == "26185610"
+          assert extract.bodies != []
+          assert extract.shareholders != []
+          assert extract.source_url =~ "ares.gov.cz"
+
+        {:error, reason} ->
+          flunk("live registry relations lookup failed: #{inspect(reason)}")
+      end
+    end
+
+    test "Ares.get_details/2 surfaces registry relations that it previously never returned" do
+      case with_ares_capacity(fn -> Ares.get_details("26185610", include_registry: true) end) do
+        {:ok, details} ->
+          refute details[:registry_lookup_error],
+                 "the sub-register lookup did not complete: " <>
+                   inspect(details[:registry_lookup_error])
+
+          assert is_list(details[:statutory_representatives])
+
+          assert details[:statutory_representatives] != [],
+                 "this is the regression: the field existed but was structurally always empty"
+
+          assert Enum.any?(details[:statutory_representatives], & &1.current?)
+          assert details[:shareholders] != []
+          assert is_binary(details[:court_registration])
+          assert details[:registry_source] =~ "ares.gov.cz"
+
+          refute details[:insolvency_info],
+                 "ARES cannot answer insolvency; asserting has_insolvency: false was a false negative"
+
+        {:error, reason} ->
+          flunk("live ARES detail lookup failed: #{inspect(reason)}")
+      end
+    end
+
+    test "get_by_ico/1 leaves registry keys absent so Map.get/3 defaults still fire" do
+      # Regression: emitting the registry keys as present-and-nil defeats every
+      # `Map.get(company_info, :statutory_representatives, [])` in the tree,
+      # because that default only fires on a *missing* key. The nil then reaches
+      # `Enum.map/2` and crashes. `PrismaticCer.Vetting`'s legacy
+      # beneficial-owner fallback is reached exactly this way — via get_by_ico/1,
+      # which never enriches from VR.
+      case with_ares_capacity(fn -> Ares.get_by_ico("26185610") end) do
+        {:ok, company} ->
+          refute Map.has_key?(company, :statutory_representatives)
+          assert Map.get(company, :statutory_representatives, []) == []
+          assert company[:statutory_representatives] == nil
+
+        {:error, reason} ->
+          flunk("live ARES lookup failed: #{inspect(reason)}")
+      end
+    end
+
+    test "include_registry: false leaves registry fields unestablished rather than empty" do
+      case with_ares_capacity(fn -> Ares.get_details("26185610", include_registry: false) end) do
+        {:ok, details} ->
+          assert details[:statutory_representatives] == nil,
+                 "nil means not established here; [] would claim the company has no officers"
+
+          assert details[:shareholders] == nil
+
+        {:error, reason} ->
+          flunk("live ARES detail lookup failed: #{inspect(reason)}")
+      end
+    end
   end
 end
