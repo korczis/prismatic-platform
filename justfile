@@ -4234,3 +4234,71 @@ claude-freeze-diagnostics:
     @test -f "{{justfile_directory()}}/docs/development/claude-code-freeze-diagnostics.md" && \
       cat "{{justfile_directory()}}/docs/development/claude-code-freeze-diagnostics.md" | less || \
       echo "Documentation not found: docs/development/claude-code-freeze-diagnostics.md"
+
+# ── Local CI / Quality Gates ───────────────────────────────────────────────────
+
+# Install and verify git hooks + parity check.
+[group('ci')]
+[no-cd]
+install-hooks:
+    @bash "{{justfile_directory()}}/scripts/ci/install-hooks.sh"
+
+# Fast pre-commit quality gate (<30s).
+[group('ci')]
+[no-cd]
+ci-local-fast:
+    @bash "{{justfile_directory()}}/scripts/ci/quality-fast.sh"
+
+# Full local quality gate (mirrors remote CI).
+[group('ci')]
+[no-cd]
+ci-local-full:
+    @bash "{{justfile_directory()}}/scripts/ci/quality-full.sh"
+
+# Full local quality gate skipping test suite (faster iteration).
+[group('ci')]
+[no-cd]
+ci-local-full-fast:
+    @SKIP_TESTS=1 bash "{{justfile_directory()}}/scripts/ci/quality-full.sh"
+
+# Validate merged code against fresh origin/main before push.
+[group('ci')]
+[no-cd]
+ci-local-merge-result:
+    @bash "{{justfile_directory()}}/scripts/ci/quality-merge-result.sh"
+
+# List CI jobs available for local execution.
+[group('ci')]
+[no-cd]
+ci-local-gitlab-list:
+    @bash "{{justfile_directory()}}/scripts/ci/local-gitlab-runner.sh" list
+
+# Run a specific CI job locally (e.g: just ci-local-gitlab-job quality:unified).
+[group('ci')]
+[no-cd]
+ci-local-gitlab-job JOB:
+    @bash "{{justfile_directory()}}/scripts/ci/local-gitlab-runner.sh" run "{{JOB}}"
+
+# Run all required CI quality jobs locally.
+[group('ci')]
+[no-cd]
+ci-local-gitlab-quality:
+    @bash "{{justfile_directory()}}/scripts/ci/local-gitlab-quality.sh"
+
+# Check parity between local scripts, hooks, and GitLab CI.
+[group('ci')]
+[no-cd]
+ci-parity-check:
+    @bash "{{justfile_directory()}}/scripts/ci/quality-parity-check.sh"
+
+# Prove parity checker catches drift (negative tests).
+[group('ci')]
+[no-cd]
+ci-parity-self-test:
+    @bash "{{justfile_directory()}}/scripts/ci/quality-parity-self-test.sh"
+
+# Check local GitLab Runner health.
+[group('ci')]
+[no-cd]
+ci-runner-doctor:
+    @bash "{{justfile_directory()}}/scripts/ci/local-gitlab-runner.sh" doctor
