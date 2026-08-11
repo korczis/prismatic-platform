@@ -643,7 +643,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     end
   end
 
-  @spec resolve_url(String.t(), String.t()) :: String.t()
+  @spec resolve_url(String.t(), String.t()) :: String.t() | nil
   defp resolve_url(url, base_url) do
     case URI.parse(url) do
       %URI{scheme: nil} ->
@@ -655,7 +655,15 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
         url
     end
   rescue
-    _ in ArgumentError -> nil
+    error in [ArgumentError, FunctionClauseError, ErlangError] ->
+      # ErlangError covers :uri_string failures raised by URI.parse/1 on
+      # certain malformed binaries (OTP 25+), keeping resolve_url/2 total.
+      Logger.warning(
+        "[FetchWorker] resolve_url failed for #{inspect(url)} against #{inspect(base_url)}: " <>
+          Exception.message(error)
+      )
+
+      nil
   end
 
   @spec valid_url?(String.t()) :: boolean()

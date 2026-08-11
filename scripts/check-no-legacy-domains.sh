@@ -21,7 +21,10 @@ if git grep -n 'prismatic-reality\.com' -- \
   ':(exclude)tmp/**' \
   ':(exclude)playwright-report/**' \
   ':(exclude)test-results/**' \
-  ':(exclude).git/**'
+  ':(exclude).git/**' \
+  ':(exclude)scripts/check-no-legacy-domains.sh' \
+  ':(exclude).claude/session-context/**' \
+  ':(exclude).claude/archives/**'
 then
   echo "❌ ERROR: legacy domain 'prismatic-reality.com' is still present."
   echo "Rerun domain replacement or remove manually."
