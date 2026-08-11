@@ -76,7 +76,16 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       Cached:          8388608 kB
       """
 
+      # sysctl is forced to fail so detection falls through to /proc/meminfo even
+      # when the test runs on a macOS host (where sysctl would otherwise win).
       with_mocks [
+        {System, [:passthrough],
+         [
+           cmd: fn
+             "sysctl", ["-n", "hw.memsize"], _opts -> {"", 1}
+             cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+           end
+         ]},
         {File, [:passthrough],
          [
            exists?: fn "/proc/meminfo" -> true end,
@@ -100,8 +109,19 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       System.delete_env("MEMORY_LIMIT_MB")
       System.delete_env("MAX_MEMORY_MB")
 
-      # Mock /proc/meminfo not existing (like on macOS)
-      with_mock File, [:passthrough], exists?: fn "/proc/meminfo" -> false end do
+      # sysctl reports failure and /proc/meminfo is absent → every method fails.
+      # (:os is a sticky Erlang module and cannot be mocked, so we vary the
+      # mockable boundaries — System.cmd and File — instead.)
+      with_mocks [
+        {System, [:passthrough],
+         [
+           cmd: fn
+             "sysctl", ["-n", "hw.memsize"], _opts -> {"", 1}
+             cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+           end
+         ]},
+        {File, [:passthrough], [exists?: fn "/proc/meminfo" -> false end]}
+      ] do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
@@ -122,6 +142,13 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       corrupted_content = "This is not valid meminfo\ngarbage data\n"
 
       with_mocks [
+        {System, [:passthrough],
+         [
+           cmd: fn
+             "sysctl", ["-n", "hw.memsize"], _opts -> {"", 1}
+             cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+           end
+         ]},
         {File, [:passthrough],
          [
            exists?: fn "/proc/meminfo" -> true end,
@@ -145,6 +172,13 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       System.delete_env("MAX_MEMORY_MB")
 
       with_mocks [
+        {System, [:passthrough],
+         [
+           cmd: fn
+             "sysctl", ["-n", "hw.memsize"], _opts -> {"", 1}
+             cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+           end
+         ]},
         {File, [:passthrough],
          [
            exists?: fn "/proc/meminfo" -> true end,
@@ -167,17 +201,86 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       System.put_env("MEMORY_LIMIT_MB", "not_a_number")
 
       try do
+        # An invalid limit is ignored (falls through to real detection). With
+        # sysctl failing and no /proc/meminfo, detection lands on the 8GB fallback.
+        with_mocks [
+          {System, [:passthrough],
+           [
+             cmd: fn
+               "sysctl", ["-n", "hw.memsize"], _opts -> {"", 1}
+               cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+             end
+           ]},
+          {File, [:passthrough], [exists?: fn "/proc/meminfo" -> false end]}
+        ] do
+          conn = build_conn(:get, "/health")
+          conn = HealthCheck.call(conn, [])
+
+          response = Jason.decode!(conn.resp_body)
+          memory_check = response["checks"]["memory"]
+
+          # Should fall back when env var is invalid
+          assert memory_check["system_total_mb"] == 8192
+          assert memory_check["detection_method"] == "fallback_8gb"
+        end
+      after
+        System.delete_env("MEMORY_LIMIT_MB")
+      end
+    end
+
+    # REGRESSION (2026-05-31): /health returned 503 on macOS dev because system
+    # memory detection had no Darwin branch — it fell through to the 8GB fallback,
+    # inflating usage_percent past the 80% threshold. The fix adds
+    # `sysctl -n hw.memsize` detection. This pins that on macOS sysctl wins and the
+    # reported detection_method matches the value actually used.
+    # Runs only on Darwin hosts (:os is sticky and cannot be mocked to fake one).
+    test "detects physical RAM on macOS via sysctl hw.memsize" do
+      if match?({:unix, :darwin}, :os.type()) do
+        System.delete_env("MEMORY_LIMIT_MB")
+        System.delete_env("MAX_MEMORY_MB")
+
+        # 16 GB in bytes, as `sysctl -n hw.memsize` prints it.
+        sixteen_gb = 16 * 1024 * 1024 * 1024
+
+        with_mock System, [:passthrough],
+          cmd: fn
+            "sysctl", ["-n", "hw.memsize"], _opts -> {"#{sixteen_gb}\n", 0}
+            cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+          end do
+          conn = build_conn(:get, "/health")
+          conn = HealthCheck.call(conn, [])
+
+          response = Jason.decode!(conn.resp_body)
+          memory_check = response["checks"]["memory"]
+
+          assert memory_check["detection_method"] == "sysctl_hw_memsize"
+          assert memory_check["system_total_mb"] == 16 * 1024
+        end
+      end
+    end
+
+    test "falls back to 8GB when sysctl fails and /proc/meminfo is absent" do
+      System.delete_env("MEMORY_LIMIT_MB")
+      System.delete_env("MAX_MEMORY_MB")
+
+      with_mocks [
+        {File, [:passthrough], [exists?: fn "/proc/meminfo" -> false end]},
+        {System, [:passthrough],
+         [
+           cmd: fn
+             "sysctl", ["-n", "hw.memsize"], _opts -> {"sysctl: unknown oid\n", 1}
+             cmd, args, opts -> :meck.passthrough([cmd, args, opts])
+           end
+         ]}
+      ] do
         conn = build_conn(:get, "/health")
         conn = HealthCheck.call(conn, [])
 
         response = Jason.decode!(conn.resp_body)
         memory_check = response["checks"]["memory"]
 
-        # Should fall back when env var is invalid
         assert memory_check["system_total_mb"] == 8192
         assert memory_check["detection_method"] == "fallback_8gb"
-      after
-        System.delete_env("MEMORY_LIMIT_MB")
       end
     end
   end
@@ -276,7 +379,14 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
       assert is_binary(memory_check["status"])
       assert is_number(memory_check["total_mb"])
       assert is_number(memory_check["usage_percent"])
-      assert memory_check["detection_method"] in ["MEMORY_LIMIT_MB", "MAX_MEMORY_MB", "proc_meminfo", "fallback_8gb"]
+
+      assert memory_check["detection_method"] in [
+               "MEMORY_LIMIT_MB",
+               "MAX_MEMORY_MB",
+               "sysctl_hw_memsize",
+               "proc_meminfo",
+               "fallback_8gb"
+             ]
     end
 
     test "/health/ready endpoint returns readiness status" do
@@ -564,19 +674,17 @@ defmodule PrismaticWeb.Plugs.HealthCheckTest do
   end
 
   describe "Cross-platform compatibility" do
-    test "works on different operating systems" do
-      # Test with different OS types
-      for os_type <- [{:unix, :linux}, {:unix, :darwin}, {:win32, :nt}] do
-        with_mock :os, type: fn -> os_type end do
-          conn = build_conn(:get, "/health/ready")
-          conn = HealthCheck.call(conn, [])
+    # :os is a sticky Erlang module and cannot be mocked (raises
+    # {:module_is_sticky, :os}), so this verifies the readiness check works on
+    # the real host OS rather than faking several. Per-OS detection branches are
+    # covered by the sysctl / proc_meminfo / fallback tests above.
+    test "readiness check works on the host operating system" do
+      conn = build_conn(:get, "/health/ready")
+      conn = HealthCheck.call(conn, [])
 
-          # Should work on any OS
-          assert conn.status in [200, 503]
-          response = Jason.decode!(conn.resp_body)
-          assert is_boolean(response["healthy"])
-        end
-      end
+      assert conn.status in [200, 503]
+      response = Jason.decode!(conn.resp_body)
+      assert is_boolean(response["healthy"])
     end
   end
 
