@@ -25,8 +25,18 @@ trap cleanup_descendants EXIT INT TERM
 
 echo "Doctrine enforcement (pre-commit)..."
 
-# Skip during merge/rebase
-if [ -f .git/MERGE_HEAD ] || [ -f .git/REBASE_HEAD ]; then
+# Skip during merge/rebase.
+#
+# Resolved through `git rev-parse --git-path`, not the literal `.git/` prefix.
+# In a linked worktree `.git` is a FILE pointing at
+# `<main>/.git/worktrees/<id>/`, so `[ -f .git/MERGE_HEAD ]` is false there no
+# matter what state the merge is in — this guard silently stopped applying in
+# exactly the place the WOS doctrine requires all non-trivial work to happen.
+# The effect was not a missing skip but a blocking one: a conflict-resolution
+# commit ran the full AI-review gate, whose own budget reaches ~22 minutes, on a
+# tree whose content had already been reviewed on the branches being merged.
+if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ] ||
+   [ -f "$(git rev-parse --git-path REBASE_HEAD)" ]; then
   echo "Merge/rebase detected, skipping"
   exit 0
 fi
