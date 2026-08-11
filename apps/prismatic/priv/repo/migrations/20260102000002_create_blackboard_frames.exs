@@ -41,12 +41,16 @@ defmodule Prismatic.Repo.Migrations.CreateBlackboardFrames do
     )
 
     # Add comments for documentation
-    execute("COMMENT ON TABLE blackboard_frames IS 'Persistent storage for blackboard multi-agent coordination frames'")
+    execute(
+      "COMMENT ON TABLE blackboard_frames IS 'Persistent storage for blackboard multi-agent coordination frames'"
+    )
 
     execute(
       "COMMENT ON COLUMN blackboard_frames.frame_type IS 'Type: hypothesis, data, goal, plan, result, event, task, trigger_event'"
     )
 
-    execute("COMMENT ON COLUMN blackboard_frames.content IS 'JSONB content of the frame, indexed for fast queries'")
+    execute(
+      "COMMENT ON COLUMN blackboard_frames.content IS 'JSONB content of the frame, indexed for fast queries'"
+    )
   end
 end

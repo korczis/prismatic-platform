@@ -85,7 +85,9 @@ defmodule Prismatic.Repo.Migrations.CreateLlmTables do
     create_if_not_exists table(:llm_turns, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:thread_id, references(:llm_threads, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:thread_id, references(:llm_threads, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:role, :string, null: false)
       add(:content, :text, null: false)
@@ -149,7 +151,9 @@ defmodule Prismatic.Repo.Migrations.CreateLlmTables do
     create_if_not_exists table(:llm_memories, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(
         :conversation_id,

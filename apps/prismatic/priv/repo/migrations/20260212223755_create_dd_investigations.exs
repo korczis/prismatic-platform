@@ -35,7 +35,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdInvestigations do
     create table(:dd_findings, primary_key: false) do
       add(:id, :uuid, primary_key: true)
 
-      add(:investigation_id, references(:dd_investigations, type: :uuid, on_delete: :delete_all), null: false)
+      add(:investigation_id, references(:dd_investigations, type: :uuid, on_delete: :delete_all),
+        null: false
+      )
 
       add(:title, :string, null: false)
       add(:snippet, :text)

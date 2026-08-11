@@ -5,7 +5,9 @@ defmodule Prismatic.Repo.Migrations.CreateOsintRawSources do
     create table(:osint_raw_sources, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:source, :string, null: false)
       add(:request_params, :map, default: "{}")

@@ -23,7 +23,9 @@ defmodule Prismatic.Repo.Migrations.CreateCatchTables do
     create table(:catch_evidence, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:catch_cases, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:case_id, references(:catch_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:type, :string, null: false)
       add(:source_url, :text)
@@ -50,7 +52,9 @@ defmodule Prismatic.Repo.Migrations.CreateCatchTables do
     create table(:catch_manifests, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:catch_cases, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:case_id, references(:catch_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:version, :integer, null: false, default: 1)
       add(:body, :map, null: false)

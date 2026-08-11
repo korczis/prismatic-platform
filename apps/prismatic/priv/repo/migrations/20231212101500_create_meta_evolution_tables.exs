@@ -79,7 +79,9 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     create table(:evolution_improvements, primary_key: false) do
       add(:id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()"))
 
-      add(:evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all), null: false)
+      add(:evolution_run_id, references(:evolution_runs, type: :uuid, on_delete: :delete_all),
+        null: false
+      )
 
       # Improvement details
       add(:improvement_type, :string,
@@ -125,7 +127,12 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
 
       # Event details
       add(:event_type, :string, null: false, comment: "Type of safety event")
-      add(:severity, :string, null: false, comment: "Severity level (low, medium, high, critical)")
+
+      add(:severity, :string,
+        null: false,
+        comment: "Severity level (low, medium, high, critical)"
+      )
+
       add(:safety_level_before, :string, comment: "Safety level before event")
       add(:safety_level_after, :string, comment: "Safety level after event")
       add(:containment_level, :integer, comment: "Containment level applied")
@@ -514,11 +521,18 @@ defmodule Prismatic.Repo.Migrations.CreateMetaEvolutionTables do
     drop_if_exists(index(:evolution_runs, [:id, :status], name: :evolution_runs_active_idx))
     drop_if_exists(index(:safety_events, [:id, :severity], name: :safety_events_unresolved_idx))
 
-    drop_if_exists(index(:quality_predictions, [:id, :prediction_type], name: :quality_predictions_unvalidated_idx))
+    drop_if_exists(
+      index(:quality_predictions, [:id, :prediction_type],
+        name: :quality_predictions_unvalidated_idx
+      )
+    )
 
     drop_if_exists(index(:evolution_runs, [:type, :status, :started_at]))
     drop_if_exists(index(:safety_events, [:severity, :event_type, :inserted_at]))
-    drop_if_exists(index(:quality_predictions, [:prediction_model, :prediction_type, :confidence]))
+
+    drop_if_exists(
+      index(:quality_predictions, [:prediction_model, :prediction_type, :confidence])
+    )
 
     # Drop tables in reverse dependency order
     drop_if_exists(table(:rollback_events))

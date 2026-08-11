@@ -101,7 +101,11 @@ defmodule Prismatic.Repo.Migrations.CreateBlackboardTables do
     create(index(:blackboard_events, [:entry_id]))
     create(index(:blackboard_events, [:inserted_at]))
 
-    create(unique_index(:blackboard_events, [:board_id, :sequence], name: :blackboard_events_sequence_unique))
+    create(
+      unique_index(:blackboard_events, [:board_id, :sequence],
+        name: :blackboard_events_sequence_unique
+      )
+    )
 
     create(
       unique_index(

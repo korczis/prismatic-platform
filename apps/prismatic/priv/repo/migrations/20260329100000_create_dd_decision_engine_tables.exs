@@ -38,7 +38,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEngineTables do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:title, :string, null: false)
       add(:content, :text)
@@ -63,7 +65,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEngineTables do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:label, :string, null: false)
       add(:description, :text)
@@ -87,7 +91,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEngineTables do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:version, :integer, null: false, default: 1)
       add(:engine_version, :string, null: false)
@@ -131,7 +137,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEngineTables do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:score_card_id, references(:dd_score_cards, type: :binary_id, on_delete: :nilify_all))
 
@@ -164,7 +172,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEngineTables do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(
         :recommendation_id,

@@ -107,7 +107,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDataroomTables do
     create table(:dd_qa_answer_drafts, primary_key: false) do
       add(:id, :uuid, primary_key: true, default: fragment("gen_random_uuid()"))
 
-      add(:question_id, references(:dd_qa_questions, type: :uuid, on_delete: :delete_all), null: false)
+      add(:question_id, references(:dd_qa_questions, type: :uuid, on_delete: :delete_all),
+        null: false
+      )
 
       add(:version, :integer, default: 1)
       add(:answer_text, :text, null: false)

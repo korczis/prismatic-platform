@@ -112,7 +112,9 @@ defmodule Prismatic.Repo.Migrations.CreateTraitsAndModalities do
     end
 
     # Indexes for modalities
-    create(unique_index(:modalities, [:code_id, :version], name: :modalities_code_id_version_unique))
+    create(
+      unique_index(:modalities, [:code_id, :version], name: :modalities_code_id_version_unique)
+    )
 
     create(index(:modalities, [:code_id], name: :modalities_code_id_index))
     create(index(:modalities, [:dimension], name: :modalities_dimension_index))

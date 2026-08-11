@@ -24,7 +24,9 @@ defmodule Prismatic.Repo.Migrations.CreateAssetDiscoveryTables do
     create table(:assets, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:discovery_id, references(:discoveries, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:discovery_id, references(:discoveries, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:type, :string, null: false)
       add(:data, :jsonb, null: false)

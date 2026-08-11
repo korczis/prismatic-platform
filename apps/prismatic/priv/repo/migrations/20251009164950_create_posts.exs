@@ -5,7 +5,9 @@ defmodule Prismatic.Repo.Migrations.CreatePosts do
     create table(:posts, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:persona_id, references(:personas, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:persona_id, references(:personas, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:channel_id, references(:persona_channels, type: :binary_id, on_delete: :delete_all))
 

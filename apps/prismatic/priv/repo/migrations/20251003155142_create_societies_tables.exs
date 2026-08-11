@@ -37,7 +37,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     create table(:society_agents, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       # References external agent system
       add(:agent_id, :string, null: false)
@@ -69,7 +71,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     create table(:society_workflows, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:name, :string, null: false)
       add(:description, :text)
@@ -109,7 +113,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     create table(:society_tasks, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:workflow_id, references(:society_workflows, type: :binary_id, on_delete: :nilify_all))
       add(:parent_task_id, references(:society_tasks, type: :binary_id, on_delete: :nilify_all))
@@ -156,9 +162,13 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     create table(:society_executions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
-      add(:workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(
         :parent_execution_id,
@@ -208,9 +218,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     create table(:society_collaborations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
-      add(:execution_id, references(:society_executions, type: :binary_id, on_delete: :delete_all))
+      add(
+        :execution_id,
+        references(:society_executions, type: :binary_id, on_delete: :delete_all)
+      )
+
       add(:task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all))
 
       add(:collaboration_type, :string, null: false, default: "task_sharing")
@@ -279,12 +295,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     )
 
     create(
-      constraint(:society_workflows, :valid_status, check: "status IN ('draft', 'active', 'deprecated', 'archived')")
+      constraint(:society_workflows, :valid_status,
+        check: "status IN ('draft', 'active', 'deprecated', 'archived')"
+      )
     )
 
     create(
       constraint(:society_workflows, :valid_execution_pattern,
-        check: "execution_pattern IN ('sequential', 'parallel', 'conditional', 'hybrid', 'event_driven')"
+        check:
+          "execution_pattern IN ('sequential', 'parallel', 'conditional', 'hybrid', 'event_driven')"
       )
     )
 
@@ -302,7 +321,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     )
 
     create(
-      constraint(:society_tasks, :valid_progress, check: "progress_percentage >= 0 AND progress_percentage <= 100")
+      constraint(:society_tasks, :valid_progress,
+        check: "progress_percentage >= 0 AND progress_percentage <= 100"
+      )
     )
 
     create(
@@ -325,7 +346,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     )
 
     create(
-      constraint(:society_executions, :valid_progress, check: "progress_percentage >= 0 AND progress_percentage <= 100")
+      constraint(:society_executions, :valid_progress,
+        check: "progress_percentage >= 0 AND progress_percentage <= 100"
+      )
     )
 
     create(
@@ -342,6 +365,10 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     )
 
     # Ensure participants array is not empty for collaborations
-    create(constraint(:society_collaborations, :participants_not_empty, check: "array_length(participants, 1) > 0"))
+    create(
+      constraint(:society_collaborations, :participants_not_empty,
+        check: "array_length(participants, 1) > 0"
+      )
+    )
   end
 end

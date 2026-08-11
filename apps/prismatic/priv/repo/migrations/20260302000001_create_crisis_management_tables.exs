@@ -268,7 +268,11 @@ defmodule Prismatic.Repo.Migrations.CreateCrisisManagementTables do
       timestamps(type: :utc_datetime, updated_at: false)
     end
 
-    create(unique_index(:crisis_user_badges, [:user_id, :badge_id], name: :crisis_user_badges_user_badge_idx))
+    create(
+      unique_index(:crisis_user_badges, [:user_id, :badge_id],
+        name: :crisis_user_badges_user_badge_idx
+      )
+    )
 
     create(index(:crisis_user_badges, [:user_id]))
 

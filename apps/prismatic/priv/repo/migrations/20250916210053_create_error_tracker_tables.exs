@@ -25,7 +25,9 @@ defmodule Prismatic.Repo.Migrations.CreateErrorTrackerTables do
     create table(:error_tracker_occurrences, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:error_id, references(:error_tracker_errors, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:error_id, references(:error_tracker_errors, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:kind, :string, null: false)
       add(:reason, :text, null: false)

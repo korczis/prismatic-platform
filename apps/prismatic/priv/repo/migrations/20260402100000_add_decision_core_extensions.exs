@@ -15,11 +15,15 @@ defmodule Prismatic.Repo.Migrations.AddDecisionCoreExtensions do
 
       add(
         :decision_case_id,
-        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_decision_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(
         :outcome_record_id,
-        references(:dd_outcome_records, type: :binary_id, on_delete: :delete_all), null: false)
+        references(:dd_outcome_records, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:verdict_alignment, :string, null: false)
       add(:score_delta, :float)

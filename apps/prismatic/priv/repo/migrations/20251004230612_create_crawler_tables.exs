@@ -19,7 +19,9 @@ defmodule Prismatic.Repo.Migrations.CreateCrawlerTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:crawler_articles, [:source_url], name: :crawler_articles_source_url_index))
+    create(
+      unique_index(:crawler_articles, [:source_url], name: :crawler_articles_source_url_index)
+    )
 
     # Places table
     create table(:crawler_places, primary_key: false) do
@@ -46,9 +48,13 @@ defmodule Prismatic.Repo.Migrations.CreateCrawlerTables do
 
     # Many-to-many join table for articles and places
     create table(:crawler_articles_places, primary_key: false) do
-      add(:article_id, references(:crawler_articles, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:article_id, references(:crawler_articles, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
-      add(:place_id, references(:crawler_places, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:place_id, references(:crawler_places, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       timestamps(type: :utc_datetime)
     end

@@ -11,7 +11,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdReconciliationReports do
     create table(:dd_reconciliation_reports, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:dd_decision_cases, type: :binary_id, on_delete: :restrict), null: false)
+      add(:case_id, references(:dd_decision_cases, type: :binary_id, on_delete: :restrict),
+        null: false
+      )
 
       add(:outcome_id, references(:dd_outcome_records, type: :binary_id, on_delete: :restrict))
       add(:verdict_alignment, :string, null: false)

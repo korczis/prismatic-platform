@@ -30,7 +30,9 @@ defmodule Prismatic.Repo.Migrations.CreateInvestigationTables do
     create table(:epistemic_runs, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:status, :string, null: false, default: "pending")
 
@@ -64,7 +66,9 @@ defmodule Prismatic.Repo.Migrations.CreateInvestigationTables do
     create table(:ir_results, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:run_id, references(:epistemic_runs, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:run_id, references(:epistemic_runs, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:agent_id, :string, null: false)
       add(:artifact_type, :string, null: false)
@@ -93,9 +97,13 @@ defmodule Prismatic.Repo.Migrations.CreateInvestigationTables do
     create table(:epistemic_reports, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:case_id, references(:investigation_cases, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
-      add(:run_id, references(:epistemic_runs, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:run_id, references(:epistemic_runs, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:summary, :text, null: false)
       add(:sections, :jsonb, null: false, default: "[]")

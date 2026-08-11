@@ -79,7 +79,9 @@ defmodule Prismatic.Repo.Migrations.CreateIngestOutboxDlq do
     # max_retries twice, the unique constraint catches it (should be
     # impossible because the outbox row is deleted as part of the move,
     # but defensive).
-    create(unique_index(:ingest_outbox_dlq, [:envelope_id], name: :ingest_outbox_dlq_envelope_id_uq))
+    create(
+      unique_index(:ingest_outbox_dlq, [:envelope_id], name: :ingest_outbox_dlq_envelope_id_uq)
+    )
 
     # Operator queries: "show me all pending DLQ rows for domain X".
     create(
@@ -99,7 +101,11 @@ defmodule Prismatic.Repo.Migrations.CreateIngestOutboxDlq do
 
     # Back-reference in case operators need to trace a DLQ row to its
     # original outbox id (which may or may not still be relevant).
-    create(index(:ingest_outbox_dlq, [:original_outbox_id], name: :ingest_outbox_dlq_original_outbox_id_idx))
+    create(
+      index(:ingest_outbox_dlq, [:original_outbox_id],
+        name: :ingest_outbox_dlq_original_outbox_id_idx
+      )
+    )
   end
 
   def down do

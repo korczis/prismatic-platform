@@ -10,7 +10,9 @@ defmodule Prismatic.Repo.Migrations.CreateDdDecisionEnvelopes do
     create table(:dd_decision_envelopes, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:case_id, references(:dd_decision_cases, type: :binary_id, on_delete: :restrict), null: false)
+      add(:case_id, references(:dd_decision_cases, type: :binary_id, on_delete: :restrict),
+        null: false
+      )
 
       add(:trace_id, :string, null: false)
       add(:subject_id, :string, null: false)

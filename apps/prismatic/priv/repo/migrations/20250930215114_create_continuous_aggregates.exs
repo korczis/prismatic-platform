@@ -5,7 +5,9 @@ defmodule Prismatic.Repo.Migrations.CreateContinuousAggregates do
     # Skip if TimescaleDB extension is not installed
     case repo().query("SELECT 1 FROM pg_extension WHERE extname = 'timescaledb'") do
       {:ok, %{num_rows: 0}} ->
-        IO.puts("⚠️  TimescaleDB not installed - skipping continuous aggregates (optional feature)")
+        IO.puts(
+          "⚠️  TimescaleDB not installed - skipping continuous aggregates (optional feature)"
+        )
 
         :ok
 

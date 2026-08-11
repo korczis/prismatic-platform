@@ -5,7 +5,9 @@ defmodule Prismatic.Repo.Migrations.CreatePersonaChannels do
     create table(:persona_channels, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:persona_id, references(:personas, type: :binary_id, on_delete: :delete_all), null: false)
+      add(:persona_id, references(:personas, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
 
       add(:platform, :string, null: false)
       # Platform: "twitter", "facebook", etc.

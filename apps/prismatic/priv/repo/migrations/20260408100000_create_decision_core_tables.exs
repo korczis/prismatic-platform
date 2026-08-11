@@ -112,7 +112,11 @@ defmodule Prismatic.Repo.Migrations.CreateDecisionCoreTables do
     create(index(:decision_core_decisions, [:decision_input_id]))
     create(index(:decision_core_decisions, [:deterministic_fingerprint]))
 
-    create(unique_index(:decision_core_decisions, [:decision_input_id], name: :decision_core_decisions_input_unique))
+    create(
+      unique_index(:decision_core_decisions, [:decision_input_id],
+        name: :decision_core_decisions_input_unique
+      )
+    )
 
     # Outcomes - real-world results
     create table(:decision_core_outcomes, primary_key: false) do
@@ -136,7 +140,11 @@ defmodule Prismatic.Repo.Migrations.CreateDecisionCoreTables do
 
     create(index(:decision_core_outcomes, [:decision_id]))
 
-    create(unique_index(:decision_core_outcomes, [:decision_id], name: :decision_core_outcomes_decision_unique))
+    create(
+      unique_index(:decision_core_outcomes, [:decision_id],
+        name: :decision_core_outcomes_decision_unique
+      )
+    )
 
     # Calibration Events - predicted vs observed
     create table(:decision_core_calibration_events, primary_key: false) do

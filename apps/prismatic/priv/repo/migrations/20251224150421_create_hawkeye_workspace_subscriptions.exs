@@ -79,7 +79,11 @@ defmodule Prismatic.Repo.Migrations.CreateHawkeyeWorkspaceSubscriptions do
     create(index(:hawkeye_workspace_subscriptions, [:provider, :status]))
 
     # Check constraints for TASK F.3 validation
-    create(constraint(:hawkeye_workspace_subscriptions, :valid_provider, check: "provider IN ('stripe', 'dodo')"))
+    create(
+      constraint(:hawkeye_workspace_subscriptions, :valid_provider,
+        check: "provider IN ('stripe', 'dodo')"
+      )
+    )
 
     create(
       constraint(:hawkeye_workspace_subscriptions, :valid_plan,
@@ -100,13 +104,16 @@ defmodule Prismatic.Repo.Migrations.CreateHawkeyeWorkspaceSubscriptions do
     )
 
     create(
-      constraint(:hawkeye_workspace_subscriptions, :valid_amount, check: "amount_cents IS NULL OR amount_cents >= 0")
+      constraint(:hawkeye_workspace_subscriptions, :valid_amount,
+        check: "amount_cents IS NULL OR amount_cents >= 0"
+      )
     )
 
     # Period consistency constraints
     create(
       constraint(:hawkeye_workspace_subscriptions, :valid_period,
-        check: "current_period_start IS NULL OR current_period_end IS NULL OR current_period_start < current_period_end"
+        check:
+          "current_period_start IS NULL OR current_period_end IS NULL OR current_period_start < current_period_end"
       )
     )
 

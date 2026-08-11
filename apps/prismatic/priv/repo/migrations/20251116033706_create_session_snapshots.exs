@@ -42,7 +42,11 @@ defmodule Prismatic.Repo.Migrations.CreateSessionSnapshots do
     create(index(:session_snapshots, [:inserted_at]))
 
     # Check constraint for valid snapshot types
-    create(constraint(:session_snapshots, :valid_snapshot_type, check: "snapshot_type IN ('full', 'delta')"))
+    create(
+      constraint(:session_snapshots, :valid_snapshot_type,
+        check: "snapshot_type IN ('full', 'delta')"
+      )
+    )
 
     # Check constraint for positive sequence numbers
     create(constraint(:session_snapshots, :positive_sequence, check: "sequence >= 0"))

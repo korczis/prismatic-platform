@@ -120,9 +120,13 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
     create table(:evidence_relations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
-      add(:source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false)
+      add(:source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
+        null: false
+      )
 
-      add(:target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false)
+      add(:target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
+        null: false
+      )
 
       add(:edge_type, :evidence_edge_type, null: false)
       add(:confidence, :float, null: false)
@@ -144,7 +148,9 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
     create(index(:evidence_relations, [:source_node_id, :target_node_id]))
 
     # GIN index for JSONB metadata queries
-    execute("CREATE INDEX idx_evidence_relations_metadata ON evidence_relations USING GIN (metadata)")
+    execute(
+      "CREATE INDEX idx_evidence_relations_metadata ON evidence_relations USING GIN (metadata)"
+    )
 
     # Check constraint for confidence bounds
     execute("""

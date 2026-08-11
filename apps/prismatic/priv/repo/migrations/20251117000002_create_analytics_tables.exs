@@ -71,7 +71,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
     create(index(:session_analytics, [:status, :started_at]))
 
     # GIN index for metadata JSONB queries
-    execute("CREATE INDEX session_analytics_metadata_gin_idx ON session_analytics USING gin (metadata)")
+    execute(
+      "CREATE INDEX session_analytics_metadata_gin_idx ON session_analytics USING gin (metadata)"
+    )
 
     # ============================================================================
     # Table 2: agent_analytics
@@ -136,7 +138,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
     create(index(:agent_analytics, [:agent_id, :period_start, :period_end]))
 
     # GIN index for metadata
-    execute("CREATE INDEX agent_analytics_metadata_gin_idx ON agent_analytics USING gin (metadata)")
+    execute(
+      "CREATE INDEX agent_analytics_metadata_gin_idx ON agent_analytics USING gin (metadata)"
+    )
 
     # ============================================================================
     # Table 3: quality_debt_metrics
@@ -193,7 +197,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       "CREATE INDEX quality_debt_category_breakdown_gin_idx ON quality_debt_metrics USING gin (category_breakdown)"
     )
 
-    execute("CREATE INDEX quality_debt_metadata_gin_idx ON quality_debt_metrics USING gin (metadata)")
+    execute(
+      "CREATE INDEX quality_debt_metadata_gin_idx ON quality_debt_metrics USING gin (metadata)"
+    )
 
     # ============================================================================
     # Table 4: platform_health_snapshots
@@ -259,7 +265,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
     create(index(:platform_health_snapshots, [:snapshot_at, :health_score]))
 
     # GIN index for metadata
-    execute("CREATE INDEX platform_health_metadata_gin_idx ON platform_health_snapshots USING gin (metadata)")
+    execute(
+      "CREATE INDEX platform_health_metadata_gin_idx ON platform_health_snapshots USING gin (metadata)"
+    )
 
     # ============================================================================
     # Table 5: analytics_insights
@@ -332,7 +340,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
     # GIN indexes
     execute("CREATE INDEX analytics_insights_data_gin_idx ON analytics_insights USING gin (data)")
 
-    execute("CREATE INDEX analytics_insights_metadata_gin_idx ON analytics_insights USING gin (metadata)")
+    execute(
+      "CREATE INDEX analytics_insights_metadata_gin_idx ON analytics_insights USING gin (metadata)"
+    )
 
     # ============================================================================
     # Materialized View: analytics_summary
@@ -366,7 +376,9 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
     """)
 
     # Create unique index on computed_at for refresh
-    execute("CREATE UNIQUE INDEX analytics_summary_computed_at_idx ON analytics_summary (computed_at)")
+    execute(
+      "CREATE UNIQUE INDEX analytics_summary_computed_at_idx ON analytics_summary (computed_at)"
+    )
   end
 
   def down do
