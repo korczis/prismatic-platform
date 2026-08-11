@@ -838,3 +838,6 @@ apps/*/coverage/
 
 # Local CI harness cache (never committed)
 .local-ci/
+
+# DX Flight Deck generated reports (ephemeral, not committed)
+.dx/
