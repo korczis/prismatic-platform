@@ -1,6 +1,4 @@
 defmodule Prismatic.Repo.Migrations.CreateDdScoringWeightProfiles do
-  use Ecto.Migration
-
   @moduledoc """
   Creates the append-only history table for DD scoring weight profiles.
 
@@ -14,6 +12,8 @@ defmodule Prismatic.Repo.Migrations.CreateDdScoringWeightProfiles do
   row for a profile, applies improvement signals from a reconciliation
   report, and inserts a new row.
   """
+
+  use Ecto.Migration
 
   def change do
     create table(:dd_scoring_weight_profiles, primary_key: false) do

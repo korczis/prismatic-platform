@@ -25,7 +25,7 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
 
   def up do
     # Create enum types
-    execute """
+    execute("""
     DO $$
     BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'evidence_node_type') THEN
@@ -36,9 +36,9 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
       END IF;
     END
     $$;
-    """
+    """)
 
-    execute """
+    execute("""
     DO $$
     BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'evidence_source_type') THEN
@@ -49,9 +49,9 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
       END IF;
     END
     $$;
-    """
+    """)
 
-    execute """
+    execute("""
     DO $$
     BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'evidence_node_status') THEN
@@ -59,9 +59,9 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
       END IF;
     END
     $$;
-    """
+    """)
 
-    execute """
+    execute("""
     DO $$
     BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'evidence_edge_type') THEN
@@ -73,112 +73,110 @@ defmodule Prismatic.Repo.Migrations.CreateEvidenceGraphTables do
       END IF;
     END
     $$;
-    """
+    """)
 
     # Create evidence_nodes table
     create table(:evidence_nodes, primary_key: false) do
-      add :id, :binary_id, primary_key: true
-      add :tenant_id, :string, null: false
-      add :investigation_id, :string, null: false
-      add :type, :evidence_node_type, null: false
-      add :source, :evidence_source_type, null: false
-      add :attributes, :jsonb, null: false, default: "{}"
-      add :confidence, :float, null: false
-      add :status, :evidence_node_status, null: false, default: "active"
-      add :version, :integer, null: false, default: 1
-      add :metadata, :jsonb, null: false, default: "{}"
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, :string, null: false)
+      add(:investigation_id, :string, null: false)
+      add(:type, :evidence_node_type, null: false)
+      add(:source, :evidence_source_type, null: false)
+      add(:attributes, :jsonb, null: false, default: "{}")
+      add(:confidence, :float, null: false)
+      add(:status, :evidence_node_status, null: false, default: "active")
+      add(:version, :integer, null: false, default: 1)
+      add(:metadata, :jsonb, null: false, default: "{}")
 
       timestamps(type: :utc_datetime)
     end
 
     # Create indexes for evidence_nodes
-    create index(:evidence_nodes, [:tenant_id])
-    create index(:evidence_nodes, [:investigation_id])
-    create index(:evidence_nodes, [:tenant_id, :investigation_id])
-    create index(:evidence_nodes, [:type])
-    create index(:evidence_nodes, [:source])
-    create index(:evidence_nodes, [:status])
-    create index(:evidence_nodes, [:confidence])
+    create(index(:evidence_nodes, [:tenant_id]))
+    create(index(:evidence_nodes, [:investigation_id]))
+    create(index(:evidence_nodes, [:tenant_id, :investigation_id]))
+    create(index(:evidence_nodes, [:type]))
+    create(index(:evidence_nodes, [:source]))
+    create(index(:evidence_nodes, [:status]))
+    create(index(:evidence_nodes, [:confidence]))
 
     # GIN index for JSONB attribute queries
-    execute "CREATE INDEX idx_evidence_nodes_attributes ON evidence_nodes USING GIN (attributes)"
-    execute "CREATE INDEX idx_evidence_nodes_metadata ON evidence_nodes USING GIN (metadata)"
+    execute("CREATE INDEX idx_evidence_nodes_attributes ON evidence_nodes USING GIN (attributes)")
+    execute("CREATE INDEX idx_evidence_nodes_metadata ON evidence_nodes USING GIN (metadata)")
 
     # Composite index for common query patterns
-    create index(:evidence_nodes, [:tenant_id, :investigation_id, :type])
-    create index(:evidence_nodes, [:tenant_id, :investigation_id, :source])
-    create index(:evidence_nodes, [:tenant_id, :investigation_id, :status])
+    create(index(:evidence_nodes, [:tenant_id, :investigation_id, :type]))
+    create(index(:evidence_nodes, [:tenant_id, :investigation_id, :source]))
+    create(index(:evidence_nodes, [:tenant_id, :investigation_id, :status]))
 
     # Check constraint for confidence bounds
-    execute """
+    execute("""
     ALTER TABLE evidence_nodes
     ADD CONSTRAINT evidence_nodes_confidence_check
     CHECK (confidence >= 0.0 AND confidence <= 1.0)
-    """
+    """)
 
     # Create evidence_relations table
     create table(:evidence_relations, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
-        null: false
+      add(:source_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false)
 
-      add :target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict),
-        null: false
+      add(:target_node_id, references(:evidence_nodes, type: :binary_id, on_delete: :restrict), null: false)
 
-      add :edge_type, :evidence_edge_type, null: false
-      add :confidence, :float, null: false
-      add :evidence_ref, :string
-      add :metadata, :jsonb, null: false, default: "{}"
+      add(:edge_type, :evidence_edge_type, null: false)
+      add(:confidence, :float, null: false)
+      add(:evidence_ref, :string)
+      add(:metadata, :jsonb, null: false, default: "{}")
 
       timestamps(type: :utc_datetime)
     end
 
     # Create indexes for evidence_relations
-    create index(:evidence_relations, [:source_node_id])
-    create index(:evidence_relations, [:target_node_id])
-    create index(:evidence_relations, [:edge_type])
-    create index(:evidence_relations, [:confidence])
+    create(index(:evidence_relations, [:source_node_id]))
+    create(index(:evidence_relations, [:target_node_id]))
+    create(index(:evidence_relations, [:edge_type]))
+    create(index(:evidence_relations, [:confidence]))
 
     # Composite indexes for graph traversal
-    create index(:evidence_relations, [:source_node_id, :edge_type])
-    create index(:evidence_relations, [:target_node_id, :edge_type])
-    create index(:evidence_relations, [:source_node_id, :target_node_id])
+    create(index(:evidence_relations, [:source_node_id, :edge_type]))
+    create(index(:evidence_relations, [:target_node_id, :edge_type]))
+    create(index(:evidence_relations, [:source_node_id, :target_node_id]))
 
     # GIN index for JSONB metadata queries
-    execute "CREATE INDEX idx_evidence_relations_metadata ON evidence_relations USING GIN (metadata)"
+    execute("CREATE INDEX idx_evidence_relations_metadata ON evidence_relations USING GIN (metadata)")
 
     # Check constraint for confidence bounds
-    execute """
+    execute("""
     ALTER TABLE evidence_relations
     ADD CONSTRAINT evidence_relations_confidence_check
     CHECK (confidence >= 0.0 AND confidence <= 1.0)
-    """
+    """)
 
     # Prevent self-referential relations
-    execute """
+    execute("""
     ALTER TABLE evidence_relations
     ADD CONSTRAINT evidence_relations_no_self_reference
     CHECK (source_node_id != target_node_id)
-    """
+    """)
 
     # Add comment for documentation
-    execute """
+    execute("""
     COMMENT ON TABLE evidence_nodes IS 'Evidence Graph Layer - Normalized OSINT/CER/registry entity storage (append-only, multi-tenant)'
-    """
+    """)
 
-    execute """
+    execute("""
     COMMENT ON TABLE evidence_relations IS 'Evidence Graph Layer - Graph edges between evidence nodes (append-only)'
-    """
+    """)
   end
 
   def down do
-    drop table(:evidence_relations)
-    drop table(:evidence_nodes)
+    drop(table(:evidence_relations))
+    drop(table(:evidence_nodes))
 
-    execute "DROP TYPE IF EXISTS evidence_edge_type"
-    execute "DROP TYPE IF EXISTS evidence_node_status"
-    execute "DROP TYPE IF EXISTS evidence_source_type"
-    execute "DROP TYPE IF EXISTS evidence_node_type"
+    execute("DROP TYPE IF EXISTS evidence_edge_type")
+    execute("DROP TYPE IF EXISTS evidence_node_status")
+    execute("DROP TYPE IF EXISTS evidence_source_type")
+    execute("DROP TYPE IF EXISTS evidence_node_type")
   end
 end

@@ -36,11 +36,7 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists(index(:ai_drift_policies, [:version]))
     create_if_not_exists(index(:ai_drift_policies, [:created_by]))
 
-    create_if_not_exists(
-      unique_index(:ai_drift_policies, [:name, :version],
-        name: :ai_drift_policies_name_version_idx
-      )
-    )
+    create_if_not_exists(unique_index(:ai_drift_policies, [:name, :version], name: :ai_drift_policies_name_version_idx))
 
     create_if_not_exists(
       unique_index(:ai_drift_policies, [:environment, :is_active],
@@ -260,9 +256,7 @@ defmodule Prismatic.Repo.Migrations.CreateAiDriftSchema do
     create_if_not_exists(index(:ai_drift_golden_cases, [:is_active]))
     create_if_not_exists(index(:ai_drift_golden_cases, [:last_tested_at]))
 
-    create_if_not_exists(
-      unique_index(:ai_drift_golden_cases, [:case_id], name: :ai_drift_golden_cases_case_id_idx)
-    )
+    create_if_not_exists(unique_index(:ai_drift_golden_cases, [:case_id], name: :ai_drift_golden_cases_case_id_idx))
 
     create_if_not_exists table(:ai_drift_monitoring, primary_key: false) do
       add(:id, :binary_id, primary_key: true, default: fragment("uuid_generate_v4()"))

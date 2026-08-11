@@ -36,65 +36,67 @@ defmodule Prismatic.Repo.Migrations.CreateObservabilityEvents do
     """)
 
     create table(:observability_events, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :timestamp, :utc_datetime_usec, null: false
-      add :level, :string, null: false
-      add :message, :text, null: false
-      add :event_type, :string
-      add :kind, :string
-      add :source, :string
-      add :app, :string
-      add :subsystem, :string
-      add :domain, :string
-      add :module, :string
-      add :function, :string
-      add :line, :integer
-      add :node, :string
-      add :hostname, :string
-      add :pid, :string
-      add :process_label, :string
-      add :request_id, :string
-      add :trace_id, :string
-      add :span_id, :string
-      add :session_id, :string
-      add :user_id, :string
-      add :case_id, :string
-      add :entity_id, :string
-      add :liveview, :string
-      add :route, :string
-      add :method, :string
-      add :status, :integer
-      add :duration_ms, :integer
-      add :metadata, :map, default: %{}
-      add :tags, {:array, :string}, default: []
-      add :fingerprint, :string
-      add :severity_score, :integer, default: 0
-      add :autoheal_candidate, :boolean, default: false
-      add :autoheal_status, :string
+      add(:timestamp, :utc_datetime_usec, null: false)
+      add(:level, :string, null: false)
+      add(:message, :text, null: false)
+      add(:event_type, :string)
+      add(:kind, :string)
+      add(:source, :string)
+      add(:app, :string)
+      add(:subsystem, :string)
+      add(:domain, :string)
+      add(:module, :string)
+      add(:function, :string)
+      add(:line, :integer)
+      add(:node, :string)
+      add(:hostname, :string)
+      add(:pid, :string)
+      add(:process_label, :string)
+      add(:request_id, :string)
+      add(:trace_id, :string)
+      add(:span_id, :string)
+      add(:session_id, :string)
+      add(:user_id, :string)
+      add(:case_id, :string)
+      add(:entity_id, :string)
+      add(:liveview, :string)
+      add(:route, :string)
+      add(:method, :string)
+      add(:status, :integer)
+      add(:duration_ms, :integer)
+      add(:metadata, :map, default: %{})
+      add(:tags, {:array, :string}, default: [])
+      add(:fingerprint, :string)
+      add(:severity_score, :integer, default: 0)
+      add(:autoheal_candidate, :boolean, default: false)
+      add(:autoheal_status, :string)
 
       timestamps(type: :utc_datetime_usec, updated_at: false)
     end
 
-    create index(:observability_events, [:timestamp])
-    create index(:observability_events, [:level])
-    create index(:observability_events, [:subsystem])
-    create index(:observability_events, [:event_type])
-    create index(:observability_events, [:request_id])
-    create index(:observability_events, [:trace_id])
-    create index(:observability_events, [:case_id])
-    create index(:observability_events, [:fingerprint])
-    create index(:observability_events, [:severity_score])
+    create(index(:observability_events, [:timestamp]))
+    create(index(:observability_events, [:level]))
+    create(index(:observability_events, [:subsystem]))
+    create(index(:observability_events, [:event_type]))
+    create(index(:observability_events, [:request_id]))
+    create(index(:observability_events, [:trace_id]))
+    create(index(:observability_events, [:case_id]))
+    create(index(:observability_events, [:fingerprint]))
+    create(index(:observability_events, [:severity_score]))
 
-    create index(:observability_events, [:autoheal_candidate],
-             where: "autoheal_candidate = TRUE",
-             name: :observability_events_autoheal_candidates_idx
-           )
+    create(
+      index(:observability_events, [:autoheal_candidate],
+        where: "autoheal_candidate = TRUE",
+        name: :observability_events_autoheal_candidates_idx
+      )
+    )
 
     # GIN on tags + metadata JSONB. JSONB GIN supports
     # `metadata @> '{"key": "value"}'` style queries.
-    create index(:observability_events, [:tags], using: :gin)
-    create index(:observability_events, [:metadata], using: :gin)
+    create(index(:observability_events, [:tags], using: :gin))
+    create(index(:observability_events, [:metadata], using: :gin))
 
     # Best-effort trigram index for full-text-ish search on message.
     # Wrapped in DO block so a missing pg_trgm extension doesn't kill
@@ -113,6 +115,6 @@ defmodule Prismatic.Repo.Migrations.CreateObservabilityEvents do
 
   def down do
     execute("DROP INDEX IF EXISTS observability_events_message_trgm_idx")
-    drop table(:observability_events)
+    drop(table(:observability_events))
   end
 end

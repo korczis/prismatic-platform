@@ -3,23 +3,23 @@ defmodule Prismatic.Repo.Migrations.CreateGlossaryTerms do
 
   def change do
     create table(:glossary_terms, primary_key: false) do
-      add :id, :binary_id, primary_key: true
-      add :slug, :string, null: false
-      add :title, :string, null: false
-      add :definition, :text, null: false
-      add :domain, :string
-      add :complexity_level, :string, default: "beginner"
-      add :ui_config, :map, default: %{}
-      add :tags, {:array, :string}, default: []
-      add :related_terms, {:array, :string}, default: []
+      add(:id, :binary_id, primary_key: true)
+      add(:slug, :string, null: false)
+      add(:title, :string, null: false)
+      add(:definition, :text, null: false)
+      add(:domain, :string)
+      add(:complexity_level, :string, default: "beginner")
+      add(:ui_config, :map, default: %{})
+      add(:tags, {:array, :string}, default: [])
+      add(:related_terms, {:array, :string}, default: [])
 
       timestamps(type: :utc_datetime)
     end
 
-    create unique_index(:glossary_terms, [:slug], name: :glossary_terms_slug_index)
-    create index(:glossary_terms, [:domain])
-    create index(:glossary_terms, [:complexity_level])
-    create index(:glossary_terms, [:tags], using: :gin)
+    create(unique_index(:glossary_terms, [:slug], name: :glossary_terms_slug_index))
+    create(index(:glossary_terms, [:domain]))
+    create(index(:glossary_terms, [:complexity_level]))
+    create(index(:glossary_terms, [:tags], using: :gin))
 
     # Add GIN index for UI config searches
     execute(

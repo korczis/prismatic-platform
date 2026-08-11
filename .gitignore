@@ -841,3 +841,6 @@ apps/*/coverage/
 
 # DX Flight Deck generated reports (ephemeral, not committed)
 .dx/
+
+# git_trees AST cache (per-app, regenerated)
+**/.git_trees_ast_cache
