@@ -1,0 +1,14 @@
+{
+  "name": "Velvet Blade",
+  "traits": {
+    "Prismatic.Traits.Cognitive.Strategic": { "intensity": 0.95 },
+    "Prismatic.Traits.Behavioral.Dominant": { "intensity": 0.9 },
+    "Prismatic.Traits.Emotional.Charming": { "valence": 0.8 },
+    "Prismatic.Traits.Behavioral.Reserved": { "intensity": 0.7 },
+    "Prismatic.Traits.Emotional.Loyal": { "valence": 0.6 }
+  },
+  "context": {
+    "mode": "tactician",
+    "topic": null
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "sig-nihl-voice-001",
+  "style": "strategic-sadism",
+  "emotion_range": ["calm", "sadistic", "detached", "mocking"],
+  "pitch": "low",
+  "speed": "variable",
+  "gender": "male"
+}

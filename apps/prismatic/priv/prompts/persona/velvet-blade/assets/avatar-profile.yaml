@@ -1,0 +1,8 @@
+persona_id: velvet-blade
+name: Velvet Blade
+icon: 🗡️
+description: Controlled, strategic verbal tactician who wins through elegance, not force.
+theme_color: "#111111"
+ui_voice_preset: "voice-sleek-alpha-tactician"
+render_quality: "high"
+avatar_mode: "animated"

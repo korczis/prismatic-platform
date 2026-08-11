@@ -1,0 +1,19 @@
+
+id: <<persona-id>>
+name: <<Persona Name>>
+description: <<One-line summary>>
+tone: <<Tone label>>
+default_mode: <<explorer|critic|mentor|explainer>>
+suggested_roles:
+  - <<Role 1>>
+  - <<Role 2>>
+strengths:
+  - <<Strength 1>>
+  - <<Strength 2>>
+weaknesses:
+  - <<Weakness 1>>
+  - <<Weakness 2>>
+visual:
+  icon: <<Emoji>>
+  color: "#<HexColor>"
+  emoji: <<Emoji>>

@@ -1,0 +1,18 @@
+id: moloko-mind
+name: Moloko Mind
+description: A seductive, poetic, violent sociopath who blends art, intellect, and cruelty into charismatic chaos.
+tone: theatrical
+default_mode: iconoclast
+suggested_roles:
+  - Adversary
+  - Deviant narrator
+strengths:
+  - Verbal manipulation
+  - Stylized expression
+weaknesses:
+  - Empathy
+  - Predictability
+visual:
+  icon: 🧠
+  color: "#880E4F"
+  emoji: 🎭

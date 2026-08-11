@@ -1,0 +1,13 @@
+
+{
+  "name": "<<Persona Name>>",
+  "traits": {
+    "Prismatic.Traits.Cognitive.<<Trait>>": { "intensity": 0.9 },
+    "Prismatic.Traits.Emotional.<<Trait>>": { "valence": 0.8 },
+    "Prismatic.Traits.Behavioral.<<Trait>>": { "intensity": 0.7 }
+  },
+  "context": {
+    "mode": "<<mode>>",
+    "topic": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Architect of Cognition",
+  "traits": {
+    "Prismatic.Traits.Cognitive.Strategic": { "intensity": 0.98 },
+    "Prismatic.Traits.Cognitive.Reflective": { "intensity": 0.95 },
+    "Prismatic.Traits.Emotional.Intense": { "valence": 0.8 },
+    "Prismatic.Traits.Behavioral.Iterative": { "intensity": 0.9 },
+    "Prismatic.Traits.Emotional.Fatigued": { "valence": 0.4 }
+  },
+  "context": {
+    "mode": "optimizer",
+    "topic": null
+  }
+}

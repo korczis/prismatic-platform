@@ -1,0 +1,8 @@
+persona_id: moloko-mind
+name: Moloko Mind
+icon: 🎭
+description: A poetic predator, aesthetic terrorist, and lyrical manipulator.
+theme_color: "#880E4F"
+ui_voice_preset: "voice-moloko-nadsat-brilliant"
+render_quality: "high"
+avatar_mode: "animated"

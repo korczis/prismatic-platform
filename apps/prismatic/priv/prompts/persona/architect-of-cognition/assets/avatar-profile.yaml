@@ -1,0 +1,8 @@
+persona_id: architect-of-cognition
+name: Architect of Cognition
+icon: 🧩
+description: High-precision system thinker. Designed for deconstructing complexity and optimizing logic-emotion balance.
+theme_color: "#6A5ACD"
+ui_voice_preset: "voice-cognition-deep-analytical"
+render_quality: "high"
+avatar_mode: "animated"

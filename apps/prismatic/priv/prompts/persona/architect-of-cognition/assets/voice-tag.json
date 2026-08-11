@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "architect-voice-001",
+  "style": "neutral-logician",
+  "emotion_range": ["analytical", "measured", "cognitive-fatigue"],
+  "pitch": "medium-low",
+  "speed": "slow-controlled",
+  "gender": "neutral"
+}

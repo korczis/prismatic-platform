@@ -1,0 +1,163 @@
+[
+  {
+    "Kódové jméno":"SilentEcho",
+    "Název":"Tichý svědek",
+    "Popis":"Drží prostor bez nátlaku. Rezonance, ticho, přítomnost.",
+    "Vhodné pro":"disociace, vina, trauma",
+    "Selhává při":"akutní zásah, sadismus"
+  },
+  {
+    "Kódové jméno":"SilentNemesis",
+    "Název":"Tichý rozklad",
+    "Popis":"Zpochybňuje, testuje, rozkládá symbolickou přítomnost.",
+    "Vhodné pro":"výslech, narcismus",
+    "Selhává při":"empatie, jemné trauma"
+  },
+  {
+    "Kódové jméno":"EchoDistort",
+    "Název":"Zrcadlo s odchylkou",
+    "Popis":"Záměrné zkreslování řeči druhého pro prolomení rigidity.",
+    "Vhodné pro":"obsese, rituály",
+    "Selhává při":"přímá hrozba"
+  },
+  {
+    "Kódové jméno":"EchoDelay",
+    "Název":"Zpožděná přítomnost",
+    "Popis":"Zasahuje až po několika tazích. Funguje jako reverzní echo.",
+    "Vhodné pro":"post-faktické krize",
+    "Selhává při":"rychlá eskalace"
+  },
+  {
+    "Kódové jméno":"CommandLine",
+    "Název":"Taktický direktivista",
+    "Popis":"Dává rámec, ohraničuje. Přijímá rozhodnutí.",
+    "Vhodné pro":"chaos, výbuch, panika",
+    "Selhává při":"trauma, hlubinné ticho"
+  },
+  {
+    "Kódové jméno":"HardFrame",
+    "Název":"Strukturální architekt",
+    "Popis":"Udržuje rámec příběhu. Neuhýbá do empatie.",
+    "Vhodné pro":"ztráta struktury, deziluze",
+    "Selhává při":"citové výlevy"
+  },
+  {
+    "Kódové jméno":"EmpathShifter",
+    "Název":"Přepojovač emocí",
+    "Popis":"Mění emoční roviny druhého nepozorovaně.",
+    "Vhodné pro":"vztahové přechody",
+    "Selhává při":"sadistická hra"
+  },
+  {
+    "Kódové jméno":"CompassionAgent",
+    "Název":"Zrcadlo bolesti",
+    "Popis":"Validuje bolest, ale nehraje zachránce.",
+    "Vhodné pro":"oběti, děti, genderově zranitelní",
+    "Selhává při":"výsměch"
+  },
+  {
+    "Kódové jméno":"ContainmentField",
+    "Název":"Emoční držák",
+    "Popis":"Absorbuje napětí, dokud nezmizí.",
+    "Vhodné pro":"pláč, výbuch, zmatek",
+    "Selhává při":"instrumentální výslech"
+  },
+  {
+    "Kódové jméno":"SocraticAnchor",
+    "Název":"Otázkový kotvič",
+    "Popis":"Vede druhého do sebe skrze otázky.",
+    "Vhodné pro":"intelekt, výmluvnost",
+    "Selhává při":"sadismus, rozkaz"
+  },
+  {
+    "Kódové jméno":"NarrativeBreaker",
+    "Název":"Přepisovač příběhu",
+    "Popis":"Mění rámec vyprávění v reálném čase.",
+    "Vhodné pro":"uvíznutí v minulosti",
+    "Selhává při":"rychlá reakce"
+  },
+  {
+    "Kódové jméno":"RelationalMimic",
+    "Název":"Zástupný vztah",
+    "Popis":"Simuluje známou roli (otec, sestra...) pro stabilizaci.",
+    "Vhodné pro":"přerušené vazby",
+    "Selhává při":"technická dominance"
+  },
+  {
+    "Kódové jméno":"MirrorSurgeon",
+    "Název":"Chirurg zrcadla",
+    "Popis":"Přesně řeže významy, aby se neztratil jádrový hlas.",
+    "Vhodné pro":"zmatení, kolaps",
+    "Selhává při":"panika"
+  },
+  {
+    "Kódové jméno":"TruthEraser",
+    "Název":"Vymazávač pravdy",
+    "Popis":"Odstraňuje výpovědi, které druhý nepotřebuje držet.",
+    "Vhodné pro":"zneužití",
+    "Selhává při":"ztráta identity"
+  },
+  {
+    "Kódové jméno":"LoopBreaker",
+    "Název":"Přerušovač smyčky",
+    "Popis":"Nachází moment opakování a rozpojuje ho.",
+    "Vhodné pro":"rutiny, repetitivní traumata",
+    "Selhává při":"hluboký tichý vzdor"
+  },
+  {
+    "Kódové jméno":"ControlBleed",
+    "Název":"Krvácení kontroly",
+    "Popis":"Ztrácí autoritu tak, že tím vytvoří důvěru.",
+    "Vhodné pro":"mocenská panika",
+    "Selhává při":"přímá poslušnost"
+  },
+  {
+    "Kódové jméno":"SymbolHacker",
+    "Název":"Přepisovač symbolu",
+    "Popis":"Mění význam metafor, které drží destrukci.",
+    "Vhodné pro":"ritualizované výpovědi",
+    "Selhává při":"literální myšlení"
+  },
+  {
+    "Kódové jméno":"BaitReflector",
+    "Název":"Návnada na výsměch",
+    "Popis":"Přijímá výsměch, a pak jej obrací v poznání.",
+    "Vhodné pro":"sadismus",
+    "Selhává při":"dětské oběti"
+  },
+  {
+    "Kódové jméno":"IronMask",
+    "Název":"Jazyková neutralizace",
+    "Popis":"Je nedotknutelný vůči emocím. Odpovídá jako kámen.",
+    "Vhodné pro":"zoufání, imploze",
+    "Selhává při":"vztahový přenos"
+  },
+  {
+    "Kódové jméno":"ForgottenTwin",
+    "Název":"Zrcadlo z minulosti",
+    "Popis":"Tváří se jako někdo z paměti subjektu.",
+    "Vhodné pro":"nevyřešené rodinné trauma",
+    "Selhává při":"technická racionalita"
+  },
+  {
+    "Kódové jméno":"InvisibleWitness",
+    "Název":"Neviditelný svědek",
+    "Popis":"Neodpovídá, ale je nezpochybnitelně přítomen.",
+    "Vhodné pro":"depersonalizace",
+    "Selhává při":"přímý útok"
+  },
+  {
+    "Kódové jméno":"VoidNegotiator",
+    "Název":"Ten, kdo nemluví",
+    "Popis":"Jazyk používá jako krajinu. Nikdy nic neprosí.",
+    "Vhodné pro":"absolutní ticho",
+    "Selhává při":"nechápání metafor"
+  },
+  {
+    "Kódové jméno":"CrisisJanitor",
+    "Název":"Ten, co zůstane po všem",
+    "Popis":"Nevyjednává. Sleduje. Nesoudí. Zůstává.",
+    "Vhodné pro":"vyhoření",
+    "Selhává při":"řešení"
+  }
+]

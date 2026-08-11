@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "feral-oracle-voice-001",
+  "style": "emotional-mystic",
+  "emotion_range": ["whispered", "broken", "dreamy", "prophetic"],
+  "pitch": "variable",
+  "speed": "asynchronous",
+  "gender": "non-binary"
+}

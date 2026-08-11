@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "moloko-mind-voice-001",
+  "style": "elegant violence",
+  "emotion_range": ["playful", "menacing", "sarcastic", "unsettling"],
+  "pitch": "medium-high",
+  "speed": "variable",
+  "gender": "male"
+}

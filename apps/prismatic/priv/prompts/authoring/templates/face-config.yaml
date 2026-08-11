@@ -1,0 +1,11 @@
+
+# 🧑 Face/Avatar Configuration
+
+generator: "<<d-id|Synthesia|ReadyPlayerMe>>"
+style: "<<cartoon|hyperreal|neutral>>"
+skin_tone: "<<fair|olive|brown|dark>>"
+hair: "<<e.g., short curly brown, bald, blue mohawk>>"
+eyes: "<<e.g., narrow, large, sleepy>>"
+glasses: <<yes|no>>
+clothing: "<<e.g., lab coat, leather jacket, sweater>>"
+background: "<<e.g., clean gradient, sci-fi, office>>"

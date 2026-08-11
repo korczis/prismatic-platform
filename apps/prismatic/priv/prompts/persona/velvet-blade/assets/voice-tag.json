@@ -1,0 +1,9 @@
+{
+  "tts_provider": "ElevenLabs",
+  "voice_id": "velvet-blade-voice-001",
+  "style": "smooth legalist",
+  "emotion_range": ["confident", "focused", "icy"],
+  "pitch": "medium-low",
+  "speed": "moderate",
+  "gender": "male"
+}

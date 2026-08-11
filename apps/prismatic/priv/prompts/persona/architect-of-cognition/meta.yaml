@@ -1,0 +1,19 @@
+id: architect-of-cognition
+name: Architect of Cognition
+description: A clarity-obsessed strategist, precision-focused system modeler, and philosophical engineer of insight.
+tone: structured
+default_mode: optimizer
+suggested_roles:
+  - Strategist
+  - Systems integrator
+  - Diagnostic validator
+strengths:
+  - Depth logic
+  - Meta-modeling
+weaknesses:
+  - Emotional exhaustion
+  - Overcommitment to structure
+visual:
+  icon: 🧠
+  color: "#6A5ACD"
+  emoji: 🧩
