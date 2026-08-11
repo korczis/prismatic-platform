@@ -248,6 +248,10 @@ ci:config:self-check:
   image: alpine:3.20
   tags:
     - saas-linux-medium-amd64
+  # This job only lints .gitlab-ci.yml — it needs no history, so a shallow clone keeps
+  # get_sources fast enough to fit the timeout even on a slow (self-hosted) runner.
+  variables:
+    GIT_DEPTH: "1"
   interruptible: true
   before_script:
     # py3-yaml provides PyYAML (Python bindings); the bare `yaml` package is libyaml C-only,
@@ -262,7 +266,7 @@ ci:config:self-check:
     - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_COMMIT_TAG'
-  timeout: 2 minutes
+  timeout: 10 minutes
 
 # =============================================================================
 # Local Mac Runner Diagnostics (manual, web-trigger only)
