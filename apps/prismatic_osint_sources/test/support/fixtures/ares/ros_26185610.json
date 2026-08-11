@@ -1,0 +1,140 @@
+{
+  "icoId": "26185610",
+  "zaznamy": [
+    {
+      "ico": "26185610",
+      "datumVzniku": "2000-07-01",
+      "datumAktualizace": "2026-02-22",
+      "stavSubjektu": "AKTIVNI",
+      "pravniFormaRos": {
+        "hodnota": "121"
+      },
+      "pravniStavRos": {},
+      "datoveSchranky": [
+        {
+          "identifikatorDs": "xftccth",
+          "typDatoveSchranky": "20"
+        }
+      ],
+      "evidenceAgendy": [
+        {
+          "datumVznikuOpravneni": {
+            "datum": "2000-07-01"
+          },
+          "datumZanikuOpravneni": {},
+          "agenda": "A120",
+          "ovm": "00215660",
+          "obchodniJmeno": {
+            "hodnota": "AGROFERT, a.s."
+          },
+          "pozastaveniPreruseni": {},
+          "adresySidla": [
+            {
+              "kodStatu": "CZ",
+              "nazevStatu": "Česká republika",
+              "kodKraje": 19,
+              "nazevKraje": "Hlavní město Praha",
+              "kodObce": 554782,
+              "nazevObce": "Praha",
+              "kodSpravnihoObvodu": 43,
+              "nazevSpravnihoObvodu": "Praha 4",
+              "kodMestskehoObvodu": 43,
+              "nazevMestskehoObvodu": "Praha 4",
+              "kodMestskeCastiObvodu": 547034,
+              "kodUlice": 770078,
+              "nazevMestskeCastiObvodu": "Praha 11",
+              "nazevUlice": "Pyšelská",
+              "cisloDomovni": 2327,
+              "kodCastiObce": 400211,
+              "cisloOrientacni": 2,
+              "nazevCastiObce": "Chodov",
+              "kodAdresnihoMista": 26628031,
+              "psc": 14900,
+              "textovaAdresa": "Pyšelská 2327/2, Chodov, 14900 Praha 4",
+              "standardizaceAdresy": true,
+              "typCisloDomovni": 1,
+              "typAdresy": "adresaSidla"
+            }
+          ]
+        }
+      ],
+      "statutarniOrgany": [
+        {
+          "osobaFyzicka": {
+            "osobaRos": {},
+            "osobaRob": {
+              "jmeno": {
+                "platnostUdajeRob": "spravny",
+                "hodnota": "ZBYNĚK"
+              },
+              "datumNarozeni": {
+                "platnostUdajeRob": "spravny",
+                "datum": "1953-12-06"
+              },
+              "prijmeni": {
+                "platnostUdajeRob": "spravny",
+                "hodnota": "PRŮŠA"
+              }
+            }
+          },
+          "osobaPravnicka": {}
+        },
+        {
+          "osobaFyzicka": {
+            "osobaRos": {},
+            "osobaRob": {
+              "jmeno": {
+                "platnostUdajeRob": "spravny",
+                "hodnota": "JOSEF"
+              },
+              "datumNarozeni": {
+                "platnostUdajeRob": "spravny",
+                "datum": "1965-04-07"
+              },
+              "prijmeni": {
+                "platnostUdajeRob": "spravny",
+                "hodnota": "MRÁZ"
+              }
+            }
+          },
+          "osobaPravnicka": {}
+        },
+        {
+          "osobaFyzicka": {
+            "osobaRos": {},
+            "osobaRob": {
+              "jmeno": {
+                "hodnota": "PETR"
+              },
+              "datumNarozeni": {
+                "datum": "1968-05-18"
+              },
+              "prijmeni": {
+                "hodnota": "CINGR"
+              }
+            }
+          },
+          "osobaPravnicka": {}
+        },
+        {
+          "osobaFyzicka": {
+            "osobaRos": {},
+            "osobaRob": {
+              "jmeno": {
+                "hodnota": "JAROSLAV"
+              },
+              "datumNarozeni": {
+                "datum": "1969-08-24"
+              },
+              "prijmeni": {
+                "hodnota": "KURČÍK"
+              }
+            }
+          },
+          "osobaPravnicka": {}
+        }
+      ],
+      "primarniZaznam": true
+    }
+  ]
+}

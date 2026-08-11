@@ -1,0 +1,581 @@
+{
+  "icoId": "26185610",
+  "zaznamy": [
+    {
+      "ico": [
+        {
+          "datumZapisu": "2000-07-01",
+          "hodnota": "26185610"
+        }
+      ],
+      "rejstrik": "OR",
+      "primarniZaznam": true,
+      "stavSubjektu": "AKTIVNI",
+      "datumZapisu": "2000-07-01",
+      "datumAktualizace": "2026-07-04",
+      "obchodniJmeno": [
+        {
+          "datumZapisu": "2013-10-01",
+          "hodnota": "AGROFERT, a.s."
+        },
+        {
+          "datumZapisu": "2004-08-31",
+          "datumVymazu": "2013-10-01",
+          "hodnota": "AGROFERT HOLDING, a.s."
+        }
+      ],
+      "pravniForma": [
+        {
+          "datumZapisu": "2000-07-01",
+          "hodnota": "121"
+        }
+      ],
+      "spisovaZnacka": [
+        {
+          "datumZapisu": "2000-07-01",
+          "soud": "MSPH",
+          "oddil": "B",
+          "vlozka": 6626
+        }
+      ],
+      "zakladniKapital": [
+        {
+          "datumZapisu": "2000-07-01",
+          "datumVymazu": "2001-08-29",
+          "typJmeni": "ZAKLADNI_JMENI",
+          "vklad": {
+            "typObnos": "KORUNY",
+            "hodnota": "390000000;00"
+          },
+          "splaceni": {
+            "typObnos": "PROCENTA",
+            "hodnota": "100"
+          }
+        },
+        {
+          "datumZapisu": "2001-08-29",
+          "datumVymazu": "2002-10-01",
+          "typJmeni": "ZAKLADNI_JMENI",
+          "vklad": {
+            "typObnos": "KORUNY",
+            "hodnota": "428000000;00"
+          },
+          "splaceni": {
+            "typObnos": "PROCENTA",
+            "hodnota": "100"
+          }
+        }
+      ],
+      "adresy": [
+        {
+          "datumZapisu": "2000-07-01",
+          "datumVymazu": "2007-02-13",
+          "adresa": {
+            "kodStatu": "CZ",
+            "nazevStatu": "Česká republika",
+            "kodKraje": 19,
+            "nazevKraje": "Hlavní město Praha",
+            "kodObce": 554782,
+            "nazevObce": "Praha",
+            "kodSpravnihoObvodu": 35,
+            "nazevSpravnihoObvodu": "Praha 3",
+            "kodMestskehoObvodu": 35,
+            "nazevMestskehoObvodu": "Praha 3",
+            "kodMestskeCastiObvodu": 500097,
+            "kodUlice": 467723,
+            "nazevMestskeCastiObvodu": "Praha 3",
+            "nazevUlice": "Roháčova",
+            "cisloDomovni": 1099,
+            "kodCastiObce": 490261,
+            "cisloOrientacni": 83,
+            "nazevCastiObce": "Žižkov",
+            "kodAdresnihoMista": 21778191,
+            "psc": 13000,
+            "textovaAdresa": "Roháčova 1099/83, Žižkov, 13000 Praha 3",
+            "standardizaceAdresy": true,
+            "typCisloDomovni": 1
+          },
+          "typAdresy": "SIDLO"
+        }
+      ],
+      "statutarniOrgany": [
+        {
+          "datumZapisu": "2000-07-01",
+          "nazevOrganu": "Statutární orgán - představenstvo",
+          "pocetClenu": [
+            {
+              "datumZapisu": "2017-03-16",
+              "datumVymazu": "2025-05-22",
+              "pocetClenu": 9,
+              "typ": "CISLEM"
+            },
+            {
+              "datumZapisu": "2016-12-20",
+              "datumVymazu": "2017-03-16",
+              "pocetClenu": 10,
+              "typ": "CISLEM"
+            }
+          ],
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2021-05-31",
+              "typAngazma": "STATUTARNI_ORGAN_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2021-05-31"
+                },
+                "funkce": {
+                  "vznikFunkce": "2021-05-31",
+                  "nazev": "předseda představenstva"
+                }
+              },
+              "nazevAngazma": "Člen statutárního orgánu",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 141,
+                  "nazevKraje": "Zlínský kraj",
+                  "kodOkresu": 3810,
+                  "nazevOkresu": "Vsetín",
+                  "kodObce": 544841,
+                  "nazevObce": "Rožnov pod Radhoštěm",
+                  "kodUlice": 659487,
+                  "nazevUlice": "Sluneční",
+                  "cisloDomovni": 2355,
+                  "kodCastiObce": 414808,
+                  "nazevCastiObce": "Rožnov pod Radhoštěm",
+                  "kodAdresnihoMista": 17221218,
+                  "psc": 75661,
+                  "textovaAdresa": "Sluneční 2355, 75661 Rožnov pod Radhoštěm",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1953-12-06",
+                "jmeno": "ZBYNĚK",
+                "prijmeni": "PRŮŠA",
+                "statniObcanstvi": "CZ",
+                "titulPredJmenem": "Ing."
+              }
+            },
+            {
+              "datumZapisu": "2021-05-31",
+              "typAngazma": "STATUTARNI_ORGAN_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2021-05-31"
+                },
+                "funkce": {
+                  "vznikFunkce": "2021-05-31",
+                  "nazev": "místopředseda představenstva"
+                }
+              },
+              "nazevAngazma": "Člen statutárního orgánu",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 27,
+                  "nazevKraje": "Středočeský kraj",
+                  "kodOkresu": 3209,
+                  "nazevOkresu": "Praha-východ",
+                  "kodObce": 538451,
+                  "nazevObce": "Louňovice",
+                  "kodUlice": 774855,
+                  "nazevUlice": "K Mokřadu",
+                  "cisloDomovni": 425,
+                  "kodCastiObce": 87351,
+                  "nazevCastiObce": "Louňovice",
+                  "kodAdresnihoMista": 41213009,
+                  "psc": 25162,
+                  "textovaAdresa": "K Mokřadu 425, 25162 Louňovice",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1968-05-18",
+                "jmeno": "PETR",
+                "prijmeni": "CINGR",
+                "statniObcanstvi": "CZ",
+                "titulPredJmenem": "Ing."
+              }
+            },
+            {
+              "datumZapisu": "2015-12-19",
+              "datumVymazu": "2018-11-21",
+              "typAngazma": "STATUTARNI_ORGAN_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2013-10-10",
+                  "zanikClenstvi": "2018-10-09"
+                },
+                "funkce": {
+                  "nazev": "člen představenstva"
+                }
+              },
+              "nazevAngazma": "Člen statutárního orgánu",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 19,
+                  "nazevKraje": "Hlavní město Praha",
+                  "kodObce": 554782,
+                  "nazevObce": "Praha",
+                  "kodSpravnihoObvodu": 43,
+                  "nazevSpravnihoObvodu": "Praha 4",
+                  "kodMestskehoObvodu": 43,
+                  "nazevMestskehoObvodu": "Praha 4",
+                  "kodMestskeCastiObvodu": 547042,
+                  "kodUlice": 817724,
+                  "nazevMestskeCastiObvodu": "Praha-Kunratice",
+                  "nazevUlice": "Královny Žofie",
+                  "cisloDomovni": 1692,
+                  "kodCastiObce": 400262,
+                  "cisloOrientacni": 17,
+                  "nazevCastiObce": "Kunratice",
+                  "kodAdresnihoMista": 40981258,
+                  "psc": 14800,
+                  "textovaAdresa": "Královny Žofie 1692/17, Kunratice, 14800 Praha 4",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1971-05-22",
+                "jmeno": "LIBOR",
+                "prijmeni": "NĚMEČEK",
+                "statniObcanstvi": "CZ"
+              }
+            }
+          ],
+          "typOrganu": "STATUTARNI_ORGAN",
+          "zpusobJednani": [
+            {
+              "datumZapisu": "2000-07-01",
+              "datumVymazu": "2000-08-16",
+              "hodnota": "Akciovou společnost zastupují vůči třetím osobám,před soudy a\npřed jinými orgány:a)samostatně předseda představenstva ,\nb)společně místopředseda představenstva a\njeden člen představenstva\nc)samostatně jeden člen představenstva,který\nby k tomu představenstvem písemně pověřen\nd)osoby,kterým byla představenstvem udělena\nprokura dle § 14 OZ\nZa společnost podepisují buď:\na)samostatně předseda představenstva ve\nvěcech při zajišťování provozu podniku a ve věcech\nsoudního a správního řízení,\nb)společně místopředseda představenstva a\njeden člen představenstva ve všech věcech při zajišťování\nprovozu podniku a ve věcech soudního a správního řízení ,\nc)všichni členové představenstva ve věcech zcizování kapitálových\núčastí společnosti a jejich částí,\nd)samostatně jeden člen představenstva,který k tomu byl\npředstavenstvem písemně pověřen. Jestliže se pověření týká\nzcizování kapitálových účastí nebo jejich částí musí je podepsat\nvšichni členové představenstva.\ne)osoby,kterým byla představenstvem udělena prokura dle § 14\nobchodního zákoníku,\nf)osoby,k tomu představenstvem zmocněné a to jen v rozsahu\nzmocnění."
+            }
+          ]
+        }
+      ],
+      "akcionari": [
+        {
+          "datumZapisu": "2002-06-20",
+          "datumVymazu": "2004-08-31",
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2002-06-20",
+              "datumVymazu": "2004-08-31",
+              "typAngazma": "AKCIONAR",
+              "clenstvi": {},
+              "nazevAngazma": "Akcionář",
+              "pravnickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 19,
+                  "nazevKraje": "Hlavní město Praha",
+                  "kodObce": 554782,
+                  "nazevObce": "Praha",
+                  "kodSpravnihoObvodu": 35,
+                  "nazevSpravnihoObvodu": "Praha 3",
+                  "kodMestskehoObvodu": 35,
+                  "nazevMestskehoObvodu": "Praha 3",
+                  "kodMestskeCastiObvodu": 500097,
+                  "kodUlice": 467723,
+                  "nazevMestskeCastiObvodu": "Praha 3",
+                  "nazevUlice": "Roháčova",
+                  "cisloDomovni": 1101,
+                  "kodCastiObce": 490261,
+                  "cisloOrientacni": 89,
+                  "nazevCastiObce": "Žižkov",
+                  "kodAdresnihoMista": 21778221,
+                  "psc": 13000,
+                  "textovaAdresa": "Roháčova 1101/89, Žižkov, 13000 Praha 3",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "ico": "25130072",
+                "obchodniJmeno": "AGROFERT HOLDING,a.s.",
+                "pravniForma": "121"
+              }
+            }
+          ],
+          "typOrganu": "AKCIONAR",
+          "typAkcionare": "OSOBA"
+        },
+        {
+          "datumZapisu": "2004-08-31",
+          "datumVymazu": "2005-06-30",
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2004-08-31",
+              "datumVymazu": "2005-06-30",
+              "typAngazma": "AKCIONAR",
+              "clenstvi": {},
+              "nazevAngazma": "Akcionář",
+              "pravnickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 19,
+                  "nazevKraje": "Hlavní město Praha",
+                  "kodObce": 554782,
+                  "nazevObce": "Praha",
+                  "kodSpravnihoObvodu": 35,
+                  "nazevSpravnihoObvodu": "Praha 3",
+                  "kodMestskehoObvodu": 35,
+                  "nazevMestskehoObvodu": "Praha 3",
+                  "kodMestskeCastiObvodu": 500097,
+                  "kodUlice": 467723,
+                  "nazevMestskeCastiObvodu": "Praha 3",
+                  "nazevUlice": "Roháčova",
+                  "cisloDomovni": 1099,
+                  "kodCastiObce": 490261,
+                  "cisloOrientacni": 83,
+                  "nazevCastiObce": "Žižkov",
+                  "kodAdresnihoMista": 21778191,
+                  "psc": 13000,
+                  "textovaAdresa": "Roháčova 1099/83, Žižkov, 13000 Praha 3",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "ico": "60197773",
+                "obchodniJmeno": "AGROFERT a.s.",
+                "pravniForma": "121"
+              }
+            }
+          ],
+          "typOrganu": "AKCIONAR",
+          "typAkcionare": "OSOBA"
+        },
+        {
+          "datumZapisu": "2005-06-30",
+          "datumVymazu": "2008-03-18",
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2005-06-30",
+              "datumVymazu": "2008-03-18",
+              "typAngazma": "AKCIONAR",
+              "clenstvi": {},
+              "nazevAngazma": "Akcionář",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 27,
+                  "nazevKraje": "Středočeský kraj",
+                  "kodOkresu": 3210,
+                  "nazevOkresu": "Praha-západ",
+                  "kodObce": 539571,
+                  "nazevObce": "Průhonice",
+                  "kodUlice": 436160,
+                  "nazevUlice": "Sadová",
+                  "cisloDomovni": 577,
+                  "kodCastiObce": 403181,
+                  "nazevCastiObce": "Průhonice",
+                  "kodAdresnihoMista": 6539289,
+                  "psc": 25243,
+                  "textovaAdresa": "Sadová 577, 25243 Průhonice",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1954-09-02",
+                "jmeno": "Andrej",
+                "prijmeni": "Babiš",
+                "titulPredJmenem": "Ing."
+              }
+            }
+          ],
+          "typOrganu": "AKCIONAR",
+          "typAkcionare": "OSOBA"
+        },
+        {
+          "datumZapisu": "2008-03-18",
+          "datumVymazu": "2013-06-28",
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2008-03-18",
+              "datumVymazu": "2013-06-28",
+              "typAngazma": "AKCIONAR",
+              "clenstvi": {},
+              "nazevAngazma": "Akcionář",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 27,
+                  "nazevKraje": "Středočeský kraj",
+                  "kodOkresu": 3210,
+                  "nazevOkresu": "Praha-západ",
+                  "kodObce": 539571,
+                  "nazevObce": "Průhonice",
+                  "kodUlice": 758272,
+                  "nazevUlice": "Františka Zemana",
+                  "cisloDomovni": 876,
+                  "kodCastiObce": 403181,
+                  "nazevCastiObce": "Průhonice",
+                  "kodAdresnihoMista": 26649276,
+                  "psc": 25243,
+                  "textovaAdresa": "Františka Zemana 876, 25243 Průhonice",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1954-09-02",
+                "jmeno": "Andrej",
+                "prijmeni": "Babiš",
+                "titulPredJmenem": "Ing."
+              }
+            }
+          ],
+          "typOrganu": "AKCIONAR",
+          "typAkcionare": "OSOBA"
+        }
+      ],
+      "ostatniOrgany": [
+        {
+          "datumZapisu": "2000-07-01",
+          "nazevOrganu": "Dozorčí rada",
+          "pocetClenu": [
+            {
+              "datumZapisu": "2016-12-20",
+              "pocetClenu": 3,
+              "typ": "CISLEM"
+            }
+          ],
+          "clenoveOrganu": [
+            {
+              "datumZapisu": "2026-02-20",
+              "typAngazma": "DOZORCI_RADA_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2025-04-24"
+                },
+                "funkce": {
+                  "vznikFunkce": "2026-02-20",
+                  "nazev": "místopředseda dozorčí rady"
+                }
+              },
+              "nazevAngazma": "Člen dozorčí rady",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 27,
+                  "nazevKraje": "Středočeský kraj",
+                  "kodOkresu": 3209,
+                  "nazevOkresu": "Praha-východ",
+                  "kodObce": 538141,
+                  "nazevObce": "Čestlice",
+                  "kodUlice": 688959,
+                  "nazevUlice": "Pitkovická",
+                  "cisloDomovni": 326,
+                  "kodCastiObce": 23442,
+                  "nazevCastiObce": "Čestlice",
+                  "kodAdresnihoMista": 81345666,
+                  "psc": 25101,
+                  "textovaAdresa": "Pitkovická 326, 25101 Čestlice",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1989-09-12",
+                "jmeno": "MICHAL",
+                "prijmeni": "KAŠPAR",
+                "statniObcanstvi": "CZ",
+                "titulPredJmenem": "Ing."
+              }
+            },
+            {
+              "datumZapisu": "2026-02-20",
+              "typAngazma": "DOZORCI_RADA_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2026-02-20"
+                },
+                "funkce": {
+                  "nazev": "člen dozorčí rady"
+                }
+              },
+              "nazevAngazma": "Člen dozorčí rady",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 19,
+                  "nazevKraje": "Hlavní město Praha",
+                  "kodObce": 554782,
+                  "nazevObce": "Praha",
+                  "kodSpravnihoObvodu": 19,
+                  "nazevSpravnihoObvodu": "Praha 1",
+                  "kodMestskehoObvodu": 19,
+                  "nazevMestskehoObvodu": "Praha 1",
+                  "kodMestskeCastiObvodu": 500054,
+                  "kodUlice": 453293,
+                  "nazevMestskeCastiObvodu": "Praha 1",
+                  "nazevUlice": "Elišky Krásnohorské",
+                  "cisloDomovni": 13,
+                  "kodCastiObce": 127001,
+                  "cisloOrientacni": 3,
+                  "nazevCastiObce": "Josefov",
+                  "kodAdresnihoMista": 21692904,
+                  "psc": 11000,
+                  "textovaAdresa": "Elišky Krásnohorské 13/3, Josefov, 11000 Praha 1",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1977-04-25",
+                "jmeno": "GABRIELA",
+                "prijmeni": "KNAPOVÁ",
+                "statniObcanstvi": "CZ",
+                "titulPredJmenem": "Mgr."
+              }
+            },
+            {
+              "datumZapisu": "2016-11-01",
+              "datumVymazu": "2021-05-31",
+              "typAngazma": "DOZORCI_RADA_CLEN",
+              "clenstvi": {
+                "clenstvi": {
+                  "vznikClenstvi": "2016-08-06",
+                  "zanikClenstvi": "2021-05-30"
+                },
+                "funkce": {
+                  "vznikFunkce": "2016-09-14",
+                  "zanikFunkce": "2021-05-30",
+                  "nazev": "Předseda dozorčí rady"
+                }
+              },
+              "nazevAngazma": "Člen dozorčí rady",
+              "fyzickaOsoba": {
+                "adresa": {
+                  "kodStatu": "CZ",
+                  "nazevStatu": "Česká republika",
+                  "kodKraje": 27,
+                  "nazevKraje": "Středočeský kraj",
+                  "kodOkresu": 3209,
+                  "nazevOkresu": "Praha-východ",
+                  "kodObce": 539058,
+                  "nazevObce": "Zdiby",
+                  "kodUlice": 694380,
+                  "nazevUlice": "Dlouhá",
+                  "cisloDomovni": 167,
+                  "kodCastiObce": 192392,
+                  "nazevCastiObce": "Brnky",
+                  "kodAdresnihoMista": 26234921,
+                  "psc": 25066,
+                  "textovaAdresa": "Dlouhá 167, Brnky, 25066 Zdiby",
+                  "standardizaceAdresy": true,
+                  "typCisloDomovni": 1
+                },
+                "datumNarozeni": "1953-10-09",
+                "jmeno": "LIBOR",
+                "prijmeni": "ŠIROKÝ",
+                "statniObcanstvi": "CZ",
+                "titulPredJmenem": "JUDr."
+              }
+            }
+          ],
+          "typOrganu": "DOZORCI_RADA"
+        }
+      ]
+    }
+  ]
+}

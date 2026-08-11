@@ -74,12 +74,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintSources.Adapters.Czech.AresCommon
+  alias PrismaticOsintSources.Adapters.Czech.AresRes
 
-  @base_url "https://apl.czso.cz/res/api/v1"
   @source_name "czech_res"
   @cache_table :res_cache
   @cache_ttl 21_600
-  @timeout 10_000
 
   @doc false
   @spec ensure_cache_table() :: :ok
@@ -99,7 +100,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
-  def search(query, opts \\ []) do
+  def search(query, opts \\ [])
+
+  # `String.trim/1` raises on a non-binary, and every path below now reaches a
+  # real service guarded on a binary. A Source returns a tuple; it does not
+  # raise at its callers.
+  def search(query, _opts) when not is_binary(query), do: {:error, :invalid_query}
+
+  def search(query, opts) do
     query = String.trim(query)
 
     if query == "" do
@@ -144,9 +152,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    # Test with ČSÚ's own IČO
-    case make_request("/subjects/by-ico/00025593") do
-      {:ok, _} -> :ok
+    # Probes the register this adapter actually reads. The previous check hit
+    # apl.czso.cz, which answers 404 for every path this adapter used, so it
+    # could only ever report the adapter as unwell.
+    #
+    # 00025593 is ČSÚ's own IČO. `:not_found` counts as healthy too: it means
+    # the register answered.
+    case guarded(fn -> AresRes.fetch("00025593") end) do
+      {:ok, _extract} -> :ok
+      {:error, :not_found} -> :ok
       {:error, reason} -> {:error, reason}
     end
   end
@@ -219,172 +233,157 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   def valid_ico?(_), do: false
 
   @doc """
-  Get business activities (NACE codes) for an entity.
+  NACE activity codes recorded for a subject.
+
+  Returns the codes as published; they are not mapped to labels here, since the
+  ČSÚ codebook that defines them is not in this repository.
   """
-  @spec get_activities(String.t()) :: {:ok, [map()]} | {:error, term()}
-  def get_activities(ico) do
+  @spec get_activities(String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  def get_activities(ico) when is_binary(ico) do
+    # Charged to this adapter's own bucket as well, like `search/2` and
+    # `get_details/2`. The shared `czech_ares` bucket protects the upstream
+    # host; this one accounts for what this adapter spends.
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      case make_request("/subjects/#{ico}/activities") do
-        {:ok, %{"activities" => activities}} when is_list(activities) ->
-          {:ok, Enum.map(activities, &format_activity/1)}
+      fetch_activities(ico)
+    end
+  end
 
-        {:ok, _} ->
-          {:ok, []}
+  def get_activities(_ico), do: {:error, :invalid_ico}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
+  defp fetch_activities(ico) do
+    case guarded(fn -> AresRes.fetch(ico) end) do
+      {:ok, extract} -> {:ok, extract.activities}
+      {:error, reason} -> {:error, reason}
     end
   end
 
   ## Private Functions
 
   defp search_by_ico(ico) do
-    case make_request("/subjects/by-ico/#{ico}") do
-      {:ok, body} when is_map(body) ->
-        {:ok, [format_as_search_result(body)]}
-
-      {:ok, _} ->
-        {:ok, []}
-
-      {:error, :not_found} ->
-        {:ok, []}
-
-      {:error, reason} ->
-        {:error, reason}
+    case guarded(fn -> AresRes.fetch(ico) end) do
+      {:ok, extract} -> {:ok, [format_as_search_result(extract)]}
+      {:error, :not_found} -> {:ok, []}
+      {:error, reason} -> {:error, reason}
     end
   end
 
+  # RES is keyed by IČO: the sub-register accepts a lookup or a batch of IČOs
+  # and has no name index. Names resolve through the ARES identity search, which
+  # is the same upstream service and does index them.
   defp search_by_name(name, limit) do
-    encoded = URI.encode_www_form(name)
-
-    case make_request("/subjects/search?q=#{encoded}&limit=#{limit}") do
-      {:ok, %{"subjects" => subjects}} when is_list(subjects) ->
-        results = Enum.map(subjects, &format_as_search_result/1)
-        {:ok, results}
-
-      {:ok, _} ->
-        {:ok, []}
-
-      {:error, reason} ->
-        {:error, reason}
+    case guarded_external(fn -> Ares.search_by_name(name, limit: limit) end) do
+      {:ok, entities} -> {:ok, Enum.map(entities, &identity_as_search_result/1)}
+      {:error, reason} -> {:error, reason}
     end
   end
 
-  defp make_request(endpoint) do
-    with_circuit_breaker(
-      fn ->
-        url = @base_url <> endpoint
+  # Every register read runs under this module's circuit breaker. Business
+  # outcomes are carried through it as successes and unwrapped after: a subject
+  # absent from RES is an answer, and counting it as a failure would let healthy
+  # lookups open a breaker shared with every other call this module makes.
+  @business_outcomes [
+    :not_found,
+    :no_records,
+    :invalid_ico,
+    :rate_limited,
+    :too_many_results,
+    :empty_query
+  ]
 
-        options = [
-          url: url,
-          headers: [
-            {"Accept", "application/json"},
-            {"User-Agent", "Prismatic OSINT Platform/1.0"}
-          ],
-          receive_timeout: @timeout,
-          retry: :transient,
-          retry_log_level: :debug,
-          max_retries: 3
-        ]
-
-        case Req.get(options) do
-          {:ok, %{status: 200, body: body}} when is_map(body) ->
-            {:ok, body}
-
-          {:ok, %{status: 200, body: body}} when is_binary(body) ->
-            case Jason.decode(body) do
-              {:ok, decoded} -> {:ok, decoded}
-              {:error, _} -> {:error, :invalid_json}
-            end
-
-          {:ok, %{status: 404}} ->
-            {:error, :not_found}
-
-          {:ok, %{status: status, body: body}} ->
-            Logger.error("RES API error: status=#{status}")
-            {:error, {:api_error, status, inspect(body)}}
-
-          {:error, reason} ->
-            Logger.error("RES request failed: #{inspect(reason)}")
-            {:error, {:request_failed, reason}}
-        end
-      end,
-      fallback: fn -> {:error, :circuit_open} end
-    )
+  # For calls into AresRes, which reaches the register through
+  # `AresCommon.fetch/3` and therefore takes its own token. Charging one here as
+  # well would spend two tokens from the shared bucket per lookup while
+  # accounting for one — the very thing the shared bucket exists to prevent.
+  defp guarded(fun) do
+    fn -> fun.() |> wrap_business_outcome() end
+    |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
+    |> unwrap_business_outcome()
   end
 
-  defp format_as_search_result(entity) do
-    ico = entity["ico"] || entity["id"]
+  # For calls into `Ares.search_by_name/2`, which carries no throttle of its own
+  # — that lives in `Ares.search/2`'s wrapper, which this path does not use — so
+  # the request would otherwise reach the ARES host uncounted.
+  defp guarded_external(fun) do
+    guarded(fn ->
+      case AresCommon.check_rate_limit() do
+        :ok -> fun.()
+        {:error, :rate_limited} -> {:error, :rate_limited}
+      end
+    end)
+  end
 
+  defp wrap_business_outcome({:error, reason}) when reason in @business_outcomes do
+    {:ok, {:no_register_record, reason}}
+  end
+
+  defp wrap_business_outcome(result), do: result
+
+  defp unwrap_business_outcome({:ok, {:no_register_record, reason}}), do: {:error, reason}
+  defp unwrap_business_outcome(result), do: result
+
+  defp format_detailed_entity(extract) do
+    %{
+      ico: extract.ico,
+      name: extract.name,
+      legal_form: extract.legal_form,
+      address: extract.seat_address,
+      municipality: extract.municipality,
+      region: extract.region,
+      registration_date: extract.registered_at,
+      updated_at: extract.updated_at,
+      nace_main: extract.predominant_activity,
+      nace_main_2008: extract.predominant_activity_nace2008,
+      institutional_sector: extract.institutional_sector,
+      size_category: extract.size_band,
+      territorial_unit: extract.territorial_unit,
+      district_nuts_lau: extract.district_nuts_lau,
+      source_url: extract.source_url,
+      fetched_at: extract.retrieved_at
+    }
+  end
+
+  defp format_as_search_result(extract) do
     %{
       source: :czech_res,
-      source_id: ico,
-      title: entity["nazev"] || entity["name"] || "Unknown",
-      url: "https://apl.czso.cz/res/detail?ico=#{ico}",
-      data: %{
-        ico: ico,
-        name: entity["nazev"] || entity["name"],
-        legal_form: extract_legal_form(entity),
-        address: extract_address(entity),
-        registration_date: entity["datumVzniku"],
-        status: entity["stav"] || "active",
-        nace_main: entity["hlavniCinnost"]
-      },
+      source_id: extract.ico,
+      title: extract.name || "Unknown",
+      url: extract.source_url,
+      data: format_detailed_entity(extract),
       confidence: 0.95,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: extract.retrieved_at,
       metadata: %{
-        region: "Czech Republic",
+        region: extract.region || "Czech Republic",
         source_type: :official_registry
       }
     }
   end
 
-  defp format_detailed_entity(entity, ico) do
+  @doc """
+  Maps an ARES identity-search entity onto this adapter's search-result shape.
+
+  Public so the mapping can be exercised without network access; callers should
+  use `search/2`. Results of a name search come from the ARES identity
+  document, which answers who a subject is rather than how it is classified, so
+  they are marked `resolved_via: :ares_identity_index` — a caller must not
+  mistake one for a statistical record.
+  """
+  @spec identity_as_search_result(map()) :: map()
+  def identity_as_search_result(entity) do
+    ico = Map.get(entity, :ico)
+
     %{
-      ico: ico,
-      name: entity["nazev"] || entity["name"],
-      legal_form: extract_legal_form(entity),
-      address: extract_address(entity),
-      registration_date: entity["datumVzniku"],
-      termination_date: entity["datumZaniku"],
-      status: entity["stav"] || "active",
-      nace_main: entity["hlavniCinnost"],
-      entity_type: entity["typSubjektu"],
-      size_category: entity["velikostniKategorie"],
-      source_url: "https://apl.czso.cz/res/detail?ico=#{ico}",
-      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-  end
-
-  defp extract_legal_form(entity) do
-    case entity["pravniForma"] do
-      %{"kod" => code, "nazev" => name} -> %{code: code, name: name}
-      code when is_binary(code) -> %{code: code, name: nil}
-      _ -> nil
-    end
-  end
-
-  defp extract_address(entity) do
-    addr = entity["adresa"] || entity["sidlo"]
-
-    if addr do
-      %{
-        street: addr["ulice"],
-        city: addr["obec"],
-        postal_code: addr["psc"],
-        district: addr["okres"]
+      source: :czech_res,
+      source_id: ico,
+      title: Map.get(entity, :name) || "Unknown",
+      url: AresCommon.detail_url(ico),
+      data: entity,
+      confidence: 0.9,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      metadata: %{
+        region: "Czech Republic",
+        source_type: :official_registry,
+        resolved_via: :ares_identity_index
       }
-    else
-      nil
-    end
-  end
-
-  defp format_activity(activity) do
-    %{
-      code: activity["kod"],
-      name: activity["nazev"],
-      main: activity["hlavni"] == true
     }
   end
 
@@ -413,19 +412,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   end
 
   defp fetch_and_cache_entity(ico, include_activities) do
-    case make_request("/subjects/by-ico/#{ico}") do
-      {:ok, entity} when is_map(entity) ->
-        formatted = format_detailed_entity(entity, ico)
+    case guarded(fn -> AresRes.fetch(ico) end) do
+      {:ok, extract} ->
+        formatted = format_detailed_entity(extract)
 
         formatted =
-          if include_activities do
-            case get_activities(ico) do
-              {:ok, activities} -> Map.put(formatted, :activities, activities)
-              _ -> Map.put(formatted, :activities, [])
-            end
-          else
-            formatted
-          end
+          if include_activities,
+            do: Map.put(formatted, :activities, extract.activities),
+            else: formatted
 
         put_in_cache(ico, formatted)
         {:ok, formatted}

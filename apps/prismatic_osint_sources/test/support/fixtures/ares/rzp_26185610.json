@@ -1,0 +1,310 @@
+{
+  "icoId": "26185610",
+  "zaznamy": [
+    {
+      "ico": "26185610",
+      "obchodniJmeno": "AGROFERT, a.s.",
+      "pravniForma": "121",
+      "datumVzniku": "2000-10-16",
+      "datumAktualizace": "2026-03-11",
+      "typSubjektu": "P",
+      "zivnostenskyUrad": "310011",
+      "primarniZaznam": true,
+      "adresySubjektu": [
+        {
+          "kodStatu": "CZ",
+          "nazevStatu": "Česká republika",
+          "kodKraje": 19,
+          "nazevKraje": "Hlavní město Praha",
+          "kodObce": 554782,
+          "nazevObce": "Praha",
+          "kodSpravnihoObvodu": 43,
+          "nazevSpravnihoObvodu": "Praha 4",
+          "kodMestskehoObvodu": 43,
+          "nazevMestskehoObvodu": "Praha 4",
+          "kodMestskeCastiObvodu": 547034,
+          "kodUlice": 770078,
+          "nazevMestskeCastiObvodu": "Praha 11",
+          "nazevUlice": "Pyšelská",
+          "cisloDomovni": 2327,
+          "kodCastiObce": 400211,
+          "cisloOrientacni": 2,
+          "nazevCastiObce": "Chodov",
+          "kodAdresnihoMista": 26628031,
+          "psc": 14900,
+          "textovaAdresa": "Pyšelská 2327/2, Chodov, 14900 Praha 4",
+          "standardizaceAdresy": true,
+          "typCisloDomovni": 1,
+          "platnostOd": "2007-02-21",
+          "typAdresy": "SIDLO"
+        }
+      ],
+      "zivnostiStav": {
+        "pocetAktivnich": 3,
+        "pocetZaniklych": 26,
+        "pocetPozastavenych": 0,
+        "pocetPrerusenych": 0,
+        "pocetCelkem": 29
+      },
+      "provozovnyStav": {
+        "pocetCelkem": 40,
+        "pocetZaniklych": 40,
+        "pocetAktivnich": 0,
+        "pocetPozastavenych": 0
+      },
+      "angazovaneOsoby": [
+        {
+          "jmeno": "Petra",
+          "prijmeni": "Procházková",
+          "titulPredJmenem": "Ing.",
+          "datumNarozeni": "1965-11-21",
+          "platnostOd": "2013-01-30",
+          "statniObcanstvi": "CZ",
+          "typAngazma": "STATUTARNI_ZASTUPCE_RZP"
+        },
+        {
+          "jmeno": "Alexej",
+          "prijmeni": "Bílek",
+          "titulPredJmenem": "JUDr.",
+          "titulZaJmenem": "CSc.",
+          "datumNarozeni": "1954-12-03",
+          "platnostOd": "2014-01-23",
+          "statniObcanstvi": "CZ",
+          "typAngazma": "STATUTARNI_ZASTUPCE_RZP"
+        },
+        {
+          "jmeno": "Daniel",
+          "prijmeni": "Kurucz",
+          "titulPredJmenem": "Ing.",
+          "titulZaJmenem": "MBA",
+          "datumNarozeni": "1968-03-03",
+          "platnostOd": "2011-02-01",
+          "platnostDo": "2013-03-27",
+          "statniObcanstvi": "CZ",
+          "typAngazma": "STATUTARNI_ZASTUPCE_RZP"
+        },
+        {
+          "jmeno": "Simona",
+          "prijmeni": "Sokolová",
+          "titulPredJmenem": "PhDr.",
+          "datumNarozeni": "1964-08-18",
+          "platnostOd": "2013-01-30",
+          "platnostDo": "2025-03-06",
+          "statniObcanstvi": "CZ",
+          "typAngazma": "STATUTARNI_ZASTUPCE_RZP"
+        }
+      ],
+      "zivnosti": [
+        {
+          "datumVzniku": "2000-10-16",
+          "predmetPodnikani": "Výroba, obchod a služby neuvedené v přílohách 1 až 3 živnostenského zákona",
+          "datumAktualizace": "2011-07-13",
+          "druhZivnosti": "L",
+          "oboryCinnosti": [
+            {
+              "platnostOd": "2000-10-16",
+              "oborNazev": "Velkoobchod a maloobchod"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Zprostředkování obchodu a služeb"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Zasilatelství a zastupování v celním řízení"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Pronájem a půjčování věcí movitých"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Poradenská a konzultační činnost, zpracování odborných studií a posudků"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Překladatelská a tlumočnická činnost"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Služby v oblasti administrativní správy a služby organizačně hospodářské povahy"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Mimoškolní výchova a vzdělávání, pořádání kurzů, školení, včetně lektorské činnosti"
+            },
+            {
+              "platnostOd": "2008-09-24",
+              "oborNazev": "Poskytování technických služeb"
+            },
+            {
+              "platnostOd": "2011-07-25",
+              "oborNazev": "Výroba strojů a zařízení"
+            },
+            {
+              "platnostOd": "2011-07-25",
+              "oborNazev": "Výzkum a vývoj v oblasti přírodních a technických věd nebo společenských věd"
+            }
+          ],
+          "odpovedniZastupci": [
+            {
+              "jmeno": "Marie",
+              "prijmeni": "Borová",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1948-09-26",
+              "platnostOd": "2000-10-19",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Jan",
+              "prijmeni": "Platil",
+              "datumNarozeni": "1940-09-23",
+              "platnostOd": "2003-11-26",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Radek",
+              "prijmeni": "Košál",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1974-05-31",
+              "platnostOd": "2005-03-16",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Karel",
+              "prijmeni": "Sýkora",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1952-02-27",
+              "platnostOd": "2003-11-26",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Miloslav",
+              "prijmeni": "Mezuliáník",
+              "datumNarozeni": "1951-11-02",
+              "platnostOd": "2002-09-16",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Jan",
+              "prijmeni": "Lažánek",
+              "titulPredJmenem": "Mgr.",
+              "datumNarozeni": "1971-12-09",
+              "platnostOd": "2003-08-27",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Petra",
+              "prijmeni": "Procházková",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1965-11-21",
+              "platnostOd": "2001-07-23",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Jiří",
+              "prijmeni": "Haspeklo",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1958-01-31",
+              "platnostOd": "2003-11-26",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Jaroslav",
+              "prijmeni": "Otisk",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1953-07-30",
+              "platnostOd": "2001-07-16",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Ladislav",
+              "prijmeni": "Výtisk",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1960-07-21",
+              "platnostOd": "2003-11-26",
+              "platnostDo": "2022-11-28",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            }
+          ]
+        },
+        {
+          "datumVzniku": "2003-12-01",
+          "predmetPodnikani": "Výroba nebezpečných chemických látek a nebezpečných chemických směsí a prodej  chemických látek a chemických směsí klasifikovaných jako vysoce toxické a toxické",
+          "datumAktualizace": "2012-01-01",
+          "druhZivnosti": "V",
+          "odpovedniZastupci": [
+            {
+              "jmeno": "Ladislav",
+              "prijmeni": "Výtisk",
+              "titulPredJmenem": "Ing.",
+              "datumNarozeni": "1960-07-21",
+              "platnostOd": "2003-12-01",
+              "platnostDo": "2023-03-06",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            },
+            {
+              "jmeno": "Jakub",
+              "prijmeni": "Laxa",
+              "datumNarozeni": "1982-08-14",
+              "platnostOd": "2023-03-06",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            }
+          ]
+        },
+        {
+          "datumVzniku": "2007-02-21",
+          "datumZaniku": "2013-11-02",
+          "predmetPodnikani": "Výroba a zpracování paliv a maziv",
+          "datumAktualizace": "2013-11-18",
+          "druhZivnosti": "V",
+          "odpovedniZastupci": [
+            {
+              "jmeno": "Irena",
+              "prijmeni": "Hlaváčková",
+              "titulPredJmenem": "Ing.",
+              "titulZaJmenem": "CSc.",
+              "datumNarozeni": "1950-09-26",
+              "platnostOd": "2007-02-21",
+              "platnostDo": "2013-11-02",
+              "statniObcanstvi": "CZ",
+              "typAngazma": "ODPOVEDNY_ZASTUPCE_RZP"
+            }
+          ]
+        },
+        {
+          "datumVzniku": "2007-08-15",
+          "datumZaniku": "2008-06-30",
+          "predmetPodnikani": "Poskytování software a poradenství v oblasti hardware a software",
+          "datumAktualizace": "2008-07-01",
+          "druhZivnosti": "L"
+        }
+      ]
+    }
+  ]
+}

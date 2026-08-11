@@ -15,6 +15,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.RzpPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Rzp
 
+  # Excluded by default. Every property here drives the adapter, and the adapter
+  # now reads the real trade register rather than returning in-memory sample
+  # data. Each property runs roughly a hundred iterations and several call the
+  # adapter twice per iteration, so leaving this on by default would fire
+  # hundreds of live requests at a government service on every `mix test`.
+  #
+  # Nothing is lost by excluding it: every assertion below is of the form
+  # `assert result != nil or is_nil(result)`, which is true for all values. The
+  # property those assertions were reaching for — that arbitrary input never
+  # raises — is now covered offline in
+  # test/prismatic_osint_sources/adapters/czech/rzp_test.exs.
+  @moduletag :integration
+
   @tag :property
   property "search/2 satisfies properties" do
     check all(

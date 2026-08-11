@@ -13,6 +13,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.ResPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  # Excluded by default: every property here drives the adapter, and the adapter
+  # now reads the real ARES statistical sub-register rather than aiming at an
+  # apl.czso.cz path that answers 404. Each property runs about a hundred
+  # iterations, so leaving this on would fire hundreds of live requests at a
+  # government service on every `mix test`. Its assertions are of the form
+  # `result != nil or is_nil(result)`, true for every value, so nothing is lost.
+  @moduletag :integration
+
   alias PrismaticOsintSources.Adapters.Czech.Res
 
   @tag :property

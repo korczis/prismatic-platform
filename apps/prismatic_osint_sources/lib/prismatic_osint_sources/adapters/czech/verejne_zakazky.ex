@@ -5,61 +5,57 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   Official Czech government public procurement registry providing comprehensive information
   about public tenders, contracts, suppliers, and contract awards.
 
-  ## Features
+  ## What this answers, and what it does not
 
-  - Tender search by title, contracting authority, supplier
-  - Contract search by IČO (supplier or contracting authority)
-  - CPV code search (Common Procurement Vocabulary)
-  - Contract value filtering (min/max price ranges)
-  - Date range filtering (publication date, deadline)
-  - Detailed contract and tender information
-  - Supplier relationship mapping
-  - ETS caching with configurable TTL (default: 6 hours)
-  - Rate limiting integration with `PrismaticOsintCore.Infrastructure.RateLimiter`
-  - Comprehensive error handling
-  - Telemetry integration for monitoring
+  The bulletin moved to `vvz.nipez.cz`; the host this adapter used to name no
+  longer resolves. Its single-page application is backed by a public,
+  unauthenticated JSON API, read here through
+  `PrismaticOsintSources.Adapters.Czech.VestnikVz`.
 
-  ## API Documentation
+  That API **silently ignores filters it does not support**: asking for one
+  authority's tenders returns the same unfiltered page as asking for nothing,
+  and that page mixes several authorities. So the searches this adapter used to
+  advertise are refused rather than approximated — returning unfiltered data as
+  a finding is the failure this adapter previously committed outright, by
+  inventing tenders.
 
-  - Base URL: https://www.vestnikverejnychzakazek.cz/
-  - Public Portal: https://www.vestnikverejnychzakazek.cz/Form/Display/3584
-  - XML Export: https://www.vestnikverejnychzakazek.cz/cs/Searching/ShowXML
-  - Documentation: https://www.vestnikverejnychzakazek.cz/cs/Pomoc
+  | Question                                    | Answer |
+  |---------------------------------------------|--------|
+  | every form published under a tender number  | `search/2` with `Z2022-009997` |
+  | one form by its number                      | `search/2` with `F2022-015377` |
+  | recently published forms                    | `search/2` with `type: :recent` |
+  | tenders of a supplier / authority / CPV / title | refused — the filter is ignored upstream |
 
-  ## Rate Limiting
+  A refusal is `{:error, {:not_implemented, reason}}` naming the query that does
+  work. `VestnikVz` carries the filter table and a live test that will notice if
+  the upstream ever starts honouring them.
 
-  - No official rate limit documented
-  - Implemented: Conservative 30 requests/minute (5 burst, 1/2sec refill)
-  - Cache TTL: 6 hours (procurement data updates throughout day)
+  ## Vocabulary
+
+  A *tender* (`Z2022-009997`) accumulates several *forms* (`F2022-015377`) — the
+  original notice, corrections, the award, a cancellation. Asking by tender
+  number returns them all, which is what makes a procurement history legible.
+
+  ## API
+
+  - Base URL: https://api.vvz.nipez.cz/api/submissions/search
+  - Public bulletin: https://vvz.nipez.cz/verejne-zakazky
+  - No authentication required
 
   ## Examples
 
-      # Search by tender title
-      {:ok, results} = VerejneZakazky.search("dodávka software", type: :title)
+      # Every form published under a tender
+      {:ok, results} = VerejneZakazky.search("Z2022-009997")
 
-      # Search by supplier IČO
-      {:ok, results} = VerejneZakazky.search("24138819", type: :supplier_ico)
+      # One form
+      {:ok, form} = VerejneZakazky.get_by_id("F2022-015377")
 
-      # Search by contracting authority
-      {:ok, results} = VerejneZakazky.search("Město Brno", type: :authority)
-
-      # Get contract details
-      {:ok, details} = VerejneZakazky.get_details("P21V00000123")
-
-      # Search with filters
-      {:ok, results} = VerejneZakazky.search("software",
-        type: :title,
-        min_value: 1_000_000,
-        max_value: 10_000_000,
-        date_from: ~D[2024-01-01],
-        cpv_code: "48000000"
-      )
+      # Questions the bulletin's search cannot answer
+      {:error, {:not_implemented, _}} =
+        VerejneZakazky.search("Město Brno", type: :authority)
 
       # Health check
       :ok = VerejneZakazky.health_check()
-
-      # Rate limit status
-      %RateLimitStatus{...} = VerejneZakazky.rate_limit_info()
 
   ## Integration with Source Behaviour
 
@@ -100,46 +96,46 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.VestnikVz
 
-  @base_url "https://www.vestnikverejnychzakazek.cz"
   @source_name "czech_verejne_zakazky"
-  @cache_table :verejne_zakazky_cache
-  @cache_ttl 21_600
-
-  # ETS cache management
-
-  @doc false
-  @spec ensure_cache_table() :: :ok
-  def ensure_cache_table do
-    case :ets.whereis(@cache_table) do
-      :undefined ->
-        :ets.new(@cache_table, [:set, :public, :named_table, read_concurrency: true])
-        :ok
-
-      _ref ->
-        :ok
-    end
-  end
 
   ## Source Behaviour Implementation
 
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
-  def search(query, opts \\ []) do
-    search_type = Keyword.get(opts, :type, :title)
+  def search(query, opts \\ [])
+
+  def search(query, _opts) when not is_binary(query), do: {:error, :invalid_query}
+
+  def search(query, opts) do
+    if String.valid?(query), do: do_search(query, opts), else: {:error, :invalid_query}
+  end
+
+  # `is_binary/1` lets through bytes that are not valid UTF-8 — the kind an
+  # extraction or upload pipeline produces — and String.trim/1 raises on those
+  # rather than returning the {:error, :invalid_query} the guard above implies.
+  defp do_search(query, opts) do
+    search_type = Keyword.get(opts, :type) || detect_search_type(query)
     limit = Keyword.get(opts, :limit, 100)
 
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, results} <- perform_search(query, search_type, opts) do
-      formatted_results =
-        results
-        |> Enum.take(limit)
-        |> Enum.map(&format_as_search_result/1)
+    # The rate-limit token is charged once, inside VestnikVz.fetch/2, which owns
+    # every network path reachable from here. Charging again at this layer would
+    # burn two tokens per request against the same "czech_verejne_zakazky"
+    # bucket — halving the documented budget — and would spend one even on the
+    # filters refused below before any request is made.
+    case perform_search(query, search_type, opts) do
+      {:ok, results} ->
+        formatted_results =
+          results
+          |> Enum.take(limit)
+          |> Enum.map(&format_as_search_result/1)
 
-      {:ok, formatted_results}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, formatted_results}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -147,21 +143,24 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   @spec get_details(String.t(), keyword()) ::
           {:ok, Source.details()} | {:error, Source.error_reason()}
   def get_details(source_id, _opts \\ []) do
-    # source_id is tender/contract ID (e.g., "P21V00000123")
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, contract_data} <- get_by_id(source_id) do
-      {:ok, contract_data}
-    else
-      {:error, reason} -> {:error, reason}
-    end
+    # source_id is a VVZ tender number ("Z2022-009997") or form number
+    # ("F2022-015377"). get_by_id/1 reaches the bulletin through VestnikVz,
+    # which charges the single rate-limit token for the request.
+    get_by_id(source_id)
   end
 
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    # Simple check: verify main page is accessible
-    case make_request("/") do
-      {:ok, _} -> :ok
+    # Probes the bulletin this adapter actually reads. The previous check hit
+    # vestnikverejnychzakazek.cz, which no longer resolves, so it could only
+    # ever report the adapter as unwell.
+    #
+    # Deliberately not routed through the circuit breaker: a health check has
+    # to be able to observe the service recovering, and a guarded probe would
+    # only report the breaker's own state back to itself.
+    case VestnikVz.recent() do
+      {:ok, _forms} -> :ok
       {:error, reason} -> {:error, reason}
     end
   end
@@ -197,11 +196,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   ## Examples
 
       iex> VerejneZakazky.search_by_title("dodávka software")
-      {:ok, [%{title: "Dodávka software...", ...}]}
+      {:error, {:not_implemented, "the VVZ search endpoint silently ignores..."}}
   """
   @spec search_by_title(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_title(title, opts \\ []) when is_binary(title) do
+  def search_by_title(title, opts \\ [])
+
+  def search_by_title(title, _opts) when not is_binary(title), do: {:error, :invalid_query}
+
+  def search_by_title(title, opts) do
     Logger.info("Searching Věstník by title: #{title}")
     perform_search(title, :title, opts)
   end
@@ -212,11 +215,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   ## Examples
 
       iex> VerejneZakazky.search_by_supplier("24138819")
-      {:ok, [%{supplier_ico: "24138819", contracts: [...]}]}
+      {:error, {:not_implemented, "the VVZ search endpoint silently ignores..."}}
   """
   @spec search_by_supplier(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_supplier(ico, opts \\ []) when is_binary(ico) do
+  def search_by_supplier(ico, opts \\ [])
+
+  def search_by_supplier(ico, _opts) when not is_binary(ico), do: {:error, :invalid_query}
+
+  def search_by_supplier(ico, opts) do
     Logger.info("Searching Věstník by supplier IČO: #{ico}")
     perform_search(ico, :supplier_ico, opts)
   end
@@ -227,11 +234,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   ## Examples
 
       iex> VerejneZakazky.search_by_authority("Město Brno")
-      {:ok, [%{authority: "Město Brno", contracts: [...]}]}
+      {:error, {:not_implemented, "the VVZ search endpoint silently ignores..."}}
   """
   @spec search_by_authority(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_authority(name, opts \\ []) when is_binary(name) do
+  def search_by_authority(name, opts \\ [])
+
+  def search_by_authority(name, _opts) when not is_binary(name), do: {:error, :invalid_query}
+
+  def search_by_authority(name, opts) do
     Logger.info("Searching Věstník by authority: #{name}")
     perform_search(name, :authority, opts)
   end
@@ -242,11 +253,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   ## Examples
 
       iex> VerejneZakazky.search_by_cpv("48000000")
-      {:ok, [%{cpv_code: "48000000", title: "Software package...", ...}]}
+      {:error, {:not_implemented, "the VVZ search endpoint silently ignores..."}}
   """
   @spec search_by_cpv(String.t(), keyword()) ::
           {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_cpv(cpv_code, opts \\ []) when is_binary(cpv_code) do
+  def search_by_cpv(cpv_code, opts \\ [])
+
+  def search_by_cpv(cpv_code, _opts) when not is_binary(cpv_code), do: {:error, :invalid_query}
+
+  def search_by_cpv(cpv_code, opts) do
     Logger.info("Searching Věstník by CPV code: #{cpv_code}")
     perform_search(cpv_code, :cpv_code, opts)
   end
@@ -256,369 +271,158 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
 
   ## Examples
 
-      iex> VerejneZakazky.get_by_id("P21V00000123")
-      {:ok, %{id: "P21V00000123", title: "...", supplier: %{...}, ...}}
+      iex> VerejneZakazky.get_by_id("F2022-015377")
+      {:ok, %{form_number: "F2022-015377", tender_number: "Z2022-009997", ...}}
   """
   @spec get_by_id(String.t()) :: {:ok, map()} | {:error, Source.error_reason()}
-  def get_by_id(tender_id) when is_binary(tender_id) do
-    Logger.info("Fetching Věstník details for ID: #{tender_id}")
+  def get_by_id(form_id) when not is_binary(form_id), do: {:error, :invalid_query}
 
-    case get_from_cache(tender_id) do
-      {:ok, cached_data} ->
-        Logger.debug("Věstník cache hit for ID: #{tender_id}")
-        {:ok, cached_data}
+  def get_by_id(form_id) do
+    cond do
+      not String.valid?(form_id) ->
+        {:error, :invalid_query}
 
-      :miss ->
-        fetch_and_cache_by_id(tender_id)
+      detect_search_type(form_id) == :tender_number ->
+        # A tender accumulates several forms — notice, corrections, award,
+        # cancellation. Handing back the first of them as "the" record would
+        # drop the rest silently, and which one comes first is an accident of
+        # ordering. search/2 answers this identifier in full, so say so rather
+        # than quietly returning a fraction of the history.
+        {:error,
+         {:ambiguous_identifier,
+          "#{form_id} is a tender number and names several forms; use search/2 for the " <>
+            "whole history, or pass a form number (F2022-015377) for a single record"}}
+
+      true ->
+        case perform_search(form_id, detect_search_type(form_id), []) do
+          {:ok, [form | _]} -> {:ok, form}
+          {:ok, []} -> {:error, :not_found}
+          {:error, reason} -> {:error, reason}
+        end
     end
   end
 
   ## Private Functions - Search Operations
 
+  # A VVZ tender number looks like "Z2022-009997" and a form number like
+  # "F2022-015377". Those are the two identifiers the bulletin's search endpoint
+  # actually filters on, so a query shaped like one is treated as one.
+  defp detect_search_type(query) do
+    cond do
+      Regex.match?(~r/^Z\d{4}-\d+$/i, String.trim(query)) -> :tender_number
+      Regex.match?(~r/^F\d{4}-\d+$/i, String.trim(query)) -> :form_number
+      true -> :title
+    end
+  end
+
   defp perform_search(query, search_type, opts) do
     case search_type do
-      :title ->
-        search_title(query, opts)
-
-      :supplier_ico ->
-        search_supplier(query, opts)
-
-      :authority ->
-        search_authority(query, opts)
-
-      :cpv_code ->
-        search_cpv(query, opts)
-
-      _ ->
-        {:error, :invalid_search_type}
+      :tender_number -> guarded(fn -> VestnikVz.by_tender(String.trim(query), opts) end)
+      :form_number -> guarded(fn -> VestnikVz.by_form_number(String.trim(query), opts) end)
+      :public_id -> guarded(fn -> VestnikVz.by_public_id(String.trim(query), opts) end)
+      :recent -> guarded(fn -> VestnikVz.recent(opts) end)
+      type when type in [:title, :supplier_ico, :authority, :cpv_code] -> unsupported(type)
+      _ -> {:error, :invalid_search_type}
     end
   end
 
-  defp search_title(title, opts) do
-    Logger.info("Věstník title search: #{title}")
+  # Answers that are ordinary outcomes rather than signs the bulletin is
+  # unwell: a tender that does not exist, a filter the endpoint refuses, and
+  # our own throttle. Counting these as failures would open the shared breaker
+  # and block valid lookups for everyone — the bulletin was never down.
+  @business_outcomes [:not_found, :unsupported_filter, :rate_limited]
 
-    min_value = Keyword.get(opts, :min_value)
-    max_value = Keyword.get(opts, :max_value)
-    date_from = Keyword.get(opts, :date_from)
-    date_to = Keyword.get(opts, :date_to)
-
-    # Development fallback before actual Věstník API integration
-    {:ok,
-     [
-       %{
-         tender_id: "P21V00000123",
-         title: "Dodávka software pro #{title}",
-         contracting_authority: %{
-           name: "Město Brno",
-           ico: "44992785"
-         },
-         publication_date: ~D[2024-01-15],
-         deadline: ~D[2024-02-15],
-         estimated_value: 5_000_000,
-         currency: "CZK",
-         cpv_codes: ["48000000", "72000000"],
-         status: :published,
-         filters_applied: %{
-           min_value: min_value,
-           max_value: max_value,
-           date_from: date_from,
-           date_to: date_to
-         },
-         note: "Mock data - Věstník integration requires XML/HTML parsing"
-       }
-     ]}
+  # The breaker's own execution window defaults to 5 s, which would kill any
+  # response the bulletin takes between 5 s and the 20 s the HTTP client is
+  # configured to wait — recording a deliberate timeout as an upstream fault.
+  # The two budgets have to be the same number.
+  defp guarded(fun) do
+    fn -> fun.() |> wrap_business_outcome() end
+    |> with_circuit_breaker(
+      timeout: VestnikVz.request_timeout(),
+      fallback: fn -> {:error, :service_unavailable} end
+    )
+    |> unwrap_business_outcome()
   end
 
-  defp search_supplier(ico, _opts) do
-    Logger.info("Věstník supplier search: #{ico}")
-
-    # Development fallback before actual Věstník API integration
-    {:ok,
-     [
-       %{
-         supplier_ico: ico,
-         supplier_name: "Example Supplier s.r.o.",
-         contracts: [
-           %{
-             tender_id: "P21V00000456",
-             title: "Contract awarded to supplier",
-             contract_value: 3_500_000,
-             award_date: ~D[2024-03-01],
-             contracting_authority: "Město Praha"
-           }
-         ],
-         total_contracts: 15,
-         total_value: 50_000_000,
-         note: "Mock data - Věstník integration requires XML/HTML parsing"
-       }
-     ]}
+  defp wrap_business_outcome({:error, reason}) when reason in @business_outcomes do
+    {:ok, {:no_bulletin_record, reason}}
   end
 
-  defp search_authority(authority_name, _opts) do
-    Logger.info("Věstník authority search: #{authority_name}")
+  defp wrap_business_outcome(result), do: result
 
-    # Development fallback before actual Věstník API integration
-    {:ok,
-     [
-       %{
-         authority_name: authority_name,
-         authority_ico: "44992785",
-         published_tenders: 45,
-         awarded_contracts: 38,
-         total_value: 250_000_000,
-         recent_tenders: [
-           %{
-             tender_id: "P21V00000789",
-             title: "Recent tender",
-             publication_date: ~D[2024-04-01],
-             estimated_value: 10_000_000
-           }
-         ],
-         note: "Mock data - Věstník integration requires XML/HTML parsing"
-       }
-     ]}
-  end
+  defp unwrap_business_outcome({:ok, {:no_bulletin_record, reason}}), do: {:error, reason}
+  defp unwrap_business_outcome(result), do: result
 
-  defp search_cpv(cpv_code, _opts) do
-    Logger.info("Věstník CPV search: #{cpv_code}")
-
-    # Development fallback before actual Věstník API integration
-    {:ok,
-     [
-       %{
-         cpv_code: cpv_code,
-         cpv_description: get_cpv_description(cpv_code),
-         tender_count: 125,
-         total_value: 500_000_000,
-         recent_tenders: [
-           %{
-             tender_id: "P21V00001000",
-             title: "Tender with CPV #{cpv_code}",
-             publication_date: ~D[2024-04-15],
-             estimated_value: 8_000_000
-           }
-         ],
-         note: "Mock data - Věstník integration requires XML/HTML parsing"
-       }
-     ]}
-  end
-
-  defp get_cpv_description(cpv_code) do
-    # Simplified CPV code mapping
-    case cpv_code do
-      "48000000" -> "Software package and information systems"
-      "72000000" -> "IT services: consulting, software development, Internet and support"
-      "45000000" -> "Construction work"
-      "50000000" -> "Repair and maintenance services"
-      _ -> "Unknown CPV code"
-    end
+  # The bulletin's search endpoint silently ignores filters it does not support:
+  # asking for one authority's tenders returns the same unfiltered page as
+  # asking for nothing, and that page mixes several authorities. Verified
+  # against the live service; see `VestnikVz` for the table and the live test
+  # that will notice if it ever changes.
+  #
+  # Offering these would mean returning unfiltered data dressed as a finding,
+  # which is worse than saying the bulletin cannot answer them.
+  defp unsupported(type) do
+    {:error,
+     {:not_implemented,
+      "the VVZ search endpoint silently ignores a #{type} filter and would return " <>
+        "unfiltered results; search by tender number (Z2022-009997) or form number " <>
+        "(F2022-015377) instead"}}
   end
 
   ## Private Functions - HTTP Requests
 
-  defp make_request(endpoint, _params \\ %{}) do
-    with_circuit_breaker(
-      fn ->
-        url = @base_url <> endpoint
-
-        options = [
-          url: url,
-          headers: [
-            {"Accept", "text/html"},
-            {"User-Agent", "Prismatic OSINT Platform/1.0"}
-          ],
-          receive_timeout: 30_000,
-          retry: :transient,
-          retry_log_level: :debug,
-          max_retries: 3
-        ]
-
-        case Req.get(options) do
-          {:ok, %{status: 200}} ->
-            {:ok, :accessible}
-
-          {:ok, %{status: 404}} ->
-            {:error, :not_found}
-
-          {:ok, %{status: status}} ->
-            Logger.error("Věstník error: status=#{status}")
-            {:error, {:api_error, status}}
-
-          {:error, %{reason: reason}} ->
-            Logger.error("Věstník request failed: #{inspect(reason)}")
-            {:error, {:request_failed, reason}}
-
-          {:error, reason} ->
-            Logger.error("Věstník unexpected error: #{inspect(reason)}")
-            {:error, {:unexpected_error, reason}}
-        end
-      end,
-      fallback: fn -> {:error, :circuit_open} end
-    )
-  end
-
   ## Private Functions - Caching
-
-  defp get_from_cache(tender_id) do
-    ensure_cache_table()
-
-    case :ets.lookup(@cache_table, tender_id) do
-      [{^tender_id, data, cached_at}] ->
-        if cache_valid?(cached_at) do
-          {:ok, data}
-        else
-          :miss
-        end
-
-      [] ->
-        :miss
-    end
-  end
-
-  defp put_in_cache(tender_id, data) do
-    ensure_cache_table()
-
-    :ets.insert(
-      @cache_table,
-      {tender_id, data, DateTime.utc_now() |> DateTime.truncate(:second)}
-    )
-
-    :ok
-  end
-
-  defp cache_valid?(cached_at) do
-    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < @cache_ttl
-  end
-
-  defp fetch_and_cache_by_id(tender_id) do
-    # Development fallback before actual Věstník fetch
-    data = %{
-      tender_id: tender_id,
-      title: "Example Public Procurement",
-      contracting_authority: %{
-        name: "Město Brno",
-        ico: "44992785",
-        address: "Dominikánské náměstí 1, 602 00 Brno"
-      },
-      publication_date: ~D[2024-01-15],
-      deadline: ~D[2024-02-15],
-      estimated_value: 5_000_000,
-      final_contract_value: 4_800_000,
-      currency: "CZK",
-      cpv_codes: [
-        %{code: "48000000", description: "Software package and information systems"}
-      ],
-      procedure_type: "otevřené řízení",
-      status: :awarded,
-      supplier: %{
-        name: "Winning Supplier s.r.o.",
-        ico: "24138819",
-        contract_value: 4_800_000,
-        award_date: ~D[2024-03-01]
-      },
-      description: "Public procurement for software development and implementation services.",
-      documents: [
-        %{
-          title: "Zadávací dokumentace",
-          url: "#{@base_url}/document/#{tender_id}/zadavaci-dokumentace.pdf"
-        }
-      ],
-      note: "Mock data - Věstník integration requires XML/HTML parsing and session management"
-    }
-
-    put_in_cache(tender_id, data)
-    {:ok, data}
-  end
 
   ## Private Functions - Formatting
 
-  defp format_as_search_result(entity) do
+  @doc """
+  Shapes one published form into a `Source.search_result`.
+
+  Public so the mapping can be checked without network access; callers should
+  use `search/2`.
+  """
+  @spec format_as_search_result(map()) :: map()
+  def format_as_search_result(form) do
     %{
       source: :czech_verejne_zakazky,
-      source_id: Map.get(entity, :tender_id, "UNKNOWN"),
-      title: build_title(entity),
-      url: build_url(entity),
-      data: entity,
-      confidence: calculate_confidence(entity),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      source_id: form.form_number || form.tender_number || "UNKNOWN",
+      title: build_title(form),
+      url: form.source_url,
+      data: form,
+      confidence: calculate_confidence(form),
+      timestamp: form.retrieved_at,
       metadata: %{
-        tender_id: Map.get(entity, :tender_id),
-        contracting_authority: get_authority_name(entity),
-        estimated_value: Map.get(entity, :estimated_value) || Map.get(entity, :total_value),
-        status: Map.get(entity, :status)
+        tender_number: form.tender_number,
+        form_number: form.form_number,
+        form_kind: form.form_kind,
+        contracting_authorities: Enum.map(form.authorities, & &1.ico),
+        cancelled: form.cancelled?,
+        published_at: form.published_at
       }
     }
   end
 
-  defp build_title(entity) do
-    title = Map.get(entity, :title)
-    tender_id = Map.get(entity, :tender_id)
-    supplier_name = Map.get(entity, :supplier_name)
-    authority_name = Map.get(entity, :authority_name)
-    cpv_description = Map.get(entity, :cpv_description)
-    cpv_code = Map.get(entity, :cpv_code)
-    total_contracts = Map.get(entity, :total_contracts)
-    published_tenders = Map.get(entity, :published_tenders)
+  defp build_title(form) do
+    authority =
+      case form.authorities do
+        [%{name: name} | _] when is_binary(name) -> name
+        _ -> "unknown authority"
+      end
 
-    cond do
-      title && tender_id ->
-        "#{title} (#{tender_id})"
-
-      title ->
-        title
-
-      supplier_name ->
-        "Supplier: #{supplier_name} (#{total_contracts} contracts)"
-
-      authority_name ->
-        "Authority: #{authority_name} (#{published_tenders} tenders)"
-
-      cpv_description ->
-        "CPV #{cpv_code}: #{cpv_description}"
-
-      tender_id ->
-        "Tender #{tender_id}"
-
-      true ->
-        "Věstník Record"
-    end
+    "#{form.title || "Untitled"} (#{form.form_kind || "?"}) - #{authority}"
   end
 
-  defp get_authority_name(entity) do
-    case Map.get(entity, :contracting_authority) do
-      %{name: name} -> name
-      _ -> Map.get(entity, :authority_name)
-    end
-  end
+  # Reflects how much of the record came back, not how likely it is to be true.
+  # The bulletin either published a form or it did not; there is nothing
+  # probabilistic to score.
+  defp calculate_confidence(form) do
+    present =
+      Enum.count(
+        [form.tender_number, form.form_number, form.title, form.published_at],
+        &(&1 != nil)
+      )
 
-  defp build_url(entity) do
-    # Build URL to tender detail page
-    case Map.get(entity, :tender_id) do
-      nil -> @base_url
-      tender_id -> "#{@base_url}/Form/Display/#{tender_id}"
-    end
-  end
-
-  defp calculate_confidence(entity) do
-    # Calculate confidence based on data completeness
-    fields = [
-      Map.get(entity, :tender_id),
-      Map.get(entity, :title) || Map.get(entity, :supplier_name) ||
-        Map.get(entity, :authority_name),
-      Map.get(entity, :contracting_authority) || Map.get(entity, :authority_ico) ||
-        Map.get(entity, :supplier_ico),
-      Map.get(entity, :estimated_value) || Map.get(entity, :total_value) ||
-        Map.get(entity, :contract_value),
-      Map.get(entity, :publication_date) || Map.get(entity, :award_date),
-      Map.get(entity, :status)
-    ]
-
-    present_count = Enum.count(fields, &(&1 != nil))
-
-    # Base confidence: 0.50 + 0.08 per field = max 0.98
-    base = 0.50
-    per_field = 0.08
-
-    min(base + present_count * per_field, 0.98)
+    min(0.6 + present * 0.1, 1.0)
   end
 end

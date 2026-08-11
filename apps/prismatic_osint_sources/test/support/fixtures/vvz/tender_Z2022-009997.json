@@ -1,0 +1,149 @@
+[
+  {
+    "id": "b6ddeb52-00a6-4e2b-b180-afbefc2a020a",
+    "variableId": "F2022-015377",
+    "publicId": "FsSwsMLt3e35CxTy52Fq1jeqmzXRYFik",
+    "workflowPlaceCode": "STORNOVANO",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F14",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-04-22T00:00:00+02:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-04-25T00:00:00+02:00",
+      "uzivatelskyNazevFormulare": "F14 - Oprava - Oznámení změn nebo dodatečných informací"
+    }
+  },
+  {
+    "id": "8328a7a3-1b20-4766-ac6e-c178a3f081bb",
+    "variableId": "F2023-000989",
+    "publicId": "AweaYtT6He1S7qVG4yAvEuPXHgDw2GLp",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F03",
+      "zakazkaZrusena": true,
+      "datumPrijetiVvz": "2023-01-05T00:00:00+01:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2023-01-09T00:00:00+01:00",
+      "uzivatelskyNazevFormulare": "F03 - Oznámení o výsledku zadávacího řízení"
+    }
+  },
+  {
+    "id": "0be69dcf-caf4-4427-b921-d2bc9dd35595",
+    "variableId": "F2022-009997",
+    "publicId": "VOKg5UOVYOEqZj4VWHw0ujsEKNNWy1SS",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F02",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-03-15T00:00:00+01:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-03-18T00:00:00+01:00",
+      "uzivatelskyNazevFormulare": "F02 - Oznámení o zahájení zadávacího řízení"
+    }
+  },
+  {
+    "id": "317c4da0-2960-4313-82e3-466f1d44113b",
+    "variableId": "F2022-016922",
+    "publicId": "AHHE0ILSwOcIJRBCfzRkUgZx6GErK7Zc",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F14",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-04-29T00:00:00+02:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-05-02T00:00:00+02:00",
+      "uzivatelskyNazevFormulare": "F14 - Oprava - Oznámení změn nebo dodatečných informací"
+    }
+  },
+  {
+    "id": "05b88312-aab5-4704-a0bc-a1b09044f283",
+    "variableId": "F2022-021133",
+    "publicId": "VdTEYwFErZzPQDXRrAjKnjkKFM4g83rH",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F14",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-05-31T00:00:00+02:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-06-03T00:00:00+02:00",
+      "uzivatelskyNazevFormulare": "F14 - Oprava - Oznámení změn nebo dodatečných informací"
+    }
+  },
+  {
+    "id": "1ce444aa-c3da-4171-b5ee-34e1400070c9",
+    "variableId": "F2022-012247",
+    "publicId": "aPlr6C5uNIjExFQTxKqXmd2knhLK3kJn",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F14",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-04-01T00:00:00+02:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-04-04T00:00:00+02:00",
+      "uzivatelskyNazevFormulare": "F14 - Oprava - Oznámení změn nebo dodatečných informací"
+    }
+  },
+  {
+    "id": "8a41cd04-f80b-46ee-8dcb-381e522e1647",
+    "variableId": "F2022-015904",
+    "publicId": "e0Qtnk1Jadam4MHrUj2AohBfk7AkBtEc",
+    "workflowPlaceCode": "UVEREJNENO_VVZ",
+    "data": {
+      "zadavatele": [
+        {
+          "ico": "00064211",
+          "nazev": "Fakultní nemocnice Bulovka"
+        }
+      ],
+      "nazevZakazky": "MOBILNÍ RTG C-RAMENA VČETNĚ SERVISU",
+      "druhFormulare": "F14",
+      "zakazkaZrusena": false,
+      "datumPrijetiVvz": "2022-04-26T00:00:00+02:00",
+      "evCisloZakazkyVvz": "Z2022-009997",
+      "datumUverejneniVvz": "2022-04-29T00:00:00+02:00",
+      "uzivatelskyNazevFormulare": "F14 - Oprava - Oznámení změn nebo dodatečných informací"
+    }
+  }
+]

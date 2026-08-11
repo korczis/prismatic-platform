@@ -90,10 +90,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintSources.Adapters.Czech.AresCommon
+  alias PrismaticOsintSources.Adapters.Czech.AresRzp
 
-  @base_url "https://www.rzp.cz"
-  @api_endpoint "/cgi-bin/aps_cacheWEB.sh"
   @source_name "czech_rzp"
+  @health_check_ico "26185610"
   @cache_table :rzp_cache
   @cache_ttl 43_200
 
@@ -117,8 +119,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
-  def search(query, opts \\ []) do
-    search_type = Keyword.get(opts, :type, :name)
+  def search(query, opts \\ [])
+
+  # Every search path now reaches a real service, and the ones it reaches are
+  # guarded on a binary. Returning an error tuple rather than letting a
+  # FunctionClauseError escape keeps the behaviour's contract: a Source returns
+  # {:ok, _} or {:error, _}, it does not raise at its callers.
+  def search(query, _opts) when not is_binary(query), do: {:error, :invalid_query}
+
+  def search(query, opts) do
+    search_type = Keyword.get(opts, :type) || detect_search_type(query)
     limit = Keyword.get(opts, :limit, 100)
 
     with :ok <- RateLimiter.check_rate_limit(@source_name),
@@ -150,9 +160,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    # Simple check: verify main page is accessible
-    case make_request("/") do
-      {:ok, _} -> :ok
+    # Probes the source this adapter actually reads. Checking rzp.cz, as this
+    # did, reported on a host no longer in the path: it would have said healthy
+    # while ARES was down, and unhealthy while ARES was fine.
+    #
+    # 26185610 is a long-lived subject with trade licences. `:not_found` also
+    # counts as healthy — it means the register answered.
+    case guarded_fetch(@health_check_ico, []) do
+      {:ok, _extract} -> :ok
+      {:error, :not_found} -> :ok
       {:error, reason} -> {:error, reason}
     end
   end
@@ -250,6 +266,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
 
   ## Private Functions - Search Operations
 
+  # An eight-digit query is an IČO — nothing else in this register looks like
+  # one, and treating it as a trading name searches for a company literally
+  # named "26185610" and returns nothing. An explicit `:type` still wins.
+  defp detect_search_type(query) when is_binary(query) do
+    if Regex.match?(~r/^\d{8}$/, String.trim(query)), do: :ico, else: :name
+  end
+
+  defp detect_search_type(_), do: :name
+
   defp perform_search(query, search_type, opts) do
     case search_type do
       :ico ->
@@ -266,111 +291,112 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
     end
   end
 
-  defp search_ico(ico, _opts) do
+  defp search_ico(ico, opts) do
     Logger.info("RŽP IČO search: #{ico}")
 
-    # Development fallback before actual RŽP API integration
-    {:ok,
-     [
-       %{
-         ico: ico,
-         name: "Example Company s.r.o.",
-         trade_licenses: [
-           %{
-             license_type: "živnost volná",
-             activities: ["Výroba, obchod a služby neuvedené v přílohách 1 až 3"],
-             date_from: ~D[2020-01-15],
-             status: :active
-           }
-         ],
-         responsible_person: %{
-           name: "Jan Novák",
-           birth_date: ~D[1980-05-10],
-           address: "Praha"
-         },
-         note: "Mock data - RŽP integration requires HTML parsing"
-       }
-     ]}
+    case guarded_fetch(ico, opts) do
+      {:ok, extract} -> {:ok, [to_entity(extract)]}
+      {:error, :not_found} -> {:ok, []}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
-  defp search_name(name, _opts) do
-    Logger.info("RŽP name search: #{name}")
+  # All register reads go through the module's circuit breaker. The mixin was
+  # declared but unreachable once the old rzp.cz HTTP client was removed, so
+  # every call was paying the full request timeout during an outage instead of
+  # failing fast.
+  #
+  # Business outcomes are carried through the breaker as successes and unwrapped
+  # after, for the same reason they are in `Czech.Ares`: the breaker records any
+  # {:error, _} as a failure, and a subject that simply holds no trade licence is
+  # an ordinary answer. Counting those would let a handful of healthy lookups
+  # open a breaker shared with every other call this module makes.
+  @business_outcomes [
+    :not_found,
+    :no_records,
+    :invalid_ico,
+    :rate_limited,
+    :too_many_results,
+    :empty_query
+  ]
 
-    # Development fallback before actual RŽP API integration
-    {:ok,
-     [
-       %{
-         ico: "12345678",
-         name: name,
-         trade_licenses_count: 1,
-         status: :active,
-         note: "Mock data - RŽP integration requires HTML form submission"
-       }
-     ]}
+  defp guarded_fetch(ico, opts) do
+    fn -> AresRzp.fetch(ico, opts) |> wrap_business_outcome() end
+    |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
+    |> unwrap_business_outcome()
   end
 
-  defp search_person(person_name, _opts) do
-    Logger.info("RŽP person search: #{person_name}")
-
-    # Development fallback before actual RŽP API integration
-    {:ok,
-     [
-       %{
-         person_name: person_name,
-         businesses: [
-           %{
-             ico: "12345678",
-             business_name: "Example Company s.r.o.",
-             role: "Odpovědný zástupce"
-           }
-         ],
-         note: "Mock data - RŽP integration requires HTML form submission"
-       }
-     ]}
+  defp wrap_business_outcome({:error, reason}) when reason in @business_outcomes do
+    {:ok, {:no_register_record, reason}}
   end
 
-  ## Private Functions - HTTP Requests
+  defp wrap_business_outcome(result), do: result
 
-  defp make_request(endpoint, _params \\ %{}) do
-    with_circuit_breaker(
-      fn ->
-        url = @base_url <> endpoint
+  defp unwrap_business_outcome({:ok, {:no_register_record, reason}}), do: {:error, reason}
+  defp unwrap_business_outcome(result), do: result
 
-        options = [
-          url: url,
-          headers: [
-            {"Accept", "text/html"},
-            {"User-Agent", "Prismatic OSINT Platform/1.0"}
-          ],
-          receive_timeout: 30_000,
-          retry: :transient,
-          retry_log_level: :debug,
-          max_retries: 3
-        ]
-
-        case Req.get(options) do
-          {:ok, %{status: 200}} ->
-            {:ok, :accessible}
-
-          {:ok, %{status: 404}} ->
-            {:error, :not_found}
-
-          {:ok, %{status: status}} ->
-            Logger.error("RŽP error: status=#{status}")
-            {:error, {:api_error, status}}
-
-          {:error, %{reason: reason}} ->
-            Logger.error("RŽP request failed: #{inspect(reason)}")
-            {:error, {:request_failed, reason}}
-
-          {:error, reason} ->
-            Logger.error("RŽP unexpected error: #{inspect(reason)}")
-            {:error, {:unexpected_error, reason}}
-        end
-      end,
-      fallback: fn -> {:error, :circuit_open} end
-    )
+  # The trade register has no name index of its own: its documents are keyed by
+  # IČO. Names resolve through the ARES identity search, which is the same
+  # upstream service and does index them. A caller wanting licence detail for a
+  # match then asks for it per subject via `get_details/2`, rather than this
+  # function silently issuing one extra request per result.
+  defp search_name(name, opts) do
+    Logger.info("RŽP name search via ARES identity index: #{name}")
+    guarded_name_search(name, opts)
   end
+
+  # A sole trader's registered trading name *is* their personal name, so this is
+  # the same lookup. ARES has no separate person-name field — a request naming
+  # `jmeno` is answered with VSTUP_PRAZDNY, meaning the field is not indexed.
+  defp search_person(person_name, opts) do
+    Logger.info("RŽP person search via ARES trading-name index: #{person_name}")
+    guarded_name_search(person_name, opts)
+  end
+
+  # `Ares.search_by_name/2` carries no throttle and no breaker of its own — both
+  # live in `Ares.search/2`'s wrapper, which this path does not go through. Left
+  # bare, the name and person surface would charge the ARES host without
+  # accounting for it against the shared bucket, and would block for the full
+  # request timeout during an outage rather than failing fast. That is the same
+  # defect this module fixed on the IČO path, so it is fixed the same way.
+  defp guarded_name_search(name, opts) do
+    fn ->
+      case AresCommon.check_rate_limit() do
+        :ok -> Ares.search_by_name(name, opts) |> wrap_business_outcome()
+        {:error, :rate_limited} -> {:ok, {:no_register_record, :rate_limited}}
+      end
+    end
+    |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
+    |> unwrap_business_outcome()
+  end
+
+  # Flattens an AresRzp extract into the shape this adapter's callers and its
+  # `format_as_search_result/1` already expect.
+  defp to_entity(extract) do
+    %{
+      ico: extract.ico,
+      name: extract.name,
+      legal_form: extract.legal_form,
+      subject_type: extract.subject_type,
+      trade_office: extract.trade_office,
+      registered_at: extract.registered_at,
+      updated_at: extract.updated_at,
+      trade_licenses: extract.licences,
+      trade_licenses_count: extract.licence_counts.total,
+      licence_counts: extract.licence_counts,
+      premises_counts: extract.premises_counts,
+      responsible_persons: extract.engaged_persons,
+      status: licence_status(extract.licence_counts),
+      source_url: extract.source_url,
+      retrieved_at: extract.retrieved_at
+    }
+  end
+
+  # Derived from the register's own counts. `:unknown` where the register said
+  # nothing, so an absent count is never read as "no active licences".
+  defp licence_status(%{active: active}) when is_integer(active) and active > 0, do: :active
+  defp licence_status(%{active: 0}), do: :inactive
+  defp licence_status(_), do: :unknown
 
   ## Private Functions - Caching
 
@@ -401,45 +427,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   end
 
   defp fetch_and_cache_by_ico(ico) do
-    # Development fallback before actual RŽP fetch
-    data = %{
-      ico: ico,
-      name: "Example Company s.r.o.",
-      trade_licenses: [
-        %{
-          license_number: "12345678/001",
-          license_type: "živnost volná",
-          activities: [
-            "Výroba, obchod a služby neuvedené v přílohách 1 až 3 živnostenského zákona"
-          ],
-          date_from: ~D[2020-01-15],
-          date_to: nil,
-          status: :active,
-          restrictions: []
-        }
-      ],
-      responsible_persons: [
-        %{
-          name: "Jan Novák",
-          birth_date: ~D[1980-05-10],
-          address: "Praha",
-          role: "Odpovědný zástupce",
-          date_from: ~D[2020-01-15],
-          date_to: nil
-        }
-      ],
-      business_premises: [
-        %{
-          address: "Česká 123, 602 00 Brno",
-          date_from: ~D[2020-01-15],
-          date_to: nil
-        }
-      ],
-      note: "Mock data - RŽP integration requires HTML parsing and session management"
-    }
+    case guarded_fetch(ico, []) do
+      {:ok, extract} ->
+        entity = to_entity(extract)
+        put_in_cache(ico, entity)
+        {:ok, entity}
 
-    put_in_cache(ico, data)
-    {:ok, data}
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   ## Private Functions - Formatting
@@ -488,12 +484,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
     end
   end
 
+  # The citable source is the ARES detail page the extract carries. The
+  # rzp.cz search URL this used to return requires a session token, by the
+  # adapter's own account, so it was not a link anyone could follow to check
+  # the claim.
   defp build_url(entity) do
-    # RŽP URLs require session tokens and interactive forms
-    # Return search URL with IČO if available
-    case Map.get(entity, :ico) do
-      nil -> @base_url
-      ico -> "#{@base_url}#{@api_endpoint}?ico=#{ico}"
+    case Map.get(entity, :source_url) do
+      url when is_binary(url) -> url
+      _ -> AresCommon.detail_url(Map.get(entity, :ico))
     end
   end
 

@@ -104,6 +104,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.AresCommon
+  alias PrismaticOsintSources.Adapters.Czech.AresVr
 
   @base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
   @source_name "czech_ares"
@@ -154,13 +156,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   @impl Source
   @spec get_details(String.t(), keyword()) ::
           {:ok, Source.details()} | {:error, Source.error_reason()}
-  def get_details(source_id, _opts \\ []) do
+  def get_details(source_id, opts \\ []) do
     # source_id is IČO
     with_circuit_breaker(
       fn ->
         with :ok <- RateLimiter.check_rate_limit(@source_name),
              {:ok, company_data} <- get_by_ico(source_id) do
-          {:ok, company_data}
+          {:ok, enrich_with_registry(company_data, source_id, opts)}
         else
           {:error, reason} -> {:error, reason}
         end
@@ -314,6 +316,52 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   end
 
   @doc """
+  Fetches registry relations — statutory bodies, supervisory boards and
+  shareholders — for an IČO, with their temporal validity.
+
+  This is the explicit path for callers that want registry relations. It is
+  deliberately separate from `get_details/2`, which bulk pipelines drive
+  generically and which should not pay for a second request nobody asked for.
+
+  Personal data is minimised at parse time; see
+  `PrismaticOsintSources.Adapters.Czech.AresVr`.
+
+  ## Examples
+
+      {:ok, extract} = Ares.get_registry_relations("26185610")
+      current_officers = AresVr.current_members(extract)
+  """
+  @spec get_registry_relations(String.t(), keyword()) ::
+          {:ok, AresVr.extract()} | {:error, AresVr.error_reason() | :service_unavailable}
+  def get_registry_relations(ico, opts \\ []) when is_binary(ico) do
+    fn -> AresVr.fetch(ico, opts) |> wrap_business_outcome() end
+    |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
+    |> unwrap_business_outcome()
+  end
+
+  # Answers, not infrastructure failures.
+  #
+  # The breaker is shared across this module — one instance keyed by module
+  # name, failure_threshold 5 — and
+  # `PrismaticOsintCore.Infrastructure.CircuitBreaker.handle_call_result/3`
+  # records *every* `{:error, _}` as a failure. A subject simply having no
+  # commercial-register record is the ordinary answer for a sole trader, and
+  # `:rate_limited` is this process's own throttle rather than anything ARES
+  # did. Letting either reach the breaker means a short run of perfectly
+  # healthy lookups opens the circuit and fails unrelated `search/2` and
+  # `get_details/2` calls for the whole recovery window.
+  @business_outcomes [:not_found, :no_records, :invalid_ico, :rate_limited]
+
+  defp wrap_business_outcome({:error, reason}) when reason in @business_outcomes do
+    {:ok, {:no_registry_record, reason}}
+  end
+
+  defp wrap_business_outcome(result), do: result
+
+  defp unwrap_business_outcome({:ok, {:no_registry_record, reason}}), do: {:error, reason}
+  defp unwrap_business_outcome(result), do: result
+
+  @doc """
   Get VAT information by DIČ (tax identification number).
   """
   @spec get_vat_info(String.t()) :: {:ok, map()} | {:error, Source.error_reason()}
@@ -361,8 +409,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
           {:error, _} -> {:error, :invalid_json}
         end
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+      {:ok, %{status: 404, body: body}} ->
+        {:error, AresCommon.classify_404(body)}
+
+      {:ok, %{status: 400, body: body}} ->
+        # ARES rejects a query matching more than the 1000 results it will
+        # return, which a common surname reaches routinely, and a request naming
+        # a field it does not index. Both are answers a caller can act on;
+        # reporting them as a generic API error sends an operator to look for an
+        # outage that is not happening, and lets a healthy answer count as a
+        # failure wherever the result is fed to a circuit breaker.
+        {:error, AresCommon.classify_400(body)}
 
       {:ok, %{status: status, body: body}} ->
         Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
@@ -403,8 +460,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
           {:error, _} -> {:error, :invalid_json}
         end
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+      {:ok, %{status: 404, body: body}} ->
+        {:error, AresCommon.classify_404(body)}
+
+      {:ok, %{status: 400, body: body}} ->
+        # ARES rejects a query matching more than the 1000 results it will
+        # return, which a common surname reaches routinely, and a request naming
+        # a field it does not index. Both are answers a caller can act on;
+        # reporting them as a generic API error sends an operator to look for an
+        # outage that is not happening, and lets a healthy answer count as a
+        # failure wherever the result is fed to a circuit breaker.
+        {:error, AresCommon.classify_400(body)}
 
       {:ok, %{status: status, body: body}} ->
         Logger.debug("ARES API error: status=#{status}, body=#{inspect(body)}")
@@ -548,18 +614,120 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
     end
   end
 
+  # The plain `/ekonomicke-subjekty/{ico}` response carries identity data only.
+  # It has no `statutarniOrgany`, `opravneneOsoby`, `zakladniKapital`,
+  # `registraceRES`, `provozovny` or `insolvencniRizeni` — verified against the
+  # live endpoint. Formatters that read those keys returned an empty result for
+  # every company in the register, which reads as "this company has no officers"
+  # rather than "this endpoint does not answer that question".
+  #
+  # The registry keys are therefore *absent* rather than present-and-nil.
+  # Absence is the signal for "not established here": `Map.get(m, key, [])` and
+  # `Map.fetch/2` keep working for downstream callers, while `m[:key]` still
+  # reads as nil. Emitting explicit nils instead would defeat every
+  # `Map.get(company_info, :statutory_representatives, [])` default in the tree
+  # — the default only fires on a missing key — and crash callers that map over
+  # the result. `PrismaticCer.Vetting.analyze_beneficial_owners_legacy/1` is one
+  # such caller, reached via `get_by_ico/1`, which never enriches.
+  #
+  # `get_details/2` adds the registry keys from `AresVr`. The authority for
+  # insolvency is ISIR and for business premises RŽP; ARES answers for neither,
+  # so this adapter asserts nothing about them.
   defp format_detailed_entity(entity) do
-    basic_info = format_business_entity(entity)
+    format_business_entity(entity)
+  end
 
-    Map.merge(basic_info, %{
-      statutory_representatives: format_representatives(entity),
-      authorized_persons: format_authorized_persons(entity),
-      share_capital: format_share_capital(entity),
-      court_registration: format_court_info(entity),
-      business_premises: format_business_premises(entity),
-      insolvency_info: format_insolvency_info(entity)
+  # Second lookup against the VR endpoint, which is the only ARES surface
+  # carrying registry relations. Opt-in, not default.
+  #
+  # `get_details/2` is invoked generically — `PrismaticHydra.Pipeline.Processor`
+  # calls `adapter_module.get_details(id, opts)` for whatever adapter it is
+  # driving, under a Broadway timeout and a shared Czech-category request
+  # budget. Enriching by default would silently double both the latency and the
+  # rate-limit tokens of every such call for consumers that never asked for
+  # registry relations. Callers that do want them say so, and
+  # `get_registry_relations/2` gives them a first-class way to ask.
+  #
+  # On failure the fields are omitted and the reason is recorded. They are never
+  # set to `[]`, because an empty list would be indistinguishable from a company
+  # that genuinely has no registered officers.
+  defp enrich_with_registry(company_data, ico, opts) do
+    if Keyword.get(opts, :include_registry, false) do
+      apply_registry_result(company_data, AresVr.fetch(ico, opts))
+    else
+      company_data
+    end
+  end
+
+  @doc """
+  Folds the outcome of a VR lookup into an ARES identity map.
+
+  Split from the fetch itself so both branches — success and failure — are
+  reachable without network access. Callers should use `get_details/2`.
+  """
+  @spec apply_registry_result(map(), {:ok, AresVr.extract()} | {:error, term()}) :: map()
+  def apply_registry_result(company_data, {:ok, extract}) do
+    apply_registry_extract(company_data, extract)
+  end
+
+  def apply_registry_result(company_data, {:error, reason}) do
+    Logger.debug("ARES VR enrichment failed: #{inspect(reason)}")
+    Map.put(company_data, :registry_lookup_error, reason)
+  end
+
+  @doc """
+  Merges a VR extract into an ARES identity map.
+
+  Public with `@doc false` semantics in mind: it is the glue that shapes what
+  `get_details/2` actually returns, and keeping it reachable lets it be tested
+  without network access. Callers should use `get_details/2` or
+  `get_registry_relations/2` instead.
+
+  `share_capital` is the amount **in force**, as a bare `Decimal`, because that
+  is the only shape `PrismaticCer.Vetting.analyze_financial_health/1` reads —
+  its guard is `%{amount: amount} when is_number(amount)`, so both a list and a
+  `%{amount: %Decimal{}}` map fall through to a silent zero. The full history
+  stays available under `share_capital_history`.
+  """
+  @doc since: "0.1.0"
+  @spec apply_registry_extract(map(), AresVr.extract()) :: map()
+  def apply_registry_extract(company_data, extract) do
+    {statutory, other} = Enum.split_with(extract.bodies, &(&1.body_type == "STATUTARNI_ORGAN"))
+
+    Map.merge(company_data, %{
+      statutory_representatives: Enum.flat_map(statutory, & &1.members),
+      other_bodies: other,
+      shareholders: extract.shareholders,
+      share_capital: current_share_capital(extract.share_capital),
+      share_capital_history: extract.share_capital,
+      court_registration: extract.file_mark,
+      registry_status: extract.status,
+      registry_source: extract.source_url,
+      registry_retrieved_at: extract.retrieved_at
     })
   end
+
+  # The entry still in force, or the most recently recorded one if every entry
+  # has been struck, so a dissolved company still reports its last known capital
+  # rather than nothing.
+  defp current_share_capital([]), do: nil
+
+  defp current_share_capital(entries) when is_list(entries) do
+    in_force = Enum.filter(entries, &is_nil(&1.valid_to))
+    candidates = if in_force == [], do: entries, else: in_force
+
+    candidates
+    |> Enum.max_by(&date_sort_key(&1.valid_from), fn -> nil end)
+    |> case do
+      nil -> nil
+      entry -> entry.amount
+    end
+  end
+
+  defp current_share_capital(_), do: nil
+
+  defp date_sort_key(%Date{} = date), do: Date.to_iso8601(date)
+  defp date_sort_key(_), do: ""
 
   defp format_legal_form(entity) do
     case get_in(entity, ["pravniForma"]) do
@@ -632,88 +800,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         main: get_in(activity, ["hlavni"]) == true
       }
     end)
-  end
-
-  defp format_representatives(entity) do
-    reps =
-      get_in(entity, ["statutarniOrgany"]) || get_in(entity, ["statutarniOrgan", "clenove"]) || []
-
-    Enum.map(reps, fn rep ->
-      %{
-        name: get_in(rep, ["nazev"]) || get_in(rep, ["jmeno"]),
-        function: get_in(rep, ["funkce"]),
-        from_date: parse_date(get_in(rep, ["datumOd"]) || get_in(rep, ["clenstviOd"])),
-        to_date: parse_date(get_in(rep, ["datumDo"])),
-        address: format_address(rep)
-      }
-    end)
-  end
-
-  defp format_authorized_persons(entity) do
-    persons = get_in(entity, ["opravneneOsoby"]) || []
-
-    Enum.map(persons, fn person ->
-      %{
-        name: get_in(person, ["nazev"]),
-        scope: get_in(person, ["rozsahOpravneni"]),
-        from_date: parse_date(get_in(person, ["datumOd"])),
-        to_date: parse_date(get_in(person, ["datumDo"]))
-      }
-    end)
-  end
-
-  defp format_share_capital(entity) do
-    capital = get_in(entity, ["zakladniKapital"])
-
-    case capital do
-      %{"hodnota" => value, "mena" => currency} ->
-        %{amount: value, currency: currency}
-
-      _ ->
-        nil
-    end
-  end
-
-  defp format_court_info(entity) do
-    court = get_in(entity, ["registraceRES"])
-
-    case court do
-      %{} ->
-        %{
-          court_name: get_in(court, ["nazevSoudu"]),
-          file_mark: get_in(court, ["spisovaZnacka"]),
-          registration_date: parse_date(get_in(court, ["datumZapisu"]))
-        }
-
-      _ ->
-        nil
-    end
-  end
-
-  defp format_business_premises(entity) do
-    premises = get_in(entity, ["provozovny"]) || []
-
-    Enum.map(premises, fn premise ->
-      %{
-        type: get_in(premise, ["typProvozovny"]),
-        address: format_address(premise),
-        from_date: parse_date(get_in(premise, ["datumOd"])),
-        to_date: parse_date(get_in(premise, ["datumDo"]))
-      }
-    end)
-  end
-
-  defp format_insolvency_info(entity) do
-    case get_in(entity, ["insolvencniRizeni"]) do
-      %{} = info ->
-        %{
-          has_insolvency: true,
-          proceedings: get_in(info, ["aktivniRizeni"]) || []
-        }
-
-      _ ->
-        %{has_insolvency: false, proceedings: []}
-    end
   end
 
   defp format_vat_info(entity) do
