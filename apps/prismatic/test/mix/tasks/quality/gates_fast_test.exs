@@ -79,5 +79,88 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
     test "ignores non-warning output lines" do
       refute GatesFast.real_warning?("Compiling 12 files (.ex)")
     end
+
+    # This is the exact line `mix compile --force` emits, seven times, across
+    # five apps. It is a compiler-visibility artefact: the module is loadable
+    # and the function exported (see the safety-net test below).
+    @plug_crypto_line "warning: Plug.Crypto.secure_compare/2 is undefined " <>
+                        "(module Plug.Crypto is not available or is yet to be defined)"
+
+    test "ignores the Plug.Crypto.secure_compare/2 visibility false positive" do
+      refute GatesFast.real_warning?(@plug_crypto_line)
+    end
+
+    test "still counts a different function on the same module" do
+      assert GatesFast.real_warning?(
+               "warning: Plug.Crypto.encrypt/3 is undefined " <>
+                 "(module Plug.Crypto is not available or is yet to be defined)"
+             )
+    end
+
+    test "still counts the same function on a different module" do
+      assert GatesFast.real_warning?(
+               "warning: Foo.Crypto.secure_compare/2 is undefined " <>
+                 "(module Foo.Crypto is not available or is yet to be defined)"
+             )
+    end
+
+    test "still counts an ordinary undefined-function warning" do
+      assert GatesFast.real_warning?(
+               "warning: Plug.Crypto.secure_compare/2 is undefined or private"
+             )
+    end
+  end
+
+  describe "Plug.Crypto availability (guards the gate exemption)" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    # real_warning?/1 cannot distinguish the visibility artefact from a genuine
+    # removal of :plug_crypto — both emit the identical line. The gate therefore
+    # resolves the module itself before exempting anything, so the guard runs as
+    # part of `mix quality.gates_fast` and not only when this suite happens to.
+    test "the gate's own availability probe agrees with the runtime" do
+      assert GatesFast.plug_crypto_secure_compare_available?() ==
+               (Code.ensure_loaded?(Plug.Crypto) and
+                  function_exported?(Plug.Crypto, :secure_compare, 2))
+    end
+
+    test "the exemption applies while the probe holds" do
+      refute GatesFast.real_warning?(@plug_crypto_line, true)
+    end
+
+    test "the identical line counts again once the probe goes false" do
+      # This is the branch the self-verifying probe exists for: :plug_crypto
+      # genuinely removed, or secure_compare/2 renamed. The compiler emits the
+      # very same text, so only the probe can tell the two apart.
+      assert GatesFast.real_warning?(@plug_crypto_line, false)
+    end
+
+    test "a false probe does not resurrect the other exemptions" do
+      # KuzuNif and redefining-module stay filtered regardless — the probe
+      # governs the Plug.Crypto case only.
+      refute GatesFast.real_warning?("warning: KuzuNif.load/1 is undefined", false)
+      refute GatesFast.real_warning?("warning: redefining module Foo", false)
+    end
+
+    test "the zero-arity entry point delegates to the live probe" do
+      assert GatesFast.real_warning?(@plug_crypto_line) ==
+               GatesFast.real_warning?(
+                 @plug_crypto_line,
+                 GatesFast.plug_crypto_secure_compare_available?()
+               )
+    end
+
+    test "secure_compare/2 is actually exported" do
+      assert Code.ensure_loaded?(Plug.Crypto)
+      assert function_exported?(Plug.Crypto, :secure_compare, 2)
+    end
+
+    test "secure_compare/2 behaves as the call sites expect" do
+      assert Plug.Crypto.secure_compare("abc", "abc")
+      refute Plug.Crypto.secure_compare("abc", "abd")
+      # Different lengths must return false, not raise — several call sites
+      # compare user-supplied tokens of arbitrary length.
+      refute Plug.Crypto.secure_compare("abc", "abcd")
+    end
   end
 end

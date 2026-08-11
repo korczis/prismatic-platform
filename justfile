@@ -626,6 +626,15 @@ validate-permanent:
     @echo -e "{{GREEN}}✅ No temporary solutions found{{NC}}"
     @echo -e "{{GREEN}}🎯 PERMANENT ARCHITECTURE VALIDATION PASSED{{NC}}"
 
+# Ratchet baselines must equal the measured counts. The ZERO/TACH validators
+# block when the count rises above the baseline; this blocks the opposite drift,
+# a baseline above the count, which lets that many violations through unnoticed.
+[group('doctrine')]
+validate-ratchet-baselines:
+    @echo -e "{{BLUE}}📏 Ratchet baselines vs measured counts{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_ratchet_baselines_measured.sh
+
 # FLLM (Flowbite LLM) Universal Compliance Validation
 [group('doctrine')]
 validate-fllm:

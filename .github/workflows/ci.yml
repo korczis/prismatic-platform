@@ -145,6 +145,22 @@ jobs:
         run: bash scripts/validate-tach-missing-tests.sh --report
 
   # ===========================================================================
+  # Ratchet Baseline Slack Guard (cheap bash-only job, ~10s)
+  # The two ratchets above block when the count rises ABOVE the baseline. This
+  # job blocks the opposite drift: a baseline sitting ABOVE the measured count,
+  # which lets that many new violations through in silence. Happened on
+  # 2026-07-27 when main inherited a branch's self-reported numbers instead of
+  # a count measured on the merged tree (29 ZERO + 41 TACH of slack).
+  # ===========================================================================
+  ratchet-baseline-slack:
+    name: Ratchet Baselines Track Measured Counts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert baselines equal the measured counts
+        run: bash test/scripts/test_ratchet_baselines_measured.sh
+
+  # ===========================================================================
   # NLLB Broken-Image-Asset Ratchet (cheap bash-only job, ~5s)
   # Blocks introduction of new broken image refs in promo content.
   # Baseline: .aiad/baselines/promo-broken-images.count.
