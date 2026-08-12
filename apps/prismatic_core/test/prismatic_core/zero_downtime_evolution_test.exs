@@ -704,8 +704,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       results = Task.await_many(evolution_tasks, 10_000)
 
       # Some should succeed, some might hit capacity limits
-      successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
-      failed = Enum.count(results, fn {:error, _, _} -> true; _ -> false end)
+      # match?/2, not a 2-tuple clause. The results are a mix of {:ok, _} and
+      # {:error, _, _}: a fn that only matches 2-tuples raises FunctionClauseError
+      # on the 3-tuple errors, and dropping the original catch-all made the
+      # function partial over its own input.
+      successful = Enum.count(results, &match?({:ok, _}, &1))
+      failed = Enum.count(results, &match?({:error, _, _}, &1))
 
       assert successful + failed == length(results)
       # At least one should succeed
@@ -760,11 +764,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       capacity_errors =
         Enum.count(results, fn
           {:error, :capacity_exceeded} -> true
+          # WHY: `=~` is not allowed inside a guard (cannot invoke Kernel.=~/2 in a
+          # guard). Keep the guard-safe `is_binary/1` check and move the substring
+          # match into the body via String.contains?/2 (same semantics).
           {:error, reason} when is_binary(reason) -> String.contains?(reason, "capacity")
           _ -> false
         end)
 
-      successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
+      successful = Enum.count(results, &match?({:ok, _}, &1))
 
       # Should not crash - either succeed or gracefully reject
       assert successful + capacity_errors > 0

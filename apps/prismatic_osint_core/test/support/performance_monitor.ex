@@ -126,9 +126,20 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
 
       {:ok, result, metrics}
     rescue
+      # Generic measurement wrapper: the tracked function is arbitrary caller
+      # code, so any exception it raises is intentionally captured, recorded as
+      # an :error measurement, logged with its stacktrace for diagnostics, and
+      # surfaced back to the caller in the {:error, exception, metrics} contract.
+      # The failure is never swallowed — callers receive the exception struct.
       exception ->
+        stacktrace = __STACKTRACE__
         end_time = System.monotonic_time(:microsecond)
         latency = end_time - start_time
+
+        Logger.warning(
+          "PerformanceMonitor: tracked execution of #{inspect(tool_slug)} raised " <>
+            "#{Exception.format(:error, exception, stacktrace)}"
+        )
 
         metrics = %PerformanceMetrics{
           tool_slug: tool_slug,
@@ -517,5 +528,15 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
     }
 
     :telemetry.execute([:prismatic_osint, :tool, :executed], measurements, metadata)
+  rescue
+    # Telemetry handlers are arbitrary user code; a raising handler must never
+    # crash the monitor GenServer that called us. Isolate, log, and continue.
+    exception ->
+      Logger.warning(
+        "PerformanceMonitor: telemetry emit failed: " <>
+          Exception.format(:error, exception, __STACKTRACE__)
+      )
+
+      :ok
   end
 end

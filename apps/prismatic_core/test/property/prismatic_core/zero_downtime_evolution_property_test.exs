@@ -547,6 +547,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         capacity_errors =
           Enum.count(results, fn
             {:error, :capacity_exceeded} -> true
+            # WHY: `=~` cannot be invoked inside a guard; keep guard-safe
+            # is_binary/1 and do the substring match in the body (String.contains?/2).
             {:error, reason} when is_binary(reason) -> String.contains?(reason, "capacity")
             _ -> false
           end)

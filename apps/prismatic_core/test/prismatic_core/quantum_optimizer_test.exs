@@ -349,7 +349,10 @@ defmodule PrismaticCore.QuantumOptimizerTest do
         }
 
         result = QuantumOptimizer.quantum_tunneling_escape(current_solution, simple_problem, tunnel_params)
-        # All strategies should return valid result format
+        # All strategies should return valid result format.
+        # WHY match?/2: `assert {:ok,_} = result or ...` makes `assert` treat the
+        # whole expression as a single match pattern, and `or` is not allowed in a
+        # match. match?/2 yields plain booleans that `or` can combine.
         assert match?({:ok, _}, result) or match?({:no_escape, _}, result)
       end
     end
