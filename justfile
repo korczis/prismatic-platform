@@ -635,6 +635,22 @@ validate-ratchet-baselines:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_ratchet_baselines_measured.sh
 
+# The push gate must fail CLOSED on every non-PASS outcome. A test that documents
+# a regression class but is wired to nothing protects against nothing, so this is
+# runnable and grouped with the other doctrine checks.
+[group('doctrine')]
+validate-push-gate-fail-closed:
+    @echo -e "{{BLUE}}🔒 Pre-push AI review: fail-closed{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_fail_closed.sh
+
+# The pre-commit merge guard must recognise a merge inside a linked worktree.
+[group('doctrine')]
+validate-precommit-merge-skip:
+    @echo -e "{{BLUE}}🔀 Pre-commit merge guard (linked worktrees){{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_precommit_merge_skip.sh
+
 # FLLM (Flowbite LLM) Universal Compliance Validation
 [group('doctrine')]
 validate-fllm:

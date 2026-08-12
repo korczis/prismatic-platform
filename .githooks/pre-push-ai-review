@@ -133,14 +133,76 @@ get_commits_to_review() {
 }
 
 # Review a single commit
+# Delegates to the contract's override validator (§5) for THIS commit's message.
+#
+# Returns 0 only when the four AIAD-Override-* trailers are present and valid,
+# AIAD_ALLOW_COMMIT_OVERRIDE=1, and the branch is not protected. The validator
+# writes the audit record itself, so an accepted override is never silent.
+authorised_override() {
+    local commit_hash="$1"
+    local remote_ref="${2:-}"
+    local policy="$PROJECT_ROOT/scripts/hooks/aiad-override-policy.sh"
+
+    [[ -x "$policy" ]] || return 1
+    [[ "${AIAD_ALLOW_COMMIT_OVERRIDE:-}" == "1" ]] || return 1
+
+    # The DESTINATION branch decides whether this is protected, not the local
+    # one. Left to itself the policy calls `git rev-parse --abbrev-ref HEAD`,
+    # which names the branch checked out here — so publishing a feature branch
+    # onto refs/heads/main under a different local name (a shape this repo
+    # actually uses) would have been judged against the feature branch's name and
+    # walked straight past the protected-branch rule.
+    # Only a branch ref yields a branch name. A tag or other ref left the full
+    # "refs/tags/..." string in place, which matches none of the policy's
+    # protected patterns — so an override aimed at a non-branch ref would have
+    # been judged against a string that can never be protected. Left empty, the
+    # policy falls back to its own detection rather than being handed a value
+    # that is guaranteed to pass.
+    local dest_branch=""
+    [[ "$remote_ref" == refs/heads/* ]] && dest_branch="${remote_ref#refs/heads/}"
+
+    local msg_file
+    msg_file="$(mktemp)"
+    git log -1 --format=%B "$commit_hash" > "$msg_file" 2>/dev/null || {
+        rm -f "$msg_file"
+        return 1
+    }
+
+    # Written as a lexical assignment prefix, not built by expansion. Bash only
+    # treats a word as an env assignment when it is spelled name=value in the
+    # source; `${dest_branch:+AIAD_OVERRIDE_BRANCH=...}` expands into an ordinary
+    # ARGUMENT to the policy instead, leaving AIAD_OVERRIDE_BRANCH unset — which
+    # would have silently restored the exact protected-branch hole this is here
+    # to close.
+    local rc=0
+
+    if [[ -n "$dest_branch" ]]; then
+        AIAD_OVERRIDE_TRAILERS_FROM="$msg_file" \
+            AIAD_OVERRIDE_BRANCH="$dest_branch" \
+            "$policy" >&2 || rc=$?
+    else
+        AIAD_OVERRIDE_TRAILERS_FROM="$msg_file" "$policy" >&2 || rc=$?
+    fi
+    rm -f "$msg_file"
+
+    return "$rc"
+}
+
 review_commit() {
     local commit_hash="$1"
+    local remote_ref="${2:-}"
 
     info "Reviewing commit: $(git rev-parse --short "$commit_hash") - $(git log -1 --pretty=format:"%s" "$commit_hash")"
 
     if [[ ! -x "$AI_REVIEW_SCRIPT" ]]; then
-        warn "AI review script not found: $AI_REVIEW_SCRIPT"
-        return 0
+        # A missing reviewer is the strongest reason to block, not the weakest.
+        # This returned 0, so deleting or chmod-ing the script disabled the gate
+        # for the whole repository silently — the cheapest possible bypass, and
+        # one no audit record would show. The contract lists MISSING alongside
+        # FAIL/ERROR/TIMEOUT as blocking.
+        error "❌ AI review script not found or not executable: $AI_REVIEW_SCRIPT"
+        error "   A missing reviewer blocks the push (contract §3: FAIL/ERROR/MISSING/TIMEOUT)."
+        return 1
     fi
 
     # Run AI review without override option (strict mode)
@@ -159,21 +221,44 @@ review_commit() {
             return 1
             ;;
         3)
-            error "AI review configuration error for commit"
-            if [[ "${AI_REVIEW_ALLOW_CONFIG_ERROR:-}" == "1" ]]; then
-                warn "Allowing push despite config error (AI_REVIEW_ALLOW_CONFIG_ERROR=1)"
+            # Fail closed by default, with the AUDITED override as the only way
+            # through.
+            #
+            # AI_REVIEW_ALLOW_CONFIG_ERROR=1 used to return 0 here and let the
+            # push past unreviewed. It was undocumented: contract §5.4 lists the
+            # deprecated legacy bypasses and the sanctioned trailer path, and
+            # this variable was in neither list — it simply worked, silently,
+            # leaving no record of who used it or why.
+            #
+            # Simply deleting it would have been wrong too. ai_review.sh runs
+            # `setup_environment || exit 3` before check_override/1 is ever
+            # reached, so on a genuine reviewer outage its own override never
+            # runs — removing the escape with no replacement would make a real
+            # infrastructure failure unpushable with no sanctioned recourse.
+            # The trailer policy is consulted here instead: same four
+            # AIAD-Override-* trailers, same protected-branch rules, and a
+            # record in .aiad/audit/overrides.jsonl either way.
+            error "AI review could not be completed (exit=3): reviewer unreachable, misconfigured, or timed out"
+
+            if authorised_override "$commit_hash" "$remote_ref"; then
+                warn "⚠️  Override ACCEPTED for $(git rev-parse --short "$commit_hash") — recorded in .aiad/audit/overrides.jsonl"
                 return 0
-            else
-                error "❌ Config error blocks push. Set AI_REVIEW_ALLOW_CONFIG_ERROR=1 to bypass."
-                return 1
             fi
+
+            error "❌ Failing closed per contract §3."
+            error "   To override, put the four AIAD-Override-* trailers on the commit"
+            error "   and set AIAD_ALLOW_COMMIT_OVERRIDE=1. The override is audited."
+            return 1
             ;;
         *)
-            error "Unexpected exit code from AI review: $review_exit_code"
-            if [[ "${AI_REVIEW_ALLOW_CONFIG_ERROR:-}" == "1" ]]; then
-                warn "Allowing push despite error (AI_REVIEW_ALLOW_CONFIG_ERROR=1)"
+            error "Unexpected exit code from AI review: ${review_exit_code}"
+
+            if authorised_override "$commit_hash" "$remote_ref"; then
+                warn "⚠️  Override ACCEPTED for $(git rev-parse --short "$commit_hash") — recorded in .aiad/audit/overrides.jsonl"
                 return 0
             fi
+
+            error "❌ Failing closed per contract §3."
             return 1
             ;;
     esac
@@ -266,9 +351,9 @@ main() {
         # Review each commit
         while IFS= read -r commit; do
             if [[ -n "$commit" ]]; then
-                ((total_commits++))
-                if ! review_commit "$commit"; then
-                    ((failed_reviews++))
+                total_commits=$((total_commits + 1))
+                if ! review_commit "$commit" "$remote_ref"; then
+                    failed_reviews=$((failed_reviews + 1))
                 fi
             fi
         done <<< "$commits"
