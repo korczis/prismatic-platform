@@ -155,6 +155,10 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       cognitive_modeling_enabled: Keyword.get(opts, :cognitive_modeling, true),
       monitoring_active: false,
       monitoring_interval: Keyword.get(opts, :monitoring_interval, 30_000),
+      # Both monitoring handle_cast/2 clauses assign this with `%{state | ...}`,
+      # which requires the key to already exist; without it the first
+      # start_continuous_monitoring/1 crashes the process.
+      monitoring_timer: nil,
       decision_history: [],
       reasoning_patterns: [],
       learning_state: %{

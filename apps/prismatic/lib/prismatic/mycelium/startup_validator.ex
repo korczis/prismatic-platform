@@ -38,7 +38,11 @@ defmodule Prismatic.Mycelium.StartupValidator do
        last_validation: nil,
        mcp_health: :unknown,
        mycelium_commander: :unknown,
-       bootstrap: :unknown
+       bootstrap: :unknown,
+       # {pid, ref, round_token} of the in-flight probe round. The monitor ref
+       # tells a live :DOWN from a superseded one; the token tells live results
+       # from those of a round that has already been replaced.
+       probe: nil
      }}
   end
 
@@ -51,14 +55,67 @@ defmodule Prismatic.Mycelium.StartupValidator do
   def handle_info(:validate_startup, state) do
     Logger.info("[MyceliumStartupValidator] Performing startup validation...")
 
-    validation_results = %{
-      mcp_health: validate_mcp_health(),
-      mycelium_commander: validate_mycelium_commander(),
-      bootstrap: validate_mycelium_bootstrap(),
-      ets_tables: validate_ets_tables(),
-      pubsub: validate_pubsub_bridge()
-    }
+    # Run the probes off the handler, not in it.
+    #
+    # The checks reach other processes — validate_mycelium_commander/0 makes a
+    # GenServer.call with a 5s timeout — so running them inline made this
+    # validator's own mailbox hostage to the health of everything it monitors: a
+    # wedged Commander stalled the monitor that exists to notice a wedged
+    # Commander, and get_validation_status/0 timed out alongside it.
+    #
+    # Monitored rather than fire-and-forget: an unmonitored process that dies
+    # takes the round with it silently — no log, no state change — and the
+    # validator would go on reporting its last good result every five minutes
+    # while the probe crashed each time. A health monitor that fails invisibly
+    # is worse than one that crashes loudly, which the inline version at least
+    # did.
+    state = supersede_running_probe(state)
 
+    # Every round carries a token, and only the token of the round currently in
+    # flight is accepted back. The cadence fires every five minutes regardless
+    # of whether the previous round finished, so a probe that hung past it would
+    # otherwise deliver its stale results after a newer round had already
+    # completed and silently overwrite them — the validator would report a
+    # health snapshot older than the one it had.
+    round = make_ref()
+    parent = self()
+
+    {pid, ref} =
+      spawn_monitor(fn -> send(parent, {:validation_results, round, run_validations()}) end)
+
+    # Scheduled here rather than after the results arrive: the cadence is fixed
+    # and must not drift with, or stop on, a slow or failed probe round.
+    Process.send_after(self(), :validate_startup, 5 * 60 * 1000)
+
+    {:noreply, %{state | probe: {pid, ref, round}}}
+  end
+
+  @impl true
+  def handle_info({:DOWN, ref, :process, pid, reason}, %{probe: {pid, ref, _round}} = state) do
+    case reason do
+      :normal ->
+        # Results already arrived by message; nothing to do.
+        {:noreply, %{state | probe: nil}}
+
+      other ->
+        Logger.error(
+          "[MyceliumStartupValidator] validation round crashed: #{inspect(other)} — " <>
+            "status reported as :unknown until the next round"
+        )
+
+        {:noreply, %{state | probe: nil, status: :unknown, last_validation: DateTime.utc_now()}}
+    end
+  end
+
+  # A stale monitor from a superseded round.
+  @impl true
+  def handle_info({:DOWN, _ref, :process, _pid, _reason}, state), do: {:noreply, state}
+
+  @impl true
+  def handle_info(
+        {:validation_results, round, validation_results},
+        %{probe: {_p, _r, round}} = state
+      ) do
     overall_status = determine_overall_status(validation_results)
 
     new_state = %{
@@ -73,10 +130,41 @@ defmodule Prismatic.Mycelium.StartupValidator do
 
     log_validation_results(validation_results, overall_status)
 
-    # Schedule periodic re-validation every 5 minutes
-    Process.send_after(self(), :validate_startup, 5 * 60 * 1000)
+    {:noreply, %{new_state | probe: nil}}
+  end
 
-    {:noreply, new_state}
+  # Results from a round that is no longer the one in flight. Dropping them is
+  # the point: they are older than what the current round will report.
+  @impl true
+  def handle_info({:validation_results, _stale_round, _results}, state), do: {:noreply, state}
+
+  # A round is still running when the next one is due. The cadence wins — a
+  # permanently wedged probe must not stop the validator from ever checking
+  # again — so the old round is released and its results will be dropped by the
+  # token check when they eventually arrive.
+  @spec supersede_running_probe(map()) :: map()
+  defp supersede_running_probe(%{probe: {_pid, ref, _round}} = state) do
+    Process.demonitor(ref, [:flush])
+
+    Logger.warning(
+      "[MyceliumStartupValidator] previous validation round still running at the next " <>
+        "cadence tick; superseding it"
+    )
+
+    %{state | probe: nil}
+  end
+
+  defp supersede_running_probe(state), do: state
+
+  @spec run_validations() :: map()
+  defp run_validations do
+    %{
+      mcp_health: validate_mcp_health(),
+      mycelium_commander: validate_mycelium_commander(),
+      bootstrap: validate_mycelium_bootstrap(),
+      ets_tables: validate_ets_tables(),
+      pubsub: validate_pubsub_bridge()
+    }
   end
 
   # Validation Functions
@@ -120,9 +208,13 @@ defmodule Prismatic.Mycelium.StartupValidator do
         {:error, :not_started}
 
       pid when is_pid(pid) ->
-        # Try to call the commander to ensure it's responsive
+        # Try to call the commander to ensure it's responsive.
+        # The message must be :get_network_health — Commander.handle_call/3 has no
+        # :get_health clause, so that call raised FunctionClauseError inside the
+        # server, killing the Commander and reaching this caller as an exit (which
+        # the rescue below cannot catch) instead of reporting :unresponsive.
         try do
-          case GenServer.call(pid, :get_health, 5000) do
+          case GenServer.call(pid, :get_network_health, 5000) do
             {:ok, _health} -> :healthy
             {:error, reason} -> {:error, :unresponsive, reason}
           end

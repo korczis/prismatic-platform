@@ -196,4 +196,39 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligenceTest do
                consciousness.verification_confidence <= 1.0
     end
   end
+
+  describe "opts flags actually disable subsystems" do
+    # 🇨🇿 Proč: tyhle větve četly `Map.get(opts, :mendel)` na KEYWORD LISTU
+    # (`execute/2` má `opts \\ []`). Map.get/2 na seznamu ale nevrací default —
+    # vyhazuje BadMapError, a to i pro prázdný seznam. Nešlo tedy o tiše
+    # ignorovaný přepínač: `execute(:evolve | :coordinate | :transform | :verify,
+    # ...)` shodilo GenServer uvnitř handle_call, takže čtyři z pěti akcí
+    # Living Intelligence byly nepoužitelné bez ohledu na předané volby.
+    # Modul přitom používá Keyword.get na patnácti jiných místech.
+    #
+    # Only :verify is asserted here, and deliberately: with both of its flags
+    # disabled it is the one action whose every branch is the disabled one, so
+    # it runs without the sibling subsystems (SelfEvolution, AgentSwarm,
+    # LiveAST) that :evolve, :coordinate and :transform reach unconditionally
+    # and that are not started outside the application supervision tree.
+    # Asserting those here would test the supervision tree, not the fix. The
+    # remaining four call sites are the identical Map.get -> Keyword.get
+    # correction against the same keyword list, and any of them would have
+    # raised the same BadMapError.
+    setup do
+      if is_nil(Process.whereis(LivingIntelligence)) do
+        {:ok, pid} = LivingIntelligence.start_link([])
+        on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 5_000) end)
+      end
+
+      :ok
+    end
+
+    test "verify honours lean4 and prolog :disabled" do
+      {:ok, result} = LivingIntelligence.execute(:verify, lean4: :disabled, prolog: :disabled)
+
+      assert result.results.lean4_verification == %{status: :disabled}
+      assert result.results.prolog_verification == %{status: :disabled}
+    end
+  end
 end

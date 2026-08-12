@@ -418,7 +418,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Integrate MENDEL if enabled
     mendel_result =
-      if Map.get(opts, :mendel) != :disabled do
+      if Keyword.get(opts, :mendel) != :disabled do
         trigger_mendel_evolution(opts, state)
       else
         %{status: :disabled}
@@ -426,7 +426,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Verify evolution with formal methods if enabled
     verification =
-      if Map.get(opts, :lean4) != :disabled do
+      if Keyword.get(opts, :lean4) != :disabled do
         verify_evolution(evolution_result, opts)
       else
         %{status: :skipped}
@@ -462,7 +462,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Add prolog reasoning if enabled
     reasoning_result =
-      if Map.get(opts, :prolog) != :disabled do
+      if Keyword.get(opts, :prolog) != :disabled do
         perform_prolog_reasoning(swarm_result, opts)
       else
         %{status: :disabled}
@@ -495,7 +495,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Verify transformation
     verification =
-      if Map.get(opts, :lean4) != :disabled do
+      if Keyword.get(opts, :lean4) != :disabled do
         verify_transformation(ast_result, opts)
       else
         %{status: :skipped}
@@ -526,7 +526,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Lean4 verification
     lean4_result =
-      if Map.get(opts, :lean4) != :disabled do
+      if Keyword.get(opts, :lean4) != :disabled do
         perform_lean4_verification(opts, state)
       else
         %{status: :disabled}
@@ -534,7 +534,7 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
     # Prolog verification
     prolog_result =
-      if Map.get(opts, :prolog) != :disabled do
+      if Keyword.get(opts, :prolog) != :disabled do
         perform_prolog_verification(opts, state)
       else
         %{status: :disabled}

@@ -225,7 +225,14 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
 
               {[v | acc], in_h}
 
-            in_h and Regex.match?(~r/^\s+def\s/, line) ->
+            # `defp` ends the handler's scope just as `def` does. Matching only
+            # `def ` left every private helper that follows a handle_info/cast
+            # clause inside it, so a GenServer.call in an unrelated private
+            # function — including one a task calls precisely so the handler
+            # does NOT block — was reported as a synchronous call in an async
+            # handler. The check is a line scanner, so the reset has to name
+            # both forms.
+            in_h and Regex.match?(~r/^\s+defp?\s/, line) ->
               {acc, false}
 
             true ->

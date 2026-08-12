@@ -118,4 +118,77 @@ defmodule Mix.Tasks.Check.Doctrines.PerfTest do
       assert length(concat) == 2
     end
   end
+
+  describe "SYNC_IN_ASYNC handler scoping" do
+    test "flags a GenServer.call inside handle_info" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def handle_info(:tick, state) do
+            {:ok, _} = GenServer.call(Other, :ask, 5000)
+            {:noreply, state}
+          end
+        end
+        """)
+
+      assert {:violations, vs} = Perf.check([file], [])
+      assert Enum.any?(vs, &(&1.check == "SYNC_IN_ASYNC"))
+    end
+
+    test "a defp after a handler ends the handler's scope" do
+      # The scanner reset only on `def `, so every private helper following a
+      # handle_info/cast clause was still counted as inside it — including one a
+      # task calls precisely so the handler does NOT block.
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def handle_info(:tick, state) do
+            parent = self()
+            Task.start(fn -> send(parent, {:done, probe()}) end)
+            {:noreply, state}
+          end
+
+          defp probe do
+            GenServer.call(Other, :ask, 5000)
+          end
+        end
+        """)
+
+      result = Perf.check([file], [])
+
+      sync =
+        case result do
+          {:violations, vs} -> Enum.filter(vs, &(&1.check == "SYNC_IN_ASYNC"))
+          _ -> []
+        end
+
+      assert sync == [],
+             "a GenServer.call in a defp after a handler is not a call in the handler"
+    end
+
+    test "a def after a handler still ends the scope" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def handle_cast(:go, state) do
+            {:noreply, state}
+          end
+
+          def ask do
+            GenServer.call(Other, :ask, 5000)
+          end
+        end
+        """)
+
+      result = Perf.check([file], [])
+
+      sync =
+        case result do
+          {:violations, vs} -> Enum.filter(vs, &(&1.check == "SYNC_IN_ASYNC"))
+          _ -> []
+        end
+
+      assert sync == []
+    end
+  end
 end
