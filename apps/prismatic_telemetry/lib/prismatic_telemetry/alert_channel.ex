@@ -14,8 +14,11 @@ defmodule PrismaticTelemetry.AlertChannel do
 
   @doc """
   Validates channel configuration for the given channel type.
+
+  Unknown channel types fall through to the catch-all clause and return an
+  `{:error, reason}` tuple rather than raising `FunctionClauseError`.
   """
-  @spec validate_config(channel_type(), config()) :: :ok | {:error, String.t()}
+  @spec validate_config(atom(), config()) :: :ok | {:error, String.t()}
   def validate_config(:log, _config), do: :ok
 
   def validate_config(:webhook, config) do
@@ -42,14 +45,17 @@ defmodule PrismaticTelemetry.AlertChannel do
     end
   end
 
-  def validateconfig(channel_type, _config) do
+  def validate_config(channel_type, _config) do
     {:error, "unsupported channel type: #{inspect(channel_type)}"}
   end
 
   @doc """
   Sends an alert through the specified channel.
+
+  Unknown channel types fall through to the catch-all clause and are silently
+  ignored (`:ok`) rather than raising `FunctionClauseError`.
   """
-  @spec send_alert(channel_type(), alert(), config()) :: :ok | {:error, String.t()}
+  @spec send_alert(atom(), alert(), config()) :: :ok | {:error, String.t()}
   def send_alert(:log, alert, _config) do
     Logger.warning("[ALERT] #{alert[:level] || :info} - #{alert[:message] || inspect(alert)}")
     :ok
@@ -69,7 +75,7 @@ defmodule PrismaticTelemetry.AlertChannel do
     :ok
   end
 
-  def sendalert(_channel_type, _alert, _config), do: :ok
+  def send_alert(_channel_type, _alert, _config), do: :ok
 
   @doc """
   Sends an acknowledgment notification through the specified channel.
