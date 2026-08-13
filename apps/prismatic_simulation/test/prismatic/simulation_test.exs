@@ -6,6 +6,85 @@ defmodule Prismatic.SimulationTest do
   alias Prismatic.Simulation.CounterScenario
   alias Prismatic.Simulation.StateHash
 
+  # Event stores that report what they were asked to do, so a test can assert
+  # on writes that did or did not happen. Both delegate reads to the real
+  # in-memory adapter so an instance stays usable.
+  defmodule RecordingStore do
+    @moduledoc false
+    @behaviour Prismatic.Simulation.EventStream
+
+    alias Prismatic.Simulation.EventStream.InMemory
+
+    defstruct [:inner, :log]
+
+    def new do
+      {:ok, inner} = InMemory.new()
+      {:ok, %__MODULE__{inner: inner, log: :ets.new(:append_log, [:duplicate_bag, :public])}}
+    end
+
+    def appends(%__MODULE__{log: log}), do: :ets.tab2list(log)
+
+    @impl true
+    def append(%__MODULE__{inner: inner, log: log}, sim_id, expected, events) do
+      :ets.insert(log, {:append, sim_id, expected, length(events)})
+      InMemory.append(inner, sim_id, expected, events)
+    end
+
+    @impl true
+    def load(%__MODULE__{inner: inner}, sim_id, from), do: InMemory.load(inner, sim_id, from)
+
+    @impl true
+    def latest_sequence(%__MODULE__{inner: inner}, sim_id),
+      do: InMemory.latest_sequence(inner, sim_id)
+
+    @impl true
+    def command_seen?(%__MODULE__{inner: inner}, sim_id, cmd_id),
+      do: InMemory.command_seen?(inner, sim_id, cmd_id)
+  end
+
+  defmodule FailingAppendStore do
+    @moduledoc false
+    @behaviour Prismatic.Simulation.EventStream
+
+    alias Prismatic.Simulation.Error
+    alias Prismatic.Simulation.EventStream.InMemory
+
+    defstruct [:inner, :armed]
+
+    # Starts healthy so create_simulation/2 can append its genesis events, then
+    # arm/1 makes every later append fail.
+    def new do
+      {:ok, inner} = InMemory.new()
+      armed = :ets.new(:armed, [:set, :public])
+      :ets.insert(armed, {:armed?, false})
+      {:ok, %__MODULE__{inner: inner, armed: armed}}
+    end
+
+    def arm(%__MODULE__{armed: armed}), do: :ets.insert(armed, {:armed?, true})
+
+    @impl true
+    def append(%__MODULE__{inner: inner, armed: armed}, sim_id, expected, events) do
+      case :ets.lookup(armed, :armed?) do
+        [{:armed?, true}] ->
+          {:error, Error.new(:persistence_failure, "store is down", %{})}
+
+        _ ->
+          InMemory.append(inner, sim_id, expected, events)
+      end
+    end
+
+    @impl true
+    def load(%__MODULE__{inner: inner}, sim_id, from), do: InMemory.load(inner, sim_id, from)
+
+    @impl true
+    def latest_sequence(%__MODULE__{inner: inner}, sim_id),
+      do: InMemory.latest_sequence(inner, sim_id)
+
+    @impl true
+    def command_seen?(%__MODULE__{inner: inner}, sim_id, cmd_id),
+      do: InMemory.command_seen?(inner, sim_id, cmd_id)
+  end
+
   defp new_sim(opts \\ []) do
     {:ok, sim} = Simulation.create_simulation(CounterScenario, Keyword.merge([seed: 1], opts))
     sim
@@ -153,5 +232,70 @@ defmodule Prismatic.SimulationTest do
 
     {:ok, replayed} = Simulation.replay(sim)
     assert replayed.status == :running
+  end
+
+  # transition/3 applies the lifecycle event to state BEFORE appending it, so a
+  # refused transition can never leave a persisted event that no Instance
+  # reflects. Under the old order the append landed first; the window was
+  # unreachable only because Lifecycle.allowed?/2 was checked with identical
+  # inputs immediately before both calls — an invariant held by two call sites
+  # staying in step, which is what these tests replace with an observable one.
+  describe "a failed lifecycle transition persists nothing" do
+    # The store must be bound at creation: create_simulation/2 appends the two
+    # genesis lifecycle events through it, so swapping a fresh store in
+    # afterwards would leave the instance's sequence ahead of the store's.
+    defp sim_with_store(store_mod, store_handle) do
+      new_sim(event_store: {store_mod, store_handle})
+    end
+
+    test "an illegal transition never reaches the event store" do
+      {:ok, store} = RecordingStore.new()
+      sim = sim_with_store(RecordingStore, store)
+
+      {:ok, completed} = Simulation.complete(sim)
+      before = length(RecordingStore.appends(store))
+
+      # :completed is terminal — resuming it is refused.
+      assert {:error, %{type: :invalid_transition}} = Simulation.resume(completed)
+
+      assert length(RecordingStore.appends(store)) == before,
+             "a refused transition must not append"
+    end
+
+    test "an append failure leaves the instance completely unchanged" do
+      {:ok, store} = FailingAppendStore.new()
+      sim = sim_with_store(FailingAppendStore, store)
+      FailingAppendStore.arm(store)
+
+      assert {:error, %{type: :persistence_failure}} = Simulation.pause(sim)
+
+      # The caller keeps its original instance: nothing partially advanced.
+      assert sim.state.status == :running
+      assert sim.simulation.status == :running
+    end
+
+    test "the store's sequence does not advance when a transition is refused" do
+      {:ok, store} = RecordingStore.new()
+      sim = sim_with_store(RecordingStore, store)
+
+      {:ok, completed} = Simulation.complete(sim)
+      {:ok, seq_after_complete} = RecordingStore.latest_sequence(store, completed.simulation.id)
+
+      assert {:error, _} = Simulation.resume(completed)
+
+      assert {:ok, ^seq_after_complete} =
+               RecordingStore.latest_sequence(store, completed.simulation.id)
+    end
+
+    test "a successful transition does append exactly one event" do
+      {:ok, store} = RecordingStore.new()
+      sim = sim_with_store(RecordingStore, store)
+
+      before = length(RecordingStore.appends(store))
+      assert {:ok, paused} = Simulation.pause(sim)
+
+      assert length(RecordingStore.appends(store)) == before + 1
+      assert paused.state.status == :paused
+    end
   end
 end

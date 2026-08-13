@@ -16,6 +16,22 @@ defmodule Prismatic.Simulation.EventStream do
 
   The `store` argument is an opaque adapter handle. All adapters must pass the
   shared contract tests in `Prismatic.Simulation.EventStreamContract`.
+
+  ## Concurrency scope of these guarantees
+
+  The four guarantees above are stated **per writer**. An adapter is free to be
+  single-writer-only, and `EventStreamContract` cannot detect the difference: it
+  is entirely sequential, because a shared contract cannot know whether a given
+  adapter serializes writers.
+
+  An adapter that intends to accept concurrent writers must serialize the
+  check-and-commit sequence itself — reading `latest_sequence`, validating, and
+  committing are one logical operation, and doing them as separate steps lets
+  two writers pass the same `expected_sequence` check before either commits.
+  `InMemory` does exactly that and is therefore single-writer; see its moduledoc.
+
+  This is a real constraint on the kernel's usage model, not a caveat: it is why
+  an `Instance` is a caller-threaded value with no shared process behind it.
   """
 
   alias Prismatic.Simulation.Error

@@ -12,6 +12,26 @@ defmodule Prismatic.Simulation.EventStream.InMemory do
     * `{:event, sim_id, seq}` → `%Event{}`
     * `{:cmd, sim_id, command_id}` → `true`
     * `{:latest, sim_id}` → last committed sequence
+
+  ## Single writer per store
+
+  This adapter is **single-writer**. `append/4` reads `latest_sequence`, runs the
+  expected-sequence, contiguity and duplicate-command checks, and only then
+  performs its `:ets.insert` calls. Those steps are not one atomic operation and
+  there is no lock or compare-and-swap around them, so two concurrent appends
+  carrying the same `expected_sequence` can both pass every check before either
+  commits — and the second write then overwrites the first writer's events
+  instead of being rejected with `:stale_sequence`. That is silent event loss.
+
+  This is a deliberate limitation, not an oversight. The kernel's usage model is
+  a caller-threaded `Instance` with no shared process, so a store has one writer
+  by construction, and paying for serialization here would buy nothing. A
+  concurrent wrapper (a GenServer owning the store, or a database-backed adapter
+  with a real transaction) must supply that serialization itself; it must not
+  assume this adapter provides it.
+
+  `EventStreamContract` will not catch a violation of this: it is sequential, as
+  a shared contract must be when adapters differ in exactly this property.
   """
 
   @behaviour Prismatic.Simulation.EventStream

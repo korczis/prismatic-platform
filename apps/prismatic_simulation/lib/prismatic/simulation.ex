@@ -293,8 +293,23 @@ defmodule Prismatic.Simulation do
       event =
         lifecycle_event(state.simulation_id, seq, event_type, state.logical_time, state.rng_state)
 
-      with {:ok, _} <- append(instance, state.sequence, [event]),
-           {:ok, new_state} <- Reducer.apply_many(state, [event], instance.simulation.scenario) do
+      # Apply BEFORE appending, mirroring execute/2.
+      #
+      # The original order appended first. That is safe only because
+      # Lifecycle.allowed?/2 is checked just above with the same state and
+      # target, so apply_lifecycle's internal re-check cannot disagree — a
+      # fragile invariant rather than a structural guarantee. Should the two
+      # ever diverge, the append-only store would hold an event that never
+      # reached the returned Instance, and every retry would then fail
+      # permanently with :stale_sequence: the retry still passes the old
+      # state.sequence as expected_sequence while the store has already moved
+      # on, and nothing can remove or supersede the orphaned event.
+      #
+      # Applying first makes the failure mode harmless: no event is persisted,
+      # so a retry starts from an unchanged store.
+      with {:ok, new_state} <-
+             Reducer.apply_many(state, [event], instance.simulation.scenario),
+           {:ok, _} <- append(instance, state.sequence, [event]) do
         {:ok, put_state(instance, new_state)}
       end
     else
