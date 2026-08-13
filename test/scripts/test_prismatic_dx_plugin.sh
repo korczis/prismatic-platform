@@ -19,12 +19,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PLUGIN="$PROJECT_ROOT/.claude/plugins/prismatic-dx"
 
-# Keep the suite out of the developer's real home directory and working tree.
-# Without these the hooks append to ~/.claude/logs/ and create .claude/evidence/
-# in whatever directory `just validate-dx-plugin` was run from.
-export PRISMATIC_DX_LOG_FILE="${TMPDIR:-/tmp}/prismatic-dx-test-$$/hooks.log"
-export PRISMATIC_DX_EVIDENCE_FILE="${TMPDIR:-/tmp}/prismatic-dx-test-$$/evidence.jsonl"
-mkdir -p "$(dirname "$PRISMATIC_DX_LOG_FILE")"
 
 PASS=0
 FAIL=0
@@ -177,8 +171,6 @@ if [[ ! -e "$PLUGIN/hooks" ]]; then
 else
   fail "hooks/ is present but not declared — dead code"
 fi
-
-rm -rf "$(dirname "$PRISMATIC_DX_LOG_FILE")"
 
 printf '\n  passed: %s   failed: %s\n\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]

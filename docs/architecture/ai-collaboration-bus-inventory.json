@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-07-15",
+  "repository_commit": "dfac48493d7fa37c4ae6c7fdea22dfed6bc36fc0",
+  "mission": "ai-collaboration-bus",
+  "method": "Evidence-based discovery audit (4 parallel Explore agents) + direct recon. Every entry cites a file:line verified in-repo.",
+  "components": [
+    {
+      "name": "Prismatic.LLM.ProviderBehaviour",
+      "path": "apps/prismatic/lib/prismatic/llm/provider_behaviour.ex:1",
+      "class": "provider adapter contract",
+      "status": "production runtime",
+      "verdict": "REUSE",
+      "note": "Canonical provider contract (chat/1, stream/1, embed/1, health_check/0, execute/2 with telemetry + error normalization). New collaboration provider adapters delegate here."
+    },
+    {
+      "name": "OpenAI Chat Completions clients",
+      "path": "apps/prismatic/lib/prismatic/llm/adapters/openai_adapter.ex:64; apps/prismatic/lib/prismatic/llm/clients/openai.ex:34",
+      "class": "provider adapter",
+      "status": "production runtime",
+      "verdict": "REUSE (as Responses-adapter reference)",
+      "note": "Only POST /v1/chat/completions is used. Best SSE reference: clients/openai.ex:350-476."
+    },
+    {
+      "name": "Prismatic.LLM.CostTracker",
+      "path": "apps/prismatic/lib/prismatic/llm/cost_tracker.ex:1",
+      "class": "telemetry / cost",
+      "status": "production runtime",
+      "verdict": "REUSE",
+      "note": "Per-tenant/provider/model cost + quota with built-in OpenAI/Anthropic pricing (:103-126). Not wired into ProviderBehaviour.execute/2 (gap)."
+    },
+    {
+      "name": "chatgpt_bridge.ex",
+      "path": "apps/prismatic/lib/prismatic/llm/bridges/chatgpt_bridge.ex:57",
+      "class": "provider adapter",
+      "status": "production runtime",
+      "verdict": "KEEP",
+      "note": "Standard OpenAI REST client (Bearer key, Finch). NOT browser automation, NOT cookies. Weakness: busy-wait backoff (receive/after)."
+    },
+    {
+      "name": "pack-sources.sh",
+      "path": "scripts/pack-sources.sh:169,213,285-288,1042,1320,1381-1389",
+      "class": "source archive tooling",
+      "status": "production tooling",
+      "verdict": "REUSE (primary packer)",
+      "note": "Deterministic (sorted, pinned mtime), SHA-256 manifest, git-tracked-only sourcing, post-pack secret-scrub. Strong foundation for context bundles."
+    },
+    {
+      "name": "PrismaticWeb LLM conversation schemas",
+      "path": "apps/prismatic_web/lib/prismatic_web/schemas/llm_conversations.ex:32; llm_threads.ex:34; llm_turns.ex:45",
+      "class": "conversation model",
+      "status": "production runtime (PrismaticWeb.Repo)",
+      "verdict": "EXTEND / consolidate",
+      "note": "Only runtime-bound conversation model. Missing provider_message_id everywhere."
+    },
+    {
+      "name": "Prismatic.Societies.SocietyRun / Agents.Schema.AgentExecution",
+      "path": "apps/prismatic/lib/prismatic/societies/schema/society_run.ex; apps/prismatic/lib/prismatic/agents/schema/agent_execution.ex",
+      "class": "durable execution record",
+      "status": "production runtime (Prismatic.Repo)",
+      "verdict": "REUSE (pattern for mission persistence)",
+      "note": "Existing durable run/task lifecycle pattern; the Ecto Store expansion should mirror it."
+    },
+    {
+      "name": "prismatic_agents MissionOrchestrator",
+      "path": "apps/prismatic_agents/lib/prismatic_agents/mission_orchestrator.ex:97",
+      "class": "orchestration",
+      "status": "production runtime (ETS-only)",
+      "verdict": "WRAP / migrate to durable",
+      "note": "GenServer with ETS-only mission state; NOT restart-durable."
+    },
+    {
+      "name": "Oban 2.23 on Prismatic.Repo",
+      "path": "config/config.exs:200-238",
+      "class": "durable execution primitive",
+      "status": "production runtime",
+      "verdict": "REUSE",
+      "note": "Durable job engine already on the primary repo; target for durable mission-step execution."
+    },
+    {
+      "name": "prismatic_mcp tool convention",
+      "path": "apps/prismatic_mcp/lib/prismatic_mcp/cooperation/mcp_tools.ex; tool_contract.ex",
+      "class": "MCP surface",
+      "status": "production runtime",
+      "verdict": "REUSE",
+      "note": "__mcp_tools__/0 convention + JSON-schema contract validation + role-based perms. Target for ai_bridge.* MCP tools."
+    }
+  ],
+  "deprecated_paths": [
+    {
+      "path": "apps/prismatic/lib/mix/tasks/context.chatgpt.ex:143,177,498",
+      "reason": "Weaker duplicate of pack-sources.sh: no manifest, no checksum, NO secret exclusion (globs config/*.exs directly).",
+      "action": "supersede with pack-sources.sh"
+    }
+  ],
+  "duplicates": [
+    {"what": "OpenAI-compatible clients", "where": "prismatic, prismatic_web, prismatic_ir_pvm, sparkline (+2 within prismatic)", "action": "consolidate onto ProviderBehaviour"},
+    {"what": "llm_conversations/threads/turns DDL", "where": "prismatic_web migration 20250929000506 AND prismatic migration 20250928235946 (duplicate tables) + orphaned prismatic_web 20251107122708", "action": "resolve split-brain; define canonical schemas once"}
+  ],
+  "security_findings": [
+    {
+      "severity": "high",
+      "path": "scripts/chatgpt-project-sync.sh:353-484",
+      "finding": "Playwright method injects __Secure-next-auth.session-token cookie into chat.openai.com (brittle, ToS-risky, writes generated .mjs with a secret).",
+      "mitigation": "QUARANTINE: gate behind explicit opt-in, headed-only, disabled in CI; never store cookies."
+    },
+    {
+      "severity": "high",
+      "path": "apps/prismatic_osint_core/lib/prismatic_osint_core/bootstrap/downloader.ex:119-135",
+      "finding": "extract_zip/extract_tar_gz shell out to unzip -o / tar -xzf on remotely-downloaded archives with NO path-traversal validation (zip-slip / tar-slip).",
+      "mitigation": "Route through a validated extractor (reject '..' and absolute members; enforce size/count/ratio caps)."
+    },
+    {
+      "severity": "low",
+      "path": "config/dev.exs:587,651",
+      "finding": "sk-...-style placeholder fallback keys in dev config.",
+      "mitigation": "Fail fast on missing key rather than substituting a fake sk- value."
+    }
+  ],
+  "missing_capabilities": [
+    "OpenAI Responses API (/v1/responses) adapter — the real gap (no deprecated Assistants path exists to remove)",
+    "Durable mission / handoff / claim / decision / gate / event persistence (none exist)",
+    "Versioned handoff protocol with schema validation (none)",
+    "Secure archive ingestion pipeline with path-traversal + zip-bomb guards (none)",
+    "Bounded autonomous mission state machine with budgets + stop conditions (none)",
+    "Reconciliation with finding dedup + bounded rounds (none)",
+    "Evidence package builder mapping acceptance criteria -> evidence (none)"
+  ],
+  "claims": [
+    {"statement": "No /v1/assistants, /v1/responses, or OpenAI-Beta usage exists anywhere in apps/**/*.ex", "evidence": "grep across apps/**/*.ex returned zero matches (4 independent agent confirmations)", "status": "verified"},
+    {"statement": "PrismaticClaude.Repo is a null-object stub, not a real Ecto Repo", "evidence": "apps/prismatic_claude/lib/prismatic_claude/repo.ex moduledoc + all/2 returns [], aggregate/3 returns 0", "status": "verified"},
+    {"statement": "Primary durable Repo is Prismatic.Repo with Oban on it; migrations at apps/prismatic/priv/repo/migrations/", "evidence": "config/config.exs:438 ecto_repos + :200-238 Oban", "status": "verified"},
+    {"statement": "provider_message_id is absent from every existing conversation/turn model", "evidence": "grep across all lib/priv returned zero hits", "status": "verified"}
+  ]
+}

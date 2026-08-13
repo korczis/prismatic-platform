@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "properties": {
+    "budgets": {
+      "properties": {
+        "max_cost": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "max_tokens": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_turns": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "correlation": {
+      "properties": {
+        "causation_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correlation_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "from": {
+      "properties": {
+        "participant_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "participant_id",
+        "type"
+      ],
+      "type": "object"
+    },
+    "handoff_id": {
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "analyze",
+        "implement",
+        "review",
+        "challenge",
+        "verify",
+        "reconcile",
+        "summarize",
+        "continue",
+        "recover"
+      ],
+      "type": "string"
+    },
+    "mission_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "to": {
+      "properties": {
+        "participant_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "participant_id",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "handoff_id",
+    "mission_id",
+    "intent",
+    "from",
+    "to"
+  ],
+  "title": "AIBridge Handoff Request",
+  "type": "object"
+}
