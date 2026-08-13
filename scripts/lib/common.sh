@@ -253,7 +253,7 @@ retry_with_backoff() {
     log_warn "Attempt $attempt failed, retrying in ${delay}s..."
     sleep "$delay"
     delay=$((delay * 2))
-    ((attempt++))
+    attempt=$((attempt + 1))
   done
 }
 

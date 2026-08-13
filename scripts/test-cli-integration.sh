@@ -39,9 +39,9 @@ ISSUES_FOUND=()
 # ─────────────────────────────────────────────────────────────────────────────
 
 log() { echo -e "${BLUE}▸${NC} $1"; }
-log_success() { echo -e "${GREEN}✓${NC} $1"; ((TESTS_PASSED++)); }
-log_fail() { echo -e "${RED}✗${NC} $1"; ((TESTS_FAILED++)); ISSUES_FOUND+=("$1"); }
-log_skip() { echo -e "${YELLOW}⊘${NC} $1"; ((TESTS_SKIPPED++)); }
+log_success() { echo -e "${GREEN}✓${NC} $1"; TESTS_PASSED=$((TESTS_PASSED + 1)); }
+log_fail() { echo -e "${RED}✗${NC} $1"; TESTS_FAILED=$((TESTS_FAILED + 1)); ISSUES_FOUND+=("$1"); }
+log_skip() { echo -e "${YELLOW}⊘${NC} $1"; TESTS_SKIPPED=$((TESTS_SKIPPED + 1)); }
 log_warn() { echo -e "${YELLOW}⚠${NC} $1"; }
 log_header() { echo -e "\n${BOLD}${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n${BOLD}$1${NC}\n${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"; }
 

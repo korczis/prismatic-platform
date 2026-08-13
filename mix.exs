@@ -537,6 +537,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-fllm-fouc.sh check\"",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-zero-bare-rescue.sh check\"",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-tach-missing-tests.sh check\"",
+        # `((var++))` under `set -e` aborts at the first zero-valued increment.
+        # Four confirmed occurrences, all in enforcement infrastructure.
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-set-e-arithmetic.sh check\"",
         # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
         # See docs/architecture/decision_pipeline_enforcement_policy.md.
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
@@ -568,6 +571,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-fllm-fouc.sh check\"",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-zero-bare-rescue.sh check\"",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-tach-missing-tests.sh check\"",
+        # `((var++))` under `set -e` aborts at the first zero-valued increment.
+        # Four confirmed occurrences, all in enforcement infrastructure.
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-set-e-arithmetic.sh check\"",
         # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
         # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).

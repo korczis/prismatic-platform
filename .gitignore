@@ -745,6 +745,11 @@ tmp/worktrees/
 *.rej
 *.clean
 *.count
+# ...except the doctrine ratchet baselines. A ratchet whose baseline is not
+# tracked cannot ratchet: every checkout starts from whatever the working tree
+# happens to contain. The existing ones are only in the repository because they
+# were force-added one by one; this makes that the rule rather than a habit.
+!.aiad/baselines/*.count
 *.pid
 *.dump
 *.log

@@ -347,7 +347,7 @@ show_findings() {
         color=$(get_severity_color "$severity")
         icon=$(get_category_icon "$category")
 
-        ((index++))
+        index=$((index + 1))
 
         echo -e "${color}${index}. ${severity} ${icon}[${category}]${NC}"
         echo -e "   ${CYAN}File:${NC} $file$([ "$line" != "null" ] && echo ":$line" || echo "")"

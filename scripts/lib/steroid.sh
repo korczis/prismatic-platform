@@ -274,9 +274,9 @@ steroid_parallel_wait() {
       local output_file="${entry#*:}"
 
       if ! kill -0 "$pid" 2>/dev/null; then
-        ((completed++))
+        completed=$((completed + 1))
         if [[ -f "${output_file}.status" ]] && grep -q "FAILED" "${output_file}.status"; then
-          ((STEROID_PARALLEL_FAILED++))
+          STEROID_PARALLEL_FAILED=$((STEROID_PARALLEL_FAILED + 1))
         fi
       fi
     done
@@ -311,7 +311,7 @@ steroid_parallel_wait() {
 
     # Cleanup temp files
     rm -f "$output_file" "${output_file}.status"
-    ((idx++))
+    idx=$((idx + 1))
   done
 
   # Reset arrays
@@ -338,7 +338,7 @@ steroid_parallel_run() {
         if ! kill -0 "${pids[$i]}" 2>/dev/null; then
           wait "${pids[$i]}" || results+=("$i:failed")
           unset "pids[$i]"
-          ((running--))
+          running=$((running - 1))
         fi
       done
       sleep 0.1
@@ -347,7 +347,7 @@ steroid_parallel_run() {
     # Start new job
     eval "$cmd" &
     pids+=($!)
-    ((running++))
+    running=$((running + 1))
   done
 
   # Wait for remaining
@@ -581,7 +581,7 @@ steroid_retry() {
     steroid_result "warn" "Attempt $attempt failed, retrying in ${delay}s..."
     sleep "$delay"
     delay=$((delay * 2))
-    ((attempt++))
+    attempt=$((attempt + 1))
   done
 }
 

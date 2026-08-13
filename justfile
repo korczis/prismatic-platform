@@ -651,6 +651,16 @@ validate-precommit-merge-skip:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_precommit_merge_skip.sh
 
+# `((var++))` under `set -e` aborts the script at the first zero-valued
+# increment. Four confirmed occurrences, all in enforcement infrastructure.
+# Ratcheted: existing occurrences tolerated, new ones block.
+[group('doctrine')]
+validate-set-e-arithmetic:
+    @echo -e "{{BLUE}}🧮 set -e arithmetic ratchet{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_set_e_arithmetic.sh
+    ./scripts/validate-set-e-arithmetic.sh
+
 # FLLM (Flowbite LLM) Universal Compliance Validation
 [group('doctrine')]
 validate-fllm:

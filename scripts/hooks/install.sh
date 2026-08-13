@@ -114,19 +114,19 @@ check_prerequisites() {
     # Check git
     if ! command -v git &> /dev/null; then
         log_error "git is not installed"
-        ((errors++))
+        errors=$((errors + 1))
     fi
 
     # Check we're in a git repository
     if ! git rev-parse --is-inside-work-tree &> /dev/null; then
         log_error "Not inside a git repository"
-        ((errors++))
+        errors=$((errors + 1))
     fi
 
     # Check hooks directory exists
     if [[ ! -d "${GITHOOKS_DIR}" ]]; then
         log_error "Hooks directory not found: ${GITHOOKS_DIR}"
-        ((errors++))
+        errors=$((errors + 1))
     fi
 
     # Check Elixir (for mix commands)
@@ -238,7 +238,7 @@ verify_installation() {
                     log_success "${hook}: installed and executable"
                 else
                     log_warn "${hook}: exists but not executable"
-                    ((errors++))
+                    errors=$((errors + 1))
                 fi
             else
                 log_warn "${hook}: not found"
@@ -255,11 +255,11 @@ verify_installation() {
                     log_success "${hook}: installed in .git/hooks"
                 else
                     log_warn "${hook}: exists but not executable"
-                    ((errors++))
+                    errors=$((errors + 1))
                 fi
             else
                 log_warn "${hook}: not installed"
-                ((errors++))
+                errors=$((errors + 1))
             fi
         done
     fi

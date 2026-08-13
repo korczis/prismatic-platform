@@ -26,8 +26,8 @@ TESTS_PASSED=0
 TESTS_FAILED=0
 
 log_test() { echo -e "${BOLD}[TEST]${NC} $*"; }
-log_pass() { echo -e "${GREEN}[PASS]${NC} $*"; ((TESTS_PASSED++)); }
-log_fail() { echo -e "${RED}[FAIL]${NC} $*"; ((TESTS_FAILED++)); }
+log_pass() { echo -e "${GREEN}[PASS]${NC} $*"; TESTS_PASSED=$((TESTS_PASSED + 1)); }
+log_fail() { echo -e "${RED}[FAIL]${NC} $*"; TESTS_FAILED=$((TESTS_FAILED + 1)); }
 log_info() { echo -e "${YELLOW}[INFO]${NC} $*"; }
 
 cleanup() {
@@ -110,35 +110,35 @@ test_dev_cleanup() {
 
     if [[ -d "$TEST_DIR/_build" ]]; then
         log_fail "_build/ still exists"
-        ((failed++))
+        failed=$((failed + 1))
     else
         log_pass "_build/ eliminated"
     fi
 
     if [[ -d "$TEST_DIR/deps" ]]; then
         log_fail "deps/ still exists"
-        ((failed++))
+        failed=$((failed + 1))
     else
         log_pass "deps/ eliminated"
     fi
 
     if [[ -d "$TEST_DIR/node_modules" ]]; then
         log_fail "node_modules/ still exists"
-        ((failed++))
+        failed=$((failed + 1))
     else
         log_pass "node_modules/ eliminated"
     fi
 
     if [[ -d "$TEST_DIR/__pycache__" ]]; then
         log_fail "__pycache__/ still exists"
-        ((failed++))
+        failed=$((failed + 1))
     else
         log_pass "__pycache__/ eliminated"
     fi
 
     if [[ -f "$TEST_DIR/.DS_Store" ]]; then
         log_fail ".DS_Store still exists"
-        ((failed++))
+        failed=$((failed + 1))
     else
         log_pass ".DS_Store eliminated"
     fi
@@ -148,7 +148,7 @@ test_dev_cleanup() {
         log_pass "Recovery manifest created"
     else
         log_fail "Recovery manifest NOT created"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     return $failed
@@ -173,84 +173,84 @@ test_secrets_protection() {
         log_pass ".git/ PROTECTED"
     else
         log_fail ".git/ WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/.env" ]]; then
         log_pass ".env PROTECTED"
     else
         log_fail ".env WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/.env.local" ]]; then
         log_pass ".env.local PROTECTED"
     else
         log_fail ".env.local WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -d "$TEST_DIR/config" ]]; then
         log_pass "config/ PROTECTED"
     else
         log_fail "config/ WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -d "$TEST_DIR/priv" ]]; then
         log_pass "priv/ PROTECTED"
     else
         log_fail "priv/ WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/secret.key" ]]; then
         log_pass "*.key PROTECTED"
     else
         log_fail "*.key WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/cert.pem" ]]; then
         log_pass "*.pem PROTECTED"
     else
         log_fail "*.pem WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/mix.lock" ]]; then
         log_pass "mix.lock PROTECTED"
     else
         log_fail "mix.lock WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -d "$TEST_DIR/.claude" ]]; then
         log_pass ".claude/ PROTECTED"
     else
         log_fail ".claude/ WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -d "$TEST_DIR/.aiad" ]]; then
         log_pass ".aiad/ PROTECTED"
     else
         log_fail ".aiad/ WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/lib/test.ex" ]]; then
         log_pass "Source code PROTECTED"
     else
         log_fail "Source code WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ -f "$TEST_DIR/README.md" ]]; then
         log_pass "README.md PROTECTED"
     else
         log_fail "README.md WAS DELETED - CRITICAL FAILURE"
-        ((failed++))
+        failed=$((failed + 1))
     fi
 
     if [[ $failed -gt 0 ]]; then
