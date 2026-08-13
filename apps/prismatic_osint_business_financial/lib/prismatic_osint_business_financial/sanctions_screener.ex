@@ -79,7 +79,7 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
            passport: Map.get(entity, :passport)
          ) do
       {:ok, result} -> result
-      {:error, _} -> %{match: false, confidence: :none, matches: []}
+      {:error, reason} -> screen_failed(reason)
     end
   end
 
@@ -90,7 +90,7 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
            registration_id: Map.get(entity, :registration_id)
          ) do
       {:ok, result} -> result
-      {:error, _} -> %{match: false, confidence: :none, matches: []}
+      {:error, reason} -> screen_failed(reason)
     end
   end
 
@@ -107,8 +107,8 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
       {:ok, []} ->
         %{match: false, confidence: :none, matches: []}
 
-      {:error, _} ->
-        %{match: false, confidence: :none, matches: []}
+      {:error, reason} ->
+        screen_failed(reason)
     end
   end
 
@@ -125,10 +125,54 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
       {:ok, []} ->
         %{match: false, confidence: :none, matches: []}
 
-      {:error, _} ->
-        %{match: false, confidence: :none, matches: []}
+      {:error, reason} ->
+        screen_failed(reason)
     end
   end
+
+  # A failed screen is NOT a clean screen.
+  #
+  # Every error from an adapter used to become %{match: false, confidence: :none}
+  # — indistinguishable from "we checked and this party is not sanctioned". That
+  # conflation is what the adapters' own parse-failure handling exists to
+  # prevent, and it silently undid it one layer up: an unreachable list, a moved
+  # XML format or a timeout all reported the subject as clean.
+  #
+  # :screen_failed is carried through aggregation so a caller can tell "not
+  # sanctioned" from "not screened".
+  defp screen_failed(reason) do
+    Logger.error("Sanctions screening failed: #{inspect(reason)}")
+    %{match: false, confidence: :screen_failed, matches: [], error: reason}
+  end
+
+  @doc """
+  Aggregate per-list screening results into a single verdict.
+
+  `results` maps a list key (`:ofac`, `:eu`, `:un`) to that adapter's outcome.
+  Public because it carries the property that matters — a list that did not
+  answer must not be reported as a list that answered clean — and that property
+  is only testable here: `screen_entity/1` reaches the network.
+
+  The returned map distinguishes three outcomes that used to collapse into one:
+
+    * `match: true` — found on `screened_lists`
+    * `match: false, complete: true` — checked against every list, nothing found
+    * `match: false, complete: false` — `failed_lists` did not answer; absence of
+      a match is not evidence of absence
+
+  ## Examples
+
+      iex> alias PrismaticOsintBusinessFinancial.SanctionsScreener
+      iex> results = %{
+      ...>   ofac: %{match: false, confidence: :none, matches: []},
+      ...>   eu: %{match: false, confidence: :screen_failed, matches: [], error: :timeout}
+      ...> }
+      iex> {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "ACME"})
+      iex> {verdict.match, verdict.complete, verdict.failed_lists, verdict.screened_lists}
+      {false, false, [:eu], [:ofac]}
+  """
+  @spec aggregate(%{atom() => map()}, map()) :: {:ok, map()}
+  def aggregate(results, entity), do: aggregate_screening_results(results, entity)
 
   defp aggregate_screening_results(results, entity) do
     all_matches =
@@ -144,6 +188,16 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
       end)
 
     has_match = all_matches != []
+
+    # Which lists actually answered. `screened_lists` used to be the hardcoded
+    # [:ofac, :eu, :un] regardless of outcome, so a report of a subject screened
+    # against nothing was indistinguishable from one screened against all three.
+    {failed, succeeded} =
+      Enum.split_with(results, fn {_source, result} ->
+        Map.get(result, :confidence) == :screen_failed
+      end)
+
+    failed_sources = Enum.map(failed, fn {source, _} -> source end)
 
     confidence =
       if has_match do
@@ -161,7 +215,12 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
        match: has_match,
        confidence: confidence,
        matches: all_matches,
-       screened_lists: [:ofac, :eu, :un],
+       # Only the lists that answered.
+       screened_lists: Enum.map(succeeded, fn {source, _} -> source end),
+       # Non-empty means the screen is INCOMPLETE: `match: false` here says
+       # "nothing found in the lists that answered", not "not sanctioned".
+       failed_lists: failed_sources,
+       complete: failed_sources == [],
        screened_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
@@ -170,6 +229,7 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   defp confidence_to_value(:medium), do: 0.7
   defp confidence_to_value(:low), do: 0.5
   defp confidence_to_value(:none), do: 0.0
+  defp confidence_to_value(:screen_failed), do: 0.0
   defp confidence_to_value(_), do: 0.0
 
   defp value_to_confidence(value) when value >= 0.85, do: :high

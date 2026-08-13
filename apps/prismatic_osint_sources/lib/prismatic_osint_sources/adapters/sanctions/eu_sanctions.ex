@@ -220,7 +220,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     - `:nationality` - ISO country code
     - `:dob` - Date of birth
     - `:passport` - Passport number
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
+      calculate_similarity/2; this adapter has NOT been migrated to NameMatch)
 
   ## Returns
 
@@ -258,7 +259,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   - `opts` - Options:
     - `:country` - Country of registration
     - `:address` - Business address
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
+      calculate_similarity/2; this adapter has NOT been migrated to NameMatch)
 
   ## Returns
 
@@ -349,12 +351,45 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
       fetch_sanctions_list()
   end
 
+  # WHY THIS ADAPTER NEEDS A TOKEN (documented 2026-08-01)
+  #
+  # The EC Financial Sanctions Files endpoint is not anonymously readable.
+  # Measured 2026-08-01: a plain GET returns HTTP 403; a GET carrying an
+  # invalid `?token=` returns HTTP 500. The download is gated behind a token
+  # issued by the Commission, which this deployment does not have configured.
+  #
+  # This is a MISSING CREDENTIAL, not a broken or moved endpoint, and the two
+  # must not be conflated - the distinction is what tells an operator whether
+  # to file a bug or request access. It is surfaced as :missing_credentials so
+  # a caller can tell "not screened" apart from "screened clean".
+  #
+  # Configure `EU_SANCTIONS_TOKEN` to enable it.
+
   defp fetch_sanctions_list do
+    case System.get_env("EU_SANCTIONS_TOKEN") do
+      nil ->
+        {:error,
+         {:missing_credentials,
+          "EU sankční seznam vyžaduje token Evropské komise: anonymní GET vrací " <>
+            "2026-08-01 HTTP 403, s neplatným tokenem HTTP 500. Nejde o rozbitý " <>
+            "ani přestěhovaný endpoint, ale o chybějící přístupový údaj — nastav " <>
+            "EU_SANCTIONS_TOKEN. Do té doby adaptér nehlásí „bez shody“, protože " <>
+            "neproběhlé prověření není čisté prověření."}}
+
+      token ->
+        do_fetch_sanctions_list(token)
+    end
+  end
+
+  defp do_fetch_sanctions_list(token) do
     Logger.info("EU Sanctions: Fetching sanctions list from EC...")
 
     with_circuit_breaker(
       fn ->
-        case Req.get(@sanctions_xml_url, receive_timeout: @timeout) do
+        case Req.get(@sanctions_xml_url,
+               params: [token: token],
+               receive_timeout: @timeout
+             ) do
           {:ok, %{status: 200, body: body}} when is_binary(body) ->
             case parse_sanctions_xml(body) do
               {:ok, entries} ->
@@ -390,13 +425,31 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
       {:error, :fetch_failed}
   end
 
+  # A failed parse must NOT degrade to an empty list.
+  #
+  # This module answers "is this party sanctioned?". An empty list is a
+  # meaningful answer here — it means "no match, screening clean" — so
+  # returning {:ok, []} when the parser blew up manufactures a clean bill of
+  # health out of a bug, and it gets cached for six hours on top of that.
+  # Failure to screen and screening clean are different outcomes and callers
+  # have to be able to tell them apart. Same reasoning as ofac_sdn.ex; this
+  # adapter was left behind when that one was fixed.
+  #
+  # A zero-entry parse of a syntactically fine document is treated the same
+  # way: the published list is never empty, so zero means the format moved.
   defp parse_sanctions_xml(xml_body) do
-    entries = extract_sanctions_entries(xml_body)
-    {:ok, entries}
+    case extract_sanctions_entries(xml_body) do
+      [] ->
+        Logger.error("EU Sanctions: parsed 0 entries from #{byte_size(xml_body)} bytes")
+        {:error, {:parse_failed, :no_entries}}
+
+      entries ->
+        {:ok, entries}
+    end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
-      Logger.warning("EU Sanctions XML parsing failed: #{Exception.message(e)}")
-      {:ok, []}
+      Logger.error("EU Sanctions XML parsing failed: #{Exception.message(e)}")
+      {:error, {:parse_failed, Exception.message(e)}}
   end
 
   defp extract_sanctions_entries(xml_body) do
@@ -733,6 +786,19 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     |> String.replace(~r/[zž]/i, "z")
   end
 
+  # ⚠️ This adapter still scores with its own matcher: Jaro plus an
+  # UNCONDITIONAL +0.1 whenever either string contains the other, with no
+  # minimum length or ratio, against a 0.70 bar. That is the shape that produced
+  # the documented "GMR GAS" false positive, and ofac_sdn.ex's comment claiming
+  # OFAC, UN and EU "cannot drift apart" is not true of this file.
+  #
+  # Migrating it to PrismaticOsintSources.Sanctions.NameMatch was attempted here
+  # and reverted: NameMatch's 0.90 bar drops partial names ("Ivan Sidorov"
+  # against a fuller record) that 0.70 catches, and seven adapter tests encode
+  # that behaviour. Without NameMatch.classify/1 wired into the result so those
+  # land in a review band instead of vanishing, the migration trades false
+  # positives for silent misses — the worse failure in screening. The two
+  # changes belong together, with the adapter tests updated alongside them.
   defp calculate_similarity(str1, str2)
        when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
     # Validate strings are valid UTF-8 before computing Jaro distance

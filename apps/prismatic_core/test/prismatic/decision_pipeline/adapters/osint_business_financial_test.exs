@@ -23,8 +23,7 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancialTest do
             aml_cft: %{score: 0.2}
           }
         }),
-      sanctions_result:
-        Keyword.get(opts, :sanctions, %{match: false, confidence: :high, screened_lists: [:ofac, :eu]}),
+      sanctions_result: Keyword.get(opts, :sanctions, %{match: false, confidence: :high, screened_lists: [:ofac, :eu]}),
       ownership_chain: Keyword.get(opts, :ownership, %{ultimate_owners: [%{name: "John Doe"}]})
     }
   end
@@ -54,8 +53,34 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancialTest do
     end
 
     test "sanctions clean → supports signal" do
-      [signal] = OsintBusinessFinancial.build_signals(%{}, %{match: false}, nil)
+      [signal] = OsintBusinessFinancial.build_signals(%{}, %{match: false, complete: true}, nil)
       assert signal.category == :sanctions
+      assert signal.direction == :supports
+    end
+
+    # SanctionsScreener returns match: false both for "checked, nothing found"
+    # and for "a list never answered". Treating the second as support for
+    # proceeding turns a screening outage into a green light.
+    test "incomplete screen → refutes, and names the lists that did not answer" do
+      [signal] =
+        OsintBusinessFinancial.build_signals(
+          %{},
+          %{match: false, complete: false, failed_lists: [:un, :eu]},
+          nil
+        )
+
+      assert signal.category == :sanctions
+      assert signal.direction == :refutes
+      assert signal.hypothesis_id == :proceed
+      assert signal.summary =~ "INCOMPLETE"
+      assert signal.summary =~ "un"
+      assert signal.summary =~ "eu"
+    end
+
+    test "a screen with no completeness information is still treated as clean" do
+      # Callers predating the complete/failed_lists fields keep their behaviour;
+      # only an explicit complete: false downgrades the signal.
+      [signal] = OsintBusinessFinancial.build_signals(%{}, %{match: false}, nil)
       assert signal.direction == :supports
     end
 

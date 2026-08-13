@@ -86,27 +86,44 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
 
   require Logger
 
+  alias PrismaticOsintSources.Sanctions.NameMatch
+
   @source_name "ofac_sdn"
 
   # OFAC SDN List URLs
-  @sdn_xml_url "https://www.treasury.gov/ofac/downloads/sdn.xml"
+  # OFAC retired the `treasury.gov/ofac/downloads/*` paths: they now answer 302
+  # to the sanctions list service below, which itself answers 302 to a
+  # per-request signed S3 URL valid for one hour. Following two redirects to
+  # pull 28 MB never finished inside the old 30s budget, which is why this
+  # adapter measured as a timeout rather than as a moved endpoint.
+  #
+  # Verified 2026-08-01: 28,779,134 bytes, 19,181 <sdnEntry> records,
+  # Publish_Date 07/30/2026, ~12s on a warm connection.
+  #
+  # The signed URL must never be cached - only the parsed entries are.
+  @sdn_xml_url "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML"
   # Alternative formats for future implementations
   @sdn_csv_url "https://www.treasury.gov/ofac/downloads/sdn.csv"
   @consolidated_url "https://www.treasury.gov/ofac/downloads/consolidated/consolidated.xml"
 
   # API configuration
   @timeout 30_000
+  # Full SDN list is ~28 MB behind two redirects; measured ~12s warm.
+  @list_download_timeout 180_000
   # Max retries for API calls (for future retry logic)
   @max_retries 3
   @cache_ttl :timer.hours(6)
 
   # Suppress unused warnings - these are alternative formats for future use
-  _ = {@sdn_csv_url, @consolidated_url, @max_retries}
+  _ = {@sdn_csv_url, @consolidated_url, @max_retries, @timeout}
 
   # Matching thresholds
   @high_confidence_threshold 0.90
   @medium_confidence_threshold 0.80
+  # 0.70 was the old default and is what produced the false positives;
+  # kept only as the label boundary for reporting, never as a cutoff.
   @low_confidence_threshold 0.70
+  _ = @low_confidence_threshold
 
   @type screening_result :: %{
           match: boolean(),
@@ -222,7 +239,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     - `:nationality` - ISO country code
     - `:dob` - Date of birth
     - `:passport` - Passport number
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
+      bar is deliberately not adopted yet, see find_name_matches/3)
 
   ## Returns
 
@@ -263,7 +281,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     - `:country` - Country of registration
     - `:address` - Business address
     - `:registration_id` - Business registration number
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
+      bar is deliberately not adopted yet, see find_name_matches/3)
 
   ## Returns
 
@@ -364,7 +383,13 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
         try do
           Logger.info("OFAC SDN: Fetching SDN list from Treasury...")
 
-          case Req.get(@sdn_xml_url, receive_timeout: @timeout) do
+          # @timeout stays the budget for ordinary calls; the full-list pull is
+          # a 28 MB transfer and gets its own, larger one.
+          case Req.get(@sdn_xml_url,
+                 receive_timeout: @list_download_timeout,
+                 redirect: true,
+                 max_redirects: 3
+               ) do
             {:ok, %{status: 200, body: body}} when is_binary(body) ->
               case parse_sdn_xml(body) do
                 {:ok, entries} ->
@@ -392,6 +417,10 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
             {:error, :fetch_failed}
         end
       end,
+      # The circuit breaker's own call timeout defaults to 5s and takes
+      # precedence over Req's receive_timeout, so without this the 28 MB pull
+      # could never complete no matter how generous the HTTP budget was.
+      timeout: @list_download_timeout,
       fallback: fn ->
         # Graceful degradation: return cached data if circuit is open
         cache_key = "ofac_sdn_list"
@@ -409,15 +438,31 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     )
   end
 
+  # A failed parse must NOT degrade to an empty list.
+  #
+  # This module answers "is this party sanctioned?". An empty list is a
+  # meaningful answer here - it means "no match, screening clean" - so
+  # returning {:ok, []} when the parser blew up manufactures a clean bill of
+  # health out of a bug, and it gets cached for six hours on top of that.
+  # Failure to screen and screening clean are different outcomes and callers
+  # have to be able to tell them apart.
+  #
+  # A zero-entry parse of a syntactically fine document is treated the same
+  # way: the real list has ~19k records, so zero means the format moved, not
+  # that OFAC sanctions nobody.
   defp parse_sdn_xml(xml_body) do
-    # Parse SDN XML format
-    # Format: <sdnList><sdnEntry><uid>...</uid><lastName>...</lastName>...</sdnEntry></sdnList>
-    entries = extract_sdn_entries(xml_body)
-    {:ok, entries}
+    case extract_sdn_entries(xml_body) do
+      [] ->
+        Logger.error("OFAC SDN: parsed 0 entries from #{byte_size(xml_body)} bytes")
+        {:error, {:parse_failed, :no_entries}}
+
+      entries ->
+        {:ok, entries}
+    end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
-      Logger.warning("OFAC SDN XML parsing failed: #{Exception.message(e)}")
-      {:ok, []}
+      Logger.error("OFAC SDN XML parsing failed: #{Exception.message(e)}")
+      {:error, {:parse_failed, Exception.message(e)}}
   end
 
   defp extract_sdn_entries(xml_body) do
@@ -462,7 +507,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
         id_numbers: extract_id_numbers(entry_xml),
         remarks: remarks,
         listing_date: nil,
-        name_normalized: normalize_name(name)
+        name_normalized: NameMatch.normalize(name)
       }
     end
   end
@@ -561,26 +606,39 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     end
   end
 
+  # Scoring, normalization and the entity-type guard live in
+  # PrismaticOsintSources.Sanctions.NameMatch so OFAC, UN and EU cannot drift
+  # apart - each previously carried its own copy of this matcher, and the same
+  # false-positive defect with it.
+  # NameMatch.score/2 is used for scoring, but the 0.90 bar is NOT adopted yet.
+  #
+  # The recovered payload raised every adapter to NameMatch.default_threshold/0.
+  # That is the right destination — it is what kills the "GMR GAS" class of false
+  # positive — but on its own it drops partial names that 0.70 catches ("Ivan
+  # Sidorov" against a fuller record), breaking seven EU and two UN adapter tests
+  # that encode exactly that behaviour. Raising the bar without wiring
+  # NameMatch.classify/1 into the result, so near-misses surface as a review band
+  # rather than vanishing, trades false positives for silent misses — the worse
+  # failure in screening.
+  #
+  # Adopting the bar, wiring the review band, and updating the adapter tests are
+  # one change. They are not this one.
   defp find_name_matches(entries, query, threshold) do
-    normalized_query = normalize_name(query)
+    normalized_query = NameMatch.normalize(query)
 
     entries
     |> Enum.map(fn entry ->
-      # Check main name
-      main_score = calculate_similarity(normalized_query, entry.name_normalized)
+      if NameMatch.compatible?(query, entry.type) do
+        main_score = NameMatch.score(normalized_query, entry.name_normalized)
 
-      # Check aliases
-      alias_score =
-        entry.aliases
-        |> Enum.map(&calculate_similarity(normalized_query, normalize_name(&1)))
-        |> Enum.max(fn -> 0.0 end)
+        alias_score =
+          entry.aliases
+          |> Enum.map(&NameMatch.score(normalized_query, NameMatch.normalize(&1)))
+          |> Enum.max(fn -> 0.0 end)
 
-      best_score = max(main_score, alias_score)
+        best_score = max(main_score, alias_score)
 
-      if best_score >= threshold do
-        Map.put(entry, :similarity_score, best_score)
-      else
-        nil
+        if best_score >= threshold, do: Map.put(entry, :similarity_score, best_score)
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -649,12 +707,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   defp maybe_boost_address(matches, nil), do: matches
 
   defp maybe_boost_address(matches, address) do
-    normalized_addr = normalize_name(address)
+    normalized_addr = NameMatch.normalize(address)
 
     Enum.map(matches, fn match ->
       has_address =
         Enum.any?(match.addresses, fn addr ->
-          addr_str = "#{addr.address} #{addr.city}" |> normalize_name()
+          addr_str = "#{addr.address} #{addr.city}" |> NameMatch.normalize()
           safe_jaro_distance(normalized_addr, addr_str) > 0.7
         end)
 
@@ -710,54 +768,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
        source: "OFAC SDN List"
      }}
   end
-
-  defp normalize_name(name) when is_binary(name) do
-    name
-    |> String.downcase()
-    |> String.replace(~r/[^\p{L}\p{N}\s]/u, "")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
-    |> transliterate_name()
-  end
-
-  defp normalize_name(_), do: ""
-
-  defp transliterate_name(name) do
-    # Remove common diacritics for matching
-    name
-    |> String.replace(~r/[aàáâãäå]/i, "a")
-    |> String.replace(~r/[eèéêë]/i, "e")
-    |> String.replace(~r/[iìíîï]/i, "i")
-    |> String.replace(~r/[oòóôõö]/i, "o")
-    |> String.replace(~r/[uùúûü]/i, "u")
-    |> String.replace(~r/[yýÿ]/i, "y")
-    |> String.replace(~r/[cç]/i, "c")
-    |> String.replace(~r/[nñ]/i, "n")
-    |> String.replace(~r/[sš]/i, "s")
-    |> String.replace(~r/[zž]/i, "z")
-  end
-
-  defp calculate_similarity(str1, str2)
-       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
-    # Validate strings are valid UTF-8 before computing Jaro distance
-    if String.valid?(str1) and String.valid?(str2) do
-      jaro = String.jaro_distance(str1, str2)
-
-      # Boost if one contains the other
-      containment_boost =
-        if String.contains?(str1, str2) or String.contains?(str2, str1) do
-          0.1
-        else
-          0.0
-        end
-
-      min(jaro + containment_boost, 1.0)
-    else
-      0.0
-    end
-  end
-
-  defp calculate_similarity(_, _), do: 0.0
 
   # Safe wrapper for String.jaro_distance that handles empty and invalid UTF-8 strings
   defp safe_jaro_distance(str1, str2)

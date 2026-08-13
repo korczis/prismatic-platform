@@ -382,6 +382,13 @@ export CENSYS_API_SECRET="your-secret"
 export HIBP_API_KEY="your-key"
 export HUNTER_API_KEY="your-key"
 
+# Sanctions screening
+# The EC endpoint is not anonymously readable (HTTP 403 without a token).
+# Unset, the EU adapter returns :missing_credentials, callers mark the screen
+# INCOMPLETE, and the decision pipeline refutes :proceed — it does not report
+# an unscreened party as clean. OFAC and UN need no credentials.
+export EU_SANCTIONS_TOKEN="***REMOVED***"
+
 # See individual adapter documentation for all required keys
 ```text
 

@@ -153,6 +153,31 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancial do
     ]
   end
 
+  # An incomplete screen does not support proceeding.
+  #
+  # This clause used to match %{match: false} outright and emit "No sanctions
+  # match" at strength 0.7 supporting :proceed. SanctionsScreener reports
+  # match: false both when the lists were checked and came back clean AND when a
+  # list could not be reached at all, so a screening outage was feeding a
+  # positive proceed signal into the decision. It now refutes instead, and names
+  # the lists that did not answer.
+  defp add_sanctions_signal(signals, %{match: false, complete: false} = sanctions) do
+    failed = Map.get(sanctions, :failed_lists, [])
+
+    [
+      %{
+        category: :sanctions,
+        direction: :refutes,
+        strength: 0.6,
+        hypothesis_id: :proceed,
+        summary:
+          "Sanctions screening INCOMPLETE — no answer from: #{Enum.join(failed, ", ")}. " <>
+            "Absence of a match here is not evidence of absence."
+      }
+      | signals
+    ]
+  end
+
   defp add_sanctions_signal(signals, %{match: false}) do
     [
       %{

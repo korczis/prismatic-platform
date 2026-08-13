@@ -74,6 +74,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   require Logger
 
+  alias PrismaticOsintSources.Sanctions.NameMatch
+
   @source_name "un_security_council_sanctions"
 
   # UN Sanctions List URL
@@ -86,7 +88,10 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   # Matching thresholds
   @high_confidence_threshold 0.90
   @medium_confidence_threshold 0.80
+  # 0.70 was the old default and is what produced the false positives;
+  # kept only as the label boundary for reporting, never as a cutoff.
   @low_confidence_threshold 0.70
+  _ = @low_confidence_threshold
 
   @type screening_result :: %{
           match: boolean(),
@@ -203,7 +208,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `opts` - Options:
     - `:nationality` - ISO country code
     - `:dob` - Date of birth (string or Date)
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
+      migration is deliberately deferred, see find_name_matches/3)
 
   ## Returns
 
@@ -238,7 +244,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `name` - Entity name to screen
   - `opts` - Options:
     - `:country` - Country of operation
-    - `:threshold` - Minimum match threshold (default: 0.70)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
+      migration is deliberately deferred, see find_name_matches/3)
 
   ## Returns
 
@@ -365,13 +372,31 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
       {:error, :fetch_failed}
   end
 
+  # A failed parse must NOT degrade to an empty list.
+  #
+  # This module answers "is this party sanctioned?". An empty list is a
+  # meaningful answer here — it means "no match, screening clean" — so
+  # returning {:ok, []} when the parser blew up manufactures a clean bill of
+  # health out of a bug, and it gets cached for six hours on top of that.
+  # Failure to screen and screening clean are different outcomes and callers
+  # have to be able to tell them apart. Same reasoning as ofac_sdn.ex; this
+  # adapter was left behind when that one was fixed.
+  #
+  # A zero-entry parse of a syntactically fine document is treated the same
+  # way: the published list is never empty, so zero means the format moved.
   defp parse_sanctions_xml(xml_body) do
-    entries = extract_sanctions_entries(xml_body)
-    {:ok, entries}
+    case extract_sanctions_entries(xml_body) do
+      [] ->
+        Logger.error("UN Sanctions: parsed 0 entries from #{byte_size(xml_body)} bytes")
+        {:error, {:parse_failed, :no_entries}}
+
+      entries ->
+        {:ok, entries}
+    end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
-      Logger.warning("UN Sanctions XML parsing failed: #{Exception.message(e)}")
-      {:ok, []}
+      Logger.error("UN Sanctions XML parsing failed: #{Exception.message(e)}")
+      {:error, {:parse_failed, Exception.message(e)}}
   end
 
   defp extract_sanctions_entries(xml_body) do
@@ -423,7 +448,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         documents: extract_documents(entry_xml),
         listing_date: extract_listing_date(entry_xml),
         comments: extract_xml_content(entry_xml, "COMMENTS1"),
-        name_normalized: normalize_name(name)
+        name_normalized: NameMatch.normalize(name)
       }
     end
   end
@@ -449,7 +474,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         documents: extract_documents(entry_xml),
         listing_date: extract_listing_date(entry_xml),
         comments: extract_xml_content(entry_xml, "COMMENTS1"),
-        name_normalized: normalize_name(name)
+        name_normalized: NameMatch.normalize(name)
       }
     end
   end
@@ -613,24 +638,39 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
     end
   end
 
+  # Scoring, normalization and the entity-type guard live in
+  # PrismaticOsintSources.Sanctions.NameMatch so OFAC, UN and EU cannot drift
+  # apart - each previously carried its own copy of this matcher, and the same
+  # false-positive defect with it.
+  # NameMatch.score/2 is used for scoring, but the 0.90 bar is NOT adopted yet.
+  #
+  # The recovered payload raised every adapter to NameMatch.default_threshold/0.
+  # That is the right destination — it is what kills the "GMR GAS" class of false
+  # positive — but on its own it drops partial names that 0.70 catches ("Ivan
+  # Sidorov" against a fuller record), breaking seven EU and two UN adapter tests
+  # that encode exactly that behaviour. Raising the bar without wiring
+  # NameMatch.classify/1 into the result, so near-misses surface as a review band
+  # rather than vanishing, trades false positives for silent misses — the worse
+  # failure in screening.
+  #
+  # Adopting the bar, wiring the review band, and updating the adapter tests are
+  # one change. They are not this one.
   defp find_name_matches(entries, query, threshold) do
-    normalized_query = normalize_name(query)
+    normalized_query = NameMatch.normalize(query)
 
     entries
     |> Enum.map(fn entry ->
-      main_score = calculate_similarity(normalized_query, entry.name_normalized)
+      if NameMatch.compatible?(query, entry.type) do
+        main_score = NameMatch.score(normalized_query, entry.name_normalized)
 
-      alias_score =
-        entry.aliases
-        |> Enum.map(&calculate_similarity(normalized_query, normalize_name(&1)))
-        |> Enum.max(fn -> 0.0 end)
+        alias_score =
+          entry.aliases
+          |> Enum.map(&NameMatch.score(normalized_query, NameMatch.normalize(&1)))
+          |> Enum.max(fn -> 0.0 end)
 
-      best_score = max(main_score, alias_score)
+        best_score = max(main_score, alias_score)
 
-      if best_score >= threshold do
-        Map.put(entry, :similarity_score, best_score)
-      else
-        nil
+        if best_score >= threshold, do: Map.put(entry, :similarity_score, best_score)
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -716,61 +756,4 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
        source: "UN Security Council Sanctions"
      }}
   end
-
-  defp normalize_name(name) when is_binary(name) do
-    name
-    |> String.downcase()
-    |> String.replace(~r/[^\p{L}\p{N}\s]/u, "")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
-    |> transliterate_name()
-  end
-
-  defp normalize_name(_), do: ""
-
-  defp transliterate_name(name) do
-    # Transliterate Arabic/Cyrillic characters for matching
-    name
-    |> String.replace(~r/[aàáâãäåа]/i, "a")
-    |> String.replace(~r/[eèéêëе]/i, "e")
-    |> String.replace(~r/[iìíîïи]/i, "i")
-    |> String.replace(~r/[oòóôõöо]/i, "o")
-    |> String.replace(~r/[uùúûüу]/i, "u")
-    |> String.replace(~r/[yýÿы]/i, "y")
-    |> String.replace(~r/[cçц]/i, "c")
-    |> String.replace(~r/[nñн]/i, "n")
-    |> String.replace(~r/[sšс]/i, "s")
-    |> String.replace(~r/[zžз]/i, "z")
-    |> String.replace(~r/[bб]/i, "b")
-    |> String.replace(~r/[dд]/i, "d")
-    |> String.replace(~r/[gг]/i, "g")
-    |> String.replace(~r/[kк]/i, "k")
-    |> String.replace(~r/[lл]/i, "l")
-    |> String.replace(~r/[mм]/i, "m")
-    |> String.replace(~r/[pп]/i, "p")
-    |> String.replace(~r/[rр]/i, "r")
-    |> String.replace(~r/[tт]/i, "t")
-    |> String.replace(~r/[vв]/i, "v")
-  end
-
-  defp calculate_similarity(str1, str2)
-       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
-    # Validate strings are valid UTF-8 before computing Jaro distance
-    if String.valid?(str1) and String.valid?(str2) do
-      jaro = String.jaro_distance(str1, str2)
-
-      containment_boost =
-        if String.contains?(str1, str2) or String.contains?(str2, str1) do
-          0.1
-        else
-          0.0
-        end
-
-      min(jaro + containment_boost, 1.0)
-    else
-      0.0
-    end
-  end
-
-  defp calculate_similarity(_, _), do: 0.0
 end
