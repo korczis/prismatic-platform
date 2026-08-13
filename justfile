@@ -651,6 +651,14 @@ validate-precommit-merge-skip:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_precommit_merge_skip.sh
 
+# The prismatic-dx plugin ships executable bin scripts and hooks; its smoke
+# tests cover the two defect classes that previously shipped in them.
+[group('doctrine')]
+validate-dx-plugin:
+    @echo -e "{{BLUE}}🔌 prismatic-dx plugin smoke tests{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_prismatic_dx_plugin.sh
+
 # `((var++))` under `set -e` aborts the script at the first zero-valued
 # increment. Four confirmed occurrences, all in enforcement infrastructure.
 # Ratcheted: existing occurrences tolerated, new ones block.
