@@ -651,6 +651,14 @@ validate-precommit-merge-skip:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_precommit_merge_skip.sh
 
+# .envrc must load .envrc.local regardless of the caller's working directory.
+# The relative form silently loaded no secrets at all, in every worktree.
+[group('doctrine')]
+validate-envrc-local:
+    @echo -e "{{BLUE}}🔐 .envrc.local loading{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_envrc_local_loading.sh
+
 # The prismatic-dx plugin ships executable bin scripts and hooks; its smoke
 # tests cover the two defect classes that previously shipped in them.
 [group('doctrine')]
