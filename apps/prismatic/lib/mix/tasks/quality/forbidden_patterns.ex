@@ -76,6 +76,15 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     ~r{lib/mix/tasks/quality/},
     ~r{prismatic_credo/lib/},
     ~r{/credo/check/},
+    # Doctrine-checker implementations, same category as the Credo checks
+    # above: NMND's own moduledoc documents FIXME/HACK/XXX/stub markers AS
+    # EXAMPLES of what it detects, and its test suite deliberately contains
+    # them as fixtures proving detection works — both are the pattern
+    # described, not the pattern committed. Verified before adding: no
+    # sibling file under this path carries any of these markers for a real
+    # reason this exemption would hide.
+    ~r{lib/mix/tasks/check/doctrines/},
+    ~r{test/mix/tasks/check/doctrines/},
     ~r{adapters/global/},
     ~r{/sdk/},
     # Coverage reports contain source code HTML that triggers false positives
@@ -306,7 +315,17 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     end)
   end
 
-  defp whitelisted_path?(file) do
+  @doc """
+  Is `file` exempt from forbidden-pattern scanning?
+
+  `def`, not `defp` — the whitelist is the part of this task most likely to
+  need a new entry (and, per the fix that made this function public, most
+  likely to hide a real self-reference false positive if it's too broad),
+  so it is kept directly testable against a synthetic path list rather
+  than only reachable through a full 13K-file filesystem scan.
+  """
+  @spec whitelisted_path?(String.t()) :: boolean()
+  def whitelisted_path?(file) do
     Enum.any?(@whitelist_patterns, fn pattern ->
       Regex.match?(pattern, file)
     end)
