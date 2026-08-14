@@ -15,6 +15,16 @@
 # fooled by a determined adversary (see contract §6.2/§6.3) but it catches the
 # vast majority of accidental and casual bypasses.
 #
+# KNOWN APPROXIMATION (do not mistake a pass here for proof of review):
+# branch (b) matches by TIME WINDOW, not by SHA. The producer records the
+# pre-commit HEAD in `staged_for_commit` — i.e. the PARENT of the commit it
+# gated — and this hook never reads that field at all. Any commit whose
+# timestamp lands within ±WINDOW_S of any gate event is therefore accepted,
+# gated or not. Measured against an exact parent-SHA lookup over 39 commits,
+# the two disagreed 3 times (1 false pass, 2 false blocks). Closing this
+# requires the producer to record the RESULTING commit sha post-commit; until
+# then a pass from this hook is evidence, not proof.
+#
 # This hook reads the standard pre-push stdin: <local_ref> <local_sha> <remote_ref> <remote_sha>
 
 set -Eeuo pipefail
@@ -89,10 +99,64 @@ is_marker_bearing() {
   return 1
 }
 
+# A merge commit cannot carry a marker even in principle. Git runs
+# `pre-merge-commit` — NOT `pre-commit` — when it creates a merge, and this
+# repository ships no `pre-merge-commit` hook, so the gate producer has never
+# executed for a single merge in this history. Blocking a merge for a missing
+# marker therefore demands something that was impossible to provide, and the
+# advertised resolution ("rewrite the commits so they pass the gate") cannot
+# supply it either: rewriting a merge still produces a merge, still unmarkable.
+#
+# This is NOT a blanket merge exemption. A merge is accepted only when it
+# introduces no content of its own. `git diff-tree -c` lists exactly the paths
+# that differ from EVERY parent, so empty output means the tree is a pure
+# combination of trees that arrived via the parents — and every commit the merge
+# brings in is itself inside the push scope, checked individually by the loop
+# below. An "evil merge" (a conflict resolution or hand edit present in no
+# parent) yields non-empty output and is still blocked.
+is_unmarkable_clean_merge() {
+  local sha="$1"
+  local nparents
+  nparents="$(git rev-parse "${sha}^@" 2>/dev/null | wc -l | tr -d '[:space:]')"
+  [[ "${nparents:-0}" -ge 2 ]] || return 1
+  [[ -z "$(git diff-tree -c --no-commit-id --name-only "$sha" 2>/dev/null)" ]]
+}
+
 # Read each ref line from stdin and check every commit in the push range.
 missing_count=0
 checked_count=0
+merge_ok_count=0
 missing_list=()
+
+# Exclusion set for the push scope. The question this hook must answer is
+# "which commits does this push ADD to the remote", and the answer is bounded by
+# every ref the remote already has — not by the one branch being written.
+#
+# $1 is normally a configured remote name, but git passes a URL verbatim when
+# someone pushes to a URL. `--remotes=<url>` would then match nothing, the
+# exclusion set would be empty, and the hook would demand a marker for the
+# entire repository history. Fall back to all remote-tracking refs instead.
+if git config --get "remote.${remote}.url" >/dev/null 2>&1; then
+  remote_scope=(--not "--remotes=${remote}")
+  # Scoped to THIS remote's own namespace, not to remotes generally — a
+  # repo with an already-tracked `origin` that pushes for the first time to
+  # a second, never-fetched remote (this repo's own memory notes it uses
+  # both `origin` and a `gh` mirror) has plenty of refs under
+  # refs/remotes/origin/ but none at all under refs/remotes/<new-remote>/.
+  # Checking refs/remotes/ unscoped (an earlier form of this fix, caught by
+  # AI review before it shipped) would see origin's refs, skip the new-
+  # remote cap, and then `remote_scope` above excludes nothing for the new
+  # remote — walking and demanding a marker on the ENTIRE reachable
+  # history, with no bypass available for the pre-AIAD-gate legacy commits
+  # in it. Permanently unpushable.
+  ref_namespace="refs/remotes/${remote}/"
+else
+  remote_scope=(--not --remotes)
+  # URL push: remote_scope itself falls back to ALL remotes above, so the
+  # existence check must match that same breadth.
+  ref_namespace="refs/remotes/"
+fi
+has_any_remote_ref="$(git for-each-ref --count=1 "$ref_namespace" 2>/dev/null)"
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   [[ -z "${local_sha:-}" ]] && continue
@@ -105,29 +169,61 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   remote_branch="${remote_ref#refs/heads/}"
   tracking="${remote}/${remote_branch}"
 
-  if git rev-parse --verify "$tracking" >/dev/null 2>&1; then
-    commits="$(git rev-list "${tracking}..${local_sha}" 2>/dev/null || true)"
-  else
-    # No remote tracking ref — this is either a brand-new branch on the remote
-    # or a brand-new repo. Walk commits that are reachable from $local_sha but
-    # not from any other ref. This means: only inspect commits unique to this
-    # push, not the entire history.
-    commits="$(git rev-list "$local_sha" --not --branches --remotes --tags 2>/dev/null \
-      | head -n "${AIAD_PUSH_MARKER_MAX_NEW_BRANCH:-50}" || true)"
-    # Fallback: if --not --branches returned nothing (e.g. local_sha already on
-    # a local branch), check just the tip.
-    if [[ -z "$commits" ]]; then
-      commits="$local_sha"
+  # Scope = commits reachable from $local_sha that the remote does not already
+  # have on ANY of its refs.
+  #
+  # The previous form was `git rev-list "${tracking}..${local_sha}"`, scoped to
+  # the single branch being written. That over-matches badly whenever a branch
+  # is behind the remote's main line: a commit that already landed on
+  # origin/main is not reachable from origin/<this-branch>, so it was re-flagged
+  # on every push — 16 of the 19 commits in the 2026-08-14 block were already
+  # ancestors of origin/main. Those commits are immutable from here: git will
+  # not even transmit them, and no local history rewrite can alter what the
+  # remote already published. Demanding a marker for them is unactionable.
+  #
+  # The same exclusion replaces the old no-tracking-ref branch, which used
+  # `--not --branches --remotes --tags`. Because $local_sha is itself the tip of
+  # a local branch, `--branches` excluded the entire range, the result was always
+  # empty, and the fallback checked ONE commit — so pushing a new branch of N
+  # unreviewed commits inspected only its tip. Dropping `--branches`/`--tags`
+  # from the exclusion set makes that path check every genuinely-new commit.
+  commits="$(git rev-list "$local_sha" "${remote_scope[@]}" 2>/dev/null || true)"
+
+  # Bound the walk ONLY when the remote has no ref in common at all — a
+  # first-ever push where the "new" range could be the remote's entire prior
+  # history. This must not fire for an ordinary push on an already-tracked
+  # remote just because it happens to carry more than the cap: a large work
+  # session, a rebase, or a squash-undo routinely adds more than 50 commits,
+  # and every one of them is a real, checkable commit that this sentinel
+  # exists to verify. Checking "genuinely no shared ref" directly (rather
+  # than "result longer than N lines") is the fix for a P1 the AI review gate
+  # caught here: the cap used to apply unconditionally to $commits, and
+  # `head -n 50` on rev-list's newest-first output silently dropped the
+  # OLDEST new commits in any push past 50 — with only a stderr notice, no
+  # block — defeating the sentinel's own "no bypass" guarantee for any
+  # sufficiently large legitimate push. `has_any_remote_ref` is computed
+  # once above, scoped to THIS remote's own namespace (or all remotes for a
+  # URL push) — see the comment there for why a global refs/remotes/ check
+  # would itself permanently block the first push to any newly added remote.
+  if [[ -z "$has_any_remote_ref" ]]; then
+    new_branch_cap="${AIAD_PUSH_MARKER_MAX_NEW_BRANCH:-50}"
+    if [[ -n "$commits" ]] && (( $(printf '%s\n' "$commits" | wc -l) > new_branch_cap )); then
+      printf '[aiad-push-marker] scope truncated to %d of %d new commits (AIAD_PUSH_MARKER_MAX_NEW_BRANCH, no remote-tracking ref exists yet).\n' \
+        "$new_branch_cap" "$(printf '%s\n' "$commits" | wc -l | tr -d '[:space:]')" >&2
+      commits="$(printf '%s\n' "$commits" | head -n "$new_branch_cap")"
     fi
   fi
 
   while IFS= read -r sha; do
     [[ -z "$sha" ]] && continue
     checked_count=$((checked_count + 1))
-    if ! is_marker_bearing "$sha"; then
-      missing_count=$((missing_count + 1))
-      missing_list+=("$sha")
+    is_marker_bearing "$sha" && continue
+    if is_unmarkable_clean_merge "$sha"; then
+      merge_ok_count=$((merge_ok_count + 1))
+      continue
     fi
+    missing_count=$((missing_count + 1))
+    missing_list+=("$sha")
   done <<< "$commits"
 done
 
@@ -147,16 +243,26 @@ if (( missing_count > 0 )); then
     printf '%sReason: %d commit(s) lack an AIAD gate marker (likely --no-verify or pre-gate adoption).%s\n' \
       "$RED" "$missing_count" "$NC"
     printf '%sContract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5%s\n' "$YELLOW" "$NC"
-    printf '%sCommits missing marker:%s\n' "$YELLOW" "$NC"
+    printf '%sCommits missing marker (none of these are on %s yet):%s\n' "$YELLOW" "$remote" "$NC"
     for sha in "${missing_list[@]}"; do
-      printf '  - %s  %s\n' "$sha" "$(git log -1 --format='%s' "$sha" 2>/dev/null || echo '?')" >&2
+      tag=''
+      if [[ "$(git rev-parse "${sha}^@" 2>/dev/null | wc -l | tr -d '[:space:]')" -ge 2 ]]; then
+        tag=' [EVIL MERGE — carries content present in no parent]'
+      fi
+      printf '  - %s  %s%s\n' "$sha" "$(git log -1 --format='%s' "$sha" 2>/dev/null || echo '?')" "$tag" >&2
     done
     printf '%sResolution: rewrite the commits on a topic branch so they pass the canonical gate.%s\n' "$YELLOW" "$NC"
+    printf '%sFor an EVIL MERGE, redo the merge and commit its conflict resolution through the gate.%s\n' "$YELLOW" "$NC"
     printf '%sThere is no env-var bypass.%s\n' "$YELLOW" "$NC"
     printf '%s════════════════════════════════════════════════════════════%s\n\n' "$RED" "$NC"
   } >&2
   exit 16
 fi
 
-printf '%s[aiad-push-marker] %d commit(s) verified.%s\n' "$GREEN" "$checked_count" "$NC" >&2
+if (( merge_ok_count > 0 )); then
+  printf '%s[aiad-push-marker] %d commit(s) verified (%d clean merge(s) accepted as structurally unmarkable).%s\n' \
+    "$GREEN" "$checked_count" "$merge_ok_count" "$NC" >&2
+else
+  printf '%s[aiad-push-marker] %d commit(s) verified.%s\n' "$GREEN" "$checked_count" "$NC" >&2
+fi
 exit 0

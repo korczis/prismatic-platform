@@ -10,12 +10,61 @@ TRINITY_ORCHESTRATOR="$PROJECT_ROOT/apps/prismatic/lib/prismatic/integration/tri
 remote_name="${1:-origin}"
 remote_url="${2:-}"
 
+# Canonical JSONL audit appender, shared with .githooks/pre-commit and
+# .githooks/pre-merge-commit.
+#
+# 🇨🇿 Proč sdílená knihovna a ne čtvrtý formát: repozitář už má tři rozcházející
+# se tvary auditu (plain text v `.trinity-hooks.log`, JSONL v
+# `bypass_attempts.jsonl`, JSONL v `enforcement-breach.jsonl`). Nový kód proto
+# jen sourcuje `lib/audit.sh`.
+#
+# Sourcing is side-effect free: it only defines audit_append/1..3. If the
+# library is missing (partial checkout) it degrades to a no-op rather than
+# turning an audit-write problem into a lost verdict — every caller below
+# decides its verdict BEFORE it records anything.
+if [ -f "$PROJECT_ROOT/.githooks/lib/audit.sh" ]; then
+    # shellcheck source=.githooks/lib/audit.sh
+    . "$PROJECT_ROOT/.githooks/lib/audit.sh"
+else
+    audit_append() { :; }
+fi
+
 # Trinity Hook Logger
 trinity_log() {
     echo "[TRINITY-$HOOK_NAME] $(date '+%Y-%m-%d %H:%M:%S') - $*" | tee -a "$PROJECT_ROOT/.trinity-hooks.log"
 }
 
 trinity_log "Hook triggered: $HOOK_NAME"
+
+# Is $1 a live process belonging to THIS user whose command line is genuinely a
+# Zola build? Used to decide whether the advisory deploy lock may be trusted.
+#
+# 🇨🇿 Proč se ptáme na příkazovou řádku a ne jen `kill -0`: samotné "pid žije"
+# splní každý proces na stroji, takže `echo $$ > /tmp/.zola-deploy.lock` stačilo
+# k vypnutí bran. Zola build se pozná dvěma tvary: wrapper
+# `sites/promo/scripts/safe-zola-build.sh` (ten lock zapisuje a drží vlastní
+# `$$`), nebo přímo binárka `zola`.
+zola_lock_pid_is_build() {
+    local pid="${1:-}" pid_uid pid_args pid_exe
+    [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+    [[ "$pid" -gt 0 ]] || return 1
+    kill -0 "$pid" 2>/dev/null || return 1
+
+    # Same-user only. `kill -0` already implies this for a non-root pusher, but
+    # a hook run as root can signal anyone's process.
+    pid_uid="$(ps -o uid= -p "$pid" 2>/dev/null | tr -d '[:space:]')"
+    [[ -n "$pid_uid" && "$pid_uid" == "$(id -u)" ]] || return 1
+
+    pid_args="$(ps -o args= -p "$pid" 2>/dev/null)"
+    [[ -n "$pid_args" ]] || return 1
+    case "$pid_args" in
+        *safe-zola-build*) return 0 ;;
+    esac
+    # First token is the executable; compare its basename, so that an unrelated
+    # process that merely mentions "zola" in an argument does not qualify.
+    pid_exe="${pid_args%% *}"
+    [[ "${pid_exe##*/}" == "zola" ]]
+}
 
 # Phase 1: GitLab Integration Hook
 gitlab_integration() {
@@ -137,6 +186,38 @@ case "$HOOK_NAME" in
     "pre-push")
         trinity_log "PRE-PUSH: Deployment readiness"
 
+        # Git sends one "<local_ref> <local_sha> <remote_ref> <remote_sha>"
+        # line per pushed ref on stdin, and it can only be read once. Capture it
+        # FIRST, before anything else runs: the merge-result script, every mix
+        # task and both sibling hooks inherit this hook's stdin, and any one of
+        # them could swallow the ref list before the gates that need it get a
+        # look at it.
+        #
+        # `-t 0`: when the hook is invoked by hand from a terminal there is no
+        # ref list and no EOF, so an unguarded `cat` would hang forever.
+        if [ -t 0 ]; then
+            PUSH_REFS_STDIN=""
+            trinity_log "stdin is a terminal — no ref list (manual invocation)"
+        else
+            PUSH_REFS_STDIN="$(cat 2>/dev/null || true)"
+        fi
+
+        # Bypass telemetry (pillar TEAM #22) — RECORD, do not block.
+        # Mirrors the loop in .githooks/pre-commit. Both switches below are
+        # documented in docs/infrastructure/LOCAL_GITLAB_RUNNER_FIRST_CI.md §13
+        # and both really work, yet neither left any trace anywhere.
+        PREPUSH_BYPASS_VARS=""
+        for _bypass_var in SKIP_MERGE_RESULT_CHECK SKIP_MERGE_RESULT_TESTS \
+                           SKIP_PERFORMANCE_CHECK; do
+            if [ -n "${!_bypass_var:-}" ]; then
+                PREPUSH_BYPASS_VARS="${PREPUSH_BYPASS_VARS:+$PREPUSH_BYPASS_VARS,}$_bypass_var"
+            fi
+        done
+        if [ -n "$PREPUSH_BYPASS_VARS" ]; then
+            audit_append bypass_attempts.jsonl prepush_bypass_switch_used "$PREPUSH_BYPASS_VARS"
+            trinity_log "AUDITED BYPASS: $PREPUSH_BYPASS_VARS -> .aiad/audit/bypass_attempts.jsonl"
+        fi
+
         # ─── Merge-result validation (quality-merge-result.sh) ───────────────
         # Validates that MERGED code (branch + origin/main) passes all quality
         # gates — not just the branch in isolation.
@@ -170,38 +251,110 @@ case "$HOOK_NAME" in
         # RSS) — observed in deploy attempts v6/v8/v9, peak zola RSS 1.9–3.0 GB
         # competing with mix ~2–4 GB on a 24 GB machine. Mix gates re-run on the
         # next push after the deploy completes; nothing is permanently bypassed.
+        #
+        # 🇨🇿 Proč se lock OVĚŘUJE a nejen čte: `/tmp` je world-writable, takže
+        # ten soubor byl sám o sobě otevřený kanál — `echo $$ >
+        # /tmp/.zola-deploy.lock` vypnulo compile/perf/quality brány každému, kdo
+        # z toho stroje pushuje, dokud ten proces žil. Nebyla to teorie: popis
+        # MR !33 ten lock uvádí jako záměrně použitý bypass při pushi. Lock proto
+        # platí jen tehdy, když je to obyčejný soubor (ne symlink) vlastněný
+        # TÍMTO uživatelem a jeho pid je živý proces TOHOTO uživatele, jehož
+        # příkazová řádka je skutečně zola build. Cokoli jiného se ignoruje a
+        # brány běží — odmítnutí je fail-closed směr.
+        #
+        # A lock we do not own is never removed either: deleting it is not ours
+        # to do, and a failed `rm` must not read as "stale, therefore proceed".
         ZOLA_DEPLOY_LOCK="${ZOLA_DEPLOY_LOCK:-/tmp/.zola-deploy.lock}"
         SKIP_HEAVY_GATES=0
-        if [[ -f "$ZOLA_DEPLOY_LOCK" ]]; then
-            ZOLA_PID="$(cat "$ZOLA_DEPLOY_LOCK" 2>/dev/null || echo 0)"
-            if [[ "$ZOLA_PID" -gt 0 ]] && kill -0 "$ZOLA_PID" 2>/dev/null; then
-                trinity_log "DEPLOY GUARD: Zola build active (pid $ZOLA_PID) — skipping heavy mix gates to prevent OOM"
-                trinity_log "  Re-run 'git push' after deploy completes for full validation."
-                SKIP_HEAVY_GATES=1
+        if [[ -e "$ZOLA_DEPLOY_LOCK" || -L "$ZOLA_DEPLOY_LOCK" ]]; then
+            ZOLA_LOCK_REJECT=""
+            ZOLA_PID=""
+            if [[ -L "$ZOLA_DEPLOY_LOCK" ]]; then
+                ZOLA_LOCK_REJECT="not a regular file (symlink)"
+            elif [[ ! -f "$ZOLA_DEPLOY_LOCK" ]]; then
+                ZOLA_LOCK_REJECT="not a regular file"
             else
-                # Stale lock — clean up
-                rm -f "$ZOLA_DEPLOY_LOCK" 2>/dev/null || true
+                ZOLA_LOCK_UID="$(stat -f %u "$ZOLA_DEPLOY_LOCK" 2>/dev/null \
+                    || stat -c %u "$ZOLA_DEPLOY_LOCK" 2>/dev/null || true)"
+                if [[ -z "$ZOLA_LOCK_UID" ]]; then
+                    ZOLA_LOCK_REJECT="owner could not be determined"
+                elif [[ "$ZOLA_LOCK_UID" != "$(id -u)" ]]; then
+                    ZOLA_LOCK_REJECT="owned by uid $ZOLA_LOCK_UID, not by uid $(id -u)"
+                else
+                    ZOLA_PID="$(head -c 32 "$ZOLA_DEPLOY_LOCK" 2>/dev/null | tr -dc '0-9' || true)"
+                    if zola_lock_pid_is_build "${ZOLA_PID:-0}"; then
+                        trinity_log "DEPLOY GUARD: Zola build active (pid $ZOLA_PID) — skipping heavy mix gates to prevent OOM"
+                        trinity_log "  Re-run 'git push' after deploy completes for full validation."
+                        SKIP_HEAVY_GATES=1
+                    elif [[ -n "$ZOLA_PID" ]] && kill -0 "$ZOLA_PID" 2>/dev/null; then
+                        ZOLA_LOCK_REJECT="pid $ZOLA_PID is live but is not a Zola build"
+                    else
+                        # Stale lock, and it is ours — clean up.
+                        rm -f "$ZOLA_DEPLOY_LOCK" 2>/dev/null || true
+                    fi
+                fi
+            fi
+            if [[ -n "$ZOLA_LOCK_REJECT" ]]; then
+                audit_append bypass_attempts.jsonl prepush_zola_lock_rejected \
+                    "$ZOLA_DEPLOY_LOCK: $ZOLA_LOCK_REJECT"
+                trinity_log "DEPLOY GUARD: untrusted deploy lock ignored ($ZOLA_LOCK_REJECT) — heavy mix gates WILL run"
+                trinity_log "  Lock: $ZOLA_DEPLOY_LOCK — recorded in .aiad/audit/bypass_attempts.jsonl"
             fi
         fi
 
-        # Full quality validation before push
-        if [[ "$SKIP_HEAVY_GATES" == "0" ]] && command -v mix >/dev/null 2>&1; then
-            cd "$PROJECT_ROOT"
+        cd "$PROJECT_ROOT"
+        PUSH_VIOLATIONS=0
 
-            PUSH_VIOLATIONS=0
+        # ─── Heavy, mix-dependent gates ──────────────────────────────────────
+        #
+        # 🇨🇿 Proč tři větve místo jedné podmínky: dřív tu stálo
+        # `if [[ "$SKIP_HEAVY_GATES" == "0" ]] && command -v mix …; then` a ta
+        # jediná podmínka obalovala VŠECHNO až po finální rozhodnutí — včetně
+        # sentinelu gate markeru a AI review. Když `mix` nebyl na PATH (GUI klient
+        # bez shell profilu) nebo běžel Zola deploy, celá push brána se tiše
+        # vypařila a hook skončil nulou. Marker sentinel je přitom JEDINÁ věc,
+        # která zachytí commit vyrobený přes `--no-verify` — mizela tedy i
+        # detekce obcházení.
+        #
+        # Three explicit branches, so that a value of SKIP_HEAVY_GATES that is
+        # neither "0" nor "1" (a typo, a future edit) falls through to the mix
+        # branch and RUNS the gates. The old `== "0"` test failed the other way:
+        # any unexpected value silently disabled everything.
+        #
+        # SKIP_HEAVY_GATES is deliberately a hook-local variable, not an env
+        # switch: it is hard-assigned 0 above and only a VERIFIED Zola deploy
+        # lock raises it. Exporting SKIP_HEAVY_GATES=1 into `git push` has never
+        # had any effect and must not be given one — that would be a new,
+        # unconditional off-switch for compile/perf/quality, which pillar TEAM
+        # (#22, no-bypass doctrine) forbids. LOCAL_GITLAB_RUNNER_FIRST_CI.md §13
+        # used to advertise it as a bypass; the doc has been corrected to say
+        # what this code does. Keep the two in step.
+        if [[ "$SKIP_HEAVY_GATES" == "1" ]]; then
+            audit_append bypass_attempts.jsonl prepush_heavy_gates_skipped \
+                "zola deploy lock: $ZOLA_DEPLOY_LOCK"
+            trinity_log "Heavy mix gates skipped (Zola deploy lock) — recorded in .aiad/audit/bypass_attempts.jsonl"
+            trinity_log "  Gate marker sentinel and AI review still run below."
+        elif command -v mix >/dev/null 2>&1; then
 
             # ZERO WARNINGS ENFORCEMENT - Absolute compilation check before push
             # Handles known umbrella "redefining module" false positive by capturing
             # output and checking if it's the only warning present.
             trinity_log "Running compilation with --warnings-as-errors..."
+            # Per-process log path. The fixed name /tmp/pre-push-compile.log was
+            # shared by every worktree on the machine, and the WOS doctrine makes
+            # concurrent pushes from several worktrees the normal case: a second
+            # push truncating and rewriting the file between this `tee` and the
+            # greps below could flip a real compile failure into the
+            # "redefining module" false-positive pass, or vice versa.
+            COMPILE_LOG="${TMPDIR:-/tmp}/pre-push-compile-$$.log"
             set +e  # Temporarily disable errexit for compilation check
-            mix compile --warnings-as-errors 2>&1 | tee /tmp/pre-push-compile.log
+            mix compile --warnings-as-errors 2>&1 | tee "$COMPILE_LOG"
             COMPILE_EXIT=${PIPESTATUS[0]}
             set -e  # Re-enable errexit
             if [ "$COMPILE_EXIT" -ne 0 ]; then
                 # Check if the ONLY warning is the known umbrella "redefining module" false positive
-                if grep -q "redefining module" /tmp/pre-push-compile.log && \
-                   ! grep -v "redefining module" /tmp/pre-push-compile.log | grep -q "warning:"; then
+                if grep -q "redefining module" "$COMPILE_LOG" && \
+                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:"; then
                     trinity_log "Only 'redefining module' warnings detected (umbrella false positive) - allowing push"
                 else
                     trinity_log "BLOCKED: Compilation warnings detected"
@@ -213,6 +366,7 @@ case "$HOOK_NAME" in
                     PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
                 fi
             fi
+            rm -f "$COMPILE_LOG"
             trinity_log "Compilation check complete"
 
             # NOTE: Full test suite disabled in pre-push due to memory constraints.
@@ -235,19 +389,62 @@ case "$HOOK_NAME" in
             #   2. Output redirect to file (not $(...)) — avoids pipe-blocking
             #   3. timeout --kill-after=10 — escalates to SIGKILL after SIGTERM
             #   4. Watchdog pkill in background — forcefully kills BEAM tree
+            # Infrastructure-error signatures, shared by the perf and quality
+            # arms below. Matching one of these waives the gate, so every
+            # alternative here must name a specific failure of the machine or of
+            # a dependency — never a phrase that could occur in the text of a
+            # genuine code failure.
+            #
+            # 🇨🇿 Proč se tenhle výraz zúžil: dřív obsahoval holý podřetězec
+            # `time out`. Ten waiver nedělal, co sliboval — stačilo, aby se ta
+            # dvě slova objevila KDEKOLI ve výstupu (v cestě k souboru, v textu
+            # nálezu, v moduldocu), a skutečné selhání se překlasifikovalo na
+            # "infrastructure error" a push prošel. Jediná věc, kterou to mělo
+            # chytat, je způsob, jakým Elixir renderuje důvod ukončení
+            # `:timeout` — `Exception.format_exit/1` ho tiskne jako "time out",
+            # tedy vždy v podobě `** (EXIT) time out`. Výraz je proto ukotvený
+            # na tenhle tvar a holý podřetězec zmizel.
+            INFRA_ERROR_RE='Could not start application|Could not set lock|shutdown: failed to start|connection refused|Postgrex\.Error|tcp connect|econnrefused|\((EXIT|exit)\) time out'
+
             if [[ "${SKIP_PERFORMANCE_CHECK:-0}" == "1" ]]; then
                 trinity_log "Skipping page load performance check (SKIP_PERFORMANCE_CHECK=1)"
             else
                 trinity_log "Running page load performance check (60s soft + 10s hard timeout)..."
-                PERF_LOG="/tmp/pre-push-perf-$$.log"
+                PERF_LOG="${TMPDIR:-/tmp}/pre-push-perf-$$.log"
                 # Background watchdog: after 90s force-kill any straggling mix/beam
                 # tied to performance.check, regardless of bash subshell state.
+                #
+                # 🇨🇿 Tři vady, které tenhle blok měl, a proč jsou opravené tady:
+                #
+                #  1. `kill "$WATCHDOG_PID"` níž zabil subshell, ale NE `sleep`,
+                #     který v něm běžel. Osiřelý `sleep` se přepojil pod init a
+                #     dál držel STDOUT hooku otevřený — programový `git push`
+                #     proto po doběhnutí bran ještě 90 s visel. Watchdog teď
+                #     píše do /dev/null, takže osiřelý potomek stdout hooku
+                #     nedrží ani ve chvíli, kdy ho úklid nestihne.
+                #  2. Osiřelý watchdog za 90 s stejně vystřelil `pkill -9` a
+                #     sestřelil legitimní běh v JINÉM worktree. Zrušení je teď
+                #     explicitní přes cancel soubor, který hlavní cesta založí
+                #     DŘÍV, než začne cokoli zabíjet — takže i kdyby subshell
+                #     přežil, sám se před výstřelem vypne. `pkill -P` samotný
+                #     tohle neřeší: je to závod, ne záruka (viz níže).
+                #  3. Hook běží pod `set -e` a subshell ho dědí. `pkill`, který
+                #     nic nenajde, vrací 1 — první ze tří `pkill` řádků tedy
+                #     subshell ukončil a zbylé dva se NIKDY nespustily. Proto
+                #     `|| true` u každého z nich.
+                PERF_WD_CANCEL="${TMPDIR:-/tmp}/pre-push-perf-wd-$$.cancel"
+                rm -f "$PERF_WD_CANCEL"
                 (
                     sleep 90
-                    pkill -9 -f "mix performance.check" 2>/dev/null
-                    pkill -9 -f "beam.*performance.check" 2>/dev/null
-                    pkill -9 -f "performance_check" 2>/dev/null
-                ) &
+                    # Cancelled by the main path = the gate already finished.
+                    # Firing now would SIGKILL an unrelated worktree's run.
+                    if [[ -e "$PERF_WD_CANCEL" ]]; then
+                        exit 0
+                    fi
+                    pkill -9 -f "mix performance.check" 2>/dev/null || true
+                    pkill -9 -f "beam.*performance.check" 2>/dev/null || true
+                    pkill -9 -f "performance_check" 2>/dev/null || true
+                ) >/dev/null 2>&1 &
                 WATCHDOG_PID=$!
                 set +e
                 # Output to file (not $(...)) — bash command substitution blocks
@@ -256,17 +453,66 @@ case "$HOOK_NAME" in
                 timeout --kill-after=10 60 mix performance.check --json >"$PERF_LOG" 2>&1
                 PERF_EXIT=$?
                 set -e
-                # Stop watchdog if perf-check completed cleanly within window
+                # Stop watchdog if perf-check completed cleanly within window.
+                # Cancel flag FIRST: it is what makes the shutdown race-free.
+                # `pkill -P` then reaps the `sleep` while it is still a child —
+                # after the subshell dies the sleep is reparented to init and
+                # `pkill -P` finds nothing, which is why the order is not
+                # interchangeable and why `pkill -P` alone is not the fix.
+                : > "$PERF_WD_CANCEL"
+                pkill -P "$WATCHDOG_PID" 2>/dev/null || true
                 kill "$WATCHDOG_PID" 2>/dev/null || true
                 wait "$WATCHDOG_PID" 2>/dev/null || true
+                rm -f "$PERF_WD_CANCEL"
                 PERF_OUTPUT=$(cat "$PERF_LOG" 2>/dev/null || true)
                 rm -f "$PERF_LOG"
-                if [ "$PERF_EXIT" -eq 0 ]; then
+
+                # A real violation is a code issue, whatever else is in the
+                # output — same precedence fix as the quality-gates arm
+                # below, and for the identical reason: `mix performance.check
+                # --json` emits `"pass": false` for a genuine budget/crash
+                # violation, and its JSON can legitimately contain any of
+                # INFRA_ERROR_RE's tokens (a crashed route's exception text
+                # includes things like "Postgrex.Error" or "econnrefused"
+                # verbatim — the sibling commit fixing the crash-as-pass
+                # defect in this same check made that a real, occurring
+                # output shape, not a hypothetical one). Checked ahead of
+                # INFRA_ERROR_RE so a genuine failure is never waived just
+                # because its own error text happens to match the pattern.
+                PERF_REAL_VIOLATIONS=0
+                if echo "$PERF_OUTPUT" | grep -qE '"pass":[[:space:]]*false'; then
+                    PERF_REAL_VIOLATIONS=1
+                fi
+
+                if [ "$PERF_REAL_VIOLATIONS" -eq 1 ]; then
+                    trinity_log "BLOCKED: Page load performance violations detected"
+                    echo ""
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: Page load performance violations"
+                    echo "  Run: mix performance.check --verbose"
+                    echo "  Fix routes exceeding 250ms budget."
+                    echo "  Bypass (build lock contention only): SKIP_PERFORMANCE_CHECK=1 git push"
+                    echo ""
+                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+                elif [ "$PERF_EXIT" -eq 0 ]; then
                     trinity_log "Page load performance: all routes within budget"
                 elif [ "$PERF_EXIT" -eq 124 ] || [ "$PERF_EXIT" -eq 137 ]; then
-                    trinity_log "Page load performance: timed out (60s soft / SIGKILL after 10s) - continuing"
-                elif echo "$PERF_OUTPUT" | grep -q "Could not start application\|Could not set lock\|shutdown: failed to start\|connection refused\|Postgrex.Error\|tcp connect\|econnrefused\|time out"; then
+                    # 🇨🇿 Tohle NENÍ přechodná porucha a hook to už nesmí tvrdit.
+                    # Změřeno: `mix performance.check --json` běží 4-6 minut
+                    # proti 60s rozpočtu, takže vyprší při KAŽDÉM pushi. Většinu
+                    # času spolykají čtyři `/hub/dd/*` route (~3,6 s každá,
+                    # měřené třikrát — globální zahřátí, zahřátí route, měření),
+                    # tedy ~43 s ze tří průchodů ještě před startem aplikace.
+                    # Když se checku nechá doběhnout, NAJDE skutečné porušení
+                    # (`/home` 322 ms proti rozpočtu 100 ms) — brána ho jen
+                    # nikdy neuvidí. Verdikt je proto UNKNOWN, ne PASS, a
+                    # zapisuje se, aby "neenforcující brána" byla dohledatelná.
+                    trinity_log "Page load performance: NOT ENFORCED - the check exceeded its 60s budget (it measures 4-6 min); this gate is not currently protecting anything"
+                    audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
+                        "performance.check exceeded 60s budget (exit $PERF_EXIT)"
+                elif echo "$PERF_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then
                     trinity_log "Page load performance: infrastructure error (not a code issue) - continuing"
+                    audit_append bypass_attempts.jsonl prepush_gate_infra_waived \
+                        "performance.check waived on infrastructure signature"
                 else
                     trinity_log "BLOCKED: Page load performance violations detected"
                     echo ""
@@ -281,25 +527,85 @@ case "$HOOK_NAME" in
 
             # Quality gates (fast check) — same file-redirect + watchdog pattern.
             trinity_log "Running quality gates (fast, 120s soft + 15s hard timeout)..."
-            QG_LOG="/tmp/pre-push-qg-$$.log"
+            QG_LOG="${TMPDIR:-/tmp}/pre-push-qg-$$.log"
+            # Same three fixes as the perf watchdog above: silenced output so an
+            # orphan cannot hold the hook's stdout, an explicit cancel flag so an
+            # orphan cannot SIGKILL another worktree's run, and `|| true` so a
+            # non-matching `pkill` does not abort the subshell under `set -e`.
+            QG_WD_CANCEL="${TMPDIR:-/tmp}/pre-push-qg-wd-$$.cancel"
+            rm -f "$QG_WD_CANCEL"
             (
                 sleep 150
-                pkill -9 -f "mix quality.gates_fast" 2>/dev/null
-                pkill -9 -f "beam.*quality.gates_fast" 2>/dev/null
-            ) &
+                if [[ -e "$QG_WD_CANCEL" ]]; then
+                    exit 0
+                fi
+                pkill -9 -f "mix quality.gates_fast" 2>/dev/null || true
+                pkill -9 -f "beam.*quality.gates_fast" 2>/dev/null || true
+            ) >/dev/null 2>&1 &
             QG_WATCHDOG_PID=$!
             set +e
             timeout --kill-after=15 120 mix quality.gates_fast >"$QG_LOG" 2>&1
             QG_EXIT=$?
             set -e
+            : > "$QG_WD_CANCEL"
+            pkill -P "$QG_WATCHDOG_PID" 2>/dev/null || true
             kill "$QG_WATCHDOG_PID" 2>/dev/null || true
             wait "$QG_WATCHDOG_PID" 2>/dev/null || true
+            rm -f "$QG_WD_CANCEL"
             QG_OUTPUT=$(cat "$QG_LOG" 2>/dev/null || true)
             rm -f "$QG_LOG"
-            if [ "$QG_EXIT" -eq 0 ] || [ "$QG_EXIT" -eq 124 ]; then
-                trinity_log "Quality gates: passed (or timed out)"
-            elif echo "$QG_OUTPUT" | grep -q "Could not start application\|Postgrex.Error\|econnrefused\|time out\|shutdown: failed\|ERROR (timeout)"; then
+
+            # A check that reports a non-zero violation count is a code issue,
+            # whatever else is in the output.
+            #
+            # 🇨🇿 Proč se tohle testuje PRVNÍ: `mix quality.gates_fast` pouští
+            # čtyři kontroly paralelně a tiskne řádek za každou. Když jedna
+            # vypršela a druhá našla reálné porušení, starý řetěz podmínek chytil
+            # `ERROR (timeout)` dřív, než se kdokoli podíval na to porušení, a
+            # celý výstup — včetně nálezu — waivnul jako "infrastructure".
+            # Skutečný nález se tedy dal utopit tím, že vedle něj vypršela jiná
+            # kontrola. Rozpoznávací vzor je ukotvený na tvar `: N violations`,
+            # kde N > 0; souhrnný řádek `RESULT: FAILED (4 violations)` do něj
+            # záměrně nespadá, protože ten počítá i vypršené kontroly.
+            QG_REAL_VIOLATIONS=0
+            if echo "$QG_OUTPUT" | grep -qE ': [1-9][0-9]* violations?'; then
+                QG_REAL_VIOLATIONS=1
+            fi
+
+            if [ "$QG_EXIT" -eq 0 ]; then
+                # Timeouts no longer fall through to this branch — they're
+                # classified separately below as NOT ENFORCED, audited — so
+                # this message no longer needs to hedge for that case.
+                trinity_log "Quality gates: passed"
+            elif [ "$QG_REAL_VIOLATIONS" -eq 1 ]; then
+                trinity_log "BLOCKED: Quality gates reported violations"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates reported violations"
+                echo "  Run: mix quality.gates_fast"
+                echo "$QG_OUTPUT" | grep -E ': [1-9][0-9]* violations?' | sed 's/^/  /'
+                echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+            elif [ "$QG_EXIT" -eq 124 ] || [ "$QG_EXIT" -eq 137 ]; then
+                trinity_log "Quality gates: NOT ENFORCED - exceeded the 120s budget (exit $QG_EXIT); no verdict was produced"
+                audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
+                    "quality.gates_fast exceeded 120s budget (exit $QG_EXIT)"
+            elif echo "$QG_OUTPUT" | grep -qE 'ERROR \(timeout\)'; then
+                # 🇨🇿 Tohle NENÍ infrastruktura a hook to už netvrdí. Změřeno
+                # třemi běhy: všechny čtyři kritické kontroly hlásí
+                # `ERROR (timeout)` po přesně 15004 ms, pokaždé. Vnitřní rozpočet
+                # je `div(@target_time, 2)` = 15 s a kontrola `:compilation`
+                # uvnitř spouští `System.cmd("mix", ["compile", "--force"])`,
+                # tedy potomka, který čeká na build lock drženy rodičem — čekání
+                # na sebe sama. Brána tak nevydá ŽÁDNÝ verdikt a dosud se to
+                # hlásilo jako "infrastructure error". Je to rozbitá brána, ne
+                # výpadek stroje, a jako rozbitá se to teď i zapisuje.
+                trinity_log "Quality gates: NOT ENFORCED - every critical check hit its own 15s internal budget, so the gate produced no verdict (broken gate, not infrastructure)"
+                audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
+                    "quality.gates_fast: checks reported ERROR (timeout); no verdict"
+            elif echo "$QG_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then
                 trinity_log "Quality gates: infrastructure error (not a code issue) - continuing"
+                audit_append bypass_attempts.jsonl prepush_gate_infra_waived \
+                    "quality.gates_fast waived on infrastructure signature"
             else
                 trinity_log "BLOCKED: Quality gates failed"
                 echo ""
@@ -310,70 +616,165 @@ case "$HOOK_NAME" in
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi
 
-            # Git sends one "<local_ref> <local_sha> <remote_ref> <remote_sha>"
-            # line per pushed ref on stdin, and it can only be read once. Capture
-            # it here so every downstream gate gets the full ref list.
-            PUSH_REFS_STDIN="$(cat 2>/dev/null || true)"
+        else
+            # ─── mix unavailable — FAIL CLOSED ───────────────────────────────
+            #
+            # 🇨🇿 Proč: tahle větev dřív neexistovala. Podmínka `command -v mix`
+            # byla součástí jediného `if`, takže když `mix` chyběl, neproběhlo
+            # NIC a hook doběhl na `exit 0`. Push je poslední brána před tím, než
+            # kód opustí stroj — chybějící nástroj je verdikt UNKNOWN, ne PASS.
+            #
+            # A missing tool cannot mean "clean". Note what this branch does NOT
+            # gate: the marker sentinel and the AI review below are pure git
+            # plumbing plus a CLI reviewer, need no BEAM, and now run whatever
+            # this branch decides.
+            TOOLLESS_DETAIL="mix (not on PATH)"
 
-            # AIAD Gate Marker Sentinel (contract §4.5)
-            # Refuses to push commits that lack a passing-gate marker.
-            trinity_log "Running AIAD gate marker sentinel..."
-            MARKER_HOOK="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
-            if [[ -x "$MARKER_HOOK" ]]; then
-                MARKER_STDIN="$PUSH_REFS_STDIN"
-                set +e
-                printf '%s\n' "$MARKER_STDIN" | "$MARKER_HOOK" "$remote_name" "$remote_url"
-                MARKER_EXIT=$?
-                set -e
-                if [ "$MARKER_EXIT" -ne 0 ]; then
-                    trinity_log "BLOCKED: AIAD gate marker missing on one or more commits"
-                    echo ""
-                    echo "[TRINITY-pre-push] ❌ BLOCKED: gate marker missing"
-                    echo "  See sentinel output above. Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5"
-                    echo "  There is no env-var bypass."
-                    echo ""
-                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
-                fi
-            else
-                trinity_log "AIAD gate marker sentinel hook not available — skipping"
-            fi
-
-            # AI Review Quality Gate (contract §3 — fail closed)
-            trinity_log "Running AI review quality gate..."
-            AI_REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
-            if [[ -x "$AI_REVIEW_HOOK" ]]; then
-                set +e
-                # Replay the captured ref lines: git's stdin is drained once above,
-                # and without it the review hook sees no refs and silently falls
-                # back to reviewing this worktree's HEAD instead of the commits
-                # actually being pushed (§4.5).
-                printf '%s\n' "$PUSH_REFS_STDIN" | "$AI_REVIEW_HOOK" "$remote_name" "$remote_url"
-                AI_REVIEW_EXIT=$?
-                set -e
-                if [ "$AI_REVIEW_EXIT" -ne 0 ]; then
-                    trinity_log "BLOCKED: AI review failed"
-                    echo ""
-                    echo "[TRINITY-pre-push] ❌ BLOCKED: AI review failed"
-                    echo "  Fix the violations and commit again on a topic branch."
-                    echo "  No env-var bypass exists (legacy bypasses deprecated per contract §5.4)."
-                    echo "  Report: .aiad/reports/commit-gate/latest.md"
-                    echo ""
-                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
-                fi
-            else
-                trinity_log "AI review hook not available"
-            fi
-
-            # Final decision
-            if [ "$PUSH_VIOLATIONS" -gt 0 ]; then
+            # Escape hatch — deliberately NOT the commit-side variable.
+            #
+            # 🇨🇿 Rozhodnutí (a proč se liší od commitu): na commit straně je
+            # ventil `PRISMATIC_ALLOW_TOOLLESS_COMMIT=1` obranou proti tomu, aby
+            # GUI klient bez shell profilu tlačil lidi k `--no-verify`. Push je
+            # ale vzácnější, vědomější a nevratnější úkon a PATH se dá opravit
+            # předem — takže by tady ventil obhajitelný nebyl, KDYBY otevíral
+            # totéž. Neotevírá: po téhle opravě míjí jen mix vrstvu, zatímco
+            # marker sentinel i AI review běží dál bez ohledu na něj. Ventil tedy
+            # nekupuje obejití hlavní brány, jen uznání, že compile/perf/quality
+            # se tady změřit nedaly — a to je přesně to, co už dělá zámek Zoly.
+            #
+            # Distinct name on purpose: PRISMATIC_ALLOW_TOOLLESS_COMMIT exported
+            # once into a shell profile must never silently also weaken pushes.
+            if [ "${PRISMATIC_ALLOW_TOOLLESS_PUSH:-}" = "1" ]; then
+                audit_append enforcement-breach.jsonl prepush_toolless_override "$TOOLLESS_DETAIL"
+                trinity_log "OVERRIDE: heavy gates could not run (mix missing), PRISMATIC_ALLOW_TOOLLESS_PUSH=1"
                 echo ""
-                echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                echo "  ❌ PUSH BLOCKED: $PUSH_VIOLATIONS violation(s) detected"
-                echo "  Fix all issues before pushing to remote."
-                echo "  Authority: NO MERCY, NO DOUBTS + AI Review Gate"
-                echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                echo "=============================================================="
+                echo "OVERRIDE: the mix gates could not run and were overridden."
+                echo "  Missing: $TOOLLESS_DETAIL"
+                echo "  PRISMATIC_ALLOW_TOOLLESS_PUSH=1 was set."
+                echo "  compile / performance / quality carry NO verdict for this push."
+                echo "  The gate marker sentinel and AI review still run — this"
+                echo "  override cannot reach them."
+                echo "  Recorded in .aiad/audit/enforcement-breach.jsonl"
+                echo "=============================================================="
+                echo ""
+            else
+                audit_append enforcement-breach.jsonl prepush_toolless_blocked "$TOOLLESS_DETAIL"
+                trinity_log "BLOCKED: heavy gates could not run — mix is not on PATH"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: the push gates could not run."
+                echo "  Missing: $TOOLLESS_DETAIL"
+                echo ""
+                echo "A gate that never ran cannot pass a push. Push is the last"
+                echo "gate before code leaves this machine."
+                echo ""
+                echo "Fix (pick one):"
+                echo "  1. Put mix on PATH for this shell:"
+                echo "       asdf reshim elixir && which mix"
+                echo "     GUI git clients do not read your shell profile — launch"
+                echo "     them from a terminal, or add the shims dir to their PATH:"
+                echo "       \${ASDF_DIR:-\$HOME/.asdf}/shims"
+                echo "  2. Genuinely tool-less environment (fresh clone, CI container)?"
+                echo "     Override explicitly — it is loud and audited, and it does"
+                echo "     NOT skip the AI review or the gate marker sentinel:"
+                echo "       PRISMATIC_ALLOW_TOOLLESS_PUSH=1 git push"
+                echo ""
+                echo "Recorded in .aiad/audit/enforcement-breach.jsonl"
+                echo ""
                 exit 1
             fi
+        fi
+
+        # ─── Irreducible gates (no mix, no BEAM — always run) ────────────────
+        #
+        # 🇨🇿 Tyhle dvě brány byly dřív VNOŘENÉ uvnitř podmínky na `mix`, přestože
+        # ani jedna mix nepotřebuje: sentinel je čistá git plumbing a AI review
+        # volá `scripts/ai_review.sh`. Vypařovaly se tedy spolu s ní. Sentinel je
+        # navíc jediné místo, které reálně chytí commit vyrobený přes
+        # `--no-verify` (contract §4.5), takže s ním mizela i detekce obcházení.
+        #
+        # They are deliberately OUTSIDE every tool-availability and deploy-lock
+        # guard above. Nothing short of `git push --no-verify` skips them.
+
+        # AIAD Gate Marker Sentinel (contract §4.5)
+        # Refuses to push commits that lack a passing-gate marker.
+        trinity_log "Running AIAD gate marker sentinel..."
+        MARKER_HOOK="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
+        if [[ -x "$MARKER_HOOK" ]]; then
+            set +e
+            printf '%s\n' "$PUSH_REFS_STDIN" | "$MARKER_HOOK" "$remote_name" "$remote_url"
+            MARKER_EXIT=$?
+            set -e
+            if [ "$MARKER_EXIT" -ne 0 ]; then
+                trinity_log "BLOCKED: AIAD gate marker missing on one or more commits"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: gate marker missing"
+                echo "  See sentinel output above. Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5"
+                echo "  There is no env-var bypass."
+                echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+            fi
+        else
+            # Absent sentinel = no verdict, and deleting a file must not be a
+            # bypass. This previously logged "skipping" and continued.
+            audit_append enforcement-breach.jsonl prepush_gate_hook_missing \
+                "pre-push-aiad-gate-marker not executable at $MARKER_HOOK"
+            trinity_log "BLOCKED: AIAD gate marker sentinel hook missing or not executable"
+            echo ""
+            echo "[TRINITY-pre-push] ❌ BLOCKED: gate marker sentinel is missing."
+            echo "  Expected an executable at: $MARKER_HOOK"
+            echo "  Restore it: git checkout -- .githooks/pre-push-aiad-gate-marker"
+            echo "              chmod +x .githooks/pre-push-aiad-gate-marker"
+            echo ""
+            PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+        fi
+
+        # AI Review Quality Gate (contract §3 — fail closed)
+        trinity_log "Running AI review quality gate..."
+        AI_REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
+        if [[ -x "$AI_REVIEW_HOOK" ]]; then
+            set +e
+            # Replay the captured ref lines: git's stdin is drained once above,
+            # and without it the review hook sees no refs and silently falls
+            # back to reviewing this worktree's HEAD instead of the commits
+            # actually being pushed (§4.5).
+            printf '%s\n' "$PUSH_REFS_STDIN" | "$AI_REVIEW_HOOK" "$remote_name" "$remote_url"
+            AI_REVIEW_EXIT=$?
+            set -e
+            if [ "$AI_REVIEW_EXIT" -ne 0 ]; then
+                trinity_log "BLOCKED: AI review failed"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: AI review failed"
+                echo "  Fix the violations and commit again on a topic branch."
+                echo "  No env-var bypass exists (legacy bypasses deprecated per contract §5.4)."
+                echo "  Report: .aiad/reports/commit-gate/latest.md"
+                echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+            fi
+        else
+            # Same reasoning as the sentinel: this is the repository's headline
+            # enforcement, and it previously vanished if the file was missing.
+            audit_append enforcement-breach.jsonl prepush_gate_hook_missing \
+                "pre-push-ai-review not executable at $AI_REVIEW_HOOK"
+            trinity_log "BLOCKED: AI review hook missing or not executable"
+            echo ""
+            echo "[TRINITY-pre-push] ❌ BLOCKED: AI review hook is missing."
+            echo "  Expected an executable at: $AI_REVIEW_HOOK"
+            echo "  Restore it: git checkout -- .githooks/pre-push-ai-review"
+            echo "              chmod +x .githooks/pre-push-ai-review"
+            echo ""
+            PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+        fi
+
+        # Final decision
+        if [ "$PUSH_VIOLATIONS" -gt 0 ]; then
+            echo ""
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "  ❌ PUSH BLOCKED: $PUSH_VIOLATIONS violation(s) detected"
+            echo "  Fix all issues before pushing to remote."
+            echo "  Authority: NO MERCY, NO DOUBTS + AI Review Gate"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            exit 1
         fi
         ;;
 
