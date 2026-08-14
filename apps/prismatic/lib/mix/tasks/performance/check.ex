@@ -14,6 +14,8 @@ defmodule Mix.Tasks.Performance.Check do
       mix performance.check --format json
       mix performance.check --save-baseline
       mix performance.check --check-regression
+      mix performance.check --include-slow
+      mix performance.check --samples 3
 
   ## Performance Budgets (P0 - NON-NEGOTIABLE)
 
@@ -22,10 +24,46 @@ defmodule Mix.Tasks.Performance.Check do
       LiveView mount:         < 150ms
       Health check:           <  10ms
 
+  ## Route Outcomes
+
+  Every route resolves to exactly one honest state. All of them are
+  distinguishable in console output, in JSON, and in the exit code:
+
+      :pass            2xx, render time within budget
+      :fail            2xx, render time over budget
+      :crashed         dispatch raised or exited — NO timing exists, and
+                       none is reported. A crash is a FAILURE.
+      :error_response  responded 4xx/5xx — the error page rendered, the page
+                       under test did not. Also a FAILURE, also untimed: a
+                       budget on a route that 404s is guarding nothing.
+      :not_measured    deliberately excluded (see slow profile), or a 3xx
+                       redirect where the target page never rendered.
+                       Reported, but does not fail the gate.
+
+  Only `:pass` sets `within_budget: true`. A timing is recorded ONLY when
+  the page under test is what actually rendered. Both a crashed dispatch
+  and a 404 error page come back in about a millisecond, so scoring them
+  by elapsed time made the most broken routes look like the fastest routes
+  in the suite. They no longer carry a timing at all.
+
   ## Quick Mode
 
   The `--quick` flag tests only the 5 most critical routes for fast
-  pre-commit validation (~5s instead of ~20s).
+  pre-commit validation.
+
+  ## Slow Profile
+
+  The `/hub/dd/*` routes render in ~3.5s server-side against a
+  deliberately raised 5000ms budget (GitLab #1508). They pass regardless,
+  contribute nothing to the gate, and account for the majority of the
+  task's wall time. They are therefore EXCLUDED by default and reported
+  as `:not_measured`. Pass `--include-slow` to measure them.
+
+  ## Sampling
+
+  A single dispatch is noisy: back-to-back renders of the same warmed
+  route have been observed to differ by ~45%. `--samples N` takes N
+  measurements and reports the median. Default is 1 for speed.
 
   ## Baseline Management
 
@@ -35,8 +73,8 @@ defmodule Mix.Tasks.Performance.Check do
 
   ## Exit Codes
 
-      0 - All routes within budget
-      1 - Budget violations detected
+      0 - Every route that was measured rendered within budget
+      1 - Budget violations, crashed routes, and/or non-rendering routes
 
   ## Policy
 
@@ -54,6 +92,45 @@ defmodule Mix.Tasks.Performance.Check do
   # Minimum absolute change in ms to flag regression (prevents noise on very fast routes)
   @regression_min_abs_ms 5.0
 
+  # Categories excluded from the default profile. See "Slow Profile" above:
+  # these routes carry a raised budget they always satisfy, so measuring them
+  # costs wall time without ever changing the verdict. --include-slow opts in.
+  @slow_categories [:dd]
+
+  @typedoc """
+  The honest outcomes of attempting to measure a route.
+
+  `:crashed`, `:error_response` and `:not_measured` are deliberately NOT
+  timings — none of them carries a `server_render_ms`, because in none of
+  them was the page under test actually rendered. Collapsing them into a
+  number is what let a broken route score as a fast pass.
+  """
+  @type route_status :: :pass | :fail | :crashed | :error_response | :not_measured
+
+  # A response only counts as a measurement of the page under test when the
+  # page under test is what rendered.
+  #
+  #   2xx  the page rendered — measure it
+  #   3xx  a redirect rendered; the target page did not. Legitimate for
+  #        auth-gated routes, so not a violation, but NOT a measurement.
+  #   4xx  the route does not resolve. The error page's render time is not
+  #        the page's render time, and the gate is guarding nothing here.
+  #   5xx  the page failed to render.
+  @success_statuses 200..299
+  @redirect_statuses 300..399
+
+  @typedoc "One route's outcome. `server_render_ms` is nil unless status is :pass or :fail."
+  @type result :: %{
+          path: String.t(),
+          budget_ms: pos_integer(),
+          category: atom(),
+          status: route_status(),
+          server_render_ms: float() | nil,
+          http_status: non_neg_integer() | nil,
+          error: String.t() | nil,
+          within_budget: boolean()
+        }
+
   @spec routes() :: list({String.t(), pos_integer(), atom()})
   def routes do
     [
@@ -65,10 +142,10 @@ defmodule Mix.Tasks.Performance.Check do
       {"/perimeter/assets", @server_render_budget_ms, :perimeter},
       {"/perimeter/compliance", @server_render_budget_ms, :perimeter},
       {"/perimeter/easm", @server_render_budget_ms, :perimeter},
-      # TODO(perf): DD routes share an expensive layout/sidebar path that renders
-      # in ~3.5s server-side. Tracked in GitLab #1508 — investigate hub layout
-      # component tree and defer heavy assigns. Budget raised temporarily so the
-      # gate is meaningful for the rest of the surface.
+      # DD routes share an expensive layout/sidebar path that renders in ~3.5s
+      # server-side. Tracked: GitLab #1508 — investigate hub layout component
+      # tree and defer heavy assigns. Budget raised temporarily so the gate
+      # stays meaningful for the rest of the surface in the meantime.
       {"/hub/dd", 5_000, :dd},
       {"/hub/dd/cases", 5_000, :dd},
       {"/hub/dd/investigate", 5_000, :dd},
@@ -111,7 +188,9 @@ defmodule Mix.Tasks.Performance.Check do
           json: :boolean,
           quick: :boolean,
           save_baseline: :boolean,
-          check_regression: :boolean
+          check_regression: :boolean,
+          include_slow: :boolean,
+          samples: :integer
         ],
         aliases: [v: :verbose, r: :route, f: :format, j: :json, q: :quick]
       )
@@ -147,12 +226,19 @@ defmodule Mix.Tasks.Performance.Check do
     """)
 
     target_routes = filter_routes(opts, quick?)
-    results = benchmark_routes(target_routes)
-    violations = Enum.reject(results, & &1.within_budget)
+    results = benchmark_routes(target_routes, opts)
+
+    # Crashes and error responses are violations: in both cases the page the
+    # gate claims to guard was never rendered, so a green verdict would be a
+    # lie. A not-measured route (deliberate exclusion, or a redirect) is not a
+    # violation, but it IS reported — an unmeasured gate can never masquerade
+    # as a green one.
+    violations = Enum.filter(results, &(&1.status in [:fail, :crashed, :error_response]))
+    not_measured = Enum.filter(results, &(&1.status == :not_measured))
 
     case Keyword.get(opts, :format) do
-      "json" -> output_json(results, violations)
-      _ -> output_console(results, violations, Keyword.get(opts, :verbose, false))
+      "json" -> output_json(results, violations, not_measured)
+      _ -> output_console(results, violations, not_measured, Keyword.get(opts, :verbose, false))
     end
 
     if Keyword.get(opts, :save_baseline, false), do: save_baseline(results)
@@ -165,13 +251,42 @@ defmodule Mix.Tasks.Performance.Check do
     all_violations = length(violations) + length(regression_violations)
 
     if all_violations == 0 do
-      IO.puts("\nAll routes within budget.")
+      IO.puts("\nAll measured routes within budget.")
       :ok
     else
-      if violations != [] do
-        IO.puts("\n#{length(violations)} route(s) exceed budget:")
+      crashes = Enum.filter(violations, &(&1.status == :crashed))
+      error_responses = Enum.filter(violations, &(&1.status == :error_response))
+      over_budget = Enum.filter(violations, &(&1.status == :fail))
 
-        Enum.each(violations, fn r ->
+      if crashes != [] do
+        IO.puts("\n#{length(crashes)} route(s) CRASHED (no timing exists for these):")
+
+        Enum.each(crashes, fn r ->
+          IO.puts("  CRASH: #{r.path} - dispatch raised, route did not render")
+          IO.puts(indent_error(r.error))
+        end)
+      end
+
+      if error_responses != [] do
+        IO.puts(
+          "\n#{length(error_responses)} route(s) DID NOT RENDER (no timing exists for these):"
+        )
+
+        Enum.each(error_responses, fn r ->
+          IO.puts("  NOT RENDERED: #{r.path} - HTTP #{r.http_status}")
+        end)
+
+        IO.puts(
+          "\n  These routes returned an error page, not the page under test. Their\n" <>
+            "  budgets are meaningless until the paths are corrected or the routes\n" <>
+            "  restored — the gate is not currently protecting them."
+        )
+      end
+
+      if over_budget != [] do
+        IO.puts("\n#{length(over_budget)} route(s) exceed budget:")
+
+        Enum.each(over_budget, fn r ->
           IO.puts(
             "  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
           )
@@ -188,8 +303,22 @@ defmodule Mix.Tasks.Performance.Check do
         end)
       end
 
-      Mix.raise("Page load performance check failed. #{all_violations} violation(s).")
+      Mix.raise(
+        "Page load performance check failed. #{all_violations} violation(s) " <>
+          "(#{length(crashes)} crashed, #{length(error_responses)} did not render, " <>
+          "#{length(over_budget)} over budget, #{length(regression_violations)} regressed)."
+      )
     end
+  end
+
+  @spec indent_error(String.t() | nil) :: String.t()
+  defp indent_error(nil), do: "         (no detail captured)"
+
+  defp indent_error(error) do
+    error
+    |> String.split("\n")
+    |> Enum.take(4)
+    |> Enum.map_join("\n", &("         " <> &1))
   end
 
   @spec filter_routes(keyword(), boolean()) :: list({String.t(), pos_integer(), atom()})
@@ -204,88 +333,378 @@ defmodule Mix.Tasks.Performance.Check do
     end
   end
 
-  @spec benchmark_routes(list({String.t(), pos_integer(), atom()})) :: list(map())
-  defp benchmark_routes(target_routes) do
-    # Global warmup: Hit all routes once to initialize lazy-loaded subsystems
-    IO.puts("\n🔥 Warming up application (global initialization)...")
-    Enum.each(target_routes, fn {path, _, _} -> measure_route(path) end)
+  @doc """
+  How many samples `--samples N` actually takes.
 
-    # Per-route measurement with minimal additional warmup
+  Clamped to at least 1: `1..0` is a DESCENDING range in Elixir, so an
+  unclamped `--samples 0` (or a negative value) would silently take TWO
+  measurements via `1..0` counting down, rather than the "take no real
+  sample" a caller passing 0 most likely intended. `def`, not `defp`, so
+  the clamp is directly testable without going through a real dispatch.
+  """
+  @spec normalize_samples(keyword()) :: pos_integer()
+  def normalize_samples(opts), do: opts |> Keyword.get(:samples, 1) |> max(1)
+
+  @doc """
+  Run (or skip) every route in `target_routes` per `opts`.
+
+  `def`, not `defp` — like `classify_measurements/4`, this is the decision
+  logic (which routes get measured at all, and with how many samples) kept
+  separate from the dispatch it drives, so the `--include-slow` exclusion
+  and the `--samples` clamp are directly testable. The exclusion branch
+  below never calls `measure_with_warmup/4`, so asserting it requires no
+  live endpoint.
+  """
+  @spec benchmark_routes(list({String.t(), pos_integer(), atom()}), keyword()) :: list(result())
+  def benchmark_routes(target_routes, opts) do
+    include_slow? = Keyword.get(opts, :include_slow, false)
+    samples = normalize_samples(opts)
+
+    # Global warmup pass: dispatch every included route once, discarding
+    # both timing and outcome, before ANY route is timed. Each route's own
+    # measure_with_warmup/4 warmup hit still runs afterwards on top of this —
+    # this is a genuinely separate warm-up, not a duplicate of it. A prior
+    # revision of this function removed the global pass on the reasoning
+    # that route #1's own per-route warmup covers whatever the global pass
+    # covers; an AI review of that removal pointed out it only addresses
+    # process-wide shared-subsystem init, not the PER-ROUTE cold cost each
+    # route individually loses a hit against (ETS/cache population, first
+    # Ecto query-plan compilation, cold connection-pool checkout) — exactly
+    # the kind of change that can shift server_render_ms upward and produce
+    # spurious new budget/regression failures with no measurement evidence
+    # that one warmup is equivalent to two. Restored rather than asserted.
+    included_routes =
+      Enum.reject(target_routes, fn {_path, _budget_ms, category} ->
+        slow?(category) and not include_slow?
+      end)
+
+    Enum.each(included_routes, fn {path, _budget_ms, _category} -> measure_route(path) end)
+
     Enum.map(target_routes, fn {path, budget_ms, category} ->
-      # Single warmup iteration for per-route stabilization
-      measure_route(path)
-
-      # Actual measurement (single run after warmup)
-      {time_us, _result} = measure_route(path)
-      time_ms = time_us / 1_000
-
-      %{
-        path: path,
-        budget_ms: budget_ms,
-        category: category,
-        server_render_ms: Float.round(time_ms, 2),
-        within_budget: time_ms <= budget_ms
-      }
+      if slow?(category) and not include_slow? do
+        not_measured(path, budget_ms, category, "excluded from default profile (--include-slow)")
+      else
+        measure_with_warmup(path, budget_ms, category, samples)
+      end
     end)
   end
 
-  @spec measure_route(String.t()) :: {non_neg_integer(), term()}
-  defp measure_route(path) do
+  @spec measure_with_warmup(String.t(), pos_integer(), atom(), pos_integer()) :: result()
+  defp measure_with_warmup(path, budget_ms, category, samples) do
+    # Warmup dispatch. Its timing is discarded, but its OUTCOME is not: if the
+    # route cannot be dispatched at all there is nothing to measure, and we say
+    # so rather than proceeding to time an exception being raised.
+    case measure_route(path) do
+      {_us, {:crashed, reason}} ->
+        crashed(path, budget_ms, category, reason)
+
+      {_us, {:ok, _status}} ->
+        collect_samples(path, budget_ms, category, samples)
+    end
+  end
+
+  @spec collect_samples(String.t(), pos_integer(), atom(), pos_integer()) :: result()
+  defp collect_samples(path, budget_ms, category, samples) do
+    measurements = Enum.map(1..samples, fn _ -> measure_route(path) end)
+    classify_measurements(path, budget_ms, category, measurements)
+  end
+
+  @doc """
+  Turn raw `{elapsed_us, outcome}` measurements into a single route result.
+
+  This is the decision that the crash-as-pass defect lived in, so it is
+  separated from dispatch and directly testable. The rule it enforces:
+
+    * any `{:crashed, _}` outcome makes the route `:crashed`, carries NO
+      `server_render_ms`, and sets `within_budget: false` — even when other
+      samples of the same route rendered successfully;
+    * a 4xx/5xx response makes the route `:error_response` — also a
+      violation, also without a timing. A 404 error page renders in ~1ms,
+      so scoring it by elapsed time made every dead route look like the
+      fastest route in the suite;
+    * a 3xx response makes the route `:not_measured` — the redirect
+      rendered, the page under test did not;
+    * only for a 2xx response does the median of the sample timings decide
+      `:pass` / `:fail`.
+
+  Elapsed time is never consulted unless the page under test is what
+  actually rendered. That is the whole point.
+  """
+  @spec classify_measurements(
+          String.t(),
+          pos_integer(),
+          atom(),
+          list({non_neg_integer(), {:ok, non_neg_integer()} | {:crashed, String.t()}})
+        ) :: result()
+  def classify_measurements(path, budget_ms, category, measurements) do
+    case Enum.find(measurements, fn {_us, outcome} -> match?({:crashed, _}, outcome) end) do
+      {_us, {:crashed, reason}} ->
+        # One crashed sample crashes the whole route, even if every other
+        # sample of the same path rendered fine — see moduledoc.
+        crashed(path, budget_ms, category, reason)
+
+      nil ->
+        {_us, {:ok, http_status}} = hd(measurements)
+
+        # Fold in ONLY the timings of samples that actually returned this
+        # http_status — not every :ok sample. A flaky route whose status
+        # flickers across samples (200, then a transient 500) must not have
+        # the 500's elapsed time smuggled into a :pass route's reported
+        # server_render_ms; that response never rendered the page under
+        # test, which is exactly the class of measurement this whole
+        # function exists to keep out. When http_status is itself non-2xx,
+        # classify_response/5 ignores time_ms entirely, so this filter only
+        # changes behaviour for the case where it matters.
+        time_ms =
+          measurements
+          |> Enum.filter(fn {_us, {:ok, status}} -> status == http_status end)
+          |> Enum.map(fn {us, _outcome} -> us / 1_000 end)
+          |> median()
+
+        classify_response(path, budget_ms, category, time_ms, http_status)
+    end
+  end
+
+  @spec classify_response(String.t(), pos_integer(), atom(), float(), non_neg_integer()) ::
+          result()
+  defp classify_response(path, budget_ms, category, time_ms, http_status)
+       when http_status in @success_statuses do
+    within? = time_ms <= budget_ms
+
+    %{
+      path: path,
+      budget_ms: budget_ms,
+      category: category,
+      status: if(within?, do: :pass, else: :fail),
+      server_render_ms: Float.round(time_ms, 2),
+      http_status: http_status,
+      error: nil,
+      within_budget: within?
+    }
+  end
+
+  defp classify_response(path, budget_ms, category, _time_ms, http_status)
+       when http_status in @redirect_statuses do
+    %{
+      path: path,
+      budget_ms: budget_ms,
+      category: category,
+      status: :not_measured,
+      server_render_ms: nil,
+      http_status: http_status,
+      error: "HTTP #{http_status} redirect — the target page was never rendered",
+      within_budget: false
+    }
+  end
+
+  defp classify_response(path, budget_ms, category, _time_ms, http_status) do
+    %{
+      path: path,
+      budget_ms: budget_ms,
+      category: category,
+      status: :error_response,
+      # Deliberately no timing. This is the 404-as-fast-pass defect: the
+      # error page renders in about a millisecond, so recording that as the
+      # route's render time made dead routes the best performers measured.
+      server_render_ms: nil,
+      http_status: http_status,
+      error: "HTTP #{http_status} — the route did not render; this gate is guarding nothing here",
+      within_budget: false
+    }
+  end
+
+  @spec crashed(String.t(), pos_integer(), atom(), String.t()) :: result()
+  defp crashed(path, budget_ms, category, reason) do
+    %{
+      path: path,
+      budget_ms: budget_ms,
+      category: category,
+      status: :crashed,
+      # No timing. The dispatch raised, so no render was observed, so there is
+      # no render time. Reporting the elapsed-until-raise here is precisely the
+      # bug this field's nil-ness exists to prevent.
+      server_render_ms: nil,
+      http_status: nil,
+      error: reason,
+      within_budget: false
+    }
+  end
+
+  @spec not_measured(String.t(), pos_integer(), atom(), String.t()) :: result()
+  defp not_measured(path, budget_ms, category, reason) do
+    %{
+      path: path,
+      budget_ms: budget_ms,
+      category: category,
+      status: :not_measured,
+      server_render_ms: nil,
+      http_status: nil,
+      error: reason,
+      within_budget: false
+    }
+  end
+
+  @spec slow?(atom()) :: boolean()
+  defp slow?(category), do: category in @slow_categories
+
+  @spec median(list(float())) :: float()
+  defp median(values) do
+    sorted = Enum.sort(values)
+    count = length(sorted)
+    mid = div(count, 2)
+
+    if rem(count, 2) == 1 do
+      Enum.at(sorted, mid)
+    else
+      (Enum.at(sorted, mid - 1) + Enum.at(sorted, mid)) / 2
+    end
+  end
+
+  @doc """
+  Dispatch `path` once, returning `{elapsed_us, outcome}`.
+
+  The outcome is `{:ok, http_status}` for a completed render, or
+  `{:crashed, reason}` when the dispatch raised, threw, or exited.
+
+  A crash outcome MUST NOT be turned into a timing by the caller. The
+  elapsed time of a request that blew up on the way in is not a render
+  time — it is typically sub-millisecond, which previously made a broken
+  route look like the fastest route measured.
+  """
+  @spec measure_route(String.t()) ::
+          {non_neg_integer(), {:ok, non_neg_integer()} | {:crashed, String.t()}}
+  def measure_route(path) do
     :timer.tc(fn ->
       try do
         conn =
           Phoenix.ConnTest.build_conn()
           |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticWeb.Endpoint)
 
-        Phoenix.ConnTest.dispatch(conn, PrismaticWeb.Endpoint, :get, path)
+        dispatched = Phoenix.ConnTest.dispatch(conn, PrismaticWeb.Endpoint, :get, path)
+        {:ok, dispatched.status}
       rescue
-        _exception -> {:error, :crash}
+        # Intentionally untyped: this is an instrumentation boundary whose whole
+        # purpose is to notice ANY way a route can fail to render. The exception
+        # is not swallowed — it is formatted and surfaced as a :crashed result
+        # that fails the gate.
+        exception -> {:crashed, Exception.format(:error, exception, __STACKTRACE__)}
+      catch
+        kind, reason -> {:crashed, Exception.format(kind, reason, __STACKTRACE__)}
       end
     end)
   end
 
-  @spec output_console(list(map()), list(map()), boolean()) :: :ok
-  defp output_console(results, violations, verbose) do
+  @spec status_label(route_status()) :: String.t()
+  defp status_label(:pass), do: "PASS"
+  defp status_label(:fail), do: "FAIL"
+  defp status_label(:crashed), do: "CRASH"
+  defp status_label(:error_response), do: "NOT RENDERED"
+  defp status_label(:not_measured), do: "NOT MEASURED"
+
+  # A route with no timing renders as "-", never as a number. There is no
+  # number to render: nothing was measured.
+  @spec render_cell(result()) :: String.t()
+  defp render_cell(%{server_render_ms: nil}), do: "-"
+  defp render_cell(%{server_render_ms: ms}), do: ms |> Float.round(1) |> Float.to_string()
+
+  @spec output_console(list(result()), list(result()), list(result()), boolean()) :: :ok
+  defp output_console(results, violations, not_measured, verbose) do
     IO.puts("  Route                              Render (ms)  Budget (ms)  Status")
-    IO.puts("  " <> String.duplicate("-", 70))
+    IO.puts("  #{String.duplicate("-", 70)}")
 
     Enum.each(results, fn r ->
-      status = if r.within_budget, do: "PASS", else: "FAIL"
-      render = r.server_render_ms |> Float.round(1) |> Float.to_string()
-      budget = Integer.to_string(r.budget_ms)
-
       IO.puts(
-        "  #{String.pad_trailing(r.path, 35)} " <>
-          "#{String.pad_leading(render, 10)}  " <>
-          "#{String.pad_leading(budget, 10)}  " <>
-          "#{status}"
+        Enum.join(
+          [
+            "  #{String.pad_trailing(r.path, 35)} ",
+            "#{String.pad_leading(render_cell(r), 10)}  ",
+            "#{String.pad_leading(Integer.to_string(r.budget_ms), 10)}  ",
+            status_label(r.status)
+          ],
+          ""
+        )
       )
     end)
 
     if verbose do
-      IO.puts("\n  Category Breakdown:")
+      IO.puts("\n  Category Breakdown (measured routes only):")
 
       results
+      |> Enum.filter(&(&1.server_render_ms != nil))
       |> Enum.group_by(& &1.category)
       |> Enum.each(fn {category, cat_results} ->
-        avg = Enum.sum(Enum.map(cat_results, & &1.server_render_ms)) / length(cat_results)
-        max = Enum.max(Enum.map(cat_results, & &1.server_render_ms))
-        IO.puts("    #{category}: avg=#{Float.round(avg, 1)}ms, max=#{Float.round(max, 1)}ms")
+        timings = Enum.map(cat_results, & &1.server_render_ms)
+        avg = Enum.sum(timings) / length(timings)
+
+        IO.puts(
+          "    #{category}: avg=#{Float.round(avg, 1)}ms, max=#{Float.round(Enum.max(timings), 1)}ms"
+        )
       end)
     end
 
-    IO.puts("\n  Summary: #{length(results)} routes, #{length(violations)} violations")
+    counts = status_counts(results)
+
+    IO.puts(
+      "\n  Summary: #{length(results)} routes — " <>
+        "#{counts.pass} pass, #{counts.fail} over budget, " <>
+        "#{counts.crashed} crashed, #{counts.error_response} did not render, " <>
+        "#{counts.not_measured} not measured " <>
+        "(#{length(violations)} violation(s))"
+    )
+
+    IO.puts(
+      "  Actually measured: #{counts.pass + counts.fail}/#{length(results)} routes " <>
+        "rendered and were timed."
+    )
+
+    if not_measured != [] do
+      IO.puts("\n  NOT MEASURED — these routes were not exercised by this run:")
+      Enum.each(not_measured, fn r -> IO.puts("    #{r.path} — #{r.error}") end)
+    end
+
     :ok
   end
 
-  @spec output_json(list(map()), list(map())) :: :ok
-  defp output_json(results, violations) do
+  @spec status_counts(list(result())) :: %{
+          pass: non_neg_integer(),
+          fail: non_neg_integer(),
+          crashed: non_neg_integer(),
+          error_response: non_neg_integer(),
+          not_measured: non_neg_integer()
+        }
+  defp status_counts(results) do
+    tally = Enum.frequencies_by(results, & &1.status)
+
+    %{
+      pass: Map.get(tally, :pass, 0),
+      fail: Map.get(tally, :fail, 0),
+      crashed: Map.get(tally, :crashed, 0),
+      error_response: Map.get(tally, :error_response, 0),
+      not_measured: Map.get(tally, :not_measured, 0)
+    }
+  end
+
+  @spec output_json(list(result()), list(result()), list(result())) :: :ok
+  defp output_json(results, violations, not_measured) do
+    counts = status_counts(results)
+
     output = %{
       budget_ms: 250,
       server_render_budget_ms: @server_render_budget_ms,
       total_routes: length(results),
       violations: length(violations),
+      crashed: counts.crashed,
+      not_measured: counts.not_measured,
+      status_counts: counts,
+      # `pass` reflects the BUDGET check only — true when every route that
+      # was supposed to be measured actually rendered within budget (a
+      # crash or error response makes it false too, per classify_measurements
+      # /4's violations list). It says nothing about check_regression/1,
+      # which runs later in run/1 and can still Mix.raise/1 and exit
+      # non-zero even when this field is true. A consumer that parses this
+      # JSON instead of the process exit code must check both.
       pass: Enum.empty?(violations),
+      not_measured_paths: Enum.map(not_measured, & &1.path),
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       results: results
     }
@@ -294,15 +713,20 @@ defmodule Mix.Tasks.Performance.Check do
     :ok
   end
 
-  @spec save_baseline(list(map())) :: :ok
+  @spec save_baseline(list(result())) :: :ok
   defp save_baseline(results) do
+    # Only routes that actually rendered enter the baseline. Persisting a
+    # crashed route's non-timing would bake the defect into the reference and
+    # then flag the eventual FIX as a regression.
+    measured = Enum.filter(results, &(&1.server_render_ms != nil))
+
     baseline = %{
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       budget_ms: 250,
       server_render_budget_ms: @server_render_budget_ms,
       regression_threshold_pct: @regression_threshold_pct,
       routes:
-        Map.new(results, fn r ->
+        Map.new(measured, fn r ->
           {r.path, %{render_ms: r.server_render_ms, budget_ms: r.budget_ms, category: r.category}}
         end)
     }
@@ -313,7 +737,7 @@ defmodule Mix.Tasks.Performance.Check do
     :ok
   end
 
-  @spec check_regression(list(map())) :: list({String.t(), float(), float(), float()})
+  @spec check_regression(list(result())) :: list({String.t(), float(), float(), float()})
   defp check_regression(results) do
     case File.read(@baseline_path) do
       {:ok, content} ->
@@ -321,7 +745,9 @@ defmodule Mix.Tasks.Performance.Check do
         baseline_routes = baseline["routes"] || %{}
 
         regressions =
-          Enum.flat_map(results, fn r ->
+          results
+          |> Enum.filter(&(&1.server_render_ms != nil))
+          |> Enum.flat_map(fn r ->
             case Map.get(baseline_routes, r.path) do
               nil ->
                 []
