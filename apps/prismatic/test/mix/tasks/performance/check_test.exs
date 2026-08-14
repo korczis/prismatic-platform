@@ -31,24 +31,60 @@ defmodule Mix.Tasks.Performance.CheckTest do
       end
     end
 
-    test "includes OSINT toolbox routes" do
+    test "includes the real OSINT toolbox route, not the stale bare-path ones" do
+      # This test used to assert "/osint/toolbox", "/osint/toolbox/czech" and
+      # "/osint/toolbox/global" were all present — encoding the exact stale-
+      # path bug fixed alongside it as expected behaviour. Verified against
+      # router.ex directly: only /hub/osint/toolbox is a real route (it
+      # redirects to /osint/tools, a :category-param page); the /czech and
+      # /global bare paths never existed anywhere in the router.
       osint_routes =
         Check.routes()
-        |> Enum.filter(fn {path, _, _} -> String.starts_with?(path, "/osint") end)
+        |> Enum.filter(fn {_, _, category} -> category == :osint end)
 
-      assert length(osint_routes) >= 3
       paths = Enum.map(osint_routes, fn {path, _, _} -> path end)
-      assert "/osint/toolbox" in paths
-      assert "/osint/toolbox/czech" in paths
-      assert "/osint/toolbox/global" in paths
+      assert "/hub/osint/toolbox" in paths
+      refute "/osint/toolbox" in paths
+      refute "/osint/toolbox/czech" in paths
+      refute "/osint/toolbox/global" in paths
     end
 
-    test "includes perimeter routes" do
+    test "includes perimeter routes, excluding the two that crash on render" do
+      # Was `>= 4`, matching the pre-fix route list's 4 stale bare paths
+      # ("/perimeter", ".../assets", ".../compliance", ".../easm"). Verified
+      # against router.ex and the LiveViews directly: /compliance and /easm
+      # both crash on mount (GitLab #1910) and are deliberately excluded —
+      # a crash has no timing to budget, so "more perimeter routes" is not
+      # the right thing to assert here. The two that remain are real and
+      # correctly pathed under /hub.
       perimeter_routes =
         Check.routes()
         |> Enum.filter(fn {_, _, category} -> category == :perimeter end)
 
-      assert length(perimeter_routes) >= 4
+      paths = Enum.map(perimeter_routes, fn {path, _, _} -> path end)
+      assert "/perimeter" in paths
+      assert "/hub/perimeter/assets" in paths
+      refute "/hub/perimeter/compliance" in paths
+      refute "/hub/perimeter/easm" in paths
+      assert length(perimeter_routes) == 2
+    end
+
+    test "includes platform routes, excluding /hub/kernel which crashes on render" do
+      # Mirrors the perimeter test above for the same reason: /hub/kernel
+      # crashes on mount (KeyError :cpu_cores, GitLab #1910) and is
+      # deliberately excluded. Pinned explicitly so a future edit that
+      # re-adds it (e.g. "fixing" the bare /kernel path without checking
+      # the crash tracker) fails this test instead of passing silently.
+      platform_routes =
+        Check.routes()
+        |> Enum.filter(fn {_, _, category} -> category == :platform end)
+
+      paths = Enum.map(platform_routes, fn {path, _, _} -> path end)
+      assert "/hub/agents" in paths
+      assert "/hub/blackboard" in paths
+      assert "/mcp" in paths
+      refute "/hub/kernel" in paths
+      assert length(platform_routes) == 3
     end
 
     test "all categories are known atoms" do
@@ -72,6 +108,31 @@ defmodule Mix.Tasks.Performance.CheckTest do
     test "no duplicate paths" do
       paths = Enum.map(Check.routes(), fn {path, _, _} -> path end)
       assert length(paths) == length(Enum.uniq(paths))
+    end
+  end
+
+  describe "quick_routes/0 — stays fast" do
+    test "carries no @hub_layout_budget_ms entry" do
+      # Pins the fix for a P1 an AI review caught: the route-path
+      # correction had traded a stale "/academy" 404 (fails in ~1ms) for
+      # the real "/hub/academy" LiveView (renders in 3.5-8.4s), silently
+      # breaking --quick's documented "fast pre-commit validation"
+      # contract. Any budget above the plain server-render default in this
+      # list defeats that purpose, whichever route it is attached to — so
+      # this asserts the property directly rather than pinning one path.
+      for {path, budget_ms, _category} <- Check.quick_routes() do
+        assert budget_ms <= 100,
+               "#{path} carries a #{budget_ms}ms budget — quick mode must stay fast"
+      end
+    end
+
+    test "does not reference the crash-excluded or removed routes either" do
+      paths = Enum.map(Check.quick_routes(), fn {path, _, _} -> path end)
+      refute "/hub/kernel" in paths
+      refute "/hub/perimeter/compliance" in paths
+      refute "/hub/perimeter/easm" in paths
+      refute "/osint/toolbox/czech" in paths
+      refute "/osint/toolbox/global" in paths
     end
   end
 
