@@ -646,11 +646,10 @@ defmodule Mix.Tasks.Performance.Check do
 
         dispatched = Phoenix.ConnTest.dispatch(conn, PrismaticWeb.Endpoint, :get, path)
         {:ok, dispatched.status}
+        # ZERO:RESCUE_OK - instrumentation boundary: naming exception types
+        # here would silently exempt whichever ones go unlisted from this
+        # probe. Nothing is swallowed; formatted and surfaced below as :crashed.
       rescue
-        # Intentionally untyped: this is an instrumentation boundary whose whole
-        # purpose is to notice ANY way a route can fail to render. The exception
-        # is not swallowed — it is formatted and surfaced as a :crashed result
-        # that fails the gate.
         exception -> {:crashed, Exception.format(:error, exception, __STACKTRACE__)}
       catch
         kind, reason -> {:crashed, Exception.format(kind, reason, __STACKTRACE__)}
