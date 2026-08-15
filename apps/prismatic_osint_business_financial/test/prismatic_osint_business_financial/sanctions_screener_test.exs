@@ -86,6 +86,66 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreenerTest do
       assert verdict.confidence == :none
       refute verdict.match
     end
+
+    # Regression: OfacSdn/UNSanctions report a review-band near-miss as
+    # `match: false, confidence: :review` rather than folding it into
+    # `match: true`. The aggregation used to filter on `match` alone, which
+    # silently dropped these candidates from `all_matches` — a near-miss
+    # correctly graded by the adapter never reached a caller that only
+    # checked `verdict.match`, undoing the fix one layer up.
+    test "a review-band near-miss is surfaced, not silently dropped" do
+      results = %{
+        ofac: %{
+          match: false,
+          confidence: :review,
+          matches: [%{name: "MOHAMMED AL-BARADAR", similarity_score: 0.85}]
+        },
+        eu: %{match: false, confidence: :none, matches: []},
+        un: %{match: false, confidence: :none, matches: []}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Muhammad Baradar"})
+
+      refute verdict.match
+      assert verdict.needs_review
+      assert [%{name: "MOHAMMED AL-BARADAR", sanctions_source: :ofac}] = verdict.review_matches
+      assert verdict.matches == []
+    end
+
+    test "a review-band near-miss alongside an unrelated auto-reported match keeps both" do
+      results = %{
+        ofac: %{
+          match: true,
+          confidence: :high,
+          matches: [%{name: "SANCTIONED PARTY"}]
+        },
+        eu: %{
+          match: false,
+          confidence: :review,
+          matches: [%{name: "NEAR MISS ENTITY"}]
+        }
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Query"})
+
+      assert verdict.match
+      assert verdict.needs_review
+      assert [%{name: "SANCTIONED PARTY", sanctions_source: :ofac}] = verdict.matches
+      assert [%{name: "NEAR MISS ENTITY", sanctions_source: :eu}] = verdict.review_matches
+    end
+
+    test "no matches and no review candidates reports needs_review: false" do
+      results = %{
+        ofac: %{match: false, confidence: :none, matches: []},
+        eu: %{match: false, confidence: :none, matches: []}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "ACME"})
+
+      refute verdict.match
+      refute verdict.needs_review
+      assert verdict.review_matches == []
+    end
   end
 
   # The three tests below reach real adapters. They crashed on every run before

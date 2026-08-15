@@ -45,17 +45,18 @@ defmodule PrismaticOsintSources.Sanctions.NameMatch do
   unchanged by this module.
 
   Defects 1 and 2 are fixed *here* — `@default_threshold` is 0.90 and
-  `containment_bonus/2` is bounded and proportionate — but **no adapter has
-  adopted the 0.90 bar**. OFAC, UN and EU all still match at 0.70, so the
-  company-versus-company instance of the same false positive ("GMR GAS"
-  against a similarly-spelled sanctioned company) is unchanged.
+  `containment_bonus/2` is bounded and proportionate. OFAC and UN now report
+  through `classify/1`: at or above 0.90 a hit is a match, 0.82 to 0.90 is
+  `:review`, below that `:low`. EU still runs its own matcher and reports at
+  0.70, so the company-versus-company false positive is unchanged there.
 
-  That is deliberate and it is recorded at each call site: raising the bar
-  without wiring `classify/1` into the adapter results drops partial names
-  that 0.70 catches, turning a false-positive problem into a silent-miss
-  problem. Adopting the bar and wiring the review band is one change, and it
-  has not been made yet. Read the numbers here as the destination, not as the
-  behaviour currently in production.
+  The bar governs *reporting*, never collection. Raising the collection floor
+  to it deletes partial names rather than demoting them, and they do not land
+  in the review band: measured, "abdul baradar" scores 0.7101 against the full
+  listed record and "ivan sidorov" 0.7652 against a fuller one, both under
+  `@review_threshold`. The band catches transliteration variants —
+  `String.jaro_distance("mohammed", "muhammad")` is 0.8333 — while the 0.70
+  floor is what keeps partial names visible at all.
 
   ## What "no match" means
 

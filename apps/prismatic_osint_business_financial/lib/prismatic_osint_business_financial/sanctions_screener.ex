@@ -153,12 +153,16 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   answer must not be reported as a list that answered clean — and that property
   is only testable here: `screen_entity/1` reaches the network.
 
-  The returned map distinguishes three outcomes that used to collapse into one:
+  The returned map distinguishes outcomes that used to collapse into one:
 
     * `match: true` — found on `screened_lists`
-    * `match: false, complete: true` — checked against every list, nothing found
-    * `match: false, complete: false` — `failed_lists` did not answer; absence of
-      a match is not evidence of absence
+    * `match: false, needs_review: true` — a candidate scored in the review
+      band (0.82..0.90) on at least one list; not auto-reportable, but not
+      nothing either. See `review_matches`.
+    * `match: false, needs_review: false, complete: true` — checked against
+      every list, nothing found at any grade
+    * `match: false, complete: false` — `failed_lists` did not answer; absence
+      of a match is not evidence of absence
 
   ## Examples
 
@@ -175,19 +179,29 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   def aggregate(results, entity), do: aggregate_screening_results(results, entity)
 
   defp aggregate_screening_results(results, entity) do
-    all_matches =
+    # OFAC/UN now report a review-band near-miss as `match: false,
+    # confidence: :review` rather than folding it into `match: true` -
+    # grading it separately is the whole point (see NameMatch.classify/1).
+    # Filtering this aggregate on `match` alone silently drops those exact
+    # candidates from `all_matches`, undoing that fix one layer up: a
+    # near-miss that reaches this function correctly graded never reaches
+    # the caller at all. review_matches carries them through instead.
+    {all_matches, review_matches} =
       results
-      |> Enum.flat_map(fn {source, result} ->
-        if Map.get(result, :match) do
-          Enum.map(Map.get(result, :matches, []), fn match ->
-            Map.put(match, :sanctions_source, source)
-          end)
-        else
-          []
+      |> Enum.reduce({[], []}, fn {source, result}, {matches_acc, review_acc} ->
+        tagged =
+          Map.get(result, :matches, [])
+          |> Enum.map(&Map.put(&1, :sanctions_source, source))
+
+        cond do
+          Map.get(result, :match) -> {matches_acc ++ tagged, review_acc}
+          Map.get(result, :confidence) == :review -> {matches_acc, review_acc ++ tagged}
+          true -> {matches_acc, review_acc}
         end
       end)
 
     has_match = all_matches != []
+    needs_review = review_matches != []
 
     # Which lists actually answered. `screened_lists` used to be the hardcoded
     # [:ofac, :eu, :un] regardless of outcome, so a report of a subject screened
@@ -215,6 +229,12 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
        match: has_match,
        confidence: confidence,
        matches: all_matches,
+       # Review-band near-misses (confidence: :review) that did not clear the
+       # auto-report bar. `match: false` and `review_matches: []` together are
+       # the only combination meaning "no candidates at all" - a caller that
+       # only checks `match` must also check `needs_review` to see these.
+       review_matches: review_matches,
+       needs_review: needs_review,
        # Only the lists that answered.
        screened_lists: Enum.map(succeeded, fn {source, _} -> source end),
        # Non-empty means the screen is INCOMPLETE: `match: false` here says

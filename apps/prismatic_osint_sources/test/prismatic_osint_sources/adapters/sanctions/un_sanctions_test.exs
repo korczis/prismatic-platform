@@ -219,11 +219,16 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       assert length(high_threshold.matches) <= length(low_threshold.matches)
     end
 
-    test "boosts score for matching nationality" do
+    # A partial name against a fuller listed record scores in the review band,
+    # not above the auto-report bar. What matters is that it is surfaced rather
+    # than dropped: before the band was wired, this hit vanished entirely.
+    test "a partial name with a matching nationality surfaces for review" do
       {:ok, with_nationality} =
         UNSanctions.screen_individual("Abdul Baradar", nationality: "Afghanistan")
 
-      assert with_nationality.match == true
+      refute with_nationality.matches == [], "the hit was discarded instead of surfaced"
+      assert with_nationality.confidence in [:review, :low]
+      assert with_nationality.match == false
     end
 
     test "boosts score for matching date of birth" do
@@ -283,10 +288,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       assert result.matches == []
     end
 
-    test "boosts score for matching country" do
+    test "a partial entity name with a matching country surfaces for review" do
       {:ok, with_country} = UNSanctions.screen_entity("Libya Oil", country: "Libya")
 
-      assert with_country.match == true
+      refute with_country.matches == [], "the hit was discarded instead of surfaced"
+      assert with_country.confidence in [:review, :low]
+      assert with_country.match == false
     end
 
     test "matches on alias names" do

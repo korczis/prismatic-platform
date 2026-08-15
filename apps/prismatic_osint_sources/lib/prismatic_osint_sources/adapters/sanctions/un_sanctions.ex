@@ -86,12 +86,14 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   @cache_ttl :timer.hours(6)
 
   # Matching thresholds
-  @high_confidence_threshold 0.90
-  @medium_confidence_threshold 0.80
   # 0.70 was the old default and is what produced the false positives;
   # kept only as the label boundary for reporting, never as a cutoff.
+  # Collection floor. Deliberately unchanged at 0.70: it governs what is
+  # *found*, and raising it is what turns a false positive into a silent
+  # miss. "Abdul Baradar" against the full listed record scores 0.7101 and
+  # "Ivan Sidorov" against a fuller one 0.7652 — both vanish at any higher
+  # floor. NameMatch.classify/1 decides how each hit is *reported*.
   @low_confidence_threshold 0.70
-  _ = @low_confidence_threshold
 
   @type screening_result :: %{
           match: boolean(),
@@ -642,19 +644,23 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   # PrismaticOsintSources.Sanctions.NameMatch so OFAC, UN and EU cannot drift
   # apart - each previously carried its own copy of this matcher, and the same
   # false-positive defect with it.
-  # NameMatch.score/2 is used for scoring, but the 0.90 bar is NOT adopted yet.
+  # NameMatch.score/2 does the scoring and classify/1 the reporting.
   #
-  # The recovered payload raised every adapter to NameMatch.default_threshold/0.
-  # That is the right destination — it is what kills the "GMR GAS" class of false
-  # positive — but on its own it drops partial names that 0.70 catches ("Ivan
-  # Sidorov" against a fuller record), breaking seven EU and two UN adapter tests
-  # that encode exactly that behaviour. Raising the bar without wiring
-  # NameMatch.classify/1 into the result, so near-misses surface as a review band
-  # rather than vanishing, trades false positives for silent misses — the worse
-  # failure in screening.
+  # The 0.90 bar is adopted for *reporting*, not for collection, and the two
+  # were deliberately separated.
   #
-  # Adopting the bar, wiring the review band, and updating the adapter tests are
-  # one change. They are not this one.
+  # Raising the collection floor to the bar kills the "GMR GAS" class of false
+  # positive but deletes partial names outright. Measured against this matcher:
+  # "abdul baradar" scores 0.7101 against the full listed record and 0.8178
+  # against a shorter form of it, "ivan sidorov" 0.7652 against a fuller one.
+  # All three sit below NameMatch.review_threshold/0, so a review band does not
+  # rescue them — only leaving the floor at 0.70 does. The band (0.82 to 0.90)
+  # catches transliteration variants instead: jaro("mohammed","muhammad") is
+  # 0.8333.
+  #
+  # So: collect at 0.70, report >= 0.90 as a match, surface 0.82 to 0.90 as
+  # :review, and return the remainder as :low. Nothing the old bar found
+  # disappears, and nothing below 0.90 is reported without a human.
   defp find_name_matches(entries, query, threshold) do
     normalized_query = NameMatch.normalize(query)
 
@@ -670,7 +676,13 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
         best_score = max(main_score, alias_score)
 
-        if best_score >= threshold, do: Map.put(entry, :similarity_score, best_score)
+        if best_score >= threshold do
+          # No :verdict here: maybe_boost_* below moves :similarity_score
+          # without moving a stored grade, so a verdict computed on the
+          # pre-boost score would be stale. build_screening_result/1
+          # classifies from the final, post-boost score instead.
+          Map.put(entry, :similarity_score, best_score)
+        end
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -733,6 +745,21 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   # Private - Utility Functions
   # ============================================================================
 
+  # Screening reports three outcomes, not two, and collection is separate from
+  # reporting.
+  #
+  # NameMatch.default_threshold/0 (0.90) is the auto-report bar: above it a hit
+  # is a match without a human in the loop. Between review_threshold/0 (0.82)
+  # and that bar sits the transliteration band — jaro("mohammed","muhammad") is
+  # 0.8333 — which is surfaced for a person to judge. Everything collected
+  # below 0.82 is still returned, marked :low, never as a match.
+  #
+  # Nothing is dropped that the old 0.70 bar found. That matters because the
+  # partial names this change was meant to protect score below the review
+  # floor, not inside it: measured, "abdul baradar" is 0.7101 against the full
+  # listed record and "ivan sidorov" 0.7652 against a fuller one. Raising the
+  # collection floor to 0.82 would have deleted exactly those — trading a
+  # false-positive problem for a silent miss, the worse failure in screening.
   defp build_screening_result(matches) do
     {has_match, confidence} =
       case matches do
@@ -740,10 +767,15 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
           {false, :none}
 
         [top | _] ->
-          cond do
-            top.similarity_score >= @high_confidence_threshold -> {true, :high}
-            top.similarity_score >= @medium_confidence_threshold -> {true, :medium}
-            true -> {true, :low}
+          # classify/1's :match threshold IS the high-confidence bar (both
+          # 0.90), so a :match here is always high confidence — there is no
+          # reachable "medium confidence match" tier to distinguish.
+          case NameMatch.classify(top.similarity_score) do
+            :match -> {true, :high}
+            :review -> {false, :review}
+            # Collected but below the review band: surfaced, never reported
+            # as a match, and never silently dropped.
+            :no_match -> {false, :low}
           end
       end
 

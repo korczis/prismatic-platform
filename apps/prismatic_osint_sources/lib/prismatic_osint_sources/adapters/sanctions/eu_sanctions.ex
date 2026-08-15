@@ -221,7 +221,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     - `:dob` - Date of birth
     - `:passport` - Passport number
     - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
-      calculate_similarity/2; this adapter has NOT been migrated to NameMatch)
+      calculate_similarity/2; this adapter has NOT been migrated to NameMatch; every result >= this floor is currently reported as a match with no review band, see #1993)
 
   ## Returns
 
@@ -260,7 +260,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     - `:country` - Country of registration
     - `:address` - Business address
     - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
-      calculate_similarity/2; this adapter has NOT been migrated to NameMatch)
+      calculate_similarity/2; this adapter has NOT been migrated to NameMatch; every result >= this floor is currently reported as a match with no review band, see #1993)
 
   ## Returns
 
@@ -737,6 +737,11 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   # Private - Utility Functions
   # ============================================================================
 
+  # KNOWN GAP (#1993): every entry that clears the 0.70 collection floor is
+  # reported as a match (:low confidence at worst) — there is no review band
+  # here the way OFAC/UN now have via NameMatch.classify/1, so the same
+  # false-positive class those adapters were fixed for (e.g. "GMR GAS") is
+  # still live for EU screening.
   defp build_screening_result(matches) do
     {has_match, confidence} =
       case matches do
@@ -793,12 +798,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   # OFAC, UN and EU "cannot drift apart" is not true of this file.
   #
   # Migrating it to PrismaticOsintSources.Sanctions.NameMatch was attempted here
-  # and reverted: NameMatch's 0.90 bar drops partial names ("Ivan Sidorov"
-  # against a fuller record) that 0.70 catches, and seven adapter tests encode
-  # that behaviour. Without NameMatch.classify/1 wired into the result so those
-  # land in a review band instead of vanishing, the migration trades false
-  # positives for silent misses — the worse failure in screening. The two
-  # changes belong together, with the adapter tests updated alongside them.
+  # and reverted, on the reasoning that raising the bar to 0.90 drops partial
+  # names ("Ivan Sidorov" against a fuller record) that 0.70 catches. That part
+  # holds. The remedy named alongside it does not: those names do not land in
+  # the review band either. Measured, "ivan sidorov" scores 0.7652 against a
+  # fuller record and "abdul baradar" 0.7101 against the full listed one, both
+  # below @review_threshold. Only leaving the collection floor at 0.70 keeps
+  # them; the band (0.82 to 0.90) catches transliteration variants instead.
+  #
+  # OFAC and UN now do exactly that — collect at 0.70, report through
+  # classify/1 — so this adapter can follow without the silent-miss risk. It
+  # has not, because it still runs its own matcher end to end and seven of its
+  # tests encode the current behaviour. That is a separate change.
   defp calculate_similarity(str1, str2)
        when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
     # Validate strings are valid UTF-8 before computing Jaro distance
