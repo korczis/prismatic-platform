@@ -273,8 +273,19 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
         {100_000_000, 1_000_000_000}
     end
   rescue
-    # Fallback values
-    _ -> {100_000_000, 1_000_000_000}
+    # `df` output that does not parse fails in exactly two ways: a missing or
+    # short line makes String.split/2 raise on nil (FunctionClauseError), and a
+    # non-numeric column makes String.to_integer/1 raise (ArgumentError).
+    #
+    # Narrowing is safe here in a way it is not at a health boundary. The only
+    # caller chain is get_disk_usage/0 -> check_disk_space/0, and that function
+    # keeps a catch-all rescue which reports `healthy: true, status: "unknown"`
+    # by design — missing disk metrics must not fail liveness. So an exception
+    # outside this pair still cannot flip the endpoint's status; it degrades to
+    # the same "unknown" answer one level up, just without a bare rescue here.
+    e in [ArgumentError, FunctionClauseError] ->
+      Logger.debug("Unparseable df output, using fallback disk figures: #{inspect(e)}")
+      {100_000_000, 1_000_000_000}
   end
 
   defp get_performance_metrics do
