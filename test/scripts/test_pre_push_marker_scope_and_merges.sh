@@ -471,7 +471,16 @@ else
     fail "amnesty did not clear the push (rc=$RC)"; printf '%s\n' "$OUT"
 fi
 printf '   MUTATION (overrides.jsonl removed, amnesty path unreachable):\n'
-rm -f "$REPO/.aiad/audit/overrides.jsonl"
+# A COMMITTED removal, not a bare `rm -f`: has_gate_amnesty reads
+# overrides.jsonl via `git show $push_tip:...` (as committed at the pushed
+# sha), not the working tree, so a disk-only delete would no longer be
+# visible to it at all — this mutation needs to actually change what's
+# being pushed, the same way a real attacker or a real accidental deletion
+# would have to.
+git -C "$REPO" rm -q .aiad/audit/overrides.jsonl
+GIT_AUTHOR_DATE='2026-03-04T00:00:00Z' GIT_COMMITTER_DATE='2026-03-04T00:00:00Z' \
+    git -C "$REPO" commit -q --no-verify -m 'remove overrides.jsonl (mutation)'
+mark_commit "$REPO" '2026-03-04T00:00:00Z'
 run_hook "$HOOK_AMNESTY_ONLY" "$REPO"; RC_NA=$?; OUT_NA="$(cat "$OUTFILE")"
 if [[ "$RC_NA" -eq 16 ]] && grep -q "$M" <<< "$OUT_NA"; then
     pass "without overrides.jsonl the same commit blocks again — amnesty is load-bearing"
@@ -643,9 +652,9 @@ else
 fi
 printf '   MUTATION (grant lookup reverted to sha-substring only):\n'
 HOOK_SHA_SUBSTRING="$SANDBOX/hook-sha-substring-amnesty"
-sed 's|grant_commit="\$(_amnesty_grant_commit "\$line")"|grant_commit="$(_amnesty_grant_commit "\\"sha\\":\\"${sha}\\"")"|' \
+sed 's|grant_commit="\$(_amnesty_grant_commit "\$line" "\$push_tip")"|grant_commit="$(_amnesty_grant_commit "\\"sha\\":\\"${sha}\\"" "$push_tip")"|' \
     "$HOOK_LIVE" > "$HOOK_SHA_SUBSTRING"
-if ! grep -qF '_amnesty_grant_commit "\"sha\":\"${sha}\""' "$HOOK_SHA_SUBSTRING"; then
+if ! grep -qF '_amnesty_grant_commit "\"sha\":\"${sha}\"" "$push_tip"' "$HOOK_SHA_SUBSTRING"; then
     printf '❌ sha-substring mutation surgery did not apply — test would prove nothing\n'; exit 1
 fi
 if ! bash -n "$HOOK_SHA_SUBSTRING" 2>/dev/null; then
@@ -1202,6 +1211,164 @@ if [[ "$RC_MUT" -eq 0 ]]; then
     pass "without the diff_files duplicate-key check, the real (winning) value verifies and amnesty is (wrongly) granted — the check is load-bearing"
 else
     fail "diff_files-dup-check-removal mutation did not reproduce the vulnerability; assertion 20 proves nothing (rc=$RC_MUT)"
+    printf '%s\n' "$OUT_MUT"
+fi
+
+printf '\n== 21. an unrelated, disconnected ref sharing this repository cannot supply a false grant commit ==\n'
+# 🇨🇿 Zjištěno naživo proti REÁLNÉMU repozitáři, ne v sandboxu — žádný
+# sandboxovaný test to nikdy nereprodukoval, protože čerstvý `git init`
+# fixture nemá žádné cizí refy, se kterými by mohl kolidovat.
+# `_amnesty_grant_commit` používala `git log --all -S<needle> --reverse |
+# head -n1` — prohledávala VŠECHNY refy v CELÉM repozitáři, ne jen historii
+# aktuální větve, a s `--reverse` (první shoda vyhrává) mohla vrátit commit
+# z ÚPLNĚ NESOUVISEJÍCÍ větve, který náhodou nese STEJNÝ (byte-identický)
+# text. Reálně se to stalo: lokální, nikdy nepushnutá `refs/heads/main` v
+# tomto repozitáři (potvrzeno přes `git ls-remote origin refs/heads/main`,
+# že se liší od skutečného originu) nesla vlastní kopii stejných 33
+# gate_amnesty záznamů — trosky z dřívějšího, samostatně opraveného
+# sandbox-escape bugu v tomto testovacím souboru (build_repo() přijímající
+# prázdné `$1`). `--all --reverse` ji našel dřív než skutečný grant commit
+# na `topic`, takže `_amnesty_predates_grant` počítala ancestor/age proti
+# commitu bez jakéhokoli skutečného vztahu k ověřovanému sha — amnestie
+# tiše selhala pro VŠECH 33 záznamů, i po jejich reálném commitnutí na
+# správné větvi. Fixture níže reprodukuje přesně tenhle tvar kolize.
+REPO="$SANDBOX/r21"; build_repo "$REPO" clean
+mark_commit "$REPO" '2026-03-01T12:00:00Z'   # marks D
+printf 'unrelated\n' > "$REPO/e21-file"
+git -C "$REPO" add -A
+GIT_AUTHOR_DATE='2026-03-02T00:00:00Z' GIT_COMMITTER_DATE='2026-03-02T00:00:00Z' \
+    git -C "$REPO" commit -q --no-verify -m 'E intervening commit'
+mark_commit "$REPO" '2026-03-02T00:00:00Z'
+printf '{"ts":"2026-08-14T00:00:00Z","type":"gate_amnesty","sha":"%s","category":"dormant_gate_window","reason":"regression fixture"}\n' \
+    "$M" > "$REPO/.aiad/audit/overrides.jsonl"
+git -C "$REPO" add -A
+GIT_AUTHOR_DATE='2026-03-03T00:00:00Z' GIT_COMMITTER_DATE='2026-03-03T00:00:00Z' \
+    git -C "$REPO" commit -q --no-verify -m 'G grants amnesty to M'
+mark_commit "$REPO" '2026-03-03T00:00:00Z'
+# Capture the EXACT committed line — the same needle _amnesty_grant_commit
+# pickaxes on — so the disconnected branch below can carry a byte-identical
+# copy, matching the real-world collision precisely.
+GRANT_LINE="$(git -C "$REPO" show HEAD:.aiad/audit/overrides.jsonl | tail -n1)"
+# A completely disconnected orphan branch (no shared history with topic at
+# all, not even A), dated BEFORE G, carrying the identical line. `--all
+# --reverse` would return this commit instead of the real G. Built entirely
+# via plumbing (hash-object/mktree/commit-tree), NOT `git checkout`: D's, E's
+# and G's `mark_commit` ledger entries live ONLY as uncommitted working-tree
+# appends to .aiad/audit/commit-gate-passed.jsonl (mark_commit never `git
+# add`s), so any checkout away from topic and back would silently wipe them
+# — a real trap this fixture fell into on its first draft, caught only
+# because assertion 21's positive case failed for an unrelated reason
+# (G's own ledger marker vanishing) and turned out to be this, not the
+# amnesty logic under test.
+STRAY_BLOB="$(printf '%s\n' "$GRANT_LINE" | git -C "$REPO" hash-object -w --stdin)"
+STRAY_AUDIT_TREE="$(printf '100644 blob %s\toverrides.jsonl\n' "$STRAY_BLOB" | git -C "$REPO" mktree)"
+STRAY_AIAD_TREE="$(printf '040000 tree %s\taudit\n' "$STRAY_AUDIT_TREE" | git -C "$REPO" mktree)"
+STRAY_ROOT_TREE="$(printf '040000 tree %s\t.aiad\n' "$STRAY_AIAD_TREE" | git -C "$REPO" mktree)"
+STRAY_COMMIT="$(GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' GIT_COMMITTER_DATE='2026-01-01T00:00:00Z' \
+    git -C "$REPO" commit-tree "$STRAY_ROOT_TREE" -m 'stray disconnected branch carrying the same line')"
+git -C "$REPO" branch stray-noise "$STRAY_COMMIT"
+# HOOK_AMNESTY_ONLY, not HOOK_LIVE: M is a CLEAN merge in this fixture, so
+# it would pass via is_unmarkable_clean_merge regardless of whether amnesty
+# resolution is correct — exactly the trap section 7 documents. Disabling
+# the clean-merge exemption forces amnesty to be the only thing that can
+# save M, so this test actually exercises the code path it claims to.
+run_hook "$HOOK_AMNESTY_ONLY" "$REPO"; RC=$?; OUT="$(cat "$OUTFILE")"
+if [[ "$RC" -eq 0 ]] && grep -q 'amnestied' <<< "$OUT"; then
+    pass "amnesty still resolves correctly against the pushed sha's own history despite the disconnected ref colliding on content"
+else
+    fail "the disconnected ref's colliding content broke amnesty resolution (rc=$RC)"; printf '%s\n' "$OUT"
+fi
+printf '   MUTATION (grant lookup reverted to --all):\n'
+HOOK_ALL_REFS="$SANDBOX/hook-all-refs"
+sed 's/^  git log "\$push_tip" --format=/  git log --all --format=/' "$HOOK_AMNESTY_ONLY" > "$HOOK_ALL_REFS"
+if ! grep -qF "  git log --all --format=" "$HOOK_ALL_REFS"; then
+    printf '❌ --all-revert mutation surgery did not apply — test would prove nothing\n'; exit 1
+fi
+if ! bash -n "$HOOK_ALL_REFS" 2>/dev/null; then
+    printf '❌ --all-revert mutation fixture does not parse — test would prove nothing\n'; exit 1
+fi
+chmod +x "$HOOK_ALL_REFS"
+run_hook "$HOOK_ALL_REFS" "$REPO"; RC_MUT=$?; OUT_MUT="$(cat "$OUTFILE")"
+if [[ "$RC_MUT" -ne 0 ]]; then
+    pass "with --all, the disconnected ref's colliding content wins the race and amnesty wrongly fails — the push-tip-scoping fix is load-bearing"
+else
+    fail "--all-revert mutation did not reproduce the bug; assertion 21 proves nothing (rc=$RC_MUT)"
+    printf '%s\n' "$OUT_MUT"
+fi
+
+printf '\n== 22. amnesty resolves correctly when the pushed branch is NOT the one currently checked out ==\n'
+# 🇨🇿 Jedenácté kolo AI review gate (P1) — sourozenec problému z desátého
+# kola, na opačné straně: desáté kolo opravilo `--all` (příliš široké,
+# koliduje s cizími refy) na `HEAD` (příliš úzké — předpokládá, že
+# pushovaná větev JE ta checked-out). Hlavní smyčka tohoto souboru je ale
+# výslovně navržená podporovat push větve, která checked-out NENÍ (`git
+# push origin some-topic:main` spuštěný odkudkoli — viz `$local_sha` ve
+# smyčce čtení stdin a oprava remote_branch vs local_branch z kola 7).
+# `HEAD` na tenhle tvar tiše přestane fungovat a tiše zablokuje legitimní,
+# správně commitnutou amnestii. Jediná hodnota, která je vždy správná bez
+# ohledu na to, co je checked-out, je skutečné sha pushované větve —
+# provlečeno teď jako `push_tip` z volajícího `has_gate_amnesty`.
+REPO="$SANDBOX/r22"; build_repo "$REPO" clean
+mark_commit "$REPO" '2026-03-01T12:00:00Z'   # marks D
+printf 'unrelated\n' > "$REPO/e22-file"
+git -C "$REPO" add -A
+GIT_AUTHOR_DATE='2026-03-02T00:00:00Z' GIT_COMMITTER_DATE='2026-03-02T00:00:00Z' \
+    git -C "$REPO" commit -q --no-verify -m 'E intervening commit'
+mark_commit "$REPO" '2026-03-02T00:00:00Z'
+printf '{"ts":"2026-08-14T00:00:00Z","type":"gate_amnesty","sha":"%s","category":"dormant_gate_window","reason":"regression fixture"}\n' \
+    "$M" > "$REPO/.aiad/audit/overrides.jsonl"
+git -C "$REPO" add -A
+GIT_AUTHOR_DATE='2026-03-03T00:00:00Z' GIT_COMMITTER_DATE='2026-03-03T00:00:00Z' \
+    git -C "$REPO" commit -q --no-verify -m 'G grants amnesty to M'
+mark_commit "$REPO" '2026-03-03T00:00:00Z'
+TOPIC_SHA="$(git -C "$REPO" rev-parse topic)"
+TOPIC_REMOTE_SHA="$(git -C "$REPO" rev-parse refs/remotes/origin/topic)"
+# Switch the checked-out branch away from topic (to main) BEFORE invoking
+# the hook — the exact shape `git push origin topic:topic` run from
+# anywhere else produces. `git checkout` restores main's own (older, pre-D/
+# E/G) working-tree content: this used to ALSO silently delete
+# .aiad/audit/overrides.jsonl from disk (main's tree never carried it),
+# which has_gate_amnesty now reads via `git show $push_tip:...` instead of
+# the working tree specifically to make this checkout-independent — that
+# half of the bug is what this assertion is actually testing. The ledger
+# (commit-gate-passed.jsonl) is a DIFFERENT, deliberately host/session-local
+# file (has_ledger_marker's own design), so its mark_commit appends are
+# still working-tree-only and still get wiped by this checkout; re-applying
+# them here keeps assertion 22 isolated to the grant-commit/overrides
+# lookup, not an unrelated ledger-loss artifact. `-f`: mark_commit's
+# uncommitted appends to the ledger are a local modification of a file
+# tracked with different content on main, which a plain `checkout` refuses
+# to silently discard — exactly the modification this fixture intends to
+# leave behind, so force past it.
+git -C "$REPO" checkout -q -f main
+mark_commit "$REPO" '2026-03-01T12:00:00Z'
+mark_commit "$REPO" '2026-03-02T00:00:00Z'
+mark_commit "$REPO" '2026-03-03T00:00:00Z'
+printf 'refs/heads/topic %s refs/heads/topic %s\n' "$TOPIC_SHA" "$TOPIC_REMOTE_SHA" \
+    | (cd "$REPO" && "$HOOK_AMNESTY_ONLY" origin 'file:///dev/null/fake-remote.git') > "$OUTFILE" 2>&1
+RC=$?; OUT="$(cat "$OUTFILE")"
+if [[ "$RC" -eq 0 ]] && grep -q 'amnestied' <<< "$OUT"; then
+    pass "amnesty resolves correctly even though 'main', not 'topic', is checked out"
+else
+    fail "amnesty broke when the pushed branch wasn't checked out (rc=$RC)"; printf '%s\n' "$OUT"
+fi
+printf '   MUTATION (grant lookup reverted to bare HEAD):\n'
+HOOK_BARE_HEAD="$SANDBOX/hook-bare-head"
+sed 's/^  git log "\$push_tip" --format=/  git log HEAD --format=/' "$HOOK_AMNESTY_ONLY" > "$HOOK_BARE_HEAD"
+if ! grep -qF '  git log HEAD --format=' "$HOOK_BARE_HEAD"; then
+    printf '❌ bare-HEAD-revert mutation surgery did not apply — test would prove nothing\n'; exit 1
+fi
+if ! bash -n "$HOOK_BARE_HEAD" 2>/dev/null; then
+    printf '❌ bare-HEAD-revert mutation fixture does not parse — test would prove nothing\n'; exit 1
+fi
+chmod +x "$HOOK_BARE_HEAD"
+printf 'refs/heads/topic %s refs/heads/topic %s\n' "$TOPIC_SHA" "$TOPIC_REMOTE_SHA" \
+    | (cd "$REPO" && "$HOOK_BARE_HEAD" origin 'file:///dev/null/fake-remote.git') > "$OUTFILE" 2>&1
+RC_MUT=$?; OUT_MUT="$(cat "$OUTFILE")"
+if [[ "$RC_MUT" -ne 0 ]]; then
+    pass "with bare HEAD, pushing a non-checked-out branch wrongly fails to find the grant — the push-tip-scoping fix is load-bearing"
+else
+    fail "bare-HEAD-revert mutation did not reproduce the bug; assertion 22 proves nothing (rc=$RC_MUT)"
     printf '%s\n' "$OUT_MUT"
 fi
 

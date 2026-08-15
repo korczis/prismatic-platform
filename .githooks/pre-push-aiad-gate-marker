@@ -37,7 +37,11 @@ else
 fi
 
 AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
-AUDIT_OVERRIDES="$PROJECT_ROOT/.aiad/audit/overrides.jsonl"
+# No AUDIT_OVERRIDES working-tree path: has_gate_amnesty() reads
+# overrides.jsonl via `git show $push_tip:...` (as committed at the pushed
+# sha), not from disk — a plain filesystem path here would silently read
+# whatever is currently checked out locally instead. See the comment in
+# has_gate_amnesty for why (round 11 finding, the deeper half of it).
 
 if [[ -t 2 ]]; then
   RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; GREEN=$'\033[0;32m'; NC=$'\033[0m'
@@ -215,8 +219,30 @@ _AUDIT_OVERRIDES_RELPATH=".aiad/audit/overrides.jsonl"
 # unrelated branch would require that branch to contain an identical
 # ts+sha+type+category+diff_files+reason line by coincidence.
 _amnesty_grant_commit() {
-  local needle="$1"
-  git log --all --format='%H' -S"$needle" --reverse \
+  local needle="$1" push_tip="${2:-}"
+  [[ -n "$push_tip" ]] || return 1
+  # `$push_tip` ($local_sha from the main loop's stdin, NOT `HEAD` and NOT
+  # `--all` — round 11's AI-review finding, following round 10's fix of a
+  # different bug in this same function). `--all` searches EVERY ref in the
+  # whole repository, not this branch's own history, and with `--reverse`
+  # (earliest match wins) can return a commit with no real relationship to
+  # this branch at all — confirmed live: a local-only `refs/heads/main`,
+  # disconnected from the real `origin/main` (verified via `git ls-remote`),
+  # carried a byte-identical copy of overrides.jsonl (debris from an
+  # earlier, separately-fixed sandbox-escape bug in this file's own test
+  # suite) and won the race, silently denying amnesty to all 33 real
+  # entries. The first fix scoped this to bare `HEAD` instead — but this
+  # file's own main loop is explicitly built to validate a push whose
+  # branch is NOT the one currently checked out (`git push origin
+  # some-topic:main` run from anywhere; see `$local_sha` in the main read
+  # loop and the `remote_branch` vs `local_branch` fix from round 7), and
+  # `HEAD` silently stops matching that shape, reintroducing a "no amnesty
+  # found" false block for a legitimate, correctly-committed grant. Neither
+  # `--all` (too wide, collides with unrelated refs) nor `HEAD` (too narrow,
+  # assumes the pushed branch is checked out) is right — the one value
+  # that's always correct regardless of what's checked out is the actual
+  # sha being pushed, threaded in by the caller as `$push_tip`.
+  git log "$push_tip" --format='%H' -S"$needle" --reverse \
     -- "$_AUDIT_OVERRIDES_RELPATH" 2>/dev/null | head -n1
 }
 
@@ -409,13 +435,38 @@ is_amnesty_protected_branch() {
 }
 
 has_gate_amnesty() {
-  local sha="$1" branch="${2:-}"
+  local sha="$1" branch="${2:-}" push_tip="${3:-}"
   # Fail closed on missing branch context too: an amnesty check that cannot
   # determine what branch it's protecting is not a check.
   [[ -n "$branch" ]] || return 1
+  # Same for the push tip: an AI-review P1 finding (round 10) caught that
+  # scoping the grant-commit lookup to bare `HEAD` (see _amnesty_grant_commit)
+  # breaks exactly the push shape this file's own main loop is built to
+  # support — pushing a branch that isn't the one currently checked out
+  # (`git push origin some-topic:main` run from anywhere). `$local_sha`, not
+  # HEAD, is the one value that's always correct regardless of what's
+  # checked out; it must be passed in explicitly.
+  [[ -n "$push_tip" ]] || return 1
   is_amnesty_protected_branch "$branch" && return 1
-  [[ -f "$AUDIT_OVERRIDES" ]] || return 1
-  grep -qF "\"type\":\"gate_amnesty\"" "$AUDIT_OVERRIDES" 2>/dev/null || return 1
+
+  # Read overrides.jsonl AS COMMITTED AT $push_tip via `git show`, not the
+  # working-tree file on disk (`$AUDIT_OVERRIDES`). The threading of
+  # $push_tip into _amnesty_grant_commit closed HALF of this same round-11
+  # finding; this closes the other half. `$AUDIT_OVERRIDES` is a plain
+  # filesystem path, and a plain `[[ -f ]]`/`grep` against it reads whatever
+  # is CURRENTLY CHECKED OUT locally — which, per this file's own support
+  # for `git push origin some-topic:main` run from anywhere, need not be the
+  # branch being pushed at all. Pushing topic while main is checked out
+  # would previously have read main's on-disk copy of this file (wrong
+  # content, or the file entirely absent if main never carried it),
+  # regardless of how correctly _amnesty_grant_commit's OWN internal lookup
+  # was scoped — the candidate line was already wrong, or missing, before
+  # that function was ever called. `git show $push_tip:path` reads the file
+  # as it exists IN THE COMMIT BEING PUSHED, independent of checkout state.
+  local overrides_content
+  overrides_content="$(git show "${push_tip}:${_AUDIT_OVERRIDES_RELPATH}" 2>/dev/null)" || return 1
+  [[ -n "$overrides_content" ]] || return 1
+  grep -qF "\"type\":\"gate_amnesty\"" <<< "$overrides_content" || return 1
 
   # `tail -n1`, not `head -n1`: an AI-review P2 finding pointed out that if
   # overrides.jsonl ever accumulates two lines for the same sha (a
@@ -428,7 +479,7 @@ has_gate_amnesty() {
   # is still a heuristic; overrides.jsonl should not carry duplicate sha
   # entries in the first place, and none of the 33 real entries here do.
   local line
-  line="$(grep -F "\"sha\":\"${sha}\"" "$AUDIT_OVERRIDES" 2>/dev/null \
+  line="$(grep -F "\"sha\":\"${sha}\"" <<< "$overrides_content" \
     | grep -F "\"type\":\"gate_amnesty\"" | tail -n1)"
   [[ -n "$line" ]] || return 1
 
@@ -442,7 +493,7 @@ has_gate_amnesty() {
   # entries that have actually been committed, same as the trailer/ledger
   # paths.
   local grant_commit
-  grant_commit="$(_amnesty_grant_commit "$line")"
+  grant_commit="$(_amnesty_grant_commit "$line" "$push_tip")"
   [[ -n "$grant_commit" ]] || return 1
   _amnesty_predates_grant "$sha" "$grant_commit" || return 1
 
@@ -711,7 +762,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     # local_branch, that push evaded the check entirely, defeating the
     # protection it was added to provide. $remote_branch is already computed
     # above from $remote_ref. See regression test §16.
-    if has_gate_amnesty "$sha" "$remote_branch"; then
+    if has_gate_amnesty "$sha" "$remote_branch" "$local_sha"; then
       amnesty_count=$((amnesty_count + 1))
       continue
     fi
