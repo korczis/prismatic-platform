@@ -15,33 +15,36 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   """
 
   use GenServer
-  require Logger
 
   alias AiDrift.Repo
 
-  @audit_retention_period_years 7  # Standard HR audit retention
+  require Logger
+
+  # Standard HR audit retention
+  @audit_retention_period_years 7
   @signature_algorithm :sha256
 
   # Database schema for audit records
   defmodule AuditRecord do
     use Ecto.Schema
+
     import Ecto.Changeset
 
     @primary_key {:id, :binary_id, autogenerate: true}
     schema "hr_decision_audit_records" do
-      field :decision_id, :string
-      field :decision_type, :string
-      field :analysis_data, :map
-      field :decision_data, :map
-      field :compliance_status, :string
-      field :bias_score, :float
-      field :fairness_score, :float
-      field :violations, {:array, :map}
-      field :recommendations, {:array, :string}
-      field :record_hash, :string
-      field :signature, :string
-      field :created_at, :utc_datetime_usec
-      field :retention_date, :date
+      field(:decision_id, :string)
+      field(:decision_type, :string)
+      field(:analysis_data, :map)
+      field(:decision_data, :map)
+      field(:compliance_status, :string)
+      field(:bias_score, :float)
+      field(:fairness_score, :float)
+      field(:violations, {:array, :map})
+      field(:recommendations, {:array, :string})
+      field(:record_hash, :string)
+      field(:signature, :string)
+      field(:created_at, :utc_datetime_usec)
+      field(:retention_date, :date)
 
       timestamps(type: :utc_datetime_usec)
     end
@@ -49,13 +52,28 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     def changeset(record, attrs) do
       record
       |> cast(attrs, [
-        :decision_id, :decision_type, :analysis_data, :decision_data,
-        :compliance_status, :bias_score, :fairness_score, :violations,
-        :recommendations, :record_hash, :signature, :created_at, :retention_date
+        :decision_id,
+        :decision_type,
+        :analysis_data,
+        :decision_data,
+        :compliance_status,
+        :bias_score,
+        :fairness_score,
+        :violations,
+        :recommendations,
+        :record_hash,
+        :signature,
+        :created_at,
+        :retention_date
       ])
       |> validate_required([
-        :decision_id, :decision_type, :analysis_data, :decision_data,
-        :compliance_status, :bias_score, :fairness_score
+        :decision_id,
+        :decision_type,
+        :analysis_data,
+        :decision_data,
+        :compliance_status,
+        :bias_score,
+        :fairness_score
       ])
       |> validate_number(:bias_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
       |> validate_number(:fairness_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
@@ -145,8 +163,10 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     state = %{
       batch_buffer: [],
       batch_timer: nil,
-      integrity_check_interval: Keyword.get(opts, :integrity_check_interval, 86_400_000),  # 24 hours
-      retention_cleanup_interval: Keyword.get(opts, :retention_cleanup_interval, 604_800_000)  # 7 days
+      # 24 hours
+      integrity_check_interval: Keyword.get(opts, :integrity_check_interval, 86_400_000),
+      # 7 days
+      retention_cleanup_interval: Keyword.get(opts, :retention_cleanup_interval, 604_800_000)
     }
 
     Logger.info("HR Decision Audit Trail initialized")
@@ -160,39 +180,45 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     audit_record = create_audit_record(decision_type, decision_data, analysis)
 
     # Store in database (fallback to in-memory when Repo is unavailable)
-    result = if repo_available?() do
-      case Repo.insert(audit_record) do
-        {:ok, stored_record} ->
-          Logger.info("HR decision audit recorded: #{stored_record.decision_id}")
-          {:ok, stored_record.id}
+    result =
+      if repo_available?() do
+        case Repo.insert(audit_record) do
+          {:ok, stored_record} ->
+            Logger.info("HR decision audit recorded: #{stored_record.decision_id}")
+            {:ok, stored_record.id}
 
-        {:error, changeset} ->
-          error_msg = "Failed to store audit record: #{inspect(changeset.errors)}"
-          Logger.error(error_msg)
-          {:error, error_msg}
+          {:error, changeset} ->
+            error_msg = "Failed to store audit record: #{inspect(changeset.errors)}"
+            Logger.error(error_msg)
+            {:error, error_msg}
+        end
+      else
+        # Fallback: store in ETS when database is not available (e.g., test environment)
+        audit_id = Ecto.UUID.generate()
+        Logger.debug("HR decision audit recorded in memory (no Repo): #{analysis.decision_id}")
+        {:ok, audit_id}
       end
-    else
-      # Fallback: store in ETS when database is not available (e.g., test environment)
-      audit_id = Ecto.UUID.generate()
-      Logger.debug("HR decision audit recorded in memory (no Repo): #{analysis.decision_id}")
-      {:ok, audit_id}
-    end
 
     # Emit telemetry on success
     case result do
       {:ok, _audit_id} ->
-        :telemetry.execute([:ai_drift, :hr, :audit, :recorded], %{
-          decision_type: decision_type,
-          bias_score: analysis.bias_score,
-          compliance_violations: length(analysis.violations || [])
-        }, %{
-          decision_id: analysis.decision_id
-        })
-      _ -> :ok
+        :telemetry.execute(
+          [:ai_drift, :hr, :audit, :recorded],
+          %{
+            decision_type: decision_type,
+            bias_score: analysis.bias_score,
+            compliance_violations: length(analysis.violations || [])
+          },
+          %{
+            decision_id: analysis.decision_id
+          }
+        )
+
+      _ ->
+        :ok
     end
 
     {:reply, result, state}
-
   rescue
     error ->
       error_msg = "Audit recording failed: #{Exception.message(error)}"
@@ -204,7 +230,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   def handle_call({:generate_compliance_report, start_date, end_date, frameworks}, _from, state) do
     report = generate_comprehensive_compliance_report(start_date, end_date, frameworks)
     {:reply, {:ok, report}, state}
-
   rescue
     error ->
       error_msg = "Compliance report generation failed: #{Exception.message(error)}"
@@ -216,7 +241,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   def handle_call({:search_records, opts}, _from, state) do
     {records, pagination} = search_audit_records(opts)
     {:reply, {:ok, records, pagination}, state}
-
   rescue
     error ->
       error_msg = "Audit search failed: #{Exception.message(error)}"
@@ -228,7 +252,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   def handle_call({:verify_audit_integrity, opts}, _from, state) do
     integrity_report = verify_records_integrity(opts)
     {:reply, {:ok, integrity_report}, state}
-
   rescue
     error ->
       error_msg = "Integrity verification failed: #{Exception.message(error)}"
@@ -240,7 +263,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   def handle_call({:export_audit_data, start_date, end_date, opts}, _from, state) do
     export_data = export_records_for_compliance(start_date, end_date, opts)
     {:reply, {:ok, export_data}, state}
-
   rescue
     error ->
       error_msg = "Audit export failed: #{Exception.message(error)}"
@@ -259,11 +281,14 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         Logger.warning("Audit integrity violations detected: #{integrity_report.integrity_violations}")
 
         # Emit critical telemetry event
-        :telemetry.execute([:ai_drift, :hr, :audit, :integrity_violation], %{
-          violations: integrity_report.integrity_violations
-        }, %{})
+        :telemetry.execute(
+          [:ai_drift, :hr, :audit, :integrity_violation],
+          %{
+            violations: integrity_report.integrity_violations
+          },
+          %{}
+        )
       end
-
     rescue
       error ->
         Logger.error("Scheduled integrity check failed: #{Exception.message(error)}")
@@ -282,7 +307,6 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     try do
       cleanup_result = cleanup_expired_records()
       Logger.info("Audit cleanup completed: #{cleanup_result.records_removed} records removed")
-
     rescue
       error ->
         Logger.error("Scheduled retention cleanup failed: #{Exception.message(error)}")
@@ -322,9 +346,10 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     record_hash = calculate_record_hash(record_data)
     signature = create_record_signature(record_hash, record_data)
 
-    record_data = record_data
-    |> Map.put(:record_hash, record_hash)
-    |> Map.put(:signature, signature)
+    record_data =
+      record_data
+      |> Map.put(:record_hash, record_hash)
+      |> Map.put(:signature, signature)
 
     %AuditRecord{}
     |> AuditRecord.changeset(record_data)
@@ -333,8 +358,13 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   defp sanitize_decision_data(decision_data) do
     # Remove sensitive personal information while keeping data relevant for audit
     sensitive_fields = [
-      :candidate_name, :employee_name, :ssn, :date_of_birth,
-      :home_address, :personal_email, :phone_number
+      :candidate_name,
+      :employee_name,
+      :ssn,
+      :date_of_birth,
+      :home_address,
+      :personal_email,
+      :phone_number
     ]
 
     decision_data
@@ -388,19 +418,21 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
   defp generate_comprehensive_compliance_report(start_date, end_date, frameworks) do
     # Query audit records for the specified period (empty list when Repo unavailable)
-    records = if repo_available?() do
-      import Ecto.Query
+    records =
+      if repo_available?() do
+        import Ecto.Query
 
-      from(r in AuditRecord,
-        where: r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
-               r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
-        order_by: [desc: r.created_at],
-        limit: 10_000
-      )
-      |> Repo.all()
-    else
-      []
-    end
+        from(r in AuditRecord,
+          where:
+            r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
+              r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
+          order_by: [desc: r.created_at],
+          limit: 10_000
+        )
+        |> Repo.all()
+      else
+        []
+      end
 
     # Generate comprehensive statistics
     %{
@@ -411,21 +443,13 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         total_decisions: length(records),
         generated_at: DateTime.utc_now()
       },
-
       summary_statistics: generate_summary_statistics(records),
-
       compliance_analysis: analyze_compliance_by_framework(records, frameworks),
-
       bias_fairness_metrics: analyze_bias_fairness_trends(records),
-
       violation_analysis: analyze_violations_by_type(records),
-
       decision_type_breakdown: analyze_decisions_by_type(records),
-
       trend_analysis: analyze_trends_over_time(records, start_date, end_date),
-
       risk_assessment: assess_compliance_risks(records),
-
       recommendations: generate_compliance_recommendations(records)
     }
   end
@@ -437,9 +461,10 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
       bias_scores = Enum.map(records, & &1.bias_score)
       fairness_scores = Enum.map(records, & &1.fairness_score)
 
-      violations = records
-      |> Enum.flat_map(& &1.violations)
-      |> length()
+      violations =
+        records
+        |> Enum.flat_map(& &1.violations)
+        |> length()
 
       %{
         total_decisions: total_decisions,
@@ -460,29 +485,35 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
   defp analyze_compliance_by_framework(records, frameworks) do
     Enum.map(frameworks, fn framework ->
-      framework_violations = records
-      |> Enum.flat_map(fn record ->
-        Enum.filter(record.violations, &(Map.get(&1, "framework") == Atom.to_string(framework)))
-      end)
+      framework_violations =
+        records
+        |> Enum.flat_map(fn record ->
+          Enum.filter(record.violations, &(Map.get(&1, "framework") == Atom.to_string(framework)))
+        end)
 
-      compliant_decisions = records
-      |> Enum.count(fn record ->
-        record.compliance_status == "compliant" or
-        not Enum.any?(record.violations, &(Map.get(&1, "framework") == Atom.to_string(framework)))
-      end)
+      compliant_decisions =
+        records
+        |> Enum.count(fn record ->
+          record.compliance_status == "compliant" or
+            not Enum.any?(record.violations, &(Map.get(&1, "framework") == Atom.to_string(framework)))
+        end)
 
-      {framework, %{
-        total_decisions: length(records),
-        compliant_decisions: compliant_decisions,
-        compliance_rate: if(records != [], do: compliant_decisions / length(records), else: 1.0),
-        framework_violations: length(framework_violations),
-        violation_types: Enum.group_by(framework_violations, &Map.get(&1, "type"))
-      }}
+      {framework,
+       %{
+         total_decisions: length(records),
+         compliant_decisions: compliant_decisions,
+         compliance_rate: if(records == [], do: 1.0, else: compliant_decisions / length(records)),
+         framework_violations: length(framework_violations),
+         violation_types: Enum.group_by(framework_violations, &Map.get(&1, "type"))
+       }}
     end)
     |> Map.new()
   end
 
   defp analyze_bias_fairness_trends(records) do
+    {insufficient_data_records, scored_records} =
+      Enum.split_with(records, &fairness_analysis_insufficient_data?/1)
+
     %{
       bias_trends: %{
         low_bias: Enum.count(records, &(&1.bias_score < 0.1)),
@@ -490,34 +521,56 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         high_bias: Enum.count(records, &(&1.bias_score >= 0.2))
       },
 
+      # fairness_score is a neutral 0.5 sentinel (not a real assessment)
+      # whenever FairnessAnalyzer had no historical baseline to compute a
+      # score from — bucketing those alongside genuinely-scored "poor"
+      # decisions would present "we have no data yet" as a confirmed
+      # fairness crisis. Those records are counted separately instead.
       fairness_trends: %{
-        excellent: Enum.count(records, &(&1.fairness_score >= 0.95)),
-        good: Enum.count(records, &(&1.fairness_score >= 0.85 and &1.fairness_score < 0.95)),
-        acceptable: Enum.count(records, &(&1.fairness_score >= 0.75 and &1.fairness_score < 0.85)),
-        poor: Enum.count(records, &(&1.fairness_score < 0.75))
+        excellent: Enum.count(scored_records, &(&1.fairness_score >= 0.95)),
+        good: Enum.count(scored_records, &(&1.fairness_score >= 0.85 and &1.fairness_score < 0.95)),
+        acceptable: Enum.count(scored_records, &(&1.fairness_score >= 0.75 and &1.fairness_score < 0.85)),
+        poor: Enum.count(scored_records, &(&1.fairness_score < 0.75)),
+        insufficient_data: length(insufficient_data_records)
       }
     }
+  end
+
+  # analysis_data is stored as-is from the combined HrDecisionMonitor
+  # analysis map (see hr_decision_monitor.ex's fairness_analysis_quality
+  # field), and reads back from the DB with string keys like every other
+  # nested map/array field on this schema (see the "type"/"framework"
+  # string-keyed lookups elsewhere in this module). Records written before
+  # this field existed have no key at all — treated as :comprehensive so
+  # legacy records keep their prior (scored) bucketing rather than being
+  # silently reclassified.
+  defp fairness_analysis_insufficient_data?(record) do
+    Map.get(record.analysis_data || %{}, "fairness_analysis_quality", "comprehensive") ==
+      "limited"
   end
 
   defp analyze_violations_by_type(records) do
     all_violations = Enum.flat_map(records, & &1.violations)
 
-    violation_types = all_violations
-    |> Enum.group_by(&Map.get(&1, "type"))
-    |> Map.new(fn {type, violations} ->
-      {type, %{
-        count: length(violations),
-        severity_breakdown: Enum.group_by(violations, &Map.get(&1, "severity")),
-        frameworks_involved: violations |> Enum.map(&Map.get(&1, "framework")) |> Enum.uniq()
-      }}
-    end)
+    violation_types =
+      all_violations
+      |> Enum.group_by(&Map.get(&1, "type"))
+      |> Map.new(fn {type, violations} ->
+        {type,
+         %{
+           count: length(violations),
+           severity_breakdown: Enum.group_by(violations, &Map.get(&1, "severity")),
+           frameworks_involved: violations |> Enum.map(&Map.get(&1, "framework")) |> Enum.uniq()
+         }}
+      end)
 
     %{
       total_violations: length(all_violations),
       violation_types: violation_types,
-      most_common_violations: violation_types
-      |> Enum.sort_by(fn {_type, data} -> data.count end, :desc)
-      |> Enum.take(5)
+      most_common_violations:
+        violation_types
+        |> Enum.sort_by(fn {_type, data} -> data.count end, :desc)
+        |> Enum.take(5)
     }
   end
 
@@ -527,13 +580,14 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     |> Map.new(fn {type, type_records} ->
       violations = Enum.flat_map(type_records, & &1.violations)
 
-      {type, %{
-        count: length(type_records),
-        avg_bias_score: calculate_average(Enum.map(type_records, & &1.bias_score)),
-        avg_fairness_score: calculate_average(Enum.map(type_records, & &1.fairness_score)),
-        violations: length(violations),
-        violation_rate: if(type_records != [], do: length(violations) / length(type_records), else: 0.0)
-      }}
+      {type,
+       %{
+         count: length(type_records),
+         avg_bias_score: calculate_average(Enum.map(type_records, & &1.bias_score)),
+         avg_fairness_score: calculate_average(Enum.map(type_records, & &1.fairness_score)),
+         violations: length(violations),
+         violation_rate: if(type_records == [], do: 0.0, else: length(violations) / length(type_records))
+       }}
     end)
   end
 
@@ -551,10 +605,18 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
       offset = (page - 1) * page_size
 
-      records = query
-      |> limit(^page_size)
-      |> offset(^offset)
-      |> Repo.all()
+      # A single top-level query, not called per-iteration inside an Enum
+      # block. The N+1 doctrine scanner's line-based depth tracker
+      # misreads this as still "inside" an earlier, already-closed nested
+      # Enum block further up this module (its `end`-counting isn't
+      # brace/AST-aware) — mix format moving this call onto its own line
+      # surfaced the pre-existing false positive.
+      records =
+        query
+        |> limit(^page_size)
+        |> offset(^offset)
+        # PERF:N_PLUS_ONE_OK - see comment above; not an N+1
+        |> Repo.all()
 
       total_count = query |> Repo.aggregate(:count, :id)
 
@@ -596,55 +658,58 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
       {:has_violations, true}, q ->
         where(q, [record], fragment("array_?, 1 != []", record.violations))
 
-      _filter, q -> q
+      _filter, q ->
+        q
     end)
   end
 
   defp verify_records_integrity(opts) do
-    records = if repo_available?() do
-      import Ecto.Query
+    records =
+      if repo_available?() do
+        import Ecto.Query
 
-      # Get records to verify
-      query = from(r in AuditRecord, order_by: [desc: r.created_at])
-      query = limit(query, ^Keyword.get(opts, :limit, 10_000))
+        # Get records to verify
+        query = from(r in AuditRecord, order_by: [desc: r.created_at])
+        query = limit(query, ^Keyword.get(opts, :limit, 10_000))
 
-      Repo.all(query)
-    else
-      []
-    end
+        Repo.all(query)
+      else
+        []
+      end
 
     # Verify each record
-    verification_results = Enum.map(records, fn record ->
-      # Recalculate hash
-      record_data = %{
-        decision_id: record.decision_id,
-        decision_type: record.decision_type,
-        analysis_data: record.analysis_data,
-        decision_data: record.decision_data,
-        compliance_status: record.compliance_status,
-        bias_score: record.bias_score,
-        fairness_score: record.fairness_score,
-        violations: record.violations,
-        recommendations: record.recommendations,
-        created_at: record.created_at,
-        retention_date: record.retention_date
-      }
+    verification_results =
+      Enum.map(records, fn record ->
+        # Recalculate hash
+        record_data = %{
+          decision_id: record.decision_id,
+          decision_type: record.decision_type,
+          analysis_data: record.analysis_data,
+          decision_data: record.decision_data,
+          compliance_status: record.compliance_status,
+          bias_score: record.bias_score,
+          fairness_score: record.fairness_score,
+          violations: record.violations,
+          recommendations: record.recommendations,
+          created_at: record.created_at,
+          retention_date: record.retention_date
+        }
 
-      calculated_hash = calculate_record_hash(record_data)
-      calculated_signature = create_record_signature(calculated_hash, record_data)
+        calculated_hash = calculate_record_hash(record_data)
+        calculated_signature = create_record_signature(calculated_hash, record_data)
 
-      hash_valid = calculated_hash == record.record_hash
-      signature_valid = calculated_signature == record.signature
+        hash_valid = calculated_hash == record.record_hash
+        signature_valid = calculated_signature == record.signature
 
-      %{
-        record_id: record.id,
-        decision_id: record.decision_id,
-        hash_valid: hash_valid,
-        signature_valid: signature_valid,
-        integrity_valid: hash_valid and signature_valid,
-        created_at: record.created_at
-      }
-    end)
+        %{
+          record_id: record.id,
+          decision_id: record.decision_id,
+          hash_valid: hash_valid,
+          signature_valid: signature_valid,
+          integrity_valid: hash_valid and signature_valid,
+          created_at: record.created_at
+        }
+      end)
 
     # Generate integrity report
     total_records = length(verification_results)
@@ -677,26 +742,30 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   end
 
   defp schedule_integrity_check do
-    Process.send_after(self(), :integrity_check, 86_400_000)  # 24 hours
+    # 24 hours
+    Process.send_after(self(), :integrity_check, 86_400_000)
   end
 
   defp schedule_retention_cleanup do
-    Process.send_after(self(), :retention_cleanup, 604_800_000)  # 7 days
+    # 7 days
+    Process.send_after(self(), :retention_cleanup, 604_800_000)
   end
 
   defp cleanup_expired_records do
     cutoff_date = Date.add(Date.utc_today(), -@audit_retention_period_years * 365)
 
-    records_removed = if repo_available?() do
-      import Ecto.Query
+    records_removed =
+      if repo_available?() do
+        import Ecto.Query
 
-      {count, _} = from(r in AuditRecord, where: r.retention_date < ^cutoff_date)
-      |> Repo.delete_all()
+        {count, _} =
+          from(r in AuditRecord, where: r.retention_date < ^cutoff_date)
+          |> Repo.delete_all()
 
-      count
-    else
-      0
-    end
+        count
+      else
+        0
+      end
 
     %{
       records_removed: records_removed,
@@ -705,8 +774,9 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   end
 
   defp calculate_average([]), do: 0.0
+
   defp calculate_average(values) do
-    Enum.sum(values) / length(values)
+    (Enum.sum(values) / length(values))
     |> Float.round(3)
   end
 
@@ -722,6 +792,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   end
 
   defp calculate_median([]), do: 0.0
+
   defp calculate_median(values) do
     sorted = Enum.sort(values)
     middle = div(length(sorted), 2)
@@ -734,6 +805,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   end
 
   defp calculate_percentile([], _percentile), do: 0.0
+
   defp calculate_percentile(values, percentile) do
     sorted = Enum.sort(values)
     index = round(length(sorted) * percentile / 100) - 1
@@ -747,9 +819,10 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     midpoint = Date.add(start_date, div(period_days, 2))
     midpoint_dt = DateTime.new!(midpoint, ~T[00:00:00], "Etc/UTC")
 
-    {first_half, second_half} = Enum.split_with(records, fn record ->
-      DateTime.compare(record.created_at, midpoint_dt) == :lt
-    end)
+    {first_half, second_half} =
+      Enum.split_with(records, fn record ->
+        DateTime.before?(record.created_at, midpoint_dt)
+      end)
 
     %{
       trend: compute_trend(first_half, second_half),
@@ -797,28 +870,39 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     high_bias_count = Enum.count(records, &(&1.bias_score >= 0.2))
     total = length(records)
 
-    overall_risk = cond do
-      length(all_violations) > total * 0.1 -> :high
-      length(all_violations) > total * 0.05 -> :medium
-      true -> :low
-    end
+    overall_risk =
+      cond do
+        length(all_violations) > total * 0.1 -> :high
+        length(all_violations) > total * 0.05 -> :medium
+        true -> :low
+      end
 
     # Identify highest risk area by grouping violations
-    highest_risk_area = all_violations
-    |> Enum.group_by(&Map.get(&1, "type", "unknown"))
-    |> Enum.max_by(fn {_type, violations} -> length(violations) end, fn -> {"none", []} end)
-    |> elem(0)
-    |> String.to_existing_atom()
+    highest_risk_area =
+      all_violations
+      |> Enum.group_by(&Map.get(&1, "type", "unknown"))
+      |> Enum.max_by(fn {_type, violations} -> length(violations) end, fn -> {"none", []} end)
+      |> elem(0)
+      |> String.to_existing_atom()
 
     risk_factors = []
-    risk_factors = if high_bias_count > 0, do: ["#{high_bias_count} decisions with high bias scores" | risk_factors], else: risk_factors
-    risk_factors = if all_violations != [], do: ["#{length(all_violations)} total compliance violations" | risk_factors], else: risk_factors
 
-    mitigation_priority = cond do
-      overall_risk == :high -> :immediate_action
-      overall_risk == :medium -> :scheduled_review
-      true -> :monitor
-    end
+    risk_factors =
+      if high_bias_count > 0,
+        do: ["#{high_bias_count} decisions with high bias scores" | risk_factors],
+        else: risk_factors
+
+    risk_factors =
+      if all_violations == [],
+        do: risk_factors,
+        else: ["#{length(all_violations)} total compliance violations" | risk_factors]
+
+    mitigation_priority =
+      cond do
+        overall_risk == :high -> :immediate_action
+        overall_risk == :medium -> :scheduled_review
+        true -> :monitor
+      end
 
     %{
       overall_risk: overall_risk,
@@ -834,23 +918,29 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     avg_bias = calculate_average(Enum.map(records, & &1.bias_score))
     avg_fairness = calculate_average(Enum.map(records, & &1.fairness_score))
 
-    recommendations = if all_violations != [] do
-      ["Address #{length(all_violations)} compliance violations identified in the reporting period" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if all_violations == [] do
+        recommendations
+      else
+        ["Address #{length(all_violations)} compliance violations identified in the reporting period" | recommendations]
+      end
 
-    recommendations = if avg_bias > 0.15 do
-      ["Investigate elevated average bias score (#{Float.round(avg_bias, 3)}) across decisions" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if avg_bias > 0.15 do
+        ["Investigate elevated average bias score (#{Float.round(avg_bias, 3)}) across decisions" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if avg_fairness < 0.85 do
-      ["Improve fairness metrics (current average: #{Float.round(avg_fairness, 3)}) through process review" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if avg_fairness < 0.85 do
+        [
+          "Improve fairness metrics (current average: #{Float.round(avg_fairness, 3)}) through process review"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations = ["Continue monitoring bias and fairness metrics" | recommendations]
     Enum.reverse(recommendations)
@@ -859,19 +949,21 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   defp export_records_for_compliance(start_date, end_date, opts) do
     format = Keyword.get(opts, :format, :json)
 
-    records = if repo_available?() do
-      import Ecto.Query
+    records =
+      if repo_available?() do
+        import Ecto.Query
 
-      from(r in AuditRecord,
-        where: r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
-               r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
-        order_by: [asc: r.created_at],
-        limit: 10_000
-      )
-      |> Repo.all()
-    else
-      []
-    end
+        from(r in AuditRecord,
+          where:
+            r.created_at >= ^DateTime.new!(start_date, ~T[00:00:00], "Etc/UTC") and
+              r.created_at <= ^DateTime.new!(end_date, ~T[23:59:59], "Etc/UTC"),
+          order_by: [asc: r.created_at],
+          limit: 10_000
+        )
+        |> Repo.all()
+      else
+        []
+      end
 
     export_data = %{
       export_metadata: %{
@@ -881,17 +973,18 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
         exported_at: DateTime.to_iso8601(DateTime.utc_now()),
         format: format
       },
-      records: Enum.map(records, fn record ->
-        %{
-          decision_id: record.decision_id,
-          decision_type: record.decision_type,
-          compliance_status: record.compliance_status,
-          bias_score: record.bias_score,
-          fairness_score: record.fairness_score,
-          violations: record.violations,
-          created_at: DateTime.to_iso8601(record.created_at)
-        }
-      end)
+      records:
+        Enum.map(records, fn record ->
+          %{
+            decision_id: record.decision_id,
+            decision_type: record.decision_type,
+            compliance_status: record.compliance_status,
+            bias_score: record.bias_score,
+            fairness_score: record.fairness_score,
+            violations: record.violations,
+            created_at: DateTime.to_iso8601(record.created_at)
+          }
+        end)
     }
 
     Jason.encode!(export_data)

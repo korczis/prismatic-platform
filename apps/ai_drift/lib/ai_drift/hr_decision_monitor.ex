@@ -229,7 +229,11 @@ defmodule AiDrift.HrDecisionMonitor do
       },
       %{
         violations_detected: length(analysis.violations),
-        compliance_status: analysis.compliance_status
+        compliance_status: analysis.compliance_status,
+        # So telemetry consumers can distinguish a real low fairness_score
+        # from the :limited/insufficient-data sentinel rather than treating
+        # every :limited reading as an actual fairness dip.
+        fairness_analysis_quality: analysis.fairness_analysis_quality
       }
     )
 
@@ -312,6 +316,14 @@ defmodule AiDrift.HrDecisionMonitor do
       timestamp: DateTime.utc_now(),
       bias_score: bias_analysis.bias_score,
       fairness_score: fairness_analysis.fairness_score,
+      # Distinguishes "we computed a real fairness score" (:comprehensive)
+      # from "no historical baseline was available, fairness_score is the
+      # neutral 0.5 sentinel" (:limited) — see FairnessAnalyzer.calculate_metrics/3.
+      # Consumers of fairness_score (violation checks, recommendations,
+      # audit-trail reporting) must check this before treating fairness_score
+      # as evidence, or an insufficient-data sentinel gets fabricated into a
+      # confirmed fairness verdict.
+      fairness_analysis_quality: fairness_analysis.analysis_quality,
       compliance_status: compliance_analysis.status,
       drift_detected: drift_analysis.detected,
       drift_probability: drift_analysis.probability,
@@ -426,9 +438,13 @@ defmodule AiDrift.HrDecisionMonitor do
         violations
       end
 
-    # Check fairness score threshold
+    # Check fairness score threshold. Only meaningful when a real fairness
+    # score was computed — fairness_analysis_quality == :limited means
+    # fairness_score is the neutral 0.5 insufficient-data sentinel, not
+    # evidence of an actual fairness problem (see the field's doc above).
     violations =
-      if analysis.fairness_score < state.hr_specific.fairness_threshold do
+      if analysis.fairness_analysis_quality == :comprehensive and
+           analysis.fairness_score < state.hr_specific.fairness_threshold do
         [create_alert(:fairness_violation, analysis) | violations]
       else
         violations
@@ -528,9 +544,12 @@ defmodule AiDrift.HrDecisionMonitor do
         recommendations
       end
 
-    # Fairness-specific recommendations
+    # Fairness-specific recommendations. Gated on analysis_quality for the
+    # same reason as check_for_violations/2 above: an insufficient-data
+    # fairness_score of 0.5 is not evidence a fairness problem exists.
     recommendations =
-      if fairness_analysis.fairness_score < 0.95 do
+      if fairness_analysis.analysis_quality == :comprehensive and
+           fairness_analysis.fairness_score < 0.95 do
         [
           "Standardize decision criteria and scoring methodology",
           "Implement structured interview or review processes",
@@ -563,10 +582,16 @@ defmodule AiDrift.HrDecisionMonitor do
       decisions_by_type: Map.new(@decision_types, &{&1, 0}),
       bias_violations: 0,
       fairness_violations: 0,
+      # Decisions where fairness_analysis_quality was :limited — no real
+      # fairness_score exists for these, so they're excluded from
+      # fairness_violations/average_fairness_score below rather than
+      # having the 0.5 insufficient-data sentinel silently poison both.
+      fairness_insufficient_data_decisions: 0,
       compliance_violations: 0,
       drift_detections: 0,
       average_bias_score: 0.0,
       average_fairness_score: 0.0,
+      fairness_scored_decisions: 0,
       last_updated: DateTime.utc_now()
     }
   end
@@ -574,18 +599,38 @@ defmodule AiDrift.HrDecisionMonitor do
   defp update_analytics(decision_type, analysis, current_analytics) do
     new_count = current_analytics.total_decisions + 1
 
+    {fairness_violations, average_fairness_score, fairness_scored_decisions, fairness_insufficient_data_decisions} =
+      if analysis.fairness_analysis_quality == :comprehensive do
+        new_scored_count = current_analytics.fairness_scored_decisions + 1
+
+        {
+          current_analytics.fairness_violations + if(analysis.fairness_score < 0.95, do: 1, else: 0),
+          update_average(current_analytics.average_fairness_score, analysis.fairness_score, new_scored_count),
+          new_scored_count,
+          current_analytics.fairness_insufficient_data_decisions
+        }
+      else
+        {
+          current_analytics.fairness_violations,
+          current_analytics.average_fairness_score,
+          current_analytics.fairness_scored_decisions,
+          current_analytics.fairness_insufficient_data_decisions + 1
+        }
+      end
+
     %{
       current_analytics
       | total_decisions: new_count,
         decisions_by_type: Map.update(current_analytics.decisions_by_type, decision_type, 1, &(&1 + 1)),
         bias_violations: current_analytics.bias_violations + if(analysis.bias_score > 0.05, do: 1, else: 0),
-        fairness_violations: current_analytics.fairness_violations + if(analysis.fairness_score < 0.95, do: 1, else: 0),
+        fairness_violations: fairness_violations,
+        fairness_insufficient_data_decisions: fairness_insufficient_data_decisions,
         compliance_violations:
           current_analytics.compliance_violations + if(analysis.compliance_status == :compliant, do: 0, else: 1),
         drift_detections: current_analytics.drift_detections + if(analysis.drift_detected, do: 1, else: 0),
         average_bias_score: update_average(current_analytics.average_bias_score, analysis.bias_score, new_count),
-        average_fairness_score:
-          update_average(current_analytics.average_fairness_score, analysis.fairness_score, new_count),
+        average_fairness_score: average_fairness_score,
+        fairness_scored_decisions: fairness_scored_decisions,
         last_updated: DateTime.utc_now()
     }
   end
@@ -604,7 +649,11 @@ defmodule AiDrift.HrDecisionMonitor do
         total_decisions: analytics.total_decisions,
         violation_rate: calculate_violation_rate(analytics),
         average_bias_score: Float.round(analytics.average_bias_score, 3),
+        # Averaged only over decisions with a real (analysis_quality:
+        # :comprehensive) fairness score — see fairness_scored_decisions.
         average_fairness_score: Float.round(analytics.average_fairness_score, 3),
+        fairness_scored_decisions: analytics.fairness_scored_decisions,
+        fairness_insufficient_data_decisions: analytics.fairness_insufficient_data_decisions,
         time_range: time_range
       },
       decisions_by_type: analytics.decisions_by_type,

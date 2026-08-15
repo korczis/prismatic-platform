@@ -7,8 +7,17 @@ defmodule AiDrift.HrDecisionMonitorTest do
     # Enable HR monitoring for tests
     Application.put_env(:ai_drift, :enable_hr_monitoring, true)
 
-    # Start a simple PubSub for testing
-    {:ok, _pid} = start_supervised({Phoenix.PubSub, name: Prismatic.PubSub})
+    # Start a PubSub for testing, unless the umbrella's own supervision
+    # tree already started one under this name (it usually has, since
+    # Prismatic.PubSub is shared across many apps in this umbrella test
+    # run) — start_supervised/1 raises {:already_started, pid} rather
+    # than returning {:ok, pid} in that case.
+    if Process.whereis(Prismatic.PubSub) do
+      :ok
+    else
+      {:ok, _pid} = start_supervised({Phoenix.PubSub, name: Prismatic.PubSub})
+      :ok
+    end
 
     # Start the HR Decision Monitor
     {:ok, _pid} = start_supervised(AiDrift.HrDecisionMonitor)
@@ -321,6 +330,69 @@ defmodule AiDrift.HrDecisionMonitorTest do
       # Should detect severe bias and provide strong recommendations
       assert is_float(analysis.bias_score)
       assert analysis.recommendations != []
+    end
+  end
+
+  describe "insufficient-data fairness analysis does not fabricate a violation" do
+    test "an insufficient-data fairness analysis raises no :fairness_violation alert" do
+      # Regression: FairnessAnalyzer's fail-closed rework made fairness_score
+      # deterministically 0.5 (analysis_quality: :limited) for any real
+      # decision, since no historical baseline is wired up yet. Before the
+      # analysis_quality guard was added to check_for_violations/2, this
+      # branch fired :fairness_violation (severity :critical) on every
+      # single decision, unconditionally.
+      decision_data = %{
+        candidate_id: "cand_insufficient_data_regress",
+        position: "Software Engineer",
+        decision: :hired,
+        score: 8.5,
+        decision_factors: ["technical_skills"],
+        protected_attributes: %{gender: "F", age_group: "30-50"}
+      }
+
+      {:ok, analysis} = HrDecisionMonitor.analyze_hiring_decision(decision_data)
+
+      assert analysis.fairness_score == 0.5
+
+      {:ok, alerts} = HrDecisionMonitor.get_active_alerts()
+
+      fairness_alerts_for_this_decision =
+        Enum.filter(alerts, &(&1.decision_id == analysis.decision_id and &1.type == :fairness_violation))
+
+      assert fairness_alerts_for_this_decision == [],
+             "an insufficient-data fairness analysis must not raise a :fairness_violation alert, got: " <>
+               inspect(fairness_alerts_for_this_decision)
+    end
+
+    test "an insufficient-data decision is excluded from average_fairness_score, not folded in as a 0.5" do
+      # Regression: update_analytics/3 fed fairness_score straight into
+      # fairness_violations/average_fairness_score with no
+      # fairness_analysis_quality gate — the insufficient-data 0.5 sentinel
+      # would poison the running average and increment the violation
+      # counter on nearly every decision, exactly the fabricated-evidence
+      # problem this fix set out to eliminate, just in the dashboard
+      # analytics aggregate instead of alerts.
+      {:ok, before_analytics} = HrDecisionMonitor.get_hr_analytics()
+
+      decision_data = %{
+        candidate_id: "cand_insufficient_data_analytics",
+        position: "Software Engineer",
+        decision: :hired,
+        score: 8.5,
+        decision_factors: ["technical_skills"],
+        protected_attributes: %{gender: "F", age_group: "30-50"}
+      }
+
+      {:ok, analysis} = HrDecisionMonitor.analyze_hiring_decision(decision_data)
+      assert analysis.fairness_score == 0.5
+
+      {:ok, after_analytics} = HrDecisionMonitor.get_hr_analytics()
+
+      assert after_analytics.summary.fairness_insufficient_data_decisions ==
+               before_analytics.summary.fairness_insufficient_data_decisions + 1
+
+      assert after_analytics.summary.fairness_scored_decisions ==
+               before_analytics.summary.fairness_scored_decisions
     end
   end
 
