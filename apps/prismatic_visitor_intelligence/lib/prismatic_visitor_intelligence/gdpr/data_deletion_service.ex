@@ -6,29 +6,39 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   visitor to suppression list to prevent future re-collection.
   """
 
-  require Logger
-
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList
+  alias PrismaticVisitorIntelligence.GDPR.TokenSecret
 
-  # Optional Phoenix.Token dependency - use fallback if not available
-  # Use string-based module names to avoid compile-time warnings
-  @phoenix_token_module :"Elixir.Phoenix.Token"
-  @endpoint_module :"Elixir.PrismaticVisitorIntelligenceWeb.Endpoint"
+  require Logger
+
+  # Deletion authorization tokens use their own Phoenix.Token salt (see
+  # TokenSecret.deletion_authorization_salt/0), distinct from export
+  # authorization tokens — Article 17 (erasure) is destructive and
+  # irreversible, so a token minted for the read-only export flow must not
+  # also authorize deletion. The salt IS the scope boundary: verification
+  # with the wrong salt fails outright, regardless of payload shape.
+  #
+  # The post-erasure confirmation/audit token uses a further DIFFERENT,
+  # private salt and is never accepted by verify_deletion_authorization/2.
+  @confirmation_salt "prismatic_visitor_intelligence.gdpr.deletion_confirmation"
+
+  # Self-service authorization links expire after 24h.
+  @deletion_token_max_age_seconds 86_400
 
   @type erasure_result :: {:ok, deletion_summary()} | {:error, term()}
   @type deletion_summary :: %{
-    deleted_at: DateTime.t(),
-    deleted_records: %{
-      consent_records: non_neg_integer(),
-      cache_entries: non_neg_integer(),
-      sessions: non_neg_integer(),
-      enrichments: non_neg_integer()
-    },
-    suppression_added: boolean(),
-    confirmation_token: String.t()
-  }
+          deleted_at: DateTime.t(),
+          deleted_records: %{
+            consent_records: non_neg_integer(),
+            cache_entries: non_neg_integer(),
+            sessions: non_neg_integer(),
+            enrichments: non_neg_integer()
+          },
+          suppression_added: boolean(),
+          confirmation_token: String.t()
+        }
 
   @doc """
   Execute complete data erasure for a visitor.
@@ -54,7 +64,6 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
          {:ok, enrichment_count} <- delete_enrichment_data(visitor_fingerprint),
          :ok <- SuppressionList.add_permanent(visitor_fingerprint),
          {:ok, token} <- generate_confirmation_token(visitor_fingerprint, started_at) do
-
       summary = %{
         deleted_at: DateTime.utc_now(),
         deleted_records: %{
@@ -82,12 +91,18 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   @doc """
   Verify authorization token grants deletion rights for visitor.
+
+  The token MUST be a valid `Phoenix.Token` signed with the configured GDPR
+  secret (see `PrismaticVisitorIntelligence.GDPR.TokenSecret`), unexpired,
+  and bound to `visitor_fingerprint` — a token signed for one visitor is
+  rejected for any other visitor (no confused-deputy replay).
   """
   @spec verify_deletion_authorization(String.t(), String.t()) :: boolean()
-  def verify_deletion_authorization(token, visitor_fingerprint) do
+  def verify_deletion_authorization(token, visitor_fingerprint)
+      when is_binary(token) and is_binary(visitor_fingerprint) do
     case decode_deletion_token(token) do
-      {:ok, %{visitor_fingerprint: ^visitor_fingerprint, expires_at: exp}} ->
-        DateTime.compare(exp, DateTime.utc_now()) == :gt
+      {:ok, %{subject_id: ^visitor_fingerprint}} ->
+        true
 
       {:ok, %{admin: true}} ->
         true
@@ -97,27 +112,27 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     end
   end
 
+  def verify_deletion_authorization(_token, _visitor_fingerprint), do: false
+
   @doc """
   Generate deletion authorization token for visitor self-service.
+
+  Signed and expiring via `Phoenix.Token` — cannot be forged without the
+  configured secret, and expires after #{@deletion_token_max_age_seconds}
+  seconds regardless of any client-supplied timestamp.
   """
   @spec generate_deletion_token(String.t()) :: {:ok, String.t()} | {:error, term()}
-  def generate_deletion_token(visitor_fingerprint) do
+  def generate_deletion_token(visitor_fingerprint) when is_binary(visitor_fingerprint) do
     data = %{
-      visitor_fingerprint: visitor_fingerprint,
-      expires_at: DateTime.add(DateTime.utc_now(), 86_400, :second), # 24 hours
-      purpose: "gdpr_deletion"
+      subject_id: visitor_fingerprint,
+      purpose: "gdpr_deletion",
+      # Guarantees distinct ciphertext even for repeated calls within the
+      # same signing second, since the rest of the payload is static.
+      nonce: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
     }
 
-    secret = get_deletion_secret()
-
-    # Use Phoenix.Token if available, fallback to simple encoding
     token =
-      if Code.ensure_loaded?(@phoenix_token_module) do
-        apply(@phoenix_token_module, :sign, [@endpoint_module, secret, data])
-      else
-        # Fallback using Base64 encoding
-        Base.url_encode64(:erlang.term_to_binary(data))
-      end
+      Phoenix.Token.sign(TokenSecret.fetch!(), TokenSecret.deletion_authorization_salt(), data)
 
     {:ok, token}
   end
@@ -140,10 +155,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     ]
 
     # Cache.delete always returns :ok (ETS delete is idempotent)
-    count = Enum.reduce(cache_tables, 0, fn table, _acc ->
-      Cache.delete(table, fingerprint)
-      1
-    end)
+    count =
+      Enum.reduce(cache_tables, 0, fn table, _acc ->
+        Cache.delete(table, fingerprint)
+        1
+      end)
 
     {:ok, count}
   end
@@ -161,8 +177,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   # Delete session data from all database tables
   defp delete_session_data_from_database(fingerprint) do
-    alias Prismatic.Repo
     import Ecto.Query
+
+    alias Prismatic.Repo
 
     # Delete from visitor_sessions
     {sessions_deleted, _} =
@@ -192,7 +209,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       )
       |> Repo.delete_all()
 
-    Logger.info("[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}")
+    Logger.info(
+      "[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}"
+    )
 
     sessions_deleted + events_deleted + features_deleted + scores_deleted
   rescue
@@ -221,8 +240,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   # Delete enrichment data from database tables
   defp delete_enrichment_data_from_database(fingerprint) do
-    alias Prismatic.Repo
     import Ecto.Query
+
+    alias Prismatic.Repo
 
     # Delete from visitor_enrichments
     {enrichments_deleted, _} =
@@ -245,7 +265,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       )
       |> Repo.delete_all()
 
-    Logger.info("[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}")
+    Logger.info(
+      "[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}"
+    )
 
     enrichments_deleted + consents_deleted + inferences_deleted
   rescue
@@ -256,7 +278,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   @spec generate_confirmation_token(String.t(), DateTime.t()) :: {:ok, String.t()}
   defp generate_confirmation_token(fingerprint, started_at) do
-    # Generate audit token for compliance proof
+    # Signed audit token proving erasure occurred (compliance evidence, not
+    # an authorization token — never accepted by verify_deletion_authorization
+    # because it carries a different salt/shape).
     data = %{
       fingerprint: fingerprint,
       deleted_at: started_at,
@@ -264,48 +288,21 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       confirmation_id: :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
     }
 
-    secret = get_audit_secret()
-
-    token =
-      if Code.ensure_loaded?(@phoenix_token_module) do
-        apply(@phoenix_token_module, :sign, [@endpoint_module, secret, data])
-      else
-        # Fallback using Base64 encoding
-        Base.url_encode64(:erlang.term_to_binary(data))
-      end
+    token = Phoenix.Token.sign(TokenSecret.fetch!(), @confirmation_salt, data)
 
     {:ok, token}
   end
 
   @spec decode_deletion_token(String.t()) :: {:ok, map()} | {:error, :invalid}
   defp decode_deletion_token(token) do
-    secret = get_deletion_secret()
-
-    if Code.ensure_loaded?(@phoenix_token_module) do
-      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86_400]]) do
-        {:ok, data} -> {:ok, data}
-        {:error, _} -> {:error, :invalid}
-      end
-    else
-      # Fallback: decode Base64
-      try do
-        data = token |> Base.url_decode64!() |> :erlang.binary_to_term([:safe])
-        {:ok, data}
-      rescue
-        _ -> {:error, :invalid}
-      end
+    case Phoenix.Token.verify(
+           TokenSecret.fetch!(),
+           TokenSecret.deletion_authorization_salt(),
+           token,
+           max_age: @deletion_token_max_age_seconds
+         ) do
+      {:ok, data} -> {:ok, data}
+      {:error, _reason} -> {:error, :invalid}
     end
-  end
-
-  @spec get_deletion_secret() :: String.t()
-  defp get_deletion_secret do
-    Application.get_env(:prismatic_visitor_intelligence, :deletion_secret) ||
-      "fallback_deletion_secret_change_in_production"
-  end
-
-  @spec get_audit_secret() :: String.t()
-  defp get_audit_secret do
-    Application.get_env(:prismatic_visitor_intelligence, :audit_secret) ||
-      "fallback_audit_secret_change_in_production"
   end
 end

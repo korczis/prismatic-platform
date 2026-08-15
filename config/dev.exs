@@ -394,6 +394,13 @@ config :prismatic_transcendence, :auto_start, false
 
 config :prismatic_visitor_intelligence, :auto_start, false
 
+# GDPR erasure/export token signing secret (Phoenix.Token). Dev-only value —
+# production reads GDPR_TOKEN_SECRET via config/runtime.exs and refuses to
+# start without it. See PrismaticVisitorIntelligence.GDPR.TokenSecret.
+config :prismatic_visitor_intelligence,
+       :gdpr_token_secret,
+       "dev_only_gdpr_token_secret_not_valid_for_production_use_1234567890ab"
+
 # IPInfo configuration for IP enrichment (Hawkeye/Visitor Intelligence)
 config :prismatic_visitor_intelligence, :ipinfo,
   api_key: System.get_env("IPINFO_API_KEY"),

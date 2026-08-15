@@ -320,6 +320,13 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
   # Raises EpistemicAssertionError on violations
   mode: :strict
 
+# GDPR erasure/export token signing secret (Phoenix.Token). Deterministic
+# test-only value — production reads GDPR_TOKEN_SECRET via config/runtime.exs
+# and refuses to start without it. See PrismaticVisitorIntelligence.GDPR.TokenSecret.
+config :prismatic_visitor_intelligence,
+       :gdpr_token_secret,
+       "test_only_gdpr_token_secret_deterministic_fixture_do_not_reuse_0000000"
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 # For E2E tests with Wallaby, server needs to be running

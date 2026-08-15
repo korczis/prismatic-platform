@@ -376,6 +376,29 @@ if is_prod do
     """
   end
 
+  # GDPR_TOKEN_SECRET - REQUIRED in production, no fallbacks provided.
+  #
+  # SECURITY (P0): signs/verifies GDPR erasure and data-export authorization
+  # tokens (PrismaticVisitorIntelligence.GDPR.TokenSecret). A missing or
+  # hardcoded secret here means erasure/export tokens are forgeable — any
+  # holder of a valid-looking token could trigger deletion or exfiltrate
+  # another data subject's export. Fail closed rather than default.
+  gdpr_token_secret = System.get_env("GDPR_TOKEN_SECRET")
+
+  # Mirrors TokenSecret.fetch!/0's own minimum-length check so a too-short
+  # secret fails the boot-time raise here, not the first GDPR erasure/export
+  # request served in production.
+  if is_nil(gdpr_token_secret) or byte_size(gdpr_token_secret) < 32 do
+    raise """
+    GDPR_TOKEN_SECRET environment variable is required in production and
+    must be at least 32 bytes.
+    It signs GDPR erasure/export authorization tokens — without a real
+    secret those tokens are forgeable.
+    Generate a secure secret with: mix phx.gen.secret 64
+    Set via: fly secrets set GDPR_TOKEN_SECRET=your_generated_secret
+    """
+  end
+
   # Get LiveView signing salt - REQUIRED for WebSocket connections
   live_view_signing_salt =
     System.get_env("LIVE_VIEW_SIGNING_SALT") ||
@@ -384,6 +407,8 @@ if is_prod do
       Generate with: mix phx.gen.secret 32
       Set via: fly secrets set LIVE_VIEW_SIGNING_SALT=your_generated_salt
       """
+
+  config :prismatic_visitor_intelligence, :gdpr_token_secret, gdpr_token_secret
 
   # SECURITY (P0): Endpoint session signing salts MUST be supplied via env
   # in production. The endpoint modules embed @session_signing_salt at
