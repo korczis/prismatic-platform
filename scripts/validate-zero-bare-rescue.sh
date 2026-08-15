@@ -71,6 +71,20 @@ trap 'rm -f "$VIOLATIONS_FILE"' EXIT
 # Build candidate file list, then filter through awk that counts bare rescues
 # while honoring file/line exemption markers. Per-file output goes to
 # VIOLATIONS_FILE in `count|path` form for downstream sort/uniq.
+#
+# The list comes from `git ls-files`, NOT `find`. A ratchet over repository
+# content must measure repository content: scanning the filesystem made the
+# count depend on whatever untracked or gitignored .ex files happened to sit in
+# a given working copy, so CI and developer machines disagreed and the baseline
+# was unreachable locally. Observed drift was +20 from 88 such files — stray
+# nested umbrella copies (apps/<app>/apps/<app>/...) plus gitignored sources
+# under a `deployment/` directory. See GitLab #1919.
+#
+# Filter with grep rather than a `apps/**/*.ex` pathspec: `**/` in a git
+# pathspec requires at least one intervening directory, so it silently drops
+# files sitting directly under apps/. No such file exists today, which is
+# exactly why the omission would go unnoticed until one appeared and escaped
+# the ratchet.
 while IFS= read -r file; do
   # File-scoped pillar exemption — matches zero.ex behaviour.
   if grep -q "ZERO:EXEMPT" "$file" 2>/dev/null; then
@@ -129,12 +143,10 @@ while IFS= read -r file; do
   if [[ "$count" -gt 0 ]]; then
     echo "$count|$file" >> "$VIOLATIONS_FILE"
   fi
-done < <(find apps -type f \( -name "*.ex" -o -name "*.exs" \) \
-            -not -path "*/deps/*" \
-            -not -path "*/_build/*" \
-            -not -path "*/.elixir_ls/*" \
-            -not -path "*/node_modules/*" \
-            -not -path "apps/*/tmp/*" 2>/dev/null \
+done < <(git ls-files -- apps 2>/dev/null \
+            | grep -E '\.exs?$' \
+            | grep -vE '/(deps|_build|\.elixir_ls|node_modules)/' \
+            | grep -vE '^apps/[^/]+/tmp/' \
             | grep -vE "$SELF_EXCLUSIONS_REGEX")
 
 CURRENT_COUNT=$(awk -F'|' '{s+=$1} END {print s+0}' "$VIOLATIONS_FILE")

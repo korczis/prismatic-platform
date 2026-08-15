@@ -65,7 +65,23 @@ MODE="${1:-check}"
 SELF_EXCLUSIONS_REGEX='/mix/tasks/|/application\.ex$|_supervisor\.ex$|_application\.ex$'
 
 MISSING_FILE=$(mktemp)
-trap 'rm -f "$MISSING_FILE"' EXIT
+TRACKED_TESTS_FILE=$(mktemp)
+CANDIDATES_FILE=$(mktemp)
+trap 'rm -f "$MISSING_FILE" "$TRACKED_TESTS_FILE" "$CANDIDATES_FILE"' EXIT
+
+# Both halves of this check read the repository, not the working directory.
+# Enumerating lib modules with `find` counted untracked and gitignored .ex files
+# (stray nested umbrella copies, gitignored sources), and testing for the paired
+# test with `[[ -f ]]` let an untracked local test file mask a gap that CI would
+# still see. Either way the count differed per machine and the baseline became
+# unreachable locally. See GitLab #1919 for the same defect in the ZERO ratchet.
+# Note: `**/` in a git pathspec requires at least one intervening directory, so
+# it silently drops files sitting directly in lib/ or test/. Enumerate the whole
+# tree and filter with grep instead, mirroring the previous `find` semantics
+# exactly (`-name '*.ex' -path '*/lib/*'`).
+git ls-files -- apps \
+  | grep -E '/test/.*_test\.exs$' \
+  | sort -u > "$TRACKED_TESTS_FILE"
 
 # Walk all lib *.ex files, derive expected test path, record those without it.
 # Output format: `app|libpath|testpath` for downstream sort/uniq/distribution.
@@ -81,17 +97,22 @@ while IFS= read -r libfile; do
   rest=${rel#*/lib/}
   testfile="apps/${app}/test/${rest%.ex}_test.exs"
 
-  if [[ ! -f "$testfile" ]]; then
-    echo "${app}|${libfile}|${testfile}" >> "$MISSING_FILE"
-  fi
-done < <(find apps -type f -name "*.ex" \
-            -not -path "*/deps/*" \
-            -not -path "*/_build/*" \
-            -not -path "*/.elixir_ls/*" \
-            -not -path "*/node_modules/*" \
-            -not -path "apps/*/tmp/*" \
-            -path "*/lib/*" 2>/dev/null \
+  # Membership is resolved in one pass after the loop, not per file: a
+  # `grep` against the tracked-test list here would spawn one subprocess per
+  # lib module (~6.8k) and cost ~180x the whole previous runtime.
+  printf '%s|%s|%s\n' "$testfile" "$app" "$libfile" >> "$CANDIDATES_FILE"
+done < <(git ls-files -- apps 2>/dev/null \
+            | grep -E '\.ex$' \
+            | grep -E '/lib/' \
+            | grep -vE '/(deps|_build|\.elixir_ls|node_modules)/' \
+            | grep -vE '^apps/[^/]+/tmp/' \
             | grep -vE "$SELF_EXCLUSIONS_REGEX")
+
+# Single set difference over the sorted candidate/tracked test paths, then
+# re-emit the surviving rows in the `app|libpath|testpath` shape the report
+# blocks below expect.
+awk -F'|' 'NR == FNR { tracked[$0]; next } !($1 in tracked) { print $2 "|" $3 "|" $1 }' \
+  "$TRACKED_TESTS_FILE" "$CANDIDATES_FILE" > "$MISSING_FILE"
 
 CURRENT_COUNT=$(wc -l < "$MISSING_FILE" | tr -d ' ')
 APPS_WITH_GAPS=$(awk -F'|' '{print $1}' "$MISSING_FILE" | sort -u | wc -l | tr -d ' ')

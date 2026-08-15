@@ -61,10 +61,73 @@ check_ratchet() {
   fi
 }
 
+# A ratchet over repository content must measure repository content. While the
+# validators enumerated with `find apps`, their counts included untracked and
+# gitignored files, so CI and developer machines disagreed (ZERO: 3934 vs 3954,
+# from 88 such files) and the baseline was unreachable locally — the gate then
+# blocked every commit for reasons absent from the repository. GitLab #1919.
+check_enumerates_tracked_only() {
+  local label="$1" script="$2" src
+
+  src="$(cat "$PROJECT_ROOT/$script")"
+
+  if printf '%s' "$src" | grep -qE '^\s*done < <\(find '; then
+    fail "$label: enumerates with 'find', so the count depends on untracked and gitignored files present in the working copy"
+    return
+  fi
+
+  if ! printf '%s' "$src" | grep -q 'git ls-files'; then
+    fail "$label: does not enumerate via 'git ls-files'"
+    return
+  fi
+
+  # `**/` in a git pathspec requires at least one intervening directory, so it
+  # silently drops files sitting directly in the searched directory. Nothing
+  # occupies those positions today, which is exactly why the gap would go
+  # unnoticed until a file landed there and escaped the ratchet.
+  if printf '%s' "$src" | grep -qE "git ls-files[^|]*'[^']*\*\*/"; then
+    fail "$label: uses a '**/' pathspec, which silently skips files with no intervening directory"
+    return
+  fi
+
+  pass "$label: enumerates tracked repository content only"
+}
+
+# Functional counterpart to the structural check above: an untracked module must
+# not move the count. Run against TACH only — ZERO takes ~190s per invocation
+# and the structural assertion already covers its enumeration source.
+check_untracked_file_ignored() {
+  local script="scripts/validate-tach-missing-tests.sh"
+  local probe="$PROJECT_ROOT/apps/prismatic/lib/zzz_ratchet_probe_$$.ex"
+  local before after
+
+  before="$("$PROJECT_ROOT/$script" 2>&1 | sed $'s/\033\\[[0-9;]*m//g' \
+    | sed -n 's/^[[:space:]]*Current:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)"
+
+  printf 'defmodule ZzzRatchetProbe do\n  def noop, do: :ok\nend\n' > "$probe"
+  after="$("$PROJECT_ROOT/$script" 2>&1 | sed $'s/\033\\[[0-9;]*m//g' \
+    | sed -n 's/^[[:space:]]*Current:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)"
+  rm -f "$probe"
+
+  if [[ -z "$before" || -z "$after" ]]; then
+    fail "untracked-file probe: could not parse Current from validator output"
+  elif [[ "$before" != "$after" ]]; then
+    fail "untracked-file probe: an untracked lib module changed the TACH count ($before -> $after); the ratchet is measuring the working copy, not the repository"
+  else
+    pass "untracked-file probe: untracked lib module does not move the count ($before)"
+  fi
+}
+
 printf '\n== ratchet baselines track the measured counts ==\n'
 
 check_ratchet "ZERO bare-rescue" "scripts/validate-zero-bare-rescue.sh"
 check_ratchet "TACH missing-tests" "scripts/validate-tach-missing-tests.sh"
+
+printf '\n== ratchets measure the repository, not the working copy ==\n'
+
+check_enumerates_tracked_only "ZERO bare-rescue" "scripts/validate-zero-bare-rescue.sh"
+check_enumerates_tracked_only "TACH missing-tests" "scripts/validate-tach-missing-tests.sh"
+check_untracked_file_ignored
 
 printf '\n'
 if [[ "$failures" -eq 0 ]]; then
