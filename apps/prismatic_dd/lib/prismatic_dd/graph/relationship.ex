@@ -170,10 +170,20 @@ defmodule PrismaticDd.Graph.Relationship do
       type: to_string(rel.type),
       attributes: rel.attributes,
       metadata: rel.metadata,
-      created_at: DateTime.to_iso8601(rel.created_at),
-      updated_at: DateTime.to_iso8601(rel.updated_at)
+      created_at: datetime_to_iso8601(rel.created_at),
+      updated_at: datetime_to_iso8601(rel.updated_at)
     }
   end
+
+  # Regression: DateTime.to_iso8601/1 has no clause for nil, and the
+  # struct's own defaults (created_at/updated_at: nil) make a nil value
+  # reachable here — Graph.Store.save/1 crashed the whole GenServer
+  # (via persist_to_disk/0, which calls to_map/1 on every save) as soon
+  # as a caller saved a relationship without a created_at, taking down
+  # every other in-flight Graph.Store call with it. from_map/1's
+  # parse_datetime/1 already treats nil as nil symmetrically.
+  defp datetime_to_iso8601(nil), do: nil
+  defp datetime_to_iso8601(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
 
   @doc """
   Deserializes relationship from map.

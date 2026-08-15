@@ -51,7 +51,24 @@ defmodule PrismaticDd.Graph.Store do
   def list do
     :ets.tab2list(@ets_table)
     |> Enum.map(fn {_id, rel} -> rel end)
-    |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
+    |> sort_by_created_at_desc()
+  end
+
+  # Safe DateTime descending sort. The naive `Enum.sort_by(&1.created_at,
+  # {:desc, DateTime})` form raises FunctionClauseError when any relationship
+  # has `created_at = nil` (legacy ETS rows from before the timestamp was a
+  # required field) — same class of bug as PrismaticDd.Entity.Store's
+  # sort_by_updated_at_desc/1, mirrored here. Partition into "has DateTime" +
+  # "missing", sort the former, append the latter at the end so they're
+  # still visible instead of crashing every caller (including
+  # PrismaticApi.Controllers.DdController's fail-closed entity-graph path).
+  defp sort_by_created_at_desc(relationships) do
+    {with_ts, without_ts} =
+      Enum.split_with(relationships, fn rel ->
+        match?(%DateTime{}, Map.get(rel, :created_at))
+      end)
+
+    Enum.sort_by(with_ts, & &1.created_at, {:desc, DateTime}) ++ without_ts
   end
 
   @doc """

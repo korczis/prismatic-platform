@@ -37,6 +37,26 @@ defmodule PrismaticDd.Graph.StoreTest do
       rels = Store.list()
       assert length(rels) >= 2
     end
+
+    test "does not crash sorting a relationship with created_at: nil, and trails it" do
+      # Regression: Enum.sort_by(& &1.created_at, {:desc, DateTime}) raised
+      # FunctionClauseError as soon as any relationship (e.g. legacy/
+      # migrated data) had created_at: nil, since DateTime comparison
+      # requires two actual DateTime structs.
+      {:ok, timestamped} = Store.save(Relationship.director_of("p3", "c3"))
+      legacy = %{Relationship.shareholder_of("p4", "c3", 10.0) | created_at: nil}
+      {:ok, _} = Store.save(legacy)
+
+      rels = Store.list()
+
+      assert Enum.any?(rels, &(&1.id == timestamped.id))
+      assert Enum.any?(rels, &(&1.id == legacy.id))
+
+      # nil-created_at entries trail every timestamped entry.
+      timestamped_index = Enum.find_index(rels, &(&1.id == timestamped.id))
+      legacy_index = Enum.find_index(rels, &(&1.id == legacy.id))
+      assert legacy_index > timestamped_index
+    end
   end
 
   describe "from_entity/1" do
