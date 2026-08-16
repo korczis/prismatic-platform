@@ -456,7 +456,15 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
         {:error, :bundled_json_not_found}
     end
   rescue
-    _ -> {:error, :bundled_json_parse_error}
+    # Jason.decode!/1 raises when terms.json is malformed; File.cwd!/0 raises
+    # when the process has no readable working directory, which is reachable
+    # only via the :code.priv_dir/1 fallback branch above.
+    error in [Jason.DecodeError, File.Error] ->
+      Logger.warning(
+        "[GlossaryIndexer] bundled glossary JSON unreadable: #{Exception.message(error)}"
+      )
+
+      {:error, :bundled_json_parse_error}
   end
 
   @spec seed_meilisearch_async([map()]) :: :ok
