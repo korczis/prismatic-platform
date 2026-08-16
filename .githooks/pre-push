@@ -237,8 +237,35 @@ case "$HOOK_NAME" in
                 fi
                 trinity_log "Merge-result validation passed"
             else
-                trinity_log "[warn] merge-result script not found: $MERGE_RESULT_SCRIPT"
-                trinity_log "       Install: scripts/ci/install-hooks.sh"
+                # FAIL CLOSED. `scripts/ci/quality-merge-result.sh` is a TRACKED
+                # file of this repository, not an installed artifact, so its
+                # absence means a broken checkout — never a legitimate
+                # "not configured yet".
+                #
+                # 🇨🇿 Tahle větev byla fail-open: stačilo soubor smazat nebo mu
+                # odebrat práva spuštění a kontrola sloučeného výsledku se tiše
+                # vypnula. Push prošel a jediné, co po tom zbylo, byl jeden
+                # `[warn]` řádek mezi stovkami dalších. Brána, kterou lze vypnout
+                # smazáním souboru, není brána — a chybějící artefakt, který
+                # potichu vypne vynucování, je přesně ta třída vad, kvůli které
+                # tady tahle práce je (stejná jako chybějící lib/audit.sh).
+                #
+                # Vypnout ji jde dál, ale jen vědomě, přes
+                # SKIP_MERGE_RESULT_CHECK=1 — a to se auditovaně zaznamená výš.
+                audit_append enforcement-breach.jsonl prepush_merge_result_script_missing \
+                    "$MERGE_RESULT_SCRIPT"
+                trinity_log "BLOCKED: merge-result script missing or not executable"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: merge-result validation could not run."
+                echo "  Missing or not executable: $MERGE_RESULT_SCRIPT"
+                echo "  This file is tracked in the repository. Restore it with:"
+                echo "    git checkout -- scripts/ci/quality-merge-result.sh"
+                echo "    chmod +x scripts/ci/quality-merge-result.sh"
+                echo "  Or re-run: scripts/ci/install-hooks.sh"
+                echo ""
+                echo "  A gate that never ran cannot pass a push."
+                echo ""
+                exit 1
             fi
         else
             trinity_log "SKIP_MERGE_RESULT_CHECK=1 — merge-result validation bypassed (WIP push)"
