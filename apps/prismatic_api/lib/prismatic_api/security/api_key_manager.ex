@@ -515,11 +515,22 @@ defmodule PrismaticApi.Security.ApiKeyManager do
     :free
   end
 
-  defp default_rate_limits(:free), do: %{requests_per_minute: 60, requests_per_hour: 1000}
-  defp default_rate_limits(:pro), do: %{requests_per_minute: 600, requests_per_hour: 10_000}
+  # String keys are required here, NOT atom keys: ApiKey.changeset/2's
+  # validate_rate_limits/1 checks for the literal string keys
+  # "requests_per_minute"/"requests_per_hour" (matching JSON-originated API
+  # payloads and the JSONB round-trip through Postgres, which always yields
+  # string keys on read-back). Atom keys silently fail that validation,
+  # which made generate_key/1 return {:error, changeset} for every caller
+  # that didn't pass an explicit :rate_limits — i.e. the default path was
+  # completely broken. Surfaced by ApiKeyManagerSecurityTest (#1425 follow-up).
+  defp default_rate_limits(:free),
+    do: %{"requests_per_minute" => 60, "requests_per_hour" => 1000}
+
+  defp default_rate_limits(:pro),
+    do: %{"requests_per_minute" => 600, "requests_per_hour" => 10_000}
 
   defp default_rate_limits(:enterprise),
-    do: %{requests_per_minute: 6000, requests_per_hour: 100_000}
+    do: %{"requests_per_minute" => 6000, "requests_per_hour" => 100_000}
 
   defp get_key_record_by_hash(key_hash) do
     case Repo.get_by(ApiKey, key_hash: key_hash) do

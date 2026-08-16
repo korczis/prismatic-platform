@@ -25,25 +25,39 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
     # Start clean for security tests
     :ets.delete_all_objects(:api_key_cache)
 
-    # Start API key manager for testing
-    case GenServer.start_link(ApiKeyManager, [], name: :"#{ApiKeyManager}_test") do
-      {:ok, pid} ->
-        on_exit(fn -> GenServer.stop(pid, :shutdown) end)
-        {:ok, manager_pid: pid}
+    # Start the API key manager under its REAL registered name
+    # (PrismaticApi.Security.ApiKeyManager). The client API below always
+    # dispatches via `GenServer.call(__MODULE__, ...)`, so starting a
+    # differently-named process here (as this test previously did with
+    # `name: :"#{ApiKeyManager}_test"`) leaves every call in this suite
+    # targeting an unstarted, unregistered process and failing with
+    # `:noproc` before a single assertion runs.
+    manager_pid =
+      case GenServer.whereis(ApiKeyManager) do
+        nil -> start_supervised!(ApiKeyManager)
+        pid -> pid
+      end
 
-      {:error, {:already_started, pid}} ->
-        {:ok, manager_pid: pid}
-    end
+    {:ok, manager_pid: manager_pid}
   end
 
   setup do
+    # ApiKeyManager persists an Ecto changeset via Prismatic.Repo, which runs
+    # in the Sandbox pool under test. Without an explicit checkout, every
+    # Repo call from this test (and from the ApiKeyManager GenServer process
+    # started in setup_all) raises DBConnection.OwnershipError. Shared mode
+    # lets the manager process (and the many worker processes this suite
+    # spawns for its concurrency tests) reuse this test's connection.
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
     # Clean state before each security test
     :ets.delete_all_objects(:api_key_cache)
 
     # Generate test key for security tests
     valid_key_params = %{
       user_id: "security_test_user_#{:rand.uniform(100_000)}",
-      scopes: [:read, :write],
+      scopes: ["read", "write"],
       tier: :pro,
       description: "Security test key",
       domain_restrictions: ["api.test.com", "secure.example.com"]
@@ -194,7 +208,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       # Create a key for concurrent testing
       key_params = %{
         user_id: "concurrent_user",
-        scopes: [:read],
+        scopes: ["read"],
         tier: :pro,
         description: "Concurrent access test key"
       }
@@ -262,7 +276,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         spawn_link(fn ->
           key_params = %{
             user_id: user_id,
-            scopes: [:read],
+            scopes: ["read"],
             tier: :free,
             description: "Concurrent gen test #{i}"
           }
@@ -305,7 +319,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "cache_test_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "Cache consistency test",
           created_at: DateTime.utc_now(),
@@ -372,7 +386,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "race_test_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "Race condition test",
           created_at: DateTime.utc_now(),
@@ -437,7 +451,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "cleanup_test_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "Cleanup race test",
           created_at: DateTime.utc_now(),
@@ -521,7 +535,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "rotation_test_user",
-          scopes: [:read, :write],
+          scopes: ["read", "write"],
           tier: "pro",
           description: "Key rotation race test",
           created_at: DateTime.utc_now(),
@@ -675,7 +689,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       # Test if wildcards are supported (implementation-dependent)
       wildcard_key_params = %{
         user_id: "wildcard_user",
-        scopes: [:read],
+        scopes: ["read"],
         tier: :pro,
         description: "Wildcard domain test",
         domain_restrictions: ["*.test.com", "api.*"]
@@ -700,7 +714,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         result = ApiKeyManager.validate_key(wildcard_key, domain: domain)
         # This test documents current behavior - wildcards may not be implemented
         # Adjust assertion based on actual implementation
-        assert match?({:error, :domain_not_allowed} or {:ok, _}, result),
+        assert match?({:error, :domain_not_allowed}, result) or match?({:ok, _}, result),
                "Wildcard domain behavior unclear for: #{domain}"
       end
 
@@ -726,7 +740,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "immediate_rotation_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "Immediate rotation test",
           created_at: DateTime.utc_now(),
@@ -760,7 +774,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "concurrent_rotation_user",
-          scopes: [:read, :write],
+          scopes: ["read", "write"],
           tier: "pro",
           description: "Concurrent rotation test",
           created_at: DateTime.utc_now(),
@@ -815,7 +829,8 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
       # Some validations may succeed (before rotation) or fail (after expiration)
       # But none should crash or return inconsistent data
       for {id, result} <- validation_results do
-        assert match?({:ok, _} or {:error, :key_expired} or {:error, :invalid_key}, result),
+        assert match?({:ok, _}, result) or match?({:error, :key_expired}, result) or
+                 match?({:error, :invalid_key}, result),
                "Validation #{id} returned unexpected result during rotation: #{inspect(result)}"
       end
 
@@ -827,7 +842,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
     test "key rotation preserves all permissions and metadata" do
       original_params = %{
         user_id: "metadata_test_user",
-        scopes: [:read, :write, :admin],
+        scopes: ["read", "write", "admin"],
         tier: :enterprise,
         description: "Metadata preservation test",
         domain_restrictions: ["secure1.test.com", "secure2.test.com"],
@@ -896,7 +911,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "revoked_rotation_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "Revoked rotation test",
           created_at: DateTime.utc_now(),
@@ -991,7 +1006,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "rate_limit_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "free",
           description: "Rate limit test",
           created_at: DateTime.utc_now(),
@@ -1027,7 +1042,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
           id: Ecto.UUID.generate(),
           key_hash: :crypto.hash(:sha256, test_key) |> Base.encode64(),
           user_id: "ip_isolation_user",
-          scopes: [:read],
+          scopes: ["read"],
           tier: "pro",
           description: "IP isolation test",
           created_at: DateTime.utc_now(),
