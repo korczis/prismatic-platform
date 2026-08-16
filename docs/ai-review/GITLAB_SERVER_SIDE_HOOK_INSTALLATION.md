@@ -66,9 +66,12 @@ chown git:git /opt/gitlab/embedded/service/gitlab-shell/hooks/pre-receive.d/aiad
 
 The hook checks every commit being pushed for:
 
-1. **AIAD-Gate trailer**: Presence of `AIAD-Gate:` in commit message
-   - Indicates commit passed local pre-commit gate
-   - OR commit was created before gate was deployed (bootstrap exception)
+1. ~~**AIAD-Gate trailer**~~ — **REMOVED (GC-1).** A commit-message trailer is
+   metadata and no longer authorizes anything. The old check was
+   `grep -q "^AIAD-Gate:"`, which accepted *any* line with that prefix and did
+   not even require the value `passed` — so `AIAD-Gate: nope` passed, and any
+   author could authorize any commit by typing one line. See
+   `test/scripts/test_pre_receive_gate_enforcement.sh`.
 
 2. **AIAD-Override trailers**: Multi-factor approval
    - Requires ALL of:
@@ -86,7 +89,6 @@ The hook checks every commit being pushed for:
 
 On success (all commits have markers):
 ```
-[aiad-gate-enforcement] ✅ abc1234 (feat: ...) has AIAD-Gate trailer
 [aiad-gate-enforcement] All pushed commits have valid AIAD gate markers ✅
 ```
 
@@ -116,7 +118,7 @@ PUSH REJECTED: AIAD Gate Enforcement (Server-Side)
 ```
 1. User stages files
 2. Pre-commit gate runs → PASS
-3. Commit created with AIAD-Gate trailer
+3. Commit created; the gate records it in .aiad/audit/commit-gate-passed.jsonl
 4. User pushes
 5. Pre-push sentinel checks marker → OK
 6. Pre-push AI review runs (cached) → PASS
@@ -150,8 +152,8 @@ PUSH REJECTED: AIAD Gate Enforcement (Server-Side)
 ### Manual Test
 
 ```bash
-# Test with a commit that has AIAD-Gate trailer
-git log -1 --format="%B" | grep AIAD-Gate
+# A trailer no longer authorizes; this only shows whether one is present.
+git log -1 --format="%B" | grep AIAD-Gate || echo "(no trailer — irrelevant to authorization)"
 
 # If present, hook accepts it
 # If absent, hook rejects it
@@ -201,19 +203,26 @@ sudo -u git bash /opt/gitlab/embedded/service/gitlab-shell/hooks/pre-receive.d/a
 
 ### False Positives (Rejecting Valid Commits)
 
-**Symptom**: Commits with AIAD-Gate trailer are still rejected
+**Symptom**: Commits with an AIAD-Gate trailer are rejected
 
-**Causes**:
-1. Trailer format incorrect (missing colon, whitespace)
-2. Hook bug in marker detection
+**This is now correct behaviour, not a false positive.** GC-1 removed the
+trailer from the authorization path. A trailer proves nothing — anyone can type
+one — so its presence has no bearing on whether a push is accepted.
+
+**Real causes of a rejection**:
+1. The commit genuinely has no gate record, i.e. it was created without the
+   local pre-commit gate (`--no-verify`, or a gate that never ran).
+2. It has no complete AIAD-Override set (all four trailers).
 
 **Solution**:
-1. Verify trailer format:
-   ```bash
-   git log -1 --format="%B" | grep "^AIAD-Gate:"
-   ```
-2. Check hook logs on server
-3. Report issue with exact commit SHA
+1. Re-create the commit with the pre-commit gate enabled, or
+2. Provide a complete AIAD-Override with proper approvals.
+3. Check hook logs on the server and report with the exact commit SHA.
+
+**Known limitation**, so a pass is not read as more than it is: this
+server-side hook has no access to the gate's local ledger, so today it can
+authorize only via AIAD-Override. Server-side gate evidence does not exist yet
+(tracked as GC-3/GC-4).
 
 ### Audit Trail Issues
 

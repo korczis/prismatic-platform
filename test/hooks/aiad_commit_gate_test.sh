@@ -445,7 +445,18 @@ t13() {
 }
 
 # ---------------------------------------------------------------------------
-# Test 14: Pre-push marker sentinel accepts commit with AIAD-Gate trailer
+# Test 14: Pre-push marker sentinel REJECTS a hand-typed AIAD-Gate trailer
+#
+# 🇨🇿 Tenhle test dřív tvrdil opak — že sentinel commit s trailerem PŘIJME
+# (rc=0) — a fixture k němu používá `AIAD-Gate: passed/0xfeed`, tedy vymyšlenou
+# sha. Test tím pádem kodifikoval zranitelnost jako správné chování: kdokoli si
+# autorizoval jakýkoli commit napsáním jednoho řádku, a suite to hlídala, aby to
+# tak zůstalo. Kdyby se hook opravil bez otočení tohohle tvrzení, sada by
+# zčervenala a oprava by vypadala jako regrese — a někdo by ji „opravil"
+# revertem.
+#
+# Trailer je metadata (MASTER gate contract, GC-1). Autorizace stojí na ledgeru,
+# který zapisuje sama brána.
 # ---------------------------------------------------------------------------
 
 t14() {
@@ -460,10 +471,10 @@ AIAD-Gate: passed/0xfeed")"
     | "$MARKER" origin https://example.com >/dev/null 2>&1)
   local rc=$?
   set -e
-  if [[ "$rc" -eq 0 ]]; then
-    pass "T14: pre-push marker sentinel accepts commit with AIAD-Gate trailer (rc=0)"
+  if [[ "$rc" -ne 0 ]]; then
+    pass "T14: pre-push marker sentinel REJECTS a hand-typed AIAD-Gate trailer (rc=$rc)"
   else
-    fail "T14: expected rc=0; got rc=$rc"
+    fail "T14: a hand-typed 'AIAD-Gate: passed/0xfeed' still authorized the push (rc=0)"
   fi
   rm -rf "$WORKDIR"; WORKDIR=""
 }

@@ -702,6 +702,16 @@ validate-wait-for-postgres:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_wait_for_postgres_asserts_auth.sh
 
+# GC-1: the server-side gate accepted ANY line starting `AIAD-Gate:` as proof a
+# commit had passed — not even requiring the value `passed`. Removing it made the
+# reject path dominant, which exposed a second defect: `((rejected_commits++))`
+# under `set -e` aborts before the rejection is ever explained.
+[group('doctrine')]
+validate-pre-receive-gate:
+    @echo -e "{{BLUE}}🛡️  Pre-receive gate: a trailer is not authorization{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_receive_gate_enforcement.sh
+
 # The merge-result gate used to FAIL OPEN: deleting or un-chmod-ing
 # scripts/ci/quality-merge-result.sh silently disabled it and the push went
 # through with one [warn] line. That file is tracked, so its absence is a broken
