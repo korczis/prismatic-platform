@@ -19,6 +19,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
 
   @moduletag :unit
 
+  alias PrismaticOsintSources.Sanctions.NameMatch
+
   setup do
     # Initialize circuit breaker ETS table
     unless :ets.whereis(:circuit_breaker_cache) != :undefined do
@@ -486,6 +488,32 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
       {:ok, result} = OfacSdn.screen_individual("Al-Rashid")
 
       assert is_map(result)
+    end
+  end
+
+  # Regression: NameMatch's 0.90 bar and review band were a documented constant
+  # no caller consulted, which made a near-miss indistinguishable from an
+  # unrelated name. classify/1 is wired into every result now; this pins it.
+  describe "NameMatch wiring — verdict accompanies every match" do
+    test "every returned match carries a :match_verdict consistent with its score" do
+      {:ok, result} = OfacSdn.screen_individual("Muhammad Al-Rashid")
+
+      assert result.matches != [], "fixture must produce a match or this test is vacuous"
+
+      for match <- result.matches do
+        assert Map.has_key?(match, :match_verdict)
+
+        assert match.match_verdict == NameMatch.classify(match.similarity_score),
+               "verdict disagrees with score — a boost moved the score and left the grade behind"
+      end
+    end
+
+    test "a corroborating signal re-grades rather than leaving a stale verdict" do
+      {:ok, boosted} = OfacSdn.screen_individual("Muhammad Al-Rashid", nationality: "Syria")
+
+      for match <- boosted.matches do
+        assert match.match_verdict == NameMatch.classify(match.similarity_score)
+      end
     end
   end
 end

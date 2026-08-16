@@ -20,6 +20,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
 
   @moduletag :unit
 
+  alias PrismaticOsintSources.Sanctions.NameMatch
+
   setup do
     # Initialize circuit breaker ETS table
     unless :ets.whereis(:circuit_breaker_cache) != :undefined do
@@ -226,7 +228,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       {:ok, with_nationality} =
         UNSanctions.screen_individual("Abdul Baradar", nationality: "Afghanistan")
 
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
       refute with_nationality.matches == [], "the hit was discarded instead of surfaced"
+      assert with_nationality.candidates > 0
       assert with_nationality.confidence in [:review, :low]
       assert with_nationality.match == false
     end
@@ -291,7 +298,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
     test "a partial entity name with a matching country surfaces for review" do
       {:ok, with_country} = UNSanctions.screen_entity("Libya Oil", country: "Libya")
 
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
       refute with_country.matches == [], "the hit was discarded instead of surfaced"
+      assert with_country.candidates > 0
       assert with_country.confidence in [:review, :low]
       assert with_country.match == false
     end
@@ -512,6 +524,24 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
         end)
 
       assert entries_with_pob != []
+    end
+  end
+
+  # Regression: NameMatch's 0.90 bar and review band were a documented constant
+  # no caller consulted, which made a near-miss indistinguishable from an
+  # unrelated name. classify/1 is wired into every result now; this pins it.
+  describe "NameMatch wiring — verdict accompanies every match" do
+    test "every returned match carries a :match_verdict consistent with its score" do
+      {:ok, result} = UNSanctions.screen_individual("Abdul Ghani Baradar")
+
+      assert result.matches != [], "fixture must produce a match or this test is vacuous"
+
+      for match <- result.matches do
+        assert Map.has_key?(match, :match_verdict)
+
+        assert match.match_verdict == NameMatch.classify(match.similarity_score),
+               "verdict disagrees with score — a boost moved the score and left the grade behind"
+      end
     end
   end
 end

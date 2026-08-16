@@ -36,27 +36,33 @@ defmodule PrismaticOsintSources.Sanctions.NameMatch do
   deliberately conservative, and callers must opt into looseness rather than
   out of it.
 
-  ## What this module does NOT yet fix
+  ## How the three defects are fixed, and where
 
-  Defect 3 is fixed in OFAC and UN, which consult `compatible?/2`: a query
-  carrying a legal-form suffix no longer matches sanctioned natural persons,
-  which is the "GMR GAS s.r.o." against Somali individuals case. EU does not
-  consult it — that adapter still runs its own matcher end to end and is
-  unchanged by this module.
+  Defect 3 is fixed by `compatible?/2`, which **all three** adapters now
+  consult: a query carrying a legal-form suffix no longer matches sanctioned
+  natural persons, which is the "GMR GAS s.r.o." against Somali individuals
+  case. EU was migrated off its own private matcher to get this.
 
-  Defects 1 and 2 are fixed *here* — `@default_threshold` is 0.90 and
-  `containment_bonus/2` is bounded and proportionate. OFAC and UN now report
-  through `classify/1`: at or above 0.90 a hit is a match, 0.82 to 0.90 is
-  `:review`, below that `:low`. EU still runs its own matcher and reports at
-  0.70, so the company-versus-company false positive is unchanged there.
+  Defects 1 and 2 are fixed here — `@default_threshold` is 0.90 and
+  `containment_bonus/2` is bounded and proportionate.
 
-  The bar governs *reporting*, never collection. Raising the collection floor
-  to it deletes partial names rather than demoting them, and they do not land
-  in the review band: measured, "abdul baradar" scores 0.7101 against the full
-  listed record and "ivan sidorov" 0.7652 against a fuller one, both under
-  `@review_threshold`. The band catches transliteration variants —
-  `String.jaro_distance("mohammed", "muhammad")` is 0.8333 — while the 0.70
-  floor is what keeps partial names visible at all.
+  The 0.90 bar reaches the adapters as a **grade, not a cutoff**. Each result
+  carries `:match_verdict` from `classify/1`, while the collection floor stays
+  at 0.70. Raising the floor to 0.90 instead would drop partial names that 0.70
+  catches ("Ivan Sidorov" against a fuller record), trading false positives for
+  silent misses — the worse failure in screening. Grading keeps both: the
+  company-versus-company false positive is no longer auto-reportable, and the
+  partial name still surfaces for a person to judge.
+
+  Callers must therefore read `:match_verdict`, not `:similarity_score` alone.
+  Note that an adapter's own `confidence` bands answer a different question
+  (how strong is this hit) than the verdict does (may it be reported without a
+  human), and the two can disagree by design.
+
+  ## What this module does NOT fix
+
+  It scores names. It cannot tell you that two different people share one, nor
+  that a sanctioned party is trading under a name not on any list.
 
   ## What "no match" means
 
@@ -79,6 +85,15 @@ defmodule PrismaticOsintSources.Sanctions.NameMatch do
   # "Mohammed"/"Muhammad" and its kin surface for a person to judge instead of
   # disappearing. Never auto-reported as a match.
   @review_threshold 0.82
+
+  @typedoc """
+  Grade a caller must act on, produced by `classify/1`.
+
+  `:match` is auto-reportable. `:review` requires a human decision and must be
+  surfaced, never reported as a match and never dropped. `:no_match` is below
+  the review band and is only ever seen by callers that collect below it.
+  """
+  @type verdict :: :match | :review | :no_match
 
   # Shorter normalized queries carry too little signal to fuzzy match at all.
   @min_query_length 4
@@ -196,7 +211,7 @@ defmodule PrismaticOsintSources.Sanctions.NameMatch do
       iex> NameMatch.classify(0.20)
       :no_match
   """
-  @spec classify(float()) :: :match | :review | :no_match
+  @spec classify(float()) :: verdict()
   def classify(score) when is_float(score) do
     cond do
       score >= @default_threshold -> :match

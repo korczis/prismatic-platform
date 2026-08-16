@@ -58,6 +58,27 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancialTest do
       assert signal.direction == :supports
     end
 
+    # match: false has a third meaning: a candidate was collected but graded
+    # below the auto-report bar. Reading that as clean turns an unjudged
+    # transliteration variant or partial name into a green light — the same
+    # defect as the outage case below, one band lower.
+    test "candidate below the bar → refutes, and says a person must look" do
+      [signal] =
+        OsintBusinessFinancial.build_signals(
+          %{},
+          %{match: false, complete: true, review_required: true, candidates: 2},
+          nil
+        )
+
+      assert signal.category == :sanctions
+
+      assert signal.direction == :refutes,
+             "an unreviewed candidate must not support proceeding"
+
+      assert signal.summary =~ "review",
+             "the signal has to say a person is required, not just carry a number"
+    end
+
     # SanctionsScreener returns match: false both for "checked, nothing found"
     # and for "a list never answered". Treating the second as support for
     # proceeding turns a screening outage into a green light.

@@ -25,8 +25,8 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
 
     results = %{
       ofac: screen_ofac(name, entity_type, entity),
-      eu: screen_eu(name, entity),
-      un: screen_un(name, entity)
+      eu: screen_eu(name, entity_type, entity),
+      un: screen_un(name, entity_type, entity)
     }
 
     aggregate_screening_results(results, entity)
@@ -94,41 +94,56 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
     end
   end
 
-  defp screen_eu(name, _entity) do
-    case EUSanctions.search(name, limit: 10) do
-      {:ok, results} when results != [] ->
-        %{
-          match: true,
-          confidence: :high,
-          matches: results,
-          source: "EU Consolidated Sanctions"
-        }
-
-      {:ok, []} ->
-        %{match: false, confidence: :none, matches: []}
-
-      {:error, reason} ->
-        screen_failed(reason)
-    end
+  # EU and UN go through screen_individual/2 and screen_entity/2, the same
+  # graded path OFAC already used.
+  #
+  # They used to call search/2 and declare `match: true, confidence: :high` for
+  # ANY candidate it returned — search/2 collects at the 0.70 floor and carries
+  # no verdict, so the loosest near-name arrived at the aggregate as a
+  # high-confidence hit. That is the "GMR GAS" false positive this whole change
+  # exists to remove, and it reached the production verdict for two of the three
+  # lists while the graded functions sat unused beside it.
+  # entity_type comes from determine_entity_type/1, the same value screen_ofac
+  # receives. Reading a :type key off the entity map instead would be a second
+  # source of truth that callers do not populate, so every subject would screen
+  # as a company and no individual sanctions record would ever be searched.
+  defp screen_eu(name, :individual, entity) do
+    EUSanctions.screen_individual(name,
+      nationality: Map.get(entity, :nationality),
+      dob: Map.get(entity, :dob)
+    )
+    |> unwrap_screening()
   end
 
-  defp screen_un(name, _entity) do
-    case UNSanctions.search(name, limit: 10) do
-      {:ok, results} when results != [] ->
-        %{
-          match: true,
-          confidence: :high,
-          matches: results,
-          source: "UN Consolidated Sanctions"
-        }
-
-      {:ok, []} ->
-        %{match: false, confidence: :none, matches: []}
-
-      {:error, reason} ->
-        screen_failed(reason)
-    end
+  defp screen_eu(name, :entity, entity) do
+    # address matters: EUSanctions.screen_entity/2 feeds it to maybe_boost_address/2,
+    # a +0.10 corroboration that can lift a candidate out of the review band into
+    # the auto-reportable one. screen_company/2 populates it, so dropping it here
+    # would quietly weaken exactly the corroboration this grading relies on.
+    EUSanctions.screen_entity(name,
+      country: Map.get(entity, :country),
+      address: Map.get(entity, :address)
+    )
+    |> unwrap_screening()
   end
+
+  defp screen_un(name, :individual, entity) do
+    UNSanctions.screen_individual(name,
+      nationality: Map.get(entity, :nationality),
+      dob: Map.get(entity, :dob)
+    )
+    |> unwrap_screening()
+  end
+
+  # UNSanctions.screen_entity/2 takes no :address, so the corroboration EU gets
+  # is unavailable here until that adapter accepts one.
+  defp screen_un(name, :entity, entity) do
+    UNSanctions.screen_entity(name, country: Map.get(entity, :country))
+    |> unwrap_screening()
+  end
+
+  defp unwrap_screening({:ok, screening}), do: screening
+  defp unwrap_screening({:error, reason}), do: screen_failed(reason)
 
   # A failed screen is NOT a clean screen.
   #
@@ -179,28 +194,50 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   def aggregate(results, entity), do: aggregate_screening_results(results, entity)
 
   defp aggregate_screening_results(results, entity) do
-    # OFAC/UN now report a review-band near-miss as `match: false,
-    # confidence: :review` rather than folding it into `match: true` -
-    # grading it separately is the whole point (see NameMatch.classify/1).
-    # Filtering this aggregate on `match` alone silently drops those exact
-    # candidates from `all_matches`, undoing that fix one layer up: a
-    # near-miss that reaches this function correctly graded never reaches
-    # the caller at all. review_matches carries them through instead.
-    {all_matches, review_matches} =
+    # Collect from `:matches` directly rather than gating on the adapter's
+    # `:match` boolean. That boolean now means "auto-reportable" (NameMatch
+    # grades a hit at >= 0.90); it used to mean "anything collected at >= 0.70".
+    # Gating on it would drop an adapter's near-misses on the floor here - a
+    # partial name against a fuller record ("Ivan Sidorov", ~0.75) would vanish
+    # from the aggregate entirely, which is a silent miss and the worse failure
+    # in screening. Every candidate an adapter surfaced stays visible; the
+    # grading below decides what may be reported without a human.
+    all_matches =
       results
-      |> Enum.reduce({[], []}, fn {source, result}, {matches_acc, review_acc} ->
-        tagged =
-          Map.get(result, :matches, [])
-          |> Enum.map(&Map.put(&1, :sanctions_source, source))
+      |> Enum.flat_map(fn {source, result} ->
+        result
+        |> Map.get(:matches, [])
+        |> Enum.map(&Map.put(&1, :sanctions_source, source))
+      end)
 
-        cond do
-          Map.get(result, :match) -> {matches_acc ++ tagged, review_acc}
-          Map.get(result, :confidence) == :review -> {matches_acc, review_acc ++ tagged}
-          true -> {matches_acc, review_acc}
+    # `match` keeps the adapters' meaning: auto-reportable. A candidate that no
+    # adapter grades :match is carried in `matches` and flagged for review, not
+    # asserted as a hit.
+    has_match =
+      Enum.any?(results, fn {_source, result} -> Map.get(result, :match) == true end)
+
+    # review_required is the general signal (any ungraded candidate, from any
+    # confidence band, not auto-reportable): the decision pipeline reads this
+    # one. review_matches/needs_review is the same fact restricted to the
+    # NameMatch :review band specifically, for callers that only care about
+    # transliteration-band near-misses rather than every un-graded candidate.
+    review_required =
+      Enum.any?(results, fn {_source, result} ->
+        Map.get(result, :review_required) == true
+      end) or (all_matches != [] and not has_match)
+
+    review_matches =
+      results
+      |> Enum.flat_map(fn {source, result} ->
+        if Map.get(result, :confidence) == :review do
+          result
+          |> Map.get(:matches, [])
+          |> Enum.map(&Map.put(&1, :sanctions_source, source))
+        else
+          []
         end
       end)
 
-    has_match = all_matches != []
     needs_review = review_matches != []
 
     # Which lists actually answered. `screened_lists` used to be the hardcoded
@@ -214,7 +251,7 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
     failed_sources = Enum.map(failed, fn {source, _} -> source end)
 
     confidence =
-      if has_match do
+      if all_matches != [] do
         results
         |> Enum.map(fn {_source, result} -> confidence_to_value(Map.get(result, :confidence)) end)
         |> Enum.max()
@@ -227,6 +264,15 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
      %{
        entity: entity,
        match: has_match,
+       # True when a candidate surfaced that nothing grades as auto-reportable.
+       # `match: false, review_required: true` is a real outcome and must not be
+       # read as "clean" - it means a person has to look.
+       review_required: review_required,
+       # Summed from each adapter's own count, not from length(all_matches):
+       # build_screening_result/1 truncates :matches to the top 10 per list, so
+       # recomputing here would under-report a list that legitimately collected
+       # more, and `candidates` would contradict what the adapter found.
+       candidates: Enum.sum(Enum.map(results, fn {_s, r} -> Map.get(r, :candidates, 0) end)),
        confidence: confidence,
        matches: all_matches,
        # Review-band near-misses (confidence: :review) that did not clear the

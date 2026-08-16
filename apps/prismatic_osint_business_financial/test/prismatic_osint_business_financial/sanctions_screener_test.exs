@@ -214,4 +214,126 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreenerTest do
       assert Map.has_key?(result, :complete)
     end
   end
+
+  # Pins that every list is asked about the same kind of subject.
+  #
+  # screen_ofac took entity_type from determine_entity_type/1, while screen_eu
+  # and screen_un read a :type key off the entity map that no caller populates.
+  # Both defaulted to the company branch, so no individual sanctions record was
+  # ever searched for two of the three lists -- a silent false negative on
+  # exactly the subjects sanctions screening exists to find.
+  #
+  # This asserts on the source, not on a verdict: with no live lists reachable
+  # in test, "no match" is what both the correct and the broken dispatch
+  # produce, so a behavioural assertion cannot tell them apart. The dispatch
+  # functions must take the type as an argument, which is what makes them
+  # unable to read it from somewhere else.
+  describe "entity type reaches every list" do
+    test "screen_eu and screen_un receive the type as an argument" do
+      source = File.read!("lib/prismatic_osint_business_financial/sanctions_screener.ex")
+
+      for fun <- ["screen_ofac", "screen_eu", "screen_un"] do
+        assert source =~ ~r/#{fun}\(name, entity_type, entity\)/,
+               "#{fun} must be called with the entity_type computed by " <>
+                 "determine_entity_type/1; reading a :type key off the entity map " <>
+                 "is a second source of truth callers do not populate"
+      end
+
+      refute source =~ ~r/Map\.get\(entity, :type/,
+             "the entity map is not a source of subject kind — determine_entity_type/1 is"
+    end
+  end
+
+  # The grading fields are the point of this rework, and aggregate/2 is the one
+  # layer where they are testable without a network: it takes synthetic per-list
+  # maps and returns the verdict a caller acts on.
+  describe "aggregate/2 grading" do
+    test "a collected candidate nobody grades as a match is review_required, not clean" do
+      results = %{
+        ofac: %{match: false, confidence: :low, matches: [%{name: "Ivan Sidorov"}], candidates: 1},
+        eu: %{match: false, confidence: :none, matches: [], candidates: 0},
+        un: %{match: false, confidence: :none, matches: [], candidates: 0}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Ivan Sidorov"})
+
+      refute verdict.match, "0.70-band candidate is not auto-reportable"
+
+      assert verdict.review_required,
+             "a candidate surfaced with nothing auto-reportable must say so; " <>
+               "match: false alone reads as clean and this is not clean"
+
+      assert verdict.candidates == 1
+      assert verdict.matches != [], "the candidate must stay visible, not be dropped"
+    end
+
+    test "an adapter's own review_required propagates" do
+      results = %{
+        ofac: %{
+          match: false,
+          confidence: :medium,
+          matches: [],
+          candidates: 0,
+          review_required: true
+        },
+        eu: %{match: false, confidence: :none, matches: [], candidates: 0},
+        un: %{match: false, confidence: :none, matches: [], candidates: 0}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "ACME"})
+
+      assert verdict.review_required
+      refute verdict.match
+    end
+
+    test "an auto-reportable hit is a match and needs no review flag to be acted on" do
+      results = %{
+        ofac: %{match: true, confidence: :high, matches: [%{name: "Exact Match"}], candidates: 1},
+        eu: %{match: false, confidence: :none, matches: [], candidates: 0},
+        un: %{match: false, confidence: :none, matches: [], candidates: 0}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Exact Match"})
+
+      assert verdict.match
+      assert verdict.confidence == :high
+    end
+
+    test "nothing found anywhere is clean, with no review flag raised" do
+      results = %{
+        ofac: %{match: false, confidence: :none, matches: [], candidates: 0},
+        eu: %{match: false, confidence: :none, matches: [], candidates: 0},
+        un: %{match: false, confidence: :none, matches: [], candidates: 0}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Clean Subject"})
+
+      refute verdict.match
+      refute verdict.review_required
+      assert verdict.candidates == 0
+      assert verdict.confidence == :none
+    end
+
+    test "candidates sums the adapters' counts rather than the truncated match lists" do
+      # build_screening_result/1 truncates :matches to ten per list, so counting
+      # the lists here would under-report a list that collected more.
+      results = %{
+        ofac: %{
+          match: false,
+          confidence: :low,
+          matches: Enum.map(1..10, &%{name: "Hit #{&1}"}),
+          candidates: 37
+        },
+        eu: %{match: false, confidence: :none, matches: [], candidates: 0},
+        un: %{match: false, confidence: :none, matches: [], candidates: 0}
+      }
+
+      assert {:ok, verdict} = SanctionsScreener.aggregate(results, %{name: "Common Name"})
+
+      assert verdict.candidates == 37,
+             "the aggregate must not claim fewer candidates than an adapter found"
+
+      assert length(verdict.matches) == 10, "the surfaced set stays capped"
+    end
+  end
 end

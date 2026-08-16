@@ -86,6 +86,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   @cache_ttl :timer.hours(6)
 
   # Matching thresholds
+  # Confidence is derived from NameMatch.classify/1 now, so the adapter no
+  # longer carries its own high/medium bars: two sets of thresholds for the
+  # same question is how they drift apart.
   # 0.70 was the old default and is what produced the false positives;
   # kept only as the label boundary for reporting, never as a cutoff.
   # Collection floor. Deliberately unchanged at 0.70: it governs what is
@@ -97,6 +100,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   @type screening_result :: %{
           match: boolean(),
+          review_required: boolean(),
+          candidates: non_neg_integer(),
           confidence: :high | :medium | :low | :none,
           matches: [sanctions_match()],
           screened_at: DateTime.t(),
@@ -109,6 +114,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
           type: :individual | :entity,
           committee: String.t(),
           similarity_score: float(),
+          match_verdict: NameMatch.verdict(),
           aliases: [String.t()],
           nationalities: [String.t()],
           addresses: [map()],
@@ -210,8 +216,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `opts` - Options:
     - `:nationality` - ISO country code
     - `:dob` - Date of birth (string or Date)
-    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
-      migration is deliberately deferred, see find_name_matches/3)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the
+      collection floor. The 0.90 bar is applied as `:match_verdict` on each
+      result, not as a cutoff, so near-misses surface instead of vanishing)
 
   ## Returns
 
@@ -246,8 +253,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `name` - Entity name to screen
   - `opts` - Options:
     - `:country` - Country of operation
-    - `:threshold` - Minimum match threshold (default: 0.70 — the NameMatch
-      migration is deliberately deferred, see find_name_matches/3)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the
+      collection floor. The 0.90 bar is applied as `:match_verdict` on each
+      result, not as a cutoff, so near-misses surface instead of vanishing)
 
   ## Returns
 
@@ -442,6 +450,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         type: :individual,
         committee: extract_committee(entry_xml),
         similarity_score: 0.0,
+        match_verdict: :no_match,
         aliases: extract_aliases(entry_xml),
         nationalities: extract_nationalities(entry_xml),
         addresses: extract_addresses(entry_xml),
@@ -468,6 +477,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         type: :entity,
         committee: extract_committee(entry_xml),
         similarity_score: 0.0,
+        match_verdict: :no_match,
         aliases: extract_aliases(entry_xml),
         nationalities: [],
         addresses: extract_addresses(entry_xml),
@@ -644,23 +654,28 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   # PrismaticOsintSources.Sanctions.NameMatch so OFAC, UN and EU cannot drift
   # apart - each previously carried its own copy of this matcher, and the same
   # false-positive defect with it.
-  # NameMatch.score/2 does the scoring and classify/1 the reporting.
+  # NameMatch.score/2 scores, and NameMatch.classify/1 grades every surviving
+  # entry into `:match_verdict`. Both halves are needed and they are one change:
   #
-  # The 0.90 bar is adopted for *reporting*, not for collection, and the two
-  # were deliberately separated.
+  # Raising the collection floor to NameMatch.default_threshold/0 (0.90) on its
+  # own kills the "GMR GAS" false positive but drops partial names that 0.70
+  # catches ("Ivan Sidorov" against a fuller record) — it trades false positives
+  # for silent misses, the worse failure in screening. So the floor stays at
+  # 0.70 and nothing vanishes; the 0.90 bar is expressed as a verdict instead.
   #
-  # Raising the collection floor to the bar kills the "GMR GAS" class of false
-  # positive but deletes partial names outright. Measured against this matcher:
-  # "abdul baradar" scores 0.7101 against the full listed record and 0.8178
-  # against a shorter form of it, "ivan sidorov" 0.7652 against a fuller one.
-  # All three sit below NameMatch.review_threshold/0, so a review band does not
-  # rescue them — only leaving the floor at 0.70 does. The band (0.82 to 0.90)
-  # catches transliteration variants instead: jaro("mohammed","muhammad") is
-  # 0.8333.
+  # Measured against this matcher: "abdul baradar" scores 0.7101 against the
+  # full listed record and 0.8178 against a shorter form of it, "ivan sidorov"
+  # 0.7652 against a fuller one. All three sit below NameMatch.review_threshold/0,
+  # so a review band does not rescue them — only leaving the floor at 0.70 does.
+  # The band (0.82 to 0.90) catches transliteration variants instead:
+  # jaro("mohammed","muhammad") is 0.8333.
   #
-  # So: collect at 0.70, report >= 0.90 as a match, surface 0.82 to 0.90 as
-  # :review, and return the remainder as :low. Nothing the old bar found
-  # disappears, and nothing below 0.90 is reported without a human.
+  # `:match_verdict` is the caller's contract:
+  #   :match  — at or above 0.90, auto-reportable
+  #   :review — 0.82..0.90, a person must judge it; transliteration variants
+  #             ("mohammed"/"muhammad") live here and must never be reported
+  #             as a match, nor silently dropped
+  #   :no_match — below 0.82, retained only because the 0.70 floor collected it
   defp find_name_matches(entries, query, threshold) do
     normalized_query = NameMatch.normalize(query)
 
@@ -677,16 +692,25 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         best_score = max(main_score, alias_score)
 
         if best_score >= threshold do
-          # No :verdict here: maybe_boost_* below moves :similarity_score
-          # without moving a stored grade, so a verdict computed on the
-          # pre-boost score would be stale. build_screening_result/1
-          # classifies from the final, post-boost score instead.
-          Map.put(entry, :similarity_score, best_score)
+          # :match_verdict is set from the pre-boost score here; every
+          # maybe_boost_* below that moves :similarity_score also calls
+          # reclassify/1, so the grade never goes stale relative to the score
+          # it was computed from.
+          entry
+          |> Map.put(:similarity_score, best_score)
+          |> Map.put(:match_verdict, NameMatch.classify(best_score))
         end
       end
     end)
     |> Enum.reject(&is_nil/1)
   end
+
+  # Any boost that moves :similarity_score must move :match_verdict with it,
+  # otherwise a boosted entry keeps the grade it earned before the boost and the
+  # 0.90 bar silently stops applying to exactly the entries corroborated by a
+  # second signal.
+  defp reclassify(%{similarity_score: score} = match),
+    do: Map.put(match, :match_verdict, NameMatch.classify(score))
 
   defp maybe_boost_nationality(matches, nil), do: matches
 
@@ -698,7 +722,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         end)
 
       if has_nationality do
-        Map.update!(match, :similarity_score, &min(&1 + 0.05, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.05, 1.0)) |> reclassify()
       else
         match
       end
@@ -717,7 +741,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         end)
 
       if has_dob do
-        Map.update!(match, :similarity_score, &min(&1 + 0.10, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.10, 1.0)) |> reclassify()
       else
         match
       end
@@ -734,7 +758,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
         end)
 
       if has_country do
-        Map.update!(match, :similarity_score, &min(&1 + 0.05, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.05, 1.0)) |> reclassify()
       else
         match
       end
@@ -761,27 +785,34 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   # collection floor to 0.82 would have deleted exactly those — trading a
   # false-positive problem for a silent miss, the worse failure in screening.
   defp build_screening_result(matches) do
-    {has_match, confidence} =
-      case matches do
-        [] ->
-          {false, :none}
+    # `match` is the field a caller reads first, so it must mean the strong
+    # thing: at least one hit NameMatch grades :match, i.e. auto-reportable.
+    # Keying it off the 0.70 collection floor - as it did - meant any loose
+    # near-name came back as `match: true`, which is the false-positive class
+    # this module exists to remove.
+    #
+    # The two weaker bands are not folded into that boolean, because doing so
+    # would hide them: they get their own fields. `matches` still carries
+    # everything collected above the floor, so nothing is dropped and a partial
+    # name ("Ivan Sidorov" against a fuller record, ~0.75) is still visible -
+    # it simply is not asserted to be a match.
+    verdicts = Enum.map(matches, & &1.match_verdict)
+    auto_reportable = Enum.any?(verdicts, &(&1 == :match))
+    needs_review = Enum.any?(verdicts, &(&1 == :review))
 
-        [top | _] ->
-          # classify/1's :match threshold IS the high-confidence bar (both
-          # 0.90), so a :match here is always high confidence — there is no
-          # reachable "medium confidence match" tier to distinguish.
-          case NameMatch.classify(top.similarity_score) do
-            :match -> {true, :high}
-            :review -> {false, :review}
-            # Collected but below the review band: surfaced, never reported
-            # as a match, and never silently dropped.
-            :no_match -> {false, :low}
-          end
+    confidence =
+      cond do
+        auto_reportable -> :high
+        needs_review -> :medium
+        matches != [] -> :low
+        true -> :none
       end
 
     {:ok,
      %{
-       match: has_match,
+       match: auto_reportable,
+       review_required: needs_review,
+       candidates: length(matches),
        confidence: confidence,
        matches: Enum.take(matches, 10),
        screened_at: DateTime.utc_now() |> DateTime.truncate(:second),

@@ -30,7 +30,9 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancial do
           }
         },
         sanctions_result: %{               # output of SanctionsScreener.screen_entity/1
-          match: boolean(),
+          match: boolean(),                # auto-reportable hit, NOT "anything found"
+          review_required: boolean(),      # candidate below the bar; not a clean screen
+          candidates: non_neg_integer(),
           confidence: :high | :medium | :low,
           screened_lists: [atom()]
         },
@@ -173,6 +175,33 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintBusinessFinancial do
         summary:
           "Sanctions screening INCOMPLETE — no answer from: #{Enum.join(failed, ", ")}. " <>
             "Absence of a match here is not evidence of absence."
+      }
+      | signals
+    ]
+  end
+
+  # A candidate nobody graded as a match is not a clean screen either.
+  #
+  # SanctionsScreener now separates "auto-reportable" (match) from "a candidate
+  # surfaced that a person must judge" (review_required). Without this clause the
+  # next one would treat the second case as clean and emit a proceed signal,
+  # which is the same defect as the incomplete-screen case above, one band lower:
+  # a transliteration variant or partial name sitting at 0.82..0.90 would be
+  # silently read as "not sanctioned".
+  #
+  # It refutes rather than supports, but more weakly than a real match — the
+  # candidate may well be someone else, and that is precisely why a person has
+  # to look rather than the pipeline deciding either way.
+  defp add_sanctions_signal(signals, %{match: false, review_required: true} = sanctions) do
+    [
+      %{
+        category: :sanctions,
+        direction: :refutes,
+        strength: 0.5,
+        hypothesis_id: :proceed,
+        summary:
+          "Sanctions screening returned #{Map.get(sanctions, :candidates, 0)} candidate(s) " <>
+            "below the auto-report bar. Human review required — this is not a clean screen."
       }
       | signals
     ]

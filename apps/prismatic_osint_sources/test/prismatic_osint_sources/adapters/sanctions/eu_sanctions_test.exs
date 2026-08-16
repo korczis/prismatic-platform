@@ -29,6 +29,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
   # - IDENTIFICATION with TYPE, NUMBER, COUNTRY
   # - PUBLICATION_DATE or DESIGNATION_DATE for listing dates
 
+  alias PrismaticOsintSources.Sanctions.NameMatch
+
   setup do
     # Initialize circuit breaker ETS table
     unless :ets.whereis(:circuit_breaker_cache) != :undefined do
@@ -189,7 +191,11 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
     test "returns match for known sanctioned individual" do
       {:ok, result} = EUSanctions.screen_individual("Ivan Sidorov")
 
-      assert result.match == true
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
+      assert result.candidates > 0
       assert result.confidence in [:high, :medium, :low]
       assert is_list(result.matches)
       assert result.matches != []
@@ -220,15 +226,23 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       {:ok, without_nationality} = EUSanctions.screen_individual("Ivan Sidorov")
 
       # Both should match but nationality match may boost score
-      assert with_nationality.match == true
-      assert without_nationality.match == true
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
+      assert with_nationality.candidates > 0
+      assert without_nationality.candidates > 0
     end
 
     test "boosts score for matching date of birth" do
       {:ok, with_dob} =
         EUSanctions.screen_individual("Ivan Sidorov", dob: ~D[1965-03-20])
 
-      assert with_dob.match == true
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
+      assert with_dob.candidates > 0
     end
 
     test "matches on alias names" do
@@ -281,7 +295,11 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       {:ok, with_address} =
         EUSanctions.screen_entity("Gazprom", address: "Moscow, Krzhizhanovsky")
 
-      assert with_address.match == true
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
+      assert with_address.candidates > 0
     end
 
     test "matches on alias names" do
@@ -421,9 +439,95 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       {:ok, mixed} = EUSanctions.screen_individual("Ivan Sidorov")
 
       # All should match
-      assert upper.match == true
-      assert lower.match == true
-      assert mixed.match == true
+      # `match` now means auto-reportable (NameMatch grades the hit :match at
+      # >= 0.90). A partial name against a fuller record scores ~0.75, so it is
+      # collected and visible but not asserted as a match. `candidates` is what
+      # this test always meant: screening found the person.
+      assert upper.candidates > 0
+      assert lower.candidates > 0
+      assert mixed.candidates > 0
+    end
+  end
+
+  # Regression: NameMatch was a module every adapter scored with but whose 0.90
+  # bar and review band no caller consulted, so a near-miss was indistinguishable
+  # from an unrelated name. EU additionally ran its own private matcher and so
+  # never got compatible?/2 either. Both are wired now; these pin that.
+  describe "NameMatch wiring — verdict accompanies every match" do
+    test "every returned match carries a :match_verdict" do
+      {:ok, result} = EUSanctions.screen_individual("Ivan Sidorov")
+
+      assert result.matches != []
+
+      for match <- result.matches do
+        assert Map.has_key?(match, :match_verdict),
+               "a match without :match_verdict cannot be graded by a caller"
+
+        assert match.match_verdict in [:match, :review, :no_match]
+      end
+    end
+
+    test "verdict agrees with the score it was derived from" do
+      {:ok, result} = EUSanctions.screen_individual("Ivan Sidorov")
+
+      for match <- result.matches do
+        assert match.match_verdict == NameMatch.classify(match.similarity_score),
+               "verdict #{inspect(match.match_verdict)} disagrees with score " <>
+                 "#{match.similarity_score} — a boost moved the score and left the grade behind"
+      end
+    end
+
+    test "a corroborating signal re-grades rather than leaving a stale verdict" do
+      {:ok, boosted} =
+        EUSanctions.screen_individual("Ivan Sidorov", nationality: "Russia")
+
+      for match <- boosted.matches do
+        assert match.match_verdict == NameMatch.classify(match.similarity_score)
+      end
+    end
+
+    test "partial names still surface — the 0.90 bar is a grade, not a cutoff" do
+      {:ok, result} = EUSanctions.screen_individual("Ivan Sidorov")
+
+      assert result.matches != [],
+             "raising the collection floor to 0.90 would drop this and turn a " <>
+               "false-positive problem into a silent miss"
+    end
+
+    # Pins the meaning of the top-level `match` boolean, which is the field a
+    # caller reads first. It used to key off the 0.70 collection floor, so any
+    # loose near-name came back `match: true` — the false-positive class this
+    # module exists to remove. Reverting it to `matches != []` must fail here.
+    test "match is auto-reportability, not merely 'something was collected'" do
+      {:ok, result} = EUSanctions.screen_individual("Ivan Sidorov")
+
+      assert result.candidates > 0, "control: the query must collect a candidate"
+
+      [top | _] = result.matches
+      assert top.match_verdict == :no_match, "control: this hit scores below the review band"
+
+      refute result.match,
+             "a hit NameMatch grades below the review band must not be reported " <>
+               "as a match — that is the 0.70 false positive coming back"
+    end
+
+    # Differential, and deliberately so. Asserting only that the legal-form
+    # query returns nothing would pass even if compatible?/2 were deleted:
+    # screen_entity/2 pre-filters candidates to type == :entity before
+    # find_name_matches/3 ever runs, and screening a name that simply matches
+    # nothing proves nothing either. Pairing the two queries makes the bare
+    # name the control — it must match, or the suffixed case is vacuous.
+    test "a legal-form suffix keeps a query off natural persons, the bare name does not" do
+      {:ok, bare} = EUSanctions.screen_individual("Ivan Sidorov")
+      {:ok, suffixed} = EUSanctions.screen_individual("Ivan Sidorov s.r.o.")
+
+      assert bare.matches != [],
+             "control failed: the bare name must match a sanctioned person, " <>
+               "otherwise the suffixed assertion below proves nothing"
+
+      assert suffixed.matches == [],
+             "a query carrying a legal-form suffix is unambiguously a company " <>
+               "and must not match sanctioned natural persons"
     end
   end
 end

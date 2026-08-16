@@ -82,6 +82,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Sanctions.NameMatch
 
   require Logger
 
@@ -100,12 +101,15 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   _ = @max_retries
 
   # Matching thresholds
-  @high_confidence_threshold 0.90
-  @medium_confidence_threshold 0.80
+  # Confidence is derived from NameMatch.classify/1 now, so the adapter no
+  # longer carries its own high/medium bars: two sets of thresholds for the
+  # same question is how they drift apart.
   @low_confidence_threshold 0.70
 
   @type screening_result :: %{
           match: boolean(),
+          review_required: boolean(),
+          candidates: non_neg_integer(),
           confidence: :high | :medium | :low | :none,
           matches: [sanctions_match()],
           screened_at: DateTime.t(),
@@ -118,6 +122,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
           type: :individual | :entity,
           regime: String.t(),
           similarity_score: float(),
+          match_verdict: NameMatch.verdict(),
           aliases: [String.t()],
           addresses: [map()],
           identifications: [map()],
@@ -220,8 +225,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     - `:nationality` - ISO country code
     - `:dob` - Date of birth
     - `:passport` - Passport number
-    - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
-      calculate_similarity/2; this adapter has NOT been migrated to NameMatch; every result >= this floor is currently reported as a match with no review band, see #1993)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the
+      collection floor. The 0.90 bar is applied as `:match_verdict` on each
+      result, not as a cutoff, so near-misses surface instead of vanishing)
 
   ## Returns
 
@@ -259,8 +265,9 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   - `opts` - Options:
     - `:country` - Country of registration
     - `:address` - Business address
-    - `:threshold` - Minimum match threshold (default: 0.70 — see the note on
-      calculate_similarity/2; this adapter has NOT been migrated to NameMatch; every result >= this floor is currently reported as a match with no review band, see #1993)
+    - `:threshold` - Minimum match threshold (default: 0.70 — the
+      collection floor. The 0.90 bar is applied as `:match_verdict` on each
+      result, not as a cutoff, so near-misses surface instead of vanishing)
 
   ## Returns
 
@@ -484,6 +491,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         type: type,
         regime: extract_xml_content(entry_xml, "REGULATION") || "EU Sanctions",
         similarity_score: 0.0,
+        match_verdict: :no_match,
         aliases: extract_aliases(entry_xml),
         addresses: extract_addresses(entry_xml),
         identifications: extract_identifications(entry_xml),
@@ -491,7 +499,10 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         citizenship: extract_citizenship(entry_xml),
         listing_date: extract_listing_date(entry_xml),
         legal_basis: extract_xml_content(entry_xml, "LEGAL_BASIS"),
-        name_normalized: normalize_name(name)
+        # Must be NameMatch.normalize/1, the same normalizer find_name_matches/3
+        # applies to the query. Normalizing the two sides differently silently
+        # lowers every score.
+        name_normalized: NameMatch.normalize(name)
       }
     end
   end
@@ -640,28 +651,55 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     end
   end
 
+  # Migrated to PrismaticOsintSources.Sanctions.NameMatch, so EU cannot drift
+  # from OFAC and UN — each adapter previously carried its own copy of this
+  # matcher, and the same false-positive defect with it. Migrating brings EU
+  # two protections it did not have:
+  #
+  #   * `compatible?/2` — a query carrying a legal-form suffix ("GMR GAS s.r.o.")
+  #     no longer matches sanctioned natural persons.
+  #   * `classify/1` — the 0.90 bar arrives as `:match_verdict`, not as a cutoff.
+  #     Raising the collection floor to 0.90 instead would drop partial names
+  #     that 0.70 catches ("Ivan Sidorov" against a fuller record), trading false
+  #     positives for silent misses — the worse failure in screening. The floor
+  #     stays at 0.70 and nothing vanishes; the grade carries the judgement.
+  #
+  # `:match_verdict` is the caller's contract:
+  #   :match  — at or above 0.90, auto-reportable
+  #   :review — 0.82..0.90, a person must judge it; transliteration variants
+  #             live here and must never be reported as a match, nor dropped
+  #   :no_match — below 0.82, retained only because the 0.70 floor collected it
   defp find_name_matches(entries, query, threshold) do
-    normalized_query = normalize_name(query)
+    normalized_query = NameMatch.normalize(query)
 
     entries
     |> Enum.map(fn entry ->
-      main_score = calculate_similarity(normalized_query, entry.name_normalized)
+      if NameMatch.compatible?(query, entry.type) do
+        main_score = NameMatch.score(normalized_query, entry.name_normalized)
 
-      alias_score =
-        entry.aliases
-        |> Enum.map(&calculate_similarity(normalized_query, normalize_name(&1)))
-        |> Enum.max(fn -> 0.0 end)
+        alias_score =
+          entry.aliases
+          |> Enum.map(&NameMatch.score(normalized_query, NameMatch.normalize(&1)))
+          |> Enum.max(fn -> 0.0 end)
 
-      best_score = max(main_score, alias_score)
+        best_score = max(main_score, alias_score)
 
-      if best_score >= threshold do
-        Map.put(entry, :similarity_score, best_score)
-      else
-        nil
+        if best_score >= threshold do
+          entry
+          |> Map.put(:similarity_score, best_score)
+          |> Map.put(:match_verdict, NameMatch.classify(best_score))
+        end
       end
     end)
     |> Enum.reject(&is_nil/1)
   end
+
+  # Any boost that moves :similarity_score must move :match_verdict with it,
+  # otherwise a boosted entry keeps the grade it earned before the boost and the
+  # 0.90 bar silently stops applying to exactly the entries corroborated by a
+  # second signal.
+  defp reclassify(%{similarity_score: score} = match),
+    do: Map.put(match, :match_verdict, NameMatch.classify(score))
 
   defp maybe_boost_citizenship(matches, nil), do: matches
 
@@ -673,7 +711,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         end)
 
       if has_citizenship do
-        Map.update!(match, :similarity_score, &min(&1 + 0.05, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.05, 1.0)) |> reclassify()
       else
         match
       end
@@ -689,7 +727,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
           match.birth_info.date == dob
 
       if birth_match do
-        Map.update!(match, :similarity_score, &min(&1 + 0.10, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.10, 1.0)) |> reclassify()
       else
         match
       end
@@ -706,7 +744,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         end)
 
       if has_country do
-        Map.update!(match, :similarity_score, &min(&1 + 0.05, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.05, 1.0)) |> reclassify()
       else
         match
       end
@@ -726,7 +764,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
         end)
 
       if has_address do
-        Map.update!(match, :similarity_score, &min(&1 + 0.10, 1.0))
+        match |> Map.update!(:similarity_score, &min(&1 + 0.10, 1.0)) |> reclassify()
       else
         match
       end
@@ -737,28 +775,39 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   # Private - Utility Functions
   # ============================================================================
 
-  # KNOWN GAP (#1993): every entry that clears the 0.70 collection floor is
-  # reported as a match (:low confidence at worst) — there is no review band
-  # here the way OFAC/UN now have via NameMatch.classify/1, so the same
-  # false-positive class those adapters were fixed for (e.g. "GMR GAS") is
-  # still live for EU screening.
+  # #1993 is closed: this adapter is migrated to NameMatch.score/2 and grades
+  # through NameMatch.classify/1 the same way OFAC/UN do, so the "GMR GAS"
+  # false-positive class those adapters were fixed for no longer reaches EU
+  # screening either.
   defp build_screening_result(matches) do
-    {has_match, confidence} =
-      case matches do
-        [] ->
-          {false, :none}
+    # `match` is the field a caller reads first, so it must mean the strong
+    # thing: at least one hit NameMatch grades :match, i.e. auto-reportable.
+    # Keying it off the 0.70 collection floor - as it did - meant any loose
+    # near-name came back as `match: true`, which is the false-positive class
+    # this module exists to remove.
+    #
+    # The two weaker bands are not folded into that boolean, because doing so
+    # would hide them: they get their own fields. `matches` still carries
+    # everything collected above the floor, so nothing is dropped and a partial
+    # name ("Ivan Sidorov" against a fuller record, ~0.75) is still visible -
+    # it simply is not asserted to be a match.
+    verdicts = Enum.map(matches, & &1.match_verdict)
+    auto_reportable = Enum.any?(verdicts, &(&1 == :match))
+    needs_review = Enum.any?(verdicts, &(&1 == :review))
 
-        [top | _] ->
-          cond do
-            top.similarity_score >= @high_confidence_threshold -> {true, :high}
-            top.similarity_score >= @medium_confidence_threshold -> {true, :medium}
-            true -> {true, :low}
-          end
+    confidence =
+      cond do
+        auto_reportable -> :high
+        needs_review -> :medium
+        matches != [] -> :low
+        true -> :none
       end
 
     {:ok,
      %{
-       match: has_match,
+       match: auto_reportable,
+       review_required: needs_review,
+       candidates: length(matches),
        confidence: confidence,
        matches: Enum.take(matches, 10),
        screened_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -790,46 +839,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
     |> String.replace(~r/[sš]/i, "s")
     |> String.replace(~r/[zž]/i, "z")
   end
-
-  # ⚠️ This adapter still scores with its own matcher: Jaro plus an
-  # UNCONDITIONAL +0.1 whenever either string contains the other, with no
-  # minimum length or ratio, against a 0.70 bar. That is the shape that produced
-  # the documented "GMR GAS" false positive, and ofac_sdn.ex's comment claiming
-  # OFAC, UN and EU "cannot drift apart" is not true of this file.
-  #
-  # Migrating it to PrismaticOsintSources.Sanctions.NameMatch was attempted here
-  # and reverted, on the reasoning that raising the bar to 0.90 drops partial
-  # names ("Ivan Sidorov" against a fuller record) that 0.70 catches. That part
-  # holds. The remedy named alongside it does not: those names do not land in
-  # the review band either. Measured, "ivan sidorov" scores 0.7652 against a
-  # fuller record and "abdul baradar" 0.7101 against the full listed one, both
-  # below @review_threshold. Only leaving the collection floor at 0.70 keeps
-  # them; the band (0.82 to 0.90) catches transliteration variants instead.
-  #
-  # OFAC and UN now do exactly that — collect at 0.70, report through
-  # classify/1 — so this adapter can follow without the silent-miss risk. It
-  # has not, because it still runs its own matcher end to end and seven of its
-  # tests encode the current behaviour. That is a separate change.
-  defp calculate_similarity(str1, str2)
-       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
-    # Validate strings are valid UTF-8 before computing Jaro distance
-    if String.valid?(str1) and String.valid?(str2) do
-      jaro = String.jaro_distance(str1, str2)
-
-      containment_boost =
-        if String.contains?(str1, str2) or String.contains?(str2, str1) do
-          0.1
-        else
-          0.0
-        end
-
-      min(jaro + containment_boost, 1.0)
-    else
-      0.0
-    end
-  end
-
-  defp calculate_similarity(_, _), do: 0.0
 
   # Safe wrapper for String.jaro_distance that handles empty and invalid UTF-8 strings
   defp safe_jaro_distance(str1, str2)
