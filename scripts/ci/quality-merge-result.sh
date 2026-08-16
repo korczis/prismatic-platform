@@ -16,6 +16,28 @@
 
 set -euo pipefail
 
+# Git exports GIT_DIR to the pre-push hook when — and only when — the push
+# originates from a linked worktree. Measured on git 2.54.0:
+#
+#   push from an ordinary clone   -> GIT_DIR unset
+#   push from a linked worktree   -> GIT_DIR=<repo>/.git/worktrees/<name>
+#
+# GIT_DIR overrides repository discovery, so it survives the `cd "$MERGE_WT"`
+# below and every git command in this script keeps reading HEAD from the
+# PUSHING worktree. The merge then merges the branch tip into itself and says
+# "Already up to date." — which exits 0, so the conflict guard passes and the
+# whole gate runs against a pristine checkout of origin/main, reporting main's
+# own failures as if they belonged to the branch being pushed. Worse, a branch
+# that breaks something is never examined at all.
+#
+# GIT_WORK_TREE is unset in this case, which is why `git rev-parse
+# --show-toplevel` still resolves to the merge worktree and the output looks
+# convincingly like merge-result output.
+#
+# This is invisible from an ordinary clone, so it only ever fails under the
+# workflow the WOS doctrine mandates. See GitLab #1929.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
@@ -89,6 +111,41 @@ cd "$MERGE_WT"
 git config user.email "ci-merge-validation@prismatic.local"
 git config user.name "merge-result-validator"
 
+# Prove git is actually operating on THIS worktree before trusting anything it
+# says about the merge. The worktree was created at origin/main one step ago, so
+# HEAD here must be BASE_SHA; when it is not, git is reading some other
+# repository and every command below — including the merge — acts on that one.
+#
+# This is checked directly rather than inferred from the merge's result. The
+# tempting inference (a merge that stages nothing must have gone wrong) is not
+# sound: a three-way merge legitimately resolves to base's tree whenever the
+# branch's changes already reached base by another path, which is what happens
+# every time someone cherry-picks your fix while your branch is open. Blocking
+# that would be a false positive, and would send whoever hit it looking for a
+# GIT_DIR leak that was never there.
+WT_HEAD="$(git rev-parse HEAD)"
+if [ "$WT_HEAD" != "$BASE_SHA" ]; then
+  MERGE_RESULT_FAILED=1
+  echo ""
+  echo "BLOCKED: git is not operating on the merge worktree."
+  echo ""
+  echo "  Worktree:     $MERGE_WT"
+  echo "  HEAD here:    $WT_HEAD"
+  echo "  expected:     $BASE_SHA (origin/main, checked out one step ago)"
+  echo ""
+  echo "Everything below this point, the merge included, would act on whatever"
+  echo "repository git is reading instead — so the gate would validate a tree"
+  echo "that has nothing to do with this push, and report that tree's failures"
+  echo "against this branch."
+  echo ""
+  echo "The known cause is a GIT_DIR inherited from the pre-push hook when the"
+  echo "push originates from a linked worktree; it overrides discovery and"
+  echo "survives the cd above. This script unsets it, so look for another"
+  echo "exporter of GIT_DIR / GIT_WORK_TREE / GIT_INDEX_FILE in the hook chain."
+  echo "See GitLab #1929."
+  exit 1
+fi
+
 # Attempt merge (--no-commit to inspect result before committing)
 set +e
 git merge --no-commit --no-ff "$CURRENT_SHA" 2>&1
@@ -110,9 +167,27 @@ if [ $MERGE_EXIT -ne 0 ]; then
   exit 1
 fi
 
+AHEAD="$(git rev-list --count "$BASE_SHA".."$CURRENT_SHA")"
+
 info "Merge simulation successful"
 echo "  Base:    $BASE_SHA"
 echo "  Branch:  $CURRENT_SHA"
+echo "  Ahead:   $AHEAD commit(s)"
+
+# An empty result is reported, never blocked. It is a normal outcome — the
+# branch's changes already reached base by another path, or its history cancels
+# out — and the identity check before the merge is what rules out the failure
+# mode this gate cares about. Saying so here keeps the quiet case legible: a run
+# that validates base's tree because that IS the merge result should not look
+# like a run that validated the wrong tree.
+if git diff --cached --quiet; then
+  echo "  Result:  identical to base — nothing to merge in"
+  echo "           (the branch's changes are already present in $BASE_SHA, or"
+  echo "            its history cancels out; the tree below is base's, and that"
+  echo "            is the correct merge result, not a failed merge)"
+else
+  echo "  Result:  merged, $(git diff --cached --numstat | wc -l | tr -d ' ') file(s) differ from base"
+fi
 
 # Ensure deps are available in the merge worktree before quality checks
 section "deps.get in merge worktree"

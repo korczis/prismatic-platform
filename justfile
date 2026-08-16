@@ -660,6 +660,18 @@ validate-bypass-scanner:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_bypass_scanner.sh
 
+# The pre-push gate promises it validates the MERGE, not just the branch. When
+# the push comes from a linked worktree it validated neither: git exports GIT_DIR
+# to the hook, which survives the cd into the throwaway worktree, so the merge
+# merged the branch tip into itself and the gate ran against a plain checkout of
+# origin/main. This asserts on tree content, because the broken merge and the
+# working one both exit 0. See GitLab #1929.
+[group('doctrine')]
+validate-merge-result-gate:
+    @echo -e "{{BLUE}}🔀 Merge-result gate validates the pushed branch{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_merge_result_validates_branch.sh
+
 # .envrc must load .envrc.local regardless of the caller's working directory.
 # The relative form silently loaded no secrets at all, in every worktree.
 [group('doctrine')]
