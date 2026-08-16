@@ -29,9 +29,10 @@
 # Without those rows a green result proves nothing — an over-matching sentinel
 # and a correct one both "block", and the two are indistinguishable unless the
 # WHICH-COMMITS list is asserted and the pre-fix form is shown producing the
-# wrong list. The scope mutation is the GENUINE pre-fix hook read from
-# `git show HEAD:.githooks/pre-push-aiad-gate-marker`; the merge mutation is
-# generated from the LIVE hook by targeted surgery, so each isolates one fix.
+# wrong list. BOTH mutations are generated from the LIVE hook by targeted
+# surgery, each isolating one fix, and each asserting that its own surgery
+# applied — see the note at the scope surgery for why reading the "pre-fix"
+# version from `git show HEAD:` decays the moment the fix is committed.
 #
 # 🇨🇿 POZOR (reprodukovatelnost): globální hook `~/.claude/hooks/block-git-commit.sh`
 # blokuje jakýkoli Bash příkaz, jehož text obsahuje `git` těsně následované
@@ -43,6 +44,58 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 HOOK_SRC="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
+
+# CONTAINMENT — this file corrupted the shared repository before this guard
+# existed, and it must never be able to again.
+#
+# 🇨🇿 Co se stalo: tenhle skript jako JEDINÝ ze čtyř sourozenců neodstraňoval
+# zděděné git proměnné. `git -C <cesta>` nastaví jen pracovní adresář —
+# NEPŘEBIJE GIT_DIR. Když tedy do prostředí unikl GIT_DIR ukazující na sdílené
+# repo, zapsaly se do NĚJ `user.email`, `user.name`, `commit.gpgsign`,
+# `core.hooksPath` a `remote.origin.url` sandboxu a dvě `update-ref`
+# (`refs/remotes/origin/main`, `refs/remotes/origin/topic`). Původ je jistý:
+# hodnota `core.hooksPath` nesla unikátní `mktemp` příponu jednoho konkrétního
+# běhu tohohle souboru.
+#
+# Nejhorší z toho byl `core.hooksPath` mířící do neexistujícího adresáře. Git na
+# to NIJAK neupozorní — jen tiše nespustí žádný hook. Každý následující commit
+# proto minul pre-commit, ZERO, TACH i AI review, skončil nulou a vypadal úplně
+# normálně. Jediná trvalá stopa: `committer` commitu je identita z fixture.
+#
+# 🇨🇿 Co tenhle skript NEZPŮSOBIL, ať se to netvrdí silněji, než je změřeno:
+# `core.bare=true` na sdíleném repu. Naměřeno na git 2.54.0 — victim zbaven
+# pracovního stromu JEN argumentem prostým `git init --bare`:
+#
+#   GIT_DIR=<victim> git -C <sandbox> init -b main   -> core.bare=false
+#   GIT_DIR=<victim> git init          (cwd jinde)   -> false
+#   GIT_DIR=<victim> git init --bare   (BEZ cesty)   -> TRUE
+#   GIT_DIR=<victim> git init --bare <cesta>         -> false
+#
+# Tenhle soubor volá `git -C "$repo" init -q -b main`, tedy tvar, který bare
+# nenastavuje. `core.bare=true` byla samostatná událost s neurčeným původcem.
+#
+# GIT_CEILING_DIRECTORIES tohle neřeší: omezuje jen hledání směrem nahoru, na
+# explicitní GIT_DIR nemá vliv.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR
+
+# Fingerprint of the real repository, taken BEFORE anything runs. The tripwire
+# at the end compares against it.
+REAL_GIT_DIR="$(git -C "$PROJECT_ROOT" rev-parse --absolute-git-dir 2>/dev/null || true)"
+real_config_fingerprint() {
+    local k
+    for k in core.bare core.hooksPath user.email user.name commit.gpgsign remote.origin.url; do
+        printf '%s=%s\n' "$k" "$(git -C "$PROJECT_ROOT" config --get "$k" 2>/dev/null || printf '<unset>')"
+    done
+}
+REAL_CONFIG_BEFORE="$(real_config_fingerprint)"
+
+# The fixture writes BOTH refs/remotes/origin/main and .../topic. `topic` is one
+# this project never creates, so its mere existence is proof of escape. `main`
+# legitimately exists, so for that one the tripwire has to compare the VALUE —
+# an escape that repoints it is exactly how ahead/behind counts got corrupted
+# for two and a half hours today.
+REAL_ORIGIN_MAIN_BEFORE="$(git -C "$PROJECT_ROOT" rev-parse refs/remotes/origin/main 2>/dev/null || printf '<none>')"
 
 PASS=0
 FAIL=0
@@ -69,8 +122,28 @@ HOOK_NO_MERGE_FIX="$SANDBOX/hook-no-merge-fix"
 
 cp "$HOOK_SRC" "$HOOK_LIVE"
 
-if ! git -C "$PROJECT_ROOT" show HEAD:.githooks/pre-push-aiad-gate-marker > "$HOOK_PREFIX_SCOPE" 2>/dev/null; then
-    printf '❌ cannot read pre-fix hook from HEAD\n'; exit 1
+# Surgery on the LIVE hook, NOT `git show HEAD:...`.
+#
+# 🇨🇿 Proč se to muselo změnit: fixture se dřív četl z `git show HEAD:`, což
+# předpokládá, že v HEADu pořád leží PŘED-opravná verze. Jenže jakmile se oprava
+# zacommitovala, HEAD JE opravená verze — mutace tedy přestala reprodukovat
+# cokoli a řádek začal padat z důvodu, který s testovanou vlastností nesouvisí.
+# Takový harness se rozpadne přesně ve chvíli, kdy uspěje. Assertion 2 kvůli
+# tomu zůstala rozbitá napříč dvěma revizemi a přitom hlásila pass.
+#
+# Pre-fix tvar je v hooku doslova zdokumentovaný ("The previous form was
+# `git rev-list "${tracking}..${local_sha}"`"), takže se dá obnovit záměnou
+# jednoho řádku.
+sed 's|^  commits="\$(git rev-list "\$local_sha" "\${remote_scope\[@\]}" 2>/dev/null \|\| true)"$|  commits="$(git rev-list "${tracking}..${local_sha}" 2>/dev/null \|\| true)"|' \
+    "$HOOK_LIVE" > "$HOOK_PREFIX_SCOPE"
+if ! grep -q 'commits="\$(git rev-list "\${tracking}\.\.\${local_sha}"' "$HOOK_PREFIX_SCOPE"; then
+    printf '❌ scope mutation surgery did not apply — assertion 2 would prove nothing\n'; exit 1
+fi
+if grep -q 'remote_scope\[@\]' "$HOOK_PREFIX_SCOPE"; then
+    printf '❌ scope mutation left the fixed rev-list in place — assertion 2 would prove nothing\n'; exit 1
+fi
+if ! bash -n "$HOOK_PREFIX_SCOPE" 2>/dev/null; then
+    printf '❌ scope mutation fixture does not parse — assertion 2 would prove nothing\n'; exit 1
 fi
 
 # Surgery: neutralise ONLY the merge acceptance, leaving the scope fix intact.
@@ -300,6 +373,44 @@ if [[ "$RC_CAP" -eq 0 ]]; then
     pass "without the guard the truncated scope silently misses the old unmarked commit — the fix is load-bearing"
 else
     fail "cap mutation did not reproduce the silent-truncation bug; assertion 6 proves nothing (rc=$RC_CAP)"
+fi
+
+# --------------------------------------------------------------------------
+# TRIPWIRE — runs BEFORE the tally, and is FATAL.
+#
+# 🇨🇿 Proč ne v EXIT trapu: trap se spustí až PO vytištění součtu a po
+# vyhodnocení návratového kódu. Kontrola v něm by tedy inkrementovala počítadlo,
+# které už bylo vypsané, a `return 0` by zelený výsledek zachoval — detektor by
+# hlásil 10/0 ve chvíli, kdy zrovna rozbil sdílené repo.
+#
+# 🇨🇿 Ať je to v záznamu přesně, protože jsem to nejdřív popsal silněji, než
+# odpovídá měření: tahle verze souboru ŽÁDNOU takovou kontrolu neměla. Změřeno —
+# `8762da6bb2` i `8e16b23392` mají 308 řádků, guard 0, tripwire 0. Při běhu,
+# který repo poškodil, tedy nebylo co by selhalo; 10/0 byla poctivá odpověď na
+# to, co ten soubor obsahoval. Vada s EXIT trapem je reálná, ale žije v jiné,
+# nezapushované 1377řádkové revizi — se kterou se tenhle soubor jednou sloučí.
+# Kontrola proto stojí tady, nahlas, a končí nenulově: ne jako oprava toho, co
+# se stalo, ale aby ta druhá verze nepřinesla vadu s sebou.
+# --------------------------------------------------------------------------
+REAL_CONFIG_AFTER="$(real_config_fingerprint)"
+if [[ "$REAL_CONFIG_AFTER" != "$REAL_CONFIG_BEFORE" ]]; then
+    printf '\n💥 FATAL: this test modified the REAL repository at %s\n' "$PROJECT_ROOT"
+    printf '   before:\n%s\n   after:\n%s\n' "$REAL_CONFIG_BEFORE" "$REAL_CONFIG_AFTER"
+    printf '   A sandbox suite that escapes its sandbox is a defect, not a test result.\n'
+    exit 2
+fi
+if [[ -n "$REAL_GIT_DIR" ]] \
+   && git -C "$PROJECT_ROOT" show-ref --verify --quiet refs/remotes/origin/topic 2>/dev/null; then
+    printf '\n💥 FATAL: refs/remotes/origin/topic exists in the REAL repository.\n'
+    printf '   This project never creates that ref; only this fixture does.\n'
+    exit 2
+fi
+REAL_ORIGIN_MAIN_AFTER="$(git -C "$PROJECT_ROOT" rev-parse refs/remotes/origin/main 2>/dev/null || printf '<none>')"
+if [[ "$REAL_ORIGIN_MAIN_AFTER" != "$REAL_ORIGIN_MAIN_BEFORE" ]]; then
+    printf '\n💥 FATAL: this test repointed refs/remotes/origin/main in the REAL repository.\n'
+    printf '   before: %s\n   after:  %s\n' "$REAL_ORIGIN_MAIN_BEFORE" "$REAL_ORIGIN_MAIN_AFTER"
+    printf '   Every ahead/behind measured against the ref name is wrong until this is restored.\n'
+    exit 2
 fi
 
 printf '\n────────────────────────────────────────\n'

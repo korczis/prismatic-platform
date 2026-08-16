@@ -233,10 +233,56 @@ new = ('        else\n'
 open(sys.argv[2], 'w', encoding='utf-8').write(src[:start] + new + src[end:])
 PY
 
-# Mutation 3 — the GENUINE pre-fix hook, not a reconstruction of it.
+# Mutation 3 — the pre-fix hook, reconstructed by SURGERY ON THE LIVE FILE.
+#
+# 🇨🇿 Dřív se četl přes `git show HEAD:.githooks/pre-push`, což předpokládá, že
+# v HEADu pořád leží PŘED-opravná verze. Jakmile se oprava zacommitovala, HEAD
+# JE opravená verze — mutace přestala reprodukovat cokoli a řádky začaly padat z
+# důvodu, který s testovanou vlastností nesouvisí. Harness, který se rozpadne
+# přesně ve chvíli, kdy uspěje, nechrání nic.
+#
+# Před opravou byla `command -v mix` součástí jediného `if`, takže když mix
+# chyběl (nebo běžel Zola deploy), neproběhlo NIC — ani marker sentinel, ani AI
+# review — a hook doběhl na `exit 0`. Obě cesty se proto vracejí vložením
+# časného `exit 0`; hook je jinak beze změny.
 ORIG="$SANDBOX/orig-pre-push"
-if ! git -C "$PROJECT_ROOT" show HEAD:.githooks/pre-push > "$ORIG" 2>/dev/null || [[ ! -s "$ORIG" ]]; then
-    fail "could not read HEAD:.githooks/pre-push — the mutation and no-change rows cannot run"
+python3 - "$HOOK_SRC" "$ORIG" <<'PYORIG'
+import sys
+
+src = open(sys.argv[1], encoding='utf-8').read()
+
+toolless = '        else\n            # ─── mix unavailable — FAIL CLOSED ─'
+if toolless not in src:
+    sys.stderr.write('tool-less branch anchor not found\n'); sys.exit(3)
+src = src.replace(toolless, '        else\n            exit 0\n            # ─── mix unavailable — FAIL CLOSED ─', 1)
+
+skip_branch = (
+    '        if [[ "$SKIP_HEAVY_GATES" == "1" ]]; then\n'
+    '            audit_append bypass_attempts.jsonl prepush_heavy_gates_skipped \\\n'
+)
+if skip_branch not in src:
+    sys.stderr.write('skip-branch anchor not found\n'); sys.exit(3)
+src = src.replace(
+    skip_branch,
+    '        if [[ "$SKIP_HEAVY_GATES" == "1" ]]; then\n'
+    '            exit 0\n'
+    '            audit_append bypass_attempts.jsonl prepush_heavy_gates_skipped \\\n',
+    1,
+)
+
+# Third revert: the pre-fix hook audited nothing when a documented skip switch
+# was used — the hook's own comment says both switches "really work, yet neither
+# left any trace anywhere". Disabling the guard leaves the block unreachable
+# without deleting it, so only this one fix is reverted.
+bypass_audit = '        if [ -n "$PREPUSH_BYPASS_VARS" ]; then\n'
+if bypass_audit not in src:
+    sys.stderr.write('bypass-audit anchor not found\n'); sys.exit(3)
+src = src.replace(bypass_audit, '        if false; then\n', 1)
+
+open(sys.argv[2], 'w', encoding='utf-8').write(src)
+PYORIG
+if [[ $? -ne 0 || ! -s "$ORIG" ]]; then
+    fail "pre-fix reconstruction surgery did not apply — the mutation rows cannot run"
     printf '\n  pass: %d\n  fail: %d\n\n' "$PASS" "$FAIL"
     exit 1
 fi
@@ -249,12 +295,22 @@ for f in "$BROKEN_TOOLLESS" "$BROKEN_MARKER" "$ORIG"; do
     fi
 done
 
-# The pre-fix hook must actually contain the defect, or the mutation rows would
-# be passing for the wrong reason.
-if grep -q 'if \[\[ "\$SKIP_HEAVY_GATES" == "0" \]\] && command -v mix' "$ORIG"; then
-    pass "git HEAD's hook carries the single-condition guard being fixed"
+# The reconstructed hook must actually carry the defect, or the mutation rows
+# would be passing for the wrong reason.
+if [[ "$(grep -c '^            exit 0$' "$ORIG")" -eq 2 ]]; then
+    pass "the reconstructed hook exits 0 on both the tool-less and deploy-lock paths"
 else
-    fail "git HEAD's hook does not contain the defect — mutation rows are meaningless"
+    fail "the reconstruction did not restore both early exits — mutation rows are meaningless"
+fi
+if grep -q 'mix unavailable — FAIL CLOSED' "$ORIG" && grep -q 'prepush_gate_hook_missing' "$ORIG"; then
+    pass "the reconstruction changed only those two paths; the rest of the hook is intact"
+else
+    fail "the reconstruction removed more than the two early exits"
+fi
+if ! grep -q 'if \[ -n "\$PREPUSH_BYPASS_VARS" \]; then' "$ORIG"; then
+    pass "the reconstruction also restores the unaudited bypass switches"
+else
+    fail "bypass auditing survived — the audit-record row would prove nothing"
 fi
 
 # ==========================================================================

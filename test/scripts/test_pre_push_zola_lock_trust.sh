@@ -194,19 +194,101 @@ push_with_lock() {  # $1 = hook fixture, $2 = lock path → sets REPO / OUT
 FIXED="$SANDBOX/fixed-pre-push"
 cp "$HOOK_SRC" "$FIXED"
 
+# Pre-fix fixture built by SURGERY ON THE LIVE HOOK, not `git show HEAD:...`.
+#
+# 🇨🇿 Proč se to muselo změnit: fixture se dřív četl z HEADu, což předpokládá,
+# že tam pořád leží PŘED-opravná verze. Jakmile se oprava zacommitovala, HEAD JE
+# opravená verze — mutace přestala reprodukovat cokoli a řádky začaly padat z
+# důvodu, který s testovanou vlastností nesouvisí. Harness, který se rozpadne
+# přesně ve chvíli, kdy uspěje, nechrání nic.
+#
+# Před opravou zněl test zámku jen "žije ten pid?". Mutace proto redukuje
+# `zola_lock_pid_is_build` na pouhé `kill -0` a nechá zbytek hooku beze změny.
 ORIG="$SANDBOX/orig-pre-push"
-if ! git -C "$PROJECT_ROOT" show HEAD:.githooks/pre-push > "$ORIG" 2>/dev/null || [[ ! -s "$ORIG" ]]; then
-    fail "could not read HEAD:.githooks/pre-push — the mutation rows cannot run"
+python3 - "$HOOK_SRC" "$ORIG" <<'PY'
+import re, sys
+
+src = open(sys.argv[1], encoding='utf-8').read()
+start = src.index('zola_lock_pid_is_build() {')
+end = src.index('\n}\n', start) + len('\n}\n')
+liveness_only = (
+    'zola_lock_pid_is_build() {\n'
+    '    local pid="${1:-}"\n'
+    '    [[ "$pid" =~ ^[0-9]+$ ]] || return 1\n'
+    '    [[ "$pid" -gt 0 ]] || return 1\n'
+    '    kill -0 "$pid" 2>/dev/null\n'
+    '}\n'
+)
+src = src[:start] + liveness_only + src[end:]
+
+# Second revert: a trusted lock used to skip EVERYTHING, not just the heavy mix
+# gates. The single `if [[ "$SKIP_HEAVY_GATES" == "0" ]] && command -v mix` test
+# wrapped the gate-marker sentinel and the AI review too, so the whole push gate
+# evaporated and the hook exited zero — which is what these rows measure. The
+# three-branch form deliberately keeps the sentinel running, so reverting the
+# predicate alone would not reproduce the fail-open.
+skip_branch = (
+    '        if [[ "$SKIP_HEAVY_GATES" == "1" ]]; then\n'
+    '            audit_append bypass_attempts.jsonl prepush_heavy_gates_skipped \\\n'
+    '                "zola deploy lock: $ZOLA_DEPLOY_LOCK"\n'
+)
+if skip_branch not in src:
+    sys.stderr.write('skip-branch anchor not found\n')
+    sys.exit(3)
+src = src.replace(
+    skip_branch,
+    '        if [[ "$SKIP_HEAVY_GATES" == "1" ]]; then\n'
+    '            trinity_log "Heavy mix gates skipped (Zola deploy lock)"\n'
+    '            exit 0\n'
+    '            audit_append bypass_attempts.jsonl prepush_heavy_gates_skipped \\\n'
+    '                "zola deploy lock: $ZOLA_DEPLOY_LOCK"\n',
+    1,
+)
+
+# Third revert: HEAD's lock test did not reject symlinks, so a link pointing at
+# a valid lock was followed. Disabling just that branch keeps the elif chain
+# intact, so only this one fix is reverted.
+symlink_guard = '            if [[ -L "$ZOLA_DEPLOY_LOCK" ]]; then\n'
+if symlink_guard not in src:
+    sys.stderr.write('symlink guard anchor not found\n')
+    sys.exit(3)
+src = src.replace(symlink_guard, '            if false; then\n', 1)
+
+open(sys.argv[2], 'w', encoding='utf-8').write(src)
+PY
+if [[ $? -ne 0 || ! -s "$ORIG" ]]; then
+    fail "liveness-only mutation surgery did not apply — the mutation rows cannot run"
     printf '\n  pass: %d\n  fail: %d\n\n' "$PASS" "$FAIL"
     exit 1
 fi
 
-# The pre-fix hook must actually carry the defect, or every mutation row below
-# would pass for the wrong reason.
-if grep -q 'kill -0 "\$ZOLA_PID"' "$ORIG" && ! grep -q 'zola_lock_pid_is_build' "$ORIG"; then
-    pass "git HEAD's hook trusts any live pid in the lock — the defect is present to mutate against"
+# The mutated hook must carry the defect and ONLY the defect, or every mutation
+# row below would pass for the wrong reason.
+if ! grep -q 'pid_args' "$ORIG" && grep -q 'kill -0 "\$pid" 2>/dev/null$' "$ORIG"; then
+    pass "the mutated hook trusts any live pid — the defect is present to mutate against"
 else
-    fail "git HEAD's hook does not carry the liveness-only check — mutation rows are meaningless"
+    fail "the mutation did not reduce the predicate to a liveness check — rows are meaningless"
+fi
+if ! bash -n "$ORIG" 2>/dev/null; then
+    fail "the mutation fixture does not parse — its rows would block for the wrong reason"
+fi
+# Everything except the two reverted fixes must survive, or the rows measure a
+# different hook.
+if grep -q 'ZOLA_LOCK_REJECT' "$ORIG" && grep -q 'prepush_zola_lock_rejected' "$ORIG"; then
+    pass "the mutation kept the surrounding lock handling intact"
+else
+    fail "the mutation removed more than the two fixes it reverts"
+fi
+if grep -q 'trinity_log "Heavy mix gates skipped (Zola deploy lock)"' "$ORIG" \
+   && grep -A1 'trinity_log "Heavy mix gates skipped (Zola deploy lock)"' "$ORIG" | grep -q 'exit 0'; then
+    pass "the mutation also restores the whole-gate skip a trusted lock used to cause"
+else
+    fail "the whole-gate skip was not restored — the fail-open rows would prove nothing"
+fi
+if ! grep -q 'ZOLA_DEPLOY_LOCK" \]\]; then' "$ORIG" || grep -q 'if false; then' "$ORIG"; then
+    pass "the mutation also restores the symlink-following lock test"
+else
+    fail "the symlink rejection survived — the symlink row would prove nothing"
 fi
 
 # ---------------------------------------------------------------------------
@@ -455,9 +537,13 @@ else
 fi
 
 # MUTATION: the same probe against the doc from git HEAD must fire.
+# 🇨🇿 Stejný důvod jako u hooku: číst „před-opravný" text z HEADu přestane
+# fungovat ve chvíli, kdy se oprava zacommituje. Nekorigovaná verze se proto
+# vyrobí vrácením jednoho řádku do AKTUÁLNÍHO dokumentu.
 DOC_ORIG="$SANDBOX/orig-doc.md"
-if git -C "$PROJECT_ROOT" show HEAD:docs/infrastructure/LOCAL_GITLAB_RUNNER_FIRST_CI.md \
-       > "$DOC_ORIG" 2>/dev/null && [[ -s "$DOC_ORIG" ]]; then
+sed 's|^- `SKIP_PERFORMANCE_CHECK=1`|- `SKIP_HEAVY_GATES=1` bypass line restored by mutation\
+- `SKIP_PERFORMANCE_CHECK=1`|' "$DOC_SRC" > "$DOC_ORIG"
+if [[ -s "$DOC_ORIG" ]]; then
     if doc_claims_bypass "$DOC_ORIG"; then
         pass "MUTATION (HEAD): the doc probe fires on the uncorrected text"
     else
