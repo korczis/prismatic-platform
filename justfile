@@ -691,6 +691,17 @@ validate-pre-push-marker-scope:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_marker_scope_and_merges.sh
 
+# `pg_isready` reports only that something is listening — it accepts -U/-d and
+# ignores them. The CI Postgres wait used it alone and printed "ready (user=…)",
+# and the eight `mix ecto.create/migrate ... 2>/dev/null || true` steps behind it
+# meant a failed database creation surfaced five seconds later, in another file,
+# as a connection-pool timeout.
+[group('doctrine')]
+validate-wait-for-postgres:
+    @echo -e "{{BLUE}}🐘 CI Postgres wait: proves authentication{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_wait_for_postgres_asserts_auth.sh
+
 # The merge-result gate used to FAIL OPEN: deleting or un-chmod-ing
 # scripts/ci/quality-merge-result.sh silently disabled it and the push went
 # through with one [warn] line. That file is tracked, so its absence is a broken
