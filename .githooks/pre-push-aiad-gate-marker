@@ -5,15 +5,21 @@
 # Sentinel: refuses to push commits that lack an AIAD gate marker.
 # Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5 + §6.1.
 #
-# A commit is considered marker-bearing when either:
-#   (a) its commit message contains a trailer "AIAD-Gate: passed" (or
-#       "AIAD-Gate: passed/<sha>"), OR
-#   (b) an entry in .aiad/audit/commit-gate-passed.jsonl was recorded within
-#       AIAD_PUSH_MARKER_WINDOW_S seconds of the commit timestamp (default 1800).
+# A commit is considered marker-bearing when an entry in
+# .aiad/audit/commit-gate-passed.jsonl was recorded within
+# AIAD_PUSH_MARKER_WINDOW_S seconds of the commit timestamp (default 1800).
+#
+# A commit-message trailer NO LONGER authorizes anything — see GC-1 at
+# is_marker_bearing below. Trailers are metadata; the gate writes the ledger.
 #
 # This is best-effort defence against `--no-verify`-created commits. It can be
 # fooled by a determined adversary (see contract §6.2/§6.3) but it catches the
 # vast majority of accidental and casual bypasses.
+#
+# KNOWN WEAKNESS, stated so a pass is not read as more than it is: the ledger
+# match is on TIMESTAMP, not on the recorded `staged_for_commit`. Evidence
+# written for revision A therefore still satisfies revision B when B's commit
+# time falls inside the window. Tracked as GC-2/GC-3.
 #
 # KNOWN APPROXIMATION (do not mistake a pass here for proof of review):
 # branch (b) matches by TIME WINDOW, not by SHA. The producer records the
@@ -56,12 +62,6 @@ fi
 
 remote="${1:-origin}"
 
-has_trailer_marker() {
-  local sha="$1"
-  git log -1 --format='%B' "$sha" 2>/dev/null \
-    | grep -qE '^AIAD-Gate:[[:space:]]*passed(/[A-Za-z0-9]+)?[[:space:]]*$'
-}
-
 # Quick yes/no: was a gate_passed event recorded near $commit_ts?
 has_ledger_marker() {
   local sha="$1"
@@ -92,10 +92,29 @@ has_ledger_marker() {
   done | grep -q '^match$'
 }
 
+# GC-1 (MASTER gate contract): a commit trailer is METADATA and MUST NOT
+# authorize a push. `has_trailer_marker` used to be consulted FIRST here, so it
+# short-circuited the ledger entirely.
+#
+# 🇨🇿 Proč to zmizelo — ověřeno experimentem, ne čtením:
+#
+#   commit bez traileru                                  -> blokován
+#   commit s ručně napsaným "AIAD-Gate: passed"          -> AUTORIZOVÁN
+#   commit s "AIAD-Gate: passed/deadbeefdeadbeef",
+#     jehož skutečná SHA je jiná                         -> AUTORIZOVÁN
+#
+# Predikát grepoval `^AIAD-Gate: passed(/[A-Za-z0-9]+)?$` a přípona `/<sha>` se
+# sice matchovala, ale s ničím NEPOROVNÁVALA — zahodila se. Kdokoli si tedy
+# autorizoval jakýkoli commit napsáním jednoho řádku do commit message. To není
+# brána, to je čestné prohlášení.
+#
+# Autorizace nově stojí výhradně na záznamu, který zapisuje sama brána.
+# Naměřeno před odstraněním: ŽÁDNÝ commit v repozitáři trailer nenese (0 z
+# posledních 200 napříč všemi refy, 0 na integrační větvi), takže odstranění
+# nikomu neruší existující autorizaci.
 is_marker_bearing() {
   local sha="$1"
-  has_trailer_marker "$sha" && return 0
-  has_ledger_marker "$sha"  && return 0
+  has_ledger_marker "$sha" && return 0
   return 1
 }
 

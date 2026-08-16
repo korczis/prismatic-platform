@@ -375,6 +375,117 @@ else
     fail "cap mutation did not reproduce the silent-truncation bug; assertion 6 proves nothing (rc=$RC_CAP)"
 fi
 
+printf '\n== 7. GC-1: a commit-message trailer must NOT authorize a push ==\n'
+# 🇨🇿 MASTER to ověřil experimentem, ne čtením:
+#   commit bez traileru                            -> blokován
+#   commit s ručně napsaným "AIAD-Gate: passed"    -> AUTORIZOVÁN
+#   commit s "AIAD-Gate: passed/<cizí sha>"        -> AUTORIZOVÁN
+# `has_trailer_marker` se ptal jako PRVNÍ, takže ledger úplně zkratoval, a
+# příponu `/<sha>` sice matchoval, ale s ničím ji neporovnával. Kdokoli si tedy
+# autorizoval jakýkoli commit napsáním jednoho řádku do commit message.
+# Autorizace nově stojí výhradně na ledgeru, který zapisuje sama brána.
+
+# Sandbox commits bypass hooks deliberately: the fixture repo has
+# core.hooksPath pointed at a nonexistent directory anyway, and the point is to
+# construct a commit the sentinel has NOT seen. Same reason build_repo's `_c`
+# does it. This is fixture construction, not a gate bypass.
+_commit_in() { # _commit_in <repo> <subject> <trailer-or-empty>
+    if [[ -n "$3" ]]; then
+        git -C "$1" commit -q --no-verify -m "$2" -m "$3"
+    else
+        git -C "$1" commit -q --no-verify -m "$2"
+    fi
+}
+
+# Isolated repo: ONE topic commit and an EMPTY ledger, so the only thing that
+# could possibly authorize the push is the trailer itself.
+trailer_repo() { # trailer_repo <repo> <trailer-line-or-empty>
+    local repo="$1" trailer="$2"
+    rm -rf "$repo"; mkdir -p "$repo"
+    git -C "$repo" init -q -b main
+    git -C "$repo" config user.email 'test@example.invalid'
+    git -C "$repo" config user.name 'Marker Test'
+    git -C "$repo" config commit.gpgsign false
+    git -C "$repo" config core.hooksPath "$SANDBOX/no-such-hooks"
+    git -C "$repo" config remote.origin.url 'file:///dev/null/fake-remote.git'
+    mkdir -p "$repo/.aiad/audit"
+    : > "$repo/.aiad/audit/commit-gate-passed.jsonl"     # deliberately empty
+    printf 'seed\n' > "$repo/seed"
+    git -C "$repo" add -A
+    _commit_in "$repo" 'A base' ''
+    git -C "$repo" update-ref refs/remotes/origin/main HEAD
+    git -C "$repo" checkout -q -b topic
+    git -C "$repo" update-ref refs/remotes/origin/topic HEAD
+    printf 'work\n' > "$repo/work"
+    git -C "$repo" add -A
+    _commit_in "$repo" 'D work' "$trailer"
+}
+
+# MUTATION fixture: restore the trailer short-circuit exactly as it was.
+HOOK_TRAILER_AUTH="$SANDBOX/hook-trailer-auth"
+python3 - "$HOOK_SRC" "$HOOK_TRAILER_AUTH" <<'PYT'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+needle = 'is_marker_bearing() {\n  local sha="$1"\n  has_ledger_marker "$sha" && return 0\n'
+if needle not in src:
+    sys.stderr.write('is_marker_bearing anchor not found\n'); sys.exit(3)
+restored = (
+    'has_trailer_marker() {\n'
+    '  local sha="$1"\n'
+    "  git log -1 --format='%B' \"$sha\" 2>/dev/null \\\n"
+    "    | grep -qE '^AIAD-Gate:[[:space:]]*passed(/[A-Za-z0-9]+)?[[:space:]]*$'\n"
+    '}\n\n'
+    'is_marker_bearing() {\n'
+    '  local sha="$1"\n'
+    '  has_trailer_marker "$sha" && return 0\n'
+    '  has_ledger_marker "$sha" && return 0\n'
+)
+open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(needle, restored, 1))
+PYT
+if [[ $? -ne 0 ]] || ! grep -q 'has_trailer_marker "\$sha" && return 0' "$HOOK_TRAILER_AUTH"; then
+    fail "GC-1 mutation surgery did not apply — section 7 would prove nothing"
+elif ! bash -n "$HOOK_TRAILER_AUTH" 2>/dev/null; then
+    fail "GC-1 mutation fixture does not parse — section 7 would prove nothing"
+else
+    chmod +x "$HOOK_TRAILER_AUTH"
+    pass "mutation fixture restores the trailer short-circuit and parses"
+
+    R7="$SANDBOX/r7"; trailer_repo "$R7" 'AIAD-Gate: passed'
+    run_hook "$HOOK_LIVE" "$R7"; RC7=$?
+    if [[ "$RC7" -ne 0 ]]; then
+        pass "a hand-typed 'AIAD-Gate: passed' does NOT authorize (rc=$RC7)"
+    else
+        fail "a hand-typed trailer still authorized the push"
+    fi
+    printf '   MUTATION (trailer short-circuit restored):\n'
+    run_hook "$HOOK_TRAILER_AUTH" "$R7"; RC7M=$?
+    if [[ "$RC7M" -eq 0 ]]; then
+        pass "with it back the same typed line DID authorize — the removal is load-bearing"
+    else
+        fail "mutation did not reproduce the bypass (rc=$RC7M); section 7 proves nothing"
+    fi
+
+    R7B="$SANDBOX/r7b"; trailer_repo "$R7B" 'AIAD-Gate: passed/deadbeefdeadbeef'
+    run_hook "$HOOK_LIVE" "$R7B"; RC7B=$?
+    if [[ "$RC7B" -ne 0 ]]; then
+        pass "a forged 'passed/<other-sha>' does NOT authorize either (rc=$RC7B)"
+    else
+        fail "a forged sha suffix still authorized the push"
+    fi
+
+    # GC-1 must remove the trailer path WITHOUT breaking the legitimate one.
+    R7C="$SANDBOX/r7c"; trailer_repo "$R7C" ''
+    _ct="$(git -C "$R7C" show -s --format=%ct HEAD)"
+    mark_commit "$R7C" "$(date -u -r "$_ct" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+                          || date -u -d "@$_ct" +%Y-%m-%dT%H:%M:%SZ)"
+    run_hook "$HOOK_LIVE" "$R7C"; RC7C=$?
+    if [[ "$RC7C" -eq 0 ]]; then
+        pass "the ledger path still authorizes — GC-1 removed the trailer, not the gate"
+    else
+        fail "GC-1 broke the legitimate ledger path (rc=$RC7C)"
+    fi
+fi
+
 # --------------------------------------------------------------------------
 # TRIPWIRE — runs BEFORE the tally, and is FATAL.
 #
