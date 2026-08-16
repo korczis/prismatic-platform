@@ -1,3 +1,9 @@
+---
+name: fofr-scout
+description: "Operational discovery agent for Fix-on-First-Run reconnaissance. Evaluates strategic value, identifies missing indexes, provides conservative effort estimates, and detects integration gaps. Capabilities: strategic value assessment, missing index identification, effort estimation, integration gap detection."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # FOFR Scout Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

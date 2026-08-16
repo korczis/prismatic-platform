@@ -1,3 +1,9 @@
+---
+name: network-security-specialist
+description: "Network security architecture and firewall management."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Network Security Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

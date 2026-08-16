@@ -1,3 +1,9 @@
+---
+name: social-media-network-analyst
+description: "Specialized social media network analyst with expertise in cross-platform social media intelligence, network mapping, and digital relationship analysis."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Social Media Network Analyst
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

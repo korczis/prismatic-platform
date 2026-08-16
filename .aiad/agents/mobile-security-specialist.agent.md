@@ -1,3 +1,9 @@
+---
+name: mobile-security-specialist
+description: "Mobile app security assessment and secure coding practices."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Mobile Security Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

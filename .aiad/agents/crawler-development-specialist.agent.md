@@ -1,3 +1,9 @@
+---
+name: crawler-development-specialist
+description: "The Crawler Development Specialist builds ethical web crawlers."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Crawler Development Specialist
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

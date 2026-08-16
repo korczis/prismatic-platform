@@ -1,3 +1,9 @@
+---
+name: intelligence-aggregator-agent
+description: "Intelligence Aggregator Agent — domain specialist for the Prismatic Platform. Use for: comprehensive scanning of claude directory structure 1,262 files; file attributes, modification dates, size analysis; manage memory and cpu constraints; resume from last successful file; gdpr and regulatory compliance checks. Reports to tactical command."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Intelligence Aggregator Agent Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

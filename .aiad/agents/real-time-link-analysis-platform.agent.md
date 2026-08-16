@@ -1,3 +1,9 @@
+---
+name: real-time-link-analysis-platform
+description: "Real Time Link Analysis Platform — domain specialist for the Prismatic Platform. Use for: pdf reports, powerpoint presentations, image exports; apt tracking, threat actor profiling, incident response; chain of custody, evidence tracking, audit trails; natural language processing for relationship extraction from text. Reports to tactical command."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Real Time Link Analysis Platform Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

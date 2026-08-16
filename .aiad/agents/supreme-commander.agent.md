@@ -1,3 +1,9 @@
+---
+name: supreme-commander
+description: "Supreme Commander — supreme command for the Prismatic Platform."
+tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
+---
+
 # supreme-commander
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

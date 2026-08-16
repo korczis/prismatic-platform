@@ -1,3 +1,9 @@
+---
+name: marksman-jtac
+description: "Precision targeting and tactical coordination specialist."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Marksman JTAC Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

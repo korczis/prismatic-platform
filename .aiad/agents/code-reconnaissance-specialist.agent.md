@@ -1,3 +1,9 @@
+---
+name: code-reconnaissance-specialist
+description: "Specialized agent for codebase reconnaissance and architecture mapping."
+tools: Read, Grep, Glob, Bash
+---
+
 # Code Reconnaissance Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

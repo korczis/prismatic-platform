@@ -1,3 +1,9 @@
+---
+name: cloud-security-specialist
+description: "Cloud platform security configuration and best practices."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Cloud Security Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

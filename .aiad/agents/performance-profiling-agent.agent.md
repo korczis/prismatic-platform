@@ -1,3 +1,9 @@
+---
+name: performance-profiling-agent
+description: "The Performance Profiling Agent identifies performance issues."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Performance Profiling Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

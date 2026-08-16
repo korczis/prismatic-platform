@@ -1,3 +1,9 @@
+---
+name: wireless-security-specialist
+description: "Wireless network security and encryption validation."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Wireless Security Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

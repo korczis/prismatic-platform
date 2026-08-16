@@ -1,3 +1,9 @@
+---
+name: search-intelligence-platform-coordinator
+description: "Specialized coordinator managing 50+ search engines and intelligence platforms for comprehensive information discovery, including mainstream search, alternative engines, academic databases, and specialized search tools. Capabilities: multi engine search, query optimization, result correlation, temporal search intelligence."
+tools: Read, Grep, Glob, Bash
+---
+
 # Search Intelligence Platform Coordinator Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

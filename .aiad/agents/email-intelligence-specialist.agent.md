@@ -1,3 +1,9 @@
+---
+name: email-intelligence-specialist
+description: "Build complete digital profiles from email addresses through multi-source intelligence mesh expansion."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Email Intelligence Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

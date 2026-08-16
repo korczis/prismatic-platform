@@ -1,3 +1,9 @@
+---
+name: tactical-command
+description: "Tactical Command - Multi-squad coordination, parallel execution, and mission deployment with 4-squad framework achieving 4x throughput improvement."
+tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
+---
+
 # Tactical Command
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

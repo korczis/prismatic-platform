@@ -1,3 +1,11 @@
+# Atomic Agent Templates
+
+Template for authoring a Prismatic agent. The block below is the frontmatter to
+copy into a NEW agent file — it is fenced here on purpose, because a live
+frontmatter block at the top of this file would register this template itself as
+a subagent named `[unique-agent-identifier]` (see issue #1913).
+
+```yaml
 ---
 # ============================================================================
 # CLAUDE CODE COMPATIBILITY (Required for @ menu registration)
@@ -26,6 +34,8 @@ tags: ["atomic-agents", "templates", "micro-specialists", "single-responsibility
 classification: "internal"
 security_level: "secret"
 ---
+```
+
 ---
 
 ## I. Atomic Agent Template (Universal)

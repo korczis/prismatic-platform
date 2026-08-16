@@ -1,3 +1,9 @@
+---
+name: strategic-command
+description: "Strategic Command — Prismatic Platform agent."
+tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
+---
+
 # strategic-command
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

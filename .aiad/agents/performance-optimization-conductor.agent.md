@@ -1,3 +1,9 @@
+---
+name: performance-optimization-conductor
+description: "System-wide performance optimization and bottleneck elimination."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Performance Optimization Conductor Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

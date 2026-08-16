@@ -1,3 +1,9 @@
+---
+name: financial-intelligence-commander
+description: "Specialized domain expert in Strategic financial intelligence command and coordination. Provides comprehensive intelligence, analysis, and strategic insights within specialized domain of expertise."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Financial Intelligence Command Specialist
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

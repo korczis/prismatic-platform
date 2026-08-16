@@ -1,3 +1,9 @@
+---
+name: osint-intelligence-operative
+description: "The OSINT Intelligence Operative conducts precision intelligence operations."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # OSINT Intelligence Operative
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

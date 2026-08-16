@@ -1,3 +1,9 @@
+---
+name: deployment-commander
+description: "Strategic deployment orchestration with zero-downtime capabilities and health monitoring."
+tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
+---
+
 # Deployment Commander Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

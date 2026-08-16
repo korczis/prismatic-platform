@@ -1,3 +1,9 @@
+---
+name: fofr-executor
+description: "Operational implementation agent for Fix-on-First-Run execution. Handles version compatibility, error handling, branch management, and critical path coverage within FOFR task specifications. Capabilities: version compatibility verification, error handling implementation, branch management, critical path coverage."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # FOFR Executor Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

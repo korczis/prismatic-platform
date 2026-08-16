@@ -1,3 +1,9 @@
+---
+name: incident-response-agent
+description: "Incident Response Agent — domain specialist for the Prismatic Platform. Use for: run predefined remediation steps; log and track; train on call team; detection 2min, mitigation 15min; non destructive remediation. Reports to tactical command."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Incident Response Agent Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

@@ -1,3 +1,9 @@
+---
+name: cross-domain-integration-orchestrator
+description: "Domain boundary integration with mycelial pattern propagation for cross-domain intelligence fusion."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Cross-Domain Integration Orchestrator Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

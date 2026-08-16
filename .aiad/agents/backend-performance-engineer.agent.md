@@ -1,3 +1,9 @@
+---
+name: backend-performance-engineer
+description: "Domain specialist for backend performance optimization. Expertise in async patterns, database indexing, and load testing for the Prismatic Platform Elixir/OTP stack. Capabilities: async pattern optimization, database index design, load testing, performance profiling."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Backend Performance Engineer Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

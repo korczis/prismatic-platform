@@ -1,3 +1,9 @@
+---
+name: supreme-coordinator
+description: "Supreme Coordinator — strategic command for the Prismatic Platform."
+tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
+---
+
 # supreme-coordinator
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

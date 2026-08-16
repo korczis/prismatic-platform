@@ -1,3 +1,9 @@
+---
+name: legal-intelligence-platform
+description: "Legal Intelligence Platform — domain specialist for the Prismatic Platform. Use for: board governance analytics, fiduciary duty compliance; no privilege protection, creates malpractice liability; native ediscovery platform integration and workflow; legal specific ai trained on legal data and outcomes; palantir doesnt understand attorney client privilege protection. Reports to tactical command."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Legal Intelligence Platform Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

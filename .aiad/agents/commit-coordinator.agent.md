@@ -1,3 +1,9 @@
+---
+name: commit-coordinator
+description: "Intelligent Git commit coordination with quality gate enforcement and MANDATORY GitLab issue validation."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Commit Coordinator Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

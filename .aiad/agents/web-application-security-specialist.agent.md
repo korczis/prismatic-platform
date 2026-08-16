@@ -1,3 +1,9 @@
+---
+name: web-application-security-specialist
+description: "OWASP Top 10 and web security vulnerability expert."
+tools: Read, Write, Edit, Bash, Grep, Glob
+---
+
 # Web Application Security Specialist Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement

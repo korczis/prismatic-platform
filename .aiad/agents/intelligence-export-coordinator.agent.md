@@ -1,3 +1,9 @@
+---
+name: intelligence-export-coordinator
+description: "Specialized coordinator for intelligence export and report generation."
+tools: Read, Write, Edit, Bash
+---
+
 # Intelligence Export Coordinator Agent
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement
