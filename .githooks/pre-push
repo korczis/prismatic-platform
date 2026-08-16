@@ -352,16 +352,43 @@ case "$HOOK_NAME" in
             COMPILE_EXIT=${PIPESTATUS[0]}
             set -e  # Re-enable errexit
             if [ "$COMPILE_EXIT" -ne 0 ]; then
-                # Check if the ONLY warning is the known umbrella "redefining module" false positive
+                # The umbrella "redefining module" notice is a known false positive
+                # and may be waived. NOTHING ELSE MAY BE.
+                #
+                # 🇨🇿 Proč tu přibyla podmínka na chyby: waiver se ptal jen na to,
+                # jestli kromě `redefining module` zbyl ještě nějaký řádek se
+                # slovem `warning:`. Tvrdý překladový ERROR ale žádný `warning:`
+                # řádek neobsahuje — `** (CompileError) ... undefined function`
+                # je jiný tvar. Kombinace "jedno redefining-module varování plus
+                # skutečná chyba překladu" tedy waiverem PROŠLA a hook pustil
+                # push větve, která se nepřeloží. Waiver proto nově vyžaduje, aby
+                # v logu nebyl ani jeden marker chyby.
+                #
+                # Keep the error markers anchored to how the Elixir compiler
+                # actually renders failures, so widening this list is a
+                # deliberate act rather than an accident:
+                #   error:            — compiler diagnostics
+                #   ** (            — CompileError/SyntaxError/TokenMissingError
+                #   Compilation error — the umbrella summary line
+                COMPILE_ERROR_RE='error:|\*\* \(|Compilation error'
                 if grep -q "redefining module" "$COMPILE_LOG" && \
-                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:"; then
+                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:" && \
+                   ! grep -qE "$COMPILE_ERROR_RE" "$COMPILE_LOG"; then
                     trinity_log "Only 'redefining module' warnings detected (umbrella false positive) - allowing push"
                 else
-                    trinity_log "BLOCKED: Compilation warnings detected"
+                    # Name which of the two it is. "warnings detected" printed on
+                    # a hard CompileError sent people looking for a warning that
+                    # was never there.
+                    if grep -qE "$COMPILE_ERROR_RE" "$COMPILE_LOG"; then
+                        COMPILE_FAILURE_KIND="errors"
+                    else
+                        COMPILE_FAILURE_KIND="warnings"
+                    fi
+                    trinity_log "BLOCKED: Compilation $COMPILE_FAILURE_KIND detected"
                     echo ""
-                    echo "[TRINITY-pre-push] ❌ BLOCKED: Compilation warnings detected"
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: Compilation $COMPILE_FAILURE_KIND detected"
                     echo "  Run: mix compile --warnings-as-errors"
-                    echo "  Fix ALL warnings before pushing."
+                    echo "  Fix ALL compilation $COMPILE_FAILURE_KIND before pushing."
                     echo ""
                     PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
                 fi

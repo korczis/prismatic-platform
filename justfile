@@ -644,6 +644,16 @@ validate-push-gate-fail-closed:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_fail_closed.sh
 
+# The pre-push compilation arm may waive ONLY the umbrella "redefining module"
+# false positive. It used to key on the absence of another `warning:` line, so a
+# hard CompileError — which renders as `** (CompileError)`, never as a warning —
+# took the waiver and an uncompilable branch was pushed.
+[group('doctrine')]
+validate-pre-push-compile-waiver:
+    @echo -e "{{BLUE}}🧱 Pre-push compilation arm: waiver scope{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_compile_waiver.sh
+
 # The pre-commit merge guard must recognise a merge inside a linked worktree.
 [group('doctrine')]
 validate-precommit-merge-skip:
