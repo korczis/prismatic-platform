@@ -82,9 +82,17 @@ warn() { log "WARN" "$@"; }
 error() { log "ERROR" "$@"; }
 debug() { [[ "${DEBUG:-}" == "1" ]] && log "DEBUG" "$@" || true; }
 
+# 3, not 1. Exit 1 is this script's REVIEW FAIL — "I read the diff and it must
+# not merge". Every die() site is a configuration or usage error: git missing,
+# jq missing, prompt file absent, unknown argument. Exiting 1 for those blames
+# the commit for the operator's environment, and the commit gate reports it as a
+# blocking review finding the author cannot act on.
+#
+# The intent was already expressed at the call site — `setup_environment || exit 3`
+# — but `die` exits directly, so that guard never ran.
 die() {
     error "$@"
-    exit 1
+    exit 3
 }
 
 setup_environment() {
@@ -480,8 +488,29 @@ call_claude_api() {
         # run_with_deadline, not `timeout` — see its comment: the alarm `timeout`
         # depends on does not arrive in this hook chain, so the budget was never
         # enforced at all.
+        #
+        # --tools "" closes the agentic loop. `claude -p` is not one completion;
+        # without this the reviewer treats the diff as a starting point and goes
+        # off to read the repository. Measured on commit f871cad6f1: 13 turns and
+        # 12 Bash calls against scripts/hooks/aiad-commit-gate.sh, 364s wall
+        # clock. Prose-only diffs finished in ~25s because prose does not invite
+        # verification — so the same push reviewed some commits and hung on
+        # others, and it was never about diff size (the largest diff in that push
+        # passed at 73 KB; the smallest failure was 6 KB).
+        #
+        # Two consequences beyond cost. A reviewer that reads worktree state
+        # returns a verdict depending on files the commit does not contain — so
+        # the verdict is not a function of what is being reviewed. And a tooled
+        # session running in the repository working directory has Bash against
+        # the very index it is reviewing, which is the capability class behind
+        # #1935 and a live suspect in the observed staged-set corruption.
+        #
+        # --strict-mcp-config keeps ambient MCP servers out: their startup cost
+        # and tool surface would otherwise leak into the gate.
+        # --effort low bounds reasoning tokens, which alone measured 126s on a
+        # code diff.
         run_with_deadline "$cli_out" "$stderr_log" "$AI_REVIEW_TIMEOUT" "$temp_file" \
-            claude -p --model sonnet || cli_rc=$?
+            claude -p --model sonnet --tools "" --strict-mcp-config --effort low || cli_rc=$?
 
         [[ $cli_rc -eq 0 ]] && cat "$cli_out"
 
@@ -547,8 +576,20 @@ call_claude_api() {
             return 1
         }
     else
-        warn "No Claude CLI or API available - returning mock review"
-        echo '{"review_status": "PASS", "summary": "Review skipped - no AI available", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "No AI review service available"}}'
+        # A machine with no reviewer must not pass every commit. This branch used
+        # to synthesise {"review_status":"PASS", ..., "allow_merge":true} and
+        # return 0, so a host without the claude CLI and without ANTHROPIC_API_KEY
+        # silently approved everything it was asked to review — while printing a
+        # green PASS that was indistinguishable from a real one.
+        #
+        # "Could not review" is not "reviewed and passed". 3 is this script's
+        # configuration-error code, which the commit gate already reports as
+        # "reviewer unreachable" rather than blaming the commit.
+        error "No Claude CLI and no ANTHROPIC_API_KEY — cannot review"
+        error "Install the claude CLI or set ANTHROPIC_API_KEY. A missing reviewer"
+        error "is a configuration error, never an approval."
+        rm -f "$temp_file"
+        return 3
     fi
 
     rm -f "$temp_file"
@@ -638,6 +679,13 @@ described above — no prose before or after it, no markdown fences, no commenta
             if [[ $call_rc -eq 124 || $call_rc -eq 137 ]]; then
                 error "AI review timed out after ${AI_REVIEW_TIMEOUT}s on attempt ${attempt}/${max_attempts} — not retrying"
                 error "Raise AI_REVIEW_TIMEOUT (or AIAD_GATE_AI_TIMEOUT for the commit gate) if this diff is genuinely large."
+                return 3
+            fi
+
+            # A missing reviewer is not transient either. Retrying cannot install
+            # a CLI or supply an API key, so the attempts only delay the same
+            # answer while looking like a flaky network.
+            if [[ $call_rc -eq 3 ]]; then
                 return 3
             fi
 

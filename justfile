@@ -757,6 +757,17 @@ validate-merge-result-gate:
 # Also asserts the write is sequenced AFTER the GIT_DIR-leak guard — scoping
 # alone still poisons the leaked worktree in the scenario the gate exists to
 # catch. See GitLab #1948.
+# The AI review call must be a bounded, tool-free completion, and a reviewer
+# that cannot run must never report PASS. `claude -p` is a full agentic session:
+# unrestricted it reads the repository, so its verdict depends on files the
+# commit does not contain, and it ran 364s against a 120s budget on one measured
+# commit. See GitLab #1949.
+[group('doctrine')]
+validate-ai-review-invocation:
+    @echo -e "{{BLUE}}🤖 AI review call is bounded, tool-free, and fails closed{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_ai_review_invocation.sh
+
 [group('doctrine')]
 validate-merge-result-config-isolation:
     @echo -e "{{BLUE}}🪪 Merge-result gate does not re-stamp repository identity{{NC}}"
