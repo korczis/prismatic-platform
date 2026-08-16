@@ -108,9 +108,6 @@ info "Worktree created at $MERGE_WT"
 section "simulate merge"
 cd "$MERGE_WT"
 
-git config user.email "ci-merge-validation@prismatic.local"
-git config user.name "merge-result-validator"
-
 # Prove git is actually operating on THIS worktree before trusting anything it
 # says about the merge. The worktree was created at origin/main one step ago, so
 # HEAD here must be BASE_SHA; when it is not, git is reading some other
@@ -145,6 +142,33 @@ if [ "$WT_HEAD" != "$BASE_SHA" ]; then
   echo "See GitLab #1929."
   exit 1
 fi
+
+# Identity is stamped ONLY once the check above has proven git is operating on
+# $MERGE_WT. Order is load-bearing, not stylistic.
+#
+# --worktree confines the identity to this throwaway worktree. A linked worktree
+# does not isolate `git config` on its own: a bare write lands in the SHARED
+# .git/config and re-stamps every commit made anywhere in the repository —
+# including the developer's own — as the CI fixture. That is how this repository
+# came to be attributed to merge-result-validator, and hand-repairing
+# .git/config did not stick because the next push wrote it again.
+#
+# But --worktree alone is not enough, and this is the subtle part: neither a
+# bare nor a --worktree-scoped write targets $MERGE_WT literally. Both resolve
+# against whatever repository git currently sees through GIT_DIR and cwd. In the
+# exact leak scenario this file exists to catch, writing before the check would
+# stamp the LEAKED worktree's config.worktree — usually the developer's own
+# active worktree. That narrows the blast radius from "poisons the shared config
+# for everyone" to "poisons one innocent worktree", which is an improvement and
+# still a corruption. Placing the write after the guard removes it: if git is
+# reading the wrong repository, the script has already exited.
+#
+# extensions.worktreeConfig must be on for --worktree to take effect; enable it
+# rather than assuming, since a repo without it silently falls back to the
+# shared file and reintroduces the original bug.
+git config extensions.worktreeConfig true
+git config --worktree user.email "ci-merge-validation@prismatic.local"
+git config --worktree user.name "merge-result-validator"
 
 # Attempt merge (--no-commit to inspect result before committing)
 set +e

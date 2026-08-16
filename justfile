@@ -741,6 +741,18 @@ validate-merge-result-gate:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_merge_result_validates_branch.sh
 
+# The merge-result gate must not re-stamp the identity of the repository it
+# validates. A bare `git config` in a linked worktree writes the SHARED config;
+# that is how this repository came to be attributed to merge-result-validator.
+# Also asserts the write is sequenced AFTER the GIT_DIR-leak guard — scoping
+# alone still poisons the leaked worktree in the scenario the gate exists to
+# catch. See GitLab #1948.
+[group('doctrine')]
+validate-merge-result-config-isolation:
+    @echo -e "{{BLUE}}🪪 Merge-result gate does not re-stamp repository identity{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_merge_result_config_isolation.sh
+
 # .envrc must load .envrc.local regardless of the caller's working directory.
 # The relative form silently loaded no secrets at all, in every worktree.
 [group('doctrine')]
