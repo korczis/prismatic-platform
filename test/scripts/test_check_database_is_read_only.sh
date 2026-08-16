@@ -74,15 +74,11 @@ python3 - "$JUSTFILE_SRC" "$BROKEN" <<'PY'
 import sys
 
 src = open(sys.argv[1], encoding='utf-8').read()
-needle = (
-    "    # Read-only probe: connects as the configured user to the configured\n"
-    "    # database(s) and lists migration status. Never creates, drops or seeds.\n"
-    "    mix ecto.migrations >/dev/null 2>&1\n"
-)
-replacement = (
-    "    # Test database connection\n"
-    "    mix ecto.reset --quiet >/dev/null 2>&1\n"
-)
+# Needle is the COMMAND LINE only. Anchoring on the surrounding comment block
+# made this fixture break every time the rationale above it was reworded, which
+# turns a live regression test into a maintenance tax for no added strength.
+needle = "    mix ecto.migrations >/dev/null 2>&1\n"
+replacement = "    mix ecto.reset --quiet >/dev/null 2>&1\n"
 if needle not in src:
     sys.stderr.write('mutation needle not found\n')
     sys.exit(3)
@@ -181,6 +177,18 @@ if ! grep -qE "$DESTRUCTIVE_RE" <<< "$CALLS_UNCONFIRMED"; then
     pass "db-reset without confirmation invoked no destructive task"
 else
     fail "db-reset dropped databases without confirmation: ${CALLS_UNCONFIRMED//$'\n'/, }"
+fi
+
+# 🇨🇿 Tenhle řádek existuje kvůli slepé skvrně předchozí verze testu: ta
+# ověřovala návratový kód a nepřítomnost `ecto.reset` — obojí platilo — a přesto
+# jí uniklo, že `read -r reply` jako holý příkaz pod `set -euo pipefail` na EOF
+# vrátí nenulu a `set -e` recept ukončí DŘÍV, než se hláška vytiskne. Bylo to
+# tedy bezpečné, ale němé. Test, který je správný a zároveň slepý, je přesně ta
+# třída vad, kterou tahle mise hledá.
+if grep -q "Aborted" "$SANDBOX/recipe.out"; then
+    pass "and it says so — the abort message survives EOF on stdin"
+else
+    fail "db-reset aborted silently; the operator sees the recipe vanish"
 fi
 
 # With explicit confirmation it must actually do the thing it advertises.
