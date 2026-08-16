@@ -1,9 +1,18 @@
 defmodule AiDrift.HrDecisionMonitor.AuditTrailTest do
   @moduledoc """
   Tests for `AiDrift.HrDecisionMonitor.AuditTrail.AuditRecord`'s changeset,
-  and documentation of the `fairness_analysis_quality` convention introduced
+  documentation of the `fairness_analysis_quality` convention introduced
   alongside the FairnessAnalyzer fail-closed fix (see
-  fairness_analyzer_test.exs / compliance_checker_test.exs).
+  fairness_analyzer_test.exs / compliance_checker_test.exs), and regression
+  coverage for the P0 fix to `AuditTrail.get_audit_signing_key/0`.
+
+  `get_audit_signing_key/0` previously fell back to a hardcoded literal
+  ("default_audit_key_change_in_production") unconditionally whenever
+  `config :ai_drift, :audit_signing_key` was unset — reachable in prod. HR
+  decision audit records are legally load-bearing (GDPR/EEOC/SOX); a known
+  literal signing key means anyone with repo read access could forge
+  "tamper-evident" audit trail entries. The tests in the last describe block
+  below assert the key is genuinely sourced from config, not a literal.
 
   `AiDrift.HrDecisionMonitor.AuditTrail` itself is a GenServer backed by an
   Ecto-mapped `hr_decision_audit_records` table that has no migration
@@ -11,12 +20,15 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrailTest do
   infrastructure gap this fix does not address. GenServer-level coverage of
   `record_decision/3` and `generate_compliance_report/3` (including
   `analyze_bias_fairness_trends/1`'s insufficient-data bucketing) requires
-  that table to exist first; only the DB-independent changeset behavior is
-  covered here.
+  that table to exist first; only the DB-independent changeset behavior and
+  the signing-key resolution are covered here.
   """
 
-  use ExUnit.Case, async: true
+  # async: false — the signing-key describe block below mutates the global
+  # :ai_drift, :audit_signing_key Application env.
+  use ExUnit.Case, async: false
 
+  alias AiDrift.HrDecisionMonitor.AuditTrail
   alias AiDrift.HrDecisionMonitor.AuditTrail.AuditRecord
 
   @valid_attrs %{
@@ -72,6 +84,48 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrailTest do
       assert Map.has_key?(errors, :compliance_status)
       assert Map.has_key?(errors, :bias_score)
       assert Map.has_key?(errors, :fairness_score)
+    end
+  end
+
+  describe "get_audit_signing_key/0" do
+    setup do
+      original = Application.get_env(:ai_drift, :audit_signing_key)
+
+      on_exit(fn ->
+        case original do
+          nil -> Application.delete_env(:ai_drift, :audit_signing_key)
+          key -> Application.put_env(:ai_drift, :audit_signing_key, key)
+        end
+      end)
+
+      :ok
+    end
+
+    test "returns exactly what is configured, not a baked-in literal" do
+      Application.put_env(:ai_drift, :audit_signing_key, "regression-signing-key-alpha")
+      assert AuditTrail.__test_get_audit_signing_key__() == "regression-signing-key-alpha"
+
+      Application.put_env(:ai_drift, :audit_signing_key, "regression-signing-key-beta")
+      assert AuditTrail.__test_get_audit_signing_key__() == "regression-signing-key-beta"
+    end
+
+    test "an unset key falls back to an insecure dev/test default, never the historical production literal" do
+      Application.delete_env(:ai_drift, :audit_signing_key)
+
+      refute AuditTrail.__test_get_audit_signing_key__() ==
+               "default_audit_key_change_in_production"
+    end
+
+    test "a non-binary configured key is rejected, not treated as a valid signing key" do
+      Application.put_env(:ai_drift, :audit_signing_key, 12_345)
+
+      refute AuditTrail.__test_get_audit_signing_key__() == 12_345
+    end
+
+    test "raises outside dev/test when no key is configured — the actual fail-closed guarantee" do
+      assert_raise RuntimeError, ~r/:audit_signing_key not configured/, fn ->
+        AuditTrail.__test_missing_key_fallback_raises__()
+      end
     end
   end
 

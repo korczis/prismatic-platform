@@ -40,6 +40,18 @@ config :ai_drift,
   enable_hr_monitoring: true,
   enable_production: false
 
+# SECURITY/RELIABILITY (P0 follow-up): the config/runtime.exs fix that wires
+# `config :joken, default_signer` from the validated jwt_secret only runs
+# inside its `if is_prod do` guard, so every `use Joken.Config` module (e.g.
+# PrismaticPerimeter(Web).Security.Token) was still raising
+# Joken.Error :no_default_signer in :dev — this key was simply never set
+# outside :prod/:test. Reuse the same dev secret as :prismatic_core, :jwt
+# below so both JWT config namespaces share one dev-only source of truth.
+config :joken,
+  default_signer:
+    System.get_env("MCP_JWT_SECRET") ||
+      "dev-jwt-secret-#{System.get_env("USER")}-#{:erlang.phash2(Node.self())}"
+
 # Set to :debug for verbose debugging when needed.
 # Truncation set to 8KB (was :infinity — causes memory issues with
 # large log messages). Mirror in performance_optimizations.exs has been

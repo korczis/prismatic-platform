@@ -411,9 +411,84 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
     |> Base.encode16(case: :lower)
   end
 
+  # SECURITY (P0): previously fell back to a hardcoded literal
+  # ("default_audit_key_change_in_production") unconditionally when
+  # :audit_signing_key was unset — reachable in prod. HR decision audit
+  # records are legally load-bearing (GDPR/EEOC/SOX); a known literal
+  # signing key means anyone with repo read access can forge
+  # "tamper-evident" audit trail entries. Only :dev/:test get an
+  # insecure, clearly-labeled fallback; every other environment raises.
+  @spec get_audit_signing_key() :: String.t() | no_return()
   defp get_audit_signing_key do
-    # In production, this would come from secure key management
-    Application.get_env(:ai_drift, :audit_signing_key, "default_audit_key_change_in_production")
+    case Application.get_env(:ai_drift, :audit_signing_key) do
+      key when is_binary(key) and byte_size(key) > 0 ->
+        key
+
+      _ ->
+        missing_audit_signing_key_fallback()
+    end
+  end
+
+  # `dev_or_test?` is an explicit param (defaulting to the real check) so
+  # the raise branch — the actual fail-closed guarantee this fix provides —
+  # can be exercised by a test. Under `mix test`, `Mix.env()` is always
+  # `:test`, so dev_or_test_env?() itself can never return false during a
+  # test run; without this seam the raise branch would be permanently
+  # untestable.
+  @spec missing_audit_signing_key_fallback(boolean() | nil) :: String.t() | no_return()
+  defp missing_audit_signing_key_fallback(dev_or_test? \\ nil)
+
+  defp missing_audit_signing_key_fallback(nil) do
+    missing_audit_signing_key_fallback(dev_or_test_env?())
+  end
+
+  defp missing_audit_signing_key_fallback(true) do
+    Logger.warning(
+      "No :audit_signing_key configured for ai_drift — using an insecure, " <>
+        "non-persistent development default. Set config :ai_drift, " <>
+        ":audit_signing_key, System.get_env(\"AI_DRIFT_AUDIT_SIGNING_KEY\") " <>
+        "before deploying."
+    )
+
+    "insecure-dev-test-only-audit-signing-key-do-not-use-in-production"
+  end
+
+  defp missing_audit_signing_key_fallback(false) do
+    raise """
+    :audit_signing_key not configured for AiDrift.HrDecisionMonitor.AuditTrail.
+    Set config :ai_drift, :audit_signing_key, sourced from a secure secret
+    (e.g. AI_DRIFT_AUDIT_SIGNING_KEY via config/runtime.exs). HR decision
+    audit records must not be signed with a key anyone can read from source.
+    """
+  end
+
+  # Release-safe environment check: Mix is unloaded in compiled releases, so
+  # Mix.env/0 must never be called unguarded at runtime (would crash in prod).
+  @spec dev_or_test_env?() :: boolean()
+  defp dev_or_test_env? do
+    if Code.ensure_loaded?(Mix) and function_exported?(Mix, :env, 0) do
+      Mix.env() in [:dev, :test]
+    else
+      System.get_env("MIX_ENV") in ["dev", "test"]
+    end
+  end
+
+  # Test-only introspection for the signing-key regression test. Compiled
+  # only under MIX_ENV=test (Mix.env/0 is evaluated at compile time here,
+  # so this branch never exists in a :prod or :dev build) — lets the test
+  # suite assert the key is genuinely sourced from config without weakening
+  # `get_audit_signing_key/0`'s visibility for real callers.
+  if Mix.env() == :test do
+    @doc false
+    @spec __test_get_audit_signing_key__() :: String.t()
+    def __test_get_audit_signing_key__, do: get_audit_signing_key()
+
+    # Exercises the actual fail-closed raise branch — see the comment on
+    # missing_audit_signing_key_fallback/1 for why dev_or_test_env?() alone
+    # cannot be forced to false under `mix test`.
+    @doc false
+    @spec __test_missing_key_fallback_raises__() :: no_return()
+    def __test_missing_key_fallback_raises__, do: missing_audit_signing_key_fallback(false)
   end
 
   defp generate_comprehensive_compliance_report(start_date, end_date, frameworks) do

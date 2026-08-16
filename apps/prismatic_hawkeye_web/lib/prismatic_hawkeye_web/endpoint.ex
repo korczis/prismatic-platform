@@ -8,11 +8,24 @@ defmodule PrismaticHawkeyeWeb.Endpoint do
 
   use Phoenix.Endpoint, otp_app: :prismatic_hawkeye_web
 
+  # SECURITY (P0) defensive fix: signing_salt is read from
+  # HAWKEYE_SESSION_SIGNING_SALT at compile time via System.get_env/2 with a
+  # dev-only fallback — the same compile-time pattern as
+  # SparklineWeb.Endpoint / PrismaticPerimeterWeb.Endpoint. This module is
+  # currently RETIRED — PrismaticHawkeyeWeb.Application no longer starts it
+  # (see that module's own comment) — so the literal it replaces was not
+  # actually reachable in production. Fixed anyway so it cannot become a
+  # live vulnerability if this endpoint is ever restarted, matching the
+  # same defensive rationale as PerimeterWeb.Endpoint below. A hardcoded
+  # salt in source control would let anyone with repo read access forge
+  # session cookies for the visitor-intelligence dashboard, if reachable.
+  @session_signing_salt System.get_env("HAWKEYE_SESSION_SIGNING_SALT", "hawkeye_salt")
+
   # Session configuration - Hawkeye specific
   @session_options [
     store: :cookie,
     key: "_hawkeye_session",
-    signing_salt: "hawkeye_salt",
+    signing_salt: @session_signing_salt,
     same_site: "Lax",
     # 24 hours (in seconds for cookie store)
     max_age: 24 * 60 * 60,

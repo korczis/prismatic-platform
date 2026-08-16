@@ -362,6 +362,18 @@ if is_prod do
   # SECRET_KEY_BASE - REQUIRED in production, no fallbacks provided
   secret_key_base = System.get_env("SECRET_KEY_BASE")
 
+  # SECURITY/RELIABILITY (P0): every `use Joken.Config` module in the
+  # umbrella (PrismaticPerimeter(Web).Security.Token — PrismaticWeb.Auth.JWT
+  # was a third consumer but has since been removed as dead code, see
+  # jwt_removal_regression_test.exs) generates its sign/verify functions to
+  # dispatch to `Joken.Signer.parse_config(:default_signer)`, which reads
+  # the module-agnostic `config :joken, default_signer` namespace. That key
+  # was previously configured ONLY in config/test.exs, so JWT
+  # generation/verification were failing closed (Joken.Error
+  # :no_default_signer) in dev/prod. Wire the already-validated jwt_secret
+  # through so the real signing path is both functional and non-hardcoded.
+  config :joken, default_signer: jwt_secret
+
   config :prismatic_core, :jwt,
     algorithm: :hs256,
     secret_key: jwt_secret,
@@ -408,18 +420,108 @@ if is_prod do
       Set via: fly secrets set LIVE_VIEW_SIGNING_SALT=your_generated_salt
       """
 
+  # AI_DRIFT_AUDIT_SIGNING_KEY - warn-only if unset, in every environment
+  # including true :prod.
+  #
+  # SECURITY (P0): signs AiDrift.HrDecisionMonitor.AuditTrail HR decision
+  # audit records. This was originally a boot-time `raise` in true :prod
+  # (nil-fallback only for :staging, mirroring MCP_TOKEN above), but an
+  # AI-review round correctly flagged that as a fresh, unverified outage
+  # risk: this is a brand-new required var, nothing in this diff confirms
+  # it is actually provisioned on the live deployment, and a missing value
+  # would crash the ENTIRE app at boot — not just the HR-audit feature —
+  # on the very next deploy. Downgraded to warn-only everywhere. The real
+  # fail-closed guarantee still holds: AuditTrail.get_audit_signing_key/0
+  # itself raises outside :dev/:test the first time an HR decision is
+  # actually recorded with no key configured (its own dev/test-vs-raise
+  # logic), so a missing key fails one feature at first use, not the boot.
+  audit_signing_key =
+    case System.get_env("AI_DRIFT_AUDIT_SIGNING_KEY") do
+      key when is_binary(key) and byte_size(key) > 0 ->
+        key
+
+      _ ->
+        require Logger
+
+        Logger.warning(
+          "AI_DRIFT_AUDIT_SIGNING_KEY not set; HR decision audit-trail writes will raise " <>
+            "on first use outside :dev/:test. Generate with: mix phx.gen.secret 64. " <>
+            "Set via: fly secrets set AI_DRIFT_AUDIT_SIGNING_KEY=your_generated_secret"
+        )
+
+        nil
+    end
+
+  # CER_WEBHOOK_HMAC_SECRET - warn-only if unset, in every environment
+  # including true :prod. Same rationale and history as
+  # AI_DRIFT_AUDIT_SIGNING_KEY above: downgraded from a boot-time raise to
+  # avoid an unverified outage risk on the next deploy. The real
+  # fail-closed guarantee still holds via WebhookDelivery.hmac_secret/0,
+  # which raises outside :dev/:test the first time an outbound CER/NIS2
+  # webhook is actually delivered with no secret configured.
+  cer_webhook_hmac_secret =
+    case System.get_env("CER_WEBHOOK_HMAC_SECRET") do
+      secret when is_binary(secret) and byte_size(secret) > 0 ->
+        secret
+
+      _ ->
+        require Logger
+
+        Logger.warning(
+          "CER_WEBHOOK_HMAC_SECRET not set; outbound CER/NIS2 webhook deliveries will " <>
+            "raise on first attempt outside :dev/:test. Generate with: " <>
+            "mix phx.gen.secret 64. Set via: fly secrets set CER_WEBHOOK_HMAC_SECRET=your_generated_secret"
+        )
+
+        nil
+    end
+
+  config :ai_drift, :audit_signing_key, audit_signing_key
+
+  config :prismatic_cer, :webhook_hmac_secret, cer_webhook_hmac_secret
+
   config :prismatic_visitor_intelligence, :gdpr_token_secret, gdpr_token_secret
 
-  # SECURITY (P0): Endpoint session signing salts MUST be supplied via env
+  # SECURITY (P0): Endpoint session signing salts SHOULD be supplied via env
   # in production. The endpoint modules embed @session_signing_salt at
-  # compile-time (System.get_env/2 module attribute), so we validate that
-  # the production release was built with these env vars set. If a release
-  # was compiled with the dev fallback baked in, hardcoded salts are in the
-  # release tarball — anyone with the artifact can forge cookies.
+  # compile-time (System.get_env/2 module attribute), so this validates that
+  # the release was built with these env vars set. If a release was compiled
+  # with the dev fallback baked in, hardcoded salts are in the release
+  # tarball — anyone with the artifact can forge cookies.
+  #
+  # This is warn-only, not raise, for all six vars including the two brand
+  # -new ones (APP_IDE_SESSION_SIGNING_SALT, IR_PVM_WEB_SESSION_SIGNING_SALT)
+  # this commit introduces. An earlier version of this fix had those two
+  # `raise` at boot in true :prod, on the theory that both endpoints are
+  # unconditionally started so a missing salt should refuse to boot rather
+  # than silently run with the dev fallback. An AI-review round correctly
+  # flagged that as an unverified outage risk: nothing in this diff confirms
+  # either var is actually provisioned on the live deployment, and a missing
+  # value would crash the ENTIRE app at boot on the next deploy — not just
+  # forge-cookie exposure for one feature. Downgraded to warn-only,
+  # consistent with the four pre-existing vars below.
+  #
+  # This is a real, currently-unclosed gap either way: a warn-only check
+  # running at BOOT of an already-compiled release cannot un-bake a literal
+  # that was already embedded at compile time — it can only tell an
+  # operator after the fact. `PrismaticWeb.Endpoint` uses a stronger
+  # runtime-resolved MFA (`PrismaticWeb.SessionSalt.fetch!/0`) that survives
+  # `init_mode: :compile` in :prod specifically to close this gap, but that
+  # module's own config wiring is currently incomplete (`:prismatic_web,
+  # :session_signing_salt` is never populated in ANY env, including this
+  # very block — see PrismaticWeb.SessionSaltRegressionTest, 2 of 7 tests
+  # failing as of this commit), so adopting the same MFA pattern here would
+  # propagate a demonstrably broken mechanism rather than a proven one.
+  # Fixing that wiring, and then properly closing this gap for app_ide/
+  # ir_pvm_web/hawkeye/perimeter-legacy, is tracked separately (#1925) and
+  # out of scope for this fix.
   for {var, app} <- [
         {"PRISMATIC_SESSION_SIGNING_SALT", :prismatic_web},
         {"SPARKLINE_SESSION_SIGNING_SALT", :sparkline},
-        {"PERIMETER_SESSION_SIGNING_SALT", :prismatic_perimeter_web}
+        {"PERIMETER_SESSION_SIGNING_SALT", :prismatic_perimeter_web},
+        {"APP_IDE_SESSION_SIGNING_SALT", :app_ide},
+        {"IR_PVM_WEB_SESSION_SIGNING_SALT", :prismatic_ir_pvm_web},
+        {"HAWKEYE_SESSION_SIGNING_SALT", :prismatic_hawkeye_web}
       ] do
     if is_nil(System.get_env(var)) and
          Application.spec(app, :vsn) != nil do
