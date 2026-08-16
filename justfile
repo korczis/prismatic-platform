@@ -691,6 +691,15 @@ validate-pre-push-waiver-classification:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_gate_waiver_classification.sh
 
+# `_check_database` is a CHECK. It used to be `mix ecto.reset` — drop + reseed —
+# behind `>/dev/null 2>&1`, so `just serve`, `just doctor` and `just emergency`
+# each silently destroyed every dev database.
+[group('doctrine')]
+validate-check-database-read-only:
+    @echo -e "{{BLUE}}🗄️  _check_database: read-only contract{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_check_database_is_read_only.sh
+
 # The pre-commit merge guard must recognise a merge inside a linked worktree.
 [group('doctrine')]
 validate-precommit-merge-skip:
@@ -3741,13 +3750,56 @@ _check_pool_sizes:
         echo -e "{{GREEN}}✅ DB pool budget: $TOTAL / $PG_MAX connections (threshold: $THRESHOLD){{NC}}"
     fi
 
-# Check database connectivity
+# Check database connectivity — READ-ONLY. Must never mutate.
+#
+# 🇨🇿 Co tu bylo: `mix ecto.reset --quiet >/dev/null 2>&1`. To není kontrola,
+# to je `ecto.drop` + `ecto.setup` (alias je takto definovaný v
+# apps/prismatic_audit, prismatic_kernel, prismatic_prisc i prismatic_hawkeye a
+# Mix ho v umbrelle rekurzivně pouští do podaplikací). Recept přitom volají tři
+# místa a všechna od něj čekají POUZE odpověď ano/ne:
+#
+#     serve    →  if ! just _check_database; then just _setup_database; fi
+#     emergency→  just _check_database || true
+#     doctor   →  just _check_database && echo "✅ Database OK" || echo "❌ ..."
+#
+# Každé `just serve`, `just doctor` i `just emergency` tedy ZAHODILO vývojovou
+# databázi a znovu ji naseedovalo — potichu, protože výstup šel do /dev/null.
+# Lokální vývoj kvůli tomu nebyl opakovatelný a přicházelo se o data.
+#
+# `mix ecto.migrations` je čtecí ekvivalent se stejnou vypovídací hodnotou:
+# připojí se pod nakonfigurovaným uživatelem ke KAŽDÉ nakonfigurované databázi a
+# vypíše stav migrací. Chybí-li databáze nebo neběží-li server, skončí nenulově
+# — což je přesně otázka, na kterou se volající ptají. Nic nezapisuje.
+#
+# Reset zůstává dostupný, ale jen explicitně a pojmenovaně: `just db-reset`.
 _check_database:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # Test database connection
-    mix ecto.reset --quiet >/dev/null 2>&1
+    # Read-only probe: connects as the configured user to the configured
+    # database(s) and lists migration status. Never creates, drops or seeds.
+    mix ecto.migrations >/dev/null 2>&1
+
+# ⚠️  DESTRUCTIVE: drop + recreate + migrate + seed every configured database.
+# Explicit and opt-in by design — this is what `_check_database` used to do on
+# every `just serve`. Requires typed confirmation unless CONFIRM=yes is set.
+db-reset:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{RED}}⚠️  DESTRUCTIVE: this DROPS every configured database and reseeds it.{{NC}}"
+    if [ "${CONFIRM:-}" != "yes" ]; then
+        printf 'Type "yes" to continue: '
+        read -r reply
+        if [ "$reply" != "yes" ]; then
+            echo -e "{{YELLOW}}Aborted — nothing was dropped.{{NC}}"
+            exit 1
+        fi
+    fi
+
+    mix ecto.reset
+    echo -e "{{GREEN}}✅ Databases reset{{NC}}"
+
 
 # Fix syntax issues
 fix-syntax:
