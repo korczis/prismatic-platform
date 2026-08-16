@@ -651,6 +651,15 @@ validate-precommit-merge-skip:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_precommit_merge_skip.sh
 
+# The bypass scanner carries an exemption list, and exemption lists only grow.
+# The question worth testing is not whether the scan passes, but whether it
+# still catches a real bypass planted where the exemptions live.
+[group('doctrine')]
+validate-bypass-scanner:
+    @echo -e "{{BLUE}}🔒 Bypass-pattern scanner{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_bypass_scanner.sh
+
 # .envrc must load .envrc.local regardless of the caller's working directory.
 # The relative form silently loaded no secrets at all, in every worktree.
 [group('doctrine')]

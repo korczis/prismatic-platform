@@ -83,41 +83,35 @@ no-verify-codebase-scan:
     - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     - echo ""
     - |
+      # Prove the scanner still bites before trusting what it reports.
+      #
+      # It carries an exemption list, and exemption lists only grow. A scan that
+      # passes because its exclusions swallowed the evidence looks identical to
+      # a clean tree, so the exclusions are tested first: canaries planted beside
+      # each exempt file must still be caught.
+      echo "Verifying the scanner still catches real bypasses..."
+
+      if ! bash test/scripts/test_bypass_scanner.sh; then
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ PIPELINE BLOCKED: the bypass scanner no longer detects bypasses"
+        echo "   A clean scan below would prove nothing. Fix the exclusions first."
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 1
+      fi
+
+      echo ""
+
       # Scan for --no-verify in shell scripts (excluding documentation contexts)
       echo "Scanning for --no-verify in scripts..."
 
-      # Two layers of exclusion:
-      #
-      # (1) PATH-based — files whose entire purpose is enforcement/documentation:
-      #   - no-verify-detector.yml (this detector)
-      #   - .git/ (git internals)
-      #   - .githooks/ (enforcement/documentation scripts)
-      #   - scripts/*no-verify* (enforcement scripts)
-      #   - scripts/enforce-* (enforcement scripts)
-      #   - garden/ (submodules with their own policies)
-      #   - apps/*/scripts/ (app-level setup scripts)
-      #
-      # (2) LINE-shape based — lines that mention `--no-verify` but do not invoke it:
-      #   - lines whose first non-whitespace char is `#` (shell comment)
-      #   - lines whose first non-whitespace token is `echo` / `printf` (output)
-      #   - lines starting with `-` (markdown bullet inside a heredoc/here-string)
-      # Without these, documentation strings in `gitl-create-issue.sh:1022`
-      # (markdown doctrine bullet) and `install-git-hooks.sh:451` (help-text echo)
-      # tripped the scanner with hard-fail false positives.
-      VIOLATIONS=$(grep -r --include="*.sh" --include="*.bash" -- "--no-verify" . 2>/dev/null \
-        | grep -v "no-verify-detector.yml" \
-        | grep -v "^\.git/" \
-        | grep -v "^\./.git/" \
-        | grep -v "^\./.githooks/" \
-        | grep -v "^./scripts/.*no-verify.*\.sh" \
-        | grep -v "^./scripts/enforce-.*\.sh" \
-        | grep -v "^./garden/" \
-        | grep -v "^./apps/.*/scripts/" \
-        | grep -vE '^[^:]+:[[:space:]]*#' \
-        | grep -vE '^[^:]+:[[:space:]]*echo([[:space:]]|$)' \
-        | grep -vE '^[^:]+:[[:space:]]*printf([[:space:]]|$)' \
-        | grep -vE '^[^:]+:[[:space:]]*-[[:space:]]' \
-        || true)
+      # The filter lives in scripts/ci/scan-bypass-patterns.sh so this job and
+      # its test (test/scripts/test_bypass_scanner.sh) run the same code. Inlined
+      # here, the exclusion list could only be checked by reading it, which is how
+      # it came to exempt two whole directories for the sake of four files.
+      # The script exits 1 and prints the offending lines when it finds any,
+      # 0 and nothing when clean, so its output IS the violation list.
+      VIOLATIONS=$(bash scripts/ci/scan-bypass-patterns.sh 2>&1) || true
 
       if [ -n "$VIOLATIONS" ]; then
         echo "🚨 SECURITY VIOLATION: --no-verify found in scripts:"
