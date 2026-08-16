@@ -134,6 +134,15 @@ build_repo() {
     cp "$hook" "$repo/hooks/pre-push"
     chmod +x "$repo/hooks/pre-push"
     git -C "$repo" config core.hooksPath "$repo/hooks"
+
+    # The merge-result gate FAILS CLOSED when scripts/ci/quality-merge-result.sh
+    # is missing, because that file is tracked in the repository and its absence
+    # means a broken checkout. A sandbox repo has no such file, so without this
+    # stub every probe below would close on the merge-result arm instead of on
+    # the thing it actually measures.
+    mkdir -p "$repo/scripts/ci"
+    printf '#!/usr/bin/env bash\nexit 0\n' > "$repo/scripts/ci/quality-merge-result.sh"
+    chmod +x "$repo/scripts/ci/quality-merge-result.sh"
     # The library is optional by design (the hook degrades audit_append to a
     # no-op when it is absent). Copy it only if the tree actually ships it, so
     # this test does not depend on a defect tracked separately.

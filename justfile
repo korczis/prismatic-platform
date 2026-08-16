@@ -668,6 +668,16 @@ validate-audit-append:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_audit_append_records.sh
 
+# The merge-result gate used to FAIL OPEN: deleting or un-chmod-ing
+# scripts/ci/quality-merge-result.sh silently disabled it and the push went
+# through with one [warn] line. That file is tracked, so its absence is a broken
+# checkout, never "not configured yet".
+[group('doctrine')]
+validate-merge-result-fail-closed:
+    @echo -e "{{BLUE}}🚪 Merge-result gate: fails closed{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_merge_result_gate_fails_closed.sh
+
 # The pre-push hook must forward its stdin to the sibling hooks it delegates to;
 # git feeds the ref list on stdin and a hook that consumes it starves the rest.
 # Pre-existing test, previously wired to nothing. Observed green before wiring.
@@ -3847,7 +3857,13 @@ _check_database:
     set -euo pipefail
 
     # Read-only probe: connects as the configured user to the configured
-    # database(s) and lists migration status. Never creates, drops or seeds.
+    # database(s) and lists migration status. It never DROPS or SEEDS and can
+    # never destroy data — which is the property the three callers depend on.
+    #
+    # 🇨🇿 Přesná formulace záměrně: `ecto.migrations` NENÍ úplně bez zápisu —
+    # chybí-li tabulka `schema_migrations`, založí ji. Komentář, který tvrdí
+    # silnější vlastnost, než kód má, je způsob, jak další člověk zdědí
+    # neplatný invariant; proto se tu tvrdí jen to, co platí.
     mix ecto.migrations >/dev/null 2>&1
 
 # ⚠️  DESTRUCTIVE: drop + recreate + migrate + seed every configured database.
@@ -3860,7 +3876,14 @@ db-reset:
     echo -e "{{RED}}⚠️  DESTRUCTIVE: this DROPS every configured database and reseeds it.{{NC}}"
     if [ "${CONFIRM:-}" != "yes" ]; then
         printf 'Type "yes" to continue: '
-        read -r reply
+        # `|| reply=""` is load-bearing. As a bare statement under
+        # `set -euo pipefail`, `read` returns non-zero on EOF (closed or empty
+        # stdin) and set -e kills the recipe right there — before the branch
+        # below prints "Aborted". Nothing destructive ran and the exit code was
+        # still non-zero, so it was safe but silent; the operator saw a recipe
+        # vanish with no explanation. The test missed it because it asserted the
+        # exit code and the absence of ecto.reset, both of which were true.
+        read -r reply || reply=""
         if [ "$reply" != "yes" ]; then
             echo -e "{{YELLOW}}Aborted — nothing was dropped.{{NC}}"
             exit 1

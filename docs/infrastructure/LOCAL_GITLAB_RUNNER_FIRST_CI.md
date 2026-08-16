@@ -244,8 +244,18 @@ Pre-push hook (`.githooks/pre-push`) blokuje push pokud:
 
 Bypass mechanismy (TEAM doctrine — pouze dokumentované emergency případy):
 - `SKIP_MERGE_RESULT_CHECK=1` — přeskočí merge-result validaci (WIP push)
-- `SKIP_HEAVY_GATES=1` — přeskočí heavy gates (Zola deploy lock contention)
 - `SKIP_PERFORMANCE_CHECK=1` — přeskočí perf check (build lock contention)
+
+**`SKIP_HEAVY_GATES=1` bypass NENÍ a nikdy nebyl.** Tenhle seznam ho dřív
+uváděl, ale v `.githooks/pre-push` je `SKIP_HEAVY_GATES` hook-lokální proměnná
+natvrdo nastavená na `0`; zvednout ji umí jedině OVĚŘENÝ Zola deploy lock.
+Export `SKIP_HEAVY_GATES=1` do `git push` nikdy neměl žádný efekt.
+
+Dokumentovaný bypass, který neexistuje, je horší než zastaralá dokumentace:
+někdo ho použije, uvěří, že heavy gates byly vědomě přeskočeny, a bude se mýlit
+v tom, které kontroly vlastně proběhly. Tvrzení proto mizí — přepínač se
+nedoplňuje, aby dokumentace začala platit. To by byl nový bezpodmínečný
+vypínač pro compile/perf/quality, což pilíř TEAM (#22) zakazuje.
 
 ## 14. Co stále vyžaduje GitLab server-side protection
 
