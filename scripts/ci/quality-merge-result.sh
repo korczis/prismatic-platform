@@ -143,32 +143,31 @@ if [ "$WT_HEAD" != "$BASE_SHA" ]; then
   exit 1
 fi
 
-# Identity is stamped ONLY once the check above has proven git is operating on
-# $MERGE_WT. Order is load-bearing, not stylistic.
+# No identity is configured here, deliberately. This gate creates no commit
+# object: its only git-object-producing command is the `git merge --no-commit`
+# below, which succeeds with no user.name/user.email set anywhere — verified,
+# not assumed. The identity this script used to write was dead code.
 #
-# --worktree confines the identity to this throwaway worktree. A linked worktree
-# does not isolate `git config` on its own: a bare write lands in the SHARED
-# .git/config and re-stamps every commit made anywhere in the repository —
-# including the developer's own — as the CI fixture. That is how this repository
-# came to be attributed to merge-result-validator, and hand-repairing
-# .git/config did not stick because the next push wrote it again.
+# It was also actively harmful. The write was a bare `git config` inside a
+# linked worktree, on the assumption that a linked worktree isolates config. It
+# does not: the write lands in the SHARED .git/config and re-stamps every commit
+# made anywhere in the repository — including the developer's own — as the CI
+# fixture. That is how this repository came to be attributed to
+# merge-result-validator, and hand-repairing .git/config did not stick because
+# the next push wrote it again.
 #
-# But --worktree alone is not enough, and this is the subtle part: neither a
-# bare nor a --worktree-scoped write targets $MERGE_WT literally. Both resolve
+# `git config --worktree` was considered and rejected as insufficient. Neither a
+# bare nor a --worktree-scoped write targets $MERGE_WT literally; both resolve
 # against whatever repository git currently sees through GIT_DIR and cwd. In the
-# exact leak scenario this file exists to catch, writing before the check would
-# stamp the LEAKED worktree's config.worktree — usually the developer's own
-# active worktree. That narrows the blast radius from "poisons the shared config
-# for everyone" to "poisons one innocent worktree", which is an improvement and
-# still a corruption. Placing the write after the guard removes it: if git is
-# reading the wrong repository, the script has already exited.
+# exact leak scenario this file exists to catch (#1929), a scoped write still
+# corrupts the LEAKED worktree's config — usually the developer's own. Scoping
+# narrows the blast radius from "poisons the shared config for everyone" to
+# "poisons one innocent worktree"; it does not remove the corruption.
 #
-# extensions.worktreeConfig must be on for --worktree to take effect; enable it
-# rather than assuming, since a repo without it silently falls back to the
-# shared file and reintroduces the original bug.
-git config extensions.worktreeConfig true
-git config --worktree user.email "ci-merge-validation@prismatic.local"
-git config --worktree user.name "merge-result-validator"
+# Deleting the write removes the failure mode instead of confining it. Do not
+# reintroduce an identity here: if some future change genuinely needs to commit,
+# give that commit an identity through `git -c user.name=... -c user.email=...`
+# on the single command that needs it, which mutates no config file at all.
 
 # Attempt merge (--no-commit to inspect result before committing)
 set +e

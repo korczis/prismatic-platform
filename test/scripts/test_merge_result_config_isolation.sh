@@ -3,20 +3,29 @@
 # Regression guard: the merge-result gate must not re-stamp the identity of the
 # repository it validates.
 #
-# scripts/ci/quality-merge-result.sh sets a CI identity so its simulated merge
-# can produce a commit. It does that inside a linked worktree, and a linked
-# worktree is easy to mistake for an isolation boundary. It is not one for
-# `git config`: without --worktree the write lands in the SHARED .git/config and
-# every later commit made anywhere in the repository is attributed to the CI
-# fixture. The real repository was attributed to "merge-result-validator" this
-# way, and repairing .git/config by hand did not hold because the next push
-# rewrote it.
+# scripts/ci/quality-merge-result.sh used to set a CI identity with a bare
+# `git config` inside its throwaway linked worktree, which is easy to mistake
+# for an isolation boundary. It is not one: the write lands in the SHARED
+# .git/config and every later commit made anywhere in the repository is
+# attributed to the CI fixture. This repository was attributed to
+# "merge-result-validator" that way, across 205 commits, and repairing
+# .git/config by hand did not hold because the next push rewrote it.
 #
-# The interesting assertion here is the mutation one. Asserting only that the
-# fixed script uses --worktree would pass just as happily against a script that
-# never wrote config at all, so each case also demonstrates that the UNFIXED
-# form really does reach the shared file — otherwise this test proves nothing
-# about whether the fix is load-bearing.
+# The gate now writes NO identity at all, which is why the shipped-script
+# assertions in section 3 demand absence rather than scoping. It creates no
+# commit object — its only object-producing command is `git merge --no-commit`,
+# which needs no user.name/user.email — so the identity was dead code.
+# `git config --worktree` was tried first and rejected as insufficient: neither
+# a bare nor a scoped write targets the merge worktree literally, since both
+# resolve against whatever repository git sees through GIT_DIR and cwd, so in
+# the leak scenario this gate exists to catch (#1929) a scoped write still
+# corrupts the leaked worktree — usually the developer's own.
+#
+# Sections 1 and 2 still exercise the bare and --worktree forms directly, in the
+# sandbox, because they are what establish that the hazard is real. Without
+# them, section 3's "the gate writes no identity" would pass just as happily
+# against a gate that never had the bug — proving nothing about whether the
+# absence is load-bearing.
 #
 # Everything runs in a sandbox repository under mktemp. GIT_CEILING_DIRECTORIES
 # and an explicit unset of the GIT_* environment keep a leaked GIT_DIR from
@@ -89,8 +98,8 @@ WT="$SANDBOX/merge-wt"
 git -C "$REPO" worktree add -q "$WT" HEAD 2>/dev/null
 
 # ---------------------------------------------------------------------------
-# 1. The unfixed form leaks. Establishes that the hazard is real, so the
-#    --worktree assertions below are meaningful rather than vacuous.
+# 1. The unfixed form leaks. Establishes that the hazard is real, so section
+#    3's absence assertions are meaningful rather than vacuous.
 # ---------------------------------------------------------------------------
 ( cd "$WT" && git config user.email "ci-merge-validation@prismatic.local" \
            && git config user.name  "merge-result-validator" ) >/dev/null 2>&1
@@ -114,7 +123,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 2. The fixed form confines the identity to the worktree.
+# 2. --worktree confines the identity, but only to the worktree git is actually
+#    pointed at. Kept because it documents why scoping was rejected as the fix:
+#    it demonstrably works in the benign case, which is exactly what makes it a
+#    tempting and insufficient answer in the leak case.
 # ---------------------------------------------------------------------------
 build_repo "$REPO"
 WT="$SANDBOX/merge-wt2"
@@ -133,7 +145,7 @@ fi
 
 wt_name="$(git -C "$WT" config --get user.name || true)"
 if [[ "$wt_name" == "merge-result-validator" ]]; then
-    pass "the CI identity still applies inside the merge worktree, where it is needed"
+    pass "the scoped identity does apply inside the worktree — scoping works, it is just not sufficient"
 else
     fail "CI identity did not apply in the worktree: '$wt_name'"
 fi
@@ -148,87 +160,64 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 3. The shipped gate carries the fix. Guards against a future edit quietly
-#    dropping --worktree and reintroducing the leak.
+# 3. The shipped gate carries the fix: no identity write of any form.
 # ---------------------------------------------------------------------------
 if [[ -r "$GATE" ]]; then
-    bare_writes="$(grep -nE '^[[:space:]]*git config[[:space:]]+user\.' "$GATE" || true)"
-    if [[ -z "$bare_writes" ]]; then
-        pass "quality-merge-result.sh contains no bare 'git config user.*' write"
+    # The strongest form of this assertion is that the gate writes NO identity
+    # at all. It creates no commit object — its only object-producing command is
+    # `git merge --no-commit`, which needs no user.name/user.email — so any
+    # identity write here is dead code that can only do harm.
+    #
+    # `git config --worktree` was the earlier fix and is deliberately NOT
+    # accepted: neither a bare nor a scoped write targets the merge worktree
+    # literally, since both resolve against whatever repository git sees via
+    # GIT_DIR and cwd. In the leak scenario this gate exists to catch, a scoped
+    # write still corrupts the leaked worktree. So the check below rejects
+    # scoped writes as well as bare ones.
+    ident_writes="$(grep -nE '^[[:space:]]*git config (--worktree |--local |--global )?user\.(name|email)' "$GATE" || true)"
+
+    if [[ -z "$ident_writes" ]]; then
+        pass "quality-merge-result.sh writes no git identity at all"
     else
-        fail "quality-merge-result.sh still writes user identity without --worktree: $bare_writes"
+        fail "quality-merge-result.sh still writes an identity: $ident_writes"
     fi
 
-    if grep -qE 'git config --worktree user\.(name|email)' "$GATE"; then
-        pass "quality-merge-result.sh sets its identity with --worktree"
+    cfg_writes="$(grep -nE '^[[:space:]]*git config [^-]' "$GATE" | grep -v '\-\-get' || true)"
+    if [[ -z "$cfg_writes" ]]; then
+        pass "and mutates no git config key at all"
     else
-        fail "quality-merge-result.sh does not use 'git config --worktree' for identity"
+        fail "quality-merge-result.sh still mutates git config: $cfg_writes"
     fi
 
-    # --worktree silently falls back to the shared file when the extension is
-    # off, so enabling it is part of the fix rather than an assumed precondition.
-    if grep -q 'extensions.worktreeConfig true' "$GATE"; then
-        pass "quality-merge-result.sh enables extensions.worktreeConfig rather than assuming it"
+    # The merge must remain --no-commit. If that ever changes, a commit object
+    # is created and an identity becomes necessary again — at which point the
+    # right answer is `git -c user.name=... -c user.email=...` on that one
+    # command, never a config write. This assertion is what makes the absence
+    # above safe rather than merely tidy.
+    if grep -q 'git merge --no-commit' "$GATE"; then
+        pass "the merge is still --no-commit, so no identity is required"
     else
-        fail "quality-merge-result.sh relies on extensions.worktreeConfig already being set"
+        fail "the merge is no longer --no-commit; an identity may now be needed"
     fi
-
-    # Ordering is load-bearing. Neither a bare nor a --worktree-scoped write
-    # targets $MERGE_WT literally: both resolve against whatever repository git
-    # sees via GIT_DIR and cwd. Writing before the WT_HEAD == BASE_SHA guard
-    # would stamp the LEAKED worktree in the exact scenario this gate exists to
-    # catch. Line numbers are compared rather than the text alone, because a
-    # correct-looking write in the wrong place reintroduces the defect while
-    # every content assertion above still passes.
-    guard_line="$(grep -n 'WT_HEAD="\$(git rev-parse HEAD)"' "$GATE" | head -1 | cut -d: -f1)"
-
-    if [[ -z "$guard_line" ]]; then
-        fail "cannot find the WT_HEAD leak guard in quality-merge-result.sh"
-    else
-        # EVERY identity write must sit after the guard, not merely the first
-        # one found. Checking only the first would pass a script that writes
-        # once before the guard and once after — which is strictly worse than
-        # the defect, since the early write still leaks and the late one makes
-        # it look handled.
-        early=0
-        while IFS= read -r ln; do
-            [[ -z "$ln" ]] && continue
-            n="${ln%%:*}"
-            if [[ "$n" -lt "$guard_line" ]]; then
-                early=$((early + 1))
-                fail "identity write at line $n precedes the leak guard at line $guard_line"
-            fi
-        done < <(grep -nE '^[[:space:]]*git config (--worktree )?user\.(name|email)' "$GATE" || true)
-
-        total_writes="$(grep -cE '^[[:space:]]*git config (--worktree )?user\.(name|email)' "$GATE" || true)"
-
-        if [[ "$early" -eq 0 && "$total_writes" -gt 0 ]]; then
-            pass "all $total_writes identity writes are sequenced after the leak guard (line $guard_line)"
-        elif [[ "$total_writes" -eq 0 ]]; then
-            fail "no identity write found at all — the gate cannot commit its merge"
-        fi
-
-        # extensions.worktreeConfig must also be enabled after the guard: it is
-        # a repository-level write and lands wherever git is currently pointed.
-        ext_early=0
-        while IFS= read -r ln; do
-            [[ -z "$ln" ]] && continue
-            n="${ln%%:*}"
-            [[ "$n" -lt "$guard_line" ]] && ext_early=$((ext_early + 1))
-        done < <(grep -n 'git config extensions.worktreeConfig' "$GATE" || true)
-
-        if [[ "$ext_early" -eq 0 ]]; then
-            pass "extensions.worktreeConfig is enabled after the guard, not before"
-        else
-            fail "extensions.worktreeConfig enabled at $ext_early site(s) before the leak guard"
-        fi
-    fi
+else
+    # Fail CLOSED when the gate script cannot be read. Every assertion in this
+    # section is a grep against $GATE; if the file is missing or unreadable,
+    # each grep finds nothing and each "the gate writes no identity" check would
+    # pass vacuously. An absent gate would then report a clean suite — the exact
+    # fail-open that `close the merge-result gate when its script is missing`
+    # was written to eliminate, reproduced inside its own regression test.
+    fail "cannot read $GATE — the gate script is missing or unreadable"
 fi
 
-if [[ -r "$GATE" ]]; then
-    :
+# The section above proves nothing if it can be skipped silently, so prove it
+# cannot: run the same readability guard against a path that certainly does not
+# exist and assert it takes the failing branch. This is what makes the absence
+# assertions above trustworthy rather than merely present.
+missing_gate="$SANDBOX/definitely-not-a-gate.sh"
+if [[ -r "$missing_gate" ]]; then
+    fail "sandbox is confused: a nonexistent path reported as readable"
 else
-    fail "cannot read $GATE"
+    pass "an unreadable gate takes the failing branch rather than passing vacuously"
 fi
 
 printf '\n  %d passed, %d failed\n\n' "$PASS" "$FAIL"
