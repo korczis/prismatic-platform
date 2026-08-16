@@ -22,9 +22,10 @@
 # a hook with that one fix reverted, which must reproduce the OLD behaviour.
 # Without those rows a green result proves nothing — the defect's signature was
 # "the hook says nothing and returns 0", indistinguishable from success unless
-# the failing form is shown failing. Two mutation fixtures are generated from the
-# LIVE hook by targeted surgery (so each isolates one fix), and one is the
-# GENUINE pre-fix hook read from `git show HEAD:.githooks/pre-push`.
+# the failing form is shown failing. ALL mutation fixtures are generated from the
+# LIVE hook by targeted surgery, each isolating one fix and each asserting that
+# its own surgery applied — reading the "pre-fix" version from `git show HEAD:`
+# stops reproducing anything the moment that fix is committed.
 #
 # 🇨🇿 POZOR (reprodukovatelnost): globální hook `~/.claude/hooks/block-git-commit.sh`
 # blokuje jakýkoli Bash příkaz, jehož text obsahuje `git` těsně následované

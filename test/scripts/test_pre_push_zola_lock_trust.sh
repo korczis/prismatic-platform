@@ -17,8 +17,9 @@
 # neudělala. Dokument byl opraven — a tenhle test hlídá, aby se ty dvě věci
 # zase nerozešly, v OBOU směrech.
 #
-# Every assertion is paired with a mutation: the same probe re-run against the
-# hook (or the doc) from git HEAD, which must reproduce the OLD behaviour.
+# Every assertion is paired with a mutation: the same probe re-run against a
+# fixture built by surgery on the CURRENT hook (or doc), which must reproduce the
+# OLD behaviour. Not read from git HEAD — that decays the moment the fix lands.
 # Without those rows a green result proves nothing — the defect's signature is
 # a hook that says nothing and returns 0.
 #
@@ -175,7 +176,7 @@ snip()      { tr '\n' '|' <<< "$1" | cut -c1-260; }
 # Did the heavy mix gates actually run for this push?
 gates_ran()     { grep -q 'Running compilation with --warnings-as-errors' <<< "$1"; }
 gates_skipped() { grep -q 'Heavy mix gates skipped' <<< "$1"; }
-# The hook at git HEAD announces nothing when the lock fires: the single guard
+# The pre-fix hook announces nothing when the lock fires: the single guard
 # swallowed the whole block, sibling gates included. Its signature is therefore
 # the ABSENCE of the compile line, not any message.
 gates_vanished() { ! gates_ran "$1" && grep -q 'VERDICT:PUSHED' <<< "$1"; }
@@ -189,7 +190,7 @@ push_with_lock() {  # $1 = hook fixture, $2 = lock path → sets REPO / OUT
 }
 
 # ---------------------------------------------------------------------------
-# Fixtures: the live hook, and the genuine pre-fix hook from git HEAD.
+# Fixtures: the live hook, and a pre-fix hook reconstructed from it by surgery.
 # ---------------------------------------------------------------------------
 FIXED="$SANDBOX/fixed-pre-push"
 cp "$HOOK_SRC" "$FIXED"
@@ -354,7 +355,7 @@ else
     fail "rejecting the lock blocked an otherwise clean push: $(snip "$OUT")"
 fi
 
-# MUTATION: the same file, against the hook from git HEAD.
+# MUTATION: the same file, against the reconstructed pre-fix hook.
 push_with_lock "$ORIG" "$LOCK_IMPOSTOR"
 if gates_vanished "$OUT" && [[ ! -f "$REPO/.ran-pre-push-aiad-gate-marker" ]]; then
     pass "MUTATION (HEAD): the same forged lock used to disable the gates outright"
