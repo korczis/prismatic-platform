@@ -28,7 +28,11 @@ set dotenv-load
 export MIX_ENV := env_var_or_default("MIX_ENV", "dev")
 
 # Platform configuration
-POSTGRES_USER := env_var_or_default("POSTGRES_USER", "prismatic")
+# Must match config/dev.exs, which connects as "postgres". The old default
+# ("prismatic") never matched any configured repo; it stayed invisible only
+# because pg_isready ignores -U/-d when deciding accepting-vs-rejecting, so the
+# probe returned 0 for a user that does not exist.
+POSTGRES_USER := env_var_or_default("POSTGRES_USER", "postgres")
 POSTGRES_DB := env_var_or_default("POSTGRES_DB", "prismatic_dev")
 REDIS_URL := env_var_or_default("REDIS_URL", "redis://localhost:6379")
 MEILISEARCH_URL := env_var_or_default("MEILISEARCH_URL", "http://localhost:7700")
@@ -643,6 +647,71 @@ validate-push-gate-fail-closed:
     @echo -e "{{BLUE}}🔒 Pre-push AI review: fail-closed{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_fail_closed.sh
+
+# The pre-push compilation arm may waive ONLY the umbrella "redefining module"
+# false positive. It used to key on the absence of another `warning:` line, so a
+# hard CompileError — which renders as `** (CompileError)`, never as a warning —
+# took the waiver and an uncompilable branch was pushed.
+[group('doctrine')]
+validate-pre-push-compile-waiver:
+    @echo -e "{{BLUE}}🧱 Pre-push compilation arm: waiver scope{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_compile_waiver.sh
+
+# `.githooks/lib/audit.sh` was sourced by pre-push but never existed in the
+# repository, so `audit_append` degraded to a no-op everywhere and the hook
+# printed "recorded in .aiad/audit/bypass_attempts.jsonl" while recording
+# nothing. The ledger's newest entry was five months old.
+[group('doctrine')]
+validate-audit-append:
+    @echo -e "{{BLUE}}🧾 audit_append: the ledger is actually written{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_audit_append_records.sh
+
+# The pre-push hook must forward its stdin to the sibling hooks it delegates to;
+# git feeds the ref list on stdin and a hook that consumes it starves the rest.
+# Pre-existing test, previously wired to nothing. Observed green before wiring.
+[group('doctrine')]
+validate-pre-push-stdin-forwarding:
+    @echo -e "{{BLUE}}📨 Pre-push: stdin forwarding{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_stdin_forwarding.sh
+
+# The AIAD commit gate is the only producer of the marker the pre-push gate
+# demands; if its wiring rots, every push blocks and no commit can earn one.
+# Pre-existing test, previously wired to nothing. Observed green before wiring.
+[group('doctrine')]
+validate-commit-gate-wiring:
+    @echo -e "{{BLUE}}🔗 AIAD commit gate: wiring{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_commit_gate_wiring.sh
+
+# The pre-push perf and quality arms must not waive a real failure. This test
+# existed but was wired to nothing, and it fails while `.githooks/lib/audit.sh`
+# is absent, because one of its assertions measures exactly that absence.
+[group('doctrine')]
+validate-pre-push-waiver-classification:
+    @echo -e "{{BLUE}}🚦 Pre-push gate: waiver classification{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_gate_waiver_classification.sh
+
+# `_check_database` is a CHECK. It used to be `mix ecto.reset` — drop + reseed —
+# behind `>/dev/null 2>&1`, so `just serve`, `just doctor` and `just emergency`
+# each silently destroyed every dev database.
+[group('doctrine')]
+validate-check-database-read-only:
+    @echo -e "{{BLUE}}🗄️  _check_database: read-only contract{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_check_database_is_read_only.sh
+
+# `pg_isready` answers "does a postmaster reply", not "is the app's database
+# usable" — it returns 0 for a nonexistent user AND a nonexistent database. The
+# readiness probe must prove the actual database, and must propagate failure.
+[group('doctrine')]
+validate-service-readiness:
+    @echo -e "{{BLUE}}🔌 Service readiness: PostgreSQL probe proves the database{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_service_readiness_probe.sh
 
 # The pre-commit merge guard must recognise a merge inside a linked worktree.
 [group('doctrine')]
@@ -2169,7 +2238,13 @@ compile env="dev":
     if ! mix compile --warnings-as-errors --force; then
         echo -e "{{YELLOW}}⚠️  Compilation warnings detected.{{NC}}"
         echo -e "{{CYAN}}💡 Run 'just fix-warnings' to resolve automatically.{{NC}}"
-        return 1
+        # `exit`, not `return`: this is a script body, not a function. `return`
+        # here makes bash print "return: can only `return' from a function or
+        # sourced script" and, only because `set -e` is on, abort with 2 — the
+        # right verdict reached by accident, with a shell error pasted over the
+        # actionable message above it. Without `set -e` the recipe would have
+        # continued to the success line.
+        exit 1
     fi
 
     echo -e "{{GREEN}}✅ Compilation successful ({{env}})!{{NC}}"
@@ -3218,9 +3293,12 @@ metrics:
     echo "CPU Usage: $(top -l 1 | grep "CPU usage" | awk '{print $3}' || echo "N/A")"
     echo "Memory: $(vm_stat | perl -ne '/page size of (\d+)/ and $size=$1; /Pages\s+([^:]+)[^\d]+(\d+)/ and printf("%-16s % 16.2f MB\n", "$1:", $2 * $size / 1048576);')"
 
-    # Service health
+    # Service health. This recipe reports metrics; an unavailable service is
+    # data to display, not a reason to abort the rest of the report. `just
+    # doctor` is the recipe whose exit code answers "is this healthy".
     echo -e "{{BLUE}}Service Health:{{NC}}"
-    just _check_services
+    just _check_services || true
+
 
     # MCP status
     echo -e "{{BLUE}}MCP Status:{{NC}}"
@@ -3498,23 +3576,35 @@ doctor:
     echo "Elixir: $(elixir --version | head -1)"
     echo "Mix environment: $MIX_ENV"
 
+    # 🇨🇿 Recept vypisoval ❌ u kolika kontrol chtěl a pak vždycky skončil
+    # hláškou "Health check complete!" a návratovým kódem 0. "Kontrola
+    # doběhla" ale není totéž co "je to zdravé" — skript, který na `just doctor`
+    # staví, tak dostal zelenou i s vypnutým Postgresem a rozbitým překladem.
+    # Nálezy se proto počítají a promítají do exit kódu.
+    FAILED=0
+    note_fail() { FAILED=$((FAILED + 1)); }
+
     # Dependencies
     echo -e "{{CYAN}}Dependencies:{{NC}}"
-    mix deps.get >/dev/null 2>&1 && echo "✅ Dependencies OK" || echo "❌ Dependencies issues"
+    mix deps.get >/dev/null 2>&1 && echo "✅ Dependencies OK" || { echo "❌ Dependencies issues"; note_fail; }
 
     # Compilation
     echo -e "{{CYAN}}Compilation:{{NC}}"
-    mix compile --return-errors >/dev/null 2>&1 && echo "✅ Compilation OK" || echo "❌ Compilation issues"
+    mix compile --return-errors >/dev/null 2>&1 && echo "✅ Compilation OK" || { echo "❌ Compilation issues"; note_fail; }
 
     # Services
     echo -e "{{CYAN}}Services:{{NC}}"
-    just _check_services
+    just _check_services || note_fail
 
     # Database
     echo -e "{{CYAN}}Database:{{NC}}"
-    just _check_database && echo "✅ Database OK" || echo "❌ Database issues"
+    just _check_database && echo "✅ Database OK" || { echo "❌ Database issues"; note_fail; }
 
-    echo -e "{{GREEN}}🩺 Health check complete!{{NC}}"
+    if [ "$FAILED" -gt 0 ]; then
+        echo -e "{{RED}}🩺 Health check FAILED: $FAILED check(s) unhealthy{{NC}}"
+        exit 1
+    fi
+    echo -e "{{GREEN}}🩺 Health check passed: all checks healthy{{NC}}"
 
 # ↩️ Safe rollback to previous versions (placeholder)
 rollback target="last":
@@ -3651,31 +3741,67 @@ _ensure_services:
         sleep 3
     fi
 
-# Check services health
+# Check services health. Exits non-zero if a CORE_BOOT service is unusable.
+#
+# 🇨🇿 Dvě vady, které tenhle recept měl:
+#
+#  1. Postgres se ověřoval přes `pg_isready -U <user> -d <db>`. Ten se ale ptá
+#     jen na to, jestli postmaster přijímá spojení — přepínače -U/-d na jeho
+#     verdikt nemají vliv. Změřeno: pro NEEXISTUJÍCÍHO uživatele i NEEXISTUJÍCÍ
+#     databázi vrací 0 a "accepting connections". Recept proto hlásil
+#     "PostgreSQL: ✅ Running" i ve chvíli, kdy aplikační databáze vůbec
+#     neexistovala a aplikace nastartovat nemohla.
+#  2. Recept skončil vždy nulou, ať našel cokoli. `_verify_setup` na něm přitom
+#     staví větev `&& "Services verified" || "Service issues"` — druhá větev
+#     tedy nemohla nastat NIKDY. Setup hlásil ověřené služby i s vypnutým
+#     Postgresem.
+#
+# Postgres je proto teď ověřený skutečným dotazem pod nakonfigurovaným
+# uživatelem do nakonfigurované databáze. Redis a Meilisearch zůstávají
+# reportované, ale neblokující — aplikace bez nich nastartuje.
 _check_services:
     #!/usr/bin/env bash
-    set -euo pipefail
+    set -uo pipefail
 
-    # PostgreSQL
-    if pg_isready -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} -q 2>/dev/null; then
-        echo "PostgreSQL: ✅ Running"
+    CORE_FAILED=0
+
+    # PostgreSQL — CORE_BOOT. A real query, not "does a postmaster answer".
+    # `-w` and PGCONNECT_TIMEOUT are load-bearing, not tidiness.
+    #
+    # 🇨🇿 Bez `-w` se psql na stroji s heslovou autentizací (tedy ne `trust`)
+    # zeptá na heslo INTERAKTIVNĚ. Sonda připravenosti, která místo rychlého
+    # selhání zůstane viset na promptu, je horší než ta, kterou nahrazuje —
+    # `pg_isready` aspoň měl vlastní timeout. `-w` prompt zakáže a spojení bez
+    # hesla rovnou selže; PGCONNECT_TIMEOUT drží i případ nedostupného hostu
+    # v mezích. Obojí je ohraničené: nikdy se nečeká donekonečna.
+    if PGCONNECT_TIMEOUT="${PGCONNECT_TIMEOUT:-5}" \
+       psql -w -U {{POSTGRES_USER}} -d {{POSTGRES_DB}} -tAc 'select 1' >/dev/null 2>&1; then
+        echo "PostgreSQL: ✅ Running (database {{POSTGRES_DB}} reachable as {{POSTGRES_USER}})"
+    elif pg_isready -q 2>/dev/null; then
+        echo "PostgreSQL: ❌ Server up, but database {{POSTGRES_DB}} is NOT reachable as {{POSTGRES_USER}}"
+        echo "            Fix: just _setup_database   (creates and migrates it)"
+        CORE_FAILED=1
     else
-        echo "PostgreSQL: ❌ Not available"
+        echo "PostgreSQL: ❌ Not available (no server accepting connections)"
+        echo "            Fix: just services-start postgres"
+        CORE_FAILED=1
     fi
 
-    # Redis
+    # Redis — OPTIONAL. Reported, never blocking.
     if redis-cli ping >/dev/null 2>&1; then
         echo "Redis: ✅ Running"
     else
-        echo "Redis: ❌ Not available"
+        echo "Redis: ⚠️  Not available (optional)"
     fi
 
-    # Meilisearch
+    # Meilisearch — OPTIONAL. Reported, never blocking.
     if curl -sf {{MEILISEARCH_URL}}/health >/dev/null 2>&1; then
         echo "Meilisearch: ✅ Running"
     else
-        echo "Meilisearch: ❌ Not available"
+        echo "Meilisearch: ⚠️  Not available (optional)"
     fi
+
+    exit "$CORE_FAILED"
 
 # Verify total DB pool sizes won't exceed PostgreSQL max_connections
 _check_pool_sizes:
@@ -3694,13 +3820,56 @@ _check_pool_sizes:
         echo -e "{{GREEN}}✅ DB pool budget: $TOTAL / $PG_MAX connections (threshold: $THRESHOLD){{NC}}"
     fi
 
-# Check database connectivity
+# Check database connectivity — READ-ONLY. Must never mutate.
+#
+# 🇨🇿 Co tu bylo: `mix ecto.reset --quiet >/dev/null 2>&1`. To není kontrola,
+# to je `ecto.drop` + `ecto.setup` (alias je takto definovaný v
+# apps/prismatic_audit, prismatic_kernel, prismatic_prisc i prismatic_hawkeye a
+# Mix ho v umbrelle rekurzivně pouští do podaplikací). Recept přitom volají tři
+# místa a všechna od něj čekají POUZE odpověď ano/ne:
+#
+#     serve    →  if ! just _check_database; then just _setup_database; fi
+#     emergency→  just _check_database || true
+#     doctor   →  just _check_database && echo "✅ Database OK" || echo "❌ ..."
+#
+# Každé `just serve`, `just doctor` i `just emergency` tedy ZAHODILO vývojovou
+# databázi a znovu ji naseedovalo — potichu, protože výstup šel do /dev/null.
+# Lokální vývoj kvůli tomu nebyl opakovatelný a přicházelo se o data.
+#
+# `mix ecto.migrations` je čtecí ekvivalent se stejnou vypovídací hodnotou:
+# připojí se pod nakonfigurovaným uživatelem ke KAŽDÉ nakonfigurované databázi a
+# vypíše stav migrací. Chybí-li databáze nebo neběží-li server, skončí nenulově
+# — což je přesně otázka, na kterou se volající ptají. Nic nezapisuje.
+#
+# Reset zůstává dostupný, ale jen explicitně a pojmenovaně: `just db-reset`.
 _check_database:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # Test database connection
-    mix ecto.reset --quiet >/dev/null 2>&1
+    # Read-only probe: connects as the configured user to the configured
+    # database(s) and lists migration status. Never creates, drops or seeds.
+    mix ecto.migrations >/dev/null 2>&1
+
+# ⚠️  DESTRUCTIVE: drop + recreate + migrate + seed every configured database.
+# Explicit and opt-in by design — this is what `_check_database` used to do on
+# every `just serve`. Requires typed confirmation unless CONFIRM=yes is set.
+db-reset:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo -e "{{RED}}⚠️  DESTRUCTIVE: this DROPS every configured database and reseeds it.{{NC}}"
+    if [ "${CONFIRM:-}" != "yes" ]; then
+        printf 'Type "yes" to continue: '
+        read -r reply
+        if [ "$reply" != "yes" ]; then
+            echo -e "{{YELLOW}}Aborted — nothing was dropped.{{NC}}"
+            exit 1
+        fi
+    fi
+
+    mix ecto.reset
+    echo -e "{{GREEN}}✅ Databases reset{{NC}}"
+
 
 # Fix syntax issues
 fix-syntax:
