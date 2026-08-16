@@ -654,6 +654,43 @@ validate-pre-push-compile-waiver:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_compile_waiver.sh
 
+# `.githooks/lib/audit.sh` was sourced by pre-push but never existed in the
+# repository, so `audit_append` degraded to a no-op everywhere and the hook
+# printed "recorded in .aiad/audit/bypass_attempts.jsonl" while recording
+# nothing. The ledger's newest entry was five months old.
+[group('doctrine')]
+validate-audit-append:
+    @echo -e "{{BLUE}}🧾 audit_append: the ledger is actually written{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_audit_append_records.sh
+
+# The pre-push hook must forward its stdin to the sibling hooks it delegates to;
+# git feeds the ref list on stdin and a hook that consumes it starves the rest.
+# Pre-existing test, previously wired to nothing. Observed green before wiring.
+[group('doctrine')]
+validate-pre-push-stdin-forwarding:
+    @echo -e "{{BLUE}}📨 Pre-push: stdin forwarding{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_stdin_forwarding.sh
+
+# The AIAD commit gate is the only producer of the marker the pre-push gate
+# demands; if its wiring rots, every push blocks and no commit can earn one.
+# Pre-existing test, previously wired to nothing. Observed green before wiring.
+[group('doctrine')]
+validate-commit-gate-wiring:
+    @echo -e "{{BLUE}}🔗 AIAD commit gate: wiring{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_commit_gate_wiring.sh
+
+# The pre-push perf and quality arms must not waive a real failure. This test
+# existed but was wired to nothing, and it fails while `.githooks/lib/audit.sh`
+# is absent, because one of its assertions measures exactly that absence.
+[group('doctrine')]
+validate-pre-push-waiver-classification:
+    @echo -e "{{BLUE}}🚦 Pre-push gate: waiver classification{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_gate_waiver_classification.sh
+
 # The pre-commit merge guard must recognise a merge inside a linked worktree.
 [group('doctrine')]
 validate-precommit-merge-skip:
