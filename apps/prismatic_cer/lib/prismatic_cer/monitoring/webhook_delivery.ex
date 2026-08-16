@@ -47,9 +47,9 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
   ```
   """
 
-  require Logger
-
   alias PrismaticCer.Cache
+
+  require Logger
 
   @type delivery_id :: String.t()
   @type webhook_url :: String.t()
@@ -71,8 +71,13 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
   @max_backoff_ms 60_000
   @default_timeout_ms 10_000
 
-  # HMAC secret (in production, load from config/secrets)
-  @hmac_secret "prismatic_cer_webhook_secret"
+  # SECURITY (P0): previously a bare hardcoded literal
+  # ("prismatic_cer_webhook_secret") shared by every deployment — reachable
+  # in prod. This secret HMAC-signs outbound compliance-alert webhook
+  # payloads that customer endpoints trust for authenticity; a known
+  # literal lets anyone with repo read access forge CER/NIS2 webhook
+  # deliveries. Only :dev/:test get an insecure, clearly-labeled fallback;
+  # every other environment raises.
 
   # ============================================================================
   # Public API
@@ -353,12 +358,81 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
   end
 
   defp generate_signature(payload) do
-    :crypto.mac(:hmac, :sha256, @hmac_secret, payload)
+    :crypto.mac(:hmac, :sha256, hmac_secret(), payload)
     |> Base.encode16(case: :lower)
   end
 
+  @spec hmac_secret() :: String.t() | no_return()
+  defp hmac_secret do
+    case Application.get_env(:prismatic_cer, :webhook_hmac_secret) do
+      secret when is_binary(secret) and byte_size(secret) > 0 ->
+        secret
+
+      _ ->
+        missing_hmac_secret_fallback()
+    end
+  end
+
+  # `dev_or_test?` is an explicit param (defaulting to the real check) so
+  # the raise branch — the actual fail-closed guarantee this fix provides —
+  # can be exercised by a test. Under `mix test`, `Mix.env()` is always
+  # `:test`, so dev_or_test_env?() itself can never return false during a
+  # test run; without this seam the raise branch would be permanently
+  # untestable.
+  @spec missing_hmac_secret_fallback(boolean() | nil) :: String.t() | no_return()
+  defp missing_hmac_secret_fallback(dev_or_test? \\ nil)
+
+  defp missing_hmac_secret_fallback(nil) do
+    missing_hmac_secret_fallback(dev_or_test_env?())
+  end
+
+  defp missing_hmac_secret_fallback(true) do
+    Logger.warning(
+      "No :webhook_hmac_secret configured for prismatic_cer — using an " <>
+        "insecure, non-persistent development default. Set config " <>
+        ":prismatic_cer, :webhook_hmac_secret, sourced from a secure " <>
+        "secret (e.g. CER_WEBHOOK_HMAC_SECRET) before deploying."
+    )
+
+    "insecure-dev-test-only-cer-webhook-hmac-secret"
+  end
+
+  defp missing_hmac_secret_fallback(false) do
+    raise """
+    :webhook_hmac_secret not configured for PrismaticCer.Monitoring.WebhookDelivery.
+    Set config :prismatic_cer, :webhook_hmac_secret, sourced from a
+    secure secret via config/runtime.exs. CER/NIS2 compliance webhook
+    deliveries must not be signed with a secret anyone can read from
+    source.
+    """
+  end
+
+  # Release-safe environment check: Mix is unloaded in compiled releases, so
+  # Mix.env/0 must never be called unguarded at runtime (would crash in prod).
+  @spec dev_or_test_env?() :: boolean()
+  defp dev_or_test_env? do
+    if Code.ensure_loaded?(Mix) and function_exported?(Mix, :env, 0) do
+      Mix.env() in [:dev, :test]
+    else
+      System.get_env("MIX_ENV") in ["dev", "test"]
+    end
+  end
+
+  if Mix.env() == :test do
+    @doc false
+    @spec __test_hmac_secret__() :: String.t()
+    def __test_hmac_secret__, do: hmac_secret()
+
+    # Exercises the actual fail-closed raise branch — see the comment on
+    # missing_hmac_secret_fallback/1 for why dev_or_test_env?() alone
+    # cannot be forced to false under `mix test`.
+    @doc false
+    @spec __test_missing_hmac_secret_fallback_raises__() :: no_return()
+    def __test_missing_hmac_secret_fallback_raises__, do: missing_hmac_secret_fallback(false)
+  end
+
   defp calculate_backoff(attempt) do
-    backoff = @base_backoff_ms * :math.pow(2, attempt) |> round()
+    backoff = (@base_backoff_ms * :math.pow(2, attempt)) |> round()
     # Add jitter (0-25% of backoff)
     jitter = :rand.uniform(max(1, div(backoff, 4)))
     min(backoff + jitter, @max_backoff_ms)

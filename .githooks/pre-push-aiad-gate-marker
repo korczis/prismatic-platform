@@ -37,6 +37,11 @@ else
 fi
 
 AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+# No AUDIT_OVERRIDES working-tree path: has_gate_amnesty() reads
+# overrides.jsonl via `git show $push_tip:...` (as committed at the pushed
+# sha), not from disk — a plain filesystem path here would silently read
+# whatever is currently checked out locally instead. See the comment in
+# has_gate_amnesty for why (round 11 finding, the deeper half of it).
 
 if [[ -t 2 ]]; then
   RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; GREEN=$'\033[0;32m'; NC=$'\033[0m'
@@ -92,11 +97,538 @@ has_ledger_marker() {
   done | grep -q '^match$'
 }
 
-is_marker_bearing() {
-  local sha="$1"
-  has_trailer_marker "$sha" && return 0
-  has_ledger_marker "$sha"  && return 0
+
+# Exact-SHA amnesty for commits that predate this gate or that the gate
+# producer could never have reached (dormant window, rebase, evil merge
+# reviewed by hand and found to carry no unreviewed content). This is a
+# DISTINCT record type ("gate_amnesty") in a DISTINCT file from
+# commit-gate-passed.jsonl on purpose: it must never be confused with, or
+# forgeable as, a real gate pass. Unlike has_ledger_marker's time-window
+# match, this is an exact SHA match — an amnesty names specific commits, it
+# does not approximate a population of them. See docs/ai-review/
+# ENFORCEMENT_CONTRACT.md §4.5 for why a rewrite is not always the honest
+# answer: 16 of a prior 19-commit block were already ancestors of
+# origin/main (unpushable, unrewritable from here), and merges cannot be
+# rewritten into anything but another unmarkable merge.
+#
+# 🇨🇿 Sama shoda sha+type NENÍ dostatečná — AI review gate to (správně)
+# napadl jako P0: kdokoli s právem commitovat může dopsat jeden řádek a
+# udělit amnestii libovolnému SHA bez ověření, mimo dokumentovaný
+# AIAD-Override-* + AIAD_ALLOW_COMMIT_OVERRIDE=1 kontrakt. Řešení NENÍ
+# přesměrovat na ten env-var kontrakt — uživatel explicitně zvolil typovaný
+# audit záznam právě PROTO, že env-var bypass odmítl. Místo toho se zúží
+# důvěryhodnostní mezera na paritu s tím, co už systém stejně důvěřuje:
+#   1. Amnestie platí JEN pro sha, které jsou PŘEDKEM RODIČE commitu, jenž
+#      danou položku do overrides.jsonl vůbec zavedl (najde se přes
+#      `git log -S<needle>` na tento soubor), A ZÁROVEŇ musí mezi commitem a
+#      grant-commitem uplynout aspoň AMNESTY_MIN_AGE_S reálného committer
+#      času (výchozí: 1 den). Samotná topologická předchůdnost totiž jde
+#      obejít jedním zahazovacím commitem mezi X a amnestujícím G — to byl
+#      DRUHÝ kolo AI review gate (P0): "commituj X, commituj cokoli E,
+#      commituj G co amnestuje X" splňuje předchůdnost triviálně bez
+#      jediné vteřiny skutečného odstupu. Časová podmínka to zavírá beze
+#      změny legitimního případu — každý reálný záznam v této session je
+#      vůči svému grant-commitu starý týdny, ne hodiny. Ani jedno není
+#      kryptografický důkaz — jde o paritu s tím, že i trailer cestu lze
+#      ručně dopsat s --no-verify.
+#   2. Kategorie "evil_merge_reviewed" se ověřuje mechanicky znovu — ne jen
+#      "2+ rodiče a nějaký neprázdný diff" (to platí skoro u každého merge
+#      a nic neříká o konkrétním tvrzení), ale přesná shoda strukturovaného
+#      pole "diff_files" s reálným `git diff-tree -c --name-only`. Falešné
+#      tvrzení o tom, co merge mění, je teď mechanicky vyvratitelné, ne jen
+#      věrohodně znějící volný text. Ostatní kategorie nemají mechanicky
+#      ověřitelný nárok — u nich zůstává důvěra ve free-text zdůvodnění,
+#      přesně jako u existující trailer cesty; to je vědomá, zdokumentovaná
+#      mez, ne přehlédnutí.
+#   3. Neznámá kategorie amnestii neudělí — uzavřený výčet brání tichému
+#      rozšíření bez odpovídající mechanické kontroly výše. Žádná kategorie
+#      v tomto výčtu není test-only (viz níže) — cokoli ZDE žije v každém
+#      checkoutu, produkčním i testovacím.
+# NO test-only category here. A category shipped in this file is live in
+# EVERY checkout — the earlier revision listed "test" for the regression
+# suite's own fixtures and the AI review gate correctly caught it as a P0:
+# `category":"test"` got zero mechanical re-verification, so it was a
+# standing, zero-effort bypass for the entire push gate in production. The
+# test suite now reuses a REAL category (dormant_gate_window) instead.
+#
+# 🇨🇿 Devátý kolo AI review gate se ptalo přímo na tohle: JEN
+# evil_merge_reviewed má mechanickou zpětnou verifikaci (diff_files vs.
+# skutečný `git diff-tree -c`). dormant_gate_window a rebase_orphaned nemají
+# žádnou — spoléhají čistě na ancestry+age check výše a volný text "reason".
+# To NENÍ přehlédnutí, je to vědomá volba mezi dvěma nedokonalými možnostmi:
+#   a) mechanicky ověřit i tyto dvě kategorie (např. dormant_gate_window
+#      proti pevně zakódovanému rozsahu dat, kdy byl gate producer prokazatelně
+#      mrtvý; rebase_orphaned proti shodě patch-id se značkovaným commitem na
+#      jiné větvi) — komplexní, křehké, a stejně by to jen posunulo důvěru na
+#      jiný pevně zakódovaný fakt, ne ji odstranilo;
+#   b) přesměrovat tyto dvě kategorie na zdokumentovaný AIAD-Override-*/
+#      AIAD_ALLOW_COMMIT_OVERRIDE=1 kontrakt — to je přesně ten env-var bypass,
+#      který uživatel při volbě této amnesty cesty explicitně odmítl.
+# Zvolena byla (a) NE, (b) NE — místo toho zůstává vědomá mez shodná s
+# existující trailer cestou (`AIAD-Gate: passed` lze ručně dopsat s
+# --no-verify) a ledger cestou (time-window aproximace, viz hlavička
+# has_ledger_marker výše): tento sentinel je best-effort obrana proti
+# nedbalému/omylnému zneužití, ne kryptografický důkaz proti odhodlanému
+# útočníkovi s právem commitovat. Skutečná hranice důvěry pro takového
+# útočníka je server-side (.aiad/hooks/pre-receive-aiad-gate-enforcement),
+# které v aktuální podobě overrides.jsonl vůbec nezná — viz commit message.
+#
+# The closed set itself is enforced as a literal `case` pattern directly in
+# has_gate_amnesty (exact match, not a variable interpolated into a
+# substring test — an AI-review P2 finding caught the substring form
+# accepting a crafted value spanning two adjacent enum words verbatim).
+# There is no separate _AMNESTY_KNOWN_CATEGORIES variable to keep in sync:
+# evil_merge_reviewed, dormant_gate_window, rebase_orphaned.
+
+# Path relative to $PROJECT_ROOT, for `git log -- <path>` (git log wants a
+# repo-relative pathspec, not an absolute filesystem path).
+_AUDIT_OVERRIDES_RELPATH=".aiad/audit/overrides.jsonl"
+
+# Finds the OLDEST commit that introduced the given exact overrides.jsonl
+# line. The needle MUST be the FULL line, not a substring like `"sha":"X"` —
+# an earlier form used the sha substring alone, and an AI-review P1 finding
+# caught that this decouples "what is aged" from "what is trusted": grant an
+# honest dormant_gate_window entry for M, let it age past
+# AMNESTY_MIN_AGE_S, then in a FRESH commit edit that same line's category
+# to evil_merge_reviewed with a fabricated diff_files claim — the sha
+# substring's occurrence count never changes (still 1), so pickaxe on it
+# alone keeps returning the OLD, already-aged grant commit, while
+# has_gate_amnesty reads the NEW (edited) line's category/diff_files live.
+# The edit inherits the original grant's age for free. Pickaxing the WHOLE
+# line closes this: any byte changing anywhere in the line changes the
+# occurrence count of THAT exact string, so an edit is a brand-new grant
+# with its own clock, not a mutation of the old one. `-S` is exact-string
+# pickaxe: it finds commits where the occurrence COUNT of the needle
+# changed (almost always 0->1, an addition), regardless of whether the
+# commit created the file (diff-filter A, the common case — one commit
+# adding many entries at once) or only appended to an existing one
+# (diff-filter M, a later commit adding one more entry) — deliberately NOT
+# filtered to A alone, or the second shape would silently find no grant
+# commit and every such entry would be rejected as ungranted. Prints
+# nothing if the line was never committed at all (only staged, not pushed).
+#
+# `--all` rather than an implicit HEAD scope: an AI-review P2 finding
+# caught that every OTHER amnesty helper takes an explicit sha and is
+# unaffected by checkout state, but a bare `git log` here implicitly scopes
+# to HEAD — pushing a branch that is not currently checked out (`git push
+# origin feature:feature` from a different HEAD) could fail to find a grant
+# commit that exists on the pushed branch but not in HEAD's ancestry,
+# producing a false "no amnesty" block on an otherwise-valid entry. `--all`
+# searches every ref instead. This is safe specifically because the needle
+# is a full JSONL line, not a short/generic string — a false match on some
+# unrelated branch would require that branch to contain an identical
+# ts+sha+type+category+diff_files+reason line by coincidence.
+_amnesty_grant_commit() {
+  local needle="$1" push_tip="${2:-}"
+  [[ -n "$push_tip" ]] || return 1
+  # `$push_tip` ($local_sha from the main loop's stdin, NOT `HEAD` and NOT
+  # `--all` — round 11's AI-review finding, following round 10's fix of a
+  # different bug in this same function). `--all` searches EVERY ref in the
+  # whole repository, not this branch's own history, and with `--reverse`
+  # (earliest match wins) can return a commit with no real relationship to
+  # this branch at all — confirmed live: a local-only `refs/heads/main`,
+  # disconnected from the real `origin/main` (verified via `git ls-remote`),
+  # carried a byte-identical copy of overrides.jsonl (debris from an
+  # earlier, separately-fixed sandbox-escape bug in this file's own test
+  # suite) and won the race, silently denying amnesty to all 33 real
+  # entries. The first fix scoped this to bare `HEAD` instead — but this
+  # file's own main loop is explicitly built to validate a push whose
+  # branch is NOT the one currently checked out (`git push origin
+  # some-topic:main` run from anywhere; see `$local_sha` in the main read
+  # loop and the `remote_branch` vs `local_branch` fix from round 7), and
+  # `HEAD` silently stops matching that shape, reintroducing a "no amnesty
+  # found" false block for a legitimate, correctly-committed grant. Neither
+  # `--all` (too wide, collides with unrelated refs) nor `HEAD` (too narrow,
+  # assumes the pushed branch is checked out) is right — the one value
+  # that's always correct regardless of what's checked out is the actual
+  # sha being pushed, threaded in by the caller as `$push_tip`.
+  git log "$push_tip" --format='%H' -S"$needle" --reverse \
+    -- "$_AUDIT_OVERRIDES_RELPATH" 2>/dev/null | head -n1
+}
+
+# Extracts the "diff_files":["a","b"] array claimed on an evil_merge_reviewed
+# record and returns it sorted, one path per line — the exact shape
+# `git diff-tree -c --name-only | sort` produces, so the two can be compared
+# with a plain string equality. Real JSON parse via jq, not a hand-rolled
+# regex: an earlier sed-based form here (bracket-content extraction via
+# `\[\([^]]*\)\]`) could not handle a path containing a literal ']', and —
+# more seriously, the SAME class of bug an AI-review P1 finding caught in
+# the category extraction right below has_gate_amnesty's opening lines —
+# was vulnerable to a crafted "reason" string containing a second,
+# attacker-chosen "diff_files":[...] substring. jq has neither limitation:
+# it operates on the parsed object, not the raw byte string, so embedded
+# field-shaped text inside another string value is just string content, not
+# a competing match.
+_amnesty_diff_files_claim() {
+  local line="$1" raw
+  # Duplicate-key guard, same pattern applied to sha/type/category (a
+  # systematic field-by-field audit prompted by the recurring shape of
+  # rounds 3/4/7/8 — the same class of bug was found and fixed one field at
+  # a time). A record with two "diff_files" keys — a first, human-visible
+  # array that looks like a plausible trivial-config-union claim, and a
+  # second, actually-effective (jq last-key-wins) array engineered to match
+  # the real merge's `git diff-tree -c` output exactly — would pass the
+  # exact-match check below on the mechanically-correct value while a human
+  # reviewer's eye lands on the different, misleading first array. The
+  # mechanical check alone can't catch this (by definition the winning
+  # value DOES match reality); only rejecting the duplicate key outright
+  # closes the human-review side of the gap, consistent with how sha/type/
+  # category are guarded.
+  local key_count
+  key_count="$(grep -o '"diff_files"[[:space:]]*:' <<< "$line" | wc -l | tr -d '[:space:]')"
+  [[ "${key_count:-0}" -eq 1 ]] || return 1
+  raw="$(jq -r '.diff_files[]? // empty' <<< "$line" 2>/dev/null)"
+  [[ -n "$raw" ]] || return 1
+  sort <<< "$raw"
+}
+
+# 🇨🇿 `git diff-tree -c` STAYS here, po pečlivém přezkoumání a odmítnutí
+# alternativy, kterou navrhlo THIRD kolo AI review gate. Nález byl technicky
+# přesný o chování nástroje (`-c` vypisuje jen cesty lišící se ODE VŠECH
+# rodičů — soubor beze změny převzatý z jednoho rodiče v tom chybí), ALE
+# navržená oprava (sjednocení diffů proti KAŽDÉMU rodiči zvlášť) byla
+# empiricky ověřena jako nepoužitelná pro skutečné merge v této historii:
+# spuštěno proti všech 8 evil merges v .aiad/audit/overrides.jsonl, jeden
+# jediný vrátil přes 300 KB výstupu — stovky až tisíce cest, protože
+# sjednocení zahrnuje KAŽDÝ soubor, který se kdy lišil od kteréhokoli
+# rodiče, tedy prakticky celou historii přinesené feature větve, ne jen
+# ruční řešení konfliktu.
+#
+# Klíčový bod, který návrh přehlédl: soubor "beze změny převzatý z jednoho
+# rodiče" byl NUTNĚ obsahem SKUTEČNÉHO commitu na té větvi — a ten commit je
+# sám o sobě uvnitř rozsahu pushe a kontroluje se JEDNOTLIVĚ hlavní smyčkou
+# níže (trailer/ledger/amnesty/merge-check), přesně jak dokumentuje hlavička
+# is_unmarkable_clean_merge. Tento amnesty-check u merge commitu neřeší "je
+# bezpečný CELÝ obsah přinesené větve" — na to slouží kontrola jednotlivých
+# commitů. Řeší jen "co je obsahem SAMOTNÉHO merge commitu a neexistovalo v
+# žádném rodiči" — tedy ruční zásah při řešení konfliktu, který (na rozdíl
+# od běžného commitu) marker nikdy nést nemohl (git spouští pre-merge-commit,
+# ne pre-commit). Přesně to `-c` vrací. Sjednocený obsah rodičovské větve
+# zůstává pokrytý jinde v systému, ne zde — cílená kontrola, ne děravá.
+#
+# Zůstává jedna úzká mezera, kterou ani reálný reprodukovaný útok z review
+# nezavírá úplně: pokud se merge commit sám dodatečně upraví (`git commit
+# --amend`, přesně jak to dělá i fixture v test §10/§11) tak, aby se
+# výsledný soubor NÁHODOU shodoval s obsahem jednoho rodiče, `-c` ho stále
+# vynechá. To je vědomá, zdokumentovaná mez — ne přehlédnutí — a sdílí ji s
+# is_unmarkable_clean_merge, které existuje v této historii mnohem déle.
+
+# Minimum real elapsed time (committer-timestamp seconds) required between
+# $sha and the commit that grants it amnesty. Topological ancestry alone
+# (below) is defeated by a single throwaway intervening commit — attacker
+# commits M, commits any filler E, commits G granting M amnesty; M is a
+# strict topological ancestor of G's parent E, satisfying the inequality
+# check with zero real time or review having passed. This was an AI-review
+# P0 finding against the first cut of the ancestry check, confirmed against
+# the exact fixture shape test section 7 itself builds (which is legitimate
+# there only because it now ALSO satisfies this time gap — see the dated
+# GIT_COMMITTER_DATE values in that fixture). Every genuine entry in this
+# session's own overrides.jsonl is weeks old relative to its grant commit,
+# so this does not narrow the real use case at all.
+#
+# NOT env-overridable, on purpose. A prior revision read this from
+# AIAD_AMNESTY_MIN_AGE_S — a later AI-review round correctly caught that as
+# its own P0: any pusher fully controls their own push environment, so
+# `AIAD_AMNESTY_MIN_AGE_S=0 git push` would have zeroed this out unilaterally,
+# defeating the exact self-amnesty attack this check exists to slow down.
+# Hard-coded to a value measured in days, not minutes, so it cannot be
+# satisfied by any same-session filler commit AND cannot be disabled from
+# the push side. Tests exercise both the aged and fresh cases via
+# GIT_COMMITTER_DATE on the fixture commits, not by tuning this constant.
+readonly AMNESTY_MIN_AGE_S=86400
+
+# True only when $sha genuinely PREDATES $grant_commit by BOTH topological
+# ancestry AND a minimum committer-timestamp gap — i.e. real history existed
+# between them, not a same-commit or adjacent-commit self-amnesty
+# manufactured with a filler. `git merge-base --is-ancestor A B` is
+# reflexive (true when A==B), so checking ancestry of $grant_commit's PARENT
+# alone is not enough on its own either: when someone self-amnesties in the
+# very next commit, grant_commit's parent literally IS $sha, and
+# is-ancestor(sha, sha) is still true. The explicit inequality closes that
+# specific reflexive shape — verified empirically: dropping it let that
+# exact attack through in testing (see
+# test/scripts/test_pre_push_marker_scope_and_merges.sh §9).
+#
+# HONEST LIMIT, not an oversight: committer timestamps (`git show -s
+# --format=%ct`) are ordinary commit metadata, fully attacker-controlled via
+# GIT_COMMITTER_DATE — this test file itself sets them freely to build every
+# fixture. A committer willing to backdate a grant commit can satisfy this
+# gap instantly with zero real elapsed time; this check defends against a
+# careless or same-session self-amnesty, not a deliberately backdated one.
+# That is the same trust boundary the trailer path already has (anyone can
+# hand-type `AIAD-Gate: passed` into a commit message with --no-verify) and
+# the ledger path already has (its time-window match is a documented
+# approximation, see the header comment above has_ledger_marker) — this is
+# a client-side pre-push hook with no trusted external clock, not a
+# cryptographic guarantee. A genuinely unforgeable timestamp would need
+# server-side enforcement (this repo also ships
+# .aiad/hooks/pre-receive-aiad-gate-enforcement, which runs where the pusher
+# cannot control the clock or the check) — out of scope for this file.
+_amnesty_predates_grant() {
+  local sha="$1" grant_commit="$2"
+  local grant_parent sha_ts grant_ts
+  grant_parent="$(git rev-parse --verify "${grant_commit}^" 2>/dev/null)" || return 1
+  [[ "$sha" != "$grant_parent" ]] || return 1
+  git merge-base --is-ancestor "$sha" "$grant_parent" 2>/dev/null || return 1
+  # `|| true` on both, as defense-in-depth — NOT because this currently
+  # crashes the hook. An AI-review P1 finding claimed a direct (non-
+  # subshelled) command-substitution assignment that fails under `set -Eeuo
+  # pipefail` aborts the WHOLE SCRIPT, citing a standalone repro
+  # (`bash -c 'set -Eeuo pipefail; f(){ return 1; }; x="$(f)"; echo after'`
+  # never prints "after"). That repro is correct in isolation but does NOT
+  # match this call site's actual context: `has_gate_amnesty` (which calls
+  # this function) is invoked ONLY as `if has_gate_amnesty ...; then` — and
+  # bash exempts the ENTIRE transitive call chain of a command tested as an
+  # `if`/`while`/`until` condition from `errexit`, not just the outermost
+  # command. Verified empirically with a repro matching the real shape
+  # (function-calls-function, outer one used as an `if` condition):
+  #   bash -c 'set -Eeuo pipefail
+  #   f(){ return 1; }
+  #   g(){ local x; x="$(f)"; echo reached; return 0; }
+  #   if g; then echo true; fi'
+  # prints both "reached" and "true" — no abort. So today, a failing `git
+  # show` here would NOT crash the pre-push hook even without `|| true`; the
+  # next line's `=~ ^[0-9]+$` check already denies amnesty cleanly for that
+  # one commit. The guard is kept anyway because relying on that if-condition
+  # exemption is fragile and non-obvious (it fooled the AI reviewer itself);
+  # if `has_gate_amnesty`'s call site is ever refactored to capture its
+  # result outside a bare if/while/until test, this guard is what keeps the
+  # behavior a clean per-commit denial instead of reintroducing the crash
+  # the review correctly described the SHAPE of, even though it misjudged
+  # this specific site's reachability.
+  sha_ts="$(git show -s --format=%ct "$sha" 2>/dev/null)" || true
+  grant_ts="$(git show -s --format=%ct "$grant_commit" 2>/dev/null)" || true
+  [[ "$sha_ts" =~ ^[0-9]+$ && "$grant_ts" =~ ^[0-9]+$ ]] || return 1
+  (( grant_ts - sha_ts >= AMNESTY_MIN_AGE_S ))
+}
+
+# Mirrors scripts/hooks/aiad-override-policy.sh's is_protected_branch() —
+# same hardcoded patterns, same optional policy-file extension point. An
+# AI-review P0 finding caught that has_gate_amnesty() had NO branch check at
+# all: unlike the documented AIAD-Override-*/AIAD_ALLOW_COMMIT_OVERRIDE=1
+# path (which this repo's own CLAUDE.md states is "subject to protected-
+# branch and forbidden-scope checks"), gate_amnesty granted the exact same
+# outcome — skip the gate — uniformly, including on main/master/release/prod.
+# Deliberately duplicated rather than sourced: this file has no dependency on
+# aiad-override-policy.sh today, and introducing one for a single boolean
+# predicate is a bigger coupling than repeating ~15 lines that are unlikely
+# to diverge (both encode the same protected-branch contract, §5.5).
+_AMNESTY_PROTECTED_BRANCHES_FILE="$PROJECT_ROOT/.aiad/policies/protected-branches.txt"
+
+is_amnesty_protected_branch() {
+  local b="$1"
+  case "$b" in
+    main|master) return 0 ;;
+    release/*|prod/*) return 0 ;;
+  esac
+  if [[ -f "$_AMNESTY_PROTECTED_BRANCHES_FILE" ]]; then
+    while IFS= read -r pat; do
+      [[ -z "$pat" || "$pat" =~ ^# ]] && continue
+      pat="${pat#"${pat%%[![:space:]]*}"}"
+      pat="${pat%"${pat##*[![:space:]]}"}"
+      [[ -z "$pat" ]] && continue
+      # shellcheck disable=SC2053
+      if [[ "$b" == $pat ]]; then return 0; fi
+    done < "$_AMNESTY_PROTECTED_BRANCHES_FILE"
+  fi
   return 1
+}
+
+has_gate_amnesty() {
+  local sha="$1" branch="${2:-}" push_tip="${3:-}"
+  # Fail closed on missing branch context too: an amnesty check that cannot
+  # determine what branch it's protecting is not a check.
+  [[ -n "$branch" ]] || return 1
+  # Same for the push tip: an AI-review P1 finding (round 10) caught that
+  # scoping the grant-commit lookup to bare `HEAD` (see _amnesty_grant_commit)
+  # breaks exactly the push shape this file's own main loop is built to
+  # support — pushing a branch that isn't the one currently checked out
+  # (`git push origin some-topic:main` run from anywhere). `$local_sha`, not
+  # HEAD, is the one value that's always correct regardless of what's
+  # checked out; it must be passed in explicitly.
+  [[ -n "$push_tip" ]] || return 1
+  is_amnesty_protected_branch "$branch" && return 1
+
+  # Read overrides.jsonl AS COMMITTED AT $push_tip via `git show`, not the
+  # working-tree file on disk (`$AUDIT_OVERRIDES`). The threading of
+  # $push_tip into _amnesty_grant_commit closed HALF of this same round-11
+  # finding; this closes the other half. `$AUDIT_OVERRIDES` is a plain
+  # filesystem path, and a plain `[[ -f ]]`/`grep` against it reads whatever
+  # is CURRENTLY CHECKED OUT locally — which, per this file's own support
+  # for `git push origin some-topic:main` run from anywhere, need not be the
+  # branch being pushed at all. Pushing topic while main is checked out
+  # would previously have read main's on-disk copy of this file (wrong
+  # content, or the file entirely absent if main never carried it),
+  # regardless of how correctly _amnesty_grant_commit's OWN internal lookup
+  # was scoped — the candidate line was already wrong, or missing, before
+  # that function was ever called. `git show $push_tip:path` reads the file
+  # as it exists IN THE COMMIT BEING PUSHED, independent of checkout state.
+  local overrides_content
+  overrides_content="$(git show "${push_tip}:${_AUDIT_OVERRIDES_RELPATH}" 2>/dev/null)" || return 1
+  [[ -n "$overrides_content" ]] || return 1
+  grep -qF "\"type\":\"gate_amnesty\"" <<< "$overrides_content" || return 1
+
+  # `tail -n1`, not `head -n1`: an AI-review P2 finding pointed out that if
+  # overrides.jsonl ever accumulates two lines for the same sha (a
+  # correction appended rather than the original rewritten in place — the
+  # only way assertion 11's own fixture can construct its "swap" scenario at
+  # all), the file-order-first line should NOT silently win regardless of
+  # which is authoritative. Last-in-file is the newest write in every normal
+  # editing pattern this codebase uses (append, or rewrite-in-place which
+  # leaves only one line anyway), so it is the more defensible default; it
+  # is still a heuristic; overrides.jsonl should not carry duplicate sha
+  # entries in the first place, and none of the 33 real entries here do.
+  local line
+  line="$(grep -F "\"sha\":\"${sha}\"" <<< "$overrides_content" \
+    | grep -F "\"type\":\"gate_amnesty\"" | tail -n1)"
+  [[ -n "$line" ]] || return 1
+
+  # (1) sha must predate the commit that introduced THIS EXACT LINE — the
+  # needle is the full line, not just the sha substring (see the comment on
+  # _amnesty_grant_commit for why: a substring needle lets category/
+  # diff_files/reason be edited in a fresh commit while inheriting an old
+  # entry's already-elapsed age). An entry that exists only in the WORKING
+  # TREE (never committed) has no grant commit and cannot be found by
+  # `git log`, so it grants nothing — amnesty only ever takes effect for
+  # entries that have actually been committed, same as the trailer/ledger
+  # paths.
+  local grant_commit
+  grant_commit="$(_amnesty_grant_commit "$line" "$push_tip")"
+  [[ -n "$grant_commit" ]] || return 1
+  _amnesty_predates_grant "$sha" "$grant_commit" || return 1
+
+  # `$line` must parse as exactly one well-formed JSON object before ANY
+  # field is trusted from it. An AI-review P1 finding caught the previous
+  # sed-based extraction (`.*"category":"..."` with a greedy `.*`) matching
+  # the LAST field-shaped substring anywhere in the line — including one
+  # hand-crafted inside the free-text "reason" field. For dormant_gate_window
+  # and rebase_orphaned, human review of overrides.jsonl IS the only control
+  # (see the comment on _AMNESTY_KNOWN_CATEGORIES); a parser that can be made
+  # to see a different category than what a reviewer reads defeats that
+  # control silently. `jq -e .` is a real, strict JSON parse — it rejects
+  # trailing garbage; duplicate-key ambiguity for fields that ARE looked up
+  # via jq (category, diff_files, and now sha below) resolves through jq's
+  # own last-key-wins rule rather than a competing regex match.
+  jq -e . >/dev/null 2>&1 <<< "$line" || return 1
+
+  # (0) the matched line's SHA must structurally equal $sha — an AI-review
+  # P0 finding caught that it never did. `line` above was selected via
+  # `grep -F "\"sha\":\"${sha}\""`, an unstructured substring match over raw
+  # bytes, and nothing afterward re-validated the PARSED `.sha` field
+  # against `$sha`; every other trusted field (category, diff_files) goes
+  # through jq specifically to close this class of gap, but sha itself was
+  # never looked up at all. JSON syntactically permits duplicate keys: a
+  # single object can carry two `"sha"` pairs — one equal to `$sha` (which
+  # satisfies the grep above and grants real amnesty to the actual target
+  # commit), and a second, different sha positioned so a human skimming the
+  # file, or any tool that reads `.sha` via last-key-wins, sees an
+  # innocuous-looking already-reviewed commit while the category/reason
+  # narrative was authored to describe that OTHER commit — not the real
+  # $sha being amnestied. Downstream checks (_amnesty_predates_grant,
+  # evil_merge_reviewed's diff_files match) all operate against the bash
+  # `$sha` argument, never any JSON field, so none of them catch this
+  # independently. Two checks close it: the `"sha"` key must occur EXACTLY
+  # once in the raw line (a duplicate key is rejected outright, not
+  # silently resolved by last-key-wins), and the one parsed `.sha` value
+  # must equal `$sha` exactly.
+  local sha_key_count record_sha
+  sha_key_count="$(grep -o '"sha"[[:space:]]*:' <<< "$line" | wc -l | tr -d '[:space:]')"
+  [[ "${sha_key_count:-0}" -eq 1 ]] || return 1
+  record_sha="$(jq -r '.sha // empty' <<< "$line" 2>/dev/null)"
+  [[ "$record_sha" == "$sha" ]] || return 1
+
+  # (0b) the matched line's TYPE must structurally equal "gate_amnesty" — an
+  # AI-review P0 finding (a later round than the sha fix directly above)
+  # caught that it never did. The two `grep -qF "\"type\":\"gate_amnesty\""`
+  # checks earlier in this function (file-wide, then per-candidate-line) are
+  # both raw byte-substring matches; neither says anything about the PARSED
+  # `.type` field. A record whose real `.type` is anything else — "note", a
+  # typo, or simply absent — would still be selected as a gate_amnesty
+  # candidate as long as that literal text appears ANYWHERE in the line,
+  # including embedded inside the free-text "reason" field: exactly the
+  # injection class this file's sha/category hardening exists to prevent,
+  # but never applied to the field that gates entry into this whole code
+  # path in the first place. Same paired defense as sha: the "type" key
+  # must occur EXACTLY once, and the one parsed `.type` value must equal
+  # "gate_amnesty" exactly.
+  local type_key_count record_type
+  type_key_count="$(grep -o '"type"[[:space:]]*:' <<< "$line" | wc -l | tr -d '[:space:]')"
+  [[ "${type_key_count:-0}" -eq 1 ]] || return 1
+  record_type="$(jq -r '.type // empty' <<< "$line" 2>/dev/null)"
+  [[ "$record_type" == "gate_amnesty" ]] || return 1
+
+  # (3) category must be EXACT match against the closed, known set — not
+  # substring containment. An AI-review P2 finding caught the previous
+  # `case " $_AMNESTY_KNOWN_CATEGORIES " in *" $category "*)` form: a
+  # crafted category value spanning two adjacent enum words verbatim (e.g.
+  # "evil_merge_reviewed dormant_gate_window") would satisfy that pattern
+  # despite equalling neither real value. A follow-on P1 finding (same round
+  # as the type fix above) caught that the duplicate-key defense applied to
+  # sha was never extended to category: a record with two "category" keys —
+  # a first, human-visible occurrence looking mechanically verified
+  # (evil_merge_reviewed with a correct diff_files claim) and a second,
+  # actually-effective occurrence of dormant_gate_window or rebase_orphaned
+  # (categories this file's own design trusts on reason text alone, with NO
+  # mechanical verification) — would have jq's last-key-wins resolve to the
+  # weaker category while a reviewer's eye lands on the stronger one.
+  local category_key_count category
+  category_key_count="$(grep -o '"category"[[:space:]]*:' <<< "$line" | wc -l | tr -d '[:space:]')"
+  [[ "${category_key_count:-0}" -eq 1 ]] || return 1
+  category="$(jq -r '.category // empty' <<< "$line" 2>/dev/null)"
+  [[ -n "$category" ]] || return 1
+  case "$category" in
+    evil_merge_reviewed|dormant_gate_window|rebase_orphaned) ;;
+    *) return 1 ;;
+  esac
+
+  # (2) evil_merge_reviewed re-runs the exact claim instead of trusting it.
+  # An earlier form here only checked "2+ parents and SOME non-empty diff",
+  # which is true of virtually every real merge and verifies nothing about
+  # the specific reviewed-as-trivial claim — an AI-review P1 finding caught
+  # that a merge could be mislabelled this category to smuggle real content
+  # through with no mechanical contradiction. The record must now carry a
+  # structured "diff_files" array (not free prose) naming exactly what
+  # `git diff-tree -c` is claimed to show, and the check requires an EXACT
+  # set match against the real output. See the comment above
+  # _amnesty_diff_files_claim for why `-c` (and not a union-of-per-parent
+  # alternative a later AI-review round proposed) is the deliberately
+  # correct primitive here, not an oversight.
+  if [[ "$category" == "evil_merge_reviewed" ]]; then
+    is_unmarkable_clean_merge "$sha" && return 1   # would already pass on its own; not what this is for
+    local nparents
+    nparents="$(git rev-parse "${sha}^@" 2>/dev/null | wc -l | tr -d '[:space:]')"
+    [[ "${nparents:-0}" -ge 2 ]] || return 1
+    local claimed actual
+    # `|| true` on both, as defense-in-depth — same story as
+    # _amnesty_predates_grant above, corrected here rather than repeated in
+    # full: an AI-review P0 finding claimed a direct (non-subshelled)
+    # command-substitution assignment failing under `set -Eeuo pipefail`
+    # (which `_amnesty_diff_files_claim` legitimately does whenever a
+    # record's diff_files field is missing or empty — an ordinary,
+    # easily-produced malformed-record shape) aborts the ENTIRE pre-push
+    # hook, blocking every commit in the push. Empirically false for this
+    # call site: `has_gate_amnesty` (which reaches this code) is invoked
+    # ONLY as `if has_gate_amnesty ...; then`, and bash exempts the whole
+    # transitive call chain of an if/while/until-tested command from
+    # `errexit` — verified with a direct repro matching this exact shape
+    # (see the comment on _amnesty_predates_grant for the repro and why the
+    # review's own isolated standalone repro didn't capture this). Regression
+    # test §15 in test_pre_push_marker_scope_and_merges.sh constructs exactly
+    # the diff_files-less record the review described and confirms it denies
+    # amnesty cleanly (rc=16) whether or not this guard is present. `git
+    # diff-tree` piped into `sort` carries the identical (non-)risk under
+    # `pipefail`. The guards are kept anyway, as explicit, legible defense-
+    # in-depth against a future call-site refactor — the `[[ -n ... ]] ||
+    # return 1` checks immediately below already handle the resulting empty
+    # string correctly today, guard or no guard.
+    claimed="$(_amnesty_diff_files_claim "$line")" || true
+    [[ -n "$claimed" ]] || return 1
+    actual="$(git diff-tree -c --no-commit-id --name-only "$sha" 2>/dev/null | sort)" || true
+    [[ -n "$actual" ]] || return 1
+    [[ "$claimed" == "$actual" ]] || return 1
+  fi
+
+  return 0
 }
 
 # A merge commit cannot carry a marker even in principle. Git runs
@@ -126,6 +658,7 @@ is_unmarkable_clean_merge() {
 missing_count=0
 checked_count=0
 merge_ok_count=0
+amnesty_count=0
 missing_list=()
 
 # Exclusion set for the push scope. The question this hook must answer is
@@ -217,7 +750,22 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   while IFS= read -r sha; do
     [[ -z "$sha" ]] && continue
     checked_count=$((checked_count + 1))
-    is_marker_bearing "$sha" && continue
+    has_trailer_marker "$sha" && continue
+    has_ledger_marker "$sha" && continue
+    # $remote_branch, not $local_branch: an AI-review P1 finding caught that
+    # the protected-branch check (added specifically to close a prior P0
+    # about amnesty having no branch check at all) keyed off the SOURCE
+    # branch name instead of the DESTINATION. `is_amnesty_protected_branch`
+    # exists to protect the remote main/master/release/prod, but a refspec
+    # push that renames the branch (`git push origin some-topic:main`) sets
+    # local_ref to the topic name while remote_ref is the real target — with
+    # local_branch, that push evaded the check entirely, defeating the
+    # protection it was added to provide. $remote_branch is already computed
+    # above from $remote_ref. See regression test §16.
+    if has_gate_amnesty "$sha" "$remote_branch" "$local_sha"; then
+      amnesty_count=$((amnesty_count + 1))
+      continue
+    fi
     if is_unmarkable_clean_merge "$sha"; then
       merge_ok_count=$((merge_ok_count + 1))
       continue
@@ -259,9 +807,11 @@ if (( missing_count > 0 )); then
   exit 16
 fi
 
-if (( merge_ok_count > 0 )); then
-  printf '%s[aiad-push-marker] %d commit(s) verified (%d clean merge(s) accepted as structurally unmarkable).%s\n' \
-    "$GREEN" "$checked_count" "$merge_ok_count" "$NC" >&2
+if (( merge_ok_count > 0 || amnesty_count > 0 )); then
+  printf '%s[aiad-push-marker] %d commit(s) verified' "$GREEN" "$checked_count" >&2
+  (( merge_ok_count > 0 )) && printf ' (%d clean merge(s) accepted as structurally unmarkable)' "$merge_ok_count" >&2
+  (( amnesty_count > 0 )) && printf ' (%d amnestied — see .aiad/audit/overrides.jsonl)' "$amnesty_count" >&2
+  printf '.%s\n' "$NC" >&2
 else
   printf '%s[aiad-push-marker] %d commit(s) verified.%s\n' "$GREEN" "$checked_count" "$NC" >&2
 fi

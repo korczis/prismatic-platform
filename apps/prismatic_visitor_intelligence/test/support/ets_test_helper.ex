@@ -13,6 +13,10 @@ defmodule PrismaticVisitorIntelligence.Test.ETSHelper do
     {:visitor_rate_limits, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
     # Consent table
     {:visitor_consent, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+    # Consent revocation audit trail (PrismaticVisitorIntelligence.Compliance.ConsentManager)
+    {:visitor_consent_revocations, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
+    # Cached visitor events fallback (PrismaticVisitorIntelligence.GDPR.DataExportService)
+    {:visitor_events, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true]},
     # Suppression list
     {:visitor_suppression_list, [:set, :public, :named_table, read_concurrency: true]},
     # Rate limits
@@ -27,7 +31,7 @@ defmodule PrismaticVisitorIntelligence.Test.ETSHelper do
   @spec init_tables() :: :ok
   def init_tables do
     Enum.each(@required_tables, fn {table_name, opts} ->
-      unless table_exists?(table_name) do
+      if !table_exists?(table_name) do
         :ets.new(table_name, opts)
       end
     end)

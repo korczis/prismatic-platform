@@ -28,7 +28,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         :documentation_requirements
       ]
     },
-
     gdpr: %{
       name: "General Data Protection Regulation",
       jurisdiction: "EU",
@@ -41,7 +40,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         :data_retention_limits
       ]
     },
-
     ada: %{
       name: "Americans with Disabilities Act",
       jurisdiction: "US",
@@ -53,7 +51,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         :accessibility_compliance
       ]
     },
-
     adea: %{
       name: "Age Discrimination in Employment Act",
       jurisdiction: "US",
@@ -65,7 +62,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         :benefit_protections
       ]
     },
-
     title_vii: %{
       name: "Civil Rights Act Title VII",
       jurisdiction: "US",
@@ -78,7 +74,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         :harassment_prevention
       ]
     },
-
     eu_ai_act: %{
       name: "EU AI Act",
       jurisdiction: "EU",
@@ -117,10 +112,11 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     applicable_frameworks = get_applicable_frameworks(decision_type, decision_data)
 
     # Check compliance for each applicable framework
-    framework_results = Enum.map(applicable_frameworks, fn framework ->
-      {framework, check_framework_compliance(framework, decision_type, decision_data, fairness_analysis)}
-    end)
-    |> Map.new()
+    framework_results =
+      Enum.map(applicable_frameworks, fn framework ->
+        {framework, check_framework_compliance(framework, decision_type, decision_data, fairness_analysis)}
+      end)
+      |> Map.new()
 
     # Determine overall compliance status
     overall_status = determine_overall_compliance_status(framework_results)
@@ -170,9 +166,9 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     @compliance_frameworks
     |> Enum.filter(fn {_framework, config} ->
       # Check if framework applies to this jurisdiction
-      framework_applies_to_jurisdiction?(config, jurisdiction) and
       # Check if framework applies to this decision type
-      framework_applies_to_decision?(config, decision_type)
+      framework_applies_to_jurisdiction?(config, jurisdiction) and
+        framework_applies_to_decision?(config, decision_type)
     end)
     |> Enum.map(fn {framework, _config} -> framework end)
   end
@@ -195,6 +191,7 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     cond do
       Map.has_key?(decision_data, :company_location) ->
         company_location = decision_data.company_location
+
         cond do
           company_location in ["US", "USA", "United States"] -> "US"
           company_location in ["EU", "Europe"] -> "EU"
@@ -231,7 +228,8 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       compliant: violations == [],
       violations: violations,
       requirements_checked: [:disparate_impact, :documentation, :reasonable_accommodation, :consistent_criteria],
-      compliance_score: calculate_compliance_score(violations, 4)  # 4 requirements
+      # 4 requirements
+      compliance_score: calculate_compliance_score(violations, 4)
     }
   end
 
@@ -355,7 +353,16 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     # Check if decision has disparate impact (violates 80% rule)
     protected_attributes = Map.get(decision_data, :protected_attributes, %{})
 
-    if map_size(protected_attributes) > 0 and fairness_analysis.fairness_score < 0.8 do
+    # fairness_analysis.analysis_quality is :limited (fairness_score pinned to
+    # the neutral 0.5 sentinel, fairness_level: :insufficient_data) whenever
+    # FairnessAnalyzer had no real historical baseline to compute an actual
+    # fairness score from. Treating that sentinel as evidence of disparate
+    # impact would fabricate an EEOC violation from an admittedly-unknown
+    # assessment — this is the same fabrication FairnessAnalyzer's own
+    # fail-closed rework was built to eliminate, just relocated here.
+    if map_size(protected_attributes) > 0 and
+         fairness_analysis.analysis_quality == :comprehensive and
+         fairness_analysis.fairness_score < 0.8 do
       violation = %{
         type: :disparate_impact,
         severity: :high,
@@ -373,11 +380,14 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   defp check_eeoc_documentation(decision_type, decision_data, violations) do
     required_documentation = get_eeoc_required_documentation(decision_type)
 
-    missing_documentation = Enum.filter(required_documentation, fn field ->
-      not Map.has_key?(decision_data, field) or is_nil(decision_data[field])
-    end)
+    missing_documentation =
+      Enum.filter(required_documentation, fn field ->
+        not Map.has_key?(decision_data, field) or is_nil(decision_data[field])
+      end)
 
-    if missing_documentation != [] do
+    if missing_documentation == [] do
+      violations
+    else
       violation = %{
         type: :insufficient_documentation,
         severity: :medium,
@@ -387,8 +397,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       }
 
       [violation | violations]
-    else
-      violations
     end
   end
 
@@ -417,14 +425,26 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   end
 
   defp check_eeoc_consistent_criteria(_decision_data, fairness_analysis, violations) do
-    # Check if decision criteria are applied consistently
-    if fairness_analysis.fairness_score < 0.85 do
-      # Look for specific fairness violations that suggest inconsistent criteria
-      treatment_violations = fairness_analysis
-      |> Map.get(:violations, [])
-      |> Enum.filter(&(Map.get(&1, :type) == :treatment_fairness))
+    # Check if decision criteria are applied consistently.
+    #
+    # analysis_quality is checked here for the same reason as
+    # check_eeoc_disparate_impact/3 above: an insufficient-data
+    # fairness_score is not evidence of inconsistent criteria.
+    if fairness_analysis.analysis_quality == :comprehensive and
+         fairness_analysis.fairness_score < 0.85 do
+      # Look for specific fairness violations that suggest inconsistent
+      # criteria. FairnessAnalyzer.identify_fairness_violations/2 tags every
+      # metric-specific violation with type: :metric_specific and the actual
+      # metric name under a separate :metric key — filtering on :type here
+      # would never match, so this filters on :metric instead.
+      treatment_violations =
+        fairness_analysis
+        |> Map.get(:violations, [])
+        |> Enum.filter(&(Map.get(&1, :metric) == :treatment_fairness))
 
-      if treatment_violations != [] do
+      if treatment_violations == [] do
+        violations
+      else
         violation = %{
           type: :inconsistent_criteria,
           severity: :medium,
@@ -434,8 +454,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         }
 
         [violation | violations]
-      else
-        violations
       end
     else
       violations
@@ -625,14 +643,16 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   end
 
   defp determine_overall_compliance_status(framework_results) do
-    all_compliant = framework_results
-    |> Map.values()
-    |> Enum.all?(& &1.compliant)
+    all_compliant =
+      framework_results
+      |> Map.values()
+      |> Enum.all?(& &1.compliant)
 
-    critical_violations = framework_results
-    |> Map.values()
-    |> Enum.flat_map(& &1.violations)
-    |> Enum.any?(&(Map.get(&1, :severity) == :critical))
+    critical_violations =
+      framework_results
+      |> Map.values()
+      |> Enum.flat_map(& &1.violations)
+      |> Enum.any?(&(Map.get(&1, :severity) == :critical))
 
     cond do
       all_compliant -> :compliant
@@ -652,9 +672,10 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
   defp generate_compliance_recommendations(_framework_results, violations) do
     # Generate specific recommendations based on violations
-    recommendations = violations
-    |> Enum.map(& &1.remediation)
-    |> Enum.uniq()
+    recommendations =
+      violations
+      |> Enum.map(& &1.remediation)
+      |> Enum.uniq()
 
     # Add general recommendations
     general_recommendations = [
@@ -684,9 +705,11 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
 
   defp generate_executive_summary(compliance_analysis) do
     total_frameworks = length(compliance_analysis.applicable_frameworks)
-    compliant_frameworks = compliance_analysis.framework_results
-    |> Map.values()
-    |> Enum.count(& &1.compliant)
+
+    compliant_frameworks =
+      compliance_analysis.framework_results
+      |> Map.values()
+      |> Enum.count(& &1.compliant)
 
     %{
       frameworks_evaluated: total_frameworks,
@@ -732,13 +755,19 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   end
 
   defp calculate_next_review_date(risk_level) do
-    days_to_add = case risk_level do
-      :critical -> 30    # 1 month
-      :high -> 90        # 3 months
-      :medium -> 180     # 6 months
-      :low -> 365        # 1 year
-      :minimal -> 365    # 1 year
-    end
+    days_to_add =
+      case risk_level do
+        # 1 month
+        :critical -> 30
+        # 3 months
+        :high -> 90
+        # 6 months
+        :medium -> 180
+        # 1 year
+        :low -> 365
+        # 1 year
+        :minimal -> 365
+      end
 
     Date.utc_today() |> Date.add(days_to_add)
   end

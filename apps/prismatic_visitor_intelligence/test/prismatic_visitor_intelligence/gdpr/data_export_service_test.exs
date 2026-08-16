@@ -129,8 +129,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
     test "accepts valid export token for matching visitor" do
       visitor_id = "auth_export_test"
 
-      # Generate token using deletion service (same mechanism)
-      {:ok, token} = PrismaticVisitorIntelligence.GDPR.DataDeletionService.generate_deletion_token(visitor_id)
+      {:ok, token} = DataExportService.generate_export_token(visitor_id)
 
       assert DataExportService.verify_export_authorization(token, visitor_id) == true
     end
@@ -139,9 +138,23 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
       visitor1 = "export_auth_1"
       visitor2 = "export_auth_2"
 
-      {:ok, token} = PrismaticVisitorIntelligence.GDPR.DataDeletionService.generate_deletion_token(visitor1)
+      {:ok, token} = DataExportService.generate_export_token(visitor1)
 
       assert DataExportService.verify_export_authorization(token, visitor2) == false
+    end
+
+    test "rejects a deletion-authorization token, even for the matching visitor (per-purpose salt isolation)" do
+      # Regression: this endpoint used to accept ANY subject-authorization
+      # token regardless of which self-service flow it was issued for — a
+      # leaked "export my data" link doubled as an erasure authorization.
+      # Export and deletion tokens are now signed with distinct
+      # Phoenix.Token salts, so cross-purpose tokens are rejected outright.
+      visitor_id = "cross_purpose_test"
+
+      {:ok, deletion_token} =
+        PrismaticVisitorIntelligence.GDPR.DataDeletionService.generate_deletion_token(visitor_id)
+
+      assert DataExportService.verify_export_authorization(deletion_token, visitor_id) == false
     end
   end
 

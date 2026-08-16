@@ -6,25 +6,32 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   in a machine-readable, portable format.
   """
 
-  require Logger
-
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
+  alias PrismaticVisitorIntelligence.GDPR.TokenSecret
 
-  # Optional Phoenix.Token dependency - use fallback if not available
-  # Use string-based module names to avoid compile-time warnings
-  @phoenix_token_module :"Elixir.Phoenix.Token"
-  @endpoint_module :"Elixir.PrismaticVisitorIntelligenceWeb.Endpoint"
+  require Logger
+
+  # Export authorization tokens use their own Phoenix.Token salt (see
+  # TokenSecret.export_authorization_salt/0), distinct from deletion
+  # authorization tokens (PrismaticVisitorIntelligence.GDPR.DataDeletionService)
+  # — a leaked "export my data" link must not also authorize the destructive,
+  # irreversible Article 17 erasure flow. The salt IS the scope boundary:
+  # verification with the wrong salt fails outright, regardless of payload
+  # shape.
+
+  # Self-service authorization links expire after 24h.
+  @export_token_max_age_seconds 86_400
 
   @type export_format :: :json | :csv | :pdf
   @type export_result :: {:ok, export_package()} | {:error, term()}
   @type export_package :: %{
-    visitor_id: String.t(),
-    exported_at: DateTime.t(),
-    format: export_format(),
-    data: map() | String.t() | binary(),
-    metadata: map()
-  }
+          visitor_id: String.t(),
+          exported_at: DateTime.t(),
+          format: export_format(),
+          data: map() | String.t() | binary(),
+          metadata: map()
+        }
 
   @doc """
   Export all personal data for a visitor.
@@ -44,7 +51,6 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
          {:ok, events} <- get_event_data(visitor_id),
          {:ok, inferences} <- get_inference_data(visitor_id),
          {:ok, consent_history} <- get_consent_history(visitor_id) do
-
       data = %{
         profile: anonymize_internal_fields(profile),
         events: Enum.map(events, &anonymize_internal_fields/1),
@@ -84,14 +90,16 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @doc """
   Verify authorization token grants export rights for visitor.
+
+  The token MUST be a valid `Phoenix.Token` signed with the configured GDPR
+  secret, unexpired, and bound to `visitor_id` — a token signed for one
+  visitor is rejected for any other visitor (no confused-deputy replay).
   """
   @spec verify_export_authorization(String.t(), String.t()) :: boolean()
-  def verify_export_authorization(token, visitor_id) do
-    # For now, use same validation as deletion service
-    # In production, might have different authorization levels
+  def verify_export_authorization(token, visitor_id) when is_binary(token) and is_binary(visitor_id) do
     case decode_export_token(token) do
-      {:ok, %{visitor_id: ^visitor_id, expires_at: exp}} ->
-        DateTime.compare(exp, DateTime.utc_now()) == :gt
+      {:ok, %{subject_id: ^visitor_id}} ->
+        true
 
       {:ok, %{admin: true}} ->
         true
@@ -99,6 +107,29 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
       _ ->
         false
     end
+  end
+
+  def verify_export_authorization(_token, _visitor_id), do: false
+
+  @doc """
+  Generate export authorization token for visitor self-service.
+
+  Signed and expiring via `Phoenix.Token` — cannot be forged without the
+  configured secret, and expires after #{@export_token_max_age_seconds}
+  seconds regardless of any client-supplied timestamp.
+  """
+  @spec generate_export_token(String.t()) :: {:ok, String.t()} | {:error, term()}
+  def generate_export_token(visitor_id) when is_binary(visitor_id) do
+    data = %{
+      subject_id: visitor_id,
+      purpose: "gdpr_export",
+      nonce: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    }
+
+    token =
+      Phoenix.Token.sign(TokenSecret.fetch!(), TokenSecret.export_authorization_salt(), data)
+
+    {:ok, token}
   end
 
   # Private Functions
@@ -114,12 +145,13 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
         # Check if visitor exists in any cache
         tables = [:visitor_company_profiles, :visitor_enrichment_cache, :visitor_consent]
 
-        found = Enum.find_value(tables, fn table ->
-          case Cache.get(table, visitor_id) do
-            {:ok, data} -> data
-            _ -> nil
-          end
-        end)
+        found =
+          Enum.find_value(tables, fn table ->
+            case Cache.get(table, visitor_id) do
+              {:ok, data} -> data
+              _ -> nil
+            end
+          end)
 
         if found do
           {:ok, %{visitor_id: visitor_id, found_in: "cache_only"}}
@@ -131,9 +163,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec get_event_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_event_data(visitor_id) do
+    import Ecto.Query
     # Query events from database with cache fallback
     alias Prismatic.Repo
-    import Ecto.Query
 
     events_query =
       from(e in "visitor_events",
@@ -147,13 +179,14 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
         }
       )
 
-    case Repo.all(from q in events_query, limit: 10_000) do
+    case Repo.all(from(q in events_query, limit: 10_000)) do
       [] ->
         # Fallback to cache
         case Cache.get(:visitor_events, visitor_id) do
           {:ok, events} when is_list(events) -> {:ok, events}
           _ -> {:ok, []}
         end
+
       events ->
         {:ok, events}
     end
@@ -168,9 +201,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec get_inference_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_inference_data(visitor_id) do
+    import Ecto.Query
     # Query inferences from database with enrichment cache fallback
     alias Prismatic.Repo
-    import Ecto.Query
 
     inferences_query =
       from(i in "visitor_inferences",
@@ -185,16 +218,18 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
         }
       )
 
-    case Repo.all(from q in inferences_query, limit: 10_000) do
+    case Repo.all(from(q in inferences_query, limit: 10_000)) do
       [] ->
         # Fallback: extract inferences from enrichment cache
         case Cache.get(:visitor_enrichment_cache, visitor_id) do
           {:ok, enrichment} ->
             inferences = extract_inferences_from_enrichment(enrichment)
             {:ok, inferences}
+
           _ ->
             {:ok, []}
         end
+
       inferences ->
         {:ok, inferences}
     end
@@ -205,6 +240,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
         {:ok, enrichment} ->
           inferences = extract_inferences_from_enrichment(enrichment)
           {:ok, inferences}
+
         _ ->
           {:ok, []}
       end
@@ -225,13 +261,15 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
           categories = if consent.enrichment, do: ["enrichment" | categories], else: categories
           categories = if consent.marketing, do: ["marketing" | categories], else: categories
 
-          [%{
-            granted_at: consent.consent_timestamp,
-            categories: Enum.reverse(categories),
-            version: consent.consent_version,
-            status: "active",
-            source: "consent_manager"
-          }]
+          [
+            %{
+              granted_at: consent.consent_timestamp,
+              categories: Enum.reverse(categories),
+              version: consent.consent_version,
+              status: "active",
+              source: "consent_manager"
+            }
+          ]
 
         {:error, :not_found} ->
           []
@@ -244,8 +282,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   # Query historical consent records from database
   defp query_consent_history_from_database(visitor_id) do
-    alias Prismatic.Repo
     import Ecto.Query
+
+    alias Prismatic.Repo
 
     consent_query =
       from(c in "visitor_consents",
@@ -260,7 +299,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
         }
       )
 
-    Repo.all(from q in consent_query, limit: 10_000)
+    Repo.all(from(q in consent_query, limit: 10_000))
   rescue
     _ -> []
   end
@@ -279,30 +318,38 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
     inferences = []
 
     # Industry inference
-    inferences = if industry = get_in(enrichment, [:company, :industry]) do
-      [%{
-        type: :industry,
-        value: industry,
-        confidence: get_in(enrichment, [:company, :industry_confidence]) || 0.5,
-        source: "ip_enrichment",
-        created_at: get_in(enrichment, [:created_at]) || DateTime.utc_now()
-      } | inferences]
-    else
-      inferences
-    end
+    inferences =
+      if industry = get_in(enrichment, [:company, :industry]) do
+        [
+          %{
+            type: :industry,
+            value: industry,
+            confidence: get_in(enrichment, [:company, :industry_confidence]) || 0.5,
+            source: "ip_enrichment",
+            created_at: get_in(enrichment, [:created_at]) || DateTime.utc_now()
+          }
+          | inferences
+        ]
+      else
+        inferences
+      end
 
     # Role inference
-    inferences = if role = get_in(enrichment, [:person, :role]) do
-      [%{
-        type: :role,
-        value: role,
-        confidence: get_in(enrichment, [:person, :role_confidence]) || 0.5,
-        source: "behavioral_analysis",
-        created_at: get_in(enrichment, [:created_at]) || DateTime.utc_now()
-      } | inferences]
-    else
-      inferences
-    end
+    inferences =
+      if role = get_in(enrichment, [:person, :role]) do
+        [
+          %{
+            type: :role,
+            value: role,
+            confidence: get_in(enrichment, [:person, :role_confidence]) || 0.5,
+            source: "behavioral_analysis",
+            created_at: get_in(enrichment, [:created_at]) || DateTime.utc_now()
+          }
+          | inferences
+        ]
+      else
+        inferences
+      end
 
     inferences
   end
@@ -338,9 +385,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   defp generate_inference_explanation(%{type: :industry, value: value}) do
     "Based on IP address and website behavior, we inferred you may work in #{value}"
   end
+
   defp generate_inference_explanation(%{type: :role, value: value}) do
     "Based on content interaction patterns, we inferred your role may be #{value}"
   end
+
   defp generate_inference_explanation(_), do: "Derived from behavioral patterns"
 
   @spec get_data_categories() :: list()
@@ -392,9 +441,10 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
     # Flatten nested structure for CSV
     rows = [["Category", "Field", "Value"]]
 
-    csv_rows = Enum.flat_map(data, fn {category, values} ->
-      flatten_for_csv(category, values)
-    end)
+    csv_rows =
+      Enum.flat_map(data, fn {category, values} ->
+        flatten_for_csv(category, values)
+      end)
 
     all_rows = rows ++ csv_rows
 
@@ -431,6 +481,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec get_first_collection_date(list()) :: DateTime.t() | nil
   defp get_first_collection_date([]), do: nil
+
   defp get_first_collection_date(events) do
     events
     |> Enum.map(fn event -> Map.get(event, :timestamp) end)
@@ -443,6 +494,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec get_last_activity_date(list()) :: DateTime.t() | nil
   defp get_last_activity_date([]), do: nil
+
   defp get_last_activity_date(events) do
     events
     |> Enum.map(fn event -> Map.get(event, :timestamp) end)
@@ -455,27 +507,14 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec decode_export_token(String.t()) :: {:ok, map()} | {:error, :invalid}
   defp decode_export_token(token) do
-    secret = get_export_secret()
-
-    if Code.ensure_loaded?(@phoenix_token_module) do
-      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86_400]]) do
-        {:ok, data} -> {:ok, data}
-        {:error, _} -> {:error, :invalid}
-      end
-    else
-      # Fallback: decode Base64
-      try do
-        data = token |> Base.url_decode64!() |> :erlang.binary_to_term([:safe])
-        {:ok, data}
-      rescue
-        _ -> {:error, :invalid}
-      end
+    case Phoenix.Token.verify(
+           TokenSecret.fetch!(),
+           TokenSecret.export_authorization_salt(),
+           token,
+           max_age: @export_token_max_age_seconds
+         ) do
+      {:ok, data} -> {:ok, data}
+      {:error, _reason} -> {:error, :invalid}
     end
-  end
-
-  @spec get_export_secret() :: String.t()
-  defp get_export_secret do
-    Application.get_env(:prismatic_visitor_intelligence, :export_secret) ||
-      "fallback_export_secret_change_in_production"
   end
 end

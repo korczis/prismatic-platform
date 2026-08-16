@@ -9,7 +9,7 @@ defmodule PrismaticApi.Controllers.DdController do
   Due Diligence API Controller
 
   Provides real-time entity relationship data for glossary visualizations:
-  - Live entity network graphs from KuzuDB
+  - Live entity network graphs from the DD entity store (ETS + PostgreSQL + disk)
   - Entity relationship mapping
   - Source registry statistics
   - Real-time pipeline status
@@ -23,13 +23,24 @@ defmodule PrismaticApi.Controllers.DdController do
 
   action_fallback PrismaticApi.Controllers.FallbackController
 
+  # Swappable at runtime via config (defaults to the real PrismaticDd
+  # store). Exists so tests can deterministically force the fail-closed
+  # {:error, _} branches below with a stub module, instead of only ever
+  # exercising the success path — an AI-review P1 finding caught that no
+  # test actually forced entities_graph_live/search_entities into their
+  # "store unavailable" branch, which is exactly the behavior the module
+  # doc claims ("never fabricates ... fails closed").
+  defp dd_module, do: Application.get_env(:prismatic_api, :dd_store_module, PrismaticDd)
+
   @doc """
-  Get live entity relationship network from KuzuDB
+  Get live entity relationship network from the DD entity store.
 
   GET /api/v1/dd/entities_graph_live
 
-  Returns nodes and edges with real entity data from Czech registries
-  for interactive graph visualization.
+  Returns nodes and edges backed by `PrismaticDd`'s entity/relationship
+  store (ETS + PostgreSQL + disk-persisted). No data is ever fabricated:
+  when the store is unavailable this endpoint fails closed (503) instead
+  of substituting invented entities or financial figures.
   """
   @spec entities_graph_live(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def entities_graph_live(conn, params) do
@@ -52,7 +63,7 @@ defmodule PrismaticApi.Controllers.DdController do
           endpoint: "dd/entities_graph_live",
           response_time_ms: Float.round(duration / 1000, 2),
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-          data_source: "KuzuDB + SourceRegistry",
+          data_source: "DD Entity Store + SourceRegistry",
           entity_limit: limit,
           filter_types: entity_types
         }
@@ -64,18 +75,18 @@ defmodule PrismaticApi.Controllers.DdController do
 
         Logger.error("DD entities_graph_live endpoint failed: #{inspect(reason)}")
 
+        # Fail closed: never substitute fabricated/invented graph data.
         conn
-        |> put_status(:internal_server_error)
+        |> put_status(:service_unavailable)
         |> json(%{
           ok: false,
           error: format_error(reason),
-          code: "ENTITY_GRAPH_ERROR",
-          fallback_data: generate_fallback_entity_graph(limit),
+          code: "ENTITY_GRAPH_UNAVAILABLE",
           metadata: %{
             endpoint: "dd/entities_graph_live",
             response_time_ms: Float.round(duration / 1000, 2),
             timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-            data_source: "fallback (KuzuDB unavailable)"
+            data_source: "unavailable"
           }
         })
     end
@@ -183,18 +194,19 @@ defmodule PrismaticApi.Controllers.DdController do
 
           Logger.error("DD search_entities endpoint failed: #{inspect(reason)}")
 
+          # Fail closed: never substitute fabricated/invented search results.
           conn
-          |> put_status(:internal_server_error)
+          |> put_status(:service_unavailable)
           |> json(%{
             ok: false,
             error: format_error(reason),
-            code: "ENTITY_SEARCH_ERROR",
-            fallback_data: generate_fallback_search_results(query, limit),
+            code: "ENTITY_SEARCH_UNAVAILABLE",
             metadata: %{
               endpoint: "dd/search_entities",
               response_time_ms: Float.round(duration / 1000, 2),
               timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-              data_source: "fallback (search unavailable)"
+              data_source: "unavailable",
+              query: query
             }
           })
       end
@@ -209,22 +221,24 @@ defmodule PrismaticApi.Controllers.DdController do
       # Get registered sources
       sources = get_dd_sources()
 
-      # Get entity relationships from KuzuDB or fallback to ETS
-      entities = get_entities_from_storage(limit, entity_types)
-      relationships = get_relationships_from_storage(limit)
-
-      graph_data = %{
-        nodes: transform_entities_to_nodes(entities),
-        edges: transform_relationships_to_edges(relationships),
-        statistics: %{
-          total_entities: length(entities),
-          total_relationships: length(relationships),
-          sources_active: length(sources),
-          entity_types: count_entity_types(entities)
+      # Get entities/relationships from the real DD entity store. On any
+      # failure this fails closed (returns {:error, _}) — no fabricated
+      # data is ever substituted for a real graph.
+      with {:ok, entities} <- get_entities_from_storage(limit, entity_types),
+           {:ok, relationships} <- get_relationships_from_storage(limit) do
+        graph_data = %{
+          nodes: transform_entities_to_nodes(entities),
+          edges: transform_relationships_to_edges(relationships),
+          statistics: %{
+            total_entities: length(entities),
+            total_relationships: length(relationships),
+            sources_active: length(sources),
+            entity_types: count_entity_types(entities)
+          }
         }
-      }
 
-      {:ok, graph_data}
+        {:ok, graph_data}
+      end
     else
       {:error, "DD modules not available"}
     end
@@ -236,7 +250,20 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp get_dd_sources do
     if function_exported?(PrismaticDd.SourceRegistry, :list_sources, 0) do
-      apply(PrismaticDd.SourceRegistry, :list_sources, [])
+      # SourceRegistry.list_sources/0 returns {:ok, [{module(), map()}]},
+      # not a bare list (see its @spec) — the previous `apply/3` call
+      # returned that unwrapped tuple straight through, so every caller
+      # downstream (`length(sources)` here, `transform_sources_status/1`'s
+      # `is_list` guard in get_pipeline_status/0) crashed with ArgumentError
+      # / FunctionClauseError. In entities_graph_live that crash was
+      # silently swallowed by the surrounding `rescue` and surfaced as a
+      # fail-closed 503 ("DD modules not available") on every call where
+      # SourceRegistry was actually running — meaning the real-data path
+      # this fix restores could never actually be exercised.
+      case apply(PrismaticDd.SourceRegistry, :list_sources, []) do
+        {:ok, sources} when is_list(sources) -> sources
+        _ -> []
+      end
     else
       # Fallback: known source types
       [
@@ -251,206 +278,167 @@ defmodule PrismaticApi.Controllers.DdController do
       []
   end
 
+  # Real entity data, sourced from `PrismaticDd`'s entity store (ETS +
+  # PostgreSQL + disk-persisted, populated by the DD Client/Loader
+  # pipeline and by investigation workflows). This NEVER fabricates
+  # entities or attributes (including financial figures like revenue):
+  # if the store is unreachable, it fails closed with {:error, _}.
   defp get_entities_from_storage(limit, entity_types) do
-    # Try KuzuDB first
-    if Code.ensure_loaded?(PrismaticStorageKuzudb) do
-      query_kuzu_entities(limit, entity_types)
+    store = dd_module()
+
+    if Code.ensure_loaded?(store) and function_exported?(store, :list_entities, 1) do
+      wanted_types = normalize_entity_type_filter(entity_types)
+
+      entities =
+        store.list_entities(nil)
+        |> filter_entities_by_type(wanted_types)
+        |> Enum.take(limit)
+
+      {:ok, entities}
     else
-      # Fallback to ETS or generate sample data
-      generate_sample_entities(limit, entity_types)
+      {:error, "DD entity store not available"}
     end
   rescue
-    _ ->
-      generate_sample_entities(limit, entity_types)
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_entities_from_storage: #{Exception.message(e)}")
+      {:error, "Failed to fetch entities: #{Exception.message(e)}"}
+  catch
+    :exit, reason ->
+      Logger.error("Exit in get_entities_from_storage: #{inspect(reason)}")
+      {:error, "Entity store unavailable"}
   end
 
-  defp query_kuzu_entities(limit, entity_types) do
-    # Construct Cypher-like query for KuzuDB
-    type_filter =
-      if entity_types && entity_types != [] do
-        type_list = Enum.join(entity_types, "', '")
-        "WHERE n.type IN ['#{type_list}']"
-      else
-        ""
-      end
+  defp filter_entities_by_type(entities, :no_filter), do: entities
 
-    query = "MATCH (n) #{type_filter} RETURN n LIMIT #{limit}"
-
-    case execute_kuzu_query(query) do
-      {:ok, results} -> parse_kuzu_entities(results)
-      {:error, _} -> generate_sample_entities(limit, entity_types)
-    end
+  # {:only, []} correctly filters to nothing — every requested type failed
+  # to resolve to a known atom, so no entity matches, matching the caller's
+  # (unsatisfiable) scope rather than silently ignoring it.
+  defp filter_entities_by_type(entities, {:only, types}) when is_list(types) do
+    Enum.filter(entities, &(&1.type in types))
   end
 
-  defp execute_kuzu_query(_query) do
-    # This would be the actual KuzuDB query execution
-    # For development, return empty results to avoid unreachable clauses
-    {:ok, []}
+  # Returns :no_filter when no type restriction should be applied (the
+  # `types` param was absent or explicitly empty), or {:only, atoms}
+  # listing the SPECIFIC types to keep — which may be an empty list if
+  # every requested type string failed to resolve to a known atom.
+  #
+  # Distinguishing these two outcomes matters and is the actual fix: the
+  # previous form collapsed BOTH "no filter requested" and "filter
+  # requested but nothing recognized" to a bare `nil`, and
+  # filter_entities_by_type/2 treated any nil as "return everything" — so
+  # a typo'd or not-yet-loaded entity type (e.g. ?types=bogus_type)
+  # silently returned ALL entity types instead of an empty, correctly
+  # scoped result. On a DD/OSINT platform that's a real correctness bug:
+  # a caller who explicitly scoped a request gets back out-of-scope data
+  # instead of the empty set their filter actually matched.
+  defp normalize_entity_type_filter(nil), do: :no_filter
+  defp normalize_entity_type_filter([]), do: :no_filter
+
+  defp normalize_entity_type_filter(types) when is_list(types) do
+    atoms =
+      types
+      |> Enum.map(&safe_entity_type_atom/1)
+      |> Enum.reject(&is_nil/1)
+
+    {:only, atoms}
+  end
+
+  defp safe_entity_type_atom(type) when is_atom(type), do: type
+
+  defp safe_entity_type_atom(type) when is_binary(type) do
+    String.to_existing_atom(type)
   rescue
-    _ -> {:error, "KuzuDB query failed"}
+    ArgumentError -> nil
   end
 
-  defp parse_kuzu_entities(results) when is_list(results) do
-    Enum.map(results, fn entity ->
-      %{
-        id: Map.get(entity, "id", generate_uuid()),
-        name: Map.get(entity, "name", "Unknown Entity"),
-        type: Map.get(entity, "type", "person"),
-        source: Map.get(entity, "source", "unknown"),
-        attributes: Map.get(entity, "attributes", %{}),
-        last_updated: Map.get(entity, "updated_at", DateTime.utc_now())
-      }
-    end)
-  end
+  defp safe_entity_type_atom(_), do: nil
 
-  defp parse_kuzu_entities(_), do: []
-
-  defp generate_sample_entities(limit, entity_types) do
-    available_types = entity_types || ["person", "company", "organization", "government"]
-
-    1..limit
-    |> Enum.map(fn i ->
-      entity_type = Enum.random(available_types)
-
-      %{
-        id: generate_uuid(),
-        name: generate_entity_name(entity_type, i),
-        type: entity_type,
-        source: Enum.random(["forbes_cz", "parliament", "senate", "local_gov"]),
-        attributes: generate_entity_attributes(entity_type),
-        last_updated: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400), :second)
-      }
-    end)
-  end
-
-  defp generate_entity_name("person", i),
-    do: "Person #{i} (#{Enum.random(["Prague", "Brno", "Ostrava"])})"
-
-  defp generate_entity_name("company", i), do: "Company #{i} s.r.o."
-  defp generate_entity_name("organization", i), do: "Organization #{i}"
-  defp generate_entity_name("government", i), do: "Gov Entity #{i}"
-  defp generate_entity_name(_, i), do: "Entity #{i}"
-
-  defp generate_entity_attributes("person") do
-    %{
-      birth_year: 1950 + :rand.uniform(50),
-      profession: Enum.random(["politician", "business", "academic", "public_figure"]),
-      city: Enum.random(["Prague", "Brno", "Ostrava", "Plzen"])
-    }
-  end
-
-  defp generate_entity_attributes("company") do
-    %{
-      founded_year: 1990 + :rand.uniform(30),
-      industry: Enum.random(["technology", "finance", "manufacturing", "services"]),
-      employees: :rand.uniform(1000),
-      revenue_czk: :rand.uniform(10_000_000)
-    }
-  end
-
-  defp generate_entity_attributes(_) do
-    %{
-      category: Enum.random(["public", "private", "mixed"]),
-      size: Enum.random(["small", "medium", "large"])
-    }
-  end
-
+  # Real relationship data from `PrismaticDd`'s graph store. Fails closed
+  # (no fabricated edges/weights) if the store is unavailable.
   defp get_relationships_from_storage(limit) do
-    # Try KuzuDB relationship query
-    if Code.ensure_loaded?(PrismaticStorageKuzudb) do
-      query_kuzu_relationships(limit)
+    store = dd_module()
+
+    if Code.ensure_loaded?(store) and
+         function_exported?(store, :list_relationships, 0) do
+      relationships =
+        store.list_relationships()
+        |> Enum.take(limit)
+
+      {:ok, relationships}
     else
-      generate_sample_relationships(limit)
+      {:error, "DD relationship store not available"}
     end
   rescue
-    _ ->
-      generate_sample_relationships(limit)
-  end
-
-  defp query_kuzu_relationships(limit) do
-    query = "MATCH (a)-[r]->(b) RETURN a, r, b LIMIT #{limit}"
-
-    case execute_kuzu_query(query) do
-      {:ok, results} -> parse_kuzu_relationships(results)
-      {:error, _} -> generate_sample_relationships(limit)
-    end
-  end
-
-  defp parse_kuzu_relationships(results) when is_list(results) do
-    Enum.map(results, fn rel ->
-      %{
-        id: Map.get(rel, "id", generate_uuid()),
-        source_id: get_nested(rel, ["a", "id"]) || generate_uuid(),
-        target_id: get_nested(rel, ["b", "id"]) || generate_uuid(),
-        type: get_nested(rel, ["r", "type"]) || "related_to",
-        strength: get_nested(rel, ["r", "strength"]) || :rand.uniform(),
-        created_at: get_nested(rel, ["r", "created_at"]) || DateTime.utc_now()
-      }
-    end)
-  end
-
-  defp parse_kuzu_relationships(_), do: []
-
-  defp get_nested(map, keys) when is_map(map) do
-    Enum.reduce(keys, map, fn key, acc ->
-      if is_map(acc), do: Map.get(acc, key), else: nil
-    end)
-  end
-
-  defp get_nested(_, _), do: nil
-
-  defp generate_sample_relationships(limit) do
-    relationship_types = ["owns", "manages", "works_for", "partner_of", "related_to", "controls"]
-
-    1..(limit * 2)
-    |> Enum.map(fn _ ->
-      %{
-        id: generate_uuid(),
-        source_id: generate_uuid(),
-        target_id: generate_uuid(),
-        type: Enum.random(relationship_types),
-        strength: :rand.uniform(),
-        created_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400 * 30), :second)
-      }
-    end)
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_relationships_from_storage: #{Exception.message(e)}")
+      {:error, "Failed to fetch relationships: #{Exception.message(e)}"}
+  catch
+    :exit, reason ->
+      Logger.error("Exit in get_relationships_from_storage: #{inspect(reason)}")
+      {:error, "Relationship store unavailable"}
   end
 
   defp transform_entities_to_nodes(entities) when is_list(entities) do
     Enum.map(entities, fn entity ->
+      type_str = to_string(entity.type)
+
       %{
         id: entity.id,
         label: entity.name,
-        type: entity.type,
-        source: entity.source,
-        size: calculate_node_size(entity),
-        color: get_node_color(entity.type),
+        type: type_str,
+        source: entity_source(entity),
+        size: calculate_node_size(type_str),
+        color: get_node_color(type_str),
         attributes: entity.attributes,
-        last_updated: entity.last_updated
+        last_updated: entity.updated_at
       }
     end)
   end
 
+  defp entity_source(%{metadata: metadata, identifiers: identifiers}) do
+    get_in(metadata, ["source"]) || get_in(identifiers, ["source"]) || "dd_entity_store"
+  end
+
+  defp entity_source(_), do: "dd_entity_store"
+
   defp transform_relationships_to_edges(relationships) when is_list(relationships) do
     Enum.map(relationships, fn rel ->
+      type_str = to_string(rel.type)
+
       %{
         id: rel.id,
-        source: rel.source_id,
-        target: rel.target_id,
-        label: rel.type,
-        weight: rel.strength,
-        color: get_edge_color(rel.type),
+        source: rel.from_id,
+        target: rel.to_id,
+        label: type_str,
+        weight: relationship_weight(rel),
+        color: get_edge_color(type_str),
         created_at: rel.created_at
       }
     end)
   end
 
-  defp calculate_node_size(entity) do
+  # Real relationships from the DD pipeline commonly carry no computed
+  # strength score. Previously this always returned a number (rel.strength
+  # or a fabricated random fallback); silently switching the `weight`
+  # field on graph edges to `nil` is an untested contract change for
+  # whatever renders these edges, so a neutral numeric default is kept
+  # instead.
+  @default_relationship_weight 1.0
+
+  defp relationship_weight(%{attributes: attributes}) when is_map(attributes) do
+    Map.get(attributes, "strength") || Map.get(attributes, :strength) ||
+      @default_relationship_weight
+  end
+
+  defp relationship_weight(_), do: @default_relationship_weight
+
+  defp calculate_node_size(type_str) do
     base_size = 20
 
-    case entity.type do
+    case type_str do
       "company" -> base_size + 15
-      "government" -> base_size + 10
-      "organization" -> base_size + 8
+      "domain" -> base_size + 10
+      "asset" -> base_size + 8
       "person" -> base_size + 5
       _ -> base_size
     end
@@ -461,22 +449,29 @@ defmodule PrismaticApi.Controllers.DdController do
   # Green
   defp get_node_color("company"), do: "#10B981"
   # Yellow
-  defp get_node_color("organization"), do: "#F59E0B"
+  defp get_node_color("domain"), do: "#F59E0B"
   # Red
-  defp get_node_color("government"), do: "#EF4444"
+  defp get_node_color("asset"), do: "#EF4444"
+  # Purple
+  defp get_node_color("document"), do: "#8B5CF6"
   # Gray
   defp get_node_color(_), do: "#6B7280"
 
   # Strong red
   defp get_edge_color("owns"), do: "#DC2626"
+  defp get_edge_color("owned_by"), do: "#DC2626"
   # Dark red
-  defp get_edge_color("controls"), do: "#B91C1C"
+  defp get_edge_color("director_of"), do: "#B91C1C"
+  defp get_edge_color("has_director"), do: "#B91C1C"
   # Orange
-  defp get_edge_color("manages"), do: "#F59E0B"
+  defp get_edge_color("shareholder_of"), do: "#F59E0B"
+  defp get_edge_color("has_shareholder"), do: "#F59E0B"
   # Blue
-  defp get_edge_color("works_for"), do: "#3B82F6"
+  defp get_edge_color("employee_of"), do: "#3B82F6"
+  defp get_edge_color("employed_at"), do: "#3B82F6"
+  defp get_edge_color("employs"), do: "#3B82F6"
   # Green
-  defp get_edge_color("partner_of"), do: "#10B981"
+  defp get_edge_color("partner_with"), do: "#10B981"
   # Light gray
   defp get_edge_color(_), do: "#9CA3AF"
 
@@ -573,73 +568,77 @@ defmodule PrismaticApi.Controllers.DdController do
     end
   end
 
+  # Real entity search backed by `PrismaticDd.search_entities/1` (case
+  # insensitive name match against the ETS/PostgreSQL/disk-backed entity
+  # store). A query for an unknown/synthetic subject correctly returns an
+  # empty result set — it is never padded with invented entities, relevance
+  # scores, or financial attributes. Fails closed if the store is
+  # unreachable.
   defp search_entities_by_query(query, limit) do
-    # This would normally query the search index
-    # For now, generate realistic search results
-    search_results = generate_search_results(query, limit)
-    {:ok, search_results}
+    store = dd_module()
+
+    if Code.ensure_loaded?(store) and function_exported?(store, :search_entities, 1) do
+      results =
+        query
+        |> store.search_entities()
+        |> Enum.take(limit)
+        |> Enum.map(&entity_to_search_result/1)
+
+      {:ok,
+       %{
+         results: results,
+         total_found: length(results),
+         query: query
+       }}
+    else
+      {:error, "Entity search index not available"}
+    end
   rescue
     e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
       Logger.error("Exception in search_entities_by_query: #{Exception.message(e)}")
       {:error, "Failed to search entities: #{Exception.message(e)}"}
+  catch
+    :exit, reason ->
+      Logger.error("Exit in search_entities_by_query: #{inspect(reason)}")
+      {:error, "Entity search unavailable"}
   end
 
-  defp generate_search_results(query, limit) do
-    # Generate realistic search results based on query
-    results =
-      1..limit
-      |> Enum.map(fn i ->
-        entity_type = Enum.random(["person", "company", "organization"])
-
-        %{
-          id: generate_uuid(),
-          name: "#{String.capitalize(query)} #{entity_type} #{i}",
-          type: entity_type,
-          source: Enum.random(["forbes_cz", "parliament", "senate", "local_gov"]),
-          relevance: :rand.uniform(),
-          snippet: generate_search_snippet(query, entity_type),
-          relationships_count: :rand.uniform(20)
-        }
-      end)
-      |> Enum.sort_by(& &1.relevance, :desc)
-
+  defp entity_to_search_result(entity) do
     %{
-      results: results,
-      total_found: :rand.uniform(100) + length(results),
-      query: query,
-      search_time_ms: :rand.uniform(50) + 5
+      id: entity.id,
+      name: entity.name,
+      type: to_string(entity.type),
+      source: entity_source(entity),
+      relationships_count: safe_relationships_count(entity.id),
+      attributes: entity.attributes
     }
   end
 
-  defp generate_search_snippet(query, entity_type) do
-    base_snippets = %{
-      "person" =>
-        "Czech #{entity_type} involved in politics and business. Known for #{query}-related activities.",
-      "company" =>
-        "Technology #{entity_type} based in Prague. Specializes in #{query} and related services.",
-      "organization" => "Non-profit #{entity_type} focused on #{query} and community development."
-    }
+  # Routed through dd_module() like every other store access in this file
+  # — calling PrismaticDd directly here bypassed the config seam the tests
+  # use to force the fail-closed paths, so a stubbed store still hit the
+  # real PrismaticDd for this one call.
+  defp safe_relationships_count(entity_id) do
+    store = dd_module()
 
-    Map.get(base_snippets, entity_type, "Entity related to #{query}")
+    if Code.ensure_loaded?(store) and function_exported?(store, :relationships_for, 1) do
+      length(store.relationships_for(entity_id))
+    else
+      0
+    end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.debug("safe_relationships_count failed for #{entity_id}: #{Exception.message(e)}")
+      0
+  catch
+    :exit, reason ->
+      Logger.debug("safe_relationships_count exit for #{entity_id}: #{inspect(reason)}")
+      0
   end
 
-  # Fallback data generators
-
-  defp generate_fallback_entity_graph(limit) do
-    entities = generate_sample_entities(limit, nil)
-    relationships = generate_sample_relationships(div(limit, 2))
-
-    %{
-      nodes: transform_entities_to_nodes(entities),
-      edges: transform_relationships_to_edges(relationships),
-      statistics: %{
-        total_entities: length(entities),
-        total_relationships: length(relationships),
-        sources_active: 4,
-        entity_types: %{"person" => 25, "company" => 45, "organization" => 20, "government" => 10}
-      }
-    }
-  end
+  # Fallback data generators (pipeline_status only — non-financial,
+  # aggregate scheduler/source metadata used solely when the DD
+  # SourceRegistry itself is not loaded).
 
   defp generate_fallback_pipeline_status do
     %{
@@ -672,10 +671,6 @@ defmodule PrismaticApi.Controllers.DdController do
       last_run: get_last_pipeline_run(),
       active_runs: []
     }
-  end
-
-  defp generate_fallback_search_results(query, limit) do
-    generate_search_results(query, limit)
   end
 
   # Utility functions

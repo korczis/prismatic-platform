@@ -47,6 +47,10 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # JSON encoding
       {:jason, "~> 1.2"},
 
+      # Phoenix.Token - HMAC-signed, expiring, subject-bound tokens for
+      # GDPR erasure/export authorization (see GDPR.TokenSecret)
+      {:phoenix, "~> 1.8"},
+
       # HTTP client
       {:req, "~> 0.5"},
 
