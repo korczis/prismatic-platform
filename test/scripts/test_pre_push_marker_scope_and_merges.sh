@@ -29,9 +29,10 @@
 # Without those rows a green result proves nothing — an over-matching sentinel
 # and a correct one both "block", and the two are indistinguishable unless the
 # WHICH-COMMITS list is asserted and the pre-fix form is shown producing the
-# wrong list. The scope mutation is the GENUINE pre-fix hook read from
-# `git show HEAD:.githooks/pre-push-aiad-gate-marker`; the merge mutation is
-# generated from the LIVE hook by targeted surgery, so each isolates one fix.
+# wrong list. BOTH mutations are generated from the LIVE hook by targeted
+# surgery, each isolating one fix, and each asserting that its own surgery
+# applied — see the note at the scope surgery for why reading the "pre-fix"
+# version from `git show HEAD:` decays the moment the fix is committed.
 #
 # 🇨🇿 POZOR (reprodukovatelnost): globální hook `~/.claude/hooks/block-git-commit.sh`
 # blokuje jakýkoli Bash příkaz, jehož text obsahuje `git` těsně následované
@@ -57,6 +58,58 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR G
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 HOOK_SRC="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
+
+# CONTAINMENT — this file corrupted the shared repository before this guard
+# existed, and it must never be able to again.
+#
+# 🇨🇿 Co se stalo: tenhle skript jako JEDINÝ ze čtyř sourozenců neodstraňoval
+# zděděné git proměnné. `git -C <cesta>` nastaví jen pracovní adresář —
+# NEPŘEBIJE GIT_DIR. Když tedy do prostředí unikl GIT_DIR ukazující na sdílené
+# repo, zapsaly se do NĚJ `user.email`, `user.name`, `commit.gpgsign`,
+# `core.hooksPath` a `remote.origin.url` sandboxu a dvě `update-ref`
+# (`refs/remotes/origin/main`, `refs/remotes/origin/topic`). Původ je jistý:
+# hodnota `core.hooksPath` nesla unikátní `mktemp` příponu jednoho konkrétního
+# běhu tohohle souboru.
+#
+# Nejhorší z toho byl `core.hooksPath` mířící do neexistujícího adresáře. Git na
+# to NIJAK neupozorní — jen tiše nespustí žádný hook. Každý následující commit
+# proto minul pre-commit, ZERO, TACH i AI review, skončil nulou a vypadal úplně
+# normálně. Jediná trvalá stopa: `committer` commitu je identita z fixture.
+#
+# 🇨🇿 Co tenhle skript NEZPŮSOBIL, ať se to netvrdí silněji, než je změřeno:
+# `core.bare=true` na sdíleném repu. Naměřeno na git 2.54.0 — victim zbaven
+# pracovního stromu JEN argumentem prostým `git init --bare`:
+#
+#   GIT_DIR=<victim> git -C <sandbox> init -b main   -> core.bare=false
+#   GIT_DIR=<victim> git init          (cwd jinde)   -> false
+#   GIT_DIR=<victim> git init --bare   (BEZ cesty)   -> TRUE
+#   GIT_DIR=<victim> git init --bare <cesta>         -> false
+#
+# Tenhle soubor volá `git -C "$repo" init -q -b main`, tedy tvar, který bare
+# nenastavuje. `core.bare=true` byla samostatná událost s neurčeným původcem.
+#
+# GIT_CEILING_DIRECTORIES tohle neřeší: omezuje jen hledání směrem nahoru, na
+# explicitní GIT_DIR nemá vliv.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR
+
+# Fingerprint of the real repository, taken BEFORE anything runs. The tripwire
+# at the end compares against it.
+REAL_GIT_DIR="$(git -C "$PROJECT_ROOT" rev-parse --absolute-git-dir 2>/dev/null || true)"
+real_config_fingerprint() {
+    local k
+    for k in core.bare core.hooksPath user.email user.name commit.gpgsign remote.origin.url; do
+        printf '%s=%s\n' "$k" "$(git -C "$PROJECT_ROOT" config --get "$k" 2>/dev/null || printf '<unset>')"
+    done
+}
+REAL_CONFIG_BEFORE="$(real_config_fingerprint)"
+
+# The fixture writes BOTH refs/remotes/origin/main and .../topic. `topic` is one
+# this project never creates, so its mere existence is proof of escape. `main`
+# legitimately exists, so for that one the tripwire has to compare the VALUE —
+# an escape that repoints it is exactly how ahead/behind counts got corrupted
+# for two and a half hours today.
+REAL_ORIGIN_MAIN_BEFORE="$(git -C "$PROJECT_ROOT" rev-parse refs/remotes/origin/main 2>/dev/null || printf '<none>')"
 
 PASS=0
 FAIL=0
@@ -180,8 +233,28 @@ HOOK_NO_MERGE_FIX="$SANDBOX/hook-no-merge-fix"
 
 cp "$HOOK_SRC" "$HOOK_LIVE"
 
-if ! git -C "$PROJECT_ROOT" show HEAD:.githooks/pre-push-aiad-gate-marker > "$HOOK_PREFIX_SCOPE" 2>/dev/null; then
-    printf '❌ cannot read pre-fix hook from HEAD\n'; exit 1
+# Surgery on the LIVE hook, NOT `git show HEAD:...`.
+#
+# 🇨🇿 Proč se to muselo změnit: fixture se dřív četl z `git show HEAD:`, což
+# předpokládá, že v HEADu pořád leží PŘED-opravná verze. Jenže jakmile se oprava
+# zacommitovala, HEAD JE opravená verze — mutace tedy přestala reprodukovat
+# cokoli a řádek začal padat z důvodu, který s testovanou vlastností nesouvisí.
+# Takový harness se rozpadne přesně ve chvíli, kdy uspěje. Assertion 2 kvůli
+# tomu zůstala rozbitá napříč dvěma revizemi a přitom hlásila pass.
+#
+# Pre-fix tvar je v hooku doslova zdokumentovaný ("The previous form was
+# `git rev-list "${tracking}..${local_sha}"`"), takže se dá obnovit záměnou
+# jednoho řádku.
+sed 's|^  commits="\$(git rev-list "\$local_sha" "\${remote_scope\[@\]}" 2>/dev/null \|\| true)"$|  commits="$(git rev-list "${tracking}..${local_sha}" 2>/dev/null \|\| true)"|' \
+    "$HOOK_LIVE" > "$HOOK_PREFIX_SCOPE"
+if ! grep -q 'commits="\$(git rev-list "\${tracking}\.\.\${local_sha}"' "$HOOK_PREFIX_SCOPE"; then
+    printf '❌ scope mutation surgery did not apply — assertion 2 would prove nothing\n'; exit 1
+fi
+if grep -q 'remote_scope\[@\]' "$HOOK_PREFIX_SCOPE"; then
+    printf '❌ scope mutation left the fixed rev-list in place — assertion 2 would prove nothing\n'; exit 1
+fi
+if ! bash -n "$HOOK_PREFIX_SCOPE" 2>/dev/null; then
+    printf '❌ scope mutation fixture does not parse — assertion 2 would prove nothing\n'; exit 1
 fi
 
 # Surgery: neutralise ONLY the merge acceptance, leaving the scope fix intact.
@@ -1370,6 +1443,161 @@ if [[ "$RC_MUT" -ne 0 ]]; then
 else
     fail "bare-HEAD-revert mutation did not reproduce the bug; assertion 22 proves nothing (rc=$RC_MUT)"
     printf '%s\n' "$OUT_MUT"
+fi
+
+# --------------------------------------------------------------------------
+# Section 23 arrives from 592ea71c08 (GC-1). It was authored as section 7 on a
+# branch that did not carry the amnesty suite; this branch already owns 7..22,
+# so it is renumbered here. Renumbering is the ONLY change made during the
+# merge — the assertions are byte-identical to the source branch.
+# --------------------------------------------------------------------------
+printf '\n== 23. GC-1: a commit-message trailer must NOT authorize a push ==\n'
+# 🇨🇿 MASTER to ověřil experimentem, ne čtením:
+#   commit bez traileru                            -> blokován
+#   commit s ručně napsaným "AIAD-Gate: passed"    -> AUTORIZOVÁN
+#   commit s "AIAD-Gate: passed/<cizí sha>"        -> AUTORIZOVÁN
+# `has_trailer_marker` se ptal jako PRVNÍ, takže ledger úplně zkratoval, a
+# příponu `/<sha>` sice matchoval, ale s ničím ji neporovnával. Kdokoli si tedy
+# autorizoval jakýkoli commit napsáním jednoho řádku do commit message.
+# Autorizace nově stojí výhradně na ledgeru, který zapisuje sama brána.
+
+# Sandbox commits bypass hooks deliberately: the fixture repo has
+# core.hooksPath pointed at a nonexistent directory anyway, and the point is to
+# construct a commit the sentinel has NOT seen. Same reason build_repo's `_c`
+# does it. This is fixture construction, not a gate bypass.
+_commit_in() { # _commit_in <repo> <subject> <trailer-or-empty>
+    if [[ -n "$3" ]]; then
+        git -C "$1" commit -q --no-verify -m "$2" -m "$3"
+    else
+        git -C "$1" commit -q --no-verify -m "$2"
+    fi
+}
+
+# Isolated repo: ONE topic commit and an EMPTY ledger, so the only thing that
+# could possibly authorize the push is the trailer itself.
+trailer_repo() { # trailer_repo <repo> <trailer-line-or-empty>
+    local repo="$1" trailer="$2"
+    rm -rf "$repo"; mkdir -p "$repo"
+    git -C "$repo" init -q -b main
+    git -C "$repo" config user.email 'test@example.invalid'
+    git -C "$repo" config user.name 'Marker Test'
+    git -C "$repo" config commit.gpgsign false
+    git -C "$repo" config core.hooksPath "$SANDBOX/no-such-hooks"
+    git -C "$repo" config remote.origin.url 'file:///dev/null/fake-remote.git'
+    mkdir -p "$repo/.aiad/audit"
+    : > "$repo/.aiad/audit/commit-gate-passed.jsonl"     # deliberately empty
+    printf 'seed\n' > "$repo/seed"
+    git -C "$repo" add -A
+    _commit_in "$repo" 'A base' ''
+    git -C "$repo" update-ref refs/remotes/origin/main HEAD
+    git -C "$repo" checkout -q -b topic
+    git -C "$repo" update-ref refs/remotes/origin/topic HEAD
+    printf 'work\n' > "$repo/work"
+    git -C "$repo" add -A
+    _commit_in "$repo" 'D work' "$trailer"
+}
+
+# MUTATION fixture: restore the trailer short-circuit exactly as it was.
+HOOK_TRAILER_AUTH="$SANDBOX/hook-trailer-auth"
+python3 - "$HOOK_SRC" "$HOOK_TRAILER_AUTH" <<'PYT'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+needle = 'is_marker_bearing() {\n  local sha="$1"\n  has_ledger_marker "$sha" && return 0\n'
+if needle not in src:
+    sys.stderr.write('is_marker_bearing anchor not found\n'); sys.exit(3)
+restored = (
+    'has_trailer_marker() {\n'
+    '  local sha="$1"\n'
+    "  git log -1 --format='%B' \"$sha\" 2>/dev/null \\\n"
+    "    | grep -qE '^AIAD-Gate:[[:space:]]*passed(/[A-Za-z0-9]+)?[[:space:]]*$'\n"
+    '}\n\n'
+    'is_marker_bearing() {\n'
+    '  local sha="$1"\n'
+    '  has_trailer_marker "$sha" && return 0\n'
+    '  has_ledger_marker "$sha" && return 0\n'
+)
+open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(needle, restored, 1))
+PYT
+if [[ $? -ne 0 ]] || ! grep -q 'has_trailer_marker "\$sha" && return 0' "$HOOK_TRAILER_AUTH"; then
+    fail "GC-1 mutation surgery did not apply — section 7 would prove nothing"
+elif ! bash -n "$HOOK_TRAILER_AUTH" 2>/dev/null; then
+    fail "GC-1 mutation fixture does not parse — section 7 would prove nothing"
+else
+    chmod +x "$HOOK_TRAILER_AUTH"
+    pass "mutation fixture restores the trailer short-circuit and parses"
+
+    R7="$SANDBOX/r7"; trailer_repo "$R7" 'AIAD-Gate: passed'
+    run_hook "$HOOK_LIVE" "$R7"; RC7=$?
+    if [[ "$RC7" -ne 0 ]]; then
+        pass "a hand-typed 'AIAD-Gate: passed' does NOT authorize (rc=$RC7)"
+    else
+        fail "a hand-typed trailer still authorized the push"
+    fi
+    printf '   MUTATION (trailer short-circuit restored):\n'
+    run_hook "$HOOK_TRAILER_AUTH" "$R7"; RC7M=$?
+    if [[ "$RC7M" -eq 0 ]]; then
+        pass "with it back the same typed line DID authorize — the removal is load-bearing"
+    else
+        fail "mutation did not reproduce the bypass (rc=$RC7M); section 7 proves nothing"
+    fi
+
+    R7B="$SANDBOX/r7b"; trailer_repo "$R7B" 'AIAD-Gate: passed/deadbeefdeadbeef'
+    run_hook "$HOOK_LIVE" "$R7B"; RC7B=$?
+    if [[ "$RC7B" -ne 0 ]]; then
+        pass "a forged 'passed/<other-sha>' does NOT authorize either (rc=$RC7B)"
+    else
+        fail "a forged sha suffix still authorized the push"
+    fi
+
+    # GC-1 must remove the trailer path WITHOUT breaking the legitimate one.
+    R7C="$SANDBOX/r7c"; trailer_repo "$R7C" ''
+    _ct="$(git -C "$R7C" show -s --format=%ct HEAD)"
+    mark_commit "$R7C" "$(date -u -r "$_ct" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+                          || date -u -d "@$_ct" +%Y-%m-%dT%H:%M:%SZ)"
+    run_hook "$HOOK_LIVE" "$R7C"; RC7C=$?
+    if [[ "$RC7C" -eq 0 ]]; then
+        pass "the ledger path still authorizes — GC-1 removed the trailer, not the gate"
+    else
+        fail "GC-1 broke the legitimate ledger path (rc=$RC7C)"
+    fi
+fi
+
+# --------------------------------------------------------------------------
+# TRIPWIRE — runs BEFORE the tally, and is FATAL.
+#
+# 🇨🇿 Proč ne v EXIT trapu: trap se spustí až PO vytištění součtu a po
+# vyhodnocení návratového kódu. Kontrola v něm by tedy inkrementovala počítadlo,
+# které už bylo vypsané, a `return 0` by zelený výsledek zachoval — detektor by
+# hlásil 10/0 ve chvíli, kdy zrovna rozbil sdílené repo.
+#
+# 🇨🇿 Ať je to v záznamu přesně, protože jsem to nejdřív popsal silněji, než
+# odpovídá měření: tahle verze souboru ŽÁDNOU takovou kontrolu neměla. Změřeno —
+# `8762da6bb2` i `8e16b23392` mají 308 řádků, guard 0, tripwire 0. Při běhu,
+# který repo poškodil, tedy nebylo co by selhalo; 10/0 byla poctivá odpověď na
+# to, co ten soubor obsahoval. Vada s EXIT trapem je reálná, ale žije v jiné,
+# nezapushované 1377řádkové revizi — se kterou se tenhle soubor jednou sloučí.
+# Kontrola proto stojí tady, nahlas, a končí nenulově: ne jako oprava toho, co
+# se stalo, ale aby ta druhá verze nepřinesla vadu s sebou.
+# --------------------------------------------------------------------------
+REAL_CONFIG_AFTER="$(real_config_fingerprint)"
+if [[ "$REAL_CONFIG_AFTER" != "$REAL_CONFIG_BEFORE" ]]; then
+    printf '\n💥 FATAL: this test modified the REAL repository at %s\n' "$PROJECT_ROOT"
+    printf '   before:\n%s\n   after:\n%s\n' "$REAL_CONFIG_BEFORE" "$REAL_CONFIG_AFTER"
+    printf '   A sandbox suite that escapes its sandbox is a defect, not a test result.\n'
+    exit 2
+fi
+if [[ -n "$REAL_GIT_DIR" ]] \
+   && git -C "$PROJECT_ROOT" show-ref --verify --quiet refs/remotes/origin/topic 2>/dev/null; then
+    printf '\n💥 FATAL: refs/remotes/origin/topic exists in the REAL repository.\n'
+    printf '   This project never creates that ref; only this fixture does.\n'
+    exit 2
+fi
+REAL_ORIGIN_MAIN_AFTER="$(git -C "$PROJECT_ROOT" rev-parse refs/remotes/origin/main 2>/dev/null || printf '<none>')"
+if [[ "$REAL_ORIGIN_MAIN_AFTER" != "$REAL_ORIGIN_MAIN_BEFORE" ]]; then
+    printf '\n💥 FATAL: this test repointed refs/remotes/origin/main in the REAL repository.\n'
+    printf '   before: %s\n   after:  %s\n' "$REAL_ORIGIN_MAIN_BEFORE" "$REAL_ORIGIN_MAIN_AFTER"
+    printf '   Every ahead/behind measured against the ref name is wrong until this is restored.\n'
+    exit 2
 fi
 
 printf '\n────────────────────────────────────────\n'

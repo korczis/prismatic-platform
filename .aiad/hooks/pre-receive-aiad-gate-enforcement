@@ -55,12 +55,21 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     # Fetch commit body once (PERF optimization: single git log call)
     commit_body=$(git log -1 --format="%B" "$commit" 2>/dev/null || echo "")
 
-    # Check for AIAD-Gate trailer in commit message
-    if echo "$commit_body" | grep -q "^AIAD-Gate:"; then
-      # Trailer present — commit passed pre-commit gate
-      echo "[aiad-gate-enforcement] ✅ $short_sha ($commit_msg) has AIAD-Gate trailer"
-      continue
-    fi
+    # GC-1 (MASTER gate contract): an AIAD-Gate trailer NO LONGER authorizes.
+    #
+    # 🇨🇿 Co tu stálo: `grep -q "^AIAD-Gate:"` — tedy JAKÝKOLI řádek začínající
+    # `AIAD-Gate:`. Ani slovo `passed` se nevyžadovalo. `AIAD-Gate: nope` by
+    # prošlo. Komentář u toho tvrdil „commit passed pre-commit gate" jako fakt,
+    # což bylo o třídu silnější než cokoli, co ten test dokazoval. Trailer je
+    # metadata: kdokoli si ho napíše do commit message.
+    #
+    # ⚠️  PROVOZNÍ DŮSLEDEK, ať to nikoho nepřekvapí: tenhle hook nemá přístup
+    # k ledgeru brány (běží na serveru, kde lokální `.aiad/audit/` není). Po
+    # odebrání traileru mu tedy nezbývá žádná cesta „prošlo bránou" a odmítne
+    # vše kromě commitů s kompletní čtveřicí AIAD-Override trailerů. Pokud je
+    # hook nasazený server-side, zastaví to pushe. Serverová evidence brány
+    # neexistuje — viz GC-3/GC-4. Vědomé odmítání je ale správnější než
+    # přijímání na základě řádku, který si napíše kdokoli.
 
     # Check for AIAD-Override trailer (multi-factor approval)
     if echo "$commit_body" | grep -q "^AIAD-Override:"; then
@@ -74,7 +83,18 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     fi
 
     # No valid marker found — reject
-    ((rejected_commits++))
+    #
+    # 🇨🇿 `((rejected_commits++))` tu být NESMÍ. Pod `set -euo pipefail` vrací
+    # aritmetický výraz PŘED-inkrementovanou hodnotu, tedy 0 při prvním
+    # odmítnutí — a nulu bash bere jako nepravdu, takže `set -e` skript ukončí
+    # PŘESNĚ TAM. Nedoběhne `rejected_reasons+=(...)`, nedoběhne diagnostický
+    # echo, a hlavně nedoběhne banner „PUSH REJECTED" ani návod dole. Push by
+    # sice skončil nenulově, ale bez jediného slova o tom proč.
+    #
+    # Latentní to bylo, dokud tuhle větev míjel každý commit s trailerem.
+    # Odebráním traileru z autorizace se z ní stala hlavní cesta, takže by se
+    # ta vada projevila při prvním odmítnutí.
+    rejected_commits=$((rejected_commits + 1))
     rejected_reasons+=("$short_sha: missing AIAD-Gate marker or incomplete AIAD-Override trailers")
     echo "[aiad-gate-enforcement] ❌ $short_sha ($commit_msg) lacks required AIAD gate marker"
 

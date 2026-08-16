@@ -668,6 +668,50 @@ validate-audit-append:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_audit_append_records.sh
 
+# Three pre-push suites built their "pre-fix" fixture by reading the hook out of
+# `git show HEAD:...`, which stops reproducing anything the moment the fix is
+# committed — the harness decays exactly when it succeeds. Fixtures are now
+# derived by surgery on the CURRENT file, each asserting that its own surgery
+# applied, so a future reword fails loudly instead of going vacuously green.
+[group('doctrine')]
+validate-pre-push-gate-fails-closed:
+    @echo -e "{{BLUE}}🔐 Pre-push gate: fails closed (tool-less, deploy lock){{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_gate_fails_closed.sh
+
+[group('doctrine')]
+validate-pre-push-zola-lock-trust:
+    @echo -e "{{BLUE}}🔒 Pre-push: the Zola deploy lock is not a bypass channel{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_zola_lock_trust.sh
+
+[group('doctrine')]
+validate-pre-push-marker-scope:
+    @echo -e "{{BLUE}}🏷️  Pre-push marker: push scope and merge acceptance{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_marker_scope_and_merges.sh
+
+# `pg_isready` reports only that something is listening — it accepts -U/-d and
+# ignores them. The CI Postgres wait used it alone and printed "ready (user=…)",
+# and the eight `mix ecto.create/migrate ... 2>/dev/null || true` steps behind it
+# meant a failed database creation surfaced five seconds later, in another file,
+# as a connection-pool timeout.
+[group('doctrine')]
+validate-wait-for-postgres:
+    @echo -e "{{BLUE}}🐘 CI Postgres wait: proves authentication{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_wait_for_postgres_asserts_auth.sh
+
+# GC-1: the server-side gate accepted ANY line starting `AIAD-Gate:` as proof a
+# commit had passed — not even requiring the value `passed`. Removing it made the
+# reject path dominant, which exposed a second defect: `((rejected_commits++))`
+# under `set -e` aborts before the rejection is ever explained.
+[group('doctrine')]
+validate-pre-receive-gate:
+    @echo -e "{{BLUE}}🛡️  Pre-receive gate: a trailer is not authorization{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_receive_gate_enforcement.sh
+
 # The merge-result gate used to FAIL OPEN: deleting or un-chmod-ing
 # scripts/ci/quality-merge-result.sh silently disabled it and the push went
 # through with one [warn] line. That file is tracked, so its absence is a broken
