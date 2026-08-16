@@ -92,7 +92,30 @@ defmodule AiDrift.Artifact do
       _ -> nil
     end
   rescue
-    _ -> nil
+    # "Could not run git at all" — nil is the right answer for each of these,
+    # since a missing sha is a legitimate state (the artifact is simply built
+    # outside a git checkout). A non-zero exit is already handled by the case
+    # above, so this clause never sees a git that ran and failed.
+    #
+    #   ErlangError       git is not on PATH (:enoent), or another posix errno
+    #                     surfaced by the underlying port
+    #   SystemLimitError  System.cmd/3 shells out via :erlang.open_port, which
+    #                     raises this under port or process exhaustion. Easy to
+    #                     miss, and the one that matters most: stamp/2 calls
+    #                     this unconditionally on every artifact, so under
+    #                     resource pressure omitting it would crash the caller
+    #                     where the previous bare rescue degraded to nil
+    #   ArgumentError     null-byte or non-binary args; unreachable with the
+    #                     hardcoded args above, covered defensively
+    #
+    # Deliberately NOT a bare rescue: catching everything would swallow
+    # unrelated failures raised inside this function and report them as "no
+    # commit sha", which is indistinguishable from a legitimate absence.
+    #
+    # This list is the set reachable from THIS call site with THESE fixed
+    # arguments — not a claim that System.cmd/3 can fail no other way. Widening
+    # the arguments means revisiting it.
+    _ in [ErlangError, SystemLimitError, ArgumentError] -> nil
   end
 
   @spec compute_config_hash(AiDrift.Policy.t()) :: String.t()
