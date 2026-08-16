@@ -176,11 +176,16 @@ defmodule Prismatic.GitLab.WebhookHandler do
     Logger.info("🔗 Initializing GitLab Webhook Handler")
 
     webhook_secret =
-      Keyword.get(opts, :webhook_secret) ||
-        System.get_env(@webhook_secret_env)
+      opts
+      |> Keyword.get(:webhook_secret)
+      |> Kernel.||(System.get_env(@webhook_secret_env))
+      |> normalize_secret()
 
     if is_nil(webhook_secret) do
-      Logger.warning("⚠️  No webhook secret configured - signature validation disabled")
+      Logger.warning(
+        "⚠️  No webhook secret configured (set #{@webhook_secret_env}) - " <>
+          "ALL incoming GitLab webhooks will be REJECTED until a secret is configured"
+      )
     end
 
     state = %__MODULE__{
@@ -410,25 +415,51 @@ defmodule Prismatic.GitLab.WebhookHandler do
     end
   end
 
-  defp validate_webhook_signature(_payload, _headers, %{signature_validation_enabled: false}),
-    do: :ok
+  defp validate_webhook_signature(_payload, _headers, %{signature_validation_enabled: false}) do
+    Logger.warning("⚠️  GitLab webhook signature validation explicitly disabled")
+    :ok
+  end
 
-  defp validate_webhook_signature(_payload, _headers, %{webhook_secret: nil}), do: :ok
+  # SECURITY: fail CLOSED, not open. Without a configured secret we cannot tell a
+  # genuine GitLab event from a forged one, so every request must be rejected
+  # rather than silently accepted. Previously this clause returned `:ok`,
+  # which meant any unsigned webhook was processed as genuine whenever
+  # GITLAB_WEBHOOK_SECRET was unset (the default, since no caller configured
+  # one) - P1 finding: GitLab webhook handler accepts every unsigned webhook.
+  defp validate_webhook_signature(_payload, _headers, %{webhook_secret: nil}) do
+    # SEAL:LOG_SENSITIVE_OK - names the environment variable an operator must
+    # set, never its value. Without the name the message cannot be acted on.
+    Logger.error("❌ Webhook rejected: no webhook secret configured (set #{@webhook_secret_env})")
+
+    {:error, :webhook_secret_not_configured}
+  end
 
   defp validate_webhook_signature(_payload, headers, state) do
     case headers["x-gitlab-token"] do
       nil ->
         {:error, :missing_signature}
 
-      received_token ->
+      received_token when is_binary(received_token) ->
         if Plug.Crypto.secure_compare(received_token, state.webhook_secret) do
           :ok
         else
+          # SEAL:LOG_SENSITIVE_OK - records that verification failed; the token
+          # itself is not interpolated.
           Logger.warning("Invalid webhook token")
           {:error, :invalid_signature}
         end
+
+      _invalid ->
+        {:error, :invalid_signature}
     end
   end
+
+  # Treat a blank/empty-string secret the same as "not configured" - an empty
+  # secret would make secure_compare/2 trivially satisfiable by an empty
+  # X-Gitlab-Token header and must never be accepted as a valid config.
+  defp normalize_secret(nil), do: nil
+  defp normalize_secret(""), do: nil
+  defp normalize_secret(secret) when is_binary(secret), do: secret
 
   defp parse_webhook_event(payload) when is_map(payload) do
     object_kind = Map.get(payload, "object_kind")
