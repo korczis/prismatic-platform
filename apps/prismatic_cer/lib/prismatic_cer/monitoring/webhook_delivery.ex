@@ -222,8 +222,68 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
 
     # Prepare request
     json_payload = Jason.encode!(payload)
-    signature = generate_signature(json_payload)
 
+    # Signing can refuse outright when :webhook_hmac_secret is unconfigured
+    # outside dev/test — see missing_hmac_secret_fallback/1, which raises there
+    # by design. On the default async path this runs in an UNLINKED task
+    # started after the :pending status was already written, so letting the
+    # raise escape kills the task silently and strands the delivery at
+    # :pending forever: never retried, and invisible to list_dead_letters/0,
+    # unlike every other failure path in this module.
+    #
+    # Record it the way a client error is recorded — :failed, dead-lettered,
+    # logged — then stop. The refusal to sign is preserved; only its
+    # observability changes.
+    case safe_signature(json_payload) do
+      {:ok, signature} ->
+        deliver_signed(
+          delivery_id,
+          webhook_url,
+          payload,
+          opts,
+          attempt,
+          json_payload,
+          signature,
+          timeout
+        )
+
+      {:error, reason} ->
+        result = %{
+          delivery_id: delivery_id,
+          status: :failed,
+          attempts: attempt + 1,
+          response_code: nil,
+          error: {:signing_failed, reason},
+          delivered_at: nil
+        }
+
+        update_delivery_status(delivery_id, result)
+        add_to_dead_letter(delivery_id, webhook_url, payload, result)
+        Logger.error("Webhook delivery failed (cannot sign): #{delivery_id} — #{reason}")
+        result
+    end
+  end
+
+  # RuntimeError specifically: missing_hmac_secret_fallback/1 refuses via
+  # `raise "..."`, which produces a RuntimeError. Anything else raised here is
+  # not a signing refusal and must not be recorded as one.
+  @spec safe_signature(binary()) :: {:ok, String.t()} | {:error, String.t()}
+  defp safe_signature(json_payload) do
+    {:ok, generate_signature(json_payload)}
+  rescue
+    e in RuntimeError -> {:error, Exception.message(e)}
+  end
+
+  defp deliver_signed(
+         delivery_id,
+         webhook_url,
+         payload,
+         opts,
+         attempt,
+         json_payload,
+         signature,
+         timeout
+       ) do
     headers = [
       {"content-type", "application/json"},
       {"x-cer-signature", signature},
@@ -409,8 +469,33 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
 
   # Release-safe environment check: Mix is unloaded in compiled releases, so
   # Mix.env/0 must never be called unguarded at runtime (would crash in prod).
+  #
+  # :allow_insecure_signing_fallback exists so the refusal-to-sign branch is
+  # reachable through the public deliver/3 path. Under `mix test` Mix.env() is
+  # always :test, so without it the behaviour that matters most — an unsignable
+  # delivery being dead-lettered rather than stranded at :pending — could only
+  # be asserted by calling a private function that never enters do_deliver/5.
+  #
+  # Combined with `and`, NEVER `or` and never as a standalone override. The flag
+  # can only ever make this STRICTER:
+  #
+  #   test sets false   false and true   = false  -> raise branch reachable
+  #   prod sets true    true  and false  = false  -> still strict; cannot weaken
+  #   unset             true  and env    = env    -> unchanged behaviour
+  #
+  # Letting the flag win outright would mean `allow_insecure_signing_fallback:
+  # true` in production selects missing_hmac_secret_fallback(true), which returns
+  # the in-tree literal — reopening through a config knob exactly the hardcoded
+  # signing secret that 0219c16e4c removed, inside the commit meant to fail
+  # closed. The `and` is the whole guarantee; do not rewrite it as a case.
   @spec dev_or_test_env?() :: boolean()
   defp dev_or_test_env? do
+    Application.get_env(:prismatic_cer, :allow_insecure_signing_fallback, true) and
+      mix_env_is_dev_or_test?()
+  end
+
+  @spec mix_env_is_dev_or_test?() :: boolean()
+  defp mix_env_is_dev_or_test? do
     if Code.ensure_loaded?(Mix) and function_exported?(Mix, :env, 0) do
       Mix.env() in [:dev, :test]
     else
