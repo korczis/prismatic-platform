@@ -43,16 +43,19 @@ grep -q 'PROTECTED_DELETIONS=' "$GATE_SCRIPT" \
   && ok "guard collects deletions" \
   || bad "guard does not collect deletions"
 
-# The three-dot form silently disarms the guard; assert the two-dot form.
-if grep -qE 'git diff --name-status "\$BASE_SHA\.\.HEAD"' "$GATE_SCRIPT"; then
-  ok "guard uses two-dot diff (sees deletions of files added to main later)"
-else
-  bad "guard does not use two-dot diff — it would miss deletions entirely"
-fi
+# Neither diff form answers the real question on its own — the guard must ask
+# git what the MERGE produces. Two-dot blocks honest stale branches (measured:
+# 13 false positives on a 38-commits-behind branch); three-dot misses real
+# losses (measured: 0 where the tree lost 41).
+grep -q 'merge-tree --write-tree' "$GATE_SCRIPT" \
+  && ok "guard compares against the actual merged tree" \
+  || bad "guard does not use merge-tree — it cannot tell loss from staleness"
 
-grep -qE 'git diff --name-status "\$BASE_SHA\.\.\.HEAD"' "$GATE_SCRIPT" \
-  && bad "guard uses three-dot diff — vacuous against the measured case" \
-  || ok "guard avoids the three-dot merge-base form"
+# A branch with no common ancestor defeats every comparison, so it must be
+# refused before any of them run.
+grep -q 'git merge-base "\$BASE_SHA" HEAD' "$GATE_SCRIPT" \
+  && ok "guard refuses branches with no merge base" \
+  || bad "guard does not check for unrelated history — silently permissive there"
 
 grep -q 'PROTECTION_REMOVAL_ACK' "$GATE_SCRIPT" \
   && ok "deliberate removal has an explicit escape hatch" \
@@ -65,11 +68,16 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 
 # Extract the guard's detection expression and run it against fixtures, so the
 # test exercises the shipped logic rather than a paraphrase of it.
+# Mirrors the shipped detection: what does the MERGED tree lose relative to base?
 detect() {
   local base="$1"
-  git diff --name-status "$base..HEAD" 2>/dev/null \
-    | awk '$1 ~ /^D/ { print $2 }' \
-    | grep -E '^(test/scripts/|\.githooks/)' || true
+  local merged
+  merged="$(git merge-tree --write-tree "$base" HEAD 2>/dev/null | head -1 || true)"
+  if [ -n "$merged" ] && git rev-parse -q --verify "$merged^{tree}" >/dev/null 2>&1; then
+    comm -23 \
+      <(git ls-tree -r --name-only "$base" | grep -E '^(test/scripts/|\.githooks/)' | sort) \
+      <(git ls-tree -r --name-only "$merged" | grep -E '^(test/scripts/|\.githooks/)' | sort)
+  fi
 }
 
 make_repo() {
@@ -115,32 +123,91 @@ HITS="$(detect "$BASE" | wc -l | tr -d ' ')"
   && ok "deleting an unprotected file is allowed" \
   || bad "guard fires on an unrelated deletion — too broad"
 
-# 4) The measured trap: a file added to main AFTER the branch forked, then
-#    deleted by the branch. Three-dot diff reports nothing here; two-dot
-#    reports the deletion. This is the case that made the guard vacuous.
-make_repo "$TMP_ROOT/forked" >/dev/null 2>&1
+# 4) The false positive that two-dot produced: a branch that is merely STALE.
+#    Main adds an enforcement file after the branch forked; the branch never
+#    touches it. A two-dot diff calls that a deletion (the branch does not have
+#    the file), but the merge keeps it. Measured on a real 38-commits-behind
+#    branch: 13 such phantom deletions. Blocking there stops honest work.
+make_repo "$TMP_ROOT/stale" >/dev/null 2>&1
 git branch -q feature
 echo 'echo later' > test/scripts/test_added_later.sh
 git add -A && git commit -qm "main adds a guard after the fork"
 MAIN_SHA="$(git rev-parse HEAD)"
 git checkout -q feature
-git merge -q "$MAIN_SHA" -m "take main" 2>/dev/null || true
-git rm -q test/scripts/test_added_later.sh 2>/dev/null
-git commit -qm "feature deletes it" 2>/dev/null
+echo 'unrelated' > README.md
+git add -A && git commit -qm "feature does something unrelated"
 
-TWO_DOT="$(detect "$MAIN_SHA" | wc -l | tr -d ' ')"
-THREE_DOT="$(git diff --name-status "$MAIN_SHA...HEAD" 2>/dev/null \
+STALE_HITS="$(detect "$MAIN_SHA" | wc -l | tr -d ' ')"
+TWO_DOT_HITS="$(git diff --name-status "$MAIN_SHA..HEAD" 2>/dev/null \
   | awk '$1 ~ /^D/ { print $2 }' | grep -cE '^(test/scripts/|\.githooks/)' || true)"
 
-[ "$TWO_DOT" -ge 1 ] \
-  && ok "two-dot sees the post-fork deletion ($TWO_DOT)" \
-  || bad "two-dot missed the post-fork deletion — guard would be vacuous"
+[ "$STALE_HITS" -eq 0 ] \
+  && ok "merely-stale branch is not blocked (merge keeps the file)" \
+  || bad "stale branch blocked ($STALE_HITS) — false positive on honest work"
 
-if [ "$THREE_DOT" -lt "$TWO_DOT" ]; then
-  ok "three-dot demonstrably under-reports here ($THREE_DOT < $TWO_DOT)"
+[ "$TWO_DOT_HITS" -ge 1 ] \
+  && ok "two-dot would have produced the false positive here ($TWO_DOT_HITS) — merge-tree avoids it" \
+  || echo "  [INFO] two-dot did not diverge in this fixture"
+
+# 5) A branch that genuinely deletes the file, on top of current main, must
+#    still be caught — the fix for the false positive must not disarm the guard.
+git checkout -q feature
+git merge -q "$MAIN_SHA" -m "catch up with main" 2>/dev/null || true
+git rm -q test/scripts/test_added_later.sh 2>/dev/null
+git commit -qm "feature really deletes it" 2>/dev/null
+
+REAL_HITS="$(detect "$MAIN_SHA" | wc -l | tr -d ' ')"
+[ "$REAL_HITS" -ge 1 ] \
+  && ok "genuine deletion after catching up is still caught ($REAL_HITS)" \
+  || bad "genuine deletion NOT caught — the false-positive fix disarmed the guard"
+
+# 6) A CONFLICTED merge must still answer the protected-file question. This is
+#    the case most likely to hide a real loss, and the earlier version degraded
+#    to a diff here — under-reporting exactly where it mattered most.
+make_repo "$TMP_ROOT/conflict" >/dev/null 2>&1
+git branch -q feature
+echo 'main version' > README.md
+echo 'echo main-guard' > test/scripts/test_contested.sh
+git add -A && git commit -qm "main edits readme and adds a guard"
+CONFLICT_MAIN="$(git rev-parse HEAD)"
+git checkout -q feature
+echo 'feature version' > README.md   # conflicts with main's edit
+git add -A && git commit -qm "feature edits the same file"
+
+CONFLICT_RC=0
+git merge-tree --write-tree "$CONFLICT_MAIN" HEAD >/dev/null 2>&1 || CONFLICT_RC=$?
+if [ "$CONFLICT_RC" -eq 1 ]; then
+  ok "fixture produces a genuine merge conflict (rc=1)"
 else
-  echo "  [INFO] three-dot matched two-dot in this fixture ($THREE_DOT vs $TWO_DOT)"
+  echo "  [INFO] fixture did not conflict as expected (rc=$CONFLICT_RC)"
 fi
+
+# Even conflicted, merge-tree writes a tree — the guard must read it, not bail.
+CONFLICT_TREE="$(git merge-tree --write-tree "$CONFLICT_MAIN" HEAD 2>/dev/null | head -1)"
+if git rev-parse -q --verify "${CONFLICT_TREE:-missing}^{tree}" >/dev/null 2>&1; then
+  ok "conflicted merge still yields a readable tree"
+else
+  bad "conflicted merge produced no usable tree — guard would have to refuse"
+fi
+
+# And the protected file, untouched by the conflict, must not be reported lost.
+CONFLICT_HITS="$(detect "$CONFLICT_MAIN" | wc -l | tr -d ' ')"
+[ "$CONFLICT_HITS" -eq 0 ] \
+  && ok "conflict on an unrelated file does not fake a protected-file loss" \
+  || bad "conflict produced $CONFLICT_HITS phantom protected-file loss(es)"
+
+# 7) Unrelated histories must be refused, never silently allowed: merge-tree
+#    returns 128 and no tree, so there is nothing to reason about.
+make_repo "$TMP_ROOT/unrelated_a" >/dev/null 2>&1
+UNREL_A="$(git rev-parse HEAD)"
+make_repo "$TMP_ROOT/unrelated_b" >/dev/null 2>&1
+git remote add other "$TMP_ROOT/unrelated_a" 2>/dev/null
+git fetch -q other 2>/dev/null
+UNREL_RC=0
+git merge-base "$UNREL_A" HEAD >/dev/null 2>&1 || UNREL_RC=$?
+[ "$UNREL_RC" -ne 0 ] \
+  && ok "unrelated histories have no merge base (guard refuses outright)" \
+  || echo "  [INFO] fixture repos shared a base unexpectedly"
 
 cd "$REPO_ROOT" || true
 echo ""

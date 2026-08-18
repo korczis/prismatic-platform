@@ -177,15 +177,79 @@ info "Base SHA: $BASE_SHA"
 # Deliberate removals still have a path: PROTECTION_REMOVAL_ACK=1 states the
 # intent explicitly and is recorded in the run's output.
 section "protected-file guard"
-# Two dots, not three. `A...B` diffs against the merge-base, where a file added
-# to main after the branch forked never existed — so deleting it looks like no
-# change at all. Measured on the fixture branch: `...` reported 0 deletions
-# where `..` reported 41. The question here is "what does main lose if this
-# lands", which is exactly the two-dot comparison.
+# The question is what MAIN LOSES once this lands — which neither diff form
+# answers on its own.
+#
+#   `A...HEAD` (merge-base) reports only what the branch itself changed. On the
+#   fixture branch it reported 0 deletions where the tree really did drop 41.
+#
+#   `A..HEAD` reports every file main has that the branch does not — including
+#   files main added after the branch forked, which a merge would simply keep.
+#   Measured on a 38-commits-behind branch: 13 "deletions" that a real merge
+#   preserves. Blocking on that would stop honest, merely-stale work.
+#
+# So ask git what the merge actually produces: files present in main and absent
+# from the merged tree are the real losses. `merge-tree` computes this without
+# touching the working tree or creating a commit.
+# A branch with no common ancestor is refused outright. Nothing downstream can
+# reason about it: there is no merge base, so `A...HEAD` errors out and
+# merge-tree refuses, which would leave the guard silently permissive on the
+# very shape most likely to be wrong. Measured 2026-08-18 — the fixture branch
+# carrying 41 enforcement-file deletions was exactly this: an unrelated history
+# whose first commit was a 50,953-file snapshot of the whole tree.
+if ! git merge-base "$BASE_SHA" HEAD >/dev/null 2>&1; then
+  echo ""
+  echo "BLOCKED: this branch shares no history with origin/main."
+  echo ""
+  echo "  Branch HEAD: $CURRENT_SHA"
+  echo "  origin/main: $BASE_SHA"
+  echo ""
+  echo "Without a merge base nothing can be compared: the gate cannot tell what"
+  echo "the merge would keep or lose, so it cannot vouch for the result."
+  echo ""
+  echo "This usually means fixture commits were made on a real branch, or the"
+  echo "branch was created from an unrelated repository state. Inspect it with:"
+  echo "    git log --oneline -5 HEAD"
+  exit 1
+fi
+
+# merge-tree's exit status is the signal, not the shape of its output. Measured
+# on git 2.54: 0 = clean merge, first line is the tree OID; 1 = conflicts, the
+# tree OID is still first but conflict sections follow; 128 = fatal (unrelated
+# histories, unsupported flag). Distinguishing these matters because each wants
+# a different answer, and inferring them from whether `rev-parse` happens to
+# accept the first line collapses all three into one silent path.
+MERGE_TREE_OUT="$(git merge-tree --write-tree "$BASE_SHA" HEAD 2>/dev/null)"
+MERGE_TREE_RC=$?
+MERGED_TREE="$(printf '%s\n' "$MERGE_TREE_OUT" | head -1)"
+
+if [ "$MERGE_TREE_RC" -ge 128 ] || ! git rev-parse --quiet --verify "${MERGED_TREE:-missing}^{tree}" >/dev/null 2>&1; then
+  # No usable merged tree. Falling back to a diff here would under-report
+  # exactly where the risk is highest, so refuse instead: the gate cannot see
+  # what the merge would produce, and therefore cannot vouch for it.
+  echo ""
+  echo "BLOCKED: cannot compute the merged tree (git merge-tree rc=$MERGE_TREE_RC)."
+  echo ""
+  echo "Without it the gate cannot tell which enforcement files the merge would"
+  echo "keep, and guessing from a diff under-reports precisely in this case."
+  echo ""
+  echo "Reproduce with:"
+  echo "    git merge-tree --write-tree $BASE_SHA HEAD"
+  exit 1
+fi
+
+if [ "$MERGE_TREE_RC" -ne 0 ]; then
+  # Conflicts do not stop the protected-file question from being answerable:
+  # merge-tree still wrote a tree, and a file missing from it is missing
+  # regardless of how the conflicting hunks get resolved. The conflict itself
+  # is reported by the merge step further down.
+  info "merge-tree reported conflicts (rc=$MERGE_TREE_RC); protected-file check still applies"
+fi
+
 PROTECTED_DELETIONS="$(
-  git diff --name-status "$BASE_SHA..HEAD" 2>/dev/null \
-    | awk '$1 ~ /^D/ { print $2 }' \
-    | grep -E '^(test/scripts/|\.githooks/)' || true
+  comm -23 \
+    <(git ls-tree -r --name-only "$BASE_SHA" | grep -E '^(test/scripts/|\.githooks/)' | sort) \
+    <(git ls-tree -r --name-only "$MERGED_TREE" | grep -E '^(test/scripts/|\.githooks/)' | sort)
 )"
 
 if [ -n "$PROTECTED_DELETIONS" ]; then
