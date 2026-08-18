@@ -5,7 +5,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
   Module detail LiveView for the Documentation Browser.
 
   Displays comprehensive documentation for a single module including:
-  - Full @moduledoc rendered via Earmark
+  - Full @moduledoc rendered via MDEx
   - @spec annotations with syntax highlighting
   - @type definitions
   - Callback specifications
@@ -298,9 +298,9 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
   end
 
   defp format_doc_content(content) when is_binary(content) do
-    case Earmark.as_html(content) do
-      {:ok, html, _} -> html
-      {:error, _html, _messages} -> Phoenix.HTML.html_escape(content)
+    case PrismaticWeb.Markdown.to_html(content) do
+      {:ok, html} -> html
+      {:error, _reason} -> Phoenix.HTML.html_escape(content)
     end
   end
 

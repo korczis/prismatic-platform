@@ -592,7 +592,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
       <%= case @rendered.type do %>
         <% :markdown -> %>
           <div class="prose prose-sm prose-invert max-w-none">
-            {raw(Earmark.as_html!(@rendered.content))}
+            {raw(PrismaticWeb.Markdown.to_html_safe(@rendered.content))}
           </div>
         <% :json -> %>
           <pre class="text-xs bg-white/5 p-3 rounded overflow-x-auto">

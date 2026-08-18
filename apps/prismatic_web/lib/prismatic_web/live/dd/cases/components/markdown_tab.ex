@@ -4,7 +4,7 @@ defmodule PrismaticWeb.DD.Cases.Components.MarkdownTab do
   for a DD case. Used for both `:readme` and `:agents` tabs — the
   caller passes the appropriate `content` + `title` + `tab` triple.
 
-  Earmark renders the body with the prose-invert TailwindCSS class
+  MDEx renders the body with the prose-invert TailwindCSS class
   tree. Word count is computed at render time.
 
   Extracted from `PrismaticWeb.DD.CasesLiveNew` (Phase 3).
@@ -17,21 +17,12 @@ defmodule PrismaticWeb.DD.Cases.Components.MarkdownTab do
   attr :tab, :string, required: true
 
   def markdown_tab(assigns) do
-    earmark_opts = %Earmark.Options{
-      code_class_prefix: "language-",
-      smartypants: true,
-      gfm_tables: true,
-      footnotes: true,
-      sub_sup: true,
-      pure_links: true
-    }
-
     rendered =
-      case Earmark.as_html(assigns.content || "", earmark_opts) do
-        {:ok, html, _warnings} ->
+      case PrismaticWeb.Markdown.to_html(assigns.content || "") do
+        {:ok, html} ->
           html
 
-        {:error, _html, _errors} ->
+        {:error, _reason} ->
           escaped_content =
             (assigns.content || "")
             |> Phoenix.HTML.html_escape()

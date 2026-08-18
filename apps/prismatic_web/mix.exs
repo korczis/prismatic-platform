@@ -106,7 +106,7 @@ defmodule PrismaticWeb.MixProject do
       {:finch, "~> 0.18"},
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
-      {:earmark, "~> 1.4"},
+      {:mdex, "~> 0.10"},
       {:makeup, "~> 1.2"},
       {:makeup_elixir, "~> 1.0"},
       {:yaml_elixir, "~> 2.9"},

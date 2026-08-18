@@ -2,7 +2,7 @@ defmodule PrismaticWeb.PrismaticUIRuntimeLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   # The `:dev_tools` live_session wraps this route in a layout that
-  # invokes the platform markdown renderer (Earmark). On contended CI
+  # invokes the platform markdown renderer (MDEx). On contended CI
   # nodes this can take >60s; lift the timeout to 3 minutes.
   import Phoenix.LiveViewTest
 

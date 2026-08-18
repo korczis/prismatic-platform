@@ -24,20 +24,11 @@ defmodule PrismaticWeb.DD.Cases.Helpers.MarkdownRenderer do
   def render_markdown(""), do: ""
 
   def render_markdown(content) do
-    opts = %Earmark.Options{
-      code_class_prefix: "language-",
-      smartypants: true,
-      gfm_tables: true,
-      breaks: false,
-      footnotes: true,
-      sub_sup: true
-    }
-
-    case Earmark.as_html(content, opts) do
-      {:ok, html, _warnings} ->
+    case PrismaticWeb.Markdown.to_html(content) do
+      {:ok, html} ->
         html
 
-      {:error, _html, _errors} ->
+      {:error, _reason} ->
         escaped =
           content
           |> Phoenix.HTML.html_escape()
@@ -52,21 +43,37 @@ defmodule PrismaticWeb.DD.Cases.Helpers.MarkdownRenderer do
   def render_markdown_safe(""), do: Phoenix.HTML.raw("")
 
   def render_markdown_safe(content) do
-    html = render_markdown(content)
-
-    safe_html =
-      html
-      |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
-      |> String.replace(~r{<iframe[^>]*>.*?</iframe>}is, "")
-      |> String.replace(~r{<style[^>]*>.*?</style>}is, "")
-      |> String.replace(~r{<link[^>]*/?>}is, "")
-      |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
-
-    Phoenix.HTML.raw(safe_html)
+    content
+    |> render_markdown()
+    |> sanitize_html()
+    |> Phoenix.HTML.raw()
   rescue
     # ZERO:RESCUE_OK — XSS sanitization fallback must never raise from a render path.
     e in [ArgumentError, RuntimeError] ->
       Logger.error("Markdown rendering failed: #{Exception.message(e)}")
       content |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() |> Phoenix.HTML.raw()
+  end
+
+  @doc """
+  Second-pass HTML sanitization (defence in depth).
+
+  This module's `render_markdown/1` runs MDEx with the SAFE default
+  (`render: [unsafe_: false]`), so raw HTML is already omitted before this
+  pass runs — regex sanitization is NOT the primary security boundary here,
+  only belt-and-braces against a parser bug or a future accidental switch
+  to `unsafe_: true`. (The `unsafe_: true` renderer in
+  `PrismaticWeb.Content.MarkdownRenderer` is a separate module with its own
+  trusted-content contract.) Public so tests can exercise the sanitizer
+  directly.
+  """
+  @spec sanitize_html(String.t()) :: String.t()
+  def sanitize_html(html) when is_binary(html) do
+    html
+    |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
+    |> String.replace(~r{<iframe[^>]*>.*?</iframe>}is, "")
+    |> String.replace(~r{<style[^>]*>.*?</style>}is, "")
+    |> String.replace(~r{<link[^>]*/?>}is, "")
+    |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
+    |> String.replace(~r/\b(href|src)(\s*=\s*['"]?)\s*(javascript|data|vbscript):/i, "\\1\\2blocked:")
   end
 end

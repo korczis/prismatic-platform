@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Blog.ContentProcessor do
 
   Processes raw markdown blog content through:
   1. Glossary term detection and auto-linking
-  2. Earmark-based markdown rendering
+  2. MDEx-based markdown rendering
   3. Heading anchor generation
   4. Table of contents extraction
 
@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Blog.ContentProcessor do
   Render blog markdown content to HTML with glossary auto-linking.
 
   Detects glossary terms in the markdown and converts them to links
-  before rendering through Earmark. Returns raw HTML string (not Phoenix.HTML.safe).
+  before rendering through MDEx. Returns raw HTML string (not Phoenix.HTML.safe).
 
   ## Parameters
 
@@ -146,13 +146,18 @@ defmodule PrismaticWeb.Blog.ContentProcessor do
   # Markdown rendering
 
   defp render_markdown(content) do
-    case Earmark.as_html(content, gfm: true, breaks: false) do
-      {:ok, html, _messages} ->
+    case PrismaticWeb.Markdown.to_html(content) do
+      {:ok, html} ->
         html
 
-      {:error, html, _messages} ->
-        Logger.warning("[ContentProcessor] Earmark warnings during rendering")
-        html
+      {:error, reason} ->
+        # Intentional behavior change vs the old Earmark error branch (which
+        # returned Earmark's partial best-effort HTML): on parser failure we
+        # deliberately fall back to the ESCAPED source text. A parse failure on
+        # a security-relevant pipeline must never emit half-parsed markup.
+        Logger.warning("[ContentProcessor] markdown rendering failed: #{inspect(reason)}")
+        escaped = content |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+        "<pre>#{escaped}</pre>"
     end
   end
 

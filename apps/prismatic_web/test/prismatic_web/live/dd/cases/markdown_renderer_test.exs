@@ -36,9 +36,9 @@ defmodule PrismaticWeb.DD.Cases.Helpers.MarkdownRendererTest do
   end
 
   describe "render_markdown_safe/1 — sanitization" do
-    test "<script> blocks (in raw HTML markdown) are stripped after Earmark passes them through" do
-      # When Earmark sees inline HTML it can pass it through; the second-pass
-      # sanitizer removes the script tag entirely.
+    test "<script> blocks (in raw HTML markdown) never reach the output" do
+      # MDEx omits raw HTML by default (render: [unsafe_: false]); the
+      # second-pass sanitizer stays as defence in depth.
       input = "<div><script>alert(1)</script></div>"
       out = MarkdownRenderer.render_markdown_safe(input) |> Phoenix.HTML.safe_to_string()
       refute out =~ "<script"
@@ -56,11 +56,33 @@ defmodule PrismaticWeb.DD.Cases.Helpers.MarkdownRendererTest do
       refute out =~ "<style"
     end
 
-    test "on*= attributes are neutralised to data-blocked=" do
+    test "on*= attributes never reach the output" do
+      # MDEx omits the raw HTML entirely, so the onclick handler (and the
+      # sanitizer's data-blocked= rewrite) must not appear in the output.
       input = ~s|<a href="x" onclick="evil()">x</a>|
       out = MarkdownRenderer.render_markdown_safe(input) |> Phoenix.HTML.safe_to_string()
       refute out =~ ~r/\bonclick=/
+    end
+
+    test "sanitize_html/1 neutralises dangerous markup directly (defence in depth)" do
+      # Exercises the second-pass sanitizer on raw HTML input, since MDEx's
+      # safe default means render_markdown/1 output never contains it.
+      dirty = ~s|<script>alert(1)</script><iframe src="e"></iframe><a onclick="evil()">x</a>|
+      out = MarkdownRenderer.sanitize_html(dirty)
+
+      refute out =~ "<script"
+      refute out =~ "<iframe"
+      refute out =~ ~r/\bonclick=/
       assert out =~ "data-blocked="
+    end
+
+    test "sanitize_html/1 neutralises javascript:/data: URIs in href and src" do
+      dirty = ~s|<a href="javascript:evil()">x</a><img src="data:text/html,evil">|
+      out = MarkdownRenderer.sanitize_html(dirty)
+
+      refute out =~ ~r/href="javascript:/i
+      refute out =~ ~r/src="data:/i
+      assert out =~ "blocked:"
     end
 
     test "nil and empty input still return safe values" do

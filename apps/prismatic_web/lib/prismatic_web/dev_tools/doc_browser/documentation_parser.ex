@@ -28,9 +28,9 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParser do
   """
   @spec parse_markdown(String.t()) :: {:ok, String.t()} | {:error, term()}
   def parse_markdown(content) when is_binary(content) do
-    case Earmark.as_html(content) do
-      {:ok, html, _messages} -> {:ok, html}
-      {:error, _html, messages} -> {:error, {:earmark_error, messages}}
+    case PrismaticWeb.Markdown.to_html(content) do
+      {:ok, html} -> {:ok, html}
+      {:error, reason} -> {:error, {:markdown_error, reason}}
     end
   rescue
     error ->

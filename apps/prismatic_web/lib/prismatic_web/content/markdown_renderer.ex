@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
   ## Performance Characteristics
 
   - **Cache Hit**: ~0.1ms (direct cache lookup)
-  - **Cache Miss**: ~50-100ms (Earmark processing + anchor injection)
+  - **Cache Miss**: ~50-100ms (MDEx processing + anchor injection)
   - **Cache Efficiency**: 95%+ hit rate for repeated content
   - **Memory Usage**: ~10KB cache overhead per 50KB document
 
@@ -329,14 +329,19 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
   defp process_markdown(content, opts) do
     breaks_enabled = Keyword.get(opts, :breaks, true)
 
-    Earmark.as_html!(content,
-      breaks: breaks_enabled,
-      gfm: true,
-      escape: false
+    # unsafe_: true is deliberate and unique to PrismaticWeb.Content.
+    # MarkdownRenderer: every caller feeds it trusted, platform-authored
+    # content (repo-shipped docs/blog markdown, never end-user input) that
+    # relies on inline HTML, and the output flows through the downstream
+    # processing passes (add_heading_anchors → enhance_code_blocks →
+    # optimize_links). Do not copy this option into other call sites —
+    # PrismaticWeb.Markdown is safe by default (raw HTML omitted).
+    PrismaticWeb.Markdown.to_html!(content,
+      render: [hardbreaks: breaks_enabled, unsafe_: true]
     )
   rescue
     error ->
-      Logger.error("[MarkdownRenderer] Earmark processing failed", error: inspect(error))
+      Logger.error("[MarkdownRenderer] markdown processing failed", error: inspect(error))
       content |> HTML.html_escape() |> HTML.safe_to_string()
   end
 

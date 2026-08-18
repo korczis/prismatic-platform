@@ -25,7 +25,7 @@ defmodule PrismaticWeb.DD.Cases.Components.Overview.InvestigationNotesTest do
 
       assert html =~ ~s(phx-click="edit_notes")
       assert html =~ ">Edit<"
-      # Markdown rendered (Earmark wraps **bold** in <strong>)
+      # Markdown rendered (markdown wraps **bold** in <strong>)
       assert html =~ "<strong>"
       assert html =~ "bold note"
       refute html =~ ~s(phx-submit="save_notes")

@@ -10,7 +10,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewIntegrationTest do
   ## Why no live() tests by default
 
   The global layout's `PrismaticWeb.Components.CommandPalette.glossary_items/0`
-  triggers an Earmark infinite loop on a malformed glossary file when
+  historically triggered an Earmark infinite loop (now MDEx) on a malformed glossary file when
   rendering in test mode. The first `live()` call in a fresh test BEAM
   blows out the 60s timeout. This is a pre-existing platform bug
   unrelated to `PrismaticWeb.DD.CasesLiveNew`.

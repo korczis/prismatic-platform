@@ -6,6 +6,22 @@ defmodule PrismaticWeb.Blog.ContentProcessorTest do
 
   alias PrismaticWeb.Blog.ContentProcessor
 
+  describe "render/2 — escaping guarantees (earmark → mdex migration)" do
+    test "raw HTML injection in markdown never reaches the output as live markup" do
+      html = ContentProcessor.render("intro\n\n<script>alert(1)</script>\n\ntail", [])
+
+      refute html =~ "<script>"
+      assert html =~ "intro"
+      assert html =~ "tail"
+    end
+
+    test "inline event handlers in raw HTML do not survive rendering" do
+      html = ContentProcessor.render(~s|<img src=x onerror="evil()">|, [])
+
+      refute html =~ ~r/\bonerror=/
+    end
+  end
+
   describe "auto_link_glossary_terms/2" do
     test "returns content unchanged when no glossary slugs provided" do
       content = "Learn about GenServer and OTP patterns."

@@ -218,18 +218,12 @@ defmodule PrismaticWeb.Blog.ShowLive do
     """
   end
 
-  # Markdown → HTML. Uses Earmark if available, falls back to the line-based
-  # renderer that has historically shipped with this LiveView. Earmark is a
-  # platform dep (see content_processor.ex) so the happy path is always taken.
+  # Markdown → HTML via MDEx; falls back to the line-based renderer that has
+  # historically shipped with this LiveView when parsing fails.
   defp render_markdown_safe(content) do
-    if Code.ensure_loaded?(Earmark) do
-      case Earmark.as_html(content, compact_output: true) do
-        {:ok, html, _} -> html
-        {:error, html, _} -> html
-        _ -> fallback_render(content)
-      end
-    else
-      fallback_render(content)
+    case PrismaticWeb.Markdown.to_html(content) do
+      {:ok, html} -> html
+      {:error, _reason} -> fallback_render(content)
     end
   end
 
