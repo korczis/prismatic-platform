@@ -349,6 +349,7 @@ Notable enforcement actions have established precedent: Amazon (746M EUR, 2021),
 
 ## Related Concepts
 
+- [GDPR Token Secret](@/glossary/gdpr-token-secret.md) - Signing credential authorizing Article 15/17/20 data-subject requests
 - [Compliance Framework](@/glossary/compliance-framework.md) - Regulatory framework category including GDPR
 - [Encryption at Rest](@/glossary/encryption-at-rest.md) - Technical control satisfying GDPR data protection requirements
 - [NIS2](@/glossary/nis2.md) - Complementary EU directive for network and information security

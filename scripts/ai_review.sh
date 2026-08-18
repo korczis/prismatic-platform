@@ -108,10 +108,14 @@ setup_environment() {
         die "CRITICAL: AI review prompt file not found: $REVIEW_PROMPT_FILE"
     fi
 
-    # Check for mock provider (for deterministic testing)
+    # Check for mock provider (for deterministic testing).
+    #
+    # Selecting it here is NOT the same as being allowed to use it: the mock is
+    # refused before it can judge the index a commit is being made from. See
+    # mock_provider_is_forbidden() for the containment rule and why it exists.
     if [[ "${AI_REVIEW_PROVIDER:-}" == "mock" ]]; then
         CLAUDE_CLI="mock"
-        info "Mock provider enabled (AI_REVIEW_PROVIDER=mock)"
+        info "Mock provider enabled (AI_REVIEW_PROVIDER=mock) — not valid for the index under commit"
         return 0
     fi
 
@@ -124,6 +128,111 @@ setup_environment() {
         warn "No Claude CLI or API key found - review will be skipped"
         CLAUDE_CLI=""
     fi
+}
+
+# ============================================================================
+# MOCK PROVIDER CONTAINMENT
+# ============================================================================
+#
+# AI_REVIEW_PROVIDER=mock synthesises a verdict without a reviewer. With the
+# default AI_REVIEW_MOCK_RESULT=pass that verdict is
+# {"review_status":"PASS", ..., "decision":{"allow_merge":true}} and this script
+# exits 0 — which the commit gate turns into a genuine `gate_passed` record in
+# the audit ledger. Until this guard existed, the only thing standing between
+# `AI_REVIEW_PROVIDER=mock git commit` and a passed canonical gate was a comment
+# reading "for deterministic testing": a one-variable authorization bypass
+# available to anyone, leaving an audit trail indistinguishable from a review
+# that actually happened.
+#
+# The mock cannot simply be removed — the regression suites depend on it to
+# drive the retry, timeout, transport-failure and schema paths deterministically
+# with no network (scripts/tests/test_ai_review_system.sh,
+# test/scripts/test_ai_review_invocation.sh, test/scripts/test_commit_gate_wiring.sh,
+# and the `just ai-review-mock-*` recipes).
+#
+# What separates those callers from a commit is not an env var they set — it is
+# WHICH INDEX is under review. A real `git commit` reviews the index git is about
+# to turn into a commit. Every staged-mode test instead builds a throwaway index
+# with `mktemp` + `read-tree` + `update-index` precisely so the developer's real
+# index stays untouched (seed_throwaway_index / run_staged_probe).
+#
+# Hence the rule: in --staged mode the mock may only judge an index that is NOT
+# the one git commits from. That means GIT_INDEX_FILE must be set AND point
+# outside the git directory. Unset (the normal commit case) is refused, and so is
+# anything resolving inside $GIT_DIR — git's own `next-index-*` temporaries live
+# there, which is what `git commit -a` and partial commits hand to the hook.
+#
+# Commit-ish reviews (`--commit <sha>`) are not gated: they judge history that
+# already exists, and they are how the suites and the `just` recipes exercise the
+# mock. They are also the only mock surface left, so the log line above marks it.
+#
+# Residual, stated rather than hidden: someone who builds their own index outside
+# $GIT_DIR and points both GIT_INDEX_FILE and `git commit` at it can still pair it
+# with the mock. That is a deliberate index-forging manoeuvre with two conspiring
+# variables — not the single flag this closes — and unlike that flag it leaves
+# GIT_INDEX_FILE in the environment for an audit to find.
+
+# Absolute, symlink-resolved path. Kept dependency-free: `realpath` is not
+# present on stock macOS, and the guard must not degrade to "allow" on a machine
+# that lacks a coreutils binary.
+_absolute_path() {
+    local raw="${1:-}"
+    [[ -n "$raw" ]] || return 1
+    [[ "$raw" == /* ]] || raw="$PWD/$raw"
+
+    local dir base resolved
+    dir="$(dirname "$raw")"
+    base="$(basename "$raw")"
+    resolved="$(cd "$dir" 2>/dev/null && pwd -P)" || resolved=""
+
+    if [[ -n "$resolved" ]]; then
+        printf '%s/%s' "${resolved%/}" "$base"
+    else
+        printf '%s' "$raw"
+    fi
+}
+
+# Returns 0 (true) when the mock must NOT be honoured for this review target.
+#
+# Fails closed at every step: if the index under review cannot be identified, it
+# is treated as the real one.
+mock_provider_is_forbidden() {
+    local commit_hash="${1:-HEAD}"
+
+    # Only staged mode authorizes a commit object that does not exist yet.
+    [[ "$commit_hash" == "$STAGED_REF" ]] || return 1
+
+    local index_file="${GIT_INDEX_FILE:-}"
+
+    # Unset means git's default, $GIT_DIR/index — exactly what `git commit`
+    # turns into a commit.
+    [[ -n "$index_file" ]] || return 0
+
+    local resolved_index
+    resolved_index="$(_absolute_path "$index_file")" || return 0
+    [[ -n "$resolved_index" ]] || return 0
+
+    # Any index living inside the git directory (or, for worktrees, the common
+    # dir) belongs to git itself: .git/index, and the next-index-* temporaries
+    # that a partial or `-a` commit hands to the pre-commit hook.
+    local dir_spec resolved_dir
+    for dir_spec in "$(git rev-parse --absolute-git-dir 2>/dev/null || true)" \
+                    "$(git rev-parse --git-common-dir 2>/dev/null || true)"; do
+        [[ -n "$dir_spec" ]] || continue
+        resolved_dir="$(_absolute_path "$dir_spec")" || continue
+        [[ -n "$resolved_dir" ]] || continue
+        if [[ "$resolved_index" == "$resolved_dir" || "$resolved_index" == "${resolved_dir%/}"/* ]]; then
+            return 0
+        fi
+    done
+
+    # Neither git directory could be resolved: no way to tell a throwaway index
+    # from the real one, so refuse.
+    if ! git rev-parse --absolute-git-dir >/dev/null 2>&1; then
+        return 0
+    fi
+
+    return 1
 }
 
 # ============================================================================
@@ -600,6 +709,28 @@ perform_review() {
 
     info "Starting AI review for commit: $commit_hash"
 
+    # Refuse the mock before it can judge the index a commit is being made from.
+    #
+    # Enforced here rather than in setup_environment on purpose: the refusal must
+    # not swallow the diagnostics the callers above it already emitted (the
+    # effective reviewer budget in particular, which is the only observable proof
+    # that the gate's per-attempt figure crossed the process boundary). It is
+    # still ahead of every reviewer call, so no mock verdict is ever produced on
+    # this path.
+    #
+    # Exit 3, this script's "the reviewer was never reached" code: nothing judged
+    # the diff, so the run is not a review FAIL either. The commit gate maps 3 to
+    # a blocking ERROR verdict, which is the fail-closed outcome required here.
+    if [[ "${CLAUDE_CLI:-}" == "mock" ]] && mock_provider_is_forbidden "$commit_hash"; then
+        error "REFUSED: AI_REVIEW_PROVIDER=mock cannot review the index this commit is made from"
+        error "The mock fabricates a verdict with no reviewer behind it. Honouring it here would"
+        error "record a genuine gate_passed entry in the audit ledger for a review that never ran."
+        error "Unset AI_REVIEW_PROVIDER and let a real reviewer judge the staged changes."
+        error "The mock remains available for --commit reviews and for --staged runs against a"
+        error "throwaway GIT_INDEX_FILE outside the git directory (see the regression suites)."
+        return 3
+    fi
+
     # Get commit information
     local commit_message
     commit_message=$(describe_subject "$commit_hash")
@@ -937,6 +1068,13 @@ ENVIRONMENT VARIABLES:
     AI_REVIEW_MAX_DIFF_SIZE Override max diff size in chars (default: 102400)
     AI_REVIEW_CACHE_DIR     Override cache directory (default: .cache/ai_review)
     AI_REVIEW_PROMPT_FILE   Override prompt file path
+    AI_REVIEW_PROVIDER      Set to "mock" for a deterministic, network-free
+                            reviewer used by the regression suites. It CANNOT
+                            authorize a commit: in --staged mode it is refused
+                            (exit 3) unless GIT_INDEX_FILE points at a throwaway
+                            index outside the git directory — see
+                            mock_provider_is_forbidden().
+    AI_REVIEW_MOCK_RESULT   Which canned mock answer to return (default: pass)
 EOF
 }
 

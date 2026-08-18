@@ -11,7 +11,12 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   ## Domain Coverage
 
   Glossary covers domains including: decisionbridge, osint, dd, investigation,
-  perimeter, intelligence, compliance, academy, crawler, storage, mycelium.
+  perimeter, intelligence, compliance, gdpr, academy, crawler, storage, mycelium.
+
+  The `gdpr` domain is covered by `glossary/gdpr.md` (the regulation itself) and
+  `glossary/gdpr-token-secret.md` (the signing credential behind Article 15/17/20
+  data-subject-request tokens, implemented by
+  `PrismaticVisitorIntelligence.GDPR.TokenSecret`).
   """
 
   alias Prismatic.Glossary.GlossaryIndexer

@@ -1,9 +1,17 @@
 # AIAD Commit Gate — Enforcement Contract
 
 > **Status**: NORMATIVE. This contract is the authority for every hook, runner, agent, and human acting on this repository. Any divergence is a bug.
-> **Version**: 1.0.0 (2026-05-12)
+> **Version**: 1.1.0 (2026-08-16)
 > **Doctrine alignment**: TEAM (no bypass), NMND (no mercy, no doubts), NWB (no way back), ZERO (zero error runtime), SEAL (security absolute lock).
 > **Plain rule**: Prefer **no commit** over **bad commit**.
+> **Second plain rule**: Prefer **a stated gap** over **an overstated guarantee**. Where this contract describes a property that is not yet implemented, it says so in §11 and labels the clause `ASPIRATIONAL`.
+
+**Change log**
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.0 | 2026-05-12 | Initial contract. |
+| 1.1.0 | 2026-08-16 | **GC-1 landed**: the `AIAD-Gate:` commit trailer no longer authorizes anything (§4.3, §4.5, §6.1). Ledger-only authorization documented with its real, measured tolerances. Gap register added (§11, GC-2/GC-3/GC-4/GC-5). `AI_REVIEW_PROVIDER=mock` added to the deprecated-bypass surface (§5.4). Ledger producer corrected in §7. |
 
 ---
 
@@ -92,7 +100,41 @@ Enforcement happens **before** the commit object exists. Post-commit hooks are *
 - MUST validate trailers.
 - MUST validate any `AIAD-Override:` trailer against the override policy.
 - MUST reject the commit if an override trailer is present on a protected branch (`EXIT_PROTECTED_BRANCH_OVERRIDE_FORBIDDEN` / 17).
-- MUST reject the commit if it requires an `AIAD-Gate:` trailer (per policy) and the trailer is absent.
+- MUST NOT require, and MUST NOT accept, an `AIAD-Gate:` trailer as authorization. See **GC-1** below.
+
+#### GC-1 — the `AIAD-Gate:` trailer is metadata, not authorization (landed 2026-08-16)
+
+A commit-message trailer is written by whoever writes the commit message. It proves authorship of a
+string, never that a gate ran. Until 2026-08-16 both the pre-push sentinel and the server-side
+pre-receive hook treated it as proof.
+
+Measured by experiment, not inferred:
+
+| Commit body | Old outcome | Current outcome |
+|-------------|-------------|-----------------|
+| no trailer | blocked | blocked |
+| hand-typed `AIAD-Gate: passed` | **AUTHORIZED** | blocked |
+| `AIAD-Gate: passed/deadbeefdeadbeef` on a commit whose sha is something else entirely | **AUTHORIZED** | blocked |
+
+The third row is the sharpest one: the predicate matched `^AIAD-Gate: passed(/[A-Za-z0-9]+)?$`, so
+the `/<sha>` suffix was matched and then **discarded** — never compared against the commit it
+appeared on. The suffix looked like a binding to a specific revision and bound nothing.
+
+The server-side hook was weaker still: it matched `grep -q "^AIAD-Gate:"`, so not even the word
+`passed` was required. `AIAD-Gate: nope` satisfied it.
+
+Enforcement of GC-1 is by **absence**: no consumer contains a trailer predicate. The removal revokes
+no existing authorization, because the trailer never carried any that a gate had granted.
+
+- `.githooks/pre-push-aiad-gate-marker` — `has_trailer_marker` removed (0 occurrences).
+- `.aiad/hooks/pre-receive-aiad-gate-enforcement` — trailer `grep` removed (0 occurrences in
+  executable code; the only surviving match is a comment recording what stood there).
+
+**Operational consequence of GC-1, stated so it does not surprise anyone**: the pre-receive hook runs
+on the server, where the local `.aiad/audit/` ledger does not exist. Removing the trailer leaves it
+with **no** "passed the gate" path at all, so it now rejects everything except commits carrying the
+complete four-trailer `AIAD-Override` set. Deliberate rejection is the correct posture — but it means
+the server-side layer is not currently a gate-evidence check. Tracked as **GC-5**.
 
 ### 4.4 `post-commit`
 

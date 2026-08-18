@@ -164,6 +164,19 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
     {:noreply, state}
   end
 
+  # Defining any handle_info/2 clause replaces the GenServer default fallback, so without
+  # this catch-all a single unexpected message (a late :DOWN, a stray monitor reply, a
+  # transport message) would crash the limiter. The crash is not a harmless restart: this
+  # process owns the @table_name ETS table, so restarting it wipes every accumulated attempt
+  # counter and active lockout. Attackers mid-lockout would silently regain a full attempt
+  # budget, and nothing in the request path would report that the limit had been reset.
+  # Warn rather than ignore — an unexpected message here means something is sending to a
+  # security-critical process for reasons we do not yet understand.
+  def handle_info(message, state) do
+    Logger.warning("AuthRateLimiter received unexpected message: #{inspect(message)}")
+    {:noreply, state}
+  end
+
   ## Private Functions
 
   defp rate_limit_key(ip, email) do

@@ -44,7 +44,11 @@ add_violation() {
 # Only check .ex files in lib/ directories (not test/, not .exs config)
 for file in $STAGED_FILES; do
     [[ "$file" != */lib/*.ex ]] && continue
-    [[ "$file" == *_test.ex ]] && continue
+    # NOTE: deliberately NO `*_test.ex` clause. This loop already restricts to
+    # `*/lib/*.ex`, so that suffix could ONLY ever have matched production lib
+    # modules whose name ends in `_test` (self_test.ex, contract_test.ex, ...).
+    # ExUnit never loads `.ex`, so it exempted nothing that was actually a test.
+    # Real test trees are excluded by the path clause below.
     [[ "$file" == */test/* ]] && continue
 
     # Get only newly added lines from the diff

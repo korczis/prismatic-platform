@@ -23,19 +23,57 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
     check/doctrines/
   )
 
+  # A: added · C: copied · M: modified · R: renamed.
+  #
+  # `R` was missing until 2026-08-16. Renaming a file in the same commit that
+  # edits it produced a single `R` entry, which this filter dropped — so the file
+  # was staged, changed, and invisible to all eight pillars. Rename detection is
+  # on by default in `git diff`, so the omission was silent rather than rare.
+  #
+  # `D` stays out deliberately: a deleted path has no content left to scan.
+  # Every pillar reaches the file through `read_file/1` or `staged_content/1`,
+  # both of which yield "" for a path that is gone, so including `D` would add
+  # phantom entries that scan empty text and can only report false negatives —
+  # while inflating the "checked N files" count that operators read as coverage.
+  # `T` (typechange) is likewise out: the content check that matters travels with
+  # the `M` entry, and a file→symlink flip carries no source to analyse.
+  @staged_files_args ["diff", "--cached", "--name-only", "--diff-filter=ACMR"]
+
   @doc """
   Returns list of git-staged files (for pre-commit mode).
+
+  Raises `Mix.Tasks.Check.Doctrines.Helpers.GitCommandError` when git exits
+  non-zero, with the captured git output in the message.
+
+  🇨🇿 **Proč to musí spadnout, a ne vrátit `[]`**: tahle funkce určuje vstupní
+  množinu pro `mix check.doctrines --changed`. Do 2026-08-16 každý nenulový exit
+  gitu vracel prázdný seznam, chybový výstup se zahodil v `_ ->` větvi — všech
+  osm pilířů pak proběhlo nad NULOU souborů, každý vrátil `:ok` a brána vypsala
+  „All pillars passed". Selhání brány bylo bajt po bajtu k nerozeznání od
+  úspěchu, takže se neprojevilo v exit kódu, v hlášení ani v ledgeru.
+
+  The failure modes are all live in this repository: a `GIT_DIR` leaked from a
+  worktree hook (which redirects every git call away from the tree being
+  committed), `index.lock` contention with a parallel session, and a corrupt
+  index. During the 2026-08-16 `GIT_DIR` incident the pillars were almost
+  certainly unenforced while reporting green, and nothing in the output said so.
+
+  A gate that cannot determine its own input set has not passed — it has failed
+  to run. Reporting that distinction is the whole job, so this fails closed:
+  callers see an exception carrying git's own diagnosis instead of a silent
+  green.
   """
   @spec staged_files() :: [String.t()]
   def staged_files do
-    case System.cmd("git", ["diff", "--cached", "--name-only", "--diff-filter=ACM"],
-           stderr_to_stdout: true
-         ) do
+    case System.cmd("git", @staged_files_args, stderr_to_stdout: true) do
       {output, 0} ->
         output |> String.split("\n", trim: true)
 
-      _ ->
-        []
+      {output, status} ->
+        raise Mix.Tasks.Check.Doctrines.Helpers.GitCommandError,
+          command: Enum.join(["git" | @staged_files_args], " "),
+          exit_status: status,
+          output: output
     end
   end
 
@@ -448,4 +486,90 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   end
 
   defp walk_ast_for_modules(_), do: []
+end
+
+# TACH:EXEMPT - Enforcement infrastructure
+defmodule Mix.Tasks.Check.Doctrines.Helpers.GitCommandError do
+  @moduledoc """
+  Raised when a git invocation that determines a pillar's input set fails.
+
+  Carries git's own stderr so the operator sees the actual cause (`index.lock`
+  contention, a leaked `GIT_DIR`, a corrupt index) rather than a generic
+  "enforcement failed". Structured rather than a bare string raise, per the ZERO
+  pillar: the fields are what a hook wrapper or CI reporter needs to classify the
+  failure without re-parsing prose.
+  """
+
+  @typedoc "Exit status and captured output of the failed git invocation."
+  @type t :: %__MODULE__{
+          message: String.t(),
+          command: String.t(),
+          exit_status: non_neg_integer(),
+          output: String.t()
+        }
+
+  defexception [:message, :command, :exit_status, :output]
+
+  # Git's own diagnosis leads with the cause ("fatal: not a git repository",
+  # "fatal: Unable to create '.../index.lock'"), so the head of the output is the
+  # part an operator needs. A `git diff` run outside a repository answers with a
+  # full usage dump instead, which would bury the message — hence the cap. The
+  # untruncated text stays on `:output` for anything reading the struct.
+  @output_preview_lines 20
+
+  @impl true
+  @spec exception(keyword()) :: t()
+  def exception(opts) do
+    command = Keyword.fetch!(opts, :command)
+    exit_status = Keyword.fetch!(opts, :exit_status)
+    output = Keyword.get(opts, :output, "")
+
+    %__MODULE__{
+      command: command,
+      exit_status: exit_status,
+      output: output,
+      message: build_message(command, exit_status, output)
+    }
+  end
+
+  @spec build_message(String.t(), non_neg_integer(), String.t()) :: String.t()
+  defp build_message(command, exit_status, output) do
+    """
+    Doctrine enforcement could not determine its input set.
+
+        #{command}
+
+    exited with status #{exit_status}. Git said:
+
+    #{indent(preview(output))}
+
+    The staged file set is unknown, so no pillar has been checked. This is NOT a
+    pass — treat it as a blocked commit and fix the git state (stale index.lock,
+    a GIT_DIR inherited from another worktree, a corrupt index) before retrying.
+    """
+  end
+
+  @spec preview(String.t()) :: String.t()
+  defp preview(output) do
+    trimmed = String.trim(output)
+
+    if trimmed == "" do
+      "(git produced no output)"
+    else
+      lines = String.split(trimmed, "\n")
+
+      case Enum.split(lines, @output_preview_lines) do
+        {shown, []} -> Enum.join(shown, "\n")
+        {shown, rest} -> Enum.join(shown ++ ["… (#{length(rest)} more line(s))"], "\n")
+      end
+    end
+  end
+
+  @spec indent(String.t()) :: String.t()
+  defp indent(text) do
+    text
+    |> String.split("\n")
+    |> Enum.map_join("\n", &("    " <> &1))
+    |> String.trim_leading()
+  end
 end

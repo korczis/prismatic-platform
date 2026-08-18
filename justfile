@@ -844,6 +844,18 @@ validate-set-e-arithmetic:
     ./test/scripts/test_set_e_arithmetic.sh
     ./scripts/validate-set-e-arithmetic.sh
 
+# `deploy-validate` interpolated {{target}} into its banner and into both
+# validation calls, but its deploy line was a literal `--app prismatic-prod`.
+# `just deploy-validate staging` printed "staging" on every line, shipped to
+# PRODUCTION, then validated staging — nothing in the output disagreed with
+# itself.
+# The target a deploy recipe prints must be the target it deploys (text scan).
+[group('doctrine')]
+validate-deploy-target:
+    @echo -e "{{BLUE}}🚢 Deploy recipes: the target printed is the target deployed{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_deploy_target_not_masked.sh
+
 # FLLM (Flowbite LLM) Universal Compliance Validation
 [group('doctrine')]
 validate-fllm:
@@ -2744,12 +2756,51 @@ validate-routes target="production":
         ./scripts/validate-routes.sh http://localhost:4000
     fi
 
-# Full deploy + validate pipeline (staging)
+# Full deploy + validate pipeline
+#
+# 🇨🇿 Proč uzavřený seznam a ne `--app prismatic-{{target}}`: dřívější verze
+# interpolovala {{target}} do banneru i do obou volání validate-production.sh,
+# ale deploy měl natvrdo `flyctl deploy --app prismatic-prod`. `just
+# deploy-validate staging` tedy na každém řádku napsalo "staging", nasadilo
+# PRODUKCI a pak validovalo staging — jiné prostředí, než do kterého nasadilo.
+# Vada je tichá právě proto, že text souhlasí sám se sebou.
+#
+# Skládat jméno appky ze stringu targetu by vadu jen posunulo: překlep by mlčky
+# vyrobil platně vypadající jméno. Mapování cíl → (config, app) je proto
+# uzavřený seznam a neznámý target se ODMÍTNE. Špatné jméno, které selže
+# nahlas, je lepší než správně vypadající, které nasadí do produkce.
 [group('deploy')]
 deploy-validate target="staging":
     #!/usr/bin/env bash
     set -euo pipefail
-    echo -e "{{PURPLE}}🚀 DEPLOY + VALIDATE PIPELINE ({{target}}){{NC}}"
+    case "{{target}}" in
+        staging)
+            FLY_CONFIG="fly.staging.toml"
+            FLY_APP="prismatic-staging"
+            ;;
+        production)
+            FLY_CONFIG="fly.production.toml"
+            FLY_APP="prismatic-prod"
+            # 🇨🇿 `just deploy-production` se před nasazením ptá. Tahle cesta
+            # končí ve stejné appce, takže nesmí být tichým obchvatem kolem té
+            # otázky; CONFIRM=yes ji drží skriptovatelnou (stejně jako db-reset).
+            if [ "${CONFIRM:-}" != "yes" ]; then
+                echo -e "{{RED}}⚠️  target=production deploys to $FLY_APP — re-run with CONFIRM=yes{{NC}}"
+                exit 1
+            fi
+            ;;
+        *)
+            echo -e "{{RED}}❌ Unknown deploy target: {{target}} (known: staging, production){{NC}}"
+            exit 2
+            ;;
+    esac
+    # 🇨🇿 Jméno appky pochází z verzovaného fly configu, ne ze slepence parametru.
+    # Chybějící config je rozbitý checkout, ne důvod hádat, kam se nasazuje.
+    if [ ! -f "$FLY_CONFIG" ]; then
+        echo -e "{{RED}}❌ $FLY_CONFIG not found — refusing to deploy without it{{NC}}"
+        exit 2
+    fi
+    echo -e "{{PURPLE}}🚀 DEPLOY + VALIDATE PIPELINE ({{target}} → $FLY_APP){{NC}}"
     echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
     echo ""
 
@@ -2757,8 +2808,8 @@ deploy-validate target="staging":
     ./scripts/validate-production.sh pre --target={{target}}
     echo ""
 
-    echo -e "{{BLUE}}Phase 2: Deploying to {{target}}...{{NC}}"
-    flyctl deploy --app prismatic-prod --strategy rolling
+    echo -e "{{BLUE}}Phase 2: Deploying to {{target}} (app=$FLY_APP, config=$FLY_CONFIG)...{{NC}}"
+    flyctl deploy --config "$FLY_CONFIG" --app "$FLY_APP" --strategy rolling
     echo ""
 
     echo -e "{{BLUE}}Phase 3: Post-deploy validation...{{NC}}"
@@ -2766,7 +2817,7 @@ deploy-validate target="staging":
     ./scripts/validate-production.sh post --target={{target}}
     echo ""
 
-    echo -e "{{GREEN}}🎉 DEPLOY + VALIDATE COMPLETE ({{target}}){{NC}}"
+    echo -e "{{GREEN}}🎉 DEPLOY + VALIDATE COMPLETE ({{target}} → $FLY_APP){{NC}}"
 
 # Full production deployment with all gates (SUPREME AUTHORITY)
 [group('deploy')]

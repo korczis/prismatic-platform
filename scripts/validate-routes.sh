@@ -1,21 +1,72 @@
 #!/bin/bash
 # Route Validation Script - Validates critical public routes return expected status codes
-# Usage: ./scripts/validate-routes.sh [URL_BASE]
-# Example: ./scripts/validate-routes.sh https://prismatic-platform.com
-#          ./scripts/validate-routes.sh http://localhost:4000
+#
+# Usage: ./scripts/validate-routes.sh [TARGET|URL_BASE]
+#
+#   TARGET     one of: production, staging, local
+#   URL_BASE   any explicit http:// or https:// base URL (used verbatim)
+#
+# Example: ./scripts/validate-routes.sh production
+#          ./scripts/validate-routes.sh staging
+#          ./scripts/validate-routes.sh local
+#          ./scripts/validate-routes.sh https://prismatic-platform.com
+#
+# 🇨🇿 Proč uzavřený seznam cílů a proč tu NENÍ žádný `else`:
+#
+# Rozlišení cíle dřív dělal výhradně volající — recept `validate-routes`
+# v justfile mapoval `production` a `staging` na jejich URL a VŠECHNO OSTATNÍ
+# tichým `else` na http://localhost:4000. `just validate-routes prod`
+# (pravděpodobný překlep) tedy proběhlo proti LOKÁLNÍMU DEV SERVERU, vypsalo
+# "✅ All routes valid" a operátor si myslel, že zkontroloval produkci.
+#
+# Nasazuje to nic, proto je to sourozenec P0, ne P0 sám. Ale validace, která
+# mlčky měří jiné prostředí a hlásí úspěch, je stejná třída vady jako deploy,
+# který nasadil jinam, než kam hlásil. Neznámý cíl se proto ODMÍTNE (exit 2):
+# hlasitě špatné jméno je lepší než uhodnuté, které projde.
+#
+# Druhá tichá cesta ke stejnému výsledku: když cíl neodpoví vůbec, každá route
+# spadne do SKIPPED, FAILED zůstane 0 a skript hlásil "✅ All routes valid" —
+# úspěch bez jediného měření. Nula dosažitelných route je proto exit 3.
 #
 # Exit codes:
 #   0 - All routes valid
 #   1 - One or more routes failed
+#   2 - Unknown target / configuration error (NEVER falls back to localhost)
+#   3 - Target unreachable: no route answered, so nothing was actually validated
 #
 # Integration:
 #   - Pre-push hook: .githooks/pre-push (optional, requires running server)
-#   - Post-deploy: flyctl deploy && ./scripts/validate-routes.sh https://prismatic-platform.com
+#   - Post-deploy: flyctl deploy && ./scripts/validate-routes.sh production
 #   - CI/CD: Add as post-deploy step in GitLab CI
 
 set -euo pipefail
 
-URL_BASE="${1:-https://prismatic-platform.com}"
+KNOWN_TARGETS="production staging local"
+
+# resolve_target TARGET|URL -> sets URL_BASE, or exits 2.
+#
+# 🇨🇿 Uzavřený seznam. Každá větev je vyjmenovaná; `*)` je odmítnutí, ne
+# náhradní hodnota. Přidání cíle je vědomá editace tohohle case, ne vedlejší
+# efekt překlepu na příkazové řádce.
+resolve_target() {
+    local requested="$1"
+    case "$requested" in
+        production)         URL_BASE="https://prismatic-platform.com" ;;
+        staging)            URL_BASE="https://prismatic-staging.fly.dev" ;;
+        local)              URL_BASE="http://localhost:4000" ;;
+        http://*|https://*) URL_BASE="$requested" ;;
+        *)
+            echo "❌ Unknown validation target: '$requested'" >&2
+            echo "   Known targets: ${KNOWN_TARGETS// /, }" >&2
+            echo "   Or pass an explicit http:// or https:// base URL." >&2
+            echo "   Refusing to guess a target: a validation run against the" >&2
+            echo "   wrong environment that reports success is worse than none." >&2
+            exit 2
+            ;;
+    esac
+}
+
+resolve_target "${1:-production}"
 TIMEOUT=10
 PASSED=0
 FAILED=0

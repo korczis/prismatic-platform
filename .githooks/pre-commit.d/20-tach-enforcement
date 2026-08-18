@@ -126,10 +126,17 @@ find_test_file() {
 is_tach_exempt() {
     local file="$1"
 
-    # Test files themselves are exempt
+    # Test files themselves are exempt.
+    # NOTE: deliberately NO `*_test.ex` clause. ExUnit only ever loads `.exs`;
+    # a `.ex` file is a COMPILED production module whose name happens to end in
+    # `_test`. Exempting those handed a doctrine pass to real lib/ code (e.g.
+    # apps/prismatic/lib/prismatic/system/self_test.ex). Anything genuinely under
+    # a test tree is exempted by the path clauses instead — `*/test/*` is added
+    # here because this hook previously had only the repo-root `test/*` form and
+    # relied on the `*_test.ex` suffix to cover `apps/<app>/test/**`.
     [[ "$file" == *_test.exs ]] && return 0
-    [[ "$file" == *_test.ex ]] && return 0
     [[ "$file" == test/* ]] && return 0
+    [[ "$file" == */test/* ]] && return 0
 
     # Test support/fixtures
     [[ "$file" == */test/support/* ]] && return 0

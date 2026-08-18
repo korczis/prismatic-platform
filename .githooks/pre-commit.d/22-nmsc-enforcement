@@ -46,7 +46,10 @@ add_violation() {
 is_path_exempt() {
     local file="$1"
     [[ "$file" == *_test.exs ]] && return 0
-    [[ "$file" == *_test.ex ]] && return 0
+    # NOTE: deliberately NO `*_test.ex` clause. ExUnit only ever loads `.exs`;
+    # a `.ex` file is a COMPILED production module whose name happens to end in
+    # `_test`. Exempting those handed a doctrine pass to real lib/ code. Genuine
+    # test files are already covered by the two path clauses immediately below.
     [[ "$file" == test/* ]] && return 0
     [[ "$file" == */test/* ]] && return 0
     [[ "$file" == */lib/mix/tasks/* ]] && return 0
