@@ -63,13 +63,14 @@ info "Date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # Guard: refuse dirty working tree unless ALLOW_DIRTY=1
 if [ "$ALLOW_DIRTY" != "1" ]; then
-  # Exclude .aiad/audit/commit-gate-passed.jsonl from the dirtiness check:
-  # the pre-commit gate (scripts/hooks/aiad-commit-gate.sh) appends its audit
-  # line AFTER staging, so this tracked file is dirty immediately after every
-  # commit. It cannot affect merge-result validation, which runs from the
-  # committed SHA in a fresh worktree under tmp/ci-local/. Without this
+  # Exclude .aiad/audit/*.jsonl append-only audit ledgers from the dirtiness check:
+  # the pre-commit gate (aiad-commit-gate.sh) and the bypass detector append
+  # their audit lines AFTER staging (commit-gate-passed.jsonl,
+  # bypass_attempts.jsonl), so these tracked files are dirty immediately after
+  # every commit. They cannot affect merge-result validation, which runs from
+  # the committed SHA in a fresh worktree under tmp/ci-local/. Without this
   # exclusion, every push after a commit would be blocked (catch-22).
-  DIRTY=$(git status --porcelain -- . ':!.aiad/audit/commit-gate-passed.jsonl' 2>/dev/null || true)
+  DIRTY=$(git status --porcelain -- . ':!.aiad/audit/*.jsonl' 2>/dev/null || true)
   if [ -n "$DIRTY" ]; then
     echo ""
     echo "BLOCKED: Working tree is dirty. Commit or stash changes before merge-result validation."
