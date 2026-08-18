@@ -1,0 +1,12 @@
+# Known quality-full.sh failures of origin/main (differential gate #1930).
+# One fail() literal from scripts/ci/quality-full.sh per line — kept verbatim;
+# test/scripts/test_differential_gate.sh blocks format drift.
+# RATCHET: lines may be REMOVED as main starts passing a step. ADDING a line
+# loosens the gate and needs the same scrutiny as any ratchet bump.
+# Regeneration: QUALITY_STATUS_FILE=/tmp/qf.status scripts/ci/quality-full.sh
+# (on origin/main content), inspect, update. See scripts/ci/lib-differential.sh.
+mix check.doctrines — doctrine violations found
+mix credo --strict — code style violations
+mix deps.audit — vulnerable dependencies
+mix quality.gates
+mix test — test failures

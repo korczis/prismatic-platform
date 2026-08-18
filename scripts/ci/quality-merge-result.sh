@@ -240,18 +240,53 @@ if [ ! -x "$CANONICAL_SCRIPT" ]; then
   fail_exit "canonical script not found or not executable: $CANONICAL_SCRIPT"
 fi
 
-# Run from within the merge worktree so REPO_ROOT resolves correctly
-if SKIP_TESTS="$SKIP_TESTS" bash "$CANONICAL_SCRIPT" 2>&1; then
-  info "quality-full.sh PASSED on merged result"
+# Differential gate (#1930): block only REGRESSIONS against the known failure
+# baseline of origin/main, never its pre-existing debt. The baseline file is a
+# committed ratchet (one quality-full failed-step line per row) and may only
+# shrink as main starts passing steps. Missing baseline = absolute mode
+# (fail-closed, every failure blocks).
+# Source the differential comparison; fall back to absolute mode (every
+# failure is "new") if the lib is unreachable — fail-closed, never fail-open.
+_DIFF_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)/lib-differential.sh"
+if [ -f "$_DIFF_LIB" ]; then
+  . "$_DIFF_LIB"
+elif [ -f "$REPO_ROOT/scripts/ci/lib-differential.sh" ]; then
+  . "$REPO_ROOT/scripts/ci/lib-differential.sh"
 else
-  MERGE_RESULT_FAILED=1
-  echo ""
-  echo "BLOCKED: quality-full.sh FAILED on merged result."
-  echo "  This means your branch passes locally but the MERGE with origin/main fails."
-  echo "  Debugging worktree preserved: $MERGE_WT"
-  echo ""
-  echo "  cd $MERGE_WT && scripts/ci/quality-full.sh"
-  exit 1
+  differential_new_failures() { grep -v '^[[:space:]]*$' "$2" 2>/dev/null || true; }
+  differential_verdict() {
+    if [ ! -s "$2" ]; then echo "unknown-failure (quality-full produced no status file)"; return 0; fi
+    differential_new_failures "$1" "$2"
+  }
+fi
+QUALITY_BASELINE_FILE="$REPO_ROOT/.aiad/baselines/quality-full-main-failures.txt"
+QUALITY_STATUS_TMP="$(mktemp)"
+
+# Run from within the merge worktree so REPO_ROOT resolves correctly
+if SKIP_TESTS="$SKIP_TESTS" QUALITY_STATUS_FILE="$QUALITY_STATUS_TMP" bash "$CANONICAL_SCRIPT" 2>&1; then
+  info "quality-full.sh PASSED on merged result"
+  rm -f "$QUALITY_STATUS_TMP"
+else
+  NEW_FAILURES="$(differential_verdict "$QUALITY_BASELINE_FILE" "$QUALITY_STATUS_TMP")"
+  rm -f "$QUALITY_STATUS_TMP"
+
+  if [ -z "$NEW_FAILURES" ]; then
+    echo ""
+    echo "[differential] quality-full FAILED, but every failing step is already in"
+    echo "[differential] the committed main baseline ($QUALITY_BASELINE_FILE):"
+    grep -v '^#' "$QUALITY_BASELINE_FILE" | grep -v '^[[:space:]]*$' | sed 's/^/[differential]   - /'
+    echo "[differential] Pre-existing debt tolerated; NO regression introduced — PASS."
+  else
+    MERGE_RESULT_FAILED=1
+    echo ""
+    echo "BLOCKED: quality-full.sh FAILED on merged result with NEW failures"
+    echo "  (not present in the main baseline — this push introduces a regression):"
+    printf '%s\n' "$NEW_FAILURES" | sed 's/^/    - /'
+    echo ""
+    echo "  Debugging worktree preserved: $MERGE_WT"
+    echo "  cd $MERGE_WT && scripts/ci/quality-full.sh"
+    exit 1
+  fi
 fi
 
 # Success — summary

@@ -25,6 +25,9 @@ START_TIME=$(date +%s)
 
 section() { echo ""; echo "========================================"; echo "  $*"; echo "========================================"; }
 pass()    { echo "[ok]   $*"; PASS=$((PASS + 1)); }
+# fail() is the single writer of FAILED_STEPS: each entry is the exact literal
+# later emitted into QUALITY_STATUS_FILE and matched (verbatim) against the
+# differential baseline — see lib-differential.sh and test_differential_gate.sh.
 fail()    { echo "[FAIL] $*"; FAIL=$((FAIL + 1)); FAILED_STEPS+=("$*"); }
 
 section "quality-full — canonical full gate"
@@ -124,6 +127,16 @@ ELAPSED=$((END_TIME - START_TIME))
 echo "Elapsed: ${ELAPSED}s"
 echo "Passed:  $PASS"
 echo "Failed:  $FAIL"
+
+# Machine-readable step status for the differential merge-result gate (#1930):
+# when QUALITY_STATUS_FILE is set, write one failed-step line per failure
+# (empty file on full pass) so callers can diff failures against a baseline.
+if [ -n "${QUALITY_STATUS_FILE:-}" ]; then
+  : > "$QUALITY_STATUS_FILE"
+  if [ $FAIL -gt 0 ]; then
+    printf '%s\n' ${FAILED_STEPS[@]+"${FAILED_STEPS[@]}"} > "$QUALITY_STATUS_FILE"
+  fi
+fi
 
 if [ $FAIL -gt 0 ]; then
   echo ""
