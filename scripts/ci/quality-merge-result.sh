@@ -157,6 +157,64 @@ git fetch origin main 2>&1
 BASE_SHA="$(git rev-parse origin/main)"
 info "Base SHA: $BASE_SHA"
 
+# Refuse a push that deletes the machinery holding this gate honest.
+#
+# Every check below — fail-closed behaviour, marker scope, audit append, the
+# differential baseline — is asserted by a script under test/scripts/ or a hook
+# under .githooks/. A branch that deletes those files does not fail this gate;
+# it removes the gate's ability to fail at all, and every later push inherits
+# the weakened tree. That is the one change this script cannot validate after
+# the fact, so it is refused before the merge worktree is even built.
+#
+# This is not hypothetical. Measured 2026-08-18: a branch whose commits were
+# named `base` / `feature-change` / `main-change` / `merge-commit` — test
+# fixtures committed onto a real branch, one of them a 50,953-file snapshot of
+# the whole tree — carried 41 deletions including the entire merge-result test
+# suite, .githooks/lib/audit.sh and the pre-push marker hook. It had not
+# reached origin, and this guard is what makes that outcome structural rather
+# than lucky.
+#
+# Deliberate removals still have a path: PROTECTION_REMOVAL_ACK=1 states the
+# intent explicitly and is recorded in the run's output.
+section "protected-file guard"
+# Two dots, not three. `A...B` diffs against the merge-base, where a file added
+# to main after the branch forked never existed — so deleting it looks like no
+# change at all. Measured on the fixture branch: `...` reported 0 deletions
+# where `..` reported 41. The question here is "what does main lose if this
+# lands", which is exactly the two-dot comparison.
+PROTECTED_DELETIONS="$(
+  git diff --name-status "$BASE_SHA..HEAD" 2>/dev/null \
+    | awk '$1 ~ /^D/ { print $2 }' \
+    | grep -E '^(test/scripts/|\.githooks/)' || true
+)"
+
+if [ -n "$PROTECTED_DELETIONS" ]; then
+  PROTECTED_COUNT="$(printf '%s\n' "$PROTECTED_DELETIONS" | wc -l | tr -d ' ')"
+
+  if [ "${PROTECTION_REMOVAL_ACK:-0}" = "1" ]; then
+    echo "[protected-guard] ${PROTECTED_COUNT} enforcement file(s) deleted, acknowledged via PROTECTION_REMOVAL_ACK=1:"
+    printf '%s\n' "$PROTECTED_DELETIONS" | sed 's/^/  - /'
+  else
+    echo ""
+    echo "BLOCKED: this branch deletes ${PROTECTED_COUNT} file(s) that enforce the gates."
+    echo ""
+    printf '%s\n' "$PROTECTED_DELETIONS" | sed 's/^/  - /'
+    echo ""
+    echo "These are the checks that keep this gate able to fail. Removing them"
+    echo "cannot be validated by the run that follows, so the push stops here."
+    echo ""
+    echo "If a branch reached this state by accident — fixture commits landing on"
+    echo "a real branch is the usual way — inspect it before pushing:"
+    echo "    git diff --name-status $BASE_SHA...HEAD | grep '^D'"
+    echo ""
+    echo "If the removal is deliberate, say so explicitly:"
+    echo "    PROTECTION_REMOVAL_ACK=1 git push …"
+    exit 1
+  fi
+else
+  info "No enforcement files deleted"
+fi
+
 # Cleanup function — called on success AND failure
 MERGE_WT_CREATED=0
 cleanup_merge_wt() {
