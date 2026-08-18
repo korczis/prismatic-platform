@@ -54,6 +54,75 @@ section() { echo ""; echo "=== $* ==="; }
 info()    { echo "[info] $*"; }
 fail_exit() { echo "[FAIL] $*"; exit 1; }
 
+# Serialize gate runs across ALL sessions and worktrees.
+#
+# This gate runs `mix compile --force` over 2030 files plus the full test suite,
+# so one run saturates the machine on its own. Concurrent runs do not finish
+# sooner — they starve each other. Measured 2026-08-18 with five in parallel:
+# load average 26-34, the oldest run's BEAM down to 8.6% CPU, no file written
+# for five minutes. Killing two brought the load to 12.6 and the survivor
+# immediately jumped to 127% CPU. Starvation is indistinguishable from a hang
+# from the outside, which is what makes it expensive: it invites killing runs
+# that were making progress, and deleting `compile.lock` files that were live.
+#
+# Sessions cannot coordinate this between themselves — a peer's run is not
+# visible until it already competes for the CPU — so the serialization lives
+# here, in the one place every run passes through. Waiters queue instead of
+# racing; the lock carries its holder's pid, branch and start time so an
+# operator can see who is ahead of them.
+GATE_LOCK_DIR="$REPO_ROOT/tmp/ci-local/.gate.lock"
+GATE_LOCK_HELD=0
+GATE_LOCK_WAIT_SECONDS="${GATE_LOCK_WAIT_SECONDS:-5400}"
+
+release_gate_lock() {
+  [ "$GATE_LOCK_HELD" = "1" ] && rm -rf "$GATE_LOCK_DIR" 2>/dev/null || true
+}
+
+acquire_gate_lock() {
+  mkdir -p "$REPO_ROOT/tmp/ci-local"
+  local waited=0 owner_pid
+
+  # `mkdir` is the atomic primitive here: it either creates the directory or
+  # fails, with no window between test and create. `flock` is not portable to
+  # this macOS toolchain and a lockfile written with `>` is not atomic.
+  while ! mkdir "$GATE_LOCK_DIR" 2>/dev/null; do
+    owner_pid="$(cat "$GATE_LOCK_DIR/pid" 2>/dev/null || true)"
+
+    # Reclaim a lock whose holder died (SIGKILL skips the EXIT trap). Absent
+    # this, one killed run would block every future run permanently.
+    if [ -n "$owner_pid" ] && ! kill -0 "$owner_pid" 2>/dev/null; then
+      echo "[gate-lock] reclaiming lock from dead pid $owner_pid"
+      rm -rf "$GATE_LOCK_DIR" 2>/dev/null || true
+      continue
+    fi
+
+    if [ "$waited" -ge "$GATE_LOCK_WAIT_SECONDS" ]; then
+      echo ""
+      echo "BLOCKED: another merge-result gate has held the lock for ${waited}s."
+      echo "  Holder: pid ${owner_pid:-unknown} $(cat "$GATE_LOCK_DIR/branch" 2>/dev/null || true)"
+      echo "  Started: $(cat "$GATE_LOCK_DIR/started" 2>/dev/null || true)"
+      echo ""
+      echo "A gate run takes 25-40 minutes; several queued runs take proportionally"
+      echo "longer. Raise the ceiling with GATE_LOCK_WAIT_SECONDS if that is expected."
+      exit 1
+    fi
+
+    if [ "$waited" = "0" ]; then
+      echo "[gate-lock] waiting for pid ${owner_pid:-unknown} ($(cat "$GATE_LOCK_DIR/branch" 2>/dev/null || echo 'unknown branch')) to finish…"
+    fi
+
+    sleep 15
+    waited=$((waited + 15))
+  done
+
+  GATE_LOCK_HELD=1
+  echo "$$" > "$GATE_LOCK_DIR/pid"
+  echo "$CURRENT_BRANCH" > "$GATE_LOCK_DIR/branch"
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$GATE_LOCK_DIR/started"
+  [ "$waited" -gt 0 ] && echo "[gate-lock] acquired after ${waited}s"
+  return 0
+}
+
 section "quality-merge-result"
 info "Branch:    $CURRENT_BRANCH"
 info "SHA:       $CURRENT_SHA"
@@ -101,8 +170,16 @@ cleanup_merge_wt() {
       echo "[cleanup] Merge worktree removed"
     fi
   fi
+  release_gate_lock
 }
 trap cleanup_merge_wt EXIT
+
+# Take the machine-wide lock before doing any expensive work. This is placed
+# after the dirty-tree and fetch checks deliberately: those are cheap and fail
+# fast, so a run that cannot possibly succeed should not first spend half an
+# hour queueing behind someone else's gate.
+section "acquire gate lock"
+acquire_gate_lock
 
 # Create isolated merge worktree from origin/main
 section "create merge worktree"
