@@ -106,6 +106,16 @@ trap cleanup_merge_wt EXIT
 # Create isolated merge worktree from origin/main
 section "create merge worktree"
 mkdir -p "$REPO_ROOT/tmp/ci-local"
+
+# GC stale merge worktrees: failure-preserved or orphaned by killed runs
+# (SIGKILL skips the EXIT trap). Prune only dirs older than 24h so a live
+# or debugging-fresh worktree is never touched.
+find "$REPO_ROOT/tmp/ci-local" -maxdepth 1 -type d -name 'merge-result-*' -mmin +1440 2>/dev/null \
+  | while IFS= read -r stale_wt; do
+      git worktree remove --force "$stale_wt" 2>/dev/null || rm -rf "$stale_wt"
+      echo "[gc] removed stale merge worktree: $(basename "$stale_wt")"
+    done
+git worktree prune 2>/dev/null || true
 git worktree add "$MERGE_WT" "origin/main" 2>&1
 MERGE_WT_CREATED=1
 info "Worktree created at $MERGE_WT"
