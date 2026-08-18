@@ -231,7 +231,12 @@ fi
 
 # Ensure deps are available in the merge worktree before quality checks
 section "deps.get in merge worktree"
-mix deps.get 2>&1 || true
+if ! mix deps.get 2>&1; then
+  echo ""
+  echo "BLOCKED: mix deps.get failed in merge worktree (registry issue, lockfile conflict, or connectivity problem)."
+  echo "This is a prerequisite for all downstream quality checks; fix the deps before retrying."
+  exit 1
+fi
 
 # Run full quality gates on merged result
 section "run quality-full.sh on merged result"
