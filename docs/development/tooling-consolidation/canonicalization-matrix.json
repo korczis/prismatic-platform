@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-08-19",
+  "generator": "epic-0-canonicalization-audit",
+  "base_sha": "84dca42393",
+  "note": "Every verdict carries evidence. Items marked verified:true were re-checked by the coordinator independently of the auditing agent.",
+  "semantic_groups": [
+    {
+      "id": "A",
+      "name": "Environment resolution",
+      "implementations": 6,
+      "public_entrypoints": 3,
+      "canonical_candidate": "scripts/wt/lib.sh:wt_repo_root",
+      "risk": "high",
+      "note": "6 techniques, ~209 sites. git-common-dir and show-toplevel disagree inside a linked worktree; 2 scripts hardcode an absolute path."
+    },
+    {
+      "id": "B",
+      "name": "Worktree lifecycle",
+      "implementations": 2,
+      "public_entrypoints": 17,
+      "canonical_candidate": "scripts/wt/operations.sh",
+      "risk": "medium",
+      "note": "A second unregistered lifecycle exists in quality-merge-result.sh:337, invisible to wt list/doctor."
+    },
+    {
+      "id": "C",
+      "name": "Changed-file / affected scope",
+      "implementations": 9,
+      "public_entrypoints": 9,
+      "canonical_candidate": "git merge-tree --write-tree (quality-merge-result.sh:222)",
+      "risk": "high",
+      "note": "6 different bases in use. The correct answer already exists in one script and was never propagated."
+    },
+    {
+      "id": "D",
+      "name": "Build orchestration",
+      "implementations": 5,
+      "public_entrypoints": 5,
+      "canonical_candidate": "mix.exs aliases",
+      "risk": "high",
+      "note": "5 build-path mechanisms; none of _build_smart/_build_isolated/_build_cache/.build_cache is gitignored."
+    },
+    {
+      "id": "F",
+      "name": "Build caching",
+      "implementations": 14,
+      "public_entrypoints": 6,
+      "canonical_candidate": null,
+      "risk": "critical",
+      "note": "No cache key includes OTP or Elixir version, and the repo declares three different toolchains."
+    },
+    {
+      "id": "H",
+      "name": "Validation graph",
+      "implementations": 6,
+      "public_entrypoints": 14,
+      "canonical_candidate": "mix.exs check.* aliases",
+      "risk": "critical",
+      "note": "14 profile names over 6 implementations. 'precommit' has 4 distinct meanings, 'full' has 3."
+    },
+    {
+      "id": "K",
+      "name": "Hook dispatch",
+      "implementations": 2,
+      "public_entrypoints": 4,
+      "canonical_candidate": ".githooks/pre-commit",
+      "risk": "high",
+      "note": "Two dispatchers invoking 3 and 17 hooks with an overlap of 2. 92 of 117 files never run."
+    },
+    {
+      "id": "L",
+      "name": "Local CI",
+      "implementations": 3,
+      "public_entrypoints": 3,
+      "canonical_candidate": null,
+      "risk": "high",
+      "note": "Three emulators, none executing GitLab's actual code path."
+    },
+    {
+      "id": "N",
+      "name": "Remote CI",
+      "implementations": 161,
+      "public_entrypoints": 161,
+      "canonical_candidate": ".gitlab-ci/scripts/quality-unified.sh",
+      "risk": "high",
+      "note": "124 of 161 jobs embed validation inline. 13 CI files are never included."
+    },
+    {
+      "id": "S",
+      "name": "Developer UX (just)",
+      "implementations": 358,
+      "public_entrypoints": 358,
+      "canonical_candidate": "justfile",
+      "risk": "medium",
+      "note": "93 recipes unreferenced, 62 hold substantive shell, 7 call nonexistent tasks."
+    }
+  ],
+  "components": [
+    {
+      "id": "root-lib-mix-tasks",
+      "path": "lib/mix/tasks/**",
+      "kind": "mix_task",
+      "count": 175,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": true,
+      "evidence": "mix.exs:9 sets apps_path, so Mix ignores elixirc_paths in the umbrella root. Control: lib/mix/tasks/quality.verdict.ex has no beam in _build; apps-only gates_fast.ex does.",
+      "note": "Corrects an earlier claim that root lib shadows the app copy. The reverse is true."
+    },
+    {
+      "id": "githooks-legacy",
+      "path": ".githooks/legacy/**",
+      "kind": "hook",
+      "count": 45,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": true,
+      "evidence": "core.hooksPath=.githooks makes basename the sole selector. No dispatcher, justfile recipe, script or CI job references any file here."
+    },
+    {
+      "id": "githooks-orphans",
+      "path": ".githooks/{pre-commit.d,pre-commit-*,pre-push-*,post-*}",
+      "kind": "hook",
+      "count": 47,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": true,
+      "evidence": "92 of 117 total files never invoked by git, hook-executor.sh, or CI."
+    },
+    {
+      "id": "commit-msg-d",
+      "path": ".githooks/commit-msg.d/**",
+      "kind": "hook",
+      "count": 2,
+      "status": "dead",
+      "verdict": "INVESTIGATE",
+      "verified": true,
+      "evidence": "Zero references to commit-msg.d in .githooks/commit-msg.",
+      "note": "GITL policy asserts this enforcement is live and STRICT. Either wire it or retract the policy; the present state is the worst of both."
+    },
+    {
+      "id": "quality-full-self-dup",
+      "path": "scripts/ci/quality-full.sh",
+      "kind": "script",
+      "status": "active",
+      "verdict": "MERGE",
+      "verified": true,
+      "evidence": "Runs format at :40 and compile at :48, then mix check.precommit at :64 whose first two steps are format and compile --warnings-as-errors --force.",
+      "note": "The --force discards the build from :48 and recompiles ~2030 files. Runs on every push."
+    },
+    {
+      "id": "cache-keys-no-toolchain",
+      "path": ".gitlab-ci/templates.yml, pipeline-efficiency.yml, release.yml",
+      "kind": "ci_job",
+      "status": "active",
+      "verdict": "MERGE",
+      "verified": true,
+      "evidence": "All caches key on files:[mix.lock] only. Toolchains declared: 1.19.0/otp-28 (.gitlab-ci.yml:176), 1.17.0/26.2.5.2 (release.yml:36-37), 1.16.0/26.2 (local-ci-env.sh:108-109).",
+      "note": "Blocks the artifact-reuse epic. .cache_hex_stable is keyed on a constant string and never invalidates."
+    },
+    {
+      "id": "db-isolation-absent",
+      "path": "scripts/wt/operations.sh:560,572",
+      "kind": "script",
+      "status": "active",
+      "verdict": "INVESTIGATE",
+      "verified": true,
+      "evidence": "PRISMATIC_TEST_DB_SUFFIX is exported; zero readers across all .ex/.exs. config/test.exs uses MIX_TEST_PARTITION.",
+      "note": "All worktrees share prismatic_test. WOS docs assert isolation, so this is the last place anyone looks."
+    },
+    {
+      "id": "dangling-ai-commands",
+      "path": ".claude/skills/**, .aiad/commands/**",
+      "kind": "doc",
+      "count": 454,
+      "status": "stale",
+      "verdict": "MERGE",
+      "verified": false,
+      "evidence": "deployment-operations.md 55/55 dangling; emergency-operations.md 53/53; .claude/commands/README.md 18/18.",
+      "note": "These are the files an agent loads to deploy or handle an incident."
+    },
+    {
+      "id": "gates-invoking-missing-tasks",
+      "path": ".githooks/pre-push:79,109,168 and .gitlab-ci/evolution.yml:123",
+      "kind": "hook",
+      "status": "active",
+      "verdict": "MERGE",
+      "verified": false,
+      "evidence": "mix quality.gates.check, mix gitlab.sync, mix autoheal.baseline do not exist; all guarded by || so failures are discarded.",
+      "note": "Gates reporting green while running nothing."
+    },
+    {
+      "id": "quality-gate-implementations",
+      "path": "**/mix/tasks/quality*gates*.ex",
+      "kind": "mix_task",
+      "count": 7,
+      "status": "active",
+      "verdict": "MERGE",
+      "verified": false,
+      "evidence": "~5259 lines across 7 implementations; only gates_fast.ex is called by a real gate (.githooks/pre-push:601). Two are in dead root lib.",
+      "note": "An agent asked to fix the quality gate has a 1-in-7 chance of picking the live one."
+    },
+    {
+      "id": "true-dead-ci-scripts",
+      "path": "scripts/ci/{test_hopax_ci,validate-ci-yaml}.sh",
+      "kind": "script",
+      "count": 2,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": false,
+      "evidence": "Zero references repo-wide, including documentation."
+    },
+    {
+      "id": "doc-only-ci-scripts",
+      "path": "scripts/ci/{local-gitlab-ci,local-ci-services,gitlab-ci-lint-api,local-ci-doctor,verify-lean4-integration,local-ci-env}.sh",
+      "kind": "script",
+      "count": 6,
+      "status": "dead",
+      "verdict": "ARCHIVE",
+      "verified": false,
+      "evidence": "2454 lines total. Referenced only from session-context notes, never from an executable path."
+    },
+    {
+      "id": "unincluded-ci-files",
+      "path": ".gitlab-ci/{quality,quality-gates,six-sigma,navigation,monitoring,...}.yml",
+      "kind": "ci_job",
+      "count": 13,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": false,
+      "evidence": ".gitlab-ci.yml:22-103 is the only include block; these files are absent from it. ~60 jobs.",
+      "note": ".gitlab-ci.yml:30 says ultra-quality.yml replaces three of them; the replacements were never deleted."
+    },
+    {
+      "id": "justfile-unreferenced",
+      "path": "justfile",
+      "kind": "just_recipe",
+      "count": 93,
+      "status": "dead",
+      "verdict": "DELETE",
+      "verified": false,
+      "evidence": "Zero `just X` references repo-wide, including scripts, docs, .claude, CI. 7 of them also call nonexistent tasks."
+    },
+    {
+      "id": "doctrines-canonical",
+      "path": "apps/prismatic/lib/mix/tasks/check/doctrines.ex",
+      "kind": "mix_task",
+      "status": "active",
+      "verdict": "KEEP",
+      "verified": false,
+      "evidence": "Single source with 24 pillar modules, called consistently from mix.exs:533,567 and four CI jobs.",
+      "note": "The shape the rest should converge on."
+    },
+    {
+      "id": "gate-lock",
+      "path": "scripts/ci/quality-merge-result.sh:73-125",
+      "kind": "script",
+      "status": "active",
+      "verdict": "KEEP",
+      "verified": false,
+      "evidence": "The only real lock in the repository. mkdir-based with dead-PID reclaim and an EXIT-trap release.",
+      "note": "flock appears zero times repo-wide."
+    }
+  ]
+}
