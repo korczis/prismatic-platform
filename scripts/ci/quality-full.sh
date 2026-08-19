@@ -30,6 +30,42 @@ pass()    { echo "[ok]   $*"; PASS=$((PASS + 1)); }
 # differential baseline — see lib-differential.sh and test_differential_gate.sh.
 fail()    { echo "[FAIL] $*"; FAIL=$((FAIL + 1)); FAILED_STEPS+=("$*"); }
 
+# A tool that cannot run tells us nothing about the code. Reporting that as a
+# finding manufactures a regression: a push was once blocked for "security issues
+# found" when the real output was `** (Mix) The task "sobelow" could not be found`.
+# The differential gate then saw a failure absent from the baseline and called it
+# new. Environmental breakage must abort, not masquerade as a result.
+harness_error() {
+  echo ""
+  echo "[HARNESS] $*"
+  echo "  This is a broken environment, not a finding about the code."
+  echo "  Working directory: $(pwd)"
+  echo "  mix.exs present:   $([ -f mix.exs ] && echo yes || echo NO)"
+  exit 2
+}
+
+# Run a mix task, separating "task is missing" from "task reported findings".
+run_mix_step() {
+  local task_desc="$1" fail_msg="$2"
+  shift 2
+  local out rc
+  out="$("$@" 2>&1)"; rc=$?
+  printf '%s\n' "$out"
+
+  if [ $rc -eq 0 ]; then
+    pass "$task_desc"
+    return 0
+  fi
+
+  case "$out" in
+    *"could not be found"*|*"no mix.exs was found"*|*"Could not find a Mix.Project"*)
+      harness_error "$task_desc could not run: the task or project is unavailable." ;;
+  esac
+
+  fail "$fail_msg"
+  return 1
+}
+
 section "quality-full — canonical full gate"
 echo "Repo: $REPO_ROOT"
 echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -79,20 +115,13 @@ fi
 
 # Step 5: Security — Sobelow
 section "Step 5: security (sobelow)"
-if mix sobelow --config 2>&1; then
-  pass "mix sobelow"
-else
-  # Sobelow can report findings as non-zero; classify as fail
-  fail "mix sobelow — security issues found"
-fi
+# Sobelow exits non-zero for real findings; run_mix_step separates that from the
+# task being absent.
+run_mix_step "mix sobelow" "mix sobelow — security issues found" mix sobelow --config
 
 # Step 6: Dependency audit
 section "Step 6: dependency audit"
-if mix deps.audit 2>&1; then
-  pass "mix deps.audit"
-else
-  fail "mix deps.audit — vulnerable dependencies"
-fi
+run_mix_step "mix deps.audit" "mix deps.audit — vulnerable dependencies" mix deps.audit
 
 # Step 7: Tests (optional skip)
 if [ "$SKIP_TESTS" = "1" ]; then
