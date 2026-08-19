@@ -190,7 +190,6 @@ Plus rendering tooling: `index.html`, `viewer.html`, `data.js`, `build-data.py`,
 
 ## Doctriny vynucené
 
-- **CZE** (Czech-Language Excellence): nadpisy, manažerská shrnutí a komunikační texty (emaily, deck slidy, runbook kroky) jsou česky; identifikátory v kódu, mix tasky, file paths, JSON klíče, conventional commit prefixy zůstávají anglicky. Bilingvní governance: CZ headline + EN technical body.
 - **NMND** (No Mercy, No Doubts): žádné placeholdery, žádné `TODO`/`FIXME` v `apps/prismatic_dd/lib/`. Pokud chybí evidence pro tvrzení, raději vynech celou sekci než tam nech `[hypothetically]`.
 - **NWB** (No Way Back): case se rozšiřuje, nepřepisuje. Walk-away cap evolving je dokumentován chronologicky (50 → 32 → 30 → 20 → 17 M Kč v REDACTED case), ne přepsán.
 - **NCLB** (No Claim Left Behind): každé tvrzení je trasovatelné na zdroj — URL ARES detail, soudní spis. zn., dataroom dokument ID, agent stream reference (`per Stream M`). Kontrola přes `mix nclb.validate` před distribuční Wave.
@@ -363,4 +362,4 @@ Budoucí cases následují stejnou konvenci adresáře `YYYY-MM-DD-<target-slug>
 
 ---
 
-*dd-investigate skill v1.0.0 · Prismatic Platform · CZE+NMND+NWB+NCLB+TACH+GDPR doctrine*
+*dd-investigate skill v1.0.0 · Prismatic Platform · NMND+NWB+NCLB+TACH+GDPR doctrine*

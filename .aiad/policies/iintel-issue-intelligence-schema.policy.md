@@ -7,7 +7,6 @@ created: 2026-05-10
 last_updated: 2026-05-11
 related_pillars: [NMND, TACH, SEAL, ZERO, GITL, DOCS, NCLB]
 related_policies:
-  - cze-czech-language-excellence.policy.md
   - docs-documentation-standard.policy.md
   - gitl-gitlab-integration.policy.md
 enforcement:

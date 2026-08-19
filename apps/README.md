@@ -1,4 +1,3 @@
-<!-- cze-skip -->
 <!-- Justification: large directory listing of 92 umbrella apps (~5 lines per app).
      CZ summary at top provides Czech overview; per-app translations are in
      individual app README.md files (each has full bilingual upgrade). -->
@@ -10,7 +9,7 @@ Tento adresář obsahuje všech 92 umbrella aplikací Prismatic Platform organiz
 
 V praxi: každá aplikace má jasně definovanou roli a doménu. Domény zahrnují core (jádro, foundational types), web (Phoenix LiveView frontend), API (REST + auto-discovery), agents (AIAD agentní runtime), OSINT (128+ adaptérů), DD (due diligence investigation), perimeter (EASM), academy (vzdělávací), storage (multi-backend), auth/compliance/security (governance), telemetry/health/safety (observability + reliability), evolution (auto-improvement), AI alignment (safety + value alignment), specialized features (browser, audio, manipulation detection).
 
-Každá aplikace má svůj README.md s českým manažerským shrnutím + původním English content. Tento README slouží jako rozcestník — pokud hledáte konkrétní funkcionalitu, prohlédněte si seznam aplikací a klikněte na relevantní README. Doctrine binding: všechny aplikace operují pod 19-pilířovou doktrínou (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE).
+Každá aplikace má svůj README.md s českým manažerským shrnutím + původním English content. Tento README slouží jako rozcestník — pokud hledáte konkrétní funkcionalitu, prohlédněte si seznam aplikací a klikněte na relevantní README. Doctrine binding: všechny aplikace operují pod 19-pilířovou doktrínou (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE).
 
 ## Original English content
 

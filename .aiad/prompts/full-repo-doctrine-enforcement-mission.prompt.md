@@ -34,7 +34,7 @@ Perform a complete doctrine-driven implementation and repository-wide consistenc
 
 The final result must satisfy all applicable Prismatic doctrines, including but not limited to:
 
-3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, CZE, BURL, CDUP, TEAM, SCTX
+3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, BURL, CDUP, TEAM, SCTX
 
 These names are references to canonical repository policies.
 
@@ -490,7 +490,7 @@ Do not use VERIFIED unless every blocking acceptance criterion passed.
 
 **17.2 Implemented changes** — list each completed change with: change, files, behavior, reason.
 
-**17.3 Doctrine compliance** — table: `Doctrine | Applicability | Evidence | Validation | Status`. Include every applicable doctrine, especially M5M, TACH, ZERO, DOCS, SEAL, PERF, CZE, BURL, CDUP, TEAM, and SCTX.
+**17.3 Doctrine compliance** — table: `Doctrine | Applicability | Evidence | Validation | Status`. Include every applicable doctrine, especially M5M, TACH, ZERO, DOCS, SEAL, PERF, BURL, CDUP, TEAM, and SCTX.
 
 **17.4 Type safety** — report new/changed types and specs, schema validation, Dialyzer result, remaining type limitations.
 

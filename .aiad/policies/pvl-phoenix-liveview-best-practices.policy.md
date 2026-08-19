@@ -15,7 +15,7 @@
 
 **Veškerý Phoenix + LiveView kód v Prismatic Platform MUSÍ následovat oficiální best practices upstreamem dokumentované v `phoenix-1.7+`, `phoenix_live_view-0.20+` a `phoenix_html-4.0+` ekosystému. Anti-patterns jsou ZAKÁZANÉ — pull-request s nimi MUSÍ být odmítnut.**
 
-PVL je 20. doktrínní pilíř: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+PVL**
+PVL je 20. doktrínní pilíř: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+PVL**
 
 ## Doctrine Statement (English mirror)
 

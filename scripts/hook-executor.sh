@@ -223,7 +223,6 @@ PHASE_START=$(date +%s%N)
 
 declare -a PHASE3_HOOKS=(
   "$HOOK_DIR/10-javascript-production"
-  "$HOOK_DIR/44-cze-language-check"
   "$HOOK_DIR/46-team-no-bypass-check"
   "$HOOK_DIR/47-burl-base-url-hygiene"
   "$HOOK_DIR/47-bypass-counter"

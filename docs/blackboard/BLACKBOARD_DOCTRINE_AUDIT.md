@@ -31,7 +31,6 @@
 | RDME — README Required | ✅ | `apps/prismatic/README.md` exists with bilingual CZ summary + EN technical body. |
 | NLLB — No Link Left Behind | ✅ | Cross-references in `docs/blackboard/README.md` all point at existing files. |
 | HYGIENE — Repository Hygiene | ✅ | No temp files. English identifiers throughout. |
-| CZE — Czech-Language Excellence | ✅ | English code, Czech summaries in baseline + final reports per Level 2/3 doctrine. |
 | BURL — Base URL Hygiene | ✅ | `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex` `get_mcp_base_url/0` already had a 4-tier fallback chain. Centralized the dev fallback into `@dev_base_url Application.compile_env(:prismatic, :mcp_dev_base_url, "http://localhost:4000")` so the literal appears in exactly one place and is overridable via config. Mirrors `lib/prismatic/mycelium/bootstrap.ex:523` + `lib/prismatic/mcp/enforcement.ex:443`. |
 | CDUP — Component Duplication Prevention | ✅ | No duplicated logic. Single `Board`, `Entry`, `Event`, `Snapshot`, `Projector`, `ConflictDetector`. The atom-or-string key lookup helper (`fetch_attr/3`) — previously duplicated across 4 modules — was extracted into `Prismatic.Blackboard.MapUtils` (commit `406c1aff8c`); callers either delegate via 1-line private alias or call the shared module directly. |
 

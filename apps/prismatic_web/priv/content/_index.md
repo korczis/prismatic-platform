@@ -83,7 +83,6 @@ Prismatic Platform is structured as a Phoenix umbrella project containing 95 OTP
 
 The codebase is approximately **99,800 lines of Elixir** across `apps/**/lib/` and `apps/**/test/` (verified by `find … -name "*.ex" -o -name "*.exs" | xargs wc -l`). Documentation under `docs/`, `.claude/`, `.aiad/`, and `sites/promo/content/` totals approximately **11,560 markdown files**.
 
-The 22-pillar doctrine system is enforced mechanically through pre-commit hooks and CI gates (see `mix check.doctrines`). The newest pillar — CZE (Czech-Language Excellence) — enforces Czech-first communication for human-facing documentation while preserving English for code identifiers and technical interoperability.
 
 ---
 
@@ -238,7 +237,6 @@ The platform uses a 22-pillar doctrine enforced through pre-commit hooks and CI 
 | DEPS | Dependency security scanning, no untracked deps | pre-commit blocking |
 | RDME | Every umbrella app has a `README.md` | pre-commit blocking |
 | (14 more) | Various code/doc/observability/git invariants | CI via `mix check.doctrines` |
-| CZE | Czech-first for human-facing docs; English for code identifiers | bash hook (Level 3 STRICT for P0 paths) |
 
 The phrase "100/100 quality score across 13 domains" used in earlier marketing material is **not a verifiable claim** — quality is measured dynamically by `mix health.score`, which produces a current value rather than a fixed badge. The pillar enforcement system is real; the static-score claim is replaced here with a description of what the enforcement actually does.
 

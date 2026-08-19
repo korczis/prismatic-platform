@@ -17,11 +17,6 @@ defmodule PrismaticIssueIntel.Renderer.Default do
   emitted only when their data is present (per §5.3 mandatory/conditional
   decision logic).
 
-  ## CZE compliance
-
-  CZ Shrnutí section is emitted for `severity in [:p0, :p1]` per CZE Level 3
-  STRICT for P0 paths. Lower-severity issues skip CZ section per advisory
-  CZE policy.
   """
 
   @behaviour PrismaticIssueIntel.Renderer
@@ -61,7 +56,6 @@ defmodule PrismaticIssueIntel.Renderer.Default do
   def to_markdown(%Issue{} = issue, _opts) do
     sections = [
       render_title(issue),
-      render_cz_summary(issue),
       render_description(issue),
       render_affected_modules(issue),
       render_confidence(issue),
@@ -168,17 +162,6 @@ defmodule PrismaticIssueIntel.Renderer.Default do
 
   defp render_title(%Issue{title: title}) when is_binary(title), do: "# " <> title
   defp render_title(_), do: "# (untitled)"
-
-  defp render_cz_summary(%Issue{severity: severity}) when severity in [:p0, :p1] do
-    """
-    ## 🇨🇿 Shrnutí (CZ)
-
-    _CZ Shrnutí section — populated by author for P0/P1 issues per CZE Level 3 STRICT._
-    """
-    |> String.trim_trailing()
-  end
-
-  defp render_cz_summary(_), do: ""
 
   defp render_description(%Issue{description: %{what: what, why: why, current_behavior: cb}}) do
     """

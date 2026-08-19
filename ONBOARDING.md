@@ -473,7 +473,6 @@ cat .claude/COMMAND_REGISTRY.md
 - Read: [KNOWLEDGE_INDEX.md](.claude/KNOWLEDGE_INDEX.md) — Auto-generated knowledge base
 - Read: [Module README](.claude/modules/README.md) — Modular docs system
 
-**Day 1-2: CZE Pillar (Czech-Language Excellence)**
 ```
 RULE: User-facing text in Czech, technical identifiers in English
 - Identifiers: function names, module names, variables → ALWAYS English

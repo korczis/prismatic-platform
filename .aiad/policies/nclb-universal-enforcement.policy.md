@@ -25,7 +25,7 @@ Pro AI asistenty to znamená: před tvrzením čísla nebo faktoru o platformě 
 
 ## Purpose
 
-Establish **NCLB (No Claim Left Behind)** as a core pillar of the **19-pillar** universal platform doctrine **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
+Establish **NCLB (No Claim Left Behind)** as a core pillar of the **19-pillar** universal platform doctrine **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
 
 ## Doctrine Integration
 

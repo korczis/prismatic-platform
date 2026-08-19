@@ -132,7 +132,6 @@ log_error() { echo -e "${RED}[FAIL]${NC} $*" >&2; }
 
 # Define hook groups with metadata
 declare -A HOOK_GROUPS=(
-  [GROUP_1]="01-universal-doctrine-enforcement 44-cze-language-check 47-bypass-counter 50-apple-metadata-prevention"
   [GROUP_2]="03-ai-review-gate 05-nmnd-enforcement 20-tach-enforcement 22-zero-enforcement 26-seal-enforcement 28-deps-enforcement 46-team-no-bypass-check 47-burl-base-url-hygiene"
   [GROUP_3]="22-nmsc-enforcement 24-perf-enforcement 34-gitl-enforcement 48-cdup-component-duplication 55-iintel-schema-check 45-orchestration-fanout-check"
   [GROUP_4]="30-docs-enforcement 32-otel-enforcement 36-know-enforcement 38-rdme-enforcement 42-nllb-enforcement"

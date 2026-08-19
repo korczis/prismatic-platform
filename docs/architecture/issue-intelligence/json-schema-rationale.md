@@ -219,7 +219,6 @@ The following constraints are **out of scope for JSON Schema** and live in Elixi
 
 7. **NMND unknowns specificity**: schema rejects literal "TBD"/"N/A"/"none"/"unknown" via `not: {"pattern": ...}` but **cannot** detect "this is vague" semantically (e.g., "stuff might break"). Length floor + literal blocklist is best we can do at schema layer.
 
-8. **CZE pillar bilingual headers**: schema validates that Markdown is well-formed AT RENDER TIME (Renderer responsibility), not at JSON layer. The struct holds data; the Markdown is derived.
 
 These boundaries are explicit by design. JSON Schema = structural correctness. Validator = semantic correctness. Doctrine = compliance correctness. **Three layers, three concerns, no overlap.**
 

@@ -512,7 +512,6 @@ Repository includes pre-commit hooks:
 
 ```bash
 .githooks/pre-commit.d/
-├── 44-cze-language-check       # Czech language enforcement
 ├── 56-fast-flow-budget         # Build performance monitoring
 └── ...
 ```

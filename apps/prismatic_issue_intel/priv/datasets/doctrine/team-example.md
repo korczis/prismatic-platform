@@ -49,7 +49,7 @@ mix check.doctrines team
 ## Why this matters
 
 Bypass stacking is the canonical doctrine-erosion pattern. Individual
-`[skip-cze]` etc. are sometimes defensible; stacking signals intent to
+markers such as `[skip-gitl]` are sometimes defensible; stacking signals intent to
 escape governance entirely. TEAM pillar treats stacked bypasses as
 high-severity.
 

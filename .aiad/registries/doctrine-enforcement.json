@@ -258,68 +258,6 @@
       ],
       "mix_tasks": [],
       "notes": "Undeclared pillar; has pre-commit hook but not listed in 15-pillar doctrine"
-    },
-    "CZE": {
-      "name": "Czech-Language Excellence",
-      "status": "partially_enforced",
-      "pre_commit_hooks": [
-        "44-cze-language-check"
-      ],
-      "ci_gates": [],
-      "justfile_commands": [
-        "validate-cze"
-      ],
-      "mix_tasks": [],
-      "policy_file": ".aiad/policies/cze-czech-language-excellence.policy.md",
-      "scope_level": "Level 3 STRICT (T1 blocking + T2/T3 advisory)",
-      "enforcement_tiers": {
-        "T1_blocking": [
-          "CLAUDE.md",
-          "AGENTS.md",
-          "README.md",
-          "AGENT_REGISTRY.md"
-        ],
-        "T2_strict_advisory": [
-          ".aiad/policies/*.policy.md",
-          ".claude/modules/core/*.md",
-          ".claude/modules/reference/protocols/*.md"
-        ],
-        "T3_advisory": [
-          ".claude/modules/domains/*.md",
-          "sites/promo/**/*.md",
-          "apps/*/README.md"
-        ]
-      },
-      "hard_invariant_en": [
-        "code identifiers (modules, functions, atoms, vars)",
-        "Elixir/Phoenix idioms (defmodule, @moduledoc, @doc, @spec, iex>)",
-        "package names",
-        "log severity tokens",
-        "configuration keys",
-        "conventional commit prefixes (feat, fix, refactor, perf, build, ci, style, test, revert)",
-        "URLs and file paths",
-        "HTML/Tailwind classes"
-      ],
-      "opt_out_markers": {
-        "per_file": "<!-- cze-skip -->",
-        "per_commit": "[skip-cze] in commit message",
-        "emergency_env_var": "CZE_BYPASS=1"
-      },
-      "detection_threshold": 0.05,
-      "validation_baseline_2026_04_28": {
-        "total_scope_files": 161,
-        "fail_count": 157,
-        "pass_count": 4,
-        "skip_count": 0,
-        "fail_percentage": 97.5
-      },
-      "migration_phases": {
-        "phase_1_2026_04_28": "T1 blocking activated; CLAUDE.md/AGENTS.md/README.md translated",
-        "phase_2_q3_2026": "Top 10 .aiad/policies translated; T2 partial blocking",
-        "phase_3_q4_2026": "Remaining policies + .claude/modules; T2 fully blocking",
-        "phase_4_q1_2027": "T3 strict-advisory; sites/promo full CZ"
-      },
-      "notes": "Pillar #19. Level 3 STRICT activated 2026-04-28. T1 (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md) is blocking — score < 0.05 fails commit. T2/T3 advisory with bypass via [skip-cze] commit tag or <!-- cze-skip --> per-file flag. Hard invariant: code identifiers/Elixir idioms/log severity tokens/conventional commit prefixes always English."
     }
   },
   "other_hooks": {
@@ -334,15 +272,15 @@
   },
   "summary": {
     "total_pillars": 15,
-    "supplementary_pillars": 4,
-    "total_doctrine_pillars": 19,
+    "supplementary_pillars": 3,
+    "total_doctrine_pillars": 18,
     "enforced": 4,
     "partially_enforced": 10,
     "declarative_only": 1,
-    "supplementary_hooks": 4,
-    "advisory_pillars": 1,
-    "total_pre_commit_hooks": 10,
-    "hooks_with_pillar_mapping": 20,
+    "supplementary_hooks": 3,
+    "advisory_pillars": 0,
+    "total_pre_commit_hooks": 9,
+    "hooks_with_pillar_mapping": 19,
     "hooks_without_pillar_mapping": 2,
     "ci_gates_total": 2,
     "enforced_pillars": [
@@ -366,16 +304,13 @@
     "declarative_only_pillars": [
       "M5M"
     ],
-    "advisory_pillars_list": [
-      "CZE"
-    ],
+    "advisory_pillars_list": [],
     "supplementary_pillars_list": [
       "RDME",
       "REAL",
-      "NLLB",
-      "CZE"
+      "NLLB"
     ],
-    "doctrine_string": "3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE",
-    "version": "19-pillar"
+    "doctrine_string": "3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE",
+    "version": "18-pillar"
   }
 }

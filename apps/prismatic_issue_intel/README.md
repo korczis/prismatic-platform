@@ -2,7 +2,7 @@
 
 **Engineering Intelligence Issue System for the Prismatic Platform.**
 
-Schema version: `1.0.0` · Doctrine: 22+1 pillars (NMND, TACH, SEAL, CZE, IINTEL) · Worktree-aware
+Schema version: `1.0.0` · Doctrine: 22+1 pillars (NMND, TACH, SEAL, IINTEL) · Worktree-aware
 
 ---
 

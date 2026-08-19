@@ -12,7 +12,7 @@ Tato politika je absolutním zákazem všech mechanismů obcházení kvalitativn
 
 Princip: pokud quality gate selhává, je to **signál**, ne otravnost. Selhání pre-commit hooku znamená, že některý invariant je porušen — `String.to_atom` se vplížil do produkčního kódu, hardcoded secret unikl, formátování driftuje, doctrine pillar je porušen. Reakcí MUSÍ být fix toho invariantu, ne bypass kontroly.
 
-Bypass mechanismy existují (`<!-- cze-skip -->`, `[skip-cze]`, `[skip-gitl]`, `CZE_BYPASS=1`) ale slouží pouze pro legitimní situace s přesně definovaným scope (vendored content, generated files, emergency rollback). Použití bypass mechanismu mimo tento scope je porušením této politiky.
+Bypass mechanismy existují (`[skip-gitl]`) ale slouží pouze pro legitimní situace s přesně definovaným scope (vendored content, generated files, emergency rollback). Použití bypass mechanismu mimo tento scope je porušením této politiky.
 
 V praxi politika znamená: každý developer dostává v onboarding tutoriálu zákaz `--no-verify`. CI gate scanuje commit history a flaguje commits, které nesou indicie bypass (mimořádné velikosti, neobvyklé rychlosti, autoři s nízkou track record). Repository hooks se nesmí v commit-time měnit — pre-commit-bypass-guard hook tuto manipulaci detekuje a blokuje.
 

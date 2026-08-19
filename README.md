@@ -21,11 +21,11 @@ Platforma je rozdělena do logických domén, každá doména má vlastní umbre
 
 ### Doktrinální zázemí
 
-Platforma vynucuje čtyřiadvacet doktrínních pilířů na úrovni pre-commit hooků a CI gateways. Mezi nejdůležitější patří NMND (žádná milost, žádné pochyby — nulová tolerance k zástupným implementacím), NWB (žádná cesta zpět — permanentní řešení bez zpětných kompatibilních hacků), ZERO (prevence pádových chyb v běhu), SEAL (bezpečnostní invarianty), PERF (výkonnostní zábrany), TACH (povinná testová pokrytí), CZE pilíř #19 (Excelence českého jazyka) a nově **FAST pilíř #24 — Flow Acceleration & Slowdown Termination**, který zajišťuje invarianty rychlosti cyklu vývoje.
+Platforma vynucuje dvacet tři doktrínních pilířů na úrovni pre-commit hooků a CI gateways. Mezi nejdůležitější patří NMND (žádná milost, žádné pochyby — nulová tolerance k zástupným implementacím), NWB (žádná cesta zpět — permanentní řešení bez zpětných kompatibilních hacků), ZERO (prevence pádových chyb v běhu), SEAL (bezpečnostní invarianty), PERF (výkonnostní zábrany), TACH (povinná testová pokrytí) a nově **FAST — Flow Acceleration & Slowdown Termination**, který zajišťuje invarianty rychlosti cyklu vývoje.
 
 ### English summary
 
-Prismatic is a monorepo intelligence platform with **95 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 24-pillar automated governance system that validates every commit. The newest pillar (FAST — Flow Acceleration & Slowdown Termination) enforces development cycle speed invariants while preserving previous pillars (CZE, TEAM, SCTX, etc.) for language excellence and operational discipline.
+Prismatic is a monorepo intelligence platform with **95 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 23-pillar automated governance system that validates every commit. The newest pillar (FAST — Flow Acceleration & Slowdown Termination) enforces development cycle speed invariants while preserving previous pillars (TEAM, SCTX, etc.) for operational discipline.
 
 ### At a Glance
 
@@ -221,7 +221,7 @@ just setup              # Full environment setup
 just serve              # Dev server (port 4000)
 just quality            # Quality gates (compilation + credo + tests)
 just test               # Full test suite
-just validate-doctrine  # 24-pillar doctrine validation
+just validate-doctrine  # 23-pillar doctrine validation
 ```
 
 ### Quality Gates

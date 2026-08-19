@@ -2,7 +2,7 @@
 
 # RDME (README Documentation Mandatory Everywhere) Pre-Commit Hook
 # Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE
 # Version: 1.2.0 (2026-05-01 — nested source folder enforcement)
 #
 # RDME enforces README.md presence and bidirectional linking:

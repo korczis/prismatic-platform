@@ -228,7 +228,7 @@ Traced directly to the prompt's own §36 Completion Criteria — this command do
 - ✅ Formatting passes for changed files; compilation passes for affected Elixir code; static script validation passes; script test suites pass; relevant doctrine gates pass; generated artifacts are clean; final `git diff --check` passes; the final report is evidence-backed (no fabricated coverage numbers, per §2.7 and §34)
 
 ### AIAD Doctrine Compliance
-Report each of the 24 pillars (3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, CZE, BURL, CDUP, TEAM, SCTX, FAST) as `PASS`, `PASS WITH EXPLICIT WAIVER`, `NOT APPLICABLE`, or `FAIL` with evidence — this is the prompt's own §37 "Final doctrine verdict" requirement, not an additional gate.
+Report each of the 24 pillars (3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, BURL, CDUP, TEAM, SCTX, FAST) as `PASS`, `PASS WITH EXPLICIT WAIVER`, `NOT APPLICABLE`, or `FAIL` with evidence — this is the prompt's own §37 "Final doctrine verdict" requirement, not an additional gate.
 
 ## Output Structure
 

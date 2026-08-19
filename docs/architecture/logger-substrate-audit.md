@@ -431,7 +431,6 @@ in-place hardening:
 | **SEAL** | Redaction list (`@redacted_keys`) preserved verbatim; no new secret exposure paths |
 | **PERF** | Density modes default to `:normal` (current behavior, no regression); `:compact` is opt-in for low-volume scenarios |
 | **HYGIENE** | New modules under `apps/prismatic_core/lib/prismatic/logger/` — clean tree structure |
-| **CZE** | This audit doc has Czech management summary + English technical body, per CZE pilíř |
 | **DOCS** | Audit + runbook delivered; per-module `@moduledoc` on all new files |
 | **OTEL** | Event schema includes `trace_id`/`span_id` as first-class fields, OTel-ready |
 

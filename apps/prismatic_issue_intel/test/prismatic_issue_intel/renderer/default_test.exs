@@ -15,8 +15,8 @@ defmodule PrismaticIssueIntel.Renderer.DefaultTest do
                "# Authorization middleware silently accepts malformed headers"
              )
 
-      # CZE pillar — P1 issue MUST include CZ Shrnutí
-      assert String.contains?(markdown, "## 🇨🇿 Shrnutí (CZ)")
+      # The platform is English-only: no Czech summary section is emitted.
+      refute String.contains?(markdown, "Shrnutí")
 
       # Mandatory sections
       assert String.contains?(markdown, "## Description")
@@ -50,11 +50,11 @@ defmodule PrismaticIssueIntel.Renderer.DefaultTest do
       assert String.contains?(markdown, "REGRESSION")
     end
 
-    test "skips CZ Shrnutí for P3 issues" do
+    test "emits no Czech summary for P3 issues" do
       issue = %{GoldIssue.build() | severity: :p3}
       markdown = Default.to_markdown(issue, [])
 
-      refute String.contains?(markdown, "## 🇨🇿 Shrnutí (CZ)")
+      refute String.contains?(markdown, "Shrnutí")
     end
 
     test "skips Recovery Playbook for P3 issues" do

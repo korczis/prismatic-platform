@@ -259,6 +259,5 @@ CI běží `nllb-ratchet-test` job na každém PR (mirror pattern propagovat na 
 
 - [`.claude/patterns/RATCHET_PATTERN.md`](../../.claude/patterns/RATCHET_PATTERN.md) — Generator spec (architects designing new ratchets)
 - [`.aiad/baselines/README.md`](../../.aiad/baselines/README.md) — Active baselines + tracking
-- [`.aiad/policies/cze-czech-language-excellence.policy.md`](../../.aiad/policies/cze-czech-language-excellence.policy.md) — CZE pilíř #19 governance docs standard
 - Validator scripts: `scripts/validate-<pillar>.sh`
 - Validator tests: `test/scripts/test-validate-<pillar>.sh`

@@ -16,7 +16,6 @@ Důsledkem bylo, že příkazy běžely sériově — každá investigace zabral
 
 Tento protokol regresi neutralizuje: definuje **MANDATORY FIRST ACTION**, který musí být fyzicky vepsán do prompt těla každého kvalifikovaného příkazu, a doplňuje ho strojově ověřitelným YAML blokem `orchestration:` + neviditelnými HTML markery (`<!-- ORCHESTRATION_FANOUT:BEGIN -->`), na které se napojuje validator i pre-commit hook.
 
-**Zásada CZE pilíře**: české vysvětlující odstavce, anglický technický kanón. Tento dokument je **strojový kontrakt** — bash/Elixir parsery validátoru spoléhají na anglické markery, takže technické bloky a YAML klíče nikdy nepřekládejte.
 
 ---
 

@@ -3,9 +3,7 @@
 **Verze**: 19.4.0 (FAST Pillar Implementation — Loop-Speed Invariant Doctrine — 2026-05-31)
 **Poslední aktualizace**: 2026-05-31
 **Statistiky platformy**: 546 AIAD agentů | 233 AIAD příkazů | 98 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
-**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST** — 24 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
-
-> 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST** — 23 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 ---
 
@@ -13,13 +11,13 @@
 
 Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 98 umbrella aplikacemi, 546 specializovanými AIAD agenty a 233 příkazy AIAD doménového jazyka.
 
-Klíčový princip: **každý uživatelsky orientovaný text musí být v češtině, každý technický identifikátor musí zůstat v angličtině**. Tato dualita je vynucována pilířem CZE jako blokující pre-commit kontrola na nejvýše postavených dokumentech (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md). Pro ostatní řídící dokumenty platí poradní (advisory) režim, který signalizuje, kde je třeba doplnit českou hlavičku nebo vysvětlující odstavec.
+Key principle: **all project text is written in English** — documentation, code comments, commit messages, and governance documents alike. Names of foreign institutions, registries, and official identifiers (IČO, ARES, ISIR, Sbírka listin) are proper nouns and stay as they are inside English prose.
 
-Platforma sleduje jednotnou doktrínu zahrnující dvacet čtyři pilířů. Tyto pilíře nejsou jen abstraktní zásady — každý z nich má svůj policy soubor v adresáři `.aiad/policies/`, často také pre-commit hook v adresáři `.githooks/pre-commit.d/` a CI gate, který běží přes `mix check.doctrines`. Pilíře vznikaly postupně podle praktických potřeb: ZERO pro prevenci pádových chyb za běhu, SEAL pro bezpečnost, PERF pro výkonnostní omezení, NMND („žádná milost, žádné pochyby") pro nulovou toleranci k zástupným implementacím, NWB („žádná cesta zpět") pro permanentní řešení bez zpětné kompatibility, FAST („flow acceleration & slowdown termination") pro invarianty rychlosti cyklu vývoje, a tak dále až k nejnovějšímu CZE pro zajištění komunikační jasnosti pro česky mluvící tým a zákazníky.
+Platforma sleduje jednotnou doktrínu zahrnující dvacet tři pilířů. Tyto pilíře nejsou jen abstraktní zásady — každý z nich má svůj policy soubor v adresáři `.aiad/policies/`, často také pre-commit hook v adresáři `.githooks/pre-commit.d/` a CI gate, který běží přes `mix check.doctrines`. Pilíře vznikaly postupně podle praktických potřeb: ZERO pro prevenci pádových chyb za běhu, SEAL pro bezpečnost, PERF pro výkonnostní omezení, NMND („žádná milost, žádné pochyby") pro nulovou toleranci k zástupným implementacím, NWB („žádná cesta zpět") pro permanentní řešení bez zpětné kompatibility, FAST („flow acceleration & slowdown termination") pro invarianty rychlosti cyklu vývoje.
 
 ### Jak používat tento dokument
 
-Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. Pro konkrétní úkol najdete v tabulce [Intelligent Task Routing](#-intelligent-task-routing--inteligentní-směrování-úkolů) odkaz na příslušný modul. Tabulky a technické bloky jsou ponechány v angličtině podle pravidla CZE o zachování technické interoperability, ale nadpisy sekcí a vysvětlující odstavce jsou česky.
+Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. Pro konkrétní úkol najdete v tabulce [Intelligent Task Routing](#-intelligent-task-routing--inteligentní-směrování-úkolů) odkaz na příslušný modul.
 
 **Doporučený postup pro nové členy týmu**: nejprve si přečtěte [Core Platform modul](.claude/modules/core/core-platform.md), poté [AGENTS.md](../../../AGENTS.md) pro pochopení agentního ekosystému, a nakonec relevantní doménové moduly podle vaší role.
 
@@ -153,19 +151,18 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 
 ## ⚡ Universal Doctrine Enforcement (ABSOLUTE COMPLIANCE — ALL SESSIONS)
 
-**🚨 CRITICAL: 24 pillars MANDATORY every session. Violations result in immediate session termination.**
+**🚨 CRITICAL: 23 pillars MANDATORY every session. Violations result in immediate session termination.**
 
 ```
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
-DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE +
+DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE +
 BURL + CDUP + TEAM + SCTX + FAST
 ```
 
 **Enforcement summary**:
 - **Pre-commit BLOCKING (9 pillars)**: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME, SCTX (per `.githooks/pre-commit.d/75-session-context-*`)
 - **Pre-commit ADVISORY (1 pillar)**: FAST (per `.githooks/pre-commit.d/56-fast-flow-budget`)
-- **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural), CZE (separate bash hook), and FAST (advisory only)
-- **CZE separate enforcement**: `.githooks/pre-commit.d/44-cze-language-check` (Level 3 STRICT for P0 paths)
+- **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural) and FAST (advisory only)
 - **SCTX pre-commit enforcement**: `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh` (validates session-context filenames)
 - **FAST advisory enforcement**: `.githooks/pre-commit.d/56-fast-flow-budget` (monitors loop speed budgets, non-blocking)
 - **AI Review gate (PRE-COMMIT)**: `.githooks/pre-commit.d/03-ai-review-gate` runs `scripts/hooks/aiad-commit-gate.sh` BEFORE the commit object is created. FAIL/ERROR/MISSING/TIMEOUT block the commit. Contract: [`docs/ai-review/ENFORCEMENT_CONTRACT.md`](docs/ai-review/ENFORCEMENT_CONTRACT.md).
@@ -177,7 +174,7 @@ BURL + CDUP + TEAM + SCTX + FAST
 
 **🇨🇿 Per-pillar details, banned code patterns, regression protocol, commit validation, automatic rejection criteria, and all `just validate-*` commands** → [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
 
-### Quick-Reference: 24 Pillars
+### Quick-Reference: 23 Pillars
 
 | Pillar | Full Name | Pre-commit | CI |
 |--------|-----------|------------|-----|
@@ -199,7 +196,6 @@ BURL + CDUP + TEAM + SCTX + FAST
 | RDME | README Required In Every App | ✅ BLOCK | ✅ |
 | NLLB | No Link Left Behind | — | ✅ |
 | HYGIENE | Repository Hygiene | ✅ BLOCK | ✅ |
-| CZE | Czech-Language Excellence | bash hook (Level 3) | — |
 | BURL | Base URL Hygiene | ✅ BLOCK | planned |
 | CDUP | Component Duplication Prevention | ✅ BLOCK (new defs) | planned |
 | TEAM | Team Doctrine — No Bypass | ✅ BLOCK | ✅ |
@@ -310,7 +306,7 @@ and no `mix`/`just` route-align CLI is available. Prompt template tooling:
 > 🇨🇿 **Účel**: Zatímco `/route-align` řeší úzký rozsah jedné route/topologie, `/doctrine-mission`
 > je vyhrazen pro **vyčerpávající, repository-wide** implementační misi — pokrývá dotčené moduly,
 > typy, testy, dokumentaci, registry, CI/CD i doktrínní pilíře (M5M, TACH, ZERO, DOCS, SEAL, PERF,
-> CZE, BURL, CDUP, TEAM, SCTX) v jednom průchodu, s explicitní evidence-based completion sémantikou
+> BURL, CDUP, TEAM, SCTX) v jednom průchodu, s explicitní evidence-based completion sémantikou
 > (`VERIFIED` / `PARTIALLY VERIFIED` / `BLOCKED`).
 
 Toto je nákladná, dlouhoběžící mise — vhodná pro substantivní implementační úkoly vyžadující
@@ -355,7 +351,7 @@ Categories (legacy baseline):
 **Infrastructure Gaps** (P1):
 - Missing SCTX pre-commit hook implementation
 - 3 pillar mix tasks not implemented (BURL, CDUP, SCTX)
-- Pillar count documentation spans 20 (mix check.doctrines enforced) vs 24 (total doctrine, including 3NL/CZE/SCTX/FAST enforced separately)
+- Pillar count documentation spans 20 (mix check.doctrines enforced) vs 23 (total doctrine, including 3NL/SCTX/FAST enforced separately)
 
 ### Production Deployment Checklist
 
@@ -461,12 +457,12 @@ just production-rollback --graceful
 | Umbrella Apps | 98 | Dynamic — run `mix prismatic.stats.validate` |
 | Health Score | `mix health.score` | DYNAMIC (no hand-maintained values) |
 | Enforcement | 8 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME pre-commit |
-| Doctrine | 24 pillars | 9 pre-commit BLOCK + 1 pre-commit advisory + 17 CI via mix check.doctrines + CZE bash hook + 3NL architectural + FAST advisory |
+| Doctrine | 23 pillars | 9 pre-commit BLOCK + 1 pre-commit advisory + 17 CI via mix check.doctrines + 3NL architectural + FAST advisory |
 
 ### Capabilities
 
-- **⚡ Pre-commit**: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST). CZE enforced via bash hook.
-- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; CZE and FAST enforced separately)
+- **⚡ Pre-commit**: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST).
+- **🔧 CI**: 17 pillars enforced via `mix check.doctrines` (3NL has no module; FAST enforced separately)
 - **🧪 Testing**: TACH enforcement — unit + property + integration coverage
 - **📊 Truth**: Dynamic metrics via PlatformTruth (zero hardcoded values)
 
@@ -579,7 +575,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 - **Version**: 19.4.0 (FAST Pillar Implementation — Loop-Speed Invariant Doctrine — 2026-05-31)
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **24 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST). CI enforces 17 pillars via `mix check.doctrines`. CZE enforced via bash hook. SCTX enforced via pre-commit hook for session-context filenames. FAST advisory monitoring via pre-commit hook.
+- **23 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX) + 1 advisory (FAST). CI enforces 17 pillars via `mix check.doctrines`. SCTX enforced via pre-commit hook for session-context filenames. FAST advisory monitoring via pre-commit hook.
 
 ### Evolution Commands
 

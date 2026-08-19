@@ -21,7 +21,6 @@ test.describe('Due Diligence pipeline runner', () => {
   test('renders the DD form on initial load', async ({ page }) => {
     await page.goto(ROUTE);
 
-    // Page title (Czech per CZE pillar)
     await expect(page.locator('h1, h2').filter({ hasText: /Due Diligence/i })).toBeVisible();
 
     // Form inputs

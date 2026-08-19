@@ -39,7 +39,7 @@ The validator runs in two phases: (a) **Structural** rejection rules over mandat
 
 Per pillar #22 TEAM no-bypass doctrine, **only narrow, machine-verifiable bypasses are allowed**:
 
-- `[skip-cze]` in commit footer — CZE Level 3 only, when issue scope is genuinely English-only (e.g., upstream package mirror)
+- in commit footer — CZE Level 3 only, when issue scope is genuinely English-only (e.g., upstream package mirror)
 - `[IINTEL:NARROW_CASE] <reason>` body tag — for legitimate emergencies (P0 incident, schema bug). Logged + audited per TEAM doctrine.
 - **NO** `--no-verify` ever; **NO** `IINTEL_BYPASS=1` env var; **NO** human-only bypasses.
 
@@ -159,7 +159,7 @@ For every mandatory section in `canonical-schema.md` §5.3, the validator applie
 
 | Field | Rule | Severity | Pillar | Bypass |
 |---|---|:---:|:---:|:---:|
-| §2 Shrnutí CZ section present in markdown | for P0–P1 | BLOCKING | CZE | `[skip-cze]` commit footer (narrow case) |
+| §2 Shrnutí CZ section present in markdown | for P0–P1 | BLOCKING | CZE | commit footer (narrow case) |
 | §2 length | ≥120 chars Czech text | Advisory | CZE | `[skip-cze]` |
 
 ### 1.4 Cross-Field Consistency Rules

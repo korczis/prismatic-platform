@@ -8,7 +8,6 @@ Aplikace spravuje persistenci identity avatarů a detekci tónového driftu ve s
 
 | Pilíř | Status | Poznámka |
 |-------|--------|----------|
-| CZE | Povinný | Česká dokumentace + anglické identifikátory |
 | NWB | Povinný | Bez dočasných workaroundů |
 | ZERO | Povinný | Nula běhových chyb |
 | PERF | Povinný | Sub-milisekundové cache lookups |

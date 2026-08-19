@@ -2,8 +2,7 @@
 
 **Status**: Phase 1 ACTIVE (baseline locked 2026-05-03)
 **Owner**: Platform-wide (each app commit reduces the baseline)
-**Doctrine**: ZERO + NMND + NWB + CZE pillars
-**Bilingual**: Czech (rationale, summaries) + English (commands, code, tables) per CZE pilíř #19
+**Doctrine**: ZERO + NMND + NWB pillars
 
 ---
 

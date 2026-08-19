@@ -264,7 +264,7 @@ Default caps: **5 doctrine policies / 5 ADRs / 5 docs**. Override:
 scripts/gitl-create-issue.sh --verbose-context --from-staged   # 15/15/15
 ```
 
-Reasons jsou odvozeny z file-stem keywords vs. (title + change_class + scope). Recognized policy name patterns mají dedicated reason (TEAM, SEAL, ZERO, PERF, NMND, TACH, DEPS, RDME, OTEL, WOS, hygiene, CZE, production-validation). Ostatní dostávají generic "keyword-matched against diff".
+Reasons jsou odvozeny z file-stem keywords vs. (title + change_class + scope). Recognized policy name patterns mají dedicated reason (TEAM, SEAL, ZERO, PERF, NMND, TACH, DEPS, RDME, OTEL, WOS, hygiene, production-validation). Ostatní dostávají generic "keyword-matched against diff".
 
 ---
 

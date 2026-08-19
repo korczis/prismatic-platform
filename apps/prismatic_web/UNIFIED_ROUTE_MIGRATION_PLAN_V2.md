@@ -2,7 +2,7 @@
 
 **Verze**: 2.0.0 (založeno 2026-05-06, navazuje na V1 `UNIFIED_ROUTE_MIGRATION_PLAN.md`)
 **Refs**: GITL #1629 (parent: ARCHER SUPREME — design system unification)
-**Pilíře**: 21 (FLLM, ZERO, NCLB, CZE Level 3 STRICT, SEAL, TACH, NMND, NWB, BURL, CDUP, …)
+**Pilíře**: 21 (FLLM, ZERO, NCLB Level 3 STRICT, SEAL, TACH, NMND, NWB, BURL, CDUP, …)
 **Scope**: **986 total routes** (833 GET + 134 POST + 19 ostatních) napříč 92 umbrella aplikacemi, ~501 LiveView modulů.
 
 ---
@@ -35,7 +35,7 @@ Sjednotit **všechny user-facing routes** (~565 live + některé controller-rend
 6. **Unified header + breadcrumb** — `page_header/1` (breadcrumb_items slot) NEBO `unified_page_header/1` (count + stats pills).
 7. **SEO complete** — `unified_seo/1` + `SocialMeta.@simple_routes` map (hook overrides na `:landing|:hub|:platform_pages|:cer_public|:public_tools|:osint_public|:monitoring`).
 8. **FLLM compliance** — 0 inline `style=`, 0 `<style>`, jen Tailwind utility + Flowbite components.
-9. **Doctrine compliance** — 21 pilířů: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME (pre-commit BLOCK) + NWB, FLLM, M5M, NCLB, DOCS, OTEL, GITL, KNOW, NLLB, BURL, CDUP (CI BLOCK) + 3NL (architectural) + CZE (bash hook Level 3).
+9. **Doctrine compliance** — 20 pilířů: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME (pre-commit BLOCK) + NWB, FLLM, M5M, NCLB, DOCS, OTEL, GITL, KNOW, NLLB, BURL, CDUP (CI BLOCK) + 3NL (architectural).
 10. **A11y WCAG AA** — aria-label, aria-current="page", focus:ring-2, contrast ≥4.5:1.
 
 ---
@@ -49,7 +49,7 @@ Sjednotit **všechny user-facing routes** (~565 live + některé controller-rend
 - [ ] **D. Sidebar (right ctx)**: unified_sidebar_layout/1 + sidebar_card + sidebar_link (dashboard/detail), hidden lg:block na mobilu
 - [ ] **E. SEO**: unified_seo/1 + SocialMeta.@simple_routes entry (statické routes); apply_action/3 (dynamické)
 - [ ] **F. FLLM**: 0 inline style=, 0 <style>, jen Tailwind utility + Flowbite components (`grep -E '\\bstyle="' file.ex` → empty)
-- [ ] **G. Doctrine**: ZERO (no bare rescue), NCLB (dynamic stats from PlatformTruth), CZE (CZ headlines), SEAL (param SQL), HYGIENE (no .DS_Store), BURL (no hardcoded host)
+- [ ] **G. Doctrine**: ZERO (no bare rescue), NCLB (dynamic stats from PlatformTruth) (CZ headlines), SEAL (param SQL), HYGIENE (no .DS_Store), BURL (no hardcoded host)
 - [ ] **H. Mobile-first**: text-sm default, touch ≥44px, mobile bottom action bar (P0/P1), hamburger drawer toggle (mobile_drawer/1)
 - [ ] **I. A11y**: aria-label icon-only, aria-current="page" tabs, focus:ring-2, WCAG AA contrast (≥4.5:1)
 - [ ] **J. Compile + smoke**: mix compile clean, curl HEAD HTTP 200, expected classes in HTML (data-prismatic-container present)
@@ -697,7 +697,6 @@ Verified: mix compile clean, 36/36 tests pass (6 P0 + 30 primitives).
 - **Design system canonical**: `docs/design/PRISMATIC_DESIGN_SYSTEM.md`
 - **Promo source of truth**: `sites/promo/templates/macros/navigation.html`, `sites/promo/static/css/flowbite-indigo-theme.css`
 - **GITL anchor issue**: #1629 (ARCHER SUPREME — design system unification)
-- **CZE policy**: `.aiad/policies/cze-czech-language-excellence.policy.md`
 - **FLLM policy**: `.aiad/policies/fllm-flowbite-llm-css-hygiene.policy.md`
 - **CDUP policy**: `.aiad/policies/cdup-component-duplication-prevention.policy.md`
 

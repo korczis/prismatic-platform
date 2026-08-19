@@ -113,7 +113,6 @@ config :prismatic_mcp, browser_driver: MyApp.AtlasBrowserDriver
 | TACH | OK | Smoke test for the Runner uses the existing `PrismaticBrowser.Adapters.Test` adapter. |
 | DEPS | OK | Zero new Elixir deps. One Node dep (`playwright`) was already in `priv/playwright_bridge/package.json`. |
 | RDME | OK | `apps/prismatic_browser/CLAUDE.md` documents the package; new docs in `docs/testing/` and `docs/mcp/`. |
-| CZE | OK | New docs have CZ headlines + EN technical body per CZE policy. |
 | Others (FLLM/M5M/NCLB/3NL/NWB/DOCS/OTEL/GITL/KNOW/NLLB) | OK | No structural changes that touch them. |
 
 ## Follow-ups

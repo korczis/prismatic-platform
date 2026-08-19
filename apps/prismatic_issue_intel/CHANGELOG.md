@@ -37,7 +37,7 @@ Implementation of the Engineering Intelligence Issue System across all 6 phases 
 - `PrismaticIssueIntel.Hooks.GitLabAutoCreate` — dry-run + prepared state
 - Updated CLI with `--gitlab` flag (Phase 4 will add actual API calls)
 - **116 tests** passing (unit + snapshot + property-based)
-- Doctrine compliance: NMND, TACH, SEAL, NLLB, CZE, HYGIENE, IINTEL
+- Doctrine compliance: NMND, TACH, SEAL, NLLB, HYGIENE, IINTEL
 
 ### Statistics
 - **Lines of code**: 6,573 cumulative across 20 modules + 1 mix task

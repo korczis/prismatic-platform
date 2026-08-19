@@ -1,5 +1,3 @@
-<!-- cze-skip -->
-<!-- Justification: Performance audit data table + registry crossref. Czech summary at top per CZE pillar; 
      technical metrics remain in EN for interoperability with AIAD indexing. -->
 
 # Prismatic Platform — Agent Performance Audit 2026-05-23
@@ -833,7 +831,7 @@ This audit was conducted by **Agent Performance Analysis** with evidence from:
 ### B. Doctrine Pillar Compliance
 
 **All 22 Pillars GREEN** (no violations, no bypasses):
-- 3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, CZE, BURL, CDUP, TEAM
+- 3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, BURL, CDUP, TEAM
 
 ### C. Session Context Files Analyzed
 

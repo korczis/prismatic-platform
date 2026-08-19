@@ -2,19 +2,19 @@
 
 > **UNIVERSAL GOVERNING DOCTRINE: 22-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
 >
-> **22 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM
+> **21 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM
 >
 > **Core**: [3NL](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) + [NMND](doctrine/no-mercy-no-doubts.doctrine.md) + [NWB](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) + [FLLM](policies/flowbite-llm-compliance.policy.md) + [M5M](policies/m5m-universal-enforcement.policy.md) + [NCLB](policies/nclb-universal-enforcement.policy.md)
 > **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md) + [KNOW](../CLAUDE.md#know-knowledge)
 >
-> All AIAD components operate under absolute 19-pillar doctrine enforcement. Every component MUST comply or be rejected.
+> All AIAD components operate under absolute 18-pillar doctrine enforcement. Every component MUST comply or be rejected.
 >
 > **References**: [Platform CLAUDE.md](../CLAUDE.md) | [AGENTS.md](../AGENTS.md) | [ARCHER SUPREME](doctrine/archer-supreme-anti-shortcut.doctrine.md)
 
 **Version**: 7.2.0 (19-PILLAR DOCTRINE ENFORCEMENT)
 **Status**: Production Ready (Generation 18+ Full Autonomy + 19-Pillar Doctrine + COSMIC CLEARANCE)
 **Last Updated**: 2026-04-28
-**Achievement**: 93 umbrella apps, 552 agents, 228 AIAD commands, pre-commit (8 blocking pillars per mix.exs:481), CI (17 pillars via mix check.doctrines; CZE via bash hook), 15,240 source files, 6,248 test files
+**Achievement**: 93 umbrella apps, 552 agents, 228 AIAD commands, pre-commit (8 blocking pillars per mix.exs:481), CI (17 pillars via mix check.doctrines), 15,240 source files, 6,248 test files
 **Doctrine**: **[NO MERCY, NO DOUBTS v2.0.0](doctrine/no-mercy-no-doubts.doctrine.md)** + **[Addiction Preservation v1.0.0](doctrine/addiction-preservation.doctrine.md)** + **[ARCHER SUPREME Anti-Shortcut](doctrine/archer-supreme-anti-shortcut.doctrine.md)** - Absolute execution with epistemological integrity
 
 ### Garden Integration
@@ -86,7 +86,6 @@ enforcement:
 | Health Score | Run `mix health.score` for current value | `Prismatic.NCLB.HealthScore` |
 | Platform Truth | Run `mix truth.report` for all metrics | `Prismatic.NCLB.PlatformTruth` |
 | Compilation Warnings | Some remain (cross-app deps) | `mix compile --warnings-as-errors` |
-| Doctrine Enforcement | 8 pillars blocking at pre-commit (via `mix check.precommit`), 17 pillars in CI, CZE via bash hook | `.githooks/pre-commit`, `mix check.doctrines`, `.githooks/pre-commit.d/44-cze-language-check` |
 
 **Run `mix truth.report` for dynamically computed metrics. Do not hand-maintain values here.**
 

@@ -83,7 +83,7 @@
 #   21 invalid JSON input (--from-json)
 #   30 quality score below threshold (--strict / --fail-under)
 #
-# Doctrine: GITL v1.3.0 (RFC-grade body), SEAL, ZERO, CZE, NWB
+# Doctrine: GITL v1.3.0 (RFC-grade body), SEAL, ZERO, NWB
 # =============================================================================
 set -euo pipefail
 
@@ -1019,7 +1019,6 @@ Investigate at minimum (documentation surface):
 - **Broken links** — internal anchors and relative paths still resolve.
 - **Code-block fences** — every ` ``` ` opening has a matching close.
 - **Accuracy** — code samples compile / commands run as written.
-- **Bilingual hygiene (CZE pillar)** — Czech intro + English technical body where required.
 - **Consistency** — no divergence from sibling docs covering the same topic.
 - **Front-matter / metadata** — version, last-updated, owner fields current.
 EDGE

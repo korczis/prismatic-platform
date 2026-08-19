@@ -228,25 +228,13 @@ defmodule PrismaticIssueIntel.PropertyTest do
       end
     end
 
-    property "P0/P1 issues include CZ Shrnutí section" do
-      check all(
-              issue <- Gen.minimal_issue(),
-              sev <- StreamData.member_of([:p0, :p1]),
-              max_runs: 20
-            ) do
-        p_issue = %{issue | severity: sev}
-        markdown = Renderer.to_markdown(p_issue, [])
+    property "no issue emits a Czech summary section at any severity" do
+      # The platform is English-only. Previously P0/P1 issues carried a
+      # "## 🇨🇿 Shrnutí (CZ)" section; that renderer has been removed.
+      check all(issue <- Gen.minimal_issue(), max_runs: 30) do
+        markdown = Renderer.to_markdown(issue, [])
 
-        assert String.contains?(markdown, "## 🇨🇿 Shrnutí (CZ)")
-      end
-    end
-
-    property "P3 issues omit CZ Shrnutí section" do
-      check all(issue <- Gen.minimal_issue(), max_runs: 20) do
-        p3_issue = %{issue | severity: :p3}
-        markdown = Renderer.to_markdown(p3_issue, [])
-
-        refute String.contains?(markdown, "## 🇨🇿 Shrnutí (CZ)")
+        refute String.contains?(markdown, "Shrnutí")
       end
     end
   end

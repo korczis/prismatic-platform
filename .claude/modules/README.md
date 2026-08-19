@@ -8,7 +8,6 @@ V praxi: pokud agent dostane úkol "implementuj feature X", začne načtením Ti
 
 Modular systém koresponduje s doctrine pillar architekturou — Tier 1 obsahuje pillar definice (3NL/NMND/NWB/atd.), Tier 2 dokumentuje, jak se pillars projevují v jednotlivých doménách, Tier 3 poskytuje validation commands a debugging recipes. Celkově ~30 modulů, postupně přibývají s vývojem platformy.
 
-CZE pilíř je integrován — tier 1 + tier 2 moduly jsou bilingvní (CZ executive summary + EN technical body), tier 3 reference může být primárně EN (lookup tabulky s Czech translations kde dává smysl). Tento README je sám tier-1 a slouží jako rozcestník.
 
 ## Original English content
 

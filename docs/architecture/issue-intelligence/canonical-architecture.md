@@ -279,7 +279,6 @@ In STEP 4 (Gold-Standard Dataset), this example expands to a corpus of 50-100 cu
 | **RDME** | New apps need README — checked at app-create time, not per-issue | 3.A app scaffold |
 | **NLLB** | All `linked_artifacts` URLs MUST resolve | 3.D BLOCKING |
 | **HYGIENE** | tmp/ files NOT linked from issue body | 3.A renderer rejects |
-| **CZE** | §2 Shrnutí CZ for ≥P1 | 3.A renderer-driven, 3.D BLOCKING at P0 |
 | **BURL** | base_url consistency in linked_artifacts URLs | 3.D advisory |
 | **CDUP** | Component duplication — N/A at issue layer | — |
 | **TEAM** | No bypass markers in issue body — issues describe problems, never bypass them | 3.A BLOCKING |
@@ -341,7 +340,7 @@ User can override these during STEP 3 if a different direction is preferred. Oth
 This STEP 2 architecture phase was conducted under STRICT doctrine compliance:
 
 - ✅ **WOS** — Isolated worktree at `claude-issue-intel-arch-20260510-005549`; doctor 0/0 after un-claim handover from STEP 1; PHX_PORT=4848; isolated build path
-- ✅ **TEAM** — Zero bypasses (no `--no-verify`, `SKIP_*`, `[skip-cze]`, `GITL:EXEMPT`). Used `--allow-overlap` for sequential STEP 1 → STEP 2 handover (documented as narrow case in MISSION_DECISIONS)
+- ✅ **TEAM** — Zero bypasses (no `--no-verify`, `SKIP_*`, `GITL:EXEMPT`). Used `--allow-overlap` for sequential STEP 1 → STEP 2 handover (documented as narrow case in MISSION_DECISIONS)
 - ✅ **NMND** — Every claim traceable to STEP 1 audit data or sub-stream output; no fabricated metrics
 - ✅ **M5M** — All 6 sub-streams (2.A-F) authored as ≤5 min atomic units; sub-stream 2.A self-authored in single Write (~10 min budget acceptable for foundational document)
 - ✅ **CZE** — Bilingual headers (Czech sections present, English technical body); all identifiers/code English

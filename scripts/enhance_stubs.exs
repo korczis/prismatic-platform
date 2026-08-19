@@ -7,7 +7,6 @@
 #   1. Parse TOML frontmatter, extract title/slug/related_terms/dir
 #   2. Build sibling + related candidate list from corpus index
 #   3. Inject (idempotent) four enhancement blocks before "Stub status" callout:
-#        - Manažerské shrnutí (CZE pillar)
 #        - Concept Network (Mermaid graph)
 #        - Related Terms (auto-cross-linked, NLLB-compliant)
 #        - Navigation (parent / siblings / kompendium index)
