@@ -484,7 +484,7 @@ The platform is governed by a 19-pillar enforcement doctrine. This section defin
 
 ### 6.1 What is the 19-pillar doctrine? {#q-doctrine-overview}
 
-**TL;DR** · A list of 19 acronym-named enforcement principles (3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, CZE) — each backed by a policy file under `.aiad/policies/`, most enforced at pre-commit and/or CI.
+**TL;DR** · A list of 19 acronym-named enforcement principles (3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE) — each backed by a policy file under `.aiad/policies/`, most enforced at pre-commit and/or CI.
 
 The doctrine is the platform's universal enforcement layer. Each pillar is named by a short acronym and backed by a policy file under [`.aiad/policies/`](https://github.com/korczis/prismatic-platform/tree/main/.aiad/policies). The matrix below shows the full set:
 
@@ -508,7 +508,6 @@ The doctrine is the platform's universal enforcement layer. Each pillar is named
 | **RDME** | README Required In Every App | ✅ BLOCK | ✅ | Nested README scaffolding |
 | **NLLB** | No Link Left Behind | — | ✅ | Broken-link scanner |
 | **HYGIENE** | Repository Hygiene | ✅ BLOCK | ✅ | No `.DS_Store`, build artifacts |
-| **CZE** | Czech-Language Excellence | bash hook | — | [#q-cze](#q-cze) |
 
 **8 pillars block at pre-commit** (ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME); **17 pillars enforced in CI** via [`mix check.doctrines`](@/glossary/quality-dna.md) (3NL is architectural philosophy; CZE is enforced via a separate bash hook). The full text of each policy lives at [`.aiad/policies/`](https://github.com/korczis/prismatic-platform/tree/main/.aiad/policies).
 
@@ -609,11 +608,9 @@ The `[skip-gitl]` marker bypasses the GitLab-issue requirement for routine docs/
 
 **Related** · [#q-doctrine-overview](#q-doctrine-overview) · [Glossary: GitLab CI](@/glossary/gitlab-ci.md)
 
-### 6.9 What is the CZE pillar? {#q-cze}
 
 **TL;DR** · Czech-Language Excellence — governance docs in Czech (cs-CZ), code/tech identifiers in English. Bilingual structure for top-level docs.
 
-[CZE](https://github.com/korczis/prismatic-platform/blob/main/.aiad/policies/cze-czech-language-excellence.policy.md) governs the bilingual nature of the platform's documentation. The rule:
 
 - **Default language for prose, summaries, status updates, and section headings**: Czech (cs-CZ).
 - **Always English**: code identifiers, [Elixir/Phoenix idioms](@/glossary/elixir.md) (`defmodule`, `@moduledoc`, etc.), package names, log severity tokens, conventional commit prefixes, technical terms with global meaning.

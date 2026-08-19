@@ -106,9 +106,6 @@ done
 # pre-commit uses selective pattern (bug: only calls 2 of N hooks)
 cat > "$T2/.githooks/pre-commit" <<'EOF'
 #!/usr/bin/env bash
-if [ -x ".githooks/pre-commit.d/44-cze-language-check" ]; then
-  bash ".githooks/pre-commit.d/44-cze-language-check" || true
-fi
 if [ -x ".githooks/pre-commit.d/47-burl-base-url-hygiene" ]; then
   bash ".githooks/pre-commit.d/47-burl-base-url-hygiene" || exit 1
 fi

@@ -1,4 +1,3 @@
-<!-- cze-skip -->
 # Emergent Intelligence Architecture — Deep Technical Reference
 
 **Version**: 1.0.0 | **Module**: Evolution Domain | **Status**: DESIGN READY

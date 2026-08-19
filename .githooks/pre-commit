@@ -142,13 +142,8 @@ if [ -x ".githooks/pre-commit.d/03-ai-review-gate" ]; then
   bash .githooks/pre-commit.d/03-ai-review-gate || exit 1
 fi
 
-# Layer 4: CZE advisory (pillar #19, non-blocking)
-# Czech-Language Excellence — flags EN-dominant governance docs as advisory
-if [ -x ".githooks/pre-commit.d/44-cze-language-check" ]; then
-  bash .githooks/pre-commit.d/44-cze-language-check || true
-fi
 
-# Layer 5: BURL blocking (pillar #20)
+# Layer 5: BURL blocking (pillar #19)
 # Base URL Hygiene — promo templates + JS must use {{ config.base_url | safe }}
 # or caseUrl()/window.__PROMO_BASE_URL helpers — NO bare absolute paths under
 # site sub-trees (would 404 on /prismatic-promo/ project deploy).
@@ -156,7 +151,7 @@ if [ -x ".githooks/pre-commit.d/47-burl-base-url-hygiene" ]; then
   bash .githooks/pre-commit.d/47-burl-base-url-hygiene || exit 1
 fi
 
-# Layer 6: CDUP blocking (pillar #21)
+# Layer 6: CDUP blocking (pillar #20)
 # Component Duplication Prevention — status_badge_class/1, priority_badge_class/1,
 # risk_*color/1 are RESERVED for PrismaticWeb.Components.CaseBadges (canonical).
 # New duplicate defs blocked; legacy 291 inline defs tolerated until touched.

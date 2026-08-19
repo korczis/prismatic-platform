@@ -114,7 +114,6 @@ git status | grep -E "README.md|AGENTS.md|\.aiad|\.claude/modules"
 # ✅ 24-perf-enforcement (independent)
 # ✅ 26-seal-enforcement (independent)
 # ✅ 28-deps-enforcement (independent)
-# ✅ 44-cze-language-check (independent)
 
 # ❌ Cannot parallelize (depend on format or compilation state):
 # - 03-ai-review-gate (depends on format)

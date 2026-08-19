@@ -313,7 +313,6 @@ Maps to `Issue.Recovery.t()` per canonical-schema §3.4. Each issue carries `fai
 | `pillar_seal_violation` | Security boundary crossed without explicit auth check | grep + manual + SAST |
 | `pillar_perf_violation` | Page-load >250ms / render >100ms / event >50ms (PERF doctrine) | Telemetry + benchmark gate |
 | `pillar_team_violation` | Bypass marker used outside narrow case (e.g., `--no-verify` for normal violations) | Pre-commit hook 53/54 |
-| `pillar_cze_violation` | P0 path missing CZ headline / English-only governance doc | `.githooks/pre-commit.d/44-cze-language-check` |
 | `pillar_cdup_violation` | Duplicate component/module definition without justification | AST + `mix check.doctrines` |
 
 ### 3.2 Per-Vector Scoring
@@ -373,7 +372,6 @@ Rationale: a single critical drift dominates; multiple medium drifts compound (c
 | RDME | `pillar_rdme_violation` (missing README) | 3 |
 | NLLB | `pillar_nllb_violation` (broken link) | 3 |
 | HYGIENE | `pillar_hygiene_violation` | 4 |
-| CZE | `pillar_cze_violation` | 4 |
 | BURL | `pillar_burl_violation` (base URL drift) | 3 |
 | CDUP | `pillar_cdup_violation` | 4 |
 | TEAM | `pillar_team_violation` | 5 |

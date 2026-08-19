@@ -50,7 +50,7 @@ This document defines the operational trust model, acceptable/unacceptable behav
 
 ### 2. No Zoning Out on Bypass Markers
 
-**Rule**: Bypass markers (`[skip-*]`, `# ZERO:RESCUE_OK`, `SKIP_PRECOMMIT_LAYER2`, `CZE_BYPASS=1`) are **documented narrow cases only**. They are not "I want to move fast today" licenses.
+**Rule**: Bypass markers (`[skip-*]`, `# ZERO:RESCUE_OK`, `SKIP_PRECOMMIT_LAYER2`, ) are **documented narrow cases only**. They are not "I want to move fast today" licenses.
 
 **Permitted Bypass Reasons**:
 - Build lock contention (concurrent agents, unrelated whitespace)
@@ -147,7 +147,6 @@ This document defines the operational trust model, acceptable/unacceptable behav
 - User-facing explanations in dashboards / help text
 - Policy files (headings + rationale) — technical body stays EN
 
-**Enforcement**: CZE pillar (#19, Level 3 BLOCKING for P0 paths) via bash hook. Pre-commit blocks violations in critical files.
 
 **Human Responsibility**: When in doubt, write code in English; write for humans in Czech.
 

@@ -46,7 +46,6 @@ This document specifies how the session context migration integrates with Prisma
 | 16 | RDME | README Required In Every App | Not applicable (not app files) | N/A | — | — | Skip |
 | 17 | NLLB | No Link Left Behind | All markdown links must be valid | 🔧 | — | ✅ | **Custom: Link validator (critical)** |
 | 18 | HYGIENE | Repository Hygiene | No temporary, debug, or build files | ✅ | ✅ | ✅ | **Custom: File pattern scanner** |
-| 19 | CZE | Czech-Language Excellence | English code identifiers; Czech headings OK | ⚠️ | ✅ | — | **Custom: Language consistency check** |
 | 20 | BURL | Base URL Hygiene | Not applicable (no URLs) | N/A | — | — | Skip |
 | 21 | CDUP | Component Duplication Prevention | Check for duplicate file content | 📋 | — | — | Informational scan |
 | 22 | TEAM | Team Doctrine — No Bypass | No --no-verify, no SKIP_* env vars | 📋 | ✅ | ✅ | Enforcement at hook/CI level |
@@ -299,7 +298,6 @@ find "$dest_dir" -type f | grep -E "[[:space:]]|[!@$%]" | wc -l  # Expected: 0
 
 ---
 
-### Rule 8: CZE — Czech-Language Excellence
 
 **Objective**: English code identifiers; Czech allowed in headings/text
 
@@ -332,7 +330,7 @@ done
 - ✅ Czech allowed in headings/text (by design)
 - ✅ Consistent language use within files
 
-**Bypass**: CZE is BLOCKING (pre-commit) with per-file `<!-- cze-skip -->` escape
+**Bypass**: CZE is BLOCKING (pre-commit) with per-file `` escape
 
 ---
 
@@ -471,7 +469,6 @@ end
 | SEAL | 0 secrets introduced | ✅ 0 found | GO |
 | HYGIENE | 0 temp files | ✅ 0 found | GO |
 | DOCS | 100% files have headings | ✅ 100% | GO |
-| CZE | 0 Czech in code blocks | ✅ 0 found | GO |
 | **Status** | — | **VALIDATED** | **GO** |
 
 ### CI/Merge Gate (MUST PASS)
@@ -498,7 +495,7 @@ end
 | NLLB (Links) | 🚫 NO | — | — |
 | HYGIENE | 🚫 NO | — | — |
 | NMND (Placeholders) | 🚫 NO | — | — |
-| CZE (Language) | ✅ YES | Per-file: `<!-- cze-skip -->` | Maintainer |
+| CZE (Language) | ✅ YES | Per-file: `` | Maintainer |
 | GITL (Traceability) | ✅ LIMITED | Only for archived/historical refs | Maintainer |
 
 ### Escalation Path

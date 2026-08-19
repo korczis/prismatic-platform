@@ -45,7 +45,7 @@ defmodule PrismaticIssueIntel.Issue do
   @typedoc "Confidence level for a stated belief about the issue."
   @type confidence_level_t :: :high | :medium | :low | :unknown
 
-  @typedoc "Doctrine pillar atom — one of the 22+1 Prismatic pillars."
+  @typedoc "Doctrine pillar atom — one of the Prismatic doctrine pillars."
   @type pillar_t ::
           :three_nl
           | :nmnd
@@ -65,7 +65,6 @@ defmodule PrismaticIssueIntel.Issue do
           | :rdme
           | :nllb
           | :hygiene
-          | :cze
           | :burl
           | :cdup
           | :team

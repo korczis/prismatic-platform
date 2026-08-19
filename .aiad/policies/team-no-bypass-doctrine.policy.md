@@ -8,7 +8,6 @@ last_updated: 2026-05-08
 related_pillars: [NMND, ZERO, SEAL, PERF, GITL]
 related_policies:
   - page-load-performance.policy.md
-  - cze-czech-language-excellence.policy.md
 enforcement:
   - pre-commit: .githooks/pre-commit.d/46-team-no-bypass-check (BLOCKING)
   - ci: mix check.doctrines --pillar team
@@ -117,10 +116,9 @@ The pre-commit hook + CI scan **fails** on any of:
 | 2 | `SKIP_PRECOMMIT_LAYER2=1` w/o `[TEAM:NARROW_CASE]` tag | `SKIP_PRECOMMIT_LAYER2=1 git commit` | pre-commit hook 46 |
 | 3 | `--no-verify` flag in any context (universal block) | `git commit --no-verify -m "..."` | pre-commit hook 01 (universal) + 46 |
 | 4 | `GITL:EXEMPT` w/o GitLab issue reference | Commit msg containing bare `GITL:EXEMPT` (no `Refs #1234`) | commit-msg hook (existing) + 46 |
-| 5 | `[skip-cze]` outside documented narrow case | Commit msg `[skip-cze]` w/o `[TEAM:NARROW_CASE] <reason>` adjacent | CZE hook 44 + 46 |
-| 6 | Silent budget raise in code without TODO + GitLab issue | Editing `@server_render_budget_ms 100` to `250` w/o `# TODO(perf): ... Tracked in GitLab #NNNN` | code review (manual) + 46 (when staged) |
-| 7 | Bypass env var set in CI YAML without inline comment + tracker link | `SKIP_*=1` in `.gitlab-ci.yml` step env w/o `# TEAM: tracked in #NNNN` | CI lint stage |
-| 8 | Multiple consecutive commits with same `[TEAM:NARROW_CASE]` reason (≥3) | 3 commits in a row tagged `build-lock` — indicates systemic issue not narrow case | post-commit audit (advisory) |
+| 5 | Silent budget raise in code without TODO + GitLab issue | Editing `@server_render_budget_ms 100` to `250` w/o `# TODO(perf): ... Tracked in GitLab #NNNN` | code review (manual) + 46 (when staged) |
+| 6 | Bypass env var set in CI YAML without inline comment + tracker link | `SKIP_*=1` in `.gitlab-ci.yml` step env w/o `# TEAM: tracked in #NNNN` | CI lint stage |
+| 7 | Multiple consecutive commits with same `[TEAM:NARROW_CASE]` reason (≥3) | 3 commits in a row tagged `build-lock` — indicates systemic issue not narrow case | post-commit audit (advisory) |
 
 ## Allowed Patterns
 
@@ -377,11 +375,11 @@ Add **TEAM** to the universal doctrine pillar chain:
 ```
 Before:
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
-DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE + BURL + CDUP
+DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + BURL + CDUP
 
 After:
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
-DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE + BURL + CDUP + TEAM
+DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + BURL + CDUP + TEAM
 ```
 
 **Pillar count update**: 21 → 22.
@@ -399,7 +397,7 @@ universal across all commits.)
 
 **CLAUDE.md statistics line update**:
 ```
-**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM** — 22 pilířů vynucování.
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM** — 22 pilířů vynucování.
 ```
 
 ## Historical Context (Memory Bridge)
@@ -439,17 +437,11 @@ above.
 - **GITL** (GitLab Integration & Traceability) — TEAM enforces that
   every `GITL:EXEMPT` carries a tracker reference, closing a parallel
   loophole.
-- **CZE** (Czech-Language Excellence) — TEAM enforces that `[skip-cze]`
-  appears only with documented narrow-case reason, closing the same
-  loophole at the language layer.
 
 ## See Also
 
 - `.aiad/policies/page-load-performance.policy.md` — the PERF gate this
   doctrine protects from erosion.
-- `.aiad/policies/cze-czech-language-excellence.policy.md` — example of
-  a pillar that has its own bypass tag (`[skip-cze]`) with documented
-  narrow-case requirement; TEAM extends this pattern universally.
 - `.aiad/policies/burl-base-url-hygiene.policy.md` — sibling pillar
   with same enforcement architecture (pre-commit hook + CI + scoped
   whitelist annotation).

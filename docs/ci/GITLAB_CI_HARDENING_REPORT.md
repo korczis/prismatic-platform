@@ -62,7 +62,7 @@ The 10 jobs do not actually need a privileged Docker daemon — they run shell s
 - No application code (`apps/**`, `lib/**`) touched.
 - No quality / security / test jobs weakened.
 - No new `allow_failure: true` added.
-- No doctrine bypass tags introduced (no `[skip ci]`, no `--no-verify`, no `[skip-cze]`).
+- No doctrine bypass tags introduced (no `[skip ci]`, no `--no-verify`, no ).
 - Heavy job gating preserved exactly as before — the existing 8 include-level rules in root `.gitlab-ci.yml:39-102` remain in force (`integration.yml`, `deploy.yml`, `ultra-monitoring.yml`, `ultra-performance.yml`, `evolution.yml`, `enterprise-pipeline.yml`, `tamper-guard.yml`, `chatgpt-sync.yml`, `release.yml`).
 
 ---

@@ -2,7 +2,7 @@
 
 **Cíl**: Sjednotit 565 user-facing live routes s promo design language.
 **Verze**: 1.0.0 (založeno 2026-05-05)
-**Pilíře**: 19 doctrine pillars (FLLM, ZERO, NCLB, CZE, SEAL, TACH, NMND, NWB, …) + Flowbite LLM best practices.
+**Pilíře**: 19 doctrine pillars (FLLM, ZERO, NCLB, SEAL, TACH, NMND, NWB, …) + Flowbite LLM best practices.
 
 > **Reference komponenty (canonical, single source of truth):**
 > - `PrismaticWeb.Components.UnifiedTable` — `unified_page_header/1`, `unified_toolbar/1`, `unified_sidebar_layout/1`, `sidebar_card/1`, `sidebar_link/1`, `unified_seo/1`
@@ -58,7 +58,7 @@ intent at the LV level. Hook still wins at runtime.
 - [ ] **C. Sidebar**: unified_sidebar_layout/1 + sidebar_card + sidebar_link (když dashboard/detail)
 - [ ] **D. SEO**: unified_seo(page_title, description, current_url, image, type)
 - [ ] **E. FLLM**: 0 inline style, 0 <style>, jen Tailwind utility + Flowbite components
-- [ ] **F. Doctrine**: ZERO (no bare rescue), NCLB (dynamic stats), CZE (CZ headlines), SEAL (param SQL)
+- [ ] **F. Doctrine**: ZERO (no bare rescue), NCLB (dynamic stats), SEAL (param SQL)
 - [ ] **G. Mobile-first**: text-sm default, touch ≥44px, mobile bottom action bar (P0/P1 routes)
 - [ ] **H. A11y**: aria-label icon-only, aria-current="page", focus:ring-2, WCAG AA
 - [ ] **I. Compile + smoke**: mix compile clean, curl HTTP 200, expected classes in HTML

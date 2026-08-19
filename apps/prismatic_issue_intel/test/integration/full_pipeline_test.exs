@@ -273,9 +273,9 @@ defmodule PrismaticIssueIntel.Integration.FullPipelineTest do
       assert String.contains?(markdown, "## Runtime State Matrix"),
              "rendered markdown must include Runtime State section (auto-fill for p1)"
 
-      # P0/P1 CZ Shrnutí
-      assert String.contains?(markdown, "## 🇨🇿 Shrnutí (CZ)"),
-             "rendered markdown must include CZ Shrnutí for P1 severity"
+      # English-only: no Czech summary section is rendered at any severity.
+      refute String.contains?(markdown, "Shrnutí"),
+             "rendered markdown must not include a Czech summary section"
     end
   end
 

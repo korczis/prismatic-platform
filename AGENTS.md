@@ -1,47 +1,8 @@
 # AGENTS.md — Navigační uzel agentního ekosystému
 
-**Verze**: 19.4.0 (čtyřiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX+FAST — FAST přidáno 2026-05-31)
+**Verze**: 19.4.0 (čtyřiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST — FAST přidáno 2026-05-31)
 **Poslední aktualizace**: 2026-05-31
 **Statistiky**: 552 agentů | 231 příkazů | 95 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
-
-## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
-
-Tato sekce definuje, jak musí všechny agenty platformy komunikovat s uživatelem. Pravidla jsou absolutní a vynucovaná na úrovni pre-commit hooku v Level 3 STRICT režimu pro tento dokument.
-
-### Pravidla pro agenty
-
-Výchozí jazyk pro lidsky-orientované odpovědi je čeština (cs-CZ). To znamená:
-
-- **Konverzační odpovědi, shrnutí, statusy, závěrečné reporty** → česky.
-- **Krátké zprávy o postupu, "thinking" reflexe, end-of-turn briefy** → česky.
-- **Vysvětlení chyb, výjimek a interpretace stack tracesů** → česky (odkazy na technické termíny ponechte v angličtině).
-
-Tvrdé invariantní pravidlo — následující objekty jsou **vždy** v angličtině, bez výjimky:
-
-- **Identifikátory v kódu** — názvy modulů, funkcí, atomů, proměnných, struktur.
-- **Idiomy Elixir/Phoenix** — `defmodule`, `use`, `import`, `alias`, `require`, `@spec`, `@moduledoc`, `@doc`, prefix `iex>` v doctest blocích.
-- **Konvenční commit prefixy** — `feat:`, `fix:`, `refactor:`, `perf:`, `build:`, `ci:`, `style:`, `test:`, `revert:` zůstávají v angličtině podle průmyslového standardu.
-- **Logovací úrovně a tokeny** — `Logger.info/warn/error`, atomy `:info`, `:warning`, `:error`.
-- **Konfigurační klíče** — `config :app, :key, ...` zůstávají v angličtině.
-- **URL, cesty, HTML/Tailwind třídy** — žádný překlad.
-
-Pokud uživatel napíše anglicky, agent **zrcadlí** angličtinu. Direktiva o jazyce uvedená přímo v aktuální zprávě uživatele má vždy přednost před výchozím nastavením.
-
-### Bilingvní řídící dokumenty
-
-Pro řídící dokumenty (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md, politiky AIAD, moduly Claude) platí dvojjazyčný formát: české nadpisy a vysvětlující odstavce, anglické technické tělo (tabulky, příkazy, struktury, code bloky). Tato struktura je kompromisem mezi srozumitelností pro česky mluvící tým a interoperabilitou s mezinárodním ekosystémem nástrojů.
-
-### Bypass mechanismy
-
-Pokud existuje legitimní důvod pro psaní v angličtině (technický changelog s git hashemi, vendorovaný 3rd-party text, automaticky generovaný dokument), použijte jednu z následujících únikových cest:
-
-- **Per-soubor**: `<!-- cze-skip -->` v prvních třech řádcích souboru.
-- **Per-commit**: `[skip-cze]` kdekoli v commit zprávě.
-- **Nouzový**: spuštění commitu s proměnnou prostředí `CZE_BYPASS=1` (pouze pro emergency, nedoporučuje se rutinně).
-
-### Plné znění politiky
-
-Detailní specifikace včetně tří úrovní (Level 1 minimal / Level 2 moderate / Level 3 strict), detekčního algoritmu, whitelist tokenů a migrační cesty z aktuálního stavu na blokující režim je v souboru [.aiad/policies/cze-czech-language-excellence.policy.md](.aiad/policies/cze-czech-language-excellence.policy.md).
 
 ## 🌳 Worktree OS — povinný pro netriviální agentní práci (rozšíření TEAM + GITL + HYGIENE + SEAL)
 
@@ -173,11 +134,10 @@ Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>19-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE</p>
+            <p><strong>19-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
             <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 19-PILLAR DOCTRINE</strong></p>
             <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>
-            <p><strong>🇨🇿 Language pillar: [CZE](.aiad/policies/cze-czech-language-excellence.policy.md) — Czech default for human-facing text; English for code identifiers (hard invariant)</strong></p>
             <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
             <p><strong>⛔ BANNED: String.to_atom/1, bare rescue, Process.sleep in GenServers, length(x)==0, unbounded Repo.all, hardcoded secrets, Code.eval with user input</strong></p>
             <p><strong>✅ USE: String.to_existing_atom/1, specific rescue clauses, receive/after, x==[], Repo.all+limit, System.get_env, parameterized queries</strong></p>

@@ -287,7 +287,6 @@ Correlation.correlate_rollback(issue_id, %{
 | OTEL | ✅ | 4 canonical telemetry events; pillar #13 alignment |
 | DEPS | ✅ | Single new dep (`:telemetry, "~> 1.2"`) — justified |
 | DOCS | ✅ | This file + per-module `@moduledoc` |
-| CZE | ✅ | CZ summary at top + EN technical body |
 | IINTEL | ✅ | Schema v1.0.0 unchanged; new modules orthogonal |
 
 ### Test coverage

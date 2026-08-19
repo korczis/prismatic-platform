@@ -20,7 +20,7 @@ quality_score = 75
 
 ## Definition
 
-**Doctrine Overview** is the umbrella term for the Prismatic Platform's 19-pillar enforcement doctrine, codified across pre-commit hooks, CI gates, and policy files. The pillars span architecture (3NL), evidence (NMND, NCLB, NWB), code quality (TACH, ZERO, PERF), security ([SEAL](@/glossary/seal.md), DEPS), documentation (DOCS, RDME, NLLB), observability (OTEL, KNOW), governance (GITL, FLLM, M5M, HYGIENE), and language ([CZE](@/glossary/cze.md)).
+**Doctrine Overview** is the umbrella term for the Prismatic Platform's enforcement doctrine, codified across pre-commit hooks, CI gates, and policy files. The pillars span architecture (3NL), evidence (NMND, NCLB, NWB), code quality (TACH, ZERO, PERF), security ([SEAL](@/glossary/seal.md), DEPS), documentation (DOCS, RDME, NLLB), observability (OTEL, KNOW), governance (GITL, FLLM, M5M, HYGIENE).
 
 Each pillar has a corresponding `.aiad/policies/<pillar>.policy.md` file specifying scope, enforcement level (BLOCK | WARN | ADVISORY), and exception markers. Pillars combine to form an integrated quality envelope where contributions are validated at multiple layers (compile, pre-commit, CI, runtime).
 

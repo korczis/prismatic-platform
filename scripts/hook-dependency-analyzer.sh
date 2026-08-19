@@ -125,7 +125,6 @@ The executor divides hooks into 5 execution phases with dependency ordering:
 - **Parallelizable**: ✅ Yes (independent validators)
 - **Hooks**:
   - `10-javascript-production` (ESLint style)
-  - `44-cze-language-check` (Czech language advisory)
   - `46-team-no-bypass-check` (doctrine compliance)
   - `47-burl-base-url-hygiene` (promo URL validation)
   - `47-bypass-counter` (bypass marker tracking)

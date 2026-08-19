@@ -57,7 +57,7 @@ Apply the repository's current doctrines as discovered from the repository itsel
 
 At minimum, discover and follow the currently active equivalents of:
 
-3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, CZE, BURL, CDUP, TEAM, SCTX
+3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE, BURL, CDUP, TEAM, SCTX
 
 Where doctrine names, definitions, commands or enforcement locations differ from this prompt, the checked-out repository is authoritative.
 

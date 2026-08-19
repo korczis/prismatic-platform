@@ -51,8 +51,6 @@ defmodule Prismatic.MCP.QualityGateSystem do
     :team,
     :sctx
   ]
-  # CZE enforced via bash hook
-  @advisory_pillars [:cze]
   # No enforcement module
   @architectural_pillars [:three_nl]
 
@@ -307,8 +305,8 @@ defmodule Prismatic.MCP.QualityGateSystem do
   defp validate_doctrine_compliance(opts) do
     Logger.debug("[QualityGateSystem] Validating doctrine compliance")
 
-    # Validate all 23 pillars
-    all_pillars = @critical_pillars ++ @ci_pillars ++ @advisory_pillars ++ @architectural_pillars
+    # Validate all pillars
+    all_pillars = @critical_pillars ++ @ci_pillars ++ @architectural_pillars
 
     compliance_results =
       Enum.map(all_pillars, fn pillar ->
@@ -455,7 +453,6 @@ defmodule Prismatic.MCP.QualityGateSystem do
       :deps -> validate_deps_pillar(opts)
       :rdme -> validate_rdme_pillar(opts)
       pillar when pillar in @ci_pillars -> validate_ci_pillar(pillar, opts)
-      pillar when pillar in @advisory_pillars -> validate_advisory_pillar(pillar, opts)
       # Always pass architectural
       pillar when pillar in @architectural_pillars -> true
       _ -> false
@@ -482,8 +479,6 @@ defmodule Prismatic.MCP.QualityGateSystem do
 
   # CI pillars validated in CI pipeline
   defp validate_ci_pillar(_pillar, _opts), do: true
-  # Advisory always passes
-  defp validate_advisory_pillar(_pillar, _opts), do: true
 
   defp validate_basic_tool_security(tool) do
     # Basic security validation for quality gate system

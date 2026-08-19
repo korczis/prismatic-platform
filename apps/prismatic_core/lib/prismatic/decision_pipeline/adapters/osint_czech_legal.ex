@@ -3,9 +3,9 @@ defmodule Prismatic.DecisionPipeline.Adapters.OsintCzechLegal do
   Adapter mapping Czech jurisdictional OSINT outputs (ARES, Justice.cz,
   ISIR, executor records) onto the canonical decision pipeline.
 
-  Per the CZE pillar (#19), the adapter's recommendation summary is
-  emitted in CZ + EN bilingual form. Technical identifiers, atoms, and
-  signal categories remain English.
+  The recommendation summary is emitted in Czech and English, since the
+  output is read by Czech legal practitioners. Technical identifiers, atoms,
+  and signal categories remain English.
 
   ## Design constraint
 

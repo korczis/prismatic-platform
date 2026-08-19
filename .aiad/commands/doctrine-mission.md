@@ -343,7 +343,7 @@ doctrine_compliance:
     evidence: "no bare rescue introduced; explicit {:error, reason} tuples"
     validation: "mix check.doctrines"
     status: "VERIFIED"
-  # ... one row per applicable pillar, minimum: M5M, TACH, ZERO, DOCS, SEAL, PERF, CZE, BURL, CDUP, TEAM, SCTX
+  # ... one row per applicable pillar, minimum: M5M, TACH, ZERO, DOCS, SEAL, PERF, BURL, CDUP, TEAM, SCTX
 ```
 
 ### Type Safety Report

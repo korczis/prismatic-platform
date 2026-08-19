@@ -247,7 +247,7 @@ defmodule PrismaticIssueIntel.Fixtures.GoldIssue do
           ai_agent_execution_readiness: 8
         }
       },
-      pillars_applicable: [:nmnd, :tach, :seal, :zero, :perf, :gitl, :nclb, :cze, :iintel],
+      pillars_applicable: [:nmnd, :tach, :seal, :zero, :perf, :gitl, :nclb, :iintel],
       doctrine_compliance: %{
         nmnd: :compliant,
         tach: :compliant,

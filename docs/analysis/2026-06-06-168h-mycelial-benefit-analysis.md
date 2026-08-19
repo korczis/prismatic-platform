@@ -6,7 +6,6 @@
 **Metoda**: 4 paralelní agenti (Explore, code-explorer, code-architect, code-reviewer), evidence-first, bez spekulace
 **Status**: Analýza + WEDGE A částečně proveden — P1 fix (`claim_registry.ex`) + cleanup 16 orphanů hotovo (necommitnuto); P0 `application.ex` odloženo. Detail exekuce: [`.claude/session-context/2026-06-06-168h-mycelial-benefit-analysis.md`](../../.claude/session-context/2026-06-06-168h-mycelial-benefit-analysis.md).
 
-> 🇨🇿 Tento dokument je evidence ledger + topologická mapa + prioritizovaný backlog za posledních 168 h aktivity platformy. Lidské vysvětlení je v češtině, technické identifikátory v angličtině (CZE pilíř). Každé tvrzení je podepřené konkrétní cestou na disk nebo git historii.
 
 ---
 

@@ -44,7 +44,6 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 
 **🇨🇿 Czech Market Dominance:**
 - Jediná platforma s comprehensive Czech registry coverage
-- Native language support (CZE pillar #19) pro české zákazníky
 - Compliance frameworks pro NIS2, ZKB, ZKB 264/2025
 - Understanding českých právních struktur a regulatory environment
 

@@ -2,7 +2,6 @@
 
 > 🇨🇿 Provozní runbook pro vyšetření poruch v produkci pomocí
 > observability substrátu. Tabulky a kódové bloky v angličtině podle
-> CZE pilíře.
 
 ## 0. Quick triage
 

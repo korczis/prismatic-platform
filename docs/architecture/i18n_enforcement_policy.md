@@ -4,7 +4,6 @@
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: AUDIT-ONLY in Phase 1 (`mix prismatic.i18n.audit`); promotion to ADVISORY/BLOCKING per phases below.
 **Status**: ACTIVE (AKTIVNÍ)
-**Pillar alignment**: CZE #19 (Czech-Language Excellence), NMND, DOCS, OTEL
 
 ---
 

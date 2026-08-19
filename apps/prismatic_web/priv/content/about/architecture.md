@@ -78,7 +78,6 @@ Compile-time, pre-commit, and CI enforcement of platform invariants:
 | **RDME** | README Required In Every App | pre-commit BLOCK |
 | **NLLB** | No Link Left Behind | pre-commit (Check 7) + CI |
 | **HYGIENE** | Repository Hygiene | pre-commit BLOCK |
-| **CZE** | Czech-Language Excellence | bash hook (Level 3 STRICT for P0 docs) |
 
 ## Cross-Cutting Concerns
 

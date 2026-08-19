@@ -14,7 +14,6 @@ Typické scénáře použití zahrnují: rychlou validaci konkrétního pilíře
 
 ## 19-Pillar Doctrine Reference
 
-Every session must enforce all 19 pillars simultaneously. 17 are enforced via `mix check.doctrines` in CI. 3NL has no module and serves as architectural philosophy. CZE is enforced via bash hook (`.githooks/pre-commit.d/44-cze-language-check`).
 
 | Pillar | Full Name | Enforcement Level | Validation Command | Policy File |
 |--------|-----------|-------------------|--------------------|-------------|
@@ -36,7 +35,6 @@ Every session must enforce all 19 pillars simultaneously. 17 are enforced via `m
 | **RDME** | README Required In Every App | Pre-commit BLOCKING | `just validate-rdme` | — |
 | **NLLB** | No Link Left Behind | CI | `scripts/validate-nllb.sh` | — |
 | **HYGIENE** | Repository Hygiene (no .DS_Store, no Apple metadata) | Pre-commit BLOCKING | `.githooks/pre-commit.d/50-apple-metadata-prevention` | — |
-| **CZE** | Czech-Language Excellence | Bash hook (Level 3 STRICT for P0) | `.githooks/pre-commit.d/44-cze-language-check` | `cze-czech-language-excellence.policy.md` |
 
 ---
 
@@ -158,16 +156,6 @@ Every session must enforce all 19 pillars simultaneously. 17 are enforced via `m
 - Untracked artifact prevention (e.g., backup tarballs)
 - Pre-commit blocking via `.githooks/pre-commit.d/50-apple-metadata-prevention`
 
-### CZE (Czech-Language Excellence) — Native-First Governance
-- Default response language: Czech (cs-CZ) for replies, briefs, debriefs, summaries, status updates
-- **Hard invariant — always English**: code identifiers, Elixir/Phoenix idioms (`defmodule`, `@moduledoc`, `@doc`, `@spec`, `iex>`), package names, log severity, conventional commit prefixes
-- Bilingual governance docs: CZ headlines + rationale; EN technical body permitted
-- Commit prefix preference: `docs:`/`chore:`/`session:` → CZ preferred; `feat:`/`fix:` → EN technical
-- Opt-out per file: `<!-- cze-skip -->` magic comment in header
-- Bypass per commit: `[skip-cze]` in commit message
-- Emergency bypass: `CZE_BYPASS=1 git commit ...`
-- Override: when user writes EN, mirror EN. User-supplied language directive in turn always wins.
-
 ---
 
 ## Banned Code Patterns (Enforced by ZERO + PERF + SEAL)
@@ -250,7 +238,6 @@ Validation: ✅ Test fails before fix, passes after fix
 NMND Compliance: ✅ No shortcuts, full implementation
 NWB Compliance: ✅ Permanent fix, no backwards compatibility
 NCLB Compliance: ✅ All claims validated, evidence updated
-CZE Compliance: ✅ Governance docs touched are bilingual or CZ-headlined
 Evidence Status: ✅ Claims automatically synchronized across docs
 ```
 
@@ -348,7 +335,6 @@ mix nclb.update-docs            # Update docs with validated metrics
 - DOCS/OTEL/GITL/KNOW completeness
 
 Plus separate hooks:
-- `44-cze-language-check` — CZE bash hook
 - `50-apple-metadata-prevention` — HYGIENE
 
 ---
@@ -366,6 +352,5 @@ All doctrine policies live in `.aiad/policies/`:
 - `otel-observability-enforcement.policy.md`
 - `gitl-traceability-doctrine.policy.md`
 - `nclb-universal-enforcement.policy.md`
-- `cze-czech-language-excellence.policy.md`
 - `production-validation-doctrine.policy.md`
 - `quality.md`

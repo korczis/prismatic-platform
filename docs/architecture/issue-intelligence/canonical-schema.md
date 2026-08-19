@@ -408,19 +408,6 @@ User-extensible metadata goes in dedicated `:custom_metadata` field (NOT in core
 
 ---
 
-## 8. CZE Compliance (Pillar #19)
-
-Per CZE Level 3 STRICT:
-
-- **Mandatory CZ sections**: §2 (Shrnutí CZ) for P0/P1 issues, headlines bilingual
-- **English-always**: code blocks, identifiers, file paths, log severity tokens, conventional commit prefixes (feat:/fix:/...), Mermaid node names
-- **Technical interoperability**: tables and structured data stay English (sortable, parseable)
-- **Bypass marker**: `[skip-cze]` in commit message (machine-verifiable, narrow case)
-
-The Renderer enforces CZE by **conditional emission of Shrnutí section** based on `severity` field. P2/P3 issues do NOT need CZ summary (advisory only).
-
----
-
 ## 9. Schema-Wide Doctrine Pillar Mapping
 
 | Pillar | Schema Touch-Point | Enforcement |
@@ -443,7 +430,6 @@ The Renderer enforces CZE by **conditional emission of Shrnutí section** based 
 | **RDME** | New apps need README — checked at app-create time, not per-issue | — |
 | **NLLB** | All linked_artifacts URLs MUST resolve | Validator BLOCK on broken links |
 | **HYGIENE** | tmp/ files NOT linked from issue body | Renderer rejects |
-| **CZE** | §2 Shrnutí CZ for ≥P1 | Renderer-driven, validator BLOCK at P0 |
 | **BURL** | base_url consistency in linked_artifacts URLs | Validator advisory |
 | **CDUP** | Component duplication — N/A at issue layer (code layer) | — |
 | **TEAM** | No bypass markers in issue body — issues describe problems, never bypass them | Validator BLOCK |

@@ -88,7 +88,6 @@ Effective CPU:     56.62s / 163.26s = 34.7% utilization
 26-seal-enforcement:                      ~13K (security grep)
 38-rdme-enforcement:                      ~13K
 42-nllb-enforcement:                      ~17K
-44-cze-language-check:                    ~7.8K (recent, could be slow)
 47-bypass-counter:                        ~14K
   
 Total regulatory overhead:               ~110-120s estimated
@@ -104,7 +103,6 @@ Pre-commit is designed for depth (22 pillars enforced), not speed. However, 2m43
 |------|--------------|--------------|
 | **01-universal-doctrine** | Parallelize regex scans with `xargs -P4` | 3-5s |
 | **42-nllb-enforcement** | Cache "known good" link signatures | 2-3s |
-| **44-cze-language-check** | Limit scan to top-100 P0 files | 1-2s |
 | **20-tach-enforcement** | Early exit on first failure (currently exhaustive) | 2-4s |
 | **Across chain** | Batch file discovery once, share across hooks | 3-5s |
 
