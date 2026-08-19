@@ -9,8 +9,14 @@
     [
       "mix.exs",
       "config/*.exs",
-      # JSON files (markdown disabled due to compatibility issues with complex MD)
-      "*.json",
+      # JSON files (markdown disabled due to compatibility issues with complex MD).
+      # Root JSON is listed explicitly rather than globbed: `*.json` also matched
+      # pack-sources' generated *.zip.manifest.json, and because Mix's formatter
+      # does not consult .gitignore, that artifact blocked every commit in the
+      # repository until someone formatted or deleted it.
+      ".mcp.json",
+      "package.json",
+      "github-cli-installation-plan.json",
       # Exclude .claude/session-context/ (large auto-generated metrics files)
       ".claude/*.json",
       ".claude/agents/**/*.json",
