@@ -113,7 +113,11 @@ if [ "$SKIP_TESTS" = "1" ]; then
   echo "[skip] Step 10: test suite (SKIP_TESTS=1)"
 else
   section "Step 10: test suite"
-  if mix test 2>&1; then
+  # Match the canonical exclusions in mix.exs check.ci. A bare `mix test` here runs
+  # 307 Benchee suites (~2.7h measured 2026-08-19) that CI never runs, because the
+  # :benchmark tag was on no exclusion list.
+  if mix test --exclude integration --exclude e2e --exclude slow --exclude property \
+      --exclude performance --exclude benchmark --exclude external 2>&1; then
     pass "mix test"
   else
     fail "mix test — test failures"

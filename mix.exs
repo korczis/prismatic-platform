@@ -580,7 +580,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-i18n-audit.sh check || true\"",
         "credo --mute-exit-status",
         "health.score --min 60",
-        "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
+        "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude benchmark --exclude external"
       ],
 
       # OSINT tool pipeline validation - mandatory for OSINT changes

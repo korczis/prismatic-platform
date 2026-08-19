@@ -22,6 +22,10 @@ defmodule PVM.BlackboardPVMBenchmarkTest do
 
   use ExUnit.Case, async: true  # Benchmarks run sequentially for accuracy
 
+  # Runs 5 Benchee suites. Tagged so the validation profiles can exclude it:
+  # measurement belongs in a benchmark run, not on the commit/push critical path.
+  @moduletag :benchmark
+
   alias PVM.Scheduler.Adaptive
   alias PVM.{CostModel, Instruction, Scheduler}
 
