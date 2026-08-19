@@ -527,10 +527,13 @@ defmodule Prismatic.Umbrella.MixProject do
       # Note: truth.validate runs LAST because it regenerates quality-dna JSON files.
       # Running it before check.doctrines causes false-positive format failures on
       # the regenerated JSON during subsequent commit attempts.
-      "check.precommit": [
+      # Shared by check.precommit and check.ci. These eleven steps were previously
+      # copy-pasted into both, which is how they drifted: the two profiles disagreed
+      # on how many doctrine pillars to run while claiming to be the same operation.
+      # Profile-specific steps stay in the profile that needs them.
+      "check.common": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
-        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-promo-broken-refs.sh check\"",
@@ -545,7 +548,11 @@ defmodule Prismatic.Umbrella.MixProject do
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
         # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
         # See docs/architecture/i18n_enforcement_policy.md.
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-i18n-audit.sh check || true\"",
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-i18n-audit.sh check || true\""
+      ],
+      "check.precommit": [
+        "check.common",
+        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         # DD canonical case schema gate — fails if any cases/<slug>/manifest.json
         # diverges from PrismaticDd.CanonicalCase schema (docs/dd/CANONICAL_DD_CASE_TEMPLATE.md).
         # Sub-second per case; reads cases/index.yaml as source of truth.
@@ -559,25 +566,11 @@ defmodule Prismatic.Umbrella.MixProject do
       # Note: Using `credo --mute-exit-status` to report issues without blocking
       # Tests run with exclusions for external services (integration, e2e, slow, property, performance)
       "check.ci": [
-        "format --check-formatted",
-        "compile --warnings-as-errors --force",
+        "check.common",
         "truth.validate --strict",
         "prismatic.stats.validate",
         "check.consistency",
         "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know,nllb",
-        "promo.fix_links --check",
-        "promo.check_anchors --check --quiet",
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-promo-broken-refs.sh check\"",
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-fllm-fouc.sh check\"",
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-zero-bare-rescue.sh check\"",
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-tach-missing-tests.sh check\"",
-        # `((var++))` under `set -e` aborts at the first zero-valued increment.
-        # Four confirmed occurrences, all in enforcement infrastructure.
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-set-e-arithmetic.sh check\"",
-        # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
-        # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-i18n-audit.sh check || true\"",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude benchmark --exclude external"

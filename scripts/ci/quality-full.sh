@@ -35,64 +35,50 @@ echo "Repo: $REPO_ROOT"
 echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Skip tests: $SKIP_TESTS"
 
-# Step 1: Format
-section "Step 1: format"
-if mix format --check-formatted 2>&1; then
-  pass "mix format --check-formatted"
-else
-  fail "mix format — run: mix format"
-fi
+# The former format and compile steps were removed: `mix check.precommit` below runs
+# both verbatim, and its compile carries --force, so the build produced here was
+# discarded and ~2030 files recompiled. Step 3 is NOT a duplicate — it runs every
+# pillar over the whole tree, where check.precommit runs eight pillars over changed
+# files only — so it stays.
 
-# Step 2: Compile
-section "Step 2: compile (warnings-as-errors)"
-if mix compile --warnings-as-errors 2>&1; then
-  pass "mix compile --warnings-as-errors"
-else
-  fail "mix compile"
-fi
-
-# Step 3: Doctrine (all 24 pillars via mix check.doctrines)
-section "Step 3: doctrine (mix check.doctrines)"
+# Step 1: Doctrine — every pillar over the whole tree. NOT a duplicate of Step 2:
+# check.precommit runs eight pillars over changed files only.
+section "Step 1: doctrine (mix check.doctrines)"
 if mix check.doctrines 2>&1; then
   pass "mix check.doctrines"
 else
   fail "mix check.doctrines — doctrine violations found"
 fi
 
-# Step 4: Pre-commit gate (mix check.precommit = format + compile + truth + doctrines --changed)
-section "Step 4: mix check.precommit"
+# Step 2: Pre-commit gate (mix check.precommit = format + compile + truth + doctrines --changed)
+section "Step 2: mix check.precommit"
 if mix check.precommit 2>&1; then
   pass "mix check.precommit"
 else
   fail "mix check.precommit"
 fi
 
-# Step 5: Credo strict
-section "Step 5: credo strict"
+# Step 3: Credo strict
+section "Step 3: credo strict"
 if mix credo --strict 2>&1; then
   pass "mix credo --strict"
 else
   fail "mix credo --strict — code style violations"
 fi
 
-# Step 6: Truth validation
-section "Step 6: truth validation"
-if mix truth.validate 2>&1; then
-  pass "mix truth.validate"
-else
-  fail "mix truth.validate — stale doc claims"
-fi
+# The former truth-validation step was removed: it is the final step of
+# `mix check.precommit`, already run above.
 
-# Step 7: Quality gates
-section "Step 7: quality gates"
+# Step 4: Quality gates
+section "Step 4: quality gates"
 if mix quality.gates 2>&1; then
   pass "mix quality.gates"
 else
   fail "mix quality.gates"
 fi
 
-# Step 8: Security — Sobelow
-section "Step 8: security (sobelow)"
+# Step 5: Security — Sobelow
+section "Step 5: security (sobelow)"
 if mix sobelow --config 2>&1; then
   pass "mix sobelow"
 else
@@ -100,19 +86,19 @@ else
   fail "mix sobelow — security issues found"
 fi
 
-# Step 9: Dependency audit
-section "Step 9: dependency audit"
+# Step 6: Dependency audit
+section "Step 6: dependency audit"
 if mix deps.audit 2>&1; then
   pass "mix deps.audit"
 else
   fail "mix deps.audit — vulnerable dependencies"
 fi
 
-# Step 10: Tests (optional skip)
+# Step 7: Tests (optional skip)
 if [ "$SKIP_TESTS" = "1" ]; then
   echo "[skip] Step 10: test suite (SKIP_TESTS=1)"
 else
-  section "Step 10: test suite"
+  section "Step 7: test suite"
   # Match the canonical exclusions in mix.exs check.ci. A bare `mix test` here runs
   # 307 Benchee suites (~2.7h measured 2026-08-19) that CI never runs, because the
   # :benchmark tag was on no exclusion list.
