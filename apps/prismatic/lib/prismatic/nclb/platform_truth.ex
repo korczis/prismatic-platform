@@ -20,7 +20,38 @@ defmodule Prismatic.NCLB.PlatformTruth do
   Pure functions only. No GenServer, no ETS, no side effects.
   Every function scans the filesystem and returns computed values.
   Results are deterministic given the same repo state.
+
+  ## Schema and provenance
+
+  `compute_all/0` emits a versioned, git-attributed payload. Generation time
+  lives in a `meta` block rather than beside the facts, so two runs against an
+  unchanged tree produce byte-identical semantic output and can be diffed,
+  cached, or content-addressed. `compute_deterministic/0` returns the payload
+  with volatile metadata removed.
   """
+
+  alias Prismatic.NCLB.Inventory.ClaimExtractor
+  alias Prismatic.NCLB.Inventory.Discovery
+  alias Prismatic.NCLB.Inventory.Git
+  alias Prismatic.NCLB.Inventory.Pillars
+  alias Prismatic.NCLB.Inventory.Semantics
+
+  @schema_version "1.0.0"
+  @generator_name "prismatic-platform-inventory"
+
+  @doc """
+  The inventory schema version.
+
+  Consumers pin against this to detect breaking payload changes.
+
+  ## Examples
+
+      iex> Prismatic.NCLB.PlatformTruth.schema_version()
+      "1.0.0"
+
+  """
+  @spec schema_version() :: String.t()
+  def schema_version, do: @schema_version
 
   @doc false
   @spec platform_root() :: String.t()
@@ -56,10 +87,20 @@ defmodule Prismatic.NCLB.PlatformTruth do
   @spec compute_all() :: map()
   def compute_all do
     %{
-      computed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      schema_version: @schema_version,
+      meta: %{
+        generator: @generator_name,
+        generator_version: @schema_version,
+        generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        repository_root: platform_root()
+      },
+      git: Git.provenance(platform_root()),
+      semantics: Semantics.all(),
       apps: compute_apps(),
       agents: compute_agents(),
       commands: compute_commands(),
+      policies: compute_policies(),
+      workflows: compute_workflows(),
       source_files: compute_source_files(),
       test_files: compute_test_files(),
       hooks: compute_hooks(),
@@ -238,12 +279,15 @@ defmodule Prismatic.NCLB.PlatformTruth do
   def compute_apps do
     apps_dir = Path.join(platform_root(), "apps")
 
+    # A directory alone is not an app: apps/ also holds README.md and
+    # README_TEMPLATE.md, which is why `ls apps | wc -l` overcounts.
     names =
       case File.ls(apps_dir) do
         {:ok, entries} ->
           entries
           |> Enum.filter(fn entry ->
-            Path.join(apps_dir, entry) |> File.dir?()
+            path = Path.join(apps_dir, entry)
+            File.dir?(path) and File.regular?(Path.join(path, "mix.exs"))
           end)
           |> Enum.sort()
 
@@ -251,7 +295,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
           []
       end
 
-    %{count: length(names), names: names}
+    %{count: length(names), names: names, items: names}
   end
 
   @doc """
@@ -259,14 +303,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_agents() :: %{count: non_neg_integer()}
   def compute_agents do
-    agents_dir = Path.join(platform_root(), ".aiad/agents")
-
-    count =
-      count_files_matching(agents_dir, fn path ->
-        String.ends_with?(path, ".agent.md") and not String.contains?(path, "/backups/")
-      end)
-
-    %{count: count}
+    Discovery.agents(platform_root())
   end
 
   @doc """
@@ -274,9 +311,29 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_commands() :: %{count: non_neg_integer()}
   def compute_commands do
-    commands_dir = Path.join(platform_root(), ".aiad/commands")
-    count = count_files_matching(commands_dir, &String.ends_with?(&1, ".md"))
-    %{count: count}
+    Discovery.commands(platform_root())
+  end
+
+  @doc """
+  Policy documents (.aiad/policies/*.policy.md).
+
+  Documents that missed the `.policy.md` convention are reported as `misnamed`
+  rather than dropped, since silent undercounting is what produced the drift.
+  """
+  @spec compute_policies() :: map()
+  def compute_policies do
+    Discovery.policies(platform_root())
+  end
+
+  @doc """
+  Canonical workflows (.aiad/workflows/*.workflow.md).
+
+  `.claude/workflows/` is excluded: it holds freeform prose under a different
+  contract, and summing both roots double-counts topics present in each.
+  """
+  @spec compute_workflows() :: map()
+  def compute_workflows do
+    Discovery.workflows(platform_root())
   end
 
   @doc """
@@ -320,23 +377,14 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_hooks() :: %{pre_commit_count: non_neg_integer(), names: [String.t()]}
   def compute_hooks do
-    hooks_dir = Path.join(platform_root(), ".githooks/pre-commit.d")
+    hooks = Discovery.hooks(platform_root())
 
-    names =
-      case File.ls(hooks_dir) do
-        {:ok, entries} ->
-          entries
-          |> Enum.filter(fn entry ->
-            path = Path.join(hooks_dir, entry)
-            not String.ends_with?(entry, ".md") and File.regular?(path)
-          end)
-          |> Enum.sort()
-
-        {:error, _} ->
-          []
-      end
-
-    %{pre_commit_count: length(names), names: names}
+    # `pre_commit_count` keeps its original meaning (scripts present) for the
+    # existing consumers; `invoked_count` is the number that actually runs.
+    # The driver script calls a hardcoded list rather than looping over the
+    # directory, so most present hooks never execute and reporting only
+    # presence overstates enforcement.
+    Map.merge(hooks, %{pre_commit_count: hooks.present_count, names: hooks.present})
   end
 
   @doc """
@@ -369,28 +417,20 @@ defmodule Prismatic.NCLB.PlatformTruth do
   """
   @spec compute_doctrines() :: %{pillar_count: non_neg_integer(), pillars: [String.t()]}
   def compute_doctrines do
-    hooks_dir = Path.join(platform_root(), ".githooks/pre-commit.d")
+    # Derived from the canonical pillar list, not from hook filenames. Most
+    # scripts in .githooks/pre-commit.d/ are never invoked, so naming them as
+    # the pillar source reported enforcement that does not run.
+    wired = Pillars.wired() |> Enum.map(&Atom.to_string/1) |> Enum.sort()
+    unwired = Pillars.documented_unwired() |> Enum.map(&Atom.to_string/1) |> Enum.sort()
 
-    pillars =
-      case File.ls(hooks_dir) do
-        {:ok, entries} ->
-          entries
-          |> Enum.filter(fn entry ->
-            String.contains?(entry, "-enforcement") or
-              String.contains?(entry, "-compliance") or
-              String.contains?(entry, "-validation") or
-              String.contains?(entry, "-doctrine")
-          end)
-          |> Enum.map(&extract_pillar_name/1)
-          |> Enum.reject(&is_nil/1)
-          |> Enum.uniq()
-          |> Enum.sort()
-
-        {:error, _} ->
-          []
-      end
-
-    %{pillar_count: length(pillars), pillars: pillars}
+    %{
+      pillar_count: length(wired),
+      pillars: wired,
+      declared_count: length(wired) + length(unwired),
+      declared: Enum.sort(wired ++ unwired),
+      unwired_count: length(unwired),
+      unwired: unwired
+    }
   end
 
   @doc """
@@ -402,21 +442,23 @@ defmodule Prismatic.NCLB.PlatformTruth do
   3. CI doctrine: mix check.doctrines with --pillar flag (parsed from mix.exs check.ci alias)
   4. CI full: tests, health.score --min, stats.validate, consistency checks
 
-  Canonical pillar list comes from Mix.Tasks.Check.Doctrines.all_pillars/0.
+  Canonical pillar list comes from Prismatic.NCLB.Inventory.Pillars.wired/0.
   """
   @spec compute_enforcement() :: map()
   def compute_enforcement do
     ci_blocking_pillars = parse_ci_doctrine_pillars()
 
-    # Canonical pillar list from Mix.Tasks.Check.Doctrines (single source of truth)
-    all_implemented =
-      Mix.Tasks.Check.Doctrines.all_pillars()
-      |> Enum.map(&Atom.to_string/1)
+    # Canonical pillar list from a plain library module, so this stays callable
+    # outside Mix (PlatformTruthCache runs in the Phoenix supervision tree).
+    all_implemented = Enum.map(Pillars.wired(), &Atom.to_string/1)
 
-    # 3NL is declared in documentation but has no static enforcement module.
-    # Declared count = implemented + 1 (for 3NL).
+    # Pillars declared in doctrine without a checker module are enumerated
+    # explicitly rather than folded into a hardcoded "+1", so the gap between
+    # what is documented and what runs is evidence instead of an offset.
+    unwired = Enum.map(Pillars.documented_unwired(), &Atom.to_string/1)
+
     implemented_count = length(all_implemented)
-    declared_count = implemented_count + 1
+    declared_count = implemented_count + length(unwired)
 
     # Pre-commit grep layer only checks ZERO and SEAL patterns
     precommit_grep = ["zero", "seal"]
@@ -438,10 +480,133 @@ defmodule Prismatic.NCLB.PlatformTruth do
       ci_doctrine_pillars: length(ci_blocking_pillars),
       ci_doctrine_pillar_list: ci_blocking_pillars,
       ci_not_covered: ci_only_missing,
-      not_implemented: ["3nl"],
+      not_implemented: unwired,
       ci_doctrine_rate: Float.round(length(ci_blocking_pillars) / declared_count * 100, 1),
       implementation_rate: Float.round(implemented_count / declared_count * 100, 1)
     }
+  end
+
+  @doc """
+  Compare a document's current-state claims against the computed inventory.
+
+  Reads `path`, extracts claims in Czech or English, and reports every claim
+  that disagrees with reality. Claims bound to a date or version are skipped:
+  "on 2026-05-23 the platform had 92 apps" is a true record of the past, and
+  rewriting it would destroy history rather than remove drift.
+
+  Returns `{:ok, checked_count}` when every current-state claim matches, or
+  `{:drift, [%{fact:, claimed:, actual:, line:, text:}]}`.
+
+  Unlike the previous validator, an unparseable document is not treated as
+  passing: zero extracted claims from a file expected to carry them is itself
+  reported, so a formatting change cannot silently disable the check.
+  """
+  @spec validate_document(String.t()) ::
+          {:ok, non_neg_integer()} | {:drift, [map()]} | {:error, String.t()}
+  def validate_document(path) do
+    case File.read(path) do
+      {:ok, content} -> validate_content(content, path)
+      {:error, reason} -> {:error, "cannot read #{path}: #{inspect(reason)}"}
+    end
+  end
+
+  defp validate_content(content, path) do
+    claims = ClaimExtractor.extract_current(content)
+
+    drift =
+      claims
+      |> Enum.flat_map(fn claim ->
+        case compute_claim(claim.fact) do
+          {:ok, actual} when actual != claim.value ->
+            [
+              %{
+                fact: claim.fact,
+                claimed: claim.value,
+                actual: actual,
+                line: claim.line,
+                text: claim.text,
+                path: path
+              }
+            ]
+
+          _ ->
+            []
+        end
+      end)
+
+    if drift == [], do: {:ok, length(claims)}, else: {:drift, drift}
+  end
+
+  @doc """
+  The inventory payload with volatile metadata removed.
+
+  Two runs against an unchanged tree return identical maps, so the output can
+  be diffed, cached, or used as a content-addressed source-pack input. Only
+  generation time and the absolute repository root are dropped — every fact and
+  every provenance field is retained.
+  """
+  @spec compute_deterministic() :: map()
+  def compute_deterministic do
+    compute_all()
+    |> Map.delete(:meta)
+    |> Map.update(:git, %{}, fn git ->
+      Map.drop(git, [:dirty_changed_count, :dirty_untracked_count])
+    end)
+  end
+
+  @doc """
+  Validate the inventory's structural invariants.
+
+  Checks that every collection's `count` equals its item-list length, that
+  collections contain no duplicates, and that git provenance resolved. Returns
+  `{:ok, checks}` or `{:error, violations}`; callers decide the exit code.
+  """
+  @spec validate_inventory() :: {:ok, [String.t()]} | {:error, [String.t()]}
+  def validate_inventory do
+    inv = compute_all()
+
+    collections = [
+      {"apps", inv.apps},
+      {"agents", inv.agents},
+      {"commands", inv.commands},
+      {"policies", inv.policies},
+      {"workflows", inv.workflows}
+    ]
+
+    count_violations =
+      for {name, coll} <- collections,
+          items = Map.get(coll, :items, []),
+          coll.count != length(items) do
+        "#{name}: count #{coll.count} != #{length(items)} items"
+      end
+
+    dup_violations =
+      for {name, coll} <- collections,
+          items = Map.get(coll, :items, []),
+          dups = items -- Enum.uniq(items),
+          dups != [] do
+        "#{name}: duplicate entries #{inspect(Enum.uniq(dups))}"
+      end
+
+    git_violations =
+      case inv.git do
+        %{status: :ok} -> []
+        %{reason: reason} -> ["git provenance unavailable: #{reason}"]
+        _ -> ["git provenance unavailable: unknown reason"]
+      end
+
+    case count_violations ++ dup_violations ++ git_violations do
+      [] ->
+        {:ok,
+         [
+           "schema #{inv.schema_version}",
+           "#{length(collections)} collections consistent",
+           "git provenance resolved"
+         ]}
+
+      violations ->
+        {:error, violations}
+    end
   end
 
   @doc """
@@ -502,6 +667,8 @@ defmodule Prismatic.NCLB.PlatformTruth do
   def compute_claim("mix_task_files"), do: {:ok, compute_mix_tasks().file_count}
   def compute_claim("hex_dependencies"), do: {:ok, compute_dependencies().count}
   def compute_claim("doctrine_pillars"), do: {:ok, compute_doctrines().pillar_count}
+  def compute_claim("aiad_policies"), do: {:ok, compute_policies().count}
+  def compute_claim("aiad_workflows"), do: {:ok, compute_workflows().count}
   def compute_claim("osint_adapters"), do: {:ok, compute_osint_adapters().count}
   def compute_claim("osint_source_files"), do: {:ok, compute_osint_source_files().count}
   def compute_claim("glossary_terms"), do: {:ok, compute_glossary_terms().count}
@@ -541,17 +708,33 @@ defmodule Prismatic.NCLB.PlatformTruth do
 
     ci_pillars = Enum.join(truth.ci_blocking_pillars.pillars, ",")
 
+    git =
+      case truth.git do
+        %{status: :ok, head_short: head, dirty: dirty} ->
+          "#{head}  (working tree #{if dirty, do: "dirty", else: "clean"})"
+
+        %{reason: reason} ->
+          "unavailable — #{reason}"
+
+        _ ->
+          "unavailable"
+      end
+
     """
     PLATFORM TRUTH REPORT
     =====================
-    Computed: #{truth.computed_at}
+    Schema:     #{truth.schema_version}
+    Generated:  #{truth.meta.generated_at}
+    Git HEAD:   #{git}
 
     APPS:              #{truth.apps.count}
     AIAD AGENTS:       #{truth.agents.count}
     AIAD COMMANDS:     #{truth.commands.count}
+    AIAD POLICIES:     #{truth.policies.count}#{policy_note(truth.policies)}
+    AIAD WORKFLOWS:    #{truth.workflows.count}
     SOURCE FILES:      #{truth.source_files.count}
     TEST FILES:        #{truth.test_files.count}
-    PRE-COMMIT:        #{truth.hooks.pre_commit_count} hooks
+    PRE-COMMIT:        #{truth.hooks.present_count} present, #{truth.hooks.invoked_count} invoked, #{truth.hooks.dead_count} dead
     MIX TASK FILES:    #{truth.mix_tasks.file_count}
     HEX DEPS:          #{truth.dependencies.count}
     DOCTRINE:          #{truth.doctrines.pillar_count} pillars
@@ -561,6 +744,15 @@ defmodule Prismatic.NCLB.PlatformTruth do
     CI BLOCKING:       #{truth.ci_blocking_pillars.count} pillars (#{ci_pillars})
     """
   end
+
+  # Surfaced inline so an undercount caused by naming drift is visible in the
+  # human report rather than only in the JSON payload.
+  defp policy_note(%{misnamed_count: 0}), do: ""
+
+  defp policy_note(%{misnamed_count: n}),
+    do: "  (+#{n} document(s) missing the .policy.md convention)"
+
+  defp policy_note(_), do: ""
 
   @doc """
   Verify claimed platform capabilities exist as real code.
@@ -735,8 +927,10 @@ defmodule Prismatic.NCLB.PlatformTruth do
 
     ci_pillars = parse_ci_doctrine_pillars()
 
-    # Canonical pillar count from Mix.Tasks.Check.Doctrines + 1 for 3NL (declared but unimplemented)
-    implemented_count = length(Mix.Tasks.Check.Doctrines.all_pillars())
+    # Wired pillar count from the plain library module. Pillars declared without
+    # a checker module are counted separately rather than added as a constant.
+    implemented_count = length(Pillars.wired())
+    unwired_claims = Enum.map(Pillars.documented_unwired(), &Atom.to_string/1)
 
     %{
       doctrine_checker_modules: checkers,
@@ -745,8 +939,8 @@ defmodule Prismatic.NCLB.PlatformTruth do
       precommit_mix_checks: ["format", "compile", "truth_validate", "coverage_enforce"],
       ci_doctrine_pillars: ci_pillars,
       ci_doctrine_pillar_count: length(ci_pillars),
-      total_declared: implemented_count + 1,
-      not_implemented: ["3nl"]
+      total_declared: implemented_count + length(unwired_claims),
+      not_implemented: unwired_claims
     }
   end
 
@@ -1010,48 +1204,17 @@ defmodule Prismatic.NCLB.PlatformTruth do
     end
   end
 
-  defp extract_pillar_name(filename) do
-    cond do
-      String.contains?(filename, "universal-doctrine") -> "3NL+NMND+NWB"
-      String.contains?(filename, "nmnd") -> "NMND"
-      String.contains?(filename, "fllm") -> "FLLM"
-      String.contains?(filename, "m5m") -> "M5M"
-      String.contains?(filename, "tach") -> "TACH"
-      String.contains?(filename, "zero") -> "ZERO"
-      String.contains?(filename, "perf") -> "PERF"
-      String.contains?(filename, "seal") -> "SEAL"
-      String.contains?(filename, "deps") -> "DEPS"
-      String.contains?(filename, "docs") -> "DOCS"
-      String.contains?(filename, "otel") -> "OTEL"
-      String.contains?(filename, "gitl") -> "GITL"
-      String.contains?(filename, "know") -> "KNOW"
-      String.contains?(filename, "rdme") -> "RDME"
-      String.contains?(filename, "nllb") -> "NLLB"
-      String.contains?(filename, "nclb") -> "NCLB"
-      String.contains?(filename, "javascript") -> "JS"
-      String.contains?(filename, "real-enforcement") -> "REAL"
-      true -> nil
-    end
-  end
-
+  # Delegates to the bilingual extractor. The previous implementation matched
+  # English only, with `[\d,]+` for numbers, so it could not read the Czech
+  # top-level documents it was pointed at: `546 AIAD agentů` never matched
+  # `AIAD agents`, and `15 752` never matched a comma-separated pattern. It
+  # therefore returned no claims, and the caller treated "nothing parsed" as
+  # "nothing wrong".
   defp extract_numeric_claims(content) do
-    patterns = [
-      {~r/(\d[\d,]*)\s*AIAD agents/i, "aiad_agents"},
-      {~r/(\d[\d,]*)\s*AIAD commands/i, "aiad_commands"},
-      {~r/(\d[\d,]*)\s*(?:umbrella )?apps/i, "umbrella_apps"},
-      {~r/([\d,]+)\s*source files/i, "source_files"},
-      {~r/([\d,]+)\s*test files/i, "test_files"}
-    ]
-
-    Enum.reduce(patterns, %{}, fn {regex, key}, acc ->
-      case Regex.run(regex, content) do
-        [_, num_str] ->
-          value = num_str |> String.replace(",", "") |> String.to_integer()
-          Map.put(acc, key, value)
-
-        _ ->
-          acc
-      end
+    content
+    |> ClaimExtractor.extract_current()
+    |> Enum.reduce(%{}, fn claim, acc ->
+      Map.put_new(acc, claim.fact, claim.value)
     end)
   end
 end

@@ -90,14 +90,17 @@ defmodule Prismatic.NCLB.IncidentLoop do
     documented = read_documented_claims_from_claude_md()
 
     claim_checks = [
-      {"aiad_agents", Map.get(documented, "aiad_agents", 0), truth.agents.count},
-      {"aiad_commands", Map.get(documented, "aiad_commands", 0), truth.commands.count},
-      {"umbrella_apps", Map.get(documented, "umbrella_apps", 0), truth.apps.count},
-      {"source_files", Map.get(documented, "source_files", 0), truth.source_files.count},
-      {"test_files", Map.get(documented, "test_files", 0), truth.test_files.count}
+      {"aiad_agents", Map.get(documented, "aiad_agents"), truth.agents.count},
+      {"aiad_commands", Map.get(documented, "aiad_commands"), truth.commands.count},
+      {"umbrella_apps", Map.get(documented, "umbrella_apps"), truth.apps.count},
+      {"source_files", Map.get(documented, "source_files"), truth.source_files.count},
+      {"test_files", Map.get(documented, "test_files"), truth.test_files.count}
     ]
 
+    # An absent claim is not a claim of zero. Defaulting to 0 reported a
+    # critical drift of the full count whenever parsing failed.
     for {name, documented, actual} <- claim_checks,
+        not is_nil(documented),
         documented != actual do
       %{
         id: "DRIFT-#{name}-#{System.unique_integer([:positive])}",
@@ -298,52 +301,17 @@ defmodule Prismatic.NCLB.IncidentLoop do
     header <> incidents_text
   end
 
+  # Delegates to the canonical bilingual extractor. The previous inline parser
+  # matched English only, so it read nothing from the Czech statistics line and
+  # every fact fell back to a documented value of 0 — which then surfaced as a
+  # critical "drift" incident that was really just a blind parser.
   defp read_documented_claims_from_claude_md do
-    root = Prismatic.NCLB.PlatformTruth.platform_root()
-    claude_md = Path.join(root, "CLAUDE.md")
-
-    case File.read(claude_md) do
-      {:ok, content} ->
-        claims = %{}
-
-        claims =
-          case Regex.run(~r/(\d[\d,]+)\s*AIAD agents/, content) do
-            [_, n] -> Map.put(claims, "aiad_agents", parse_num(n))
-            _ -> claims
-          end
-
-        claims =
-          case Regex.run(~r/(\d[\d,]+)\s*AIAD commands/, content) do
-            [_, n] -> Map.put(claims, "aiad_commands", parse_num(n))
-            _ -> claims
-          end
-
-        claims =
-          case Regex.run(~r/(\d[\d,]+)\s*apps/, content) do
-            [_, n] -> Map.put(claims, "umbrella_apps", parse_num(n))
-            _ -> claims
-          end
-
-        claims =
-          case Regex.run(~r/(\d[\d,]+)\s*source files/, content) do
-            [_, n] -> Map.put(claims, "source_files", parse_num(n))
-            _ -> claims
-          end
-
-        claims =
-          case Regex.run(~r/(\d[\d,]+)\s*test files/, content) do
-            [_, n] -> Map.put(claims, "test_files", parse_num(n))
-            _ -> claims
-          end
-
-        claims
-
-      {:error, _} ->
-        %{}
-    end
+    Prismatic.NCLB.PlatformTruth.platform_root()
+    |> Path.join("CLAUDE.md")
+    |> Prismatic.NCLB.Inventory.ClaimExtractor.extract_file()
+    |> Enum.reject(& &1.historical)
+    |> Enum.reduce(%{}, fn claim, acc -> Map.put_new(acc, claim.fact, claim.value) end)
   end
-
-  defp parse_num(str), do: str |> String.replace(",", "") |> String.to_integer()
 
   @gaps_file "docs/reports/reality_gaps.jsonl"
 

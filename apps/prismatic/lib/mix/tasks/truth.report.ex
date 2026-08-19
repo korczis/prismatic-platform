@@ -7,14 +7,25 @@ defmodule Mix.Tasks.Truth.Report do
 
   ## Usage
 
-      mix truth.report              # Human-readable report
-      mix truth.report --json       # JSON output for CI/dashboards
-      mix truth.report --validate   # Validate documented claims against truth
+      mix truth.report                      # Human-readable report
+      mix truth.report --json               # JSON output for CI/dashboards
+      mix truth.report --json --deterministic  # JSON without volatile metadata
+      mix truth.report --validate           # Validate documented claims
+      mix truth.report --check-invariants    # Validate the inventory's own structure
 
-  ## Claim Validation
+  ## Deterministic output
 
-  When run with --validate, compares documented claims (from CLAUDE.md header)
-  against computed truth and exits non-zero on drift.
+  `--deterministic` drops generation time and the absolute repository root, so
+  two runs against an unchanged tree produce byte-identical output. Use it when
+  the payload is diffed, cached, or embedded in a source pack; use plain
+  `--json` when you want the full provenance record.
+
+  ## Validation modes
+
+  `--validate` compares documented claims against computed truth.
+  `--check-invariants` validates the inventory itself: that every collection's
+  count matches its item list, that no collection contains duplicates, and that
+  git provenance resolved. Both exit non-zero on failure.
   """
 
   use Mix.Task
@@ -27,21 +38,46 @@ defmodule Mix.Tasks.Truth.Report do
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,
-        switches: [json: :boolean, validate: :boolean, verbose: :boolean],
+        switches: [
+          json: :boolean,
+          validate: :boolean,
+          verbose: :boolean,
+          deterministic: :boolean,
+          check_invariants: :boolean
+        ],
         aliases: [j: :json, v: :verbose]
       )
 
-    if opts[:validate] do
-      run_validation(opts)
-    else
-      run_report(opts)
+    cond do
+      opts[:check_invariants] -> run_invariant_check()
+      opts[:validate] -> run_validation(opts)
+      true -> run_report(opts)
+    end
+  end
+
+  defp run_invariant_check do
+    case Prismatic.NCLB.PlatformTruth.validate_inventory() do
+      {:ok, checks} ->
+        Mix.shell().info("Platform inventory valid.\n")
+        Enum.each(checks, &Mix.shell().info("  #{&1}"))
+        :ok
+
+      {:error, violations} ->
+        Mix.shell().error("Platform inventory INVALID.\n")
+        Enum.each(violations, &Mix.shell().error("  #{&1}"))
+        Mix.raise("inventory invariants violated: #{length(violations)} problem(s)")
     end
   end
 
   defp run_report(opts) do
-    truth = Prismatic.NCLB.PlatformTruth.compute_all()
-
     if opts[:json] do
+      truth =
+        if opts[:deterministic] do
+          Prismatic.NCLB.PlatformTruth.compute_deterministic()
+        else
+          Prismatic.NCLB.PlatformTruth.compute_all()
+        end
+
       Mix.shell().info(Jason.encode!(truth, pretty: true))
     else
       Mix.shell().info(Prismatic.NCLB.PlatformTruth.report())

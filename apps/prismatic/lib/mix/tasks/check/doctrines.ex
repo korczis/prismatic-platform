@@ -47,7 +47,9 @@ defmodule Mix.Tasks.Check.Doctrines do
     Zero
   }
 
-  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nmsc nwb fllm m5m nclb nllb gitl know hygiene orch team)a
+  # Canonical list lives in Prismatic.NCLB.Inventory.Pillars, a plain library
+  # module, so runtime consumers do not depend on a Mix task being loaded.
+  @all_pillars Prismatic.NCLB.Inventory.Pillars.wired()
 
   @doc """
   Returns the canonical list of all implemented doctrine pillars.
@@ -55,8 +57,11 @@ defmodule Mix.Tasks.Check.Doctrines do
   This is the single source of truth for pillar names across the platform.
   Used by PlatformTruth, HealthScore, and enforcement infrastructure.
 
-  Note: 3NL is declared in documentation but has no static enforcement module,
-  so it is not included in this list.
+  Delegates to `Prismatic.NCLB.Inventory.Pillars.wired/0`.
+
+  Note: pillars declared in documentation without a static enforcement module
+  (3NL, CZE, BURL, CDUP, SCTX, FAST) are not in this list. They are enumerated
+  by `Prismatic.NCLB.Inventory.Pillars.documented_unwired/0`.
 
   ## Examples
 
