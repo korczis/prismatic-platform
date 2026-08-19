@@ -315,7 +315,25 @@ find "$REPO_ROOT/tmp/ci-local" -maxdepth 1 -type d -name 'merge-result-*' -mmin 
       git worktree remove --force "$stale_wt" 2>/dev/null || rm -rf "$stale_wt"
       echo "[gc] removed stale merge worktree: $(basename "$stale_wt")"
     done
-git worktree prune 2>/dev/null || true
+
+# `git worktree prune` is NOT run here, and the 24h guard above is the reason
+# it must not be: prune has no age threshold. It drops the administrative entry
+# for any worktree whose directory it cannot stat right now, and a concurrent
+# run's directory is exactly that whenever the filesystem is slow or the peer
+# is mid-checkout. The next `git worktree add` then reuses the path, and the
+# running gate loses its own working directory underneath itself.
+#
+# Measured 2026-08-19: three queued pushes ran in sequence, and each new run's
+# prune killed the previous one's tree. The victim died in step 8 with
+#   getcwd: cannot access parent directories: No such file or directory
+#   {"cannot start loader",{error,invalid_current_directory}}
+# reported as "[FAIL] mix sobelow — security issues found" and exit 141. The
+# gate blamed a security step for a deleted directory, which is the worst kind
+# of failure: it points the next person at code that was never the problem.
+#
+# Stale administrative entries are harmless (they cost a line in `git worktree
+# list`) and the 24h GC above removes their directories anyway, so the entry is
+# cleaned on the following run. Correctness beats tidiness here.
 git worktree add "$MERGE_WT" "origin/main" 2>&1
 MERGE_WT_CREATED=1
 info "Worktree created at $MERGE_WT"

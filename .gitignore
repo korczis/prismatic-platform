@@ -788,6 +788,10 @@ tmp/worktrees/
 /prismatic-platform-*.zip
 /prismatic-platform-*.tar
 /prismatic-platform-*.tar.gz
+# The .tar/.tar.gz manifests are ignored further up, but the .zip exporter's
+# manifest was not — so every zip export left an untracked file in the root
+# that blocked the next commit's cleanliness check.
+/prismatic-platform-*.zip.manifest.json
 
 # Trinity / pre-commit hook logs
 .trinity-hooks.log

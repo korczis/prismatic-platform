@@ -172,6 +172,27 @@ fi
   && ok "acquired lock records its holder pid" \
   || bad "acquired lock has no pid file"
 
+# --- concurrent-run safety: prune must not be reintroduced -------------------
+#
+# `git worktree prune` has no age threshold: it drops the entry for any worktree
+# it cannot stat at that instant, including a peer run's live directory. The
+# victim then loses its own cwd mid-run and reports the failure as whatever step
+# happened to be executing. Measured 2026-08-19: reported as
+# "[FAIL] mix sobelow — security issues found" (exit 141) when the real cause was
+# a deleted directory.
+echo ""
+echo "=== concurrent-run safety ==="
+
+if grep -qE '^git worktree prune' "$GATE_SCRIPT"; then
+  bad "gate runs unguarded 'git worktree prune' — can delete a peer run's live worktree"
+else
+  ok "gate does not run unguarded 'git worktree prune'"
+fi
+
+grep -q 'mmin +1440' "$GATE_SCRIPT" \
+  && ok "stale-worktree GC keeps its 24h age guard" \
+  || bad "GC lost its age threshold — would reap live worktrees"
+
 echo ""
 echo "  passed: $PASS   failed: $FAIL"
 [ "$FAIL" -eq 0 ] || exit 1
