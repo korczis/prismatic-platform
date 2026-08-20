@@ -123,6 +123,46 @@ case "$out" in
   *)                           ok "missing project is not reported as a dependency finding" ;;
 esac
 
+# ── Case 5: a real finding under `set -e` must not abort the run ─────────────
+# The cases above build the harness with `set -uo pipefail`, but the real script
+# runs under `set -euo pipefail` (quality-full.sh:13). That difference hid a
+# live bug: `out="$(...)"` is its own command to `set -e`, so a non-zero step
+# killed the script before `rc=$?` was read. The run died mid-step, the status
+# file was never written, and the differential gate blocked the push with
+# "unknown-failure (quality-full produced no status file)" — a real failure
+# already in the baseline, misreported as a NEW regression.
+#
+# This case must run with `-e` to have any force; without it, it passes
+# vacuously against the very bug it exists to catch.
+H="$TMPDIR_T/case5.sh"
+{
+  echo 'set -euo pipefail'
+  echo 'PASS=0; FAIL=0; FAILED_STEPS=()'
+  echo 'pass() { echo "[step-ok] $*"; PASS=$((PASS+1)); }'
+  echo 'fail() { echo "[step-fail] $*"; FAIL=$((FAIL+1)); FAILED_STEPS+=("$*"); }'
+  sed -n '/^harness_error()/,/^}/p' "$TARGET"
+  sed -n '/^run_mix_step()/,/^}/p' "$TARGET"
+} > "$H"
+cat >> "$H" <<'EOF'
+real_finding() { echo 'found 2 vulnerable dependencies'; return 1; }
+run_mix_step "mix deps.audit" "mix deps.audit — vulnerable dependencies" real_finding
+echo "REACHED-STATUS-WRITE"
+EOF
+out="$(bash "$H" 2>&1)" || true
+
+case "$out" in
+  *"REACHED-STATUS-WRITE"*) ok "a failing step under set -e does not abort the run" ;;
+  *)                        bad "set -e aborted before the status file could be written: $out" ;;
+esac
+case "$out" in
+  *"vulnerable dependencies"*) ok "the failing step is recorded as a finding" ;;
+  *)                           bad "the finding was lost: $out" ;;
+esac
+case "$out" in
+  *"[HARNESS]"*) bad "a real finding was misreported as a harness error: $out" ;;
+  *)             ok "a real finding is not confused with a harness error" ;;
+esac
+
 echo ""
 echo "passed: $PASSED   failed: $FAILED"
 [ "$FAILED" -eq 0 ]

@@ -49,7 +49,13 @@ run_mix_step() {
   local task_desc="$1" fail_msg="$2"
   shift 2
   local out rc
-  out="$("$@" 2>&1)"; rc=$?
+  # `set -e` treats an assignment from command substitution as its own command,
+  # so `out=$(...)` on a non-zero exit aborts the whole script before `rc=$?`
+  # is ever read. That killed the run mid-step, so no status file was written
+  # and the differential gate reported "unknown-failure" as a NEW regression.
+  # Splitting the capture from the status check with `|| rc=$?` keeps both.
+  rc=0
+  out="$("$@" 2>&1)" || rc=$?
   printf '%s\n' "$out"
 
   if [ $rc -eq 0 ]; then
@@ -62,8 +68,12 @@ run_mix_step() {
       harness_error "$task_desc could not run: the task or project is unavailable." ;;
   esac
 
+  # Returns 0 even on a finding: `fail` already recorded it in FAILED_STEPS, and
+  # both call sites invoke this bare, so a non-zero return would trip `set -e`
+  # and abort before the summary and status file are written. The exit code of
+  # the whole script still comes from the FAIL count at the end.
   fail "$fail_msg"
-  return 1
+  return 0
 }
 
 section "quality-full — canonical full gate"
