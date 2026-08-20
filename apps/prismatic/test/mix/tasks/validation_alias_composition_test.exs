@@ -106,10 +106,73 @@ defmodule Mix.Tasks.ValidationAliasCompositionTest do
     end
   end
 
+  describe "doctrine scope per profile" do
+    # The two profiles must invoke check.doctrines with DIFFERENT scope, and the
+    # difference is the whole point: pre-commit stays fast by scanning only what
+    # changed, while CI scans the whole tree. "No shared step is duplicated"
+    # inspects alias membership, not arguments, so a future edit could swap or
+    # merge these two invocations and every other test here would still pass.
+    test "check.precommit scans only changed files", %{aliases: aliases} do
+      step = doctrines_step(aliases, "check.precommit")
+
+      assert String.contains?(step, "--changed"),
+             "check.precommit must pass --changed; a whole-tree scan at every " <>
+               "commit is the slow path this profile exists to avoid. Got: #{step}"
+    end
+
+    test "check.ci scans the whole tree", %{aliases: aliases} do
+      step = doctrines_step(aliases, "check.ci")
+
+      refute String.contains?(step, "--changed"),
+             "check.ci must NOT pass --changed; CI validates the merged result, " <>
+               "and a changed-files scan would miss pre-existing violations. " <>
+               "Got: #{step}"
+    end
+
+    test "each profile invokes check.doctrines exactly once", %{aliases: aliases} do
+      # check.common deliberately does not run check.doctrines: each profile adds
+      # its own invocation with its own scope. If a doctrines line were ever moved
+      # into check.common, the profiles would run it twice with conflicting scope.
+      refute Enum.any?(expand(aliases, "check.common"), &doctrines?/1),
+             "check.common must not run check.doctrines — scope is per-profile"
+
+      for profile <- ~w(check.precommit check.ci) do
+        count = aliases |> expand(profile) |> Enum.count(&doctrines?/1)
+
+        assert count == 1,
+               "#{profile} must invoke check.doctrines exactly once, got #{count}"
+      end
+    end
+
+    defp doctrines?(step), do: String.starts_with?(step, "check.doctrines")
+
+    defp doctrines_step(aliases, profile) do
+      step = aliases |> expand(profile) |> Enum.find(&doctrines?/1)
+      assert step, "#{profile} must run check.doctrines"
+      step
+    end
+  end
+
   # Parse the `defp aliases do [...] end` block into %{name => [steps]}.
   defp extract_aliases(source) do
     [_, block] = Regex.run(~r/defp aliases do\n(.*?)\n  end\n/s, source)
 
+    # The regexes below depend on the exact shape of that block, so formatting
+    # drift (extra blank lines, changed indentation) could silently yield an
+    # empty map — and every assertion in this file would then pass vacuously
+    # against nothing. Fail loudly here instead.
+    parsed = parse_alias_entries(block)
+
+    for required <- ~w(check.common check.precommit check.ci) do
+      assert Map.has_key?(parsed, required),
+             "alias #{required} was not parsed out of mix.exs — the parser has " <>
+               "drifted from the file's shape, so these tests would assert nothing"
+    end
+
+    parsed
+  end
+
+  defp parse_alias_entries(block) do
     Regex.scan(~r/"([a-z_.]+)":\s*\[(.*?)\n\s*\],/s, block)
     |> Map.new(fn [_, name, body] ->
       steps =

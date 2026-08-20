@@ -135,7 +135,7 @@ run_mix_step "mix deps.audit" "mix deps.audit — vulnerable dependencies" mix d
 
 # Step 7: Tests (optional skip)
 if [ "$SKIP_TESTS" = "1" ]; then
-  echo "[skip] Step 10: test suite (SKIP_TESTS=1)"
+  echo "[skip] Step 7: test suite (SKIP_TESTS=1)"
 else
   section "Step 7: test suite"
   # Match the canonical exclusions in mix.exs check.ci. A bare `mix test` here runs
