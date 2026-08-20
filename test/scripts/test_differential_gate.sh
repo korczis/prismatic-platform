@@ -70,12 +70,71 @@ DRIFT=0
 while IFS= read -r line; do
   [ -z "$line" ] && continue
   case "$line" in "#"*) continue ;; esac
-  if ! grep -qF "fail \"$line\"" "$REPO_ROOT/scripts/ci/quality-full.sh"; then
+  # The literal reaches FAILED_STEPS through fail "…" directly, through
+  # run_mix_step "<desc>" "…" (its second argument), or through
+  # skip_baselined "…" in differential mode. Any of the three forms keeps the
+  # contract; what must never happen is a baseline line with no producer.
+  if ! grep -qF "fail \"$line\"" "$REPO_ROOT/scripts/ci/quality-full.sh" &&
+     ! grep -qF "\" \"$line\" " "$REPO_ROOT/scripts/ci/quality-full.sh" &&
+     ! grep -qF "skip_baselined \"$line\"" "$REPO_ROOT/scripts/ci/quality-full.sh"; then
     bad "baseline line not found among quality-full fail() literals: $line"
     DRIFT=1
   fi
 done < "$REPO_ROOT/.aiad/baselines/quality-full-main-failures.txt"
 [ "$DRIFT" -eq 0 ] && ok "baseline lines match quality-full fail() literals verbatim"
+
+# Differential-mode skip of baselined steps: a step already in the baseline is
+# not executed, but it IS recorded as failing in the status file, so the
+# ratchet never shrinks by accident and the verdict is unchanged. Proven with a
+# stub `mix` that records every task it is asked to run.
+echo ""
+echo "== baselined steps are skipped in differential mode =="
+STUB="$TMP/stubbin"; mkdir -p "$STUB"
+cat > "$STUB/mix" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${MIX_CALLS:?}"
+exit 0
+EOF
+chmod +x "$STUB/mix"
+STUBREPO="$TMP/stubrepo"; mkdir -p "$STUBREPO"
+( cd "$STUBREPO" && git init -q && touch mix.exs && git add mix.exs && git -c user.email=t@t -c user.name=t commit -qm init )
+cp "$REPO_ROOT/scripts/ci/quality-full.sh" "$STUBREPO/quality-full.sh"
+printf 'mix quality.gates\nmix test — test failures\n' > "$TMP/baseline_skip.txt"
+
+MIX_CALLS="$TMP/calls_diff.txt"; : > "$MIX_CALLS"
+( cd "$STUBREPO" && PATH="$STUB:$PATH" MIX_CALLS="$MIX_CALLS" QUALITY_STATUS_FILE="$TMP/status_skip.txt" \
+    QUALITY_BASELINE_FILE="$TMP/baseline_skip.txt" bash ./quality-full.sh >/dev/null 2>&1 ) || true
+if ! grep -q '^quality.gates' "$MIX_CALLS" && ! grep -q '^test ' "$MIX_CALLS"; then
+  ok "differential mode did not execute the two baselined steps"
+else
+  bad "differential mode executed a baselined step: $(grep -E '^(quality.gates|test )' "$MIX_CALLS" | head -2 | tr '\n' ';')"
+fi
+if grep -q '^check.precommit' "$MIX_CALLS" && grep -q '^credo --strict' "$MIX_CALLS"; then
+  ok "non-baselined steps still executed"
+else
+  bad "a non-baselined step was not executed: $(tr '\n' ';' < "$MIX_CALLS")"
+fi
+check_eq "skipped steps are recorded as failing in the status file" \
+  "$(printf 'mix quality.gates\nmix test — test failures')" \
+  "$(grep -E 'quality.gates|mix test' "$TMP/status_skip.txt" | tr -d '\r')"
+
+MIX_CALLS="$TMP/calls_full.txt"; : > "$MIX_CALLS"
+( cd "$STUBREPO" && PATH="$STUB:$PATH" MIX_CALLS="$MIX_CALLS" QUALITY_STATUS_FILE="$TMP/status_run.txt" \
+    QUALITY_BASELINE_FILE="$TMP/baseline_skip.txt" QUALITY_FULL_RUN_BASELINED=1 bash ./quality-full.sh >/dev/null 2>&1 ) || true
+if grep -q '^quality.gates' "$MIX_CALLS"; then
+  ok "QUALITY_FULL_RUN_BASELINED=1 executes baselined steps again"
+else
+  bad "QUALITY_FULL_RUN_BASELINED=1 did not execute quality.gates"
+fi
+
+MIX_CALLS="$TMP/calls_nostatus.txt"; : > "$MIX_CALLS"
+( cd "$STUBREPO" && PATH="$STUB:$PATH" MIX_CALLS="$MIX_CALLS" \
+    QUALITY_BASELINE_FILE="$TMP/baseline_skip.txt" bash ./quality-full.sh >/dev/null 2>&1 ) || true
+if grep -q '^quality.gates' "$MIX_CALLS"; then
+  ok "without QUALITY_STATUS_FILE (absolute mode) nothing is skipped"
+else
+  bad "absolute mode skipped quality.gates"
+fi
 
 echo ""
 echo "  $PASS passed, $FAIL failed"

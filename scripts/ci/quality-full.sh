@@ -30,6 +30,32 @@ pass()    { echo "[ok]   $*"; PASS=$((PASS + 1)); }
 # differential baseline — see lib-differential.sh and test_differential_gate.sh.
 fail()    { echo "[FAIL] $*"; FAIL=$((FAIL + 1)); FAILED_STEPS+=("$*"); }
 
+# ── Baseline-failing steps in differential mode ──────────────────────────────
+# The merge-result gate (#1930) compares this script's fail() literals against
+# .aiad/baselines/quality-full-main-failures.txt and blocks only literals absent
+# from that baseline. A step whose literal is already IN the baseline cannot
+# change the verdict whether it passes or fails — yet `mix quality.gates` alone
+# runs a full-umbrella Dialyzer (measured: >40 min on a docs-only push).
+# In differential mode (QUALITY_STATUS_FILE set) such steps are not executed;
+# they are recorded as still failing, which is the conservative reading and
+# keeps the status-file contract and the ratchet unchanged. Set
+# QUALITY_FULL_RUN_BASELINED=1 to execute them anyway — that is how the baseline
+# is regenerated and how a step is proven to pass before its line is removed.
+BASELINE_FILE="${QUALITY_BASELINE_FILE:-$REPO_ROOT/.aiad/baselines/quality-full-main-failures.txt}"
+baselined() {
+  [ -n "${QUALITY_STATUS_FILE:-}" ] || return 1
+  [ "${QUALITY_FULL_RUN_BASELINED:-0}" != "1" ] || return 1
+  [ -f "$BASELINE_FILE" ] || return 1
+  grep -v '^#' "$BASELINE_FILE" | grep -Fxq -- "$1"
+}
+# Records a baselined step as still failing without running it.
+skip_baselined() {
+  echo "[SKIP] $1"
+  echo "  Already in the main failure baseline; its result cannot change the"
+  echo "  differential verdict. QUALITY_FULL_RUN_BASELINED=1 runs it."
+  FAIL=$((FAIL + 1)); FAILED_STEPS+=("$1")
+}
+
 # A tool that cannot run tells us nothing about the code. Reporting that as a
 # finding manufactures a regression: a push was once blocked for "security issues
 # found" when the real output was `** (Mix) The task "sobelow" could not be found`.
@@ -88,7 +114,9 @@ echo "Skip tests: $SKIP_TESTS"
 # Step 1: Doctrine — every pillar over the whole tree. NOT a duplicate of Step 2:
 # check.precommit runs eight pillars over changed files only.
 section "Step 1: doctrine (mix check.doctrines)"
-if mix check.doctrines 2>&1; then
+if baselined "mix check.doctrines — doctrine violations found"; then
+  skip_baselined "mix check.doctrines — doctrine violations found"
+elif mix check.doctrines 2>&1; then
   pass "mix check.doctrines"
 else
   fail "mix check.doctrines — doctrine violations found"
@@ -104,7 +132,9 @@ fi
 
 # Step 3: Credo strict
 section "Step 3: credo strict"
-if mix credo --strict 2>&1; then
+if baselined "mix credo --strict — code style violations"; then
+  skip_baselined "mix credo --strict — code style violations"
+elif mix credo --strict 2>&1; then
   pass "mix credo --strict"
 else
   fail "mix credo --strict — code style violations"
@@ -115,7 +145,9 @@ fi
 
 # Step 4: Quality gates
 section "Step 4: quality gates"
-if mix quality.gates 2>&1; then
+if baselined "mix quality.gates"; then
+  skip_baselined "mix quality.gates"
+elif mix quality.gates 2>&1; then
   pass "mix quality.gates"
 else
   fail "mix quality.gates"
@@ -129,7 +161,11 @@ run_mix_step "mix sobelow" "mix sobelow — security issues found" mix sobelow -
 
 # Step 6: Dependency audit
 section "Step 6: dependency audit"
-run_mix_step "mix deps.audit" "mix deps.audit — vulnerable dependencies" mix deps.audit
+if baselined "mix deps.audit — vulnerable dependencies"; then
+  skip_baselined "mix deps.audit — vulnerable dependencies"
+else
+  run_mix_step "mix deps.audit" "mix deps.audit — vulnerable dependencies" mix deps.audit
+fi
 
 # Step 7: Tests (optional skip)
 if [ "$SKIP_TESTS" = "1" ]; then
@@ -139,7 +175,9 @@ else
   # Match the canonical exclusions in mix.exs check.ci. A bare `mix test` here runs
   # 307 Benchee suites (~2.7h measured 2026-08-19) that CI never runs, because the
   # :benchmark tag was on no exclusion list.
-  if mix test --exclude integration --exclude e2e --exclude slow --exclude property \
+  if baselined "mix test — test failures"; then
+    skip_baselined "mix test — test failures"
+  elif mix test --exclude integration --exclude e2e --exclude slow --exclude property \
       --exclude performance --exclude benchmark --exclude external 2>&1; then
     pass "mix test"
   else

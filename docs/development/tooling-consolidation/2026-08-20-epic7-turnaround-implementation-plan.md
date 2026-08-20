@@ -49,33 +49,36 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 ## Phase P — Prerequisites (EPIC 1–6 minimum viable landing)
 
 ### P1. Land EPIC 1 — canonical validation graph
-- [ ] P1.1 Recover `apps/prismatic_dev` from `62589bd2e8` onto a branch off current main (`git checkout 62589bd2e8 -- apps/prismatic_dev` + the two wrapper scripts + `test/scripts/test_quality_wrappers_delegate.sh`); diff against the commit to confirm all 30 files present.
-- [ ] P1.2 Compile umbrella `--warnings-as-errors`; run `apps/prismatic_dev` tests (expected from record: 20 doctests + 69 tests).
-- [ ] P1.3 Re-verify the D1–D6 design decisions still match main (merge-result re-entrancy guard, `--with credo_strict`, advisory-for-debt nodes).
-- [ ] P1.4 Confirm `scripts/ci/quality-fast.sh` / `quality-full.sh` delegate to `mix dev.validate` (mutation-guarded wrapper test green) — main has since changed these scripts (`fc56a23286`, `a21d88e84a`); reconcile, do not overwrite.
-- [ ] P1.5 Commit (`feat(dev): land EPIC 1 canonical validation graph`), push, verify remote SHA.
-- Evidence: —
+- [x] P1.1 Recovered via `git cherry-pick --no-commit 62589bd2e8` in worktree `claude-epic7-turnaround-20260820-172247`; 4 conflicts (`quality-full.sh`, `quality-merge-result.sh`, report, matrix). All 30 app files present.
+- [x] P1.2 `mix compile --warnings-as-errors` clean (13.5 s, app only); `mix test` → 20 doctests + 69 tests, 0 failures.
+- [x] P1.3 D1–D6 unchanged; re-entrancy guard re-applied on top of main's differential gate.
+- [~] P1.4 **Refined**: `quality-fast.sh` and `wt test` delegate. `quality-full.sh` does NOT yet — main's version is the live differential merge-result gate (`QUALITY_STATUS_FILE` + `.aiad/baselines/quality-full-main-failures.txt` + `lib-differential.sh`, #1930) whose `fail()` literals are a contract with the baseline. Delegation requires `mix dev.validate full` to emit a baseline-compatible status file → moved to **E33** (merge-result fast path). Wrapper test section 2 self-arms once `quality-full.sh` starts with `exec mix dev.validate`. Wrapper suite: 8 passed, 0 failed, section 2 SKIPPED with reason.
+- [x] P1.5 All Czech prose in the recovered files translated to English (README ×5, wrapper headers, `validation.md`, `operations.sh`).
+- [~] P1.6 Committed `590c6bcf7b` on `wt/claude/epic7-turnaround/20260820-172247` (3 gate rounds: AI review P1s, PERF `<>`, then PASS; 35 files, 30 under `apps/prismatic_dev` verified from the ref). Push pending behind the main push gate.
+- Evidence: `deps.get` in fresh worktree 5.75 s (216 deps, hex cache warm). **`mix dev.validate fast --plan` from a fresh worktree = 4 min 38 s** — a plan request forced a full umbrella compile because the task lives inside the umbrella and Mix compiles all 98 apps before running any root task. This is the Scenario A cold-bootstrap baseline and an E7/E29 design input: planning and status must not require compiling the umbrella.
 
 ### P2. EPIC 2 — environment resolution, worktree identity, fingerprint substrate
-- [ ] P2.1 Inventory current env resolution (`scripts/worktree-env.sh`, `scripts/wt/lib.sh`, `scripts/ci/local-ci-env.sh`, ~209 sites per EPIC 0) and pick the one owner inside `apps/prismatic_dev` (`PrismaticDev.Env`).
-- [ ] P2.2 Implement `PrismaticDev.Fingerprint` with explicit components: toolchain (OS, arch, OTP, Elixir, rustc/cc where relevant), `mix.lock`, root `mix.exs`, per-app `mix.exs`, compile-time config set, source tree id; versioned algorithm (`v1`).
-- [ ] P2.3 Define which `config/*.exs` are compile-time vs runtime-only, with evidence (grep for `Application.compile_env`, `@... Application.get_env` at module level).
-- [ ] P2.4 Worktree identity record reads/writes `.claude/worktrees/active/*.json` (already exists) — extend schema with fingerprint fields, no second registry.
-- [ ] P2.5 Tests: same inputs → same fingerprint; each component change → different fingerprint (property test).
-- [ ] P2.6 `mix dev.env` / `mix dev.fingerprint --explain` CLI; shell wrappers become facades.
-- [ ] P2.7 Commit, push, verify.
+- [x] P2.1 Inventory done: `wt env` (`scripts/wt/operations.sh:527`) is the single producer (id, paths, `MIX_BUILD_PATH=tmp/worktrees/<id>/_build`, hashed PHX/LR ports, DB suffix); `scripts/worktree-env.sh` is a facade over it; `scripts/ci/local-ci-env.sh` exports 23 CI-only vars (separate concern). Status: CANONICAL-in-bash. P2 moves the computation into `Prismatic.Dev.Env` and keeps `wt env` as the facade.
+- [x] P2.1b (implemented by `Env.resolve/1`; hook wiring in P4) **Env must be derivable, not inherited**: a `git commit` launched from a shell that had not sourced `worktree-env.sh` made the pre-commit hook build into `<worktree>/_build` (253 MB) beside the session build in `tmp/worktrees/<id>/_build` (529 MB) — two cold builds for one worktree. Hooks and `wt` must resolve env from worktree identity (`git rev-parse --git-common-dir` + registry) themselves. Test: commit from `env -i`-style shell uses the registered build path.
+- [x] P2.2 `Prismatic.Dev.Fingerprint` (algorithm v1): toolchain (os, arch, OTP, ERTS, Elixir, cc, rustc), `mix.lock`, compile-config closure, root+app `mix.exs`, source tree (+dirty diff hash); `build_seed_key/1` excludes source tree; `diff/2` for explain. 3 StreamData properties.
+- [x] P2.3 Evidence: 48 modules use `Application.compile_env`; 0 module-attribute `get_env` reads. Compile-time config set = `config/config.exs` + its `import_config` closure (`hardcoded_extraction/mycelial_config_simple.exs`, `oban.exs`, `hawkeye_circuit_breakers.exs`, `performance_optimizations.exs`, `api_transcendence.exs`, `reference_data.exs`, `ops.exs`, `phases.exs`) + `<env>.exs` (+ `test.auto_start.exs` under test). `config/runtime.exs` is runtime-only. The fingerprint hashes the closure conservatively (Mix itself tracks `compile_env` per module and is the final authority on recompilation — §10 division). Remaining ~20 `config/*.exs` files are not imported from `config.exs` and are outside the compile set unless a caller imports them (verify per caller in P2.2).
+- [x] P2.4 `Prismatic.Dev.Env.resolve/1` reads the existing registry (path matched via `pwd -P`), falls back to dir basename when unregistered; no second registry. Fingerprint fields in the registry deferred to P4 (WOS writes it).
+- [x] P2.5 Done; port hash verified against bash (`some-id` → 4701/5701, FNV offset 2166136261).
+- [x] P2.6 `mix dev.env`, `mix dev.fingerprint --explain`: **1.07 s from `apps/prismatic_dev`, no umbrella compile** — this is the fast-path invocation model (E29). Bash facades switch in P4.
+- [~] P2.7 Commit gate running; push pending.
 - Evidence: —
 
 ### P3. EPIC 3 — content-addressed build cache + artifact store
-- [ ] P3.1 Store layout under one root (`$PRISMATIC_CACHE_ROOT`, default `~/.cache/prismatic/dev`): `artifacts/<key>/{manifest.json,payload}`, `tmp/`, `locks/`, `results/`.
-- [ ] P3.2 `Cache.Store`: atomic publish (tmp → rename), checksum on the installed copy (prior finding: hashing a live source dir raced with the compiler), immutable after publish.
-- [ ] P3.3 `Cache.Lock`: key-scoped lock files with PID + host + owner metadata; no global lock.
-- [ ] P3.4 `Cache.Materialize`: APFS `clonefile` → reflink → copy fallback; strategy recorded, never affects correctness.
-- [ ] P3.5 `Cache.ResultCache`: validation node results keyed by node id + node impl version + input fingerprint; PASS reusable, FAIL diagnostic only.
-- [ ] P3.6 `Cache.GC`: usage-aware plan/dry-run/execute; protects current main baseline, active-worktree refs, in-progress, pinned.
-- [ ] P3.7 `mix dev.cache {lookup,publish,restore,gc,doctor,explain}`; `scripts/dev/seed-worktree.sh` facade.
-- [ ] P3.8 Tests from the EPIC 3 list (deterministic key, hit, miss, wrong OTP/Elixir, lockfile, compile config, corrupt, concurrent publish, interrupted publish, fallback copy, CoW, GC safety, pinned, result reuse, stale invalidation).
-- [ ] P3.9 Commit(s), push, verify.
+- [x] P3.1 Store layout under one root (`$PRISMATIC_CACHE_ROOT`, default `~/.cache/prismatic/dev`): `artifacts/<key>/{manifest.json,payload}`, `tmp/`, `locks/`, `results/`.
+- [x] P3.2 `Cache.Store`: atomic publish (tmp → rename), checksum on the installed copy (prior finding: hashing a live source dir raced with the compiler), immutable after publish.
+- [x] P3.3 `Cache.Lock`: key-scoped lock files with PID + host + owner metadata; no global lock.
+- [x] P3.4 `Cache.Materialize`: APFS `clonefile` → reflink → copy fallback; strategy recorded, never affects correctness.
+- [x] P3.5 `Cache.ResultCache`: validation node results keyed by node id + node impl version + input fingerprint; PASS reusable, FAIL diagnostic only.
+- [x] P3.6 `Cache.GC`: usage-aware plan/dry-run/execute; protects current main baseline, active-worktree refs, in-progress, pinned.
+- [x] P3.7 `mix dev.cache {lookup,publish,restore,gc,doctor,explain}`; `scripts/dev/seed-worktree.sh` facade.
+- [x] P3.8 (68 cache tests + 2 properties; whole app 33 doctests, 5 properties, 174 tests) Tests from the EPIC 3 list (deterministic key, hit, miss, wrong OTP/Elixir, lockfile, compile config, corrupt, concurrent publish, interrupted publish, fallback copy, CoW, GC safety, pinned, result reuse, stale invalidation).
+- [x] P3.10 **Relocation (from E13 audit)**: `compile.elixir` manifest element 5 `cache_key = {opts, srcs, File.cwd!(), ...}` stores the absolute app dir in all 274 manifests; a mismatch sets `force: true` (`mix/compilers/elixir.ex:103`). A seed restored under a different worktree path therefore recompiles everything. Materialize must rewrite: the cwd in every `compile.elixir` cache_key (re-encode `term_to_binary(..., [:compressed])`), absolute `@external_resource` entries, 10 `compile.erlang` beam output paths, 76 relative symlinks (`..` depth differs between default and `MIX_BUILD_PATH` layouts), and require `deps/exla/cache` (665 MB, symlinked from `priv/libexla.so`) to exist beside the build. Relocation regression test: publish at path A, restore at B, `mix compile` must report nothing to compile.
+- [~] P3.9 Commit gate running (`feat(dev): EPIC 3 ...`); push pending. Materialization measured `:clone` (APFS). Note: `mix dev.cache` still takes explicit `--key`; fingerprint wiring (seed publish/restore of `_build`) is E22/E29 work and depends on P3.10 relocation rewrite.
 - Evidence: —
 
 ### P4. EPIC 4 — WOS consolidated onto the substrate
@@ -124,6 +127,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: plan-time table above; to be re-derived post Phase P.
 
 ### E4. Legacy paths actually dead (§3)
+- [x] E4.0 Audit done (read-only agent, 2026-08-20): `epic7-residual-paths.{json,md}` — 88 records: 67 live, 17 dead, 2 docs-only, 2 fixture; 49 migrate, 24 delete, 15 keep. Commit+push of an unchanged tree = **6× `mix compile`, 3 with `--force`** (≈11.5 min recompilation), `credo --strict` 3×, `check.precommit` 2×. Two invisible compiles: `quality/gates.ex:158` (`System.cmd mix compile --force` inside `mix quality.gates`, which has no node in `Profiles`) and the merge-result worktree cold build. 4 distinct `MIX_BUILD_PATH` values. Pre-push `performance.check` (needs 4–6 min, 60 s budget) and `quality.gates_fast` (15 s timeout) never produce a verdict. Landmine: `scripts/install-no-mercy-hooks.sh:29` overwrites `.githooks/pre-commit`.
 - [ ] E4.1 Grep the listed operations (`mix deps.get|deps.compile|compile|test|credo|format|check.doctrines`, `MIX_BUILD_PATH=`, `MIX_DEPS_PATH=`, `rm -rf _build|deps`, `git clean|reset`, `quality-*`, `local-gitlab-*`, `cache-manager.sh`, `cache.smart`) over `justfile scripts .githooks .gitlab-ci* .claude .aiad lib apps/*/lib/mix`.
 - [ ] E4.2 Classify each hit: canonical node / facade / bypass / dead / docs-only.
 - [ ] E4.3 Emit `epic7-residual-paths.json` (schema: operation, path, caller, canonical, reason, action).
@@ -131,6 +135,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E5. Turnaround model (§4)
+- [x] E5.0 Drafted by design agent: `epic7-turnaround-model.md` (T0–T13 with TODAY file:line and AFTER commands, SLO table S1–S12). Root cause of the 4:38 plan named: `Mix.Task.run` compiles the project to locate an unloaded task module; at the umbrella root that is 98 apps.
 - [ ] E5.1 Write the T0–T13 transition table (input fingerprint, expected work, reusable, invalidated, artifact outputs, validation outputs, asymptotic cost).
 - [ ] E5.2 Bind each transition to the canonical command that performs it.
 - [ ] E5.3 Use the table as the scenario list for E7 and the test list for E53.
@@ -143,6 +148,8 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E7. Benchmark harness (§6)
+- [x] E7.1 Implemented by agent (pending integration): `Prismatic.Dev.Bench` + `Record`/`Observer`/`Fixture`/`Context`/`Scenario`/`Store`, scenarios B, C, D, E, F, J, `mix dev.bench <scenario|all|list|summary> [--repeat N] [--dry-run] [--format]`; 60 tests with fake runners; records to gitignored `tmp/bench/`. Deviation: measured step is `mix compile --verbose` at root (graph has no verbose pass-through yet), so `nodes_executed/reused` stay empty until E8 wires `dev.validate` evidence.
+- [x] E7.0 Design: `epic7-bench-design.md` — record schema `prismatic.dev.bench-run/1`, two module-count observers (`compile --verbose` parse, `_build` mtime delta fallback), scenarios A–O with grep-verified fixtures (leaf `prismatic_resilience.ex`; core `prismatic_web.ex` with 658 `use PrismaticWeb` dependents; HEEx `layouts/app.html.heex`; compile-time key `config/dev.exs:734 dev_routes` + narrow control `:prismatic_core, :mcp_fallback_enabled`; runtime key `runtime.exs:61-66`; H fixture-only — no safe tracked-lock mutation). Three P0 gates with mutation proofs.
 - [ ] E7.1 `PrismaticDev.Bench` in `apps/prismatic_dev` (Elixir, not shell): scenario runner + JSON record per run with the listed fields (scenario, SHA, base SHA, toolchain fp, machine class, CPU, mem, fs, cache state, artifact key, start, duration, bytes, nodes executed/reused, compiled apps, exit).
 - [ ] E7.2 Output to `tmp/bench/` (gitignored); curated summaries only in docs.
 - [ ] E7.3 `mix dev.bench <scenario> [--repeat N]`; secrets never recorded.
@@ -154,6 +161,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E9. Dependency reuse (§8)
+- [x] E9.0 Audit done: `epic7-deps-native-path-audit.md`, `epic7-deps-classification.tsv` — 217 deps: 181 pure BEAM, 22 rebar3, 5 NIF-C built locally (argon2_elixir, bcrypt_elixir, exla, file_system, fs), 9 precompiled downloads (4 rustler_precompiled, 3 cc_precompiler, xla, rustler_precompiled), 10 build-env-sensitive (XLA_BUILD, XLA_CACHE_DIR, EXPLORER_BUILD, MDEX_NATIVE_BUILD, VIX_COMPILATION_MODE, CFLAGS, JSX_FORCE_MAPS, PLUG_CRYPTO_2_0, 2 force-build switches) → these env vars belong in the toolchain fingerprint. `deps/exla/cache` = 665 MB of every 779 MB `deps/` copy; 8 worktrees + root ≈ 7.0 GB deps (6.1 GB duplicated exla cache), `_build` copies ≈ 9.1 GB. `MIX_DEPS_PATH` never set by WOS/hooks/CI.
 - [ ] E9.1 Classify the 216 deps: pure BEAM / NIF / Rustler / rebar / env-sensitive / platform-sensitive (`mix deps.tree`, presence of `c_src`, `native`, `rebar.config`).
 - [ ] E9.2 Measure whether current flow redownloads / recompiles / duplicates deps per worktree (EPIC 0: 760 MB deps × 41 worktrees).
 - [ ] E9.3 Dependency artifact key includes toolchain + arch; mismatch is an explicit MISS with reason.
@@ -178,6 +186,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E13. Source-path / worktree-path safety (§12)
+- [x] E13.0 Audit done (see P3.10): 12 727/13 744 files embed the worktree path, all `.beam` (`compile_info.source`, `debug_info.file`) — harmless; the invalidator is the manifest `cache_key` cwd. Dev has no umbrella `consolidated/` (`consolidate_protocols: Mix.env() == :prod`) → E12 applies to prod/test builds only. Side defects: `changelog_live.ex` `@external_resource` resolves one `../` too far; 7 beams hard-code `/Users/korczis/dev/prismatic-platform` from source literals.
 - [ ] E13.1 Audit absolute paths in a published seed: BEAM `compile_info`, debug info, `external_resource`, manifests, `priv` symlinks, deps `src` links, native debug symbols (`grep -rl "$OLD_PATH"` over the payload + `:beam_lib.chunks`).
 - [ ] E13.2 Classify each: safe / harmless / cache-invalidating / must rewrite.
 - [ ] E13.3 Relocation test: publish at path A, restore at path B, no-op compile must be a no-op; symlinks re-pointed at materialization.
@@ -269,6 +278,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E29. Claude Code fast path (§28)
+- [x] E29.0 Design: `epic7-fastpath-design.md` — invocation model (a) `cd apps/prismatic_dev && mix dev.<task>` behind a ≤15-line launcher `scripts/dev/prismatic-dev`; measured 1.07 s for `dev.fingerprint --explain`. (c) `mix run --no-compile` rejected (loads 98 mix.exs, needs beams); (b) escript deferred unless child boot > 2 s. Follow-up: make prismatic_dev deps `only: :test`. Readiness JSON + `wt-status` state machine specified; status reads persisted evidence (`tree_sha`, `fingerprint`, `next_profile`, `index.jsonl`) + `write-tree`/`status --porcelain` only.
 - [ ] E29.1 `just wt-new claude <task>` → restore seed → readiness JSON (worktree, base_sha, cache{status, artifact, materialization_ms}, build{private_path, ready}, validation{reusable_nodes}).
 - [ ] E29.2 `source scripts/worktree-env.sh` + `just check fast` documented as the only commands Claude needs.
 - Evidence: —
@@ -279,6 +289,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E31. Commit fast path (§30)
+- [x] E31.0 Design note: ledger `aiad-commit-gate.sh:283-292` records `staged_for_commit` = parent sha (event identity, not content); add `tree_sha`, `diff_sha`, `gate_version`; evidence stores `ledger_ref`, never a copy; E57 AI-review reuse keys on `diff_sha`. Known limitation: `scope.ex:227` uses `--diff-filter=ACMR` so deletions never widen scope — covered by tree fingerprint, noted for E35.
 - [ ] E31.1 Pre-commit hook: staged fp → load evidence → satisfied nodes HIT → run missing + Git-specific policies → record evidence.
 - [ ] E31.2 Every HIT is fingerprint-backed; prior AI-review gate ledger (`.aiad/audit/commit-gate-passed.jsonl`) integrated, not duplicated.
 - Evidence: —
@@ -289,6 +300,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E33. Merge-result fast path (§32)
+- [x] E33.0 First cut landed on main: `quality-full.sh` in differential mode (`QUALITY_STATUS_FILE` set) no longer executes steps whose fail literal is already in `.aiad/baselines/quality-full-main-failures.txt` — their outcome cannot change the verdict. They are recorded as still failing (conservative, ratchet unchanged); `QUALITY_FULL_RUN_BASELINED=1` restores execution for baseline regeneration. Trigger: the docs-only push of `2cbd020b66` sat >40 min in `mix quality.gates` → full-umbrella Dialyzer, a step the baseline already tolerates. Test: `test/scripts/test_differential_gate.sh` 14/14 with a stub `mix` proving skip / no-skip / absolute-mode behaviour. Remaining push cost is now `check.precommit` + `sobelow` on the merge result.
 - [ ] E33.1 Merge-result tree via `git merge-tree --write-tree` (already canonical in `quality-merge-result.sh:222`); fingerprint that tree.
 - [ ] E33.2 Reuse nodes whose inputs are identical; run integration-delta nodes.
 - Evidence: —
@@ -324,6 +336,7 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E41. Justfile / CLI guarantee (§40)
+- [x] E41.0 Audit: `epic7-facade-audit.{md,tsv}` — facade layer 14,780 logic lines, 351 (2.4 %) delegation; justfile 358 recipes, 131 facades, 72 with ≥10 logic lines; `check/precommit/ci/strict` recipes already clean; `pre-push` 478 logic / 8 delegation lines; `validate-*` recipe cluster reimplements doctrine checks; 52 `validate-*.sh`, 7 in mix aliases (2 `|| true`). **Zero-caller scripts (1177 logic lines)**: `local-gitlab-ci.sh`, `local-ci-services.sh`, `local-ci-doctor.sh`, `local-ci-env.sh` → DELETE. `quality-unified.sh` + `cache-manager.sh` are live via `.gitlab-ci.yml:30,51` includes — a CI-only second stack invisible to local gates and to `quality-parity-check.sh`. `scripts/credo-fast.sh:8` diffs `HEAD origin/main` with reversed operands. 14 of 16 matrix verdicts still open. Worktree lifecycle duplicated: `quality-merge-result.sh:337` adds an unregistered worktree.
 - [ ] E41.1 For each substrate recipe: short, delegates, no DAG/fingerprint/key logic.
 - [ ] E41.2 Measure logic LOC in `justfile`, `scripts/ci`, `scripts/wt`, `.githooks`; report.
 - Evidence: —
@@ -389,10 +402,12 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 - Evidence: —
 
 ### E57. AI review / external gates (§56)
+- [x] E57.0 Audit: the AI review gate has no cache (`.cache/ai_review` is scratch only); the ledger records the parent sha, so identical diffs are indistinguishable; the script itself logs the same diff costing 154 s / 229 s / >300 s in one day (`aiad-commit-gate.sh:52-53`). Review is a pure function of (staged diff, prompt, model) → key on `sha256(git diff --cached)` + model id.
 - [ ] E57.1 Key AI review by diff identity + model version; reuse policy + expiry; record in ledger.
 - Evidence: —
 
 ### E58. Doctrine gate granularity (§57)
+- [x] E58.0 Audit: `epic7-gate-granularity.md` — runner dispatches 20 pillars (not 24); `mloc` pillar complete but never dispatched; **`--changed` is a no-op in 6 pillars** (`docs`, `otel`, `m5m`, `nwb`, `nmsc`, `nmnd` read the whole working-tree file); `:doctrines_changed` bundles 3 scope classes so `fingerprint_inputs: [:changed_files]` is unsound (`hygiene.check_gitignore/0` global, `rdme` app-scoped); `@ci_test_exclusions` misses `--exclude benchmark` (494 extra tests vs `mix.exs:576`); `:ratchet_promo_broken_refs` and `:promo_links` declare changed-file inputs but scan globally; 648 root `test/` files unreachable (no `test_paths`); `quality.gates_fast` is a **7th forced recompile** (`gates_fast.ex:168-170`). `mix format <files>` safe only at repo root (Quokka in root `.formatter.exs` only).
 - [ ] E58.1 Classify each `check.doctrines` pillar: changed-file / affected-app / global / Git-event / release-only; encode in the graph.
 - Evidence: —
 
@@ -500,3 +515,9 @@ machine; every push verified by `git ls-remote` SHA == local HEAD.
 | When | Step | What changed in the plan | Why |
 |---|---|---|---|
 | 2026-08-20 | plan | Added Phase P (P1–P6) before E1 | EPIC 1–6 not on main; EPIC 1 recoverable from dangling `62589bd2e8`, EPIC 3 staging lost |
+| 2026-08-20 | P1 | `quality-full.sh` delegation moved from P1.4 to E33 | main's differential gate has a literal-string contract with its baseline; replacing it with a wrapper would break the push gate |
+| 2026-08-20 | P1 | Added design input to E7/E29: plan/status must run without umbrella compile | `--plan` cost 4 min 38 s in a fresh worktree |
+| 2026-08-20 | P1 | Scenario L evidence: docs-only push ran full `quality-full` on merge-result | observed on push of `2cbd020b66` |
+| 2026-08-20 | P2 | Added P2.1b: env derivable from identity, not inherited shell state | hook built a second cold `_build` when the commit shell had not sourced the env |
+| 2026-08-20 | P1 | AI commit gate round 1 blocked with 3 P1 findings; 2 accepted (process-group kill, silent parse swallow), 1 refuted (output cap is bounded); round 2 blocked by PERF `<>`-in-reduce | fixes + mutation-proven tests; `Scope` now widens unparseable apps to depend on all |
+| 2026-08-20 | fan-out | P2 (Env+Fingerprint) and P3 (Cache) implemented by parallel agents in isolated worktrees, app-only compile; E4, E9/E10/E13, E5/E6/E8 run as read-only audits in parallel | user requested fan-out; these steps share no files |
