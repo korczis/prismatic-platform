@@ -81,11 +81,9 @@ echo "Repo: $REPO_ROOT"
 echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Skip tests: $SKIP_TESTS"
 
-# The former format and compile steps were removed: `mix check.precommit` below runs
-# both verbatim, and its compile carries --force, so the build produced here was
-# discarded and ~2030 files recompiled. Step 3 is NOT a duplicate — it runs every
-# pillar over the whole tree, where check.precommit runs eight pillars over changed
-# files only — so it stays.
+# The former standalone format and compile steps were removed: `mix check.precommit`
+# (Step 2) runs both verbatim, and its compile carries --force, so any build produced
+# by a separate earlier step was discarded and recompiled from scratch.
 
 # Step 1: Doctrine — every pillar over the whole tree. NOT a duplicate of Step 2:
 # check.precommit runs eight pillars over changed files only.

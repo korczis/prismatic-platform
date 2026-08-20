@@ -155,7 +155,20 @@ defmodule Mix.Tasks.ValidationAliasCompositionTest do
 
   # Parse the `defp aliases do [...] end` block into %{name => [steps]}.
   defp extract_aliases(source) do
-    [_, block] = Regex.run(~r/defp aliases do\n(.*?)\n  end\n/s, source)
+    # A bare `[_, block] =` would raise MatchError here, which says nothing about
+    # why. Name the cause instead: the parser has drifted from the file's shape.
+    block =
+      case Regex.run(~r/defp aliases do\n(.*?)\n  end\n/s, source) do
+        [_, block] ->
+          block
+
+        nil ->
+          flunk(
+            "could not locate the `defp aliases do ... end` block in #{@mix_exs}. " <>
+              "The parser below depends on that exact shape, so these tests would " <>
+              "assert nothing against a reformatted file."
+          )
+      end
 
     # The regexes below depend on the exact shape of that block, so formatting
     # drift (extra blank lines, changed indentation) could silently yield an
