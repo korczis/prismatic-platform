@@ -53,11 +53,26 @@ defmodule Mix.Tasks.Aiad.Agents.SyncSymlinks do
 
     missing = Enum.reject(canonical, fn {slug, _path} -> MapSet.member?(registered, slug) end)
 
-    {linkable, rejects, _seen_descriptions} =
-      Enum.reduce(missing, {[], [], existing_descriptions}, fn {slug, path}, {ok, bad, seen} ->
-        case registration_defect(slug, path, seen) do
-          nil -> {[{slug, path} | ok], bad, MapSet.put(seen, description(path))}
-          reason -> {ok, [{slug, reason} | bad], seen}
+    # Duplicate-description rejection must not depend on enumeration
+    # order: two currently-unregistered agents sharing a description are
+    # BOTH rejected, not just whichever one Path.wildcard happened to
+    # yield second (wildcard order is filesystem-dependent, not stable
+    # across runs). Count descriptions across the full candidate set
+    # up front, once, rather than accumulating a seen-set incrementally.
+    duplicate_within_candidates =
+      missing
+      |> Enum.map(fn {_slug, path} -> description(path) end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.frequencies()
+      |> Enum.filter(fn {_desc, count} -> count > 1 end)
+      |> Enum.map(fn {desc, _count} -> desc end)
+      |> MapSet.new()
+
+    {linkable, rejects} =
+      Enum.reduce(missing, {[], []}, fn {slug, path}, {ok, bad} ->
+        case registration_defect(slug, path, existing_descriptions, duplicate_within_candidates) do
+          nil -> {[{slug, path} | ok], bad}
+          reason -> {ok, [{slug, reason} | bad]}
         end
       end)
 
@@ -98,14 +113,27 @@ defmodule Mix.Tasks.Aiad.Agents.SyncSymlinks do
     end
   end
 
+  # Only a symlink that actually resolves counts as "registered" — Claude
+  # Code cannot read a dangling link any more than it can read a missing
+  # file, so treating a broken/stray link as registered would silently
+  # mask a canonical agent that has no working registration at all,
+  # defeating this task's purpose for exactly the agents it exists to fix.
   defp registered_slugs(root) do
     root
     |> Path.join(@claude_agents_dir)
     |> Path.join("**/*.md")
     |> Path.wildcard(match_dot: false)
-    |> Enum.filter(&(File.lstat!(&1).type == :symlink))
+    |> Enum.filter(&resolves?/1)
     |> Enum.map(&(&1 |> Path.basename() |> String.replace_suffix(".md", "")))
     |> MapSet.new()
+  end
+
+  defp resolves?(path) do
+    case File.lstat(path) do
+      {:ok, %{type: :symlink}} -> File.exists?(path)
+      {:ok, _} -> true
+      {:error, _} -> false
+    end
   end
 
   defp canonical_agents(root) do
@@ -147,7 +175,7 @@ defmodule Mix.Tasks.Aiad.Agents.SyncSymlinks do
     end
   end
 
-  defp registration_defect(slug, path, seen_descriptions) do
+  defp registration_defect(slug, path, existing_descriptions, duplicate_within_candidates) do
     with {:ok, block} <- frontmatter(path) do
       name = field(block, "name")
       desc = field(block, "description")
@@ -168,8 +196,11 @@ defmodule Mix.Tasks.Aiad.Agents.SyncSymlinks do
         String.length(desc) < 40 ->
           "description too short to select on: #{inspect(desc)}"
 
-        MapSet.member?(seen_descriptions, desc) ->
+        MapSet.member?(existing_descriptions, desc) ->
           "description duplicates an already-registered agent"
+
+        MapSet.member?(duplicate_within_candidates, desc) ->
+          "description duplicates another currently-unregistered agent"
 
         true ->
           nil
