@@ -39,4 +39,78 @@ defmodule Prismatic.Mcp.Claude.AgentsTest do
       assert function_exported?(Agents, :discover, 1)
     end
   end
+
+  describe "get_stats/0 — dynamic agent-count regression (issue #1986)" do
+    # Context: refactor(dx) "agent catalog to 14 specialists" (#1909) curates
+    # .claude/agents/ down from ~184 files to a canonical set of specialist
+    # agents. That consolidation is not yet merged to main (main currently
+    # carries 185 agent files), but get_stats/0, scripts/agents-list.sh, and
+    # MCP.Manifest all derive their agent count from the .claude/agents
+    # directory contents at call time — never a hardcoded literal. Nothing
+    # asserted that this stays true across the consolidation, so a future
+    # merge (or any other edit that adds/removes/duplicates agent files)
+    # could silently drift the reported count with no test catching it.
+    #
+    # This suite pins that invariant dynamically: it re-derives the expected
+    # agent count from the filesystem at run time (mirroring the recursive
+    # `**/*.md` scan that Agents.scan_agent_files/0 performs, modulo its
+    # GitTrees fast path) rather than asserting a fixed magic number.
+
+    test "total_agents matches a live recursive scan of .claude/agents/**/*.md" do
+      expected_count =
+        File.cwd!()
+        |> find_umbrella_root()
+        |> Path.join(".claude/agents/**/*.md")
+        |> Path.wildcard()
+        |> Enum.filter(&(File.regular?(&1) or File.exists?(&1)))
+        |> length()
+
+      assert %{total_agents: total_agents} = Agents.get_stats()
+      assert is_integer(total_agents)
+      assert total_agents > 0
+      assert total_agents == expected_count
+    end
+
+    test "total_agents equals the sum of the by_classification breakdown" do
+      assert %{total_agents: total_agents, by_classification: by_classification} =
+               Agents.get_stats()
+
+      assert is_map(by_classification)
+      assert total_agents == Enum.sum(Map.values(by_classification))
+    end
+
+    test "agent ids returned by list/1 are unique (no duplicates survive consolidation)" do
+      %{total_agents: total_agents} = Agents.get_stats()
+
+      assert {:ok, %{agents: agents, total: total}} = Agents.list(%{limit: total_agents + 50})
+      assert total == total_agents
+
+      ids = Enum.map(agents, & &1.id)
+      assert length(ids) == length(Enum.uniq(ids))
+    end
+
+    test "total_agents never regresses to a pre-consolidation stale literal" do
+      # These are not the expected value (that would defeat the point of a
+      # dynamic test) — they document specific historical values this count
+      # must never silently fall back to: the @doc's old hardcoded example
+      # (180) and the pre-#1909 unconsolidated catalog size (184).
+      assert %{total_agents: total_agents} = Agents.get_stats()
+      refute total_agents == 180
+      refute total_agents == 184
+    end
+  end
+
+  defp find_umbrella_root(dir) do
+    if File.dir?(Path.join(dir, ".claude/agents")) do
+      dir
+    else
+      parent = Path.dirname(dir)
+
+      if parent == dir do
+        raise "Could not locate umbrella root containing .claude/agents starting from #{File.cwd!()}"
+      else
+        find_umbrella_root(parent)
+      end
+    end
+  end
 end

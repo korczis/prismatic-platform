@@ -140,7 +140,7 @@ defmodule PrismaticCore.GitTrees do
   """
   @spec exists?(String.t()) :: boolean()
   def exists?(path) do
-    case System.cmd("git", ["ls-tree", "HEAD", "--", path], stderr_to_stdout: true) do
+    case System.cmd("git", ["ls-tree", "HEAD", "--", path], stderr_to_stdout: true, cd: repo_root()) do
       {output, 0} -> String.trim(output) != ""
       _ -> File.exists?(path)
     end
@@ -164,7 +164,12 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp git_cmd(args) do
-    case System.cmd("git", args, stderr_to_stdout: true) do
+    # Umbrella app tests (`mix test` from an app dir, e.g. apps/prismatic/)
+    # run with an OS cwd inside that app, not the repo root. `git ls-tree`
+    # resolves relative pathspecs (e.g. ".claude/agents/") against its own
+    # cwd, so without an explicit `cd:` this silently returns an empty tree
+    # instead of an error whenever the caller's cwd isn't the repo root.
+    case System.cmd("git", args, stderr_to_stdout: true, cd: repo_root()) do
       {output, 0} ->
         entries =
           output
@@ -179,6 +184,38 @@ defmodule PrismaticCore.GitTrees do
     end
   rescue
     ErlangError -> {:error, {:git_not_available, "git binary not found"}}
+  end
+
+  @doc """
+  Resolves the git repository's top-level directory so callers can anchor
+  filesystem paths consistently regardless of the OS working directory
+  (umbrella app test runs, mix tasks invoked from a subdirectory, etc.).
+
+  `list_files/2` and friends return paths relative to this root, so any
+  consumer that reads those paths back off disk (e.g. `File.read!/1`) must
+  join them against `repo_root/0` rather than assuming its own cwd matches.
+
+  Cached in the process dictionary for the life of the calling process;
+  falls back to the current directory if git itself is unavailable.
+  """
+  @spec repo_root() :: String.t()
+  def repo_root do
+    case Process.get(:prismatic_core_git_trees_repo_root) do
+      nil ->
+        root =
+          case System.cmd("git", ["rev-parse", "--show-toplevel"], stderr_to_stdout: true) do
+            {output, 0} -> String.trim(output)
+            _ -> File.cwd!()
+          end
+
+        Process.put(:prismatic_core_git_trees_repo_root, root)
+        root
+
+      root ->
+        root
+    end
+  rescue
+    ErlangError -> File.cwd!()
   end
 
   defp normalize_path(path) do
