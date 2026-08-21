@@ -15,6 +15,7 @@
 #   [TEAM:NARROW_CASE] concurrent-agent-whitespace
 #   [TEAM:NARROW_CASE] infrastructure-flake
 #   [TEAM:NARROW_CASE] dev-reloader-noise
+#   [TEAM:NARROW_CASE] release-tag-only
 #
 # An audit-trail line is written to .trinity-hooks.log for any detected
 # bypass attempt (allowed or rejected) so we have a forensic record of
@@ -66,7 +67,7 @@ BYPASS_VARS_SET=()
 [[ -n "${SKIP_QUALITY_CHECK:-}" ]]     && BYPASS_VARS_SET+=("SKIP_QUALITY_CHECK")
 
 # 2) Detect documented narrow-case tag (any of the 4 documented reasons)
-NARROW_CASE_PATTERN='\[TEAM:NARROW_CASE\][[:space:]]+(build-lock|concurrent-agent-whitespace|infrastructure-flake|dev-reloader-noise)'
+NARROW_CASE_PATTERN='\[TEAM:NARROW_CASE\][[:space:]]+(build-lock|concurrent-agent-whitespace|infrastructure-flake|dev-reloader-noise|release-tag-only)'
 
 HAS_NARROW_CASE_TAG=0
 if [[ -n "$COMMIT_MSG" ]] && echo "$COMMIT_MSG" | grep -qE "$NARROW_CASE_PATTERN" 2>/dev/null; then
@@ -117,6 +118,7 @@ echo -e "${CYAN}  [TEAM:NARROW_CASE] build-lock${NC}"
 echo -e "${CYAN}  [TEAM:NARROW_CASE] concurrent-agent-whitespace${NC}"
 echo -e "${CYAN}  [TEAM:NARROW_CASE] infrastructure-flake${NC}"
 echo -e "${CYAN}  [TEAM:NARROW_CASE] dev-reloader-noise${NC}"
+echo -e "${CYAN}  [TEAM:NARROW_CASE] release-tag-only${NC}"
 echo ""
 echo -e "${CYAN}Akce:${NC}"
 echo -e "${CYAN}  1. Odstranit bypass var (preferováno) a opravit root cause violation${NC}"
