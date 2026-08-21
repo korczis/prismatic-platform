@@ -610,7 +610,7 @@ defmodule Mix.Tasks.Aiad.Gates.Explain do
 
         **Safe Atom Conversion:**
         ```elixir
-        # UNSAFE
+        # UNSAFE (doc example only — never invoked; # ZERO:TO_ATOM_OK)
         String.to_atom(user_input)
 
         # SAFE
