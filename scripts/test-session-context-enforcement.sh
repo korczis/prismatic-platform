@@ -283,6 +283,104 @@ test_hook_allows_real_staged_valid_file() {
     assert_equals "$exit_code" "0" "Hook allowed a correctly-named staged file"
 }
 
+# Test: the real .githooks/pre-commit DISPATCHER propagates SCTX's exit
+# code, not just the sub-hook script in isolation.
+#
+# The tests above prove 75-session-context-timestamp-enforcement itself
+# blocks correctly. They do NOT prove the dispatcher's `if [ -x ... ];
+# then bash ... || exit 1; fi` wiring (Layer 7) actually stops a commit —
+# a typo in the invoked path, a missing `|| exit 1`, or the block being
+# placed after an earlier unconditional `exit 0` would all silently
+# defeat the wiring while every other test in this suite stayed green.
+# Copy just the two files under test into a disposable repo and invoke
+# the dispatcher exactly as git would, as a real pre-commit hook.
+test_dispatcher_propagates_sctx_exit_code() {
+    test_case "Dispatcher: .githooks/pre-commit exits non-zero on an SCTX violation" "exit != 0"
+
+    local repo_root dispatcher_path sctx_path
+    repo_root="$(pwd)"
+    dispatcher_path="${repo_root}/.githooks/pre-commit"
+    sctx_path="${repo_root}/.githooks/pre-commit.d/75-session-context-timestamp-enforcement"
+
+    local tmp_repo
+    tmp_repo="$(mktemp -d)"
+
+    (
+        cd "$tmp_repo" || exit 1
+        git init -q
+        git config user.email "test@example.com"
+        git config user.name "Test"
+        git config core.hooksPath .githooks
+        mkdir -p .githooks/pre-commit.d
+        cp "$dispatcher_path" .githooks/pre-commit
+        cp "$sctx_path" .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        chmod +x .githooks/pre-commit .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        mkdir -p .claude/session-context
+        echo "test" > .claude/session-context/badly-named-file.md
+        git add .
+    )
+
+    local output exit_code
+    output="$(cd "$tmp_repo" && git commit -q -m "test commit" 2>&1)"
+    exit_code=$?
+
+    rm -rf "$tmp_repo"
+
+    if [[ $exit_code -ne 0 ]] && echo "$output" | grep -qi "session context"; then
+        assert_equals "0" "0" "Dispatcher blocked the commit via the SCTX sub-hook (Layer 7 wiring works)"
+    else
+        assert_equals "1" "0" "Dispatcher did NOT block the commit (exit=$exit_code) — Layer 7 wiring is broken"
+        echo "    Output: $output"
+    fi
+}
+
+# Companion to test_dispatcher_propagates_sctx_exit_code: proves the
+# dispatcher's positive path too. Without this, a dispatcher bug that
+# always exits non-zero regardless of input — failing open in the wrong
+# direction, blocking every commit rather than none — would ALSO pass
+# the blocks-a-violation test above, since that test only checks for a
+# non-zero exit, not that the non-zero exit is conditional on the
+# violation actually being present.
+test_dispatcher_allows_valid_file_through() {
+    test_case "Dispatcher: .githooks/pre-commit allows a correctly-named staged file" "exit 0"
+
+    local repo_root dispatcher_path sctx_path
+    repo_root="$(pwd)"
+    dispatcher_path="${repo_root}/.githooks/pre-commit"
+    sctx_path="${repo_root}/.githooks/pre-commit.d/75-session-context-timestamp-enforcement"
+
+    local tmp_repo
+    tmp_repo="$(mktemp -d)"
+
+    (
+        cd "$tmp_repo" || exit 1
+        git init -q
+        git config user.email "test@example.com"
+        git config user.name "Test"
+        git config core.hooksPath .githooks
+        mkdir -p .githooks/pre-commit.d
+        cp "$dispatcher_path" .githooks/pre-commit
+        cp "$sctx_path" .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        chmod +x .githooks/pre-commit .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        mkdir -p .claude/session-context
+        echo "test" > .claude/session-context/2026-08-21-valid-session.md
+        git add .
+    )
+
+    local output exit_code
+    output="$(cd "$tmp_repo" && git commit -q -m "test commit" 2>&1)"
+    exit_code=$?
+
+    rm -rf "$tmp_repo"
+
+    if [[ $exit_code -eq 0 ]]; then
+        assert_equals "0" "0" "Dispatcher allowed a valid commit through (Layer 7 doesn't fail open in the wrong direction)"
+    else
+        assert_equals "1" "0" "Dispatcher blocked a VALID commit (exit=$exit_code) — dispatcher is broken, not just SCTX"
+        echo "    Output: $output"
+    fi
+}
+
 # Test: Exemptions
 test_exemptions() {
     test_case "Exemptions check" "README.md should be exempt"
@@ -316,6 +414,8 @@ main() {
     test_time_format
     test_hook_blocks_real_staged_violation
     test_hook_allows_real_staged_valid_file
+    test_dispatcher_propagates_sctx_exit_code
+    test_dispatcher_allows_valid_file_through
     test_exemptions
 
     # Summary
