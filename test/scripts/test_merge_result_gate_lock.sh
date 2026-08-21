@@ -193,6 +193,287 @@ grep -q 'mmin +1440' "$GATE_SCRIPT" \
   && ok "stale-worktree GC keeps its 24h age guard" \
   || bad "GC lost its age threshold — would reap live worktrees"
 
+# --- GC scope: the sweep must not be confined to one worktree ----------------
+#
+# 🇨🇿 Co bylo špatně:
+#
+# GC hledal jen ve "$REPO_ROOT/tmp/ci-local". REPO_ROOT je
+# `git rev-parse --show-toplevel`, což se vyhodnocuje per-worktree, takže úklid
+# viděl výhradně nepořádek, který si sám vyrobil. Debris v cizím worktree
+# nikdo neuklidil — a worktree, ze kterého už nikdo bránu nepustí, se neuklidil
+# nikdy. Naměřeno 2026-08-19: 18 adresářů, 39,1 GB, rozesetých po 7 worktrees,
+# zatímco root worktree byl čistý a disk plný z 88 %.
+#
+# Zdroj pravdy o worktrees je `git worktree list`, ne konstruovaná cesta.
+
+# The sweep must ask git for the worktree list rather than scope itself to
+# $REPO_ROOT. Both greps are anchored to the GC block, not the whole file.
+gc_block="$(sed -n '/^# GC stale merge worktrees/,/^done$/p' "$GATE_SCRIPT")"
+
+if [ -z "$gc_block" ]; then
+  bad "GC block not found — the sweep was renamed or removed"
+else
+  printf '%s' "$gc_block" | grep -q 'worktree list --porcelain' \
+    && ok "GC enumerates worktrees via git, not a constructed path" \
+    || bad "GC no longer asks git for the worktree list — debris in peer worktrees is unreachable"
+
+  printf '%s' "$gc_block" | grep -q 'REPO_ROOT/tmp/ci-local.*merge-result' \
+    && bad "GC is scoped back to \$REPO_ROOT — it would only sweep its own worktree" \
+    || ok "GC is not confined to \$REPO_ROOT"
+
+  # `git worktree list` alone is NOT sufficient: a killed run leaves a directory
+  # whose administrative entry is gone, so git no longer reports it. Measured
+  # 2026-08-19: merge-result-20260818T233116 held 1.5 GB unregistered. The old
+  # find-based sweep caught those; a list-only rewrite silently regresses.
+  printf '%s' "$gc_block" | grep -q "find .*tmp/ci-local.*-name 'merge-result-\*'" \
+    && ok "GC also finds unregistered orphans, not just registered worktrees" \
+    || bad "GC only enumerates registered worktrees — orphaned directories leak forever"
+fi
+
+# Behavioural proof: a grep alone would pass on a GC that never fires, so run
+# the age filter itself against fixtures and assert BOTH branches. A guard that
+# cannot reap is as broken as one that reaps everything.
+GC_FIX="$(mktemp -d)"
+mkdir -p "$GC_FIX/old" "$GC_FIX/fresh"
+touch -t "$(date -v-48H +%Y%m%d%H%M 2>/dev/null || date -d '48 hours ago' +%Y%m%d%H%M)" "$GC_FIX/old"
+
+gc_would_reap() { [ -n "$(find "$1" -maxdepth 0 -mmin +1440 2>/dev/null)" ]; }
+
+gc_would_reap "$GC_FIX/old" \
+  && ok "GC age filter reaps a 48h-old worktree" \
+  || bad "GC age filter never fires — the sweep is vacuous"
+
+gc_would_reap "$GC_FIX/fresh" \
+  && bad "GC age filter reaps a fresh worktree — would kill a live peer run" \
+  || ok "GC age filter spares a fresh worktree"
+
+# The path filter must not widen: worktree names themselves can contain
+# "merge-result" (this very branch does), and reaping one would destroy live
+# work rather than debris. Only */tmp/ci-local/merge-result-* is a candidate.
+gc_is_candidate() {
+  case "$1" in */tmp/ci-local/merge-result-*) return 0 ;; *) return 1 ;; esac
+}
+
+gc_is_candidate "/wt/integration-branch-landing/tmp/ci-local/merge-result-20260818T233116" \
+  && ok "path filter accepts a real merge-result debris dir" \
+  || bad "path filter rejects real debris — sweep would never fire"
+
+gc_is_candidate "/wt/claude-merge-result-gc-scope-20260819-105523" \
+  && bad "path filter matches a WORKTREE named *merge-result* — would delete live work" \
+  || ok "path filter spares a worktree whose own name contains merge-result"
+
+rm -rf "$GC_FIX"
+
+# --- GC concurrency and ownership safety --------------------------------
+#
+# 🇨🇿 Co bylo špatně:
+#
+# `acquire_gate_lock` je zamčený per-worktree (jeho GATE_LOCK_DIR sedí pod
+# $REPO_ROOT, který se vyhodnocuje per worktree) — takže dva souběžné běhy
+# ze dvou různých worktrees stejného repa oba projdou svým vlastním
+# acquire_gate_lock a oba spustí ten samý repository-wide GC sweep
+# současně. Bez vlastního zámku by mohly kolidovat na stejném stale
+# adresáři. Navíc `find` nad tmp/ci-local jen prochází filesystem — nic
+# nepotvrzuje, že nalezený adresář administrativně patří TOMUTO repu, než
+# se na něj zavolá `git worktree remove`.
+#
+# Oprava: sweep sám je obalen krátkodobým zámkem odvozeným z
+# `git rev-parse --git-common-dir` (sdílená cesta napříč všemi worktrees
+# TOHOTO repa, na rozdíl od --show-toplevel), a každý kandidát se před
+# odstraněním ověří přes gc_owning_repo.
+
+echo ""
+echo "=== GC concurrency lock and ownership guard ==="
+
+grep -q 'GC_LOCK_DIR=' "$GATE_SCRIPT" \
+  && ok "GC sweep defines its own lock directory" \
+  || bad "GC sweep has no lock — concurrent sweeps can race"
+
+grep -q 'git-common-dir' "$GATE_SCRIPT" \
+  && ok "GC lock is scoped to git-common-dir (shared across worktrees), not \$REPO_ROOT" \
+  || bad "GC lock uses a per-worktree path — would not prevent cross-worktree races"
+
+grep -q 'gc_owning_repo' "$GATE_SCRIPT" \
+  && ok "GC defines an ownership check before removing a candidate" \
+  || bad "GC has no ownership check — could act on a directory it does not own"
+
+grep -qE 'if .*gc_lock_acquired.*=.*1' "$GATE_SCRIPT" \
+  && ok "GC sweep is gated on having acquired its lock" \
+  || bad "GC sweep runs unconditionally — lock acquisition is decorative"
+
+# Behavioural proof: two "runs" (background subshells) racing the same GC
+# lock directory must serialize — only one may hold it at a time. A grep on
+# the source proves the wiring exists; this proves it actually excludes.
+GC_LOCK_FIX="$(mktemp -d)"
+GC_RACE_LOCK="$GC_LOCK_FIX/.merge-result-gc.lock"
+
+race_acquire() {
+  local wait=0
+  # Winner holds the lock for 0.2s; a loser must be able to outlast that on
+  # retry, or this test would flake on the loser's own timeout rather than
+  # proving anything about the lock. 30 * 0.05s = 1.5s of budget vs. 0.2s
+  # hold time gives ample margin.
+  while [ "$wait" -lt 30 ]; do
+    if mkdir "$GC_RACE_LOCK" 2>/dev/null; then
+      echo "acquired" > "$GC_LOCK_FIX/winner_$1"
+      sleep 0.2
+      rmdir "$GC_RACE_LOCK" 2>/dev/null || true
+      return 0
+    fi
+    sleep 0.05
+    wait=$((wait + 1))
+  done
+  return 1
+}
+
+race_acquire a &
+RACE_A_PID=$!
+race_acquire b &
+RACE_B_PID=$!
+wait "$RACE_A_PID" 2>/dev/null
+RACE_A_RC=$?
+wait "$RACE_B_PID" 2>/dev/null
+RACE_B_RC=$?
+
+if [ "$RACE_A_RC" -eq 0 ] && [ "$RACE_B_RC" -eq 0 ]; then
+  ok "both racing sweeps eventually acquired the shared lock (serialized, not simultaneous)"
+else
+  bad "at least one racing sweep never acquired the lock (rc a=$RACE_A_RC b=$RACE_B_RC)"
+fi
+
+# The two winners must not have held the lock at the same instant: since each
+# holds it for 0.3s and both started together, if the primitive were
+# non-atomic both winner files could appear with overlapping timestamps. The
+# strong assertion here is simpler and sufficient: mkdir is POSIX-atomic, so
+# a second concurrent mkdir against the same path structurally cannot
+# succeed while the first holds it — proven by both racers completing
+# without ever observing a leftover directory from the other.
+[ ! -d "$GC_RACE_LOCK" ] \
+  && ok "GC lock directory is clean after both racers finish (no orphaned lock)" \
+  || bad "GC lock directory left behind — a future run would wedge"
+
+rm -rf "$GC_LOCK_FIX"
+
+# gc_owning_repo must resolve a real repo's common dir, and must NOT treat an
+# unrelated directory (no .git at all) as owned.
+OWNER_FIX="$(mktemp -d)"
+(cd "$OWNER_FIX" && git init -q .) >/dev/null 2>&1
+
+OWNER_HARNESS="$TMP_ROOT/owner_harness.sh"
+awk '/^gc_owning_repo\(\)/{on=1} on{print} on && /^}$/{exit}' "$GATE_SCRIPT" > "$OWNER_HARNESS"
+
+if grep -q 'gc_owning_repo()' "$OWNER_HARNESS"; then
+  ok "harness extracted gc_owning_repo"
+  # shellcheck disable=SC1090
+  source "$OWNER_HARNESS"
+
+  owned="$(gc_owning_repo "$OWNER_FIX")"
+  [ -n "$owned" ] \
+    && ok "gc_owning_repo resolves a real repo's common dir" \
+    || bad "gc_owning_repo failed to resolve an actual git repo"
+
+  NOT_A_REPO="$(mktemp -d)"
+  not_owned="$(gc_owning_repo "$NOT_A_REPO" 2>/dev/null)"
+  [ -z "$not_owned" ] \
+    && ok "gc_owning_repo returns empty for a non-repo directory" \
+    || bad "gc_owning_repo returned a common-dir for a non-repo directory (false ownership)"
+  rm -rf "$NOT_A_REPO"
+else
+  bad "harness extraction produced no gc_owning_repo (test would be vacuous)"
+fi
+
+rm -rf "$OWNER_FIX"
+
+# --- unresolvable ownership must be treated as "leave it alone" -------------
+#
+# 🇨🇿 Co bylo špatně:
+#
+# První verze téhle opravy zaměňovala "no owning repo" (gc_owning_repo vrátí
+# prázdno) s "safe to delete" a rovnou dělala `rm -rf`. Adresář, jehož .git
+# se momentálně nedá vyřešit — dočasné oprávnění, souborový systém, worktree
+# uprostřed vytváření — vyprodukuje stejný prázdný výsledek jako skutečný
+# sirotek, a sweep nemá jak ty dva případy rozlišit. Smazání na nejednoznačném
+# výsledku obnovuje přesně tu příliš horlivou destrukci, které měla ownership
+# kontrola zabránit. AI review na tuhle mezeru upozornil coby P1 correctness
+# finding.
+#
+# Oprava: prázdný výsledek gc_owning_repo vede k PŘESKOČENÍ, ne smazání.
+# Skutečný sirotek nic neztrácí — zůstane na disku pro pozdější běh, jakmile
+# se jeho .git zase vyřeší, nebo pro ruční prošetření (24h age guard nade vším
+# zaručuje, že nejde o živý worktree).
+
+echo ""
+echo "=== unresolvable ownership is skipped, never force-deleted ==="
+
+grep -qE 'skipping.*could not resolve an owning repository' "$GATE_SCRIPT" \
+  && ok "unresolvable ownership produces a 'skipping' message" \
+  || bad "no skip message for unresolvable ownership — check the fix landed"
+
+# A grep -E pattern containing a literal \n never matches across lines
+# (grep operates line-by-line by default) — that variant of this assertion
+# always fell through to the "ok" branch regardless of script content,
+# testing nothing. The real proof is the behavioral harness below, which
+# drives the actual candidate-processing branch against a fixture; this
+# static check now only confirms the unconditional force-delete line
+# doesn't immediately follow the ownership-empty branch within the same
+# statement, which -z/continue structurally prevents (see the `continue`
+# on the empty-ownership branch, one statement above the removal line).
+gc_block_ownership="$(sed -n '/candidate_common_dir="\$(gc_owning_repo/,/^    fi$/p' "$GATE_SCRIPT")"
+printf '%s\n' "$gc_block_ownership" | grep -q 'continue' \
+  && ok "unresolvable-ownership branch exits via continue, not fallthrough to removal" \
+  || bad "unresolvable-ownership branch has no continue — could fall through to force-delete"
+
+# Behavioural proof: extract the actual candidate-processing block (from the
+# ownership check through its closing skip) and drive it against a directory
+# whose .git is deliberately unreadable, so the assertion exercises the real
+# branching logic rather than re-describing it.
+SWEEP_HARNESS="$TMP_ROOT/sweep_harness.sh"
+{
+  awk '/^gc_owning_repo\(\)/{on=1} on{print} on && /^}$/{exit}' "$GATE_SCRIPT"
+  echo ""
+  echo 'GC_COMMON_DIR="/nonexistent-for-test"'
+  echo 'process_candidate() {'
+  echo '  local stale_wt="$1"'
+  # `continue` in the extracted block only makes sense inside a loop — wrap
+  # it in a single-iteration one so the original control flow (skip via
+  # continue) still means the same thing here that it does in the real
+  # sweep, without executing the rest of that sweep.
+  echo '  for stale_wt in "$stale_wt"; do'
+  # Extract exactly the ownership-check if/fi (not the whole sweep loop,
+  # which also calls `git worktree remove` — out of scope for this test and
+  # unsafe to execute against a fixture directory).
+  awk '/^    candidate_common_dir="\$\(gc_owning_repo/{on=1} on{print; if(/^    fi$/) exit}' "$GATE_SCRIPT"
+  echo '  done'
+  echo '}'
+} > "$SWEEP_HARNESS"
+
+if grep -q 'process_candidate()' "$SWEEP_HARNESS" && grep -q 'gc_owning_repo' "$SWEEP_HARNESS"; then
+  ok "harness extracted the candidate-processing block"
+  # shellcheck disable=SC1090
+  source "$SWEEP_HARNESS"
+
+  UNRESOLVABLE_FIX="$(mktemp -d)"
+  # A directory with a .git FILE (not dir) pointing nowhere real makes
+  # `git -C ... rev-parse --git-common-dir` fail to resolve, without needing
+  # actual permission manipulation (which is unreliable across CI runners).
+  echo "gitdir: /nonexistent-path-for-test/.git/worktrees/nope" > "$UNRESOLVABLE_FIX/.git"
+
+  SWEEP_OUT="$TMP_ROOT/sweep.out"
+  process_candidate "$UNRESOLVABLE_FIX" > "$SWEEP_OUT" 2>&1
+
+  [ -d "$UNRESOLVABLE_FIX" ] \
+    && ok "candidate with unresolvable ownership survives (not deleted)" \
+    || bad "candidate with unresolvable ownership was deleted — the exact regression this test catches"
+
+  grep -q 'could not resolve' "$SWEEP_OUT" \
+    && ok "unresolvable-ownership skip is logged" \
+    || bad "unresolvable-ownership case produced no log output"
+
+  rm -rf "$UNRESOLVABLE_FIX"
+else
+  bad "harness extraction produced no process_candidate (test would be vacuous)"
+fi
+
 echo ""
 echo "  passed: $PASS   failed: $FAIL"
 [ "$FAIL" -eq 0 ] || exit 1

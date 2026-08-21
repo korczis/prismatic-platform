@@ -310,11 +310,118 @@ mkdir -p "$REPO_ROOT/tmp/ci-local"
 # GC stale merge worktrees: failure-preserved or orphaned by killed runs
 # (SIGKILL skips the EXIT trap). Prune only dirs older than 24h so a live
 # or debugging-fresh worktree is never touched.
-find "$REPO_ROOT/tmp/ci-local" -maxdepth 1 -type d -name 'merge-result-*' -mmin +1440 2>/dev/null \
-  | while IFS= read -r stale_wt; do
-      git worktree remove --force "$stale_wt" 2>/dev/null || rm -rf "$stale_wt"
-      echo "[gc] removed stale merge worktree: $(basename "$stale_wt")"
-    done
+#
+# The sweep is repository-wide, not confined to "$REPO_ROOT/tmp/ci-local".
+# $REPO_ROOT is `git rev-parse --show-toplevel`, which resolves per worktree,
+# so a $REPO_ROOT-scoped GC only ever sees debris it created itself. Every
+# other worktree's tmp/ci-local stays untouched, and a worktree nobody runs
+# the gate from again is never swept at all.
+#
+# Measured 2026-08-19: 18 merge-result-* worktrees totalling 39.1 GB, spread
+# across 7 worktrees, with the root worktree clean. The disk was 88% full.
+#
+# Two enumerations are needed, because neither alone is complete:
+#
+#   1. `git worktree list` finds registered worktrees wherever they live, but
+#      misses a directory whose administrative entry is already gone. Those
+#      exist: measured the same day, merge-result-20260818T233116 held 1.5 GB
+#      with a valid .git file and no registration — precisely the orphan a
+#      killed run leaves behind, and precisely what `prune` used to reap
+#      before it was removed for deleting live peers' trees.
+#   2. `find` over each worktree's tmp/ci-local catches those orphans, but
+#      only under paths we already know to look at.
+#
+# Union of both, de-duplicated, is the only complete sweep.
+#
+# `git worktree list` only ever lists worktrees of the repository it's run
+# from (git guarantees this), so the enumeration source is trustworthy. The
+# `find` under each worktree's tmp/ci-local is a plain filesystem walk,
+# though, and does not itself confirm that a matched directory still
+# administratively belongs to this repo (e.g. left behind after a worktree
+# was manually removed but its tmp/ dir survived, or nested under a garden/
+# submodule checkout). `gc_owning_repo` below re-derives ownership from the
+# candidate's own `.git` before anything is removed.
+gc_sweep_candidates() {
+  git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' \
+    | while IFS= read -r wt; do
+        printf '%s\n' "$wt"
+        [ -d "$wt/tmp/ci-local" ] || continue
+        find "$wt/tmp/ci-local" -maxdepth 1 -type d -name 'merge-result-*' 2>/dev/null
+      done
+}
+
+# A candidate's `.git` file/dir points back at its repo's common dir. If it
+# does not resolve, or resolves to a different repo than the one running
+# this GC, the candidate is not ours to remove — leave it alone rather than
+# guess.
+gc_owning_repo() {
+  git -C "$1" rev-parse --git-common-dir 2>/dev/null
+}
+
+GC_COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null)"
+GC_COMMON_DIR="$(cd "$GC_COMMON_DIR" 2>/dev/null && pwd -P || true)"
+
+# The GC sweep below is repository-wide by design (see comment above
+# gc_sweep_candidates), which means it can run concurrently from every
+# worktree of this repo, each with its own $REPO_ROOT-scoped gate lock
+# (acquire_gate_lock above) — that lock does not protect this sweep. Two
+# such runs racing the same stale directory is not hypothetical: this repo
+# has measured concurrent gate contention across worktrees before. Wrap the
+# sweep in its own short-lived, repo-common-dir-scoped lock (mkdir is
+# atomic, same primitive as acquire_gate_lock) so only one sweep executes
+# at a time; a run that can't acquire it within a few seconds skips the
+# sweep rather than blocking the whole gate on GC housekeeping.
+GC_LOCK_DIR="${GC_COMMON_DIR:-$REPO_ROOT}/.merge-result-gc.lock"
+gc_lock_acquired=0
+gc_lock_wait=0
+while [ "$gc_lock_wait" -lt 10 ]; do
+  if mkdir "$GC_LOCK_DIR" 2>/dev/null; then
+    gc_lock_acquired=1
+    break
+  fi
+  sleep 1
+  gc_lock_wait=$((gc_lock_wait + 1))
+done
+
+if [ "$gc_lock_acquired" = "1" ]; then
+  gc_sweep_candidates | sort -u | while IFS= read -r stale_wt; do
+    [ -n "$stale_wt" ] || continue
+    case "$stale_wt" in */tmp/ci-local/merge-result-*) ;; *) continue ;; esac
+    # Age is the safety guard: never reap a live or debugging-fresh worktree.
+    # Test the directory itself; a registered worktree may already be gone
+    # from disk (administrative entry only) and those cost nothing to leave.
+    [ -d "$stale_wt" ] || continue
+    [ -n "$(find "$stale_wt" -maxdepth 0 -mmin +1440 2>/dev/null)" ] || continue
+    # Confirm the candidate still belongs to THIS repository before removing
+    # it — protects against `git worktree remove` acting on an
+    # administrative record it does not own (see gc_owning_repo above).
+    #
+    # An unresolvable owner (empty result) is treated as "leave it alone",
+    # not "safe to delete": a `.git` that fails to resolve right now could
+    # equally be a transient permissions/filesystem hiccup or a worktree
+    # mid-creation as it could be a genuine orphan, and this sweep has no
+    # way to tell those apart. Reaping on the ambiguous case would recreate
+    # exactly the over-eager deletion this check exists to prevent. A true
+    # orphan is not lost by skipping it — it stays on disk to be swept on a
+    # later run once its `.git` resolves cleanly (or investigated by hand;
+    # the 24h age guard means it is never a live worktree).
+    candidate_common_dir="$(gc_owning_repo "$stale_wt")"
+    if [ -z "$candidate_common_dir" ]; then
+      echo "[gc] skipping $(basename "$stale_wt"): could not resolve an owning repository"
+      continue
+    fi
+    candidate_common_dir="$(cd "$candidate_common_dir" 2>/dev/null && pwd -P || true)"
+    if [ -n "$GC_COMMON_DIR" ] && [ "$candidate_common_dir" != "$GC_COMMON_DIR" ]; then
+      echo "[gc] skipping $(basename "$stale_wt"): belongs to a different repository"
+      continue
+    fi
+    git worktree remove --force "$stale_wt" 2>/dev/null || rm -rf "$stale_wt"
+    echo "[gc] removed stale merge worktree: $(basename "$stale_wt")"
+  done
+  rmdir "$GC_LOCK_DIR" 2>/dev/null || true
+else
+  echo "[gc] skipping sweep: another run holds the GC lock"
+fi
 
 # `git worktree prune` is NOT run here, and the 24h guard above is the reason
 # it must not be: prune has no age threshold. It drops the administrative entry
@@ -331,9 +438,12 @@ find "$REPO_ROOT/tmp/ci-local" -maxdepth 1 -type d -name 'merge-result-*' -mmin 
 # gate blamed a security step for a deleted directory, which is the worst kind
 # of failure: it points the next person at code that was never the problem.
 #
-# Stale administrative entries are harmless (they cost a line in `git worktree
-# list`) and the 24h GC above removes their directories anyway, so the entry is
-# cleaned on the following run. Correctness beats tidiness here.
+# Stale administrative entries are harmless: they cost a line in `git worktree
+# list` and nothing else. Their directories are reclaimed by the 24h GC above,
+# which is why that GC must stay repository-wide — scoped to $REPO_ROOT it
+# would only ever reclaim this worktree's own debris, and the entry left by a
+# worktree nobody returns to would keep its gigabytes forever.
+# Correctness beats tidiness here.
 git worktree add "$MERGE_WT" "origin/main" 2>&1
 MERGE_WT_CREATED=1
 info "Worktree created at $MERGE_WT"
