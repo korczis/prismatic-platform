@@ -334,6 +334,53 @@ test_dispatcher_propagates_sctx_exit_code() {
     fi
 }
 
+# Companion to test_dispatcher_propagates_sctx_exit_code: proves the
+# dispatcher's positive path too. Without this, a dispatcher bug that
+# always exits non-zero regardless of input — failing open in the wrong
+# direction, blocking every commit rather than none — would ALSO pass
+# the blocks-a-violation test above, since that test only checks for a
+# non-zero exit, not that the non-zero exit is conditional on the
+# violation actually being present.
+test_dispatcher_allows_valid_file_through() {
+    test_case "Dispatcher: .githooks/pre-commit allows a correctly-named staged file" "exit 0"
+
+    local repo_root dispatcher_path sctx_path
+    repo_root="$(pwd)"
+    dispatcher_path="${repo_root}/.githooks/pre-commit"
+    sctx_path="${repo_root}/.githooks/pre-commit.d/75-session-context-timestamp-enforcement"
+
+    local tmp_repo
+    tmp_repo="$(mktemp -d)"
+
+    (
+        cd "$tmp_repo" || exit 1
+        git init -q
+        git config user.email "test@example.com"
+        git config user.name "Test"
+        git config core.hooksPath .githooks
+        mkdir -p .githooks/pre-commit.d
+        cp "$dispatcher_path" .githooks/pre-commit
+        cp "$sctx_path" .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        chmod +x .githooks/pre-commit .githooks/pre-commit.d/75-session-context-timestamp-enforcement
+        mkdir -p .claude/session-context
+        echo "test" > .claude/session-context/2026-08-21-valid-session.md
+        git add .
+    )
+
+    local output exit_code
+    output="$(cd "$tmp_repo" && git commit -q -m "test commit" 2>&1)"
+    exit_code=$?
+
+    rm -rf "$tmp_repo"
+
+    if [[ $exit_code -eq 0 ]]; then
+        assert_equals "0" "0" "Dispatcher allowed a valid commit through (Layer 7 doesn't fail open in the wrong direction)"
+    else
+        assert_equals "1" "0" "Dispatcher blocked a VALID commit (exit=$exit_code) — dispatcher is broken, not just SCTX"
+        echo "    Output: $output"
+    fi
+}
+
 # Test: Exemptions
 test_exemptions() {
     test_case "Exemptions check" "README.md should be exempt"
@@ -368,6 +415,7 @@ main() {
     test_hook_blocks_real_staged_violation
     test_hook_allows_real_staged_valid_file
     test_dispatcher_propagates_sctx_exit_code
+    test_dispatcher_allows_valid_file_through
     test_exemptions
 
     # Summary
