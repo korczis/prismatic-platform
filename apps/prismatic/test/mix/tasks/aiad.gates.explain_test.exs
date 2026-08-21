@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Aiad.Gates.ExplainTest do
                  __DIR__,
                  "..",
                  "..",
+                 "..",
                  "lib",
                  "mix",
                  "tasks",
