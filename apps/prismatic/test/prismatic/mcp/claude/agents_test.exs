@@ -52,18 +52,24 @@ defmodule Prismatic.Mcp.Claude.AgentsTest do
     # could silently drift the reported count with no test catching it.
     #
     # This suite pins that invariant dynamically: it re-derives the expected
-    # agent count from the filesystem at run time (mirroring the recursive
-    # `**/*.md` scan that Agents.scan_agent_files/0 performs, modulo its
-    # GitTrees fast path) rather than asserting a fixed magic number.
+    # agent count at run time through the same public API call that
+    # Agents.scan_agent_files/0 uses for its fast path —
+    # `PrismaticCore.GitTrees.list_files(".claude/agents", extension: ".md")`
+    # — rather than reimplementing the directory walk or asserting a fixed
+    # magic number. This exercises the real repo-root-anchored git ls-tree
+    # lookup (not a Path.wildcard reimplementation), so it can't drift from
+    # what production actually does.
+    #
+    # One intentional gap: this count does not subtract broken symlinks
+    # (agent files in .claude/agents/ pointing at removed .aiad/agents/*.md
+    # sources). scan_agent_files/0 silently drops those per-file in
+    # extract_agent_metadata/1's rescue clause. Whenever the repo has no
+    # broken agent symlinks (the common case, and true as of this test),
+    # GitTrees' file count and get_stats/0's total_agents are identical.
 
-    test "total_agents matches a live recursive scan of .claude/agents/**/*.md" do
-      expected_count =
-        File.cwd!()
-        |> find_umbrella_root()
-        |> Path.join(".claude/agents/**/*.md")
-        |> Path.wildcard()
-        |> Enum.filter(&(File.regular?(&1) or File.exists?(&1)))
-        |> length()
+    test "total_agents matches a live GitTrees scan of .claude/agents/**/*.md" do
+      assert {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/agents", extension: ".md")
+      expected_count = length(files)
 
       assert %{total_agents: total_agents} = Agents.get_stats()
       assert is_integer(total_agents)
@@ -97,20 +103,6 @@ defmodule Prismatic.Mcp.Claude.AgentsTest do
       assert %{total_agents: total_agents} = Agents.get_stats()
       refute total_agents == 180
       refute total_agents == 184
-    end
-  end
-
-  defp find_umbrella_root(dir) do
-    if File.dir?(Path.join(dir, ".claude/agents")) do
-      dir
-    else
-      parent = Path.dirname(dir)
-
-      if parent == dir do
-        raise "Could not locate umbrella root containing .claude/agents starting from #{File.cwd!()}"
-      else
-        find_umbrella_root(parent)
-      end
     end
   end
 end

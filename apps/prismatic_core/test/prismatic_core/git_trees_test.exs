@@ -4,8 +4,12 @@ defmodule PrismaticCore.GitTreesTest do
 
   Tests O(1) git ls-tree operations with fallback to filesystem operations.
 
-  Note: These tests run from the app directory (apps/prismatic_core/), so paths
-  are relative to the current working directory.
+  Note: `GitTrees` anchors every lookup to the git repository root via
+  `repo_root/0`, regardless of the OS working directory the test runner
+  happens to be invoked from (umbrella `mix test` from the repo root, or
+  `mix test` run directly inside apps/prismatic_core/). Paths passed to
+  `GitTrees` functions here are therefore repo-root-relative
+  (e.g. "apps/prismatic_core/lib/"), not relative to this app's directory.
   """
 
   use ExUnit.Case, async: true
@@ -14,14 +18,14 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "list_files/2" do
     test "lists files in a valid path" do
-      assert {:ok, files} = GitTrees.list_files("lib/")
+      assert {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/")
       assert is_list(files)
       assert files != []
       assert Enum.all?(files, &is_binary/1)
     end
 
     test "lists files with extension filter" do
-      assert {:ok, files} = GitTrees.list_files("lib/", extension: ".ex")
+      assert {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/", extension: ".ex")
       assert is_list(files)
       assert Enum.all?(files, &String.ends_with?(&1, ".ex"))
     end
@@ -37,7 +41,7 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "lists files with pattern filter" do
-      assert {:ok, files} = GitTrees.list_files("lib/", pattern: ~r/git_trees/)
+      assert {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/", pattern: ~r/git_trees/)
 
       assert is_list(files)
       assert Enum.any?(files, &String.contains?(&1, "git_trees"))
@@ -57,19 +61,19 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "list_dir/2" do
     test "lists directory entries" do
-      assert {:ok, entries} = GitTrees.list_dir("lib/")
+      assert {:ok, entries} = GitTrees.list_dir("apps/prismatic_core/lib/")
       assert is_list(entries)
     end
 
     test "lists with extension filter" do
-      assert {:ok, entries} = GitTrees.list_dir("lib/", extension: ".ex")
+      assert {:ok, entries} = GitTrees.list_dir("apps/prismatic_core/lib/", extension: ".ex")
       assert is_list(entries)
     end
   end
 
   describe "count_files/2" do
     test "counts files in a path" do
-      assert {:ok, count} = GitTrees.count_files("lib/")
+      assert {:ok, count} = GitTrees.count_files("apps/prismatic_core/lib/")
       assert is_integer(count)
       assert count > 0
     end
@@ -96,7 +100,7 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "find_files/2" do
     test "finds files matching regex" do
-      assert {:ok, files} = GitTrees.find_files("test/", ~r/_test\.exs$/)
+      assert {:ok, files} = GitTrees.find_files("apps/prismatic_core/test/", ~r/_test\.exs$/)
       assert is_list(files)
       assert files != []
       assert Enum.all?(files, &String.ends_with?(&1, "_test.exs"))
@@ -116,24 +120,24 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "list_subdirs/1" do
     test "lists subdirectories in lib/" do
-      assert {:ok, dirs} = GitTrees.list_subdirs("lib/")
+      assert {:ok, dirs} = GitTrees.list_subdirs("apps/prismatic_core/lib/")
       assert is_list(dirs)
     end
 
     test "returns empty for file path" do
       # A file path should return empty subdirs
-      assert {:ok, dirs} = GitTrees.list_subdirs("mix.exs")
+      assert {:ok, dirs} = GitTrees.list_subdirs("apps/prismatic_core/mix.exs")
       assert dirs == []
     end
   end
 
   describe "exists?/1" do
     test "returns true for existing file" do
-      assert GitTrees.exists?("mix.exs")
+      assert GitTrees.exists?("apps/prismatic_core/mix.exs")
     end
 
     test "returns true for existing directory" do
-      assert GitTrees.exists?("lib/")
+      assert GitTrees.exists?("apps/prismatic_core/lib/")
     end
 
     test "returns false for non-existent path" do
@@ -141,7 +145,7 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "returns true for existing Elixir file" do
-      assert GitTrees.exists?("lib/prismatic_core.ex")
+      assert GitTrees.exists?("apps/prismatic_core/lib/prismatic_core.ex")
     end
   end
 
@@ -183,15 +187,15 @@ defmodule PrismaticCore.GitTreesTest do
   describe "edge cases" do
     test "handles empty extension filter gracefully" do
       # nil extension should return all files
-      {:ok, all_files} = GitTrees.list_files("lib/")
-      {:ok, filtered_files} = GitTrees.list_files("lib/", extension: nil)
+      {:ok, all_files} = GitTrees.list_files("apps/prismatic_core/lib/")
+      {:ok, filtered_files} = GitTrees.list_files("apps/prismatic_core/lib/", extension: nil)
 
       assert all_files == filtered_files
     end
 
     test "handles path with trailing slash" do
-      {:ok, files1} = GitTrees.list_files("lib/")
-      {:ok, files2} = GitTrees.list_files("lib")
+      {:ok, files1} = GitTrees.list_files("apps/prismatic_core/lib/")
+      {:ok, files2} = GitTrees.list_files("apps/prismatic_core/lib")
 
       # Both should work and return the same files
       assert length(files1) == length(files2)
@@ -204,7 +208,7 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "binary pattern filter" do
-      assert {:ok, files} = GitTrees.list_files("lib/", pattern: "git_trees")
+      assert {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/", pattern: "git_trees")
 
       assert is_list(files)
     end
@@ -212,7 +216,7 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "grep_files/3" do
     test "searches for pattern in files with basic string" do
-      assert {:ok, matches} = GitTrees.grep_files("lib/", "defmodule")
+      assert {:ok, matches} = GitTrees.grep_files("apps/prismatic_core/lib/", "defmodule")
 
       assert is_list(matches)
       assert matches != []
@@ -232,7 +236,7 @@ defmodule PrismaticCore.GitTreesTest do
 
     test "searches with regex pattern" do
       regex = ~r/def\s+\w+/
-      assert {:ok, matches} = GitTrees.grep_files("lib/", regex)
+      assert {:ok, matches} = GitTrees.grep_files("apps/prismatic_core/lib/", regex)
 
       assert is_list(matches)
 
@@ -243,7 +247,12 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "filters by extension" do
-      assert {:ok, matches} = GitTrees.grep_files(".", "defmodule", extension: ".ex")
+      # Scoped to this app (not "." / the full repo root) — grep_files/3
+      # reads every matched file's content, and "." now correctly spans the
+      # whole ~18k-file monorepo since repo_root/0 anchors it consistently,
+      # which is both slow and not what this test is exercising.
+      assert {:ok, matches} =
+               GitTrees.grep_files("apps/prismatic_core/", "defmodule", extension: ".ex")
 
       # All matches should be from .ex files
       Enum.each(matches, fn match ->
@@ -252,7 +261,8 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "filters by multiple extensions" do
-      assert {:ok, matches} = GitTrees.grep_files(".", "test", extensions: [".ex", ".exs"])
+      assert {:ok, matches} =
+               GitTrees.grep_files("apps/prismatic_core/", "test", extensions: [".ex", ".exs"])
 
       # All matches should be from .ex or .exs files
       Enum.each(matches, fn match ->
@@ -261,16 +271,19 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "case insensitive search" do
-      assert {:ok, sensitive} = GitTrees.grep_files("lib/", "DefModule", case_insensitive: false)
-      assert {:ok, insensitive} = GitTrees.grep_files("lib/", "DefModule", case_insensitive: true)
+      assert {:ok, sensitive} =
+               GitTrees.grep_files("apps/prismatic_core/lib/", "DefModule", case_insensitive: false)
+
+      assert {:ok, insensitive} =
+               GitTrees.grep_files("apps/prismatic_core/lib/", "DefModule", case_insensitive: true)
 
       # Case insensitive should find more matches
       assert length(insensitive) >= length(sensitive)
     end
 
     test "limits results with max_results option" do
-      assert {:ok, unlimited} = GitTrees.grep_files("lib/", "def")
-      assert {:ok, limited} = GitTrees.grep_files("lib/", "def", max_results: 5)
+      assert {:ok, unlimited} = GitTrees.grep_files("apps/prismatic_core/lib/", "def")
+      assert {:ok, limited} = GitTrees.grep_files("apps/prismatic_core/lib/", "def", max_results: 5)
 
       if length(unlimited) > 5 do
         assert length(limited) == 5
@@ -280,7 +293,8 @@ defmodule PrismaticCore.GitTreesTest do
     end
 
     test "returns empty list for non-matching pattern" do
-      assert {:ok, []} = GitTrees.grep_files("lib/", "xyz_nonexistent_pattern_123")
+      assert {:ok, []} =
+               GitTrees.grep_files("apps/prismatic_core/lib/", "xyz_nonexistent_pattern_123")
     end
 
     test "handles non-existent path" do
@@ -289,9 +303,9 @@ defmodule PrismaticCore.GitTreesTest do
 
     test "always returns ok tuple format" do
       # Test various scenarios to ensure consistent return format
-      {:ok, matches1} = GitTrees.grep_files("lib/", "defmodule")
+      {:ok, matches1} = GitTrees.grep_files("apps/prismatic_core/lib/", "defmodule")
       {:ok, matches2} = GitTrees.grep_files("non_existent/", "test")
-      {:ok, matches3} = GitTrees.grep_files("lib/", "xyz_nonexistent")
+      {:ok, matches3} = GitTrees.grep_files("apps/prismatic_core/lib/", "xyz_nonexistent")
 
       assert is_list(matches1)
       assert is_list(matches2)
@@ -301,15 +315,17 @@ defmodule PrismaticCore.GitTreesTest do
 
   describe "find_files/3 with options" do
     test "find_files acts as alias for list_files with regex pattern" do
-      {:ok, list_result} = GitTrees.list_files("test/", pattern: ~r/_test\.exs$/)
-      {:ok, find_result} = GitTrees.find_files("test/", ~r/_test\.exs$/)
+      {:ok, list_result} =
+        GitTrees.list_files("apps/prismatic_core/test/", pattern: ~r/_test\.exs$/)
+
+      {:ok, find_result} = GitTrees.find_files("apps/prismatic_core/test/", ~r/_test\.exs$/)
 
       # Results should be identical
       assert Enum.sort(list_result) == Enum.sort(find_result)
     end
 
     test "find_files always returns ok tuple format" do
-      {:ok, matches1} = GitTrees.find_files("lib/", ~r/\.ex$/)
+      {:ok, matches1} = GitTrees.find_files("apps/prismatic_core/lib/", ~r/\.ex$/)
       {:ok, matches2} = GitTrees.find_files("non_existent/", ~r/\.ex$/)
 
       assert is_list(matches1)
@@ -320,7 +336,7 @@ defmodule PrismaticCore.GitTreesTest do
   describe "integration with git" do
     test "respects git tracking (ignores untracked files)" do
       # This test verifies that only git-tracked files are returned
-      {:ok, files} = GitTrees.list_files("lib/")
+      {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/")
 
       # All returned files should exist in git (not just filesystem)
       # Verify by checking they don't include common untracked patterns
