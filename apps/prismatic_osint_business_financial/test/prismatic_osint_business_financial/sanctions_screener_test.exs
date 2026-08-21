@@ -109,7 +109,9 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreenerTest do
       refute verdict.match
       assert verdict.needs_review
       assert [%{name: "MOHAMMED AL-BARADAR", sanctions_source: :ofac}] = verdict.review_matches
-      assert verdict.matches == []
+      # Every candidate an adapter surfaced stays visible in `matches` too -
+      # gating it on `match` alone is exactly the silent-miss bug this fixes.
+      assert [%{name: "MOHAMMED AL-BARADAR", sanctions_source: :ofac}] = verdict.matches
     end
 
     test "a review-band near-miss alongside an unrelated auto-reported match keeps both" do
@@ -130,7 +132,13 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreenerTest do
 
       assert verdict.match
       assert verdict.needs_review
-      assert [%{name: "SANCTIONED PARTY", sanctions_source: :ofac}] = verdict.matches
+      # `matches` carries every surfaced candidate, not only the auto-reportable
+      # one - `review_matches` is the narrower, review-band-only view.
+      assert Enum.sort_by(verdict.matches, & &1.name) == [
+               %{name: "NEAR MISS ENTITY", sanctions_source: :eu},
+               %{name: "SANCTIONED PARTY", sanctions_source: :ofac}
+             ]
+
       assert [%{name: "NEAR MISS ENTITY", sanctions_source: :eu}] = verdict.review_matches
     end
 

@@ -234,7 +234,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       # this test always meant: screening found the person.
       refute with_nationality.matches == [], "the hit was discarded instead of surfaced"
       assert with_nationality.candidates > 0
-      assert with_nationality.confidence in [:review, :low]
+      assert with_nationality.confidence in [:medium, :low]
       assert with_nationality.match == false
     end
 
@@ -304,7 +304,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       # this test always meant: screening found the person.
       refute with_country.matches == [], "the hit was discarded instead of surfaced"
       assert with_country.candidates > 0
-      assert with_country.confidence in [:review, :low]
+      assert with_country.confidence in [:medium, :low]
       assert with_country.match == false
     end
 
