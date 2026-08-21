@@ -89,6 +89,7 @@ done < <(find apps -type f -name "*.ex" \
             -not -path "*/_build/*" \
             -not -path "*/.elixir_ls/*" \
             -not -path "*/node_modules/*" \
+            -not -path "apps/*/tmp/*" \
             -path "*/lib/*" 2>/dev/null \
             | grep -vE "$SELF_EXCLUSIONS_REGEX")
 

@@ -133,7 +133,8 @@ done < <(find apps -type f \( -name "*.ex" -o -name "*.exs" \) \
             -not -path "*/deps/*" \
             -not -path "*/_build/*" \
             -not -path "*/.elixir_ls/*" \
-            -not -path "*/node_modules/*" 2>/dev/null \
+            -not -path "*/node_modules/*" \
+            -not -path "apps/*/tmp/*" 2>/dev/null \
             | grep -vE "$SELF_EXCLUSIONS_REGEX")
 
 CURRENT_COUNT=$(awk -F'|' '{s+=$1} END {print s+0}' "$VIOLATIONS_FILE")
