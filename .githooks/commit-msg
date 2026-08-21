@@ -361,6 +361,46 @@ case "$HOOK_NAME" in
             fi
         fi
 
+        # ================================================================
+        # TEAM DOCTRINE — NO BYPASS ENFORCEMENT (Pillar #22)
+        # ================================================================
+        # Detects bypass env vars (SKIP_PERFORMANCE_CHECK,
+        # SKIP_PRECOMMIT_LAYER2, SKIP_QUALITY_CHECK) and --no-verify
+        # references in the commit message. Runs at commit-msg time
+        # because the real staged commit message is only available here
+        # (pre-commit has no message yet).
+        #
+        # Plná policy: .aiad/policies/team-no-bypass-doctrine.policy.md
+        # ================================================================
+        # Derived from this script's OWN location, not $PROJECT_ROOT/.githooks —
+        # a hardcoded root-relative path silently decouples from wherever
+        # hooks actually execute from if core.hooksPath is ever repointed
+        # (a symlinked/shared hooks dir, a different worktree convention,
+        # a hooks-manager tool). $(dirname "$0") stays correct regardless.
+        TEAM_NO_BYPASS_SCRIPT="$(dirname "$0")/pre-commit.d/46-team-no-bypass-check"
+        if [[ -n "${1:-}" && -f "${1:-}" ]]; then
+            if [[ ! -x "$TEAM_NO_BYPASS_SCRIPT" ]]; then
+                # A missing or non-executable enforcement script is a BROKEN
+                # hooks installation, not an absent doctrine — silently
+                # skipping here would let a bad checkout, a lost +x bit, or
+                # a core.hooksPath pointed at the wrong place disable the
+                # No Bypass pillar with zero signal. Fail loudly instead.
+                trinity_log "BLOCKED: TEAM no-bypass script missing or not executable: $TEAM_NO_BYPASS_SCRIPT"
+                echo "🛡  TEAM BLOCKED: enforcement script unavailable"
+                echo "  Expected: $TEAM_NO_BYPASS_SCRIPT"
+                echo "  This means the hooks installation is broken (missing file,"
+                echo "  lost +x bit, or core.hooksPath points somewhere unexpected) —"
+                echo "  not that the No Bypass pillar doesn't apply."
+                exit 1
+            fi
+
+            "$TEAM_NO_BYPASS_SCRIPT" "$1" || {
+                trinity_log "BLOCKED: TEAM no-bypass check failed"
+                exit 1
+            }
+            trinity_log "COMMIT-MSG: TEAM no-bypass check passed"
+        fi
+
         # commit-msg should NOT run trinity_coordination as it creates
         # race conditions with auto-commits modifying HEAD during commit
         ;;
