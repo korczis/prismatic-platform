@@ -210,6 +210,79 @@ test_time_format() {
     fi
 }
 
+# Test: end-to-end hook invocation against a real git staging area.
+#
+# Every other test above only checks bash syntax or a regex pattern in
+# isolation — none of them actually run the hook against `git diff
+# --cached`. That gap is exactly how a real bug shipped invisibly for 3
+# months: the hook piped `git diff --cached -z` (NUL-delimited) through
+# plain `grep` (line-delimited, no -z), so the ^/$ anchors matched only
+# the start/end of the whole NUL-joined stream rather than per-filename
+# — the staged-file filter matched nothing, ever, and the hook silently
+# exited 0 regardless of what was staged. Reproduce that class of bug
+# here: stage a real file in a real (disposable) git repo and assert
+# the hook's actual exit code and output, not just its regex logic.
+test_hook_blocks_real_staged_violation() {
+    test_case "End-to-end: hook blocks a badly-named staged file" "exit 1"
+
+    local hook_path
+    hook_path="$(pwd)/.githooks/pre-commit.d/75-session-context-timestamp-enforcement"
+
+    local tmp_repo
+    tmp_repo="$(mktemp -d)"
+
+    (
+        cd "$tmp_repo" || exit 1
+        git init -q
+        git config user.email "test@example.com"
+        git config user.name "Test"
+        mkdir -p .claude/session-context
+        echo "test" > .claude/session-context/badly-named-file.md
+        git add .claude/session-context/badly-named-file.md
+    )
+
+    local output exit_code
+    output="$(cd "$tmp_repo" && bash "$hook_path" 2>&1)"
+    exit_code=$?
+
+    rm -rf "$tmp_repo"
+
+    if [[ $exit_code -ne 0 ]] && echo "$output" | grep -q "badly-named-file.md"; then
+        assert_equals "0" "0" "Hook blocked the staged violation and named the offending file"
+    else
+        assert_equals "1" "0" "Hook did NOT block a real staged violation (exit=$exit_code)"
+        echo "    Output: $output"
+    fi
+}
+
+test_hook_allows_real_staged_valid_file() {
+    test_case "End-to-end: hook allows a correctly-named staged file" "exit 0"
+
+    local hook_path
+    hook_path="$(pwd)/.githooks/pre-commit.d/75-session-context-timestamp-enforcement"
+
+    local tmp_repo
+    tmp_repo="$(mktemp -d)"
+
+    (
+        cd "$tmp_repo" || exit 1
+        git init -q
+        git config user.email "test@example.com"
+        git config user.name "Test"
+        mkdir -p .claude/session-context
+        echo "test" > .claude/session-context/2026-08-21-valid-session.md
+        git add .claude/session-context/2026-08-21-valid-session.md
+    )
+
+    local exit_code
+    (cd "$tmp_repo" && bash "$hook_path" >/dev/null 2>&1)
+    exit_code=$?
+
+    rm -rf "$tmp_repo"
+
+    assert_equals "$exit_code" "0" "Hook allowed a correctly-named staged file"
+}
+
 # Test: Exemptions
 test_exemptions() {
     test_case "Exemptions check" "README.md should be exempt"
@@ -241,6 +314,8 @@ main() {
     test_secondary_format
     test_invalid_formats
     test_time_format
+    test_hook_blocks_real_staged_violation
+    test_hook_allows_real_staged_valid_file
     test_exemptions
 
     # Summary
