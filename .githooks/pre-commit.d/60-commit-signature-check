@@ -1,0 +1,140 @@
+#!/bin/bash
+# SIGN — Commit signature check (BLOCKING for this repo's registered
+# signers only; ADVISORY everywhere else)
+#
+# Wired into .githooks/pre-commit (Layer 8) — runs on every commit.
+#
+# Verifies that git is actually configured to sign commits (gpg.format +
+# user.signingkey + commit.gpgsign) before letting a commit through, and
+# that the configured signing key can produce a real signature right now
+# (catches: SSH agent not loaded, key file missing/unreadable, gpg-agent
+# not running). Failing fast here beats discovering an "Unverified" badge
+# on GitHub/GitLab after the fact.
+#
+# Enforcement is scoped to identities listed in scripts/git/signers.allow
+# (one "name <email>" per line, matched case-insensitively against email
+# from user.name/user.email) so that other contributors/CI checkouts
+# without a registered signing key are not blocked. Everyone else gets an
+# advisory reminder only.
+#
+# Bypass (audit-logged): SKIP_SIGNATURE_CHECK=1
+#
+# Doctrine: docs/development/commit-signing.md
+
+set -uo pipefail
+
+RED=$'\e[0;31m'; YELLOW=$'\e[1;33m'; GREEN=$'\e[0;32m'; CYAN=$'\e[0;36m'; NC=$'\e[0m'
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+SIGNERS_FILE="$REPO_ROOT/scripts/git/signers.allow"
+
+# Agent/keyring lookups (ssh-add, gpg --list-secret-keys) talk to a local
+# daemon that can be unresponsive (stale socket, hung agent — common after
+# sleep/wake or broken SSH forwarding). Without a timeout, a hung agent
+# turns this DX hook into an indefinite hang on every single commit,
+# which is strictly worse than the problem it fixes. 5s is generous for
+# a local IPC call and short enough not to be noticed when things work.
+AGENT_TIMEOUT=5
+_with_timeout() {
+    if command -v timeout >/dev/null 2>&1; then
+        timeout "$AGENT_TIMEOUT" "$@"
+    elif command -v gtimeout >/dev/null 2>&1; then
+        gtimeout "$AGENT_TIMEOUT" "$@"
+    else
+        "$@"
+    fi
+}
+
+# Expands a leading `~` or `~/` to $HOME. `user.signingkey` can be stored
+# with a literal tilde (some git config editors/manual edits produce this)
+# rather than an expanded path; `[ -r "~/.ssh/..." ]` would otherwise
+# falsely report the file unreadable since the shell only expands `~` in
+# unquoted, non-variable contexts.
+_expand_tilde() {
+    case "$1" in
+        "~") printf '%s\n' "$HOME" ;;
+        "~/"*) printf '%s\n' "$HOME/${1#\~/}" ;;
+        *) printf '%s\n' "$1" ;;
+    esac
+}
+
+if [ "${SKIP_SIGNATURE_CHECK:-0}" = "1" ]; then
+    echo "${YELLOW}[SIGN]${NC} bypassed via SKIP_SIGNATURE_CHECK=1 (audit-logged)"
+    mkdir -p "$REPO_ROOT/.aiad/audit" 2>/dev/null || true
+    printf '{"ts":"%s","hook":"60-commit-signature-check","bypass":"SKIP_SIGNATURE_CHECK","user":"%s"}\n' \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git config user.email 2>/dev/null)" \
+        >> "$REPO_ROOT/.aiad/audit/bypass_attempts.jsonl" 2>/dev/null || true
+    exit 0
+fi
+
+USER_NAME="$(git config user.name 2>/dev/null || echo '')"
+USER_EMAIL="$(git config user.email 2>/dev/null || echo '')"
+IDENTITY="${USER_NAME} <${USER_EMAIL}>"
+
+# Matched on email alone (case-insensitive) rather than an exact
+# "Name <email>" string: git identities vary in display name across
+# machines/profiles (work vs personal via includeIf, capitalization, etc.)
+# far more than email does, and a silent fallback to advisory-only on a
+# name mismatch would defeat the intended blocking enforcement.
+#
+# Uses grep -oE + grep -Fxq only (no xargs/word-splitting) so a malformed
+# or hostile line in signers.allow (shell metacharacters, embedded spaces
+# from a bad copy-paste) can't cause unpredictable splitting or a pipeline
+# crash — worst case it just fails to match, same as any other typo.
+is_registered_signer() {
+    [ -f "$SIGNERS_FILE" ] || return 1
+    [ -n "$USER_EMAIL" ] || return 1
+    local needle
+    needle="$(printf '%s' "$USER_EMAIL" | tr '[:upper:]' '[:lower:]')"
+    grep -oE '<[^>]+>' "$SIGNERS_FILE" 2>/dev/null \
+        | tr -d '<>' \
+        | tr '[:upper:]' '[:lower:]' \
+        | grep -Fxq "$needle"
+}
+
+GPGSIGN="$(git config commit.gpgsign 2>/dev/null || echo 'false')"
+FORMAT="$(git config gpg.format 2>/dev/null || echo '')"
+SIGNINGKEY="$(git config user.signingkey 2>/dev/null || echo '')"
+
+advise_setup() {
+    echo "${YELLOW}[SIGN]${NC} commits are not signed for ${CYAN}${IDENTITY}${NC}."
+    echo "${YELLOW}[SIGN]${NC} run: ${CYAN}bash scripts/git/signing-doctor.sh --fix${NC} to set up SSH commit signing."
+}
+
+if [ "$GPGSIGN" != "true" ] || [ -z "$FORMAT" ] || [ -z "$SIGNINGKEY" ]; then
+    if is_registered_signer; then
+        echo "${RED}[SIGN] BLOCKED:${NC} ${IDENTITY} is a registered signer but commit signing is not configured."
+        advise_setup
+        exit 1
+    fi
+    advise_setup
+    exit 0
+fi
+
+# Signing is configured — verify the key actually works right now rather
+# than waiting for `git commit` to fail (or worse, silently produce an
+# unsigned commit if gpg.program is broken).
+case "$FORMAT" in
+    ssh)
+        KEY_PATH="$(_expand_tilde "${SIGNINGKEY#key::}")"
+        if [ ! -r "$KEY_PATH" ] && ! _with_timeout ssh-add -l >/dev/null 2>&1; then
+            echo "${RED}[SIGN] BLOCKED:${NC} gpg.format=ssh but signing key '${KEY_PATH}' is unreadable and no key is loaded in ssh-agent."
+            echo "${YELLOW}[SIGN]${NC} run: ${CYAN}ssh-add ${KEY_PATH}${NC} or fix the key path with ${CYAN}git config --global user.signingkey <path>${NC}"
+            exit 1
+        fi
+        ;;
+    openpgp|"")
+        if ! command -v gpg >/dev/null 2>&1 && ! command -v gpg2 >/dev/null 2>&1; then
+            echo "${RED}[SIGN] BLOCKED:${NC} gpg.format=openpgp but no gpg/gpg2 binary found on PATH."
+            exit 1
+        fi
+        if ! _with_timeout gpg --list-secret-keys "$SIGNINGKEY" >/dev/null 2>&1 && \
+           ! _with_timeout gpg2 --list-secret-keys "$SIGNINGKEY" >/dev/null 2>&1; then
+            echo "${RED}[SIGN] BLOCKED:${NC} signing key '${SIGNINGKEY}' not found in GPG secret keyring."
+            exit 1
+        fi
+        ;;
+esac
+
+echo "${GREEN}[SIGN]${NC} commit signing verified (${FORMAT}, ${IDENTITY})"
+exit 0

@@ -170,5 +170,13 @@ if [ -x ".githooks/pre-commit.d/75-session-context-timestamp-enforcement" ]; the
   bash .githooks/pre-commit.d/75-session-context-timestamp-enforcement || exit 1
 fi
 
+# Layer 8: SIGN blocking (commit signature check)
+# Blocks a commit for identities listed in scripts/git/signers.allow when
+# SSH/GPG commit signing is unconfigured or the signing key is unusable;
+# advisory-only for everyone else. See docs/development/commit-signing.md.
+if [ -x ".githooks/pre-commit.d/60-commit-signature-check" ]; then
+  bash .githooks/pre-commit.d/60-commit-signature-check || exit 1
+fi
+
 echo "Doctrine enforcement passed"
 exit 0

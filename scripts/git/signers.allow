@@ -1,0 +1,13 @@
+# Registered commit signers for prismatic-platform.
+#
+# One "Name <email>" per line. Matching is on the <email> portion only,
+# case-insensitive — display name is informational/human-readable, not
+# part of the match (git identities vary in display name across
+# machines/profiles far more than email does). Identities whose
+# `git config user.email` appears here get BLOCKING enforcement from
+# .githooks/pre-commit.d/60-commit-signature-check (must have working
+# commit signing configured). Everyone else gets an advisory reminder only.
+#
+# Add yourself after setting up signing: bash scripts/git/signing-doctor.sh --fix
+
+Tomas Korcak <korczis@gmail.com>
