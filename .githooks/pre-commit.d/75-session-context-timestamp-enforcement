@@ -216,10 +216,22 @@ main() {
     fi
 
     # Get staged files in session-context directory
+    #
+    # `git diff -z` NUL-delimits its output for exactly one reason: so
+    # filenames containing a literal newline can't be split mid-record.
+    # Piping that straight into ordinary `grep` (no -z) defeats the point —
+    # grep is line-oriented, sees the whole NUL-joined stream as a single
+    # unterminated "line", and its ^/$ anchors then match only the very
+    # start/end of the entire stream rather than per-filename. The result
+    # was that this filter matched nothing, ever, on any platform: the
+    # while-loop below always saw zero staged files and the hook silently
+    # no-op'd regardless of what was actually staged.
     local staged_files=()
     while IFS= read -r -d '' file; do
         staged_files+=("$file")
-    done < <(git diff --cached --name-only --diff-filter=ACM -z 2>/dev/null | grep "^${SESSION_CONTEXT_DIR}/" | grep "\.md$" || true)
+    done < <(git diff --cached --name-only --diff-filter=ACM -z 2>/dev/null |
+              grep -z "^${SESSION_CONTEXT_DIR}/" |
+              grep -z "\.md$" || true)
 
     # If no session context files staged, exit early
     if [[ ${#staged_files[@]} -eq 0 ]]; then

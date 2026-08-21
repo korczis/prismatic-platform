@@ -159,5 +159,16 @@ if [ -x ".githooks/pre-commit.d/48-cdup-component-duplication" ]; then
   bash .githooks/pre-commit.d/48-cdup-component-duplication || exit 1
 fi
 
+# Layer 7: SCTX blocking (pillar #21)
+# Session Context Timestamp Enforcement — .claude/session-context/*.md files
+# must carry a YYYY-MM-DD-{slug}.md (or -HHMMSS-) prefix. CLAUDE.md has
+# claimed this pillar is pre-commit-enforced since 2026-05-23; the script
+# existed but was never wired into this dispatcher, so the claim was false —
+# no session-context file has ever actually been blocked. No-ops instantly
+# (exit 0) whenever no matching file is staged, which is nearly every commit.
+if [ -x ".githooks/pre-commit.d/75-session-context-timestamp-enforcement" ]; then
+  bash .githooks/pre-commit.d/75-session-context-timestamp-enforcement || exit 1
+fi
+
 echo "Doctrine enforcement passed"
 exit 0
