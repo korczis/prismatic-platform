@@ -28,8 +28,18 @@
       "priv/static/**/*.json",
       "priv/glossary/**/*.json"
     ] ++
-      (Path.wildcard(".aiad/**/*.json") --
-         Path.wildcard(".aiad/reports/commit-gate/*.json")),
+      # `--` is right-associative in Elixir: `a -- b -- c` parses as
+      # `a -- (b -- c)`, not `(a -- b) -- c`. With no commit-gate report on
+      # disk at evaluation time, `b -- c` collapsed to `[]` and the whole
+      # expression became `a -- []` — silently keeping every path this was
+      # meant to exclude. Confirmed directly: mix format still flagged
+      # .aiad/reports/advisory-review/latest.json after adding that
+      # exclusion, and `elixir -e` reproduced the same collapse on a
+      # three-element toy list. Parenthesized explicitly for left-to-right
+      # subtraction regardless of which reports happen to exist on disk.
+      ((Path.wildcard(".aiad/**/*.json") --
+          Path.wildcard(".aiad/reports/commit-gate/*.json")) --
+         Path.wildcard(".aiad/reports/advisory-review/*.json")),
   subdirectories: ["apps/*"],
   # TailwindFormatter configuration
   tailwind: [

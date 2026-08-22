@@ -448,13 +448,18 @@ provider_gemini_call() {
       generationConfig: {maxOutputTokens: $max_tokens, responseMimeType: "application/json"}
     }')
 
+  # Key goes in a header, not the URL query string: a query-string key can end
+  # up echoed in curl's own verbose/error output, proxy access logs, or shell
+  # history in a way a header is far less likely to. Google's API accepts
+  # x-goog-api-key as an equivalent to ?key=... for this purpose.
   local rc=0
   run_with_deadline "$resp_file" "$ADVISORY_TIMEOUT" \
     curl -sS --max-time "$ADVISORY_TIMEOUT" \
       -o "${resp_file}.body" -w '%{http_code}' \
       -H "Content-Type: application/json" \
+      -H "x-goog-api-key: ${GEMINI_API_KEY}" \
       -d "$payload" \
-      "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}" || rc=$?
+      "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" || rc=$?
 
   if [[ $rc -eq 124 || $rc -eq 137 ]]; then
     echo "timeout"
@@ -665,7 +670,14 @@ main() {
 
   mkdir -p "$REVIEW_CACHE_DIR" "$REPORT_DIR"
   COOLDOWN_FILE="$(mktemp "${TMPDIR:-/tmp}/ai_review_advisory_cooldown.XXXXXX")"
-  trap 'rm -f "$COOLDOWN_FILE"' EXIT
+  # Raw provider HTTP response bodies (openai_response.json[.body],
+  # gemini_response.json[.body]) are written to $REVIEW_CACHE_DIR by the
+  # provider_*_call functions for the duration of a single invocation only.
+  # Nothing above this layer needs them after the run completes, and if a
+  # provider ever echoed request metadata back in an error body, leaving them
+  # on disk indefinitely would be the only way that could persist beyond this
+  # process. Cleaned on every exit path, not just success.
+  trap 'rm -f "$COOLDOWN_FILE" "$REVIEW_CACHE_DIR"/*_response.json "$REVIEW_CACHE_DIR"/*_response.json.body "$REVIEW_CACHE_DIR"/claude_stdout.txt "$REVIEW_CACHE_DIR"/claude_prompt.txt' EXIT
 
   command -v jq >/dev/null 2>&1 || { error "jq is required"; exit 0; }
   [[ -x "$PARSER" ]] || { error "ai_review_parser.sh not found/executable"; exit 0; }

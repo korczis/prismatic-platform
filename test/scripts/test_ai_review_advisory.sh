@@ -391,6 +391,88 @@ fi
 rm -f "$fakebin/curl"
 
 # ---------------------------------------------------------------------------
+# J2. Claude — provider_claude_call shells out to a `claude` binary on PATH,
+#     exactly like the blocking gate's own reviewer. Faked here the same way
+#     curl is faked above: no real CLI or network call.
+# ---------------------------------------------------------------------------
+
+# Missing CLI: provider_claude_available() also accepts ANTHROPIC_API_KEY as
+# an alternative, but provider_claude_call() itself only implements the CLI
+# path — no `claude` on PATH means the call itself reports missing_api_key
+# even if the key is set, which is the actual behavior worth locking in.
+#
+# Prepending $fakebin alone is not enough here: this suite runs on the same
+# machine that has the real `claude` CLI installed (it's the tool this test
+# is written for), so plain PATH="$fakebin:$PATH" would still find it further
+# down the search path and the call would hit the real CLI instead of being
+# absent. Rather than guess every coreutil ai_review_advisory.sh transitively
+# needs, keep the real PATH intact and drop only the specific directories
+# that actually contain a `claude` binary.
+noclaude_path=""
+while IFS= read -r dir; do
+  [[ -n "$dir" ]] || continue
+  [[ -x "$dir/claude" ]] && continue
+  noclaude_path="${noclaude_path:+$noclaude_path:}$dir"
+done <<< "$(tr ':' '\n' <<< "$PATH")"
+
+out=$(unset ANTHROPIC_API_KEY
+  (cd "$sandbox" && PATH="$noclaude_path" "$ADVISORY" --providers claude --staged 2>/dev/null))
+if jq -e '.providers[0].provider == "claude" and .providers[0].status == "unavailable" and .providers[0].error_class == "missing_api_key"' <<<"$out" >/dev/null 2>&1; then
+  pass "claude: missing CLI classified as missing_api_key"
+else
+  fail "claude: missing CLI not classified correctly — got: $out"
+fi
+
+# Successful call.
+cat > "$fakebin/claude" <<'EOF'
+#!/usr/bin/env bash
+cat <<'JSON'
+{"review_status":"PASS","summary":"looks fine","findings":[],"decision":{"allow_merge":true,"requires_override":false,"reasoning":"advisory"}}
+JSON
+EOF
+chmod +x "$fakebin/claude"
+
+out=$(run_advisory --providers claude --staged 2>/dev/null)
+if jq -e '.providers[0].provider == "claude" and .providers[0].status == "ok"' <<<"$out" >/dev/null 2>&1; then
+  pass "claude: successful response normalizes correctly"
+else
+  fail "claude: successful response not normalized — got: $out"
+fi
+
+# Timeout: a `claude` that hangs past the deadline.
+cat > "$fakebin/claude" <<'EOF'
+#!/usr/bin/env bash
+sleep 100
+EOF
+chmod +x "$fakebin/claude"
+
+start=$(date +%s 2>/dev/null || echo 0)
+out=$(PRISMATIC_AI_REVIEW_ADVISORY_TIMEOUT=2 run_advisory --providers claude --staged 2>/dev/null)
+rc=$?
+end=$(date +%s 2>/dev/null || echo 0)
+elapsed=$((end - start))
+
+if [[ $rc -eq 0 ]]; then
+  pass "claude: timeout exits 0"
+else
+  fail "claude: timeout expected exit 0, got $rc"
+fi
+
+if jq -e '.providers[0].provider == "claude" and .providers[0].status == "unavailable" and .providers[0].error_class == "timeout"' <<<"$out" >/dev/null 2>&1; then
+  pass "claude: timeout classified correctly"
+else
+  fail "claude: timeout not classified — got: $out"
+fi
+
+if [[ "$elapsed" -le 15 ]]; then
+  pass "claude: bounded runtime on timeout (${elapsed}s)"
+else
+  fail "claude: took ${elapsed}s — deadline enforcement not bounding the claude CLI call"
+fi
+
+rm -f "$fakebin/claude"
+
+# ---------------------------------------------------------------------------
 # K. Multiple providers in one run — each classified independently; one
 #    provider's failure must not affect another's result.
 # ---------------------------------------------------------------------------
@@ -458,6 +540,16 @@ if grep -rq "$secret" "$sandbox/.cache" "$sandbox/.aiad" 2>/dev/null; then
   fail "secret leak: API key found in cache/report artifacts"
 else
   pass "no secret leak in cache/report artifacts"
+fi
+
+# Raw provider response bodies must not outlive the process: if a provider
+# ever echoed request metadata back in an error body, this is the only thing
+# standing between that and an indefinite on-disk copy.
+if [[ -e "$sandbox/.cache/ai_review_advisory/openai_response.json" \
+   || -e "$sandbox/.cache/ai_review_advisory/openai_response.json.body" ]]; then
+  fail "raw response cache file survived past the run — should be cleaned on exit"
+else
+  pass "raw response cache files cleaned up after the run"
 fi
 
 rm -f "$fakebin/curl"

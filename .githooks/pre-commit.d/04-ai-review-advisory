@@ -46,7 +46,11 @@ fi
 # than left implicit, so a reviewer of this file can see plainly that it is
 # never propagated — belt-and-braces against a future regression in the
 # advisory script's own "always exit 0" contract.
-"$ADVISORY_SCRIPT" --staged
+# Explicit here rather than relying on ai_review_advisory.sh's own default:
+# a future change to that script's default provider list would otherwise
+# silently change what this hook reviews for every developer who has already
+# opted in, with no visible diff in this file.
+"$ADVISORY_SCRIPT" --staged --providers "${PRISMATIC_AI_REVIEW_ADVISORY_PROVIDERS:-openai,gemini}"
 advisory_rc=$?
 if [[ $advisory_rc -ne 0 ]]; then
   printf '[ai-review-advisory] advisory script exited %d — this is informational only and never blocks the commit\n' \
