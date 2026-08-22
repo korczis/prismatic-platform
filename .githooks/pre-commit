@@ -16,10 +16,20 @@
 # exit. Prevents accumulation of orphaned multi-GB BEAMs spawned by
 # mix check.precommit when the hook is interrupted (Ctrl-C, IDE kill,
 # pre-existing CPU saturation, lock contention timeouts).
-HOOK_PGID=$$
+#
+# The `pkill -f "mix credo --strict"` line that used to sit here was NOT
+# scoped to this hook's own descendants — `-f` alone is a system-wide
+# command-line pattern match. With more than one commit running the hook
+# concurrently (multiple worktrees, multiple sessions), any ONE hook's exit
+# trap killed every OTHER in-flight `mix credo --strict` on the machine,
+# including ones belonging to a different, still-legitimate commit's
+# pre-commit run — surfacing as this hook silently dying seconds into
+# Layer 2 with no error, for a commit that would otherwise have passed.
+# `pkill -P "$HOOK_PID"` below is correctly scoped (matches by parent PID,
+# only this shell's direct children) and is the sole cleanup mechanism now.
+HOOK_PID=$$
 cleanup_descendants() {
-  pkill -KILL -P "$HOOK_PGID" 2>/dev/null || true
-  pkill -KILL -f "mix credo --strict" 2>/dev/null || true
+  pkill -KILL -P "$HOOK_PID" 2>/dev/null || true
 }
 trap cleanup_descendants EXIT INT TERM
 
