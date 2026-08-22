@@ -140,9 +140,17 @@ defmodule PrismaticCore.GitTrees do
   """
   @spec exists?(String.t()) :: boolean()
   def exists?(path) do
-    case System.cmd("git", ["ls-tree", "HEAD", "--", path], stderr_to_stdout: true) do
-      {output, 0} -> String.trim(output) != ""
-      _ -> File.exists?(path)
+    case System.cmd("git", ["ls-tree", "HEAD", "--", path], stderr_to_stdout: true, cd: repo_root()) do
+      {output, 0} ->
+        String.trim(output) != ""
+
+      _ ->
+        # Anchor the fallback to repo_root/0 too: `path` is a repo-relative
+        # pathspec (same contract as the git ls-tree call above), so checking
+        # it against the OS cwd instead of the repo root would silently
+        # disagree with the primary path whenever the caller's cwd isn't the
+        # repo root (e.g. `mix test` from an umbrella app directory).
+        File.exists?(Path.join(repo_root(), path))
     end
   end
 
@@ -164,7 +172,12 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp git_cmd(args) do
-    case System.cmd("git", args, stderr_to_stdout: true) do
+    # Umbrella app tests (`mix test` from an app dir, e.g. apps/prismatic/)
+    # run with an OS cwd inside that app, not the repo root. `git ls-tree`
+    # resolves relative pathspecs (e.g. ".claude/agents/") against its own
+    # cwd, so without an explicit `cd:` this silently returns an empty tree
+    # instead of an error whenever the caller's cwd isn't the repo root.
+    case System.cmd("git", args, stderr_to_stdout: true, cd: repo_root()) do
       {output, 0} ->
         entries =
           output
@@ -179,6 +192,31 @@ defmodule PrismaticCore.GitTrees do
     end
   rescue
     ErlangError -> {:error, {:git_not_available, "git binary not found"}}
+  end
+
+  @doc """
+  Resolves the git repository's top-level directory so callers can anchor
+  filesystem paths consistently regardless of the OS working directory
+  (umbrella app test runs, mix tasks invoked from a subdirectory, etc.).
+
+  `list_files/2` and friends return paths relative to this root, so any
+  consumer that reads those paths back off disk (e.g. `File.read!/1`) must
+  join them against `repo_root/0` rather than assuming its own cwd matches.
+
+  Not cached: `git rev-parse --show-toplevel` is a cheap, non-hot-path call,
+  and caching it (e.g. in the process dictionary) would go stale for any
+  long-lived process (GenServer, LiveView process) that calls this once but
+  is later reused across a different OS cwd or exec environment. Falls back
+  to the current directory if git itself is unavailable.
+  """
+  @spec repo_root() :: String.t()
+  def repo_root do
+    case System.cmd("git", ["rev-parse", "--show-toplevel"], stderr_to_stdout: true) do
+      {output, 0} -> String.trim(output)
+      _ -> File.cwd!()
+    end
+  rescue
+    ErlangError -> File.cwd!()
   end
 
   defp normalize_path(path) do
@@ -236,7 +274,11 @@ defmodule PrismaticCore.GitTrees do
   end
 
   defp search_file_contents(file, regex) do
-    case File.read(file) do
+    # `file` is a path as returned by list_files/2, i.e. relative to
+    # repo_root/0 (see its @doc), not to the OS cwd. Anchor the read the
+    # same way exists?/1's fallback does, or this silently returns no
+    # matches whenever the caller's cwd isn't the repo root.
+    case File.read(Path.join(repo_root(), file)) do
       {:ok, content} ->
         content
         |> String.split("\n")
@@ -716,8 +758,8 @@ defmodule PrismaticCore.GitTrees do
   - Import/alias/require statements
   """
   @spec build_ast_cache(String.t(), keyword()) ::
-          {:ok, %{functions: map(), modules: map(), patterns: map(), stats: map()}} |
-          {:error, term()}
+          {:ok, %{functions: map(), modules: map(), patterns: map(), stats: map()}}
+          | {:error, term()}
   def build_ast_cache(path \\ ".", opts \\ []) do
     cache_file = Keyword.get(opts, :cache_file, ".git_trees_ast_cache")
     force_rebuild = Keyword.get(opts, :force_rebuild, false)
@@ -806,9 +848,12 @@ defmodule PrismaticCore.GitTrees do
 
     results =
       patterns
-      |> Task.async_stream(fn category ->
-        {category, detect_category_patterns(cache, category)}
-      end, max_concurrency: 4)
+      |> Task.async_stream(
+        fn category ->
+          {category, detect_category_patterns(cache, category)}
+        end,
+        max_concurrency: 4
+      )
       |> Enum.reduce(%{}, fn
         {:ok, {category, {:ok, issues}}}, acc -> Map.put(acc, category, issues)
         {:ok, {category, {:error, _reason}}}, acc -> Map.put(acc, category, [])
@@ -865,7 +910,6 @@ defmodule PrismaticCore.GitTrees do
     with {:ok, files_by_ext} <- find_by_extensions(extensions, path: path),
          elixir_files = flatten_file_results(files_by_ext),
          {:ok, ast_data} <- parse_files_parallel(elixir_files, max_concurrency, include_specs) do
-
       cache = %{
         functions: ast_data.functions,
         modules: ast_data.modules,
@@ -881,7 +925,9 @@ defmodule PrismaticCore.GitTrees do
 
       # Save cache for future use
       case save_ast_cache(cache, cache_file) do
-        :ok -> {:ok, cache}
+        :ok ->
+          {:ok, cache}
+
         {:error, reason} ->
           # Return cache even if save failed
           IO.warn("Failed to save AST cache: #{inspect(reason)}")
@@ -964,8 +1010,9 @@ defmodule PrismaticCore.GitTrees do
       behaviours: []
     }
 
-    new_acc = %{acc | current_module: module_name}
-    |> put_in([:modules, module_name], module_data)
+    new_acc =
+      %{acc | current_module: module_name}
+      |> put_in([:modules, module_name], module_data)
 
     traverse_ast(body, new_acc, include_specs)
   end

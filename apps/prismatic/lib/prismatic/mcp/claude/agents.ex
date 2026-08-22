@@ -336,6 +336,23 @@ defmodule Prismatic.MCP.Claude.Agents do
       fallback_scan_agent_files()
   end
 
+  # GitTrees.list_files/2 returns paths relative to the git repo root (e.g.
+  # ".claude/agents/foo.md"), but File.read!/1 resolves relative paths
+  # against the OS process cwd. Under `mix test` for an umbrella app, that
+  # cwd is the app directory (e.g. apps/prismatic/), not the repo root, so
+  # reading those paths as-is silently raises File.Error{reason: :enoent}
+  # for every file — each caught by the per-file rescue clause and dropped,
+  # collapsing the whole scan to an empty list with no visible error.
+  # Anchoring to the repo root here keeps reads correct regardless of the
+  # caller's cwd.
+  defp absolute_path(path) do
+    if Path.type(path) == :absolute do
+      path
+    else
+      Path.join(PrismaticCore.GitTrees.repo_root(), path)
+    end
+  end
+
   defp fallback_scan_agent_files do
     case File.ls(@agents_path) do
       {:ok, entries} ->
@@ -386,7 +403,7 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp extract_agent_metadata(file_path) do
-    content = File.read!(file_path)
+    content = File.read!(absolute_path(file_path))
     filename = Path.basename(file_path, ".md")
 
     # Extract YAML frontmatter if present
@@ -611,7 +628,7 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp parse_agent_file(file_path) do
-    content = File.read!(file_path)
+    content = File.read!(absolute_path(file_path))
     metadata = extract_agent_metadata(file_path)
 
     # Extract additional sections
