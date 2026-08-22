@@ -126,6 +126,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
 
       {:ok, result, metrics}
     rescue
+      # ZERO:RESCUE_OK - measurement boundary around arbitrary caller code
       # Generic measurement wrapper: the tracked function is arbitrary caller
       # code, so any exception it raises is intentionally captured, recorded as
       # an :error measurement, logged with its stacktrace for diagnostics, and
@@ -529,6 +530,7 @@ defmodule PrismaticOsintCore.Testing.PerformanceMonitor do
 
     :telemetry.execute([:prismatic_osint, :tool, :executed], measurements, metadata)
   rescue
+    # ZERO:RESCUE_OK - telemetry boundary; handler faults must not kill monitor
     # Telemetry handlers are arbitrary user code; a raising handler must never
     # crash the monitor GenServer that called us. Isolate, log, and continue.
     exception ->
