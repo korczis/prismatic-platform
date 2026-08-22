@@ -111,8 +111,21 @@ if [[ $? -ne 0 || ! -s "$BROKEN" ]]; then
     printf '❌ mutation surgery did not apply — every MUTATION row would prove nothing\n'
     exit 1
 fi
-if grep -q 'Postgres is usable' "$BROKEN" && ! grep -q 'exit 0$' "$BROKEN"; then
-    printf '❌ mutation did not restore the early exit — rows would prove nothing\n'
+# 🇨🇿 Tenhle guard byl vakuózní a nemohl NIKDY vystřelit: zdroj obsahuje
+# „Postgres is usable" i `exit 0` (2×), takže `grep A && ! grep B` je nepravda
+# nad mutantem stejně jako nad zdrojem. Kontrola tedy neověřovala nic.
+#
+# Rozliší se to jedině něčím, co vkládá VÝHRADNĚ mutace: opravená verze hlásí
+# „accepting connections", před-opravná „Postgres is ready after". Trvá se proto
+# na tom, že zdroj ten řetězec NEMÁ a mutant ANO — rozdíl mezi nimi je jediné,
+# co chirurgii doopravdy doloží.
+MUT_MARKER='Postgres is ready after'
+if grep -qF "$MUT_MARKER" "$WAIT_SRC"; then
+    printf '❌ the SOURCE already contains the mutation marker — the guard cannot discriminate\n'
+    exit 1
+fi
+if ! grep -qF "$MUT_MARKER" "$BROKEN"; then
+    printf '❌ mutation did not restore the early-exit verdict — rows would prove nothing\n'
     exit 1
 fi
 bash -n "$BROKEN" 2>/dev/null || { printf '❌ mutation fixture does not parse\n'; exit 1; }

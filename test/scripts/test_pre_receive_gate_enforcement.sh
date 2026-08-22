@@ -80,8 +80,39 @@ restored = (
 ) + needle
 open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(needle, restored, 1))
 PY
-if [[ $? -ne 0 ]] || ! grep -q 'grep -q "\^AIAD-Gate:"' "$BROKEN"; then
-    printf '❌ mutation surgery did not apply — every MUTATION row would prove nothing\n'; exit 1
+# 🇨🇿 `$?` se čte OKAMŽITĚ. Jakýkoli příkaz mezi heredocem a testem ho přepíše —
+# a přiřazení proměnné je příkaz. Předchozí verze měla mezi `PY` a
+# `if [[ $? -ne 0 ]]` řádek `MUT_MARKER='…'`, který nastavil `$?` na 0, takže
+# ta kontrola nemohla nikdy vystřelit. Třetí výskyt téže vady za jeden den.
+surgery_rc=$?
+# 🇨🇿 Guard musí porovnávat MUTOVANÝ soubor proti ZDROJI, ne hledat řetězec.
+#
+# První verze tohohle řádku grepovala `grep -q "^AIAD-Gate:"` — jenže přesně ten
+# řetězec je i v českém komentáři samotného hooku (ř. 60), který tu vadu
+# vysvětluje. Guard by tedy prošel i nad NEMUTOVANÝM souborem: ověřeno,
+# `grep -q 'grep -q "^AIAD-Gate:"' <fixed hook>` matchuje. Vakuózní.
+#
+# Druhý pokus dnes o tutéž vadu — poprvé to byl `((rejected_commits++))`, také
+# uvízlý ve vlastním vysvětlujícím komentáři. Komentář, který cituje vadu, se
+# stává součástí prohledávaného textu.
+#
+# Test proto stojí na tvaru KÓDOVÉHO řádku, který v próze nastat nemůže, a
+# navíc trvá na tom, že zdroj ho NEMÁ a mutant ANO. Rozdíl mezi nimi je to
+# jediné, co může chirurgii doopravdy doložit.
+# The marker is the mutation's OWN echo string. It is not a code shape shared
+# with the override branch (`if echo "$commit_body" | grep -q "^AIAD-Override:"`
+# matches that too, so a shape-based guard cannot discriminate either), and it
+# is not prose that could drift into a comment. Verified below: the source has
+# zero of it, the mutant must have one.
+MUT_MARKER='aiad-gate-enforcement] OK '
+if [[ $surgery_rc -ne 0 || ! -s "$BROKEN" ]]; then
+    printf '❌ mutation surgery exited non-zero — every MUTATION row would prove nothing\n'; exit 1
+fi
+if grep -qF "$MUT_MARKER" "$HOOK_SRC"; then
+    printf '❌ the SOURCE already contains the mutation marker — the guard cannot discriminate\n'; exit 1
+fi
+if ! grep -qF "$MUT_MARKER" "$BROKEN"; then
+    printf '❌ mutation surgery did not insert the trailer check — every MUTATION row would prove nothing\n'; exit 1
 fi
 bash -n "$BROKEN" 2>/dev/null || { printf '❌ mutation fixture does not parse\n'; exit 1; }
 chmod +x "$BROKEN"
