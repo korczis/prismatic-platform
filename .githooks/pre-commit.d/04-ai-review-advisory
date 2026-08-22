@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#
+# .githooks/pre-commit.d/04-ai-review-advisory
+#
+# OPTIONAL, NON-BLOCKING second-opinion review (OpenAI / Gemini / Claude).
+#
+# This is NOT primary enforcement and is NOT covered by
+# docs/ai-review/ENFORCEMENT_CONTRACT.md — that contract governs
+# `03-ai-review-gate` (Claude, mandatory, blocking) exclusively. This hook:
+#
+#   - is disabled by default; a developer must opt in with
+#     PRISMATIC_AI_REVIEW_ADVISORY_ENABLED=1
+#   - NEVER exits non-zero for any provider outcome (missing key, quota
+#     exhausted, rate limited, timeout, network/server error, malformed
+#     response) — those are all normal, expected, and advisory-only
+#   - NEVER calls `exit` with a non-zero status under any provider condition;
+#     the only way this hook can fail the commit is a bug in this file itself
+#   - runs strictly AFTER 03-ai-review-gate, so it cannot mask or precede the
+#     one required review
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" && [[ -n "$PROJECT_ROOT" ]]; then
+  :
+else
+  PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+fi
+
+if [[ "${PRISMATIC_AI_REVIEW_ADVISORY_ENABLED:-0}" != "1" ]]; then
+  exit 0
+fi
+
+ADVISORY_SCRIPT="$PROJECT_ROOT/scripts/ai_review_advisory.sh"
+
+if [[ ! -x "$ADVISORY_SCRIPT" ]]; then
+  # Missing advisory tooling is itself advisory: say so and continue. This
+  # script existing at all is optional DX, never a commit requirement.
+  printf '[ai-review-advisory] script not found at %s — skipping (non-blocking)\n' "$ADVISORY_SCRIPT" >&2
+  exit 0
+fi
+
+# No `set -e` is active in this hook (see `set -uo pipefail` above, no `-e`),
+# so a non-zero exit from the advisory script does not abort this hook on its
+# own. The exit code is still captured and discarded explicitly below rather
+# than left implicit, so a reviewer of this file can see plainly that it is
+# never propagated — belt-and-braces against a future regression in the
+# advisory script's own "always exit 0" contract.
+"$ADVISORY_SCRIPT" --staged
+advisory_rc=$?
+if [[ $advisory_rc -ne 0 ]]; then
+  printf '[ai-review-advisory] advisory script exited %d — this is informational only and never blocks the commit\n' \
+    "$advisory_rc" >&2
+fi
+
+exit 0

@@ -3051,6 +3051,31 @@ ai-review-clean:
     rm -rf .cache/ai_review
     echo -e "{{GREEN}}✅ AI Review cache cleaned{{NC}}"
 
+# Advisory second-opinion review (OpenAI/Gemini/Claude) — NEVER blocks. Requires
+# OPENAI_API_KEY / GEMINI_API_KEY / ANTHROPIC_API_KEY in the environment; inert
+# without them. Not part of the mandatory commit gate (see 03-ai-review-gate).
+[group('ai-review')]
+ai-review-advisory providers="openai,gemini" commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤝 Advisory second-opinion review ({{providers}}){{NC}}"
+    scripts/ai_review_advisory.sh --providers "{{providers}}" --commit "{{commit}}"
+
+# Advisory review of the staged index (what pre-commit would see)
+[group('ai-review')]
+ai-review-advisory-staged providers="openai,gemini":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤝 Advisory second-opinion review of staged changes ({{providers}}){{NC}}"
+    scripts/ai_review_advisory.sh --providers "{{providers}}" --staged
+
+# Run the advisory-layer regression suite (offline, no credentials needed)
+[group('ai-review')]
+ai-review-advisory-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ./test/scripts/test_ai_review_advisory.sh
+
 # Create override for current review
 [group('ai-review')]
 ai-review-override-create reason:
