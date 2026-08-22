@@ -834,6 +834,17 @@ validate-dx-plugin:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_prismatic_dx_plugin.sh
 
+# The local-services provisioner must survive a machine that has nothing yet.
+# Its library fingerprint read a file that does not exist on a fresh box, and
+# `pipefail` turned that into a silent `set -e` abort before any config was
+# written — breaking the one path the script exists for, on the one machine
+# state nobody re-tests.
+[group('doctrine')]
+validate-provision-fail-safe:
+    @echo -e "{{BLUE}}🧯 Local services provisioner: fail-safe{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_provision_local_services_fail_safe.sh
+
 # `((var++))` under `set -e` aborts the script at the first zero-valued
 # increment. Four confirmed occurrences, all in enforcement infrastructure.
 # Ratcheted: existing occurrences tolerated, new ones block.
