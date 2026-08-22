@@ -55,4 +55,61 @@ defmodule Mix.Tasks.Aiad.Gates.ExplainTest do
            "expected the paired 'SAFE' doc-string example to still show the " <>
              "remediation for the unsafe pattern above it"
   end
+
+  @fixture_report %{
+    "gates" => [
+      %{
+        "name" => "compile_warnings",
+        "status" => "fail",
+        "message" => "3 compiler warnings",
+        "duration_ms" => 120,
+        "violations" => ["lib/foo.ex:10: unused variable"],
+        "metadata" => %{}
+      },
+      %{
+        "name" => "format",
+        "status" => "passed",
+        "message" => "formatted",
+        "duration_ms" => 5,
+        "violations" => [],
+        "metadata" => %{}
+      }
+    ]
+  }
+
+  test "run/1 explains only failed gates from a report file" do
+    report_path =
+      Path.join(
+        System.tmp_dir!(),
+        "gates_explain_fixture_#{System.unique_integer([:positive])}.json"
+      )
+
+    output_path =
+      Path.join(
+        System.tmp_dir!(),
+        "gates_explain_output_#{System.unique_integer([:positive])}.md"
+      )
+
+    File.write!(report_path, Jason.encode!(@fixture_report))
+
+    on_exit(fn ->
+      File.rm(report_path)
+      File.rm(output_path)
+    end)
+
+    Explain.run(["--report", report_path, "--output", output_path])
+
+    assert File.exists?(output_path)
+    explanation = File.read!(output_path)
+
+    assert explanation =~ "Compile Warnings"
+    assert explanation =~ "unused variable"
+    assert explanation =~ "Failed Gates**: 1"
+    refute explanation =~ "Format"
+  end
+
+  test "run/1 reports an error and exits nonzero for a missing report file" do
+    assert catch_exit(Explain.run(["--report", "/nonexistent/path/report.json"])) ==
+             {:shutdown, 1}
+  end
 end
