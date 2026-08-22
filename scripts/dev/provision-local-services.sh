@@ -81,7 +81,7 @@ if [[ ! -f "${PG_DATA}/PG_VERSION" ]]; then
   [[ $CHECK_ONLY -eq 1 ]] && fail "no cluster at ${PG_DATA}"
   log "initialising cluster at ${PG_DATA}"
   # Bootstrap superuser is `postgres` so it matches config/dev.exs verbatim.
-  pwfile="$(mktemp)"; printf 'postgres' > "$pwfile"
+  pwfile="$(mktemp)"; chmod 600 "$pwfile"; printf 'postgres' > "$pwfile"
   LC_ALL="en_US.UTF-8" "${PG_BIN}/initdb" \
     -D "$PG_DATA" \
     --username=postgres \
