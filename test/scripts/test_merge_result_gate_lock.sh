@@ -474,6 +474,177 @@ else
   bad "harness extraction produced no process_candidate (test would be vacuous)"
 fi
 
+
+# --- GC lock: a dead holder's lock must be reclaimed --------------------
+#
+# 🇨🇿 Co bylo špatně:
+#
+# GC_LOCK_DIR nemělo žádné zotavení ze zamrzlého zámku: proces zabitý
+# uprostřed sweepu (SIGKILL, OOM) nikdy nespustí EXIT trap, který by
+# rmdir zámek. Bez reklamace by jeden zabitý běh natrvalo zablokoval GC
+# pro každý budoucí běh brány — jen jedna log řádka, nikdy chyba, takže
+# by si toho nikdo nevšiml, dokud by se neprojevil tlak na disk.
+
+echo ""
+echo "=== GC lock: dead holder's lock is reclaimed, not permanently blocking ==="
+
+grep -q 'reclaiming lock from dead pid' "$GATE_SCRIPT" \
+  && ok "GC lock defines a dead-holder reclaim path" \
+  || bad "GC lock has no reclaim path — one killed sweep wedges GC forever"
+
+GC_STALE_FIX="$(mktemp -d)"
+GC_STALE_LOCK="$GC_STALE_FIX/.merge-result-gc.lock"
+mkdir -p "$GC_STALE_LOCK"
+DEAD_GC_PID=99999
+while kill -0 "$DEAD_GC_PID" 2>/dev/null; do DEAD_GC_PID=$((DEAD_GC_PID - 1)); done
+echo "$DEAD_GC_PID" > "$GC_STALE_LOCK/pid"
+
+# Drive the actual acquisition loop (extracted, not re-described) against
+# this fixture: it must detect the dead pid and reclaim within the 10
+# retries rather than exhausting them and skipping the sweep.
+GC_LOCK_HARNESS="$TMP_ROOT/gc_lock_harness.sh"
+awk '/^GC_LOCK_DIR="\$\{GC_COMMON_DIR/{on=1} on{print} on && /^fi$/{c++; if(c==1) exit}' "$GATE_SCRIPT" > "$GC_LOCK_HARNESS"
+
+if grep -q 'GC_LOCK_DIR=' "$GC_LOCK_HARNESS"; then
+  ok "harness extracted the GC lock acquisition loop"
+  RECLAIM_GC_OUT="$TMP_ROOT/reclaim_gc.out"
+  (
+    GC_COMMON_DIR="$GC_STALE_FIX"
+    REPO_ROOT="$GC_STALE_FIX"
+    # shellcheck disable=SC1090
+    source "$GC_LOCK_HARNESS"
+    echo "gc_lock_acquired=$gc_lock_acquired"
+  ) > "$RECLAIM_GC_OUT" 2>&1
+
+  grep -q 'gc_lock_acquired=1' "$RECLAIM_GC_OUT" \
+    && ok "GC lock is acquired after reclaiming from the dead pid" \
+    || bad "GC lock was NOT acquired — dead-pid reclaim did not work (rc trace: $(cat "$RECLAIM_GC_OUT"))"
+
+  grep -q "reclaiming lock from dead pid $DEAD_GC_PID" "$RECLAIM_GC_OUT" \
+    && ok "GC lock reclaim is reported to the operator" \
+    || bad "GC lock reclaim happened silently"
+else
+  bad "harness extraction produced no GC_LOCK_DIR loop (test would be vacuous)"
+fi
+
+rm -rf "$GC_STALE_FIX"
+
+# --- GC sweep must not delete a peer worktree's IN-USE merge-result dir -
+#
+# 🇨🇿 Co bylo špatně:
+#
+# Sweep teď maže merge-result adresáře i uvnitř cizích worktrees. 24h
+# age guard nechrání proti zásahu do genuinně pomalého (ne zaseknutého)
+# běhu brány ve VLASTNÍM worktree cíle — takový běh může 24h přežít.
+# Bez kontroly, jestli tam ještě běží gate proces, by sweep smazal
+# merge-result strom zpod běžícího procesu cizího worktree.
+
+echo ""
+echo "=== GC sweep spares a peer worktree whose gate is still running ==="
+
+grep -q 'gate_lock/pid' "$GATE_SCRIPT" \
+  && bad "unexpected: literal gate_lock/pid string found (path construction may have changed)" \
+  || true
+grep -q '\.gate\.lock/pid' "$GATE_SCRIPT" \
+  && ok "GC sweep checks the owning worktree's gate lock pid" \
+  || bad "GC sweep has no peer-gate-liveness check — age guard alone is insufficient"
+
+PEER_FIX="$(mktemp -d)"
+PEER_WT="$PEER_FIX/peer-worktree"
+PEER_MERGE_WT="$PEER_WT/tmp/ci-local/merge-result-20260101T000000"
+mkdir -p "$PEER_MERGE_WT" "$PEER_WT/tmp/ci-local/.gate.lock"
+touch -t "$(date -v-48H +%Y%m%d%H%M 2>/dev/null || date -d '48 hours ago' +%Y%m%d%H%M)" "$PEER_MERGE_WT"
+
+LIVE_PEER_PID_HOLDER=$$
+echo "$LIVE_PEER_PID_HOLDER" > "$PEER_WT/tmp/ci-local/.gate.lock/pid"
+
+# Extract just the liveness-check block (stale_wt_owner=... through its
+# closing `fi`) so the test drives the REAL branching logic, not a
+# re-description of it. `continue` inside needs an enclosing loop to mean
+# anything, so the harness wraps it in a single-iteration `for`.
+PEER_HARNESS="$TMP_ROOT/peer_harness.sh"
+{
+  echo 'peer_check() {'
+  echo '  local stale_wt="$1"'
+  echo '  for stale_wt in "$stale_wt"; do'
+  # Two `if` blocks now follow stale_wt_owner= in sequence (the owner-path
+  # match assertion, then the peer-liveness check) — stop after the SECOND
+  # closing `fi`, not the first, or the extraction silently truncates before
+  # the actual liveness check it's meant to exercise.
+  awk '/^    stale_wt_owner=/{on=1} on{print; if(/^    fi$/){c++; if(c==2) exit}}' "$GATE_SCRIPT"
+  echo '  done'
+  echo '}'
+} > "$PEER_HARNESS"
+
+if grep -q 'stale_wt_owner=' "$PEER_HARNESS"; then
+  ok "harness extracted the peer-gate-liveness check"
+
+  PEER_OUT="$TMP_ROOT/peer_check.out"
+  (
+    # shellcheck disable=SC1090
+    source "$PEER_HARNESS"
+    peer_check "$PEER_MERGE_WT"
+  ) > "$PEER_OUT" 2>&1
+  grep -q "owning worktree's gate is still running" "$PEER_OUT" \
+    && ok "peer merge-result dir with a live gate lock is skipped" \
+    || bad "peer merge-result dir with a live gate lock was NOT skipped ($(cat "$PEER_OUT"))"
+else
+  bad "harness extraction produced no stale_wt_owner check (test would be vacuous)"
+fi
+
+# Now prove the negative: a dead peer lock must NOT block the sweep.
+DEAD_PEER_PID=99998
+while kill -0 "$DEAD_PEER_PID" 2>/dev/null; do DEAD_PEER_PID=$((DEAD_PEER_PID - 1)); done
+echo "$DEAD_PEER_PID" > "$PEER_WT/tmp/ci-local/.gate.lock/pid"
+(
+  # shellcheck disable=SC1090
+  source "$PEER_HARNESS"
+  peer_check "$PEER_MERGE_WT"
+) > "$TMP_ROOT/peer_dead.out" 2>&1
+grep -q "owning worktree's gate is still running" "$TMP_ROOT/peer_dead.out" \
+  && bad "a DEAD peer gate lock still blocked the sweep — false positive" \
+  || ok "a dead peer gate lock does not block the sweep (only a live one does)"
+
+# --- the owner-path derivation must fail SAFE, not silently fail open ----
+#
+# 🇨🇿 Co bylo špatně (AI review, kolo 4):
+#
+# `${stale_wt%/tmp/ci-local/merge-result-*}` je glob-tvarované ořezání
+# přípony, ne zaručená shoda. Cesta, která nekončí přesně tímhle tvarem
+# (trailing slash, symlink-resolved cesta, jiné pojmenování) způsobí, že
+# substituce je tichý no-op — stale_wt_owner se rovná stale_wt samotné,
+# vyhledání .gate.lock/pid pak míří na neexistující cestu, peer_lock_pid
+# vyjde prázdné, a liveness kontrola tiše propustí k NECHRÁNĚNÉMU smazání.
+# To poráží přesně tu ochranu, kterou měl tenhle blok přidat, beze
+# zmínky proč. Test níže dokazuje, že neshoda tvaru vede k PŘESKOČENÍ
+# (fail-safe), ne k průchodu na smazání (fail-open).
+echo ""
+echo "=== owner-path derivation fails safe on an unexpected path shape ==="
+
+grep -q 'stale_wt_owner" = "\$stale_wt' "$GATE_SCRIPT" \
+  && ok "GC sweep asserts the owner-path trim actually matched" \
+  || bad "no assertion that the owner-path substitution fired — silent fail-open risk"
+
+# A path that does NOT end in the expected suffix (no /tmp/ci-local/
+# merge-result-* tail) makes the %pattern trim a no-op by construction.
+MISMATCH_PATH="$PEER_FIX/some/unrelated/shape/without/the/expected/suffix"
+mkdir -p "$MISMATCH_PATH"
+(
+  # shellcheck disable=SC1090
+  source "$PEER_HARNESS"
+  peer_check "$MISMATCH_PATH"
+) > "$TMP_ROOT/peer_mismatch.out" 2>&1
+
+grep -q "could not derive its owning worktree path" "$TMP_ROOT/peer_mismatch.out" \
+  && ok "unmatched path shape is skipped with an explicit reason (fail-safe)" \
+  || bad "unmatched path shape produced no skip message — check whether it silently fell through"
+
+grep -q "owning worktree's gate is still running" "$TMP_ROOT/peer_mismatch.out" \
+  && bad "unmatched path shape reached the liveness check at all — should have skipped earlier" \
+  || ok "unmatched path shape never reaches the (meaningless) liveness check"
+
+rm -rf "$PEER_FIX"
+
 echo ""
 echo "  passed: $PASS   failed: $FAIL"
 [ "$FAIL" -eq 0 ] || exit 1

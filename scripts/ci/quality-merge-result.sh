@@ -379,9 +379,23 @@ while [ "$gc_lock_wait" -lt 10 ]; do
     gc_lock_acquired=1
     break
   fi
+  # Same reclaim rule as acquire_gate_lock above: a lock directory with no
+  # live holder is not contention, it's a crashed/SIGKILLed sweep (the EXIT
+  # trap that would rmdir it never ran). Without this, one killed sweep
+  # wedges GC forever for every future gate run — a log line, never an
+  # error, so it would go unnoticed until disk pressure surfaced it.
+  gc_owner_pid="$(cat "$GC_LOCK_DIR/pid" 2>/dev/null || true)"
+  if [ -n "$gc_owner_pid" ] && ! kill -0 "$gc_owner_pid" 2>/dev/null; then
+    echo "[gc-lock] reclaiming lock from dead pid $gc_owner_pid"
+    rm -rf "$GC_LOCK_DIR" 2>/dev/null || true
+    continue
+  fi
   sleep 1
   gc_lock_wait=$((gc_lock_wait + 1))
 done
+if [ "$gc_lock_acquired" = "1" ]; then
+  echo "$$" > "$GC_LOCK_DIR/pid"
+fi
 
 if [ "$gc_lock_acquired" = "1" ]; then
   gc_sweep_candidates | sort -u | while IFS= read -r stale_wt; do
@@ -392,6 +406,35 @@ if [ "$gc_lock_acquired" = "1" ]; then
     # from disk (administrative entry only) and those cost nothing to leave.
     [ -d "$stale_wt" ] || continue
     [ -n "$(find "$stale_wt" -maxdepth 0 -mmin +1440 2>/dev/null)" ] || continue
+    # Age alone is not proof of abandonment: a genuinely slow (not stuck)
+    # gate run in the OWNING worktree can outlive the 24h guard, and this
+    # sweep now reaches into peer worktrees it does not execute in — before
+    # this fix it could delete that peer's still-in-use merge-result dir out
+    # from under its own running gate. Each gate run holds
+    # <owning-worktree>/tmp/ci-local/.gate.lock (see acquire_gate_lock)
+    # for its entire duration; a live PID there means someone is still using
+    # this exact merge-result directory tree right now, age guard or not.
+    stale_wt_owner="${stale_wt%/tmp/ci-local/merge-result-*}"
+    # `%pattern` is a glob-shaped suffix trim, not a guaranteed match: a
+    # trailing slash, a symlink-resolved path, or any shape that doesn't end
+    # in exactly /tmp/ci-local/merge-result-* makes it a silent no-op —
+    # $stale_wt_owner then equals $stale_wt itself, the lock-file lookup
+    # below points at a path that can't exist, peer_lock_pid comes back
+    # empty, and the liveness check silently passes through to an
+    # UNGUARDED delete. That defeats the exact protection this block exists
+    # to add, with nothing logged to explain why. Assert the trim actually
+    # fired before trusting its result; treat a non-match as "can't prove
+    # this peer's gate is idle" and skip, the same fail-safe stance already
+    # used for gc_owning_repo returning empty above.
+    if [ "$stale_wt_owner" = "$stale_wt" ]; then
+      echo "[gc] skipping $(basename "$stale_wt"): could not derive its owning worktree path"
+      continue
+    fi
+    peer_lock_pid="$(cat "$stale_wt_owner/tmp/ci-local/.gate.lock/pid" 2>/dev/null || true)"
+    if [ -n "$peer_lock_pid" ] && kill -0 "$peer_lock_pid" 2>/dev/null; then
+      echo "[gc] skipping $(basename "$stale_wt"): owning worktree's gate is still running (pid $peer_lock_pid)"
+      continue
+    fi
     # Confirm the candidate still belongs to THIS repository before removing
     # it — protects against `git worktree remove` acting on an
     # administrative record it does not own (see gc_owning_repo above).
