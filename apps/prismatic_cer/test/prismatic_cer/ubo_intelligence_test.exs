@@ -91,6 +91,44 @@ defmodule PrismaticCer.UboIntelligenceTest do
     end
   end
 
+  # Regression: legal_form arrives as a bare string, not only as a map.
+  #
+  # ARES returns %{code: _, name: _}, but CommercialRegister — the fallback used
+  # whenever ARES has no record for the ICO — returns a plain string
+  # (commercial_register_result.ex declares `field :legal_form, :string`).
+  #
+  # get_legal_form/1 used to start with `get_in([:legal_form, :name])`, which
+  # raises FunctionClauseError in Access.get/3 on a binary. Every fixture in this
+  # file used the map shape, so the crash never showed up here; it surfaced in
+  # the CER deployment integration test, which had itself never run.
+  describe "analyze_ubo_intelligence/2 with a string legal_form (CommercialRegister shape)" do
+    test "does not raise when legal_form is a bare string" do
+      company_info = %{legal_form: "společnost s ručením omezeným"}
+
+      {:ok, result} = UboIntelligence.analyze_ubo_intelligence("12345678", company_info)
+
+      assert result.legal_form == "společnost s ručením omezeným"
+      assert result.intelligence_available == false
+    end
+
+    test "routes a string akciová společnost into the intelligence path" do
+      company_info = %{legal_form: "akciová společnost"}
+
+      {:ok, result} = UboIntelligence.analyze_ubo_intelligence("00014915", company_info)
+
+      # Same branch the map shape takes — the shape must not change the outcome.
+      assert result.intelligence_available == true
+    end
+
+    test "falls back to unknown for a non-string, non-map legal_form" do
+      company_info = %{legal_form: 123}
+
+      {:ok, result} = UboIntelligence.analyze_ubo_intelligence("12345678", company_info)
+
+      assert result.legal_form == "unknown"
+    end
+  end
+
   describe "recommendations generation" do
     test "always includes MANDATORY disclosure recommendation" do
       company_info = %{legal_form: %{name: "akciová společnost"}}
@@ -99,9 +137,10 @@ defmodule PrismaticCer.UboIntelligenceTest do
 
       recommendations = result.recommendations
 
-      mandatory_found = Enum.any?(recommendations, fn rec ->
-        String.contains?(rec, "MANDATORY") and String.contains?(rec, "UBO disclosure")
-      end)
+      mandatory_found =
+        Enum.any?(recommendations, fn rec ->
+          String.contains?(rec, "MANDATORY") and String.contains?(rec, "UBO disclosure")
+        end)
 
       assert mandatory_found,
              "Recommendations must include MANDATORY UBO disclosure request"
@@ -116,10 +155,11 @@ defmodule PrismaticCer.UboIntelligenceTest do
 
       # When Hlídač státu available, includes DETECTED message
       # When unavailable, includes LIMITATION message
-      corporate_indication = Enum.any?(recommendations, fn rec ->
-        String.contains?(rec, "DETECTED") or String.contains?(rec, "LIMITATION") or
-          String.contains?(rec, "corporate shareholders")
-      end)
+      corporate_indication =
+        Enum.any?(recommendations, fn rec ->
+          String.contains?(rec, "DETECTED") or String.contains?(rec, "LIMITATION") or
+            String.contains?(rec, "corporate shareholders")
+        end)
 
       assert corporate_indication,
              "Recommendations must indicate corporate shareholder situation"
@@ -133,12 +173,13 @@ defmodule PrismaticCer.UboIntelligenceTest do
       recommendations = result.recommendations
 
       # Either full traversal recommendation (data available) or limitation notice (data unavailable)
-      traversal_or_limitation = Enum.any?(recommendations, fn rec ->
-        String.contains?(rec, "Traverse ownership chain") or
-          String.contains?(rec, "REQUIRED") or
-          String.contains?(rec, "LIMITATION") or
-          String.contains?(rec, "Public records")
-      end)
+      traversal_or_limitation =
+        Enum.any?(recommendations, fn rec ->
+          String.contains?(rec, "Traverse ownership chain") or
+            String.contains?(rec, "REQUIRED") or
+            String.contains?(rec, "LIMITATION") or
+            String.contains?(rec, "Public records")
+        end)
 
       assert traversal_or_limitation,
              "Recommendations must include ownership guidance or limitation"
@@ -151,9 +192,10 @@ defmodule PrismaticCer.UboIntelligenceTest do
 
       recommendations = result.recommendations
 
-      aml_reference = Enum.any?(recommendations, fn rec ->
-        String.contains?(rec, "AML") or String.contains?(rec, "§7")
-      end)
+      aml_reference =
+        Enum.any?(recommendations, fn rec ->
+          String.contains?(rec, "AML") or String.contains?(rec, "§7")
+        end)
 
       assert aml_reference,
              "Recommendations must reference Czech AML regulations"
