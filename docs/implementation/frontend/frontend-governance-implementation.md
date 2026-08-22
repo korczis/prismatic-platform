@@ -5,7 +5,7 @@ This directory contains the complete implementation of **ADR-0031: Front-end Con
 ## 🎯 What Was Delivered
 
 ### Core Governance Documents
-- **`docs/adrs/adr-0031-frontend-conventions-governance.md`** - The governing ADR with migration plan
+- **`docs/adrs/ADR-0092-frontend-conventions-governance.md`** - The governing ADR with migration plan
 - **`.github/pull_request_template.md`** - Enforces composability checklist and ADR compliance  
 - **`CODEOWNERS`** - Assigns architecture/frontend ownership to critical paths
 - **`docs/decision-note-template.md`** - Template for architectural change validation

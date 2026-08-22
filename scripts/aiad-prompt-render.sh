@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AIAD prompt artifact renderer.
 #
-# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Contract: docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md
 # Discovery/resolution shared with list/validate via scripts/lib/aiad-prompt-lib.sh.
 #
 # Safety properties (tested in test/scripts/test-aiad-prompt-tools.sh):

@@ -20,7 +20,7 @@
   - 7-agentní positioning audit:
     `.claude/session-context/2026-07-20-archer-supreme-case-intelligence-positioning-session.md`
     (sekce 3 — provenance, sekce 4 — entity graf)
-- **Depends on**: [ADR-028](ADR-028-provenance-spine-chain-of-custody.md) včetně Amendmentu 1
+- **Depends on**: [ADR-028](ADR-0102-provenance-spine-chain-of-custody.md) včetně Amendmentu 1
   (revidované znění: `provenance_artifacts` v `prismatic_osint_core` = RAW store;
   `artifact_storage` v `apps/prismatic` = derived store). ADR-031 nemění žádný workstream
   ADR-028 — dává jim doménový rámec.

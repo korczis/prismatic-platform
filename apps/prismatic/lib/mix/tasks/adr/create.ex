@@ -78,27 +78,39 @@ defmodule Mix.Tasks.Adr.Create do
       "\n" <> IO.ANSI.cyan() <> "🏗️  ADR Creation Wizard" <> IO.ANSI.reset() <> "\n"
     )
 
-    attrs = %{
-      number: ADR.next_adr_number(),
-      title: get_title(opts),
-      category: get_category(opts),
-      impact: get_impact(opts),
-      summary: get_summary(opts),
-      authors: get_authors(opts),
-      reviewers: get_reviewers(opts),
-      tags: get_tags(opts),
-      status: :draft
-    }
+    title = get_title(opts)
+    category = get_category(opts)
+    impact = get_impact(opts)
+    summary = get_summary(opts)
+    authors = get_authors(opts)
+    reviewers = get_reviewers(opts)
+    tags = get_tags(opts)
 
-    # Generate file path
-    file_path = generate_file_path(attrs.number, attrs.title)
-    attrs = Map.put(attrs, :file_path, file_path)
+    build_attrs = fn ->
+      number = ADR.next_adr_number()
 
-    # Show preview
+      %{
+        number: number,
+        title: title,
+        category: category,
+        impact: impact,
+        summary: summary,
+        authors: authors,
+        reviewers: reviewers,
+        tags: tags,
+        status: :draft,
+        file_path: generate_file_path(number, title)
+      }
+    end
+
+    # Show preview. Reused as the first creation attempt so the number the
+    # user confirmed is the number actually requested — build_attrs is only
+    # invoked again if that number loses a race (see create_adr_record_and_file).
+    attrs = build_attrs.()
     show_preview(attrs)
 
     if confirm_creation() do
-      create_adr_record_and_file(attrs)
+      create_adr_record_and_file(attrs, build_attrs)
     else
       Mix.shell().info("\n❌ ADR creation cancelled\n")
     end
@@ -110,22 +122,32 @@ defmodule Mix.Tasks.Adr.Create do
       Mix.raise("Non-interactive mode requires --title, --category, and --impact")
     end
 
-    attrs = %{
-      number: ADR.next_adr_number(),
-      title: Map.get(opts, :title),
-      category: parse_category(Map.get(opts, :category)),
-      impact: parse_impact(Map.get(opts, :impact)),
-      summary: Map.get(opts, :summary),
-      authors: parse_list(Map.get(opts, :authors)),
-      reviewers: parse_list(Map.get(opts, :reviewers)),
-      tags: parse_list(Map.get(opts, :tags)),
-      status: :draft
-    }
+    title = Map.get(opts, :title)
+    category = parse_category(Map.get(opts, :category))
+    impact = parse_impact(Map.get(opts, :impact))
+    summary = Map.get(opts, :summary)
+    authors = parse_list(Map.get(opts, :authors))
+    reviewers = parse_list(Map.get(opts, :reviewers))
+    tags = parse_list(Map.get(opts, :tags))
 
-    file_path = generate_file_path(attrs.number, attrs.title)
-    attrs = Map.put(attrs, :file_path, file_path)
+    build_attrs = fn ->
+      number = ADR.next_adr_number()
 
-    create_adr_record_and_file(attrs)
+      %{
+        number: number,
+        title: title,
+        category: category,
+        impact: impact,
+        summary: summary,
+        authors: authors,
+        reviewers: reviewers,
+        tags: tags,
+        status: :draft,
+        file_path: generate_file_path(number, title)
+      }
+    end
+
+    create_adr_record_and_file(build_attrs.(), build_attrs)
   end
 
   @spec get_title(keyword()) :: String.t()
@@ -256,8 +278,11 @@ defmodule Mix.Tasks.Adr.Create do
       |> String.replace(~r/\s+/, "-")
       |> String.slice(0, 50)
 
-    padded_number = String.pad_leading("#{number}", 3, "0")
-    "docs/adr/ADR-#{padded_number}-#{slug}.md"
+    # docs/adrs/ is the single canonical ADR directory, and ids are 4-digit.
+    # ADRs previously landed in docs/adr/, docs/adrs/ and docs/architecture/adr/
+    # at once, which is how 26 ids came to name more than one decision.
+    padded_number = String.pad_leading("#{number}", 4, "0")
+    "docs/adrs/ADR-#{padded_number}-#{slug}.md"
   end
 
   @spec show_preview(map()) :: :ok
@@ -288,9 +313,17 @@ defmodule Mix.Tasks.Adr.Create do
     answer in ["", "y", "yes"]
   end
 
-  @spec create_adr_record_and_file(map()) :: :ok
-  defp create_adr_record_and_file(attrs) do
-    # Create database record
+  # `next_adr_number/0` (DB max vs. disk max) and this function's insert are
+  # not atomic: a concurrent `mix adr.create` can compute the same number in
+  # the window between the two. The DB's `unique_index(:adrs, [:number])`
+  # turns that into a changeset error instead of a silent double-write, so
+  # retrying with a freshly recomputed number closes the race instead of
+  # just detecting it. Bounded to avoid spinning forever if :number keeps
+  # colliding for a reason other than a live race (e.g. a corrupt sequence).
+  @max_number_collision_retries 5
+
+  @spec create_adr_record_and_file(map(), (-> map())) :: :ok
+  defp create_adr_record_and_file(attrs, build_attrs, attempt \\ 1) do
     case ADR.create_adr(attrs) do
       {:ok, adr} ->
         # Generate markdown file
@@ -308,26 +341,81 @@ defmodule Mix.Tasks.Adr.Create do
             Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
           {:error, reason} ->
-            Mix.shell().error("\n❌ Failed to create file: #{reason}")
-            Mix.shell().error("Database record created but file generation failed.")
-            Mix.shell().error("You may need to create #{adr.file_path} manually.\n")
+            # The DB insert already committed (we're in the {:ok, adr} branch),
+            # so a file-write failure here would otherwise leave a phantom ADR
+            # row with no corresponding file and no way for the retry loop
+            # (which only fires on :number unique-constraint errors) to catch
+            # it. Roll the record back so the failure is fully compensated
+            # rather than requiring manual DB cleanup.
+            case ADR.delete_adr(adr) do
+              {:ok, _} ->
+                Mix.shell().error("\n❌ Failed to create file: #{reason}")
+                Mix.shell().error("Database record rolled back; nothing was created.")
+                Mix.shell().error("Resolve the file conflict at #{adr.file_path} and retry.\n")
+
+              {:error, delete_reason} ->
+                Mix.shell().error("\n❌ Failed to create file: #{reason}")
+
+                Mix.shell().error(
+                  "Database record could NOT be rolled back (#{inspect(delete_reason)})."
+                )
+
+                Mix.shell().error(
+                  "Manual cleanup required: ADR-#{adr.number} (id: #{adr.id}, file_path: #{adr.file_path}) has no file.\n"
+                )
+            end
         end
 
       {:error, changeset} ->
-        Mix.shell().error("\n❌ Failed to create ADR:")
-        Mix.shell().error(inspect(changeset.errors))
+        if number_collision?(changeset) and attempt < @max_number_collision_retries do
+          Mix.shell().info(
+            "ADR-#{attrs.number} was taken by a concurrent creation; retrying with a new number (attempt #{attempt + 1}/#{@max_number_collision_retries})..."
+          )
+
+          create_adr_record_and_file(build_attrs.(), build_attrs, attempt + 1)
+        else
+          Mix.shell().error("\n❌ Failed to create ADR:")
+          Mix.shell().error(inspect(changeset.errors))
+        end
     end
   end
 
+  # Not part of this Mix.Task's CLI surface — public only so the retry
+  # predicate is testable without a DB-backed Ecto.Changeset fixture for
+  # every branch of create_adr_record_and_file/3.
+  @doc false
+  @spec number_collision?(Ecto.Changeset.t()) :: boolean()
+  def number_collision?(changeset) do
+    Enum.any?(changeset.errors, fn
+      {:number, {_msg, opts}} -> Keyword.get(opts, :constraint) == :unique
+      _ -> false
+    end)
+  end
+
+  # Not part of this Mix.Task's CLI surface — public only so the
+  # refuse-to-overwrite guard is directly testable without a DB round trip
+  # (this function only touches the filesystem).
+  @doc false
   @spec generate_markdown_file(map()) :: :ok | {:error, term()}
-  defp generate_markdown_file(adr) do
-    template = read_template()
-    content = fill_template(template, adr)
+  def generate_markdown_file(adr) do
+    # The DB record for adr.number/adr.file_path is already committed by the
+    # time this runs (create_adr_record_and_file/3 calls this only after a
+    # successful insert), so a file already at this path was NOT written by
+    # this run - it predates it (an orphan from a prior crashed run, or a
+    # hand-placed file) and silently overwriting it would destroy whatever
+    # it held. The DB record stays; the operator is told to reconcile by hand
+    # rather than one of the two ever winning silently.
+    if File.exists?(adr.file_path) do
+      {:error, "file already exists at #{adr.file_path} — not overwriting"}
+    else
+      template = read_template()
+      content = fill_template(template, adr)
 
-    # Ensure directory exists
-    File.mkdir_p!(Path.dirname(adr.file_path))
+      # Ensure directory exists
+      File.mkdir_p!(Path.dirname(adr.file_path))
 
-    File.write(adr.file_path, content)
+      File.write(adr.file_path, content)
+    end
   end
 
   @spec read_template() :: String.t()

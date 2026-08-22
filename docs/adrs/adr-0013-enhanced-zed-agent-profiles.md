@@ -187,7 +187,7 @@ This ADR implements and enforces:
 - **ADR-0002**: Alpine methodology integration in all agent behaviors
 - **ADR-0006**: Documentation synchronization and Justfile integration
 - **ADR-0009**: Mix task dot notation compliance in all tooling recommendations
-- **ADR-0012**: Models directory integration for AI agent management
+- **ADR-0089**: Models directory integration for AI agent management
 
 ## Related ADRs
 
@@ -195,7 +195,7 @@ This ADR implements and enforces:
 - [ADR-0002](adr-0002-project-instructions-and-workflow.md) - Alpine Methodology
 - [ADR-0006](adr-0006-documentation-synchronization-and-justfile-integration.md) - Documentation Standards
 - [ADR-0009](adr-0009-mix-task-architecture-dot-notation.md) - Mix Task Architecture
-- [ADR-0012](adr-0012-models-directory.md) - Models Directory Architecture
+- [ADR-0089](ADR-0089-models-directory.md) - Models Directory Architecture
 
 ## Commands Specified by This ADR
 
@@ -226,7 +226,7 @@ mix infrastructure.deploy                 # Infrastructure management
 
 - **Tags**: zed-configuration, ai-agents, development-workflow, specialization
 - **Impact Level**: High - Significantly enhances development capabilities
-- **Dependencies**: ADR-0001, ADR-0002, ADR-0006, ADR-0009, ADR-0012
+- **Dependencies**: ADR-0001, ADR-0002, ADR-0006, ADR-0009, ADR-0089
 - **Implementation Status**: Ready for implementation
 - **Review Date**: March 2025
 

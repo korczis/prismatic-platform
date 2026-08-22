@@ -99,7 +99,7 @@ itself is restructured.
 
 Files created:
 - `docs/epistemics/wmd-foundation.md` — 8 failure modes and design rationale
-- `docs/adr/ADR-033-wmd-contestability-foundation.md` — this document
+- `docs/adrs/ADR-0085-wmd-contestability-foundation.md` — this document
 - `apps/prismatic_intelligence/lib/prismatic_intelligence/wmd/contestability_envelope.ex`
 - `apps/prismatic_intelligence/lib/prismatic_intelligence/wmd/contestability_contract.ex`
 - `apps/prismatic_intelligence/test/prismatic_intelligence/wmd/contestability_contract_test.exs`

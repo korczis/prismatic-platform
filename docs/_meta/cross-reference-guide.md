@@ -128,7 +128,7 @@ Use consistent patterns for common reference types:
 #### Architecture Decision References
 
 ```markdown
-This implements [ADR-0001: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md), which established our application architecture.
+This implements [ADR-0001: Umbrella Structure](../adrs/ADR-0087-umbrella-structure.md), which established our application architecture.
 ```
 
 #### Procedure References
@@ -171,7 +171,7 @@ Group related references together:
 ## Authentication & Security
 - [Security Guidelines](../guides/security/security-guidelines.md)
 - [Authentication API](../reference/api-authentication.md)
-- [Security Architecture](../adrs/adr-0003-security-model.md)
+- [Security Architecture](../adrs/ADR-0088-security-model.md)
 
 ## Database & Performance  
 - [Database Setup](../operations/database-setup.md)

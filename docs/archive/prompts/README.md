@@ -2,7 +2,7 @@
 
 > 🇨🇿 **Účel**: Governed archiv zrušeného dokumentačního korpusu `docs/prompts/**` (33 skeleton
 > adresářů, 66 souborů). Korpus byl v Phase 02B (2026-07-19) dispozicován dle
-> [ADR-026](../../architecture/adr/ADR-026-docs-prompt-corpus-lifecycle.md): unikátní znalosti jsou
+> [ADR-026](../../adrs/ADR-0101-docs-prompt-corpus-lifecycle.md): unikátní znalosti jsou
 > zachovány zde, 63 redundantních šablonových souborů bylo smazáno (plná evidence:
 > [deletion ledger](../../reports/prompt-system/phase-02b/08-deletion-ledger.md)).
 
@@ -72,5 +72,5 @@ implementován (viz [runtime alignment](../../reports/prompt-system/phase-02b/05
   poté `just validate-docs-prompt-corpus` musí projít.
 - **Odstranění z archivu**: přes deletion ledger v příslušné phase-report složce.
 - **Aktivní prompt artefakty** patří výhradně do `.aiad/prompts/` dle
-  [ADR-025](../../architecture/adr/ADR-025-aiad-prompt-artifact-contract.md); `docs/prompts/` nesmí
+  [ADR-025](../../adrs/ADR-0099-aiad-prompt-artifact-contract.md); `docs/prompts/` nesmí
   být znovu vytvořen (validátor to blokuje).

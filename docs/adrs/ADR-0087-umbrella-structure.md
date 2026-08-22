@@ -20,7 +20,7 @@
 
 - [Architecture Overview](../core/architecture-overview.md) - High-level system design description
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of umbrella architecture
-- [ADR-0003: Security Model](adr-0003-security-model.md) - Security considerations in umbrella design
+- [ADR-0003: Security Model](ADR-0088-security-model.md) - Security considerations in umbrella design
 - [Developer Experience](../guides/getting-started/developer-experience.md) - Development workflow with umbrella structure
 - [Performance Optimization](../guides/performance/performance-optimization.md) - Performance implications of architecture choice
 <!-- NAV_END -->
@@ -295,7 +295,7 @@ end
 - **Scalability Requirements**: Future scaling needs influenced architecture choice
 
 ### Influenced Decisions
-- [ADR-0003: Security Model](adr-0003-security-model.md) - Security boundaries align with app boundaries
+- [ADR-0003: Security Model](ADR-0088-security-model.md) - Security boundaries align with app boundaries
 - [Database Design](../reference/database-schema.md) - Schema design reflects app boundaries
 - [API Design](../reference/api-endpoints.md) - API structure follows app organization
 

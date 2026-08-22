@@ -16,7 +16,7 @@
   - 12-agentní syntéza: `.claude/session-context/2026-07-21-archer-supreme-product-refoundation-session.md`
     (roadmap agent 9, deleční audit agent 3, doktrinální agent 11, red-team agent 7; Updates 1-3 = aktuální stav implementace)
   - Charter: `.claude/session-context/2026-07-20-phase-07-case-centric-consolidation-charter.md` (5/5 OQ vyřešeno)
-  - [ADR-028 — Provenance Spine — Chain of Custody](./ADR-028-provenance-spine-chain-of-custody.md) vč. Amendmentu 1 (revidovaného)
+  - [ADR-028 — Provenance Spine — Chain of Custody](ADR-0102-provenance-spine-chain-of-custody.md) vč. Amendmentu 1 (revidovaného)
 - **Depends on**: ADR-028 (P0 spine); nedotýká se Phase 06 (ADR-027 boundary)
 - **Relates to**: `docs/doctrine/OPERATIONAL_DISCIPLINE.md` (one wedge first, anti-mythology, no uncontrolled sprawl)
 

@@ -587,7 +587,7 @@ mix adr.create \
   --impact critical \
   --authors "Supreme Platform Command"
 
-# Output: Created ADR-032 at docs/adr/ADR-032-claude-code-v2-integration-strategy.md
+# Output: Created ADR-032 at docs/adrs/ADR-0082-claude-code-v2-integration-strategy.md
 
 # 2. Complete ADR content (manual editing)
 # - Add context, decision, consequences, alternatives
@@ -662,7 +662,7 @@ mix adr.status 32 accepted --reason "Wave 4 complete, all success criteria met"
 ## Related Documentation
 
 **Specifications**:
-- [ADR-032: Claude Code Integration](../../docs/adr/ADR-032-claude-code-v2-integration-strategy.md)
+- [ADR-032: Claude Code Integration](../../docs/adrs/ADR-0082-claude-code-v2-integration-strategy.md)
 - [AIAD Specification](../.aiad/SPEC.md)
 - [Architecture Documentation](../../docs/architecture/)
 

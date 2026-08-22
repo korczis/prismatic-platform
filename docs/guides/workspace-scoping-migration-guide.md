@@ -606,7 +606,7 @@ Track these metrics to validate successful migration:
 - [Workspace Scoping Patterns](/.aiad/patterns/workspace-scoping-patterns.library.md)
 - [HAWKEYE Implementation](https://github.com/hawkeye/workspace-scoping)
 - [Performance Benchmarks](/.claude/benchmarks/workspace-scoping-performance.md)
-- [ADR-023: Workspace Architecture](/.docs/architecture/adr/ADR-023-workspace-scoping-architecture.md)
+- [ADR-023: Workspace Architecture](../adrs/ADR-0097-workspace-scoping-architecture.md)
 
 ## Support
 

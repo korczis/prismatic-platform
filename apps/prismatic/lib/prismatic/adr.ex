@@ -171,15 +171,50 @@ defmodule Prismatic.ADR do
 
   @doc """
   Gets next available ADR number.
+
+  Takes the maximum of the database sequence and the ids already present as
+  files in `docs/adrs/`. The database alone is not authoritative: ADR files are
+  committed by hand and by other tooling, so a database that has not seen them
+  hands out an id that already names a decision on disk. That is how 26 ids
+  came to be used by more than one ADR before the directories were consolidated.
+
+  This read is not locked against a concurrent call computing the same
+  number - that race is closed one layer up, not here: `unique_index(:adrs,
+  [:number])` rejects the losing insert, and
+  `Mix.Tasks.Adr.Create.create_adr_record_and_file/3` retries with a fresh
+  call to this function when that specific constraint fires. Serializing the
+  read itself would only move the race to whichever step still isn't locked
+  (the file write), so the retry is the actual fix; this function staying
+  unlocked is deliberate, not an oversight.
   """
   @spec next_adr_number() :: integer()
   def next_adr_number do
     query = from a in ADR, select: max(a.number)
 
-    case Repo.one(query) do
-      nil -> 1
-      max_number -> max_number + 1
-    end
+    db_max =
+      case Repo.one(query) do
+        nil -> 0
+        max_number -> max_number
+      end
+
+    max(db_max, max_adr_number_on_disk()) + 1
+  end
+
+  @adr_dir "docs/adrs"
+
+  # dir parameter exists so the disk-scan regex/capture logic is directly
+  # testable against a temp fixture directory, not just source-grepped.
+  @doc false
+  @spec max_adr_number_on_disk(String.t()) :: non_neg_integer()
+  def max_adr_number_on_disk(dir \\ @adr_dir) do
+    dir
+    |> Path.join("*.md")
+    |> Path.wildcard()
+    |> Enum.map(&Path.basename/1)
+    |> Enum.map(&Regex.run(~r/^ADR-0*(\d+)-/i, &1, capture: :all_but_first))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(fn [n] -> String.to_integer(n) end)
+    |> Enum.max(fn -> 0 end)
   end
 
   ## Decision Impact Operations

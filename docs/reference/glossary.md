@@ -19,7 +19,7 @@ helping maintain architectural consistency over time.
 
 - [ADR Template](../shared/templates/adr-template.md)
 - [Architecture Overview](../core/architecture-overview.md#architectural-principles)
-- [Example ADR](../adrs/adr-0001-umbrella-structure.md)
+- [Example ADR](../adrs/ADR-0087-umbrella-structure.md)
 
 ### API (Application Programming Interface)
 
@@ -414,7 +414,7 @@ concerns.
 **Related Documentation:**
 
 - [Architecture Overview](../core/architecture-overview.md#umbrella-application-structure) 
-- [ADR: Umbrella Structure](../adrs/adr-0001-umbrella-structure.md)
+- [ADR: Umbrella Structure](../adrs/ADR-0087-umbrella-structure.md)
 - [Phoenix Umbrella Guide](https://hexdocs.pm/phoenix/umbrella.html)
 
 ### XSS (Cross-Site Scripting)

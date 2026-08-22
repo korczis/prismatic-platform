@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared discovery/resolution contract for the AIAD prompt toolchain.
 #
-# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Contract: docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md
 #   - artifact  = *.prompt.md directly in the canonical root (flat, no symlinks)
 #   - id        = filename without the .prompt.md suffix
 #   - registry  = PROMPT_REGISTRY.md manifest table between the

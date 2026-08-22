@@ -3,7 +3,7 @@
 **Version**: 1.0.0
 **Date**: 2026-03-27
 **Authority**: Epistemic Architecture
-**ADR**: [ADR-033](../adr/ADR-033-wmd-contestability-foundation.md)
+**ADR**: [ADR-033](../adrs/ADR-0085-wmd-contestability-foundation.md)
 
 ---
 

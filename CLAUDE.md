@@ -299,7 +299,7 @@ prompt `.aiad/prompts/route-align.prompt.md` · workflow `.aiad/workflows/route-
 Current capability: **prompt- and workflow-backed only** — no Elixir analysis engine exists in the tree
 and no `mix`/`just` route-align CLI is available. Prompt template tooling:
 `scripts/aiad-prompt-{list,render,validate}.sh` + `just validate-prompt-registry`
-(contract: `docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md`).
+(contract: `docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md`).
 
 ### Full-Repository Doctrine Enforcement Mission (`/doctrine-mission`)
 

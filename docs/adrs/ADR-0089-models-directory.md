@@ -1,4 +1,4 @@
-# ADR-0012: Models Directory Architecture
+# ADR-0089: Models Directory Architecture
 
 ## Status
 ✅ **Accepted** - December 19, 2024

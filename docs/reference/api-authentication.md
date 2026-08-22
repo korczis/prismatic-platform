@@ -17,7 +17,7 @@ Comprehensive reference for authentication and authorization mechanisms in the P
 
 - [API Endpoints](api-endpoints.md) - Complete API endpoint reference
 - [Security Guidelines](../guides/security/security-guidelines.md) - Security implementation best practices
-- [ADR-0003: Security Model](../adrs/adr-0003-security-model.md) - Security architecture decisions
+- [ADR-0003: Security Model](../adrs/ADR-0088-security-model.md) - Security architecture decisions
 - [System Diagrams](../architecture/system-diagrams.md) - Authentication flow diagrams
 - [Database Schema](database-schema.md) - User and permission data models
 <!-- NAV_END -->
@@ -798,7 +798,7 @@ end
 
 - [API Endpoints](api-endpoints.md) - Complete API reference with authentication examples
 - [Security Guidelines](../guides/security/security-guidelines.md) - Comprehensive security implementation guide
-- [ADR-0003: Security Model](../adrs/adr-0003-security-model.md) - Security architecture decisions and rationale
+- [ADR-0003: Security Model](../adrs/ADR-0088-security-model.md) - Security architecture decisions and rationale
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of authentication flows
 - [Database Schema](database-schema.md) - User, role, and permission data structures
 - [Developer Experience](../guides/getting-started/developer-experience.md) - Authentication setup in development environment

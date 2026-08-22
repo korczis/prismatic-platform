@@ -185,7 +185,7 @@ Error codes:
 ## See also
 
 - [docs/testing/browser-e2e.md](../testing/browser-e2e.md) — local runner that uses the same stack
-- [docs/architecture/adr/ADR-024-browser-e2e-mcp-integration.md](../architecture/adr/ADR-024-browser-e2e-mcp-integration.md) — design rationale
+- [docs/adrs/ADR-0098-browser-e2e-mcp-integration.md](../adrs/ADR-0098-browser-e2e-mcp-integration.md) — design rationale
 - `apps/prismatic_mcp/lib/prismatic/mcp/tools/browser.ex` — tool source
 - `apps/prismatic_mcp/lib/prismatic/mcp/tools/browser/driver.ex` — behaviour
 - `apps/prismatic_browser/lib/prismatic_browser/adapters/playwright.ex` — default backend

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # docs prompt-corpus lifecycle validation (read-only).
 #
-# Contract: docs/architecture/adr/ADR-026-docs-prompt-corpus-lifecycle.md
+# Contract: docs/adrs/ADR-0101-docs-prompt-corpus-lifecycle.md
 # Modeled on scripts/validate-prompt-registry-integration.sh (Phase 02A).
 #
 # Checks:
@@ -46,7 +46,7 @@ else
 fi
 ARCHIVE_DIR="${REPO_ROOT}/docs/archive/prompts"
 INDEX="${ARCHIVE_DIR}/README.md"
-ADR="${REPO_ROOT}/docs/architecture/adr/ADR-026-docs-prompt-corpus-lifecycle.md"
+ADR="${REPO_ROOT}/docs/adrs/ADR-0101-docs-prompt-corpus-lifecycle.md"
 
 # shellcheck disable=SC2329  # verbose-mode helper, invoked only under --report
 report() {
@@ -167,7 +167,7 @@ fi
 
 # --- R8 ADR linkage ----------------------------------------------------------
 if [[ ! -f "${ADR}" ]]; then
-  check_fail "R8 lifecycle ADR missing: docs/architecture/adr/ADR-026-docs-prompt-corpus-lifecycle.md"
+  check_fail "R8 lifecycle ADR missing: docs/adrs/ADR-0101-docs-prompt-corpus-lifecycle.md"
 elif [[ -f "${INDEX}" ]] && ! grep -q "ADR-026" "${INDEX}"; then
   check_fail "R8 archive index does not reference ADR-026"
 else

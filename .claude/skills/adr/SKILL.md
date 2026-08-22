@@ -509,7 +509,7 @@ drops below 80% - Performance: Alert if degrades >10% from baseline
 ## Related Documentation
 
 **ADR Examples**: - [ADR-032: Claude Code
-Integration](../../../docs/adr/ADR-032-claude-code-v2-integration-strategy.md) - [ADR Template](../../../docs/shared/templates/adr-template.md)
+Integration](../../../docs/adrs/ADR-0082-claude-code-v2-integration-strategy.md) - [ADR Template](../../../docs/shared/templates/adr-template.md)
 
 **Workflows**: - [ADR Management Workflow](../workflows/ADR-MANAGEMENT-WORKFLOW.md) - [Architecture Review Process](../workflows/ARCHITECTURE-REVIEW-WORKFLOW.md)
 

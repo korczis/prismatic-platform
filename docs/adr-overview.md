@@ -30,7 +30,7 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 | [ADR-0009](adrs/adr-0009-mix-task-architecture-dot-notation.md)                     | **Mix Task Architecture - Dot Notation and One Module Per File**                  | Accepted | High     | Development Workflow   | High         |
 | [ADR-0010](adrs/adr-0010-blackboard-system-architecture.md)                         | **Blackboard System Architecture**                                                | Accepted | Critical | Communication Backbone | High         |
 | [ADR-0011](adrs/adr-0011-ideas-system-architecture.md)                              | **Ideas System Architecture - Innovation Management for Multi-Agent Development** | Accepted | High     | Innovation Management  | High         |
-| [ADR-0012](adrs/adr-0012-models-directory.md)                                       | **Models Directory Architecture**                                                 | Accepted | High     | AI/ML Infrastructure   | High         |
+| [ADR-0089](adrs/ADR-0089-models-directory.md)                                       | **Models Directory Architecture**                                                 | Accepted | High     | AI/ML Infrastructure   | High         |
 | [ADR-0013](adrs/adr-0013-enhanced-zed-agent-profiles.md)                            | **Enhanced Zed Agent Profiles for Prismatic Sig Project Development**             | Accepted | High     | AI Agent Integration   | High         |
 | [ADR-0014](adrs/adr-0014-feature-system-architecture.md)                            | **Feature System Architecture**                                                   | Accepted | Medium   | Reality Documentation  | Medium       |
 | [ADR-0015](adr-0015-reality-driven-development-flow.md)                        | **Reality-Driven Development Flow**                                               | Proposed | High     | Development Philosophy | High         |
@@ -118,7 +118,7 @@ Comprehensive tooling and workflow systems ensuring consistent development pract
 
 Specialized systems for AI model management, agent profiles, and machine learning workflows.
 
-#### ADR-0012: Models Directory Architecture
+#### ADR-0089: Models Directory Architecture
 
 **High-Level Overview**: Comprehensive model asset management system providing centralized organization for local AI models.
 
@@ -306,7 +306,7 @@ mix adrs.analysis ADR-NNNN --cost-benefit
 - ✅ **Mix Task Standardization**: Dot notation and modular architecture (ADR-0009)
 - ✅ **Legacy Integration**: Garden-based controlled adoption (ADR-0008)
 - ✅ **Ideas Management**: Structured innovation capture and evaluation (ADR-0011)
-- ✅ **AI Infrastructure**: Model management and specialized agent profiles (ADR-0012, ADR-0013)
+- ✅ **AI Infrastructure**: Model management and specialized agent profiles (ADR-0089, ADR-0013)
 
 ### Phase 4: Reality-Driven Development & Advanced Integration (In Progress)
 
@@ -440,7 +440,7 @@ mix adrs.analysis ADR-NNNN --cost-benefit
 ### By Impact Level
 
 - **Critical**: 3 ADRs (ADR-0001, ADR-0002, ADR-0007, ADR-0010)
-- **High**: 10 ADRs (ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0009, ADR-0011, ADR-0012, ADR-0013, ADR-0015)
+- **High**: 10 ADRs (ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0009, ADR-0011, ADR-0089, ADR-0013, ADR-0015)
 - **Medium**: 2 ADRs (ADR-0008, ADR-0014)
 - **Template**: 1 ADR (ADR-0000)
 

@@ -1454,7 +1454,7 @@ This ADR should be reviewed and potentially updated when:
 - [Agent Registry](.claude/AGENT_REGISTRY.md) - 192 agents catalog
 - [Command Registry](.claude/COMMAND_REGISTRY.md) - 52+ slash commands
 - [Quality Gates](../implementation/HYGIENE_IMPLEMENTATION_REPORT.md) - Static analysis enforcement
-- [ADR-031: String.to_atom Whitelist Policy](ADR-031-string-to-atom-whitelist-policy.md) - Related memory safety decision
+- [ADR-031: String.to_atom Whitelist Policy](ADR-0081-string-to-atom-whitelist-policy.md) - Related memory safety decision
 
 **Claude Code**:
 - [Claude Code Documentation Map](https://code.claude.com/docs/en/claude_code_docs_map.md)

@@ -24,15 +24,15 @@
     (`.claude/session-context/2026-07-20-archer-supreme-case-intelligence-positioning-session.md`)
   - Phase 07 charter s rezolucí OQ1-5, 2026-07-20
   - Spot-check citace kódu v tomto dokumentu (file:line) ověřeny 2026-07-21 proti main root
-- **Depends on**: [ADR-028 — Provenance Spine — Chain of Custody](./ADR-028-provenance-spine-chain-of-custody.md)
+- **Depends on**: [ADR-028 — Provenance Spine — Chain of Custody](ADR-0102-provenance-spine-chain-of-custody.md)
   (Artifact/Assertion instance vrstva; P0 in-flight ve worktree `claude-provenance-spine-20260720-221250`)
-- **Relates**: [ADR-023 — Workspace Scoping Architecture](./ADR-023-workspace-scoping-architecture.md)
+- **Relates**: [ADR-023 — Workspace Scoping Architecture](ADR-0097-workspace-scoping-architecture.md)
   (rozhodnutí o Workspace níže); sesterská ADR této mise (Phase 07A, 2026-07-21):
-  [ADR-030 Transformation Architecture](./ADR-030-transformation-architecture.md),
-  [ADR-031 Artifact, Provenance & Graph Architecture](./ADR-031-artifact-provenance-graph-architecture.md),
-  [ADR-032 Case Consolidation](./ADR-032-case-consolidation.md),
-  [ADR-033 Product Positioning & Competitive Landscape](./ADR-033-product-positioning-competitive-landscape.md),
-  [ADR-034 Migration Roadmap & Deletion Strategy](./ADR-034-migration-roadmap-deletion-strategy.md);
+  [ADR-030 Transformation Architecture](ADR-0104-transformation-architecture.md),
+  [ADR-031 Artifact, Provenance & Graph Architecture](ADR-0105-artifact-provenance-graph-architecture.md),
+  [ADR-032 Case Consolidation](ADR-0106-case-consolidation.md),
+  [ADR-033 Product Positioning & Competitive Landscape](ADR-0107-product-positioning-competitive-landscape.md),
+  [ADR-034 Migration Roadmap & Deletion Strategy](ADR-0108-migration-roadmap-deletion-strategy.md);
   plánované (P2, zatím neexistuje): **ADR-035 „Entity Ontology & Confidence Algebra"**
 - **Non-goals**: žádný kód, žádné migrace, žádné mazání apps — toto ADR je doménová ústava,
   implementační pořadí určuje roadmap refoundation session (P0 provenance → P1 Case+Transformation
@@ -310,21 +310,21 @@ organizaci repa?
 - **ADR-023 (Workspace Scoping)** — zůstává platné jako implementace Actor/Tenant dimenze;
   jeho migration path (Phase 2-4: workspaces tabulka → multi-workspace → týmy s rolemi) je
   cesta, kterou Actor/Tenant dimenze doroste do plné podoby.
-- **[ADR-030 Transformation Architecture](./ADR-030-transformation-architecture.md)** (sesterská) —
+- **[ADR-030 Transformation Architecture](ADR-0104-transformation-architecture.md)** (sesterská) —
   behaviour `PrismaticCore.Transformation` (`:acquisition`/`:derivation`, explicit escapes), domov
   `prismatic_core` dle OQ3; adapter-first pro 272 OSINT tools + `PrismaticDd.Source` +
   `PromptLibrary`; jednotná `transformation_runs` (provenance + cost ledger).
-- **[ADR-031 Artifact, Provenance & Graph Architecture](./ADR-031-artifact-provenance-graph-architecture.md)**
+- **[ADR-031 Artifact, Provenance & Graph Architecture](ADR-0105-artifact-provenance-graph-architecture.md)**
   (sesterská) — tři storage roviny (Artifact/Working State/Assertion), jednotná provenance
   sémantika, dokázaný graph verdikt (projection + working state, ne core storage domain).
-- **[ADR-032 Case Consolidation](./ADR-032-case-consolidation.md)** (sesterská) —
+- **[ADR-032 Case Consolidation](ADR-0106-case-consolidation.md)** (sesterská) —
   `Investigations.Case` páteř dle OQ1, `DecisionCase` fold-in (hypothesis/evidence/scorecard
   vrstva), user/tenant FK, string→FK švy, import filesystem korpusů dle OQ2, oprava CDUP
   `dd_findings`, `Catch.Case` zůstává separátní bounded context dle OQ5 (adoptují se jeho
   consent/manifest/sha256 vzory).
-- **[ADR-033 Product Positioning & Competitive Landscape](./ADR-033-product-positioning-competitive-landscape.md)**
+- **[ADR-033 Product Positioning & Competitive Landscape](ADR-0107-product-positioning-competitive-landscape.md)**
   (sesterská) — target product, jobs-to-be-done 16 alternativ, moat, NCLB embargo.
-- **[ADR-034 Migration Roadmap & Deletion Strategy](./ADR-034-migration-roadmap-deletion-strategy.md)**
+- **[ADR-034 Migration Roadmap & Deletion Strategy](ADR-0108-migration-roadmap-deletion-strategy.md)**
   (sesterská) — migrační sekvence, risk matice, ABSP mechanismus, deletion graph 96→~28-33 apps.
 - **ADR-035 „Entity Ontology & Confidence Algebra"** (plánované, P2 — zatím neexistuje) — adopce
   `Nexus.Canonical` ID prostoru, jeden relationship slovník (predikáty Assertion), deklarativní

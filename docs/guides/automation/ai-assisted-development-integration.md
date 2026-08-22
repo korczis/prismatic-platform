@@ -173,7 +173,7 @@ alias Prismatic.Documentation.ADRExtractor
 result = ADRExtractor.extract_all_adrs("docs")
 
 # Extract single ADR
-adr_data = ADRExtractor.extract_adr_metadata("docs/architecture/adr-0001-umbrella-structure.md")
+adr_data = ADRExtractor.extract_adr_metadata("docs/architecture/ADR-0087-umbrella-structure.md")
 
 # Access extracted data
 IO.inspect(result.summary.total_adrs)
@@ -649,7 +649,7 @@ cat ai-structured-data.json
 ```elixir
 # In IEx
 alias Prismatic.Documentation.ADRExtractor
-result = ADRExtractor.extract_adr_metadata("docs/architecture/adr-0001-umbrella-structure.md")
+result = ADRExtractor.extract_adr_metadata("docs/architecture/ADR-0087-umbrella-structure.md")
 IO.inspect(result, limit: :infinity)
 ```
 

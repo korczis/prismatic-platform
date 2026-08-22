@@ -19,7 +19,7 @@
 ### Related Documentation
 
 - [Security Guidelines](../guides/security/security-guidelines.md) - Comprehensive security implementation guide
-- [ADR-0001: Umbrella Structure](adr-0001-umbrella-structure.md) - Architectural boundaries affecting security
+- [ADR-0001: Umbrella Structure](ADR-0087-umbrella-structure.md) - Architectural boundaries affecting security
 - [API Authentication](../reference/api-authentication.md) - Authentication implementation details
 - [System Diagrams](../architecture/system-diagrams.md) - Visual representation of security architecture
 - [Performance Optimization](../guides/performance/performance-optimization.md) - Security performance considerations
@@ -485,7 +485,7 @@ end
 ## Related Decisions
 
 ### Influences
-- [ADR-0001: Umbrella Structure](adr-0001-umbrella-structure.md) - Security boundaries align with application boundaries
+- [ADR-0001: Umbrella Structure](ADR-0087-umbrella-structure.md) - Security boundaries align with application boundaries
 - **Technology Choices** - Elixir/Phoenix security capabilities influenced design
 - **Compliance Requirements** - SOC 2 and GDPR requirements shaped security controls
 

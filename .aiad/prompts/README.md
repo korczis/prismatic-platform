@@ -2,7 +2,7 @@
 
 > 🇨🇿 **Účel adresáře**: kanonický root souborových AIAD prompt-artefaktů (šablony pro route-align
 > rodinu, mission prompty a experimentální garden šablony). Kontrakt definuje
-> [ADR-025](../../docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md); statusy a verze drží
+> [ADR-025](../../docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md); statusy a verze drží
 > manifest v [PROMPT_REGISTRY.md](PROMPT_REGISTRY.md). Tento adresář **není** domovem legacy knihovny
 > `.claude/prompts/` — ta je samostatná a mimo tento kontrakt (dispozice odložena, viz Phase 02A report).
 

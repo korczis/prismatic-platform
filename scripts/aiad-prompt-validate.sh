@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AIAD prompt artifact validation (read-only).
 #
-# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Contract: docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md
 # Discovery/grammar shared with list/render via scripts/lib/aiad-prompt-lib.sh.
 #
 # Checks per artifact:

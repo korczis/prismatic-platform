@@ -1,7 +1,7 @@
 # AIAD Prompt Artifact Registry
 
 > 🇨🇿 **Registr AIAD prompt-artefaktů**: ručně udržovaný manifest (Model B dle
-> [ADR-025](../../docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md)). Tabulka níže je
+> [ADR-025](../../docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md)). Tabulka níže je
 > strojově čtená nástroji toolchainu — každý artefakt v `.aiad/prompts/*.prompt.md` zde MUSÍ mít řádek
 > a každý řádek MUSÍ odpovídat existujícímu souboru. Konzistenci vynucuje
 > `scripts/validate-prompt-registry-integration.sh` (`just validate-prompt-registry`).

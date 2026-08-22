@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AIAD prompt registry / corpus / reference integration check (read-only).
 #
-# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Contract: docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md
 # Modeled on scripts/validate-doctrine-mission-integration.sh.
 #
 # Checks:

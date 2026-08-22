@@ -20,7 +20,7 @@
 
 ### Related Documentation
 
-- [ADR-0001: Core System Instructions](adr-0001-umbrella-structure.md) - Foundation architecture
+- [ADR-0001: Core System Instructions](ADR-0087-umbrella-structure.md) - Foundation architecture
 - [ADR-0003: Traits vs Modalities Design](adr-0003-traits-vs-modalities.md) - Cognitive architecture
 - [ADR-0010: Blackboard System Architecture](adr-0010-blackboard-system-architecture.md) - Communication backbone
 <!-- NAV_END -->

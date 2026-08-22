@@ -23,7 +23,7 @@ Prismatic System
 ```
 
 **Design Rationale**: See [ADR-0001: Umbrella
-Structure](../adrs/adr-0001-umbrella-structure.md) for detailed decision context.
+Structure](../adrs/ADR-0087-umbrella-structure.md) for detailed decision context.
 
 ## Architectural Principles
 

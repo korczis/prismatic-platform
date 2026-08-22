@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AIAD prompt artifact listing (read-only).
 #
-# Contract: docs/architecture/adr/ADR-025-aiad-prompt-artifact-contract.md
+# Contract: docs/adrs/ADR-0099-aiad-prompt-artifact-contract.md
 # Discovery shared with render/validate via scripts/lib/aiad-prompt-lib.sh.
 #
 # Output columns: ID, TITLE, STATUS, VERSION, VARS, PATH — every field is read
