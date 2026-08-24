@@ -582,6 +582,15 @@ apps/prismatic_cer/priv/reports/
 .env.vault
 vault-config.hcl
 
+# Obsidian per-viewer UI state (open tabs, window size, graph pan/zoom) —
+# not shared configuration, changes on every local open. app.json /
+# appearance.json / core-plugins.json under obsidian/.obsidian/ ARE
+# committed (see obsidian/README.md) since those are genuinely shared
+# vault defaults, not personal state.
+obsidian/.obsidian/workspace.json
+obsidian/.obsidian/workspace-mobile.json
+obsidian/.obsidian/graph.json
+
 
 # Garden - blanket exclusion (cloned repos, not part of platform source)
 garden/*/
