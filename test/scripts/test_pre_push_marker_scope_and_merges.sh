@@ -1502,7 +1502,7 @@ HOOK_TRAILER_AUTH="$SANDBOX/hook-trailer-auth"
 python3 - "$HOOK_SRC" "$HOOK_TRAILER_AUTH" <<'PYT'
 import sys
 src = open(sys.argv[1], encoding='utf-8').read()
-needle = 'is_marker_bearing() {\n  local sha="$1"\n  has_ledger_marker "$sha" && return 0\n'
+needle = 'is_marker_bearing() {\n  local sha="$1"\n  has_exact_ledger_marker "$sha" && return 0\n  has_ledger_marker "$sha" && return 0\n'
 if needle not in src:
     sys.stderr.write('is_marker_bearing anchor not found\n'); sys.exit(3)
 restored = (
@@ -1514,6 +1514,7 @@ restored = (
     'is_marker_bearing() {\n'
     '  local sha="$1"\n'
     '  has_trailer_marker "$sha" && return 0\n'
+    '  has_exact_ledger_marker "$sha" && return 0\n'
     '  has_ledger_marker "$sha" && return 0\n'
 )
 open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(needle, restored, 1))

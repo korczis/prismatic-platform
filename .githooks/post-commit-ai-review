@@ -68,7 +68,245 @@ has_marker() {
   (( last_epoch >= ten_min_ago ))
 }
 
+# Gate-marker sentinel timing bug — root-fix resolver.
+#
+# `scripts/hooks/aiad-commit-gate.sh` runs in the `pre-commit` phase and
+# cannot know the SHA of the commit it is gating (see its own comment on
+# _record_pass) — it writes "resulting_commit":"pending" instead of guessing.
+# This hook is the one place in the chain that runs AFTER the commit object
+# exists and therefore has the real answer in `$commit_sha` above. Resolve
+# the most recent still-pending record here so the ledger ends up with an
+# exact SHA a consumer (the pre-push sentinel) can match on, instead of only
+# ever having the approximate time-window fallback available.
+#
+# Deliberately narrow: only the newest pending record within the same
+# freshness window `has_marker` already uses is resolved, and only when
+# there is exactly one candidate line — an ambiguous multi-pending state
+# (e.g. two commits created back-to-back faster than their post-commit hooks
+# ran) is left alone rather than guessed at. Leaving it unresolved is not a
+# regression: it is exactly today's behavior (permanently "pending", covered
+# by the pre-push time-window fallback), not a new failure mode.
+
+# AI-review P1 (pre-push pass, round 3) — two real races in the original
+# read-compute-write, both closed by the same fix:
+#
+#   1. TOCTOU on the line-number arithmetic: `candidates` is read via one
+#      `tail`, `total_lines` via a SEPARATE later `wc -l`. A concurrent
+#      writer appending between those two reads shifts every absolute line
+#      number computed from the stale `total_lines`. The existing
+#      content-match recheck before writing catches a WRONG target (safe:
+#      no-op), but not a RIGHT target that a moment later would have
+#      resolved correctly — an availability gap, not a correctness bug on
+#      its own.
+#   2. Lost update on the final `mv`: two post-commit hooks running
+#      concurrently (rapid back-to-back commits — exactly the case that
+#      already produces the "N pending records" ambiguity log above) can
+#      each read the file, each compute their OWN target line against
+#      their OWN copy, and race on the final `mv`. The loser's `mv`
+#      silently discards whatever the winner appended to the file in
+#      between the two reads — real data loss, strictly worse than the
+#      pre-existing "stays pending" failure mode, because it can drop a
+#      DIFFERENT record's line, not just fail to resolve this one.
+#
+# Both are races on "read AUDIT_PASSED, decide, write AUDIT_PASSED" as a
+# unit — the fix is to make that unit atomic across concurrent invocations,
+# not to patch each read/write site independently. `mkdir` is used as the
+# lock primitive rather than `flock` because it is POSIX-portable (works on
+# every filesystem/OS this repo's hooks already assume, no extra binary
+# dependency) and its atomicity is exactly what's needed: exactly one
+# concurrent `mkdir LOCKDIR` can succeed.
+_GATE_MARKER_LOCK="$AUDIT_PASSED.lock"
+
+# Bounded wait, not a blocking/infinite one: a hook that can hang forever
+# on a stuck lock is worse than the resolution it's protecting — post-commit
+# hooks run on every commit, so an indefinite wait here would eventually
+# freeze the whole team's git workflow over one bad lock. 5s budget in
+# small increments; giving up just means this commit's record stays
+# "pending" (the pre-existing, always-safe degraded mode), never a hang.
+_gate_marker_lock_acquire() {
+  local waited_ms=0 max_wait_ms=5000 interval_ms=100
+  # AI-review P1: reclaim iterations previously used `continue` before the
+  # waited_ms budget check, so a reclaim-then-lose-the-race cycle (this
+  # process reclaims a stale lock, but another concurrent process's mkdir
+  # wins the very next mkdir attempt) didn't count against the wait budget
+  # at all — in a repeated-contention scenario this loop's actual wall-clock
+  # bound depended on how many free reclaim iterations happened to occur,
+  # not solely on max_wait_ms. A hard iteration cap makes the bound
+  # structural instead of merely likely: 60s staleness age means a lock
+  # can't need reclaiming again for another 60s, so this cap is far above
+  # any real contention scenario and exists only as a backstop.
+  local reclaim_attempts=0 max_reclaim_attempts=50
+  while ! mkdir "$_GATE_MARKER_LOCK" 2>/dev/null; do
+    # Stale-lock reclaim: a lock directory older than 60s almost certainly
+    # belongs to a hook process that crashed or was killed mid-resolve
+    # (nothing in this function's normal path holds the lock anywhere near
+    # that long) rather than one that is still legitimately running. Reclaim
+    # it rather than let one dead process permanently wedge every future
+    # commit's resolver — the whole point of this lock is safety, not a new
+    # way to deadlock the repo.
+    if [[ -d "$_GATE_MARKER_LOCK" ]]; then
+      local lock_age
+      lock_age=$(( $(date -u +%s) - $(stat -f '%m' "$_GATE_MARKER_LOCK" 2>/dev/null \
+        || stat -c '%Y' "$_GATE_MARKER_LOCK" 2>/dev/null || date -u +%s) ))
+      if (( lock_age > 60 )); then
+        rmdir "$_GATE_MARKER_LOCK" 2>/dev/null || true
+        reclaim_attempts=$(( reclaim_attempts + 1 ))
+        (( reclaim_attempts >= max_reclaim_attempts )) && return 1
+        continue
+      fi
+    fi
+    (( waited_ms >= max_wait_ms )) && return 1
+    sleep 0.1
+    waited_ms=$(( waited_ms + interval_ms ))
+  done
+  return 0
+}
+
+_gate_marker_lock_release() {
+  rmdir "$_GATE_MARKER_LOCK" 2>/dev/null || true
+  # AI-review P1: `trap ... RETURN` is a shell-wide trap, not scoped to the
+  # function that set it — it fires on the NEXT function return in the same
+  # shell, whichever function that is. This hook always runs as a
+  # standalone script invocation (a fresh shell per commit), so in practice
+  # nothing else returns after resolve_pending_marker before the script
+  # exits — but that safety is circumstantial, not structural, and would
+  # silently break if this function were ever sourced into a longer-lived
+  # shell (e.g. a future test harness, or another hook sourcing this one
+  # for its helpers). Clear the trap here, in the release function itself,
+  # so cleanup is self-contained rather than relying on the caller's
+  # lifetime.
+  trap - RETURN
+}
+
+resolve_pending_marker() {
+  [[ -f "$AUDIT_PASSED" ]] || return 0
+  [[ "$commit_sha" != "unknown" ]] || return 0
+
+  _gate_marker_lock_acquire || return 0
+  trap _gate_marker_lock_release RETURN
+
+  local now_epoch ten_min_ago
+  now_epoch="$(date -u +%s)"
+  ten_min_ago=$((now_epoch - 600))
+
+  # Collect every recent pending gate_passed line with its 1-based line
+  # number within the tail window, so we can rewrite exactly one line by
+  # position without disturbing any other line in the file.
+  #
+  # AI-review P1 (pre-push pass): this window MUST match the consumer's
+  # (.githooks/pre-push-aiad-gate-marker's `has_exact_ledger_marker`, which
+  # scans tail -n 5000). It was 50 here vs 5000 there — on a repo that
+  # routinely runs many worktrees/sessions concurrently against this same
+  # shared ledger file (a documented condition of this repo, not a
+  # hypothetical), a burst of unrelated gate_passed lines appended by other
+  # sessions between our pre-commit pass and this post-commit hook running
+  # could push our own still-pending record past line 50 before the
+  # resolver ever looks — permanently stranding it in "pending" even though
+  # the consumer's wider window would have found a resolved SHA had one
+  # been written. Matching windows means "the resolver could not see it"
+  # and "the consumer could not see it" are the same claim, not two
+  # different ones that can silently diverge.
+  local tail_n=5000
+  local candidates
+  # AI-review P1 (pre-push pass, round 2): a `.*` substring match between
+  # the two field names was fragile to field ORDER — a record with
+  # "resulting_commit" written before "type" (both real, valid JSON key
+  # orders are unspecified) would never match, silently stranding a
+  # legitimate pending record. Matching the two field:value pairs as two
+  # independent greps fixes that: order no longer matters, only presence
+  # of both. This is still a text scan, not a JSON parser — a record whose
+  # unrelated string field happens to contain both literal substrings
+  # (e.g. an embedded raw ledger line in a debug/message field) can still
+  # false-positive, same as before. That residual gap is accepted, not
+  # fixed, and matches this ledger's existing documented trust model (see
+  # has_exact_ledger_marker's tamper-trust comment in the consumer hook):
+  # closing it fully needs real JSON parsing (jq), which is a materially
+  # bigger change than this bug warrants.
+  candidates="$(tail -n "$tail_n" "$AUDIT_PASSED" 2>/dev/null | grep -n \
+    -e '"type":"gate_passed"' | grep -F '"resulting_commit":"pending"' || true)"
+  [[ -n "$candidates" ]] || return 0
+
+  # Filter to the freshness window (reuses the same ten-minute budget as
+  # has_marker, so "resolvable" and "counts as present" stay in sync).
+  local fresh_candidates=()
+  local rel_lineno rest ts_str epoch
+  while IFS= read -r entry; do
+    [[ -n "$entry" ]] || continue
+    rel_lineno="${entry%%:*}"
+    rest="${entry#*:}"
+    ts_str="$(printf '%s' "$rest" | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p')"
+    [[ -n "$ts_str" ]] || continue
+    epoch="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$ts_str" +%s 2>/dev/null \
+      || date -u -d "$ts_str" +%s 2>/dev/null || echo 0)"
+    if [[ "$epoch" == "0" ]]; then
+      # AI-review P2: epoch 0 is the "both BSD and GNU date parsing
+      # failed" fallback, not a real 1970 timestamp — it always fails the
+      # freshness check below (correct outcome), but silently, with no
+      # trace of WHY a candidate was skipped. A malformed `ts` field is a
+      # ledger-writer bug worth surfacing, not just swallowing.
+      printf '[aiad-post-commit] gate-marker: unparseable ts %q on line %s, skipping candidate\n' \
+        "$ts_str" "$rel_lineno" >&2
+      continue
+    fi
+    (( epoch >= ten_min_ago )) || continue
+    fresh_candidates+=("$rel_lineno")
+  done <<< "$candidates"
+
+  if [[ "${#fresh_candidates[@]}" -ne 1 ]]; then
+    # AI-review P1: this was a silent no-op — a common case (rapid fixup
+    # commits, each with its own pre-commit pass landing inside the same
+    # ten-minute window) degraded to the weaker time-window fallback with
+    # nothing in the output to say so. It's still the right call not to
+    # guess which pending record is "this" commit's, but an operator
+    # watching the gate should be able to see degraded-mode operation
+    # instead of it looking identical to a clean resolve.
+    if [[ "${#fresh_candidates[@]}" -gt 1 ]]; then
+      printf '[aiad-post-commit] gate-marker: %d pending records in window, skipping exact resolve for %s (falling back to time-window match)\n' \
+        "${#fresh_candidates[@]}" "$commit_sha" >&2
+    fi
+    return 0
+  fi
+
+  # Map the tail-relative line number back to an absolute line number in the
+  # full file. `tail -n N` only shifts the window when the file has MORE than
+  # N lines; on a short file (total_lines <= tail_n, the common case for a
+  # freshly-bootstrapped ledger or right after rotation) the window starts at
+  # line 1 and the relative number IS the absolute one already. Using the
+  # shifted formula unconditionally underflows to a negative/zero line number
+  # for any file at or under the window size and silently aborts resolution
+  # every time — caught by testing against a 1-line ledger.
+  local total_lines
+  total_lines="$(wc -l < "$AUDIT_PASSED" | tr -d '[:space:]')"
+  local window_start=1
+  (( total_lines > tail_n )) && window_start=$(( total_lines - tail_n + 1 ))
+  local target_lineno=$(( window_start - 1 + fresh_candidates[0] ))
+  (( target_lineno > 0 )) || return 0
+
+  # Verify the computed absolute line is really the pending record before
+  # touching anything — a defensive re-check against tail/wc arithmetic
+  # drift (e.g. a concurrent writer appending between the two reads).
+  local target_line
+  target_line="$(sed -n "${target_lineno}p" "$AUDIT_PASSED" 2>/dev/null)"
+  [[ "$target_line" == *'"type":"gate_passed"'* && "$target_line" == *'"resulting_commit":"pending"'* ]] || return 0
+
+  local resolved_line
+  resolved_line="${target_line//\"resulting_commit\":\"pending\"/\"resulting_commit\":\"${commit_sha}\"}"
+  [[ "$resolved_line" != "$target_line" ]] || return 0
+
+  # Atomic replace: write a full copy with just the one line swapped, then
+  # rename over the original. A partial in-place edit (sed -i mid-write,
+  # process killed) must never leave a half-written ledger line behind for
+  # the pre-push sentinel to parse.
+  local tmp
+  tmp="$(mktemp "${AUDIT_PASSED}.XXXXXX")" || return 0
+  awk -v n="$target_lineno" -v repl="$resolved_line" \
+    'NR == n { print repl; next } { print }' "$AUDIT_PASSED" > "$tmp" \
+    && mv "$tmp" "$AUDIT_PASSED" \
+    || rm -f "$tmp"
+}
+
 if has_marker; then
+  resolve_pending_marker
   exit 0
 fi
 

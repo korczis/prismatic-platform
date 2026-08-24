@@ -16,20 +16,26 @@
 # fooled by a determined adversary (see contract §6.2/§6.3) but it catches the
 # vast majority of accidental and casual bypasses.
 #
-# KNOWN WEAKNESS, stated so a pass is not read as more than it is: the ledger
-# match is on TIMESTAMP, not on the recorded `staged_for_commit`. Evidence
-# written for revision A therefore still satisfies revision B when B's commit
-# time falls inside the window. Tracked as GC-2/GC-3.
+# GC-2/GC-3 ROOT-FIXED: the producer (`scripts/hooks/aiad-commit-gate.sh`,
+# via `_record_pass`) cannot know the resulting commit SHA at pre-commit time
+# — only the parent's. It now writes that parent honestly under
+# `parent_at_gate_time` and marks `resulting_commit":"pending"`.
+# `.githooks/post-commit-ai-review`, which runs AFTER the commit object
+# exists, resolves the pending record in place with the real SHA. This hook
+# (`has_ledger_marker` below) checks `resulting_commit` for an EXACT match
+# against `$sha` FIRST — a real proof, not an approximation — and only falls
+# back to the pre-existing TIME-WINDOW heuristic when no resolved record is
+# found (record still pending, post-commit hook not installed/disabled, or a
+# pre-fix legacy ledger line that never carries `resulting_commit` at all).
 #
-# KNOWN APPROXIMATION (do not mistake a pass here for proof of review):
-# branch (b) matches by TIME WINDOW, not by SHA. The producer records the
-# pre-commit HEAD in `staged_for_commit` — i.e. the PARENT of the commit it
-# gated — and this hook never reads that field at all. Any commit whose
-# timestamp lands within ±WINDOW_S of any gate event is therefore accepted,
-# gated or not. Measured against an exact parent-SHA lookup over 39 commits,
-# the two disagreed 3 times (1 false pass, 2 false blocks). Closing this
-# requires the producer to record the RESULTING commit sha post-commit; until
-# then a pass from this hook is evidence, not proof.
+# KNOWN WEAKNESS of the fallback path only, stated so a fallback pass is not
+# read as more than it is: the time-window match is on TIMESTAMP, not SHA.
+# Evidence written for revision A can still satisfy revision B when B's
+# commit time falls inside the window. This is now a documented degraded
+# mode, not the only mode — measured against an exact parent-SHA lookup over
+# 39 commits, the two disagreed 3 times (1 false pass, 2 false blocks) before
+# this fix; the exact-match path above closes that gap whenever the resolver
+# had a chance to run.
 #
 # This hook reads the standard pre-push stdin: <local_ref> <local_sha> <remote_ref> <remote_sha>
 
@@ -67,6 +73,40 @@ fi
 
 remote="${1:-origin}"
 
+# Exact-SHA check: does any line carry `"resulting_commit":"<sha>"`? This is
+# the resolved, post-commit-fixed-up value (see header comment) — a genuine
+# proof that THIS commit, not merely something nearby in time, passed the
+# gate. Scoped to the same recent-lines window as the time-based fallback for
+# bounded perf on long ledgers.
+has_exact_ledger_marker() {
+  local sha="$1"
+  # AI-review P1: a substring `grep -F` on `"resulting_commit":"${sha}"` is
+  # only a genuine proof when $sha is a FULL 40-char SHA — every real caller
+  # in this file passes one (see $sha's origin in the main read loop below,
+  # sourced from `git rev-list`), but nothing upstream of this function
+  # enforced that, so an abbreviated/short SHA slipping in from a future
+  # caller or a test fixture would silently substring-match any longer
+  # ledger SHA that happens to start with it (e.g. "abc1234" matching a
+  # recorded "abc1234def0..."), turning "exact proof" into a false pass.
+  # Assert full length here rather than trust every call site forever.
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+  [[ -f "$AUDIT_PASSED" ]] || return 1
+  # AI-review P1 (round 4): the type check and the resulting_commit check
+  # were two INDEPENDENT whole-file greps — a file with "type":"gate_passed"
+  # anywhere and "resulting_commit":"$sha" anywhere ELSE (a different
+  # record, or the sha embedded in some unrelated field) would satisfy
+  # both greps despite the two substrings never appearing on the same
+  # line, let alone the same JSON object. This is exactly the bug the
+  # resolver's own candidate-matching code (post-commit-ai-review) was
+  # fixed to avoid in the same round of review — the fix wasn't mirrored
+  # here. Require both substrings on the SAME line, matching the
+  # resolver's own two-grep-piped pattern, so this "genuine proof" path
+  # actually proves what its own comments claim it proves.
+  tail -n 5000 "$AUDIT_PASSED" 2>/dev/null \
+    | grep -F "\"type\":\"gate_passed\"" \
+    | grep -qF "\"resulting_commit\":\"${sha}\""
+}
+
 # Quick yes/no: was a gate_passed event recorded near $commit_ts?
 has_ledger_marker() {
   local sha="$1"
@@ -99,6 +139,7 @@ has_ledger_marker() {
 
 is_marker_bearing() {
   local sha="$1"
+  has_exact_ledger_marker "$sha" && return 0
   has_ledger_marker "$sha" && return 0
   return 1
 }

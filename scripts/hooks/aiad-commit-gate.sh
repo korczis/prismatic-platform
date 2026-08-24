@@ -279,16 +279,42 @@ _json_string() {
   printf '"%s"' "$s"
 }
 
-# Append a record to the gate-passed audit ledger
+# Append a record to the gate-passed audit ledger.
+#
+# GC-2/GC-3 root-fix (issue: gate-marker sentinel timing bug): this function
+# runs from the `pre-commit` hook, BEFORE `git commit` creates the commit
+# object it is gating. `git rev-parse HEAD` at that point is necessarily the
+# PARENT of the commit-to-be, never the commit itself — there is no git
+# operation that can predict the resulting SHA ahead of time (it depends on
+# the tree, parent, message and both timestamps, none of which are final
+# until `git commit` actually runs). Writing that parent SHA into
+# `staged_for_commit` and letting a consumer treat it as "the commit this
+# passed for" is what forced `.githooks/pre-push-aiad-gate-marker` onto a
+# fuzzy time-window match instead of an exact one (see its own header
+# comment, "KNOWN APPROXIMATION").
+#
+# The honest fix: record what IS knowable at pre-commit time under its own
+# name (`parent_at_gate_time`), and mark the field that consumers actually
+# need (`resulting_commit`) as `"pending"`. `post-commit-ai-review` — which
+# already runs unconditionally after every commit and already computes the
+# real `HEAD` correctly — resolves this by rewriting the pending line in
+# place with the real SHA once it exists (see that hook for the resolver).
+# A record that is never resolved (post-commit hook missing, disabled, or
+# the process was killed between the two hooks) stays `"pending"` forever,
+# which is honestly what it is — not silently wrong, just incomplete —
+# and the pre-push time-window fallback still covers that case exactly as
+# before. This function does not change its own fail-closed behavior: a
+# failed `git rev-parse` still degrades to a literal string, never to a
+# guess.
 _record_pass() {
-  local sha="${1:-pre-initial}"
+  local parent_sha="${1:-pre-initial}"
   local branch user host ts
   branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
   user="${USER:-$(id -un 2>/dev/null || echo unknown)}"
   host="$(hostname 2>/dev/null || echo unknown)"
   ts="$(date -u +%FT%TZ)"
-  printf '{"ts":"%s","type":"gate_passed","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s"}\n' \
-    "$ts" "$sha" "$branch" "$user" "$host" >> "$AUDIT_PASSED"
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s"}\n' \
+    "$ts" "$parent_sha" "$parent_sha" "$branch" "$user" "$host" >> "$AUDIT_PASSED"
 }
 
 # ---------------------------------------------------------------------------
