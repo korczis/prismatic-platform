@@ -77,6 +77,26 @@ defmodule Knowledge.Extractor.MarkdownTest do
       assert node.metadata.adr_number_mismatch == true
     end
 
+    test "malformed YAML frontmatter is surfaced in node metadata, not silently dropped", %{
+      root: root
+    } do
+      write(root, "docs/malformed.md", """
+      ---
+      title: [unterminated
+      ---
+      # Fallback Title
+
+      Body.
+      """)
+
+      assert {:ok, [node], _edges} = Markdown.extract(root, "docs/malformed.md", [])
+
+      assert Map.has_key?(node.metadata, :frontmatter_parse_error)
+      # Title still resolves via the H1 fallback — the parse failure
+      # doesn't crash extraction, it's surfaced alongside a usable node.
+      assert node.title == "Fallback Title"
+    end
+
     test "falls back to filename-derived title when no H1 or frontmatter title exists", %{
       root: root
     } do

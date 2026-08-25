@@ -208,6 +208,58 @@ defmodule Knowledge.Report do
     end
   end
 
+  @doc """
+  Documents whose `---` YAML frontmatter fence was present but failed to
+  parse — distinct from "no frontmatter at all", and surfaced explicitly
+  rather than silently treated as having no metadata. Before this report
+  existed, a malformed YAML block made a document's title/status/topics
+  vanish with zero signal anywhere, contradicting this vault's own
+  explicit-uncertainty design goal. An AI review finding.
+  """
+  @spec frontmatter_parse_errors(Resolved.t()) :: String.t()
+  def frontmatter_parse_errors(%Resolved{nodes_by_id: nodes_by_id}) do
+    failures =
+      nodes_by_id
+      |> Map.values()
+      |> Enum.filter(&Map.has_key?(&1.metadata, :frontmatter_parse_error))
+      |> Enum.sort_by(& &1.source.path)
+
+    if failures == [] do
+      """
+      # Frontmatter parse errors
+
+      None — every document with a `---` YAML frontmatter fence parsed
+      successfully.
+      """
+    else
+      rows =
+        Enum.map_join(failures, "\n\n", fn node ->
+          """
+          ## #{node.source.path}
+
+          Error: `#{node.metadata[:frontmatter_parse_error]}`
+
+          This document has a `---` frontmatter fence, but its contents did
+          not parse as valid YAML — its title/status/topics/aliases/tags
+          were NOT extracted from frontmatter (falls back to the H1 heading
+          or filename for title; status/topics/tags are simply absent).
+          """
+        end)
+
+      """
+      # Frontmatter parse errors
+
+      #{length(failures)} document(s) have a `---` fence that failed to
+      parse as YAML. This is a real defect in the source document (or a gap
+      in this compiler's YAML handling) worth fixing — unlike "no
+      frontmatter present", which is a normal, expected state for most of
+      this corpus.
+
+      #{rows}
+      """
+    end
+  end
+
   @spec session_timeline([String.t()]) :: String.t()
   def session_timeline(session_paths) do
     by_year =
@@ -311,6 +363,7 @@ defmodule Knowledge.Report do
     - `_system/orphans.md` — #{stats.orphan_count} note(s) with no graph connections
     - `_system/broken-links.md` — links pointing outside curated-core scope
     - `_system/unknown-status.md` — ADRs/policies with no resolvable status
+    - `_system/frontmatter-parse-errors.md` — documents with malformed YAML frontmatter
     """
   end
 end

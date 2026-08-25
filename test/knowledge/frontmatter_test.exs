@@ -18,24 +18,32 @@ defmodule Knowledge.FrontmatterTest do
       Body text.
       """
 
-      {yaml, bold, body} = Frontmatter.parse(content)
+      {yaml, bold, body, parse_error} = Frontmatter.parse(content)
 
       assert yaml["title"] == "Foo"
       assert yaml["status"] == "active"
       assert yaml["topics"] == ["agents", "architecture"]
       assert bold == %{}
       assert String.trim(body) == "# Foo\n\nBody text." |> String.trim()
+      assert parse_error == nil
     end
 
-    test "returns empty map and original content when no YAML fence present" do
+    test "returns empty map, no error, and original content when no YAML fence present" do
       content = "# Just a heading\n\nSome text."
-      {yaml, _bold, body} = Frontmatter.parse(content)
+      {yaml, _bold, body, parse_error} = Frontmatter.parse(content)
 
       assert yaml == %{}
       assert body == content
+      assert parse_error == nil
     end
 
-    test "does not crash on malformed YAML — falls back to empty map" do
+    test "malformed YAML does not crash, but IS surfaced as a distinct parse_error" do
+      # This is the case an AI review flagged: a --- fence WAS present, but
+      # its contents didn't parse. That must be distinguishable from "no
+      # frontmatter at all" (the case above) — silently collapsing both
+      # into the same {%{}, ...} outcome would make a malformed document's
+      # title/status/topics vanish with zero signal anywhere, contradicting
+      # this module's own "never guess, mark unknown explicitly" goal.
       content = """
       ---
       title: [unterminated
@@ -43,8 +51,10 @@ defmodule Knowledge.FrontmatterTest do
       body
       """
 
-      {yaml, _bold, _body} = Frontmatter.parse(content)
+      {yaml, _bold, _body, parse_error} = Frontmatter.parse(content)
+
       assert yaml == %{}
+      assert {:yaml, _reason} = parse_error
     end
   end
 
@@ -65,7 +75,7 @@ defmodule Knowledge.FrontmatterTest do
       Body text.
       """
 
-      {toml, bold, body} = Frontmatter.parse(content)
+      {toml, bold, body, parse_error} = Frontmatter.parse(content)
 
       assert toml["title"] == "For Media"
       assert toml["weight"] == 8
@@ -73,6 +83,7 @@ defmodule Knowledge.FrontmatterTest do
       assert toml["categories"] == ["applications", "media"]
       assert bold == %{}
       assert body =~ "# For Media"
+      assert parse_error == nil
     end
 
     test "does not crash on a malformed (unterminated) +++ block" do
@@ -82,13 +93,17 @@ defmodule Knowledge.FrontmatterTest do
       # no closing +++ fence at all
       """
 
-      {toml, _bold, body} = Frontmatter.parse(content)
+      {toml, _bold, body, parse_error} = Frontmatter.parse(content)
 
       # No closing fence means the +++ regex never matches, so this falls
       # through as plain body content rather than crashing — the same
       # "absent, not guessed" contract as the YAML malformed-input case.
+      # Note: unlike YAML, an absent TOML fence has no distinct
+      # error-vs-absent tracking yet (TOML is a secondary fallback format;
+      # see Knowledge.Frontmatter moduledoc for scope).
       assert toml == %{}
       assert body == content
+      assert parse_error == nil
     end
 
     test "a [extra] table beyond [taxonomies] is skipped, not merged into top-level keys" do
@@ -105,7 +120,7 @@ defmodule Knowledge.FrontmatterTest do
       Body.
       """
 
-      {toml, _bold, _body} = Frontmatter.parse(content)
+      {toml, _bold, _body, _parse_error} = Frontmatter.parse(content)
 
       assert toml["title"] == "Foo"
       assert toml["tags"] == ["a"]
@@ -125,8 +140,9 @@ defmodule Knowledge.FrontmatterTest do
       Body.
       """
 
-      {metadata, _bold, _body} = Frontmatter.parse(content)
+      {metadata, _bold, _body, parse_error} = Frontmatter.parse(content)
       assert metadata["title"] == "YAML wins"
+      assert parse_error == nil
     end
   end
 
@@ -145,7 +161,7 @@ defmodule Knowledge.FrontmatterTest do
       Some prose that also has **bold text** but is not metadata.
       """
 
-      {yaml, bold, _body} = Frontmatter.parse(content)
+      {yaml, bold, _body, _parse_error} = Frontmatter.parse(content)
 
       assert yaml == %{}
       assert bold["status"] == "Accepted"
@@ -163,7 +179,7 @@ defmodule Knowledge.FrontmatterTest do
       **Status:** Accepted
       """
 
-      {_yaml, bold, _body} = Frontmatter.parse(content)
+      {_yaml, bold, _body, _parse_error} = Frontmatter.parse(content)
       refute Map.has_key?(bold, "status")
     end
   end

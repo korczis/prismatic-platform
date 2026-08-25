@@ -51,13 +51,24 @@ defmodule Knowledge.Extractor.Markdown do
     with {:ok, %{size: size}} <- File.stat(full_path),
          :ok <- check_size(size, relative_path),
          {:ok, content} <- File.read(full_path) do
-      {yaml, bold, body} = Frontmatter.parse(content)
+      {yaml, bold, body, frontmatter_parse_error} = Frontmatter.parse(content)
       {document_type, kind} = Classifier.classify(relative_path)
 
-      metadata =
+      adr_meta =
         case kind do
           :adr -> adr_metadata(relative_path, title(yaml, bold, body, relative_path))
           _ -> %{}
+        end
+
+      # A malformed YAML frontmatter block (distinct from no frontmatter
+      # at all) must not silently vanish this document's title/status/
+      # topics with no signal anywhere — surfaced in node metadata so
+      # Knowledge.Report can list it, the same way ADR numbering drift and
+      # unresolved status already are. Caught by an AI review pass.
+      metadata =
+        case frontmatter_parse_error do
+          nil -> adr_meta
+          {:yaml, reason} -> Map.put(adr_meta, :frontmatter_parse_error, inspect(reason))
         end
 
       node = %Node{

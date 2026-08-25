@@ -27,32 +27,55 @@ defmodule Knowledge.Frontmatter do
 
   @doc """
   Parse frontmatter from raw Markdown content. Returns
-  `{metadata_map, bold_line_map, body}` where `body` is the content with
-  any YAML/TOML frontmatter fence stripped (bold lines are left in place —
-  they are usually meaningful rendered content, e.g. ADR headers).
+  `{metadata_map, bold_line_map, body, parse_error}` where `body` is the
+  content with any YAML/TOML frontmatter fence stripped (bold lines are
+  left in place — they are usually meaningful rendered content, e.g. ADR
+  headers).
+
+  `parse_error` is `nil` when there was either no frontmatter fence at all
+  (a legitimate, common case) or a fence that parsed successfully. It is
+  `{:yaml, reason}` when a `---` fence was present but `YamlElixir` failed
+  to parse its contents — distinct from "no frontmatter", and callers MUST
+  surface this rather than silently treating the document as having no
+  metadata (see moduledoc: "never guess, mark unknown explicitly"). A
+  document with malformed YAML frontmatter previously had its
+  title/status/topics silently vanish with no signal anywhere — caught by
+  an AI review pass.
   """
-  @spec parse(String.t()) :: {map(), map(), String.t()}
+  @spec parse(String.t()) :: {map(), map(), String.t(), {:yaml, term()} | nil}
   def parse(content) do
-    {metadata, body} =
+    {metadata, body, parse_error} =
       case extract_yaml(content) do
-        {%{} = yaml, body} when map_size(yaml) > 0 -> {yaml, body}
-        {%{}, _unchanged} -> extract_toml(content)
+        {:ok, yaml, body} -> {yaml, body, nil}
+        {:error, reason} -> {%{}, content, {:yaml, reason}}
+        :absent -> extract_toml_or_absent(content)
       end
 
     bold = extract_bold_lines(body)
-    {metadata, bold, body}
+    {metadata, bold, body, parse_error}
   end
 
+  defp extract_toml_or_absent(content) do
+    {toml, body} = extract_toml(content)
+    {toml, body, nil}
+  end
+
+  # Three-way result — this is the crux of the fix: `:absent` (no --- fence
+  # at all, try TOML next) is now distinguishable from `{:error, reason}`
+  # (a --- fence WAS present but its contents didn't parse), which the
+  # previous two-way `{map, body}` shape collapsed into the same
+  # "returned {%{}, content}" outcome as :absent.
   defp extract_yaml(content) do
     case Regex.run(~r/\A---\r?\n(.*?)\r?\n---\r?\n(.*)\z/s, content) do
       [_, yaml_block, rest] ->
         case YamlElixir.read_from_string(yaml_block) do
-          {:ok, map} when is_map(map) -> {map, rest}
-          _ -> {%{}, content}
+          {:ok, map} when is_map(map) -> {:ok, map, rest}
+          {:ok, _not_a_map} -> {:error, :not_a_map}
+          {:error, reason} -> {:error, reason}
         end
 
       nil ->
-        {%{}, content}
+        :absent
     end
   end
 

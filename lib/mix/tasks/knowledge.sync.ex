@@ -193,6 +193,9 @@ defmodule Mix.Tasks.Knowledge.Sync do
     unknown_status_count =
       Enum.count(placed_nodes, &(&1.kind in [:adr, :policy] and &1.status == :unknown))
 
+    frontmatter_parse_error_count =
+      Enum.count(placed_nodes, &Map.has_key?(&1.metadata, :frontmatter_parse_error))
+
     classification_table =
       placed_nodes
       |> Enum.group_by(& &1.document_type)
@@ -204,6 +207,7 @@ defmodule Mix.Tasks.Knowledge.Sync do
     - #{conflict_count} ADR(s) have filename-vs-title numbering drift — see `_system/conflicts.md`.
     - #{length(resolved.orphans)} note(s) have no inbound/outbound graph edge — see `_system/orphans.md`.
     - #{unknown_status_count} ADR(s)/policy(ies) have no resolvable status — see `_system/unknown-status.md`.
+    - #{frontmatter_parse_error_count} document(s) have malformed YAML frontmatter — see `_system/frontmatter-parse-errors.md`.
     - `docs/adrs/**` numbering is not globally unique across app-local ADR series — disambiguated by title in this vault, not merged.
     """
 
@@ -260,7 +264,7 @@ defmodule Mix.Tasks.Knowledge.Sync do
 
     case File.read(full) do
       {:ok, content} ->
-        {_yaml, _bold, body} = Knowledge.Frontmatter.parse(content)
+        {_yaml, _bold, body, _parse_error} = Knowledge.Frontmatter.parse(content)
         body
 
       {:error, _} ->
@@ -401,6 +405,12 @@ defmodule Mix.Tasks.Knowledge.Sync do
     File.write!(Path.join(system_dir, "orphans.md"), Report.orphans(resolved))
     File.write!(Path.join(system_dir, "conflicts.md"), Report.conflicts(resolved))
     File.write!(Path.join(system_dir, "unknown-status.md"), Report.unknown_status(resolved))
+
+    File.write!(
+      Path.join(system_dir, "frontmatter-parse-errors.md"),
+      Report.frontmatter_parse_errors(resolved)
+    )
+
     File.write!(Path.join(system_dir, "build-report.md"), Report.build_report(report_stats))
 
     session_dir = Path.join([root, @vault_root, "Archive"])

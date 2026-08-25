@@ -79,6 +79,31 @@ defmodule Mix.Tasks.Knowledge.SyncTest do
       refute result2.stale?
     end
 
+    test "stale? is true when a source changed since the last sync (drives --check's exit code)", %{
+      root: root
+    } do
+      # `run/1`'s --check branch (`opts[:check] and result.stale?` -> exit
+      # 1) can't be exercised directly in a test process (it calls
+      # `exit({:shutdown, 1})`, which would kill the test). `stale?` is the
+      # exact boolean that decision is made from, computed once in sync/5 —
+      # asserting it directly here is the closest safe equivalent to
+      # testing the --check branch itself, and is what an AI review pass
+      # asked to see confirmed.
+      started_at = System.monotonic_time(:microsecond)
+      first = Sync.sync(root, false, false, [], started_at)
+      assert first.stale?
+
+      unchanged = Sync.sync(root, false, false, [], started_at)
+      refute unchanged.stale?
+
+      File.write!(Path.join(root, "docs/foo.md"), "# Foo\n\nChanged again.\n")
+      {_out, 0} = System.cmd("git", ["add", "-A"], cd: root)
+      {_out, 0} = System.cmd("git", ["commit", "-q", "-m", "change again"], cd: root)
+
+      changed = Sync.sync(root, false, false, [], started_at)
+      assert changed.stale?
+    end
+
     test "a hand-edited generated note is NOT silently overwritten on the next sync", %{
       root: root
     } do
