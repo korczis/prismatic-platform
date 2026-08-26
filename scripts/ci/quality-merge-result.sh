@@ -616,6 +616,11 @@ if [ ! -x "$CANONICAL_SCRIPT" ]; then
   fail_exit "canonical script not found or not executable: $CANONICAL_SCRIPT"
 fi
 
+# Re-entrancy guard: once quality-full.sh delegates to the canonical graph
+# (mix dev.validate full), its MERGE/FULL profile contains a merge_result node
+# that invokes this script. The export makes that node self-exclude.
+export PRISMATIC_DEV_IN_MERGE_RESULT=1
+
 # Differential gate (#1930): block only REGRESSIONS against the known failure
 # baseline of origin/main, never its pre-existing debt. The baseline file is a
 # committed ratchet (one quality-full failed-step line per row) and may only

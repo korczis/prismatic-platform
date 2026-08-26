@@ -173,8 +173,8 @@ Všechny příkazy mají `--help`. `just wt-help` ukáže přehled.
 | `just wt-new <agent> <purpose> [base]` | Vytvoří worktree na `wt/<agent>/<purpose>/<ts>` |
 | `just wt-list [--all] [--json]` | Seznam worktrees (active default) |
 | `just wt-current` | Print id current worktree (nebo `ROOT`) |
-| `just wt-status [id]` | Detailní status (default: current) |
-| `just wt-doctor [--strict]` | Health check napříč worktrees |
+| `just wt-status [id] [--format json] [--no-fingerprint]` | One-screen status + `STATE` line (default: current); see [Substrate delegation](#substrate-delegation-epic-4) |
+| `just wt-doctor [--strict] [--no-substrate]` | Health check across worktrees, including substrate checks (launcher, `dev.env`, build path, stray `_build`) |
 
 ### Scope
 
@@ -188,7 +188,7 @@ Všechny příkazy mají `--help`. `just wt-help` ukáže přehled.
 | Příkaz | Co dělá |
 |---|---|
 | `just wt-sync [--no-rebase]` | Fetch + rebase z merge_target |
-| `just wt-env [--export]` | Vypiš env vars (deterministicky odvozené) |
+| `just wt-env [--export]` | Print env vars — delegates to `mix dev.env` (no bash computation left) |
 | `just wt-test [layer]` | Quality gate: `fast/standard/strict/full/ui` |
 | `just wt-merge <id> <target>` | Rebase + validate + ff merge + archive |
 | `just wt-abandon <id> [--force]` | Mark abandoned (preserves files) |
@@ -211,6 +211,75 @@ Všechny příkazy mají `--help`. `just wt-help` ukáže přehled.
 | `WT_ASSUME_YES=1` | Skip interaktivních prompts (CI/skripty) |
 | `WT_STALE_DAYS` | Days do stale (default 14) |
 | `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` | Allow netrivial root edit (audit logged) |
+| `PRISMATIC_DEV_LAUNCHER` | Override the substrate launcher path (tests shadow it with a failing stub) |
+| `WT_TEST_BUILD_PATH` | Test suites only: warm build dir for the mirrored substrate (default `<main>/tmp/wt-test-build`) |
+
+---
+
+## Substrate delegation (EPIC 4)
+
+Since EPIC 4 of the tooling consolidation program the Worktree OS no longer owns any
+environment math. The owner is `Prismatic.Dev.Env` in `apps/prismatic_dev`, reached
+through the launcher `scripts/dev/prismatic-dev` (which runs `mix` inside that one
+app, so the umbrella is never compiled for these calls — about 0.6 s warm).
+Design: [tooling-consolidation/epic7-fastpath-design.md](tooling-consolidation/epic7-fastpath-design.md)
+(§4 readiness JSON, §5 `wt status` states).
+
+### `wt env`
+
+`wt env [--export]` prints exactly what `mix dev.env [--export]` answers — same eleven
+variables, same order, same values as before. Mix compile chatter is filtered out, so
+`source scripts/worktree-env.sh` (a facade over `wt env --export`) keeps working. When
+the launcher fails (Elixir missing, deps not fetched, …) `wt env` exits non-zero and
+prints the launcher's cause; **there is no bash fallback** — the test suite shadows the
+launcher with a failing stub to prove it.
+
+### `wt status`
+
+One screen, sub-second, no compilation: worktree id, base/HEAD short SHAs, branch
+(with drift note), private build path (+ existence and `du -sh` size), fingerprint key
+(`dev.fingerprint`, ~1 s; `--no-fingerprint` skips it), cache status from
+`readiness.json`, changed-file count, claimed paths, last validation evidence (newest
+record written by `Prismatic.Dev.Validation.Evidence` under
+`tmp/worktrees/<id>/logs/dev-validate/`: profile, result, age) and a `STATE` line.
+`--format json` emits the same data as `prismatic.dev.worktree-status/1`.
+
+| STATE | Rule (first match wins) |
+|---|---|
+| `NEEDS_FULL_VALIDATION` | private build dir does not exist |
+| `CACHE_CORRUPT_RECOVERABLE` | `readiness.json` reports `cache.status == "corrupt"` |
+| `STALE` | build dir but no evidence; tree dirty; newest evidence is for another tree (`tree_sha`/`head_sha` mismatch); newest evidence failed |
+| `READY` | clean tree and a passed `merge`/`full` record exists for exactly this tree |
+| `PARTIALLY_VALIDATED` | clean tree but only `fast`/`standard` passed for this tree (merge/full never ran) |
+
+Evidence records that predate `tree_sha`/`head_sha` (schema `/1`) are matched by time:
+`generated_at` must be newer than the HEAD commit.
+
+### `wt new` readiness JSON
+
+After the worktree and its metadata exist, `wt new` prints and writes
+`tmp/worktrees/<id>/readiness.json` (schema `prismatic.dev.worktree-readiness/1`):
+
+```json
+{ "worktree": {"id": "…", "path": "…", "branch": "…", "base_branch": "main"},
+  "base_sha": "…", "tree_sha": "…",
+  "cache": {"status": "miss", "artifact": null, "reason": "…", "materialization": "none", "materialization_ms": 0},
+  "build": {"private_path": "<main>/tmp/worktrees/<id>/_build", "ready": false},
+  "validation": {"reusable_nodes": 0},
+  "next": ["source scripts/worktree-env.sh", "wt test fast"] }
+```
+
+No `mix` runs here (a fresh worktree has no deps yet); `private_path` follows the same
+rule as the launcher. Cache restore is wired later (EPIC 3), so `cache.status` is always
+`"miss"` today — the field names already match the design so that wiring is additive.
+
+### `wt doctor`
+
+Added checks: launcher present and executable; the substrate answers `dev.env` within
+5 s; the registry-derived build path equals `dev.env`'s `build_path`; no stray
+`<worktree>/_build` or `<worktree>/apps/prismatic_dev/_build` beside the private build
+path (the symptom of a hook that ran `mix` without deriving its env — reported, never
+deleted). `--no-substrate` skips the mix-backed checks.
 
 ---
 
@@ -479,8 +548,10 @@ Pokrytí:
 
 - `test_unit.sh` — pure-function tests (slug validation, agent enum, id/branch/path/port generation, timestamp formats, high-risk path detection)
 - `test_integration.sh` — e2e v isolated git repo (wt new, list, current, env, claim+overlap detection, doctor, event log schema, status, clean dirty protection, repair-metadata, archive flow)
+- `test_env_delegation.sh` — EPIC 4: `wt env` equals the lines derived from `dev.env --format json`; a shadowed, failing launcher makes `wt env` fail with the cause (no hidden fallback); `wt status` under `env -i` prints a `STATE` line and parses as JSON; `wt new` writes `readiness.json`; the full STATE machine; doctor substrate checks; the `worktree-env.sh` facade
+- `fixture.sh` — shared disposable repo that mirrors `scripts/wt`, the launcher and `apps/prismatic_dev` (plus a `deps` symlink), so nothing ever touches a real worktree or the real registry
 
-Aktuálně 70+ assertions v 25 testovacích sekcích, all passing on macOS Darwin 25.2.0 + git 2.54.0 + jq + just 1.50.0.
+Currently 150+ assertions (unit + integration 71 + env-delegation 79), all passing on macOS Darwin 25.2.0 + git 2.54.0 + jq + just 1.50.0.
 
 ---
 

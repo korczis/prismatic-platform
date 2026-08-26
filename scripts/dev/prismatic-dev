@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# prismatic-dev — the one way to invoke the developer substrate (apps/prismatic_dev).
+#
+# Runs `mix <task>` from inside apps/prismatic_dev so Mix compiles that one
+# pure-stdlib app (about 1 s warm) instead of the whole umbrella, which it would
+# do for any task started at the umbrella root (measured: 4 min 38 s for a
+# `--plan`). Node commands still execute at the repository root — the graph
+# passes `cwd` explicitly.
+#
+# The private build path is DERIVED from worktree identity, never inherited:
+# a commit from a shell that had not sourced worktree-env.sh once produced a
+# second cold _build. The rule mirrors Prismatic.Dev.Env / `wt env`:
+#   <main repo>/tmp/worktrees/<id>/_build, id = registry entry whose `path`
+#   matches this worktree, else the directory basename. In the main checkout
+#   the default _build is used.
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+
+root="$(git rev-parse --show-toplevel)"
+common="$(git rev-parse --git-common-dir)"
+case "$common" in /*) main="$(dirname "$common")" ;; *) main="$(cd "$root/$common/.." && pwd -P)" ;; esac
+root_p="$(cd "$root" && pwd -P)"
+main_p="$(cd "$main" && pwd -P)"
+
+if [[ -z "${MIX_BUILD_PATH:-}" && "$root_p" != "$main_p" ]]; then
+  id=""
+  for meta in "$main_p"/.claude/worktrees/active/*.json; do
+    [[ -f "$meta" ]] || continue
+    p="$(sed -n 's/^[[:space:]]*"path":[[:space:]]*"\(.*\)",\{0,1\}$/\1/p' "$meta" | head -1)"
+    [[ -n "$p" && -d "$p" ]] || continue
+    if [[ "$(cd "$p" && pwd -P)" == "$root_p" ]]; then
+      id="$(sed -n 's/^[[:space:]]*"id":[[:space:]]*"\(.*\)",\{0,1\}$/\1/p' "$meta" | head -1)"
+      break
+    fi
+  done
+  [[ -n "$id" ]] || id="$(basename "$root_p")"
+  export MIX_BUILD_PATH="$main_p/tmp/worktrees/$id/_build"
+fi
+
+export PRISMATIC_REPO_ROOT="$root"
+cd "$root/apps/prismatic_dev"
+exec mix "$@"

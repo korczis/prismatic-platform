@@ -686,7 +686,7 @@ mix adr.status 32 accepted --reason "Wave 4 complete, all success criteria met"
 ## Related Documentation
 
 **Specifications**:
-- [ADR-032: Claude Code Integration](/docs/adrs/ADR-0082-claude-code-v2-integration-strategy.md)
+- [ADR-032: Claude Code Integration](../../../../../docs/adrs/ADR-0082-claude-code-v2-integration-strategy.md)
 - [AIAD Specification](../.aiad/SPEC.md)
 - [Architecture Documentation](../../docs/architecture/)
 

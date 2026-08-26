@@ -1,0 +1,56 @@
+kind	name	path	total_lines	comment_lines	blank_lines	logic_lines	delegation_lines	live_runtime_callers	live_tooling_callers	docs_only_callers	tests_only_callers	classification	verdict	evidence
+file	justfile	justfile	4716	1021	639	3056	311	n/a	n/a	n/a	n/a	mixed-facade-impl	migrate	2340 logic lines inside 358 recipes; 131 facade recipes vs 72 with >=10 logic lines
+file	pre-commit	.githooks/pre-commit	163	64	15	84	0	git	-	-	test/scripts	live-runtime	keep (facade)	Layer2 is `mix check.precommit` (.githooks/pre-commit:94); Layer1 grep 30 logic lines is the only non-delegated logic
+file	pre-push	.githooks/pre-push	852	319	55	478	8	git	-	-	test/scripts	live-runtime	migrate	478 logic lines; only 8 delegation lines; heavy gates 335-673 = 159 logic lines of inline orchestration
+file	commit-msg	.githooks/commit-msg	375	79	50	246	10	git	-	-	-	live-runtime	migrate	246 logic lines; commit-msg.d never invoked (matrix commit-msg-d INVESTIGATE)
+file	post-commit	.githooks/post-commit	73	30	9	34	1	git	-	-	-	live-runtime	keep (facade)	34 logic lines, mostly notification
+script	quality-fast.sh	scripts/ci/quality-fast.sh	94	22	13	59	0	-	justfile:4662; scripts/ci/local-gitlab-runner.sh:119	docs/infrastructure/LOCAL_GITLAB_RUNNER_FIRST_CI.md:24	-	live-tooling	migrate	No hook calls it; header claim at :3 is false per canonicalization-report.md:122
+script	quality-full.sh	scripts/ci/quality-full.sh	180	51	24	105	0	scripts/ci/quality-merge-result.sh:460 (via pre-push)	justfile:4668,4674; local-gitlab-runner.sh:122	.gitlab/merge_request_templates/Default.md:26	test/scripts/test_quality_full_harness_errors.sh:18	live-runtime	document-exception	fail() literals are a baseline contract with .aiad/baselines + lib-differential.sh; matrix quality-full-self-dup=MERGE (dup format/compile at :40,:48 vs :64)
+script	quality-merge-result.sh	scripts/ci/quality-merge-result.sh	521	200	45	276	0	.githooks/pre-push:226 (fail-closed)	justfile:4680	.gitlab/merge_request_templates/Default.md:27	test/scripts/test_merge_result_*.sh (6 files)	live-runtime	keep (facade)	Holds the only real lock in repo (matrix gate-lock=KEEP, :73-125) and 2nd worktree lifecycle at :337
+script	quality-unified.sh	.gitlab-ci/scripts/quality-unified.sh	268	42	42	185	18	.gitlab-ci/ultra-quality.yml:52,91,120,121,152	.gitlab-ci/scripts/verify-credo-nmnd-integration.sh:61	.gitlab-ci/OPTIMIZATION_REPORT.md:198	-	live-runtime	migrate	Live CI-only quality stack; ultra-quality.yml included at .gitlab-ci.yml:30; no local gate runs it
+script	quality-parity-check.sh	scripts/ci/quality-parity-check.sh	204	23	21	160	0	-	justfile:4704; install-hooks.sh:125; local-gitlab-quality.sh:93	.gitlab/merge_request_templates/Default.md:25	-	live-tooling	migrate	Greps other scripts for literals; becomes obsolete once gates move to Elixir
+script	quality-parity-self-test.sh	scripts/ci/quality-parity-self-test.sh	232	50	31	151	6	-	justfile:4710	docs/infrastructure/LOCAL_GITLAB_RUNNER_FIRST_CI.md:231	-	tests-only	migrate	Tests the parity checker only; move to test/scripts or delete with parity-check
+script	local-gitlab-ci.sh	scripts/ci/local-gitlab-ci.sh	683	81	76	526	7	-	-	-	-	dead	delete	Zero callers repo-wide (git grep, excluding self); matrix doc-only-ci-scripts=ARCHIVE
+script	local-gitlab-quality.sh	scripts/ci/local-gitlab-quality.sh	123	25	23	75	0	-	justfile:4698	-	-	live-tooling	migrate	Only entry is justfile:4698; wraps parity-check
+script	local-gitlab-runner.sh	scripts/ci/local-gitlab-runner.sh	155	18	18	119	1	-	justfile:4686,4692,4716	docs/infrastructure/LOCAL_GITLAB_RUNNER_FIRST_CI.md:60	-	live-tooling	keep (facade)	Thin job dispatcher; 119 logic lines is mostly a case table
+script	local-ci-env.sh	scripts/ci/local-ci-env.sh	125	63	28	34	0	-	-	docs/development/tooling-consolidation/audit-env-worktree-cache.md:16	-	docs-only	delete	Zero executable callers; declares 3rd toolchain (1.16.0/26.2) at :108-109 feeding matrix cache-keys-no-toolchain
+script	local-ci-doctor.sh	scripts/ci/local-ci-doctor.sh	340	72	63	205	0	-	-	-	-	dead	delete	Zero callers; matrix doc-only-ci-scripts=ARCHIVE
+script	local-ci-services.sh	scripts/ci/local-ci-services.sh	615	114	89	412	8	-	-	-	-	dead	delete	Zero callers; 412 logic lines; matrix doc-only-ci-scripts=ARCHIVE
+script	lib-differential.sh	scripts/ci/lib-differential.sh	64	41	2	21	0	quality-merge-result.sh:473-477	-	-	test/scripts/test_differential_gate.sh:12	live-runtime	keep (facade)	Sourced library, 21 logic lines, single owner of differential comparison
+script	install-hooks.sh	scripts/ci/install-hooks.sh	151	13	17	121	0	-	justfile:4656; .githooks/pre-push:264 (message only)	.gitlab/merge_request_templates/Default.md:24	-	live-tooling	migrate	Duplicate owner with scripts/hooks/install.sh (455 lines)
+script	install.sh (hooks)	scripts/hooks/install.sh	455	69	76	310	5	-	-	.githooks/README.md:257	-	docs-only	migrate	310 logic lines; second hook installer, no executable caller
+script	install-no-mercy-hooks.sh	scripts/install-no-mercy-hooks.sh	-	-	-	-	-	-	scripts/enforce.sh:259	-	-	live-tooling	delete	Third hook installer; overwrites .githooks/pre-commit at :29
+script	pre-commit-no-mercy.sh	scripts/pre-commit-no-mercy.sh	-	-	-	-	-	-	scripts/install-no-mercy-hooks.sh:29 (copies it)	-	-	dead	delete	Only reachable by being copied over the canonical pre-commit
+script	hook-executor.sh	scripts/hook-executor.sh	-	-	-	-	-	-	justfile:4588,4604	-	scripts/test-hook-executor.sh:8	live-tooling	migrate	Parallel hook dispatch competing with .githooks/* basename dispatch
+script	worktree-env.sh	scripts/worktree-env.sh	-	-	-	-	-	sourced by devs	justfile:4514 (comment); scripts/wt/operations.sh:83,534	-	-	live-tooling	migrate	Duplicate owner of env resolution with scripts/wt/lib.sh:98 and operations.sh:573
+script	cache-manager.sh	.gitlab-ci/scripts/cache-manager.sh	MISSING	-	-	-	-	.gitlab-ci.yml:394; .gitlab-ci/ultra-monitoring.yml:130	-	-	dead-reference	migrate	Live CI references a file absent from the tree
+script	wt	scripts/wt/wt	47	7	5	35	0	dev CLI	justfile wt-* recipes	-	scripts/test/wt/*	live-tooling	keep (facade)	35 logic lines, pure dispatcher into operations.sh
+script	lib.sh (wt)	scripts/wt/lib.sh	468	96	51	321	0	sourced	-	-	-	live-runtime	migrate	Canonical candidate for env resolution per matrix group A
+script	operations.sh (wt)	scripts/wt/operations.sh	1071	70	186	815	0	sourced	-	-	-	live-runtime	migrate	815 logic lines; largest single shell implementation; matrix group B canonical
+script	aiad-commit-gate.sh	scripts/hooks/aiad-commit-gate.sh	589	188	72	329	0	.githooks/pre-commit.d/03-ai-review-gate	-	-	-	live-runtime	migrate	329 logic lines invoked from .githooks/pre-commit:142
+script	aiad-override-policy.sh	scripts/hooks/aiad-override-policy.sh	162	34	24	104	0	aiad-commit-gate.sh	-	-	-	live-runtime	keep (facade)	Policy table, 104 logic lines
+recipe	help	justfile:4054	-	-	-	87	0	-	-	-	-	implementation	migrate	87 logic lines inline in justfile:4054
+recipe	health	justfile:1754	-	-	-	66	0	-	-	-	-	implementation	migrate	66 logic lines inline in justfile:1754
+recipe	dx-fix	justfile:1841	-	-	-	55	5	-	-	-	-	implementation	migrate	55 logic lines inline in justfile:1841
+recipe	find	justfile:2060	-	-	-	43	2	-	-	-	-	implementation	migrate	43 logic lines inline in justfile:2060
+recipe	validate-gitl	justfile:1319	-	-	-	40	0	-	-	-	-	implementation	migrate	40 logic lines inline in justfile:1319
+recipe	validate-real	justfile:1523	-	-	-	37	0	-	-	-	-	implementation	migrate	37 logic lines inline in justfile:1523
+recipe	dx-onboard	justfile:2015	-	-	-	34	3	-	-	-	-	implementation	migrate	34 logic lines inline in justfile:2015
+recipe	validate-know	justfile:1386	-	-	-	32	0	-	-	-	-	implementation	migrate	32 logic lines inline in justfile:1386
+recipe	discover	justfile:87	-	-	-	31	1	-	-	-	-	implementation	migrate	31 logic lines inline in justfile:87
+recipe	know-glossary-gaps	justfile:1428	-	-	-	29	0	-	-	-	-	implementation	migrate	29 logic lines inline in justfile:1428
+recipe	dx	justfile:1668	-	-	-	29	0	-	-	-	-	implementation	migrate	29 logic lines inline in justfile:1668
+recipe	docs	justfile:3527	-	-	-	29	7	-	-	-	-	implementation	migrate	29 logic lines inline in justfile:3527
+recipe	status	justfile:55	-	-	-	27	0	-	-	-	-	implementation	migrate	27 logic lines inline in justfile:55
+recipe	dx-deploy	justfile:1980	-	-	-	27	0	-	-	-	-	implementation	migrate	27 logic lines inline in justfile:1980
+recipe	network	justfile:123	-	-	-	25	0	-	-	-	-	implementation	migrate	25 logic lines inline in justfile:123
+recipe	deploy-production	justfile:2773	-	-	-	25	2	-	-	-	-	implementation	migrate	25 logic lines inline in justfile:2773
+recipe	deploy	justfile:2673	-	-	-	25	2	-	-	-	-	implementation	migrate	25 logic lines inline in justfile:2673
+recipe	_check_services	justfile:3839	-	-	-	25	0	-	-	-	-	implementation	migrate	25 logic lines inline in justfile:3839
+recipe	hooks-check	justfile:183	-	-	-	24	0	-	-	-	-	implementation	migrate	24 logic lines inline in justfile:183
+recipe	analyze	justfile:3280	-	-	-	24	5	-	-	-	-	implementation	migrate	24 logic lines inline in justfile:3280
+recipe	test	justfile:2330	-	-	-	23	7	-	-	-	-	implementation	migrate	23 logic lines inline in justfile:2330
+recipe	tach-audit	justfile:1150	-	-	-	23	0	-	-	-	-	implementation	migrate	23 logic lines inline in justfile:1150
+recipe	livebook-connect	justfile:2495	-	-	-	23	0	-	-	-	-	implementation	migrate	23 logic lines inline in justfile:2495
+recipe	dx-code	justfile:1911	-	-	-	23	2	-	-	-	-	implementation	migrate	23 logic lines inline in justfile:1911
+recipe	ai-review-stats	justfile:3023	-	-	-	23	0	-	-	-	-	implementation	migrate	23 logic lines inline in justfile:3023

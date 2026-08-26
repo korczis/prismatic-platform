@@ -133,5 +133,40 @@ rc=$?
 assert_eq "rejects invalid slug" "64" "$rc"
 
 # ──────────────────────────────────────────────────────────────────────────
+echo "── wt_dirty_status / wt_dirty_count (ledger exclusion, P4.6) ──"
+_dirty_fixture="$(mktemp -d)"
+trap '[[ -n "${_dirty_fixture:-}" ]] && rm -rf "$_dirty_fixture"' EXIT
+git -C "$_dirty_fixture" init -q -b main
+git -C "$_dirty_fixture" config user.email "test@example.com"
+git -C "$_dirty_fixture" config user.name "Test"
+mkdir -p "$_dirty_fixture/.aiad/audit"
+echo '{"a":1}' > "$_dirty_fixture/.aiad/audit/commit-gate-passed.jsonl"
+echo "real" > "$_dirty_fixture/tracked.txt"
+git -C "$_dirty_fixture" add -A
+git -C "$_dirty_fixture" commit -q -m "initial"
+
+# Clean repo: no dirt at all.
+count="$(wt_dirty_count "$_dirty_fixture")"
+assert_eq "clean repo: dirty_count == 0" "0" "$count"
+
+# Only the ledger changed (simulating a gate appending a line post-commit) —
+# must NOT count as dirty (this is exactly the catch-22 P4.6 fixes).
+echo '{"a":2}' >> "$_dirty_fixture/.aiad/audit/commit-gate-passed.jsonl"
+count="$(wt_dirty_count "$_dirty_fixture")"
+assert_eq "ledger-only dirt: dirty_count == 0 (excluded)" "0" "$count"
+wt_is_dirty "$_dirty_fixture" 2>/dev/null; ! [[ $? -eq 0 ]]
+assert_true "ledger-only dirt: wt_is_dirty returns false (rc=1)" $?
+
+# Real change alongside the ledger noise — must still be caught.
+echo "changed" >> "$_dirty_fixture/tracked.txt"
+count="$(wt_dirty_count "$_dirty_fixture")"
+assert_eq "real + ledger dirt: dirty_count == 1 (ledger still excluded)" "1" "$count"
+wt_is_dirty "$_dirty_fixture" 2>/dev/null
+assert_true "real + ledger dirt: wt_is_dirty returns true (rc=0)" $?
+
+rm -rf "$_dirty_fixture"
+trap - EXIT
+
+# ──────────────────────────────────────────────────────────────────────────
 printf '\nunit summary: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ "$FAIL" == "0" ]]

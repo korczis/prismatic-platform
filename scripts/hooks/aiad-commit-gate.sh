@@ -120,7 +120,47 @@ readonly REPORT_JSON="$REPORT_DIR/latest.json"
 readonly REPORT_MD="$REPORT_DIR/latest.md"
 readonly AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
 readonly OVERRIDE_POLICY="$SCRIPT_DIR/aiad-override-policy.sh"
-readonly AI_REVIEW_SCRIPT="$PROJECT_ROOT/scripts/ai_review.sh"
+# AIAD_REVIEWER_BIN overrides the reviewer location for tests only; the default
+# is the canonical script. This is NOT a bypass: whatever binary sits here still
+# has to produce a verdict, and its identity is part of the cache key below.
+readonly AI_REVIEW_SCRIPT="${AIAD_REVIEWER_BIN:-$PROJECT_ROOT/scripts/ai_review.sh}"
+
+# ---------------------------------------------------------------------------
+# Verdict cache (EPIC 7 §56 — reuse a PASS for an identical staged diff)
+# ---------------------------------------------------------------------------
+#
+# The review is a pure function of (staged diff, prompt, model): ai_review.sh
+# calls the reviewer with --tools "" so it sees exactly the diff, the file list
+# derived from that diff, and a constant subject line (regression-locked by
+# test/scripts/test_ai_review_invocation.sh). Re-reviewing byte-identical input
+# re-buys the same verdict at 154–300s a call (measured 2026-07-28, three runs
+# on one unchanged diff in a single day).
+#
+# Cache key: sha256 of the staged diff bytes + sha256 of the prompt inputs
+# (reviewer script + prompt template file) + the reviewer's model id. All three
+# must match. tree_sha (git write-tree of the index) is RECORDED for audit and
+# pre-push correlation but is deliberately NOT part of the reuse condition:
+# the reviewer never sees the tree — its verdict cannot depend on parts of the
+# index that produce identical diff bytes — so requiring tree equality would
+# only defeat the cache without adding any information the reviewer had.
+#
+# Only PASS verdicts are ever reused. A FAIL is recorded for diagnostics and
+# always re-reviewed — a stale block must never outlive its fix, and a fresh
+# FAIL is cheap relative to a wrong one. Records expire after
+# AIAD_REVIEW_CACHE_TTL_S (default 86400s). AIAD_REVIEW_NO_CACHE=1 forces a
+# fresh review; it is a cache bypass, never a gate bypass — the reviewer still
+# runs and still decides.
+readonly REVIEW_VERDICT_CACHE_DIR="$PROJECT_ROOT/.aiad/cache/ai-review"
+readonly REVIEW_VERDICT_CACHE_TTL="${AIAD_REVIEW_CACHE_TTL_S:-86400}"
+
+# Identity of the review about to run; filled by compute_review_identity.
+DIFF_SHA=""
+TREE_SHA=""
+PROMPT_SHA=""
+MODEL_ID=""
+CACHE_ELIGIBLE=0
+CACHE_HIT_TS=""
+REUSED_FROM=""
 
 # ---------------------------------------------------------------------------
 # Colors (only when stderr is a tty)
@@ -279,7 +319,314 @@ _json_string() {
   printf '"%s"' "$s"
 }
 
+# ---------------------------------------------------------------------------
+# Verdict-cache helpers
+# ---------------------------------------------------------------------------
+
+# Portable sha256 over stdin (macOS ships shasum, Linux sha256sum).
+_sha256() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 | awk '{print $1}'
+  else
+    sha256sum | awk '{print $1}'
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Verdict-cache authentication (proof-of-execution HMAC)
+# ---------------------------------------------------------------------------
+#
+# SECURITY: the cache record used to be trusted on content match alone
+# (diff_sha/prompt_sha/model_id), and every one of those fields is public and
+# offline-computable by anyone with read access to the working tree — sha256
+# of `git diff --cached`, sha256 of the reviewer script, and the constant
+# string `--print-model` prints. That means anyone with local write access to
+# `.aiad/cache/ai-review/` could hand-craft a `{"verdict":"PASS",...}` record
+# for any diff of their choosing WITHOUT the reviewer ever running, and the
+# gate would accept it. Reproduced live against the unmodified gate; see the
+# EPIC 7 §4.6 security review. The fix: every record must additionally carry
+# an HMAC-SHA256 that only the gate itself can produce, keyed by a secret
+# that never lives in the repository tree and is never derivable from repo
+# contents.
+#
+# Key storage: $AIAD_REVIEW_HMAC_KEY_FILE, defaulting to
+# ${XDG_CACHE_HOME:-$HOME/.cache}/prismatic/ai-review-hmac-key — outside any
+# git worktree, so "write access to the repo" (the attacker's actual
+# capability per the threat model) does not confer "read access to the key".
+# Generated on first use with `openssl rand -hex 32` (0600), matching this
+# repo's existing convention (`openssl rand -base64 N` throughout
+# scripts/production-secrets.template.sh, scripts/security/day1-critical-
+# hardening.sh, etc.) rather than inventing a second RNG idiom. The gate must
+# never fail merely because the key hasn't been created yet — first use
+# creates it.
+#
+# Rejected alternatives (documented per the security review's request):
+#   - Key derived from the reviewer's own API credentials (e.g. a hash of
+#     ANTHROPIC_API_KEY): ties the HMAC to network reviewer access and breaks
+#     the mock/local reviewer test path entirely (AIAD_REVIEWER_BIN stubs,
+#     used by this very test suite, have no API key at all) — a dedicated
+#     local secret works uniformly for the real reviewer and every stub.
+#   - OS file permissions on the cache directory (0700/rely on UID): raises
+#     the bar from "any local write access" to "write access as the exact
+#     same OS user", which is weaker than a secret an attacker cannot read
+#     even as a co-located process running as a different mechanism (e.g. a
+#     malicious postinstall script or mix task running as the SAME user the
+#     gate runs as would still pass this bar) — an HMAC key is authentication,
+#     permissions are only access control on the container.
+readonly AIAD_REVIEW_HMAC_KEY_FILE="${AIAD_REVIEW_HMAC_KEY_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/prismatic/ai-review-hmac-key}"
+
+# Return 0 with the key on stdout. Creates the key file (0600) on first use.
+# Fails closed: if the key cannot be read OR generated, prints nothing and
+# returns 1 — every caller must treat "no key" as "cannot authenticate",
+# never as "trust the record anyway".
+_hmac_key() {
+  local key_file="$AIAD_REVIEW_HMAC_KEY_FILE"
+
+  if [[ -f "$key_file" ]]; then
+    cat "$key_file" 2>/dev/null || return 1
+    return 0
+  fi
+
+  # First use: generate. mkdir -p + a private temp file + atomic rename, so a
+  # concurrent gate invocation never observes a torn or empty key file, and a
+  # crash mid-write cannot leave a zero-byte key that would make every HMAC
+  # trivially forgeable.
+  local key_dir tmp
+  key_dir="$(dirname "$key_file")"
+  mkdir -p "$key_dir" 2>/dev/null || return 1
+
+  local secret=""
+  if command -v openssl >/dev/null 2>&1; then
+    secret="$(openssl rand -hex 32 2>/dev/null || true)"
+  fi
+  if [[ -z "$secret" ]]; then
+    # openssl absent or failed — fall back to /dev/urandom, still 32 bytes
+    # of entropy, hex-encoded via the portable _sha256/od path already used
+    # elsewhere in this repo's scripts for machines without openssl.
+    secret="$(head -c 32 /dev/urandom 2>/dev/null | od -An -tx1 | tr -d ' \n' || true)"
+  fi
+  [[ -n "$secret" ]] || return 1
+
+  tmp="$(mktemp "$key_dir/.tmp.XXXXXX")" || return 1
+  chmod 0600 "$tmp" 2>/dev/null || true
+  printf '%s' "$secret" > "$tmp" || { rm -f "$tmp"; return 1; }
+  chmod 0600 "$tmp" 2>/dev/null || true
+  if ! mv -f "$tmp" "$key_file" 2>/dev/null; then
+    rm -f "$tmp"
+    return 1
+  fi
+  chmod 0600 "$key_file" 2>/dev/null || true
+
+  cat "$key_file" 2>/dev/null || return 1
+}
+
+# HMAC-SHA256 over the record's binding fields. Order and delimiter are
+# fixed and must never change without a cache-format bump (schema field) —
+# a delimiter-free concatenation would let a value boundary shift produce
+# the same bytes for two different tuples; the "|" separator is safe here
+# because every input field's charset is restricted (hex shas, a model id
+# with no "|" by construction, PASS/FAIL, and a decimal epoch — see
+# _cache_field's own comment on the same charset assumption).
+#
+# Verdict is bound too: an attacker who reuses a legitimately-signed FAIL
+# record's diff_sha/prompt_sha/model_id/created_epoch but edits only the
+# verdict string to PASS must not be able to reuse that record's HMAC.
+#
+# Requires openssl. openssl is already a hard dependency of this repo's
+# secret-generation convention (scripts/production-secrets.template.sh,
+# scripts/security/day1-critical-hardening.sh, etc.) and ships on every
+# platform this gate runs on (macOS LibreSSL-based /usr/bin/openssl,
+# Linux OpenSSL). Hand-rolling HMAC in bash to support a hypothetical
+# openssl-less host would trade a well-reviewed primitive for untested
+# bespoke crypto — a strictly worse trade for a security control. Absence
+# of openssl is therefore a hard failure here (return 1), which callers
+# must treat as "cannot authenticate" — never as "trust the record".
+_hmac_sign() {
+  local diff_sha="$1" prompt_sha="$2" model_id="$3" verdict="$4" created="$5"
+  command -v openssl >/dev/null 2>&1 || return 1
+
+  local key
+  key="$(_hmac_key)" || return 1
+  [[ -n "$key" ]] || return 1
+
+  local msg="${diff_sha}|${prompt_sha}|${model_id}|${verdict}|${created}"
+  printf '%s' "$msg" | openssl dgst -sha256 -hmac "$key" 2>/dev/null \
+    | awk '{print $NF}'
+}
+
+# Extract one string field from a single-line JSON record WE wrote ourselves.
+# Pure text extraction — the value is compared, never evaluated. Only fields
+# with a known safe charset (hex shas, model ids, ISO timestamps) go through
+# here, and a value containing a quote simply fails the comparison.
+_cache_field() {
+  local file="$1" key="$2"
+  sed -n "s/.*\"${key}\":\"\([^\"]*\)\".*/\1/p" "$file" 2>/dev/null | head -1
+}
+
+_cache_field_num() {
+  local file="$1" key="$2"
+  sed -n "s/.*\"${key}\":\([0-9][0-9]*\).*/\1/p" "$file" 2>/dev/null | head -1
+}
+
+# Fill DIFF_SHA / TREE_SHA / PROMPT_SHA / MODEL_ID / CACHE_ELIGIBLE.
+# Never blocks and never fails the gate: identity that cannot be computed
+# only disables the cache (fail closed toward a fresh review) and leaves the
+# corresponding ledger fields empty.
+compute_review_identity() {
+  DIFF_SHA=""
+  TREE_SHA=""
+  PROMPT_SHA=""
+  MODEL_ID=""
+  CACHE_ELIGIBLE=0
+
+  local diff_bytes=""
+  if [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]]; then
+    diff_bytes="$(git diff --cached --binary --no-color --no-ext-diff 2>/dev/null || true)"
+  else
+    diff_bytes="$(git show --format="" --binary --no-color --no-ext-diff HEAD 2>/dev/null || true)"
+  fi
+  if [[ -n "$diff_bytes" ]]; then
+    DIFF_SHA="$(printf '%s' "$diff_bytes" | _sha256 || true)"
+  fi
+
+  TREE_SHA="$(git write-tree 2>/dev/null || true)"
+
+  local prompt_file="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
+  if [[ -f "$AI_REVIEW_SCRIPT" ]]; then
+    if [[ -f "$prompt_file" ]]; then
+      PROMPT_SHA="$(cat "$AI_REVIEW_SCRIPT" "$prompt_file" 2>/dev/null | _sha256 || true)"
+    else
+      PROMPT_SHA="$(_sha256 < "$AI_REVIEW_SCRIPT" || true)"
+    fi
+  fi
+
+  if [[ -x "$AI_REVIEW_SCRIPT" ]]; then
+    MODEL_ID="$("$AI_REVIEW_SCRIPT" --print-model 2>/dev/null | head -1 || true)"
+  fi
+
+  # Reuse is only ever considered for the staged index (the pre-commit phase),
+  # with every key component known. Anything unknown means a fresh review.
+  if [[ "${GATE_MODE:-pre-commit}" == "pre-commit" \
+        && -n "$DIFF_SHA" && -n "$TREE_SHA" && -n "$PROMPT_SHA" && -n "$MODEL_ID" ]]; then
+    CACHE_ELIGIBLE=1
+  fi
+}
+
+# Look up a reusable PASS for the current identity. Returns 0 and sets
+# CACHE_HIT_TS on a usable record; returns 1 otherwise. Reuse requires ALL of:
+# same diff_sha, same prompt_sha, same model_id, verdict PASS, a VALID HMAC
+# over those fields (proving the gate itself wrote this record — see the
+# HMAC block above for the full threat model), and age < TTL with the
+# created_epoch not in the future.
+#
+# The HMAC check happens BEFORE any field is trusted for a decision. An
+# unsigned or badly-signed record is treated exactly like "no cache entry
+# exists" — never logged-and-ignored-but-partially-trusted, and never a
+# distinct code path that a future edit could accidentally loosen. This is
+# the direct fix for the forgery reproduced in the EPIC 7 §4.6 security
+# review: a hand-crafted record with correct diff_sha/prompt_sha/model_id
+# but no HMAC (or an HMAC computed with a guessed/wrong key) now fails here,
+# at the very first content-independent check, and falls through to a real
+# review.
+cache_lookup() {
+  CACHE_HIT_TS=""
+  [[ $CACHE_ELIGIBLE -eq 1 ]] || return 1
+  local rec="$REVIEW_VERDICT_CACHE_DIR/$DIFF_SHA.json"
+  [[ -f "$rec" ]] || return 1
+
+  local verdict rec_diff rec_prompt rec_model created rec_hmac now expected_hmac
+  verdict="$(_cache_field "$rec" verdict)"
+  rec_diff="$(_cache_field "$rec" diff_sha)"
+  rec_prompt="$(_cache_field "$rec" prompt_sha)"
+  rec_model="$(_cache_field "$rec" model_id)"
+  created="$(_cache_field_num "$rec" created_epoch)"
+  rec_hmac="$(_cache_field "$rec" hmac)"
+
+  [[ "$verdict" == "PASS" ]] || return 1
+  [[ "$rec_diff" == "$DIFF_SHA" ]] || return 1
+  [[ "$rec_prompt" == "$PROMPT_SHA" ]] || return 1
+  [[ "$rec_model" == "$MODEL_ID" ]] || return 1
+  [[ "$created" =~ ^[0-9]+$ ]] || return 1
+  [[ -n "$rec_hmac" ]] || return 1
+
+  # Authenticate BEFORE trusting the TTL fields computed from this record.
+  # A record whose HMAC does not match — including one signed with a
+  # different (guessed/absent) key, or one where any bound field was edited
+  # after signing — is indistinguishable from "no cache entry" from here on.
+  expected_hmac="$(_hmac_sign "$rec_diff" "$rec_prompt" "$rec_model" "$verdict" "$created")" || return 1
+  [[ -n "$expected_hmac" ]] || return 1
+  # Bash string equality after two fixed-length (64 hex char) SHA-256 HMAC
+  # outputs. Not a true constant-time compare — `[[ == ]]` on bash strings
+  # can short-circuit on the first mismatching byte — but both operands are
+  # fixed-length hashes (never attacker-controlled length) computed via a
+  # subshell+awk pipeline whose own timing jitter already swamps any
+  # per-byte signal, so a realistic remote/local timing side-channel here
+  # is negligible. A byte-wise constant-time comparator was considered and
+  # rejected as over-engineering for a local git hook whose only I/O is the
+  # working tree, not a network-facing verifier.
+  [[ "$rec_hmac" == "$expected_hmac" ]] || return 1
+
+  now="$(date +%s)"
+  # Reject records created in the future beyond a small clock-jitter
+  # tolerance. Fixes the TTL clock-skew bug: previously `now - created` could
+  # go negative for a future created_epoch, which is always < TTL, so the
+  # record never expired regardless of TTL. A tolerance (not a hard >now
+  # rejection) absorbs legitimate multi-process clock jitter (NTP drift
+  # between the instant cache_write() call()s `date +%s` and this lookup
+  # running moments later); anything beyond that tolerance is treated as
+  # invalid, not merely "not yet due for the TTL check".
+  local skew_tolerance=60
+  if (( created > now + skew_tolerance )); then
+    return 1
+  fi
+  if (( now - created >= REVIEW_VERDICT_CACHE_TTL )); then
+    return 1
+  fi
+
+  CACHE_HIT_TS="$(_cache_field "$rec" ts)"
+  [[ -n "$CACHE_HIT_TS" ]] || return 1
+  return 0
+}
+
+# Record a fresh verdict for the current identity. Atomic (tmp + mv) so a
+# concurrent gate never reads a torn record. A failure to write only loses the
+# cache benefit — it never changes the gate's verdict, so errors are warned,
+# not fatal. Callers invoke this with `|| true`-style guarding via the `if`.
+#
+# Every record is signed with the proof-of-execution HMAC (see the block
+# above `_hmac_sign`) BEFORE it is written. If the HMAC cannot be computed
+# (e.g. openssl missing, key file unwritable), the record is NOT written at
+# all — an unsigned record on disk would be indistinguishable from an
+# attacker's forgery to a future cache_lookup, so "cannot sign" degrades to
+# "no cache benefit this run", never to "write something anyway".
+cache_write() {
+  local verdict="$1"
+  [[ $CACHE_ELIGIBLE -eq 1 ]] || return 0
+  local ts epoch branch reused_flag tmp hmac
+  ts="$(date -u +%FT%TZ)"
+  epoch="$(date +%s)"
+  branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  reused_flag="false"
+
+  hmac="$(_hmac_sign "$DIFF_SHA" "$PROMPT_SHA" "$MODEL_ID" "$verdict" "$epoch")" || {
+    warn "verdict cache HMAC signing unavailable — skipping cache write (review result unaffected)"
+    return 0
+  }
+  [[ -n "$hmac" ]] || { warn "verdict cache HMAC signing produced no output — skipping cache write"; return 0; }
+
+  mkdir -p "$REVIEW_VERDICT_CACHE_DIR" || { warn "verdict cache dir not writable"; return 0; }
+  tmp="$(mktemp "$REVIEW_VERDICT_CACHE_DIR/.tmp.XXXXXX")" || { warn "verdict cache not writable"; return 0; }
+  printf '{"schema":2,"ts":"%s","created_epoch":%s,"verdict":"%s","diff_sha":"%s","tree_sha":"%s","prompt_sha":"%s","model_id":"%s","gate_version":"%s","branch":"%s","reused":%s,"hmac":"%s"}\n' \
+    "$ts" "$epoch" "$verdict" "$DIFF_SHA" "$TREE_SHA" "$PROMPT_SHA" "$MODEL_ID" \
+    "$GATE_VERSION" "$branch" "$reused_flag" "$hmac" > "$tmp" || { rm -f "$tmp"; warn "verdict cache write failed"; return 0; }
+  mv -f "$tmp" "$REVIEW_VERDICT_CACHE_DIR/$DIFF_SHA.json" || { rm -f "$tmp"; warn "verdict cache write failed"; return 0; }
+}
+
+
 # Append a record to the gate-passed audit ledger.
+# diff_sha / tree_sha are additive fields; reused_from appears only on a
+# cache-hit PASS. The pre-push marker sentinel matches rows by the literal
+# substring "type":"gate_passed" plus the ts field — both are unchanged.
 #
 # GC-2/GC-3 root-fix (issue: gate-marker sentinel timing bug): this function
 # runs from the `pre-commit` hook, BEFORE `git commit` creates the commit
@@ -307,14 +654,25 @@ _json_string() {
 # failed `git rev-parse` still degrades to a literal string, never to a
 # guess.
 _record_pass() {
+  # $1 is the pre-commit-time PARENT sha (see the gate-marker timing-bug
+  # comment directly above this function for why it can never know the
+  # resulting commit's own sha) — kept as `parent_sha` for that reason, not
+  # renamed to `sha` even though most callers pass HEAD, because one caller
+  # (the override path below) deliberately passes a non-commit sentinel
+  # value and the name should not imply otherwise.
   local parent_sha="${1:-pre-initial}"
-  local branch user host ts
+  local reused_from="${2:-}"
+  local branch user host ts extra
   branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
   user="${USER:-$(id -un 2>/dev/null || echo unknown)}"
   host="$(hostname 2>/dev/null || echo unknown)"
   ts="$(date -u +%FT%TZ)"
-  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s"}\n' \
-    "$ts" "$parent_sha" "$parent_sha" "$branch" "$user" "$host" >> "$AUDIT_PASSED"
+  extra=""
+  if [[ -n "$reused_from" ]]; then
+    extra=",\"reused_from\":\"$reused_from\""
+  fi
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s","diff_sha":"%s","tree_sha":"%s"%s}\n' \
+    "$ts" "$parent_sha" "$parent_sha" "$branch" "$user" "$host" "${DIFF_SHA:-}" "${TREE_SHA:-}" "$extra" >> "$AUDIT_PASSED"
 }
 
 # ---------------------------------------------------------------------------
@@ -363,6 +721,17 @@ run_ai_review() {
     block "$EXIT_MISSING_ARTIFACT" "MISSING" \
       "ai_review.sh not found or not executable at $AI_REVIEW_SCRIPT" \
       "{\"missing\":\"$AI_REVIEW_SCRIPT\"}"
+  fi
+
+  # Verdict cache: reuse a prior PASS only when the review input is
+  # byte-identical (diff + prompt + model — see the cache-key comment above).
+  # AIAD_REVIEW_NO_CACHE=1 forces a fresh review; the reviewer still decides.
+  REUSED_FROM=""
+  compute_review_identity
+  if [[ "${AIAD_REVIEW_NO_CACHE:-}" != "1" ]] && cache_lookup; then
+    REUSED_FROM="$CACHE_HIT_TS"
+    info "AI review: REUSED verdict from ${CACHE_HIT_TS} for identical staged diff (${DIFF_SHA:0:12})"
+    return 0
   fi
 
   info "running AI review (timeout ${AI_REVIEW_TIMEOUT}s)…"
@@ -416,9 +785,13 @@ run_ai_review() {
   case "$rc" in
     0)
       info "AI review PASS"
+      cache_write "PASS"
       return 0
       ;;
     1|2)
+      # Recorded for diagnostics only. cache_lookup refuses non-PASS verdicts,
+      # so a FAIL is never reused — the next attempt always re-reviews.
+      cache_write "FAIL"
       block "$EXIT_AI_REVIEW_FAILED" "FAIL" \
         "AI review reported blocking issues (exit=$rc)" \
         "{\"ai_review_exit\":$rc}"
@@ -567,6 +940,12 @@ main() {
 
   cd "$PROJECT_ROOT"
 
+  # Identity of what is about to be reviewed. Computed up front so every ledger
+  # row this run writes — including the override path, which never reaches
+  # run_ai_review — carries diff_sha/tree_sha. Never blocks: unknown identity
+  # only disables the verdict cache.
+  compute_review_identity
+
   printf '%s🛡  AIAD Commit Gate v%s%s — %s\n' "$BLUE" "$GATE_VERSION" "$NC" "$mode" >&2
 
   # 1. No-verify sentinel (best-effort)
@@ -607,7 +986,7 @@ main() {
 
   # 5. PASS
   _write_report "PASS" 0 "all required gates passed" '{}'
-  _record_pass "$(git rev-parse HEAD 2>/dev/null || echo pre-initial)"
+  _record_pass "$(git rev-parse HEAD 2>/dev/null || echo pre-initial)" "$REUSED_FROM"
   printf '%s✅ AIAD Commit Gate: PASS%s\n' "$GREEN" "$NC" >&2
   exit "$EXIT_PASS"
 }

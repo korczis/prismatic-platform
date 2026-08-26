@@ -1,8 +1,113 @@
 #!/usr/bin/env bash
 # scripts/wt/operations.sh — Prismatic Worktree OS operations.
 #
-# 🇨🇿 Implementace všech `wt_*` příkazů. Importováno z dispatcheru.
-# Závislosti: scripts/wt/lib.sh (musí být sourcováno před tímto souborem).
+# Implementation of all `wt_*` commands. Sourced by the dispatcher.
+# Dependencies: scripts/wt/lib.sh (must be sourced before this file).
+
+# ──────────────────────────────────────────────────────────────────────────
+# Substrate delegation (EPIC 4)
+#
+# The worktree environment is OWNED by apps/prismatic_dev (`Prismatic.Dev.Env`);
+# bash only renders what the substrate answers. The launcher
+# scripts/dev/prismatic-dev runs `mix <task>` inside apps/prismatic_dev so the
+# umbrella is never compiled for these calls (warm: ~0.6 s).
+# ──────────────────────────────────────────────────────────────────────────
+
+_wt_launcher() {
+  # Resolve the substrate launcher. Override: PRISMATIC_DEV_LAUNCHER (tests use
+  # it to shadow the launcher with a failing stub and prove there is no hidden
+  # bash fallback). Otherwise prefer the launcher of the current checkout, then
+  # the one in the main repository.
+  if [[ -n "${PRISMATIC_DEV_LAUNCHER:-}" ]]; then
+    printf '%s' "$PRISMATIC_DEV_LAUNCHER"
+    return 0
+  fi
+  local toplevel main_root
+  toplevel="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  if [[ -n "$toplevel" && -f "$toplevel/scripts/dev/prismatic-dev" ]]; then
+    printf '%s/scripts/dev/prismatic-dev' "$toplevel"
+    return 0
+  fi
+  main_root="$(wt_repo_root 2>/dev/null || true)"
+  printf '%s/scripts/dev/prismatic-dev' "${main_root:-$toplevel}"
+}
+
+_wt_substrate() {
+  # Run `<launcher> "$@"`; print ONLY the task's stdout payload, never Mix
+  # compile chatter ("==> prismatic_dev", "Compiling 3 files", ...), which Mix
+  # writes to stdout and which would otherwise be eval'd by worktree-env.sh.
+  # Payload lines are either JSON (`{...}`) or KEY=value / `export KEY=value`.
+  # On failure: the launcher's last stderr lines are reported and the function
+  # returns non-zero. There is deliberately NO bash re-implementation to fall
+  # back to — that second implementation is what EPIC 4 removed.
+  local launcher out err rc
+  launcher="$(_wt_launcher)"
+  if [[ ! -f "$launcher" ]]; then
+    wt_error "substrate launcher missing: $launcher (apps/prismatic_dev not checked out?)"
+    return 1
+  fi
+  if [[ ! -x "$launcher" ]]; then
+    wt_error "substrate launcher not executable: $launcher (chmod +x it)"
+    return 1
+  fi
+  err="$(mktemp)"
+  # Inherited MIX_BUILD_PATH is honoured by the launcher only as the place to
+  # compile the substrate itself; the env it REPORTS is always derived.
+  # WT_SUBSTRATE_TIMEOUT=<seconds> bounds the call when coreutils `timeout`
+  # exists (doctor uses 5 s); without `timeout` the call runs unbounded.
+  local -a cmd=("$launcher" "$@")
+  if [[ -n "${WT_SUBSTRATE_TIMEOUT:-}" ]] && command -v timeout >/dev/null 2>&1; then
+    cmd=(timeout "${WT_SUBSTRATE_TIMEOUT}s" "${cmd[@]}")
+  fi
+  if out="$("${cmd[@]}" 2>"$err")"; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if [[ "$rc" -eq 124 && -n "${WT_SUBSTRATE_TIMEOUT:-}" ]]; then
+    wt_error "substrate call timed out after ${WT_SUBSTRATE_TIMEOUT}s: $launcher $*"
+    rm -f "$err"
+    return "$rc"
+  fi
+  if [[ "$rc" -ne 0 ]]; then
+    wt_error "substrate call failed (rc=$rc): $launcher $*"
+    if [[ -s "$err" ]]; then
+      tail -n 5 "$err" | sed 's/^/  | /' >&2
+    else
+      printf '  | (no stderr; last stdout line: %s)\n' "$(printf '%s\n' "$out" | tail -n 1)" >&2
+    fi
+    rm -f "$err"
+    return "$rc"
+  fi
+  rm -f "$err"
+  printf '%s\n' "$out" | grep -E '^(\{|(export )?[A-Z_][A-Z0-9_]*=)' || true
+}
+
+_wt_private_build_path() {
+  # Private build path for a worktree id — the same rule the launcher and
+  # Prismatic.Dev.Env use: <main repo>/tmp/worktrees/<id>/_build. Used where
+  # mix must not run (fresh worktree without deps, sub-second `wt status`).
+  local id="$1"
+  printf '%s/tmp/worktrees/%s/_build' "$(wt_repo_root)" "$id"
+}
+
+_wt_private_tmp_dir() {
+  local id="$1"
+  printf '%s/tmp/worktrees/%s' "$(wt_repo_root)" "$id"
+}
+
+_wt_evidence_dir() {
+  # Where Prismatic.Dev.Validation.Evidence writes: $PRISMATIC_LOG_DIR/dev-validate
+  # (PRISMATIC_LOG_DIR = <tmp_dir>/logs), fallback <worktree>/tmp/dev-validate.
+  local id="$1" path="$2"
+  local primary
+  primary="$(_wt_private_tmp_dir "$id")/logs/dev-validate"
+  if [[ -d "$primary" ]]; then
+    printf '%s' "$primary"
+  else
+    printf '%s/tmp/dev-validate' "$path"
+  fi
+}
 
 # ──────────────────────────────────────────────────────────────────────────
 # wt new
@@ -76,6 +181,95 @@ EOF
 
   wt_event "worktree.created" "$id" "$branch" "$agent" "wt new" "ok" \
     "$(jq -nc --arg p "$path" --arg b "$base_branch" '{path:$p,base_branch:$b}')"
+
+  # Readiness JSON (fast-path design E29, schema prismatic.dev.worktree-readiness/1).
+  # `build_seed_key` excludes source_tree (Fingerprint.build_seed_key/1), so it
+  # is computable in the fresh worktree even though `deps/`/`_build/` don't
+  # exist yet — mix.lock, mix.exs and config are already there from checkout.
+  # A restore attempt is best-effort: substrate failure or cache miss must
+  # never fail `wt new` itself, only report why the build stays cold.
+  local tmp_dir build_path tree_sha readiness_path readiness
+  tmp_dir="$(_wt_private_tmp_dir "$id")"
+  build_path="$(_wt_private_build_path "$id")"
+  tree_sha="$(git -C "$path" rev-parse 'HEAD^{tree}' 2>/dev/null || printf '')"
+  readiness_path="$tmp_dir/readiness.json"
+  mkdir -p "$tmp_dir"
+
+  local cache_status="miss" cache_artifact="null" cache_reason="no seed key computed"
+  local cache_materialization="none" cache_materialization_ms=0 build_ready=false
+  local fp_json restore_json restore_rc seed_key materialize_start materialize_ms
+
+  # The launcher resolves `apps/prismatic_dev` and MIX_BUILD_PATH from the
+  # repo it is invoked FROM (`git rev-parse --show-toplevel` at launcher
+  # start) — `dev.fingerprint --cwd` only steers what Fingerprint.compute
+  # reads, not which repo the launcher itself runs in. Must `cd "$path"`
+  # before calling `_wt_substrate`, not pass `--cwd` from the main worktree.
+  if fp_json="$(cd "$path" && _wt_substrate dev.fingerprint --format json 2>/dev/null)" \
+     && seed_key="$(printf '%s' "$fp_json" | jq -r '.build_seed_key // empty' 2>/dev/null)" \
+     && [[ -n "$seed_key" ]]; then
+    # Second-resolution, not millisecond: `date +%s%3N` is GNU-only — BSD/macOS
+    # date silently emits a literal "N" suffix instead of milliseconds, which
+    # then fails bash arithmetic. Materialization is typically sub-second to a
+    # few seconds; second resolution is precise enough for evidence, and this
+    # avoids adding a python3/gdate dependency just for a timing field.
+    materialize_start="$(date +%s 2>/dev/null || printf '0')"
+    if restore_json="$(cd "$path" && _wt_substrate dev.cache restore \
+        --kind beam-build-seed --key "$seed_key" --dest "$build_path" \
+        --format json 2>/dev/null)"; then
+      restore_rc=0
+    else
+      restore_rc=$?
+    fi
+    materialize_ms=$(( ( $(date +%s 2>/dev/null || printf '0') - materialize_start ) * 1000 ))
+
+    # dev.cache restore --format json: on success {result: "restored",
+    # materialize: {strategy: ..., ...}}; on failure {result: "error",
+    # reason: <inspected term>} for BOTH a real error and a plain cache miss
+    # (Store.restore/4 returns {:error, :miss} on no match) — distinguish by
+    # the reason text rather than treating every failure as noteworthy.
+    if [[ "$restore_rc" -eq 0 ]] \
+       && printf '%s' "$restore_json" | jq -e '.result == "restored"' >/dev/null 2>&1; then
+      cache_status="hit"
+      cache_artifact="$(printf '%s' "$restore_json" | jq -c '{kind: "beam-build-seed", key: $key}' --arg key "$seed_key" 2>/dev/null || printf 'null')"
+      cache_reason="restored from content-addressed store"
+      cache_materialization="$(printf '%s' "$restore_json" | jq -r '.materialize.strategy // "copy"' 2>/dev/null || printf 'copy')"
+      cache_materialization_ms="$materialize_ms"
+      build_ready=true
+    else
+      local restore_reason
+      restore_reason="$(printf '%s' "$restore_json" | jq -r '.reason // empty' 2>/dev/null)"
+      if [[ "$restore_reason" == *miss* ]]; then
+        cache_reason="cache miss for build_seed_key=${seed_key:0:12}… (no matching published baseline)"
+      else
+        cache_reason="cache restore failed: ${restore_reason:-unknown error (rc=$restore_rc)}"
+      fi
+    fi
+  else
+    cache_reason="fingerprint unavailable (substrate call failed) — build starts cold"
+  fi
+
+  readiness="$(jq -n \
+    --arg id "$id" --arg path "$path" --arg branch "$branch" --arg base_branch "$base_branch" \
+    --arg base_sha "$base_commit" --arg tree_sha "$tree_sha" \
+    --arg build_path "$build_path" --arg created_at "$(wt_iso8601)" \
+    --arg cache_status "$cache_status" --argjson cache_artifact "$cache_artifact" \
+    --arg cache_reason "$cache_reason" --arg cache_materialization "$cache_materialization" \
+    --argjson cache_materialization_ms "$cache_materialization_ms" --argjson build_ready "$build_ready" \
+    '{
+      schema: "prismatic.dev.worktree-readiness/1",
+      generated_at: $created_at,
+      worktree: {id: $id, path: $path, branch: $branch, base_branch: $base_branch},
+      base_sha: $base_sha,
+      tree_sha: $tree_sha,
+      cache: {status: $cache_status, artifact: $cache_artifact, reason: $cache_reason,
+              materialization: $cache_materialization, materialization_ms: $cache_materialization_ms},
+      build: {private_path: $build_path, ready: $build_ready},
+      validation: {reusable_nodes: 0},
+      next: ["source scripts/worktree-env.sh", "wt test fast"]
+    }')"
+  printf '%s\n' "$readiness" > "$readiness_path"
+  printf '%s\n' "$readiness"
+  wt_info "readiness written: $readiness_path"
 
   wt_ok "worktree created"
   printf '\n%sNext steps:%s\n' "$WT_GREEN" "$WT_NC" >&2
@@ -199,51 +393,300 @@ EOF
 wt_status() {
   if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     cat <<'EOF'
-Usage: wt status [id]
+Usage: wt status [id] [--no-fingerprint] [--format json|text]
 
-Detailed status for a worktree. Default: current worktree.
-Shows: metadata, branch, dirty state, claimed paths, last quality run, drift.
+One-screen worktree status (fast-path design E30). Sub-second: reads persisted
+metadata, readiness.json and the newest validation evidence; runs three git
+plumbing calls; never compiles anything. The fingerprint key comes from
+`dev.fingerprint` (~1 s warm) — skip it with --no-fingerprint.
+
+STATE is one of:
+  READY                   evidence passed for merge/full on exactly this tree, tree clean
+  PARTIALLY_VALIDATED     only fast/standard evidence passed for this tree (merge/full never ran)
+  STALE                   build dir exists but evidence is missing or for another tree / tree dirty
+  NEEDS_FULL_VALIDATION   private build dir does not exist yet
+  CACHE_CORRUPT_RECOVERABLE  readiness.json reports a corrupt cache restore
 EOF
     return 0
   fi
 
-  local id="${1:-}"
+  local id="" with_fp=1 format="text"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --no-fingerprint) with_fp=0 ;;
+      --format) shift; format="${1:-text}" ;;
+      --format=*) format="${1#--format=}" ;;
+      --json) format="json" ;;
+      -*) wt_die "wt status: unknown option $1" ;;
+      *) id="$1" ;;
+    esac
+    shift
+  done
+  [[ "$format" == "json" || "$format" == "text" ]] || wt_die "wt status: --format must be json or text"
+
+  _wt_require_jq
   if [[ -z "$id" ]]; then
     id="$(wt_current_id 2>/dev/null || true)"
     [[ -n "$id" ]] || wt_die "not in a registered worktree (provide id explicitly)"
   fi
-
   wt_meta_exists "$id" || wt_die "no metadata for worktree '$id'"
 
-  local mp
+  local mp path branch base_sha claimed
   mp="$(wt_meta_path "$id")"
-
-  printf '%s%s%s\n' "$WT_CYAN" "── worktree: $id ──" "$WT_NC" >&2
-  jq '.' "$mp" >&2
-
-  # Live state.
-  local path branch
   path="$(jq -r '.path' "$mp")"
   branch="$(jq -r '.branch' "$mp")"
+  base_sha="$(jq -r '.base_commit // ""' "$mp")"
+  claimed="$(jq -c '.claimed_paths // []' "$mp")"
+  [[ -d "$path" ]] || wt_die "worktree path does not exist: $path (stale or removed)"
 
-  if [[ ! -d "$path" ]]; then
-    wt_warn "path does not exist: $path  (worktree is stale or removed)"
+  # ── cheap git facts (three plumbing calls) ──────────────────────────────
+  local head_sha cur_branch changed tree_sha clean=false
+  head_sha="$(git -C "$path" rev-parse --verify -q HEAD 2>/dev/null || printf '')"
+  cur_branch="$(git -C "$path" symbolic-ref --short -q HEAD 2>/dev/null || printf 'HEAD')"
+  changed="$(wt_dirty_count "$path")"
+  [[ "$changed" == "0" ]] && clean=true
+  # write-tree = the index; with a clean tree it equals HEAD^{tree}. Never touches
+  # the real index file: GIT_INDEX_FILE points at a throwaway copy.
+  tree_sha="$(_wt_status_write_tree "$path")"
+
+  # ── build dir ───────────────────────────────────────────────────────────
+  local build_path build_exists=false build_size="-"
+  build_path="$(_wt_private_build_path "$id")"
+  if [[ -d "$build_path" ]]; then
+    build_exists=true
+    build_size="$(du -sh "$build_path" 2>/dev/null | cut -f1)"
+  fi
+
+  # ── readiness (provenance) ──────────────────────────────────────────────
+  local readiness_path cache_status="unknown" cache_artifact="null"
+  readiness_path="$(_wt_private_tmp_dir "$id")/readiness.json"
+  if [[ -f "$readiness_path" ]]; then
+    cache_status="$(jq -r '.cache.status // "unknown"' "$readiness_path" 2>/dev/null || printf 'unknown')"
+    cache_artifact="$(jq -c '.cache.artifact // null' "$readiness_path" 2>/dev/null || printf 'null')"
+  fi
+
+  # ── fingerprint (optional, ~1 s warm, never compiles the umbrella) ──────
+  local fp_key="skipped" fp_json
+  if [[ "$with_fp" == "1" ]]; then
+    if fp_json="$(cd "$path" && _wt_substrate dev.fingerprint --format json 2>/dev/null | tail -n 1)" \
+       && [[ -n "$fp_json" ]]; then
+      fp_key="$(printf '%s' "$fp_json" | jq -r '.key // "unavailable"' 2>/dev/null || printf 'unavailable')"
+    else
+      fp_key="unavailable"
+    fi
+  fi
+
+  # ── last validation evidence ────────────────────────────────────────────
+  local evidence_dir newest="" ev_profile="-" ev_result="-" ev_age="-" ev_at="" ev_exit=""
+  local ev_count=0 ev_tree="" ev_head="" matching_profiles=""
+  evidence_dir="$(_wt_evidence_dir "$id" "$path")"
+  if [[ -d "$evidence_dir" ]]; then
+    # File names start with the ISO timestamp, so lexical order == chronological.
+    newest="$(find "$evidence_dir" -maxdepth 1 -name '*.json' -type f 2>/dev/null | sort | tail -n 1)"
+    ev_count="$(find "$evidence_dir" -maxdepth 1 -name '*.json' -type f 2>/dev/null | wc -l | tr -d ' ')"
+  fi
+  if [[ -n "$newest" ]]; then
+    ev_profile="$(jq -r '.profile // "?"' "$newest" 2>/dev/null || printf '?')"
+    ev_exit="$(jq -r '.exit_status // empty' "$newest" 2>/dev/null || true)"
+    ev_at="$(jq -r '.generated_at // ""' "$newest" 2>/dev/null || true)"
+    ev_tree="$(jq -r '.tree_sha // .meta.tree_sha // ""' "$newest" 2>/dev/null || true)"
+    ev_head="$(jq -r '.head_sha // .meta.head_sha // ""' "$newest" 2>/dev/null || true)"
+    case "$ev_exit" in
+      0) ev_result="passed" ;;
+      "") ev_result="unknown" ;;
+      *) ev_result="failed (exit $ev_exit)" ;;
+    esac
+    ev_age="$(_wt_status_age "$ev_at")"
+    # Profiles with a PASSED record for the current tree (for the READY rule).
+    matching_profiles="$(_wt_status_matching_profiles "$evidence_dir" "$tree_sha" "$head_sha" "$path")"
+  fi
+
+  # ── STATE (first match wins) ────────────────────────────────────────────
+  # 1. no private build dir                          -> NEEDS_FULL_VALIDATION
+  # 2. readiness says the cache restore is corrupt   -> CACHE_CORRUPT_RECOVERABLE
+  # 3. build dir but no evidence at all              -> STALE
+  # 4. tree dirty, or newest evidence is for another
+  #    tree (tree_sha/head_sha mismatch)             -> STALE
+  # 5. newest evidence for this tree failed          -> STALE
+  #    (an older pass does not carry over a failure)
+  # 6. a passed merge|full record exists for this
+  #    exact tree                                    -> READY
+  # 7. only fast|standard passed for this tree
+  #    (merge/full never ran on it)                  -> PARTIALLY_VALIDATED
+  # Records written before the substrate stored tree_sha/head_sha (schema /1)
+  # are matched by time instead: generated_at must be newer than the HEAD
+  # commit — see _wt_status_matching_profiles.
+  local state
+  if [[ "$build_exists" != "true" ]]; then
+    state="NEEDS_FULL_VALIDATION"
+  elif [[ "$cache_status" == "corrupt" ]]; then
+    state="CACHE_CORRUPT_RECOVERABLE"
+  elif [[ -z "$newest" ]]; then
+    state="STALE"
+  elif [[ "$clean" != "true" ]]; then
+    state="STALE"
+  elif ! _wt_status_evidence_matches "$newest" "$tree_sha" "$head_sha" "$path"; then
+    state="STALE"
+  elif [[ "$ev_exit" != "0" ]]; then
+    state="STALE"
+  elif printf '%s\n' "$matching_profiles" | grep -qxE 'merge|full'; then
+    state="READY"
+  elif printf '%s\n' "$matching_profiles" | grep -qxE 'fast|standard'; then
+    state="PARTIALLY_VALIDATED"
+  else
+    state="STALE"
+  fi
+
+  # ── render ──────────────────────────────────────────────────────────────
+  if [[ "$format" == "json" ]]; then
+    jq -n \
+      --arg id "$id" --arg path "$path" --arg branch "$cur_branch" --arg meta_branch "$branch" \
+      --arg base_sha "$base_sha" --arg head_sha "$head_sha" --arg tree_sha "$tree_sha" \
+      --argjson changed "$changed" --argjson clean "$clean" \
+      --arg build_path "$build_path" --argjson build_exists "$build_exists" --arg build_size "$build_size" \
+      --arg fp_key "$fp_key" \
+      --arg cache_status "$cache_status" --argjson cache_artifact "$cache_artifact" \
+      --argjson claimed "$claimed" \
+      --arg ev_path "${newest:-}" --arg ev_profile "$ev_profile" --arg ev_result "$ev_result" \
+      --arg ev_at "$ev_at" --arg ev_age "$ev_age" --argjson ev_count "${ev_count:-0}" \
+      --arg matching "$matching_profiles" \
+      --arg state "$state" \
+      '{
+        schema: "prismatic.dev.worktree-status/1",
+        worktree: {id: $id, path: $path, branch: $branch, metadata_branch: $meta_branch},
+        base_sha: $base_sha, head_sha: $head_sha, tree_sha: $tree_sha,
+        changed_files: $changed, clean: $clean,
+        build: {private_path: $build_path, exists: $build_exists, size: $build_size},
+        fingerprint: {key: $fp_key},
+        cache: {status: $cache_status, artifact: $cache_artifact},
+        claimed_paths: $claimed,
+        last_validation: (if $ev_path == "" then null else
+          {path: $ev_path, profile: $ev_profile, result: $ev_result, generated_at: $ev_at,
+           age: $ev_age, records: $ev_count,
+           passed_profiles_for_this_tree: ($matching | split("\n") | map(select(. != "")))}
+          end),
+        state: $state
+      }'
     return 0
   fi
 
-  printf '\n%s── live state ──%s\n' "$WT_CYAN" "$WT_NC" >&2
-  local cur_branch cur_head dirty_count
-  cur_branch="$(git -C "$path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
-  cur_head="$(git -C "$path" rev-parse HEAD 2>/dev/null || echo unknown)"
-  dirty_count="$(git -C "$path" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-
-  printf '  current branch:  %s\n' "$cur_branch" >&2
-  printf '  current HEAD:    %s\n' "$cur_head" >&2
-  printf '  dirty files:     %s\n' "$dirty_count" >&2
-
-  if [[ "$cur_branch" != "$branch" ]]; then
-    wt_warn "branch drift: metadata=$branch, actual=$cur_branch"
+  local claimed_text
+  claimed_text="$(printf '%s' "$claimed" | jq -r 'if length == 0 then "(none)" else join(", ") end')"
+  printf 'Worktree:        %s\n' "$id"
+  printf 'Base:            %s\n' "${base_sha:0:10}"
+  printf 'Branch:          %s\n' "$cur_branch"
+  [[ "$cur_branch" != "$branch" ]] && printf '                 (metadata says %s — branch drift)\n' "$branch"
+  printf 'HEAD:            %s\n' "${head_sha:0:10}"
+  if [[ "$build_exists" == "true" ]]; then
+    printf 'Build path:      %s (exists, %s)\n' "$build_path" "$build_size"
+  else
+    printf 'Build path:      %s (missing)\n' "$build_path"
   fi
+  printf 'Fingerprint key: %s\n' "${fp_key:0:16}"
+  printf 'Cache:           %s\n' "$cache_status"
+  printf 'Changed files:   %s\n' "$changed"
+  printf 'Claimed paths:   %s\n' "$claimed_text"
+  if [[ -n "$newest" ]]; then
+    printf 'Last validation: %s %s, %s ago (%s records)\n' "$ev_profile" "$ev_result" "$ev_age" "$ev_count"
+  else
+    printf 'Last validation: none (%s)\n' "$evidence_dir"
+  fi
+  printf 'STATE:           %s\n' "$state"
+}
+
+_wt_status_write_tree() {
+  # `git write-tree` against a throwaway copy of the index so the real index
+  # is never rewritten by a status command. Empty string on failure.
+  #
+  # AI-review P1: every failure path here used to return the exact same empty
+  # string a genuinely-treeless repo would produce — the caller's tree_sha
+  # comparison (`_wt_status_evidence_matches`) then reads an empty tree_sha
+  # as "doesn't match anything", surfacing as plain STALE with no hint that
+  # the write-tree machinery itself broke (a missing git dir, a corrupt or
+  # unreadable index, `write-tree` erroring on a broken index/objects dir).
+  # That is a materially different situation from an up-to-date worktree
+  # correctly showing STALE, and worth a diagnostic — not a caller-visible
+  # behavior change, since `wt status`'s output format doesn't carry a
+  # separate "why" column and this function's contract (empty string on any
+  # failure) stays load-bearing for every existing caller.
+  local path="$1" git_dir idx tmp_idx
+  git_dir="$(git -C "$path" rev-parse --git-dir 2>/dev/null)" || {
+    wt_warn "write-tree: cannot resolve .git dir for $path (not a git worktree?)"
+    printf ''
+    return 0
+  }
+  [[ "$git_dir" == /* ]] || git_dir="$path/$git_dir"
+  idx="$git_dir/index"
+  if [[ ! -f "$idx" ]]; then
+    git -C "$path" rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null || {
+      wt_warn "write-tree: no index and no HEAD^{tree} for $path (unborn branch?)"
+      printf ''
+    }
+    return 0
+  fi
+  tmp_idx="$(mktemp)"
+  if ! cp "$idx" "$tmp_idx"; then
+    wt_warn "write-tree: could not copy index $idx to a scratch file"
+    rm -f "$tmp_idx"
+    printf ''
+    return 0
+  fi
+  if ! GIT_INDEX_FILE="$tmp_idx" git -C "$path" write-tree 2>/dev/null; then
+    wt_warn "write-tree: git write-tree failed for $path (corrupt index or object store?)"
+    printf ''
+  fi
+  rm -f "$tmp_idx"
+}
+
+_wt_status_age() {
+  # Human age of an ISO-8601 UTC timestamp (fractional seconds allowed).
+  local at="$1" secs
+  [[ -n "$at" ]] || { printf '?'; return 0; }
+  secs="$(printf '%s' "$at" | jq -Rr 'sub("\\.[0-9]+"; "") | try (now - fromdateiso8601 | floor) catch empty' 2>/dev/null || true)"
+  [[ -n "$secs" ]] || { printf '?'; return 0; }
+  if (( secs < 60 )); then printf '%ds' "$secs"
+  elif (( secs < 3600 )); then printf '%dm' $((secs / 60))
+  elif (( secs < 86400 )); then printf '%dh' $((secs / 3600))
+  else printf '%dd' $((secs / 86400))
+  fi
+}
+
+_wt_status_head_epoch() {
+  git -C "$1" log -1 --format=%ct 2>/dev/null || printf '0'
+}
+
+_wt_status_evidence_matches() {
+  # Does this evidence record describe the CURRENT tree?
+  #   schema /2 records: tree_sha (preferred) or head_sha equality;
+  #   schema /1 records (no tree/head recorded): generated_at newer than HEAD.
+  local file="$1" tree_sha="$2" head_sha="$3" path="$4"
+  local ev_tree ev_head ev_at ev_epoch head_epoch
+  ev_tree="$(jq -r '.tree_sha // .meta.tree_sha // ""' "$file" 2>/dev/null || true)"
+  ev_head="$(jq -r '.head_sha // .meta.head_sha // ""' "$file" 2>/dev/null || true)"
+  if [[ -n "$ev_tree" ]]; then
+    [[ -n "$tree_sha" && "$ev_tree" == "$tree_sha" ]]
+    return $?
+  fi
+  if [[ -n "$ev_head" ]]; then
+    [[ -n "$head_sha" && "$ev_head" == "$head_sha" ]]
+    return $?
+  fi
+  ev_at="$(jq -r '.generated_at // ""' "$file" 2>/dev/null || true)"
+  ev_epoch="$(printf '%s' "$ev_at" | jq -Rr 'sub("\\.[0-9]+"; "") | try fromdateiso8601 catch empty' 2>/dev/null || true)"
+  [[ -n "$ev_epoch" ]] || return 1
+  head_epoch="$(_wt_status_head_epoch "$path")"
+  [[ "$ev_epoch" -ge "$head_epoch" ]]
+}
+
+_wt_status_matching_profiles() {
+  # Profiles (one per line) that have a PASSED record for the current tree.
+  local dir="$1" tree_sha="$2" head_sha="$3" path="$4" f
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    [[ "$(jq -r '.exit_status // 1' "$f" 2>/dev/null)" == "0" ]] || continue
+    _wt_status_evidence_matches "$f" "$tree_sha" "$head_sha" "$path" || continue
+    jq -r '.profile // empty' "$f" 2>/dev/null
+  done < <(find "$dir" -maxdepth 1 -name '*.json' -type f 2>/dev/null | sort) | sort -u
 }
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -253,7 +696,7 @@ EOF
 wt_doctor() {
   if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     cat <<'EOF'
-Usage: wt doctor [--strict]
+Usage: wt doctor [--strict] [--no-substrate]
 
 Health check across all registered worktrees:
   - metadata path mismatches
@@ -262,6 +705,11 @@ Health check across all registered worktrees:
   - claimed_paths overlaps between active worktrees
   - high-risk path overlap warnings
   - emergency_override flags
+  - substrate: launcher present + executable, `dev.env` answers within 5 s,
+    registered build path == `dev.env` build_path (current worktree),
+    no stray `<worktree>/_build` or `apps/prismatic_dev/_build` beside the
+    private build path (symptom of a hook that did not derive its env;
+    reported, never deleted)
 
 Exit codes:
   0 = clean
@@ -269,12 +717,16 @@ Exit codes:
   2 = errors (fatal — overlap on same file or missing path with active status)
 
 --strict treats warnings as errors.
+--no-substrate skips the mix-backed checks (offline / no deps).
 EOF
     return 0
   fi
 
-  local strict=0
-  for a in "$@"; do [[ "$a" == "--strict" ]] && strict=1; done
+  local strict=0 with_substrate=1
+  for a in "$@"; do
+    [[ "$a" == "--strict" ]] && strict=1
+    [[ "$a" == "--no-substrate" ]] && with_substrate=0
+  done
 
   _wt_require_jq
 
@@ -342,6 +794,69 @@ EOF
         warnings=$((warnings + 1))
       fi
     fi
+  done
+
+  # ── substrate checks (EPIC 4) ───────────────────────────────────────────
+  local launcher
+  launcher="$(_wt_launcher)"
+  if [[ ! -f "$launcher" ]]; then
+    wt_error "substrate launcher missing: $launcher"
+    errors=$((errors + 1))
+  elif [[ ! -x "$launcher" ]]; then
+    wt_error "substrate launcher not executable: $launcher"
+    errors=$((errors + 1))
+  else
+    wt_ok "substrate launcher present and executable: $launcher"
+  fi
+
+  if [[ "$with_substrate" == "1" && -x "$launcher" ]]; then
+    local t0 t1 elapsed env_json reported_build expected_build cur_id
+    t0="$(date +%s)"
+    if env_json="$(WT_SUBSTRATE_TIMEOUT=5 _wt_substrate dev.env --format json | tail -n 1)" && [[ -n "$env_json" ]]; then
+      t1="$(date +%s)"
+      elapsed=$((t1 - t0))
+      if [[ "$elapsed" -gt 5 ]]; then
+        wt_warn "substrate answered dev.env in ${elapsed}s (budget 5 s — cold build? run it once more)"
+        warnings=$((warnings + 1))
+      else
+        wt_ok "substrate answers dev.env (${elapsed}s)"
+      fi
+      reported_build="$(printf '%s' "$env_json" | jq -r '.build_path // ""')"
+      cur_id="$(wt_current_id 2>/dev/null || true)"
+      if [[ -n "$cur_id" ]]; then
+        expected_build="$(_wt_private_build_path "$cur_id")"
+      else
+        expected_build="$(git rev-parse --show-toplevel 2>/dev/null)/_build"
+      fi
+      if [[ "$(_wt_canon "$reported_build")" == "$(_wt_canon "$expected_build")" ]]; then
+        wt_ok "registered build path matches dev.env: $reported_build"
+      else
+        wt_error "build path mismatch: registry derives $expected_build, dev.env reports $reported_build"
+        errors=$((errors + 1))
+      fi
+    else
+      wt_error "substrate does not answer dev.env within 5 s (see cause above)"
+      errors=$((errors + 1))
+    fi
+  elif [[ "$with_substrate" == "0" ]]; then
+    wt_info "substrate checks skipped (--no-substrate)"
+  fi
+
+  # Stray build dirs: a `_build` inside a linked worktree (or inside
+  # apps/prismatic_dev) means some process ran mix there WITHOUT the derived
+  # MIX_BUILD_PATH — a second cold build beside the private one. Report only.
+  for f in "$active_dir"/*.json; do
+    local sid spath sstatus stray
+    sid="$(jq -r '.id' "$f")"
+    sstatus="$(jq -r '.status' "$f")"
+    spath="$(jq -r '.path' "$f")"
+    [[ "$sstatus" == "active" && -d "$spath" ]] || continue
+    for stray in "$spath/_build" "$spath/apps/prismatic_dev/_build"; do
+      if [[ -d "$stray" ]]; then
+        wt_warn "[$sid] stray build dir beside the private build path: $stray (private: $(_wt_private_build_path "$sid")) — a hook ran mix without deriving its env; inspect, then remove by hand"
+        warnings=$((warnings + 1))
+      fi
+    done
   done
 
   printf '\n%sdoctor summary:%s errors=%d warnings=%d\n' "$WT_CYAN" "$WT_NC" "$errors" "$warnings" >&2
@@ -529,52 +1044,35 @@ wt_env() {
     cat <<'EOF'
 Usage: wt env [--export]
 
-Prints worktree-isolated env vars for current worktree.
+Prints worktree-isolated env vars for the current worktree.
 With --export, prepends `export ` (so output can be eval'd or sourced).
 Use scripts/worktree-env.sh as `source scripts/worktree-env.sh` for a complete shell setup.
+
+The values are computed by the canonical substrate (`mix dev.env`, owned by
+apps/prismatic_dev, invoked through scripts/dev/prismatic-dev). There is no
+bash re-implementation: if the substrate cannot answer, this command fails
+and names the cause.
 EOF
     return 0
   fi
 
-  local with_export=0
+  local with_export=0 a
   for a in "$@"; do [[ "$a" == "--export" ]] && with_export=1; done
 
+  _wt_require_jq
   local id
   id="$(wt_current_id 2>/dev/null || true)"
   [[ -n "$id" ]] || wt_die "not in a registered worktree"
 
-  _wt_require_jq
-  local mp path branch
-  mp="$(wt_meta_path "$id")"
-  path="$(jq -r '.path' "$mp")"
-  branch="$(jq -r '.branch' "$mp")"
+  local -a args=(dev.env)
+  [[ "$with_export" == "1" ]] && args+=(--export)
 
-  local repo_root tmp_dir log_dir cache_dir build_path phx_port lr_port db_suffix
-  repo_root="$(wt_repo_root)"
-  tmp_dir="$repo_root/tmp/worktrees/$id"
-  log_dir="$tmp_dir/logs"
-  cache_dir="$tmp_dir/cache"
-  build_path="$tmp_dir/_build"
-  phx_port="$(wt_port_phx "$id")"
-  lr_port="$(wt_port_live_reload "$id")"
-  db_suffix="_$(printf '%s' "$id" | tr -c 'a-zA-Z0-9' '_' | cut -c1-32)"
-
-  local prefix=""
-  [[ "$with_export" == "1" ]] && prefix="export "
-
-  cat <<EOF
-${prefix}PRISMATIC_WORKTREE_ID=$id
-${prefix}PRISMATIC_WORKTREE_PATH=$path
-${prefix}PRISMATIC_WORKTREE_BRANCH=$branch
-${prefix}PRISMATIC_LOG_DIR=$log_dir
-${prefix}PRISMATIC_TMP_DIR=$tmp_dir
-${prefix}PRISMATIC_CACHE_DIR=$cache_dir
-${prefix}PRISMATIC_TEST_DB_SUFFIX=$db_suffix
-${prefix}MIX_BUILD_PATH=$build_path
-${prefix}PORT=$phx_port
-${prefix}PHX_PORT=$phx_port
-${prefix}LIVE_RELOAD_PORT=$lr_port
-EOF
+  local out
+  if ! out="$(_wt_substrate "${args[@]}")"; then
+    wt_die "wt env: the substrate (mix dev.env) could not resolve the environment for '$id' — see the cause above; no fallback exists"
+  fi
+  [[ -n "$out" ]] || wt_die "wt env: the substrate returned no KEY=value lines for '$id'"
+  printf '%s\n' "$out"
 }
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -622,21 +1120,23 @@ EOF
     *) wt_die "unknown layer: $layer (use: fast|standard|strict|full|ui)" ;;
   esac
 
-  _step "format check"  mix format --check-formatted
-  if [[ "$fail" == "0" ]]; then
-    _step "compile (warnings-as-errors)" mix compile --warnings-as-errors
-  fi
-
-  if [[ "$layer" != "fast" && "$fail" == "0" ]]; then
-    if [[ "$layer" == "full" ]]; then
-      _step "mix test (full umbrella)" mix test
-    else
-      _step "mix test --stale" mix test --stale
-    fi
-  fi
-
-  if [[ ( "$layer" == "strict" || "$layer" == "full" ) && "$fail" == "0" ]]; then
-    _step "credo --strict" mix credo --strict
+  # Delegates to the canonical validation graph (EPIC 1, apps/prismatic_dev):
+  # `wt test` no longer owns the layer definitions. Mapping (exact, never weaker):
+  #   fast     -> mix dev.validate fast
+  #   standard -> mix dev.validate standard      (superset of the old fast+stale)
+  #   strict   -> mix dev.validate standard --with credo_strict
+  #   full     -> mix dev.validate full
+  # The ui layer stays a worktree-specific smoke test (no validation semantics).
+  if [[ "$layer" != "ui" ]]; then
+    local -a canon_args
+    case "$layer" in
+      fast)     canon_args=(fast) ;;
+      standard) canon_args=(standard) ;;
+      strict)   canon_args=(standard --with credo_strict) ;;
+      full)     canon_args=(full) ;;
+    esac
+    _step "canonical validation (mix dev.validate ${canon_args[*]})" \
+      mix dev.validate "${canon_args[@]}" --context worktree
   fi
 
   if [[ "$layer" == "ui" && "$fail" == "0" ]]; then
@@ -709,7 +1209,7 @@ EOF
 
   # Validate source clean.
   local dirty_count
-  dirty_count="$(git -C "$source_path" status --porcelain | wc -l | tr -d ' ')"
+  dirty_count="$(wt_dirty_count "$source_path")"
   [[ "$dirty_count" == "0" ]] || wt_die "source worktree dirty ($dirty_count files) — commit or stash first"
 
   # Validate target.
@@ -822,7 +1322,7 @@ EOF
 
   if [[ -d "$path" ]]; then
     local dirty_count
-    dirty_count="$(git -C "$path" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    dirty_count="$(wt_dirty_count "$path")"
     if [[ "$dirty_count" -gt 0 && "$force" == "0" ]]; then
       wt_die "worktree dirty ($dirty_count files) — commit/stash or pass --force"
     fi
@@ -910,7 +1410,7 @@ EOF
     IFS='|' read -r cid cstatus cpath <<<"$c"
     if [[ -d "$cpath" ]]; then
       local dirty_count
-      dirty_count="$(git -C "$cpath" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+      dirty_count="$(wt_dirty_count "$cpath")"
       if [[ "$dirty_count" -gt 0 ]]; then
         wt_warn "[$cid] DIRTY ($dirty_count files) — refusing to clean (commit/stash first)"
         continue
@@ -1036,8 +1536,10 @@ CORE
   new <agent> <purpose> [base]   Create new worktree on wt/<agent>/<purpose>/<ts>
   list [--all] [--json]          List worktrees (active by default)
   current                        Print current worktree id (or ROOT)
-  status [id]                    Detailed status (default: current)
-  doctor [--strict]              Health check across all worktrees
+  status [id] [--format json]    One-screen status + STATE (default: current)
+         [--no-fingerprint]      READY|STALE|PARTIALLY_VALIDATED|NEEDS_FULL_VALIDATION|CACHE_CORRUPT_RECOVERABLE
+  doctor [--strict]              Health check across all worktrees (+ substrate checks)
+         [--no-substrate]
 
 SCOPE
   claim [--allow-overlap] <p>... Claim paths for current worktree
@@ -1045,7 +1547,7 @@ SCOPE
 
 LIFECYCLE
   sync [--no-rebase]             Fetch + rebase from merge_target
-  env [--export]                 Print isolated env vars
+  env [--export]                 Print isolated env vars (delegates to mix dev.env)
   test [layer]                   Run quality gates: fast|standard|strict|full|ui
   merge <id> <target>            Rebase, validate, merge worktree to target
   abandon <id> [--force]         Mark abandoned (preserves files)
@@ -1066,6 +1568,7 @@ ENV
 
 DOCS
   docs/development/git-worktree-operating-system.md
+  docs/development/tooling-consolidation/epic7-fastpath-design.md
   .aiad/policies/wos-worktree-os-doctrine.policy.md
 EOF
 }

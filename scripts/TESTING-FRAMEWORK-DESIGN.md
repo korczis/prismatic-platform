@@ -586,7 +586,6 @@ scripts/install-git-hooks.sh
 scripts/verify.sh
 scripts/deploy.sh
 scripts/mcp-service/prismatic-mcp-service.sh
-scripts/pre-commit-no-mercy.sh
 scripts/production/disaster-recovery.sh
 ```
 

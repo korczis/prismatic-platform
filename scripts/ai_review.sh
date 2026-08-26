@@ -44,6 +44,13 @@ AI_REVIEW_MAX_DIFF_SIZE="${AI_REVIEW_MAX_DIFF_SIZE:-102400}"
 # Prompt file path — can be overridden via env
 REVIEW_PROMPT_FILE="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
 
+# Model identifiers, one per transport. Named constants so the commit gate can
+# ask for them (`--print-model`) and key its verdict cache on the model that
+# will actually review; a cached PASS from one model must never stand in for a
+# review by another.
+readonly AI_REVIEW_CLI_MODEL="sonnet"
+readonly AI_REVIEW_API_MODEL="claude-sonnet-4-6"
+
 # Sentinel used in place of a commit-ish when reviewing the staged index.
 #
 # Pre-commit has no commit object to review. The gate previously fell back to HEAD,
@@ -93,6 +100,28 @@ debug() { [[ "${DEBUG:-}" == "1" ]] && log "DEBUG" "$@" || true; }
 die() {
     error "$@"
     exit 3
+}
+
+# Resolve the model id the review WOULD use, without running anything.
+#
+# Mirrors the transport selection in setup_environment exactly; the two must not
+# drift, or the commit gate's verdict cache would be keyed on a model that is
+# not the one reviewing. Prints nothing and returns 3 when no reviewer is
+# configured — the caller must treat that as "unknown", never as a usable id.
+resolve_model_id() {
+    if [[ "${AI_REVIEW_PROVIDER:-}" == "mock" ]]; then
+        echo "mock"
+        return 0
+    fi
+    if command -v claude >/dev/null 2>&1; then
+        echo "claude-cli:${AI_REVIEW_CLI_MODEL}"
+        return 0
+    fi
+    if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
+        echo "anthropic-api:${AI_REVIEW_API_MODEL}"
+        return 0
+    fi
+    return 3
 }
 
 setup_environment() {
@@ -619,7 +648,7 @@ call_claude_api() {
         # --effort low bounds reasoning tokens, which alone measured 126s on a
         # code diff.
         run_with_deadline "$cli_out" "$stderr_log" "$AI_REVIEW_TIMEOUT" "$temp_file" \
-            claude -p --model sonnet --tools "" --strict-mcp-config --effort low || cli_rc=$?
+            claude -p --model "$AI_REVIEW_CLI_MODEL" --tools "" --strict-mcp-config --effort low || cli_rc=$?
 
         [[ $cli_rc -eq 0 ]] && cat "$cli_out"
 
@@ -648,7 +677,7 @@ call_claude_api() {
         # Use API directly
         local payload
         payload=$(jq -n \
-            --arg model "claude-sonnet-4-6" \
+            --arg model "$AI_REVIEW_API_MODEL" \
             --arg content "$prompt" \
             '{
                 model: $model,
@@ -1039,6 +1068,9 @@ OPTIONS:
                             exist yet and reviewing HEAD would inspect the
                             PREVIOUS commit.
     --dry-run              Show what would be reviewed without calling AI
+    --print-model          Print the model id the review would use and exit
+                           (exit 3 when no reviewer is configured). Used by
+                           the commit gate to key its verdict cache.
     --skip-ai              Skip AI review and return PASS
 
 EXAMPLES:
@@ -1110,6 +1142,10 @@ main() {
             --dry-run)
                 dry_run=true
                 shift
+                ;;
+            --print-model)
+                resolve_model_id
+                exit $?
                 ;;
             --skip-ai)
                 skip_ai=true

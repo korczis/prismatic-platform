@@ -1,7 +1,7 @@
 # AIAD Commit Gate — Enforcement Contract
 
 > **Status**: NORMATIVE. This contract is the authority for every hook, runner, agent, and human acting on this repository. Any divergence is a bug.
-> **Version**: 1.1.0 (2026-08-16)
+> **Version**: 1.2.0 (2026-08-20 — verdict cache HMAC authentication + TTL clock-skew fix, §4.6)
 > **Doctrine alignment**: TEAM (no bypass), NMND (no mercy, no doubts), NWB (no way back), ZERO (zero error runtime), SEAL (security absolute lock).
 > **Plain rule**: Prefer **no commit** over **bad commit**.
 > **Second plain rule**: Prefer **a stated gap** over **an overstated guarantee**. Where this contract describes a property that is not yet implemented, it says so in §11 and labels the clause `ASPIRATIONAL`.
@@ -156,6 +156,83 @@ the server-side layer is not currently a gate-evidence check. Tracked as **GC-5*
 - If any commit lacks both, pre-push MUST block with `EXIT_NO_VERIFY_SUSPECTED` (16).
 - Protected-branch overrides at push time are forbidden.
 
+### 4.6 Verdict Reuse for an Identical Staged Diff
+
+The AI review is a pure function of its input: the reviewer runs with all tools
+disabled and receives exactly the staged diff, the file list derived from it,
+and a constant subject line (invariant locked by
+`test/scripts/test_ai_review_invocation.sh`). Re-reviewing byte-identical input
+therefore re-buys the same verdict at 154–300 s per call (three reviews of one
+unchanged diff were measured in a single day, 2026-07-28).
+
+The pre-commit gate MAY reuse a previously recorded `PASS` verdict, subject to
+ALL of the following:
+
+- **Cache key**: `diff_sha` (SHA-256 of `git diff --cached --binary --no-color
+  --no-ext-diff`), `prompt_sha` (SHA-256 of the reviewer script plus the prompt
+  template file), and `model_id` (as reported by the reviewer's
+  `--print-model`). All three MUST match exactly. `tree_sha` (`git write-tree`)
+  is recorded for audit correlation but is NOT part of the reuse condition: the
+  reviewer never sees the tree, so its verdict cannot depend on index state
+  that produces identical diff bytes.
+- **Proof of execution (HMAC)**: `diff_sha`/`prompt_sha`/`model_id` are all
+  public and offline-computable by anyone with read access to the repository
+  — they authenticate WHAT would be reviewed, never THAT a review actually
+  happened. Content-key matching alone was found to be forgeable: a live
+  security review (2026-08-20) reproduced an attacker with plain repo-write
+  access hand-crafting a `.aiad/cache/ai-review/<diff_sha>.json` with a
+  fabricated `"verdict":"PASS"` for a diff containing `BACKDOOR CODE`, and the
+  unmodified gate accepted it with zero reviewer invocations. Every record
+  therefore additionally carries `hmac`, an HMAC-SHA256 over
+  `diff_sha|prompt_sha|model_id|verdict|created_epoch`, keyed by a secret that
+  lives OUTSIDE the repository working tree
+  (`$AIAD_REVIEW_HMAC_KEY_FILE`, default
+  `${XDG_CACHE_HOME:-$HOME/.cache}/prismatic/ai-review-hmac-key`, `0600`,
+  generated on first use with `openssl rand -hex 32`). `cache_lookup`
+  verifies the HMAC BEFORE trusting any other field in the record — a
+  missing, malformed, or wrongly-keyed HMAC is treated identically to no
+  cache entry existing, never as a partially-trusted record. **Explicit
+  trust boundary**: this authenticates "the process holding
+  `$AIAD_REVIEW_HMAC_KEY_FILE`'s contents produced this record" — i.e. the
+  gate script running as whichever OS user generated that key file on this
+  machine. It does not (and cannot) prove the reviewer's verdict was
+  well-reasoned, only that the record was not planted by something that
+  never invoked a reviewer. Any process able to read
+  `$AIAD_REVIEW_HMAC_KEY_FILE` — e.g. another script running as the same OS
+  user — could still forge a record; this closes the "plain repo-write
+  access" threat model the security review demonstrated, not every
+  same-machine, same-user threat model.
+- **PASS only**: `FAIL`, `ERROR`, `TIMEOUT`, and `MISSING` are never reused. A
+  `FAIL` is recorded (with `"reused": false`) for diagnostics and always
+  re-reviewed.
+- **TTL**: records expire after `AIAD_REVIEW_CACHE_TTL_S` seconds (default
+  86400), and a record whose `created_epoch` is more than 60 seconds in the
+  future (clock-skew tolerance) is rejected as invalid rather than treated as
+  fresh — fixes a bug where a future `created_epoch` made `now - created`
+  negative and the record effectively immortal regardless of TTL.
+- **Audit**: a reused verdict appends a normal `"type":"gate_passed"` ledger
+  row plus an additive `"reused_from"` field carrying the original verdict's
+  timestamp, and prints `AI review: REUSED verdict from <ts> for identical
+  staged diff (<diff_sha prefix>)`. Every gate-passed row additionally carries
+  additive `diff_sha` and `tree_sha` fields.
+- **Escape hatch**: `AIAD_REVIEW_NO_CACHE=1` forces a fresh review. This is a
+  cache bypass, never a gate bypass — the reviewer still runs and still
+  decides. There is no environment variable that turns a non-PASS into a reuse.
+- **Fail closed toward freshness**: any component of the key that cannot be
+  computed (unknown model, unreadable prompt, empty diff), or an HMAC that
+  cannot be computed (e.g. `openssl` unavailable, key file unwritable),
+  disables reuse and runs a fresh review — `cache_write` will not persist an
+  unsigned record rather than write something a future lookup could not
+  verify.
+
+Records live in `.aiad/cache/ai-review/<diff_sha>.json` (git-ignored,
+single-record files, atomically replaced, schema 2). Reuse never weakens any
+other clause of this contract: overrides, no-verify detection, doctrine
+checks, and all blocking states behave exactly as without the cache.
+Regression suite: `test/scripts/test_aiad_review_cache.sh` (includes forgery
+reproduction, positive control, TTL clock-skew rejection, and a mutation
+proof that HMAC verification is load-bearing).
+
 ---
 
 ## 5. Override Policy
@@ -271,6 +348,8 @@ A local hook chain cannot prevent a determined adversary. It can prevent the **v
 | Enforcement-breach ledger | `.aiad/audit/enforcement-breach.jsonl` | post-commit sentinel | humans, CI |
 | `--no-verify` attempts | `.aiad/audit/no_verify_attempts.jsonl` | `git-no-verify-guard.sh` | audit |
 | Bypass attempts | `.aiad/audit/bypass_attempts.jsonl` | `git-no-verify-blocker.sh` | audit |
+| AI-review verdict cache | `.aiad/cache/ai-review/<diff_sha>.json` | `aiad-commit-gate.sh` | `aiad-commit-gate.sh` (§4.6; git-ignored, HMAC-signed — see §4.6 for the exact trust boundary this implies) |
+| AI-review verdict cache HMAC key | `$AIAD_REVIEW_HMAC_KEY_FILE` (default `${XDG_CACHE_HOME:-$HOME/.cache}/prismatic/ai-review-hmac-key`) | `aiad-commit-gate.sh` (generated on first use) | `aiad-commit-gate.sh` (§4.6; outside the repository working tree by design) |
 
 All ledgers are append-only JSONL. Each line is a single JSON object with a stable schema:
 
@@ -345,6 +424,7 @@ The contract is referenced by:
 - `.githooks/post-commit-ai-review` (post-commit sentinel)
 - `.githooks/pre-push-ai-review` (pre-push sentinel)
 - `test/hooks/aiad_commit_gate_test.sh` (regression suite)
+- `test/scripts/test_aiad_review_cache.sh` (verdict-reuse regression suite, §4.6)
 - `test/hooks/git_no_verify_guard_test.sh` (regression suite)
 - `AGENTS.md` §Doctrine
 - `CLAUDE.md` §Doctrine
