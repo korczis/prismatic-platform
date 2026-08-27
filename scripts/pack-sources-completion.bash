@@ -37,7 +37,7 @@ _pack_sources_completions() {
 --fast --brutal --full --llm --upload --garden --mycelial --osint --split --split-size \
 --with-tests --with-docs --with-scripts --with-infra --with-lean --all --quality"
 
-    profiles="default balanced core claude chatgpt bugfix infra product dd promo analyst full forensic"
+    profiles="default balanced core claude chatgpt bugfix infra product dd promo analyst full llm-max forensic"
     formats="tar.gz tar.zst zip"
 
     case "${prev}" in
