@@ -322,10 +322,21 @@ release:auto-patch:
     - when: manual
       allow_failure: true
   needs:
+    # optional: true — quality:comprehensive/test:unit only exist in
+    # MR-event or default-branch pipelines. Without it, GitLab's pipeline
+    # linter hard-rejects ANY web/api-triggered pipeline on a non-default
+    # branch (the "Allow manual trigger from any branch for testing" rule
+    # above creates this job even when those needs can't resolve) — see
+    # `'release:auto-patch' job needs '...' job, but '...' does not exist
+    # in the pipeline` (discovered 2026-08-27 while wiring up the lundra
+    # local runner: it blocked every web/api trigger, including the
+    # pre-existing Mac ARM64 `ci:runner:diagnostics` job).
     - job: quality:comprehensive
       artifacts: false
+      optional: true
     - job: test:unit
       artifacts: false
+      optional: true
   before_script:
     - apt-get update -qq && apt-get install -qq -y git python3 2>/dev/null
     - git --version && python3 --version
