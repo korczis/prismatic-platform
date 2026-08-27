@@ -34,11 +34,13 @@ fail() { printf '  ❌ %s\n' "$1"; FAIL=$((FAIL + 1)); }
 TMP_REPO=""
 BYSTANDER_PID=""
 CHILD_MARKER=""
+GRAND_MARKER=""
 cleanup() {
   [[ -n "$BYSTANDER_PID" ]] && kill -KILL "$BYSTANDER_PID" 2>/dev/null
   [[ -n "$BYSTANDER_PID" ]] && wait "$BYSTANDER_PID" 2>/dev/null
   [[ -n "$TMP_REPO" && -d "$TMP_REPO" ]] && rm -rf "$TMP_REPO"
   [[ -n "$CHILD_MARKER" && -f "$CHILD_MARKER" ]] && rm -f "$CHILD_MARKER"
+  [[ -n "$GRAND_MARKER" && -f "$GRAND_MARKER" ]] && rm -f "$GRAND_MARKER"
   return 0
 }
 trap cleanup EXIT
@@ -131,6 +133,61 @@ rm -rf "$TMP_REPO"
 TMP_REPO=""
 
 # ==========================================================================
+# ==========================================================================
+printf '\n── C. the hook'"'"'s grandchild process does not leak either ──\n'
+# ==========================================================================
+# Regression for the P2 review finding on c2ff785794: `pkill -P` alone only
+# reaches DIRECT children, while `mix check.precommit` spawns credo/test
+# BEAMs as grandchildren. The dispatcher's real cleanup_descendants() is
+# extracted verbatim from DISPATCHER_SRC (no drift) and must reap the whole
+# descendant tree — collected before killing, since killing a parent first
+# reparents its children out of pgrep -P's sight.
+TMP_REPO="$(mktemp -d)"
+CHILD_MARKER="$(mktemp)"
+GRAND_MARKER="$(mktemp)"
+REAL_CLEANUP="$(sed -n '/^cleanup_descendants()/,/^}$/p' "$DISPATCHER_SRC")"
+(
+  cd "$TMP_REPO" || exit 1
+  git init -q
+  git config user.email "test@example.com"
+  git config user.name "Test"
+  git config core.hooksPath .githooks
+  mkdir -p .githooks
+  {
+    echo '#!/bin/bash'
+    echo 'HOOK_PID=$$'
+    printf '%s\n' "$REAL_CLEANUP"
+    echo 'trap cleanup_descendants EXIT INT TERM'
+    echo "bash -c 'sleep 300 > /dev/null 2>&1 & echo \$! > \"$GRAND_MARKER\"; while true; do sleep 1; done' & echo \$! > '$CHILD_MARKER'"
+    echo 'sleep 1'
+    echo 'exit 0'
+  } >.githooks/pre-commit
+  chmod +x .githooks/pre-commit
+  echo "test" >README.md
+  git add README.md
+)
+
+(cd "$TMP_REPO" && git commit -q -m "test commit" >/dev/null 2>&1)
+
+GRAND_PID="$(cat "$GRAND_MARKER" 2>/dev/null || true)"
+C_PID="$(cat "$CHILD_MARKER" 2>/dev/null || true)"
+if [[ -n "$GRAND_PID" ]] && kill -0 "$GRAND_PID" 2>/dev/null; then
+  fail "hook's grandchild leaked past exit (pid=$GRAND_PID) — cleanup reaches only direct children"
+  kill -KILL "$GRAND_PID" 2>/dev/null
+else
+  pass "hook's grandchild process was cleaned up on exit"
+fi
+if [[ -n "$C_PID" ]] && kill -0 "$C_PID" 2>/dev/null; then
+  fail "hook's child leaked past exit (pid=$C_PID)"
+  kill -KILL "$C_PID" 2>/dev/null
+else
+  pass "hook's child process was cleaned up on exit"
+fi
+
+rm -f "$GRAND_MARKER"; GRAND_MARKER=""
+rm -rf "$TMP_REPO"
+TMP_REPO=""
+
 printf '\n── results ──\n'
 printf '  pass: %d\n  fail: %d\n\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]

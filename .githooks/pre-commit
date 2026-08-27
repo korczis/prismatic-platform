@@ -1,7 +1,7 @@
 #!/bin/bash
 # Universal Doctrine Enforcement Pre-Commit Hook
 # Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Version: 4.1.0 (zombie BEAM cleanup)
+# Version: 4.2.0 (nested descendant reap)
 #
 # Two-layer enforcement:
 #   Layer 1 (FAST): grep-based ZERO/SEAL scan on staged .ex/.exs files (~1s)
@@ -25,11 +25,32 @@
 # including ones belonging to a different, still-legitimate commit's
 # pre-commit run — surfacing as this hook silently dying seconds into
 # Layer 2 with no error, for a commit that would otherwise have passed.
-# `pkill -P "$HOOK_PID"` below is correctly scoped (matches by parent PID,
-# only this shell's direct children) and is the sole cleanup mechanism now.
+# The cleanup below is correctly scoped: it walks this shell's OWN process
+# tree (children, grandchildren, ...) and touches nothing else on the
+# machine. A plain `pkill -P "$HOOK_PID"` only reaches direct children —
+# mix spawns credo/test BEAMs as grandchildren, which would leak.
+#
+# The full descendant tree is collected FIRST and killed only afterwards:
+# killing a parent before enumerating its children reparents them (to
+# launchd/init), after which `pgrep -P` can no longer find them — the
+# exact leak this cleanup exists to prevent.
 HOOK_PID=$$
 cleanup_descendants() {
-  pkill -KILL -P "$HOOK_PID" 2>/dev/null || true
+  local all="" frontier="$HOOK_PID" next="" ppid="" child=""
+  while [ -n "$frontier" ]; do
+    next=""
+    for ppid in $frontier; do
+      for child in $(pgrep -P "$ppid" 2>/dev/null); do
+        all="$all $child"
+        next="$next $child"
+      done
+    done
+    frontier="$next"
+  done
+  for child in $all; do
+    kill -KILL "$child" 2>/dev/null || true
+  done
+  return 0
 }
 trap cleanup_descendants EXIT INT TERM
 
