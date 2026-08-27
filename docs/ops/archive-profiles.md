@@ -36,11 +36,68 @@ The default profile (no `--profile` flag) is **balanced LLM source snapshot** �
 | `promo` | ✓ web only | — | ✓ | — | — | — | ✓ | static only | — | Zola site iteration |
 | `analyst` | ✓ | ✓ | ✓ | ✓ (full) | ✓ (full) | ✓ | ✓ | static + generated + reports | — | Broad analysis (everything except binaries / build / deps / node_modules) |
 | `full` | ✓ | ✓ | ✓ | ✓ (full) | ✓ (full) | ✓ | ✓ | static + reports | — | Source-full minus build / deps / node_modules / binaries |
+| `llm-max` | ✓ **sweep** | ✓ | ✓ | ✓ (full) | ✓ (full) | ✓ | ✓ | static + generated + reports + lockfiles | — (text `_meta/git/` instead) | Largest LLM-upload zip (≤512 MB): every git-known text file incl. untracked, minus binaries / bulk data / submodules / secrets, plus `_meta/` layer + `AI_README.md`. Skill `/llm-bundle`, recipe `just pack-llm-max` |
+| `llm-max` | ✓ **sweep** | ✓ | ✓ | ✓ (full) | ✓ (full) | ✓ | ✓ | static + generated + reports + lockfiles | — | Largest LLM-upload zip (≤512 MB): every git-known text file incl. untracked, minus binaries / bulk data / submodules / secrets. Skill: `/llm-bundle`, recipe: `just pack-llm-max` |
 | `forensic` | ✓ | ✓ | ✓ | ✓ (full) | ✓ (full) | ✓ | ✓ | vendor + static + generated + reports + large-data + lockfiles | ✓ depth=1000 | Offline incident review / external auditor |
 
 `--include-vendor`, `--include-lockfiles`, `--include-generated`, `--include-static`, `--include-large-data`, `--include-reports` open individual gates without switching profile. Profiles set the default; explicit flags always win.
 
 ---
+
+## Sweep mode (`--sweep`, implied by `llm-max`)
+
+Every other profile starts from a curated allowlist of path patterns in
+`select_all_relevant_files`. Sweep mode starts from `git ls-files -co --exclude-standard`
+(tracked **and** untracked-but-not-ignored) and subtracts:
+
+- binary/media/archive/font/database extensions (`SWEEP_BINARY_EXT_RE`),
+- bulk trees `data/reference/`, `data/geonames/`, `garden/`, `ai_drift_standalone/`,
+  `perimeter_standalone/priv/geoip/` (`SWEEP_BULK_DIR_RE`),
+- `node_modules/`, `_build/`, `deps/`, `.elixir_ls/`, `test-results/`, `playwright-report/`, `.cache/`,
+- everything the standard categorizer drops (secrets, junk, minified, vendor unless enabled),
+- files over `--max-file-mb` measured with `stat` (the tracked-size filter cannot see untracked files).
+
+Reference run 2026-08-26 on `main`: 53,995 files, 561 MB raw, ~170 MB zip, ~147M tokens.
+Use `--allow-dirty` to keep in-progress work; `--dry-run --json` to inspect `top_largest_included`.
+
+## Sweep mode (`--sweep`, implied by `llm-max`)
+
+Every other profile starts from a curated allowlist of path patterns in
+`select_all_relevant_files`. Sweep mode starts from `git ls-files -co --exclude-standard`
+(tracked **and** untracked-but-not-ignored) and subtracts:
+
+- binary/media/archive/font/database extensions (`SWEEP_BINARY_EXT_RE`),
+- bulk trees `data/reference/`, `data/geonames/`, `garden/`, `ai_drift_standalone/`,
+  `perimeter_standalone/priv/geoip/` (`SWEEP_BULK_DIR_RE`),
+- `node_modules/`, `_build/`, `deps/`, `.elixir_ls/`, `test-results/`, `playwright-report/`, `.cache/`,
+- everything the standard categorizer drops (secrets, junk, minified, vendor unless enabled),
+- files over `--max-file-mb`, measured with `stat` (the tracked-size filter cannot see untracked files).
+
+## LLM meta layer (`--llm-meta`, implied by `llm-max`)
+
+A git bundle is useless to a model; derived text is not. `generate_llm_meta` writes `_meta/`
+plus a root `AI_README.md` into the archive:
+
+| Path | Content | Cap |
+|------|---------|-----|
+| `_meta/git/HEAD.txt` | commit, branch, remotes, dirty state, `git status`, submodules | — |
+| `_meta/git/commits-stat.log` | full history with per-file `--stat` (`LLM_META_LOG_COMMITS=0` = all) | `LLM_META_LOG_CAP_MB` (96) |
+| `_meta/git/commits-oneline.txt`, `merges-oneline.txt` | one line per commit / merge | — |
+| `_meta/git/recent-patches.diff` (+ `.skipped.tsv`) | full diffs of last `LLM_META_PATCH_COMMITS` (400) non-merge commits, text paths, ≤ `LLM_META_PATCH_PER_COMMIT_MB` (2) each; oversize commits listed in the skipped table | `LLM_META_PATCH_CAP_MB` (96) |
+| `_meta/git/merge-bodies.txt` | full merge-commit messages (MR/PR descriptions — project narrative) | 8 MB |
+| `_meta/git/file-last-touched.tsv` | path → last commit date/sha/subject (staleness map) | — |
+| `_meta/repo/modules.tsv`, `behaviours.tsv`, `routes.tsv`, `umbrella-dep-graph.tsv`, `todo-inventory.tsv` | Elixir module map, OTP/LiveView surface, Phoenix routes, umbrella dependency edges, TODO/FIXME markers | — |
+| `_meta/git/worktree-diff.{stat,patch}` | uncommitted changes vs HEAD | 8 MB |
+| `_meta/git/authors.txt`, `tags.tsv`, `branches.tsv` | contributors, refs with dates | — |
+| `_meta/git/churn-files.tsv`, `churn-dirs.tsv` | change frequency hot spots | top 2000 / 400 |
+| `_meta/git/activity-by-month*.tsv` | cadence overall and per author | — |
+| `_meta/repo/archive-file-list.txt`, `files-by-dir.tsv`, `loc-by-extension.tsv`, `loc-by-app.tsv` | shape statistics | — |
+| `_meta/repo/apps.tsv`, `deps.tsv` | umbrella apps (version/description/README title), locked deps | — |
+| `_meta/repo/{mix-tasks,just-recipes,routers,otp-applications,migrations,claude-agents,claude-skills,aiad-commands,adrs,readmes}.txt` | entry-point inventories | — |
+| `AI_README.md` | reading order, table of the above, conventions, exclusions, rebuild command | — |
+
+Tunables are environment variables (`LLM_META_*`). Use `--no-llm-meta` to skip the layer.
+Use `--allow-dirty` to keep in-progress work; `--dry-run --json` to inspect `top_largest_included`.
 
 ## Quick start
 
@@ -60,6 +117,12 @@ The default profile (no `--profile` flag) is **balanced LLM source snapshot** �
 
 # Hand-off to Claude (source + AIAD + docs + tests).
 ./scripts/pack-sources.sh --profile claude --allow-dirty
+
+# Largest possible LLM upload (ChatGPT / Claude Projects), includes uncommitted work.
+./scripts/pack-sources.sh --profile llm-max --allow-dirty
+
+# Largest possible LLM upload (ChatGPT / Claude Projects) incl. uncommitted work + _meta/ layer.
+./scripts/pack-sources.sh --profile llm-max --allow-dirty
 
 # Verify an existing archive.
 ./scripts/pack-sources.sh --verify path/to/archive.tar.gz
