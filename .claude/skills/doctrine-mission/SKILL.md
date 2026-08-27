@@ -2,7 +2,7 @@
 name: doctrine-mission
 description: Full-repository doctrine enforcement, M5M hardening, mandatory typing, testing and documentation mission — loads the saved mission prompt template, substitutes the user's task into it, and executes the filled-in prompt as the live instructions for the current session
 argument-hint: "<task description> [--requirements TEXT] [--out-of-scope TEXT] [--constraints TEXT]"
-allowed-tools: Task, Read, Grep, Glob, Bash, Write, Edit
+allowed-tools: Agent, Read, Grep, Glob, Bash, Write, Edit
 version: 1.0.0
 category: developer-experience
 classification: FULL_REPOSITORY_DOCTRINE_ENFORCEMENT_MISSION

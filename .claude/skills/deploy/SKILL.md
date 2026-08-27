@@ -1,137 +1,147 @@
 ---
 name: deploy
-description: Deploy Prismatic Platform to Fly.io with 4-phase workflow (pre-flight, deploy, verify, report).
-argument-hint: [staging | production | rollback]
-allowed-tools: Bash, Read
-version: 2.0.0
-category: infrastructure
-requires-user-input: false
-interactive: false
+description: Deploy Prismatic Platform to Fly.io (staging/production), build the Docker image, deploy standalone Meilisearch, or roll back a bad release. Use for any deployment, container build, or production rollback task.
+argument-hint: [staging | production | rollback | meilisearch | docker-build]
+disable-model-invocation: true
 ---
 
-<command-name>deploy</command-name>
+# /deploy — Deployment & Release Hub
 
-# /deploy — Fly.io Deployment
+Single entry point for the Fly.io deploy pipeline, Docker builds, standalone Meilisearch
+deployment, and production rollback. Absorbs the former `deploy-production`,
+`deploy-meilisearch`, `docker-ops` and `rollback` skills. Human-invoked only — these
+operations have irreversible external side effects.
 
-Parse user args to determine target:
-- `/deploy` or `/deploy staging` -> `prismatic-staging`
-- `/deploy production` or `/deploy prod` -> `prismatic-prod` (**ask for confirmation first**)
-- `/deploy rollback` -> rollback to previous release
+## Subcommand routing
 
-Set `APP_NAME` and `DOMAIN` based on target:
-- staging: `prismatic-staging` / `prismatic-staging.fly.dev`
-- production: `prismatic-prod` / `prismatic-platform.com`
-
----
-
-## Phase 1: PRE-FLIGHT
-
-Run in parallel:
-```bash
-fly status --app <APP_NAME>
-fly releases --app <APP_NAME> | head -5
-git status -s
-git log --oneline -3
-```
-
-**GO/NO-GO checks** (all must pass):
-1. App machines are `started` with checks passing
-2. No uncommitted changes (warn if dirty)
-3. Current branch is pushed to remote
-
-If any check fails, STOP and report. Do not proceed.
+| Input | Action |
+|-------|--------|
+| `/deploy` or `/deploy staging` | Deploy STAGING |
+| `/deploy production` | Deploy PRODUCTION (typed confirmation required) |
+| `/deploy rollback` | ROLLBACK to previous release |
+| `/deploy meilisearch` | Deploy standalone Meilisearch |
+| `/deploy docker-build` | Local Docker image build only |
 
 ---
 
-## Phase 2: DEPLOY
+## STAGING / PRODUCTION
+
+Real pipeline, defined in `justfile`:
 
 ```bash
-fly deploy --app <APP_NAME> --remote-only
+just pre-deploy-validate                # quality gates + doctrine + security (scripts/validate-production.sh pre)
+just deploy-validate staging            # full pipeline: pre-validate -> flyctl deploy -> post-validate
+just deploy-production                  # production pipeline; asks for a typed "yes"
+just post-deploy-validate production    # health + functional + performance checks
+just smoke-test production              # quick check (scripts/validate-production.sh smoke)
+just production-status                  # current prod health (same smoke check)
+just deploy-dry-run staging             # preview without executing
 ```
 
-Fly.io handles: Docker build, image push, blue-green rollout, health checks.
+Underlying `flyctl` calls used by these recipes:
 
-If deploy fails, check logs:
 ```bash
-fly logs --app <APP_NAME> | tail -30
+flyctl deploy --app prismatic-prod --strategy rolling   # via deploy-validate / deploy-production
+fly deploy --config fly.staging.toml                    # via `just deploy staging`
+fly deploy --config fly.production.toml                 # via `just deploy production` (asks y/N)
 ```
+
+Fly apps (from `fly.toml` / `fly.staging.toml` / `fly.production.toml`): production app is
+`prismatic-prod` at `prismatic-platform.com`; staging is `prismatic-staging.fly.dev`.
+
+### GO/NO-GO pre-flight
+
+1. `fly status --app prismatic-prod` — machines `started`, health checks passing
+2. `git status -s` — no uncommitted changes (warn if dirty)
+3. Current branch pushed to remote
+
+Stop and report if any check fails — do not proceed.
+
+### Post-deploy verification
+
+```bash
+curl -sf https://prismatic-platform.com/health         # ApiController.health (deploy monitoring)
+curl -sf https://prismatic-platform.com/health/live     # liveness probe
+curl -sf https://prismatic-platform.com/health/ready     # readiness probe
+fly status --app prismatic-prod
+fly logs --app prismatic-prod | tail -30
+```
+
+Full health-endpoint and diagnostic detail lives in the `health` skill — load it for
+system-health investigation beyond a post-deploy smoke check.
 
 ---
 
-## Phase 3: VERIFY (5-point check)
-
-Run these checks after deploy completes. ALL must pass:
+## ROLLBACK
 
 ```bash
-# 1. Machines running
-fly status --app <APP_NAME>
-
-# 2. Health endpoint
-curl -sf https://<DOMAIN>/api/health | jq .
-
-# 3. Homepage loads
-curl -sf -o /dev/null -w "%{http_code}" https://<DOMAIN>/
-
-# 4. Recent logs clean
-fly logs --app <APP_NAME> | tail -20
-
-# 5. Version matches (check release list)
-fly releases --app <APP_NAME> | head -3
+just production-recover      # typed "yes" confirmation, then:
+                              #   flyctl deploy --app prismatic-prod --rollback
+                              # followed by a smoke test against production
 ```
 
-If verification fails, suggest rollback:
+Manual fallback if `production-recover` is unavailable:
+
 ```bash
-fly releases --app <APP_NAME>  # Find previous version
-fly deploy --app <APP_NAME> --image <PREVIOUS_IMAGE>
+fly releases --app prismatic-prod | head -5     # list recent releases
+fly deploy --app prismatic-prod --image <PREVIOUS_IMAGE>
 ```
+
+`just rollback` (bare) is a placeholder stub in the justfile — it only prints intent. Use
+`just production-recover` for an actual rollback.
 
 ---
 
-## Phase 4: REPORT
+## DOCKER BUILD
 
-Output a summary:
+Real multi-stage `Dockerfile` (repo root) stages: `deps` (fetch/compile deps) ->
+`docs-build` (docs artifacts) -> `assets` (node:20-bookworm-slim, esbuild) -> `promo`
+(promo site) -> `builder` (from `deps`, `MIX_ENV=prod` compile) -> `runtime` (minimal
+runtime image).
 
+```bash
+docker build -t prismatic-platform .
+docker run -p 4000:4000 prismatic-platform
 ```
-DEPLOY REPORT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Target:    <APP_NAME>
-Version:   v<N>
-Commits:   <last 3 commit summaries>
 
-Check           Status
-──────────────  ──────
-Machines        PASS/FAIL
-Health API      PASS/FAIL
-Homepage        PASS/FAIL
-Logs clean      PASS/FAIL
-Version match   PASS/FAIL
-──────────────  ──────
-
-Result: [DEPLOY SUCCESS | DEPLOY FAILED - rollback recommended]
-```
+Key paths: `Dockerfile`, `fly.toml`, `.dockerignore`, `.gitlab-ci.yml`.
 
 ---
 
-## Rollback
+## MEILISEARCH
 
-When `/deploy rollback` is invoked:
+Standalone Fly app backing OSINT full-text search (`fly.meilisearch.toml`):
+
 ```bash
-fly releases --app <APP_NAME> | head -5   # Show recent releases
-# Ask user which version to rollback to, then:
-fly deploy --app <APP_NAME> --image <SELECTED_IMAGE>
+fly apps create prismatic-meilisearch
+fly volumes create meilisearch_data --size 10 --region fra --app prismatic-meilisearch
+fly secrets set MEILI_MASTER_KEY=<key> --app prismatic-meilisearch
+fly deploy -c fly.meilisearch.toml --remote-only
+fly status --app prismatic-meilisearch
+```
+
+Connect the main app:
+
+```bash
+fly secrets set \
+  MEILISEARCH_URL=http://prismatic-meilisearch.internal:7700 \
+  MEILISEARCH_API_KEY=<same-key> \
+  --app prismatic-prod
+```
+
+Verify:
+
+```bash
+curl http://prismatic-meilisearch.internal:7700/health
+fly logs --app prismatic-meilisearch
 ```
 
 ---
 
 ## Rules
 
-- ALWAYS check `fly status` before deploying
-- Ask for confirmation before production deploys
-- NEVER deploy without committed + pushed changes
-- If deploy fails, check logs before retrying
-
-## Key Files
-
-- `fly.toml` - Fly.io configuration
-- `Dockerfile` - Production build
-- `justfile` - `just smoke-test`, `just production-status`
+- ALWAYS run `just pre-deploy-validate` before any target.
+- Production requires the pipeline's own typed confirmation — never script around it.
+- If a deploy fails, check `fly logs` before retrying.
+- Never deploy with uncommitted or unpushed changes.
+- Do not invoke this skill automatically — deployment and rollback are human decisions.

@@ -2,7 +2,7 @@
 "name": "promo-ops"
 "description": "Promo site operations - content enhancement, build, deploy, and maintenance workflows"
 "argument-hint": "[OPERATION] [--section=agents|apps|architecture] [--mode=enhance|build|deploy|fix]"
-"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"allowed-tools": "Agent, Bash, Grep, Glob, Read, Edit, Write"
 "version": "1.0.0"
 "category": "promo-site-management"
 "classification": "PUBLIC SITE OPERATIONS"
@@ -17,7 +17,7 @@
 "quality-gates": "Zola build validation, TailwindCSS rebuild, link verification"
 ---
 
-**Supreme Command Note**: PROMO-OPS is designed for efficient management of the Prismatic Platform's public promotional site (https://korczis.github.io/prismatic-promo). It handles the unique challenges of managing 1,052+ markdown files across 12 sections with academic quality standards.
+**Primary Command Note**: PROMO-OPS is designed for efficient management of the Prismatic Platform's public promotional site (https://korczis.github.io/prismatic-promo). It handles the unique challenges of managing 1,052+ markdown files across 12 sections with academic quality standards.
 
 ## Core Operations
 
@@ -36,8 +36,8 @@
 
 **Agent Coordination**:
 - `promo-content-enhancer` - Academic content improvement
-- `zola-build-specialist` - Site generation and validation
-- `tailwindcss-specialist` - Styling and responsive design
+- `release-engineer` - Site generation and validation
+- `liveview-ui-engineer` - Styling and responsive design
 - `content-quality-guardian` - Quality standards enforcement
 
 ### Build & Deploy Operations
@@ -76,9 +76,9 @@
 - **Quality Improvement**: 68.2/100 → 78.9/100 (+10.7 ✅)
 
 ## ✅ Enhanced Files
-- agents/archer-supreme.md: 45/100 → 82/100 (+37 ✅)
-- agents/quality-guardian-supreme.md: 62/100 → 89/100 (+27 ✅)
-- agents/osint-intelligence-commander.md: 71/100 → 85/100 (+14 ✅)
+- agents/orchestrate.md: 45/100 → 82/100 (+37 ✅)
+- agents/quality-docs-maintainer.md: 62/100 → 89/100 (+27 ✅)
+- agents/osint-osint-investigator.md: 71/100 → 85/100 (+14 ✅)
 - [153 more files enhanced...]
 
 ## 🎯 Quality Metrics Achieved
@@ -109,16 +109,16 @@
 ```html
 <!-- BEFORE (Broken) -->
 <div class="lg:col-span-3">
-    <!-- main content -->
-    {{ sidebar::full_sidebar(current_path=current_path) }} ← WRONG!
+ <!-- main content -->
+ {{ sidebar::full_sidebar(current_path=current_path) }} ← WRONG!
 </div>
 
 <!-- AFTER (Fixed) -->
 <div class="lg:col-span-3">
-    <!-- main content -->
+ <!-- main content -->
 </div>
 <div class="hidden lg:block space-y-6">
-    {{ sidebar::full_sidebar(current_path=current_path) }} ← CORRECT!
+ {{ sidebar::full_sidebar(current_path=current_path) }} ← CORRECT!
 </div>
 ```
 

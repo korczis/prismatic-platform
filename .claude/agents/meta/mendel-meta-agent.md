@@ -1,1 +1,0 @@
-../../../.aiad/agents/mendel-meta-agent.agent.md

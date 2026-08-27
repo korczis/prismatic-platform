@@ -5,7 +5,7 @@ description: Generate comprehensive intelligence packages for external LLM analy
 
 # /intel-export - Command Specification
 
-**Command**: `/intel-export` **Agent**: `intelligence-export-coordinator` **Category**: intelligence
+**Command**: `/intel-export` **Agent**: `intelligence-docs-maintainer` **Category**: intelligence
 **Priority**: high
 
 ## Description
@@ -15,11 +15,11 @@ Platform knowledge base
 
 ## Command Specification
 
-`command-spec yaml command-spec: id: "intel-export" name: "/intel-export" version: "1.0.0" agent: "intelligence-export-coordinator" invocation: prefix: "/" argument_hint: "[scope] [format] [options]" model: "sonnet" tools: [Read, Write, Bash, Glob, Task] parameters: - name: "scope" position: 1 required: true type: "string" description: "Export scope (full, recent, agents, reports, osint, monetization)" - name: "format" position: 2 required: true type: "string" description: "Output format (llm-optimized, markdown, json)" - name: "options" position: 3 required: false type: "string" description: "Additional options (--model, --sensitive, --focus, --prioritize)" metadata: category: "intelligence" priority: "high" source: ".claude/commands/intel_export.md" migrated_at: "2025-11-13T00:00:00Z" migration_tool: "archer-supreme-manual" aiad_version: "1.0.0" classification: "TACTICAL INTELLIGENCE EXPORT" clearance_level: "COSMIC"`
+`command-spec yaml command-spec: id: "intel-export" name: "/intel-export" version: "1.0.0" agent: "intelligence-docs-maintainer" invocation: prefix: "/" argument_hint: "[scope] [format] [options]" model: "sonnet" tools: [Read, Write, Bash, Glob] parameters: - name: "scope" position: 1 required: true type: "string" description: "Export scope (full, recent, agents, reports, osint, monetization)" - name: "format" position: 2 required: true type: "string" description: "Output format (llm-optimized, markdown, json)" - name: "options" position: 3 required: false type: "string" description: "Additional options (--model, --sensitive, --focus, --prioritize)" metadata: category: "intelligence" priority: "high" source: ".claude/commands/intel_export.md" migrated_at: "2025-11-13T00:00:00Z" migration_tool: "orchestrate-manual" aiad_version: "1.0.0" classification: "TACTICAL INTELLIGENCE EXPORT" clearance_level: ""`
 
 ## Agent Association
 
-This command invokes the **intelligence-export-coordinator** agent, which provides: - Complete
+This command invokes the **intelligence-docs-maintainer** agent, which provides: - Complete
 intelligence aggregation (1,262+ files) - Format-specific optimization (LLM, markdown, JSON) -
 Multi-agent coordination for export workflow - Security and access control enforcement
 
@@ -46,7 +46,7 @@ Multi-agent coordination for export workflow - Security and access control enfor
 
 # /intel-export - Intelligence Export Command
 
-**Command Type**: Intelligence Operations **Authority Level**: Archer Supreme **Classification**:
+**Command Type**: Intelligence Operations **Authority Level**: Standard **Classification**:
 TACTICAL INTELLIGENCE EXPORT
 
 Generate comprehensive intelligence packages for external LLM analysis from the complete Prismatic
@@ -57,7 +57,7 @@ Platform knowledge base.
 ---
 
 **Migration Information**: - **Source**: .claude/commands/intel_export.md - **Migrated**:
-2025-11-13T00:00:00Z - **Tool**: ARCHER SUPREME Manual Migration (Wave 3) - **AIAD Version**: 1.0.0
+2025-11-13T00:00:00Z - **Tool**: rigorous execution Manual Migration (Wave 3) - **AIAD Version**: 1.0.0
 
 ---
 

@@ -1,1 +1,0 @@
-../../../.aiad/agents/legal-intelligence-platform.agent.md

@@ -1,9 +1,9 @@
 ---
 name: perimeter-ops
-description: EASM operations - security scanning, ratings, asset discovery, NIS2/ZKB compliance checks
+description: External Attack Surface Management - security scanning, ratings, asset discovery, NIS2/ZKB compliance checks. Use for infrastructure/security posture of a domain, not for OSINT profiling of people or companies.
 argument-hint: <domain> [--scan] [--rating] [--compliance=nis2|zkb] [--assets]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
+allowed-tools: Agent, Bash, Grep, Glob, Read, Edit, Write
+version: 1.1.0
 category: platform-ops
 ---
 
@@ -58,6 +58,14 @@ External Attack Surface Management - security ratings, asset discovery, and comp
 
 **ZKB 264/2025 Sb.** (Czech Cybersecurity Act):
 - Czech-specific requirements overlapping with NIS2
+
+## Failure Handling
+
+A scan probe that times out or gets blocked is a **failure**, not a clean result. If a check
+can't complete (blocked port scan, TLS handshake failure, unreachable subdomain enumerator),
+the rating and compliance output must mark that check `unreachable`/`inconclusive` - never fold
+it into "no issues found." A grade of A built on three unreachable checks is worse than no grade
+at all, because it is read as verified rather than untested.
 
 ## Key Paths
 

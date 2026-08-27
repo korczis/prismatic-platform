@@ -1,1 +1,0 @@
-../../../.aiad/agents/elixir-core-specialist.agent.md

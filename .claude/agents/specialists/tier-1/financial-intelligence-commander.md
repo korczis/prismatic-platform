@@ -1,1 +1,0 @@
-../../../../.aiad/agents/financial-intelligence-commander.agent.md

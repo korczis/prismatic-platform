@@ -1,6 +1,6 @@
 ---
 name: fofr
-description: bash
+description: Fix-on-first-run delivery — implement against a tight time budget with staged fallbacks and explicit status reporting.
 ---
 
 # `/fofr` - Rapid Low-Hanging Fruit Implementation Command
@@ -18,67 +18,67 @@ description: bash
 ### Parameters
 
 - **`scope`** (optional): Target area for quick wins
-  - `"backend"` - Backend/API quick improvements
-  - `"frontend"` - UI/UX low-hanging fruit
-  - `"performance"` - Easy performance gains
-  - `"bugs"` - Quick bug fixes
-  - `"tests"` - Fast test coverage wins
-  - `"docs"` - Documentation quick wins
-  - `"all"` - System-wide analysis (default)
+ - `"backend"` - Backend/API quick improvements
+ - `"frontend"` - UI/UX low-hanging fruit
+ - `"performance"` - Easy performance gains
+ - `"bugs"` - Quick bug fixes
+ - `"tests"` - Fast test coverage wins
+ - `"docs"` - Documentation quick wins
+ - `"all"` - System-wide analysis (default)
 
 - **`constraints`** (optional): Execution parameters
-  - `time:30m` - Maximum time per task (default: 30 minutes)
-  - `count:5` - Number of tasks to implement (default: 3)
-  - `impact:high` - Minimum impact level (low/medium/high)
-  - `difficulty:easy` - Maximum difficulty (easy/medium/hard)
+ - `time:30m` - Maximum time per task (default: 30 minutes)
+ - `count:5` - Number of tasks to implement (default: 3)
+ - `impact:high` - Minimum impact level (low/medium/high)
+ - `difficulty:easy` - Maximum difficulty (easy/medium/hard)
 
 ## Agent Ecosystem
 
 ### Command Authority Hierarchy
 
 ```
-fofr-supreme (Supreme Coordinator)
-    ↓
-fofr-commando (Tactical Implementation)
-    ↓
-[fofr-scout, fofr-executor, fofr-validator]
+repo-explorer (coordinator)
+ ↓
+elixir-otp-engineer (Tactical Implementation)
+ ↓
+[repo-explorer, elixir-otp-engineer, fofr-validator]
 ```
 
 ### Agent Roles
 
-1. **fofr-supreme** - Supreme rapid delivery coordinator
-   - Analyzes entire codebase for quick wins
-   - Prioritizes by effort/impact ratio (80/20 rule)
-   - Coordinates agent deployment for maximum velocity
-   - Ensures quality despite speed
+1. **repo-explorer** - Primary rapid delivery coordinator
+ - Analyzes entire codebase for quick wins
+ - Prioritizes by effort/impact ratio (80/20 rule)
+ - Coordinates agent deployment for maximum velocity
+ - Ensures quality despite speed
 
-2. **fofr-commando** - Tactical rapid implementation specialist
-   - Executes rapid code changes
-   - Maintains code quality under time pressure
-   - Coordinates parallel implementation streams
-   - Handles integration and testing
+2. **elixir-otp-engineer** - Tactical rapid implementation specialist
+ - Executes rapid code changes
+ - Maintains code quality under time pressure
+ - Coordinates parallel implementation streams
+ - Handles integration and testing
 
-3. **fofr-scout** - Low-hanging fruit identification specialist
-   - Scans codebase for easy wins
-   - Identifies quick performance improvements
-   - Finds simple bug fixes
-   - Discovers documentation gaps
+3. **repo-explorer** - Low-hanging fruit identification specialist
+ - Scans codebase for easy wins
+ - Identifies quick performance improvements
+ - Finds simple bug fixes
+ - Discovers documentation gaps
 
-4. **fofr-executor** - Fast implementation specialist
-   - Implements solutions rapidly
-   - Uses code generation and templates
-   - Applies proven patterns quickly
-   - Maintains test coverage
+4. **elixir-otp-engineer** - Fast implementation specialist
+ - Implements solutions rapidly
+ - Uses code generation and templates
+ - Applies proven patterns quickly
+ - Maintains test coverage
 
 5. **fofr-validator** - Speed-quality balance specialist
-   - Validates implementations quickly
-   - Ensures no regressions
-   - Runs focused test suites
-   - Confirms impact metrics
+ - Validates implementations quickly
+ - Ensures no regressions
+ - Runs focused test suites
+ - Confirms impact metrics
 
 ## Workflow Stages
 
-### Stage 1: Discovery (fofr-scout)
+### Stage 1: Discovery (repo-explorer)
 
 **Duration**: 2-5 minutes
 
@@ -92,7 +92,7 @@ fofr-commando (Tactical Implementation)
 
 **Output**: Ranked list of opportunities with effort/impact scores
 
-### Stage 2: Prioritization (fofr-supreme)
+### Stage 2: Prioritization (repo-explorer)
 
 **Duration**: 1-2 minutes
 
@@ -105,7 +105,7 @@ fofr-commando (Tactical Implementation)
 
 **Output**: Prioritized implementation plan with time estimates
 
-### Stage 3: Rapid Implementation (fofr-commando + fofr-executor)
+### Stage 3: Rapid Implementation (elixir-otp-engineer + elixir-otp-engineer)
 
 **Duration**: 15-90 minutes (based on count)
 
@@ -208,11 +208,11 @@ fofr-commando (Tactical Implementation)
 Effort = (time_minutes / 30) * complexity_multiplier
 
 complexity_multiplier:
-  - Simple fix: 1.0
-  - Pattern application: 1.2
-  - New code required: 1.5
-  - Refactoring needed: 2.0
-  - Cross-component change: 2.5
+ - Simple fix: 1.0
+ - Pattern application: 1.2
+ - New code required: 1.5
+ - Refactoring needed: 2.0
+ - Cross-component change: 2.5
 ```
 
 ### Impact Score (0-10)
@@ -237,10 +237,10 @@ confidence: 0.5-1.0 (how certain we are of estimates)
 
 ```
 Selected if:
-  - Priority > threshold (default: 5.0)
-  - Effort <= max_time (default: 30 minutes)
-  - Impact >= min_impact (default: 3.0)
-  - No blocking dependencies
+ - Priority > threshold (default: 5.0)
+ - Effort <= max_time (default: 30 minutes)
+ - Impact >= min_impact (default: 3.0)
+ - No blocking dependencies
 ```
 
 ## Implementation Patterns
@@ -257,7 +257,7 @@ Selected if:
 ```elixir
 # Create migration
 def change do
-  create index(:table_name, [:frequently_queried_column])
+ create index(:table_name, [:frequently_queried_column])
 end
 ```
 
@@ -275,9 +275,9 @@ end
 ```elixir
 # Add Cachex-based caching
 def get_data(id) do
-  Cachex.fetch(:cache_name, id, fn ->
-    expensive_operation(id)
-  end)
+ Cachex.fetch(:cache_name, id, fn ->
+ expensive_operation(id)
+ end)
 end
 ```
 
@@ -310,11 +310,11 @@ mix test --cover
 **Implementation** (20 minutes):
 ```elixir
 defmodule MyModuleTest do
-  use ExUnit.Case
+ use ExUnit.Case
 
-  test "critical path works correctly" do
-    assert MyModule.critical_function(input) == expected
-  end
+ test "critical path works correctly" do
+ assert MyModule.critical_function(input) == expected
+ end
 end
 ```
 
@@ -335,8 +335,8 @@ Performs X operation.
 
 ## Examples
 
-    iex> function_name(arg)
-    expected_result
+ iex> function_name(arg)
+ expected_result
 """
 def function_name(arg), do: ...
 ```
@@ -419,14 +419,14 @@ credo --strict --only warning,error
 ```
 
 **Execution**:
-1. fofr-scout identifies 12 opportunities
-2. fofr-supreme prioritizes top 5 by impact/effort
-3. fofr-commando coordinates parallel implementation:
-   - Stream 1: Add missing database indexes (15m)
-   - Stream 2: Cache expensive computations (20m)
-   - Stream 3: Fix N+1 queries (15m)
-   - Stream 4: Add connection pooling (10m)
-   - Stream 5: Remove unnecessary queries (10m)
+1. repo-explorer identifies 12 opportunities
+2. repo-explorer prioritizes top 5 by impact/effort
+3. elixir-otp-engineer coordinates parallel implementation:
+ - Stream 1: Add missing database indexes (15m)
+ - Stream 2: Cache expensive computations (20m)
+ - Stream 3: Fix N+1 queries (15m)
+ - Stream 4: Add connection pooling (10m)
+ - Stream 5: Remove unnecessary queries (10m)
 4. fofr-validator confirms 40% average latency reduction
 
 **Deliverables**:
@@ -443,13 +443,13 @@ credo --strict --only warning,error
 ```
 
 **Execution**:
-1. fofr-scout finds 18 UI/UX opportunities
-2. fofr-supreme selects 4 highest-impact items:
-   - Fix mobile responsiveness issues (12m)
-   - Add loading indicators (10m)
-   - Improve error messages (8m)
-   - Fix button alignment (5m)
-3. fofr-executor implements all 4 in parallel
+1. repo-explorer finds 18 UI/UX opportunities
+2. repo-explorer selects 4 highest-impact items:
+ - Fix mobile responsiveness issues (12m)
+ - Add loading indicators (10m)
+ - Improve error messages (8m)
+ - Fix button alignment (5m)
+3. elixir-otp-engineer implements all 4 in parallel
 4. fofr-validator verifies visual regression tests pass
 
 **Deliverables**:
@@ -465,14 +465,14 @@ credo --strict --only warning,error
 ```
 
 **Execution**:
-1. fofr-scout analyzes test coverage gaps
-2. fofr-supreme identifies critical untested paths
-3. fofr-executor adds tests for:
-   - Authentication flow (20m)
-   - Payment processing (25m)
-   - Data validation (15m)
-   - Error handling (12m)
-   - Edge cases (10m)
+1. repo-explorer analyzes test coverage gaps
+2. repo-explorer identifies critical untested paths
+3. elixir-otp-engineer adds tests for:
+ - Authentication flow (20m)
+ - Payment processing (25m)
+ - Data validation (15m)
+ - Error handling (12m)
+ - Edge cases (10m)
 4. fofr-validator confirms 85% → 94% coverage increase
 
 **Deliverables**:
@@ -488,9 +488,9 @@ credo --strict --only warning,error
 ```
 
 **Execution**:
-1. fofr-scout finds all undocumented public APIs
-2. fofr-supreme prioritizes by API usage frequency
-3. fofr-executor generates documentation for 10 modules
+1. repo-explorer finds all undocumented public APIs
+2. repo-explorer prioritizes by API usage frequency
+3. elixir-otp-engineer generates documentation for 10 modules
 4. fofr-validator verifies doctest examples work
 
 **Deliverables**:
@@ -531,15 +531,15 @@ credo --strict --only warning,error
 
 ```bash
 # Daily quick wins workflow
-/fofr all time:30m count:3    # Morning: 3 quick wins
+/fofr all time:30m count:3 # Morning: 3 quick wins
 
 # Sprint cleanup workflow
-/fofr bugs time:60m            # Clear simple bugs
-/fofr docs time:30m            # Update docs
-/fofr tests time:45m           # Add missing tests
+/fofr bugs time:60m # Clear simple bugs
+/fofr docs time:30m # Update docs
+/fofr tests time:45m # Add missing tests
 
 # Performance sprint
-/fofr performance time:120m count:10  # Performance blitz
+/fofr performance time:120m count:10 # Performance blitz
 ```
 
 ## Knowledge Base Integration
@@ -547,22 +547,22 @@ credo --strict --only warning,error
 ### Required Knowledge Documents
 
 1. **rapid-delivery-patterns.md**
-   - Fast implementation patterns
-   - Code generation templates
-   - Speed optimization techniques
-   - Parallel execution strategies
+ - Fast implementation patterns
+ - Code generation templates
+ - Speed optimization techniques
+ - Parallel execution strategies
 
 2. **low-hanging-fruit-identification.md**
-   - Detection heuristics
-   - Impact estimation formulas
-   - Effort calculation methods
-   - Priority scoring algorithms
+ - Detection heuristics
+ - Impact estimation formulas
+ - Effort calculation methods
+ - Priority scoring algorithms
 
 3. **quality-speed-balance.md**
-   - Minimum viable testing strategies
-   - Essential quality gates
-   - Risk assessment for rapid delivery
-   - Regression prevention patterns
+ - Minimum viable testing strategies
+ - Essential quality gates
+ - Risk assessment for rapid delivery
+ - Regression prevention patterns
 
 ### Pattern Library
 
@@ -581,13 +581,13 @@ The command maintains a growing library of proven quick-win patterns:
 ```elixir
 # config/config.exs
 config :prismatic_web, :fofr,
-  default_time_limit: 30,        # minutes
-  default_count: 3,              # tasks
-  min_impact_score: 3.0,         # 0-10 scale
-  max_effort_score: 7.0,         # 0-10 scale
-  parallel_streams: 2,           # concurrent implementations
-  quality_threshold: 0.8,        # 80% quality score minimum
-  test_required: true            # always require tests
+ default_time_limit: 30, # minutes
+ default_count: 3, # tasks
+ min_impact_score: 3.0, # 0-10 scale
+ max_effort_score: 7.0, # 0-10 scale
+ parallel_streams: 2, # concurrent implementations
+ quality_threshold: 0.8, # 80% quality score minimum
+ test_required: true # always require tests
 ```
 
 ### Per-Session Overrides
@@ -717,39 +717,39 @@ config :prismatic_web, :fofr,
 ```
 .claude/
 ├── commands/
-│   ├── fofr.md              # This file
-│   └── fofr.json            # Command registration
+│ ├── fofr.md # This file
+│ └── fofr.json # Command registration
 ├── agents/
-│   ├── fofr-supreme.md      # Supreme coordinator
-│   ├── fofr-commando.md     # Tactical implementation
-│   ├── fofr-scout.md        # Opportunity identification
-│   ├── fofr-executor.md     # Fast implementation
-│   └── fofr-validator.md    # Speed-quality validation
+│ ├── repo-explorer.md # Primary coordinator
+│ ├── elixir-otp-engineer.md # Tactical implementation
+│ ├── repo-explorer.md # Opportunity identification
+│ ├── elixir-otp-engineer.md # Fast implementation
+│ └── fofr-validator.md # Speed-quality validation
 └── knowledge/
-    ├── rapid-delivery-patterns.md          # Fast patterns
-    ├── low-hanging-fruit-identification.md # Detection methods
-    └── quality-speed-balance.md            # Quality gates
+ ├── rapid-delivery-patterns.md # Fast patterns
+ ├── low-hanging-fruit-identification.md # Detection methods
+ └── quality-speed-balance.md # Quality gates
 ```
 
 ### Agent Communication Protocol
 
 ```
 User Request
-    ↓
+ ↓
 Command Parser
-    ↓
-fofr-supreme (orchestration)
-    ↓
-fofr-scout (discovery) → Opportunity List
-    ↓
-fofr-supreme (prioritization) → Implementation Plan
-    ↓
-fofr-commando (coordination)
-    ↓
-fofr-executor (parallel) × N streams → Implementations
-    ↓
+ ↓
+repo-explorer (orchestration)
+ ↓
+repo-explorer (discovery) → Opportunity List
+ ↓
+repo-explorer (prioritization) → Implementation Plan
+ ↓
+elixir-otp-engineer (coordination)
+ ↓
+elixir-otp-engineer (parallel) × N streams → Implementations
+ ↓
 fofr-validator (validation) → Quality Report
-    ↓
+ ↓
 Summary to User
 ```
 

@@ -1,295 +1,81 @@
 ---
 name: check
-description: "The /check command provides comprehensive verification that claims and results from previous executions are true…"
+description: Fast pre-flight sanity check (compile + format, ~30s) before a bigger quality pass. Load when asked "does this still compile" or right before handing work off, not for a full quality gate — use the `quality` skill for that.
+argument-hint: [--precommit | --ci]
+allowed-tools: Bash, Grep, Read
+version: 2.0.0
+category: quality-assurance
 ---
 
-# /check - Claim & Result Verification Command
+<command-name>check</command-name>
 
-**Command**: `/check [scope] [verification-type]`
-**Agent**: `verification-integrity-commander`
-**Category**: Quality Assurance & Verification
-**Priority**: CRITICAL
-**Authority**: ARCHER SUPREME Integration
+# /check — Fast Pre-Flight Check
 
----
-
-## Purpose
-
-The `/check` command provides comprehensive verification that claims and results from previous executions are true, tested, and verified. This ensures integrity of the platform's operational claims and maintains LEGENDARY quality standards.
-
-## Synopsis
-
-```bash
-/check [scope] [verification-type]
-```
-
-### Arguments
-
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `scope` | What to verify: `session`, `commit`, `reports`, `claims`, `all` | `session` |
-| `verification-type` | Type of verification: `quick`, `thorough`, `forensic` | `thorough` |
-
-## Verification Domains
-
-### 1. Session Claims Verification
-- Validates claims made in session context files
-- Cross-references with actual file changes
-- Verifies stated metrics match reality
-- Confirms completion status accuracy
-
-### 2. Commit Integrity Check
-- Validates commit messages match actual changes
-- Verifies all claimed changes are present
-- Checks for orphaned or missing files
-- Confirms compilation and test status
-
-### 3. Report Accuracy Verification
-- Cross-references report metrics with actual data
-- Validates statistical claims
-- Verifies evidence supporting conclusions
-- Confirms reproducibility of results
-
-### 4. Test Execution Verification
-- Re-runs relevant tests to confirm pass status
-- Validates test coverage claims
-- Checks for flaky or skipped tests
-- Confirms zero-failure claims
-
-### 5. Quality Score Verification
-- Re-calculates quality score from scratch
-- Validates domain perfection claims
-- Cross-references with actual code analysis
-- Confirms QDP elimination status
-
-## Usage Examples
-
-### Basic Session Verification
-```bash
-/check session
-```
-Verifies all claims in the current/latest session context.
-
-### Thorough Commit Verification
-```bash
-/check commit thorough
-```
-Deep verification of all commit claims and changes.
-
-### Full Platform Verification
-```bash
-/check all forensic
-```
-Comprehensive forensic-level verification of all platform claims.
-
-### Quick Sanity Check
-```bash
-/check session quick
-```
-Fast validation of critical claims only.
-
-## Verification Process
-
-### Phase 1: Claim Extraction
-1. Parse session context files for claims
-2. Extract metrics and statistics
-3. Identify testable assertions
-4. Build verification checklist
-
-### Phase 2: Evidence Collection
-1. Gather actual file states
-2. Collect test results
-3. Run compilation checks
-4. Execute quality analysis
-
-### Phase 3: Cross-Reference Analysis
-1. Compare claims vs evidence
-2. Identify discrepancies
-3. Calculate accuracy scores
-4. Flag potential issues
-
-### Phase 4: Verification Report
-1. Generate detailed report
-2. Document verified vs unverified claims
-3. Provide confidence scores
-4. List recommended actions
-
-## Verification Output
-
-### Verification Report Structure
-```markdown
-# Verification Report - [Date]
-
-## Summary
-- **Claims Verified**: X/Y (Z%)
-- **Tests Passed**: All / Some / None
-- **Quality Score**: Confirmed / Disputed
-- **Integrity Status**: VERIFIED / ISSUES FOUND
-
-## Claim Analysis
-
-### Session Claims
-| Claim | Status | Evidence | Confidence |
-|-------|--------|----------|------------|
-| 100/100 quality score | VERIFIED | mix quality.gates | 100% |
-| 32 atomic commits | VERIFIED | git log | 100% |
-| Zero test failures | VERIFIED | mix test | 100% |
-
-### Discrepancies Found
-- None / List of issues
-
-### Recommendations
-- Continue as normal / Address specific issues
-```
-
-## Integration Points
-
-### AIAD Integration
-- **Agent**: `verification-integrity-commander`
-- **Domain**: Quality Assurance
-- **Capabilities**: Cross-reference analysis, test execution, metric validation
-
-### Workflow Integration
-- Integrates with `/evolve` for post-evolution verification
-- Connects to `/commit` for pre-commit claim validation
-- Works with `/test` for comprehensive test verification
-
-### Telemetry Integration
-- Emits `[:prismatic, :check, :verification, :start]`
-- Emits `[:prismatic, :check, :verification, :complete]`
-- Records verification metrics for trend analysis
-
-## Verification Levels
-
-### Quick (< 30 seconds)
-- Syntax validation of claims
-- File existence checks
-- Basic metric validation
-- No test execution
-
-### Thorough (1-5 minutes)
-- Full claim cross-reference
-- Test suite execution
-- Quality analysis re-run
-- Compilation verification
-
-### Forensic (5-30 minutes)
-- Deep code analysis
-- Historical comparison
-- Statistical significance testing
-- Full reproducibility check
-
-## Error Handling
-
-### Verification Failures
-When discrepancies are found:
-1. Document exact discrepancy
-2. Provide evidence for both claim and reality
-3. Suggest corrective actions
-4. Flag severity level
-
-### Recovery Actions
-- Minor discrepancies: Update claims to match reality
-- Major discrepancies: Investigation required
-- Critical discrepancies: Block further operations until resolved
-
-## Best Practices
-
-### DO
-- Run `/check session` after major operations
-- Use `/check commit` before pushing changes
-- Execute `/check all forensic` for critical releases
-- Document verification results in session context
-
-### DON'T
-- Skip verification after evolution cycles
-- Ignore minor discrepancies
-- Override verification failures without investigation
-- Make claims without verifiable evidence
-
-## Related Commands
-
-| Command | Relationship |
-|---------|-------------|
-| `/test` | Runs tests that `/check` verifies |
-| `/evolve` | Evolution results verified by `/check` |
-| `/commit` | Commit claims validated by `/check` |
-| `/review` | Code review complemented by `/check` |
-
-## Configuration
-
-### Environment Variables
-```bash
-CHECK_VERIFICATION_LEVEL=thorough
-CHECK_FAIL_ON_DISCREPANCY=true
-CHECK_GENERATE_REPORT=true
-CHECK_REPORT_PATH=.claude/reports/verification/
-```
-
-### AIAD Configuration
-```yaml
-agent: verification-integrity-commander
-timeout: 600_000
-retry_on_failure: true
-max_retries: 3
-```
+The cheapest possible signal that a change didn't break the build. Not a substitute for `quality`
+(full compile+credo+test+doctrine) — this is the ~30-second check you run constantly while
+iterating, before reaching for the heavier hub.
 
 ---
 
-**Slash Command**: `/check` active and operational
-**Agent**: Verification Integrity Commander ready
-**Status**: AIAD Integrated
-**Quality**: ARCHER SUPREME Authority
+## Default: fast check (~30s)
 
-```yaml
-command-spec:
-  name: check
-  version: "1.0.0"
-  category: quality-assurance
-  agent: verification-integrity-commander
-  aliases:
-    - verify
-    - validate-claims
-  triggers:
-    - check
-    - verify
-  parameters:
-    - name: scope
-      type: string
-      required: false
-      default: session
-      options:
-        - session
-        - commit
-        - reports
-        - claims
-        - all
-    - name: verification-type
-      type: string
-      required: false
-      default: thorough
-      options:
-        - quick
-        - thorough
-        - forensic
-  outputs:
-    - verification_report
-    - discrepancy_list
-    - confidence_scores
-  integration:
-    aiad: true
-    telemetry: true
-    workflows:
-      - post-evolution-verification
-      - pre-commit-validation
-      - release-integrity-check
+```bash
+just check           # alias: just c — compile + format check, read-only
+mix check.fast        # what `just check` wraps: mix compile + mix format --check-formatted
 ```
+
+Report PASS/FAIL per step. On a format failure, the fix is `mix format` (don't hand-edit
+whitespace). On a compile failure, show the first error/warning with file:line.
 
 ---
 
-## Connect & Contribute
+## `--precommit`: what the git hook actually runs
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+```bash
+just precommit         # = mix check.precommit
+```
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+This is the canonical pre-commit command — `.githooks/pre-commit` calls it via `mix
+check.precommit` as its Layer 2 (after a fast grep-based ZERO/SEAL scan). It runs, in order:
+format check → `compile --warnings-as-errors --force` → `check.doctrines --changed --pillar
+zero,seal,perf,hygiene,nmnd,tach,deps,rdme` → promo link/anchor/FOUC validators → a handful of
+`scripts/validate-*.sh` ratchets → `truth.validate` (run last because it regenerates quality-dna
+JSON, which would otherwise cause false-positive format failures on the next run).
+
+Run this before committing anything non-trivial — it is strictly what will run in the hook, so a
+local PASS here means the hook will not surprise you.
+
+---
+
+## `--ci`: full CI-equivalent (~5-10 min)
+
+```bash
+just ci                # = mix check.ci
+```
+
+Adds the full doctrine sweep (17 pillars via `check.doctrines`), `truth.validate --strict`,
+`prismatic.stats.validate`, `check.consistency`, `credo --mute-exit-status` (advisory), and
+`health.score --min 60` on top of everything `check.precommit` does, plus the broader test suite.
+Run this before opening a merge request, not on every save.
+
+---
+
+## Escalation path
+
+```
+just check  (30s, constant loop)
+   → just precommit  (before committing)
+      → just ci  (before opening an MR)
+         → the `quality` skill  (full report/fix/dead-code/deps/specs/types/patterns hub)
+```
+
+If `just check` passes but something still feels off (dead code, dependency rot, missing specs,
+Dialyzer warnings, pattern-arity drift), that's out of this skill's scope — load `quality` instead.
+
+## Rules
+
+- Never claim "all checks pass" from `/check` alone if the actual gate is `check.precommit` or
+  `check.ci` — name which tier you ran.
+- `just check` is read-only; it does not fix anything. For fixes, use `quality fix`.
+- This skill answers "is it safe to keep going / commit / open an MR right now", not "is the
+  codebase healthy" — that broader question belongs to `quality report`.

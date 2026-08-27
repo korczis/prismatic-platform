@@ -1,1 +1,0 @@
-../../../.aiad/agents/penetration-testing-specialist.agent.md

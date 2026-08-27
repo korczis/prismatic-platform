@@ -1,253 +1,91 @@
 ---
 name: person-investigate
-description: "Execute comprehensive due diligence investigations for individuals using Czech Republic public registries."
+description: Due-diligence investigation of a named individual against Czech public registries (ARES, Justice.cz, ISIR, ČÚZK) - identity confidence, business network, legal history, CER risk scoring. Use for KYC/AML checks on people; use investigate for companies/domains/emails.
+argument-hint: '"<Full Name>" <birth_year> [--depth=basic|standard|comprehensive] [--format=text|json|pdf]'
+allowed-tools: Agent, Bash, Read, Write, Edit, Grep
+version: 2.0.0
+category: intelligence
 ---
 
-# Person Investigation Command
+## Person Investigation (Czech Registries)
 
-## Command Specification
+Runs a due-diligence investigation for a named individual against Czech public registries and
+produces a compliance-ready report with identity confidence, business network, legal history,
+and a CER-compliant risk classification.
 
-```yaml
-command-spec:
-  name: "person-investigate"
-  description: "Execute Czech Registry Person Investigation with ARCHER SUPREME protocols"
-  usage: "/person-investigate \"Name Surname\" birth_year [options]"
-  category: "intelligence"
-  priority: "P1-CRITICAL"
-  agent: "czech-registry-person-investigator"
+This wraps the real `mix investigate.person` task
+(`apps/prismatic/lib/mix/tasks/investigate/person.ex`), which calls
+`Prismatic.Investigations.PersonInvestigation.investigate/3`
+(`apps/prismatic/lib/prismatic/investigations/person_investigation.ex`).
 
-  parameters:
-    name:
-      type: "string"
-      required: true
-      description: "Full name of the person (e.g., 'Jan Novák')"
-      example: "Jan Novák"
+## Usage
 
-    birth_year:
-      type: "integer"
-      required: true
-      description: "Birth year for identity verification"
-      range: [1900, 2020]
-      example: 1985
-
-    depth:
-      type: "string"
-      required: false
-      default: "standard"
-      options: ["basic", "standard", "comprehensive"]
-      description: "Investigation depth level"
-
-    format:
-      type: "string"
-      required: false
-      default: "text"
-      options: ["text", "json", "pdf"]
-      description: "Report output format"
-
-    output:
-      type: "string"
-      required: false
-      description: "Output file path (default: display in chat)"
-
-    include_legal_history:
-      type: "boolean"
-      required: false
-      default: true
-      description: "Include legal history analysis"
-
-    include_business_network:
-      type: "boolean"
-      required: false
-      default: true
-      description: "Include business network analysis"
-
-    max_companies:
-      type: "integer"
-      required: false
-      default: 50
-      description: "Maximum companies to analyze"
-      range: [1, 200]
-
-  integration:
-    mix_task: "investigate.person"
-    module: "Prismatic.Investigations.PersonInvestigation"
-    dependencies:
-      - "Czech Registry Clients (ARES, Justice.cz)"
-      - "CER Compliance Platform"
-      - "Investigation Infrastructure"
-      - "Report Builder"
-```
-
-## Purpose
-
-Execute comprehensive due diligence investigations for individuals using Czech Republic public registries. This command orchestrates ARCHER SUPREME investigation protocols to deliver professional-grade reports for compliance, risk assessment, and business intelligence purposes.
-
-## Usage Examples
-
-### Basic Investigation
-```
-/person-investigate "Jan Novák" 1985
-```
-
-### Comprehensive Investigation with Full Analysis
-```
-/person-investigate "Jan Novák" 1985 depth:comprehensive include_legal_history:true include_business_network:true max_companies:100
-```
-
-### Generate PDF Report for Client
-```
-/person-investigate "Jan Novák" 1985 format:pdf output:client_report.pdf
-```
-
-### JSON Output for API Integration
-```
-/person-investigate "Jan Novák" 1985 format:json output:investigation.json
-```
-
-### Quick Risk Assessment
-```
-/person-investigate "Jan Novák" 1985 depth:basic max_companies:10
-```
-
-## Investigation Scope
-
-### Data Sources Accessed
-- **ARES** - Administrative Register of Economic Subjects
-- **Justice.cz** - Official Czech Ministry of Justice registries
-- **ISIR** - Insolvency Register
-- **Commercial Register** - Business entity registration
-- **Court Cases Registry** - Legal proceedings
-- **Enforcement Registry** - Executive proceedings
-
-### Analysis Components
-1. **Identity Verification** - Registry cross-reference and confidence scoring
-2. **Business Network Discovery** - Associated companies and roles
-3. **Legal Intelligence** - Court cases, insolvency, enforcement proceedings
-4. **Risk Assessment** - CER-compliant scoring and compliance status
-5. **Professional Reporting** - ARCHER SUPREME style classified reports
-
-## Expected Output
-
-### ARCHER SUPREME Report Format
-```
-═══════════════════════════════════════════════════════════════════════════════
-🎯 ARCHER SUPREME COSMIC CLEARANCE
-CZECH REGISTRY DUE DILIGENCE REPORT
-═══════════════════════════════════════════════════════════════════════════════
-
-📋 SUBJECT IDENTIFICATION
-• Full Name: Jan Novák
-• Birth Year: 1985
-• Investigation ID: PERSON-1985-a1b2c3d4-1638360000000
-• Generated: 2025-12-06 14:30:15 UTC
-• Confidence Level: 89.2%
-
-🚨 CLASSIFICATION: 🟢 MINIMAL RISK
-
-📊 EXECUTIVE SUMMARY
-⚡ RISK CLASSIFICATION: MINIMAL 🟢
-🏢 BUSINESS NETWORK: 3 associated entities discovered
-⚖️ LEGAL INTELLIGENCE: 0 legal records identified
-🛡️ COMPLIANCE STATUS: ✅ COMPLIANT
-
-[... detailed sections follow ...]
-```
-
-### Performance Metrics
-- **Typical Duration**: 5-15 seconds for standard investigation
-- **Comprehensive Analysis**: 15-30 seconds with full scope
-- **API Rate Limits**: Automatically handled with retry logic
-- **Data Points**: 10-50+ information elements discovered
-
-## Integration Points
-
-### Platform Integration
-- **PersonInvestigation Module** - Core investigation orchestration
-- **Czech Registry Clients** - ARES, Justice.cz API integrations
-- **CER Platform** - Risk assessment and compliance scoring
-- **Report Builder** - Professional report synthesis
-- **Investigation Storage** - Database persistence and retrieval
-
-### CLI Command
 ```bash
-mix investigate.person "Jan Novák" 1985 --depth comprehensive --format pdf
+mix investigate.person "Jan Novák" 1985
+mix investigate.person "Jan Novák" 1985 --depth comprehensive --legal-history --business-network
+mix investigate.person "Jan Novák" 1985 --format pdf --output client_report.pdf
+mix investigate.person "Jan Novák" 1985 --format json --output investigation.json
 ```
 
-### Programmatic API
-```elixir
-{:ok, report} = Prismatic.Investigations.PersonInvestigation.investigate("Jan Novák", 1985,
-  depth: :comprehensive,
-  include_legal_history: true,
-  include_business_network: true
-)
-```
+| Option | Default | Description |
+|--------|---------|--------------|
+| `--depth` | `standard` | `basic` \| `standard` \| `comprehensive` |
+| `--legal-history` | `true` | Include court, insolvency, enforcement records |
+| `--business-network` | `true` | Include associated companies and roles |
+| `--property-records` | `false` | Include ČÚZK cadastral ownership |
+| `--max-companies` | `50` | Cap on companies analyzed |
+| `--timeout` | `30000` | Timeout in ms |
+| `--format` | `text` | `text` \| `json` \| `pdf` |
 
-## Success Criteria
+Birth year must be in `1900..2020` - it is used for identity disambiguation, not just display.
 
-### Investigation Quality Gates
-- ✅ **Identity Confidence** ≥ 70% (high confidence identification)
-- ✅ **Registry Coverage** ≥ 3 data sources accessed
-- ✅ **Business Discovery** - All associated entities identified
-- ✅ **Legal Completeness** - Full legal history analysis
-- ✅ **Risk Assessment** - CER-compliant scoring completed
-- ✅ **Report Generation** - ARCHER SUPREME format produced
+## Data Sources
 
-### Performance Requirements
-- **Response Time** ≤ 30 seconds for comprehensive investigation
-- **Success Rate** ≥ 95% for valid person queries
-- **Data Quality** ≥ 90% accuracy for discovered information
-- **Compliance** - 100% adherence to Czech data protection regulations
+| Source | Provides |
+|--------|----------|
+| **ARES** | Administrative Register of Economic Subjects - roles, addresses, registration dates |
+| **Justice.cz / Commercial Register** | Company filings, court-registered ownership |
+| **ISIR** | Insolvency proceedings |
+| **ČÚZK** | Cadastral / property ownership (opt-in via `--property-records`) |
+| **Enforcement Registry** | Executive/enforcement proceedings |
 
-## Error Handling
+Typical duration: 5-15s standard, 15-30s comprehensive. Registry API rate limits are handled
+with automatic retry inside `PersonInvestigation` - do not add an outer retry loop around the
+mix task.
 
-### Common Error Scenarios
-- **Invalid Name Format** - Clear guidance on proper name formatting
-- **Birth Year Out of Range** - Validation with helpful error messages
-- **Registry Unavailable** - Graceful degradation with partial results
-- **Rate Limit Exceeded** - Automatic retry with exponential backoff
-- **Network Timeouts** - Fallback to cached data where available
+## The Two Rules That Matter
 
-### Fallback Behavior
-- **Partial Data** - Generate report with available information
-- **Service Outages** - Use cached data and mark uncertainties
-- **Invalid Results** - Clear confidence scoring and data quality indicators
+1. **A registry that fails to respond is `unreachable`, not `0 records`.** If ARES times out
+   while Justice.cz succeeds, the report must say "ARES: unreachable, Justice.cz: 0 records" -
+   collapsing both into "clean" is the single most dangerous failure mode here, because a
+   compliance reviewer reading "0 legal records" has no way to tell a real clean screen from a
+   registry outage.
+2. **Every fact in the output report carries its source registry, retrieval timestamp, and the
+   investigation's confidence score.** Two entries in `report.companies` sourced from the same
+   ARES record are one data point, not two - do not let a report imply corroboration that
+   provenance doesn't support.
 
-## Security & Compliance
+## Output
 
-### Data Protection
-- **Purpose Limitation** - Only collect data necessary for due diligence
-- **Retention Policy** - Automatic data purging after investigation lifecycle
-- **Access Control** - Role-based access to investigation results
-- **Audit Trail** - Complete logging of all investigation activities
+`report` (from `PersonInvestigation.investigate/3`) contains `person` (identity + confidence),
+`companies`, `legal_history`, `risk_assessment` (level + compliance_status), and
+`investigation_metadata` (investigation_id, data_points_found, queries_executed). Text rendering
+goes through `Prismatic.Investigations.PersonReportTemplate.generate_report/1`.
 
-### Regulatory Compliance
-- **GDPR Compliance** - Lawful basis for processing personal data
-- **Czech Data Protection** - Adherence to national data protection standards
-- **Banking Regulations** - KYC/AML compliance support
-- **Professional Standards** - Due diligence best practices
+Risk levels map to recommendations: `minimal`/`low` -> approve, `medium` -> manual review,
+`high`/`critical` -> restrict or reject with escalation. These thresholds are compliance
+decisions, not tuning knobs - do not loosen them to make a report look cleaner.
 
-## Future Enhancements
+## Related Skills
 
-### Planned Features (Phase 2)
-- **Real-time Monitoring** - Continuous registry change detection
-- **International Registries** - EU cross-border entity discovery
-- **Enhanced Property Records** - Real estate ownership analysis
-- **Social Media Intelligence** - Public social media profiling
-- **Criminal Records** - Integration with authorized criminal databases
+- `/investigate` - Companies, domains, emails, IPs (this skill is people-only)
+- `/perimeter-ops` - External attack surface, not personal due diligence
 
-### Advanced Analytics (Phase 3)
-- **Network Graph Analysis** - Visual business relationship mapping
-- **Risk Prediction Models** - ML-based future risk assessment
-- **Automated Compliance Scoring** - Industry-specific risk models
-- **Multi-person Investigations** - Family/associate network analysis
+## Key Paths
 
----
-
-**Built for compliance. Designed for excellence. Ready for production.**
-
-*ARCHER SUPREME Czech Registry Investigation Command*
-*Last Updated: 2025-12-06*
-*Classification: Production Ready*
+- **Mix task**: `apps/prismatic/lib/mix/tasks/investigate/person.ex`
+- **Investigation module**: `apps/prismatic/lib/prismatic/investigations/person_investigation.ex`
+- **Report template**: `apps/prismatic/lib/prismatic/investigations/`
 
 ---
 

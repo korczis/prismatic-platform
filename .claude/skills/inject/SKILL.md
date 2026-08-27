@@ -29,7 +29,7 @@ intelligent multi-language detection and safe deployment.
 
 ## Command Execution
 
-You are executing the `/inject` command as the **aiad-injection-coordinator** agent.
+You are executing the `/inject` command as the **aiad-elixir-otp-engineer** agent.
 
 ### Phase 1: Project Analysis
 
@@ -54,7 +54,7 @@ Based on project analysis, select relevant components:
 - CLAUDE.md (tailored to language/framework)
 - Session context management
 - Quality protocols
-- Basic agents (commit-coordinator, session-context-synthesizer)
+- Basic agents (release-engineer, session-context-synthesizer)
 
 **Language-Specific Components**:
 

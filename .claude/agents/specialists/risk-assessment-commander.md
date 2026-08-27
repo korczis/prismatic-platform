@@ -1,1 +1,0 @@
-../../../.aiad/agents/risk-assessment-commander.agent.md

@@ -9,7 +9,7 @@ Intelligent shell environment setup and configuration injection for developer pr
 
 ## Machine-Readable Specification
 
-`command-spec yaml id: "setup-shell" version: "1.0.0" name: "/setup-shell" description: "Setup and configure shell environment with modern developer tools" usage: "/setup-shell [source_config] [options]" parameters: - name: "source_config" type: "string" required: false description: "Path to source .zshrc/.bashrc configuration file to adapt" - name: "preset" type: "string" required: false description: "Use preset configuration: minimal, developer, power-user, ai-developer" default: "developer" - name: "shell" type: "string" required: false description: "Target shell: zsh, bash, fish" default: "zsh" - name: "dry_run" type: "boolean" required: false description: "Preview changes without applying them" default: false - name: "backup" type: "boolean" required: false description: "Create timestamped backup of existing config" default: true - name: "install_tools" type: "boolean" required: false description: "Install recommended CLI tools via Homebrew/apt" default: true - name: "install_plugins" type: "boolean" required: false description: "Install shell plugins (Oh-My-Zsh, etc.)" default: true agent: "shell-setup-specialist.v1" policies: - "policies/security.md"`
+`command-spec yaml id: "setup-shell" version: "1.0.0" name: "/setup-shell" description: "Setup and configure shell environment with modern developer tools" usage: "/setup-shell [source_config] [options]" parameters: - name: "source_config" type: "string" required: false description: "Path to source .zshrc/.bashrc configuration file to adapt" - name: "preset" type: "string" required: false description: "Use preset configuration: minimal, developer, power-user, ai-developer" default: "developer" - name: "shell" type: "string" required: false description: "Target shell: zsh, bash, fish" default: "zsh" - name: "dry_run" type: "boolean" required: false description: "Preview changes without applying them" default: false - name: "backup" type: "boolean" required: false description: "Create timestamped backup of existing config" default: true - name: "install_tools" type: "boolean" required: false description: "Install recommended CLI tools via Homebrew/apt" default: true - name: "install_plugins" type: "boolean" required: false description: "Install shell plugins (Oh-My-Zsh, etc.)" default: true agent: "release-engineer.v1" policies: - "policies/security.md"`
 
 ## Purpose
 
@@ -131,7 +131,7 @@ Quick Commands:
 
 ---
 
-**Status**: Production Ready **Agent**: shell-setup-specialist.v1 **Created**: 2025-12-02 (Session
+**Status**: Production Ready **Agent**: release-engineer.v1 **Created**: 2025-12-02 (Session
 Evolution)
 
 ---

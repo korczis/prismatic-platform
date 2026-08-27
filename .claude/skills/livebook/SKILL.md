@@ -3,7 +3,6 @@
 "description": "Launch and manage Livebook development environment"
 "argument-hint": "[action] [livebook-name]"
 "allowed-tools": "Bash, Read, Write, Edit"
-"model": "claude-sonnet-4-20250514"
 ---
 
 # 📓 Livebook Development Environment
@@ -32,7 +31,7 @@ Executing livebook command: **${1:-list}** for target: **${2:-all}**
 - `list` - List available livebooks
 
 ### Tactical Livebook Library:
-- `ghost-recon-osint` - OSINT intelligence operations
+- `repo-explorer-osint` - OSINT intelligence operations
 - `prismatic-connect` - Connect to live Elixir systems
 - `performance-siege` - System performance testing
 - `migration-ops` - Legacy system migration tools
@@ -43,39 +42,39 @@ Let me execute the livebook operation:
 
 ```bash
 case "$1" in
-  "start")
-    echo "🚀 Starting Livebook server..."
-    livebook server --open
-    ;;
-  "stop")
-    echo "🛑 Stopping Livebook server..."
-    pkill -f livebook
-    ;;
-  "open")
-    if [ -n "$2" ]; then
-      echo "📂 Opening livebook: $2"
-      open "http://localhost:8080/explore/notebooks/livebooks/$2"
-    else
-      echo "📂 Opening Livebook home"
-      open "http://localhost:8080"
-    fi
-    ;;
-  "list")
-    echo "📚 Available Tactical Livebooks:"
-    ls -la livebooks/*/
-    ;;
-  "create")
-    echo "📝 Creating new livebook: $2"
-    # Would create from template
-    ;;
-  *)
-    echo "📋 Available livebook operations:"
-    echo "  /livebook start    - Start Livebook server"
-    echo "  /livebook stop     - Stop Livebook server"
-    echo "  /livebook list     - List available livebooks"
-    echo "  /livebook open     - Open Livebook interface"
-    echo "  /livebook create   - Create new livebook"
-    ;;
+ "start")
+ echo "🚀 Starting Livebook server..."
+ livebook server --open
+ ;;
+ "stop")
+ echo "🛑 Stopping Livebook server..."
+ pkill -f livebook
+ ;;
+ "open")
+ if [ -n "$2" ]; then
+ echo "📂 Opening livebook: $2"
+ open "http://localhost:8080/explore/notebooks/livebooks/$2"
+ else
+ echo "📂 Opening Livebook home"
+ open "http://localhost:8080"
+ fi
+ ;;
+ "list")
+ echo "📚 Available Tactical Livebooks:"
+ ls -la livebooks/*/
+ ;;
+ "create")
+ echo "📝 Creating new livebook: $2"
+ # Would create from template
+ ;;
+ *)
+ echo "📋 Available livebook operations:"
+ echo " /livebook start - Start Livebook server"
+ echo " /livebook stop - Stop Livebook server"
+ echo " /livebook list - List available livebooks"
+ echo " /livebook open - Open Livebook interface"
+ echo " /livebook create - Create new livebook"
+ ;;
 esac
 ```
 

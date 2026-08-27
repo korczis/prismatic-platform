@@ -1,1 +1,0 @@
-../../../.aiad/agents/archer-command-center.agent.md

@@ -1,1 +1,0 @@
-../../../../.aiad/agents/network-intelligence-commander.agent.md

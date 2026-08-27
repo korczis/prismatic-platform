@@ -2,7 +2,7 @@
 name: liveview-dev
 description: LiveView development - scaffold pages, components, routes, real-time features with TailwindCSS/Flowbite
 argument-hint: <page-name> [--type=page|component|form] [--route=/path] [--layout=sidebar|full]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
+allowed-tools: Agent, Bash, Grep, Glob, Read, Edit, Write
 version: 1.0.0
 category: platform-ops
 ---

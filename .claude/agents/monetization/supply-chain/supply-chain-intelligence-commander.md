@@ -1,1 +1,0 @@
-../../../../.aiad/agents/supply-chain-intelligence-commander.agent.md

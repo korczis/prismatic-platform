@@ -1,1 +1,0 @@
-../../../../.aiad/agents/cyber-threat-intelligence-commander.agent.md

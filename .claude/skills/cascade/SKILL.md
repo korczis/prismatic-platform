@@ -1,13 +1,13 @@
 ---
 name: cascade
-description: bash
+description: Scan the umbrella for a recurring code-quality defect and apply the same fix across every affected site, via mix cascade.scan / cascade.fix / cascade.apply. Use when one problem repeats across many files rather than living in one place.
 ---
 
 # /cascade - CASCADE Quality Scanner Command
 
 **Command**: `/cascade`
 **Version**: 2.1.0 (Working Implementation - 2026-01-21)
-**Agent**: `cascade-quality-specialist.agent.md`
+**Agent**: `code-reviewer.agent.md`
 **Authority**: Tactical Quality Expert
 **Domain**: Quality Assurance + Pattern Elimination
 **Classification**: Zero-Regression Quality Improvement
@@ -70,63 +70,63 @@ mix cascade.fix --interactive
 
 ```yaml
 command-spec:
-  name: "CASCADE Quality Elimination"
-  version: "2.0.0"
-  agent: "cascade-quality-specialist"
-  description: "Systematic CASCADE elimination of quality debt through targeted pattern strikes with zero-regression guarantee"
+ name: "CASCADE Quality Elimination"
+ version: "2.0.0"
+ agent: "code-reviewer"
+ description: "Systematic CASCADE elimination of quality debt through targeted pattern strikes with zero-regression guarantee"
 
-  parameters:
-    scope:
-      type: "string"
-      description: "Target scope for CASCADE analysis"
-      options: ["apps/", "lib/", "test/", "specific-file-path"]
-      required: false
-      default: "apps/"
+ parameters:
+ scope:
+ type: "string"
+ description: "Target scope for CASCADE analysis"
+ options: ["apps/", "lib/", "test/", "specific-file-path"]
+ required: false
+ default: "apps/"
 
-    pattern:
-      type: "string"
-      description: "Quality debt pattern to target"
-      options: ["unsafe_map_access", "string_to_atom", "process_sleep", "guard_violations", "datetime_precision", "all"]
-      required: false
-      default: "unsafe_map_access"
+ pattern:
+ type: "string"
+ description: "Quality debt pattern to target"
+ options: ["unsafe_map_access", "string_to_atom", "process_sleep", "guard_violations", "datetime_precision", "all"]
+ required: false
+ default: "unsafe_map_access"
 
-    operation:
-      type: "string"
-      description: "CASCADE operation to perform"
-      options: ["detect", "plan", "strike", "eliminate", "verify", "report"]
-      required: false
-      default: "detect"
+ operation:
+ type: "string"
+ description: "CASCADE operation to perform"
+ options: ["detect", "plan", "strike", "eliminate", "verify", "report"]
+ required: false
+ default: "detect"
 
-    safety_level:
-      type: "string"
-      description: "Safety enforcement level"
-      options: ["standard", "strict", "zero_tolerance"]
-      required: false
-      default: "zero_tolerance"
+ safety_level:
+ type: "string"
+ description: "Safety enforcement level"
+ options: ["standard", "strict", "zero_tolerance"]
+ required: false
+ default: "zero_tolerance"
 
-    min_concentration:
-      type: "integer"
-      description: "Minimum violation concentration per file"
-      required: false
-      default: 5
+ min_concentration:
+ type: "integer"
+ description: "Minimum violation concentration per file"
+ required: false
+ default: 5
 
-    verify_safety:
-      type: "boolean"
-      description: "Enforce zero-regression verification"
-      required: false
-      default: true
+ verify_safety:
+ type: "boolean"
+ description: "Enforce zero-regression verification"
+ required: false
+ default: true
 
-  integration:
-    aiad_ecosystem: true
-    archer_supreme: true
-    quality_gates: true
-    mycelial_propagation: true
+ integration:
+ aiad_ecosystem: true
+ orchestrate: true
+ quality_gates: true
+ cross_domain_propagation: true
 
-  success_metrics:
-    elimination_rate: ">50% per session"
-    safety_guarantee: "100% zero regression"
-    compilation_safety: "100% zero warnings"
-    production_impact: "measurable crash prevention"
+ success_metrics:
+ elimination_rate: ">50% per session"
+ safety_guarantee: "100% zero regression"
+ compilation_safety: "100% zero warnings"
+ production_impact: "measurable crash prevention"
 ```
 
 ## Command Operations
@@ -159,25 +159,25 @@ Total Violations: 144
 
 HIGH CONCENTRATION FILES (≥8 violations):
 ┌─────────────────────────────────────────────────────────┬─────────────┬────────────┐
-│ File                                                    │ Violations  │ Priority   │
+│ File │ Violations │ Priority │
 ├─────────────────────────────────────────────────────────┼─────────────┼────────────┤
-│ apps/prismatic_ir_pvm/lib/workflow_executor.ex         │ 16          │ CRITICAL   │
-│ apps/prismatic/lib/error_ledger/event.ex               │ 15          │ HIGH       │
-│ apps/prismatic/test/orchestrator_dag_test.exs          │ 10          │ HIGH       │
-│ apps/prismatic/lib/chaos/ledger.ex                     │ 10          │ HIGH       │
-│ apps/prismatic/test/mycelial_hub/events_test.exs       │ 12          │ HIGH       │
-│ apps/prismatic/lib/mycelial_hub/events.ex              │ 9           │ MEDIUM     │
-│ apps/prismatic/lib/modalities/modality.ex              │ 9           │ MEDIUM     │
+│ apps/prismatic_ir_pvm/lib/workflow_executor.ex │ 16 │ CRITICAL │
+│ apps/prismatic/lib/error_ledger/event.ex │ 15 │ HIGH │
+│ apps/prismatic/test/orchestrator_dag_test.exs │ 10 │ HIGH │
+│ apps/prismatic/lib/chaos/ledger.ex │ 10 │ HIGH │
+│ apps/prismatic/test/cross_domain_hub/events_test.exs │ 12 │ HIGH │
+│ apps/prismatic/lib/cross_domain_hub/events.ex │ 9 │ MEDIUM │
+│ apps/prismatic/lib/modalities/modality.ex │ 9 │ MEDIUM │
 └─────────────────────────────────────────────────────────┴─────────────┴────────────┘
 
 📊 CASCADE OPPORTUNITY:
-  • Total files with ≥5 violations: 15
-  • Maximum elimination potential: 88 violations (61%)
-  • Estimated runtime crash prevention: 88 points
-  • Production impact: MASSIVE stability improvement
+ • Total files with ≥5 violations: 15
+ • Maximum elimination potential: 88 violations (61%)
+ • Estimated runtime crash prevention: 88 points
+ • Production impact: MASSIVE stability improvement
 
 🎯 RECOMMENDED ACTION:
-  /cascade eliminate --files high_concentration.txt --verify-safety
+ /cascade eliminate --files high_concentration.txt --verify-safety
 ```
 
 ### 2. CASCADE Planning (`plan`)
@@ -205,16 +205,16 @@ Pattern: unsafe_map_access
 
 STRIKE SEQUENCE (8 phases):
 ┌────────┬─────────────────────────────────────────────────┬─────────────┬─────────────┐
-│ Phase  │ Target File                                     │ Violations  │ ETA         │
+│ Phase │ Target File │ Violations │ ETA │
 ├────────┼─────────────────────────────────────────────────┼─────────────┼─────────────┤
-│ 1      │ workflow_executor.ex                            │ 16          │ 3 min       │
-│ 2      │ error_ledger/event.ex                          │ 15          │ 3 min       │
-│ 3      │ orchestrator_dag_test.exs                      │ 10          │ 2 min       │
-│ 4      │ chaos/ledger.ex                                │ 10          │ 2 min       │
-│ 5      │ mycelial_hub/events_test.exs                   │ 12          │ 3 min       │
-│ 6      │ mycelial_hub/events.ex                         │ 9           │ 2 min       │
-│ 7      │ modalities/modality.ex                         │ 9           │ 2 min       │
-│ 8      │ pvm_storage.ex                                 │ 7           │ 2 min       │
+│ 1 │ workflow_executor.ex │ 16 │ 3 min │
+│ 2 │ error_ledger/event.ex │ 15 │ 3 min │
+│ 3 │ orchestrator_dag_test.exs │ 10 │ 2 min │
+│ 4 │ chaos/ledger.ex │ 10 │ 2 min │
+│ 5 │ cross_domain_hub/events_test.exs │ 12 │ 3 min │
+│ 6 │ cross_domain_hub/events.ex │ 9 │ 2 min │
+│ 7 │ modalities/modality.ex │ 9 │ 2 min │
+│ 8 │ pvm_storage.ex │ 7 │ 2 min │
 └────────┴─────────────────────────────────────────────────┴─────────────┴─────────────┘
 
 ⏱️ TOTAL DURATION: 19 minutes
@@ -243,27 +243,27 @@ Execute targeted elimination on specific file:
 🎯 CASCADE STRIKE: error_ledger/event.ex
 
 Pre-Strike Analysis:
-  • Pattern: unsafe_map_access
-  • Violations detected: 15
-  • Safety level: zero_tolerance
+ • Pattern: unsafe_map_access
+ • Violations detected: 15
+ • Safety level: zero_tolerance
 
 Executing Strike:
-  ✅ [1/15] Line 224: map["ts"] → Map.get(map, "ts")
-  ✅ [2/15] Line 225: map["level"] → Map.get(map, "level")
-  ✅ [3/15] Line 226: map["node"] → Map.get(map, "node")
-  ... [continuing systematically]
-  ✅ [15/15] Line 242: map["pid"] → Map.get(map, "pid")
+ ✅ [1/15] Line 224: map["ts"] → Map.get(map, "ts")
+ ✅ [2/15] Line 225: map["level"] → Map.get(map, "level")
+ ✅ [3/15] Line 226: map["node"] → Map.get(map, "node")
+ ... [continuing systematically]
+ ✅ [15/15] Line 242: map["pid"] → Map.get(map, "pid")
 
 Safety Verification:
-  ✅ Compilation: 0 warnings (PASS)
-  ✅ Tests: All passing (PASS)
-  ✅ Quality gates: Strict mode (PASS)
+ ✅ Compilation: 0 warnings (PASS)
+ ✅ Tests: All passing (PASS)
+ ✅ Quality gates: Strict mode (PASS)
 
 🏆 CASCADE STRIKE COMPLETE
-  • Violations eliminated: 15 → 0 (100%)
-  • Runtime crashes prevented: 15
-  • Regression incidents: 0
-  • Production safety: ENHANCED
+ • Violations eliminated: 15 → 0 (100%)
+ • Runtime crashes prevented: 15
+ • Regression incidents: 0
+ • Production safety: ENHANCED
 ```
 
 ### 4. CASCADE Elimination (`eliminate`)
@@ -318,10 +318,10 @@ Every CASCADE operation enforces absolute safety:
 
 ```bash
 # Mandatory verification after each strike
-mix compile --warnings-as-errors --force  # Must pass
-mix credo --strict                         # Must pass
-mix test                                   # Must pass
-mix quality.gates                          # Must pass
+mix compile --warnings-as-errors --force # Must pass
+mix credo --strict # Must pass
+mix test # Must pass
+mix quality.gates # Must pass
 ```
 
 ### Automatic Rollback
@@ -340,12 +340,12 @@ echo "CASCADE STRIKE ROLLED BACK - Safety violation detected"
 
 ## Integration Examples
 
-### ARCHER SUPREME Coordination
+### rigorous execution Coordination
 ```bash
-# ARCHER SUPREME can invoke CASCADE operations
-/archer-supreme "Execute CASCADE elimination mission targeting UnsafeMapAccess violations"
+# rigorous execution can invoke CASCADE operations
+/orchestrate "Execute CASCADE elimination mission targeting UnsafeMapAccess violations"
 
-# CASCADE reports to ARCHER SUPREME for impossible missions
+# CASCADE reports to rigorous execution for impossible missions
 ```
 
 ### Quality Gates Integration
@@ -362,16 +362,16 @@ patterns = ["unsafe_map_access", "string_to_atom", "process_sleep"]
 ```yaml
 # GitLab CI integration
 cascade_quality_check:
-  script:
-    - /cascade detect --min-concentration 3
-    - /cascade verify --safety-level strict
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+ script:
+ - /cascade detect --min-concentration 3
+ - /cascade verify --safety-level strict
+ rules:
+ - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 ```
 
 ## Historical Success
 
-### ARCHER SUPREME Session (2025-11-30)
+### rigorous execution Session (2025-11-30)
 **Mission**: Impossible CASCADE elimination of UnsafeMapAccess violations
 **Command Used**: `/cascade eliminate --pattern unsafe_map_access --safety-level zero_tolerance`
 
@@ -391,11 +391,11 @@ cascade_quality_check:
 
 ## Evolution Integration
 
-### Mycelial Propagation
+### Cross-domain Propagation
 CASCADE patterns automatically propagate across domains:
 ```bash
 # Propagate safe patterns
-/mycelialize propagate cascade_safe_map_access --from quality --to osint,nabla,catch
+/orchestrate propagate cascade_safe_map_access --from quality --to osint,nabla,catch
 ```
 
 ### MENDEL Genetic Optimization
@@ -416,7 +416,7 @@ CASCADE operations available across all AIAD-compatible editors:
 
 **Classification**: Tactical Quality Expert | **Domain**: Pattern Elimination | **Safety**: Zero-Regression Guarantee
 
-*Systematic quality debt elimination through CASCADE strikes - evolved from ARCHER SUPREME success to provide zero-regression quality improvement with measurable production impact.*
+*Systematic quality debt elimination through CASCADE strikes - evolved from rigorous execution success to provide zero-regression quality improvement with measurable production impact.*
 
 ---
 

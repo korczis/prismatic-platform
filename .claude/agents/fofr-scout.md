@@ -1,1 +1,0 @@
-../../.aiad/agents/fofr-scout.agent.md

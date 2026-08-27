@@ -8,7 +8,7 @@
 **Created**: 2025-11-16 (Evolution based on Wave 3 Performance Squad success) **Updated**:
 2025-12-28 (REVOLUTIONARY Benchee AIAD Integration) **Pattern Source**: Comprehensive benchmarking
 with 95-99.8% validated improvements **Success Rate**: 100% budget compliance on all 11 critical
-operations **Doctrine**: **NO MERCY, NO DOUBTS** - Zero tolerance for performance regressions
+operations **Doctrine**: **evidence-backed completion** - Zero tolerance for performance regressions
 
 ## Command Specification
 
@@ -151,9 +151,9 @@ Readiness: CONFIRMED
 
 ## Agent Coordination
 
-**Primary Agent**: performance-benchmarking-specialist **Support Agents**: -
-backend-performance-engineer (system-level optimization) - database-core-specialist (query
-optimization) - benchmark-execution-specialist (test automation)
+**Primary Agent**: perf-engineer **Support Agents**: -
+backend-performance-engineer (system-level optimization) - ecto-storage-engineer (query
+optimization) - perf-engineer (test automation)
 
 ## Integration Points
 

@@ -1,1 +1,0 @@
-../../../../.aiad/agents/hidden-asset-detection-specialist.agent.md

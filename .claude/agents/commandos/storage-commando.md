@@ -1,1 +1,0 @@
-../../../.aiad/agents/storage-commando.agent.md

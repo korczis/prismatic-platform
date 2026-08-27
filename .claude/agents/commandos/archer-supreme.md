@@ -1,1 +1,0 @@
-../../../.aiad/agents/archer-supreme.agent.md

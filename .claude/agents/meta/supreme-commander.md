@@ -1,1 +1,0 @@
-../../../.aiad/agents/supreme-commander.agent.md
