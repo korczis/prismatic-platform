@@ -1,1 +1,0 @@
-../../../../.aiad/agents/risk-intelligence-commander.agent.md

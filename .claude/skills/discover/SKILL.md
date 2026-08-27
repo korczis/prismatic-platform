@@ -2,7 +2,7 @@
 name: discover
 description: Evidence-backed latent value discovery — maps hidden capabilities, compositions, and demo-ready surfaces from existing code without writing new core
 argument-hint: "[--scope DOMAIN] [--maps capability,value,leverage] [--depth poc|full] [--write]"
-allowed-tools: Task, Read, Grep, Glob, Bash, Write
+allowed-tools: Agent, Read, Grep, Glob, Bash, Write
 version: 1.0.0
 category: developer-experience
 classification: LATENT_VALUE_EXTRACTION
@@ -39,10 +39,10 @@ evidence contract, exploration algorithm, scoring model, output spec.
 ## Usage Patterns
 
 ```bash
-/discover                                    # full repo atlas (30-60 min)
-/discover --scope osint --depth poc          # proof-of-concept na jedné doméně (10-15 min)
+/discover # full repo atlas (30-60 min)
+/discover --scope osint --depth poc # proof-of-concept na jedné doméně (10-15 min)
 /discover --scope graph --maps capability,leverage
-/discover --depth full --write               # full + zapíše versioned atlas
+/discover --depth full --write # full + zapíše versioned atlas
 ```
 
 ## Operational Workflow
@@ -81,7 +81,7 @@ Skill exekuuje 8-krokový algoritmus z protokolu (sekce 2):
 Pro full-repo běh paralelizuj přes `Explore` agenty (read-only fan-out), jeden na doménu:
 
 ```
-Task(Explore): "Inventory <domain> capabilities with path:line evidence, no greenfield"
+Agent(subagent_type: "Explore"): "Inventory <domain> capabilities with path:line evidence, no greenfield"
 ```
 
 Syntéza zůstává u hlavní smyčky. Agenti vrací strukturovaná data, ne prózu pro člověka.
@@ -91,25 +91,25 @@ Syntéza zůstává u hlavní smyčky. Agenti vrací strukturovaná data, ne pr�
 ### Capability entry (sekce 3 atlasu)
 ```
 Capability: Entity Resolution
-  Modules:    apps/prismatic/lib/.../entity_resolver.ex:42  (evidence)
-  State:      production | prototype | disabled | orphaned
-  Scores:     eng=5 vis=2 present=4 commercial=4 glue=8h demo=yes
-  Leverage:   HIGH — high engineering, near-zero visibility
+ Modules: apps/prismatic/lib/.../entity_resolver.ex:42 (evidence)
+ State: production | prototype | disabled | orphaned
+ Scores: eng=5 vis=2 present=4 commercial=4 glue=8h demo=yes
+ Leverage: HIGH — high engineering, near-zero visibility
 ```
 
 ### Composition entry (sekce 6)
 ```
 Composition: OSINT + Graph + Timeline → Signal Reactor
-  Uses:       <module path:line>, <module path:line>, <module path:line>
-  New core:   NONE (forbidden)
-  Glue:       ~12h (wire timeline feed into graph view)
-  Demo value: HIGH (5-min investor demo)
-  Confidence: medium
+ Uses: <module path:line>, <module path:line>, <module path:line>
+ New core: NONE (forbidden)
+ Glue: ~12h (wire timeline feed into graph view)
+ Demo value: HIGH (5-min investor demo)
+ Confidence: medium
 ```
 
 ## Doctrine Compliance
 
-- **Evidence contract**: každé tvrzení cituje `path:line` — jinak vyřazeno (NMND/NCLB)
+- **Evidence contract**: každé tvrzení cituje `path:line` — jinak vyřazeno (evidence-and-completion/NCLB)
 - **No greenfield**: zakázán rewrite/migrace/nový framework/DB/frontend/AI stack/jazyk
 - **No quotas**: žádné „Top N" kvůli číslu — jen evidence-backed položky
 - **SCTX**: výstup `.claude/session-context/<YYYY-MM-DD>-discovery-atlas-<scope>.md`

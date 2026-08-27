@@ -1,1 +1,0 @@
-../../.aiad/agents/search-intelligence-platform-coordinator.agent.md

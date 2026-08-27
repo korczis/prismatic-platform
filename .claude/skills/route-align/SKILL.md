@@ -2,7 +2,7 @@
 name: route-align
 description: Route-driven architecture intake, consistency analysis, and execution prompt synthesis
 argument-hint: "[ROUTE] [--source PATH] [--against ROUTE] [--goal TEXT]"
-allowed-tools: Task, Read, Grep, Glob, Bash, Write
+allowed-tools: Agent, Read, Grep, Glob, Bash, Write
 version: 1.0.0
 category: developer-experience
 classification: ROUTE_TOPOLOGY_ALIGNMENT

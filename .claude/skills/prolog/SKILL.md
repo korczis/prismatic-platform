@@ -189,8 +189,8 @@ Statistics | <5ms |
 
 ## See Also
 
-- [Prolog Reasoning Agent](../agents/prolog-reasoning-agent.agent.md) - [Prolog Engine
-  Documentation](../../../CLAUDE.md) - [Agent Integration Architecture](../../.claude/architecture/prolog-integration/AGENT-INTEGRATION.md)
+- Prolog Reasoning Agent - [Prolog Engine
+  Documentation](../../../CLAUDE.md) - Agent Integration Architecture
 
 ---
 

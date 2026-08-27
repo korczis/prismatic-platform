@@ -1,1 +1,0 @@
-../../../.aiad/agents/network-security-specialist.agent.md

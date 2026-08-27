@@ -1,9 +1,9 @@
 ---
 name: quality
-description: Unified quality check, fix, and report. Replaces quality-gates, quality-sprint, validate, cascade, credo-sprint.
-argument-hint: [check | fix | report | --strict | --quick]
-allowed-tools: Bash, Grep, Read
-version: 1.0.0
+description: Unified quality gate hub for compile, Credo, tests, doctrine pillars, dead code, dependency health, typespecs, Dialyzer and pattern-match audits. Load whenever asked "is this healthy" or before a commit/PR.
+argument-hint: [check | fix | report | dead-code | deps | specs | types | patterns] [--strict | --quick]
+allowed-tools: Agent, Bash, Grep, Glob, Read, Edit, Write
+version: 2.0.0
 category: quality-assurance
 requires-user-input: false
 interactive: false
@@ -11,12 +11,20 @@ interactive: false
 
 <command-name>quality</command-name>
 
-# /quality — Platform Quality Gate
+# /quality — Platform Quality Gate Hub
 
-Single entry point for all quality operations. Parse user arguments:
+Single entry point for quality operations. Replaces `quality-gates`, `quality-sprint`, `validate`,
+`cascade`, `credo-sprint`, and absorbs `compile-zero`, `dead-code`, `dep-audit`, `spec-gen`,
+`type-check`, `verify-patterns`, `debug-types` — treat any of those names as a trigger to load this
+skill instead. Parse user arguments:
 - `/quality` or `/quality check` -> Run check (compile + credo + test + doctrine)
 - `/quality fix` -> Auto-fix what can be fixed, then re-check
 - `/quality report` -> Full report with health score
+- `/quality dead-code [APP]` -> unused functions/modules/imports
+- `/quality deps` -> dependency health audit
+- `/quality specs [MODULE]` -> typespec coverage + generation
+- `/quality types [APP]` -> Dialyzer analysis
+- `/quality patterns [PATH]` -> pattern-match arity audit
 - `/quality --quick` -> Compile only
 - `/quality --strict` -> Compile + credo strict + full test suite + all doctrine pillars
 
@@ -106,10 +114,80 @@ If any phase failed, list the most actionable fix for each (one line).
 
 ---
 
+## Mode: DEAD-CODE (was `dead-code`)
+
+```bash
+mix compile --warnings-as-errors --force 2>&1 | grep -i unused   # unused vars/imports/aliases
+mix xref graph --format dot                                       # module dependency graph
+```
+
+Cross-reference any removal candidate against ALL apps (not just the one being edited) before
+deleting — watch for `apply/3` and `String.to_existing_atom/1` dynamic calls and macro-generated
+references. Remove only high-confidence dead code, then recompile + `mix test` to confirm nothing broke.
+
+---
+
+## Mode: DEPS (was `dep-audit`)
+
+```bash
+mix deps.health              # full audit: security + outdated + licenses + unused + duplicates
+mix deps.health --security   # mix_audit-backed vulnerability scan only
+mix deps.health --outdated   # available updates only
+mix deps.health --json       # machine-readable
+mix hex.outdated             # raw hex update listing
+mix deps.tree                # dependency tree
+```
+
+Root deps live in `mix.exs`; per-app deps in `apps/*/mix.exs`; lockfile is `mix.lock`.
+
+---
+
+## Mode: SPECS (was `spec-gen`)
+
+```bash
+mix spec_coverage                  # @spec/@callback coverage report
+mix dialyzer --format dialyxir     # validate specs against actual behaviour
+```
+
+Infer types from pattern guards, return shapes (`{:ok, term()}` / `{:error, term()}`) and existing
+call sites before writing `@spec`. Never leave a vague `term() :: term()` on a public function.
+
+---
+
+## Mode: TYPES (was `type-check` + `debug-types`)
+
+```bash
+mix dialyzer                       # run analysis (PLT at priv/plts/dialyzer.plt)
+mix dialyzer --plt                 # (re)build PLT only
+mix dialyzer --format dialyxir     # detailed output
+```
+
+**Stuck/phantom warnings**:
+```bash
+rm -rf _build/dev/lib/*/ebin priv/plts/dialyzer.plt
+mix deps.compile && mix dialyzer --plt && mix dialyzer
+```
+
+Conflicting typespecs on the same function: keep the specific one, delete the vague `term()`
+duplicate — Dialyzer resolves to the least specific of the two, which silently erases type
+information for callers.
+
+---
+
+## Mode: PATTERNS (was `verify-patterns`)
+
+Grep for `case`/`with`/`receive` blocks around LLM-client or adapter calls and check the tuple
+arity actually returned matches the arity matched — 2-tuple `{:ok, x}` vs 3-tuple `{:ok, x, meta}`
+drift is the most common source of `FunctionClauseError` at runtime. Check clause ordering for
+unreachable catch-alls placed before specific patterns. Fix directly with Edit; add a regression
+test per fix.
+
+---
+
 ## Rules
 
 - Always run from repo root
-- Compile is always first (catches syntax errors before credo/test)
-- Never skip compile phase
+- Compile is always first (catches syntax errors before anything else runs)
+- Never skip the compile phase, in any mode — a broken build invalidates every other check
 - For `--quick`, only compile (fast pre-commit check)
 - For `--strict`, all phases including full test suite and doctrine

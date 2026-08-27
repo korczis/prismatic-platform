@@ -57,7 +57,11 @@ defmodule PrismaticApi.Discovery.Registry do
       :error
     end
   rescue
-    _ -> :error
+    # `:ets.whereis/1` raises only on a malformed table name. @ets_table is a
+    # compile-time atom, so this clause is defensive rather than reachable --
+    # naming the type keeps it that way instead of silently swallowing a future
+    # exception from whatever this function grows into.
+    ArgumentError -> :error
   end
 
   @spec rescan() :: :ok

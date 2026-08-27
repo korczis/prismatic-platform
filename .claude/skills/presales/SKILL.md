@@ -1,314 +1,149 @@
 ---
-"name": "presales"
-"description": "Presales intelligence command - Due diligence, competitive analysis, opportunity scoring"
-"argument-hint": "[TARGET] [analysis-type]"
-"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
-"model": "claude-sonnet-4-20250514"
+name: presales
+description: Presales workflow hub — routes to research/analyze/assess/price/propose/case-management for a sales opportunity. Load when user types /presales or asks to score, research, price, or propose for a prospect/opportunity.
+argument-hint: "[research|analyze|assess|price|propose|case] <target> [options]"
+allowed-tools: Agent, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 ---
 
-<!-- ORCHESTRATION_FANOUT:BEGIN -->
-## 🤖 Orchestration Runtime Contract
+# /presales — Presales Workflow Hub
 
-```yaml
-orchestration:
-  enabled: true
-  selection: automatic
-  execution: parallel
-  min_agents: 3
-  max_agents: 6
-  require_task_fanout: true
-  fallback: explicit_serial_reason_required
-  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
-```
+Jednotný vstupní bod pro presales pipeline: od počátečního researche přes technické posouzení,
+cenotvorbu až po finální nabídku. Nahrazuje samostatné příkazy `presales-analyze`,
+`presales-assess`, `presales-case`, `presales-price`, `presales-propose`, `presales-research` —
+ty jsou archivované, tento hub je jejich jediný vstupní bod.
 
-**MANDATORY FIRST ACTION** (binding for `/presales`):
+## Subcommand Routing
 
-Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+Parsuj `$ARGS`. Bez subcommand → default `case list`.
 
-**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
-1. Classify the mission (domain, complexity, risk).
-2. Score agents from `.aiad/agents/registry.jsonl` by:
-   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
-3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
-4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
-5. Synthesize the parallel results.
-6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+| Input | Action |
+|-------|--------|
+| `/presales` | Run **CASE list** below |
+| `/presales research <target>` | Run **RESEARCH** below |
+| `/presales analyze <input-source>` | Run **ANALYZE** below |
+| `/presales assess <opportunity>` | Run **ASSESS** below |
+| `/presales price <opportunity>` | Run **PRICE** below |
+| `/presales propose <opportunity>` | Run **PROPOSE** below |
+| `/presales case <action>` | Run **CASE** below |
 
-**Anti-patterns (FORBIDDEN under this contract)**:
-- Sequential agent launches when tracks are independent.
-- Describing the orchestration plan in prose instead of executing it.
-- Falling back to single-agent serial work without `--serial` plus a stated reason.
-- Skipping the post-fanout quality gate run.
+Všechna data se ukládají do `data/presales/cases/YYYY/QX/{case-slug}/` (viz `apps/prismatic_presales/README.md` pro adresářovou strukturu) přes `PrismaticPresales.CaseManager`.
 
-<!-- ORCHESTRATION_FANOUT:END -->
+---
 
+## RESEARCH
 
-# /presales - Presales Intelligence Command
+Konkurenční a tržní rešerše pro daný target/opportunity.
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | CONFIDENTIAL |
-| **Operational Authority** | Presales Intelligence Commander |
-| **Mission Type** | Strategic Business Intelligence |
-| **Data Storage** | ENFORCED: data/presales/ |
-
-Central command for presales intelligence operations including due diligence, competitive analysis, and opportunity scoring.
-
-## Mission Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| **Target** | $1 (company name, domain, or identifier) |
-| **Analysis Type** | $2 (due-diligence, competitive, opportunity, pricing, full) |
-| **Auto-Save** | ENFORCED to data/presales/investigations/ |
-| **Multi-Agent Coordination** | AUTOMATIC |
-
-## Presales Intelligence Command
-
-Initiating presales analysis for: **$1** with type: **${2:-due-diligence}**
-
-### Analysis Types
-
-#### Due Diligence Analysis (default)
-```
-Due Diligence Operations:
-├── Company Overview: Name, structure, ownership
-├── Financial Analysis: Revenue, ARR, valuation estimates
-├── Technology Assessment: Stack, capabilities, fit score
-├── Competitive Landscape: Key competitors, market position
-├── Risk Assessment: Regulatory, operational, strategic risks
-├── Strategic Recommendations: Partnership, competition, acquisition
-└── Deliverable: Complete due diligence report saved to data/presales/
-```
-
-#### Competitive Analysis
-```
-Competitive Intelligence:
-├── Market Research: Industry size, trends, growth
-├── Competitor Profiles: Size, strengths, weaknesses
-├── Positioning Analysis: Differentiation opportunities
-├── Win Themes: How to beat competition
-├── Pricing Intelligence: Competitor pricing models
-└── Deliverable: Competitive analysis report
-```
-
-#### Opportunity Scoring
-```
-Opportunity Assessment:
-├── Technical Fit: Technology alignment score (0-100)
-├── Domain Experience: Industry expertise match
-├── Revenue Potential: Budget and value analysis
-├── Strategic Value: Long-term partnership potential
-├── Risk Factors: Timeline, budget, competition risks
-├── Recommendation: STRONG PURSUE / PURSUE / CONDITIONAL / PASS
-└── Deliverable: Opportunity scorecard
-```
-
-#### Pricing Strategy
-```
-Pricing Analysis:
-├── Market Positioning: Premium, competitive, value
-├── Competitor Pricing: Market rate analysis
-├── Value Proposition: ROI and business case
-├── Pricing Models: Fixed, T&M, retainer, hybrid
-├── Discount Strategy: Volume, commitment incentives
-└── Deliverable: Pricing recommendation
-```
-
-#### Full Analysis
-```
-Comprehensive Presales Package:
-├── Due Diligence: Complete company analysis
-├── Competitive Intelligence: Market landscape
-├── Opportunity Scoring: Win probability
-├── Pricing Strategy: Optimal pricing approach
-├── Proposal Framework: Key themes and approach
-└── Deliverable: Complete presales package
-```
-
-### Data Storage Enforcement
-
-**ENFORCED**: All presales data is saved to `data/presales/`:
-
-```
-data/presales/
-├── cases/                    # Active presales cases
-│   └── YYYY/QX/{case-slug}/  # Organized by year/quarter
-│       ├── README.md
-│       ├── _metadata.yaml
-│       ├── 01-inputs/
-│       ├── 02-analysis/
-│       ├── 03-research/
-│       ├── 04-pricing/
-│       ├── 05-proposals/
-│       ├── 06-communications/
-│       ├── 07-contracts/
-│       └── 08-outcome/
-└── investigations/           # Due diligence reports
-    └── YYYY-MM-DD-{type}-{target}.md
-```
-
-### Elixir Integration
-
-The presales system integrates with `PrismaticPresales` module:
-
-```elixir
-# Score an opportunity
-PrismaticPresales.score_opportunity(%{
-  client_size: :sme,
-  industry: :fintech,
-  budget_range: 200_000,
-  timeline_weeks: 24
-})
-
-# Create a case
-PrismaticPresales.create_case("Target Company", client: "Client", industry: :fintech)
-
-# Run full analysis
-PrismaticPresales.analyze("case-slug", depth: :full)
-
-# Research competitors
-PrismaticPresales.research_competitors("Target", depth: :full)
-
-# Save investigation
-PrismaticPresales.CaseManager.save_investigation("target", report, type: :due_diligence)
-```
-
-### Opportunity Scoring Methodology
-
-#### Feature Weights
-| Feature | Weight | Description |
-|---------|--------|-------------|
-| **Tech Fit** | 30% | Technology stack alignment |
-| **Domain Experience** | 25% | Industry expertise match |
-| **Revenue Potential** | 20% | Budget and value analysis |
-| **Strategic Value** | 15% | Long-term partnership potential |
-| **Win Probability** | 10% | Competition and relationship factors |
-
-#### Score Interpretation
-| Score | Recommendation | Action |
-|-------|---------------|--------|
-| **80-100** | STRONG PURSUE | Prioritize, assign senior team |
-| **65-79** | PURSUE | Standard pursuit with focus |
-| **50-64** | CONDITIONAL | Pursue with specific conditions |
-| **0-49** | PASS | Decline or minimal effort |
-
-### Technology Expertise Scores
-
-```yaml
-Core Competencies (90-95%):
-  - elixir: 0.95
-  - phoenix: 0.95
-  - liveview: 0.90
-  - osint: 0.95
-  - postgresql: 0.90
-
-Strong Capabilities (80-89%):
-  - react: 0.85
-  - typescript: 0.85
-  - redis: 0.85
-  - ai: 0.85
-  - blockchain: 0.80
-
-Moderate (70-79%):
-  - python: 0.70
-  - rust: 0.75
-  - nlp: 0.75
-  - ethereum: 0.75
-```
-
-### Usage Examples
+- Vstup: název firmy nebo opportunity, volitelně `--competitors "A,B,C"`, `--depth full|quick`
+- Implementace: `PrismaticPresales.research_competitors/2` (deleguje na
+  `PrismaticPresales.Engines.CompetitiveIntelligence`)
+- Výstup: seznam konkurentů, SWOT per konkurent, positioning matrix, differentiation strategy
 
 ```bash
-# Due diligence on a company
-/presales RB2B due-diligence
-
-# Competitive analysis
-/presales "B2B Visitor Identification Market" competitive
-
-# Opportunity scoring
-/presales "Fintech Platform Project" opportunity
-
-# Pricing strategy
-/presales "Enterprise Client" pricing
-
-# Full presales package
-/presales "Target Company" full
+/presales research "Fintech Portal Project"
+/presales research "CRM Project" --competitors "Accenture,Deloitte"
 ```
-
-### Report Structure
-
-```markdown
-# Presales Report: [TARGET]
-
-## Executive Summary
-- Target identification
-- Key findings (5-10 critical points)
-- Risk assessment summary
-- Recommendation
-
-## Company Overview
-| Attribute | Value |
-|-----------|-------|
-| Name | ... |
-| ARR | ... |
-| Market | ... |
-| Valuation | ... |
-
-## Technology Assessment
-- Tech stack analysis
-- Fit score
-- Capability gaps
-
-## Competitive Landscape
-| Competitor | Threat | Differentiator |
-|------------|--------|----------------|
-| ... | ... | ... |
-
-## Risk Factors
-| Risk | Severity | Mitigation |
-|------|----------|------------|
-| ... | ... | ... |
-
-## Opportunity Scoring
-- Score: X/100
-- Recommendation: ...
-- Win Probability: X%
-
-## Strategic Recommendations
-1. ...
-2. ...
-3. ...
-
-## Next Steps
-- [ ] Action item 1
-- [ ] Action item 2
-- [ ] Action item 3
-```
-
-### Integration with Other Commands
-
-- **/investigate**: Deep target investigation
-- **/orchestrate**: Multi-agent coordination
-- **/osint-engines**: OSINT data enrichment
-- **/archer-supreme**: Strategic mission execution
 
 ---
 
-## Command Execution
+## ANALYZE
 
-Engaging Presales Intelligence Commander for comprehensive business analysis with opportunity scoring, competitive intelligence, and strategic recommendations...
+Počáteční analýza příležitosti — extrakce požadavků a opportunity score.
 
-**Target**: $1
-**Analysis Type**: ${2:-due-diligence}
-**Data Storage**: ENFORCED to data/presales/
-**Report Generation**: AUTOMATIC
+- Vstup: text, cesta k souboru (PDF/DOCX/TXT/MD) nebo URL; volitelně `--depth full|quick`, `--case <id>`
+- Implementace: `PrismaticPresales.score_opportunity/1` + `PrismaticPresales.analyze/2`
+- Výstup: opportunity score 0-100, extrahované požadavky, technical fit, red flags, next steps
+
+```bash
+/presales analyze "Client wants a modern web portal with real-time features..."
+/presales analyze ./inputs/rfp-document.pdf --depth quick
+```
+
+### Scoring methodology
+
+| Feature | Weight |
+|---------|--------|
+| Tech Fit | 30% |
+| Domain Experience | 25% |
+| Revenue Potential | 20% |
+| Strategic Value | 15% |
+| Win Probability | 10% |
+
+| Score | Recommendation |
+|-------|-----------------|
+| 80-100 | STRONG PURSUE |
+| 65-79 | PURSUE |
+| 50-64 | CONDITIONAL |
+| 0-49 | PASS |
+
+**Nikdy nevymýšlej konkrétní hodnoty technology-fit scoring, ARR, nebo tržní čísla u konkrétního
+zákazníka — pokud je nemáš potvrzené z reálného zdroje (case dokument, RFP, veřejný rejstřík),
+report to musí explicitně označit jako nedostupné, ne dopočítat.**
 
 ---
 
-## Connect & Contribute
+## ASSESS
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+Technické posouzení příležitosti — fit, komplexita, zdroje.
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- Vstup: opportunity/case ID, volitelně `--focus architecture,technology,complexity,resources,risks`
+- Výstup: technical fit score, complexity score, architecture recommendation, resource estimate, risk matrix
+
+```bash
+/presales assess "Enterprise Integration Project"
+/presales assess "Legacy Migration" --focus architecture,risks
+```
+
+---
+
+## PRICE
+
+Cenová strategie a ROI modelování.
+
+- Vstup: opportunity/case ID, volitelně `--model t&m|fixed|value|hybrid`, `--margin standard|premium|competitive`
+- Implementace: `PrismaticPresales.generate_pricing/2` (deleguje na `PrismaticPresales.PricingEngine`)
+- Výstup: cost breakdown, pricing options, margin analysis, competitive comparison, client ROI, negotiation guidelines
+
+```bash
+/presales price "Enterprise CRM" --model fixed --margin premium
+```
+
+---
+
+## PROPOSE
+
+Generování klientsky připravených dokumentů.
+
+- Vstup: opportunity/case ID, volitelně `--type proposal|summary|technical|deck|email`, `--tone formal|conversational`
+- Výstup: kompletní proposal, executive summary, technical approach, timeline, investment, next steps
+
+```bash
+/presales propose "Enterprise CRM"
+/presales propose "Web Portal" --type summary
+```
+
+---
+
+## CASE
+
+Správa case struktury: create/list/status/update/close/archive.
+
+- Implementace: `PrismaticPresales.create_case/2`, `list_cases/1`, `case_status/1`
+- Struktura case adresáře: `01-inputs/ 02-analysis/ 03-research/ 04-pricing/ 05-proposals/ 06-communications/ 07-contracts/ 08-outcome/`
+
+```bash
+/presales case create "Fintech Portal" --client "Tech Corp" --industry fintech
+/presales case list --status active
+/presales case status fintech-portal
+/presales case close fintech-portal --outcome won --value 150000
+```
+
+---
+
+## Rules
+
+- Tento skill je ROUTER — deleguje na `PrismaticPresales` moduly a agenty
+  (`.aiad/agents/dd-analyst.agent.md`, `.aiad/agents/presales-osint-investigator.agent.md`).
+- Nevymýšlej konkrétní čísla (ARR, valuace, reference zákazníků) — pokud zdroj neexistuje, report to
+  musí uvést jako chybějící evidenci, nikoli odhad prezentovaný jako fakt.
+- Každý case žije pod `data/presales/cases/`; investigation reporty pod `data/presales/investigations/`.

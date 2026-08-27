@@ -235,7 +235,7 @@ defmodule Prismatic.MCP.Claude.Agents do
 
       iex> get_stats()
       %{
-        total_agents: 180,
+        total_agents: 14,  # dynamically computed from .claude/agents/**/*.md, not a fixed value
         by_classification: %{
           "supreme" => 3,
           "strategic" => 5,

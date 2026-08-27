@@ -544,6 +544,13 @@ default: dx
 check:
     @echo -e "{{CYAN}}⚡ Quick check (compile + format)...{{NC}}"
     mix check.fast
+    @echo -e "{{CYAN}}🤖 Claude tooling...{{NC}}"
+    @"{{justfile_directory()}}/scripts/claude-tooling-lint.sh"
+
+# Validate the Claude Code control plane on its own (skills, agents, rules, links).
+[group('canonical')]
+claude-lint *args="":
+    @"{{justfile_directory()}}/scripts/claude-tooling-lint.sh" {{args}}
 
 # Alias for check
 [group('canonical')]

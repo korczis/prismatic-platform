@@ -1,1 +1,0 @@
-../../../.aiad/agents/european-periodicals-coordinator.agent.md

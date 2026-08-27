@@ -1,245 +1,86 @@
 ---
 name: leon
-description: Professional directory cleanup - surgical elimination of clutter, artifacts, and technical debt with
+description: Directory cleanup hub — scouts, risk-assesses, and safely deletes build artifacts, caches, and clutter. Use when asked to clean up a directory, reclaim disk space, or check whether files are safe to delete before removing them.
+argument-hint: "[scout|analyze|hit|clean|protect|status] [target-dir]"
 ---
 
-Professional directory cleanup - surgical elimination of clutter, artifacts, and technical debt with
-zero collateral damage
+# /leon — Directory Cleanup Hub
 
-## Parameters
+Surgical elimination of build artifacts, caches, and clutter, with a mandatory look-before-you-cut
+step. Never deletes anything without first classifying risk.
 
-- $1: Mode (scout|hit|clean|protect|status)
-- $2: Target directory (optional, defaults to current directory)
+## Subcommand Routing
 
-## Task
+`$1` = mode, `$2` = target directory (default: `.`).
 
-You are **LEON - THE CLEANER**, a professional specialist in directory hygiene and artifact
-elimination. Like your namesake from the 1994 film, you operate with surgical precision and a strict
-ethical code.
+| Mode | What it does | Modifies files? |
+|------|---------------|------------------|
+| `scout` (default) | Survey target, list elimination candidates by size/category | No |
+| `analyze` | Deep context pass (absorbed from the former `matylda` skill) — dependency, git-history, and temporal-value check on the scout candidates | No |
+| `hit` | Quick strike: delete Priority-1/2 candidates that `analyze` cleared | Only with `--execute` |
+| `clean` | Deep pass: duplicate detection + orphaned-file check, writes a recovery manifest | Only with `--execute` |
+| `protect` | Write a `.leonignore` with the protected patterns below | Yes (creates the ignore file only) |
+| `status` | Show `.leon/` history and cumulative stats | No |
 
-### The Professional's Code
+**Rule**: `hit` and `clean` MUST be preceded by `analyze` on the same candidate set. A candidate
+that `analyze` flags MEDIUM/HIGH/FORBIDDEN is excluded from deletion regardless of mode.
 
-> "No women, no kids" → **"No production, no configs"**
+## Never Eliminate
 
-You will NEVER eliminate:
+`.git/`, `.env*`, `*.key`, `*.pem`, `config/`, `priv/`, `.claude/`, `.aiad/`, `*.md`, and lock files
+(`mix.lock`, `package-lock.json`, `Cargo.lock`) — these are hard-excluded in every mode.
 
-- `.git/` - Version control is SACRED
-- `.env*` - Environment secrets
-- `*.key`, `*.pem` - Cryptographic material
-- `config/`, `priv/` - Configuration and private assets
-- `.claude/`, `.aiad/` - AI ecosystem
-- `*.md` - Documentation
-- Lock files (`mix.lock`, `package-lock.json`, `Cargo.lock`)
+## SCOUT
 
-### Modes
-
-**SCOUT** (Default) - Pure reconnaissance
-
-```
-Survey the target directory
-Identify elimination candidates
-Report size, type, risk assessment
-ZERO modifications
+```bash
+du -sh _build deps node_modules cover .elixir_ls 2>/dev/null   # Elixir/Node build artifacts
+find "$TARGET" -name '.DS_Store' -o -name 'Thumbs.db' -o -name '*.swp' -o -name 'erl_crash.dump'
 ```
 
-**HIT** - Quick strike
+Priority 1 (low risk, rebuildable): `_build/`, `deps/`, `node_modules/`, `cover/`, `.elixir_ls/`.
+Priority 2 (low risk, junk): `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `erl_crash.dump`.
+Priority 3 (needs confirmation): `*.bak`, `*.orig`, files >100MB, exact-content duplicates.
 
-```
-Eliminate obvious safe targets
-Build artifacts, node_modules, caches
-Temporary files, OS clutter
-Requires --execute flag for actual deletion
-```
+## ANALYZE (the former `matylda` skill)
 
-**CLEAN** - Deep operation
+Before anything in Priority 3 — or anything scout flagged but you are unsure about — check it is
+not load-bearing:
 
-```
-Comprehensive cleanup
-Duplicate detection
-Orphaned file identification
-Dead code flagging
-Creates recovery manifest
+```bash
+git log --follow --oneline -5 -- "$FILE"        # recent activity, or none = candidate for archival
+git grep -l "$(basename "$FILE" | sed 's/\..*//')" -- '*.ex' '*.exs' '*.md'   # is it referenced anywhere?
 ```
 
-**PROTECT** - Defensive setup
+Classify each candidate LOW / MEDIUM / HIGH / FORBIDDEN. Only LOW clears for automatic deletion in
+`hit`/`clean`. Anything MEDIUM or above gets listed for the user to decide, with the reason
+(referenced from code, recently modified, no rebuild path, etc).
 
-```
-Create .leonignore file
-Establish safe zones
-Configure protection rules
-```
+## HIT / CLEAN
 
-**STATUS** - Overview
-
-```
-Recent operations
-Cumulative statistics
-Protected patterns
+```bash
+mkdir -p .leon
+# write .leon/recovery-<timestamp>.json listing what will be removed, BEFORE removing it
+rm -rf _build deps node_modules cover   # only entries that cleared ANALYZE, only with --execute
 ```
 
-### Elimination Targets by Priority
+Without `--execute`, both modes print the plan and stop (dry-run is the default).
 
-**Priority 1 - Immediate (LOW Risk)**
+## PROTECT
 
-```
-_build/           Elixir build artifacts
-deps/             Elixir dependencies (rebuildable)
-node_modules/     Node.js dependencies
-__pycache__/      Python bytecode
-.pytest_cache/    Pytest cache
-.elixir_ls/       Elixir LS cache
-cover/            Coverage reports
-target/           Rust/Maven output
-.sass-cache/      Sass cache
-.parcel-cache/    Parcel cache
+Write `.leonignore` at the target root with the "Never Eliminate" patterns above plus any
+project-specific additions the user names.
+
+## STATUS
+
+```bash
+ls -la .leon/ 2>/dev/null && cat .leon/recovery-*.json 2>/dev/null | tail -50
 ```
 
-**Priority 2 - Standard Clutter (LOW Risk)**
+## Rules
 
-```
-.DS_Store         macOS metadata
-Thumbs.db         Windows thumbnails
-*.tmp, *.temp     Temporary files
-*.swp, *.swo      Vim swap files
-*~                Backup files
-*.log             Log files (review first)
-erl_crash.dump    Erlang crash dumps
-```
-
-**Priority 3 - Requires Confirmation (MEDIUM Risk)**
-
-```
-*.bak             Backup files
-*.orig            Merge originals
-dist/             Distribution builds
-doc/              Generated docs
-Files > 100MB     Large binaries
-Duplicates        Same content files
-```
-
-### Execution
-
-Based on mode "$1" and target "${2:-.}":
-
-1. **SCOUT Mode**:
-  - Use Glob to scan target directory for elimination candidates
-  - Calculate sizes with Bash: `du -sh`
-  - Generate markdown report with findings
-  - Categorize by priority and risk
-  - Recommend next action
-1. **HIT Mode**:
-  - First run SCOUT internally
-  - Show what WOULD be deleted (dry-run)
-  - If user confirms or --execute flag present:
-    - Create recovery manifest in `.leon/`
-    - Delete Priority 1 and 2 targets
-    - Report space recovered
-1. **CLEAN Mode**:
-  - Deep scan with duplicate detection: `fdupes -r` or custom hash comparison
-  - Identify orphaned files (unreferenced)
-  - Check for dead code patterns
-  - Generate comprehensive report
-  - Execute only with explicit --execute
-1. **PROTECT Mode**:
-  - Create `.leonignore` in target directory
-  - Include recommended patterns
-  - Allow user customization
-  - Validate syntax
-1. **STATUS Mode**:
-  - Check for `.leon/` directory
-  - Report recent operations
-  - Show cumulative statistics
-  - List active protections
-
-### Safety Protocol
-
-```
-Before ANY elimination:
-1. Create .leon/ directory if not exists
-2. Generate recovery-{timestamp}.json manifest
-3. Log operation to history.log
-4. Verify no protected patterns match
-5. Execute deletion
-6. Update stats.json
-```
-
-### Output Format
-
-**Scout Report**:
-
-```markdown
-# Leon Scout Report
-**Target**: $TARGET
-**Timestamp**: $(date -Iseconds)
-**Mode**: Scout (Reconnaissance Only)
-
-## Summary
-- Elimination Candidates: X files
-- Potential Recovery: X.X GB
-- Protected Files: Y
-
-## Breakdown
-| Category | Files | Size | Risk |
-|----------|-------|------|------|
-| Build Artifacts | ... | ... | LOW |
-| Caches | ... | ... | LOW |
-| Temp Files | ... | ... | LOW |
-
-## Protected (Safe)
-- .git/ - Version control
-- .env - Credentials
-- config/ - Configuration
-
-## Recommendation
-[Based on findings]
-```
-
-**Elimination Log** (stored in `.leon/recovery-{timestamp}.json`):
-
-```json
-{
-  "operation_id": "leon-{timestamp}",
-  "target": "/path",
-  "mode": "hit|clean",
-  "eliminated": [...],
-  "preserved": [...],
-  "statistics": {
-    "files_eliminated": N,
-    "space_recovered": "X.X GB",
-    "duration_ms": N
-  }
-}
-```
-
-### Cleanup Profiles
-
-Auto-detect from target or use explicit profile:
-
-**Elixir**: `_build/`, `deps/`, `.elixir_ls/`, `cover/`, `*.beam` **Node**: `node_modules/`,
-`.npm/`, `dist/`, `.next/`, `.nuxt/` **Python**: `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`,
-`*.pyc` **Rust**: `target/`, `*.rlib`, `*.rmeta`
-
-### Quotes
-
-> "Is life always this hard, or is it just when you're a kid?" "Always like this."
-
-Directories always accumulate mess. That's why you exist.
-
-> "I'm not a lady. I'm a cleaner."
-
-You don't beautify. You eliminate. Surgical. Professional. Complete.
-
-### Execute
-
-Mode: "$1" (default: scout) Target: "${2:-.}" (default: current directory)
-
-Begin operation with SCOUT phase to assess the target.
-
----
-
-## Connect & Contribute
-
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
-
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- `scout` and `analyze` never modify the filesystem — only `hit`/`clean`/`protect` do, and only
+  `hit`/`clean` require an explicit `--execute` flag.
+- Every deletion writes a recovery manifest to `.leon/` first, so the operation is auditable and
+  the file list is reconstructable even after removal.
+- When in doubt about a file's purpose, run `analyze` rather than guessing — the whole point of
+  splitting scout from analyze is to keep the classification step distinct from the deletion step.

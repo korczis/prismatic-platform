@@ -2,7 +2,7 @@
 "name": "multi-app"
 "description": "Cross-app coordination for umbrella operations - deploy, test, refactor, and sync across multiple apps"
 "argument-hint": "[OPERATION] [--apps=app1,app2] [--pattern=\"*osint*\"] [--sync-mode=parallel|sequential]"
-"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"allowed-tools": "Agent, Bash, Grep, Glob, Read, Edit, Write"
 "version": "1.0.0"
 "category": "umbrella-coordination"
 "classification": "MULTI-APP ORCHESTRATION"
@@ -17,7 +17,7 @@
 "quality-gates": "Cross-app dependency validation, consistency checks"
 ---
 
-**Supreme Command Note**: MULTI-APP is designed for the unique challenges of managing 99+ umbrella applications in the Prismatic Platform. It provides intelligent app selection, dependency-aware execution, and coordinated operations across the entire ecosystem.
+**Primary Command Note**: MULTI-APP is designed for the unique challenges of managing 99+ umbrella applications in the Prismatic Platform. It provides intelligent app selection, dependency-aware execution, and coordinated operations across the entire ecosystem.
 
 ## Core Operations
 
@@ -37,9 +37,9 @@
 ```
 
 **Agent-Powered App Classification**:
-- `app-discovery-specialist` - Intelligent app categorization
+- `repo-explorer` - Intelligent app categorization
 - `dependency-resolver` - Cross-app dependency analysis
-- `umbrella-coordinator` - Multi-app execution orchestration
+- `elixir-architect` - Multi-app execution orchestration
 
 ### Supported Operations
 
@@ -116,8 +116,8 @@
 ```
 
 **Agent Coordination**:
-- `refactoring-specialist` - Safe code transformation
-- `auth-security-specialist` - Authentication pattern expertise
+- `elixir-otp-engineer` - Safe code transformation
+- `security-auditor` - Authentication pattern expertise
 - `cross-app-consistency-guardian` - Inter-app interface validation
 
 ## Interactive App Selection
@@ -132,19 +132,19 @@
 
 📋 App Categories Discovered:
 [1] Web Applications (3 apps)
-    - prismatic_web, prismatic_perimeter_web, app_ai_drift_web
+ - prismatic_web, prismatic_perimeter_web, app_ai_drift_web
 
 [2] API Applications (2 apps)
-    - prismatic_api, prismatic_hawkeye
+ - prismatic_api, prismatic_hawkeye
 
 [3] OSINT Intelligence (8 apps)
-    - prismatic_osint_core, prismatic_osint_business_financial, ...
+ - prismatic_osint_core, prismatic_osint_business_financial, ...
 
 [4] Storage & Database (7 apps)
-    - prismatic_storage_core, prismatic_storage_ets, ...
+ - prismatic_storage_core, prismatic_storage_ets, ...
 
 [5] AI & Machine Learning (9 apps)
-    - app_ai_drift, app_ai_safety, app_ai_transparency, ...
+ - app_ai_drift, app_ai_safety, app_ai_transparency, ...
 
 🔄 Your Selection:
 [1-5] Category number | [A] All apps | [C] Custom pattern | [S] Specific apps
@@ -167,8 +167,8 @@ prismatic_web
 ├── prismatic_core ✅
 ├── prismatic_auth ✅
 ├── prismatic_storage_core ✅
-│   ├── prismatic_storage_ets ✅
-│   └── prismatic_storage_ecto ✅
+│ ├── prismatic_storage_ets ✅
+│ └── prismatic_storage_ecto ✅
 └── prismatic_telemetry ✅
 
 Execution Order: core → auth → storage_core → storage_* → telemetry → web

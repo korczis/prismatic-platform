@@ -1,1 +1,0 @@
-../../../.aiad/agents/consolidation-architect-v2.agent.md

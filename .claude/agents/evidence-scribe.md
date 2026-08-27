@@ -1,1 +1,0 @@
-../../.aiad/agents/evidence-scribe.agent.md
