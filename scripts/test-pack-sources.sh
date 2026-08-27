@@ -232,6 +232,22 @@ t_profile_forensic_includes_generated() {
   echo "$json" | jq -e '.options.vendor == true' >/dev/null
 }
 
+t_profile_llm_max_is_zip_sweep_superset() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json full_count max_count
+  json=$("$SCRIPT_PATH" --profile llm-max --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '.format == "zip"' >/dev/null || { echo "llm-max must be zip"; return 1; }
+  echo "$json" | jq -e '.options.reports == true and .options.generated == true and .options.lockfiles == true' >/dev/null \
+    || { echo "llm-max must enable reports/generated/lockfiles"; return 1; }
+  max_count=$(echo "$json" | jq '.file_count')
+  full_count=$("$SCRIPT_PATH" --profile full --dry-run --json 2>/dev/null | jq '.file_count')
+  [[ "$max_count" -gt "$full_count" ]] \
+    || { echo "llm-max=$max_count full=$full_count (llm-max sweep should be a superset)"; return 1; }
+  # Sweep must never leak binaries, GeoIP DBs, dictionaries or secrets.
+  echo "$json" | jq -e '[.breakdown_by_extension | keys[]] | any(. == ".png" or . == ".mmdb" or . == ".pdf" or . == ".jpg") | not' >/dev/null \
+    || { echo "llm-max leaked binary extensions"; return 1; }
+}
+
 # ─── incremental + app targeting ──────────────────────────────────────────
 
 t_since_head1_incremental() {
@@ -338,6 +354,77 @@ t_real_archive_core() {
   [[ -n "$archive" && -f "$archive" ]] || { echo "no archive produced"; return 1; }
   CREATED_ARCHIVES+=("$archive")
   [[ -f "${archive}.manifest.json" ]] || { echo "manifest missing"; return 1; }
+}
+
+# Regression: append_to_archive() cds into the meta dir before calling zip;
+# with a relative archive path the _meta layer used to land in a throwaway
+# zip inside TEMP_DIR and the real archive shipped without it.
+t_llm_meta_layer_survives_relative_output() {
+  command -v unzip >/dev/null 2>&1 || return 0
+  local rel_dir="tmp/pack-sources-meta-test-$$"
+  mkdir -p "$rel_dir"
+  "$SCRIPT_PATH" --profile core --format zip --llm-meta --allow-dirty \
+    --output-dir "$rel_dir" --quiet >/dev/null 2>&1
+  local archive
+  archive=$(ls -1t "$rel_dir"/prismatic-platform-core-*.zip 2>/dev/null | head -1)
+  [[ -n "$archive" && -f "$archive" ]] || { rm -rf "$rel_dir"; echo "no zip produced"; return 1; }
+  local listing rc=0
+  listing=$(unzip -Z1 "$archive")
+  grep -qx 'AI_README.md' <<<"$listing" || { echo "root AI_README.md missing"; rc=1; }
+  grep -qx '_meta/git/HEAD.txt' <<<"$listing" || { echo "_meta/git/HEAD.txt missing"; rc=1; }
+  grep -qx '_meta/repo/apps.tsv' <<<"$listing" || { echo "_meta/repo/apps.tsv missing"; rc=1; }
+  rm -rf "$rel_dir"
+  return $rc
+}
+
+# The sweep net is the widest selection path (tracked + untracked); assert the
+# categorize() secret filter actually executes against sweep-appended paths so
+# credentials can never reach a shareable LLM upload archive.
+# append_to_archive has a separate tar rebuild path; regression-test it too
+# (the zip path is covered by t_llm_meta_layer_survives_relative_output).
+t_llm_meta_layer_survives_targz() {
+  local rel_dir="tmp/pack-sources-meta-tgz-$$"
+  mkdir -p "$rel_dir"
+  "$SCRIPT_PATH" --profile core --format tar.gz --llm-meta --allow-dirty \
+    --output-dir "$rel_dir" --quiet >/dev/null 2>&1
+  local archive
+  archive=$(ls -1t "$rel_dir"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -n "$archive" && -f "$archive" ]] || { rm -rf "$rel_dir"; echo "no tar.gz produced"; return 1; }
+  local listing rc=0
+  listing=$(tar -tzf "$archive" 2>/dev/null)
+  grep -qx 'AI_README.md' <<<"$listing" || { echo "tar.gz: AI_README.md missing"; rc=1; }
+  grep -qx '_meta/git/HEAD.txt' <<<"$listing" || { echo "tar.gz: _meta/git/HEAD.txt missing"; rc=1; }
+  rm -rf "$rel_dir"
+  return $rc
+}
+
+t_sweep_excludes_secret_files() {
+  local fix="pack-secret-fixture-$$"
+  mkdir -p "$fix"
+  printf 'SECRET=1\n' > "$fix/.env.local"
+  printf 'fake-key\n'  > "$fix/id_rsa"
+  printf '{}\n'        > "$fix/credentials.json"
+  printf 'fake-pem\n'  > "$fix/server.pem"
+  # non-canonical shapes the curated allowlist would never pull in (sweep risk)
+  printf 'token\n'     > "$fix/.npmrc"
+  printf 'machine x\n' > "$fix/.netrc"
+  printf '{}\n'        > "$fix/my-service-account-prod.json"
+  printf 'k=v\n'       > "$fix/prod.tfvars"
+  printf '{}\n'        > "$fix/slack_api_key_backup.json"
+  # innocently named file whose CONTENT is a secret (content-scan layer)
+  printf -- '-----BEGIN RSA PRIVATE KEY-----\nfake\n-----END RSA PRIVATE KEY-----\n' > "$fix/deploy-notes.md"
+  printf 'aws_key = AKIAIOSFODNN7EXAMPLE\n' > "$fix/config-sample.toml"
+  printf 'jwt = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.x\n' > "$fix/session-dump.txt"
+  printf 'ok\n'        > "$fix/readme-canary.md"
+  local listing rc=0
+  listing=$("$SCRIPT_PATH" --profile llm-max --dry-run --print-list --quiet 2>/dev/null)
+  grep -q "^$fix/readme-canary\.md$" <<<"$listing" \
+    || { echo "canary not swept — fixture never reached selection, test is vacuous"; rc=1; }
+  for f in .env.local id_rsa credentials.json server.pem .npmrc .netrc my-service-account-prod.json prod.tfvars slack_api_key_backup.json deploy-notes.md config-sample.toml session-dump.txt; do
+    grep -q "^$fix/$f$" <<<"$listing" && { echo "secret leaked into sweep listing: $fix/$f"; rc=1; }
+  done
+  rm -rf "$fix"
+  return $rc
 }
 
 t_archive_no_build_deps_leakage() {
@@ -522,6 +609,10 @@ main() {
   run_test "--profile core < --profile full"           t_profile_core_smaller_than_full
   run_test "--profile default works"                   t_profile_default_alias_works
   run_test "--profile forensic enables vendor/gen/rep" t_profile_forensic_includes_generated
+  run_test "--profile llm-max is zip sweep superset" t_profile_llm_max_is_zip_sweep_superset
+  run_test "--llm-meta layer survives relative output" t_llm_meta_layer_survives_relative_output
+  run_test "sweep excludes secret files"               t_sweep_excludes_secret_files
+  run_test "--llm-meta layer survives tar.gz format"   t_llm_meta_layer_survives_targz
 
   echo ""
   echo "${BLUE}▸ Incremental & app targeting${NC}"

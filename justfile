@@ -4290,6 +4290,11 @@ pack-full:
 pack-chatgpt:
     @./scripts/pack-sources.sh --profile chatgpt
 
+# Largest possible LLM-upload zip (<=512MB): source + configs + docs + tooling + .claude/.aiad
+[group('pack')]
+pack-llm-max:
+    @./scripts/pack-sources.sh --profile llm-max
+
 # Pack only files changed since a git ref
 # Usage: just pack-since main
 [group('pack')]

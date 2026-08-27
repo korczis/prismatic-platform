@@ -55,6 +55,7 @@ INCLUDE_GIT=false
 GIT_DEPTH=100
 VERBOSE=false
 DRY_RUN=false
+PRINT_LIST=false
 QUIET=false
 LIST_ARCHIVE=false
 GENERATE_MANIFEST=true
@@ -85,6 +86,11 @@ INCLUDE_GENERATED=false
 INCLUDE_STATIC=false
 INCLUDE_LARGE_DATA=false
 INCLUDE_REPORTS=false
+
+# Sweep mode: instead of the curated allowlist, take EVERY text file git knows
+# about (tracked + untracked-but-not-ignored), then subtract binaries, bulk
+# data, submodules and secrets. Used by the llm-max profile.
+SWEEP_MODE=false
 
 # Size guards
 MAX_FILE_MB=10
@@ -283,9 +289,14 @@ function categorize(p,    inc_lock, inc_vendor, inc_gen, inc_static, inc_ld, inc
   if (p ~ /(^|\/)cascade_violations\.json$/) return "junk"
 
   if (p ~ /(^|\/)\.env(\.|$)/) return "secret"
-  if (p ~ /(^|\/)credentials\.json$/) return "secret"
-  if (p ~ /\.(pem|key|p12|kubeconfig)$/) return "secret"
-  if (p ~ /(^|\/)(id_rsa|id_ed25519)(\.|$)/) return "secret"
+  if (p ~ /(^|\/)\.envrc$/) return "secret"
+  if (p ~ /(^|\/)credentials(\.json)?$/) return "secret"
+  if (p ~ /\.(pem|key|p12|pfx|jks|keystore|kubeconfig|tfvars|tfstate)$/) return "secret"
+  if (p ~ /(^|\/)(id_rsa|id_ed25519|id_ecdsa|id_dsa)(\.|$)/) return "secret"
+  if (p ~ /(^|\/)(\.netrc|\.npmrc|\.pypirc|\.pgpass|\.git-credentials|\.htpasswd|\.boto|\.s3cfg)$/) return "secret"
+  if (p ~ /(^|\/)(\.aws|\.ssh|\.gnupg|\.kube)\//) return "secret"
+  if (p ~ /(^|\/)(secrets?\.(json|ya?ml|toml)|[^\/]*service[-_]?account[^\/]*\.(json|ya?ml|toml))$/) return "secret"
+  if (p ~ /(^|\/)[^\/]*(api[-_]?key|apikey|access[-_]?token|auth[-_]?token)[^\/]*\.(json|ya?ml|toml|txt|cfg|ini)$/) return "secret"
 
   if (p ~ /(^|\/)garden\//) return "submodule"
   if (p ~ /(^|\/)data\/reference\//) return "submodule"
@@ -480,6 +491,26 @@ apply_profile() {
       INCLUDE_STATIC=true
       INCLUDE_REPORTS=true
       ;;
+    llm-max)
+      # Largest possible LLM upload (ChatGPT/Claude projects): every text asset
+      # that helps a model reason about the platform, zip, hard-capped at 512MB.
+      # Binaries, GeoIP DBs, dictionaries, submodules and secrets stay out.
+      FORMAT="zip"
+      MAX_ARCHIVE_MB=512
+      SWEEP_MODE=true
+      LLM_META=true
+      INCLUDE_TESTS=true
+      INCLUDE_DOCS=true
+      INCLUDE_AIAD=true
+      INCLUDE_CLAUDE_CONTEXT=true
+      INCLUDE_SESSION=true
+      INCLUDE_INFRA=true
+      INCLUDE_GIT=false
+      INCLUDE_LOCKFILES=true
+      INCLUDE_GENERATED=true
+      INCLUDE_STATIC=true
+      INCLUDE_REPORTS=true
+      ;;
     forensic)
       INCLUDE_TESTS=true
       INCLUDE_DOCS=true
@@ -500,7 +531,7 @@ apply_profile() {
       :
       ;;
     *)
-      die "Unknown profile: $profile. Available: default (alias for balanced), balanced, core, claude, chatgpt, bugfix, infra, product, dd, promo, analyst, full, forensic"
+      die "Unknown profile: $profile. Available: default (alias for balanced), balanced, core, claude, chatgpt, bugfix, infra, product, dd, promo, analyst, full, llm-max, forensic"
       ;;
   esac
 }
@@ -547,10 +578,13 @@ generate_file_list() {
 
   apply_default_excludes "$list_file"
   apply_size_filter "$list_file"
+  $SWEEP_MODE && apply_sweep_size_filter "$list_file"
   apply_custom_filters "$list_file"
 
   sort -u "$list_file" | grep -v '^$' > "${list_file}.sorted" || true
   mv "${list_file}.sorted" "$list_file"
+
+  apply_content_secret_scan "$list_file"
 
   local count
   count=$(wc -l < "$list_file" | tr -d ' ')
@@ -573,8 +607,75 @@ mix.lock
 EOF
 }
 
+# Sweep: every text file git knows about (tracked + untracked, honouring
+# .gitignore). Binary/media/archive extensions, bulk reference data, GeoIP
+# databases and submodule trees are dropped here; secrets and the rest of the
+# low-signal categories are dropped later by apply_default_excludes.
+SWEEP_BINARY_EXT_RE='\.(png|jpe?g|gif|webp|avif|bmp|ico|icns|tiff?|psd|mmdb|pdf|pptx?|docx?|xlsx?|odt|ods|odp|webm|mp4|mkv|mov|avi|mp3|wav|ogg|flac|gz|tgz|bz2|xz|zst|zip|7z|rar|tar|jar|war|hindex|kz|ovf|vmdk|iso|dmg|ttf|otf|woff2?|eot|dets|sqlite3?|db|so|dylib|dll|exe|beam|wasm|pyc|class|o|a|bin|dat|pickle|pkl|npy|npz|parquet|h5|onnx|pt|safetensors)$'
+SWEEP_BULK_DIR_RE='^(data/reference/|data/geonames/|garden/|ai_drift_standalone/|perimeter_standalone/priv/geoip/)'
+
+append_sweep_files() {
+  local list_file="$1"
+  log "Sweep: all git-known text files (tracked + untracked, .gitignore honoured)"
+  git ls-files -co --exclude-standard 2>/dev/null \
+    | grep -viE "$SWEEP_BINARY_EXT_RE" \
+    | grep -vE "$SWEEP_BULK_DIR_RE" \
+    | grep -vE '(^|/)(node_modules|_build|deps|\.elixir_ls|test-results|playwright-report|\.cache)/' \
+    >> "$list_file" || true
+}
+
+# Sweep-only size guard: apply_size_filter reads sizes from the git tree, which
+# knows nothing about untracked files. Use stat so untracked oversize files
+# (scratch JSON dumps, logs) cannot sneak into the archive.
+apply_sweep_size_filter() {
+  local list_file="$1"
+  [[ "$MAX_FILE_MB" -le 0 ]] && return 0
+  local max_bytes=$((MAX_FILE_MB * 1024 * 1024))
+  local tmp="${list_file}.ss"
+  : > "$tmp"
+  while IFS= read -r f; do
+    [[ -z "$f" || ! -f "$f" ]] && continue
+    if (( $(file_size "$f") <= max_bytes )); then
+      printf '%s\n' "$f" >> "$tmp"
+    else
+      printf '%s %s\n' "$(file_size "$f")" "$f" >> "${list_file}.dropped"
+    fi
+  done < "$list_file"
+  mv "$tmp" "$list_file"
+}
+
+# Content-based secondary secret scan (defense-in-depth for sweep mode).
+# Filename patterns in categorize() cannot catch a credential inside an
+# innocently named file, so the final selection is grepped for high-signal
+# secret signatures; matching files are dropped and reported. Patterns are
+# deliberately precise (key headers, provider token prefixes) to keep false
+# positives near zero — documentation that merely names the pattern styles
+# does not match.
+SECRET_CONTENT_RE='-----BEGIN( RSA| EC| DSA| OPENSSH| PGP)? PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20}|xox[baprs]-[0-9A-Za-z]{10}[0-9A-Za-z-]*|sk-ant-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}'
+apply_content_secret_scan() {
+  local list_file="$1"
+  local hits="${list_file}.secret-hits"
+  # -I skips binaries. Feed NUL-delimited, existence-checked paths so xargs
+  # handles every legal filename (spaces, quotes) and never greps a path that
+  # vanished between selection and scan; printf guarantees a terminator after
+  # the final entry.
+  while IFS= read -r _f; do
+    [[ -n "$_f" && -f "$_f" ]] && printf '%s\0' "$_f"
+  done < "$list_file" | xargs -0 grep -lIE -e "$SECRET_CONTENT_RE" 2>/dev/null > "$hits" || true
+  [[ -s "$hits" ]] || { rm -f "$hits"; return 0; }
+  log_warn "Content secret scan dropped $(wc -l < "$hits" | tr -d ' ') file(s):"
+  sed 's/^/  - /' "$hits" >&2
+  grep -vxFf "$hits" "$list_file" > "${list_file}.clean" || true
+  mv "${list_file}.clean" "$list_file"
+  rm -f "$hits"
+}
+
 select_all_relevant_files() {
   local list_file="$1"
+
+  if $SWEEP_MODE; then
+    append_sweep_files "$list_file"
+  fi
 
   cat >> "$list_file" << 'EOF'
 CLAUDE.md
@@ -669,7 +770,7 @@ EOF
       get_tracked_files '^\.aiad/pipelines/.*\.md$'
     } >> "$list_file"
     case "$PROFILE" in
-      analyst|full|forensic|claude)
+      analyst|full|llm-max|forensic|claude)
         {
           get_tracked_files '^\.aiad/agents/.*\.(md|yaml|json)$'
           get_tracked_files '^\.aiad/providers/.*\.(md|yaml|json)$'
@@ -692,7 +793,7 @@ EOF
       $INCLUDE_SESSION && get_tracked_files '^\.claude/session-context/'
     } >> "$list_file"
     case "$PROFILE" in
-      analyst|full|forensic|claude)
+      analyst|full|llm-max|forensic|claude)
         get_tracked_files '^\.claude/agents/.*\.(md|yaml|json)$' >> "$list_file"
         ;;
     esac
@@ -786,6 +887,271 @@ apply_custom_filters() {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
+# LLM META LAYER (llm-max / --llm-meta)
+# Derived, text-only context an external model cannot reconstruct from the
+# file tree alone: git history & churn, authorship, tags/branches, recent
+# patches, repo statistics, inventories, plus a root AI_README.md that
+# explains how to navigate the archive. Everything is plain text, size-capped.
+# ─────────────────────────────────────────────────────────────────────────────
+
+LLM_META=false
+LLM_META_LOG_COMMITS=${LLM_META_LOG_COMMITS:-0}          # 0 = full history
+LLM_META_PATCH_COMMITS=${LLM_META_PATCH_COMMITS:-400}    # recent non-merge commits with full diff
+LLM_META_PATCH_CAP_MB=${LLM_META_PATCH_CAP_MB:-96}       # hard cap for recent-patches.diff
+LLM_META_LOG_CAP_MB=${LLM_META_LOG_CAP_MB:-96}           # hard cap for commits-stat.log
+LLM_META_PATCH_PER_COMMIT_MB=${LLM_META_PATCH_PER_COMMIT_MB:-2}  # skip single commits larger than this
+
+_meta_cap() { head -c "$(( $1 * 1024 * 1024 ))"; }
+
+generate_llm_meta() {
+  local meta_root="$1" file_list="$2"
+  local m="$meta_root/_meta"
+  mkdir -p "$m/git" "$m/repo"
+  log "Generating LLM meta layer (git history, stats, inventories)..."
+
+  local head_sha branch
+  head_sha=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
+
+  # ── git/ ────────────────────────────────────────────────────────────────
+  {
+    echo "commit:  $head_sha"
+    echo "branch:  $branch"
+    echo "date:    $(git log -1 --format=%cI 2>/dev/null)"
+    echo "commits: $(git rev-list --count HEAD 2>/dev/null)"
+    echo "tags:    $(git tag | wc -l | tr -d ' ')"
+    echo "remotes:"; git remote -v 2>/dev/null | sed 's/^/  /'
+    echo "dirty:   $GIT_DIRTY (changed=$GIT_DIRTY_CHANGED untracked=$GIT_DIRTY_UNTRACKED)"
+    echo; echo "## git status --porcelain"; printf '%s\n' "$GIT_STATUS_PORCELAIN"
+    echo; echo "## submodules"; git submodule status 2>/dev/null
+  } > "$m/git/HEAD.txt"
+
+  local n_arg=()
+  ((LLM_META_LOG_COMMITS > 0)) && n_arg=(-n "$LLM_META_LOG_COMMITS")
+  git -c diff.renameLimit=0 log "${n_arg[@]}" --date=iso-strict --stat=120 \
+      --format='commit %H%nauthor %an <%ae>%ndate   %ad%nparents %P%nrefs   %D%n%n%w(0,4,4)%B' \
+      2>/dev/null | _meta_cap "$LLM_META_LOG_CAP_MB" > "$m/git/commits-stat.log" || true
+  git log "${n_arg[@]}" --date=short --format='%h %ad %an %s' 2>/dev/null > "$m/git/commits-oneline.txt" || true
+  git log "${n_arg[@]}" --merges --date=short --format='%h %ad %an %s' 2>/dev/null > "$m/git/merges-oneline.txt" || true
+  git shortlog -sne HEAD 2>/dev/null > "$m/git/authors.txt" || true
+  git for-each-ref --sort=-creatordate \
+      --format='%(refname:short)%09%(creatordate:short)%09%(objectname:short)%09%(subject)' refs/tags \
+      2>/dev/null > "$m/git/tags.tsv" || true
+  git for-each-ref --sort=-committerdate \
+      --format='%(refname:short)%09%(committerdate:short)%09%(objectname:short)%09%(subject)' \
+      refs/heads refs/remotes 2>/dev/null > "$m/git/branches.tsv" || true
+
+  # churn: how often each file / directory changed across history
+  git log --name-only --format= 2>/dev/null | grep -v '^$' | sort | uniq -c | sort -rn \
+    | awk '{printf "%s\t%s\n", $1, $2}' | head -2000 > "$m/git/churn-files.tsv" || true
+  awk -F'\t' '{n=split($2,a,"/"); d=(n>=3)? a[1]"/"a[2]"/"a[3] : (n==2? a[1]"/"a[2] : a[1]); c[d]+=$1} END{for(k in c) printf "%d\t%s\n", c[k], k}' \
+    "$m/git/churn-files.tsv" | sort -rn | head -400 > "$m/git/churn-dirs.tsv" || true
+  git log --date=format:%Y-%m --format=%ad 2>/dev/null | sort | uniq -c \
+    | awk '{printf "%s\t%s\n", $2, $1}' > "$m/git/activity-by-month.tsv" || true
+  git log --date=format:%Y-%m --format='%ad%x09%an' 2>/dev/null | sort | uniq -c \
+    | awk -F'\t' '{split($1,a," "); printf "%s\t%s\t%s\n", a[2], $2, a[1]}' > "$m/git/activity-by-month-author.tsv" || true
+
+  # recent patches: full diffs of the last N non-merge commits, text-only paths.
+  # Per-commit budget so one bulk-generation commit cannot eat the whole cap;
+  # skipped commits are listed in recent-patches.skipped.tsv with their size.
+  local patch_out="$m/git/recent-patches.diff" patch_skip="$m/git/recent-patches.skipped.tsv"
+  local patch_budget=$((LLM_META_PATCH_CAP_MB * 1024 * 1024))
+  local per_commit=$((LLM_META_PATCH_PER_COMMIT_MB * 1024 * 1024))
+  local patch_tmp="$m/git/.patch.tmp" psize=0 sha
+  : > "$patch_out"; printf 'sha\tbytes\treason\tsubject\n' > "$patch_skip"
+  # Secret-shaped paths are excluded here too: git history can re-surface
+  # blobs that were later removed/gitignored, and these diffs ship in the
+  # shareable archive (mirrors the categorize() secret patterns).
+  local secret_excludes=(':(exclude).env*' ':(exclude)*/.env*' ':(exclude)*.pem' ':(exclude)*.key'
+    ':(exclude)*.p12' ':(exclude)*.pfx' ':(exclude)*.jks' ':(exclude)*.keystore'
+    ':(exclude)*.kubeconfig' ':(exclude)*.tfvars' ':(exclude)*.tfstate'
+    ':(exclude)*credentials*' ':(exclude)*id_rsa*' ':(exclude)*id_ed25519*' ':(exclude)*id_ecdsa*'
+    ':(exclude)*.netrc' ':(exclude)*.npmrc' ':(exclude)*.pypirc' ':(exclude)*.pgpass'
+    ':(exclude)*.htpasswd' ':(exclude)*service?account*' ':(exclude)*secrets.*')
+  local patch_excludes=(':(exclude)*.jsonl' ':(exclude)*.json' ':(exclude)*.lock' ':(exclude)*.svg'
+    ':(exclude)*.png' ':(exclude)*.jpg' ':(exclude)*.pdf' ':(exclude)*.mmdb' ':(exclude)data/'
+    ':(exclude)garden/' ':(exclude)*.min.js' ':(exclude)*.min.css' ':(exclude)obsidian/'
+    "${secret_excludes[@]}")
+  while IFS= read -r sha; do
+    [[ -z "$sha" ]] && continue
+    git -c diff.renameLimit=0 show --date=iso-strict \
+        --format='commit %H%nauthor %an%ndate   %ad%n%n    %s%n' "$sha" -- . "${patch_excludes[@]}" \
+        > "$patch_tmp" 2>/dev/null || { : > "$patch_tmp"; }
+    psize=$(file_size "$patch_tmp")
+    if (( psize > per_commit )); then
+      printf '%s\t%d\t%s\t%s\n' "${sha:0:12}" "$psize" "over-per-commit-cap" "$(git log -1 --format=%s "$sha")" >> "$patch_skip"
+      continue
+    fi
+    if (( psize > patch_budget )); then
+      printf '%s\t%d\t%s\t%s\n' "${sha:0:12}" "$psize" "total-cap-reached" "$(git log -1 --format=%s "$sha")" >> "$patch_skip"
+      break
+    fi
+    cat "$patch_tmp" >> "$patch_out"; patch_budget=$((patch_budget - psize))
+  done < <(git rev-list --no-merges -n "$LLM_META_PATCH_COMMITS" HEAD 2>/dev/null)
+  rm -f "$patch_tmp"
+  # uncommitted work, so the model sees exactly what differs from HEAD
+  git diff HEAD --stat=120 2>/dev/null > "$m/git/worktree-diff.stat" || true
+  git diff HEAD -- . ':(exclude)*.jsonl' ':(exclude)*.json' "${secret_excludes[@]}" 2>/dev/null | _meta_cap 8 > "$m/git/worktree-diff.patch" || true
+
+  # full merge-commit bodies — MR/PR descriptions are the narrative of the project
+  git log --merges --date=iso-strict --format='commit %H%ndate   %ad%nauthor %an%n%n%w(0,4,4)%B%n────' \
+      2>/dev/null | _meta_cap 8 > "$m/git/merge-bodies.txt" || true
+
+  # per-file last-touched: one history walk, first occurrence per path wins (newest first)
+  git log --name-only --date=short --format='@%h %ad %s' 2>/dev/null \
+    | awk '/^@/ {sha=$1; sub(/^@/,"",sha); date=$2; $1=""; $2=""; sub(/^  /,""); subj=$0; next}
+           NF {if (!($0 in seen)) {seen[$0]=1; printf "%s\t%s\t%s\t%s\n", $0, date, sha, subj}}' \
+    | sort > "$m/git/file-last-touched.tsv" || true
+
+
+  # ── code structure (single grep passes over included source) ────────────
+  local src_list="$m/repo/.src-list"
+  grep -E '\.(ex|exs)$' "$file_list" | while IFS= read -r f; do [[ -f "$f" ]] && printf '%s\0' "$f"; done > "$src_list" || true
+  # module → file map
+  xargs -0 grep -H -m1 -E '^ *defmodule +[A-Z][A-Za-z0-9_.]*' < "$src_list" 2>/dev/null \
+    | sed -E 's/^([^:]+): *defmodule +([A-Za-z0-9_.]+).*/\2\t\1/' | sort > "$m/repo/modules.tsv" || true
+  # behaviours / OTP / LiveView surface
+  xargs -0 grep -H -E '^ *use +(GenServer|Supervisor|Agent|Task|Phoenix\.LiveView|Phoenix\.LiveComponent|Phoenix\.Channel|GenStage|Broadway|Oban\.Worker)\b|^ *@behaviour +[A-Z]' < "$src_list" 2>/dev/null \
+    | sed -E 's/^([^:]+): *(use +|@behaviour +)/\1\t/' | sort -u > "$m/repo/behaviours.tsv" || true
+  # Phoenix routes: verb, path, plug from router files
+  grep -E '(^|/)router\.ex$' "$file_list" | while IFS= read -r f; do
+    [[ -f "$f" ]] || continue
+    grep -nE '^ *(get|post|put|patch|delete|live|forward|resources) +"' "$f" 2>/dev/null \
+      | sed -E "s|^([0-9]+): *([a-z]+) +\"([^\"]+)\",? *(.*)|$f\t\1\t\2\t\3\t\4|"
+  done > "$m/repo/routes.tsv" || true
+  # umbrella-internal dependency edges (app → in_umbrella dep)
+  for d in apps/*/; do
+    local a=${d%/}; a=${a#apps/}
+    [[ -f "$d/mix.exs" ]] || continue
+    grep -oE '\{:[a-z_0-9]+, *in_umbrella: *true' "$d/mix.exs" 2>/dev/null \
+      | sed -E "s/\{:([a-z_0-9]+).*/$a\t\1/"
+  done | sort > "$m/repo/umbrella-dep-graph.tsv" || true
+  # TODO/FIXME/HACK inventory
+  xargs -0 grep -Hn -E '#\s*(TODO|FIXME|HACK|XXX)\b' < "$src_list" 2>/dev/null \
+    | head -4000 | sed -E 's/^([^:]+):([0-9]+):\s*/\1\t\2\t/' > "$m/repo/todo-inventory.tsv" || true
+  rm -f "$src_list"
+
+  # ── repo/ ───────────────────────────────────────────────────────────────
+  cp "$file_list" "$m/repo/archive-file-list.txt"
+  awk '{n=split($0,a,"/"); d=(n>=2)? a[1]"/"a[2] : a[1]; c[d]++} END{for(k in c) printf "%d\t%s\n", c[k], k}' \
+    "$file_list" | sort -rn > "$m/repo/files-by-dir.tsv"
+  # LOC by extension and by app — one wc pass over all included regular files.
+  local loc_raw="$m/repo/.loc-raw.tsv"
+  grep -v '^$' "$file_list" | while IFS= read -r f; do [[ -f "$f" && ! -L "$f" ]] && printf '%s\0' "$f"; done \
+    | xargs -0 wc -l 2>/dev/null | awk '$2 != "total" {printf "%s\t%s\n", $1, $2}' > "$loc_raw" || true
+  awk -F'\t' '{ext=$2; sub(/.*\//,"",ext); if(ext ~ /\./){sub(/.*\./,"",ext)} else {ext="(none)"}; f[ext]++; l[ext]+=$1}
+    END{for(k in f) printf "%s\t%d\t%d\n", k, f[k], l[k]}' "$loc_raw" \
+    | sort -t$'\t' -k3,3nr > "$m/repo/loc-by-extension.tsv" || true
+  awk -F'\t' '$2 ~ /^apps\// {split($2,a,"/"); f[a[2]]++; l[a[2]]+=$1}
+    END{for(k in f) printf "%s\t%d\t%d\n", k, f[k], l[k]}' "$loc_raw" \
+    | sort -t$'\t' -k3,3nr > "$m/repo/loc-by-app.tsv" || true
+  rm -f "$loc_raw"
+
+  # umbrella apps inventory: name, version, description from mix.exs, README first heading
+  {
+    printf 'app\tversion\tdescription\treadme_title\n'
+    for d in apps/*/; do
+      local a=${d%/}; a=${a#apps/}
+      [[ -f "$d/mix.exs" ]] || continue
+      local v desc rt
+      v=$(grep -m1 -oE 'version: *"[^"]+"' "$d/mix.exs" | cut -d'"' -f2 || true)
+      desc=$(grep -m1 -oE 'description: *"[^"]+"' "$d/mix.exs" | cut -d'"' -f2 || true)
+      rt=$(grep -m1 '^# ' "$d/README.md" 2>/dev/null | sed 's/^# //' || true)
+      printf '%s\t%s\t%s\t%s\n' "$a" "$v" "$desc" "$rt"
+    done
+  } > "$m/repo/apps.tsv"
+  # dependency lockfile → name/version table
+  if [[ -f mix.lock ]]; then
+    grep -oE '^ *"[a-z_0-9]+": \{:(hex|git), [^,]+, "[^"]+"' mix.lock \
+      | sed -E 's/^ *"([a-z_0-9]+)": \{:(hex|git), [^,]+, "([^"]+)".*/\1\t\2\t\3/' \
+      | sort > "$m/repo/deps.tsv" || true
+  fi
+  # entry points: mix tasks, just recipes, routers, supervisors, migrations
+  grep -E '(^|/)lib/mix/tasks/.*\.ex$' "$file_list" > "$m/repo/mix-tasks.txt" || true
+  command -v just >/dev/null 2>&1 && just --list --unsorted 2>/dev/null > "$m/repo/just-recipes.txt" || true
+  grep -E '(^|/)router\.ex$' "$file_list" > "$m/repo/routers.txt" || true
+  grep -E '(^|/)application\.ex$' "$file_list" > "$m/repo/otp-applications.txt" || true
+  grep -E '(^|/)priv/repo/migrations/' "$file_list" > "$m/repo/migrations.txt" || true
+  grep -E '^\.claude/agents/.*\.md$' "$file_list" > "$m/repo/claude-agents.txt" || true
+  grep -E '^\.claude/skills/[^/]+/SKILL\.md$' "$file_list" > "$m/repo/claude-skills.txt" || true
+  grep -E '^\.aiad/commands/.*\.md$' "$file_list" > "$m/repo/aiad-commands.txt" || true
+  grep -E '^docs/adrs/.*\.md$' "$file_list" > "$m/repo/adrs.txt" || true
+  grep -E '(^|/)(README|CLAUDE|AGENTS)\.md$' "$file_list" > "$m/repo/readmes.txt" || true
+  grep -E '\.(exs)$' "$file_list" | grep -E '(^|/)test/' | wc -l | tr -d ' ' > "$m/repo/test-file-count.txt" || true
+
+  # ── AI_README.md (archive root) ─────────────────────────────────────────
+  local n_files n_apps n_agents n_skills n_commits
+  n_files=$(wc -l < "$file_list" | tr -d ' ')
+  n_apps=$(($(wc -l < "$m/repo/apps.tsv" | tr -d ' ') - 1))
+  n_agents=$(wc -l < "$m/repo/claude-agents.txt" 2>/dev/null | tr -d ' ' || echo 0)
+  n_skills=$(wc -l < "$m/repo/claude-skills.txt" 2>/dev/null | tr -d ' ' || echo 0)
+  n_commits=$(git rev-list --count HEAD 2>/dev/null || echo '?')
+  cat > "$meta_root/AI_README.md" <<EOF
+# Prismatic Platform — LLM analysis bundle
+
+Generated $(date -u +%Y-%m-%dT%H:%M:%SZ) by \`scripts/pack-sources.sh --profile ${PROFILE:-llm-max}\`
+from branch \`$branch\` @ \`${head_sha:0:12}\` ($n_commits commits, dirty=$GIT_DIRTY).
+
+## What this archive is
+A text-only snapshot of the whole repository — $n_files files — for analysis by an external
+model. Build artifacts, dependencies, binaries, media, GeoIP databases, bulk dictionaries,
+submodules and secrets are excluded. Nothing here is executable state; it is source + docs +
+tooling + derived metadata.
+
+## Read in this order
+1. \`CLAUDE.md\`, \`AGENTS.md\`, \`README.md\` — platform navigation, doctrine, agent ecosystem.
+2. \`_meta/git/HEAD.txt\` then \`_meta/git/commits-oneline.txt\` — where the tree is and how it got there.
+3. \`_meta/repo/apps.tsv\` — the $n_apps umbrella apps, one line each; \`_meta/repo/loc-by-app.tsv\` for weight.
+4. \`docs/\` (ADRs in \`docs/adrs/\`, doctrine in \`.aiad/policies/\`), then \`apps/<app>/README.md\`.
+5. \`.claude/session-context/\` — dated operational history (newest first by filename).
+
+## \`_meta/\` — derived context you cannot get from the file tree
+| Path | Content |
+|------|---------|
+| \`git/HEAD.txt\` | commit, branch, remotes, dirty state, submodules |
+| \`git/commits-stat.log\` | full commit history with per-file stats (capped ${LLM_META_LOG_CAP_MB} MB) |
+| \`git/commits-oneline.txt\`, \`git/merges-oneline.txt\` | one line per commit / per merge |
+| \`git/recent-patches.diff\` | full diffs of the last ${LLM_META_PATCH_COMMITS} non-merge commits (text paths only, capped ${LLM_META_PATCH_CAP_MB} MB) |
+| \`git/worktree-diff.{stat,patch}\` | uncommitted changes vs HEAD at pack time |
+| \`git/authors.txt\` | contributors by commit count |
+| \`git/tags.tsv\`, \`git/branches.tsv\` | refs with dates and subjects, newest first |
+| \`git/churn-files.tsv\`, \`git/churn-dirs.tsv\` | most frequently changed files / directories (hot spots) |
+| \`git/activity-by-month*.tsv\` | commit cadence over time, overall and per author |
+| \`git/merge-bodies.txt\` | full merge-commit messages — MR/PR descriptions, the project narrative |
+| \`git/file-last-touched.tsv\` | path → last commit date, sha, subject (staleness map) |
+| \`repo/archive-file-list.txt\` | every path in this archive |
+| \`repo/files-by-dir.tsv\`, \`repo/loc-by-extension.tsv\`, \`repo/loc-by-app.tsv\` | size/shape statistics |
+| \`repo/apps.tsv\` | umbrella apps: version, description, README title |
+| \`repo/deps.tsv\` | locked Hex/git dependencies with versions |
+| \`repo/mix-tasks.txt\`, \`repo/just-recipes.txt\` | automation entry points |
+| \`repo/routers.txt\`, \`repo/otp-applications.txt\`, \`repo/migrations.txt\` | Phoenix routers, OTP apps, DB migrations |
+| \`repo/modules.tsv\` | Elixir module → defining file |
+| \`repo/behaviours.tsv\` | GenServer/Supervisor/LiveView/Broadway/Oban usage + @behaviour per file |
+| \`repo/routes.tsv\` | Phoenix routes: file, line, verb, path, plug |
+| \`repo/umbrella-dep-graph.tsv\` | umbrella app → in_umbrella dependency edges |
+| \`repo/todo-inventory.tsv\` | TODO/FIXME/HACK markers with file:line |
+| \`repo/claude-agents.txt\` ($n_agents), \`repo/claude-skills.txt\` ($n_skills), \`repo/aiad-commands.txt\`, \`repo/adrs.txt\`, \`repo/readmes.txt\` | inventories |
+
+## Conventions worth knowing before reading code
+- Elixir umbrella: \`apps/<app>/lib\` is source, \`apps/<app>/test\` tests, \`config/\` is shared config.
+- Doctrine "pillars" (ZERO, SEAL, NMND, …) are described in \`CLAUDE.md\` and enforced by
+  \`.githooks/pre-commit.d/\` + \`mix check.doctrines\`; policies live in \`.aiad/policies/\`.
+- \`.claude/session-context/YYYY-MM-DD-*.md\` are session logs; treat claims there as
+  historical, not necessarily current — cross-check against \`_meta/git\`.
+- Czech proper nouns (IČO, ARES, ISIR, Sbírka listin) are registry names, not untranslated text.
+
+## Not included (by design)
+\`_build/ deps/ node_modules/ tmp/ .git/\`, images/fonts/PDF/office/video, \`*.mmdb\`, \`*.beam\`,
+\`data/reference/ data/geonames/ garden/ ai_drift_standalone/\`, real \`.env*\` files, keys,
+credential/token file shapes (netrc/npmrc/pgpass/git-credentials/tfvars/service-account/
+api-key/…), files > ${MAX_FILE_MB} MB. Known limitation: exclusion is filename-pattern
+based, not content based — a secret in an unconventionally named file would not be caught.
+Rebuild: \`just pack-llm-max\` (add \`--allow-dirty\` for WIP).
+EOF
+  log_ok "LLM meta layer written: $(find "$m" -type f | wc -l | tr -d ' ') files + AI_README.md"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
 # CRITICAL-PATH ASSERTION
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -816,6 +1182,17 @@ critical_paths_check() {
     local pattern="${probe%%|*}" rest="${probe#*|}"
     local dir="${rest%%|*}" label="${rest#*|}"
     [[ -d "$dir" ]] || continue
+    # A symlinked probe dir (e.g. sites/promo/content -> apps/prismatic_web/
+    # priv/content) has its members listed under the *target* path, so probe
+    # the resolved location too instead of reporting a false gap.
+    if [[ -L "$dir" ]]; then
+      local resolved
+      resolved=$(cd "$dir" 2>/dev/null && pwd -P) || resolved=""
+      resolved="${resolved#"$(pwd -P)"/}"
+      if [[ -n "$resolved" ]] && grep -qE "^${resolved}/" "$list_file" 2>/dev/null; then
+        continue
+      fi
+    fi
     if ! grep -qE "$pattern" "$list_file" 2>/dev/null; then
       if $first; then log_warn "Critical path probe found gaps:"; first=false; fi
       log_warn "  - $label is in tree but NOT in archive"
@@ -1020,6 +1397,37 @@ create_zip() {
   log "Creating zip archive (deterministic)..."
   command -v zip >/dev/null 2>&1 || die "zip not available"
   zip -X -r -"$COMPRESSION_LEVEL" "$output" -@ < "$file_list" >/dev/null 2>&1
+}
+
+# Append extra members (relative to $src_dir) to an existing archive of any format.
+append_to_archive() {
+  local output="$1" src_dir="$2"; shift 2
+  # The archive path may be relative to the repo root; every branch below
+  # cds into src_dir, so resolve it first or the members land in a fresh
+  # archive inside the temp dir (silently, since zip's output is discarded).
+  case "$output" in
+    /*) ;;
+    *)  output="$(pwd)/$output" ;;
+  esac
+  case "$FORMAT" in
+    zip)
+      (cd "$src_dir" && zip -X -r -"$COMPRESSION_LEVEL" "$output" "$@" >/dev/null 2>&1)
+      ;;
+    tar.gz|tar.zst)
+      # tar cannot append to compressed streams; rebuild through a temp uncompressed tar.
+      local tmp_tar="${output}.tmp.tar"
+      case "$FORMAT" in
+        tar.gz)  gzip -dc "$output" > "$tmp_tar" ;;
+        tar.zst) zstd -dc "$output" > "$tmp_tar" ;;
+      esac
+      (cd "$src_dir" && tar -rf "$tmp_tar" "$@")
+      case "$FORMAT" in
+        tar.gz)  gzip -"$COMPRESSION_LEVEL" -c "$tmp_tar" > "$output" ;;
+        tar.zst) zstd -q -"$COMPRESSION_LEVEL" -c "$tmp_tar" > "$output" ;;
+      esac
+      rm -f "$tmp_tar"
+      ;;
+  esac
 }
 
 create_git_bundle() {
@@ -1428,7 +1836,7 @@ verify_archive() {
   local mins
   mins=$(grep -E '\.min\.(js|css)$' "$listing_file" 2>/dev/null | head -5 || true)
   if [[ -n "$mins" ]] && ! $manifest_include_vendor; then
-    if [[ "$manifest_profile" != "forensic" && "$manifest_profile" != "analyst" && "$manifest_profile" != "full" ]]; then
+    if [[ "$manifest_profile" != "forensic" && "$manifest_profile" != "analyst" && "$manifest_profile" != "full" && "$manifest_profile" != "llm-max" ]]; then
       log_warn "Minified vendor assets present (manifest does not allow vendor):"
       printf '%s\n' "$mins" | sed 's/^/    /'
       warnings=$((warnings + 1))
@@ -1973,6 +2381,7 @@ PROFILES:
   --profile promo      Static-site focus: sites/promo + priv/content + templates.
   --profile analyst    Broad analysis (everything except binaries/build).
   --profile full       Source-full minus build/deps/node_modules/binaries.
+  --profile llm-max    Largest LLM-upload zip (<=512MB): full + lockfiles + generated + reports.
   --profile forensic   Almost everything (reports, vendor, static, generated).
 
 CORE OPTIONS:
@@ -2023,6 +2432,11 @@ SIZE GUARDS:
 
 CUSTOM PATTERNS (extended regex, applied after default filters):
   --include PATTERN        Re-add files matching PATTERN.
+  --sweep                  Start from ALL git-known text files (tracked + untracked,
+                           .gitignore honoured) instead of the curated allowlist.
+  --llm-meta / --no-llm-meta
+                           Add/skip the _meta/ layer (git history, churn, stats,
+                           inventories) + root AI_README.md. On for llm-max.
   --exclude PATTERN        Drop files matching PATTERN.
 
 DIRTY TREE:
@@ -2053,6 +2467,7 @@ LEGACY ALIASES (preserved for compatibility):
                            Map to equivalent --include flags.
   --all                    Map to --profile analyst.
   --list                   Show archive contents after creation.
+  --print-list             With --dry-run: print the final file selection, one per line.
 
 EXAMPLES:
   ./scripts/pack-sources.sh                              # default
@@ -2092,6 +2507,7 @@ parse_args() {
         PARALLEL_JOBS="$2"; shift 2 ;;
 
       --dry-run)    DRY_RUN=true; shift ;;
+      --print-list) PRINT_LIST=true; shift ;;
       --json)       JSON_OUTPUT=true; shift ;;
       --estimate)   ESTIMATE_ONLY=true; shift ;;
       --manifest)   GENERATE_MANIFEST=true;  shift ;;
@@ -2159,6 +2575,12 @@ parse_args() {
       --include)
         [[ -z "${2:-}" ]] && die "--include requires a regex pattern"
         EXTRA_INCLUDE_PATTERNS+=("$2"); shift 2 ;;
+      --sweep)
+        SWEEP_MODE=true; shift ;;
+      --llm-meta)
+        LLM_META=true; shift ;;
+      --no-llm-meta)
+        LLM_META=false; shift ;;
       --exclude)
         [[ -z "${2:-}" ]] && die "--exclude requires a regex pattern"
         EXTRA_EXCLUDE_PATTERNS+=("$2"); shift 2 ;;
@@ -2377,6 +2799,9 @@ main() {
 
   if $DRY_RUN; then
     dry_run_report "$file_list" "$temp_dir"
+    # --print-list: emit the final (post-filter) selection, one path per line,
+    # so tests and callers can assert on exact membership without building.
+    $PRINT_LIST && cat "$file_list"
     exit 0
   fi
 
@@ -2407,6 +2832,13 @@ main() {
     tar.zst) create_tar_zst "$file_list" "$output_file" ;;
     zip)     create_zip "$file_list" "$output_file" ;;
   esac
+
+  if $LLM_META; then
+    local meta_root="$temp_dir/llm-meta"
+    mkdir -p "$meta_root"
+    generate_llm_meta "$meta_root" "$file_list"
+    append_to_archive "$output_file" "$meta_root" "_meta" "AI_README.md"
+  fi
 
   local bundle_file=""
   if $INCLUDE_GIT; then
