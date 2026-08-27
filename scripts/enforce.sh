@@ -55,7 +55,7 @@ DOCTRINE: NO MERCY, NO DOUBTS
 
 COMMANDS:
   install [type]        Install enforcement hooks
-                        Types: all, pre-commit, archer, coverage, no-mercy, ultimate
+                        Types: all, pre-commit, archer, coverage, ultimate
   uninstall             Remove enforcement hooks (DANGEROUS)
   pre-commit            Run pre-commit enforcement manually
   propagate [pattern]   Propagate enforcement patterns
@@ -68,7 +68,6 @@ HOOK TYPES:
   pre-commit            Standard pre-commit hook
   archer                Archer Supreme enforcement
   coverage              Coverage enforcement
-  no-mercy              No Mercy mode enforcement
   ultimate              Ultimate enforcement (all combined)
 
 OPTIONS:
@@ -81,7 +80,6 @@ OPTIONS:
 MEMBER SCRIPTS:
   Pre-Commit Hooks:
     pre-commit-orchestrator.sh        Main pre-commit orchestrator
-    pre-commit-no-mercy.sh            No mercy enforcement
     pre-commit-qdp.sh                 QDP enforcement
     pre-commit-supreme-v2.sh          Supreme enforcement
     pre_commit_quality_gates.sh       Quality gates
@@ -89,7 +87,6 @@ MEMBER SCRIPTS:
   Hook Installers:
     install-archer-supreme-hooks.sh   Archer hooks
     install-coverage-hooks.sh         Coverage hooks
-    install-no-mercy-hooks.sh         No mercy hooks
     install-ultimate-enforcement-hooks.sh  Ultimate hooks
     install-git-hooks.sh              Generic git hooks
 
@@ -249,21 +246,6 @@ install_coverage() {
   fi
 }
 
-install_nomercy() {
-  log_enforce "Installing No Mercy hooks..."
-
-  if [[ -f "$SCRIPT_DIR/install-no-mercy-hooks.sh" ]]; then
-    if $DRY_RUN; then
-      echo "Would run: $SCRIPT_DIR/install-no-mercy-hooks.sh"
-    else
-      "$SCRIPT_DIR/install-no-mercy-hooks.sh"
-    fi
-  else
-    log_warn "install-no-mercy-hooks.sh not found, installing basic hook"
-    install_precommit
-  fi
-}
-
 install_ultimate() {
   log_enforce "Installing Ultimate enforcement hooks..."
 
@@ -389,7 +371,6 @@ cmd_status() {
     "quality.sh"
     "pre-commit-orchestrator.sh"
     "install-archer-supreme-hooks.sh"
-    "install-no-mercy-hooks.sh"
     "propagate-nmnd-enforcement.sh"
   )
 
@@ -591,7 +572,6 @@ main() {
         pre-commit|precommit) install_precommit ;;
         archer) install_archer ;;
         coverage) install_coverage ;;
-        no-mercy|nomercy) install_nomercy ;;
         ultimate) install_ultimate ;;
         *) echo "Unknown type: $type"; exit 1 ;;
       esac

@@ -1,0 +1,218 @@
+name	version	class	env_sensitive	build_tool	evidence	deps_path	build_time_env_vars	native_artifact_in_BUILD_A
+anthropix	0.6.2	pure-beam		[:mix]		deps/anthropix		
+argon2_elixir	4.1.3	nif-c		[:make, :mix]	c_src/;Makefile;lock:elixir_make	deps/argon2_elixir		priv/argon2_nif.so 77040B (+dSYM)
+assertions	0.22.0	pure-beam		[:mix]		deps/assertions		
+aws_signature	0.4.3	rebar3		[:rebar3]	rebar.config	deps/aws_signature		
+axon	0.8.1	pure-beam		[:mix]	env:mix.exs	deps/axon		
+bandit	1.12.4	pure-beam		[:mix]		deps/bandit		
+bcrypt_elixir	3.3.2	nif-c		[:make, :mix]	c_src/;Makefile;lock:elixir_make	deps/bcrypt_elixir		priv/bcrypt_nif.so 53552B (+dSYM)
+benchee	1.5.1	pure-beam		[:mix]		deps/benchee		
+benchee_html	1.0.1	pure-beam		[:mix]		deps/benchee_html		
+benchee_json	1.0.0	pure-beam		[:mix]		deps/benchee_json		
+briefly	0.5.1	pure-beam		[:mix]		deps/briefly		
+broadway	1.3.0	pure-beam		[:mix]		deps/broadway		
+bumblebee	0.7.1	pure-beam		[:mix]		deps/bumblebee		
+bunt	1.0.0	pure-beam		[:mix]		deps/bunt		
+bypass	2.1.0	pure-beam		[:mix]		deps/bypass		
+cachex	3.6.0	pure-beam		[:mix]		deps/cachex		
+castore	1.0.21	pure-beam		[:mix]		deps/castore		
+cc_precompiler	0.1.11	pure-beam		[:mix]	lock:elixir_make	deps/cc_precompiler		
+certifi	2.15.0	rebar3		[:rebar3]	rebar.config	deps/certifi		
+chromic_pdf	1.17.1	pure-beam		[:mix]		deps/chromic_pdf		
+circular_buffer	1.1.0	pure-beam		[:mix]		deps/circular_buffer		
+cloak	1.1.4	pure-beam		[:mix]		deps/cloak		
+cloak_ecto	1.3.0	pure-beam		[:mix]		deps/cloak_ecto		
+combine	0.10.0	pure-beam		[:mix]		deps/combine		
+comeonin	5.5.1	pure-beam		[:mix]		deps/comeonin		
+complex	0.7.0	pure-beam		[:mix]		deps/complex		
+cors_plug	3.0.3	pure-beam		[:mix]		deps/cors_plug		
+cowboy	2.18.0	rebar3		[:make, :rebar3]	Makefile;rebar.config	deps/cowboy		
+cowboy_telemetry	0.4.0	rebar3		[:rebar3]	rebar.config	deps/cowboy_telemetry		
+cowlib	2.19.0	rebar3		[:make, :rebar3]	Makefile	deps/cowlib		
+credo	1.7.19	pure-beam		[:mix]		deps/credo		
+csv	3.2.2	pure-beam		[:mix]		deps/csv		
+db_connection	2.10.2	pure-beam		[:mix]		deps/db_connection		
+decimal	2.4.1	pure-beam		[:mix]		deps/decimal		
+decorator	1.4.0	pure-beam		[:mix]		deps/decorator		
+deep_merge	1.0.2	pure-beam		[:mix]		deps/deep_merge		
+delta_crdt	0.6.5	pure-beam		[:mix]		deps/delta_crdt		
+dialyxir	1.4.7	pure-beam		[:mix]		deps/dialyxir		
+dns_cluster	0.2.0	pure-beam		[:mix]		deps/dns_cluster		
+doctor	0.22.0	pure-beam		[:mix]		deps/doctor		
+duckdbex	0.3.21	precompiled-download		[:make, :mix]	c_src/;Makefile;lock:elixir_make;checksum-*.exs	deps/duckdbex		priv/duckdb_nif.so 33727696B
+earmark_parser	1.4.46	pure-beam		[:mix]		deps/earmark_parser		
+ecto	3.13.6	pure-beam		[:mix]		deps/ecto		
+ecto_network	1.6.1	pure-beam		[:mix]	env:mix.exs	deps/ecto_network		
+ecto_sql	3.13.5	pure-beam		[:mix]	env:mix.exs	deps/ecto_sql		
+eflame	1.0.1	pure-beam		[:mix]		deps/eflame		
+elixir_make	0.10.0	pure-beam		[:mix]		deps/elixir_make		
+eqrcode	0.1.10	pure-beam		[:mix]		deps/eqrcode		
+erlex	0.2.9	pure-beam		[:mix]		deps/erlex		
+error_tracker	0.4.0	pure-beam		[:mix]		deps/error_tracker		
+esbuild	0.10.0	pure-beam		[:mix]		deps/esbuild		
+eternal	1.2.2	pure-beam		[:mix]		deps/eternal		
+ets	0.9.0	pure-beam		[:mix]		deps/ets		
+ex2ms	1.7.0	pure-beam		[:mix]		deps/ex2ms		
+ex_doc	0.40.3	pure-beam		[:mix]		deps/ex_doc		
+ex_json_schema	0.11.3	pure-beam		[:mix]		deps/ex_json_schema		
+ex_machina	2.8.2	pure-beam		[:mix]		deps/ex_machina		
+ex_rated	2.1.0	pure-beam		[:mix]		deps/ex_rated		
+ex_unit_notifier	1.3.1	pure-beam		[:mix]		deps/ex_unit_notifier		
+exactor	2.2.4	pure-beam		[:mix]		deps/exactor		
+excoveralls	0.18.5	pure-beam		[:mix]		deps/excoveralls		
+exjsx	4.0.0	pure-beam		[:mix]		deps/exjsx		
+exla	0.13.1	nif-c	env-sensitive	[:make, :mix]	c_src/;Makefile;lock:elixir_make;env:mix.exs	deps/exla	EXLA_FORCE_REBUILD,XLA_CACHE_DIR,XLA_TARGET(via xla)	priv/libexla.so 577928B (SYMLINK -> deps/exla/cache/libexla.so) + priv/xla_extension/lib (SYMLINK -> deps/exla/cache)
+explorer	0.11.1	precompiled-download	env-sensitive	[:mix]	native/|Cargo.toml;lock:rustler;checksum-*.exs;lock:rustler_precompiled;env:mix.exs	deps/explorer	EXPLORER_BUILD	priv/native/libexplorer-v0.11.1-nif-2.15-aarch64-apple-darwin.so 73473392B
+expo	1.1.1	pure-beam		[:mix]	env:mix.exs	deps/expo		
+exprintf	0.2.1	pure-beam		[:mix]		deps/exprintf		
+exprof	0.2.4	pure-beam		[:mix]		deps/exprof		
+exvcr	0.13.5	pure-beam		[:mix]		deps/exvcr		
+faker	0.18.0	pure-beam		[:mix]		deps/faker		
+file_system	1.1.1	nif-c	env-sensitive	[:mix]	c_src/;env:mix.exs	deps/file_system	CFLAGS,LDFLAGS	
+finch	0.23.0	pure-beam		[:mix]		deps/finch		
+fine	0.1.6	pure-beam		[:mix]		deps/fine		
+floki	0.38.4	pure-beam		[:mix]		deps/floki		
+flow	1.2.4	pure-beam		[:mix]		deps/flow		
+fs	11.4.1	nif-c		[:rebar3]	c_src/;rebar.config	deps/fs		
+fss	0.1.1	pure-beam		[:mix]		deps/fss		
+fuse	2.5.0	rebar3		[:rebar3]	rebar.config	deps/fuse		
+gen_stage	1.3.2	pure-beam		[:mix]		deps/gen_stage		
+gen_state_machine	3.0.0	pure-beam		[:mix]		deps/gen_state_machine		
+geo	4.1.0	pure-beam		[:mix]		deps/geo		
+geo_postgis	3.7.1	pure-beam		[:mix]		deps/geo_postgis		
+geolix	2.1.0	pure-beam		[:mix]		deps/geolix		
+geolix_adapter_mmdb2	0.6.0	pure-beam		[:mix]		deps/geolix_adapter_mmdb2		
+gettext	0.26.2	pure-beam		[:mix]		deps/gettext		
+guardian	2.5.0	pure-beam		[:mix]		deps/guardian		
+hackney	1.25.0	rebar3		[:rebar3]	rebar.config	deps/hackney		
+heroicons	0.5.7	pure-beam		[:mix]		deps/heroicons		
+horde	0.10.0	pure-beam		[:mix]		deps/horde		
+hpax	1.0.4	pure-beam		[:mix]		deps/hpax		
+html_sanitize_ex	1.5.4	pure-beam		[:mix]		deps/html_sanitize_ex		
+httpoison	2.3.0	pure-beam		[:mix]		deps/httpoison		
+idna	6.1.1	rebar3		[:rebar3]	rebar.config	deps/idna		
+jason	1.4.5	pure-beam		[:mix]		deps/jason		
+joken	2.6.2	pure-beam		[:mix]		deps/joken		
+jose	1.11.12	pure-beam		[:mix, :rebar3]	rebar.config	deps/jose		
+json_formatter	0.2.0	pure-beam		[:mix]		deps/json_formatter		
+jsx	2.8.3	pure-beam	env-sensitive	[:mix, :rebar3]	rebar.config;env:mix.exs	deps/jsx	JSX_FORCE_MAPS	
+jumper	1.0.2	pure-beam		[:mix]		deps/jumper		
+kuzu_nif	0.10.1	precompiled-download	env-sensitive	[:mix]	native/|Cargo.toml;lock:rustler;checksum-*.exs;lock:rustler_precompiled	deps/kuzu_nif	(rustler_precompiled: *_BUILD force-build opt)	priv/native/libkuzu_ex-v0.10.1-nif-2.17-aarch64-apple-darwin.so 15391600B
+lazy_html	0.1.12	precompiled-download		[:make, :mix]	c_src/;Makefile;lock:elixir_make;checksum-*.exs	deps/lazy_html		
+libcluster	3.5.0	pure-beam		[:mix]		deps/libcluster		
+libgraph	0.16.0	pure-beam		[:mix]		deps/libgraph		
+libring	1.7.0	pure-beam		[:mix]		deps/libring		
+makeup	1.2.2	pure-beam		[:mix]		deps/makeup		
+makeup_elixir	1.0.1	pure-beam		[:mix]		deps/makeup_elixir		
+makeup_erlang	1.1.0	pure-beam		[:mix]		deps/makeup_erlang		
+markdown_formatter	1.2.0	pure-beam		[:mix]		deps/markdown_formatter		
+mdex	0.13.5	pure-beam		[:mix]	env:mix.exs	deps/mdex		
+mdex_native	0.2.8	precompiled-download	env-sensitive	[:mix]	native/|Cargo.toml;lock:rustler;checksum-*.exs;lock:rustler_precompiled;env:mix.exs	deps/mdex_native	MDEX_NATIVE_BUILD	priv/native/libmdex_native_nif-v0.2.8-nif-2.15-aarch64-apple-darwin.so 3647184B
+meck	0.9.2	rebar3		[:rebar3]	rebar.config	deps/meck		
+merkle_map	0.2.2	pure-beam		[:mix]		deps/merkle_map		
+metrics	1.0.1	rebar3		[:rebar3]	rebar.config	deps/metrics		
+mime	2.0.7	pure-beam		[:mix]		deps/mime		
+mimerl	1.5.0	rebar3		[:rebar3]	Makefile;rebar.config	deps/mimerl		
+mint	1.9.3	pure-beam		[:mix]		deps/mint		
+mix_audit	2.1.5	pure-beam		[:make, :mix]	Makefile	deps/mix_audit		
+mix_test_watch	1.4.0	pure-beam		[:mix]		deps/mix_test_watch		
+mmdb2_decoder	3.0.1	pure-beam		[:mix]		deps/mmdb2_decoder		
+mochiweb	3.5.0	rebar3		[:rebar3]	rebar.config	deps/mochiweb		
+mock	0.3.9	pure-beam		[:mix]		deps/mock		
+money	1.15.0	pure-beam		[:mix]	env:mix.exs	deps/money		
+mox	1.2.0	pure-beam		[:mix]		deps/mox		
+msgpax	2.4.0	pure-beam		[:mix]		deps/msgpax		
+nebulex	2.6.6	pure-beam		[:mix]		deps/nebulex		
+nimble_csv	1.3.0	pure-beam		[:mix]		deps/nimble_csv		
+nimble_options	1.1.1	pure-beam		[:mix]		deps/nimble_options		
+nimble_ownership	1.0.2	pure-beam		[:mix]		deps/nimble_ownership		
+nimble_parsec	1.4.2	pure-beam		[:mix]		deps/nimble_parsec		
+nimble_pool	1.1.0	pure-beam		[:mix]		deps/nimble_pool		
+nimble_totp	1.0.0	pure-beam		[:mix]		deps/nimble_totp		
+number	1.0.5	pure-beam		[:mix]	env:mix.exs	deps/number		
+nx	0.13.1	pure-beam		[:mix]		deps/nx		
+nx_image	0.1.2	pure-beam		[:mix]		deps/nx_image		
+nx_signal	0.2.0	pure-beam		[:mix]		deps/nx_signal		
+oauth2	2.1.1	pure-beam		[:mix]		deps/oauth2		
+oban	2.23.1	pure-beam		[:mix]		deps/oban		
+open_api_spex	3.22.3	pure-beam		[:mix]		deps/open_api_spex		
+openai	0.6.2	pure-beam		[:mix]		deps/openai		
+parse_trans	3.4.1	rebar3		[:rebar3]	rebar.config	deps/parse_trans		
+phoenix	1.8.11	pure-beam		[:mix]		deps/phoenix		
+phoenix_ecto	4.7.0	pure-beam		[:mix]		deps/phoenix_ecto		
+phoenix_html	4.3.0	pure-beam		[:mix]		deps/phoenix_html		
+phoenix_html_helpers	1.0.1	pure-beam		[:mix]		deps/phoenix_html_helpers		
+phoenix_live_dashboard	0.8.7	pure-beam		[:mix]	env:mix.exs	deps/phoenix_live_dashboard		
+phoenix_live_reload	1.7.0	pure-beam		[:mix]		deps/phoenix_live_reload		
+phoenix_live_view	1.1.33	pure-beam		[:mix]		deps/phoenix_live_view		
+phoenix_pubsub	2.2.0	pure-beam		[:mix]		deps/phoenix_pubsub		
+phoenix_template	1.0.4	pure-beam		[:mix]		deps/phoenix_template		
+phoenix_view	2.0.4	pure-beam		[:mix]		deps/phoenix_view		
+plug	1.20.3	pure-beam	env-sensitive	[:mix]	env:mix.exs	deps/plug	PLUG_CRYPTO_2_0	
+plug_cowboy	2.9.0	pure-beam		[:mix]		deps/plug_cowboy		
+plug_crypto	2.2.0	pure-beam		[:mix]		deps/plug_crypto		
+polaris	0.1.0	pure-beam		[:mix]		deps/polaris		
+poolboy	1.5.2	rebar3		[:rebar3]	rebar.config	deps/poolboy		
+postgrex	0.22.4	pure-beam		[:mix]		deps/postgrex		
+progress_bar	3.0.0	pure-beam		[:mix]		deps/progress_bar		
+propcheck	1.5.0	pure-beam		[:mix]	env:mix.exs	deps/propcheck		
+proper	1.5.0	rebar3		[:rebar3]	rebar.config	deps/proper		
+quokka	2.13.1	pure-beam		[:mix]		deps/quokka		
+ranch	1.8.1	rebar3		[:make, :rebar3]	Makefile	deps/ranch		
+recon	2.5.6	pure-beam		[:mix, :rebar3]		deps/recon		
+redix	1.6.0	pure-beam		[:mix]		deps/redix		
+req	0.5.17	pure-beam		[:mix]	env:mix.exs	deps/req		
+retry	0.19.0	pure-beam		[:mix]		deps/retry		
+rustler_precompiled	0.8.4	precompiled-download		[:mix]	lock:rustler_precompiled	deps/rustler_precompiled		
+safetensors	0.1.3	pure-beam		[:mix]		deps/safetensors		
+scholar	0.4.2	pure-beam		[:mix]		deps/scholar		
+scrivener	2.7.2	pure-beam		[:mix]		deps/scrivener		
+scrivener_ecto	2.7.0	pure-beam		[:mix]		deps/scrivener_ecto		
+sleeplocks	1.1.4	rebar3		[:rebar3]	rebar.config	deps/sleeplocks		
+sobelow	0.15.0	pure-beam		[:mix]		deps/sobelow		
+ssl_verify_fun	1.1.7	rebar3		[:make, :mix, :rebar3]	Makefile;rebar.config	deps/ssl_verify_fun		
+statistex	1.1.1	pure-beam		[:mix]		deps/statistex		
+statistics	0.6.3	pure-beam		[:mix]		deps/statistics		
+stream_data	1.4.0	pure-beam		[:mix]		deps/stream_data		
+stripity_stripe	3.2.0	pure-beam		[:mix]		deps/stripity_stripe		
+sweet_xml	0.7.5	pure-beam		[:mix]		deps/sweet_xml		
+swoosh	1.27.0	pure-beam		[:mix]		deps/swoosh		
+table	0.1.2	pure-beam		[:mix]		deps/table		
+table_rex	4.1.0	pure-beam		[:mix]		deps/table_rex		
+tailwind	0.5.1	pure-beam		[:mix]		deps/tailwind		
+tailwind_formatter	0.4.3	pure-beam		[:mix]		deps/tailwind_formatter		
+telemetry	1.4.2	rebar3		[:rebar3]	rebar.config	deps/telemetry		
+telemetry_metrics	1.1.0	pure-beam		[:mix]		deps/telemetry_metrics		
+telemetry_metrics_prometheus_core	1.2.1	pure-beam		[:mix]		deps/telemetry_metrics_prometheus_core		
+telemetry_poller	1.3.0	rebar3		[:rebar3]	rebar.config	deps/telemetry_poller		
+telemetry_ui	4.4.3	pure-beam		[:mix]		deps/telemetry_ui		
+tesla	1.21.1	pure-beam		[:mix]	env:mix.exs	deps/tesla		
+testcontainers	1.14.1	pure-beam		[:mix]		deps/testcontainers		
+thousand_island	1.5.0	pure-beam		[:mix]		deps/thousand_island		
+tidewave	0.8.4	pure-beam		[:mix]		deps/tidewave		
+timex	3.7.13	pure-beam		[:mix]		deps/timex		
+tokenizers	0.5.1	precompiled-download	env-sensitive	[:mix]	native/|Cargo.toml;lock:rustler;checksum-*.exs;lock:rustler_precompiled	deps/tokenizers	(rustler_precompiled: *_BUILD force-build opt)	priv/native/libex_tokenizers-v0.5.1-nif-2.15-aarch64-apple-darwin.so 5871112B
+typed_struct	0.3.0	pure-beam		[:mix]	env:mix.exs	deps/typed_struct		
+tzdata	1.1.4	pure-beam		[:mix]		deps/tzdata		
+ueberauth	0.10.8	pure-beam		[:mix]		deps/ueberauth		
+ueberauth_github	0.8.3	pure-beam		[:mix]		deps/ueberauth_github		
+ueberauth_google	0.12.1	pure-beam		[:mix]		deps/ueberauth_google		
+ueberauth_microsoft	0.25.0	pure-beam		[:mix]		deps/ueberauth_microsoft		
+unicode_util_compat	0.7.1	rebar3		[:rebar3]	rebar.config	deps/unicode_util_compat		
+uniq	0.6.3	pure-beam		[:mix]		deps/uniq		
+unpickler	0.1.0	pure-beam		[:mix]		deps/unpickler		
+unsafe	1.0.2	pure-beam		[:mix]		deps/unsafe		
+unzip	0.13.0	pure-beam		[:mix]		deps/unzip		
+uri_query	0.2.0	pure-beam		[:mix]		deps/uri_query		
+uuid	1.1.8	pure-beam		[:mix]		deps/uuid		
+vega_lite	0.1.11	pure-beam		[:mix]		deps/vega_lite		
+vix	0.41.0	precompiled-download	env-sensitive	[:make, :mix]	c_src/;Makefile;lock:elixir_make;checksum-*.exs;env:mix.exs	deps/vix	VIX_COMPILATION_MODE	priv/vix.so 139176B + priv/precompiled_libvips/lib/libvips-cpp.8.18.3.dylib 17765288B
+wallaby	0.30.12	pure-beam		[:mix]	env:mix.exs	deps/wallaby		
+web_driver_client	0.2.0	pure-beam		[:mix]		deps/web_driver_client		
+websock	0.5.3	pure-beam		[:mix]		deps/websock		
+websock_adapter	0.6.0	pure-beam		[:mix]		deps/websock_adapter		
+xla	0.10.0	precompiled-download	env-sensitive	[:make, :mix]	Makefile;lock:elixir_make;env:mix.exs	deps/xla	XLA_BUILD,XLA_CACHE_DIR,XLA_TARGET	
+yamerl	0.10.0	rebar3		[:rebar3]	rebar.config	deps/yamerl		
+yaml_elixir	2.12.2	pure-beam		[:mix]		deps/yaml_elixir		
+ymlr	5.1.6	pure-beam		[:mix]		deps/ymlr		
+zstream	0.6.7	pure-beam		[:mix]		deps/zstream		

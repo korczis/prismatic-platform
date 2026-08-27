@@ -47,33 +47,14 @@ assert_grep() {
 }
 
 # ──────────────────────────────────────────────────────────────────────────
-# Set up isolated test repo
+# Set up isolated test repo (mirrors wt + the developer substrate; see fixture.sh)
 # ──────────────────────────────────────────────────────────────────────────
+# shellcheck source=fixture.sh
+source "$SCRIPT_DIR/fixture.sh"
 TMPDIR_ROOT="$(mktemp -d -t prismatic-wt-test-XXXXXX)"
-TMP_REPO="$TMPDIR_ROOT/repo"
-TMP_WT_PARENT="$TMPDIR_ROOT/worktrees"
 trap 'rm -rf "$TMPDIR_ROOT"' EXIT
-
-git init -q -b main "$TMP_REPO"
-cd "$TMP_REPO"
-git config user.email "test@example.com"
-git config user.name "Test"
-
-# Mirror wt scripts into test repo so paths resolve.
-mkdir -p "$TMP_REPO/scripts/wt"
-cp "$ORIG_REPO/scripts/wt/lib.sh"        "$TMP_REPO/scripts/wt/lib.sh"
-cp "$ORIG_REPO/scripts/wt/operations.sh" "$TMP_REPO/scripts/wt/operations.sh"
-cp "$ORIG_REPO/scripts/wt/wt"            "$TMP_REPO/scripts/wt/wt"
-chmod +x "$TMP_REPO/scripts/wt/wt"
-
-echo "# test repo" > README.md
-git add README.md
-git commit -q -m "initial"
-
-export WT_PARENT_ROOT="$TMP_WT_PARENT"
-export WT_ASSUME_YES=1
-
-WT="$TMP_REPO/scripts/wt/wt"
+wt_fixture_setup "$TMPDIR_ROOT" "$ORIG_REPO" || exit 1
+# wt_fixture_setup leaves us chdir'd into $TMP_REPO and exports WT, WT_PARENT_ROOT, WT_ASSUME_YES.
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── help output ──"
@@ -246,8 +227,10 @@ done
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── wt status ──"
-( cd "$WT_PATH" && "$WT" status >/dev/null 2>&1 ) ; assert_pass "wt status (in worktree)" $?
-"$WT" status "$WT_ID" >/dev/null 2>&1 ; assert_pass "wt status with explicit id" $?
+( cd "$WT_PATH" && "$WT" status --no-fingerprint >/dev/null 2>&1 ) ; assert_pass "wt status (in worktree)" $?
+"$WT" status "$WT_ID" --no-fingerprint >/dev/null 2>&1 ; assert_pass "wt status with explicit id" $?
+output="$( cd "$WT_PATH" && "$WT" status --no-fingerprint 2>/dev/null )"
+assert_grep "wt status prints STATE" "^STATE:" <(echo "$output")
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── wt clean dirty protection ──"

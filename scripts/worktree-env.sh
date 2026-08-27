@@ -1,30 +1,38 @@
 #!/usr/bin/env bash
 # scripts/worktree-env.sh — Source this to activate a worktree's isolated env.
 #
-# 🇨🇿 Použití (ze worktree adresáře):
+# Usage (from the worktree directory):
 #   source scripts/worktree-env.sh
 #
-# Co nastavuje:
-#   PRISMATIC_WORKTREE_ID         — kanonické id (agent-purpose-timestamp)
-#   PRISMATIC_WORKTREE_PATH       — absolutní cesta k worktree
+# This file is a FACADE: it runs `wt env --export`, which delegates to the
+# canonical substrate (`mix dev.env`, apps/prismatic_dev, via
+# scripts/dev/prismatic-dev). Nothing is computed here.
+#
+# What it sets:
+#   PRISMATIC_WORKTREE_ID         — canonical id (agent-purpose-timestamp)
+#   PRISMATIC_WORKTREE_PATH       — absolute worktree path
 #   PRISMATIC_WORKTREE_BRANCH     — wt/agent/purpose/timestamp
 #   PRISMATIC_LOG_DIR             — tmp/worktrees/<id>/logs
 #   PRISMATIC_TMP_DIR             — tmp/worktrees/<id>
 #   PRISMATIC_CACHE_DIR           — tmp/worktrees/<id>/cache
-#   PRISMATIC_TEST_DB_SUFFIX      — _<id-sanitized>  (pro test DB izolaci)
-#   MIX_BUILD_PATH                — tmp/worktrees/<id>/_build  (BEAM build izolace)
-#   PORT, PHX_PORT                — deterministicky odvozené 4100..4899
-#   LIVE_RELOAD_PORT              — deterministicky odvozené 5100..5899
+#   PRISMATIC_TEST_DB_SUFFIX      — _<id-sanitized>  (test DB isolation, informational)
+#   MIX_TEST_PARTITION            — same value, the variable config/test.exs actually
+#                                    reads (database: "..._test#{MIX_TEST_PARTITION}")
+#   MIX_BUILD_PATH                — tmp/worktrees/<id>/_build  (BEAM build isolation)
+#   PORT, PHX_PORT                — deterministic, 4100..4899
+#   LIVE_RELOAD_PORT              — deterministic, 5100..5899
 #
-# Co NEnastavuje (záměrně):
-#   MIX_HOME / HEX_HOME           — ponechané sdílené, jinak deps re-download
-#                                   za 5+ min při každém worktree (anti-pattern).
-#                                   Pokud potřebujete plnou izolaci, exportujte
-#                                   ručně: export MIX_HOME=$PRISMATIC_TMP_DIR/.mix
+# What it deliberately does NOT set:
+#   MIX_HOME / HEX_HOME           — kept shared; isolating them re-downloads deps
+#                                   (5+ min) for every worktree (anti-pattern).
+#                                   For full isolation export by hand:
+#                                   export MIX_HOME=$PRISMATIC_TMP_DIR/.mix
 #
-# Bezpečnostní pojistky:
-#   - Pokud nejsi v zaregistrovaném worktree, script vypíše chybu a NEvyexportuje nic.
-#   - Použij `wt env` pro raw výpis (např. pro shell session sub-shell).
+# Safety:
+#   - Outside a registered worktree the script prints an error and exports nothing.
+#   - If the substrate cannot answer, the script fails with the cause — there is
+#     no bash fallback (see EPIC 4 of the tooling consolidation program).
+#   - Use `wt env` for the raw listing (e.g. for a sub-shell).
 
 # Detect: are we being sourced or executed?
 (return 0 2>/dev/null) || {
@@ -63,8 +71,10 @@ if [[ "$_wts_top" == "$_wts_main_root" ]]; then
   return 1
 fi
 
-# Use the wt CLI to get the env vars.
-_wts_wt="$_wts_main_root/scripts/wt/wt"
+# Use the wt CLI to get the env vars: this checkout's copy first (it ships
+# with its own launcher), the main repository's otherwise.
+_wts_wt="$_wts_top/scripts/wt/wt"
+[[ -x "$_wts_wt" ]] || _wts_wt="$_wts_main_root/scripts/wt/wt"
 if [[ ! -x "$_wts_wt" ]]; then
   printf '\033[0;31m[err]\033[0m %s not found or not executable\n' "$_wts_wt" >&2
   unset _wts_main_root _wts_top _wts_wt
@@ -72,7 +82,7 @@ if [[ ! -x "$_wts_wt" ]]; then
 fi
 
 if ! _wts_env_output="$("$_wts_wt" env --export 2>&1)"; then
-  printf '\033[0;31m[err]\033[0m wt env failed: %s\n' "$_wts_env_output" >&2
+  printf '\033[0;31m[err]\033[0m wt env failed (substrate could not resolve the env; no fallback):\n%s\n' "$_wts_env_output" >&2
   unset _wts_main_root _wts_top _wts_wt _wts_env_output
   return 1
 fi

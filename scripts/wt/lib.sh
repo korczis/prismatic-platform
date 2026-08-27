@@ -440,10 +440,29 @@ wt_current_branch() {
 }
 
 wt_is_dirty() {
-  # 0 = dirty, 1 = clean.
+  # 0 = dirty, 1 = clean. Args: optional path (default: current dir).
   local out
-  out="$(git status --porcelain 2>/dev/null)"
+  out="$(wt_dirty_status "${1:-.}")"
   [[ -n "$out" ]]
+}
+
+wt_dirty_status() {
+  # Prints porcelain status excluding append-only audit ledgers
+  # (.aiad/audit/*.jsonl), same exclusion as quality-merge-result.sh:142.
+  # The pre-commit gate and bypass detector append lines to these tracked
+  # files AFTER staging (commit-gate-passed.jsonl, bypass_attempts.jsonl),
+  # so they are dirty immediately after every commit. Without this
+  # exclusion, wt clean/abandon/status/merge/doctor would treat a
+  # just-committed worktree as dirty and refuse to operate on it — a
+  # catch-22 unrelated to any real uncommitted work.
+  # Args: optional path (default: current dir).
+  local path="${1:-.}"
+  git -C "$path" status --porcelain -- . ':!.aiad/audit/*.jsonl' 2>/dev/null
+}
+
+wt_dirty_count() {
+  local path="${1:-.}"
+  wt_dirty_status "$path" | wc -l | tr -d ' '
 }
 
 # ──────────────────────────────────────────────────────────────────────────

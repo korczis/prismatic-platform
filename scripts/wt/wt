@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # scripts/wt/wt — Prismatic Worktree OS dispatcher
 #
-# 🇨🇿 Tenký dispatcher: load lib + operations, deleguj na wt_<subcommand>.
-# Všechny operace mají --help a logují do .claude/worktrees/events.jsonl.
+# Thin dispatcher: load lib + operations, delegate to wt_<subcommand>.
+# Every operation has --help and logs to .claude/worktrees/events.jsonl.
 
 set -euo pipefail
 

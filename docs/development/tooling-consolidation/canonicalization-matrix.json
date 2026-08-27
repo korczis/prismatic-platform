@@ -213,13 +213,14 @@
     },
     {
       "id": "doc-only-ci-scripts",
-      "path": "scripts/ci/{local-gitlab-ci,local-ci-services,gitlab-ci-lint-api,local-ci-doctor,verify-lean4-integration,local-ci-env}.sh",
+      "path": "scripts/ci/{gitlab-ci-lint-api,verify-lean4-integration}.sh",
       "kind": "script",
-      "count": 6,
+      "count": 2,
       "status": "dead",
       "verdict": "ARCHIVE",
       "verified": false,
-      "evidence": "2454 lines total. Referenced only from session-context notes, never from an executable path."
+      "evidence": "2454 lines total. Referenced only from session-context notes, never from an executable path.",
+      "note": "EPIC 7 split: the four local-* scripts moved to row dead-local-ci-harness (deleted). These two remain ARCHIVE candidates, not re-audited in EPIC 7."
     },
     {
       "id": "unincluded-ci-files",
@@ -261,6 +262,41 @@
       "verified": false,
       "evidence": "The only real lock in the repository. mkdir-based with dead-PID reclaim and an EXIT-trap release.",
       "note": "flock appears zero times repo-wide."
+    },
+    {
+      "id": "dead-local-ci-harness",
+      "path": "scripts/ci/{local-gitlab-ci,local-ci-services,local-ci-doctor,local-ci-env}.sh",
+      "kind": "script",
+      "count": 4,
+      "status": "deleted",
+      "verdict": "DELETE",
+      "verified": true,
+      "deleted_in": "EPIC 7",
+      "evidence": "1177 logic lines (facade audit). Re-run 2026-08-20: git grep -n -F -e local-gitlab-ci.sh -e local-ci-services.sh -e local-ci-doctor.sh -e local-ci-env.sh -- . ':!docs/development/tooling-consolidation/' -> hits only in the four files themselves (usage headers) and one session-context note (.claude/session-context/2026-06-02-local-gitlab-ci-harness-osint-perfmon-merge-complete.md:22-25, historical; redirect note added). No justfile, .githooks, .gitlab-ci*, scripts/**, .claude/skills, .aiad, docs, or apps/*/lib/mix caller. Also referenced as the 1.16.0/26.2 toolchain source in row cache-keys-no-toolchain (local-ci-env.sh:108-109) -- that third toolchain declaration is gone with the file.",
+      "note": "Canonical replacement: scripts/dev/prismatic-dev dev.validate <profile>."
+    },
+    {
+      "id": "no-mercy-hook-installer",
+      "path": "scripts/{install-no-mercy-hooks,pre-commit-no-mercy}.sh",
+      "kind": "script",
+      "count": 2,
+      "status": "deleted",
+      "verdict": "DELETE",
+      "verified": true,
+      "deleted_in": "EPIC 7",
+      "evidence": "install-no-mercy-hooks.sh:29 ran `cp scripts/pre-commit-no-mercy.sh .githooks/pre-commit`, overwriting the canonical hook. Re-run 2026-08-20: git grep -n -F -e install-no-mercy-hooks.sh -e pre-commit-no-mercy.sh -> callers: each other; scripts/enforce.sh:255-262 (`enforce.sh install no-mercy` only -- NOT reached by `install all`, which calls install_precommit/install_archer/install_coverage); docs-only: .aiad/patterns/scripts-mycelial-network.pattern.md:160,166, scripts/TESTING-FRAMEWORK-DESIGN.md:589, .claude/session-context-archive/2025/*.md (archive, left untouched). enforce.sh no-mercy install type removed; the three doc rows removed.",
+      "note": "Canonical hook installer remains scripts/ci/install-hooks.sh (core.hooksPath=.githooks)."
+    },
+    {
+      "id": "ci-quality-unified-jobs",
+      "path": ".gitlab-ci/ultra-quality.yml quality:{unified,comprehensive,release,scheduled}",
+      "kind": "ci_job",
+      "count": 4,
+      "status": "migrated",
+      "verdict": "MERGE",
+      "verified": false,
+      "evidence": "EPIC 5 CI inversion 2026-08-20: the four jobs previously called .gitlab-ci/scripts/quality-unified.sh (precommit|ci|full modes at ultra-quality.yml:52,91,120-121,152). Each now runs `scripts/dev/prismatic-dev dev.validate full --context ci --format json`. Profile `full` chosen for all four because precommit mode already ran credo --strict + the full test suite, which `standard` would weaken (credo advisory, test --stale). Validated offline only: scripts/ci/lint_gitlab_ci.sh failures=0 warnings=0 + PyYAML parse of every included file. GitLab CI quota is exhausted on this project, so no remote run exists as evidence. verified stays false until a pipeline runs.",
+      "note": ".gitlab-ci/scripts/quality-unified.sh now has one non-CI reader left: .gitlab-ci/scripts/verify-credo-nmnd-integration.sh:61 (grep-only). cache-manager.sh (cache:maintenance, ultra-monitoring.yml:130) is cache upkeep, not validation -- untouched."
     }
   ]
 }

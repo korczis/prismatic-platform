@@ -39,7 +39,8 @@
       # subtraction regardless of which reports happen to exist on disk.
       ((Path.wildcard(".aiad/**/*.json") --
           Path.wildcard(".aiad/reports/commit-gate/*.json")) --
-         Path.wildcard(".aiad/reports/advisory-review/*.json")),
+         Path.wildcard(".aiad/reports/advisory-review/*.json")) --
+        Path.wildcard(".aiad/cache/**/*.json"),
   subdirectories: ["apps/*"],
   # TailwindFormatter configuration
   tailwind: [

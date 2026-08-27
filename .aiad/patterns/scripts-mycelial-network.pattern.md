@@ -157,13 +157,11 @@ verify.sh
 |--------|----------|----------|
 | `enforce.sh` | Unified enforcement center | common.sh |
 | `pre-commit-orchestrator.sh` | Pre-commit orchestration | - |
-| `pre-commit-no-mercy.sh` | No mercy pre-commit | - |
 | `pre-commit-qdp.sh` | QDP pre-commit | - |
 | `pre-commit-supreme-v2.sh` | Supreme pre-commit | - |
 | `pre_commit_quality_gates.sh` | Quality gates pre-commit | - |
 | `install-archer-supreme-hooks.sh` | Hook installation | - |
 | `install-coverage-hooks.sh` | Coverage hooks | - |
-| `install-no-mercy-hooks.sh` | No mercy hooks | - |
 | `install-ultimate-enforcement-hooks.sh` | Ultimate hooks | - |
 | `install-git-hooks.sh` | Git hooks | - |
 | `setup-absolute-enforcement-v7.sh` | Enforcement v7 | - |

@@ -90,7 +90,7 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
      "PATH_TRAVERSAL",
      "File operation with user-controlled path. Validate and sandbox path first.",
      "SEAL:PATH_TRAVERSAL_OK"},
-    {:unsafe_deserialization, ~r/:erlang\.binary_to_term\([^)]*\)\s*(?!.*\[:safe\])/,
+    {:unsafe_deserialization, ~r/:erlang\.binary_to_term\((?![^)]*\[:safe\])[^)]*\)/,
      "UNSAFE_DESERIALIZATION",
      ":erlang.binary_to_term without :safe option. Use :erlang.binary_to_term(data, [:safe]).",
      "SEAL:DESERIALIZE_OK"},
