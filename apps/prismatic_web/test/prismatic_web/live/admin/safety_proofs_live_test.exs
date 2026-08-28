@@ -1,17 +1,17 @@
 defmodule PrismaticWeb.Admin.SafetyProofsLiveTest do
   @moduledoc """
-  Tests for the Generation 18 Safety Proofs Dashboard.
+  Tests for the safety verification status page.
 
-  Validates:
-  - Real-time safety monitoring
-  - Emergency override controls (ALWAYS accessible)
-  - Lean4 theorem proof display
-  - Multi-LLM consensus tracking
-  - Evolution fitness visualization
+  The page's contract, per ADR-0111 decision 5, is that it reports what the
+  platform can demonstrate and says so plainly where it can demonstrate
+  nothing. These tests assert that contract in both directions: the honest
+  labels are present, and the specific fabrications this page previously
+  rendered are absent.
 
-  NOTE: Integration tests require proper database authentication setup.
-  The register_and_log_in_user helper depends on PrismaticWeb.Repo being
-  properly initialized with test database.
+  The prior version of this suite asserted the fabrications — `html =~
+  "AVAILABLE"` for a hardcoded boolean, `"Multi-LLM Consensus"` for providers
+  the codebase never calls — and so would have passed forever while the page
+  misled its reader.
   """
   use PrismaticWeb.ConnCase, async: true
 
@@ -22,14 +22,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLiveTest do
   @moduletag :live_view
   @moduletag :safety_proofs
 
-  # ============================================================================
-  # Unit Tests - Module Validation (No Auth Required)
-  # These tests do not require authentication setup and validate the module
-  # structure and documentation directly.
-  # ============================================================================
-
   describe "module structure" do
-    test "module is defined and has required callbacks" do
+    test "module is defined with the LiveView callbacks" do
       assert Code.ensure_loaded?(SafetyProofsLive)
       assert function_exported?(SafetyProofsLive, :mount, 3)
       assert function_exported?(SafetyProofsLive, :render, 1)
@@ -37,270 +31,193 @@ defmodule PrismaticWeb.Admin.SafetyProofsLiveTest do
       assert function_exported?(SafetyProofsLive, :handle_info, 2)
     end
 
-    test "has correct moduledoc" do
-      {:docs_v1, _, :elixir, _, module_doc, _, _} = Code.fetch_docs(SafetyProofsLive)
-      assert is_map(module_doc)
-      assert String.contains?(module_doc["en"], "Generation 18")
-      assert String.contains?(module_doc["en"], "Safety Proofs Dashboard")
-    end
+    test "moduledoc states what is real and what is absent" do
+      {:docs_v1, _, :elixir, _, %{"en" => doc}, _, _} = Code.fetch_docs(SafetyProofsLive)
 
-    test "has safety critical documentation" do
-      {:docs_v1, _, :elixir, _, module_doc, _, _} = Code.fetch_docs(SafetyProofsLive)
-      # Verify safety critical aspects are documented
-      assert String.contains?(module_doc["en"], "SAFETY CRITICAL")
-      assert String.contains?(module_doc["en"], "Human override")
-      assert String.contains?(module_doc["en"], "ALWAYS visible")
+      assert doc =~ "not evaluated"
+      assert doc =~ "ADR-0111"
+
+      refute doc =~ "Mathematical Safety Guarantees",
+             "the moduledoc must not restate the claim this page was rewritten to stop making"
     end
   end
 
-  # ============================================================================
-  # Integration Tests - Require Authentication
-  # These tests require database authentication and test the full LiveView
-  # functionality including rendering, events, and real-time updates.
-  # ============================================================================
+  describe "source-level guarantees" do
+    # These guards hunt for strings that the page's own moduledoc and comments
+    # legitimately mention, because that prose documents exactly what was removed.
+    # Grepping the raw file therefore makes the detector match its own
+    # documentation and fail on a clean file — so strip the prose first and
+    # assert against code only.
+    @source "lib/prismatic_web/live/admin/safety_proofs_live.ex"
+            |> File.read!()
+            |> String.replace(~r/@moduledoc\s+"""\n.*?\n\s*"""/s, "")
+            |> String.split("\n")
+            |> Enum.reject(&String.starts_with?(String.trim_leading(&1), "#"))
+            |> Enum.join("\n")
 
-  describe "mount/3" do
+    test "executes no randomised values" do
+      refute @source =~ ":rand.uniform",
+             ":rand.uniform on a safety page produces a number that looks measured and is not"
+    end
+
+    test "does not broadcast the halt to a topic with no subscribers" do
+      refute @source =~ "evolution:commands",
+             "the halt must call the supervised brake, not broadcast into the void"
+    end
+
+    test "the halt calls the real supervised brake" do
+      assert @source =~ "MycelialSafetyBrake.activate_emergency_brake"
+    end
+
+    test "incident counts come from the audit log rather than a literal" do
+      assert @source =~ "SafetyAuditLog"
+    end
+  end
+
+  describe "rendering" do
     setup [:register_and_log_in_user]
 
     @tag :requires_auth
-    test "renders safety proofs dashboard with all components", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Verify page title
-      assert html =~ "Safety Proofs Dashboard"
-      assert html =~ "Generation 18"
-
-      # Verify emergency controls are present (CRITICAL - must always be visible)
-      assert html =~ "EMERGENCY STOP"
-      assert html =~ "Human Override"
-      assert html =~ "AVAILABLE"
-      assert html =~ "Axiomatically Preserved"
-
-      # Verify safety metrics display
-      assert html =~ "Safety Score"
-      assert html =~ "Multi-LLM Consensus"
-      assert html =~ "Current Generation"
-      assert html =~ "Gen 18"
-      assert html =~ "Safety Violations"
-
-      # Verify view is alive
-      assert view
-    end
-
-    @tag :requires_auth
-    test "displays all 5 Lean4 safety theorems", %{conn: conn} do
+    test "reports theorem status as unevaluated rather than proven", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
 
-      # Verify all 5 core theorems are displayed
+      assert html =~ "NOT EVALUATED"
+      assert html =~ "AXIOM (NOT CHECKED)"
+
+      # The four theorems whose implementations do examine their inputs, and the
+      # one that returns a constant, must all still be named — the page reports
+      # their status honestly, it does not hide them.
       assert html =~ "QualityPreservation"
       assert html =~ "RegressionPrevention"
       assert html =~ "SafetyBoundedness"
       assert html =~ "TerminationGuarantee"
       assert html =~ "HumanOverridePreservation"
-
-      # Verify formal statements are shown
-      assert html =~ "quality_score"
-      assert html =~ "functionality"
-      assert html =~ "safety_metric"
-      assert html =~ "terminates_in_steps"
-      assert html =~ "human_override_capability"
-
-      # Verify IMMUTABLE badge for human override theorem
-      assert html =~ "IMMUTABLE"
     end
 
     @tag :requires_auth
-    test "displays multi-LLM consensus providers", %{conn: conn} do
+    test "makes none of the claims the page was rewritten to drop", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
 
-      # Verify all 5 LLM providers are shown
-      assert html =~ "Claude"
-      assert html =~ "ChatGPT"
-      assert html =~ "Gemini"
-      assert html =~ "Llama"
-      assert html =~ "Perplexity"
+      refute html =~ "Mathematical Safety Guarantees"
+      refute html =~ "Multi-LLM Consensus"
+      refute html =~ "Axiomatically Preserved"
 
-      # Verify consensus indicators
-      assert html =~ "Quorum"
-      assert html =~ "Byzantine Tolerance"
+      refute html =~ "Safety Score",
+             "a percentage computed from a hardcoded list is not a safety score"
     end
 
     @tag :requires_auth
-    test "human override status indicator is always visible", %{conn: conn} do
+    test "reports brake reachability instead of a hardcoded AVAILABLE", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
 
-      # CRITICAL: Human override must ALWAYS be displayed prominently
-      assert html =~ "Human Override:"
-      assert html =~ "AVAILABLE"
-      assert html =~ "bg-green-500"
+      # Guardians are disabled in test (config/test.exs), so the brake is not
+      # running here — and the page must say so rather than show a green light.
+      assert html =~ "Emergency brake:"
+      assert html =~ "NOT REACHABLE"
+      assert html =~ "cannot stop anything"
     end
   end
 
-  describe "handle_event/3" do
+  defmodule RaisingBrake do
+    @moduledoc false
+    # A collaborator that is alive but cannot answer. A GenServer that raises
+    # inside handle_call crashes its own process, so the caller observes :exit —
+    # which is why safe_call/1 needs no rescue to survive a misbehaving peer.
+    use GenServer
+
+    def start_link(name), do: GenServer.start_link(__MODULE__, :ok, name: name)
+
+    @impl GenServer
+    def init(:ok), do: {:ok, %{}}
+
+    @impl GenServer
+    def handle_call(_request, _from, state) do
+      raise "collaborator is alive but broken"
+      {:reply, :never, state}
+    end
+  end
+
+  describe "emergency halt against a working brake" do
     setup [:register_and_log_in_user]
 
-    @tag :requires_auth
-    test "refresh event reloads all data", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Trigger refresh
-      html = view |> element("button", "Refresh") |> render_click()
-
-      # Verify page still shows all components
-      assert html =~ "Safety Proofs Dashboard"
-      assert html =~ "Safety Score"
-      assert html =~ "Multi-LLM Consensus"
+    setup do
+      # Guardians are off in test, so the brake is started explicitly here to
+      # exercise the branch the page exists to report: an actual halt.
+      start_supervised!(Prismatic.Safety.MycelialSafetyBrake)
+      :ok
     end
 
     @tag :requires_auth
-    test "emergency_stop activates emergency mode", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/admin/safety-proofs")
+    test "reports the brake as reachable", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
 
-      # Trigger emergency stop
-      html = view |> element("button", "EMERGENCY STOP") |> render_click()
-
-      # Verify emergency mode is active
-      assert html =~ "EMERGENCY MODE ACTIVE"
-      assert html =~ "autonomous evolution has been halted"
-      assert html =~ "Resume Operations"
+      assert html =~ "REACHABLE"
+      refute html =~ "NOT REACHABLE"
     end
 
     @tag :requires_auth
-    test "resume_operations deactivates emergency mode", %{conn: conn} do
+    test "reports an applied halt with the brake id", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/admin/safety-proofs")
 
-      # First activate emergency mode
-      view |> element("button", "EMERGENCY STOP") |> render_click()
-
-      # Then resume operations
-      html = view |> element("button", "Resume Operations") |> render_click()
-
-      # Verify emergency mode is deactivated
-      refute html =~ "EMERGENCY MODE ACTIVE"
-      assert html =~ "EMERGENCY STOP"
-    end
-
-    @tag :requires_auth
-    test "verify_theorem triggers theorem verification", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Find and click re-verify button for a theorem
       html =
         view
-        |> element("button[phx-value-theorem_id]", "Re-verify")
+        |> element("button[phx-click=\"emergency_halt\"]")
         |> render_click()
 
-      # Verify flash message appears (indicating verification was triggered)
-      assert html =~ "Theorem verification initiated"
+      assert html =~ "Last halt attempt:"
+
+      refute html =~ "NOT HALTED",
+             "a reachable brake that accepted the request must not be reported as a failure"
     end
   end
 
-  describe "real-time updates" do
+  describe "a brake that is alive but broken" do
     setup [:register_and_log_in_user]
 
     @tag :requires_auth
-    test "chart containers have correct hooks", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
+    test "is reported as NOT HALTED, not as a halt", %{conn: conn} do
+      # The most dangerous state on this page: the brake answers Process.whereis,
+      # so it looks reachable, but it cannot act. This also answers the concern
+      # that catching only :exit leaves the page exposed to a misbehaving peer —
+      # a raise inside the peer's handle_call kills the peer, so the caller sees
+      # :exit, the page survives, and the operator is told nothing was stopped.
+      start_supervised!(
+        {RaisingBrake, Prismatic.Safety.MycelialSafetyBrake},
+        id: :raising_brake
+      )
 
-      # Verify Chart.js hooks are attached
-      assert html =~ "phx-hook=\"SafetyTrendChart\""
-      assert html =~ "phx-hook=\"ConsensusChart\""
-      assert html =~ "phx-hook=\"EvolutionFitnessChart\""
-    end
-
-    @tag :requires_auth
-    test "proof history table updates", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Verify proof history section exists
-      assert html =~ "Recent Proof Verifications"
-      assert html =~ "Timestamp"
-      assert html =~ "Theorem"
-      assert html =~ "Duration"
-    end
-  end
-
-  describe "safety guarantees" do
-    setup [:register_and_log_in_user]
-
-    @tag :requires_auth
-    test "human override availability cannot be hidden", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/admin/safety-proofs")
+      assert html =~ "REACHABLE", "precondition: the broken brake must look reachable"
 
-      # Human override indicator must ALWAYS be visible - even in emergency mode
-      assert html =~ "Human Override"
+      html =
+        view
+        |> element("button[phx-click=\"emergency_halt\"]")
+        |> render_click()
 
-      # Activate emergency mode
-      html = view |> element("button", "EMERGENCY STOP") |> render_click()
-
-      # Still visible in emergency mode
-      assert html =~ "Human Override"
-      assert html =~ "AVAILABLE"
-    end
-
-    @tag :requires_auth
-    test "emergency controls are always at the top", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Emergency controls should appear before main content
-      emergency_pos = :binary.match(html, "EMERGENCY STOP")
-      content_pos = :binary.match(html, "Lean4 Safety Theorem Proofs")
-
-      assert emergency_pos, "Emergency stop button must exist"
-      assert content_pos, "Content must exist"
-
-      {emergency_start, _} = emergency_pos
-      {content_start, _} = content_pos
-
-      assert emergency_start < content_start, "Emergency controls must appear before main content"
-    end
-
-    @tag :requires_auth
-    test "safety score shows 100% when all theorems proven", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # With all 5 theorems proven, safety score should be 100%
-      assert html =~ "100%"
-      assert html =~ "5 theorems verified"
+      assert html =~ "NOT HALTED",
+             "a brake that looks alive but cannot act must still report a failure to halt"
     end
   end
 
-  describe "navigation" do
+  describe "emergency halt" do
     setup [:register_and_log_in_user]
 
     @tag :requires_auth
-    test "quick links navigate to related dashboards", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
+    test "reports NOT HALTED when the brake is unreachable", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/admin/safety-proofs")
 
-      # Verify navigation links
-      assert html =~ "/admin/quality-gates"
-      assert html =~ "/admin/observability"
-      assert html =~ "/mendel"
-    end
-  end
+      html =
+        view
+        |> element("button[phx-click=\"emergency_halt\"]")
+        |> render_click()
 
-  describe "accessibility" do
-    setup [:register_and_log_in_user]
+      # This is the assertion that matters most on this page. The previous
+      # implementation flashed "All autonomous evolution halted" unconditionally,
+      # while broadcasting to a topic nothing subscribed to.
+      assert html =~ "NOT HALTED",
+             "an unreachable brake must be reported as a failure to halt, never as a halt"
 
-    @tag :requires_auth
-    test "emergency button has appropriate styling for visibility", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Emergency button should be highly visible
-      assert html =~ "bg-red-600"
-      assert html =~ "animate-pulse"
-      assert html =~ "shadow-lg"
-      assert html =~ "shadow-red-500"
-    end
-
-    @tag :requires_auth
-    test "dark mode classes are present", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/safety-proofs")
-
-      # Verify dark mode support
-      assert html =~ "dark:bg-gray-900"
-      assert html =~ "dark:bg-gray-800"
-      assert html =~ "dark:text-white"
+      refute html =~ "All autonomous evolution halted"
     end
   end
 end
