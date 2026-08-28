@@ -46,9 +46,9 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
 
   require Logger
 
+  alias Prismatic.Safety.NMNDCoordinator
   alias Prismatic3NL.Layers.{L1AuthorityGuard, L2DependencyDetector, L3NormativeFilter}
   alias Prismatic3NL.Telemetry
-  alias PrismaticSafety.NMNDCoordinator
 
   @critical_indicators [
     :authority_boundary_violation,

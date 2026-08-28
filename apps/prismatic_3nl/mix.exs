@@ -49,6 +49,7 @@ defmodule Prismatic3NL.MixProject do
       {:prismatic_core, in_umbrella: true},
       {:prismatic_logic_prolog, in_umbrella: true},
       {:prismatic_blackboard, in_umbrella: true},
+      {:prismatic_safety, in_umbrella: true},
 
       # Elixir ecosystem
       {:jason, "~> 1.4"},

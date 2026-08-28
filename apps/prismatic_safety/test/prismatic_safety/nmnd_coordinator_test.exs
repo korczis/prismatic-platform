@@ -206,6 +206,85 @@ defmodule Prismatic.Safety.NMNDCoordinatorTest do
     end
   end
 
+  # Regression coverage for GitLab #2026: the 3NL layers cast two messages at
+  # this coordinator that had no handler. An unmatched cast kills the process
+  # and takes the active threat registry with it.
+  describe "3NL alert casts (GitLab #2026)" do
+    @tag :integration
+    test "handles the :safety_alert cast sent by L1AuthorityGuard", %{coordinator: pid} do
+      before = length(NMNDCoordinator.get_active_threats())
+
+      GenServer.cast(
+        pid,
+        {:safety_alert, :l1_authority_guard, :circuit_breaker_activated,
+         "authority boundary breach"}
+      )
+
+      # get_active_threats/0 is a call: it can only be answered if the cast
+      # above did not kill the coordinator.
+      threats = NMNDCoordinator.get_active_threats()
+
+      assert Process.alive?(pid)
+      assert length(threats) == before + 1
+
+      [threat | _] = threats
+      assert threat.source == :l1_authority_guard
+      assert threat.severity == :high
+      assert threat.status == :active
+      assert threat.description =~ "circuit_breaker_activated"
+      assert threat.description =~ "authority boundary breach"
+    end
+
+    test "registers an unclassified safety alert type as critical", %{coordinator: pid} do
+      GenServer.cast(pid, {:safety_alert, :l1_authority_guard, :some_future_alert, "unknown"})
+
+      [threat | _] = NMNDCoordinator.get_active_threats()
+
+      assert Process.alive?(pid)
+      assert threat.severity == :critical
+    end
+
+    @tag :integration
+    test "handles the :emergency_alert cast sent by NI12CircuitBreaker", %{coordinator: pid} do
+      before = length(NMNDCoordinator.get_active_threats())
+
+      GenServer.cast(pid, {:emergency_alert, :ni12_isolation, "meta-epistemic integrity lost"})
+
+      threats = NMNDCoordinator.get_active_threats()
+
+      assert Process.alive?(pid)
+      assert length(threats) == before + 1
+
+      [threat | _] = threats
+      assert threat.source == :ni12_isolation
+      assert threat.severity == :critical
+      assert threat.description =~ "meta-epistemic integrity lost"
+    end
+
+    test "survives the emergency response it casts to itself", %{coordinator: pid} do
+      # The default configuration auto-triggers an emergency response once three
+      # critical threats are active; that response is a cast to self.
+      config = NMNDCoordinator.get_configuration()
+      assert config.auto_emergency_response
+      threshold = config.emergency_threat_threshold
+
+      for n <- 1..(threshold + 1) do
+        GenServer.cast(pid, {:emergency_alert, :ni12_isolation, "isolation #{n}"})
+      end
+
+      status = NMNDCoordinator.get_safety_status()
+
+      assert Process.alive?(pid)
+      assert is_map(status)
+
+      critical =
+        NMNDCoordinator.get_active_threats()
+        |> Enum.count(&(&1.severity == :critical))
+
+      assert critical >= threshold
+    end
+  end
+
   # Utility function to recursively check for :not_implemented violations
   defp deep_check_for_not_implemented(data) when is_map(data) do
     Enum.each(data, fn {key, value} ->

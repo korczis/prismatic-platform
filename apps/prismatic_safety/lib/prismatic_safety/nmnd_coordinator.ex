@@ -279,25 +279,46 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
   @impl true
   def handle_cast({:register_threat, threat, severity}, state) do
-    new_threat = %{
-      description: threat,
-      severity: severity,
-      detected_at: DateTime.utc_now(),
-      id: generate_threat_id(),
-      status: :active
-    }
+    {:noreply, register_threat_in_state(threat, severity, :external_report, state)}
+  end
 
-    updated_threats = [new_threat | state.active_threats]
-    updated_state = %{state | active_threats: updated_threats}
+  # Sent by Prismatic3NL.Layers.L1AuthorityGuard when its authority boundary
+  # protection fires. The layer has already contained the violation locally, so
+  # the coordinator records it as a threat rather than treating it as a
+  # platform-wide emergency (see severity_for_safety_alert/1).
+  @impl true
+  def handle_cast({:safety_alert, source, alert_type, reason}, state) do
+    severity = severity_for_safety_alert(alert_type)
+    description = "3NL safety alert from #{source}: #{alert_type} - #{reason}"
 
-    Logger.warning("[NMNDCoordinator] New threat registered: #{threat} (#{severity})")
+    {:noreply, register_threat_in_state(description, severity, source, state)}
+  end
 
-    # If critical threat, consider emergency actions
-    if severity == :critical do
-      consider_emergency_response(new_threat, updated_state)
-    end
+  # Sent by Prismatic3NL.Integration.NI12CircuitBreaker when it isolates the
+  # 3NL stack. Isolation is a last-resort halt, so it is always critical.
+  @impl true
+  def handle_cast({:emergency_alert, source, reason}, state) do
+    Logger.critical("[NMNDCoordinator] EMERGENCY ALERT from #{source}: #{reason}")
 
-    {:noreply, updated_state}
+    description = "3NL emergency alert from #{source}: #{reason}"
+
+    {:noreply, register_threat_in_state(description, :critical, source, state)}
+  end
+
+  # Cast to self by consider_emergency_response/2 once the critical threat
+  # threshold is exceeded. Without this clause the coordinator crashes on its
+  # own message and loses the threat registry it exists to keep.
+  @impl true
+  def handle_cast({:execute_emergency_response, threat}, state) do
+    reason =
+      "Automatic emergency response: critical threat threshold exceeded " <>
+        "(triggering threat #{threat.id}: #{threat.description})"
+
+    Logger.critical("[NMNDCoordinator] #{reason}")
+
+    execute_emergency_shutdown(reason, state)
+
+    {:noreply, %{state | emergency_state: true}}
   end
 
   @impl true
@@ -804,20 +825,41 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   defp execute_emergency_shutdown(reason, state) do
     Logger.critical("[NMNDCoordinator] Executing emergency shutdown: #{reason}")
 
+    # Every step reaches into other supervised processes, several of them via
+    # GenServer.call. A subsystem that is not running exits the caller, so each
+    # step is isolated: the coordinator is the process that has to survive to
+    # record that the shutdown happened.
+
     # 1. Activate all safety brakes
-    brake_results = activate_all_safety_brakes(state)
+    brake_results = run_shutdown_step(:safety_brakes, fn -> activate_all_safety_brakes(state) end)
 
     # 2. Halt all evolution processes
-    evolution_halt_results = halt_all_evolution_processes(state)
+    evolution_halt_results =
+      run_shutdown_step(:evolution_halt, fn -> halt_all_evolution_processes(state) end)
 
     # 3. Lock down communications
-    communication_lockdown_results = lockdown_all_communications(state)
+    communication_lockdown_results =
+      run_shutdown_step(:communication_lockdown, fn -> lockdown_all_communications(state) end)
 
     # 4. Trigger incident response
-    incident_response_result = trigger_incident_response(reason, state)
+    incident_response_result =
+      run_shutdown_step(:incident_response, fn -> trigger_incident_response(reason, state) end)
 
     # 5. Preserve evidence
-    evidence_preservation_result = preserve_evidence_and_audit_trails(state)
+    evidence_preservation_result =
+      run_shutdown_step(:evidence_preservation, fn ->
+        preserve_evidence_and_audit_trails(state)
+      end)
+
+    steps = [
+      brake_results,
+      evolution_halt_results,
+      communication_lockdown_results,
+      incident_response_result,
+      evidence_preservation_result
+    ]
+
+    failed_steps = for %{status: :step_failed, step: step} <- steps, do: step
 
     shutdown_summary = %{
       reason: reason,
@@ -827,7 +869,8 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       communication_lockdown_results: communication_lockdown_results,
       incident_response_result: incident_response_result,
       evidence_preservation_result: evidence_preservation_result,
-      success: true
+      failed_steps: failed_steps,
+      success: failed_steps == []
     }
 
     Logger.critical(
@@ -835,6 +878,21 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     )
 
     shutdown_summary
+  end
+
+  # Runs one emergency shutdown step in isolation. A step that raises or whose
+  # target process is gone is reported as a failed step, never propagated - a
+  # dead coordinator cannot finish the shutdown or keep the threat registry.
+  defp run_shutdown_step(step, fun) do
+    fun.()
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.error("[NMNDCoordinator] Emergency shutdown step #{step} failed: #{inspect(error)}")
+      %{status: :step_failed, step: step, error: inspect(error)}
+  catch
+    :exit, reason ->
+      Logger.error("[NMNDCoordinator] Emergency shutdown step #{step} exited: #{inspect(reason)}")
+      %{status: :step_failed, step: step, error: inspect(reason)}
   end
 
   defp activate_all_safety_brakes(state) do
@@ -865,6 +923,12 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   rescue
     error in [RuntimeError, ArgumentError, ErlangError] ->
       %{status: :brake_activation_failed, error: inspect(error)}
+  catch
+    # Subsystem brakes are GenServers: one that is not running exits the caller
+    # instead of raising. Without this the coordinator dies while executing the
+    # emergency shutdown it was asked to coordinate.
+    :exit, reason ->
+      %{status: :brake_activation_failed, error: inspect(reason)}
   end
 
   defp halt_all_evolution_processes(state) do
@@ -963,6 +1027,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
         rescue
           error in [RuntimeError, ArgumentError, ErlangError] ->
             {name, %{status: :lockdown_failed, error: inspect(error)}}
+        catch
+          # Lockdown targets are GenServers; an absent one exits the caller.
+          :exit, reason ->
+            {name, %{status: :lockdown_failed, error: inspect(reason)}}
         end
       end)
       |> Map.new()
@@ -1453,6 +1521,44 @@ defmodule Prismatic.Safety.NMNDCoordinator do
           Map.put(acc, module, updated_info)
       end
     end)
+  end
+
+  # Severity for alerts arriving from the 3NL layers.
+  #
+  # :circuit_breaker_activated is deliberately NOT :critical. The L1 authority
+  # guard breaker is itself tripped by NI-12 isolation, which already registers
+  # its own :critical threat; scoring both as critical would double-count a
+  # single incident and drive the coordinator two thirds of the way to an
+  # automatic emergency shutdown. The breaker has also already contained the
+  # violation inside L1, so :high records it without re-declaring an emergency.
+  #
+  # An alert type this coordinator does not classify cannot be assumed to be
+  # mild — NMND grants no benefit of the doubt, so it is treated as critical
+  # until someone classifies it here.
+  defp severity_for_safety_alert(:circuit_breaker_activated), do: :high
+  defp severity_for_safety_alert(_unclassified_alert_type), do: :critical
+
+  defp register_threat_in_state(description, severity, source, state) do
+    new_threat = %{
+      description: description,
+      severity: severity,
+      detected_at: DateTime.utc_now(),
+      id: generate_threat_id(),
+      status: :active,
+      source: source
+    }
+
+    updated_threats = [new_threat | state.active_threats]
+    updated_state = %{state | active_threats: updated_threats}
+
+    Logger.warning("[NMNDCoordinator] New threat registered: #{description} (#{severity})")
+
+    # If critical threat, consider emergency actions
+    if severity == :critical do
+      consider_emergency_response(new_threat, updated_state)
+    end
+
+    updated_state
   end
 
   defp consider_emergency_response(threat, state) do

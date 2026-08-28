@@ -25,6 +25,7 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   use GenServer
   require Logger
 
+  alias Prismatic.Safety.NMNDCoordinator
   alias Prismatic3NL.Telemetry
 
   @authority_boundaries %{
@@ -325,7 +326,7 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   @spec send_safety_alert(atom(), String.t()) :: :ok
   defp send_safety_alert(type, reason) do
     # Send alert to safety coordinator
-    case GenServer.whereis(PrismaticSafety.NMNDCoordinator) do
+    case GenServer.whereis(NMNDCoordinator) do
       nil ->
         Logger.warning("[L1AuthorityGuard] Safety coordinator not available for alert")
 
