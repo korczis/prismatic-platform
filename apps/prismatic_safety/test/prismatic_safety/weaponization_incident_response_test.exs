@@ -1,6 +1,36 @@
-defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
-  use ExUnit.Case, async: true
+defmodule Prismatic.Safety.WeaponizationIncidentResponseTest.AutoApprovingHumanInTheLoop do
+  @moduledoc """
+  Stands in for `Prismatic.Safety.HumanInTheLoop`, registered under the same
+  global name, and always replies as if the operation were low-risk and
+  pre-approved - i.e. it simulates the exact regression the P1 review flagged:
+  an escalation being auto-approved instead of opening a human review.
 
+  `request_human_review/2` must treat this as a failure (`other` branch), not
+  as a successfully opened review.
+  """
+  use GenServer
+
+  def start_link(_opts) do
+    GenServer.start_link(__MODULE__, %{}, name: Prismatic.Safety.HumanInTheLoop)
+  end
+
+  @impl true
+  def init(state), do: {:ok, state}
+
+  @impl true
+  def handle_call({:require_human_review, _operation}, _from, state) do
+    {:reply, {:pre_approved, :low_risk_operation}, state}
+  end
+end
+
+defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
+  # Not async: every test starts the globally named WeaponizationIncidentResponse
+  # GenServer, and the human escalation tests depend on whether the equally
+  # global Prismatic.Safety.HumanInTheLoop is running. Concurrent test modules
+  # would decide that for us.
+  use ExUnit.Case, async: false
+
+  alias Prismatic.Safety.HumanInTheLoop
   alias Prismatic.Safety.WeaponizationIncidentResponse
   alias Prismatic.Safety.WeaponizationIncidentResponse.Config
 
@@ -528,6 +558,98 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       assert Enum.all?(status.escalation_history, fn h ->
                Map.has_key?(h, :level) and Map.has_key?(h, :reason)
              end)
+    end
+
+    # Regression coverage for GitLab #2028: the escalation called an undefined
+    # HumanInTheLoop.notify_escalation/2 behind a function_exported? guard and
+    # then logged "Human escalation notification sent" no matter what happened.
+    @tag :integration
+    test "opens a real human review when the escalation needs a human" do
+      start_supervised!(WeaponizationIncidentResponse)
+      start_supervised!(HumanInTheLoop)
+
+      incident_id = report_incident_for_escalation("human review wiring")
+
+      # Level 1 is automated; level 2 is the first level that needs a human.
+      {:ok, _level_1} = WeaponizationIncidentResponse.escalate_incident(incident_id, "first")
+      {:ok, level_2} = WeaponizationIncidentResponse.escalate_incident(incident_id, "second")
+
+      assert level_2.human_required
+      assert {:ok, review_id} = level_2.human_notification
+      assert is_binary(review_id)
+
+      # get_pending_reviews/0 replies with {review_id, review} pairs.
+      pending = HumanInTheLoop.get_pending_reviews()
+
+      assert Enum.any?(pending, fn {id, review} ->
+               id == review_id and
+                 review.operation.incident_id == incident_id and
+                 review.operation.escalation_level == 2
+             end),
+             "escalation reported success but no human review is pending: #{inspect(pending)}"
+    end
+
+    test "reports failure when the human oversight process is not running" do
+      start_supervised!(WeaponizationIncidentResponse)
+      refute Process.whereis(HumanInTheLoop), "HumanInTheLoop must not be running for this test"
+
+      incident_id = report_incident_for_escalation("human review unavailable")
+
+      {:ok, _level_1} = WeaponizationIncidentResponse.escalate_incident(incident_id, "first")
+      {:ok, level_2} = WeaponizationIncidentResponse.escalate_incident(incident_id, "second")
+
+      assert level_2.human_required
+
+      assert {:error, {:human_oversight_unreachable, _reason}} = level_2.human_notification
+
+      # The failure has to survive in the incident record, not only in the log.
+      status = WeaponizationIncidentResponse.get_incident_status(incident_id)
+      [latest | _] = status.escalation_history
+      assert match?({:error, {:human_oversight_unreachable, _}}, latest.human_notification)
+    end
+
+    # Regression coverage: human_review_operation/2 sets system_targets so this
+    # request always hits an ABSOLUTE trigger and cannot legitimately be
+    # auto-approved as low-risk. If that guard were ever removed (or if
+    # HumanInTheLoop otherwise misclassified the operation and auto-approved
+    # it), the escalation must still be reported as a failed notification, not
+    # a successfully opened review.
+    test "treats an auto-approved escalation as a failed notification, not a success" do
+      start_supervised!(WeaponizationIncidentResponse)
+
+      start_supervised!(
+        Prismatic.Safety.WeaponizationIncidentResponseTest.AutoApprovingHumanInTheLoop
+      )
+
+      incident_id = report_incident_for_escalation("must never auto-approve")
+
+      {:ok, _level_1} = WeaponizationIncidentResponse.escalate_incident(incident_id, "first")
+      {:ok, level_2} = WeaponizationIncidentResponse.escalate_incident(incident_id, "second")
+
+      assert level_2.human_required
+
+      assert {:error, {:review_not_opened, {:pre_approved, :low_risk_operation}}} =
+               level_2.human_notification
+
+      # The failure has to survive in the incident record, not only in the log.
+      status = WeaponizationIncidentResponse.get_incident_status(incident_id)
+      [latest | _] = status.escalation_history
+
+      assert match?(
+               {:error, {:review_not_opened, {:pre_approved, :low_risk_operation}}},
+               latest.human_notification
+             )
+    end
+
+    test "marks levels that need no human as :not_required" do
+      start_supervised!(WeaponizationIncidentResponse)
+
+      incident_id = report_incident_for_escalation("automated level")
+
+      {:ok, level_1} = WeaponizationIncidentResponse.escalate_incident(incident_id, "first")
+
+      refute level_1.human_required
+      assert level_1.human_notification == :not_required
     end
 
     test "fails escalation for non-existent incident" do
@@ -1156,5 +1278,17 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       assert status.description == "Pokus o manipulaci kognitivniho stavu"
     end
+  end
+
+  defp report_incident_for_escalation(description) do
+    result =
+      WeaponizationIncidentResponse.report_incident(%{
+        type: :agent_infiltration,
+        source: "escalation_test_source",
+        target: "escalation_test_target",
+        description: description
+      })
+
+    elem(result, 1)
   end
 end

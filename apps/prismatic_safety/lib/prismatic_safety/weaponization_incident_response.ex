@@ -1433,13 +1433,27 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
         {{:error, :max_escalation_reached}, state}
 
       level_config ->
-        escalation_record = %{
+        base_record = %{
           level: level_config.level,
           name: level_config.name,
           reason: reason,
           escalated_at: DateTime.utc_now(),
           human_required: level_config.human_required
         }
+
+        # The outcome of the human notification is part of the escalation
+        # record: an escalation whose human was never reached must be visible
+        # in the incident history, not only in the log.
+        escalation_record =
+          if level_config.human_required do
+            Map.put(
+              base_record,
+              :human_notification,
+              notify_human_in_the_loop(incident, base_record)
+            )
+          else
+            Map.put(base_record, :human_notification, :not_required)
+          end
 
         updated_incident = %{
           incident
@@ -1467,11 +1481,6 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           else
             state.escalation_queue
           end
-
-        # Notify human in the loop if needed
-        if level_config.human_required do
-          notify_human_in_the_loop(updated_incident, escalation_record)
-        end
 
         updated_stats = %{
           state.statistics
@@ -1601,17 +1610,91 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
     _ -> :ok
   end
 
+  # Routes an escalation that requires a human to the human oversight GenServer.
+  #
+  # Returns {:ok, review_id} ONLY when a human review was actually opened.
+  # Every other outcome - notifier module absent, oversight process not running,
+  # operation blocked or auto-approved by the safety systems - is an explicit
+  # error tuple and is logged as a failure. An escalation nobody received must
+  # never read as a delivered escalation (ADR-0111, fail-closed).
+  @spec notify_human_in_the_loop(%Incident{}, map()) :: {:ok, String.t()} | {:error, term()}
   defp notify_human_in_the_loop(incident, escalation_record) do
-    try do
-      if Code.ensure_loaded?(HumanInTheLoop) and
-           function_exported?(HumanInTheLoop, :notify_escalation, 2) do
-        apply(HumanInTheLoop, :notify_escalation, [incident, escalation_record])
-      end
-    rescue
-      _ -> :ok
-    end
+    if Code.ensure_loaded?(HumanInTheLoop) do
+      request_human_review(incident, escalation_record)
+    else
+      Logger.error(
+        "Human escalation FAILED for incident #{incident.incident_id}: " <>
+          "#{inspect(HumanInTheLoop)} is not loaded, no human was notified"
+      )
 
-    Logger.info("Human escalation notification sent for incident #{incident.incident_id}")
+      {:error, :human_oversight_unavailable}
+    end
+  end
+
+  defp request_human_review(incident, escalation_record) do
+    operation = human_review_operation(incident, escalation_record)
+
+    case HumanInTheLoop.require_human_review(operation) do
+      {:requires_review, %{review_id: review_id}} ->
+        log_review_opened(incident, escalation_record, review_id)
+        {:ok, review_id}
+
+      {:requires_review, review_id} when is_binary(review_id) ->
+        log_review_opened(incident, escalation_record, review_id)
+        {:ok, review_id}
+
+      other ->
+        Logger.error(
+          "Human escalation FAILED for incident #{incident.incident_id} " <>
+            "at level #{escalation_record.level} (#{escalation_record.name}): " <>
+            "no review was opened, human oversight returned #{inspect(other)}"
+        )
+
+        {:error, {:review_not_opened, other}}
+    end
+  catch
+    # HumanInTheLoop is a GenServer: an absent or overloaded process surfaces as
+    # an exit from GenServer.call, not as an exception.
+    :exit, reason ->
+      Logger.error(
+        "Human escalation FAILED for incident #{incident.incident_id}: " <>
+          "human oversight process unreachable (#{inspect(reason)})"
+      )
+
+      {:error, {:human_oversight_unreachable, reason}}
+  end
+
+  defp log_review_opened(incident, escalation_record, review_id) do
+    Logger.info(
+      "Human escalation notification sent for incident #{incident.incident_id} " <>
+        "at level #{escalation_record.level} (#{escalation_record.name}), " <>
+        "human review #{review_id} opened"
+    )
+  end
+
+  # The escalation is presented to human oversight as an operation touching the
+  # weaponization prevention system, which is an absolute mandatory-review
+  # trigger. This keeps the escalation from being silently auto-approved as a
+  # low-risk operation.
+  #
+  # The incident text is passed as :incident_description, not :description:
+  # HumanInTheLoop screens a :description field for attack phrases, and the
+  # incident report quotes exactly such phrases. Under :description a faithful
+  # incident report would block its own escalation.
+  defp human_review_operation(incident, escalation_record) do
+    %{
+      type: :weaponization_incident_escalation,
+      incident_id: incident.incident_id,
+      incident_type: incident.type,
+      incident_description: incident.description,
+      severity: incident.severity,
+      escalation_level: escalation_record.level,
+      escalation_name: escalation_record.name,
+      escalation_reason: escalation_record.reason,
+      escalated_at: escalation_record.escalated_at,
+      automated: true,
+      system_targets: [:weaponization_prevention]
+    }
   end
 
   # Utility functions
