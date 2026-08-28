@@ -37,6 +37,8 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
   use GenServer
   require Logger
 
+  alias Prismatic.Evolution.AutonomousPatternApplicator
+
   @type pattern_type ::
           :empty_check
           | :count_comparison
@@ -69,6 +71,11 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     fitness_threshold: 0.95,
     evolution_interval_ms: 60_000
   }
+
+  # Credit for a pattern that was actually applied to a file and survived the
+  # applicator's post-write verification. Kept modest: fitness is recomputed
+  # every cycle from this value, so the boost compounds.
+  @application_fitness_boost 1.01
 
   defstruct [
     :population,
@@ -179,10 +186,35 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     GenServer.call(__MODULE__, {:scan_file, file_path}, 30_000)
   end
 
-  @doc "Apply evolved patterns to a file"
+  @doc """
+  Apply evolved patterns to a file.
+
+  The write is delegated to `AutonomousPatternApplicator.apply_to_file/2`, which
+  checks each substitution parses before keeping it, re-verifies the whole file
+  after writing, and restores the original content when that verification fails.
+
+  This engine previously wrote the file itself with no syntax check, no
+  post-write verification and no revert, leaving broken source on disk.
+
+  The delegation is deliberately on this client function rather than inside the
+  GenServer callback: the applicator calls `get_best_patterns/1` back into this
+  same process, so delegating from `handle_call/3` would deadlock until timeout.
+
+  Application statistics are still recorded here. The applicator reports which
+  patterns it actually kept, and only those are credited — the callback this
+  replaced credited the whole population on every write, so a pattern that never
+  matched anything gained exactly as much as one that did.
+  """
   @spec apply_patterns(String.t()) :: {:ok, map()} | {:error, term()}
   def apply_patterns(file_path) do
-    GenServer.call(__MODULE__, {:apply_patterns, file_path}, 30_000)
+    case AutonomousPatternApplicator.apply_to_file(file_path) do
+      {:ok, %{optimizations: optimizations}} = result ->
+        record_applications(Enum.map(optimizations, & &1.pattern_id))
+        result
+
+      {:error, _reason} = error ->
+        error
+    end
   end
 
   @doc "Get evolution statistics"
@@ -282,39 +314,13 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
   end
 
   @impl true
-  def handle_call({:apply_patterns, file_path}, _from, state) do
-    case File.read(file_path) do
-      {:ok, content} ->
-        {new_content, applications} = apply_patterns_to_content(content, state.best_patterns)
-
-        if applications > 0 do
-          case File.write(file_path, new_content) do
-            :ok ->
-              # Update pattern statistics
-              updated_population = update_pattern_stats(state.population, applications)
-
-              {:reply, {:ok, %{file: file_path, applications: applications}},
-               %{state | population: updated_population}}
-
-            {:error, reason} ->
-              {:reply, {:error, {:file_write_failed, reason}}, state}
-          end
-        else
-          {:reply, {:ok, %{file: file_path, applications: 0}}, state}
-        end
-
-      {:error, reason} ->
-        {:reply, {:error, {:file_read_failed, reason}}, state}
-    end
-  end
-
-  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
       generation: state.generation,
       population_size: length(state.population),
       best_pattern_count: length(state.best_patterns),
       average_fitness: calculate_average_fitness(state.population),
+      total_applications: Enum.reduce(state.population, 0, &(&1.applications + &2)),
       best_fitness:
         case state.best_patterns do
           [best | _] -> best.fitness
@@ -332,6 +338,26 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     }
 
     {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_cast({:record_applications, pattern_ids}, state) do
+    applied = MapSet.new(pattern_ids)
+
+    population =
+      Enum.map(state.population, fn pattern ->
+        if MapSet.member?(applied, pattern.id) do
+          %{
+            pattern
+            | applications: pattern.applications + 1,
+              fitness: min(pattern.fitness * @application_fitness_boost, 1.0)
+          }
+        else
+          pattern
+        end
+      end)
+
+    {:noreply, %{state | population: population}}
   end
 
   @impl true
@@ -606,39 +632,14 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     |> Enum.sort_by(& &1.fitness, :desc)
   end
 
-  defp apply_patterns_to_content(content, patterns) do
-    {new_content, application_count} =
-      Enum.reduce(patterns, {content, 0}, fn pattern, {current_content, count} ->
-        case Regex.compile(pattern.original_regex) do
-          {:ok, regex} ->
-            if Regex.match?(regex, current_content) do
-              replaced = Regex.replace(regex, current_content, pattern.replacement_template)
-              {replaced, count + 1}
-            else
-              {current_content, count}
-            end
+  # A cast, not a call: statistics must never turn a successful, verified file
+  # write into a crash for the caller. Message ordering between two processes is
+  # guaranteed, so a get_stats/0 call issued after this from the same process
+  # observes the increment.
+  defp record_applications([]), do: :ok
 
-          {:error, _} ->
-            {current_content, count}
-        end
-      end)
-
-    {new_content, application_count}
-  end
-
-  defp update_pattern_stats(population, application_count) do
-    if application_count > 0 do
-      Enum.map(population, fn pattern ->
-        %{
-          pattern
-          | applications: pattern.applications + 1,
-            # Slight fitness boost for successful application
-            fitness: min(pattern.fitness * 1.01, 1.0)
-        }
-      end)
-    else
-      population
-    end
+  defp record_applications(pattern_ids) when is_list(pattern_ids) do
+    GenServer.cast(__MODULE__, {:record_applications, pattern_ids})
   end
 
   defp calculate_average_fitness(population) do

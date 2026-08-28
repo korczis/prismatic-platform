@@ -39,7 +39,7 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   1. **Syntax Validation** - All generated code passes Elixir parser
   2. **Type Safety** - Generated specs are verified for consistency
   3. **Quality Compliance** - Code follows platform quality standards
-  4. **Sandbox Execution** - Generated code tested in isolation
+  4. **In-process compilation** - no isolation; see compile_directly/1
   5. **Rollback Support** - All generations are reversible
 
   ## Usage
@@ -243,7 +243,9 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   ## Parameters
 
   - `generated_code` - Previously generated code
-  - `opts` - Options including :sandbox, :verify_formal
+  - `opts` - Options including :verify_formal. There is no :sandbox option:
+    nothing here isolates compilation, and the option previously chose between
+    two identical code paths.
 
   ## Returns
 
@@ -381,6 +383,17 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       {:ok, module, new_state} ->
         {:reply, {:ok, module}, new_state}
 
+      # do_validate_and_compile/3 reports its two rejections — a formal
+      # verification it cannot perform, and source that does not parse — with
+      # the state carrying the incremented validations_failed counter. Only the
+      # {:ok, _, _} and 2-element {:error, _} shapes were matched here, so the
+      # syntax-error path raised CaseClauseError and took the generator down
+      # with it, and the failure count it had just computed was thrown away.
+      {:error, reason, new_state} ->
+        {:reply, {:error, reason}, new_state}
+
+      # The rescue at the bottom of do_validate_and_compile/3 returns a
+      # 2-element tuple and has no state to hand back.
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -990,26 +1003,36 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     # Step 1: Syntax validation
     case Code.string_to_quoted(generated_code.source_code) do
       {:ok, ast} ->
-        # Step 2: Optional formal verification
-        if Keyword.get(opts, :verify_formal, false) and state.config.enable_formal_verification do
-          verify_formal_properties(generated_code)
-        end
-
-        # Step 3: Compile in sandbox if requested
-        module =
-          if Keyword.get(opts, :sandbox, true) do
-            compile_in_sandbox(ast, generated_code.name)
+        # Step 2: Optional formal verification. Its result was previously
+        # computed and discarded, so a caller asking for verification got the
+        # same answer whether or not anything verified.
+        formal_check =
+          if Keyword.get(opts, :verify_formal, false) and state.config.enable_formal_verification do
+            verify_formal_properties(generated_code)
           else
-            compile_directly(ast)
+            {:ok, :not_requested}
           end
 
-        new_metrics = %{
-          state.metrics
-          | compilations_successful: state.metrics.compilations_successful + 1,
-            validations_passed: state.metrics.validations_passed + 1
-        }
+        case formal_check do
+          {:error, reason} ->
+            new_metrics = %{
+              state.metrics
+              | validations_failed: state.metrics.validations_failed + 1
+            }
 
-        {:ok, module, %{state | metrics: new_metrics}}
+            {:error, {:formal_verification_failed, reason}, %{state | metrics: new_metrics}}
+
+          {:ok, _} ->
+            module = compile_directly(ast)
+
+            new_metrics = %{
+              state.metrics
+              | compilations_successful: state.metrics.compilations_successful + 1,
+                validations_passed: state.metrics.validations_passed + 1
+            }
+
+            {:ok, module, %{state | metrics: new_metrics}}
+        end
 
       {:error, {line, message, token}} ->
         new_metrics = %{
@@ -1025,20 +1048,28 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
       {:error, {:compilation_failed, e}}
   end
 
-  defp compile_in_sandbox(ast, _name) do
-    # Compile in isolated environment using compile_quoted (SEAL: no eval_quoted)
-    [{module, _}] = Code.compile_quoted(ast)
-    module
-  end
-
+  # compile_in_sandbox/2 removed (issue #2023): byte-identical to this function,
+  # with a comment claiming an isolated environment the file never provided. No
+  # node, port or OS-process isolation exists here, nor anywhere in the repo for
+  # compiling generated Elixir. Naming it a sandbox meant whoever read the call
+  # site would trust isolation that was not there.
   defp compile_directly(ast) do
     [{module, _}] = Code.compile_quoted(ast)
     module
   end
 
+  # No formal verifier is wired to this path. Returning :ok let a caller that
+  # explicitly passed verify_formal: true proceed believing its generated code
+  # had been proved. Refusing is the honest answer: the caller asked for a
+  # guarantee this subsystem cannot give.
+  #
+  # Deliberately NOT wired to Prismatic.Formal.ProofGenerator: its
+  # handle_call({:generate_agent_safety, ...}) always replies {:ok, proof} and
+  # has no failure path, so gating on it would add a check that cannot fail —
+  # the defect this change exists to remove.
+  @spec verify_formal_properties(map()) :: {:error, :formal_verification_unavailable}
   defp verify_formal_properties(_generated_code) do
-    # Integration with Formal ProofGenerator would go here
-    :ok
+    {:error, :formal_verification_unavailable}
   end
 
   # ============================================================================

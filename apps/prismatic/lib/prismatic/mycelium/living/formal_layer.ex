@@ -459,8 +459,10 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
         :valid_structure ->
           :holds
 
+        # An unrecognised property has not been examined. Reporting :holds for it
+        # made the verifier answer for properties it does not implement.
         _ ->
-          :holds
+          :unknown
       end
 
     {:ok, result}
@@ -479,27 +481,22 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
         {prop, result}
       end)
 
-    # Simulate Lean4 verification of invariants
-    invariant_results =
-      if state.lean4_available or true do
-        Enum.map(spec.invariants, fn inv ->
-          # Simulate invariant verification
-          {inv, :holds}
-        end)
-      else
-        []
-      end
-
-    # Simulate Prolog reasoning about constraints
-    constraint_results =
-      if state.prolog_available or true do
-        Enum.map(spec.constraints, fn constraint ->
-          # Simulate constraint satisfaction
-          {constraint, :satisfied}
-        end)
-      else
-        []
-      end
+    # These were guarded by `if state.lean4_available or true`, which is vacuous:
+    # every invariant reported :holds and every constraint :satisfied whether or
+    # not a checker existed. Two separate things were missing, and both still are.
+    #
+    # No invariant or constraint checker is wired here at all. A Lean runner does
+    # exist (PrismaticLean.Runner.run/1, a real System.cmd) but nothing connects
+    # it to these specs, and the supervisor starts this layer with opts = [] so
+    # lean4_path/prolog_path are nil and the availability flags are false anyway.
+    #
+    # Reporting :not_checked unconditionally is therefore the accurate answer.
+    # Substituting a fabricated pass on the "available" branch would only move
+    # the defect behind a configuration flag. Wiring a real checker is follow-up
+    # work, and until it lands this layer verifies properties only — see
+    # verify_property_holds/3, which does inspect the target state.
+    invariant_results = Enum.map(spec.invariants, fn inv -> {inv, :not_checked} end)
+    constraint_results = Enum.map(spec.constraints, fn c -> {c, :not_checked} end)
 
     analysis = %{
       specification: spec,
@@ -516,13 +513,26 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     {:ok, analysis}
   end
 
+  # :verified previously required only that nothing reported a failure — and
+  # since unchecked invariants reported :holds, it was reachable without a
+  # single checker running. A result is now only :verified when every element
+  # was actually examined and passed.
   defp determine_overall_status(properties, invariants, constraints) do
-    all_hold =
-      Enum.all?(properties, fn {_, r} -> r == :holds end) and
-        Enum.all?(invariants, fn {_, r} -> r == :holds end) and
-        Enum.all?(constraints, fn {_, r} -> r == :satisfied end)
+    all = properties ++ invariants ++ constraints
 
-    if all_hold, do: :verified, else: :partially_verified
+    cond do
+      Enum.any?(all, fn {_, r} -> r in [:violated, :unsatisfied] end) ->
+        :violated
+
+      Enum.any?(all, fn {_, r} -> r in [:not_checked, :unknown] end) ->
+        :unverified
+
+      all == [] ->
+        :unverified
+
+      true ->
+        :verified
+    end
   end
 
   defp calculate_overall_confidence(properties, invariants, constraints) do
