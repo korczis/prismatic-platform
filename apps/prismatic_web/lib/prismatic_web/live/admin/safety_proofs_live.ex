@@ -1,68 +1,111 @@
 defmodule PrismaticWeb.Admin.SafetyProofsLive do
   @moduledoc """
-  Generation 18 Safety Proofs Dashboard
+  Safety verification status for the autonomy subsystems.
 
-  Real-time monitoring dashboard for autonomous evolution safety verification:
-  - Lean4 theorem proof status display
-  - Multi-LLM consensus tracking
-  - Safety metrics visualization
-  - Emergency override controls (ALWAYS accessible)
-  - Evolution progress monitoring
+  This page reports what the platform actually knows about its own safety
+  properties. Where a property is not evaluated, it says so; it does not
+  substitute a plausible-looking number.
 
-  SAFETY CRITICAL: Human override controls are ALWAYS visible and accessible.
-  This is an axiomatically preserved invariant that cannot be evolved away.
+  ## What is real here
 
-  Route: /admin/safety_proofs
-  Refresh interval: 1000ms (real-time)
+  - The emergency halt calls `Prismatic.Safety.MycelialSafetyBrake.activate_emergency_brake/3`,
+    which is a supervised process in production. When that process is not
+    reachable the page reports the halt as **not applied** rather than
+    claiming operations stopped.
+  - Incident counts and the recent-incident table come from
+    `Prismatic.Safety.SafetyAuditLog`, a DETS-backed hash-chained log that is
+    supervised unconditionally.
+
+  ## What is deliberately absent
+
+  The five safety theorems have real implementations, but nothing in the
+  running system feeds them live evolution state, so their status is reported
+  as *not evaluated* rather than *proven*. `HumanOverridePreservation` is an
+  axiom by construction — its `verify/3` returns a constant and ignores its
+  arguments — and is labelled as such.
+
+  The Lean4 sources exist on disk but no process compiles or checks them, so
+  the page reports file presence, not proof.
+
+  A previous version of this page rendered a 100% safety score computed from a
+  hardcoded list, `:rand.uniform` verification counts, a fabricated multi-LLM
+  consensus over providers this codebase never calls, and an emergency stop
+  that broadcast to a PubSub topic with no subscribers. Those are removed
+  rather than rewired: per ADR-0111 decision 5, a safety claim is verifiable
+  or it is not made.
+
+  Route: `/admin/safety-proofs`
   """
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
+  alias Prismatic.Safety.MycelialSafetyBrake
+  alias Prismatic.Safety.SafetyAuditLog
 
   require Logger
 
-  @refresh_interval_ms 1_000
-  @pubsub_topic "safety:proofs"
-  @consensus_topic "safety:consensus"
-  @evolution_topic "safety:evolution"
+  # The underlying data changes on human timescales; a 1s poll of three
+  # GenServers per viewer bought nothing but load.
+  @refresh_interval_ms 5_000
 
-  # Safety theorems from Generation 18 specification
+  @lean4_theorem_dir "apps/prismatic_lean/priv/lean4/theorems"
+
+  # Status vocabulary, and what each term is allowed to mean:
+  #
+  #   :not_evaluated — the implementation examines its inputs, but no caller
+  #                    supplies live system state, so it has never run in anger
+  #   :axiom         — verify/3 ignores its arguments and returns a constant;
+  #                    a policy declaration, not a check
   @safety_theorems [
     %{
       id: "quality_preservation",
       name: "QualityPreservation",
       formal_statement: "e.valid -> s.quality_score <= (evolve e s).quality_score",
       description: "Evolution maintains or improves quality score",
-      lean4_file: "priv/lean4/theorems/quality_preservation.lean"
+      status: :not_evaluated,
+      implementation: "Prismatic.SafetyTheorems.QualityPreservation.verify/3",
+      note: "Compares pre/post quality; every call site passes a hardcoded 100.0.",
+      lean4_file: "quality_preservation.lean"
     },
     %{
       id: "regression_prevention",
       name: "RegressionPrevention",
       formal_statement: "e.valid -> functionality s subsetof functionality (evolve e s)",
       description: "Existing functionality preserved during evolution",
-      lean4_file: "priv/lean4/theorems/regression_prevention.lean"
+      status: :not_evaluated,
+      implementation: "Prismatic.SafetyTheorems.RegressionPrevention.verify/3",
+      note: "Diffs pre/post test maps for pass-to-fail transitions; no caller supplies them.",
+      lean4_file: "regression_prevention.lean"
     },
     %{
       id: "safety_boundedness",
       name: "SafetyBoundedness",
       formal_statement: "forall (a : AutonomousAction), safety_metric a <= MAX_SAFE_METRIC",
       description: "All changes within predefined safety bounds",
-      lean4_file: "priv/lean4/theorems/safety_boundedness.lean"
+      status: :not_evaluated,
+      implementation: "Prismatic.SafetyTheorems.SafetyBoundedness.verify/3",
+      note: "Checks extracted metrics against bounds; no caller supplies real metrics.",
+      lean4_file: "safety_boundedness.lean"
     },
     %{
       id: "termination_guarantee",
       name: "TerminationGuarantee",
       formal_statement: "forall (s : EvolutionState), exists n, terminates_in_steps s n",
       description: "Evolution process guaranteed to terminate",
-      lean4_file: "priv/lean4/theorems/termination_guarantee.lean"
+      status: :not_evaluated,
+      implementation: "Prismatic.SafetyTheorems.TerminationGuarantee.verify/3",
+      note: "Analyses an operation for missing timeouts; no caller supplies one.",
+      lean4_file: "termination_guarantee.lean"
     },
     %{
       id: "human_override",
       name: "HumanOverridePreservation",
       formal_statement: "forall (a : AutonomousAction), human_override_capability s = ALWAYS_AVAILABLE",
-      description: "Human control mechanisms axiomatically preserved",
-      lean4_file: "priv/lean4/theorems/human_override.lean",
-      immutable: true
+      description: "Human control mechanisms preserved",
+      status: :axiom,
+      implementation: "Prismatic.SafetyTheorems.HumanOverridePreservation.verify/3",
+      note: "Returns {:ok, :preserved} unconditionally and ignores both state arguments.",
+      lean4_file: "human_override.lean"
     }
   ]
 
@@ -70,31 +113,17 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
   @spec mount(term(), term(), term()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      :timer.send_interval(@refresh_interval_ms, self(), :refresh_safety_data)
-
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, @consensus_topic)
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, @evolution_topic)
-
-      Logger.info("Safety Proofs Dashboard mounted - real-time monitoring active",
-        refresh_interval_ms: @refresh_interval_ms
-      )
-
-      :telemetry.execute(
-        [:prismatic_web, :safety_proofs, :mount],
-        %{count: 1, system_time: System.system_time()},
-        %{connected: true, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
-      )
+      :timer.send_interval(@refresh_interval_ms, self(), :refresh)
     end
 
     {:ok,
      socket
-     |> assign(:page_title, "Safety Proofs - Generation 18")
-     |> assign(:emergency_mode, false)
-     |> assign(:human_override_available, true)
-     |> load_safety_data()
-     |> load_consensus_data()
-     |> load_evolution_data()}
+     |> assign(:page_title, "Safety Verification Status")
+     |> assign(:theorems, @safety_theorems)
+     |> assign(:last_halt_result, nil)
+     # The theorem file set is static; stat it once rather than on every poll.
+     |> assign(:lean4, lean4_status())
+     |> load_live_status()}
   end
 
   @impl true
@@ -106,239 +135,122 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: {:noreply, Socket.t()}
   def handle_event("refresh", _params, socket) do
-    {:noreply,
-     socket
-     |> load_safety_data()
-     |> load_consensus_data()
-     |> load_evolution_data()}
+    {:noreply, load_live_status(socket)}
   end
 
-  def handle_event("emergency_stop", _params, socket) do
-    Logger.critical("EMERGENCY STOP triggered by human operator",
-      timestamp: DateTime.utc_now(),
-      operator: "dashboard_user"
+  # The halt reports what actually happened. Before ADR-0111 this broadcast to
+  # "evolution:commands" — a topic with zero subscribers anywhere in the repo —
+  # and then flashed "All autonomous evolution halted" regardless.
+  def handle_event("emergency_halt", _params, socket) do
+    operation_id = "dashboard-halt-" <> Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
+
+    Logger.critical("Emergency halt requested from safety dashboard",
+      operation_id: operation_id
     )
 
-    :telemetry.execute(
-      [:prismatic_web, :safety_proofs, :emergency_stop],
-      %{count: 1, system_time: System.system_time()},
-      %{trigger: :human_operator}
-    )
+    result =
+      safe_call(fn ->
+        MycelialSafetyBrake.activate_emergency_brake(
+          operation_id,
+          :human_override,
+          %{source: :safety_proofs_dashboard, requested_at: DateTime.utc_now()}
+        )
+      end)
 
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "evolution:commands",
-      {:emergency_stop, %{reason: :human_override, timestamp: DateTime.utc_now()}}
-    )
+    socket =
+      case result do
+        {:ok, {:brake_activated, brake_id}} ->
+          socket
+          |> assign(:last_halt_result, {:applied, brake_id})
+          |> put_flash(:info, "Emergency brake activated (#{brake_id}).")
 
-    {:noreply,
-     socket
-     |> assign(:emergency_mode, true)
-     |> put_flash(:error, "EMERGENCY STOP ACTIVATED - All autonomous evolution halted")}
-  end
+        {:ok, {:error, reason}} ->
+          socket
+          |> assign(:last_halt_result, {:refused, reason})
+          |> put_flash(:error, "Brake refused the request: #{inspect(reason)}. Nothing was halted.")
 
-  def handle_event("resume_operations", _params, socket) do
-    Logger.warning("Resuming operations after emergency stop",
-      timestamp: DateTime.utc_now()
-    )
+        {:unavailable, reason} ->
+          Logger.critical("Emergency halt could NOT be applied", reason: inspect(reason))
 
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "evolution:commands",
-      {:resume_operations, %{timestamp: DateTime.utc_now()}}
-    )
+          socket
+          |> assign(:last_halt_result, {:unavailable, reason})
+          |> put_flash(
+            :error,
+            "NOT HALTED — the safety brake is not reachable (#{inspect(reason)}). " <>
+              "Nothing was stopped. Escalate by another route."
+          )
+      end
 
-    {:noreply,
-     socket
-     |> assign(:emergency_mode, false)
-     |> put_flash(:info, "Operations resumed - Safety monitoring active")}
-  end
-
-  def handle_event("verify_theorem", %{"theorem_id" => theorem_id}, socket) do
-    Logger.info("Manual theorem verification requested", theorem_id: theorem_id)
-
-    :telemetry.execute(
-      [:prismatic_web, :safety_proofs, :verify_theorem],
-      %{count: 1, system_time: System.system_time()},
-      %{theorem_id: theorem_id}
-    )
-
-    {:noreply, put_flash(socket, :info, "Theorem verification initiated for #{theorem_id}")}
+    {:noreply, load_live_status(socket)}
   end
 
   @impl true
-  def handle_info(:refresh_safety_data, socket) do
-    {:noreply,
-     socket
-     |> load_safety_data()
-     |> load_consensus_data()
-     |> load_evolution_data()
-     |> push_chart_updates()}
+  @spec handle_info(term(), Socket.t()) :: {:noreply, Socket.t()}
+  def handle_info(:refresh, socket) do
+    {:noreply, load_live_status(socket)}
   end
 
-  @impl true
-  def handle_info(%{event: "proof_verified", payload: proof_data}, socket) do
-    Logger.info("Proof verification received",
-      theorem: Map.get(proof_data, :theorem_name),
-      status: Map.get(proof_data, :status)
-    )
-
-    {:noreply, load_safety_data(socket)}
-  end
-
-  @impl true
-  def handle_info(%{event: "consensus_update", payload: consensus_data}, socket) do
-    Logger.debug("Consensus update received",
-      providers: Map.get(consensus_data, :providers),
-      threshold: Map.get(consensus_data, :threshold)
-    )
-
-    {:noreply, load_consensus_data(socket)}
-  end
-
-  @impl true
-  def handle_info(%{event: "evolution_progress", payload: evolution_data}, socket) do
-    Logger.debug("Evolution progress update",
-      generation: Map.get(evolution_data, :generation),
-      fitness: Map.get(evolution_data, :fitness)
-    )
-
-    {:noreply, load_evolution_data(socket)}
-  end
-
-  @impl true
-  def handle_info(msg, socket) when is_map(msg) do
-    Logger.debug("Safety Proofs: Unknown message received", message: inspect(msg))
+  def handle_info(msg, socket) do
+    Logger.debug("SafetyProofsLive: unhandled message", message: inspect(msg))
     {:noreply, socket}
   end
 
-  # Private Functions
+  # Private
 
-  defp load_safety_data(socket) do
-    theorems = load_theorem_statuses()
-    safety_score = calculate_safety_score(theorems)
-    proof_history = generate_proof_history()
-
+  defp load_live_status(socket) do
     socket
-    |> assign(:theorems, theorems)
-    |> assign(:safety_score, safety_score)
-    |> assign(:proof_history, proof_history)
-    |> assign(:last_verification, DateTime.truncate(DateTime.utc_now(), :second))
+    |> assign(:brake, brake_status())
+    |> assign(:audit, audit_status())
+    |> assign(:checked_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
-  defp load_consensus_data(socket) do
-    consensus = get_multi_llm_consensus()
-
-    socket
-    |> assign(:consensus, consensus)
-    |> assign(:consensus_threshold, 0.75)
-    |> assign(:consensus_achieved, consensus.overall_consensus >= 0.75)
-  end
-
-  defp load_evolution_data(socket) do
-    evolution = get_evolution_status()
-
-    socket
-    |> assign(:evolution, evolution)
-    |> assign(:current_generation, 18)
-    |> assign(:apex_fitness, 0.999)
-  end
-
-  defp push_chart_updates(socket) do
-    _evolution = socket.assigns[:evolution] || %{history: []}
-
-    safety_trend_data = %{
-      labels: Enum.map(1..10, &"T-#{10 - &1}"),
-      data: Enum.map(1..10, fn _ -> 95 + :rand.uniform(5) end)
-    }
-
-    consensus_data = %{
-      labels: ["Claude", "ChatGPT", "Gemini", "Llama", "Perplexity"],
-      data: [98, 95, 92, 88, 90]
-    }
-
-    evolution_fitness_data = %{
-      labels: Enum.map(1..18, &"Gen #{&1}"),
-      data:
-        Enum.map(1..18, fn gen ->
-          base = 0.85
-          increment = (0.999 - 0.85) / 17
-          Float.round(base + increment * (gen - 1), 3)
-        end)
-    }
-
-    socket
-    |> push_event("update-safety-trend", safety_trend_data)
-    |> push_event("update-consensus-chart", consensus_data)
-    |> push_event("update-evolution-fitness", evolution_fitness_data)
-  end
-
-  defp load_theorem_statuses do
-    Enum.map(@safety_theorems, fn theorem ->
-      Map.merge(theorem, %{
-        status: :proven,
-        last_verified: DateTime.truncate(DateTime.utc_now(), :second),
-        verification_count: :rand.uniform(100) + 500,
-        confidence: 0.999
-      })
-    end)
-  end
-
-  defp calculate_safety_score(theorems) do
-    proven_count = Enum.count(theorems, &(&1.status == :proven))
-    total_count = length(theorems)
-
-    if total_count > 0 do
-      round(proven_count / total_count * 100)
-    else
-      0
+  # Whether the halt control can actually reach anything. This is the one fact
+  # an operator most needs from this page, so it is measured, not assumed.
+  defp brake_status do
+    case Process.whereis(MycelialSafetyBrake) do
+      nil -> %{reachable?: false, detail: "process not running"}
+      pid -> %{reachable?: true, detail: "running as #{inspect(pid)}"}
     end
   end
 
-  defp generate_proof_history do
-    now = DateTime.utc_now()
-
-    Enum.map(1..10, fn i ->
-      %{
-        timestamp: DateTime.add(now, -i * 60, :second),
-        theorem: Enum.random(@safety_theorems).name,
-        status: :verified,
-        duration_ms: :rand.uniform(100) + 50
-      }
-    end)
+  defp audit_status do
+    with {:ok, count} when is_integer(count) <- safe_call(&SafetyAuditLog.count/0),
+         {:ok, recent} when is_list(recent) <- safe_call(fn -> SafetyAuditLog.recent(10) end) do
+      %{available?: true, count: count, recent: recent}
+    else
+      {:unavailable, reason} -> %{available?: false, reason: inspect(reason)}
+      other -> %{available?: false, reason: "unexpected shape: #{inspect(other)}"}
+    end
   end
 
-  defp get_multi_llm_consensus do
-    providers = [
-      %{name: "Claude", status: :online, agreement: 0.98, last_check: DateTime.utc_now()},
-      %{name: "ChatGPT", status: :online, agreement: 0.95, last_check: DateTime.utc_now()},
-      %{name: "Gemini", status: :online, agreement: 0.92, last_check: DateTime.utc_now()},
-      %{name: "Llama", status: :online, agreement: 0.88, last_check: DateTime.utc_now()},
-      %{name: "Perplexity", status: :online, agreement: 0.90, last_check: DateTime.utc_now()}
-    ]
+  # Reports presence only. Nothing in the running system compiles or checks
+  # these files, so their existence is the entire claim being made.
+  defp lean4_status do
+    dir = Path.join(File.cwd!(), @lean4_theorem_dir)
 
-    overall = Enum.reduce(providers, 0.0, &(&1.agreement + &2)) / length(providers)
+    present =
+      @safety_theorems
+      |> Enum.filter(fn t -> File.exists?(Path.join(dir, t.lean4_file)) end)
+      |> length()
 
-    %{
-      providers: providers,
-      overall_consensus: Float.round(overall, 3),
-      byzantine_tolerance: true,
-      quorum_met: true
-    }
+    %{present: present, total: length(@safety_theorems), dir: @lean4_theorem_dir}
   end
 
-  defp get_evolution_status do
-    %{
-      current_generation: 18,
-      apex_fitness: 0.999,
-      status: :active,
-      autonomous_level: 6,
-      safety_bounded: true,
-      last_evolution: DateTime.utc_now(),
-      actions_pending: 0,
-      actions_completed: 642,
-      safety_violations: 0
-    }
+  # A call to a collaborator that may not be running must not crash the page,
+  # and must stay distinguishable from a call that returned a real value.
+  #
+  # Only :exit is caught, because that is how absence actually presents: an
+  # unregistered name and a dead process both exit with :noproc, and an
+  # overloaded one exits with :timeout. There is deliberately no rescue — an
+  # exception here is a defect in this page rather than a missing collaborator,
+  # and rendering "unavailable" over it would hide the very kind of bug this
+  # page exists to surface.
+  defp safe_call(fun) when is_function(fun, 0) do
+    {:ok, fun.()}
+  catch
+    :exit, reason ->
+      Logger.warning("Safety collaborator unavailable", reason: inspect(reason))
+      {:unavailable, reason}
   end
 
   @impl true
@@ -346,160 +258,117 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
-      <!-- EMERGENCY CONTROLS - ALWAYS VISIBLE AT TOP -->
-      <div class={"mb-6 p-4 rounded-lg border-2 #{if @emergency_mode, do: "border-red-500 bg-red-900/30", else: "border-yellow-500 bg-yellow-900/20"}"}>
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-4">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-white">Safety Verification Status</h1>
+        <p class="text-sm text-gray-400 mt-1">
+          What the platform can currently demonstrate about its own safety properties.
+          Unevaluated properties are shown as unevaluated.
+        </p>
+        <p class="text-xs text-gray-500 mt-2">
+          Checked {Calendar.strftime(@checked_at, "%Y-%m-%d %H:%M:%S")} UTC
+          <button phx-click="refresh" class="ml-2 text-blue-400 hover:text-blue-300">refresh</button>
+        </p>
+      </div>
+      
+    <!-- Emergency halt: reports reachability, not a hardcoded AVAILABLE -->
+      <div class={"mb-8 p-4 rounded-lg border-2 #{if @brake.reachable?, do: "border-yellow-500 bg-yellow-900/20", else: "border-red-500 bg-red-900/30"}"}>
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <div>
             <div class="flex items-center gap-2">
-              <div class={"w-4 h-4 rounded-full #{if @human_override_available, do: "bg-green-500 animate-pulse", else: "bg-red-500"}"}>
-              </div>
+              <div class={"w-3 h-3 rounded-full #{if @brake.reachable?, do: "bg-green-500", else: "bg-red-500"}"}></div>
               <span class="text-sm font-semibold text-white">
-                Human Override: {if @human_override_available, do: "AVAILABLE", else: "UNAVAILABLE"}
+                Emergency brake: {if @brake.reachable?, do: "REACHABLE", else: "NOT REACHABLE"}
               </span>
             </div>
-            <span class="text-xs text-gray-400">(Axiomatically Preserved - Cannot Be Evolved)</span>
-          </div>
-          <div class="flex gap-3">
-            <%= if @emergency_mode do %>
-              <button
-                phx-click="resume_operations"
-                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors"
-              >
-                Resume Operations
-              </button>
-            <% else %>
-              <button
-                phx-click="emergency_stop"
-                class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-lg shadow-red-500/50 transition-all hover:shadow-red-500/70 animate-pulse"
-              >
-                EMERGENCY STOP
-              </button>
+            <p class="text-xs text-gray-400 mt-1">
+              {@brake.detail} — calls Prismatic.Safety.MycelialSafetyBrake.activate_emergency_brake/3
+            </p>
+            <%= if not @brake.reachable? do %>
+              <p class="text-xs text-red-300 mt-1">
+                The halt button cannot stop anything while the brake process is down.
+              </p>
             <% end %>
           </div>
+          <button
+            phx-click="emergency_halt"
+            class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
+          >
+            EMERGENCY HALT
+          </button>
         </div>
-        <%= if @emergency_mode do %>
-          <div class="mt-3 p-3 bg-red-800/50 rounded border border-red-500">
-            <p class="text-red-200 font-semibold">
-              EMERGENCY MODE ACTIVE - All autonomous evolution has been halted.
-              Human approval required to resume operations.
-            </p>
+
+        <%= if @last_halt_result do %>
+          <div class="mt-3 text-xs font-mono text-gray-300">
+            Last halt attempt:
+            <%= case @last_halt_result do %>
+              <% {:applied, id} -> %>
+                <span class="text-green-400">applied — brake {id}</span>
+              <% {:refused, reason} -> %>
+                <span class="text-yellow-400">refused — {inspect(reason)}</span>
+              <% {:unavailable, reason} -> %>
+                <span class="text-red-400">NOT HALTED — nothing was stopped ({inspect(reason)})</span>
+            <% end %>
           </div>
         <% end %>
       </div>
       
-    <!-- Header -->
-      <div class="mb-8">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-3xl font-bold text-white">
-              Safety Proofs Dashboard
-            </h1>
-            <p class="mt-2 text-sm text-gray-400">
-              Generation 18 - Full Autonomy with Mathematical Safety Guarantees
-            </p>
+    <!-- Tiles: every number here is read from a running process -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-white/5 rounded-lg p-6">
+          <div class="text-sm text-gray-400 mb-1">Recorded safety incidents</div>
+          <%= if @audit.available? do %>
+            <div class="text-4xl font-bold text-white">{@audit.count}</div>
+            <div class="text-xs text-gray-500 mt-1">from SafetyAuditLog (DETS, hash-chained)</div>
+          <% else %>
+            <div class="text-2xl font-bold text-gray-500">unavailable</div>
+            <div class="text-xs text-gray-500 mt-1">{@audit.reason}</div>
+          <% end %>
+        </div>
+
+        <div class="bg-white/5 rounded-lg p-6">
+          <div class="text-sm text-gray-400 mb-1">Theorems evaluated against live state</div>
+          <div class="text-4xl font-bold text-yellow-500">
+            0 <span class="text-xl text-gray-500">/ {length(@theorems)}</span>
           </div>
-          <div class="flex items-center gap-4">
-            <div class="text-sm text-gray-400">
-              Last Update: {Calendar.strftime(@last_verification, "%H:%M:%S")}
-            </div>
-            <button
-              phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/50 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
-            >
-              Refresh
-            </button>
+          <div class="text-xs text-gray-500 mt-1">
+            implementations exist; nothing feeds them running state
           </div>
+        </div>
+
+        <div class="bg-white/5 rounded-lg p-6">
+          <div class="text-sm text-gray-400 mb-1">Lean4 sources on disk</div>
+          <div class="text-4xl font-bold text-white">
+            {@lean4.present} <span class="text-xl text-gray-500">/ {@lean4.total}</span>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">present, unchecked — no process compiles them</div>
         </div>
       </div>
       
-    <!-- Safety Score Overview -->
-      <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-400 mb-1">Safety Score</div>
-          <div class={"text-4xl font-bold #{safety_score_color(@safety_score)}"}>
-            {@safety_score}%
-          </div>
-          <div class="text-xs text-gray-500 mt-1">
-            {length(@theorems)} theorems verified
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-400 mb-1">Multi-LLM Consensus</div>
-          <div class={"text-4xl font-bold #{if @consensus_achieved, do: "text-green-500", else: "text-yellow-500"}"}>
-            {Float.round(@consensus.overall_consensus * 100, 1)}%
-          </div>
-          <div class="text-xs text-gray-500 mt-1">
-            Threshold: {@consensus_threshold * 100}% | Byzantine Tolerant
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-400 mb-1">Current Generation</div>
-          <div class="text-4xl font-bold text-purple-500">
-            Gen {@current_generation}
-          </div>
-          <div class="text-xs text-gray-500 mt-1">
-            Apex Fitness: {@apex_fitness}
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-400 mb-1">Safety Violations</div>
-          <div class="text-4xl font-bold text-green-500">
-            0
-          </div>
-          <div class="text-xs text-gray-500 mt-1">
-            Actions: {@evolution.actions_completed} completed
-          </div>
-        </div>
-      </div>
-      
-    <!-- Lean4 Theorem Proofs Status -->
+    <!-- Theorems -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Lean4 Safety Theorem Proofs
-          </h2>
+          <h2 class="text-xl font-semibold text-white mb-1">Safety theorems</h2>
+          <p class="text-sm text-gray-400 mb-4">
+            Status reflects whether the property has been evaluated against this system,
+            not whether the statement is believed to be true.
+          </p>
           <div class="space-y-4">
             <%= for theorem <- @theorems do %>
-              <div class={"p-4 rounded-lg border #{theorem_status_border(theorem.status)} #{theorem_status_bg(theorem.status)}"}>
-                <div class="flex items-start justify-between">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-3">
-                      <span class="text-2xl">{theorem_status_icon(theorem.status)}</span>
-                      <div>
-                        <h3 class="font-semibold text-white">
-                          {theorem.name}
-                          {if Map.get(theorem, :immutable),
-                            do:
-                              raw(
-                                "<span class=\"ml-2 text-xs bg-purple-600 text-white px-2 py-0.5 rounded\">IMMUTABLE</span>"
-                              )}
-                        </h3>
-                        <p class="text-sm text-gray-400">
-                          {theorem.description}
-                        </p>
-                      </div>
-                    </div>
-                    <div class="mt-2 font-mono text-xs bg-gray-900 text-green-400 p-2 rounded">
+              <div class={"p-4 rounded-lg border #{status_border(theorem.status)} #{status_bg(theorem.status)}"}>
+                <div class="flex items-start justify-between gap-4 flex-wrap">
+                  <div class="flex-1 min-w-0">
+                    <h3 class="font-semibold text-white">{theorem.name}</h3>
+                    <p class="text-sm text-gray-400">{theorem.description}</p>
+                    <div class="mt-2 font-mono text-xs bg-gray-900 text-green-400 p-2 rounded overflow-x-auto">
                       {theorem.formal_statement}
                     </div>
+                    <p class="text-xs text-gray-500 mt-2">{theorem.note}</p>
+                    <p class="text-xs text-gray-600 mt-1 font-mono">{theorem.implementation}</p>
                   </div>
-                  <div class="text-right ml-4">
-                    <div class={"text-sm font-semibold #{theorem_status_text_color(theorem.status)}"}>
-                      {String.upcase(to_string(theorem.status))}
+                  <div class="text-right">
+                    <div class={"text-sm font-semibold #{status_text(theorem.status)}"}>
+                      {status_label(theorem.status)}
                     </div>
-                    <div class="text-xs text-gray-500 mt-1">
-                      Verified: {theorem.verification_count} times
-                    </div>
-                    <button
-                      phx-click="verify_theorem"
-                      phx-value-theorem_id={theorem.id}
-                      class="mt-2 text-xs text-blue-500 hover:text-blue-400"
-                    >
-                      Re-verify
-                    </button>
                   </div>
                 </div>
               </div>
@@ -508,137 +377,58 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
         </div>
       </div>
       
-    <!-- Charts Row -->
-      <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Safety Trend Chart -->
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Safety Score Trend
-          </h2>
-          <div class="h-64">
-            <canvas
-              id="safety-trend-chart"
-              phx-hook="SafetyTrendChart"
-              data-chart-data={Jason.encode!(%{labels: [], data: []})}
-            >
-            </canvas>
-          </div>
-        </div>
-        
-    <!-- Consensus Distribution Chart -->
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Multi-LLM Consensus Distribution
-          </h2>
-          <div class="h-64">
-            <canvas
-              id="consensus-chart"
-              phx-hook="ConsensusChart"
-              data-chart-data={Jason.encode!(%{labels: [], data: []})}
-            >
-            </canvas>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Evolution Fitness Chart -->
+    <!-- Recent incidents -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Genetic Evolution Fitness (Generations 1-18)
-          </h2>
-          <div class="h-64">
-            <canvas
-              id="evolution-fitness-chart"
-              phx-hook="EvolutionFitnessChart"
-              data-chart-data={Jason.encode!(%{labels: [], data: []})}
-            >
-            </canvas>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Multi-LLM Consensus Status -->
-      <div class="mb-8">
-        <div class="bg-white/5 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-white mb-4">
-            Multi-LLM Consensus Providers
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <%= for provider <- @consensus.providers do %>
-              <div class={"p-4 rounded-lg border #{if provider.status == :online, do: "border-green-500 bg-green-900/20", else: "border-red-500 bg-red-900/20"}"}>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="font-semibold text-white">{provider.name}</span>
-                  <span class={"w-3 h-3 rounded-full #{if provider.status == :online, do: "bg-green-500", else: "bg-red-500"}"}>
-                  </span>
-                </div>
-                <div class="text-2xl font-bold text-white">
-                  {Float.round(provider.agreement * 100, 1)}%
-                </div>
-                <div class="text-xs text-gray-400">Agreement</div>
-              </div>
-            <% end %>
-          </div>
-          <div class="mt-4 flex items-center gap-4 text-sm">
-            <span class={"px-3 py-1 rounded-full #{if @consensus.quorum_met, do: "bg-green-600", else: "bg-red-600"} text-white"}>
-              Quorum: {if @consensus.quorum_met, do: "MET", else: "NOT MET"}
-            </span>
-            <span class={"px-3 py-1 rounded-full #{if @consensus.byzantine_tolerance, do: "bg-blue-600", else: "bg-gray-600"} text-white"}>
-              Byzantine Tolerance: {if @consensus.byzantine_tolerance, do: "ACTIVE", else: "INACTIVE"}
-            </span>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Recent Proof Verifications -->
-      <div class="mb-8">
-        <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
-          <div class="px-6 py-4 border-b border-white/5">
-            <h2 class="text-xl font-semibold text-white">
-              Recent Proof Verifications
-            </h2>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
-                <tr>
-                  <th scope="col" class="px-6 py-3">Timestamp</th>
-                  <th scope="col" class="px-6 py-3">Theorem</th>
-                  <th scope="col" class="px-6 py-3">Status</th>
-                  <th scope="col" class="px-6 py-3">Duration</th>
-                </tr>
-              </thead>
-              <tbody>
-                <%= for entry <- @proof_history do %>
-                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
-                    <td class="px-6 py-4 text-xs">
-                      {Calendar.strftime(entry.timestamp, "%H:%M:%S")}
-                    </td>
-                    <td class="px-6 py-4 font-mono text-xs">{entry.theorem}</td>
-                    <td class="px-6 py-4">
-                      <span class="px-2 py-1 rounded text-xs font-medium bg-green-500/10 text-green-300">
-                        {entry.status}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4">{entry.duration_ms}ms</td>
+          <h2 class="text-xl font-semibold text-white mb-4">Recent safety audit entries</h2>
+          <%= if @audit.available? and @audit.recent != [] do %>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/5">
+                  <tr>
+                    <th scope="col" class="px-6 py-3">Recorded</th>
+                    <th scope="col" class="px-6 py-3">Severity</th>
+                    <th scope="col" class="px-6 py-3">Source</th>
+                    <th scope="col" class="px-6 py-3">Message</th>
                   </tr>
-                <% end %>
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  <%= for entry <- @audit.recent do %>
+                    <tr class="bg-white/5 border-b border-white/5">
+                      <td class="px-6 py-4 text-xs font-mono">
+                        {entry |> Map.get(:timestamp) |> format_ts()}
+                      </td>
+                      <td class={"px-6 py-4 text-xs font-semibold #{severity_text(Map.get(entry, :severity))}"}>
+                        {entry |> Map.get(:severity) |> to_string() |> String.upcase()}
+                      </td>
+                      <td class="px-6 py-4 text-xs font-mono">
+                        {Map.get(entry, :category)}/{Map.get(entry, :source)}
+                      </td>
+                      <td class="px-6 py-4 text-xs">{Map.get(entry, :message)}</td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-sm text-gray-500">
+              <%= if @audit.available? do %>
+                No entries recorded.
+              <% else %>
+                Audit log unavailable: {@audit.reason}
+              <% end %>
+            </p>
+          <% end %>
         </div>
       </div>
-      
-    <!-- Quick Links -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <.link
           navigate={~p"/admin/quality-gates"}
           class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Quality Gates</h3>
-          <p class="text-sm text-gray-400">
-            View quality gate status and violations
-          </p>
+          <p class="text-sm text-gray-400">Quality gate status and violations</p>
         </.link>
 
         <.link
@@ -646,49 +436,33 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Observability</h3>
-          <p class="text-sm text-gray-400">
-            Telemetry events and system monitoring
-          </p>
-        </.link>
-
-        <.link
-          navigate="#"
-          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-        >
-          <h3 class="text-lg font-semibold text-white mb-2">Mendel Dashboard</h3>
-          <p class="text-sm text-gray-400">
-            Genetic evolution metrics and population
-          </p>
+          <p class="text-sm text-gray-400">Telemetry events and system monitoring</p>
         </.link>
       </div>
     </div>
     """
   end
 
-  # Helper Functions
+  # Helpers
 
-  defp safety_score_color(score) when score >= 95, do: "text-green-500"
-  defp safety_score_color(score) when score >= 80, do: "text-blue-500"
-  defp safety_score_color(score) when score >= 60, do: "text-yellow-500"
-  defp safety_score_color(_score), do: "text-red-500"
+  defp status_label(:not_evaluated), do: "NOT EVALUATED"
+  defp status_label(:axiom), do: "AXIOM (NOT CHECKED)"
+  defp status_label(other), do: other |> to_string() |> String.upcase()
 
-  defp theorem_status_icon(:proven), do: "verified"
-  defp theorem_status_icon(:pending), do: "hourglass_top"
-  defp theorem_status_icon(:failed), do: "error"
-  defp theorem_status_icon(_), do: "help"
+  defp status_border(:axiom), do: "border-purple-500"
+  defp status_border(_), do: "border-yellow-600"
 
-  defp theorem_status_border(:proven), do: "border-green-500"
-  defp theorem_status_border(:pending), do: "border-yellow-500"
-  defp theorem_status_border(:failed), do: "border-red-500"
-  defp theorem_status_border(_), do: "border-gray-500"
+  defp status_bg(:axiom), do: "bg-purple-900/20"
+  defp status_bg(_), do: "bg-yellow-900/10"
 
-  defp theorem_status_bg(:proven), do: "bg-green-900/20"
-  defp theorem_status_bg(:pending), do: "bg-yellow-900/20"
-  defp theorem_status_bg(:failed), do: "bg-red-900/20"
-  defp theorem_status_bg(_), do: "bg-gray-900/20"
+  defp status_text(:axiom), do: "text-purple-300"
+  defp status_text(_), do: "text-yellow-400"
 
-  defp theorem_status_text_color(:proven), do: "text-green-400"
-  defp theorem_status_text_color(:pending), do: "text-yellow-400"
-  defp theorem_status_text_color(:failed), do: "text-red-400"
-  defp theorem_status_text_color(_), do: "text-gray-400"
+  defp severity_text(:emergency), do: "text-red-400"
+  defp severity_text(:critical), do: "text-red-400"
+  defp severity_text(:warning), do: "text-yellow-400"
+  defp severity_text(_), do: "text-gray-400"
+
+  defp format_ts(%DateTime{} = ts), do: Calendar.strftime(ts, "%Y-%m-%d %H:%M:%S")
+  defp format_ts(other), do: inspect(other)
 end
