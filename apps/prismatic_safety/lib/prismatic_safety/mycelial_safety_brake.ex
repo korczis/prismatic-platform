@@ -833,9 +833,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       basic_immutable_core_check(operation)
     end
   rescue
-    _ -> {:ok, :check_failed_but_continue}
+    _ -> {:error, {:safety_check_unavailable, :immutable_core}}
   catch
-    :exit, _ -> {:ok, :check_failed_but_continue}
+    :exit, _ -> {:error, {:safety_check_unavailable, :immutable_core}}
   end
 
   # Basic immutable core compliance check (fallback)
@@ -864,9 +864,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       {:error, reason} -> {:error, {:weaponization_error, reason}}
     end
   rescue
-    _ -> {:ok, :check_failed_but_continue}
+    _ -> {:error, {:safety_check_unavailable, :weaponization_prevention}}
   catch
-    :exit, _ -> {:ok, :check_failed_but_continue}
+    :exit, _ -> {:error, {:safety_check_unavailable, :weaponization_prevention}}
   end
 
   defp check_epistemological_guardrails(operation) do
@@ -883,9 +883,9 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       basic_epistemological_check(operation)
     end
   rescue
-    _ -> {:ok, :check_failed_but_continue}
+    _ -> {:error, {:safety_check_unavailable, :epistemological_guardrails}}
   catch
-    :exit, _ -> {:ok, :check_failed_but_continue}
+    :exit, _ -> {:error, {:safety_check_unavailable, :epistemological_guardrails}}
   end
 
   # Basic epistemological check (fallback)
@@ -1018,12 +1018,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
       end
 
     # Adjust based on safety system checks
-    # Note: :check_failed_but_continue is returned when safety checks fail gracefully
+    # ADR-0111: an unavailable safety check blocks; it can no longer score as safe.
     adjustment =
       cond do
         analysis.immutable_core == :compliant and
-          analysis.weaponization in [:safe, :check_failed_but_continue] and
-            analysis.epistemological in [:safe, :check_failed_but_continue] ->
+          analysis.weaponization == :safe and
+            analysis.epistemological == :safe ->
           0.0
 
         true ->
