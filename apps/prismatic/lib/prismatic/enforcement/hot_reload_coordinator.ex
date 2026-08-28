@@ -181,14 +181,17 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
 
   @impl GenServer
   def handle_call({:apply_healing_fix, fix_name, fix_code}, _from, state) do
-    Logger.info("[HotReloadCoordinator] Applying healing fix: #{fix_name}")
+    if runtime_code_injection_allowed?() do
+      Logger.info("[HotReloadCoordinator] Applying healing fix: #{fix_name}")
+      do_apply_healing_fix(fix_name, fix_code, state)
+    else
+      Logger.warning(
+        "[HotReloadCoordinator] Refused healing fix #{fix_name}: runtime code injection " <>
+          "is disabled (ADR-0111). Enable deliberately via " <>
+          "config :prismatic, #{inspect(__MODULE__)}, allow_runtime_code_injection: true"
+      )
 
-    case apply_code_fix(fix_name, fix_code, state) do
-      {:ok, result, new_state} ->
-        {:reply, {:ok, result}, new_state}
-
-      {:error, reason, new_state} ->
-        {:reply, {:error, reason}, new_state}
+      {:reply, {:error, :runtime_code_injection_disabled}, state}
     end
   end
 
@@ -472,6 +475,27 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
         else
           {:error, {:partial_rollback, errors}}
         end
+    end
+  end
+
+  defp do_apply_healing_fix(fix_name, fix_code, state) do
+    case apply_code_fix(fix_name, fix_code, state) do
+      {:ok, result, new_state} ->
+        {:reply, {:ok, result}, new_state}
+
+      {:error, reason, new_state} ->
+        {:reply, {:error, reason}, new_state}
+    end
+  end
+
+  # ADR-0111: compiling a caller-supplied source string and loading it into the running
+  # VM is a privileged capability. Default deny; an operator enables it explicitly.
+  defp runtime_code_injection_allowed? do
+    # The key may be absent, or explicitly nil (a config file or a test that reset it),
+    # so normalise before Keyword.get/3 — a crashing gate is not a refusal.
+    case Application.get_env(:prismatic, __MODULE__) do
+      opts when is_list(opts) -> Keyword.get(opts, :allow_runtime_code_injection, false) == true
+      _ -> false
     end
   end
 
