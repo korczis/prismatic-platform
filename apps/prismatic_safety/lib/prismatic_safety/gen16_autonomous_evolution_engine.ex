@@ -603,8 +603,23 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
       try do
         QualityFloorGuardian.get_status()
       rescue
-        _ in [BadMapError] -> %{score: nil, level: :unknown}
+        # Narrowing this to one exception type would turn a previously handled
+        # crash into an unhandled one on a safety-critical healing path, which
+        # is the opposite of reporting the absence honestly. The list covers
+        # what the call boundary can actually produce: the module not being
+        # loaded, and a reply this caller then walks.
+        _ in [
+          ArgumentError,
+          BadMapError,
+          FunctionClauseError,
+          KeyError,
+          Protocol.UndefinedError,
+          UndefinedFunctionError
+        ] ->
+          %{score: nil, level: :unknown}
       catch
+        # An absent guardian exits rather than raising, so no rescue of any
+        # width reaches this case.
         :exit, _ -> %{score: nil, level: :unknown}
       end
 
