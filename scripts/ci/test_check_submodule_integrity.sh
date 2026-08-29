@@ -9,12 +9,17 @@
 # `git update-index --cacheinfo`.
 #
 # Covered scenarios:
-#   1. Valid gitlink (mode 160000)          -> guard PASSES, reports SECURE
-#   2. Missing gitlink (only .gitmodules)   -> guard FAILS
-#   3. Tracked private files under path     -> guard FAILS, mentions tracked
-#   4. SSH .gitmodules URL                   -> guard PASSES the URL checks
-#   5. Token-bearing HTTPS URL               -> guard FAILS, forbidden pattern
-#   6. Wrong submodule URL                   -> guard FAILS the URL format check
+#   1. Clean repository, nothing at the path -> guard PASSES, reports SECURE
+#   2. One tracked private file under path   -> guard FAILS (the leakage case)
+#   3. Several tracked private files         -> guard FAILS, lists the entries
+#   4. Token-bearing HTTPS URL               -> guard FAILS, forbidden pattern
+#
+# The ai_drift_standalone submodule was retired with the ai_drift application, so
+# the scenarios that asserted properties OF its .gitmodules entry (gitlink mode
+# 160000, SSH URL format, wrong-URL rejection) describe behaviour that no longer
+# exists and were removed rather than rewritten. Scenario 2 is new: it is the case
+# the old suite could only catch through the gitlink-mode check, and it pins the
+# leakage threshold at zero tracked entries.
 #
 # Exit code: 0 if every scenario behaves as expected, 1 otherwise.
 
@@ -31,8 +36,10 @@ NC='\033[0m'
 tests_run=0
 tests_failed=0
 
-pass() { printf "${GREEN}✅ PASS${NC} %s\n" "$*"; }
-fail() { printf "${RED}❌ FAIL${NC} %s\n" "$*"; tests_failed=$((tests_failed + 1)); }
+# Counted here, not per-scenario: a scenario that forgot to bump the counter used
+# to be invisible in the total (the suite reported "Tests run: 2" while running 6).
+pass() { printf "${GREEN}✅ PASS${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); }
+fail() { printf "${RED}❌ FAIL${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); tests_failed=$((tests_failed + 1)); }
 
 # A real submodule commit SHA cannot be fetched offline, so synthesise a
 # deterministic 40-hex placeholder. The guard only inspects the tree MODE
@@ -66,42 +73,45 @@ run_guard() {
   ( cd "$dir" && bash "$GUARD_UNDER_TEST" ) > "$dir/guard.log" 2>&1
 }
 
-# --- Scenario 1: valid gitlink passes ----------------------------------------
-test_valid_gitlink_passes() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/valid"
+# --- Scenario 1: clean repository passes -------------------------------------
+test_clean_repo_passes() {
+  local dir="$TMP_ROOT/clean-repo"
   init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
+  cat > "$dir/.gitmodules" <<'GITMODULES'
+[submodule "garden/example"]
+	path = garden/example
+	url = git@gitlab.com:korczis/example.git
+GITMODULES
   git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "add gitlink"
+  git -C "$dir" commit -qm "clean repo"
 
   if run_guard "$dir" && grep -q "SECURE" "$dir/guard.log"; then
-    pass "valid gitlink passes and reports SECURE"
+    pass "clean repository passes and reports SECURE"
   else
-    fail "valid gitlink should pass"; cat "$dir/guard.log"
+    fail "clean repository should pass"; cat "$dir/guard.log"
   fi
 }
 
-# --- Scenario 2: missing gitlink fails ---------------------------------------
-test_missing_gitlink_fails() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/missing"
+# --- Scenario 2: a SINGLE tracked private file fails -------------------------
+# The regression this pins: the guard used to allow one tracked entry under the
+# path (the gitlink), so exactly one leaked private file slipped past this check.
+test_single_private_file_fails() {
+  local dir="$TMP_ROOT/single-leak"
   init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "gitmodules only, no gitlink"
+  mkdir -p "$dir/ai_drift_standalone"
+  echo "private code must never be public" > "$dir/ai_drift_standalone/private.ex"
+  git -C "$dir" add ai_drift_standalone/private.ex
+  git -C "$dir" commit -qm "leak one file"
 
-  if ! run_guard "$dir" && grep -q "ai_drift_standalone" "$dir/guard.log"; then
-    pass "missing gitlink fails and names ai_drift_standalone"
+  if ! run_guard "$dir"; then
+    pass "a single tracked private file fails the guard"
   else
-    fail "missing gitlink should fail"; cat "$dir/guard.log"
+    fail "a single tracked private file should fail"; cat "$dir/guard.log"
   fi
 }
 
 # --- Scenario 3: tracked private files fail ----------------------------------
 test_tracked_private_files_fail() {
-  tests_run=$((tests_run + 1))
   local dir="$TMP_ROOT/tracked"
   init_repo "$dir"
   write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
@@ -117,26 +127,8 @@ test_tracked_private_files_fail() {
   fi
 }
 
-# --- Scenario 4: SSH URL passes URL checks -----------------------------------
-test_ssh_url_passes() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/ssh"
-  init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "ssh url + gitlink"
-
-  if run_guard "$dir" && grep -q "uses SSH URL" "$dir/guard.log"; then
-    pass "SSH URL passes the URL checks"
-  else
-    fail "SSH URL should pass"; cat "$dir/guard.log"
-  fi
-}
-
 # --- Scenario 5: token-bearing URL fails -------------------------------------
 test_token_url_fails() {
-  tests_run=$((tests_run + 1))
   local dir="$TMP_ROOT/token"
   init_repo "$dir"
   write_gitmodules "$dir" "https://oauth2:glpat-EXAMPLE@gitlab.com/nguyen43/ai-drift.git"
@@ -151,33 +143,14 @@ test_token_url_fails() {
   fi
 }
 
-# --- Scenario 6: wrong URL fails URL-format check ----------------------------
-test_wrong_url_fails() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/wrongurl"
-  init_repo "$dir"
-  write_gitmodules "$dir" "git@github.com:someone/wrong-repo.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "wrong url"
-
-  if ! run_guard "$dir"; then
-    pass "wrong submodule URL fails the URL-format check"
-  else
-    fail "wrong submodule URL should fail"; cat "$dir/guard.log"
-  fi
-}
-
 echo "================================================================"
 echo "🧪 SUBMODULE INTEGRITY GUARD — REGRESSION TEST SUITE"
 echo "================================================================"
 
-test_valid_gitlink_passes
-test_missing_gitlink_fails
+test_clean_repo_passes
+test_single_private_file_fails
 test_tracked_private_files_fail
-test_ssh_url_passes
 test_token_url_fails
-test_wrong_url_fails
 
 echo "----------------------------------------------------------------"
 echo "Tests run: $tests_run | Failed: $tests_failed"

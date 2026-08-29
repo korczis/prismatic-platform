@@ -612,7 +612,7 @@ EOF
 # databases and submodule trees are dropped here; secrets and the rest of the
 # low-signal categories are dropped later by apply_default_excludes.
 SWEEP_BINARY_EXT_RE='\.(png|jpe?g|gif|webp|avif|bmp|ico|icns|tiff?|psd|mmdb|pdf|pptx?|docx?|xlsx?|odt|ods|odp|webm|mp4|mkv|mov|avi|mp3|wav|ogg|flac|gz|tgz|bz2|xz|zst|zip|7z|rar|tar|jar|war|hindex|kz|ovf|vmdk|iso|dmg|ttf|otf|woff2?|eot|dets|sqlite3?|db|so|dylib|dll|exe|beam|wasm|pyc|class|o|a|bin|dat|pickle|pkl|npy|npz|parquet|h5|onnx|pt|safetensors)$'
-SWEEP_BULK_DIR_RE='^(data/reference/|data/geonames/|garden/|ai_drift_standalone/|perimeter_standalone/priv/geoip/)'
+SWEEP_BULK_DIR_RE='^(data/reference/|data/geonames/|garden/|perimeter_standalone/priv/geoip/)'
 
 append_sweep_files() {
   local list_file="$1"
@@ -1142,7 +1142,7 @@ tooling + derived metadata.
 
 ## Not included (by design)
 \`_build/ deps/ node_modules/ tmp/ .git/\`, images/fonts/PDF/office/video, \`*.mmdb\`, \`*.beam\`,
-\`data/reference/ data/geonames/ garden/ ai_drift_standalone/\`, real \`.env*\` files, keys,
+\`data/reference/ data/geonames/ garden/\`, real \`.env*\` files, keys,
 credential/token file shapes (netrc/npmrc/pgpass/git-credentials/tfvars/service-account/
 api-key/…), files > ${MAX_FILE_MB} MB. Known limitation: exclusion is filename-pattern
 based, not content based — a secret in an unconventionally named file would not be caught.
