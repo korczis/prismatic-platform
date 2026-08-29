@@ -9,20 +9,18 @@ defmodule Prismatic.ReferenceData.CountryInfo do
 
   ## Examples
 
-      iex> CountryInfo.get_country("CZ")
-      {:ok, %{
-        iso2: "CZ",
-        iso3: "CZE",
-        name: "Czech Republic",
-        capital: "Prague",
-        continent: "EU",
-        population: 10_516_707,
-        languages: ["cs"],
-        currencies: ["CZK"]
-      }}
+  Illustrative rather than `iex>` doctests: the shapes elide fields with `...`,
+  which is not valid Elixir, and the lookups need the ETS cache populated. As
+  `iex>` blocks they could not compile, and that failure took the whole
+  `Prismatic.ReferenceData.CountryInfo` test module down with it.
 
-      iex> CountryInfo.search_by_continent("EU")
-      {:ok, [%{iso2: "CZ", name: "Czech Republic"}, ...]}
+      CountryInfo.get_country("CZ")
+      #=> {:ok, %{iso2: "CZ", iso3: "CZE", name: "Czech Republic",
+      #=>         capital: "Prague", continent: "EU", population: 10_516_707,
+      #=>         languages: ["cs"], currencies: ["CZK"]}}
+
+      CountryInfo.search_by_continent("EU")
+      #=> {:ok, [%{iso2: "CZ", name: "Czech Republic"}, ...]}
   """
 
   alias Prismatic.ReferenceData.Cache
@@ -51,14 +49,19 @@ defmodule Prismatic.ReferenceData.CountryInfo do
 
   ## Examples
 
-      iex> get_country("CZ")
-      {:ok, %{iso2: "CZ", name: "Czech Republic", ...}}
+  Illustrative rather than `iex>` doctests: the shapes elide fields with `...`,
+  which is not valid Elixir, and the lookups need the ETS cache populated. As
+  `iex>` blocks they could not compile, and that failure took the whole
+  `Prismatic.ReferenceData.CountryInfo` test module down with it.
 
-      iex> get_country("CZE")
-      {:ok, %{iso2: "CZ", iso3: "CZE", name: "Czech Republic", ...}}
+      get_country("CZ")
+      #=> {:ok, %{iso2: "CZ", name: "Czech Republic", ...}}
 
-      iex> get_country("czech republic")
-      {:ok, %{iso2: "CZ", name: "Czech Republic", ...}}
+      get_country("CZE")
+      #=> {:ok, %{iso2: "CZ", iso3: "CZE", name: "Czech Republic", ...}}
+
+      get_country("czech republic")
+      #=> {:ok, %{iso2: "CZ", name: "Czech Republic", ...}}
   """
   @spec get_country(String.t()) :: {:ok, country_info()} | {:error, :not_found}
   def get_country(identifier) when is_binary(identifier) do
@@ -102,8 +105,13 @@ defmodule Prismatic.ReferenceData.CountryInfo do
 
   ## Examples
 
-      iex> search_by_continent("EU")
-      {:ok, [%{iso2: "CZ", name: "Czech Republic"}, ...]}
+  Illustrative rather than `iex>` doctests: the shapes elide fields with `...`,
+  which is not valid Elixir, and the lookups need the ETS cache populated. As
+  `iex>` blocks they could not compile, and that failure took the whole
+  `Prismatic.ReferenceData.CountryInfo` test module down with it.
+
+      search_by_continent("EU")
+      #=> {:ok, [%{iso2: "CZ", name: "Czech Republic"}, ...]}
   """
   @spec search_by_continent(String.t()) :: {:ok, [country_info()]}
   def search_by_continent(continent_code) do
@@ -127,11 +135,17 @@ defmodule Prismatic.ReferenceData.CountryInfo do
 
   ## Examples
 
-      iex> search_by_language("cs")
-      {:ok, [%{iso2: "CZ", name: "Czech Republic"}]}
+  Illustrative rather than `iex>` doctests: the shapes elide fields with `...`,
+  which is not valid Elixir, and the lookups need the ETS cache populated. As
+  `iex>` blocks they could not compile, and that failure took the whole
+  `Prismatic.ReferenceData.CountryInfo` test module down with it.
 
-      iex> search_by_language("en")
-      {:ok, [%{iso2: "US", name: "United States"}, %{iso2: "GB", name: "United Kingdom"}, ...]}
+      search_by_language("cs")
+      #=> {:ok, [%{iso2: "CZ", name: "Czech Republic"}]}
+
+      search_by_language("en")
+      #=> {:ok, [%{iso2: "US", name: "United States"},
+      #=>        %{iso2: "GB", name: "United Kingdom"}, ...]}
   """
   @spec search_by_language(String.t()) :: {:ok, [country_info()]}
   def search_by_language(language_code) do
@@ -157,8 +171,13 @@ defmodule Prismatic.ReferenceData.CountryInfo do
 
   ## Examples
 
-      iex> get_by_capital("Prague")
-      {:ok, %{iso2: "CZ", name: "Czech Republic", capital: "Prague"}}
+  Illustrative rather than `iex>` doctests: the shapes elide fields with `...`,
+  which is not valid Elixir, and the lookups need the ETS cache populated. As
+  `iex>` blocks they could not compile, and that failure took the whole
+  `Prismatic.ReferenceData.CountryInfo` test module down with it.
+
+      get_by_capital("Prague")
+      #=> {:ok, %{iso2: "CZ", name: "Czech Republic", capital: "Prague"}}
   """
   @spec get_by_capital(String.t()) :: {:ok, country_info()} | {:error, :not_found}
   def get_by_capital(capital_name) do
