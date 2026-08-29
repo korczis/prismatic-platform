@@ -89,9 +89,20 @@ defmodule Prismatic.Health do
 
     start_time = System.monotonic_time(:millisecond)
 
-    # Check all components in parallel
+    # Check all components in parallel.
+    #
+    # The component list is zipped back onto the results because Task.async_stream
+    # preserves order. Without it a killed check became %{name: "unknown"}, and
+    # determine_overall_status/1 classifies by name against @critical_components /
+    # @non_critical_components — "unknown" is in NEITHER, so a timed-out component
+    # was silently dropped from both lists. A hung :db check therefore reported the
+    # platform as "degraded" rather than "down", with no "db" entry in the
+    # component list at all. Keeping the name is what makes the timeout visible and
+    # correctly weighted.
+    components = @critical_components ++ @non_critical_components
+
     component_results =
-      (@critical_components ++ @non_critical_components)
+      components
       |> Task.async_stream(
         fn component ->
           check_component(component, timeout)
@@ -99,12 +110,18 @@ defmodule Prismatic.Health do
         timeout: timeout + 1000,
         on_timeout: :kill_task
       )
+      |> Enum.zip(components)
       |> Enum.map(fn
-        {:ok, result} ->
+        {{:ok, result}, _component} ->
           result
 
-        {:exit, _reason} ->
-          %{name: "unknown", status: "unknown", latency_ms: nil, error: "timeout"}
+        {{:exit, _reason}, component} ->
+          %{
+            name: to_string(component),
+            status: if(component in @critical_components, do: "down", else: "degraded"),
+            latency_ms: nil,
+            error: "health check timed out after #{timeout + 1000}ms"
+          }
       end)
 
     # Determine overall status

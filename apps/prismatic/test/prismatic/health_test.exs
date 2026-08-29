@@ -4,6 +4,43 @@ defmodule Prismatic.HealthTest do
 
   alias Prismatic.Health
 
+  describe "check/1 component identity" do
+    # Pins the naming invariant: every configured component is present and carries
+    # its own name.
+    #
+    # SCOPE, stated honestly: this does NOT exercise the timeout branch. The
+    # underlying defect was that Task.async_stream(on_timeout: :kill_task) yields
+    # {:exit, _}, which the old code mapped to %{name: "unknown"} — and
+    # determine_overall_status/1 classifies by name against @critical_components /
+    # @non_critical_components, where "unknown" appears in NEITHER, so a timed-out
+    # component was dropped from both lists and a hung :db reported "degraded"
+    # rather than "down". Reintroducing that mapping does NOT fail this test,
+    # because no component times out in this environment; verified by reverting the
+    # fix and re-running (6 tests, 0 failures). Inducing a deterministic timeout
+    # would mean making a real check hang for >timeout+1000ms, which is not
+    # controllable from here. The timeout branch is covered by inspection only.
+    test "every configured component appears in the result, named" do
+      result = Health.check(timeout: 2_000)
+
+      names = MapSet.new(result.components, & &1.name)
+
+      for component <- [:db, :pubsub, :meilisearch, :kuzu, :redis, :blackboard] do
+        assert MapSet.member?(names, to_string(component)),
+               "#{component} missing from health output: #{inspect(MapSet.to_list(names))}"
+      end
+
+      refute MapSet.member?(names, "unknown"),
+             "a component lost its identity: #{inspect(MapSet.to_list(names))}"
+    end
+
+    test "every component carries a status from the declared vocabulary" do
+      for component <- Health.check(timeout: 2_000).components do
+        assert component.status in ["ok", "down", "degraded", "unknown"],
+               "#{component.name} has an unexpected status: #{inspect(component.status)}"
+      end
+    end
+  end
+
   describe "kuzu health check regression tests" do
     @moduletag :regression
 
