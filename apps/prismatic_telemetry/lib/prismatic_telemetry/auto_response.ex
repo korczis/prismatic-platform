@@ -354,7 +354,7 @@ defmodule PrismaticTelemetry.AutoResponse do
             end
 
           {:error, reason} ->
-            {:error, "Failed to restart service: #{reason}"}
+            {:error, "Failed to restart service: #{inspect(reason)}"}
         end
 
       status ->
@@ -388,7 +388,7 @@ defmodule PrismaticTelemetry.AutoResponse do
             :ok
 
           {:error, reason} ->
-            {:error, "Failed to scale service: #{reason}"}
+            {:error, "Failed to scale service: #{inspect(reason)}"}
         end
 
       {:error, reason} ->
@@ -417,7 +417,7 @@ defmodule PrismaticTelemetry.AutoResponse do
         :ok
 
       {:error, reason} ->
-        {:error, "Failed to enable circuit breaker: #{reason}"}
+        {:error, "Failed to enable circuit breaker: #{inspect(reason)}"}
     end
   end
 
@@ -446,7 +446,7 @@ defmodule PrismaticTelemetry.AutoResponse do
             :ok
 
           {:error, reason} ->
-            {:error, "Failed to redirect traffic: #{reason}"}
+            {:error, "Failed to redirect traffic: #{inspect(reason)}"}
         end
 
       status ->
@@ -545,11 +545,11 @@ defmodule PrismaticTelemetry.AutoResponse do
             :ok
 
           {:error, reason} ->
-            {:error, "Failed to reload configuration: #{reason}"}
+            {:error, "Failed to reload configuration: #{inspect(reason)}"}
         end
 
       {:error, reason} ->
-        {:error, "Failed to update configuration: #{reason}"}
+        {:error, "Failed to update configuration: #{inspect(reason)}"}
     end
   end
 
