@@ -265,11 +265,9 @@ export const selectors = {
  * testing both the main platform and AI Drift standalone in the same test suite.
  *
  * Environment variables (in priority order):
- * 1. PLAYWRIGHT_AI_DRIFT_BASE_URL - Playwright-specific AI Drift base URL
  * 2. BASE_URL - General base URL override (CI/CD fallback)
  * 3. Default: http://localhost:4003
  */
-export const AI_DRIFT_BASE_URL = process.env.PLAYWRIGHT_AI_DRIFT_BASE_URL || process.env.BASE_URL || 'http://localhost:4003';
 
 // AI Drift test data
 export const testDriftData = {

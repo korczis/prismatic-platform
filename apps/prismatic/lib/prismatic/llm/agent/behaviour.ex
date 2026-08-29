@@ -2,6 +2,12 @@ defmodule Prismatic.LLM.Agent.Behaviour do
   @moduledoc """
   Behaviour defining agent capabilities and lifecycle management.
 
+  The `## Examples` blocks throughout are illustrative, NOT `iex>` doctests.
+  `MyAgent` is a stand-in that does not exist and `agent` is never bound, so as
+  `iex>` blocks they could not compile — and that failure took the whole
+  `Prismatic.LLM.Agent.Behaviour` test module down with it. This module declares
+  callbacks and defines no functions, so there is nothing a doctest could execute.
+
   This behaviour specifies the interface for LLM agents - autonomous entities
   that maintain conversation state, memory, and can be composed with decorators
   to add advanced capabilities like logging, memory management, and archiving.
@@ -254,21 +260,21 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> config = %{
-      ...>   id: "agent-123",
-      ...>   name: "Research Assistant",
-      ...>   provider: :openai,
-      ...>   model: "gpt-4",
-      ...>   system_prompt: "You are a helpful research assistant."
-      ...> }
-      iex> MyAgent.init(config)
-      {:ok, %{
-        agent_id: "agent-123",
-        config: config,
-        conversations: %{},
-        stats: %{total_conversations: 0, total_turns: 0, ...},
-        decorators: []
-      }}
+      config = %{
+        id: "agent-123",
+        name: "Research Assistant",
+        provider: :openai,
+        model: "gpt-4",
+        system_prompt: "You are a helpful research assistant."
+      }
+      MyAgent.init(config)
+      #=> {:ok, %{
+        #=> agent_id: "agent-123",
+        #=> config: config,
+        #=> conversations: %{},
+        #=> stats: %{total_conversations: 0, total_turns: 0, ...},
+        #=> decorators: []
+      #=> }}
 
   """
   @callback init(agent_config()) ::
@@ -298,14 +304,14 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> {:ok, agent} = Prismatic.LLM.Agent.start_link(config)
-      iex> conversation_id = UUID.uuid4()
-      iex> MyAgent.send_message(agent, conversation_id, "What is Elixir?", [])
-      {:ok, "Elixir is a functional programming language..."}
+      {:ok, agent} = Prismatic.LLM.Agent.start_link(config)
+      conversation_id = UUID.uuid4()
+      MyAgent.send_message(agent, conversation_id, "What is Elixir?", [])
+      #=> {:ok, "Elixir is a functional programming language..."}
 
-      iex> # With options
-      iex> MyAgent.send_message(agent, conversation_id, "Continue", temperature: 0.9)
-      {:ok, "Let me elaborate further..."}
+      # With options
+      MyAgent.send_message(agent, conversation_id, "Continue", temperature: 0.9)
+      #=> {:ok, "Let me elaborate further..."}
 
   ## Behavior
 
@@ -344,11 +350,11 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> {:ok, stream} = MyAgent.stream_message(agent, conv_id, "Write a story", [])
-      iex> Enum.each(stream, fn chunk ->
-      ...>   IO.write(chunk)
-      ...> end)
-      :ok
+      {:ok, stream} = MyAgent.stream_message(agent, conv_id, "Write a story", [])
+      Enum.each(stream, fn chunk ->
+        IO.write(chunk)
+      end)
+      #=> :ok
 
   ## Stream Behavior
 
@@ -385,9 +391,9 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> {:ok, turns} = MyAgent.get_conversation(agent, conversation_id)
-      iex> Enum.map(turns, & &1.user_message.content)
-      ["Hello", "What is Elixir?", "Tell me more"]
+      {:ok, turns} = MyAgent.get_conversation(agent, conversation_id)
+      Enum.map(turns, & &1.user_message.content)
+      #=> ["Hello", "What is Elixir?", "Tell me more"]
 
   """
   @callback get_conversation(
@@ -411,9 +417,9 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> {:ok, conversations} = MyAgent.list_conversations(agent)
-      iex> Enum.map(conversations, & &1.conversation_id)
-      ["conv-1", "conv-2", "conv-3"]
+      {:ok, conversations} = MyAgent.list_conversations(agent)
+      Enum.map(conversations, & &1.conversation_id)
+      #=> ["conv-1", "conv-2", "conv-3"]
 
   """
   @callback list_conversations(agent :: pid() | atom()) ::
@@ -439,8 +445,8 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> MyAgent.clear_conversation(agent, conversation_id)
-      :ok
+      MyAgent.clear_conversation(agent, conversation_id)
+      #=> :ok
 
   """
   @callback clear_conversation(
@@ -467,8 +473,8 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> MyAgent.delete_conversation(agent, conversation_id)
-      :ok
+      MyAgent.delete_conversation(agent, conversation_id)
+      #=> :ok
 
   """
   @callback delete_conversation(
@@ -497,16 +503,16 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> {:ok, stats} = MyAgent.get_stats(agent)
-      iex> stats
-      %{
-        total_conversations: 42,
-        total_turns: 156,
-        total_tokens: 87_543,
-        total_cost: 1.23,
-        average_latency_ms: 1234,
-        error_count: 2
-      }
+      {:ok, stats} = MyAgent.get_stats(agent)
+      stats
+      #=> %{
+        #=> total_conversations: 42,
+        #=> total_turns: 156,
+        #=> total_tokens: 87_543,
+        #=> total_cost: 1.23,
+        #=> average_latency_ms: 1234,
+        #=> error_count: 2
+      #=> }
 
   """
   @callback get_stats(agent :: pid() | atom()) ::
@@ -530,8 +536,8 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> MyAgent.reset_stats(agent)
-      :ok
+      MyAgent.reset_stats(agent)
+      #=> :ok
 
   """
   @callback reset_stats(agent :: pid() | atom()) ::
@@ -589,10 +595,10 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
-      iex> def after_turn(turn, state) do
-      ...>   Archive.store(turn)
-      ...>   {:ok, state}
-      ...> end
+      def after_turn(turn, state) do
+        Archive.store(turn)
+        {:ok, state}
+      end
 
   """
   @callback after_turn(turn(), agent_state()) ::

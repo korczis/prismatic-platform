@@ -62,7 +62,9 @@ echo "🔒 100% SAFE - No secrets included"
 echo ""
 
 # Check we're in the right place
-if [[ ! -d "sparkline" ]] || [[ ! -d "apps" ]] || [[ ! -d ".aiad" ]]; then
+# `sparkline/` was a retired product; requiring it here made this script abort
+# unconditionally with "You are not in the correct directory!".
+if [[ ! -d "apps" ]] || [[ ! -d ".aiad" ]]; then
     print_error "You are not in the correct directory!"
     echo ""
     echo "Please:"

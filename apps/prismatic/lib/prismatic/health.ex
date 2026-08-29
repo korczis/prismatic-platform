@@ -268,11 +268,17 @@ defmodule Prismatic.Health do
           {:error, reason} ->
             {:error, "KuzuDB query failed: #{inspect(reason)}"}
 
-          %{__struct__: _} ->
-            :ok
+          # These two used to be `-> :ok`, which was the same fail-open the
+          # {:unknown, _} clause above was added to close — in the same case.
+          # `%{__struct__: _}` matches every exception struct, and `_other` matches
+          # a bare :error atom, nil, or any shape the driver grows later. All of
+          # them were reported as status "ok" with error: nil. An unrecognised
+          # answer is not a passing check.
+          %{__struct__: struct} = result ->
+            {:error, "KuzuDB returned an unexpected #{inspect(struct)}: #{inspect(result)}"}
 
-          _other ->
-            :ok
+          other ->
+            {:error, "KuzuDB returned an unrecognised result: #{inspect(other)}"}
         end
       rescue
         e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->

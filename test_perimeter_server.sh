@@ -18,8 +18,6 @@ env PRISMATIC_PRODUCT=perimeter elixir -e '
     IO.puts("Current product: #{inspect(PrismaticKernel.ProductGate.current_product())}")
     IO.puts("Should start prismatic_perimeter: #{PrismaticKernel.ProductGate.should_start?(:prismatic_perimeter)}")
     IO.puts("Should start prismatic_perimeter_web: #{PrismaticKernel.ProductGate.should_start?(:prismatic_perimeter_web)}")
-    IO.puts("Should start ai_drift: #{PrismaticKernel.ProductGate.should_start?(:ai_drift)}")
-    IO.puts("Should start sparkline: #{PrismaticKernel.ProductGate.should_start?(:sparkline)}")
     IO.puts("Should start prismatic: #{PrismaticKernel.ProductGate.should_start?(:prismatic)}")
   else
     IO.puts("ProductGate not loaded")
