@@ -60,7 +60,7 @@ defmodule Prismatic.Compiler.IRPVMBridge do
 
   @typedoc "Compilation options for the bridge"
   @type compile_opts :: [
-          validate: :basic | :comprehensive | :skip,
+          validate: :basic | :comprehensive,
           optimize: boolean(),
           optimization_passes: [optimization_pass()],
           cost_estimation: boolean(),
@@ -167,7 +167,9 @@ defmodule Prismatic.Compiler.IRPVMBridge do
 
   ## Options
 
-  - `:validate` - Validation level: `:basic`, `:comprehensive` (default), or `:skip`
+  - `:validate` - Validation level: `:basic` or `:comprehensive` (default).
+    Validation cannot be skipped: a caller may not opt its own IR out of
+    being checked (ADR-0111 decision 4).
   - `:optimize` - Enable optimization passes (default: true)
   - `:optimization_passes` - Specific passes to run (default: all)
   - `:cost_estimation` - Include cost estimation (default: true)
@@ -177,9 +179,6 @@ defmodule Prismatic.Compiler.IRPVMBridge do
 
       # Basic compilation
       {:ok, program} = IRPVMBridge.compile(ir_case)
-
-      # Skip validation for trusted IR
-      {:ok, program} = IRPVMBridge.compile(ir_case, validate: :skip)
 
       # Selective optimization
       {:ok, program} = IRPVMBridge.compile(ir_case,
@@ -467,20 +466,23 @@ defmodule Prismatic.Compiler.IRPVMBridge do
 
   ## Validation Levels
 
+  Validation cannot be skipped (ADR-0111 decision 4): the caller chooses
+  between `:basic` and `:comprehensive` only. A removed `:skip` now falls
+  through to no matching clause and raises, which fails closed; previously it
+  returned :ok and the validator became a suggestion the generating layer
+  could decline.
+
   - `:basic` - Structure, edges, outputs, artifact flow, constraints
   - `:comprehensive` - Basic + acyclicity, reachability, types, guards
-  - `:skip` - No validation (use with caution)
 
   ## Examples
 
       :ok = IRPVMBridge.validate(ir_case)
       :ok = IRPVMBridge.validate(ir_case, :comprehensive)
   """
-  @spec validate(Case.t(), :basic | :comprehensive | :skip) ::
+  @spec validate(Case.t(), :basic | :comprehensive) ::
           :ok | {:error, BridgeError.t()}
   def validate(ir_case, level \\ :comprehensive)
-
-  def validate(_ir_case, :skip), do: :ok
 
   def validate(ir_case, :basic) do
     ir_case = ensure_case_struct(ir_case)

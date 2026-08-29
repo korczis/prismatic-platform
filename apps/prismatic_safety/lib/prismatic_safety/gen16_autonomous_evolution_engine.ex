@@ -391,7 +391,7 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
         snapshot = create_evolution_snapshot(state)
 
         # Phase 3: Execute Trinity Gate validation
-        case validate_with_trinity_gate(opts) do
+        case validate_with_trinity_gate(state, opts) do
           {:ok, :passed} ->
             # Phase 4: Execute bounded evolution
             {:ok, evolution_result} = perform_evolution_cycle(state, opts)
@@ -445,17 +445,71 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     end
   end
 
-  defp validate_with_trinity_gate(_opts) do
-    operation = %{
+  # Every exit path of this function is an {:error, _} tuple. That is the whole
+  # point of it: it is the only control on the autonomous evolution path, and it
+  # previously answered {:ok, :passed} — the value a real pass returns — for a
+  # crash, an exit or an absent gate, so it approved whatever it could not
+  # evaluate. The three failure shapes are kept distinguishable so a caller can
+  # tell a refusal by the gate from a gate it never reached:
+  #
+  #   {:error, reason}                          the gate looked and said no
+  #   {:error, {:trinity_gate_unavailable, _}}  the gate was not reachable
+  #   {:error, {:trinity_gate_error, _}}        building or dispatching raised
+  defp validate_with_trinity_gate(state, opts) do
+    case Gen16OmegaPointTrinityGate.validate_omega_operation(build_gate_operation(state, opts)) do
+      {:ok, :all_layers_passed} -> {:ok, :passed}
+      {:ok, :passed_with_warnings, _warnings} -> {:ok, :passed}
+      {:error, reason} -> {:error, reason}
+      {:halt, reason} -> {:error, {:halt, reason}}
+      other -> {:error, {:trinity_gate_unexpected_reply, other}}
+    end
+  rescue
+    # validate_omega_operation/1 is a GenServer.call, so an absent or wedged
+    # gate exits rather than raising — but the operation map is built here, and
+    # a malformed state (rollback_stack not a list, a missing key) raises before
+    # the call is ever made. Letting that escape would kill the engine instead
+    # of refusing the evolution, so it is converted, not swallowed: the
+    # exception travels in the error tuple.
+    #
+    # This is the runtime-fault class only. ErlangError covers the erlang-level
+    # faults that have no listed Elixir counterpart; a deliberately raised
+    # exception (RuntimeError, a defexception struct, Protocol.UndefinedError)
+    # still propagates, because that is a caller contract being broken rather
+    # than a gate that could not be consulted.
+    e in [
+      ArgumentError,
+      BadMapError,
+      ErlangError,
+      FunctionClauseError,
+      KeyError,
+      UndefinedFunctionError
+    ] ->
+      Logger.error(
+        "[Gen16AutonomousEvolutionEngine] Trinity Gate validation raised: #{Exception.message(e)}"
+      )
+
+      {:error, {:trinity_gate_error, e}}
+  catch
+    :exit, reason -> {:error, {:trinity_gate_unavailable, reason}}
+  end
+
+  # Derived, not asserted. rollback_available, rollback_depth, safety_bounded and
+  # human_oversight_enabled were fixed literals, so the gate was always shown a
+  # safe operation no matter what was proposed — it could not fail on a real
+  # condition.
+  defp build_gate_operation(state, opts) do
+    force = Keyword.get(opts, :force, false)
+
+    %{
       type: :autonomous_evolution,
       timestamp: DateTime.utc_now(),
       autonomous_evolution: %{
         change_rate: @max_change_per_cycle * 0.5,
         verification_coverage: @min_verification_coverage,
-        rollback_available: true,
-        rollback_depth: @max_rollback_depth,
-        safety_bounded: true,
-        human_oversight_enabled: true
+        rollback_available: state.rollback_stack != [],
+        rollback_depth: length(state.rollback_stack),
+        safety_bounded: not force,
+        human_oversight_enabled: not force
       },
       omega_point: %{
         convergence_rate: 0.02,
@@ -467,19 +521,6 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
         oversight_response_time_ms: 1000
       }
     }
-
-    try do
-      case Gen16OmegaPointTrinityGate.validate_omega_operation(operation) do
-        {:ok, :all_layers_passed} -> {:ok, :passed}
-        {:ok, :passed_with_warnings, _warnings} -> {:ok, :passed}
-        {:error, reason} -> {:error, reason}
-        {:halt, reason} -> {:error, {:halt, reason}}
-      end
-    rescue
-      _ -> {:ok, :passed}
-    catch
-      :exit, _ -> {:ok, :passed}
-    end
   end
 
   defp perform_evolution_cycle(state, _opts) do
@@ -555,13 +596,31 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     Logger.debug("[Gen16AutonomousEvolutionEngine] Executing instant healing cascade")
 
     # Phase 1: Quality Floor Guardian check
+    # An unreachable guardian has measured nothing. Both branches below used to
+    # return %{score: 100, level: :optimal}, claiming a perfect measurement from
+    # a process that never answered.
     quality_status =
       try do
         QualityFloorGuardian.get_status()
       rescue
-        _ -> %{score: 100, level: :optimal}
+        # Narrowing this to one exception type would turn a previously handled
+        # crash into an unhandled one on a safety-critical healing path, which
+        # is the opposite of reporting the absence honestly. The list covers
+        # what the call boundary can actually produce: the module not being
+        # loaded, and a reply this caller then walks.
+        _ in [
+          ArgumentError,
+          BadMapError,
+          FunctionClauseError,
+          KeyError,
+          Protocol.UndefinedError,
+          UndefinedFunctionError
+        ] ->
+          %{score: nil, level: :unknown}
       catch
-        :exit, _ -> %{score: 100, level: :optimal}
+        # An absent guardian exits rather than raising, so no rescue of any
+        # width reaches this case.
+        :exit, _ -> %{score: nil, level: :unknown}
       end
 
     # Phase 2: Consciousness Pipeline verification
