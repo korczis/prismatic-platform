@@ -382,7 +382,6 @@ This is not a hypothetical pipeline -- it is the architecture used by the Prisma
 
 - [Prismatic Core](@/apps/prismatic-core.md) -- Foundation module with Monte Carlo engine and bifurcation analysis
 - [Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md) -- Probabilistic simulation engine
-- [AI Drift](@/apps/ai-drift.md) -- AI Drift detection system using this library
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of algorithm invariants
 - [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combining statistical, algebraic, and optimization approaches
 

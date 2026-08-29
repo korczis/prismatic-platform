@@ -255,10 +255,24 @@ defmodule Prismatic.Health do
         result = run_kuzu_probe(kuzu_module, absolute_db_path, timeout)
 
         case result do
-          {:ok, _result} -> :ok
-          {:error, reason} -> {:error, "KuzuDB query failed: #{inspect(reason)}"}
-          %{__struct__: _} -> :ok
-          _other -> :ok
+          {:ok, _result} ->
+            :ok
+
+          # Must precede the catch-all: run_kuzu_probe/3 returns {:unknown, reason}
+          # when the probe supervisor is not running, and a 2-tuple would otherwise
+          # fall into `_other -> :ok` and be reported as a healthy KuzuDB with
+          # error: nil. A check that did not run is not a check that passed.
+          {:unknown, reason} ->
+            {:unknown, reason}
+
+          {:error, reason} ->
+            {:error, "KuzuDB query failed: #{inspect(reason)}"}
+
+          %{__struct__: _} ->
+            :ok
+
+          _other ->
+            :ok
         end
       rescue
         e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->

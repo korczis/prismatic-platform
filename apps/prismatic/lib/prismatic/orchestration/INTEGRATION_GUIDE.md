@@ -128,11 +128,11 @@ children = [
 # Option 3: Idempotent initialization (safe to call multiple times)
 defmodule MyApp.Orchestration do
   def ensure_storage do
-    unless :ets.whereis(:orchestration_jobs) do
+    if :ets.whereis(:orchestration_jobs) == :undefined do
       Prismatic.Orchestration.Job.init_storage()
     end
 
-    unless :ets.whereis(:orchestration_artifacts) do
+    if :ets.whereis(:orchestration_artifacts) == :undefined do
       Prismatic.Orchestration.Artifact.init_storage()
     end
   end

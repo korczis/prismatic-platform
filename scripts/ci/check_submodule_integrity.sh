@@ -37,6 +37,38 @@ NC='\033[0m' # No Color
 SCRIPT_NAME="submodule-integrity-guard"
 EXIT_CODE=0
 
+# Run from the repository root, and refuse to answer at all if git cannot.
+#
+# Every check below measures the repository through git. `git ls-tree ... 2>/dev/null
+# | wc -l` yields 0 both when the path is genuinely clean AND when git could not
+# answer (no repo, unborn HEAD, git absent, wrong CWD) — and `wc` always exits 0, so
+# `set -e` never sees it. The guard then printed "SUBMODULE INTEGRITY: SECURE" on a
+# measurement it never took. Reproduce on the old version with:
+#     cd /tmp && bash scripts/ci/check_submodule_integrity.sh   # -> SECURE, exit 0
+# A guard that cannot tell "clean" from "could not look" is worse than no guard,
+# because it is reported as proof. Establish both preconditions up front instead.
+command -v git >/dev/null 2>&1 || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m git is not on PATH — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m not inside a git repository — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+git rev-parse --verify HEAD >/dev/null 2>&1 || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m no HEAD commit — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+# The pathspec and the .gitmodules test below are both CWD-relative; pin them to the
+# root so invocation from a subdirectory cannot silently make every check vacuous.
+cd "$REPO_ROOT"
+
 log_info() {
     echo -e "${BLUE}[${SCRIPT_NAME}]${NC} $*"
 }

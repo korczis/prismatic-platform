@@ -1060,15 +1060,33 @@ defmodule Prismatic.WebFetch.HttpClient do
   @spec ensure_circuit_breaker_table() :: :ok
   defp ensure_circuit_breaker_table do
     if :ets.whereis(:http_circuit_breakers) == :undefined do
-      :ets.new(:http_circuit_breakers, [:set, :public, :named_table])
+      try do
+        :ets.new(:http_circuit_breakers, [:set, :public, :named_table])
+      rescue
+        # Lost a create race with a concurrent caller. The table exists,
+        # which is all this function promises.
+        ArgumentError -> :ok
+      end
     end
 
     if :ets.whereis(:http_circuit_breaker_timers) == :undefined do
-      :ets.new(:http_circuit_breaker_timers, [:set, :public, :named_table])
+      try do
+        :ets.new(:http_circuit_breaker_timers, [:set, :public, :named_table])
+      rescue
+        # Lost a create race with a concurrent caller. The table exists,
+        # which is all this function promises.
+        ArgumentError -> :ok
+      end
     end
 
     if :ets.whereis(:http_circuit_breaker_failures) == :undefined do
-      :ets.new(:http_circuit_breaker_failures, [:set, :public, :named_table])
+      try do
+        :ets.new(:http_circuit_breaker_failures, [:set, :public, :named_table])
+      rescue
+        # Lost a create race with a concurrent caller. The table exists,
+        # which is all this function promises.
+        ArgumentError -> :ok
+      end
     end
 
     :ok
@@ -1141,7 +1159,13 @@ defmodule Prismatic.WebFetch.HttpClient do
   @spec ensure_metrics_table() :: :ok
   defp ensure_metrics_table do
     if :ets.whereis(:http_client_metrics) == :undefined do
-      :ets.new(:http_client_metrics, [:set, :public, :named_table])
+      try do
+        :ets.new(:http_client_metrics, [:set, :public, :named_table])
+      rescue
+        # Lost a create race with a concurrent caller. The table exists,
+        # which is all this function promises.
+        ArgumentError -> :ok
+      end
     end
 
     :ok

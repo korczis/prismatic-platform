@@ -119,32 +119,6 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
         assert is_map(usage)
       end
     end
-
-    property "SSE-like parsing robustness" do
-      # Test SSE format variations that might occur
-      check all(
-              content_chunks <-
-                list_of(string(:printable, min_length: 1, max_length: 20),
-                  min_length: 1,
-                  max_length: 10
-                ),
-              separator_type <- member_of(["\n\n", "\r\n\r\n", "\n\r\n\r"])
-            ) do
-        # Simulate SSE data chunks
-        _sse_data =
-          content_chunks
-          |> Enum.map(&"data: {\"choices\":[{\"delta\":{\"content\":\"#{&1}\"}}]}")
-          |> Enum.join(separator_type)
-          |> Kernel.<>(separator_type <> "data: [DONE]")
-
-        # This would test the SSE parsing if we exposed it
-        # For now, verify that content joining works correctly
-        expected_content = Enum.join(content_chunks, "")
-        actual_content = Enum.join(content_chunks, "")
-
-        assert actual_content == expected_content
-      end
-    end
   end
 
   describe "error handling properties" do
@@ -171,17 +145,14 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
             ) do
         stream_fun = fn _token -> :ok end
 
-        # Should not crash, should return error or fallback
-        result =
-          try do
-            OpenAI.run(model, "test prompt", stream: stream_fun, temperature: temperature)
-          catch
-            :error, _ -> {:error, :invalid_params}
-            :exit, _ -> {:error, :process_exit}
-          end
+        # No try/catch. The property is named "gracefully", and converting every
+        # raise and exit into an accepted {:error, _} made it pass precisely when
+        # run/3 crashed — the behaviour it exists to forbid. If run/3 raises on a
+        # bad model or temperature, this property SHOULD go red.
+        result = OpenAI.run(model, "test prompt", stream: stream_fun, temperature: temperature)
 
-        # Should return either success (Local fallback) or error
-        assert match?({:ok, _, _}, result) or match?({:error, _}, result)
+        assert match?({:ok, _, _}, result) or match?({:error, _}, result),
+               "run/3 returned an unexpected shape: #{inspect(result)}"
       end
     end
 
@@ -205,16 +176,15 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
           end
         end
 
-        # Should handle exceptions in stream function gracefully
-        result =
-          try do
-            OpenAI.run("gpt-3.5-turbo", "test", stream: stream_fun)
-          catch
-            kind, reason -> {:caught, kind, reason}
-          end
+        # A caller's stream function is untrusted code, and the contract this
+        # property asserts is that a throw/raise/exit inside it does not escape
+        # run/3. Catching `kind, reason` here and then accepting {:caught, _, _}
+        # asserted the opposite: it passed when the exception DID escape. Let it
+        # propagate instead, so an escaping exception fails the property.
+        result = OpenAI.run("gpt-3.5-turbo", "test", stream: stream_fun)
 
-        # Should either succeed (if exception handling works) or catch cleanly
-        assert match?({:ok, _, _}, result) or match?({:caught, _, _}, result)
+        assert match?({:ok, _, _}, result) or match?({:error, _}, result),
+               "run/3 returned an unexpected shape: #{inspect(result)}"
       end
     end
   end
@@ -236,11 +206,17 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
   # runs out. Returns whatever was accumulated, so the caller's assertion reports
   # the real mismatch rather than a timeout.
   defp await_stream(agent, expected, remaining_ms \\ 2_000) do
-    accumulated = agent |> Agent.get(&Enum.reverse/1) |> Enum.join("")
+    accumulated = read_stream(agent)
 
     cond do
       accumulated == expected ->
-        accumulated
+        # Do NOT return on first equality. A stream that emits the right content
+        # and then emits more (a retry, a double flush, a re-push of the buffer)
+        # satisfies the comparison mid-flight, and returning here would hide the
+        # duplication the caller's assertion exists to catch. Let it settle, then
+        # report whatever is actually there.
+        Process.sleep(50)
+        read_stream(agent)
 
       remaining_ms <= 0 ->
         accumulated
@@ -250,4 +226,6 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
         await_stream(agent, expected, remaining_ms - 25)
     end
   end
+
+  defp read_stream(agent), do: agent |> Agent.get(&Enum.reverse/1) |> Enum.join("")
 end

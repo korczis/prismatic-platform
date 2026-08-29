@@ -23,6 +23,38 @@ defmodule Prismatic.HealthTest do
     #
     # This test drives the real driver against a database directory it cannot open,
     # so it reproduces the crash rather than asserting the new return shape.
+    # REGRESSION: a check that never ran was reported as a passing check.
+    #
+    # run_kuzu_probe/3 returns {:unknown, reason} when Prismatic.TaskSupervisor is
+    # not running (it lives in boot layer 5, so /health during early boot or a
+    # RuntimeSupervisor restart hits exactly this). check_kuzu/1's case had no
+    # {:unknown, _} clause, so the 2-tuple fell into `_other -> :ok` and the
+    # dashboard showed KuzuDB as status "ok" with error: nil. Because kuzu is
+    # non-critical, that also flipped the aggregate from "degraded" to "ok".
+    test "reports unknown, not ok, when the probe supervisor is not running" do
+      case Process.whereis(Prismatic.TaskSupervisor) do
+        nil ->
+          # Already absent in this environment — assert directly.
+          result = Health.check_component(:kuzu, 2_000)
+          refute result.status == "ok", "kuzu reported ok without a supervisor to probe with"
+
+        pid ->
+          # Unregister the name so the probe cannot find it, then restore.
+          Process.unregister(Prismatic.TaskSupervisor)
+
+          try do
+            result = Health.check_component(:kuzu, 2_000)
+
+            assert result.status == "unknown",
+                   "expected unknown when the probe cannot run, got #{inspect(result)}"
+
+            assert result.error =~ "not running"
+          after
+            Process.register(pid, Prismatic.TaskSupervisor)
+          end
+      end
+    end
+
     test "reports an error instead of exiting when the database cannot be opened" do
       if Code.ensure_loaded?(Module.concat([:KuzuNif])) do
         tmp =
@@ -50,10 +82,15 @@ defmodule Prismatic.HealthTest do
 
         result = Health.check_component(:kuzu, 2_000)
 
-        # The point of the test is that we got here at all: before the fix the
-        # exit propagated and this process died.
-        assert is_map(result) or is_tuple(result),
-               "check_component(:kuzu, _) must return a result, got: #{inspect(result)}"
+        # Getting here at all is half the point — before the fix the exit
+        # propagated and killed this process. But `is_map(result)` alone could
+        # never fail, since check_component/2 builds a map in every branch, so
+        # assert on the OUTCOME too: an unopenable database is not healthy.
+        assert result.status in ["down", "degraded"],
+               "an unopenable KuzuDB must not report as #{inspect(result.status)}"
+
+        assert result.error =~ "KuzuDB",
+               "the reported error should name KuzuDB, got: #{inspect(result.error)}"
       else
         # KuzuNif ships as a dependency; if it is ever dropped this test would
         # silently stop exercising anything, so say so out loud.

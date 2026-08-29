@@ -11,8 +11,9 @@
 # Covered scenarios:
 #   1. Clean repository, nothing at the path -> guard PASSES, reports SECURE
 #   2. One tracked private file under path   -> guard FAILS (the leakage case)
-#   3. Several tracked private files         -> guard FAILS, lists the entries
+#   3. Several tracked private files, nested -> guard FAILS and names them
 #   4. Token-bearing HTTPS URL               -> guard FAILS, forbidden pattern
+#   5. Not a git repository at all           -> guard REFUSES, never says SECURE
 #
 # The ai_drift_standalone submodule was retired with the ai_drift application, so
 # the scenarios that asserted properties OF its .gitmodules entry (gitlink mode
@@ -40,11 +41,6 @@ tests_failed=0
 # to be invisible in the total (the suite reported "Tests run: 2" while running 6).
 pass() { printf "${GREEN}✅ PASS${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); }
 fail() { printf "${RED}❌ FAIL${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); tests_failed=$((tests_failed + 1)); }
-
-# A real submodule commit SHA cannot be fetched offline, so synthesise a
-# deterministic 40-hex placeholder. The guard only inspects the tree MODE
-# (160000), never resolves the target object, so any well-formed SHA works.
-FAKE_SHA="a9e5af85a66ac09da70b5a79f730c9cc4146720c"
 
 init_repo() {
   local dir="$1"
@@ -115,15 +111,19 @@ test_tracked_private_files_fail() {
   local dir="$TMP_ROOT/tracked"
   init_repo "$dir"
   write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  mkdir -p "$dir/ai_drift_standalone"
-  echo "private code must never be public" > "$dir/ai_drift_standalone/private.ex"
-  git -C "$dir" add .gitmodules ai_drift_standalone/private.ex
+  mkdir -p "$dir/ai_drift_standalone/lib/deep"
+  for f in one.ex two.ex lib/three.ex lib/deep/four.ex; do
+    echo "private code must never be public" > "$dir/ai_drift_standalone/$f"
+  done
+  git -C "$dir" add .gitmodules ai_drift_standalone
   git -C "$dir" commit -q -m "bad: tracked private files"
 
-  if ! run_guard "$dir"; then
-    pass "tracked private files fail the guard"
+  # The guard must fail AND name what it found — the diagnostic is the point, since
+  # whoever sees this in CI needs to know which files leaked.
+  if ! run_guard "$dir" && grep -q "four.ex" "$dir/guard.log"; then
+    pass "several tracked private files fail the guard and are listed"
   else
-    fail "tracked private files should fail"; cat "$dir/guard.log"
+    fail "several tracked private files should fail and be listed"; cat "$dir/guard.log"
   fi
 }
 
@@ -132,7 +132,9 @@ test_token_url_fails() {
   local dir="$TMP_ROOT/token"
   init_repo "$dir"
   write_gitmodules "$dir" "https://oauth2:glpat-EXAMPLE@gitlab.com/nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
+  # Nothing is tracked under the submodule path here, so the only thing that can
+  # fail is the credential scan. Planting a gitlink used to trip the tracked-files
+  # check as well, which meant the exit code did not isolate this check.
   git -C "$dir" add .gitmodules
   git -C "$dir" commit -q -m "token-bearing url"
 
@@ -140,6 +142,26 @@ test_token_url_fails() {
     pass "token-bearing URL fails with forbidden-pattern diagnostic"
   else
     fail "token-bearing URL should fail"; cat "$dir/guard.log"
+  fi
+}
+
+# --- Scenario 5: a guard that cannot measure must not report SECURE ------------
+# The checks read the repo through git, and `git ls-tree … 2>/dev/null | wc -l`
+# returns 0 both when the path is clean and when git could not answer — `wc` always
+# exits 0, so `set -e` never sees the failure. The guard used to print
+# "SUBMODULE INTEGRITY: SECURE" and exit 0 from a directory that is not a git
+# repository at all.
+test_unmeasurable_refuses() {
+  local dir="$TMP_ROOT/not-a-repo"
+  mkdir -p "$dir"
+
+  local out rc
+  out="$( cd "$dir" && bash "$GUARD_UNDER_TEST" 2>&1 )" && rc=0 || rc=$?
+
+  if [[ "$rc" -ne 0 ]] && ! grep -q "SECURE" <<<"$out"; then
+    pass "refuses to report a verdict when it cannot measure (exit $rc)"
+  else
+    fail "unmeasurable repo should not report SECURE (exit $rc)"; echo "$out"
   fi
 }
 
@@ -151,6 +173,7 @@ test_clean_repo_passes
 test_single_private_file_fails
 test_tracked_private_files_fail
 test_token_url_fails
+test_unmeasurable_refuses
 
 echo "----------------------------------------------------------------"
 echo "Tests run: $tests_run | Failed: $tests_failed"
