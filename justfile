@@ -1689,6 +1689,12 @@ test-submodule-integrity:
     @echo -e "{{CYAN}}🔒 Submodule integrity guard regression suite...{{NC}}"
     bash scripts/ci/test_check_submodule_integrity.sh
 
+# Prove .envrc hands the umbrella the provisioned Meilisearch key, not a placeholder
+[group('canonical')]
+test-envrc-meilisearch-key:
+    @echo -e "{{CYAN}}\U0001F511 .envrc Meilisearch key derivation regression suite...{{NC}}"
+    bash scripts/ci/test_envrc_meilisearch_key.sh
+
 # ============================================================================
 # 🚀 DEVELOPER EXPERIENCE (DX) - Enhanced Workflows
 # ============================================================================
