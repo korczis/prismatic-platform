@@ -1,6 +1,7 @@
 defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
   use ExUnit.Case, async: true
 
+  alias Prismatic.Safety.NMNDCoordinator
   alias Prismatic3NL.Integration.NI12CircuitBreaker
   alias Prismatic3NL.Layers.{L1AuthorityGuard, L2DependencyDetector, L3NormativeFilter}
 
@@ -430,6 +431,31 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       # L3 should reflect violation activity
       l3_status = analysis.layer_statuses.l3
       assert l3_status in [:healthy, :warning, :critical]
+    end
+  end
+
+  # Regression coverage for GitLab #2026: the emergency notification was
+  # addressed to PrismaticSafety.NMNDCoordinator, a module that does not exist,
+  # so isolation was never reported to the safety coordinator.
+  describe "safety coordinator notification (GitLab #2026)" do
+    @tag :integration
+    test "emergency isolation registers a critical threat with the NMND coordinator" do
+      {:ok, coordinator} = NMNDCoordinator.start_link([])
+      on_exit(fn -> if Process.alive?(coordinator), do: GenServer.stop(coordinator) end)
+
+      reason = "meta-epistemic integrity lost #{System.unique_integer([:positive])}"
+
+      NI12CircuitBreaker.emergency_shutdown(reason)
+
+      # Sync on NI-12 first: its cast handler is what notifies the coordinator.
+      assert NI12CircuitBreaker.get_status().circuit_state == :emergency_isolation
+      threats = NMNDCoordinator.get_active_threats()
+
+      assert Enum.any?(threats, fn threat ->
+               threat.source == :ni12_isolation and threat.severity == :critical and
+                 threat.description =~ reason
+             end),
+             "NI-12 isolation never reached the NMND coordinator: #{inspect(threats)}"
     end
   end
 end

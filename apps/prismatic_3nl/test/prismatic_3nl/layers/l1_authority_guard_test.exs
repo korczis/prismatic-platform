@@ -1,6 +1,7 @@
 defmodule Prismatic3NL.Layers.L1AuthorityGuardTest do
   use ExUnit.Case, async: true
 
+  alias Prismatic.Safety.NMNDCoordinator
   alias Prismatic3NL.Layers.L1AuthorityGuard
 
   @moduletag timeout: 10_000
@@ -248,13 +249,34 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuardTest do
 
   describe "integration with safety systems" do
     test "reports violations to safety coordinator when available" do
-      # This test would normally check integration with PrismaticSafety.NMNDCoordinator
-      # For now, we test that the call doesn't crash
       L1AuthorityGuard.emergency_circuit_breaker("Integration test")
 
       # Verify the circuit breaker was activated
       status = L1AuthorityGuard.get_status()
       assert status.circuit_breaker_status == :open
+    end
+
+    # Regression coverage for GitLab #2026: this guard addressed the coordinator
+    # as PrismaticSafety.NMNDCoordinator, a module that does not exist, so
+    # GenServer.whereis/1 always returned nil and every alert was dropped.
+    @tag :integration
+    test "an emergency circuit breaker registers a threat with the NMND coordinator" do
+      {:ok, coordinator} = NMNDCoordinator.start_link([])
+      on_exit(fn -> if Process.alive?(coordinator), do: GenServer.stop(coordinator) end)
+
+      reason = "authority boundary breach #{System.unique_integer([:positive])}"
+
+      L1AuthorityGuard.emergency_circuit_breaker(reason)
+
+      # The alert is a cast issued while L1 handles its own cast: sync on L1
+      # first, then on the coordinator.
+      assert L1AuthorityGuard.get_status().circuit_breaker_status == :open
+      threats = NMNDCoordinator.get_active_threats()
+
+      assert Enum.any?(threats, fn threat ->
+               threat.source == :l1_authority_guard and threat.description =~ reason
+             end),
+             "L1 authority guard alert never reached the NMND coordinator: #{inspect(threats)}"
     end
   end
 
