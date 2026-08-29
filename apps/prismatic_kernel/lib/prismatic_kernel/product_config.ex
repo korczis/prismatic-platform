@@ -8,8 +8,6 @@ defmodule PrismaticKernel.ProductConfig do
 
   - `nil` - Full platform (all features)
   - `:perimeter` - External Attack Surface Management
-  - `:sparkline` - Contract verification and formal methods
-  - `:ai_drift` - AI model drift detection
   - `:prismatic_web` - Web interface only
 
   ## Usage
@@ -18,13 +16,13 @@ defmodule PrismaticKernel.ProductConfig do
       config = PrismaticKernel.ProductConfig.get_product_config(nil)
 
       # Check if app is enabled
-      PrismaticKernel.ProductConfig.app_enabled?(:sparkline)
+      PrismaticKernel.ProductConfig.app_enabled?(:prismatic_web)
 
       # List all products
       products = PrismaticKernel.ProductConfig.list_products()
   """
 
-  @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
+  @type product :: :perimeter | :prismatic_web | nil
 
   @type product_config :: %{
     name: String.t(),
@@ -58,9 +56,6 @@ defmodule PrismaticKernel.ProductConfig do
         ],
         disabled: [
           # Explicitly disable all other apps
-          :sparkline,
-          :ai_drift,
-          :ai_drift_web,
           :prismatic,
           :prismatic_web,
           :prismatic_mcp,
@@ -76,67 +71,6 @@ defmodule PrismaticKernel.ProductConfig do
           :prismatic_annihilation,
           :prismatic_osint_monitoring,
           :prismatic_audio
-        ]
-      }
-    },
-
-    ai_drift: %{
-      name: "AI Drift",
-      description: "AI Model Drift Detection and Monitoring",
-      port: 4003,
-      apps: %{
-        core: [:ai_drift, :ai_drift_web],
-        required: [
-          :prismatic,
-          :prismatic_web,
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto
-        ],
-        optional: [
-          :prismatic_ml
-        ],
-        disabled: [
-          :sparkline,
-          :sparkline_web,
-          :prismatic_perimeter,
-          :prismatic_perimeter_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser,
-          :prismatic_osint_sources
-        ]
-      }
-    },
-
-    sparkline: %{
-      name: "Sparkline",
-      description: "Content Virality and Engagement Analysis",
-      port: 4002,
-      apps: %{
-        core: [:sparkline, :sparkline_web],
-        required: [
-          :prismatic,
-          :prismatic_web,
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto
-        ],
-        optional: [
-          :prismatic_compliance,
-          :prismatic_perimeter
-        ],
-        disabled: [
-          :ai_drift,
-          :ai_drift_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser,
-          :prismatic_osint_sources
         ]
       }
     },
@@ -158,10 +92,6 @@ defmodule PrismaticKernel.ProductConfig do
           :prismatic_storage_kuzudb
         ],
         disabled: [
-          :sparkline,
-          :sparkline_web,
-          :ai_drift,
-          :ai_drift_web,
           :prismatic_perimeter,
           :prismatic_perimeter_web,
           :prismatic_mcp,

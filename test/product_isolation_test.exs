@@ -6,7 +6,7 @@ defmodule ProductIsolationTest do
   1. Boots successfully without crashes
   2. Has NO MCP dependencies running
   3. Serves Perimeter endpoints correctly
-  4. Cannot access Sparkline/Agent features
+  4. Cannot access Agent features
   5. Handles all MCP wrapper calls safely
   6. Will FAIL if unsafe MCP calls are reintroduced
 
@@ -29,14 +29,6 @@ defmodule ProductIsolationTest do
     test "no MCP Blackboard process exists in perimeter mode" do
       # Critical test: MCP Blackboard MUST NOT exist in perimeter mode
       assert Process.whereis(Prismatic.MCP.Blackboard) == nil
-    end
-
-    test "product gate correctly identifies perimeter mode" do
-      # Verify ProductGate is working
-      assert PrismaticKernel.ProductGate.should_start?(:prismatic_mcp) == false
-      assert PrismaticKernel.ProductGate.should_start?(:sparkline) == false
-      assert PrismaticKernel.ProductGate.should_start?(:prismatic_agents) == false
-      assert PrismaticKernel.ProductGate.should_start?(:prismatic_perimeter_web) == true
     end
 
     test "application tree has noop supervisors for disabled products" do
@@ -84,20 +76,6 @@ defmodule ProductIsolationTest do
       end
     end
 
-    test "sparkline endpoints are NOT reachable in perimeter mode" do
-      # This test proves Sparkline is disabled
-      case HTTPoison.get("http://localhost:4000/sparkline") do
-        {:ok, %HTTPoison.Response{status_code: 404}} ->
-          :ok # Expected - Sparkline should not be mounted
-        {:error, %HTTPoison.Error{reason: :econnrefused}} ->
-          :ok # Expected - server may not be running
-        {:ok, %HTTPoison.Response{status_code: 200}} ->
-          flunk("Sparkline endpoint accessible in perimeter mode - isolation violation!")
-        other ->
-          # Any other response is acceptable (500, 403, etc.) as long as it's not 200
-          :ok
-      end
-    end
   end
 
   describe "WRAPPER SAFETY TESTS" do

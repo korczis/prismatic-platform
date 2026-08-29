@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.GoogleDorkTest do
-  doctest Prismatic.OSINT.GoogleDork
-
   use Prismatic.DataCase
+
+  doctest Prismatic.OSINT.GoogleDork
 
   alias Prismatic.OSINT.GoogleDork
 

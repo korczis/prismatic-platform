@@ -44,7 +44,6 @@
 | **prismatic_ir_pvm_web** | [CLAUDE.md](../prismatic_ir_pvm_web/CLAUDE.md) | `/investigations` | Investigation reports |
 | **prismatic_ir_pvm** | [CLAUDE.md](../prismatic_ir_pvm/CLAUDE.md) | - | IR/PVM backend |
 | **prismatic_tidewave** | [CLAUDE.md](CLAUDE.md) | - | Tidewave integration |
-| **sparkline** | [CLAUDE.md](../sparkline/CLAUDE.md) | port 4002 | Content analysis SaaS |
 
 ### Intelligence & OSINT
 
@@ -781,7 +780,6 @@ config :prismatic_web, :telemetry,
 | **Features** | [Perimeter](../prismatic_perimeter/CLAUDE.md) | EASM dashboard at `/perimeter` |
 | **Features** | [Hawkeye](../prismatic_hawkeye/CLAUDE.md) | Visitor intelligence at `/hawkeye` |
 | **Features** | [IR/PVM](../prismatic_ir_pvm/CLAUDE.md) | Investigation reports |
-| **Features** | [Sparkline](../sparkline/CLAUDE.md) | Content analysis SaaS (port 4002) |
 | **OSINT** | [OSINT Sources](../prismatic_osint_sources/CLAUDE.md) | 157 OSINT adapters |
 | **OSINT** | [Compliance](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB frameworks |
 | **AIAD** | [Archer Supreme](../../.aiad/agents/archer-supreme.agent.md) | Supreme orchestrator |

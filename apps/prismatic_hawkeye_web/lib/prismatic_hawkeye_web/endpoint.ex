@@ -11,7 +11,7 @@ defmodule PrismaticHawkeyeWeb.Endpoint do
   # SECURITY (P0) defensive fix: signing_salt is read from
   # HAWKEYE_SESSION_SIGNING_SALT at compile time via System.get_env/2 with a
   # dev-only fallback — the same compile-time pattern as
-  # SparklineWeb.Endpoint / PrismaticPerimeterWeb.Endpoint. This module is
+  # PrismaticPerimeterWeb.Endpoint. This module is
   # currently RETIRED — PrismaticHawkeyeWeb.Application no longer starts it
   # (see that module's own comment) — so the literal it replaces was not
   # actually reachable in production. Fixed anyway so it cannot become a

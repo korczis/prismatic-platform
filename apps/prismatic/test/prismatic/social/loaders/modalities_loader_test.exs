@@ -1,7 +1,7 @@
 defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
-  doctest Prismatic.Social.Loaders.ModalitiesLoader
-
   use Prismatic.DataCase, async: false
+
+  doctest Prismatic.Social.Loaders.ModalitiesLoader
 
   alias Prismatic.Repo
   alias Prismatic.Social.Loaders.ModalitiesLoader

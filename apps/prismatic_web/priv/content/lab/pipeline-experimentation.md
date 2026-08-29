@@ -30,7 +30,7 @@ We hypothesize that [GenStage](@/glossary/genstage.md)-based pipeline architectu
 
 The Prismatic Platform ingests data from 250+ [OSINT](@/glossary/easm.md) providers, security feeds, compliance databases, and internal telemetry sources. This data flows through multiple transformation stages before reaching storage backends and serving layers. The current architecture uses a combination of GenStage pipelines for real-time processing and scheduled batch jobs for historical analysis.
 
-As the platform scaled from 20 to 90 umbrella applications, pipeline complexity grew non-linearly. Cross-domain data dependencies introduced ordering constraints that the original architecture did not anticipate. The [Sparkline](@/glossary/sparkline.md) contract system added formal interface requirements between pipeline stages, but performance characteristics remained empirically unvalidated.
+As the platform scaled from 20 to 90 umbrella applications, pipeline complexity grew non-linearly. Cross-domain data dependencies introduced ordering constraints that the original architecture did not anticipate. The Sparkline contract system added formal interface requirements between pipeline stages, but performance characteristics remained empirically unvalidated.
 
 Prior work in the [Broadway](https://github.com/dashbitco/broadway) ecosystem provided foundational patterns for acknowledgment-based processing, but the Prismatic Platform's requirement for epistemic provenance tracking ([NABLA](@/glossary/nabla-infinity.md) axiom 7: Provenance Mandatory) adds overhead not present in standard Broadway deployments.
 

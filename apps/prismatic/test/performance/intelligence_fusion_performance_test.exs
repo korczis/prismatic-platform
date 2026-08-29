@@ -35,7 +35,13 @@ defmodule Prismatic.Performance.IntelligenceFusionPerformanceTest do
   @load_test_timeout 120_000
 
   setup_all do
-    start_supervised!({Phoenix.PubSub, name: PrismaticWeb.PubSub})
+    # SessionCoordinator publishes on Prismatic.PubSub; a PubSub named PrismaticWeb.PubSub
+    # has no producer. This test never subscribes, but it must start the one the code under
+    # test broadcasts to, or every broadcast raises.
+    if is_nil(Process.whereis(Prismatic.PubSub)) do
+      start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
+    end
+
     start_supervised!(Prismatic.Repo)
     setup_test_environment()
 

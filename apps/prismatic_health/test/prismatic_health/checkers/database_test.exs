@@ -88,7 +88,7 @@ defmodule PrismaticHealth.Checkers.DatabaseTest do
       # On this machine/app, discover_repos/0 (private) looks up
       # `:application.get_key(:prismatic_platform, :modules)` -- an
       # application name that does not exist in this umbrella (real apps are
-      # named e.g. :prismatic, :ai_drift, ...), so :application.get_key/2
+      # named e.g. :prismatic, :prismatic_ir_pvm, ...), so :application.get_key/2
       # returns :undefined and discover_repos/0 falls back to `[]`. This
       # asserts that real, reproducible behavior rather than assuming any
       # repos get discovered.

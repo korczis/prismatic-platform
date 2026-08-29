@@ -94,7 +94,6 @@ HTTP-facing applications for dashboards, REST endpoints, and developer tools.
 | [prismatic_api](./prismatic_api/) | Auto-introspecting REST API gateway (port 4004) -- OpenApiSpex 3.0, SwaggerUI, generic dispatch | Development |
 | [prismatic_tidewave](./prismatic_tidewave/) | Tidewave debugging framework integration for enhanced Phoenix development | Production |
 | [app_ide](./app_ide/) | Browser-based Claude Code IDE -- LiveView file explorer, job-based AI operations, audit logging | Development |
-| [sparkline](./sparkline/) | Content virality and engagement analysis SaaS (port 4002) -- multi-tenant, billing, API-first | Production |
 
 ---
 
@@ -145,8 +144,6 @@ AI alignment, safety, transparency, cognitive architectures, and agent personali
 |-----|-------------|--------|
 | [prismatic_agents](./prismatic_agents/) | 370+ agent runtime -- registration, deployment, lifecycle management | Production |
 | [prismatic_ai_alignment_core](./prismatic_ai_alignment_core/) | AI alignment core -- value alignment verification, safety constraints | Production |
-| [app_ai_drift](./app_ai_drift/) | AI decision drift monitoring -- detect behavioral changes in AI systems | Production |
-| [app_ai_drift_web](./app_ai_drift_web/) | AI Drift LiveView dashboard -- real-time drift visualization | Production |
 | [app_ai_evo_monitor](./app_ai_evo_monitor/) | AI evolution monitoring -- track model and capability changes over time | Production |
 | [app_ai_interpretability](./app_ai_interpretability/) | AI interpretability -- explanation generation, decision transparency | Production |
 | [app_ai_metacognitive](./app_ai_metacognitive/) | AI metacognition -- self-awareness, reasoning about reasoning | Production |

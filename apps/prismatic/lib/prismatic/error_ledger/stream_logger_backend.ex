@@ -25,7 +25,8 @@ defmodule Prismatic.ErrorLedger.StreamLoggerBackend do
 
   ## PubSub Topic
 
-  Broadcasts to `"log_stream"` with event `"new_log"`. Each payload is a map:
+  Broadcasts `{:new_log, entry}` on the `"log_stream"` topic of `Prismatic.PubSub`.
+  Each entry is a map:
 
       %{
         id: "slb_abc123def456",
@@ -307,11 +308,9 @@ defmodule Prismatic.ErrorLedger.StreamLoggerBackend do
 
   defp broadcast_entry(entry) do
     try do
-      endpoint_module = Module.concat([PrismaticWeb, Endpoint])
-
-      if Code.ensure_loaded?(endpoint_module) do
-        apply(endpoint_module, :broadcast, ["log_stream", "new_log", entry])
-      end
+      # Domain message over the shared PubSub — see ErrorLedger.LoggerBackend for why
+      # this no longer reflects into PrismaticWeb.Endpoint.
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "log_stream", {:new_log, entry})
     rescue
       _e ->
         :io.format(:standard_error, ~c"[StreamLoggerBackend] PubSub broadcast failed\n", [])

@@ -39,7 +39,7 @@ defmodule Prismatic.Repo.Migrations.ReconcileApiKeysTableSchema do
   :invalid_key}` — and no other module in the umbrella declares
   `schema "api_keys"` against `Prismatic.Repo` (confirmed via grep;
   `PrismaticApi.Security.ApiKey` is the only one, and `sparkline`'s
-  `schema "api_keys"` is a distinct table under `Sparkline.Repo` /
+  `schema "api_keys"` was a distinct table under the retired Sparkline repo /
   `sparkline_dev`/`sparkline_test` — a separate database, no collision).
   Row count is 0 in both `prismatic_dev` and `prismatic_test` as of writing
   this — there is nothing to migrate forward on this branch today. That is

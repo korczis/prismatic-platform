@@ -4,12 +4,12 @@ defmodule Regression.BanditProtocolOptionsTest do
 
   Bug Fixed: Server failed to start with error:
   "Unsupported key(s) in top level config: [:protocol_options]"
-  when using Bandit.PhoenixAdapter in Sparkline endpoint.
+  when using Bandit.PhoenixAdapter in a Phoenix endpoint.
 
   Reproduction: Bandit 1.10.3 doesn't support protocol_options in top-level
   http configuration, causing application startup failure.
 
-  Fix: Removed protocol_options from Sparkline endpoint config in dev.exs.
+  Fix: Removed protocol_options from the endpoint config in dev.exs.
   """
 
   use ExUnit.Case, async: true
@@ -17,63 +17,6 @@ defmodule Regression.BanditProtocolOptionsTest do
   @moduletag :regression
 
   describe "Bandit configuration compatibility" do
-    test "dev.exs Sparkline config should not have protocol_options" do
-      # Arrange: Read development configuration
-      config_file = File.read!("config/dev.exs")
-
-      # Act: Check for the problematic protocol_options in Sparkline config
-      sparkline_section = config_file
-      |> String.split("config :sparkline, SparklineWeb.Endpoint,")
-      |> Enum.at(1)
-
-      if sparkline_section do
-        # Extract the configuration block (up to next config statement)
-        config_block = sparkline_section
-        |> String.split("config :")
-        |> List.first()
-
-        # Assert: protocol_options should not be present in http section
-        refute String.contains?(config_block, "protocol_options"),
-          "Sparkline config should not contain protocol_options (incompatible with Bandit 1.10.3)"
-
-        # Assert: Bandit adapter should still be specified
-        assert String.contains?(config_block, "Bandit.PhoenixAdapter"),
-          "Sparkline should still use Bandit adapter"
-      else
-        flunk("Could not find Sparkline endpoint configuration")
-      end
-    end
-
-    test "config structure matches Bandit 1.10.3 requirements" do
-      # Arrange: Read config and parse Sparkline section
-      config_file = File.read!("config/dev.exs")
-
-      # Act: Verify the fixed configuration structure
-      # Should have ip/port but not protocol_options
-      assert config_file =~ ~r/config :sparkline.*adapter: Bandit\.PhoenixAdapter/s,
-        "Sparkline should use Bandit adapter"
-
-      # Assert: Should have basic http config without protocol_options
-      sparkline_match = Regex.run(
-        ~r/config :sparkline.*?http: \[(.*?)\]/s,
-        config_file
-      )
-
-      if sparkline_match do
-        http_config = Enum.at(sparkline_match, 1)
-
-        assert http_config =~ "ip:",
-          "Should have ip configuration"
-        assert http_config =~ "port:",
-          "Should have port configuration"
-
-        refute http_config =~ "protocol_options",
-          "Should NOT have protocol_options (was causing Bandit failure)"
-      else
-        flunk("Could not find Sparkline http configuration")
-      end
-    end
-
     test "configuration would allow Bandit to start successfully" do
       # Arrange: Simulate Bandit validation logic (simplified)
       sample_config = [

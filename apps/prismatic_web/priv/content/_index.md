@@ -53,7 +53,6 @@ The platform is a **single-author + AI-orchestrated codebase** maintained by [To
 | **IR/PVM workflow engine** | `apps/prismatic_ir_pvm/` — 177 modules, 276 tests. Five-stage compiler (HIR→MIR→LIR→PVM→exec), multi-LLM client (Claude, GPT-4, Ollama, local) | Production (performance benchmarks at scale not yet published) |
 | **Agent orchestration runtime** | `apps/prismatic_agents/` — 70 runtime modules. GenServer-based agent lifecycle, 4-strategy orchestration (parallel/sequential/competitive/consensus), ETS registry, telemetry | Production runtime; deployed agent count is small |
 | **MCP infrastructure** | `apps/prismatic_mcp/` — 91 modules. JSON-RPC 2.0 MCP server, 30+ MCP tools, distributed coordination, capability-based routing, intelligent caching | Production |
-| **AI drift detection** | `apps/ai_drift/` — 50 modules. Five-layer pipeline (statistical tests, calibration, uncertainty, policy, monitoring) with KS test + PSI ensemble; HR decision monitoring module | Production for drift use case; HR module is MVP |
 | **Web UI** | `apps/prismatic_web/` — 456 LiveView modules. Phoenix LiveView dashboards, public demo routes, REST API on `/api/v1/*` | Production |
 | **Doctrine enforcement** | `.githooks/pre-commit.d/` — 34 hooks. 8 pillars block at pre-commit (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME); 17 enforced via CI (`mix check.doctrines`); CZE language pillar via separate bash hook | Production |
 
@@ -123,7 +122,6 @@ The platform is a Phoenix umbrella project with 95 OTP applications. Each applic
 - `prismatic_ir_pvm` — workflow compilation and execution engine (HIR→MIR→LIR→PVM→exec)
 - `prismatic_mcp` — Model Context Protocol server with distributed coordination
 - `prismatic_osint_core` and `prismatic_osint_sources` — OSINT framework with 130 source adapters
-- `ai_drift` — statistical drift detection with HR decision monitoring
 - `prismatic_perimeter` and `prismatic_perimeter_web` — external attack surface management (early stage)
 - `prismatic_storage_*` — polyglot storage layer (PostgreSQL, ETS, Redis, Meilisearch, KuzuDB)
 
@@ -180,18 +178,6 @@ Evidence extraction normalizes intelligence results into structured Evidence rec
 ### 3.4 Perimeter (EASM) — early stage
 
 `prismatic_perimeter` is the platform's external attack surface management module. Asset discovery, security ratings, and continuous monitoring are implemented at MVP level. This module is **not yet production-grade** for enterprise EASM use cases; it is an active development area. Use the Czech registry / DD capabilities for current pilot engagements.
-
-### 3.5 AI drift detection
-
-`ai_drift` provides statistical drift detection for AI-assisted decision systems:
-
-- **Detection ensemble** — Kolmogorov-Smirnov test + Population Stability Index (PSI)
-- **Calibration** — Platt scaling and isotonic regression to convert raw scores to P(drift) ∈ [0,1]
-- **Uncertainty** — bootstrap confidence intervals, threshold stability analysis
-- **Policy** — cost-model-driven decision boundary (`cost_fp / (cost_fp + cost_fn)`)
-- **HR decision monitoring** — bias detection, fairness metrics (disparate impact, equal opportunity, demographic parity), compliance checks against EEOC, GDPR, ADA, Title VII, EU AI Act references
-
-The HR monitoring module is an MVP — useful as a reference implementation and for pilot work, not yet a turnkey enterprise offering.
 
 ---
 
@@ -295,7 +281,6 @@ Counts below were produced by direct repository inspection (`find`, `wc -l`, `gr
 | Compliance modules | 35 | per-app `find … \| wc -l` |
 | IR/PVM modules | 177 | per-app `find … \| wc -l` |
 | MCP modules | 91 | per-app `find … \| wc -l` |
-| AI drift modules | 50 | per-app `find … \| wc -l` |
 | Web LiveView modules | 456 | `find apps/prismatic_web/lib -name "*_live.ex" \| wc -l` |
 | Doctrine pillars | 22 | per `CLAUDE.md` |
 | Pre-commit blocking pillars | 8 | per `mix.exs:481` |

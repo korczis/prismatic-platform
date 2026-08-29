@@ -1,7 +1,7 @@
 defmodule Prismatic.Memory.Decay.SchedulerTest do
   # Scheduler uses named processes
   use ExUnit.Case, async: true
-  use PrismaticCore.DataCase
+  use Prismatic.DataCase
 
   alias Prismatic.LLM.MemoryManager
   alias Prismatic.Memory.Decay.Scheduler

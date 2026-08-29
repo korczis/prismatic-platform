@@ -32,7 +32,6 @@ defmodule PrismaticEmbodiment.MixProject do
   defp deps do
     [
       {:app_ai_evo_monitor, in_umbrella: true},
-      {:ai_drift, in_umbrella: true},
       {:prismatic_telemetry, in_umbrella: true},
       {:prismatic_audio, in_umbrella: true},
       {:prismatic_ai_alignment_core, in_umbrella: true},

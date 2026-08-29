@@ -81,20 +81,6 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelperTest do
       assert config[:http] == [ip: {127, 0, 0, 1}, port: 4001]
     end
 
-    test "ai_drift gets default port 4002" do
-      ProductIsolationHelper.configure_endpoints_for_product(:ai_drift)
-
-      config = Application.get_env(:ai_drift_web, AiDriftWeb.Endpoint)
-      assert config[:http] == [ip: {127, 0, 0, 1}, port: 4002]
-    end
-
-    test "sparkline gets default port 4003" do
-      ProductIsolationHelper.configure_endpoints_for_product(:sparkline)
-
-      config = Application.get_env(:sparkline, SparklineWeb.Endpoint)
-      assert config[:http] == [ip: {127, 0, 0, 1}, port: 4003]
-    end
-
     test "PORT env var overrides default port" do
       System.put_env("PORT", "5555")
       ProductIsolationHelper.configure_endpoints_for_product(:perimeter)
@@ -115,38 +101,6 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelperTest do
       :ok
     end
 
-    test "perimeter mode enables only perimeter endpoint" do
-      ProductIsolationHelper.configure_endpoints_for_product(:perimeter)
-
-      perimeter_config = Application.get_env(:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint)
-      assert perimeter_config[:server] == true
-
-      sparkline_config = Application.get_env(:sparkline, SparklineWeb.Endpoint, [])
-      assert sparkline_config[:server] == false
-
-      ai_drift_config = Application.get_env(:ai_drift_web, AiDriftWeb.Endpoint, [])
-      assert ai_drift_config[:server] == false
-    end
-
-    test "ai_drift mode enables only ai_drift endpoint" do
-      ProductIsolationHelper.configure_endpoints_for_product(:ai_drift)
-
-      ai_drift_config = Application.get_env(:ai_drift_web, AiDriftWeb.Endpoint)
-      assert ai_drift_config[:server] == true
-
-      perimeter_config = Application.get_env(:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint, [])
-      assert perimeter_config[:server] == false
-    end
-
-    test "sparkline mode enables only sparkline endpoint" do
-      ProductIsolationHelper.configure_endpoints_for_product(:sparkline)
-
-      sparkline_config = Application.get_env(:sparkline, SparklineWeb.Endpoint)
-      assert sparkline_config[:server] == true
-
-      perimeter_config = Application.get_env(:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint, [])
-      assert perimeter_config[:server] == false
-    end
   end
 
   describe "REGRESSION TRAP - Complete Config (not overwrite)" do
@@ -176,27 +130,6 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelperTest do
       # Verify port is in http config
       [ip: {127, 0, 0, 1}, port: port] = config[:http]
       assert port == 4001, "Port should be 4001 for perimeter, got #{port}"
-    end
-
-    test "disabled endpoint preserves existing config" do
-      # Set up initial config for sparkline
-      Application.put_env(:sparkline, SparklineWeb.Endpoint,
-        http: [ip: {127, 0, 0, 1}, port: 4003],
-        secret_key_base: "original_secret",
-        custom_key: "should_be_preserved"
-      )
-
-      # Run perimeter mode (sparkline should be disabled but config preserved)
-      ProductIsolationHelper.configure_endpoints_for_product(:perimeter)
-
-      config = Application.get_env(:sparkline, SparklineWeb.Endpoint, [])
-
-      # Server MUST be false
-      assert config[:server] == false
-
-      # Original config SHOULD be preserved (merged, not overwritten)
-      assert config[:custom_key] == "should_be_preserved",
-             "REGRESSION: Existing config was overwritten instead of merged!"
     end
 
     test "source code does NOT use simple Application.put_env with only server key" do

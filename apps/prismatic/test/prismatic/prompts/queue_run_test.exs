@@ -1,7 +1,7 @@
 defmodule Prismatic.Prompts.QueueRunTest do
-  doctest Prismatic.Prompts.QueueRun
-
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.Prompts.QueueRun
 
   alias Prismatic.Prompts.QueueRun
   alias Prismatic.Repo

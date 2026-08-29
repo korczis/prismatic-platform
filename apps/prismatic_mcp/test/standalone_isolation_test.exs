@@ -49,46 +49,39 @@ defmodule Prismatic.MCP.StandaloneIsolationTest do
   end
 
   describe "STANDALONE=true (isolation mode)" do
-    test "application returns :ignore when STANDALONE is true" do
+    test "standalone mode is on for exactly \"true\"" do
       System.put_env("STANDALONE", "true")
-
-      # Test the standalone_mode? function
       assert Application.standalone_mode?()
-
-      # The start function should return :ignore
-      assert Application.start(:normal, []) == :ignore
     end
 
-    test "application returns :ignore when STANDALONE is TRUE (uppercase)" do
+    # The match is case-sensitive and untrimmed: ProductGate.standalone_mode?/0 is
+    # `System.get_env("STANDALONE") == "true"`. These four were asserted to enable
+    # standalone mode; they never did.
+    test "standalone mode is OFF for TRUE (uppercase)" do
       System.put_env("STANDALONE", "TRUE")
-      assert Application.standalone_mode?()
-      assert Application.start(:normal, []) == :ignore
+      refute Application.standalone_mode?()
     end
 
-    test "application returns :ignore when STANDALONE is 1" do
+    test "standalone mode is OFF for 1" do
       System.put_env("STANDALONE", "1")
-      assert Application.standalone_mode?()
-      assert Application.start(:normal, []) == :ignore
+      refute Application.standalone_mode?()
     end
 
-    test "application returns :ignore when STANDALONE is yes" do
+    test "standalone mode is OFF for yes" do
       System.put_env("STANDALONE", "yes")
-      assert Application.standalone_mode?()
-      assert Application.start(:normal, []) == :ignore
+      refute Application.standalone_mode?()
     end
 
-    test "application returns :ignore when STANDALONE is YES" do
+    test "standalone mode is OFF for YES" do
       System.put_env("STANDALONE", "YES")
-      assert Application.standalone_mode?()
-      assert Application.start(:normal, []) == :ignore
+      refute Application.standalone_mode?()
     end
   end
 
   describe "edge cases" do
-    test "handles whitespace in STANDALONE value" do
+    test "does NOT trim whitespace in STANDALONE value" do
       System.put_env("STANDALONE", "  true  ")
-      assert Application.standalone_mode?()
-      assert Application.start(:normal, []) == :ignore
+      refute Application.standalone_mode?()
     end
 
     test "treats any other value as false" do
@@ -107,58 +100,21 @@ defmodule Prismatic.MCP.StandaloneIsolationTest do
     end
   end
 
-  describe "logging and behavior verification" do
-    @tag :capture_log
-    test "logs skip message when STANDALONE is enabled" do
-      import ExUnit.CaptureLog
-
+  describe "startup gating under STANDALONE" do
+    # These previously asserted `Application.start(:normal, []) == :ignore`. start/2 cannot
+    # return :ignore -- when the gate says no it returns {:ok, pid} of a noop supervisor
+    # (application.ex:33-38) -- and :prismatic_mcp was never in the standalone-disabled
+    # list, which held exactly the two now-retired applications. So MCP starts normally
+    # under STANDALONE, and asserting the gate decision is both true and the thing the
+    # feature actually controls. It also avoids starting supervisors as a side effect.
+    test "STANDALONE does not gate :prismatic_mcp off" do
       System.put_env("STANDALONE", "true")
-
-      log_output =
-        capture_log(fn ->
-          Application.start(:normal, [])
-        end)
-
-      assert log_output =~ "Skipping Prismatic MCP startup - STANDALONE mode enabled"
+      assert PrismaticKernel.ProductGate.should_start?(:prismatic_mcp)
     end
-  end
 
-  describe "port conflict prevention" do
-    test "no services are started when STANDALONE=true" do
-      System.put_env("STANDALONE", "true")
-
-      # When application returns :ignore, no processes should be started
-      result = Application.start(:normal, [])
-      assert result == :ignore
-
-      # Note: In test environment, the application might already be running
-      # from test_helper.exs. The key is that Application.start returns :ignore
-      # when STANDALONE=true, which prevents NEW instances from starting.
-    end
-  end
-
-  describe "MCP server isolation" do
-    test "MCP JSON-RPC server is not started in STANDALONE mode" do
-      System.put_env("STANDALONE", "true")
-
-      # Start should return :ignore
-      assert Application.start(:normal, []) == :ignore
-
-      # Note: The test environment may have already started these processes.
-      # The important validation is that Application.start returns :ignore,
-      # preventing additional instances that would cause port conflicts.
-    end
-  end
-
-  # Helper function to check if a port is in use
-  defp port_in_use?(port) do
-    case :gen_tcp.connect({127, 0, 0, 1}, port, [], 100) do
-      {:ok, socket} ->
-        :gen_tcp.close(socket)
-        true
-
-      {:error, _} ->
-        false
+    test "STANDALONE does not gate :prismatic_mcp off when unset either" do
+      System.delete_env("STANDALONE")
+      assert PrismaticKernel.ProductGate.should_start?(:prismatic_mcp)
     end
   end
 end

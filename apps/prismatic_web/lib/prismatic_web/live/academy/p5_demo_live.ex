@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticAcademy.Templates.P5VisualizationExamples
+  import PrismaticWeb.Academy.P5VisualizationExamples
 
   @impl true
   def mount(_params, _session, socket) do

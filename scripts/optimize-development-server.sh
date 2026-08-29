@@ -56,7 +56,6 @@ echo "3. Checking umbrella app endpoints..."
 
 umbrella_endpoints=(
     "apps/prismatic_api/lib/prismatic_api/endpoint.ex"
-    "apps/sparkline/lib/sparkline_web/endpoint.ex"
     "apps/prismatic_perimeter_web/lib/perimeter_web/endpoint.ex"
 )
 

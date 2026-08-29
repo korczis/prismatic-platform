@@ -527,7 +527,6 @@ end
 - [BEAM](@/glossary/beam.md) -- The virtual machine hosting all umbrella applications
 - [Elixir](@/glossary/elixir.md) -- The language providing umbrella project tooling via Mix
 - [Supervision Tree](@/glossary/supervision-tree.md) -- Per-app process supervision hierarchies
-- [Sparkline](@/glossary/sparkline.md) -- Contract-locked interfaces between applications
 - [Adapter Pattern](@/glossary/adapter-pattern.md) -- Storage abstraction across applications
 - [Mix](@/glossary/mix.md) -- Build tool managing umbrella compilation and testing
 - [Quality DNA](@/glossary/quality-dna.md) -- Per-application quality state tracking

@@ -6,11 +6,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.TokenForgeryTest do
   Root cause (fixed): `DataDeletionService`/`DataExportService` referenced a
   `PrismaticVisitorIntelligenceWeb.Endpoint` module that never existed, and
   fell back to `Base.url_encode64(:erlang.term_to_binary(data))` — a plain
-  encoding with **no signature at all** — whenever `Phoenix.Token` could not
+  encoding with **no signature at all** — whenever `Plug.Crypto` could not
   be used. Anyone who knew the payload shape (including the `%{admin: true}`
   escape hatch) could mint a token for any visitor without ever touching the
   secret. These tests prove that path is gone: tokens are now HMAC-signed
-  with `Phoenix.Token`, checked for expiry, and bound to the requesting
+  with `Plug.Crypto`, checked for expiry, and bound to the requesting
   subject, and hand-crafted/tampered/expired/wrong-subject tokens are
   rejected by both the deletion and export authorization checks.
   """
@@ -76,7 +76,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.TokenForgeryTest do
       subject = "expired_subject_#{System.unique_integer([:positive])}"
 
       stale_token =
-        Phoenix.Token.sign(
+        Plug.Crypto.sign(
           TokenSecret.fetch!(),
           TokenSecret.deletion_authorization_salt(),
           %{subject_id: subject, purpose: "gdpr_deletion"},
@@ -90,7 +90,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.TokenForgeryTest do
       subject = "expired_subject_#{System.unique_integer([:positive])}"
 
       stale_token =
-        Phoenix.Token.sign(
+        Plug.Crypto.sign(
           TokenSecret.fetch!(),
           TokenSecret.export_authorization_salt(),
           %{subject_id: subject, purpose: "gdpr_export"},

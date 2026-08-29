@@ -91,7 +91,7 @@ boundary:aiad:
       echo "Verifying AIAD facade usage..."
       if ! ./scripts/check_boundaries.sh --aiad --report aiad-violations.json; then
         echo "❌ AIAD access violations detected"
-        echo "All AIAD access must go through Sparkline.AIAD.Facade"
+        echo "All AIAD access must go through the AIAD facade"
         cat aiad-violations.json
         exit 1
       else
@@ -130,16 +130,10 @@ boundary:perimeter:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - "apps/prismatic_perimeter*/**/*"
-        - "sparkline/lib/sparkline/perimeter/**/*"
-        - "sparkline/lib/sparkline_web/live/perimeter_live/**/*"
-        - "sparkline/lib/sparkline_web/controllers/*perimeter*"
       when: always
     - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
         - "apps/prismatic_perimeter*/**/*"
-        - "sparkline/lib/sparkline/perimeter/**/*"
-        - "sparkline/lib/sparkline_web/live/perimeter_live/**/*"
-        - "sparkline/lib/sparkline_web/controllers/*perimeter*"
       when: always
 
 # Cross-scope validation (runs when multiple scopes are touched)

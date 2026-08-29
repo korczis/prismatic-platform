@@ -131,8 +131,6 @@ apps/
 ├── prismatic_telemetry/          # Observability and metrics
 ├── prismatic_credo/              # Custom Credo checks
 │
-├── sparkline/                    # Content analysis SaaS (port 4002)
-├── ai_drift/                     # AI model drift monitoring
 └── ... (94+ more apps)
 ```
 

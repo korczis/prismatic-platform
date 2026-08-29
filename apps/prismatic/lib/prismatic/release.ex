@@ -11,7 +11,7 @@ defmodule Prismatic.Release do
     load_app()
 
     # Discover all Ecto repos from all loaded applications
-    # This ensures that apps like sparkline, hawkeye, etc. are also migrated
+    # This ensures that apps like hawkeye, ir_pvm, etc. are also migrated
     repos =
       Application.loaded_applications()
       |> Enum.flat_map(fn {app, _desc, _vsn} ->
@@ -172,7 +172,6 @@ defmodule Prismatic.Release do
       :prismatic,
       :prismatic_web,
       :prismatic_hawkeye,
-      :sparkline,
       :prismatic_ir_pvm,
       :prismatic_storage_ecto
     ]

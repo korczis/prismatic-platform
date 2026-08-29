@@ -140,11 +140,9 @@ The convergence target:
 | `apps/prismatic_cer/priv/repo/migrations/` | 2 | 0 | `PrismaticCer.Repo` is a delegating stub |
 | `apps/prismatic_audit/priv/repo/migrations/` | 1 | 0 | No Repo module exists |
 | `apps/prismatic_kernel/priv/repo/migrations/` | 1 | 0 | No Repo module exists |
-| `apps/sparkline/priv/repo/migrations/` | 19 | 19+ | `Sparkline.Repo` real, isolated DB |
 | `apps/prismatic_ir_pvm/priv/repo/migrations/` | 11 | 11+ | `PrismaticIrPvm.Repo` real |
 | `apps/prismatic_prisc/priv/repo/migrations/` | 5 | 5+ | `PrismaticPrisc.Repo` real |
 | `apps/prismatic_hawkeye/priv/repo/migrations/` | 2 | 2+ | `PrismaticHawkeye.Repo` real |
-| `apps/ai_drift/priv/repo/migrations/` | 1 | 1+ | `AiDrift.Repo` real (uses `migration_source:`) |
 
 ## Enforcement
 

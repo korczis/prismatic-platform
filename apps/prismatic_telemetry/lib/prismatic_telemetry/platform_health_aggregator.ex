@@ -912,10 +912,17 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     # Postgrex.Error/DBConnection.ConnectionError checkout/execution can raise the
     # adapter's error structs (standard Ecto/Postgrex query-failure behavior);
     # UndefinedFunctionError covers apply/3 to an unloaded Prismatic.Repo module.
+    # RuntimeError covers the boot window in which :prismatic_telemetry is already
+    # supervised but :prismatic has not started Prismatic.Repo yet — Ecto signals
+    # that with a bare `raise` from Ecto.Repo.Registry.lookup/1 ("could not lookup
+    # Ecto repo ... because it was not started"), which is a RuntimeError and was
+    # therefore escaping this otherwise-complete boundary and killing the GenServer
+    # on its first :refresh of every boot.
     # A dead/unreachable pool is already handled by `catch :exit`.
     # ZERO:CATCH_EXIT_OK - prose reference to an existing exit-signal handler elsewhere in this function, not a new catch clause
   rescue
-    _ in [Postgrex.Error, DBConnection.ConnectionError, UndefinedFunctionError] -> %{connected: false, latency_ms: 9999}
+    _ in [Postgrex.Error, DBConnection.ConnectionError, UndefinedFunctionError, RuntimeError] ->
+      %{connected: false, latency_ms: 9999}
   catch
     :exit, _ -> %{connected: false, latency_ms: 9999}
   end

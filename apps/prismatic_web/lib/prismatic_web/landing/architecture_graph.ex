@@ -47,12 +47,12 @@ defmodule PrismaticWeb.Landing.ArchitectureGraph do
     {"osint",
      ~r/^prismatic_osint|^prismatic_visitor_intelligence|^prismatic_perimeter|^prismatic_hawkeye|^prismatic_czech|^prismatic_isds|^prismatic_compliance/,
      "#22c55e", "OSINT & Compliance"},
-    {"web", ~r/_web$|^sparkline$/, "#06b6d4", "Web"},
+    {"web", ~r/_web$/, "#06b6d4", "Web"},
     {"agents",
      ~r/^prismatic_agents|^prismatic_claude|^prismatic_mcp|^prismatic_ollama|^prismatic_blackboard|^prismatic_browser|^app_ide/,
      "#f59e0b", "Agents & LLM"},
     {"safety",
-     ~r/^prismatic_safety|^prismatic_quality_intelligence|^prismatic_quantum_security|^app_ai|^ai_compliance_audit|^ai_drift|^prismatic_ai_alignment_core|^prismatic_resilience|^prismatic_audit/,
+     ~r/^prismatic_safety|^prismatic_quality_intelligence|^prismatic_quantum_security|^app_ai|^ai_compliance_audit|^prismatic_ai_alignment_core|^prismatic_resilience|^prismatic_audit/,
      "#dc2626", "Safety & Audit"},
     {"runtime",
      ~r/^prismatic$|^prismatic_core|^prismatic_telemetry|^prismatic_health|^prismatic_system|^prismatic_tooling|^prismatic_credo/,
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Landing.ArchitectureGraph do
   defp umbrella_app?(name) do
     String.starts_with?(name, "prismatic") or
       String.starts_with?(name, "app_") or
-      name in ~w(sparkline ai_compliance_audit ai_drift)
+      name in ~w(ai_compliance_audit)
   end
 
   defp classify(app) do

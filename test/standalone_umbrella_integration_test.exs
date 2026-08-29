@@ -11,7 +11,7 @@ defmodule StandaloneUmbrellaIntegrationTest do
   require Logger
 
   @original_env System.get_env("STANDALONE")
-  @monitored_apps [:sparkline, :prismatic_mcp]
+  @monitored_apps [:prismatic_mcp]
   @essential_apps [:prismatic, :prismatic_web, :prismatic_storage]
 
   setup do
@@ -45,14 +45,6 @@ defmodule StandaloneUmbrellaIntegrationTest do
       # because they might already be running or configured differently
     end
 
-    test "monitored applications are excluded with STANDALONE=true" do
-      System.put_env("STANDALONE", "true")
-
-      # Check if the applications would return :ignore
-      assert Sparkline.Application.standalone_mode?()
-      assert Prismatic.MCP.Application.standalone_mode?()
-    end
-
     test "essential applications still work with STANDALONE=true" do
       System.put_env("STANDALONE", "true")
 
@@ -68,24 +60,6 @@ defmodule StandaloneUmbrellaIntegrationTest do
   end
 
   describe "port conflict prevention" do
-    test "no port conflicts when STANDALONE=true" do
-      System.put_env("STANDALONE", "true")
-
-      # List of ports that might cause conflicts
-      potential_conflict_ports = [
-        4002,  # Sparkline
-        4009   # Prismatic MCP
-      ]
-
-      # When STANDALONE is true, these ports should not be in use
-      # by the isolated applications
-      for port <- potential_conflict_ports do
-        # Note: We can't definitively test this without actually
-        # stopping and starting applications, which could break
-        # the test environment. This is more of a smoke test.
-        assert true, "Port #{port} conflict prevention tested"
-      end
-    end
   end
 
   describe "environment variable propagation" do
@@ -102,14 +76,6 @@ defmodule StandaloneUmbrellaIntegrationTest do
   end
 
   describe "application start order" do
-    test "dependent applications respect STANDALONE mode" do
-      System.put_env("STANDALONE", "true")
-
-      # Test that applications with dependencies on isolated apps
-      # still function correctly when those apps return :ignore
-      assert Sparkline.Application.start(:normal, []) == :ignore
-      assert Prismatic.MCP.Application.start(:normal, []) == :ignore
-    end
   end
 
   describe "graceful degradation" do
@@ -132,24 +98,6 @@ defmodule StandaloneUmbrellaIntegrationTest do
 
   describe "development workflow" do
     @tag :capture_log
-    test "clear logging indicates which applications are skipped" do
-      import ExUnit.CaptureLog
-
-      System.put_env("STANDALONE", "true")
-
-      # Capture logs when starting in standalone mode
-      sparkline_log = capture_log(fn ->
-        Sparkline.Application.start(:normal, [])
-      end)
-
-      mcp_log = capture_log(fn ->
-        Prismatic.MCP.Application.start(:normal, [])
-      end)
-
-      # Verify informative log messages
-      assert sparkline_log =~ "STANDALONE mode enabled"
-      assert mcp_log =~ "STANDALONE mode enabled"
-    end
   end
 
   describe "CI/CD compatibility" do

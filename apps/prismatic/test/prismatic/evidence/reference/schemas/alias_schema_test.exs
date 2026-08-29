@@ -29,11 +29,11 @@ defmodule Prismatic.Evidence.Reference.Schemas.AliasSchemaTest do
         AliasSchema.changeset(%AliasSchema{}, %{
           alias: "old-name",
           node_id: Ecto.UUID.generate(),
-          scope: "app:sparkline"
+          scope: "app:prismatic_web"
         })
 
       assert changeset.valid?
-      assert Ecto.Changeset.get_change(changeset, :scope) == "app:sparkline"
+      assert Ecto.Changeset.get_change(changeset, :scope) == "app:prismatic_web"
     end
   end
 

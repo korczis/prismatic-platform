@@ -56,7 +56,7 @@ Examples:
 Boundary Rules:
     1. Perimeter code MUST NOT import Platform internals directly
     2. Platform code MUST NOT import Perimeter internals directly
-    3. AIAD access MUST go through Sparkline.AIAD.Facade only
+    3. AIAD access MUST go through the declared AIAD facade only
     4. Shared modules are accessible by all products
     5. Cross-boundary access requires explicit facades
 
@@ -64,27 +64,47 @@ EOF
 }
 
 # Define boundary patterns
+#
+# NOTE (2026-08-28): these patterns were written for the retired `sparkline` umbrella
+# application, whose single tree held perimeter / platform / shared / aiad code and
+# therefore needed intra-app boundary policing. sparkline has been deleted, so all
+# `Sparkline.*` alternations have been removed here.
+#
+# What remains is genuine and still enforced: the perimeter (apps/prismatic_perimeter*)
+# vs platform (apps/prismatic_*) boundary, and the AIAD source-path boundary.
+#
+# What is NOT currently enforced, and must not be mistaken for enforcement:
+#   * SHARED_PATTERNS["modules"] — sparkline was the only producer of shared
+#     Auth/Billing/Core modules, so this pattern now matches nothing by design.
+#   * ALLOWED_FACADES — all three facades were Sparkline modules that no longer exist.
+#     Cross-boundary facade enforcement is therefore INERT until the canonical
+#     architecture declares its own facade modules. It is left empty rather than
+#     pointed at nonexistent modules so the gap is visible instead of silently passing.
 declare -A PERIMETER_PATTERNS
-PERIMETER_PATTERNS["source_paths"]="^(apps/prismatic_perimeter|apps/sparkline/lib/sparkline/perimeter|apps/sparkline/lib/sparkline_web/.*perimeter)"
-PERIMETER_PATTERNS["modules"]="^(Sparkline\.Perimeter|SparklineWeb\.PerimeterLive|PrismaticPerimeter)"
+PERIMETER_PATTERNS["source_paths"]="^(apps/prismatic_perimeter)"
+PERIMETER_PATTERNS["modules"]="^(PrismaticPerimeter)"
 
 declare -A PLATFORM_PATTERNS
-PLATFORM_PATTERNS["source_paths"]="^(apps/prismatic_[^p]|apps/sparkline/lib/sparkline/(analysis|decision|intelligence))"
-PLATFORM_PATTERNS["modules"]="^(Sparkline\.(Analysis|Decision|Intelligence)|PrismaticWeb\.(?!Perimeter))"
+PLATFORM_PATTERNS["source_paths"]="^(apps/prismatic_[^p])"
+PLATFORM_PATTERNS["modules"]="^(PrismaticWeb\.(?!Perimeter))"
 
 declare -A SHARED_PATTERNS
-SHARED_PATTERNS["source_paths"]="^(apps/sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
-SHARED_PATTERNS["modules"]="^(Sparkline\.(Auth|Billing|Core))"
+SHARED_PATTERNS["source_paths"]="^(config/|priv/)"
+SHARED_PATTERNS["modules"]=""
 
 declare -A AIAD_PATTERNS
-AIAD_PATTERNS["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/|apps/sparkline/lib/sparkline/aiad/)"
-AIAD_PATTERNS["modules"]="^(Sparkline\.AIAD|PrismaticAgents|PrismaticAIAD)"
+AIAD_PATTERNS["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/)"
+AIAD_PATTERNS["modules"]="^(PrismaticAgents|PrismaticAIAD)"
 
-# Allowed imports
+# Allowed imports — see NOTE above. The keys are retained because `set -u` would abort
+# on an unset associative-array key; the VALUES are empty because the facade modules
+# they named belonged to the retired sparkline application. Every rule below is guarded
+# on a non-empty value, so an undeclared facade disables that specific rule loudly
+# rather than flagging every caller as a violation.
 declare -A ALLOWED_FACADES
-ALLOWED_FACADES["perimeter_to_platform"]="Sparkline.Platform.Facade"
-ALLOWED_FACADES["platform_to_perimeter"]="Sparkline.Perimeter.Facade"
-ALLOWED_FACADES["any_to_aiad"]="Sparkline.AIAD.Facade"
+ALLOWED_FACADES["perimeter_to_platform"]=""
+ALLOWED_FACADES["platform_to_perimeter"]=""
+ALLOWED_FACADES["any_to_aiad"]=""
 
 get_file_domain() {
     local file="$1"
@@ -146,14 +166,14 @@ check_file_imports() {
             # Check for violations
             case "$file_domain" in
                 "perimeter")
-                    if [[ "$module_domain" == "platform" && "$module" != "${ALLOWED_FACADES[perimeter_to_platform]}" ]]; then
+                    if [[ -n "${ALLOWED_FACADES[perimeter_to_platform]}" && "$module_domain" == "platform" && "$module" != "${ALLOWED_FACADES[perimeter_to_platform]}" ]]; then
                         violations+=("$line")
                         log_error "$file: Perimeter code imports Platform module $module directly"
                         log_error "  Use ${ALLOWED_FACADES[perimeter_to_platform]} instead"
                     fi
                     ;;
                 "platform")
-                    if [[ "$module_domain" == "perimeter" && "$module" != "${ALLOWED_FACADES[platform_to_perimeter]}" ]]; then
+                    if [[ -n "${ALLOWED_FACADES[platform_to_perimeter]}" && "$module_domain" == "perimeter" && "$module" != "${ALLOWED_FACADES[platform_to_perimeter]}" ]]; then
                         violations+=("$line")
                         log_error "$file: Platform code imports Perimeter module $module directly"
                         log_error "  Use ${ALLOWED_FACADES[platform_to_perimeter]} instead"
@@ -162,7 +182,7 @@ check_file_imports() {
             esac
 
             # Check AIAD access boundaries
-            if [[ "$module_domain" == "aiad" && "$file_domain" != "aiad" ]]; then
+            if [[ -n "${ALLOWED_FACADES[any_to_aiad]}" && "$module_domain" == "aiad" && "$file_domain" != "aiad" ]]; then
                 if [[ "$module" != "${ALLOWED_FACADES[any_to_aiad]}" ]]; then
                     violations+=("$line")
                     log_error "$file: Direct AIAD access detected for $module"
@@ -173,8 +193,8 @@ check_file_imports() {
     done < <(grep -E "^[[:space:]]*(alias|import|use)[[:space:]]+[A-Z]" "$file" 2>/dev/null || true)
 
     # Check for direct runtime calls to forbidden modules
-    if grep -q "PrismaticAgents\." "$file" 2>/dev/null; then
-        if ! grep -q "Sparkline\.AIAD\.Facade" "$file" 2>/dev/null; then
+    if [[ -n "${ALLOWED_FACADES[any_to_aiad]}" ]] && grep -q "PrismaticAgents\." "$file" 2>/dev/null; then
+        if ! grep -q "${ALLOWED_FACADES[any_to_aiad]//./\\.}" "$file" 2>/dev/null; then
             log_error "$file: Direct PrismaticAgents usage without facade"
             violations+=("Direct runtime call to PrismaticAgents")
         fi
@@ -211,7 +231,7 @@ check_configuration_boundaries() {
 
     # Check config files for cross-boundary configuration
     find "$PROJECT_ROOT/config" -name "*.exs" 2>/dev/null | while IFS= read -r config_file; do
-        if grep -q "PrismaticPerimeter\|Sparkline\.Perimeter" "$config_file" 2>/dev/null; then
+        if grep -q "PrismaticPerimeter" "$config_file" 2>/dev/null; then
             if grep -q "Sparkline\.(?!Perimeter\|AIAD)" "$config_file" 2>/dev/null; then
                 log_warning "$config_file: Mixed product configuration detected"
                 log_warning "  Consider separating product configurations"
@@ -259,16 +279,16 @@ generate_report() {
     "perimeter": {
       "allowed_imports": ["shared", "aiad_facade"],
       "forbidden_imports": ["platform_internals"],
-      "facade_required": "Sparkline.Platform.Facade"
+      "facade_required": null
     },
     "platform": {
       "allowed_imports": ["shared", "aiad_facade"],
       "forbidden_imports": ["perimeter_internals"],
-      "facade_required": "Sparkline.Perimeter.Facade"
+      "facade_required": null
     },
     "aiad": {
       "access_pattern": "facade_only",
-      "facade_module": "Sparkline.AIAD.Facade"
+      "facade_module": null
     }
   },
   "status": "$(if [[ $violation_count -eq 0 ]]; then echo "PASS"; else echo "FAIL"; fi)"
@@ -289,18 +309,18 @@ BOUNDARY VIOLATION FIXES
 Common Patterns and Solutions:
 
 1. Perimeter → Platform Access:
-   VIOLATION: alias Sparkline.Analysis.Scorer
-   FIX:       alias Sparkline.Platform.Facade
+   VIOLATION: alias <platform-internal module>
+   FIX:       route through the declared platform facade (none is currently declared)
               result = Facade.analyze_content(content)
 
 2. Platform → Perimeter Access:
-   VIOLATION: import Sparkline.Perimeter.RiskScore
-   FIX:       alias Sparkline.Perimeter.Facade
+   VIOLATION: import <perimeter-internal module>
+   FIX:       route through the declared perimeter facade (none is currently declared)
               score = Facade.get_risk_score(entity_id)
 
 3. Direct AIAD Access:
    VIOLATION: PrismaticAgents.execute_task(...)
-   FIX:       alias Sparkline.AIAD.Facade
+   FIX:       route through the declared AIAD facade (none is currently declared)
               Facade.execute_task(agent_id, task)
 
 4. Cross-boundary Tests:
@@ -308,9 +328,9 @@ Common Patterns and Solutions:
    FIX:       Use test doubles, mocks, or contract testing
 
 FACADE IMPLEMENTATION NEEDED:
-- Sparkline.Platform.Facade (for Perimeter → Platform)
-- Sparkline.Perimeter.Facade (for Platform → Perimeter)
-- Sparkline.AIAD.Facade (already exists)
+- a platform facade (for Perimeter → Platform) — NOT YET DECLARED
+- a perimeter facade (for Platform → Perimeter) — NOT YET DECLARED
+- an AIAD facade — NOT YET DECLARED (the previous one belonged to the retired sparkline app)
 
 EOF
 }

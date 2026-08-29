@@ -13,11 +13,19 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Intelligence.Fusion.{SessionCoordinator, SessionRegistry, WorkflowState}
+  alias Prismatic.Intelligence.Fusion.{SessionCoordinator, SessionRegistry}
 
   setup do
-    # Start required services
-    start_supervised!({Phoenix.PubSub, name: PrismaticWeb.PubSub})
+    # Start required services.
+    #
+    # SessionCoordinator publishes on Prismatic.PubSub (session_coordinator.ex:1190). This
+    # used to start a second PubSub named PrismaticWeb.PubSub, which no producer ever wrote
+    # to, so every subscription made through it was silently dead. Prismatic.PubSub is
+    # normally supervised by the application; start it only when it is absent.
+    if is_nil(Process.whereis(Prismatic.PubSub)) do
+      start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
+    end
+
     start_supervised!(SessionRegistry)
     start_supervised!(SessionCoordinator)
 
@@ -33,10 +41,16 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
     {:ok, session_id} = SessionCoordinator.create_session(session_params)
 
     on_exit(fn ->
-      # Cleanup session if it still exists
-      case SessionCoordinator.get_session(session_id) do
-        {:ok, _} -> SessionCoordinator.terminate_session(session_id, :test_cleanup)
-        {:error, _} -> :ok
+      # Cleanup session if it still exists.
+      #
+      # on_exit runs after ExUnit has stopped the start_supervised! children, so the
+      # coordinator is usually already gone -- and sessions live in its state, so they go
+      # with it. Calling it unguarded exits with :noproc and fails an otherwise-passing test.
+      if Process.whereis(SessionCoordinator) do
+        case SessionCoordinator.get_session(session_id) do
+          {:ok, _} -> SessionCoordinator.terminate_session(session_id, :test_cleanup)
+          {:error, _} -> :ok
+        end
       end
     end)
 
@@ -323,30 +337,27 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
   describe "PubSub event handling" do
     setup %{session_id: session_id} do
-      # Subscribe to session events
-      topic = "intelligence_fusion:session:#{session_id}"
-      PrismaticWeb.Endpoint.subscribe(topic)
-
-      global_topic = "intelligence_fusion:events"
-      PrismaticWeb.Endpoint.subscribe(global_topic)
-
-      %{session_topic: topic, global_topic: global_topic}
+      # Deliberately does NOT subscribe. The published message is a plain
+      # `{event_name, payload}` tuple, which carries no topic, so a test that subscribed to
+      # both topics could not prove which one delivered it. Each test below subscribes to
+      # exactly the topic it asserts.
+      %{
+        session_topic: "intelligence_fusion:session:#{session_id}",
+        global_topic: "intelligence_fusion:events"
+      }
     end
 
     test "publishes session events on state changes", %{
       session_id: session_id,
       session_topic: topic
     } do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+
       SessionCoordinator.update_session_state(session_id, :osint_collection, %{
         transition_metadata: "test_value"
       })
 
-      assert_receive %Phoenix.Socket.Broadcast{
-                       topic: ^topic,
-                       event: "state_changed",
-                       payload: payload
-                     },
-                     1000
+      assert_receive {"state_changed", payload}, 1000
 
       assert payload.new_state == :osint_collection
       assert payload.previous_state == :initialized
@@ -356,14 +367,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
     end
 
     test "publishes to global fusion events topic", %{session_id: session_id, global_topic: topic} do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+
       SessionCoordinator.update_session_state(session_id, :osint_collection, %{})
 
-      assert_receive %Phoenix.Socket.Broadcast{
-                       topic: ^topic,
-                       event: "state_changed",
-                       payload: payload
-                     },
-                     1000
+      assert_receive {"state_changed", payload}, 1000
 
       assert payload.session_id == session_id
     end
@@ -517,7 +525,10 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
     end
 
     test "handles system-level errors gracefully", %{session_id: session_id} do
-      SessionCoordinator.update_session_state(session_id, :dd_processing, %{})
+      # :dd_processing is only reachable via :osint_collection (see @valid_transitions);
+      # transitioning straight from :initialized is rejected and leaves the session put.
+      {:ok, _} = SessionCoordinator.update_session_state(session_id, :osint_collection, %{})
+      {:ok, _} = SessionCoordinator.update_session_state(session_id, :dd_processing, %{})
 
       # Simulate system crash during processing
       system_error = %{
@@ -655,6 +666,10 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
           })
         end)
 
+      # :dd_processing is only reachable via :osint_collection, so take that step before
+      # the concurrent update under test.
+      {:ok, _} = SessionCoordinator.update_session_state(session_id2, :osint_collection, %{})
+
       task2 =
         Task.async(fn ->
           SessionCoordinator.update_session_state(session_id2, :dd_processing, %{
@@ -704,7 +719,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
     test "publishes evidence events for real-time updates", %{session_id: session_id} do
       # Subscribe to session events
       topic = "intelligence_fusion:session:#{session_id}"
-      PrismaticWeb.Endpoint.subscribe(topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
 
       evidence = %{
         type: "social_profile",
@@ -714,12 +729,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       SessionCoordinator.add_evidence_to_session(session_id, evidence)
 
-      assert_receive %Phoenix.Socket.Broadcast{
-                       topic: ^topic,
-                       event: "evidence_recorded",
-                       payload: payload
-                     },
-                     1000
+      assert_receive {"evidence_recorded", payload}, 1000
 
       assert payload.type == "social_profile"
       assert payload.confidence == 0.7
@@ -747,7 +757,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       assert is_map(stats.session_distribution)
     end
 
-    test "tracks session distribution by phase", %{session_id: session_id} do
+    test "tracks session distribution by phase", %{session_id: _session_id} do
       # Create additional sessions in different phases
       params1 = %{
         target_entity: "stats1@example.com",
@@ -766,9 +776,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
       {:ok, session_id1} = SessionCoordinator.create_session(params1)
       {:ok, session_id2} = SessionCoordinator.create_session(params2)
 
-      # Move sessions to different phases
-      SessionCoordinator.update_session_state(session_id1, :osint_collection, %{})
-      SessionCoordinator.update_session_state(session_id2, :dd_processing, %{})
+      # Move sessions to different phases. :dd_processing is only reachable via
+      # :osint_collection (see @valid_transitions).
+      {:ok, _} = SessionCoordinator.update_session_state(session_id1, :osint_collection, %{})
+      {:ok, _} = SessionCoordinator.update_session_state(session_id2, :osint_collection, %{})
+      {:ok, _} = SessionCoordinator.update_session_state(session_id2, :dd_processing, %{})
 
       {:ok, stats} = SessionCoordinator.get_system_stats()
 
@@ -829,11 +841,15 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
       :ok = SessionCoordinator.start_osint_phase(session_id, osint_params)
 
-      # Should transition to osint_collection phase
-      # Give it time to update
+      # Should transition INTO osint_collection. start_osint_phase/2 also kicks off the
+      # tool pipeline in a Task, which can carry the session further along the workflow
+      # before this assertion runs -- so assert on the append-only state_history rather than
+      # on the session still being parked in that phase.
       :timer.sleep(100)
       {:ok, session} = SessionCoordinator.get_session(session_id)
-      assert session.workflow_state.current_phase == :osint_collection
+
+      visited_phases = Enum.map(session.workflow_state.state_history, & &1.phase)
+      assert :osint_collection in visited_phases
       assert is_map(session.workflow_state.metadata.osint_params)
     end
 

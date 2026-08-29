@@ -19,12 +19,22 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
 
   ## Configuration
 
-      # config/config.exs
-      config :prismatic, Prismatic.Storage.Meilisearch,
-        base_url: "http://localhost:7700",
-        api_key: nil,
-        timeout: 30_000,
-        max_retries: 3
+  Credentials come from the shared `:meilisearch` key, which is what the config files
+  actually set and what every other Meilisearch caller in the umbrella reads:
+
+      # config/dev.exs, config/test.exs, config/runtime.exs
+      config :prismatic, :meilisearch,
+        host: "http://localhost:7700",
+        api_key: System.get_env("MEILISEARCH_API_KEY") || System.get_env("MEILISEARCH_MASTER_KEY"),
+        timeout: 30_000
+
+  `:host` and `:base_url` are accepted interchangeably. A per-module override is also
+  honoured and takes precedence — this is what the test suite uses:
+
+      config :prismatic, Prismatic.Storage.Meilisearch, base_url: "...", api_key: "..."
+
+  Note the module-scoped form is an *override only*: configuring it alone used to leave
+  `api_key` nil in :dev and :prod, producing unauthenticated requests and 401s.
 
   ## Usage
 
@@ -56,8 +66,38 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
 
   # Configuration
 
+  # Two application-env keys are in play, and both have to work.
+  #
+  #   * `config :prismatic, :meilisearch` is what the config files actually set
+  #     (config/dev.exs:227, config/test.exs:176, config/runtime.exs:843). It spells
+  #     the endpoint `:host`, where this module spells it `:base_url`.
+  #   * `config :prismatic, Prismatic.Storage.Meilisearch` is what this function used to
+  #     read *exclusively*. No config file has ever set it — only
+  #     test/storage/meilisearch/adapter_test.exs, via `put_env`.
+  #
+  # The consequence of reading only the second key was that `api_key/0` returned nil in
+  # :dev and :prod, so `build_headers/0` omitted the Authorization header altogether and
+  # every request against a key-protected Meilisearch came back 401 (Meilisearch answers
+  # 401 for a *missing* header and 403 for a *wrong* key — the observed 401 is what
+  # identified this). Since `new/1` returns a plain map that no function in this module
+  # accepts, every public function resolves its credentials here, so this single lookup
+  # silently unauthenticated the whole umbrella.
+  #
+  # Shared config now supplies the values; the module key is merged on top so it still
+  # overrides, keeping the existing per-test put_env/delete_env setup working unchanged.
   defp config do
-    Application.get_env(:prismatic, Prismatic.Storage.Meilisearch, [])
+    :prismatic
+    |> Application.get_env(:meilisearch, [])
+    |> normalize_shared_config()
+    |> Keyword.merge(Application.get_env(:prismatic, Prismatic.Storage.Meilisearch, []))
+  end
+
+  # `:host` is this project's spelling of `:base_url`; both carry a full URL.
+  defp normalize_shared_config(shared) do
+    case Keyword.fetch(shared, :host) do
+      {:ok, host} -> Keyword.put_new(shared, :base_url, host)
+      :error -> shared
+    end
   end
 
   defp base_url, do: Keyword.get(config(), :base_url, "http://localhost:7700")

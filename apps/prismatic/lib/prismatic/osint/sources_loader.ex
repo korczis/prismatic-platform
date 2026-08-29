@@ -462,8 +462,12 @@ defmodule Prismatic.OSINT.SourcesLoader do
     limit = Keyword.get(opts, :limit, 20)
     offset = Keyword.get(opts, :offset, 0)
 
-    with {:ok, adapter} <- get_or_create_adapter() do
-      PrismaticStorageMeilisearch.search(adapter, query,
+    # The adapter module is app-env configured and every public function takes the
+    # INDEX NAME as its first argument (`@spec search(index_name(), ...)`). Passing the
+    # adapter map here interpolated a map into the request URL. The call is still gated
+    # on get_or_create_adapter/0 so the index is known to exist and be reachable.
+    with {:ok, _adapter} <- get_or_create_adapter() do
+      PrismaticStorageMeilisearch.search(@index_name, query,
         filters: filters,
         limit: limit,
         offset: offset,
@@ -480,14 +484,19 @@ defmodule Prismatic.OSINT.SourcesLoader do
       {:ok, cz_sources} = SourcesLoader.get_by_country("CZ")
       {:ok, de_sources} = SourcesLoader.get_by_country("DE", limit: 500)
   """
+  # Filters through `search/3` with an empty query string: the adapter has no filter-only
+  # entry point, and every public function takes the INDEX NAME first. This previously
+  # called `query/3` with the adapter map as the index and a `{:filter, _}` tuple, which
+  # raised FunctionClauseError against the `is_binary(query_text)` guard before issuing
+  # any request. Neither this nor get_by_category/2 has a caller in the umbrella, so the
+  # corrected return shape breaks nothing.
   @spec get_by_country(String.t(), keyword()) :: {:ok, list()} | {:error, term()}
   def get_by_country(country_code, opts \\ []) do
     limit = Keyword.get(opts, :limit, 1000)
 
-    with {:ok, adapter} <- get_or_create_adapter() do
-      PrismaticStorageMeilisearch.query(
-        adapter,
-        {:filter, [{"country_code", country_code}]},
+    with {:ok, _adapter} <- get_or_create_adapter() do
+      PrismaticStorageMeilisearch.search(@index_name, "",
+        filters: [{"country_code", country_code}],
         limit: limit
       )
     end
@@ -504,14 +513,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
       # Get all business sources
       {:ok, business} = SourcesLoader.get_by_category("02", limit: 2700)
   """
+  # Same shape as get_by_country/2 above, and for the same reason.
   @spec get_by_category(String.t(), keyword()) :: {:ok, list()} | {:error, term()}
   def get_by_category(category_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 3000)
 
-    with {:ok, adapter} <- get_or_create_adapter() do
-      PrismaticStorageMeilisearch.query(
-        adapter,
-        {:filter, [{"category_id", category_id}]},
+    with {:ok, _adapter} <- get_or_create_adapter() do
+      PrismaticStorageMeilisearch.search(@index_name, "",
+        filters: [{"category_id", category_id}],
         limit: limit
       )
     end
@@ -527,8 +536,9 @@ defmodule Prismatic.OSINT.SourcesLoader do
   """
   @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
-    with {:ok, adapter} <- get_or_create_adapter() do
-      case PrismaticStorageMeilisearch.get_metrics(adapter) do
+    with {:ok, _adapter} <- get_or_create_adapter() do
+      # get_metrics/1 takes the index name, not the adapter (see search/2 above).
+      case PrismaticStorageMeilisearch.get_metrics(@index_name) do
         metrics when is_map(metrics) -> {:ok, metrics}
         {:error, reason} -> {:error, reason}
         other -> {:error, {:unexpected_metrics_response, other}}
@@ -540,64 +550,104 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
   # Private Functions
 
+  # Lists one directory level, always as BASENAMES.
+  #
+  # `PrismaticCore.GitTrees.list_dir/2` returns two different shapes depending on which
+  # branch it takes: repo-root-relative FULL PATHS when git succeeds (it shells out to
+  # `git ls-tree --name-only HEAD -- <path>`), but BASENAMES when it falls back to
+  # `File.ls/1`. Every traversal step in this module is written for `File.ls` semantics
+  # — it rebuilds the child path with `Path.join(parent, entry)` — so on the git path it
+  # was building "<dir>/<dir>/CZ", a path that never exists. Every country, category,
+  # subcategory and file was silently filtered out, and the loader reported
+  # "Successfully loaded 0/0 sources" on every boot while the corpus sat on disk. That
+  # in turn made the bootstrap diagnostic fire `osint_sources_load: loaded 0 — expected
+  # ~N` at ERROR level on every startup.
+  #
+  # Normalising here keeps both branches interchangeable for all four call sites.
+  @spec list_dir_basenames(String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  defp list_dir_basenames(path) do
+    case PrismaticCore.GitTrees.list_dir(path) do
+      {:ok, entries} ->
+        {:ok, Enum.map(entries, &Path.basename/1)}
+
+      {:error, _reason} ->
+        # Fallback to File.ls for non-git environments (Docker, CI, etc.)
+        File.ls(path)
+    end
+  end
+
   defp get_or_create_adapter do
     config = Application.get_env(:prismatic, :meilisearch, [])
 
-    adapter =
-      PrismaticStorageMeilisearch.new(
-        host: Keyword.get(config, :host, "http://localhost:7700"),
-        api_key: Keyword.get(config, :api_key),
-        index_name: @index_name,
-        primary_key: "id",
-        searchable_attributes: [
-          "source_name",
-          "category_name",
-          "subcategory_name",
-          "country_name",
-          "content"
-        ],
-        filterable_attributes: [
-          "country_code",
-          "category_id",
-          "subcategory_id",
-          "application_id",
-          "status",
-          "access_level",
-          "reliability",
-          "data_formats"
-        ],
-        sortable_attributes: ["country_code", "category_id", "indexed_at"]
-      )
+    # `new/1` returns {:ok, adapter} | {:error, reason}. Binding it straight into
+    # `adapter` made this function hand back {:ok, {:ok, adapter}}, so every caller's
+    # `with {:ok, adapter} <- get_or_create_adapter()` bound the INNER tuple. That
+    # stayed invisible for as long as the loader found zero sources; the moment sources
+    # actually loaded, index_sources/4 interpolated the tuple into a request URL and
+    # the bootstrap task died with
+    # "protocol String.Chars not implemented for Tuple". Unwrap it here.
+    #
+    # `new/1` reads the endpoint from opts[:base_url] — passing `host:` (the config
+    # file's spelling) meant the option was silently dropped and the adapter fell back
+    # to app config. Pass the key it actually reads.
+    with {:ok, adapter} <-
+           PrismaticStorageMeilisearch.new(
+             base_url: Keyword.get(config, :host, "http://localhost:7700"),
+             api_key: Keyword.get(config, :api_key),
+             index_name: @index_name,
+             primary_key: "id",
+             searchable_attributes: [
+               "source_name",
+               "category_name",
+               "subcategory_name",
+               "country_name",
+               "content"
+             ],
+             filterable_attributes: [
+               "country_code",
+               "category_id",
+               "subcategory_id",
+               "application_id",
+               "status",
+               "access_level",
+               "reliability",
+               "data_formats"
+             ],
+             sortable_attributes: ["country_code", "category_id", "indexed_at"]
+           ) do
+      # Verify Meilisearch connection health before proceeding. When the index
+      # is missing (404 → :index_not_found), auto-create it with proper settings
+      # so the caller can immediately seed it. This is the canonical "auto-init
+      # if missing" pattern — Meilisearch is reachable, the data just isn't
+      # there yet, so we create + return adapter so seeding can proceed.
+      case check_meilisearch_health(adapter, 3) do
+        :ok ->
+          {:ok, adapter}
 
-    # Verify Meilisearch connection health before proceeding. When the index
-    # is missing (404 → :index_not_found), auto-create it with proper settings
-    # so the caller can immediately seed it. This is the canonical "auto-init
-    # if missing" pattern — Meilisearch is reachable, the data just isn't
-    # there yet, so we create + return adapter so seeding can proceed.
-    case check_meilisearch_health(adapter, 3) do
-      :ok ->
-        {:ok, adapter}
+        {:error, :index_not_found} ->
+          Logger.info(
+            "[OSINT Sources] Meilisearch reachable but index '#{@index_name}' missing — " <>
+              "auto-creating with settings (will trigger filesystem seed)"
+          )
 
-      {:error, :index_not_found} ->
-        Logger.info(
-          "[OSINT Sources] Meilisearch reachable but index '#{@index_name}' missing — " <>
-            "auto-creating with settings (will trigger filesystem seed)"
-        )
+          case ensure_osint_index_exists(adapter) do
+            :ok ->
+              {:ok, adapter}
 
-        case ensure_osint_index_exists(adapter) do
-          :ok ->
-            {:ok, adapter}
+            {:error, create_reason} ->
+              Logger.warning(
+                "[OSINT Sources] Auto-create failed for '#{@index_name}': #{inspect(create_reason)}"
+              )
 
-          {:error, create_reason} ->
-            Logger.warning(
-              "[OSINT Sources] Auto-create failed for '#{@index_name}': #{inspect(create_reason)}"
-            )
+              {:error, {:meilisearch_unavailable, create_reason}}
+          end
 
-            {:error, {:meilisearch_unavailable, create_reason}}
-        end
-
-      {:error, reason} ->
-        {:error, {:meilisearch_unavailable, reason}}
+        {:error, reason} ->
+          {:error, {:meilisearch_unavailable, reason}}
+      end
+    else
+      # `new/1` failed its own health probe; normalise to this function's error shape.
+      {:error, reason} -> {:error, {:meilisearch_unavailable, reason}}
     end
   end
 
@@ -734,7 +784,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
         [OSINT Sources] Meilisearch unavailable after 3 attempts: #{inspect(reason)}
         Possible causes:
         - Meilisearch service not running (start with: meilisearch)
-        - Incorrect host configuration (current: #{adapter.host})
+        - Incorrect host configuration (current: #{adapter.config.base_url})
         - Network connectivity issues
         """)
 
@@ -816,15 +866,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    countries_result =
-      case PrismaticCore.GitTrees.list_dir(@sources_dir) do
-        {:ok, entries} ->
-          {:ok, entries}
-
-        {:error, _} ->
-          # Fallback to File.ls for non-git environments (Docker, CI, etc.)
-          File.ls(@sources_dir)
-      end
+    countries_result = list_dir_basenames(@sources_dir)
 
     case countries_result do
       {:ok, countries} ->
@@ -883,11 +925,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
     country_path = Path.join(@sources_dir, country_code)
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    categories_result =
-      case PrismaticCore.GitTrees.list_dir(country_path) do
-        {:ok, entries} -> {:ok, entries}
-        {:error, _} -> File.ls(country_path)
-      end
+    categories_result = list_dir_basenames(country_path)
 
     case categories_result do
       {:ok, categories} ->
@@ -924,11 +962,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
     category_path = Path.join([@sources_dir, country_code, category_dir])
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    subcategories_result =
-      case PrismaticCore.GitTrees.list_dir(category_path) do
-        {:ok, entries} -> {:ok, entries}
-        {:error, _} -> File.ls(category_path)
-      end
+    subcategories_result = list_dir_basenames(category_path)
 
     case subcategories_result do
       {:ok, subcategories} ->
@@ -949,11 +983,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
     subcategory_path = Path.join([@sources_dir, country_code, category_dir, subcategory_dir])
 
     # Primary: O(1) git-indexed lookup via GitTrees
-    files_result =
-      case PrismaticCore.GitTrees.list_dir(subcategory_path) do
-        {:ok, entries} -> {:ok, entries}
-        {:error, _} -> File.ls(subcategory_path)
-      end
+    files_result = list_dir_basenames(subcategory_path)
 
     case files_result do
       {:ok, files} ->
@@ -1149,10 +1179,11 @@ defmodule Prismatic.OSINT.SourcesLoader do
     {:ok, results}
   end
 
-  defp index_batch(adapter, sources) do
+  defp index_batch(_adapter, sources) do
     results =
       Enum.map(sources, fn source ->
-        case PrismaticStorageMeilisearch.put(adapter, source.id, source) do
+        # put/3 takes (index_name, document_id, document) — not the adapter.
+        case PrismaticStorageMeilisearch.put(@index_name, source.id, source) do
           {:ok, _response} ->
             {:ok, source}
 
@@ -1199,11 +1230,12 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
-  defp verify_batch_indexed(adapter, batch) do
-    # Verify documents are actually in Meilisearch after indexing
+  defp verify_batch_indexed(_adapter, batch) do
+    # Verify documents are actually in Meilisearch after indexing.
+    # get/2 takes (index_name, document_id) — not the adapter.
     verified =
       Enum.count(batch, fn source ->
-        case PrismaticStorageMeilisearch.get(adapter, source.id) do
+        case PrismaticStorageMeilisearch.get(@index_name, source.id) do
           {:ok, _} -> true
           {:error, _} -> false
         end

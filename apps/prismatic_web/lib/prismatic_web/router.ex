@@ -31,7 +31,6 @@ defmodule PrismaticWeb.Router do
 
   use PrismaticWeb, :router
 
-  alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.DevTools.Docs.IndexLive
@@ -673,9 +672,9 @@ defmodule PrismaticWeb.Router do
       # Platform Health Dashboard - Comprehensive component monitoring
       live("/health-dashboard", HealthLive, :index)
 
-      # Monitoring dashboard disabled: MonitoringDashboardLive defined in PrismaticTelemetry
-      # namespace, requires cross-app LiveView routing or module relocation to PrismaticWeb.
-      # live "/monitoring", PrismaticTelemetry.MonitoringDashboardLive, :index
+      # (PrismaticTelemetry.MonitoringDashboardLive was disabled here because it lived in
+      # a domain app's namespace. It has been deleted as a duplicate — the canonical,
+      # routed monitoring dashboard is PrismaticWeb.MonitoringLive at "/monitoring".)
 
       # Agent Registry - browsable agent directory
       live("/agents", AgentRegistryLive, :index)
@@ -1520,11 +1519,6 @@ defmodule PrismaticWeb.Router do
       # AI ROUTER DASHBOARD - Intelligent AI model routing and adaptive selection
       live("/ai/dashboard", AI.DashboardLive, :show)
 
-      # AI DRIFT CALIBRATION LABORATORY - Enterprise-grade drift detection and monitoring
-      live("/ai-drift/dashboard", AiDrift.DashboardLive, :index)
-      live("/ai-drift/production", AiDrift.ProductionLive, :index)
-      live("/ai-drift/hr", AiDrift.HrDashboardLive, :index)
-
       # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
       live("/societies", SocietiesDashboardLive, :index)
       live("/societies/:tab", SocietiesDashboardLive, :tab)
@@ -1950,19 +1944,6 @@ defmodule PrismaticWeb.Router do
       delete("/", SessionController, :delete)
     end
 
-    # Sparkline LITE ↔ CORE Analysis API (Issue #1230)
-    scope "/sparkline" do
-      post("/analyze", Api.SparklineController, :analyze)
-      post("/lite", Api.SparklineController, :lite)
-      post("/core", Api.SparklineController, :core)
-      get("/status", Api.SparklineController, :status)
-
-      # V1 OpenAPI Testing Endpoint (OpenApiSpex + Swagger UI)
-      scope "/v1" do
-        post("/analyze", SparklineAnalyzeController, :analyze)
-      end
-    end
-
     # Investigation reports download (ARCHER SUPREME)
     get("/reports/:investigation_id/download.pdf", ReportController, :download_pdf)
     get("/reports/:investigation_id/preview", ReportController, :preview_html)
@@ -2037,19 +2018,6 @@ defmodule PrismaticWeb.Router do
     scope "/billing" do
       get("/health", BillingHealthController, :health)
       get("/health/supervisor", BillingHealthController, :supervisor_status)
-    end
-
-    # Credit API v1 - Customer-facing credit management
-    scope "/v1/credits", Api.V1 do
-      get("/packages", CreditController, :packages)
-      post("/purchase", CreditController, :purchase)
-      get("/balance", CreditController, :balance)
-    end
-
-    # Billing Webhooks v1 - Payment provider webhooks (no auth, signature verified)
-    scope "/v1/billing/webhooks" do
-      post("/credits", CreditWebhookController, :credits)
-      post("/simplified", CreditWebhookController, :simplified)
     end
   end
 

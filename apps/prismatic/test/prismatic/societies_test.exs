@@ -1,7 +1,7 @@
 defmodule Prismatic.SocietiesTest do
-  doctest Prismatic.Societies
-
   use Prismatic.DataCase
+
+  doctest Prismatic.Societies
 
   alias Prismatic.Societies
   alias Prismatic.Societies.Schema.{Society, SocietyMember, SocietyTask}

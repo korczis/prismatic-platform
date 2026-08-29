@@ -13,7 +13,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   require Logger
 
-  # Deletion authorization tokens use their own Phoenix.Token salt (see
+  # Deletion authorization tokens use their own Plug.Crypto salt (see
   # TokenSecret.deletion_authorization_salt/0), distinct from export
   # authorization tokens — Article 17 (erasure) is destructive and
   # irreversible, so a token minted for the read-only export flow must not
@@ -92,7 +92,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   @doc """
   Verify authorization token grants deletion rights for visitor.
 
-  The token MUST be a valid `Phoenix.Token` signed with the configured GDPR
+  The token MUST be a valid `Plug.Crypto` signed with the configured GDPR
   secret (see `PrismaticVisitorIntelligence.GDPR.TokenSecret`), unexpired,
   and bound to `visitor_fingerprint` — a token signed for one visitor is
   rejected for any other visitor (no confused-deputy replay).
@@ -117,7 +117,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   @doc """
   Generate deletion authorization token for visitor self-service.
 
-  Signed and expiring via `Phoenix.Token` — cannot be forged without the
+  Signed and expiring via `Plug.Crypto` — cannot be forged without the
   configured secret, and expires after #{@deletion_token_max_age_seconds}
   seconds regardless of any client-supplied timestamp.
   """
@@ -132,7 +132,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     }
 
     token =
-      Phoenix.Token.sign(TokenSecret.fetch!(), TokenSecret.deletion_authorization_salt(), data)
+      Plug.Crypto.sign(TokenSecret.fetch!(), TokenSecret.deletion_authorization_salt(), data)
 
     {:ok, token}
   end
@@ -288,14 +288,14 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
       confirmation_id: :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
     }
 
-    token = Phoenix.Token.sign(TokenSecret.fetch!(), @confirmation_salt, data)
+    token = Plug.Crypto.sign(TokenSecret.fetch!(), @confirmation_salt, data)
 
     {:ok, token}
   end
 
   @spec decode_deletion_token(String.t()) :: {:ok, map()} | {:error, :invalid}
   defp decode_deletion_token(token) do
-    case Phoenix.Token.verify(
+    case Plug.Crypto.verify(
            TokenSecret.fetch!(),
            TokenSecret.deletion_authorization_salt(),
            token,

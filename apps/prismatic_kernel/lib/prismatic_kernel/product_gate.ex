@@ -7,31 +7,26 @@ defmodule PrismaticKernel.ProductGate do
 
   - `nil` (full mode) - All applications enabled
   - `:perimeter` - External Attack Surface Management
-  - `:sparkline` - Contract verification
-  - `:ai_drift` - AI drift detection
   - `:prismatic_web` - Web interface only
 
   ## Environment Variables
 
-  - `PRISMATIC_PRODUCT` - Set product mode (perimeter, ai_drift, sparkline, prismatic_web)
+  - `PRISMATIC_PRODUCT` - Set product mode (perimeter, prismatic_web)
   - `STANDALONE` - Legacy standalone mode (backward compatibility)
   - `PRISMATIC_MODE` - Legacy mode setting
 
   ## Usage
 
       # Check if an app should start
-      if PrismaticKernel.ProductGate.should_start?(:sparkline) do
-        # Start sparkline
+      if PrismaticKernel.ProductGate.should_start?(:prismatic_web) do
+        # Start prismatic_web
       end
 
       # Get current product
       product = PrismaticKernel.ProductGate.current_product()
   """
 
-  @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
-
-  # Apps that should be disabled in standalone mode
-  @standalone_disabled_apps [:sparkline, :ai_drift]
+  @type product :: :perimeter | :prismatic_web | nil
 
   # Product-specific app configurations
   @product_apps %{
@@ -39,25 +34,13 @@ defmodule PrismaticKernel.ProductGate do
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:prismatic_perimeter, :prismatic_perimeter_web],
       optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
-      disabled: [:sparkline, :ai_drift, :prismatic_web]
-    },
-    sparkline: %{
-      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-      required: [:sparkline],
-      optional: [:prismatic_web, :prismatic_mcp],
-      disabled: [:ai_drift, :prismatic_perimeter]
-    },
-    ai_drift: %{
-      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-      required: [:app_ai_drift, :app_ai_drift_web],
-      optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
-      disabled: [:sparkline, :prismatic_perimeter, :prismatic_web, :prismatic_agents]
+      disabled: [:prismatic_web]
     },
     prismatic_web: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:prismatic_web],
       optional: [:prismatic_auth, :prismatic_telemetry, :prismatic_mcp],
-      disabled: [:sparkline, :ai_drift]
+      disabled: [:prismatic_perimeter]
     }
   }
 
@@ -85,8 +68,6 @@ defmodule PrismaticKernel.ProductGate do
     case current_product() do
       nil -> "full (all applications)"
       :perimeter -> "Prismatic Perimeter (EASM)"
-      :sparkline -> "Sparkline (Contract Verification)"
-      :ai_drift -> "AI Drift (Drift Detection)"
       :prismatic_web -> "Prismatic Web (UI Only)"
       product -> "#{product}"
     end
@@ -99,8 +80,6 @@ defmodule PrismaticKernel.ProductGate do
   def get_product_port do
     case current_product() do
       :perimeter -> 4005
-      :sparkline -> 4006
-      :ai_drift -> 4007
       :prismatic_web -> 4000
       nil -> 4000
       _ -> 4000
@@ -112,18 +91,21 @@ defmodule PrismaticKernel.ProductGate do
 
   ## Examples
 
-      iex> PrismaticKernel.ProductGate.should_start?(:sparkline)
+      iex> PrismaticKernel.ProductGate.should_start?(:prismatic_web)
       true  # In full mode
 
-      iex> PrismaticKernel.ProductGate.should_start?(:sparkline)
+      iex> PrismaticKernel.ProductGate.should_start?(:prismatic_web)
       false # In perimeter mode
   """
   @spec should_start?(atom()) :: boolean()
   def should_start?(app) when is_atom(app) do
     cond do
-      # Standalone mode takes precedence
+      # Standalone mode takes precedence over product configuration. It used to
+      # disable [:sparkline, :ai_drift]; both applications have been retired, so
+      # there is nothing left for standalone mode to switch off and every
+      # remaining application starts.
       standalone_mode?() ->
-        app not in @standalone_disabled_apps
+        true
 
       # Check product-specific configuration
       product = current_product() ->

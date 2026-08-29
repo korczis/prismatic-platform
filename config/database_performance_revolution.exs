@@ -26,31 +26,6 @@ system_cores =
 optimal_pool_size = min(system_cores * 2 + 1, 50)
 
 # Configure other Repos with similar optimization
-config :ai_drift, AiDrift.Repo,
-  # Smaller pool for secondary repo
-  pool_size: max(div(optimal_pool_size, 4), 2),
-  queue_target: 25,
-  queue_interval: 250,
-  timeout: 10_000,
-  ownership_timeout: 30_000,
-  pool_timeout: 2_000,
-  prepare: :named,
-  stacktrace: false,
-  log: false,
-  parameters: [
-    application_name: "ai_drift_optimized",
-    tcp_keepalives_idle: "60",
-    tcp_keepalives_interval: "10",
-    tcp_keepalives_count: "3",
-    statement_timeout: "8s",
-    lock_timeout: "5s"
-  ]
-
-# ============================================================================
-# APPLICATION-LEVEL OPTIMIZATIONS
-# ============================================================================
-
-# Oban job processing optimization
 config :prismatic, Oban,
   # Reduce database polling frequency to decrease load
   # Check for jobs every 5 seconds instead of 1

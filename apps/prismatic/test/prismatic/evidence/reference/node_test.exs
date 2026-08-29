@@ -71,10 +71,10 @@ defmodule Prismatic.Evidence.Reference.NodeTest do
 
     test "does not resolve an alias registered in a different scope" do
       {:ok, node} = Node.upsert(node_attrs(%{canonical_id: "doc.scoped"}))
-      {:ok, _alias} = Node.add_alias(node, "doc.scoped-alias", scope: "app:sparkline")
+      {:ok, _alias} = Node.add_alias(node, "doc.scoped-alias", scope: "app:prismatic_web")
 
       assert Node.resolve("doc.scoped-alias") == nil
-      assert %{id: id} = Node.resolve("doc.scoped-alias", scope: "app:sparkline")
+      assert %{id: id} = Node.resolve("doc.scoped-alias", scope: "app:prismatic_web")
       assert id == node.id
     end
 

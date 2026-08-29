@@ -185,17 +185,10 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
   def init(_opts) do
     table = :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
 
-    # Subscribe to error broadcasts from ErrorLedger
-    # Use runtime module check to avoid cross-app compile warning
-    endpoint = Module.concat([PrismaticWeb, Endpoint])
-
-    if Code.ensure_loaded?(endpoint) do
-      try do
-        apply(endpoint, :subscribe, ["errors"])
-      rescue
-        _ -> :ok
-      end
-    end
+    # Subscribe to error broadcasts from ErrorLedger over the shared PubSub.
+    # Previously this reached PrismaticWeb.Endpoint by runtime reflection, which is
+    # what coupled this domain app to the web layer (and to the :phoenix package).
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "errors")
 
     Logger.info("[PatternTracker] Started, tracking error patterns via PubSub")
 
@@ -203,7 +196,7 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
   end
 
   @impl true
-  def handle_info(%Phoenix.Socket.Broadcast{event: "new_error", payload: event_map}, state) do
+  def handle_info({:new_error, event_map}, state) do
     track_error(event_map)
     {:noreply, state}
   end
@@ -320,17 +313,16 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
   end
 
   defp broadcast_pattern_update(pattern, type) do
-    endpoint = Module.concat([PrismaticWeb, Endpoint])
+    payload = %{
+      type: type,
+      pattern: pattern_to_map(pattern)
+    }
 
-    if Code.ensure_loaded?(endpoint) do
-      payload = %{
-        type: type,
-        pattern: pattern_to_map(pattern)
-      }
-
-      apply(endpoint, :broadcast, [@pubsub_topic, "pattern_update", payload])
-    end
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, @pubsub_topic, {:pattern_update, payload})
   rescue
+    # ZERO:RESCUE_OK - a pattern-update broadcast must never crash the tracker;
+    # PubSub.broadcast/3 raises only if the registry is not running (e.g. during
+    # shutdown), and losing one update is preferable to losing the tracker.
     _ -> :ok
   end
 end

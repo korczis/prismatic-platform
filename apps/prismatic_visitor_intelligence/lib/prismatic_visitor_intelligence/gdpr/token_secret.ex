@@ -7,7 +7,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.TokenSecret do
 
   GDPR erasure and export tokens grant a self-service caller the right to
   destroy or exfiltrate another person's personal data. They MUST be
-  cryptographically signed (HMAC via `Phoenix.Token`), MUST NOT fall back to
+  cryptographically signed (HMAC via `Plug.Crypto`), MUST NOT fall back to
   an unsigned encoding, and MUST NOT silently default to a secret value that
   is checked into source control — a hardcoded default is equivalent to no
   secret at all, since anyone with repository access can forge tokens.
@@ -18,28 +18,28 @@ defmodule PrismaticVisitorIntelligence.GDPR.TokenSecret do
 
   @min_secret_bytes 32
 
-  # Phoenix.Token salts (namespaces, NOT secrets) — one per GDPR operation.
+  # Plug.Crypto salts (namespaces, NOT secrets) — one per GDPR operation.
   # Article 15/20 (export) and Article 17 (erasure) are legally distinct
   # rights with very different consequences (export is read-only;
   # erasure is destructive and irreversible), so a token authorizing one
   # must NOT authorize the other: a leaked "export my data" link (email
   # client link-preview crawlers, browser history sync, forwarded email)
   # must not double as a deletion authorization. Each operation therefore
-  # gets its own salt, and Phoenix.Token.verify/4 rejects any token signed
+  # gets its own salt, and Plug.Crypto.verify/4 rejects any token signed
   # under a different salt outright — the salt IS the scope boundary, not
   # merely the `purpose` field carried in the payload for audit purposes.
   @deletion_authorization_salt "prismatic_visitor_intelligence.gdpr.deletion_authorization"
   @export_authorization_salt "prismatic_visitor_intelligence.gdpr.export_authorization"
 
   @doc """
-  Phoenix.Token salt for GDPR erasure (Article 17) authorization tokens.
+  Plug.Crypto salt for GDPR erasure (Article 17) authorization tokens.
   Not a secret — only namespaces the signed payload.
   """
   @spec deletion_authorization_salt() :: String.t()
   def deletion_authorization_salt, do: @deletion_authorization_salt
 
   @doc """
-  Phoenix.Token salt for GDPR export (Article 15/20) authorization tokens.
+  Plug.Crypto salt for GDPR export (Article 15/20) authorization tokens.
   Not a secret — only namespaces the signed payload.
   """
   @spec export_authorization_salt() :: String.t()

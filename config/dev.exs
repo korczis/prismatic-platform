@@ -7,39 +7,6 @@ import Config
 # so a single pooled connection is sufficient.
 mcp_stdio_pool_size = if System.get_env("MCP_STDIO_MODE") == "1", do: 1, else: 5
 
-# AI Drift database configuration - ENABLED for HR Decision Monitoring MVP
-config :ai_drift, AiDrift.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "ai_drift_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 2,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "ai_drift_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    # Logger console format/metadata are inherited from `config/config.exs`
-    # via `Prismatic.Observability.Formatter` (mode :pretty in dev). ANSI
-    # colors and metadata layout are the formatter's responsibility — do
-    # Configure AI Drift with ecto_repos for migrations and HR monitoring features
-    # Development logging - info level for cleaner CLI output (mix llm.chat)
-    # NOT re-define `config :logger, :console, format: ...` here.
-    tcp_keepalives_count: "3"
-  ]
-
-config :ai_drift,
-  ecto_repos: [AiDrift.Repo],
-  enable_hr_monitoring: true,
-  enable_production: false
-
 # SECURITY/RELIABILITY (P0 follow-up): the config/runtime.exs fix that wires
 # `config :joken, default_signer` from the validated jwt_secret only runs
 # inside its `if is_prod do` guard, so every `use Joken.Config` module (e.g.
@@ -509,14 +476,10 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     iframe_attrs: [style: "display: none;"]
   ]
 
-# NOTE: Sparkline.Repo is configured below (single definition) to avoid duplicate pool connections
-
 if System.get_env("STANDALONE") == "true" do
   config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint, server: false
 
   config :prismatic_web, PrismaticWeb.Endpoint, server: false
-
-  config :sparkline, SparklineWeb.Endpoint, server: false
 end
 
 # AppIde development configuration
@@ -758,48 +721,9 @@ config :sasl,
   errlog_type: :error
 
 # ============================================================================
-# SPARKLINE DATABASE CONFIGURATION (DEVELOPMENT)
 # ============================================================================
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "sparkline_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 3,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "sparkline_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
 # ============================================================================
-# SPARKLINE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
 # ============================================================================
-# HOTEL SQUAD: Optimized Sparkline development endpoint
-config :sparkline, SparklineWeb.Endpoint,
-  adapter: Bandit.PhoenixAdapter,
-  http: [
-    ip: {127, 0, 0, 1},
-    port: 4002
-  ],
-  check_origin: false,
-  # Enable hot reload for Sparkline development
-  code_reloader: true,
-  debug_errors: true,
-  secret_key_base: "sparkline_dev_secret_base_***REMOVED***",
-  server: true,
-  # Development-specific settings
-  reloadable_compilers: [:elixir, :app]
-
 # ============================================================================
 # STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)
 # ============================================================================

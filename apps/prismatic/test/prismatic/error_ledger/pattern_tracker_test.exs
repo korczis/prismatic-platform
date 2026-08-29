@@ -76,11 +76,7 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       # Send directly to the tracker (simulating PubSub)
       send(
         Process.whereis(PatternTracker),
-        %Phoenix.Socket.Broadcast{
-          topic: "errors",
-          event: "new_error",
-          payload: event_map
-        }
+        {:new_error, event_map}
       )
 
       # Give it time to process
@@ -109,11 +105,7 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       for _i <- 1..5 do
         send(
           tracker,
-          %Phoenix.Socket.Broadcast{
-            topic: "errors",
-            event: "new_error",
-            payload: event_map
-          }
+          {:new_error, event_map}
         )
       end
 
@@ -134,17 +126,9 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       event1 = %{level: :error, message: "Timeout error", component: "ModuleA"}
       event2 = %{level: :warning, message: "Memory warning", component: "ModuleB"}
 
-      send(tracker, %Phoenix.Socket.Broadcast{
-        topic: "errors",
-        event: "new_error",
-        payload: event1
-      })
+      send(tracker, {:new_error, event1})
 
-      send(tracker, %Phoenix.Socket.Broadcast{
-        topic: "errors",
-        event: "new_error",
-        payload: event2
-      })
+      send(tracker, {:new_error, event2})
 
       Process.sleep(50)
 
@@ -158,17 +142,9 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       event1 = %{level: :error, message: "Process #PID<0.123.0> crashed", component: "Supervisor"}
       event2 = %{level: :error, message: "Process #PID<0.456.0> crashed", component: "Supervisor"}
 
-      send(tracker, %Phoenix.Socket.Broadcast{
-        topic: "errors",
-        event: "new_error",
-        payload: event1
-      })
+      send(tracker, {:new_error, event1})
 
-      send(tracker, %Phoenix.Socket.Broadcast{
-        topic: "errors",
-        event: "new_error",
-        payload: event2
-      })
+      send(tracker, {:new_error, event2})
 
       Process.sleep(50)
 
@@ -186,11 +162,7 @@ defmodule Prismatic.ErrorLedger.PatternTrackerTest do
       for i <- 1..3 do
         send(
           tracker,
-          %Phoenix.Socket.Broadcast{
-            topic: "errors",
-            event: "new_error",
-            payload: %{level: :error, message: "Error #{i}", component: "Mod#{i}"}
-          }
+          {:new_error, %{level: :error, message: "Error #{i}", component: "Mod#{i}"}}
         )
       end
 

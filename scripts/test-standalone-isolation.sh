@@ -2,148 +2,122 @@
 set -euo pipefail
 
 # test-standalone-isolation.sh
-# CI/CD script for testing STANDALONE isolation feature
-# This script validates that the STANDALONE environment variable
-# correctly prevents port conflicts by skipping certain app startups
+#
+# Verifies the STANDALONE contract as it actually is.
+#
+# This script previously reported "All tests passed successfully!" while measuring nothing:
+#
+#   * Six of its seven checks ran `mix test test/<...>.exs` with a path relative to the
+#     UMBRELLA ROOT. The root project sets `apps_path` and no `test_paths`, so `mix test` is
+#     recursive-only there: it descends into each child, the root-relative path matches no
+#     file under `apps/`, and the run exits 0 having executed ZERO tests -- a silent no-op,
+#     not an error. `run_test` wrapped each in `if eval ...` and counted every one as PASSED.
+#
+#   * `test_standalone_value` took a `should_skip` argument and then ran the IDENTICAL
+#     command in both branches, so its seven call sites could not distinguish true from false.
+#
+#   * The closing banner claimed "Applications properly skip startup when STANDALONE=true,
+#     preventing port conflicts". That was never true after the retirement of the only two
+#     applications STANDALONE ever disabled; the disabled list is now empty.
+#
+# What is asserted below is the contract that remains, and each assertion can fail.
 
-set -e  # Exit on error
-
-echo "==========================================="
-echo "STANDALONE Isolation Feature Test Suite"
-echo "==========================================="
-echo ""
-
-# Colors for output
-RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+RED='\033[0;31m'
+NC='\033[0m'
 
-# Test counter
 TESTS_RUN=0
-TESTS_PASSED=0
 TESTS_FAILED=0
 
-# Function to run a test
-run_test() {
-    local test_name=$1
-    local test_command=$2
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
-    echo -n "Running: $test_name... "
-
-    if eval "$test_command" > /dev/null 2>&1; then
-        echo -e "${GREEN}✓ PASSED${NC}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAILED${NC}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
+# Probe ProductGate directly. Prismatic.MCP.Application.standalone_mode?/0 delegates to it,
+# so this is the same code path the application takes.
+probe() {
+  local snippet=$1
+  elixir -e "Code.require_file(\"apps/prismatic_kernel/lib/prismatic_kernel/product_gate.ex\"); IO.puts(${snippet})" 2>/dev/null
 }
 
-# Function to test with different STANDALONE values
-test_standalone_value() {
-    local value=$1
-    local should_skip=$2
-
-    export STANDALONE="$value"
-
-    if [ "$should_skip" = "true" ]; then
-        # Apps should be skipped
-        run_test "STANDALONE='$value' should skip apps" \
-            "mix test test/standalone_umbrella_integration_test.exs --only ci"
-    else
-        # Apps should start normally
-        run_test "STANDALONE='$value' should start apps" \
-            "mix test test/standalone_umbrella_integration_test.exs --only ci"
-    fi
+assert_eq() {
+  local label=$1 expected=$2 actual=$3
+  TESTS_RUN=$((TESTS_RUN + 1))
+  printf '  %-58s' "$label"
+  if [ "$actual" = "$expected" ]; then
+    echo -e "${GREEN}✓ $expected${NC}"
+  else
+    echo -e "${RED}✗ expected $expected, got $actual${NC}"
+    TESTS_FAILED=$((TESTS_FAILED + 1))
+  fi
 }
 
-echo "1. Testing Sparkline application isolation..."
-echo "----------------------------------------------"
-
-# Run Sparkline-specific tests
-run_test "Sparkline unit tests" \
-    "mix test apps/sparkline/test/standalone_isolation_test.exs"
-
-echo ""
-echo "2. Testing Prismatic MCP application isolation..."
-echo "--------------------------------------------------"
-
-# Run MCP-specific tests
-run_test "Prismatic MCP unit tests" \
-    "mix test apps/prismatic_mcp/test/standalone_isolation_test.exs"
-
-echo ""
-echo "3. Testing umbrella integration..."
-echo "-----------------------------------"
-
-# Run umbrella integration tests
-run_test "Umbrella integration tests" \
-    "mix test test/standalone_umbrella_integration_test.exs"
-
-echo ""
-echo "4. Testing CI/CD suite..."
-echo "-------------------------"
-
-# Run CI-specific tests
-run_test "CI quick validation" \
-    "mix test test/ci/standalone_test_suite.exs --only ci"
-
-echo ""
-echo "5. Testing different STANDALONE values..."
-echo "------------------------------------------"
-
-# Test various STANDALONE values
-test_standalone_value "true" true
-test_standalone_value "TRUE" true
-test_standalone_value "1" true
-test_standalone_value "yes" true
-test_standalone_value "false" false
-test_standalone_value "0" false
-test_standalone_value "" false
-
-# Clean up
-unset STANDALONE
-
-echo ""
-echo "6. Testing performance..."
-echo "--------------------------"
-
-# Run performance tests
-run_test "Performance tests" \
-    "mix test test/ci/standalone_test_suite.exs --only performance"
-
-echo ""
-echo "7. Testing without STANDALONE variable..."
-echo "------------------------------------------"
-
-# Test with no STANDALONE set
-unset STANDALONE
-run_test "Normal operation (no STANDALONE)" \
-    "mix test test/ci/standalone_test_suite.exs --only ci"
-
-echo ""
 echo "==========================================="
-echo "Test Results Summary"
+echo "STANDALONE Isolation Contract"
 echo "==========================================="
-echo -e "Tests Run:    $TESTS_RUN"
-echo -e "Tests Passed: ${GREEN}$TESTS_PASSED${NC}"
-echo -e "Tests Failed: ${RED}$TESTS_FAILED${NC}"
+echo ""
+echo "1. standalone_mode? is an exact, case-sensitive match on \"true\""
+echo "-------------------------------------------------------------"
 
-if [ $TESTS_FAILED -eq 0 ]; then
-    echo ""
-    echo -e "${GREEN}✓ All tests passed successfully!${NC}"
-    echo ""
-    echo "The STANDALONE isolation feature is working correctly."
-    echo "Applications properly skip startup when STANDALONE=true,"
-    echo "preventing port conflicts in development and testing."
-    exit 0
+# PrismaticKernel.ProductGate.standalone_mode?/0 is:
+#     System.get_env("STANDALONE") == "true"
+# Not trimmed, not downcased. Anything else is not standalone.
+for pair in "true:true" "TRUE:false" "1:false" "yes:false" "YES:false" \
+            "false:false" "0:false" "no:false" ":false" "  true  :false"; do
+  value="${pair%:*}"
+  expected="${pair##*:}"
+  actual=$(STANDALONE="$value" probe "PrismaticKernel.ProductGate.standalone_mode?()")
+  assert_eq "STANDALONE='$value'" "$expected" "$actual"
+done
+
+unset STANDALONE || true
+actual=$(env -u STANDALONE elixir -e 'Code.require_file("apps/prismatic_kernel/lib/prismatic_kernel/product_gate.ex"); IO.puts(PrismaticKernel.ProductGate.standalone_mode?())' 2>/dev/null)
+assert_eq "STANDALONE=<unset>" "false" "$actual"
+
+echo ""
+echo "2. STANDALONE no longer disables any application"
+echo "-------------------------------------------------------------"
+
+# The standalone-disabled list held exactly the two applications that have since been
+# retired, so it is now empty and should_start?/1 is true for everything. This is asserted
+# rather than assumed: if a future change starts gating an app off under STANDALONE, this
+# fails and the banner below stops being true.
+for app in prismatic_mcp prismatic_web prismatic; do
+  actual=$(STANDALONE=true probe "PrismaticKernel.ProductGate.should_start?(:${app})")
+  assert_eq "STANDALONE=true -> should_start?(:${app})" "true" "$actual"
+done
+
+echo ""
+echo "3. The ExUnit regression suite for this contract"
+echo "-------------------------------------------------------------"
+
+# This one DOES run -- it lives under apps/, unlike the root-level test files the previous
+# version of this script pointed at.
+TESTS_RUN=$((TESTS_RUN + 1))
+printf '  %-58s' "apps/prismatic_mcp standalone_isolation_test.exs"
+if MIX_ENV=test mix cmd --app prismatic_mcp mix test test/standalone_isolation_test.exs \
+     > /dev/null 2>&1; then
+  echo -e "${GREEN}✓ PASSED${NC}"
 else
-    echo ""
-    echo -e "${RED}✗ Some tests failed!${NC}"
-    echo ""
-    echo "Please review the failures above and fix any issues."
-    echo "The STANDALONE isolation feature may not be working correctly."
-    exit 1
+  echo -e "${RED}✗ FAILED${NC}"
+  TESTS_FAILED=$((TESTS_FAILED + 1))
 fi
+
+echo ""
+echo "==========================================="
+echo "Checks run:    $TESTS_RUN"
+echo -e "Checks failed: $TESTS_FAILED"
+echo "==========================================="
+
+if [ "$TESTS_FAILED" -eq 0 ]; then
+  echo ""
+  echo -e "${GREEN}✓ STANDALONE contract holds.${NC}"
+  echo ""
+  echo "  - standalone_mode? is true for exactly \"true\" and nothing else."
+  echo "  - STANDALONE disables no application: the two it once disabled are retired,"
+  echo "    so it no longer prevents port conflicts. Nothing here claims otherwise."
+  exit 0
+fi
+
+echo ""
+echo -e "${RED}✗ STANDALONE contract violated.${NC}"
+exit 1

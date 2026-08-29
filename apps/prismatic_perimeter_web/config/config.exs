@@ -4,7 +4,6 @@ import Config
 # Port 4006 is dedicated for perimeter_web to avoid conflicts with:
 # - PrismaticWeb.Endpoint (4000)
 # - PrismaticHawkeyeWeb.Endpoint (4001)
-# - SparklineWeb.Endpoint (4002)
 # - PrismaticApi.Endpoint (4004)
 # - PerimeterWeb.Endpoint (4005)
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,

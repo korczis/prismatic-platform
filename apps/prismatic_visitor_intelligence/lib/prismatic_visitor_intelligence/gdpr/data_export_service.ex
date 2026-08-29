@@ -12,7 +12,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   require Logger
 
-  # Export authorization tokens use their own Phoenix.Token salt (see
+  # Export authorization tokens use their own Plug.Crypto salt (see
   # TokenSecret.export_authorization_salt/0), distinct from deletion
   # authorization tokens (PrismaticVisitorIntelligence.GDPR.DataDeletionService)
   # — a leaked "export my data" link must not also authorize the destructive,
@@ -91,7 +91,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   @doc """
   Verify authorization token grants export rights for visitor.
 
-  The token MUST be a valid `Phoenix.Token` signed with the configured GDPR
+  The token MUST be a valid `Plug.Crypto` signed with the configured GDPR
   secret, unexpired, and bound to `visitor_id` — a token signed for one
   visitor is rejected for any other visitor (no confused-deputy replay).
   """
@@ -114,7 +114,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   @doc """
   Generate export authorization token for visitor self-service.
 
-  Signed and expiring via `Phoenix.Token` — cannot be forged without the
+  Signed and expiring via `Plug.Crypto` — cannot be forged without the
   configured secret, and expires after #{@export_token_max_age_seconds}
   seconds regardless of any client-supplied timestamp.
   """
@@ -127,7 +127,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
     }
 
     token =
-      Phoenix.Token.sign(TokenSecret.fetch!(), TokenSecret.export_authorization_salt(), data)
+      Plug.Crypto.sign(TokenSecret.fetch!(), TokenSecret.export_authorization_salt(), data)
 
     {:ok, token}
   end
@@ -507,7 +507,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   @spec decode_export_token(String.t()) :: {:ok, map()} | {:error, :invalid}
   defp decode_export_token(token) do
-    case Phoenix.Token.verify(
+    case Plug.Crypto.verify(
            TokenSecret.fetch!(),
            TokenSecret.export_authorization_salt(),
            token,

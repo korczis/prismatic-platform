@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Product.Test do
 
   ## Environment Variables
 
-    * `PRISMATIC_PRODUCT` - Set product mode (perimeter, ai_drift, sparkline, prismatic_web)
+    * `PRISMATIC_PRODUCT` - Set product mode (perimeter, prismatic_web)
     * `STANDALONE` - Legacy standalone mode (backward compatibility)
     * `PRISMATIC_MODE` - Legacy mode setting (hawkeye, etc.)
   """
@@ -198,7 +198,7 @@ defmodule Mix.Tasks.Product.Test do
   end
 
   defp test_app_gating(_product, verbose) do
-    test_apps = [:sparkline, :prismatic_mcp, :ai_drift, :prismatic_perimeter]
+    test_apps = [:prismatic_mcp, :prismatic_perimeter]
 
     Enum.each(test_apps, fn app ->
       should_start = PrismaticKernel.ProductGate.should_start?(app)
@@ -226,14 +226,14 @@ defmodule Mix.Tasks.Product.Test do
       raise "STANDALONE mode not detected correctly"
     end
 
-    # These apps should be disabled in standalone mode
-    if PrismaticKernel.ProductGate.should_start?(:sparkline) do
-      raise "Sparkline should not start in STANDALONE mode"
-    end
-
-    if PrismaticKernel.ProductGate.should_start?(:prismatic_mcp) do
-      raise "Prismatic MCP should not start in STANDALONE mode"
-    end
+    # STANDALONE mode used to disable exactly [:sparkline, :ai_drift]. Both
+    # applications have been retired, so standalone mode now disables nothing and
+    # there is no per-app assertion left to make here — only that the mode itself
+    # is detected, which is checked above.
+    #
+    # (The former `:prismatic_mcp` assertion here was already incorrect before the
+    # retirement: :prismatic_mcp was never in the disabled list, so should_start?/1
+    # always returned true for it and the raise would always have fired.)
 
     if verbose do
       IO.puts("  STANDALONE=true backward compatibility: ✓")

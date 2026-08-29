@@ -9,7 +9,7 @@ defmodule PrismaticIrPvmWebWeb.EndpointTest do
   repo read access forge session cookies. It is now read from
   IR_PVM_WEB_SESSION_SIGNING_SALT via `System.get_env/2` at compile time
   (dev fallback only), matching the established pattern used by
-  PrismaticWeb.Endpoint / SparklineWeb.Endpoint / PrismaticPerimeterWeb.Endpoint.
+  PrismaticWeb.Endpoint / PrismaticPerimeterWeb.Endpoint.
   """
 
   use ExUnit.Case, async: true

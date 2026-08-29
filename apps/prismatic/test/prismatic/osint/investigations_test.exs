@@ -1,6 +1,4 @@
 defmodule Prismatic.OSINT.InvestigationsTest do
-  doctest Prismatic.OSINT.Investigations
-
   @moduledoc """
   Comprehensive test suite for Investigations context.
 
@@ -15,6 +13,8 @@ defmodule Prismatic.OSINT.InvestigationsTest do
   """
 
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.OSINT.Investigations
 
   alias Prismatic.OSINT.Investigation
   alias Prismatic.OSINT.Investigations

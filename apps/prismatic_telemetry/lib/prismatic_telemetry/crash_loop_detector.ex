@@ -93,8 +93,7 @@ defmodule PrismaticTelemetry.CrashLoopDetector do
   end
 
   @impl true
-  def handle_info(%Phoenix.Socket.Broadcast{event: "new_error", payload: payload}, state)
-      when is_map(payload) do
+  def handle_info({:new_error, payload}, state) when is_map(payload) do
     {:noreply, ingest(state, payload)}
   end
 

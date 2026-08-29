@@ -50,11 +50,7 @@ defmodule Prismatic.OrchestrationHealthTest do
 
       send(
         tracker,
-        %Phoenix.Socket.Broadcast{
-          topic: "errors",
-          event: "new_error",
-          payload: %{level: :error, message: "test crash", component: "TestMod"}
-        }
+        {:new_error, %{level: :error, message: "test crash", component: "TestMod"}}
       )
 
       Process.sleep(50)
@@ -157,11 +153,7 @@ defmodule Prismatic.OrchestrationHealthTest do
 
       send(
         tracker,
-        %Phoenix.Socket.Broadcast{
-          topic: "errors",
-          event: "new_error",
-          payload: %{level: :error, message: "brand new crash", component: "NewMod"}
-        }
+        {:new_error, %{level: :error, message: "brand new crash", component: "NewMod"}}
       )
 
       Process.sleep(50)

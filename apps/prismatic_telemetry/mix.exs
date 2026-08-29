@@ -50,7 +50,18 @@ defmodule PrismaticTelemetry.MixProject do
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:phoenix_live_view, "~> 1.0"},
+      # PubSub, not the web framework. crash_loop_detector.ex and
+      # platform_health_aggregator.ex publish/subscribe domain events on
+      # Prismatic.PubSub. This app previously reached :phoenix_pubsub only
+      # TRANSITIVELY through :phoenix_live_view; dropping that (see note below) removed
+      # the path and produced 9 "Phoenix.PubSub.* is undefined" warnings that
+      # `mix compile --warnings-as-errors` did NOT surface because the app was already
+      # built. Declared explicitly because the code genuinely uses it.
+      {:phoenix_pubsub, "~> 2.1"},
+      # NOTE: no :phoenix_live_view here on purpose. This is a domain app; its three
+      # *_dashboard_live.ex modules were unrouted duplicates of routed LiveViews that
+      # already exist in apps/prismatic_web (MonitoringLive, ObservabilityLive,
+      # TelemetryDashboardLive) and have been deleted. Web code belongs in a *_web app.
 
       # Enhanced monitoring dependencies (conditional for compatibility)
       {:telemetry_metrics_prometheus_core, "~> 1.2"},

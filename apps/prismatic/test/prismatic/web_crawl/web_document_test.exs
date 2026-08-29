@@ -1,7 +1,7 @@
 defmodule Prismatic.WebCrawl.WebDocumentTest do
-  doctest Prismatic.WebCrawl.WebDocument
-
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.WebCrawl.WebDocument
 
   alias Prismatic.Repo
   alias Prismatic.WebCrawl.WebDocument

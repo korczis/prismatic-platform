@@ -1099,7 +1099,6 @@ defmodule PrismaticHealth.PlatformCoordinator do
       :app_ai_transparency,
       :app_ai_value_align,
       :ai_compliance_audit,
-      :ai_drift,
       # Research & Development
       :prismatic_lean,
       :prismatic_lean4,
@@ -1132,7 +1131,6 @@ defmodule PrismaticHealth.PlatformCoordinator do
       :social_test_support,
       :social_ui,
       :social_vault,
-      :sparkline,
       # Social & Experimental
       :app_social_agents,
       :app_social_driver,

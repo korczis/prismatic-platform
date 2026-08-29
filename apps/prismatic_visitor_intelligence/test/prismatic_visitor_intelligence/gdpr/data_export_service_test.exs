@@ -148,7 +148,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
       # token regardless of which self-service flow it was issued for — a
       # leaked "export my data" link doubled as an erasure authorization.
       # Export and deletion tokens are now signed with distinct
-      # Phoenix.Token salts, so cross-purpose tokens are rejected outright.
+      # Plug.Crypto salts, so cross-purpose tokens are rejected outright.
       visitor_id = "cross_purpose_test"
 
       {:ok, deletion_token} =
