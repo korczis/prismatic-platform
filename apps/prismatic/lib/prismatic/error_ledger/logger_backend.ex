@@ -300,18 +300,26 @@ defmodule Prismatic.ErrorLedger.LoggerBackend do
 
   defp broadcast_to_pubsub(event_map) do
     try do
-      # Use runtime module check for PrismaticWeb.Endpoint
-      endpoint_module = Module.concat([PrismaticWeb, Endpoint])
+      # Publish a DOMAIN message on the shared PubSub, not through the web endpoint.
+      #
+      # This used to be `Module.concat([PrismaticWeb, Endpoint])` + `apply(:broadcast, ...)`,
+      # i.e. a domain app reaching into the web layer by runtime reflection. Because
+      # `Phoenix.Endpoint.broadcast/3` wraps the payload in a `%Phoenix.Socket.Broadcast{}`,
+      # every consumer — including consumers in domain apps — was forced to pattern-match a
+      # *web* struct, which is what made :prismatic and :prismatic_telemetry depend on the
+      # :phoenix package. They only got away with it because the retired :sparkline app
+      # happened to supply :phoenix transitively.
+      #
+      # A plain tuple over Phoenix.PubSub keeps the contract in the domain. Subscribers via
+      # `Phoenix.PubSub.subscribe/2` and via `PrismaticWeb.Endpoint.subscribe/1` both receive
+      # it, since the endpoint's pubsub_server IS Prismatic.PubSub.
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "errors", {:new_error, event_map})
 
-      if Code.ensure_loaded?(endpoint_module) do
-        apply(endpoint_module, :broadcast, ["errors", "new_error", event_map])
-
-        :telemetry.execute(
-          [:prismatic, :error_ledger, :integration, :pubsub],
-          %{count: 1},
-          %{event_id: event_map.id}
-        )
-      end
+      :telemetry.execute(
+        [:prismatic, :error_ledger, :integration, :pubsub],
+        %{count: 1},
+        %{event_id: event_map.id}
+      )
     rescue
       e ->
         :io.format(:standard_error, "[ErrorLedger] PubSub broadcast failed: ~p~n", [e])

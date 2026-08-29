@@ -96,7 +96,6 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_academy, in_umbrella: true},
       {:prismatic_meta_registry, in_umbrella: true},
       {:prismatic_transcendence, in_umbrella: true},
-      {:ai_drift, in_umbrella: true},
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
@@ -113,6 +112,11 @@ defmodule PrismaticWeb.MixProject do
 
       # Authentication and JWT
       {:joken, "~> 2.6"},
+      # Guardian is used by auth/guardian.ex, auth/enterprise_guardian.ex,
+      # plugs/enterprise_auth.ex and the GraphQL intelligence stack. It was never
+      # declared by any app — it arrived transitively via the retired :sparkline
+      # umbrella app. Declared here because this is the web app that actually uses it.
+      {:guardian, "~> 2.5"},
       {:bcrypt_elixir, "~> 3.0"},
 
       # Multi-Factor Authentication (MFA)

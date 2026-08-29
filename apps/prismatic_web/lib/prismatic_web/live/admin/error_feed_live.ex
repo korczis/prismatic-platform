@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
   end
 
   @impl true
-  def handle_info(%Broadcast{topic: "errors", event: "new_error", payload: event}, socket) do
+  def handle_info({:new_error, event}, socket) do
     if socket.assigns.paused do
       {:noreply, socket}
     else
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     end
   end
 
-  def handle_info(%Broadcast{topic: "log_stream", event: "new_log", payload: event}, socket) do
+  def handle_info({:new_log, event}, socket) do
     if socket.assigns.paused || !socket.assigns.all_levels do
       {:noreply, socket}
     else
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
     end
   end
 
-  def handle_info(%Broadcast{topic: "error_patterns", payload: payload}, socket) do
+  def handle_info({:pattern_update, payload}, socket) do
     {:ok, patterns} = PatternTracker.recent_patterns(minutes: 60)
     {:ok, summary} = PatternTracker.summary()
 

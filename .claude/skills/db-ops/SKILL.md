@@ -38,7 +38,7 @@ mix ecto.reset                      # Drop + create + migrate (dev/test only)
 
 Migration directories are per-app: `apps/prismatic/priv/repo/migrations/`,
 `apps/prismatic_web/priv/repo/migrations/`, `apps/prismatic_cer/priv/repo/migrations/`,
-`apps/sparkline/priv/repo/migrations/`, plus root `priv/repo/migrations/` — check which
+plus root `priv/repo/migrations/` — check which
 app owns the schema before generating a migration.
 
 ### Reversibility rule (repository invariant)

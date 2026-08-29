@@ -218,7 +218,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
     # actually authorized against Article 17 deletion tokens — a leaked
     # export link doubled as an erasure authorization, and (after
     # DataExportService/DataDeletionService were split onto distinct
-    # Phoenix.Token salts) a real export token was rejected here entirely,
+    # Plug.Crypto salts) a real export token was rejected here entirely,
     # since this still checked the deletion verifier. Export now checks
     # its own verifier.
     cond do

@@ -511,7 +511,6 @@ export const apiRoutes: RouteDefinition[] = [
   { method: 'GET', path: '/api/societies', category: 'api', authRequired: false, adminRequired: false, description: 'Societies list', expectedStatus: [200, 401, 404], type: 'api' },
 
   // Sparkline API
-  { method: 'GET', path: '/api/sparkline/status', category: 'api', authRequired: false, adminRequired: false, description: 'Sparkline status', expectedStatus: [200, 401, 404], type: 'api' },
 
   // V1 Beacon API
   { method: 'GET', path: '/api/v1/beacon.js', category: 'api', authRequired: false, adminRequired: false, description: 'Beacon JS', expectedStatus: [200, 401, 404], type: 'api' },
@@ -1199,9 +1198,6 @@ export const hubMiscRoutes: RouteDefinition[] = [
   { method: 'GET', path: '/hub/billing', category: 'billing', authRequired: true, adminRequired: false, description: 'Hub billing', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/billing/analytics', category: 'billing', authRequired: true, adminRequired: false, description: 'Billing analytics', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/pricing', category: 'billing', authRequired: true, adminRequired: false, description: 'Hub pricing', expectedStatus: [200, 302], type: 'liveview' },
-  { method: 'GET', path: '/hub/ai-drift/dashboard', category: 'hub', authRequired: true, adminRequired: false, description: 'AI drift dashboard', expectedStatus: [200, 302], type: 'liveview' },
-  { method: 'GET', path: '/hub/ai-drift/production', category: 'hub', authRequired: true, adminRequired: false, description: 'AI drift production', expectedStatus: [200, 302], type: 'liveview' },
-  { method: 'GET', path: '/hub/ai-drift/hr', category: 'hub', authRequired: true, adminRequired: false, description: 'AI drift HR', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/settings/system', category: 'settings', authRequired: true, adminRequired: false, description: 'System settings', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/settings/users', category: 'settings', authRequired: true, adminRequired: false, description: 'User settings', expectedStatus: [200, 302], type: 'liveview' },
   { method: 'GET', path: '/hub/settings/security', category: 'settings', authRequired: true, adminRequired: false, description: 'Security settings', expectedStatus: [200, 302], type: 'liveview' },

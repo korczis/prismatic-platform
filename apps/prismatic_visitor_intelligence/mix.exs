@@ -47,9 +47,17 @@ defmodule PrismaticVisitorIntelligence.MixProject do
       # JSON encoding
       {:jason, "~> 1.2"},
 
-      # Phoenix.Token - HMAC-signed, expiring, subject-bound tokens for
-      # GDPR erasure/export authorization (see GDPR.TokenSecret)
-      {:phoenix, "~> 1.8"},
+      # Plug.Crypto - HMAC-signed, expiring, subject-bound tokens for GDPR
+      # erasure/export authorization (see GDPR.TokenSecret).
+      #
+      # This was {:phoenix, "~> 1.8"} solely for Phoenix.Token. That pulled the whole
+      # web framework into a domain app. Phoenix.Token.sign/verify with a BINARY secret
+      # is a verbatim pass-through to Plug.Crypto.sign/verify
+      # (deps/phoenix/lib/phoenix/token.ex:139-143 and :231-235), so the swap is
+      # byte-identical — same salt, same opts, same token format, previously issued
+      # tokens still verify. Phoenix's own `byte_size(secret) >= 20` guard is not lost:
+      # GDPR.TokenSecret.fetch!/0 already enforces a stricter 32-byte minimum.
+      {:plug_crypto, "~> 2.0"},
 
       # HTTP client
       {:req, "~> 0.5"},

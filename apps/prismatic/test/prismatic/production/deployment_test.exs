@@ -1,7 +1,7 @@
 defmodule Prismatic.Production.DeploymentTest do
-  doctest Prismatic.Production.Deployment
-
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.Production.Deployment
 
   alias Prismatic.Production.Deployment
 

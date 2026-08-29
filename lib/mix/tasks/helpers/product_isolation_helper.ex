@@ -34,14 +34,11 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
     port =
       case product do
         :perimeter -> String.to_integer(System.get_env("PORT") || "4001")
-        :ai_drift -> String.to_integer(System.get_env("PORT") || "4002")
-        :sparkline -> String.to_integer(System.get_env("PORT") || "4003")
         _ -> 4000
       end
 
     # Disable all endpoints by default
     endpoints = [
-      {:sparkline, SparklineWeb.Endpoint},
       {:prismatic_web, PrismaticWeb.Endpoint},
       {:prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint},
       {:prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint}
@@ -71,8 +68,6 @@ defmodule Mix.Tasks.Helpers.ProductIsolationHelper do
   end
 
   defp should_endpoint_start?(:prismatic_perimeter_web, :perimeter), do: true
-  defp should_endpoint_start?(:ai_drift_web, :ai_drift), do: true
-  defp should_endpoint_start?(:sparkline, :sparkline), do: true
   defp should_endpoint_start?(_, _), do: false
 
   @doc """

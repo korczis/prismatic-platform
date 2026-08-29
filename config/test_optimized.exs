@@ -162,24 +162,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 # Configure test environment variables for category-based execution
 
-# Sparkline Database
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
-  # Disable Broadway in tests
-  # ============================================================================
-  # M5M COMPLIANCE VALIDATION
-  # ============================================================================
-
-  pool: Sandbox,
-  pool_size: optimized_pool_size,
-  # Minimal configuration
-  log: false,
-  # Configure automatic M5M compliance checking
-  timeout: 30_000
-
 System.put_env("TEST_CATEGORY", System.get_env("TEST_CATEGORY") || "unit")
 System.put_env("PARALLEL_EXECUTION", "true")
 System.put_env("OPTIMIZE_MEMORY", "true")

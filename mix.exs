@@ -202,7 +202,7 @@ defmodule Prismatic.Umbrella.MixProject do
       warnings_as_errors: false,
       # Suppress all minor warnings in test env (unused aliases, imports, etc.)
       # Individual apps may have warnings_as_errors: true but test partitions
-      # should not abort on benign warnings (SparklineWeb schema redefinition, etc.)
+      # should not abort on benign warnings (schema redefinition, etc.)
       all_warnings: false,
       debug_info: true,
       columns: true,
@@ -449,9 +449,8 @@ defmodule Prismatic.Umbrella.MixProject do
       # Analytics
       Analytics: ~r/^PrismaticAnalytics/,
       "Hawkeye Intelligence": ~r/^PrismaticHawkeye/,
-      "Visitor Intelligence": ~r/^PrismaticVisitorIntelligence/,
+      "Visitor Intelligence": ~r/^PrismaticVisitorIntelligence/
       # Other
-      "Sparkline SaaS": ~r/^Sparkline/
     ]
   end
 
@@ -495,16 +494,15 @@ defmodule Prismatic.Umbrella.MixProject do
       # ASSETS (Umbrella-Level — bypasses auto-recursion)
       # ========================================================================
       # Defined here so `mix assets.*` from umbrella root runs in umbrella
-      # context (where `prismatic_web` tailwind profile from config/config.exs
-      # is loaded). Without this, Mix's recur_umbrella_children_alias also
-      # enters apps/sparkline/mix.exs, which references a `sparkline` tailwind
-      # profile that lives only in dead code at apps/sparkline/config/config.exs
-      # (sparkline's mix.exs sets config_path: "../../config/config.exs", so
-      # that local config is never loaded). Sparkline also targets Tailwind v4
-      # (`@import "tailwindcss"`, `@source`, `@plugin`) while the umbrella
-      # pins v3.4.13, so it cannot be merged into the umbrella profile.
-      # Sparkline assets must be built independently when the v3/v4 split is
-      # resolved.
+      # context, where the `prismatic_web` tailwind profile from
+      # config/config.exs is loaded, rather than recursing into child apps.
+      #
+      # These aliases originally existed to stop Mix's recur_umbrella_children_alias
+      # from entering apps/sparkline/mix.exs, which declared its own Tailwind v4
+      # profile that could not be merged with the umbrella's pinned v3.4.13.
+      # That application has been retired, so the original motivation is gone —
+      # the umbrella-level definition is kept because running assets in umbrella
+      # context is the behaviour we want regardless.
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind prismatic_web", "esbuild prismatic_web"],
       "assets.deploy": [

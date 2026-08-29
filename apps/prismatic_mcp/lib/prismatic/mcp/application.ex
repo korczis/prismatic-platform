@@ -39,7 +39,12 @@ defmodule Prismatic.MCP.Application do
 
   @doc """
   Check if the application should run in standalone mode.
-  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  Returns true only when the STANDALONE environment variable is exactly `"true"` --
+  the check is case-sensitive and is not trimmed. This previously documented `"1"`,
+  `"yes"` and `"YES"` as also enabling it; that has never been true, because the
+  function delegates to `PrismaticKernel.ProductGate.standalone_mode?/0`, which is
+  `System.get_env("STANDALONE") == "true"`.
 
   @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
   """

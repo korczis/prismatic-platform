@@ -54,7 +54,6 @@ git add path/to/file1.ex path/to/file2.ex
 | `apps/prismatic/` | `core` |
 | `apps/prismatic_agents/` | `agents` |
 | `apps/prismatic_osint*/` | `osint` |
-| `apps/sparkline/` | `sparkline` |
 | `config/`, `justfile`, `.githooks/` | `infra` |
 | `.claude/skills/`, `.claude/commands/` | `dx` |
 | `docs/`, `*.md` | `docs` |

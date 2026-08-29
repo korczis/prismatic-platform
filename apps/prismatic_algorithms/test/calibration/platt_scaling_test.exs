@@ -2,7 +2,8 @@ defmodule PrismaticAlgorithms.Calibration.PlattScalingTest do
   @moduledoc """
   Regression tests for PrismaticAlgorithms.Calibration.platt_scaling/3.
 
-  This is the low-level Platt scaling function used by AiDrift.Calibrator.PlattAdapter.
+  This is the low-level Platt scaling function. (Its former caller, the retired
+  ai_drift adapter tier, has been removed; this module is the canonical owner.)
   The gradient sign bug in compute_platt_derivatives (calibration.ex) caused
   gradient ASCENT instead of descent, producing degenerate parameters on wide
   score ranges.

@@ -90,7 +90,6 @@ include:
       - if: '$CI_COMMIT_TAG'
   - local: '.gitlab-ci/security.yml'           # ARCHER SUPREME Security (Sobelow + deps audit)
   - local: '.gitlab-ci/docs-enforcement.yml'  # Documentation Enforcement (NO MERCY, NO DOUBTS)
-  - local: '.gitlab-ci/sparkline-contracts.yml' # SPARKLINE Contract Lock Framework (MS-52)
   - local: '.gitlab-ci/shellcheck.yml'        # Shell Script Quality (ARCHER SUPREME)
   - local: '.gitlab-ci/doctrine-enforcement.yml'  # Canonical 16-pillar doctrine enforcement (mix check.doctrines)
   - local: '.gitlab-ci/repo-hygiene.yml'     # Repository Hygiene (Apple/Windows metadata prevention)

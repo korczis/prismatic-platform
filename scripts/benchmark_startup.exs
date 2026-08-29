@@ -16,7 +16,6 @@ apps_to_start = [
   :prismatic_safety,
   :prismatic_claude,
   :prismatic_web,
-  :sparkline,
   :app_ide
 ]
 

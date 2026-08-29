@@ -1,7 +1,6 @@
 defmodule EmergencyProductionFixesTest do
   use ExUnit.Case, async: true
   alias Prismatic.Adapters.DashboardCache
-  alias Sparkline.Billing.StartupValidator
 
   describe "DashboardCache ETS match specification fix" do
     test "cleanup_expired_entries/0 uses correct match spec format" do

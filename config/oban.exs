@@ -20,10 +20,7 @@ to_timeout = fn
   [{:hour, value}] -> value * 3_600_000
 end
 
-# Configure Oban for ai_drift (AI Drift Detection Jobs) - DISABLED
 # Background maintenance, cleanup, and monitoring jobs - DISABLED until apps implemented
-# config :app_ai_drift, Oban,
-#   repo: AppAiDrift.Repo,
 #   plugins: [
 #     # Error handling and retries
 #     {Lifeline, rescue_after: to_timeout.(minute: 30)},
@@ -35,11 +32,8 @@ end
 #     # {Oban.Plugins.Cron,
 #     #  crontab: [
 #     #    # TTL cleanup job - runs daily at 2 AM
-#     #    {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
 #     #    # Baseline recomputation - runs every hour
-#     #    {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
 #     #    # Partition management - runs monthly on the 1st at 3 AM
-#     #    {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
 #     #  ]}
 #   ],
 #   queues: [
@@ -111,7 +105,6 @@ config :prismatic_web, Oban,
   ]
 
 if config_env() == :dev do
-  # config :app_ai_drift, Oban,
   #   queues: [
   #     default: [limit: 3],
   #     maintenance: [limit: 2],
@@ -138,9 +131,6 @@ end
 
 # Test environment overrides
 if config_env() == :test do
-  # config :app_ai_drift, Oban,
-  #   name: AppAiDrift.Oban,
-  #   repo: AppAiDrift.Repo,
   #   testing: :manual
 
   # Use :manual testing mode for proper test isolation (doesn't start Oban processes)

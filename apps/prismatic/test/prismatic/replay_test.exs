@@ -1,6 +1,4 @@
 defmodule Prismatic.ReplayTest do
-  doctest Prismatic.Replay
-
   @moduledoc """
   Tests for Prismatic.Replay - Unified replay engine.
 
@@ -9,6 +7,8 @@ defmodule Prismatic.ReplayTest do
   """
 
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.Replay
 
   alias Prismatic.Prompts.{PromptQueue, QueueItem, QueueRun}
   alias Prismatic.Replay

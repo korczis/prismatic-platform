@@ -6,9 +6,7 @@ import Config
 alias Ecto.Adapters.SQL.Sandbox
 
 # ============================================================================
-# AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
 # ============================================================================
-# config :app_ai_drift, AppAiDrift.Repo,
 #   username: "postgres",
 #   password: "postgres",
 config :app_ide, AppIdeWeb.Endpoint,
@@ -29,7 +27,6 @@ config :chromic_pdf,
 # Initialize plugs at runtime for faster test compilation
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 #   hostname: System.get_env("POSTGRES_HOST") || "localhost",
-#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
 #   pool: Sandbox,
 config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
@@ -52,9 +49,7 @@ config :prismatic, Prismatic.Embeddings,
     # JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
     # Configure AI Drift with ecto_repos for migrations
     # ============================================================================
-    # config :app_ai_drift,
     # Configure Joken for JWT token generation and validation
-    #   ecto_repos: [AppAiDrift.Repo]
     openai: %{
       base_url: "https://api.openai.com/v1",
       api_key: "test-api-key",
@@ -355,39 +350,9 @@ config :prismatic_web,
   # Use FakeStripeClient from test/support for deterministic testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
 
-# Sparkline Oban configuration for test environment
 # Using :manual testing mode - jobs can be tested explicitly
 # name: ensures unique Oban instance to avoid conflicts with other apps
-config :sparkline, Oban,
-  name: Sparkline.Oban,
-  repo: Sparkline.Repo,
-  testing: :manual
-
-# Sparkline.Repo configuration for umbrella test environment
-# (Sparkline is a path dependency at root level, not in apps/)
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
-
-# SparklineWeb.Endpoint configuration for umbrella test environment
 # Required for LiveView tests (signing_salt, secret_key_base)
-config :sparkline, SparklineWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
-  secret_key_base: "***REMOVED***",
-  server: false,
-  render_errors: [
-    formats: [html: SparklineWeb.ErrorHTML, json: SparklineWeb.ErrorJSON],
-    layout: false
-  ],
-  pubsub_server: Sparkline.PubSub,
-  live_view: [signing_salt: "eFpDbD98"]
-
-config :sparkline, dev_routes: true
-
 # ============================================================================
 # STRIPE TEST CONFIGURATION
 # ============================================================================

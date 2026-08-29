@@ -100,7 +100,7 @@ defmodule Mix.Tasks.DbPerformanceRevolution do
     Mix.shell().info("-" |> String.duplicate(40))
 
     # Check current configuration
-    repos = [Prismatic.Repo, AiDrift.Repo, PrismaticHawkeye.Repo, PrismaticIrPvm.Repo]
+    repos = [Prismatic.Repo, PrismaticHawkeye.Repo, PrismaticIrPvm.Repo]
 
     Enum.each(repos, fn repo ->
       analyze_repo_pool(repo, verbose)

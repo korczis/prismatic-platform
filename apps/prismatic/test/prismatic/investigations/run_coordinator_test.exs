@@ -1,6 +1,4 @@
 defmodule Prismatic.Investigations.RunCoordinatorTest do
-  doctest Prismatic.Investigations.RunCoordinator
-
   @moduledoc """
   Comprehensive test suite for RunCoordinator GenServer.
 
@@ -39,6 +37,8 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
   """
 
   use Prismatic.DataCase, async: true
+
+  doctest Prismatic.Investigations.RunCoordinator
   import Prismatic.InvestigationsFixtures
 
   alias Prismatic.Investigations

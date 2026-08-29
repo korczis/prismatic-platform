@@ -239,12 +239,18 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
     # Calculate new progress
     new_progress = calculate_progress_for_phase(new_phase)
 
-    # Update workflow state
+    # Update workflow state.
+    #
+    # transition_metadata is merged into metadata as well as recorded in history: callers
+    # pass it to describe the transition (active_tools, osint_params, error_reason ...) and
+    # then read it back off the session. Recording it only in state_history made
+    # update_session_state/3's metadata argument silently inert.
     %{
       workflow_state
       | current_phase: new_phase,
         progress: new_progress,
-        state_history: [new_history_entry | workflow_state.state_history]
+        state_history: [new_history_entry | workflow_state.state_history],
+        metadata: Map.merge(workflow_state.metadata, transition_metadata)
     }
   end
 

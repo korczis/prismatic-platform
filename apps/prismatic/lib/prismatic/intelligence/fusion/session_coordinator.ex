@@ -401,90 +401,14 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
   @impl true
   def handle_call({:update_session_state, session_id, new_phase, metadata}, _from, state) do
-    case Map.get(state.sessions, session_id) do
-      nil ->
-        {:reply, {:error, :session_not_found}, state}
-
-      session ->
-        current_phase = session.workflow_state.current_phase
-
-        case validate_state_transition(current_phase, new_phase) do
-          :ok ->
-            updated_workflow_state =
-              WorkflowState.transition_to(
-                session.workflow_state,
-                new_phase,
-                metadata
-              )
-
-            updated_session = %{
-              session
-              | workflow_state: updated_workflow_state,
-                updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-            }
-
-            new_sessions = Map.put(state.sessions, session_id, updated_session)
-
-            # Publish state change event
-            publish_session_event(session_id, "state_changed", %{
-              previous_state: current_phase,
-              new_state: new_phase,
-              metadata: metadata
-            })
-
-            # Emit telemetry
-            :telemetry.execute(
-              [:prismatic, :intelligence_fusion, :workflow_state, :transitioned],
-              %{transition_count: 1},
-              %{
-                session_id: session_id,
-                from_phase: current_phase,
-                to_phase: new_phase
-              }
-            )
-
-            Logger.info(
-              "[SessionCoordinator] Session #{session_id} transitioned #{current_phase} → #{new_phase}"
-            )
-
-            # Handle phase-specific logic
-            handle_phase_transition(updated_session, current_phase, new_phase)
-
-            {:reply, {:ok, updated_session}, %{state | sessions: new_sessions}}
-
-          {:error, reason} ->
-            Logger.warning(
-              "[SessionCoordinator] Invalid state transition #{current_phase} → #{new_phase}: #{inspect(reason)}"
-            )
-
-            {:reply, {:error, :invalid_state_transition}, state}
-        end
-    end
+    {reply, new_state} = apply_session_state_update(state, session_id, new_phase, metadata)
+    {:reply, reply, drain_internal_mutations(new_state)}
   end
 
   @impl true
   def handle_call({:update_session_metadata, session_id, metadata}, _from, state) do
-    case Map.get(state.sessions, session_id) do
-      nil ->
-        {:reply, {:error, :session_not_found}, state}
-
-      session ->
-        updated_workflow_state =
-          WorkflowState.update_metadata(
-            session.workflow_state,
-            metadata
-          )
-
-        updated_session = %{
-          session
-          | workflow_state: updated_workflow_state,
-            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-
-        new_sessions = Map.put(state.sessions, session_id, updated_session)
-
-        {:reply, {:ok, updated_session}, %{state | sessions: new_sessions}}
-    end
+    {reply, new_state} = apply_session_metadata_update(state, session_id, metadata)
+    {:reply, reply, new_state}
   end
 
   @impl true
@@ -543,6 +467,119 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     {:reply, {:ok, stats}, state}
   end
 
+  # Returns {reply, new_state}. Shared by the public call path and by the internal
+  # self-send path, so both apply exactly the same transition rules.
+  defp apply_session_state_update(state, session_id, new_phase, metadata) do
+    case Map.get(state.sessions, session_id) do
+      nil ->
+        {{:error, :session_not_found}, state}
+
+      session ->
+        current_phase = session.workflow_state.current_phase
+
+        case validate_state_transition(current_phase, new_phase) do
+          :ok ->
+            updated_workflow_state =
+              WorkflowState.transition_to(
+                session.workflow_state,
+                new_phase,
+                metadata
+              )
+
+            updated_session = %{
+              session
+              | workflow_state: updated_workflow_state,
+                updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+
+            new_sessions = Map.put(state.sessions, session_id, updated_session)
+
+            # Publish state change event
+            publish_session_event(session_id, "state_changed", %{
+              previous_state: current_phase,
+              new_state: new_phase,
+              metadata: metadata
+            })
+
+            # Emit telemetry
+            :telemetry.execute(
+              [:prismatic, :intelligence_fusion, :workflow_state, :transitioned],
+              %{transition_count: 1},
+              %{
+                session_id: session_id,
+                from_phase: current_phase,
+                to_phase: new_phase
+              }
+            )
+
+            Logger.info(
+              "[SessionCoordinator] Session #{session_id} transitioned #{current_phase} → #{new_phase}"
+            )
+
+            # Handle phase-specific logic
+            handle_phase_transition(updated_session, current_phase, new_phase)
+
+            {{:ok, updated_session}, %{state | sessions: new_sessions}}
+
+          {:error, reason} ->
+            Logger.warning(
+              "[SessionCoordinator] Invalid state transition #{current_phase} → #{new_phase}: #{inspect(reason)}"
+            )
+
+            {{:error, :invalid_state_transition}, state}
+        end
+    end
+  end
+
+  # Returns {reply, new_state}. See apply_session_state_update/4.
+  # Records a retry attempt: the count on the struct field, the error detail in metadata.
+  defp apply_retry_record(state, session_id, retry_count, last_error) do
+    case Map.get(state.sessions, session_id) do
+      nil ->
+        {{:error, :session_not_found}, state}
+
+      session ->
+        workflow_state = %{
+          session.workflow_state
+          | retry_count: retry_count,
+            metadata: Map.put(session.workflow_state.metadata, :last_error, last_error)
+        }
+
+        updated_session = %{
+          session
+          | workflow_state: workflow_state,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
+        {{:ok, updated_session},
+         %{state | sessions: Map.put(state.sessions, session_id, updated_session)}}
+    end
+  end
+
+  defp apply_session_metadata_update(state, session_id, metadata) do
+    case Map.get(state.sessions, session_id) do
+      nil ->
+        {{:error, :session_not_found}, state}
+
+      session ->
+        updated_workflow_state =
+          WorkflowState.update_metadata(
+            session.workflow_state,
+            metadata
+          )
+
+        updated_session = %{
+          session
+          | workflow_state: updated_workflow_state,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
+        new_sessions = Map.put(state.sessions, session_id, updated_session)
+
+        {{:ok, updated_session}, %{state | sessions: new_sessions}}
+    end
+  end
+
   @impl true
   def handle_cast({:start_osint_phase, session_id, osint_params}, state) do
     case Map.get(state.sessions, session_id) do
@@ -551,17 +588,16 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
           "[SessionCoordinator] OSINT start requested for unknown session: #{session_id}"
         )
 
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       session ->
         Logger.info("[SessionCoordinator] Starting OSINT phase for session #{session_id}")
 
         # Update to OSINT collection phase
-        {:ok, _updated_session} =
-          update_session_state(session_id, :osint_collection, %{
-            osint_start_time: DateTime.utc_now() |> DateTime.truncate(:second),
-            osint_params: osint_params
-          })
+        send_internal_update_state(session_id, :osint_collection, %{
+          osint_start_time: DateTime.utc_now() |> DateTime.truncate(:second),
+          osint_params: osint_params
+        })
 
         # Trigger OSINT tools execution (async)
         Task.start(fn ->
@@ -573,7 +609,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
           )
         end)
 
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
     end
   end
 
@@ -584,21 +620,21 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     case Map.get(state.sessions, session_id) do
       nil ->
         Logger.warning("[SessionCoordinator] OSINT event for unknown session: #{session_id}")
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       session ->
         case event.event_type do
           "osint_collection_complete" ->
             handle_osint_completion(session, event.findings)
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
 
           "osint_tool_completed" ->
             handle_osint_tool_completion(session, event)
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
 
           _ ->
             Logger.debug("[SessionCoordinator] Unhandled OSINT event: #{event.event_type}")
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
         end
     end
   end
@@ -610,21 +646,21 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     case Map.get(state.sessions, session_id) do
       nil ->
         Logger.warning("[SessionCoordinator] DD event for unknown session: #{session_id}")
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       session ->
         case event.event_type do
           "dd_entity_created" ->
             handle_dd_entity_creation(session, event.entity)
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
 
           "dd_enrichment_complete" ->
             handle_dd_enrichment_completion(session, event)
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
 
           _ ->
             Logger.debug("[SessionCoordinator] Unhandled DD event: #{event.event_type}")
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
         end
     end
   end
@@ -636,17 +672,17 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     case Map.get(state.sessions, session_id) do
       nil ->
         Logger.warning("[SessionCoordinator] Academy event for unknown session: #{session_id}")
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       session ->
         case event.event_type do
           "academy_case_generated" ->
             handle_academy_case_generation(session, event.case_info)
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
 
           _ ->
             Logger.debug("[SessionCoordinator] Unhandled Academy event: #{event.event_type}")
-            {:noreply, state}
+            {:noreply, drain_internal_mutations(state)}
         end
     end
   end
@@ -657,11 +693,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
     case Map.get(state.sessions, session_id) do
       nil ->
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       session ->
         handle_error_with_retry(session, :osint_error, error_event.error)
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
     end
   end
 
@@ -671,7 +707,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
 
     case Map.get(state.sessions, session_id) do
       nil ->
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       _session ->
         Logger.error(
@@ -686,8 +722,8 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
           error_time: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
-        update_session_state(session_id, :error_recovery, error_metadata)
-        {:noreply, state}
+        send_internal_update_state(session_id, :error_recovery, error_metadata)
+        {:noreply, drain_internal_mutations(state)}
     end
   end
 
@@ -696,21 +732,21 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     case Map.get(state.sessions, session_id) do
       nil ->
         Logger.warning("[SessionCoordinator] Evidence added to unknown session: #{session_id}")
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
 
       _session ->
         # Add evidence to session metadata
         evidence_with_timestamp =
           Map.put(evidence, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
-        update_session_metadata(session_id, %{
+        send_internal_update_metadata(session_id, %{
           evidence: evidence_with_timestamp
         })
 
         # Publish evidence event
         publish_session_event(session_id, "evidence_recorded", evidence_with_timestamp)
 
-        {:noreply, state}
+        {:noreply, drain_internal_mutations(state)}
     end
   end
 
@@ -728,15 +764,45 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
       end)
 
     # Cleanup expired sessions
-    for {session_id, _session} <- expired_sessions do
+    for {session_id, session} <- expired_sessions do
       Logger.info("[SessionCoordinator] Cleaning up expired session: #{session_id}")
-      terminate_session(session_id, :timeout)
+
+      # Inline, not terminate_session/2: this callback runs inside the process, and it
+      # already removes these sessions from state below, so a self-send would arrive to
+      # find them gone.
+      Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "intelligence_fusion:session:#{session_id}")
+
+      publish_session_event(session_id, "session_terminated", %{
+        reason: :timeout,
+        final_phase: session.workflow_state.current_phase
+      })
     end
 
     # Schedule next cleanup
     cleanup_timer = Process.send_after(self(), :cleanup_expired_sessions, @cleanup_interval_ms)
 
     {:noreply, %{state | sessions: Map.new(active_sessions), cleanup_timer: cleanup_timer}}
+  end
+
+  # Internal mutation requests. Callbacks running INSIDE this process must never invoke the
+  # public API (a GenServer.call to self, which exits with :calling_self), so they send these
+  # to themselves instead. Declared before the catch-all handle_info/2 below.
+  @impl true
+  def handle_info({:internal_update_session_state, session_id, new_phase, metadata}, state) do
+    {_reply, new_state} = apply_session_state_update(state, session_id, new_phase, metadata)
+    {:noreply, drain_internal_mutations(new_state)}
+  end
+
+  @impl true
+  def handle_info({:internal_update_session_metadata, session_id, metadata}, state) do
+    {_reply, new_state} = apply_session_metadata_update(state, session_id, metadata)
+    {:noreply, drain_internal_mutations(new_state)}
+  end
+
+  @impl true
+  def handle_info({:internal_record_retry, session_id, retry_count, last_error}, state) do
+    {_reply, new_state} = apply_retry_record(state, session_id, retry_count, last_error)
+    {:noreply, drain_internal_mutations(new_state)}
   end
 
   @impl true
@@ -763,9 +829,25 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     # Detach telemetry
     :telemetry.detach("session_coordinator_telemetry")
 
-    # Terminate all active sessions
-    for {session_id, _session} <- state.sessions do
-      terminate_session(session_id, :coordinator_shutdown)
+    # Terminate all active sessions.
+    #
+    # This must NOT go through `terminate_session/2`: that is the public API and issues a
+    # `GenServer.call/3` to this very process, but `terminate/2` already runs INSIDE it, so
+    # the call exits with `:calling_self` and takes the shutdown down with it. Do the same
+    # cleanup the `{:terminate_session, ...}` handler does, inline. The state update the
+    # handler performs is pointless here -- the process is going away.
+    for {session_id, session} <- state.sessions do
+      session_topic = "intelligence_fusion:session:#{session_id}"
+      Phoenix.PubSub.unsubscribe(Prismatic.PubSub, session_topic)
+
+      publish_session_event(session_id, "session_terminated", %{
+        reason: :coordinator_shutdown,
+        final_phase: session.workflow_state.current_phase
+      })
+
+      Logger.info(
+        "[SessionCoordinator] Terminated session #{session_id}, reason: coordinator_shutdown"
+      )
     end
 
     :ok
@@ -819,7 +901,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     case to_phase do
       :completed ->
         # Mark session as completed
-        update_session_metadata(session.session_id, %{
+        send_internal_update_metadata(session.session_id, %{
           completion_time: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
@@ -974,13 +1056,13 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     )
 
     # Update session with findings
-    update_session_state(session.session_id, :dd_processing, %{
+    send_internal_update_state(session.session_id, :dd_processing, %{
       osint_completion_time: DateTime.utc_now() |> DateTime.truncate(:second),
       osint_findings_count: length(findings)
     })
 
     # Store findings in workflow state
-    update_session_metadata(session.session_id, %{
+    send_internal_update_metadata(session.session_id, %{
       osint_findings: findings
     })
 
@@ -994,10 +1076,11 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     Logger.debug("[SessionCoordinator] OSINT tool completed: #{event.tool_name}")
 
     # Update session with incremental progress
-    current_findings = get_session_metadata(session.session_id, :osint_findings, [])
+    # Read from the session already in hand; get_session/1 would be a call to self.
+    current_findings = Map.get(session.workflow_state.metadata, :osint_findings, [])
     updated_findings = [event.finding | current_findings]
 
-    update_session_metadata(session.session_id, %{
+    send_internal_update_metadata(session.session_id, %{
       osint_findings: updated_findings,
       osint_progress: calculate_osint_progress(session, updated_findings)
     })
@@ -1049,13 +1132,13 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     )
 
     # Update session state
-    update_session_state(session.session_id, :academy_generation, %{
+    send_internal_update_state(session.session_id, :academy_generation, %{
       dd_entity_id: entity.id,
       dd_creation_time: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Store entity in workflow state
-    update_session_metadata(session.session_id, %{
+    send_internal_update_metadata(session.session_id, %{
       dd_entity: entity
     })
 
@@ -1069,7 +1152,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     Logger.debug("[SessionCoordinator] DD enrichment completed for session #{session.session_id}")
 
     # Update entity with enrichment data
-    update_session_metadata(session.session_id, %{
+    send_internal_update_metadata(session.session_id, %{
       dd_enrichment: event.enrichment_data,
       dd_enrichment_time: DateTime.utc_now() |> DateTime.truncate(:second)
     })
@@ -1121,13 +1204,13 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
     )
 
     # Complete the workflow
-    update_session_state(session.session_id, :completed, %{
+    send_internal_update_state(session.session_id, :completed, %{
       academy_case_id: case_info.case_id,
       completion_time: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Store case info in workflow state
-    update_session_metadata(session.session_id, %{
+    send_internal_update_metadata(session.session_id, %{
       academy_case: case_info
     })
 
@@ -1150,15 +1233,16 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
         "[SessionCoordinator] Retrying session #{session.session_id} (attempt #{new_retry_count}/#{@max_retry_attempts})"
       )
 
-      # Update session with retry info
-      update_session_metadata(session.session_id, %{
-        retry_count: new_retry_count,
-        last_error: %{
-          type: error_type,
-          details: error_details,
-          retry_attempt: new_retry_count,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+      # Update session with retry info.
+      #
+      # retry_count goes to the STRUCT FIELD, which is what the max-attempts test above
+      # reads. Writing it only into metadata (as this did) left the field pinned at 0, so
+      # the escalation branch was unreachable.
+      send_internal_record_retry(session.session_id, new_retry_count, %{
+        type: error_type,
+        details: error_details,
+        retry_attempt: new_retry_count,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Schedule retry after backoff delay
@@ -1169,12 +1253,55 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
       )
 
       # Mark session as failed
-      update_session_state(session.session_id, :failed, %{
+      send_internal_update_state(session.session_id, :failed, %{
         error_reason: :max_retries_exceeded,
         final_error: error_details,
         failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     end
+  end
+
+  # Self-send helpers for mutations requested from INSIDE the process.
+  #
+  # The public update_session_state/3 and update_session_metadata/2 are GenServer.call/3 to
+  # this module, so a callback calling them would call itself and exit with :calling_self.
+  # Every internal caller sits in a handle_cast/handle_info path that returns {:noreply,
+  # state} and discards the result, so the mutation was always meant to land out-of-band.
+  # Message order is FIFO, so the sequence of transitions is preserved.
+  # Apply the internal mutations queued by the helpers above, before the current callback
+  # returns. `after 0` means this only takes what is already in the mailbox -- the messages
+  # just sent by this callback -- and never blocks waiting for anything else.
+  defp drain_internal_mutations(state) do
+    receive do
+      {:internal_update_session_state, session_id, new_phase, metadata} ->
+        {_reply, new_state} = apply_session_state_update(state, session_id, new_phase, metadata)
+        drain_internal_mutations(new_state)
+
+      {:internal_update_session_metadata, session_id, metadata} ->
+        {_reply, new_state} = apply_session_metadata_update(state, session_id, metadata)
+        drain_internal_mutations(new_state)
+
+      {:internal_record_retry, session_id, retry_count, last_error} ->
+        {_reply, new_state} = apply_retry_record(state, session_id, retry_count, last_error)
+        drain_internal_mutations(new_state)
+    after
+      0 -> state
+    end
+  end
+
+  defp send_internal_update_state(session_id, new_phase, metadata) do
+    send(self(), {:internal_update_session_state, session_id, new_phase, metadata})
+    :ok
+  end
+
+  defp send_internal_record_retry(session_id, retry_count, last_error) do
+    send(self(), {:internal_record_retry, session_id, retry_count, last_error})
+    :ok
+  end
+
+  defp send_internal_update_metadata(session_id, metadata) do
+    send(self(), {:internal_update_session_metadata, session_id, metadata})
+    :ok
   end
 
   defp publish_session_event(session_id, event_name, payload) do
@@ -1244,13 +1371,6 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   defp calculate_osint_progress(_session, findings) do
     # Simple progress calculation based on findings count
     min(length(findings) / 5.0, 1.0)
-  end
-
-  defp get_session_metadata(session_id, key, default) do
-    case get_session(session_id) do
-      {:ok, session} -> Map.get(session.workflow_state.metadata, key, default)
-      {:error, _} -> default
-    end
   end
 
   defp generate_case_title(entity) do

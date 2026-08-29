@@ -4,7 +4,7 @@ defmodule AppIdeWeb.Endpoint do
 
   # SECURITY (P0): signing_salt is read from APP_IDE_SESSION_SIGNING_SALT at
   # compile time via System.get_env/2 with a dev-only fallback — the same
-  # compile-time pattern as SparklineWeb.Endpoint / PrismaticPerimeterWeb.Endpoint.
+  # compile-time pattern as PrismaticPerimeterWeb.Endpoint.
   # PrismaticWeb.Endpoint instead resolves its salt via a runtime MFA
   # (PrismaticWeb.SessionSalt.fetch!/0) that would survive `init_mode:
   # :compile` in :prod — a stronger mechanism in principle, but NOT adopted

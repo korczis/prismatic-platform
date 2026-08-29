@@ -397,11 +397,10 @@ done
 
 # Extension sets differ per database; only prismatic_* needs timescaledb.
 PRISMATIC_DBS="prismatic_dev prismatic_test prismatic_web_dev prismatic_web_test"
-PLAIN_DBS="ai_drift_dev ai_drift_test prismatic_ir_pvm_dev prismatic_ir_pvm_test hawkeye_dev hawkeye_test"
-SPARKLINE_DBS="sparkline_dev sparkline_test"
+PLAIN_DBS="prismatic_ir_pvm_dev prismatic_ir_pvm_test hawkeye_dev hawkeye_test"
 
 if [[ $CHECK_ONLY -eq 0 ]]; then
-  for db in $PRISMATIC_DBS $PLAIN_DBS $SPARKLINE_DBS; do
+  for db in $PRISMATIC_DBS $PLAIN_DBS; do
     # Existence is checked against the catalog rather than by matching the
     # createdb error text: that text is localized, so an "already exists"
     # substring match would miss under a non-English LC_MESSAGES (Czech here)
@@ -443,11 +442,6 @@ if [[ $CHECK_ONLY -eq 0 ]]; then
       CREATE EXTENSION IF NOT EXISTS pgcrypto;
       CREATE EXTENSION IF NOT EXISTS btree_gin;
       CREATE EXTENSION IF NOT EXISTS pg_trgm;'
-  done
-  for db in $SPARKLINE_DBS; do
-    "${PG_BIN}/psql" -h localhost -U postgres -d "$db" -q -c '
-      CREATE EXTENSION IF NOT EXISTS citext;
-      CREATE EXTENSION IF NOT EXISTS pgcrypto;'
   done
 fi
 

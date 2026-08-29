@@ -376,8 +376,8 @@ defmodule Prismatic.ErrorLedger.IntegrationTest do
     @tag :integration
     @tag :skip
     test "broadcasts error event to PubSub" do
-      # Subscribe to errors topic
-      PrismaticWeb.Endpoint.subscribe("errors")
+      # Subscribe to errors topic on the PubSub the backend actually publishes to.
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "errors")
 
       # Simulate broadcast
       event_map = %{
@@ -387,15 +387,13 @@ defmodule Prismatic.ErrorLedger.IntegrationTest do
         message: "PubSub integration test"
       }
 
-      # Broadcast
-      PrismaticWeb.Endpoint.broadcast("errors", "new_error", event_map)
+      # Broadcast the same domain message LoggerBackend publishes
+      # (logger_backend.ex:316), rather than going through the web endpoint -- which would
+      # wrap it in a %Phoenix.Socket.Broadcast{} that no consumer matches any more.
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "errors", {:new_error, event_map})
 
       # Verify we received the broadcast
-      assert_receive %Phoenix.Socket.Broadcast{
-        topic: "errors",
-        event: "new_error",
-        payload: ^event_map
-      }
+      assert_receive {:new_error, ^event_map}
     end
   end
 
@@ -404,7 +402,7 @@ defmodule Prismatic.ErrorLedger.IntegrationTest do
     @tag :skip
     test "complete error logging flow with all integrations" do
       # Subscribe to PubSub first
-      PrismaticWeb.Endpoint.subscribe("errors")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "errors")
 
       # Start a KnowledgeSaver session
       {:ok, session_id} =

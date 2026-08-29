@@ -485,7 +485,6 @@ end
 - [Elixir](@/glossary/elixir.md) -- The language providing the protocol mechanism
 - [Umbrella Application](@/glossary/umbrella-application.md) -- Cross-app protocol definitions for shared contracts
 - [Prismatic Storage](@/glossary/prismatic-storage.md) -- Primary consumer of the Storable protocol
-- [SPARKLINE](@/glossary/sparkline.md) -- Contract system leveraging protocol-based type dispatch
 
 ## See Also
 

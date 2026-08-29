@@ -125,8 +125,12 @@ defmodule Prismatic.Chaos.Supervisor do
 
   ## Examples
 
-      iex> emergency_stop()
-      :ok
+      # Not an executable doctest: the call is unqualified (doctests run in the test
+      # module's context, so it resolved to nothing and broke compilation of
+      # Prismatic.Chaos.SupervisorTest), and executing it would trip a GLOBAL emergency
+      # stop as a side effect of running the suite.
+      Prismatic.Chaos.Supervisor.emergency_stop()
+      #=> :ok
 
       # All chaos operations now blocked
       # Prismatic.Chaos.Safety.validate_execution(:process_kill, "target", %{})

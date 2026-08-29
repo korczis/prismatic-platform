@@ -45,8 +45,6 @@ COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Copy ALL app mix.exs files for dependency resolution
-COPY apps/app_ai_drift/mix.exs apps/app_ai_drift/
-COPY apps/app_ai_drift_web/mix.exs apps/app_ai_drift_web/
 COPY apps/app_ai_evo_monitor/mix.exs apps/app_ai_evo_monitor/
 COPY apps/app_ai_interpretability/mix.exs apps/app_ai_interpretability/
 COPY apps/app_ai_metacognitive/mix.exs apps/app_ai_metacognitive/
@@ -145,7 +143,6 @@ COPY apps/prismatic_web/mix.exs apps/prismatic_web/
 COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
-COPY apps/sparkline/mix.exs apps/sparkline/
 
 # Fetch dependencies
 RUN mix deps.get --only $MIX_ENV

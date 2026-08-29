@@ -132,7 +132,7 @@
 
 📋 App Categories Discovered:
 [1] Web Applications (3 apps)
- - prismatic_web, prismatic_perimeter_web, app_ai_drift_web
+ - prismatic_web, prismatic_perimeter_web, prismatic_ir_pvm_web
 
 [2] API Applications (2 apps)
  - prismatic_api, prismatic_hawkeye
@@ -144,7 +144,7 @@
  - prismatic_storage_core, prismatic_storage_ets, ...
 
 [5] AI & Machine Learning (9 apps)
- - app_ai_drift, app_ai_safety, app_ai_transparency, ...
+ - app_ai_safety, app_ai_transparency, app_ai_value_align, ...
 
 🔄 Your Selection:
 [1-5] Category number | [A] All apps | [C] Custom pattern | [S] Specific apps

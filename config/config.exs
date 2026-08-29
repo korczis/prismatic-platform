@@ -36,8 +36,6 @@ import_config "hawkeye_circuit_breakers.exs"
 # Base ecto_repos declaration ensures repo is discoverable in all environments.
 # Environment-specific database connection details are in dev.exs/test.exs/runtime.exs.
 # AI Drift configuration disabled - apps not yet implemented
-# config :app_ai_drift,
-#   ecto_repos: [AppAiDrift.Repo]
 
 # Import performance optimizations
 import_config "performance_optimizations.exs"

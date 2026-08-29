@@ -129,10 +129,6 @@ defmodule Prismatic.Application do
       case System.get_env("PRISMATIC_PRODUCT") do
         # Don't start in perimeter-only mode
         "perimeter" -> false
-        # Don't start in ai_drift mode
-        "ai_drift" -> false
-        # Don't start in sparkline mode
-        "sparkline" -> false
         _ -> true
       end
     end

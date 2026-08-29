@@ -93,12 +93,12 @@ defmodule Prismatic.MixProject do
       # Power graph analysis (for crisis intelligence integration)
       {:prismatic_power_graph, in_umbrella: true},
 
-      # Sparkline app (umbrella app - Phase 1 scaffolding)
-      # NOTE: This is temporary scaffolding. The actual code will be moved in Phase 2
-      {:sparkline, in_umbrella: true},
-
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
+      # NOTE: this app deliberately does NOT depend on :phoenix. It is the domain
+      # core; web concerns belong in apps/prismatic_web. Error/pattern events are
+      # published as plain domain tuples over :phoenix_pubsub — see
+      # error_ledger/logger_backend.ex — rather than through PrismaticWeb.Endpoint.
       {:phoenix_pubsub, "~> 2.1"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},

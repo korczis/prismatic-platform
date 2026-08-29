@@ -420,42 +420,9 @@ if is_prod do
       Set via: fly secrets set LIVE_VIEW_SIGNING_SALT=your_generated_salt
       """
 
-  # AI_DRIFT_AUDIT_SIGNING_KEY - warn-only if unset, in every environment
-  # including true :prod.
-  #
-  # SECURITY (P0): signs AiDrift.HrDecisionMonitor.AuditTrail HR decision
-  # audit records. This was originally a boot-time `raise` in true :prod
-  # (nil-fallback only for :staging, mirroring MCP_TOKEN above), but an
-  # AI-review round correctly flagged that as a fresh, unverified outage
-  # risk: this is a brand-new required var, nothing in this diff confirms
-  # it is actually provisioned on the live deployment, and a missing value
-  # would crash the ENTIRE app at boot — not just the HR-audit feature —
-  # on the very next deploy. Downgraded to warn-only everywhere. The real
-  # fail-closed guarantee still holds: AuditTrail.get_audit_signing_key/0
-  # itself raises outside :dev/:test the first time an HR decision is
-  # actually recorded with no key configured (its own dev/test-vs-raise
-  # logic), so a missing key fails one feature at first use, not the boot.
-  audit_signing_key =
-    case System.get_env("AI_DRIFT_AUDIT_SIGNING_KEY") do
-      key when is_binary(key) and byte_size(key) > 0 ->
-        key
-
-      _ ->
-        require Logger
-
-        Logger.warning(
-          "AI_DRIFT_AUDIT_SIGNING_KEY not set; HR decision audit-trail writes will raise " <>
-            "on first use outside :dev/:test. Generate with: mix phx.gen.secret 64. " <>
-            "Set via: fly secrets set AI_DRIFT_AUDIT_SIGNING_KEY=your_generated_secret"
-        )
-
-        nil
-    end
-
   # CER_WEBHOOK_HMAC_SECRET - warn-only if unset, in every environment
-  # including true :prod. Same rationale and history as
-  # AI_DRIFT_AUDIT_SIGNING_KEY above: downgraded from a boot-time raise to
-  # avoid an unverified outage risk on the next deploy. The real
+  # including true :prod. Deliberately warn-only rather than a boot-time
+  # raise, to avoid an unverified outage risk on the next deploy. The real
   # fail-closed guarantee still holds via WebhookDelivery.hmac_secret/0,
   # which raises outside :dev/:test the first time an outbound CER/NIS2
   # webhook is actually delivered with no secret configured.
@@ -475,8 +442,6 @@ if is_prod do
 
         nil
     end
-
-  config :ai_drift, :audit_signing_key, audit_signing_key
 
   config :prismatic_cer, :webhook_hmac_secret, cer_webhook_hmac_secret
 
@@ -517,7 +482,6 @@ if is_prod do
   # out of scope for this fix.
   for {var, app} <- [
         {"PRISMATIC_SESSION_SIGNING_SALT", :prismatic_web},
-        {"SPARKLINE_SESSION_SIGNING_SALT", :sparkline},
         {"PERIMETER_SESSION_SIGNING_SALT", :prismatic_perimeter_web},
         {"APP_IDE_SESSION_SIGNING_SALT", :app_ide},
         {"IR_PVM_WEB_SESSION_SIGNING_SALT", :prismatic_ir_pvm_web},
@@ -669,41 +633,6 @@ if is_prod do
     end
 
   # ============================================================================
-  # AI DRIFT REPO CONFIGURATION
-  # ============================================================================
-  # AI Drift shares the main database with separate migration tracking table.
-  # Only configure if AI_DRIFT_DATABASE_URL is set or db_host is available.
-  ai_drift_db_config =
-    cond do
-      db_host ->
-        [
-          hostname: db_host,
-          port: String.to_integer(db_port || "5432"),
-          username: db_user || "postgres",
-          password: db_pass,
-          database: System.get_env("AI_DRIFT_DB_NAME", db_name || "prismatic_prod"),
-          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-          socket_options: [:inet6],
-          migration_source: "ai_drift_schema_migrations"
-        ]
-
-      System.get_env("AI_DRIFT_DATABASE_URL") ->
-        [
-          url: System.get_env("AI_DRIFT_DATABASE_URL"),
-          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
-          migration_source: "ai_drift_schema_migrations"
-        ]
-
-      true ->
-        # No dedicated AI Drift DB - Repo won't be started
-        [
-          url: "ecto://localhost/prismatic_prod",
-          pool_size: 1,
-          migration_source: "ai_drift_schema_migrations"
-        ]
-    end
-
-  # ============================================================================
   # HAWKEYE REPO CONFIGURATION
   # ============================================================================
   # Hawkeye uses dedicated database for hard isolation
@@ -735,43 +664,6 @@ if is_prod do
       end
     end
 
-  # ============================================================================
-  # SPARKLINE REPO CONFIGURATION
-  # ============================================================================
-  # Sparkline uses dedicated database for content analysis platform.
-  # Only configure if SPARKLINE_DATABASE_URL is explicitly set or db_host
-  # is provided. Without its own database, Sparkline runs without Repo.
-  sparkline_db_config =
-    cond do
-      db_host ->
-        [
-          hostname: db_host,
-          port: String.to_integer(db_port || "5432"),
-          username: db_user || "postgres",
-          password: db_pass,
-          database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
-          pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
-          socket_options: [:inet6]
-        ]
-
-      System.get_env("SPARKLINE_DATABASE_URL") ->
-        [
-          url: System.get_env("SPARKLINE_DATABASE_URL"),
-          pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
-        ]
-
-      true ->
-        # No Sparkline-specific DB configured - Repo won't be started
-        [
-          url: "ecto://localhost/sparkline_prod",
-          pool_size: 1
-        ]
-    end
-
-  # Sparkline Web Endpoint Configuration
-  sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
-  sparkline_host = System.get_env("SPARKLINE_HOST") || host
-
   meilisearch_host =
     System.get_env("MEILISEARCH_HOST") ||
       System.get_env("MEILISEARCH_URL") ||
@@ -780,14 +672,6 @@ if is_prod do
   meilisearch_api_key =
     System.get_env("MEILISEARCH_API_KEY") ||
       System.get_env("MEILISEARCH_MASTER_KEY")
-
-  config :ai_drift, AiDrift.Repo, ai_drift_db_config
-
-  # Configure AI Drift with ecto_repos for migrations
-  config :ai_drift,
-    ecto_repos: [AiDrift.Repo],
-    enable_hr_monitoring: true,
-    enable_production: true
 
   config :geolix, databases: geolix_databases
 
@@ -1070,27 +954,6 @@ if is_prod do
         enterprise_annual: System.get_env("STRIPE_PRICE_ENTERPRISE_ANNUAL")
       }
     ]
-
-  config :sparkline, Sparkline.Repo, sparkline_db_config
-
-  config :sparkline, SparklineWeb.Endpoint,
-    adapter: Bandit.PhoenixAdapter,
-    url: [host: sparkline_host, port: 443, scheme: "https"],
-    http: [
-      ip: {0, 0, 0, 0},
-      # ============================================================================
-      # STRIPE BILLING CONFIGURATION
-      # ============================================================================
-      # ============================================================================
-      # HUNTER.IO ENRICHMENT CONFIGURATION
-      # Stripe integration for subscription billing and payment processing
-      # ============================================================================
-      # Add PrismaticDark endpoint configuration if needed
-      # [DELETED] Hunter.io configuration removed - orphaned code deleted in Issue #1190
-      port: sparkline_port
-    ],
-    server: server,
-    secret_key_base: System.get_env("SPARKLINE_SECRET_KEY_BASE") || secret_key_base
 
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")

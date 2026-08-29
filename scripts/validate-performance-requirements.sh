@@ -186,7 +186,7 @@ test_memory_efficiency() {
 
     # Run a memory-intensive operation
     timeout 30s mix credo --only EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming \
-        --strict --format=oneline apps/ai_drift/lib >/dev/null 2>&1 || true
+        --strict --format=oneline apps/prismatic/lib >/dev/null 2>&1 || true
 
     local memory_after=$(ps -o rss= -p $$ 2>/dev/null || echo "0")
     local memory_diff=$((memory_after - memory_before))

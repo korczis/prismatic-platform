@@ -8,7 +8,7 @@ defmodule PrismaticHawkeyeWeb.EndpointTest do
   read access forge session cookies for the visitor-intelligence dashboard.
   It is now read from HAWKEYE_SESSION_SIGNING_SALT via `System.get_env/2`
   at compile time (dev fallback only), matching the established pattern
-  used by PrismaticWeb.Endpoint / SparklineWeb.Endpoint / PrismaticPerimeterWeb.Endpoint.
+  used by PrismaticWeb.Endpoint / PrismaticPerimeterWeb.Endpoint.
   """
 
   use ExUnit.Case, async: true

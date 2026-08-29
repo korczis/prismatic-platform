@@ -99,12 +99,12 @@ defmodule PrismaticWeb.Components.SidebarComponentsTest do
     test "uses custom href_prefix when provided" do
       html =
         render(&SC.sidebar_link/1, %{
-          href: "/hub/ai-drift/dashboard",
+          href: "/hub/osint/breach",
           icon: "hero-arrow-trending-down",
-          page_atoms: [:ai_drift],
-          href_prefix: "/hub/ai-drift",
-          current_uri: "/hub/ai-drift/settings",
-          inner_block: make_slot("Drift")
+          page_atoms: [:osint_breach],
+          href_prefix: "/hub/osint",
+          current_uri: "/hub/osint/breach/settings",
+          inner_block: make_slot("Breach")
         })
 
       assert html =~ "bg-indigo-600/20"

@@ -1,6 +1,4 @@
 defmodule Prismatic.AccountsTest do
-  doctest Prismatic.Accounts
-
   @moduledoc """
   Unit tests for the Accounts context.
 
@@ -8,6 +6,8 @@ defmodule Prismatic.AccountsTest do
   email verification, and password reset functionality.
   """
   use Prismatic.DataCase
+
+  doctest Prismatic.Accounts
 
   alias Prismatic.Accounts
   alias Prismatic.Accounts.{User, UserToken}

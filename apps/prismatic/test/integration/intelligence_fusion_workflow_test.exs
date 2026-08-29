@@ -38,8 +38,16 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
   setup_all do
     # Start all required services for integration testing
-    start_supervised!({Phoenix.PubSub, name: PrismaticWeb.PubSub})
-    start_supervised!(Prismatic.Repo)
+    # SessionCoordinator publishes on Prismatic.PubSub, not PrismaticWeb.PubSub.
+    if is_nil(Process.whereis(Prismatic.PubSub)) do
+      start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
+    end
+
+    # The application already supervises the Repo in :test; start_supervised! would fail
+    # with {:already_started, pid}.
+    if is_nil(Process.whereis(Prismatic.Repo)) do
+      start_supervised!(Prismatic.Repo)
+    end
 
     # Mock external service dependencies
     setup_test_environment()
@@ -175,8 +183,10 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       {:ok, pre_restart_session} = SessionCoordinator.get_session(session_id)
       assert pre_restart_session.workflow_state.current_phase == :osint_collection
 
-      # Simulate coordinator restart
-      GenServer.stop(SessionCoordinator, :normal)
+      # Simulate coordinator restart. GenServer.stop/2 alone leaves the child spec
+      # registered with the ExUnit supervisor, so start_supervised!/1 would then fail with
+      # {:already_started, _}; stop_supervised! removes the spec first.
+      stop_supervised!(SessionCoordinator)
       start_supervised!(SessionCoordinator)
 
       # Verify session state recovery
@@ -470,7 +480,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
       # Subscribe to session events to track ordering
       session_topic = "intelligence_fusion:session:#{session_id}"
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, session_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, session_topic)
 
       events_received = []
 
@@ -486,15 +496,16 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       # Verify event sequence makes sense
       assert events_received != []
 
-      # Events should be in chronological order
-      timestamps = Enum.map(events_received, & &1.payload.timestamp)
+      # Events should be in chronological order. collect_events/2 gathers the plain
+      # {event_name, payload} tuples the coordinator publishes.
+      timestamps = Enum.map(events_received, fn {_event, payload} -> payload.timestamp end)
       assert timestamps == Enum.sort(timestamps, &(DateTime.compare(&1, &2) != :gt))
 
       # Should see progression through workflow phases
       phase_events =
         events_received
-        |> Enum.filter(&(&1.event == "state_changed"))
-        |> Enum.map(& &1.payload.new_state)
+        |> Enum.filter(fn {event, _payload} -> event == "state_changed" end)
+        |> Enum.map(fn {_event, payload} -> payload.new_state end)
 
       expected_phases = [:osint_collection, :dd_processing, :academy_generation, :completed]
       actual_phases = Enum.take(phase_events, length(expected_phases))
@@ -728,21 +739,6 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   # Helper Functions
   # ============================================================================
 
-  defp setup_test_environment do
-    # Mock external services and dependencies
-    Application.put_env(:prismatic, :test_mode, true)
-    Application.put_env(:prismatic, :intelligence_fusion_test_mode, true)
-
-    # Setup test database if needed
-    :ok
-  end
-
-  defp cleanup_test_environment do
-    Application.delete_env(:prismatic, :test_mode)
-    Application.delete_env(:prismatic, :intelligence_fusion_test_mode)
-    :ok
-  end
-
   defp assert_session_progresses_through_osint(session_id, target_entity) do
     # Start OSINT phase
     :ok =
@@ -806,7 +802,8 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
   defp collect_events(events, remaining_ms) do
     receive do
-      %Phoenix.Socket.Broadcast{} = event ->
+      # Domain events are plain {event_name, payload} tuples with a String event name.
+      {event_name, _payload} = event when is_binary(event_name) ->
         collect_events([event | events], remaining_ms - 100)
     after
       100 ->
@@ -847,42 +844,6 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
           {:error, reason}
       end
     end
-  end
-
-  defp assert_session_data_lineage(session) do
-    # Should have OSINT findings
-    osint_findings = session.workflow_state.metadata.osint_findings || []
-    assert osint_findings != [], "Expected OSINT findings in session lineage"
-
-    # Should have DD entity
-    dd_entity = session.workflow_state.metadata.dd_entity
-    assert dd_entity != nil, "Expected DD entity in session lineage"
-    assert dd_entity.id != nil, "Expected DD entity to have ID"
-
-    # Should have Academy case
-    academy_case = session.workflow_state.metadata.academy_case
-    assert academy_case != nil, "Expected Academy case in session lineage"
-    assert academy_case.case_id != nil, "Expected Academy case to have case_id"
-
-    # Verify data lineage connections
-    assert dd_entity.identifier == session.target_entity,
-           "DD entity identifier should match session target"
-
-    assert academy_case.identifier == session.target_entity,
-           "Academy case identifier should match session target"
-
-    # Verify timestamps are in correct order
-    osint_timestamp = get_earliest_finding_timestamp(osint_findings)
-    dd_timestamp = dd_entity.created_at
-    academy_timestamp = academy_case.created_at
-
-    assert DateTime.compare(osint_timestamp, dd_timestamp) in [:lt, :eq],
-           "OSINT should complete before or at DD creation"
-
-    assert DateTime.compare(dd_timestamp, academy_timestamp) in [:lt, :eq],
-           "DD should complete before or at Academy creation"
-
-    :ok
   end
 
   defp get_earliest_finding_timestamp(findings) do

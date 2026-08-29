@@ -6,14 +6,12 @@ on:
       - main
       - develop
     paths:
-      - 'apps/sparkline/lib/sparkline/application.ex'
       - 'apps/prismatic_mcp/lib/prismatic/mcp/application.ex'
       - 'test/**/*standalone*.exs'
       - 'scripts/test-standalone-isolation.sh'
       - '.github/workflows/standalone-isolation-test.yml'
   pull_request:
     paths:
-      - 'apps/sparkline/lib/sparkline/application.ex'
       - 'apps/prismatic_mcp/lib/prismatic/mcp/application.ex'
       - 'test/**/*standalone*.exs'
       - 'scripts/test-standalone-isolation.sh'

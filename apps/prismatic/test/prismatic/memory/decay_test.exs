@@ -1,6 +1,6 @@
 defmodule Prismatic.Memory.DecayTest do
   use ExUnit.Case, async: true
-  use PrismaticCore.DataCase
+  use Prismatic.DataCase
 
   alias Prismatic.LLM.MemoryManager
   alias Prismatic.Memory.Decay

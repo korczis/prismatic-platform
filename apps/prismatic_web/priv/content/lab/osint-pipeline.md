@@ -30,7 +30,7 @@ We hypothesize that the platform's 250+ OSINT providers exhibit significant vari
 
 The Prismatic Platform integrates with 250+ Open Source Intelligence providers spanning domains including domain intelligence, IP reputation, certificate transparency, social media, public records, dark web monitoring, and geolocation services. These providers include Shodan, Censys, GreyNoise, Certificate Transparency logs, WHOIS databases, DNS intelligence services, and dozens of specialized feeds.
 
-The [GARDEN](@/glossary/garden.md) legacy repository contributed the initial 150 provider integrations from the `sig` OSINT framework. An additional 100+ providers were added during the Prismatic Platform development. Each provider exposes a [Sparkline](@/glossary/sparkline.md) contract interface, but the underlying data quality, latency, and cost characteristics vary dramatically.
+The [GARDEN](@/glossary/garden.md) legacy repository contributed the initial 150 provider integrations from the `sig` OSINT framework. An additional 100+ providers were added during the Prismatic Platform development. Each provider exposes a Sparkline contract interface, but the underlying data quality, latency, and cost characteristics vary dramatically.
 
 Prior to this experiment, provider selection was static: all available providers were queried for every intelligence request, and results were merged using a simple confidence-weighted average. This approach was expensive (every query hit 250+ APIs), slow (total latency bounded by the slowest provider), and accuracy-diluting (low-quality providers degraded the aggregate signal).
 

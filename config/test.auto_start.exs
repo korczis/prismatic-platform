@@ -21,5 +21,3 @@ config :prismatic_hawkeye_web, :auto_start, true
 config :prismatic_osint_core, :auto_start, false
 
 config :prismatic_perimeter_web, :auto_start, true
-
-config :sparkline, :auto_start, true

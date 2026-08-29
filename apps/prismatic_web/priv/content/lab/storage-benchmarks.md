@@ -30,7 +30,7 @@ We hypothesize that a workload-aware storage routing strategy that directs opera
 
 The Prismatic Platform operates four distinct storage backends, each optimized for different access patterns: [ETS](@/technologies/ets.md) (in-memory key-value with sub-microsecond reads), [PostgreSQL](@/technologies/postgresql.md) (relational with ACID transactions and complex queries), [Meilisearch](@/technologies/meilisearch.md) (full-text search with typo tolerance), and [KuzuDB](@/technologies/kuzudb.md) (graph database for relationship traversal).
 
-The storage architecture uses a trait-based adapter system (`prismatic_storage_core`) that defines common behaviors, with each backend implementing the `PrismaticStorage.Adapter` behaviour. The [Sparkline](@/glossary/sparkline.md) contract system ensures interface compatibility across adapters. However, performance characteristics vary by orders of magnitude between backends depending on the operation type.
+The storage architecture uses a trait-based adapter system (`prismatic_storage_core`) that defines common behaviors, with each backend implementing the `PrismaticStorage.Adapter` behaviour. The Sparkline contract system ensures interface compatibility across adapters. However, performance characteristics vary by orders of magnitude between backends depending on the operation type.
 
 Currently, the platform uses a static mapping: each application configures its preferred backend at compile time. This means an application that primarily reads (benefiting from ETS) but occasionally needs full-text search (requiring Meilisearch) must either use a suboptimal single backend or manually manage multi-backend routing.
 

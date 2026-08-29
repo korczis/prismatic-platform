@@ -80,7 +80,6 @@ defmodule Mix.Tasks.TestStandalone do
     Mix.shell().info("Running quick CI validation tests...\n")
 
     tests = [
-      {"Sparkline isolation", "apps/sparkline/test/standalone_isolation_test.exs"},
       {"Prismatic MCP isolation", "apps/prismatic_mcp/test/standalone_isolation_test.exs"},
       {"CI quick validation", "test/ci/standalone_test_suite.exs --only ci"}
     ]
@@ -92,7 +91,6 @@ defmodule Mix.Tasks.TestStandalone do
     Mix.shell().info("Running standard test suite...\n")
 
     tests = [
-      {"Sparkline isolation", "apps/sparkline/test/standalone_isolation_test.exs"},
       {"Prismatic MCP isolation", "apps/prismatic_mcp/test/standalone_isolation_test.exs"},
       {"Umbrella integration", "test/standalone_umbrella_integration_test.exs"},
       {"CI validation", "test/ci/standalone_test_suite.exs --only ci"}
@@ -106,7 +104,6 @@ defmodule Mix.Tasks.TestStandalone do
 
     # First run standard tests
     tests = [
-      {"Sparkline isolation", "apps/sparkline/test/standalone_isolation_test.exs"},
       {"Prismatic MCP isolation", "apps/prismatic_mcp/test/standalone_isolation_test.exs"},
       {"Umbrella integration", "test/standalone_umbrella_integration_test.exs"},
       {"CI validation", "test/ci/standalone_test_suite.exs"},
@@ -164,10 +161,9 @@ defmodule Mix.Tasks.TestStandalone do
     results = Enum.map(test_cases, fn {value, should_skip} ->
       System.put_env("STANDALONE", value)
 
-      sparkline_mode = Sparkline.Application.standalone_mode?()
       mcp_mode = Prismatic.MCP.Application.standalone_mode?()
 
-      correct = sparkline_mode == should_skip and mcp_mode == should_skip
+      correct = mcp_mode == should_skip
 
       status = if correct do
         IO.ANSI.green() <> "✓" <> IO.ANSI.reset()
@@ -182,9 +178,8 @@ defmodule Mix.Tasks.TestStandalone do
 
     # Test with unset STANDALONE
     System.delete_env("STANDALONE")
-    sparkline_mode = Sparkline.Application.standalone_mode?()
     mcp_mode = Prismatic.MCP.Application.standalone_mode?()
-    unset_correct = !sparkline_mode and !mcp_mode
+    unset_correct = !mcp_mode
 
     status = if unset_correct do
       IO.ANSI.green() <> "✓" <> IO.ANSI.reset()

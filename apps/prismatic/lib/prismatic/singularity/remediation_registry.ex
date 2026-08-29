@@ -187,16 +187,10 @@ defmodule Prismatic.Singularity.RemediationRegistry do
   def init(_opts) do
     :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
 
-    # Subscribe to pattern updates for auto-remediation
-    endpoint = Module.concat([PrismaticWeb, Endpoint])
-
-    if Code.ensure_loaded?(endpoint) do
-      try do
-        apply(endpoint, :subscribe, ["error_patterns"])
-      rescue
-        _ -> :ok
-      end
-    end
+    # Subscribe to pattern updates for auto-remediation over the shared PubSub.
+    # Previously reached PrismaticWeb.Endpoint by runtime reflection — a domain app
+    # depending on the web layer. See PatternTracker for the same change.
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "error_patterns")
 
     # Register built-in fixes
     register_builtin_fixes()
@@ -238,7 +232,7 @@ defmodule Prismatic.Singularity.RemediationRegistry do
   end
 
   @impl true
-  def handle_info(%Phoenix.Socket.Broadcast{topic: "error_patterns", payload: payload}, state) do
+  def handle_info({:pattern_update, payload}, state) do
     # Auto-remediation: check if the pattern has a known fix
     pattern = Map.get(payload, :pattern, %{})
     pattern_key = Map.get(pattern, :key, "")

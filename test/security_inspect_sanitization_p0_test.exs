@@ -48,15 +48,6 @@ defmodule SecurityInspectSanitizationP0Test do
       refute source =~ ~r/inspect\(invalid\)/
     end
 
-    test "sparkline dodo_client.ex does not expose payment data via inspect()" do
-      source = File.read!("apps/sparkline/lib/sparkline/billing/providers/dodo_client.ex")
-
-      # Verify classify_billing_error helper exists
-      assert source =~ "classify_billing_error"
-
-      # Verify no raw inspect in retry logging
-      refute source =~ ~r/reason: inspect\(reason\)/
-    end
   end
 
   describe "czech legal OSINT PII sanitization" do
