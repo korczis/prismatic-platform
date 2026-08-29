@@ -46,7 +46,10 @@ defmodule PrismaticTest.Fixtures do
       true
   """
   def test_batch(count, key_prefix \\ "batch_key", value_prefix \\ "batch_value") do
-    Enum.map(1..count, fn i ->
+    # `1..count` with an explicit step. Without `//1` the range is implicitly
+    # DESCENDING when count < 1, so test_batch(0) built `1..0` = [1, 0] and
+    # returned TWO items for a request of none.
+    Enum.map(1..count//1, fn i ->
       {
         "#{key_prefix}_#{i}_#{System.unique_integer([:positive, :monotonic])}",
         "#{value_prefix}_#{i}_#{System.unique_integer([:positive, :monotonic])}"
@@ -341,9 +344,13 @@ defmodule PrismaticTest.Fixtures do
 
   ## Examples
 
-      iex> adapter = meilisearch_adapter()
-      iex> PrismaticTest.Fixtures.seed_search_data(adapter, products: 50, articles: 30)
-      :ok
+  Illustrative, not an `iex>` doctest: the helper is defined in a different module
+  and would need a live backend. As an `iex>` block it could not compile, and the
+  failure took the whole `PrismaticTest.Fixtures` test module down with it.
+
+      adapter = PrismaticTest.MeilisearchHelpers.meilisearch_adapter()
+      PrismaticTest.Fixtures.seed_search_data(adapter, products: 50, articles: 30)
+      #=> :ok
   """
   def seed_search_data(adapter, opts \\ []) do
     product_count = Keyword.get(opts, :products, 20)
@@ -685,9 +692,13 @@ defmodule PrismaticTest.Fixtures do
 
   ## Examples
 
-      iex> adapter = kuzudb_connection()
-      iex> PrismaticTest.Fixtures.seed_graph_data(adapter, people: 30, companies: 10)
-      :ok
+  Illustrative, not an `iex>` doctest: the helper is defined in a different module
+  and would need a live backend. As an `iex>` block it could not compile, and the
+  failure took the whole `PrismaticTest.Fixtures` test module down with it.
+
+      adapter = PrismaticTest.KuzudbHelpers.kuzudb_connection()
+      PrismaticTest.Fixtures.seed_graph_data(adapter, people: 30, companies: 10)
+      #=> :ok
   """
   def seed_graph_data(_adapter, opts \\ []) do
     include_social = Keyword.get(opts, :social_network, true)
