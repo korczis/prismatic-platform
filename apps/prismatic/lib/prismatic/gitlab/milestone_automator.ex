@@ -38,10 +38,6 @@ defmodule Prismatic.GitLab.MilestoneAutomator do
   @default_rules [
     %{pattern: ~r/perimeter|easm|security.rating/i, milestone_title: "MVP Prismatic Perimeter"},
     %{
-      pattern: ~r/sparkline|contract/i,
-      milestone_title: "SPARKLINE NEXT Contract Lock"
-    },
-    %{
       pattern: ~r/vision|image.analysis/i,
       milestone_title: "Vision Analysis Implementation"
     },
@@ -49,7 +45,6 @@ defmodule Prismatic.GitLab.MilestoneAutomator do
       pattern: ~r/czech.*registry|autocrawl/i,
       milestone_title: "Czech Registry Autocrawler"
     },
-    %{pattern: ~r/ai.drift|hr.*decision/i, milestone_title: "AI Drift MVP"},
     %{
       pattern: ~r/hawkeye|owasp|gdpr|rbac/i,
       milestone_title: "Hawkeye Security & Compliance"

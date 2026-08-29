@@ -157,7 +157,16 @@ defmodule PrismaticWeb.Components.CommandPalette do
     static_items() ++ glossary_items() ++ agent_items()
   end
 
-  defp static_items do
+  @doc """
+  The fixed navigation entries offered by the command palette.
+
+  Public because the palette advertises paths to users and a dangling entry is only
+  a 404 at click time — `command_palette_test.exs` asserts every path here resolves
+  against the router, which it cannot do through a private function. It was `defp`
+  while three tests already called it, so that file failed on every run.
+  """
+  @spec static_items() :: [%{label: String.t(), path: String.t(), section: String.t(), icon: String.t()}]
+  def static_items do
     [
       # Investigate
       %{label: "Dashboard", path: "/hub/dashboard", section: "Investigate", icon: "📊"},
@@ -173,7 +182,6 @@ defmodule PrismaticWeb.Components.CommandPalette do
       %{label: "EASM Dashboard", path: "/hub/perimeter/easm", section: "Monitor", icon: "🛡"},
       %{label: "Compliance", path: "/hub/perimeter/compliance", section: "Monitor", icon: "✅"},
       %{label: "Breach Detection", path: "/hub/osint/breach", section: "Monitor", icon: "⚠"},
-      %{label: "Drift Detection", path: "/hub/ai-drift/dashboard", section: "Monitor", icon: "📉"},
       # Decide
       %{label: "Risk Dashboard", path: "/hub/enterprise/risk", section: "Decide", icon: "📈"},
       %{label: "DD Dataroom", path: "/hub/dd/dataroom", section: "Decide", icon: "📦"},

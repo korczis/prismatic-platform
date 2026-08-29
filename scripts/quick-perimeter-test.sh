@@ -58,14 +58,6 @@ else
     echo "❌ Got $CODE"
 fi
 
-# Test Sparkline port (should fail)
-echo -n "Testing Sparkline port 4002 (should fail)... "
-if nc -z localhost 4002 2>/dev/null; then
-    echo "❌ Port is active (should not be!)"
-else
-    echo "✅ Connection refused (correct)"
-fi
-
 echo ""
 echo "Press Ctrl+C to stop the server"
 wait $PID

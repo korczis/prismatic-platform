@@ -33,10 +33,10 @@ defmodule PrismaticCer.Application do
     else
       # Fallback: CER starts unless we're in a specific product mode
       case System.get_env("PRISMATIC_PRODUCT") do
-        nil -> true  # Default to starting if no product set
-        "perimeter" -> false  # Don't start in perimeter-only mode
-        "ai_drift" -> false   # Don't start in ai_drift mode
-        "sparkline" -> false  # Don't start in sparkline mode
+        # Default to starting if no product set
+        nil -> true
+        # Don't start in perimeter-only mode
+        "perimeter" -> false
         _ -> true
       end
     end

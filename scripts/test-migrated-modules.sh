@@ -19,8 +19,6 @@ CORE_MODULES=(
 
 # Application modules
 APP_MODULES=(
-  "app_ai_drift"
-  "app_ai_drift_web"
   "app_ai_evo_monitor"
   "app_ai_interpretability"
   "app_ai_metacognitive"

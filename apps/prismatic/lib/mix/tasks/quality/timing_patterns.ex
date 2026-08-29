@@ -62,8 +62,6 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     ~r{lib/prismatic/seadf/pipeline\.ex$},
     # Exclude health_check mix task (CLI monitoring tool with intentional sleep interval)
     ~r{lib/mix/tasks/health_check\.ex$},
-    # Exclude sparkline vision providers (HTTP retry with exponential backoff)
-    ~r{sparkline/lib/sparkline/vision/providers/},
     # Exclude HAWKEYE mix tasks (CLI simulation and monitoring tools)
     ~r{lib/mix/tasks/hawkeye\.(simulate|supervision)\.ex$},
     # Exclude PriSC grand finale (intentional phased execution timing)
@@ -74,9 +72,7 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
     ~r{^lib/mix/tasks/health\.monitor\.ex$},
     ~r{^lib/mix/tasks/reliability\.test\.ex$},
     # Exclude agents runtime CLI tool (Process.sleep(:infinity) for keep-alive)
-    ~r{lib/mix/tasks/agents\.runtime\.ex$},
-    # Exclude live intelligence stream simulations
-    ~r{prismatic_live_intelligence/lib/.*intelligence_stream/}
+    ~r{lib/mix/tasks/agents\.runtime\.ex$}
   ]
 
   @whitelist_content_patterns [
