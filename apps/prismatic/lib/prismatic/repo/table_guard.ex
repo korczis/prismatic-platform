@@ -57,17 +57,31 @@ defmodule Prismatic.Repo.TableGuard do
 
   # Returns {:ok, count}, or :table_absent when the relation does not exist.
   #
-  # A missing table surfaces as Postgrex error 42P01 (:undefined_table). That is the
-  # expected fresh-database case, not a failure, so it is matched explicitly — any
-  # other Postgrex error is re-raised rather than swallowed, because a count we could
-  # not take is not evidence that the table is empty.
+  # Existence is settled with `to_regclass/1` BEFORE any count is attempted, and this
+  # ordering is load-bearing rather than stylistic. Migrations run inside a
+  # transaction, and letting `SELECT count(*)` fail on a missing table with 42P01
+  # aborts that transaction: the rescue would still return :table_absent, but every
+  # subsequent statement in the same migration then fails with 25P02
+  # (in_failed_sql_transaction), which is not :undefined_table and so was re-raised.
+  # A migration guarding several absent tables in a row therefore died on the SECOND
+  # one — on exactly the fresh databases the absent-table branch exists to support.
+  # `to_regclass/1` returns NULL instead of raising, so nothing is poisoned.
+  #
+  # quote_ident/1 is not decoration. to_regclass/1 parses its argument the way SQL
+  # parses an identifier, so an unquoted-looking string is case-folded to lowercase:
+  # to_regclass('MixedCaseProbe') is NULL even when "MixedCaseProbe" exists, while
+  # repo.aggregate/2 goes through Ecto, which quotes the source and so remains
+  # case-sensitive. Without quote_ident the two disagreed, a mixed-case table read
+  # as absent, and refuse_if_populated!/2 would have waved through a drop of a table
+  # that still held rows — the exact outcome this guard exists to prevent.
+  #
+  # The table name is passed as a query parameter, never interpolated into SQL
+  # (see `.claude/rules/storage-data.md`).
   defp count_rows(repo, table) do
-    {:ok, repo.aggregate(table, :count)}
-  rescue
-    error in Postgrex.Error ->
-      case error do
-        %Postgrex.Error{postgres: %{code: :undefined_table}} -> :table_absent
-        _ -> reraise(error, __STACKTRACE__)
-      end
+    case repo.query("SELECT to_regclass(quote_ident($1))", [table]) do
+      {:ok, %{rows: [[nil]]}} -> :table_absent
+      {:ok, _} -> {:ok, repo.aggregate(table, :count)}
+      {:error, error} -> raise error
+    end
   end
 end

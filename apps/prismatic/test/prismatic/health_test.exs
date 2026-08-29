@@ -4,6 +4,101 @@ defmodule Prismatic.HealthTest do
 
   alias Prismatic.Health
 
+  describe "kuzu health check regression tests" do
+    @moduletag :regression
+
+    # REGRESSION: Prismatic.Health.check_component(:kuzu, _) used to take its caller
+    # down instead of reporting a status.
+    #
+    # BUG: check_kuzu/1 runs KuzuNif.run_query/2 inside a Task. Upstream run_query/2
+    # feeds create_database/1's return value straight into create_connection/1
+    # without inspecting it, so an unopenable database made create_connection/1
+    # raise ArgumentError *inside the Task*. The rescue clause in check_kuzu/1 lives
+    # in the caller process and can never see that exception; Task.await/2 turned it
+    # into an exit of the form {%ArgumentError{}, stacktrace}, which the single
+    # `catch :exit, {:timeout, _}` clause did not match. The exit propagated and a
+    # `mix phx.server` boot logged "Task ... terminating ** (ArgumentError)".
+    #
+    # FIX: catch any :exit from the Task and report it as {:error, _}.
+    #
+    # This test drives the real driver against a database directory it cannot open,
+    # so it reproduces the crash rather than asserting the new return shape.
+    # REGRESSION: a check that never ran was reported as a passing check.
+    #
+    # run_kuzu_probe/3 returns {:unknown, reason} when Prismatic.TaskSupervisor is
+    # not running (it lives in boot layer 5, so /health during early boot or a
+    # RuntimeSupervisor restart hits exactly this). check_kuzu/1's case had no
+    # {:unknown, _} clause, so the 2-tuple fell into `_other -> :ok` and the
+    # dashboard showed KuzuDB as status "ok" with error: nil. Because kuzu is
+    # non-critical, that also flipped the aggregate from "degraded" to "ok".
+    test "reports unknown, not ok, when the probe supervisor is not running" do
+      case Process.whereis(Prismatic.TaskSupervisor) do
+        nil ->
+          # Already absent in this environment — assert directly.
+          result = Health.check_component(:kuzu, 2_000)
+          refute result.status == "ok", "kuzu reported ok without a supervisor to probe with"
+
+        pid ->
+          # Unregister the name so the probe cannot find it, then restore.
+          Process.unregister(Prismatic.TaskSupervisor)
+
+          try do
+            result = Health.check_component(:kuzu, 2_000)
+
+            assert result.status == "unknown",
+                   "expected unknown when the probe cannot run, got #{inspect(result)}"
+
+            assert result.error =~ "not running"
+          after
+            Process.register(pid, Prismatic.TaskSupervisor)
+          end
+      end
+    end
+
+    test "reports an error instead of exiting when the database cannot be opened" do
+      if Code.ensure_loaded?(Module.concat([:KuzuNif])) do
+        tmp =
+          Path.join(
+            System.tmp_dir!(),
+            "kuzu_health_regression_#{System.unique_integer([:positive])}"
+          )
+
+        File.mkdir_p!(tmp)
+        # A directory that exists but holds no valid Kuzu catalog is exactly the
+        # state that produced "Cannot find table catalog entry with id 0.".
+        File.write!(Path.join(tmp, "catalog.kz"), "not a kuzu catalog")
+        on_exit(fn -> File.rm_rf(tmp) end)
+
+        previous = Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb)
+        Application.put_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb, db_path: tmp)
+
+        on_exit(fn ->
+          if previous do
+            Application.put_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb, previous)
+          else
+            Application.delete_env(:prismatic_storage_kuzudb, PrismaticStorageKuzudb)
+          end
+        end)
+
+        result = Health.check_component(:kuzu, 2_000)
+
+        # Getting here at all is half the point — before the fix the exit
+        # propagated and killed this process. But `is_map(result)` alone could
+        # never fail, since check_component/2 builds a map in every branch, so
+        # assert on the OUTCOME too: an unopenable database is not healthy.
+        assert result.status in ["down", "degraded"],
+               "an unopenable KuzuDB must not report as #{inspect(result.status)}"
+
+        assert result.error =~ "KuzuDB",
+               "the reported error should name KuzuDB, got: #{inspect(result.error)}"
+      else
+        # KuzuNif ships as a dependency; if it is ever dropped this test would
+        # silently stop exercising anything, so say so out loud.
+        flunk("KuzuNif is not loaded - this regression test no longer exercises the driver")
+      end
+    end
+  end
+
   describe "redis health check regression tests" do
     @moduletag :regression
 
@@ -29,18 +124,30 @@ defmodule Prismatic.HealthTest do
       assert function_exported?(Health, :check, 1)
     end
 
+    # Rewritten against the actual contract of Health.check/1, which returns
+    # %{status: _, checked_at: _, components: [%{name: _, status: _, ...}]} — a LIST
+    # of components, never a map keyed by component atom. The original assertions
+    # (Map.has_key?(result, :redis), result.redis) described an API this module has
+    # never had, and `Health.check([:redis])` passes a list where a keyword list of
+    # options is expected, so it does not select a component either. Nobody noticed
+    # because an uncompilable doctest in Prismatic.Health kept this whole file from
+    # ever running. The invariant worth keeping is the one the test was named for:
+    # an unavailable Redis must be reported, not crash the check.
     test "health check handles Redis not started gracefully" do
-      # Test that health check doesn't crash when Redis isn't available
-      # The health check should return :unknown or {:error, _} rather than crash
-      result = Health.check([:redis])
+      result = Health.check()
 
-      # Should return a map with status information
       assert is_map(result)
-      # Redis check should be present
-      assert Map.has_key?(result, :redis)
-      # Should not crash - status can be :ok, :error, or :unknown
-      assert result.redis in [:ok, :error, :unknown] or
-               (is_tuple(result.redis) and elem(result.redis, 0) in [:ok, :error, :unknown])
+      assert is_list(result.components)
+
+      redis = Enum.find(result.components, &(&1.name == "redis"))
+
+      assert redis, "redis must appear among the checked components"
+      # The vocabulary the module actually emits (see build_component_result/3):
+      # "ok", "down" for a critical component, "degraded" for a non-critical one,
+      # "unknown" when the check could not be performed. Redis is non-critical, so
+      # an unavailable Redis lands on "degraded" — reported, not crashed.
+      assert redis.status in ["ok", "down", "degraded", "unknown"],
+             "unexpected redis status: #{inspect(redis.status)}"
     end
   end
 end

@@ -1689,6 +1689,25 @@ test-submodule-integrity:
     @echo -e "{{CYAN}}🔒 Submodule integrity guard regression suite...{{NC}}"
     bash scripts/ci/test_check_submodule_integrity.sh
 
+# Prove .envrc hands the umbrella the provisioned Meilisearch key, not a placeholder
+[group('canonical')]
+test-envrc-meilisearch-key:
+    @echo -e "{{CYAN}}\U0001F511 .envrc Meilisearch key derivation regression suite...{{NC}}"
+    bash scripts/ci/test_envrc_meilisearch_key.sh
+
+# The guards themselves run in CI (.gitlab-ci.yml runs check_submodule_integrity.sh
+# on MR and default-branch events), but the suites that prove those guards can still
+# FAIL were reachable only by naming each recipe by hand. An unrun test of a live
+# guard goes stale silently and the guard quietly becomes decoration, so they get a
+# single entry point other aggregates can call.
+
+# Run every shell-level guard regression suite in one dispatch
+[group('canonical')]
+test-guards:
+    @echo -e "{{PURPLE}}🛡  Shell guard regression suites...{{NC}}"
+    bash scripts/ci/test_check_submodule_integrity.sh
+    bash scripts/ci/test_envrc_meilisearch_key.sh
+
 # ============================================================================
 # 🚀 DEVELOPER EXPERIENCE (DX) - Enhanced Workflows
 # ============================================================================

@@ -41,13 +41,22 @@ defmodule Prismatic.Investigations.ErrorHandler do
   """
   @spec init_result_cache() :: term()
   def init_result_cache do
-    unless :ets.whereis(@result_cache_table) do
-      :ets.new(@result_cache_table, [
-        :set,
-        :public,
-        :named_table,
-        read_concurrency: true
-      ])
+    # `:ets.whereis/1` returns the atom `:undefined` for a missing table, and
+    # `:undefined` is TRUTHY, so `unless :ets.whereis(t)` never fired and the table
+    # was never created. Compare against :undefined explicitly.
+    if :ets.whereis(@result_cache_table) == :undefined do
+      try do
+        :ets.new(@result_cache_table, [
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true
+        ])
+      rescue
+        # Lost a create race with a concurrent caller. The table exists,
+        # which is all this function promises.
+        ArgumentError -> :ok
+      end
     end
 
     :ok

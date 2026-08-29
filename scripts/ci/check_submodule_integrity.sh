@@ -10,9 +10,18 @@ set -euo pipefail
 # DOCTRINE: NO MERCY / NO DOUBTS
 #
 # CHECKS:
-# 1. ai_drift_standalone must be gitlink (mode 160000)
-# 2. No tracked files in ai_drift_standalone directory
-# 3. .gitmodules contains only SSH URLs (no tokens)
+# 1. No tracked files under ai_drift_standalone/ (leakage of a private third-party
+#    repository into this public one)
+# 2. .gitmodules embeds no credentials (tokens, oauth2, user:password URLs)
+#
+# The ai_drift_standalone submodule itself was retired with the ai_drift
+# application; its gitlink and .gitmodules entry are gone. The two checks that
+# asserted properties OF that entry (gitlink mode 160000, SSH URL format) were
+# removed with it rather than left behind: both already returned 0 when the entry
+# was absent, so keeping them would have meant two checks that can no longer fail.
+# The path check above is deliberately kept — it is what actually prevents the
+# private source from being committed here, and it works whether or not a
+# submodule is declared.
 # =============================================================================
 
 set -euo pipefail
@@ -27,6 +36,38 @@ NC='\033[0m' # No Color
 # Script configuration
 SCRIPT_NAME="submodule-integrity-guard"
 EXIT_CODE=0
+
+# Run from the repository root, and refuse to answer at all if git cannot.
+#
+# Every check below measures the repository through git. `git ls-tree ... 2>/dev/null
+# | wc -l` yields 0 both when the path is genuinely clean AND when git could not
+# answer (no repo, unborn HEAD, git absent, wrong CWD) — and `wc` always exits 0, so
+# `set -e` never sees it. The guard then printed "SUBMODULE INTEGRITY: SECURE" on a
+# measurement it never took. Reproduce on the old version with:
+#     cd /tmp && bash scripts/ci/check_submodule_integrity.sh   # -> SECURE, exit 0
+# A guard that cannot tell "clean" from "could not look" is worse than no guard,
+# because it is reported as proof. Establish both preconditions up front instead.
+command -v git >/dev/null 2>&1 || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m git is not on PATH — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m not inside a git repository — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+git rev-parse --verify HEAD >/dev/null 2>&1 || {
+    printf '\033[0;31m[%s] CRITICAL\033[0m no HEAD commit — cannot verify anything\n' \
+        "$SCRIPT_NAME" >&2
+    exit 2
+}
+
+# The pathspec and the .gitmodules test below are both CWD-relative; pin them to the
+# root so invocation from a subdirectory cannot silently make every check vacuous.
+cd "$REPO_ROOT"
 
 log_info() {
     echo -e "${BLUE}[${SCRIPT_NAME}]${NC} $*"
@@ -51,45 +92,22 @@ log_critical() {
 }
 
 # =============================================================================
-# CHECK 1: ai_drift_standalone is gitlink (mode 160000)
-# =============================================================================
-check_gitlink_mode() {
-    log_info "Checking ai_drift_standalone gitlink mode..."
-
-    local tree_output
-    tree_output=$(git ls-tree HEAD ai_drift_standalone 2>/dev/null || true)
-
-    if [[ -z "$tree_output" ]]; then
-        # Submodule absent from public repo — no AI Drift files present
-        log_info "ai_drift_standalone not in tree — private submodule not configured (no leakage)"
-        return 0
-    fi
-
-    local mode
-    mode=$(echo "$tree_output" | awk '{print $1}')
-
-    if [[ "$mode" != "160000" ]]; then
-        log_critical "ai_drift_standalone is NOT a gitlink (mode: $mode, expected: 160000)"
-        log_critical "This means AI Drift files may be committed to public repo!"
-        log_critical "Current tree entry: $tree_output"
-        return 1
-    fi
-
-    log_success "ai_drift_standalone is correctly tracked as gitlink (mode 160000)"
-    return 0
-}
-
-# =============================================================================
 # CHECK 2: No tracked files in ai_drift_standalone directory
 # =============================================================================
 check_no_tracked_files() {
     log_info "Checking for tracked files in ai_drift_standalone directory..."
 
+    # Threshold is > 0, not > 1. The old allowance of one entry existed to tolerate
+    # the ai_drift_standalone GITLINK; that submodule has been retired, so nothing
+    # legitimate is tracked at this path any more and a single file is already
+    # leakage. The previous `-gt 1` let exactly one private file through this check —
+    # it was the separate gitlink-mode check that happened to catch that case, so
+    # tightening here is what keeps the guard able to fail now that mode check is gone.
     local file_count
-    file_count=$(git ls-tree -r HEAD ai_drift_standalone 2>/dev/null | wc -l)
+    file_count=$(git ls-tree -r HEAD ai_drift_standalone 2>/dev/null | wc -l | tr -d ' ')
 
-    if [[ "$file_count" -gt 1 ]]; then
-        log_critical "Found $file_count tracked entries in ai_drift_standalone (expected: 0 or 1 gitlink only)"
+    if [[ "$file_count" -gt 0 ]]; then
+        log_critical "Found $file_count tracked entrie(s) under ai_drift_standalone (expected: 0)"
         log_critical "This indicates AI Drift files are committed to public repo!"
 
         echo "Tracked entries in ai_drift_standalone:"
@@ -98,7 +116,7 @@ check_no_tracked_files() {
         return 1
     fi
 
-    if [[ "$file_count" -eq 0 ]]; then log_info "ai_drift_standalone absent — no leakage"; else log_success "ai_drift_standalone correctly tracked as gitlink"; fi
+    log_info "ai_drift_standalone absent — no leakage"
     return 0
 }
 
@@ -136,42 +154,12 @@ check_gitmodules_security() {
         fi
     done
 
-    # Specifically check ai_drift_standalone URL
-    if grep -A 2 '\[submodule "ai_drift_standalone"\]' .gitmodules | grep -q "url.*https://"; then
-        log_warning "ai_drift_standalone uses HTTPS URL (SSH recommended for private repo)"
-    else
-        log_success "ai_drift_standalone uses SSH URL"
-    fi
-
     if [[ "$violations_found" -eq 0 ]]; then
         log_success ".gitmodules contains no security violations"
         return 0
     else
         return 1
     fi
-}
-
-# =============================================================================
-# CHECK 4: Verify SSH URL format for ai_drift_standalone
-# =============================================================================
-check_ssh_url_format() {
-    log_info "Verifying ai_drift_standalone SSH URL format..."
-
-    local ai_drift_url
-    ai_drift_url=$(git config --file .gitmodules submodule.ai_drift_standalone.url 2>/dev/null || echo "")
-
-    if [[ -z "$ai_drift_url" ]]; then
-        log_info "ai_drift_standalone not configured in .gitmodules — absent (no leakage)"
-        return 0
-    fi
-
-    if [[ "$ai_drift_url" =~ ^git@gitlab\.com:nguyen43/ai-drift\.git$ ]]; then
-        log_success "ai_drift_standalone URL is correct SSH format: $ai_drift_url"
-    else
-        # Advisory only: HTTPS is safe if no credentials embedded; only SSH blocks
-        log_warning "ai_drift_standalone URL is HTTPS (SSH preferred): $ai_drift_url"
-    fi
-    return 0
 }
 
 # =============================================================================
@@ -188,7 +176,7 @@ main() {
     echo
 
     local checks_passed=0
-    local total_checks=4
+    local total_checks=2
 
     # Run all checks.
     # NOTE: use `checks_passed=$((checks_passed + 1))` instead of the
@@ -196,19 +184,11 @@ main() {
     # expression evaluates to the PRE-increment value; when that value is 0
     # (the very first successful check), bash arithmetic returns a non-zero
     # exit status and `set -e` aborts the whole guard mid-run.
-    if check_gitlink_mode; then
-        checks_passed=$((checks_passed + 1))
-    fi
-
     if check_no_tracked_files; then
         checks_passed=$((checks_passed + 1))
     fi
 
     if check_gitmodules_security; then
-        checks_passed=$((checks_passed + 1))
-    fi
-
-    if check_ssh_url_format; then
         checks_passed=$((checks_passed + 1))
     fi
 

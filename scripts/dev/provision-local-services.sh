@@ -317,6 +317,16 @@ if [[ $CHECK_ONLY -eq 0 ]]; then
   # sets WorkingDirectory to $BREW_PREFIX/var. The tuning MUST live here rather
   # than in the plist: `brew services` regenerates the plist on every restart,
   # silently discarding anything added to it.
+  # A master key already provisioned into config.toml is the source of truth for
+  # every local client (curl, MEILI_MASTER_KEY in the user's shell, the umbrella's
+  # :meilisearch api_key). Regenerating the file without it silently disables
+  # authentication on a keyed instance and invalidates those clients, so carry
+  # the existing key forward instead of dropping it.
+  MEILI_EXISTING_KEY=""
+  if [[ -f "$MEILI_CONF" ]]; then
+    MEILI_EXISTING_KEY="$(sed -nE 's/^[[:space:]]*master_key[[:space:]]*=[[:space:]]*"?([^"]*)"?[[:space:]]*$/\1/p' "$MEILI_CONF" | head -1)"
+  fi
+
   meiliconf_tmp="$(mktemp)"
   cat > "$meiliconf_tmp" <<MEILICONF
 # ============================================================================
@@ -328,8 +338,10 @@ db_path = "${MEILI_DATA}/data.ms"
 dump_dir = "${MEILI_DATA}/dumps"
 snapshot_dir = "${MEILI_DATA}/snapshots"
 
-# development => no master key required, matching the nil api_key fallback
-# in config/dev.exs.
+# development => no master key is required. When one is already provisioned it is
+# preserved above and must reach the umbrella as MEILISEARCH_MASTER_KEY (.envrc
+# derives it from this file); otherwise the nil api_key fallback in config/dev.exs
+# applies and unauthenticated requests are accepted.
 env = "development"
 http_addr = "localhost:7700"
 
@@ -351,6 +363,10 @@ schedule_snapshot = false
 # Prometheus /metrics endpoint — supports the OTEL pillar locally.
 experimental_enable_metrics = true
 MEILICONF
+  if [[ -n "$MEILI_EXISTING_KEY" ]]; then
+    printf '\n# Preserved from the previous config.toml — see provision-local-services.sh.\nmaster_key = "%s"\n' \
+      "$MEILI_EXISTING_KEY" >> "$meiliconf_tmp"
+  fi
   if install_if_changed "$meiliconf_tmp" "$MEILI_CONF" MEILI_CONFIG_CHANGED; then
     ok "meilisearch config.toml written"
   else

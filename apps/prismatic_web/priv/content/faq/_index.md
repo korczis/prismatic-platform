@@ -287,11 +287,11 @@ If any gate fails, the operation is halted for review. Together, NABLA + Trinity
 
 ### 3.5 How does the AI Drift detection system work? {#q-ai-drift}
 
-**TL;DR** · The `ai_drift` application monitors [AI](@/glossary/artificial-intelligence.md)-assisted decisions for statistical drift using [Kolmogorov–Smirnov](@/glossary/_index.md) and [Cramér–von Mises](@/glossary/_index.md) tests; alerts fire on distribution shift; a governance registry tracks every AI-influenced decision.
+**TL;DR** · The `app_ai_evo_monitor` application detects concept drift in AI system behaviour using Page-Hinkley, ADWIN and windowed [Kolmogorov–Smirnov](@/glossary/_index.md) (KSWIN) tests; drift is classified by type and magnitude, and can trigger a version rollback.
 
-The AI Drift module (application `ai_drift`) monitors [AI](@/glossary/artificial-intelligence.md)-assisted decisions for statistical drift from established baselines. It uses [Kolmogorov–Smirnov](@/glossary/_index.md) and [Cramér–von Mises](@/glossary/_index.md) statistical tests to detect when the distribution of AI outputs has shifted significantly from the baseline distribution. When drift is detected, the system generates alerts through configurable channels (webhooks, [PubSub](@/architecture/pubsub.md) events, dashboard notifications), logs the drift event with full [provenance](@/glossary/audit-trail.md), and can trigger automatic baseline recomputation.
+Concept drift detection lives in the `app_ai_evo_monitor` application, in `AppAiEvoMonitor.DriftDetector`. It implements three published change-detection algorithms — Page-Hinkley (a cumulative-sum test), ADWIN (adaptive windowing with a Hoeffding bound) and KSWIN (a windowed [Kolmogorov–Smirnov](@/glossary/_index.md) test) — and classifies what it finds as sudden, gradual, incremental or recurring drift, with an associated magnitude.
 
-The module includes a [governance decision registry](@/glossary/automated-decision-making.md) for tracking which AI-influenced decisions were made and their outcomes over time. This is particularly relevant for compliance contexts (e.g., the EU AI Act and NIS2 reporting) where organizations must demonstrate that AI systems are operating within expected parameters. Sub-threshold drift detection is studied in detail at [Lab: Drift Detection](@/lab/drift-detection.md).
+Alongside the detector the application keeps an evolution history and version control for the monitored system, and a rollback manager can revert to a previous version when drift crosses a threshold. Sub-threshold drift detection is studied in detail at [Lab: Drift Detection](@/lab/drift-detection.md).
 
 **Related** · [#q-nabla](#q-nabla) · [#q-quality-score](#q-quality-score) · [Capabilities: Real-Time Monitoring](@/capabilities/real-time-monitoring.md) · [Lab: Drift Detection](@/lab/drift-detection.md)
 

@@ -242,7 +242,7 @@ defmodule CoverageAnalyzer do
     # Medium priority apps
     medium_priority = [
       "prismatic_storage_ecto", "prismatic_storage_ets", "prismatic_blackboard",
-      "prismatic_perimeter", "prismatic_hawkeye", "sparkline"
+      "prismatic_perimeter", "prismatic_hawkeye"
     ]
 
     cond do

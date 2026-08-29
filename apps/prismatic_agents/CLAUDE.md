@@ -1069,7 +1069,7 @@ end
 ```elixir
 # Optimize agent metadata table
 defp ensure_metadata_table do
-  unless :ets.whereis(@metadata_table) do
+  if :ets.whereis(@metadata_table) == :undefined do
     :ets.new(@metadata_table, [
       :set,                    # Key-value storage
       :public,                 # Public access

@@ -15,7 +15,6 @@ NC='\033[0m' # No Color
 
 # Configuration
 PERIMETER_PORT=4001
-SPARKLINE_PORT=4002
 WAIT_TIMEOUT=30
 LOG_FILE="/tmp/perimeter_isolation.log"
 
@@ -70,7 +69,6 @@ echo "----------------------------------------"
 echo "Killing existing Phoenix servers..."
 pkill -f "beam.*phx.server" 2>/dev/null || true
 pkill -f "beam.*perimeter.server" 2>/dev/null || true
-pkill -f "beam.*sparkline" 2>/dev/null || true
 sleep 2
 
 # Verify ports are free
@@ -78,13 +76,6 @@ echo -n "Checking port $PERIMETER_PORT is free... "
 if check_port $PERIMETER_PORT; then
     echo -e "${RED}✗${NC} Port $PERIMETER_PORT is in use!"
     exit 1
-else
-    echo -e "${GREEN}✓${NC}"
-fi
-
-echo -n "Checking port $SPARKLINE_PORT is free... "
-if check_port $SPARKLINE_PORT; then
-    echo -e "${YELLOW}⚠${NC} Port $SPARKLINE_PORT is in use (expected for Sparkline)"
 else
     echo -e "${GREEN}✓${NC}"
 fi
@@ -122,14 +113,6 @@ if check_port $PERIMETER_PORT; then
 else
     echo -e "${RED}✗${NC} FAILED!"
     exit 1
-fi
-
-echo -n "❌ Port $SPARKLINE_PORT (Sparkline) should be INACTIVE... "
-if check_port $SPARKLINE_PORT; then
-    echo -e "${RED}✗${NC} FAILED! Sparkline should not be running!"
-    exit 1
-else
-    echo -e "${GREEN}✓${NC}"
 fi
 
 echo -n "❌ Port 4000 (Main) should be INACTIVE... "
@@ -239,16 +222,6 @@ else
     echo -e "${YELLOW}⚠ ($RESP)${NC}"
 fi
 
-# Verify Sparkline is NOT accessible
-echo -n "Testing Sparkline port (should fail)... "
-RESP=$(curl -s -o /dev/null -w "%{http_code}" --max-time 2 http://localhost:$SPARKLINE_PORT/ 2>/dev/null || echo "000")
-if [ "$RESP" = "000" ]; then
-    echo -e "${GREEN}✓ (Connection refused)${NC}"
-else
-    echo -e "${RED}✗ (Got response $RESP - Sparkline should not be running!)${NC}"
-    exit 1
-fi
-
 # Phase 6: Summary
 echo ""
 echo -e "${BLUE}========================================${NC}"
@@ -258,7 +231,6 @@ echo ""
 echo "✅ Perimeter running in complete isolation on port $PERIMETER_PORT"
 echo "✅ OpenAPI spec contains only Perimeter endpoints"
 echo "✅ No other product endpoints are accessible"
-echo "✅ Sparkline port ($SPARKLINE_PORT) correctly inactive"
 echo ""
 echo -e "${GREEN}Product isolation working with textbook tactical excellence.${NC}"
 echo ""

@@ -111,7 +111,7 @@ if [[ -n "$elixir_files_with_aliases" ]]; then
         [[ -z "$module" ]] && continue
 
         # Check if module starts with known umbrella app prefixes
-        if echo "$module" | grep -qE "^(Prismatic|PrismaticWeb|Sparkline)" && ! echo "$module" | grep -qE "^(PrismaticWeb\.|Phoenix\.|Ecto\.)"; then
+        if echo "$module" | grep -qE "^(Prismatic|PrismaticWeb)" && ! echo "$module" | grep -qE "^(PrismaticWeb\.|Phoenix\.|Ecto\.)"; then
             # Convert module name to dependency name
             dep_name=$(echo "$module" | sed 's/Prismatic/prismatic_/' | sed 's/Web/_web/' | tr '[:upper:]' '[:lower:]' | sed 's/__/_/g')
 

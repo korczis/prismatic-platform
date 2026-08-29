@@ -237,9 +237,11 @@ defmodule Mix.Tasks.Quality.GatesFast do
       build is re-loaded then recompiled. The pre-push hook and the Dockerfile
       both tolerate this; this gate stays consistent with them.
     * `Plug.Crypto.secure_compare/2` unresolvable — `mix compile --force` emits
-      seven of these across prismatic, prismatic_api, prismatic_perimeter_web,
-      prismatic_visitor_intelligence and sparkline, which makes this gate red on
-      main itself and blocks every push from a clean worktree.
+      these across prismatic, prismatic_api, prismatic_perimeter_web and
+      prismatic_visitor_intelligence, which makes this gate red on main itself and
+      blocks every push from a clean worktree. (The original count of seven included
+      the since-retired sparkline app; the current count has not been re-measured, so
+      it is deliberately not restated here.)
 
       The module is fine: `Code.ensure_loaded?(Plug.Crypto)` and
       `function_exported?(Plug.Crypto, :secure_compare, 2)` are both true and

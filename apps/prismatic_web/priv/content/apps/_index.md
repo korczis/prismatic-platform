@@ -169,7 +169,6 @@ Phoenix-based web applications providing dashboards, APIs, and user interfaces:
 | **prismatic_api** | 4004 | Auto-introspecting [REST API](@/glossary/rest-api.md), [OpenAPI](@/glossary/openapi.md) 3.0, SwaggerUI |
 | **prismatic_hawkeye_web** | 4001 | Visitor intelligence dashboard |
 | **prismatic_perimeter_web** | 4002 | EASM dashboard, security ratings, compliance views |
-| **ai_drift_web** | 4003 | AI drift monitoring, alert dashboard |
 | **prismatic_ir_pvm_web** | -- | Interactive PVM visualization |
 
 ### Quality & Evolution
@@ -193,7 +192,6 @@ Applications serving specific business or technical domains:
 | **prismatic_browser** | Browser automation | Headless browser control, page rendering, screenshot capture |
 | **prismatic_crawler** / **prismatic_crawler_core** | Web crawling | URL discovery, content extraction, crawl scheduling |
 | **prismatic_blackboard** | Shared knowledge | Blackboard architecture for multi-agent knowledge sharing |
-| **ai_drift** | AI decision monitoring | Drift detection, baseline management, statistical testing |
 | **prismatic_labs** | Experimental features | Prototype development, feature flags, A/B testing |
 | **prismatic_tidewave** | Event streaming | Real-time event processing, stream aggregation |
 
@@ -249,7 +247,7 @@ The dependency graph follows a strict layered architecture preventing circular d
 ```
 Layer 4 (Web)        prismatic_web, prismatic_api, *_web apps
     ↓ depends on
-Layer 3 (Domain)     prismatic_perimeter, prismatic_dd, prismatic_hawkeye, ai_drift
+Layer 3 (Domain)     prismatic_perimeter, prismatic_dd, prismatic_hawkeye
     ↓ depends on
 Layer 2 (Services)   prismatic_agents, prismatic_osint_core, prismatic_auth
     ↓ depends on

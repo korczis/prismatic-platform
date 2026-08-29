@@ -9,12 +9,18 @@
 # `git update-index --cacheinfo`.
 #
 # Covered scenarios:
-#   1. Valid gitlink (mode 160000)          -> guard PASSES, reports SECURE
-#   2. Missing gitlink (only .gitmodules)   -> guard FAILS
-#   3. Tracked private files under path     -> guard FAILS, mentions tracked
-#   4. SSH .gitmodules URL                   -> guard PASSES the URL checks
-#   5. Token-bearing HTTPS URL               -> guard FAILS, forbidden pattern
-#   6. Wrong submodule URL                   -> guard FAILS the URL format check
+#   1. Clean repository, nothing at the path -> guard PASSES, reports SECURE
+#   2. One tracked private file under path   -> guard FAILS (the leakage case)
+#   3. Several tracked private files, nested -> guard FAILS and names them
+#   4. Token-bearing HTTPS URL               -> guard FAILS, forbidden pattern
+#   5. Not a git repository at all           -> guard REFUSES, never says SECURE
+#
+# The ai_drift_standalone submodule was retired with the ai_drift application, so
+# the scenarios that asserted properties OF its .gitmodules entry (gitlink mode
+# 160000, SSH URL format, wrong-URL rejection) describe behaviour that no longer
+# exists and were removed rather than rewritten. Scenario 2 is new: it is the case
+# the old suite could only catch through the gitlink-mode check, and it pins the
+# leakage threshold at zero tracked entries.
 #
 # Exit code: 0 if every scenario behaves as expected, 1 otherwise.
 
@@ -31,13 +37,10 @@ NC='\033[0m'
 tests_run=0
 tests_failed=0
 
-pass() { printf "${GREEN}✅ PASS${NC} %s\n" "$*"; }
-fail() { printf "${RED}❌ FAIL${NC} %s\n" "$*"; tests_failed=$((tests_failed + 1)); }
-
-# A real submodule commit SHA cannot be fetched offline, so synthesise a
-# deterministic 40-hex placeholder. The guard only inspects the tree MODE
-# (160000), never resolves the target object, so any well-formed SHA works.
-FAKE_SHA="a9e5af85a66ac09da70b5a79f730c9cc4146720c"
+# Counted here, not per-scenario: a scenario that forgot to bump the counter used
+# to be invisible in the total (the suite reported "Tests run: 2" while running 6).
+pass() { printf "${GREEN}✅ PASS${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); }
+fail() { printf "${RED}❌ FAIL${NC} %s\n" "$*"; tests_run=$((tests_run + 1)); tests_failed=$((tests_failed + 1)); }
 
 init_repo() {
   local dir="$1"
@@ -66,81 +69,72 @@ run_guard() {
   ( cd "$dir" && bash "$GUARD_UNDER_TEST" ) > "$dir/guard.log" 2>&1
 }
 
-# --- Scenario 1: valid gitlink passes ----------------------------------------
-test_valid_gitlink_passes() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/valid"
+# --- Scenario 1: clean repository passes -------------------------------------
+test_clean_repo_passes() {
+  local dir="$TMP_ROOT/clean-repo"
   init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
+  cat > "$dir/.gitmodules" <<'GITMODULES'
+[submodule "garden/example"]
+	path = garden/example
+	url = git@gitlab.com:korczis/example.git
+GITMODULES
   git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "add gitlink"
+  git -C "$dir" commit -qm "clean repo"
 
   if run_guard "$dir" && grep -q "SECURE" "$dir/guard.log"; then
-    pass "valid gitlink passes and reports SECURE"
+    pass "clean repository passes and reports SECURE"
   else
-    fail "valid gitlink should pass"; cat "$dir/guard.log"
+    fail "clean repository should pass"; cat "$dir/guard.log"
   fi
 }
 
-# --- Scenario 2: missing gitlink fails ---------------------------------------
-test_missing_gitlink_fails() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/missing"
+# --- Scenario 2: a SINGLE tracked private file fails -------------------------
+# The regression this pins: the guard used to allow one tracked entry under the
+# path (the gitlink), so exactly one leaked private file slipped past this check.
+test_single_private_file_fails() {
+  local dir="$TMP_ROOT/single-leak"
   init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "gitmodules only, no gitlink"
+  mkdir -p "$dir/ai_drift_standalone"
+  echo "private code must never be public" > "$dir/ai_drift_standalone/private.ex"
+  git -C "$dir" add ai_drift_standalone/private.ex
+  git -C "$dir" commit -qm "leak one file"
 
-  if ! run_guard "$dir" && grep -q "ai_drift_standalone" "$dir/guard.log"; then
-    pass "missing gitlink fails and names ai_drift_standalone"
+  if ! run_guard "$dir"; then
+    pass "a single tracked private file fails the guard"
   else
-    fail "missing gitlink should fail"; cat "$dir/guard.log"
+    fail "a single tracked private file should fail"; cat "$dir/guard.log"
   fi
 }
 
 # --- Scenario 3: tracked private files fail ----------------------------------
 test_tracked_private_files_fail() {
-  tests_run=$((tests_run + 1))
   local dir="$TMP_ROOT/tracked"
   init_repo "$dir"
   write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  mkdir -p "$dir/ai_drift_standalone"
-  echo "private code must never be public" > "$dir/ai_drift_standalone/private.ex"
-  git -C "$dir" add .gitmodules ai_drift_standalone/private.ex
+  mkdir -p "$dir/ai_drift_standalone/lib/deep"
+  for f in one.ex two.ex lib/three.ex lib/deep/four.ex; do
+    echo "private code must never be public" > "$dir/ai_drift_standalone/$f"
+  done
+  git -C "$dir" add .gitmodules ai_drift_standalone
   git -C "$dir" commit -q -m "bad: tracked private files"
 
-  if ! run_guard "$dir"; then
-    pass "tracked private files fail the guard"
+  # The guard must fail AND name what it found — the diagnostic is the point, since
+  # whoever sees this in CI needs to know which files leaked.
+  if ! run_guard "$dir" && grep -q "four.ex" "$dir/guard.log"; then
+    pass "several tracked private files fail the guard and are listed"
   else
-    fail "tracked private files should fail"; cat "$dir/guard.log"
-  fi
-}
-
-# --- Scenario 4: SSH URL passes URL checks -----------------------------------
-test_ssh_url_passes() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/ssh"
-  init_repo "$dir"
-  write_gitmodules "$dir" "git@gitlab.com:nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "ssh url + gitlink"
-
-  if run_guard "$dir" && grep -q "uses SSH URL" "$dir/guard.log"; then
-    pass "SSH URL passes the URL checks"
-  else
-    fail "SSH URL should pass"; cat "$dir/guard.log"
+    fail "several tracked private files should fail and be listed"; cat "$dir/guard.log"
   fi
 }
 
 # --- Scenario 5: token-bearing URL fails -------------------------------------
 test_token_url_fails() {
-  tests_run=$((tests_run + 1))
   local dir="$TMP_ROOT/token"
   init_repo "$dir"
   write_gitmodules "$dir" "https://oauth2:glpat-EXAMPLE@gitlab.com/nguyen43/ai-drift.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
+  # Nothing is tracked under the submodule path here, so the only thing that can
+  # fail is the credential scan. Planting a gitlink used to trip the tracked-files
+  # check as well, which meant the exit code did not isolate this check.
   git -C "$dir" add .gitmodules
   git -C "$dir" commit -q -m "token-bearing url"
 
@@ -151,20 +145,23 @@ test_token_url_fails() {
   fi
 }
 
-# --- Scenario 6: wrong URL fails URL-format check ----------------------------
-test_wrong_url_fails() {
-  tests_run=$((tests_run + 1))
-  local dir="$TMP_ROOT/wrongurl"
-  init_repo "$dir"
-  write_gitmodules "$dir" "git@github.com:someone/wrong-repo.git"
-  git -C "$dir" update-index --add --cacheinfo 160000 "$FAKE_SHA" ai_drift_standalone
-  git -C "$dir" add .gitmodules
-  git -C "$dir" commit -q -m "wrong url"
+# --- Scenario 5: a guard that cannot measure must not report SECURE ------------
+# The checks read the repo through git, and `git ls-tree … 2>/dev/null | wc -l`
+# returns 0 both when the path is clean and when git could not answer — `wc` always
+# exits 0, so `set -e` never sees the failure. The guard used to print
+# "SUBMODULE INTEGRITY: SECURE" and exit 0 from a directory that is not a git
+# repository at all.
+test_unmeasurable_refuses() {
+  local dir="$TMP_ROOT/not-a-repo"
+  mkdir -p "$dir"
 
-  if ! run_guard "$dir"; then
-    pass "wrong submodule URL fails the URL-format check"
+  local out rc
+  out="$( cd "$dir" && bash "$GUARD_UNDER_TEST" 2>&1 )" && rc=0 || rc=$?
+
+  if [[ "$rc" -ne 0 ]] && ! grep -q "SECURE" <<<"$out"; then
+    pass "refuses to report a verdict when it cannot measure (exit $rc)"
   else
-    fail "wrong submodule URL should fail"; cat "$dir/guard.log"
+    fail "unmeasurable repo should not report SECURE (exit $rc)"; echo "$out"
   fi
 }
 
@@ -172,12 +169,11 @@ echo "================================================================"
 echo "🧪 SUBMODULE INTEGRITY GUARD — REGRESSION TEST SUITE"
 echo "================================================================"
 
-test_valid_gitlink_passes
-test_missing_gitlink_fails
+test_clean_repo_passes
+test_single_private_file_fails
 test_tracked_private_files_fail
-test_ssh_url_passes
 test_token_url_fails
-test_wrong_url_fails
+test_unmeasurable_refuses
 
 echo "----------------------------------------------------------------"
 echo "Tests run: $tests_run | Failed: $tests_failed"
