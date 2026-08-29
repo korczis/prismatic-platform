@@ -23,8 +23,12 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
               temperature <- float(min: 0.0, max: 2.0),
               max_tokens <- integer(1..100)
             ) do
-        # Collect all streamed tokens
-        accumulated_tokens = Agent.start_link(fn -> [] end)
+        # Collect all streamed tokens.
+        # Agent.start_link/1 returns {:ok, pid}, not a pid — binding it directly
+        # sent {:ok, pid} into Agent.update/get, and GenServer.whereis/1 has no
+        # clause for a tuple. This property could never have passed; it simply never
+        # ran, because the module failed to compile on the oneof/1 typo below.
+        {:ok, accumulated_tokens} = Agent.start_link(fn -> [] end)
 
         stream_fun = fn token ->
           Agent.update(accumulated_tokens, &[token | &1])
@@ -40,9 +44,17 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
             max_tokens: max_tokens
           )
 
-        # Get accumulated tokens
-        tokens = Agent.get(accumulated_tokens, &Enum.reverse/1)
-        accumulated_response = Enum.join(tokens, "")
+        # Streaming is asynchronous: without an API key OpenAI.run/3 falls back to
+        # Prismatic.LLM.Clients.Local, whose stream_response/3 pushes chunks from
+        # inside Task.start/1 and offers the caller no completion signal. Reading
+        # the Agent the instant run/3 returns therefore races the stream and sees a
+        # partial (often empty) accumulation.
+        #
+        # Waiting for the content to settle keeps the invariant meaningful rather
+        # than making it pass: content that is LOST still never reaches the
+        # response, and content that is DUPLICATED overshoots it. Both still fail,
+        # they just are not reported before the stream has had a chance to finish.
+        accumulated_response = await_stream(accumulated_tokens, final_response)
 
         Agent.stop(accumulated_tokens)
 
@@ -138,19 +150,23 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
   describe "error handling properties" do
     property "handles invalid parameters gracefully" do
       check all(
+              # one_of/1, not oneof/1 — StreamData exports the former, and the typo
+              # meant this module never compiled, so none of its properties ran.
+              # one_of/1 also takes GENERATORS, so the fixed values below are
+              # wrapped in constant/1 rather than passed raw.
               model <-
-                oneof([
+                one_of([
                   string(:printable, max_length: 50),
-                  nil,
-                  :invalid_atom,
-                  123
+                  constant(nil),
+                  constant(:invalid_atom),
+                  constant(123)
                 ]),
               temperature <-
-                oneof([
+                one_of([
                   float(),
                   string(:alphanumeric),
-                  nil,
-                  :invalid
+                  constant(nil),
+                  constant(:invalid)
                 ])
             ) do
         stream_fun = fn _token -> :ok end
@@ -213,6 +229,25 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingPropertyTest do
       :unicode -> "Hello 世界! 🌍 Привет мир! مرحبا بالعالم!"
       :special_chars -> "Special chars: !@#$%^&*(){}[]|\\:;\"'<>,.?/"
       :mixed -> "Mixed: Hello 世界! Special@#$ " <> String.duplicate("Long", 20)
+    end
+  end
+
+  # Polls until the accumulated stream matches the expected content or the budget
+  # runs out. Returns whatever was accumulated, so the caller's assertion reports
+  # the real mismatch rather than a timeout.
+  defp await_stream(agent, expected, remaining_ms \\ 2_000) do
+    accumulated = agent |> Agent.get(&Enum.reverse/1) |> Enum.join("")
+
+    cond do
+      accumulated == expected ->
+        accumulated
+
+      remaining_ms <= 0 ->
+        accumulated
+
+      true ->
+        Process.sleep(25)
+        await_stream(agent, expected, remaining_ms - 25)
     end
   end
 end
