@@ -118,6 +118,30 @@ defmodule Prismatic.Repo.TableGuardTest do
       assert :ok = TableGuard.refuse_if_populated!(Repo, @empty)
     end
 
+    # REGRESSION, and the reason this test exists rather than an argument in a
+    # comment: to_regclass/1 parses its argument as SQL parses an identifier, so an
+    # unquoted-looking string is case-folded. to_regclass('MixedCaseProbe') is NULL
+    # even when "MixedCaseProbe" exists, while repo.aggregate/2 goes through Ecto,
+    # which quotes the source and stays case-sensitive. The two disagreed: a
+    # mixed-case table read as ABSENT, so refuse_if_populated!/2 returned :ok for a
+    # table holding rows and the migration would have dropped it. quote_ident/1 in
+    # the existence query is what makes the two agree.
+    test "existence check and row count agree on a mixed-case table name" do
+      Repo.query!(~s|CREATE TABLE "TableGuardMixedCase" (id serial primary key)|)
+
+      assert :ok = TableGuard.refuse_if_populated!(Repo, "TableGuardMixedCase")
+
+      Repo.query!(~s|INSERT INTO "TableGuardMixedCase" DEFAULT VALUES|)
+
+      assert_raise Ecto.MigrationError, ~r/TableGuardMixedCase/, fn ->
+        TableGuard.refuse_if_populated!(Repo, "TableGuardMixedCase")
+      end
+
+      # The lowercase spelling is a different relation and must read as absent,
+      # not silently resolve to the mixed-case one.
+      assert :ok = TableGuard.refuse_if_populated!(Repo, "tableguardmixedcase")
+    end
+
     test "accepts an atom name, as migrations pass it" do
       assert :ok = TableGuard.refuse_if_populated!(Repo, :table_guard_empty_test)
 

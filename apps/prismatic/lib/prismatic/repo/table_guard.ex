@@ -67,10 +67,18 @@ defmodule Prismatic.Repo.TableGuard do
   # one — on exactly the fresh databases the absent-table branch exists to support.
   # `to_regclass/1` returns NULL instead of raising, so nothing is poisoned.
   #
+  # quote_ident/1 is not decoration. to_regclass/1 parses its argument the way SQL
+  # parses an identifier, so an unquoted-looking string is case-folded to lowercase:
+  # to_regclass('MixedCaseProbe') is NULL even when "MixedCaseProbe" exists, while
+  # repo.aggregate/2 goes through Ecto, which quotes the source and so remains
+  # case-sensitive. Without quote_ident the two disagreed, a mixed-case table read
+  # as absent, and refuse_if_populated!/2 would have waved through a drop of a table
+  # that still held rows — the exact outcome this guard exists to prevent.
+  #
   # The table name is passed as a query parameter, never interpolated into SQL
   # (see `.claude/rules/storage-data.md`).
   defp count_rows(repo, table) do
-    case repo.query("SELECT to_regclass($1)", [table]) do
+    case repo.query("SELECT to_regclass(quote_ident($1))", [table]) do
       {:ok, %{rows: [[nil]]}} -> :table_absent
       {:ok, _} -> {:ok, repo.aggregate(table, :count)}
       {:error, error} -> raise error

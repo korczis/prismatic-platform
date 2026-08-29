@@ -96,6 +96,29 @@ else
   fail "expected the pre-set key to win, got '${got}'"
 fi
 
+# 6. A commented-out master_key must NOT be picked up as if it were active.
+#    The extraction anchors on `^[[:space:]]*master_key`, and '#' is not whitespace,
+#    so a commented line cannot match. Pinned here so a future loosening of the
+#    pattern (say, to allow a leading '#') fails loudly instead of silently
+#    exporting a key the server will reject.
+got="$(derive_key 'env = "development"
+# master_key = "commented-out-key"
+no_analytics = true')"
+if [[ -z "$got" ]]; then
+  pass "a commented-out master_key is ignored"
+else
+  fail "commented-out master_key was exported as '${got}'"
+fi
+
+# 7. An indented comment is ignored too.
+got="$(derive_key 'env = "development"
+   #  master_key = "indented-comment-key"')"
+if [[ -z "$got" ]]; then
+  pass "an indented commented-out master_key is ignored"
+else
+  fail "indented commented-out master_key was exported as '${got}'"
+fi
+
 # 5. No hardcoded key literal may reappear in the shipped file.
 if grep -qE 'MEILISEARCH_MASTER_KEY="\$\{MEILISEARCH_MASTER_KEY:-[^}]+\}"' "$ENVRC"; then
   fail "a hardcoded MEILISEARCH_MASTER_KEY default is back in .envrc"

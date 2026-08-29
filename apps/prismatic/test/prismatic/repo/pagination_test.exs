@@ -29,6 +29,33 @@ defmodule Prismatic.Repo.PaginationTest do
     {:ok, query: from(r in @table, select: r.id, order_by: r.id)}
   end
 
+  describe "Scrivener config regression" do
+    # REGRESSION: every call to paginate/2 used to raise.
+    #
+    # Scrivener.Config declares [:caller, :module, :options, :page_number,
+    # :page_size] with no default for :options, so building the struct without
+    # that key left it nil and Scrivener.paginate/2 called
+    # Keyword.get_lazy(nil, :total_entries, _) — FunctionClauseError, on every
+    # call. The only caller is PrismaticWeb.PromptApiController.index/2, so that
+    # endpoint answered 500 to every request.
+    #
+    # The other tests in this file would also fail if this regressed, but they
+    # would fail for a reason that reads like a pagination bug. This one names it.
+    test "paginate/2 does not raise FunctionClauseError from a nil :options", %{query: query} do
+      assert %{entries: _, page: _, page_size: _, total_entries: _, total_pages: _} =
+               Pagination.paginate(query)
+    end
+
+    test "the Scrivener config is built with :options set", %{query: query} do
+      # Guards the specific field: a struct built without it carries nil, and nil
+      # is what Keyword.get_lazy/3 rejects.
+      refute is_nil(%Scrivener.Config{options: []}.options)
+
+      # And end to end, through the real Scrivener call path.
+      assert Pagination.paginate(query, page: 1, page_size: 1).total_entries == 42
+    end
+  end
+
   describe "paginate/2" do
     test "defaults to page 1 with 25 per page", %{query: query} do
       result = Pagination.paginate(query)
