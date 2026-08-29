@@ -24,15 +24,20 @@ defmodule Prismatic.Repo.Pagination do
 
   ## Examples
 
-      iex> query = from u in User, where: u.active == true
-      iex> Pagination.paginate(query, page: 1, page_size: 10)
-      %{
-        entries: [%User{}, ...],
-        page: 1,
-        page_size: 10,
-        total_entries: 42,
-        total_pages: 5
-      }
+  Not an `iex>` doctest: `User` is a stand-in schema that does not exist here and
+  `[%User{}, ...]` is not valid Elixir, so as an `iex>` block this could not compile
+  and took the whole `Prismatic.Repo.PaginationTest` module down with it — every
+  test in that file silently stopped running.
+
+      query = from u in User, where: u.active == true
+      Pagination.paginate(query, page: 1, page_size: 10)
+      #=> %{
+      #=>   entries: [%User{}, ...],
+      #=>   page: 1,
+      #=>   page_size: 10,
+      #=>   total_entries: 42,
+      #=>   total_pages: 5
+      #=> }
   """
   @spec paginate(Ecto.Queryable.t(), keyword) :: page_info
   def paginate(queryable, opts \\ []) do
@@ -43,7 +48,15 @@ defmodule Prismatic.Repo.Pagination do
     scrivener_config = %Scrivener.Config{
       page_number: max(page, 1),
       page_size: page_size,
-      module: Repo
+      module: Repo,
+      # `Scrivener.Config` has no default for :options, so leaving it out left it nil
+      # and Scrivener.paginate/2 called Keyword.get_lazy(nil, :total_entries, ...) —
+      # every call to paginate/2 raised FunctionClauseError. The only caller,
+      # PrismaticWeb.PromptApiController.index/2 (GET /api/.../prompts), therefore
+      # returned a 500 on every request. It went unnoticed because this module's test
+      # file could not compile: its `doctest` referenced an undefined `User` struct,
+      # so no test in it ever ran.
+      options: []
     }
 
     paginated = Scrivener.paginate(queryable, scrivener_config)
@@ -66,8 +79,11 @@ defmodule Prismatic.Repo.Pagination do
 
   ## Examples
 
-      iex> Pagination.paginate_with_metadata(query, page: 2, page_size: 10)
-      %{
+  Not an `iex>` doctest — `query` is a stand-in for a caller-supplied Ecto query
+  and has no value here.
+
+      Pagination.paginate_with_metadata(query, page: 2, page_size: 10)
+      #=> %{
         entries: [...],
         page: 2,
         page_size: 10,
@@ -94,8 +110,10 @@ defmodule Prismatic.Repo.Pagination do
 
   ## Examples
 
-      iex> Pagination.count(query)
-      42
+  Not an `iex>` doctest — `query` is a stand-in for a caller-supplied Ecto query.
+
+      Pagination.count(query)
+      #=> 42
   """
   @spec count(Ecto.Queryable.t()) :: non_neg_integer()
   def count(queryable) do

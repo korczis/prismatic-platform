@@ -64,13 +64,25 @@ defmodule Prismatic.Health do
 
   ## Examples
 
-      iex> Prismatic.Health.check()
-      %{
-        status: "ok",
-        checked_at: "2025-10-29T10:30:00Z",
-        components: [...]
-      }
+  Not an `iex>` doctest: the shape below is illustrative, and the real return value
+  carries a live timestamp and live component results, so it can never match a
+  literal. Written as an `iex>` block it was not merely a failing doctest — `[...]`
+  is not valid Elixir, so `doctest Prismatic.Health` could not compile at all and
+  took the entire `Prismatic.HealthTest` module down with it, silently preventing
+  every test in that file from running.
+
+      Prismatic.Health.check()
+      #=> %{
+      #=>   status: "ok",
+      #=>   checked_at: "2025-10-29T10:30:00Z",
+      #=>   components: [...]
+      #=> }
   """
+  # Kuzu probes run under this supervisor rather than an ad-hoc spawn, so a probe
+  # that hangs is shut down through the supervised Task API (Task.shutdown/2)
+  # rather than by signalling the process directly, which the ZERO pillar rejects.
+  @task_supervisor Prismatic.TaskSupervisor
+
   @spec check(keyword()) :: health_check_result()
   def check(opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5000)
@@ -229,14 +241,18 @@ defmodule Prismatic.Health do
         # Create database directory if it doesn't exist
         File.mkdir_p!(Path.dirname(absolute_db_path))
 
-        # Execute simple health check query with timeout
-        result =
-          Task.await(
-            Task.async(fn ->
-              apply(kuzu_module, :run_query, [absolute_db_path, "RETURN 1 AS health_check;"])
-            end),
-            timeout
-          )
+        # Run the query in an UNLINKED, supervised task.
+        #
+        # This deliberately does not use Task.async/1: that links the task to this
+        # process, so a driver crash delivers an exit SIGNAL over the link and kills
+        # us outright — before Task.await/2 can turn it into anything, and where no
+        # try/rescue or try/catch here can intervene. The upstream driver does crash:
+        # KuzuNif.run_query/2 passes create_database/1's result straight into
+        # create_connection/1 without inspecting it, so an unopenable database raises
+        # ArgumentError inside the task. Task.Supervisor.async_nolink/3 monitors
+        # without linking, which is what lets a health check report a failure instead
+        # of becoming one.
+        result = run_kuzu_probe(kuzu_module, absolute_db_path, timeout)
 
         case result do
           {:ok, _result} -> :ok
@@ -248,10 +264,41 @@ defmodule Prismatic.Health do
         e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
           {:error, "KuzuDB health check failed: #{inspect(e)}"}
       catch
-        :exit, {:timeout, _} -> {:error, "KuzuDB health check timeout"}
+        :exit, reason ->
+          {:error, "KuzuDB health check exited: #{inspect(reason)}"}
       end
     else
       {:unknown, "KuzuNif not loaded (KuzuDB may be disabled in production)"}
+    end
+  end
+
+  # Runs the KuzuDB probe in an unlinked, monitored process and normalises every
+  # outcome — success, driver crash, or timeout — into a value. Nothing here is
+  # allowed to take the caller down. See check_kuzu/1 for why Task.async/1 cannot
+  # be used.
+  defp run_kuzu_probe(kuzu_module, db_path, timeout) do
+    if Process.whereis(@task_supervisor) do
+      task =
+        Task.Supervisor.async_nolink(@task_supervisor, fn ->
+          # Caught inside the probe as well. Task.Supervisor.async_nolink/3 already
+          # keeps a crash from reaching us, but letting the driver's ArgumentError go
+          # unhandled makes every health check log a process-crash report for a
+          # condition that is being handled — noise that reads like an incident.
+          try do
+            apply(kuzu_module, :run_query, [db_path, "RETURN 1 AS health_check;"])
+          rescue
+            e in [ArgumentError, ErlangError, RuntimeError] ->
+              {:error, {:kuzu_driver_error, Exception.message(e)}}
+          end
+        end)
+
+      case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+        {:ok, value} -> value
+        {:exit, reason} -> {:error, {:kuzu_driver_crashed, reason}}
+        nil -> {:error, :timeout}
+      end
+    else
+      {:unknown, "Kuzu probe supervisor #{inspect(@task_supervisor)} is not running"}
     end
   end
 
