@@ -58,14 +58,11 @@ check_gitlab() {
     fi
 }
 
-check_error_logs() {
-    local error_count
-    error_count=$(fly logs --app prismatic-prod --no-tail 2>/dev/null | grep -c "ai_drift_db_config" | head -1)
-
-    if [ "$error_count" -gt 0 ]; then
-        log_with_timestamp "🔍 ERROR: ai_drift_db_config still present in logs"
-    fi
-}
+# check_error_logs() was removed: it grepped Fly logs for "ai_drift_db_config",
+# a probe for one specific 2026-05-30 incident tied to the now-retired ai_drift
+# app/DB. The app, its config, and that log string are gone, so the probe could
+# never fire again. The rest of this monitoring loop (website/fly/network/gitlab
+# checks) is generic and still useful, so only this probe was removed.
 
 main() {
     log_with_timestamp "🚀 PRODUCTION MONITOR STARTED - Interval: ${MONITOR_INTERVAL}s"
@@ -83,7 +80,6 @@ main() {
         check_fly_status
         check_network
         check_gitlab
-        check_error_logs
 
         # Check for network recovery to trigger deployment
         if check_network && check_gitlab; then

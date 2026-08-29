@@ -136,7 +136,6 @@ Prismatic.Application (Supervisor, strategy: :one_for_one)
 -   **[Prismatic OSINT Core (`prismatic_osint_core`)]**: `prismatic` integrates deeply with `prismatic_osint_core` to perform sophisticated OSINT operations, leveraging its extensive source base and analytical capabilities.
 -   **[Prismatic Web (`prismatic_web`)]**: The main web interface provides dashboards and user interaction points for `prismatic`'s features, from monitoring LLM usage to reviewing OSINT investigation reports.
 -   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that all AI orchestration and decision-making driven by `prismatic` adheres to human values and ethical principles, providing critical oversight and intervention mechanisms.
--   **[App AI Drift (`app_ai_drift`)]**: Monitors the behavior of AI components managed by `prismatic` for drift, ensuring their long-term reliability and performance.
 -   **[App AI Evo Monitor (`app_ai_evo_monitor`)]**: Tracks the evolutionary progress of AI systems orchestrated by `prismatic`, detecting bifurcations and ensuring controlled adaptation.
 -   **[App AI Interpretability (`app_ai_interpretability`)]**: Provides explanations for decisions and actions taken by `prismatic`'s AI components, fostering transparency and trust.
 -   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Analyzes the reasoning processes of `prismatic`'s AI, detecting biases and quantifying uncertainty to improve decision quality.
@@ -457,7 +456,6 @@ Apps this one builds on:
 - [`prismatic_storage_kuzudb`](../prismatic_storage_kuzudb/README.md)
 - [`prismatic_storage_meilisearch`](../prismatic_storage_meilisearch/README.md)
 - [`prismatic_storage_redis`](../prismatic_storage_redis/README.md)
-- [`sparkline`](../sparkline/README.md)
 
 ### Used By
 

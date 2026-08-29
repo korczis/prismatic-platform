@@ -176,7 +176,6 @@ Apps that depend on this one:
 
 - [`prismatic_ai_alignment_core`](../prismatic_ai_alignment_core/README.md)
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 - [`app_ai_evo_monitor`](../app_ai_evo_monitor/README.md)
 - [`app_ai_interpretability`](../app_ai_interpretability/README.md)
 - [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)

@@ -241,7 +241,6 @@ Apps that depend on this one:
 - [`prismatic`](../prismatic/README.md)
 - [`prismatic_mcp`](../prismatic_mcp/README.md)
 - [`prismatic_web`](../prismatic_web/README.md)
-- [`sparkline`](../sparkline/README.md)
 
 
 ## Platform Documentation

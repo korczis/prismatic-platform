@@ -4,7 +4,7 @@ weight = 50
 [extra]
 description = "Automated enforcement pipeline: compile, lint, test, analyze, verify"
 category = "quality"
-related_terms = ["quality-floor-guardian", "credo", "dialyzer", "zero-warning-policy", "regression-test", "sparkline", "autoheal", "cascade-pattern", "clean-run", "code-coverage", "fitness-score", "git-trees", "gitlab-ci", "mix", "mix-task", "pre-commit-hooks", "quality-debt", "quality-dna", "session-discipline", "typespec", "violation-protocol"]
+related_terms = ["quality-floor-guardian", "credo", "dialyzer", "zero-warning-policy", "regression-test", "autoheal", "cascade-pattern", "clean-run", "code-coverage", "fitness-score", "git-trees", "gitlab-ci", "mix", "mix-task", "pre-commit-hooks", "quality-debt", "quality-dna", "session-discipline", "typespec", "violation-protocol"]
 author = "Tomas Korcak (korczis)"
 reading_time = "4 min"
 word_count = 886

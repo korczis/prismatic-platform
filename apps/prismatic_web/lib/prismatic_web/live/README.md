@@ -11,7 +11,6 @@ _Path: `apps/prismatic_web/lib/prismatic_web/live`_
   - [academy/](./academy/README.md)
   - [admin/](./admin/README.md)
   - [adrs/](./adrs/README.md)
-  - [ai_drift/](./ai_drift/README.md)
   - [ai/](./ai/README.md)
   - [apps/](./apps/README.md)
   - [archer_supreme/](./archer_supreme/README.md)

@@ -4,7 +4,7 @@
 
 Aplikace `app_ai_safety` je strážní vrstvou Prismatic Platform pro provoz AI systémů — operacionalizuje koncept AI safety do reálných runtime kontrol. Poskytuje real-time vyhodnocování tvrdých (hard) i měkkých (soft) bezpečnostních omezení proti akcím a vnitřním stavům AI agentů, klasifikuje porušení podle závažnosti, a v krizových situacích spouští mechanismus emergency halt — nezvratné zastavení AI systému s nesmazatelným záznamem pro post-mortem analýzu. Mezi schopnosti patří automatická remediation (volba nápravných strategií dle typu porušení), sandbox execution rizikových operací, a detekce adversarial vstupů.
 
-Architektonicky se aplikace opírá o ETS-backed registr omezení, který umožňuje sub-milisekundové evaluace, a integruje se s Trinity Gate pro formální verifikaci kritických rozhodnutí. Skrze NABLA axiomy převádí abstraktní etické principy do konkrétních, vynutitelných safety constraints — podporuje plurality signálů, zachování protichůdných důkazů, a povinnou provenanci. Spolupracuje s `app_ai_drift` (drift jako safety signál), `app_ai_metacognitive` (uncertainty kvantifikace pro jemné ladění prahů), a `prismatic_audit` (nesmazatelný audit trail).
+Architektonicky se aplikace opírá o ETS-backed registr omezení, který umožňuje sub-milisekundové evaluace, a integruje se s Trinity Gate pro formální verifikaci kritických rozhodnutí. Skrze NABLA axiomy převádí abstraktní etické principy do konkrétních, vynutitelných safety constraints — podporuje plurality signálů, zachování protichůdných důkazů, a povinnou provenanci. Spolupracuje s `app_ai_evo_monitor` (drift jako safety signál), `app_ai_metacognitive` (uncertainty kvantifikace pro jemné ladění prahů), a `prismatic_audit` (nesmazatelný audit trail).
 
 V rámci platformy plní `app_ai_safety` roli „brzdového systému" pro autonomní AI komponenty — bez něj by nebylo možné AI agentům delegovat rozhodovací pravomoci v citlivých doménách. Zajišťuje, že prevence škodlivých výstupů, filtrování výstupů, a lidský dohled jsou systémově vynutitelné, nikoli volitelné. Pro provozovatele platformy znamená měřitelnou redukci rizika, pro koncové uživatele garanci, že AI nepřekročí hranice bezpečného provozu.
 
@@ -107,7 +107,7 @@ graph TD
 -   **[Prismatic Core (`prismatic_core`)]**: `app_ai_safety` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
 -   **[Prismatic Agents (`prismatic_agents`)]**: All AI agents managed by `prismatic_agents` are instrumented to report their actions and internal states to `app_ai_safety` for continuous safety verification. They can receive emergency halt signals or remediation guidance.
 -   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: `app_ai_safety` operationalizes the alignment principles defined in `prismatic_ai_alignment_core`, translating abstract values into concrete, enforceable safety constraints and providing the necessary mechanisms for intervention.
--   **[App AI Drift (`app_ai_drift`)]**: Integrates with drift detection, where significant drift can trigger a safety violation alert or feed into safety risk assessment.
+-   **[App AI Evo Monitor (`app_ai_evo_monitor`)]**: Integrates with drift detection, where significant drift can trigger a safety violation alert or feed into safety risk assessment.
 -   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Metacognitive insights (e.g., uncertainty quantification, bias detection) can inform the dynamic adjustment of safety constraints or enhance violation detection accuracy within `app_ai_safety`.
 -   **[Prismatic Audit (`prismatic_audit`)]**: All safety-related events, violations, halts, and remediations are meticulously logged by `prismatic_audit`, providing an immutable trail for compliance, forensic analysis, and accountability.
 
@@ -181,7 +181,6 @@ Apps that depend on this one:
 
 - [`prismatic_ai_alignment_core`](../prismatic_ai_alignment_core/README.md)
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 - [`app_ai_evo_monitor`](../app_ai_evo_monitor/README.md)
 - [`app_ai_interpretability`](../app_ai_interpretability/README.md)
 - [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)

@@ -6,7 +6,7 @@
 
 Z manažerského pohledu poskytuje prismatic_algorithms matematickou páteř pro důvěryhodnou AI a auditovatelná rozhodnutí. Determinismus znamená, že stejné vstupy vždy produkují identické výstupy — kritická vlastnost pro reprodukovatelnost vědeckých výsledků, debugging a regulatorní compliance (GDPR, EU AI Act, SOX). Algoritmy jsou navrženy s ohledem na numerickou stabilitu (kontrola conditional number, Newton-Raphson s adaptivním learning rate, ochrana proti zero-variance), což zajišťuje spolehlivé výsledky i v citlivých aplikacích jako risk management, threat assessment či financial intelligence.
 
-Strategická hodnota knihovny spočívá v podpoře problematiky AI Alignment a Explainable AI (XAI). Domény jako kalibrace, kvantifikace nejistoty, sensitivity analysis a counterfactual generation poskytují matematický základ pro pochopení, kvantifikaci a vysvětlování AI rozhodnutí — nezbytné pro budování důvěry a transparentnosti. 100% pokrytí testy (unit + property + integration + benchmark) garantuje matematickou korektnost. Tato knihovna je sdílenou hodnotou pro app_ai_drift, app_ai_interpretability, app_ai_metacognitive a všechny komponenty vyžadující rigorózní statistické zpracování.
+Strategická hodnota knihovny spočívá v podpoře problematiky AI Alignment a Explainable AI (XAI). Domény jako kalibrace, kvantifikace nejistoty, sensitivity analysis a counterfactual generation poskytují matematický základ pro pochopení, kvantifikaci a vysvětlování AI rozhodnutí — nezbytné pro budování důvěry a transparentnosti. 100% pokrytí testy (unit + property + integration + benchmark) garantuje matematickou korektnost. Tato knihovna je sdílenou hodnotou pro app_ai_evo_monitor, app_ai_interpretability, app_ai_metacognitive a všechny komponenty vyžadující rigorózní statistické zpracování.
 
 ## Original English content
 
@@ -126,7 +126,6 @@ graph TD
 -   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for benchmarking algorithm performance, testing numerical stability under various data conditions, and simulating complex decision scenarios to validate correctness and efficiency.
 -   **[Prismatic Core (`prismatic_core`)]**: `prismatic_algorithms` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
 -   **[Prismatic Agents (`prismatic_agents`)]**: AI agents utilize these algorithms for their core decision-making processes, data analysis, pattern recognition, and adaptive control, benefiting from their determinism and performance.
--   **[App AI Drift (`app_ai_drift`)]**: Directly consumes the "Drift Detection" algorithms (e.g., PSI, KL divergence) for real-time monitoring of AI model behavior and data shifts.
 -   **[App AI Interpretability (`app_ai_interpretability`)]**: Integrates "Attribution & Explainability" (e.g., LOO, additive models) and "Counterfactual Generation" algorithms to provide human-understandable explanations for AI decisions.
 -   **[App AI Metacognitive (`app_ai_metacognitive`)]**: Leverages "Uncertainty Quantification" and "Sensitivity Analysis" algorithms to enable AI systems to reason about their own knowledge, biases, and decision confidence.
 -   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: These algorithms provide the mathematical foundation for formal verification, risk assessment, and value model integration, crucial for building aligned and safe AI systems.
@@ -319,7 +318,6 @@ Apps this one builds on:
 Apps that depend on this one:
 
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 
 
 ## Platform Documentation

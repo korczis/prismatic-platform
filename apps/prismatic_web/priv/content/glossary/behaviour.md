@@ -4,7 +4,7 @@ weight = 42
 [extra]
 category = "elixir"
 description = "Elixir callback specification for polymorphic module contracts enabling compile-time verified pluggable architectures"
-related_terms = ["protocol", "genserver", "otp", "adapter-pattern", "sparkline", "dialyzer", "typespec", "supervisor", "broadway", "plug", "process-isolation", "let-it-crash"]
+related_terms = ["protocol", "genserver", "otp", "adapter-pattern", "dialyzer", "typespec", "supervisor", "broadway", "plug", "process-isolation", "let-it-crash"]
 keywords = ["Elixir behaviour callback", "OTP behaviour pattern", "module contract specification", "@callback @impl", "behaviour vs protocol Elixir", "pluggable architecture Elixir", "compile-time verification", "adapter pattern behaviour"]
 tags = ["behaviour", "elixir", "otp", "contracts", "polymorphism", "compile-time-safety"]
 difficulty = "intermediate"

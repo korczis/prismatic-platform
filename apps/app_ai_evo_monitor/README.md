@@ -43,7 +43,7 @@ The continuous evolution of AI systems, driven by learning from new data, self-m
 graph TD
     subgraph Prismatic Platform
         A[AI Agent (prismatic_agents)] -- Telemetry/State Changes --> B{Evolution Tracker};
-        C[AI Model (e.g., app_ai_drift)] -- Output/Performance --> B;
+        C[AI Model] -- Output/Performance --> B;
     end
 
     subgraph "AI Evolution Monitor (app_ai_evo_monitor)"
@@ -106,7 +106,6 @@ graph TD
 -   **[Prismatic Labs (`/labs`)]**: The Labs environment is utilized for simulating various evolutionary pathways, stress-testing bifurcation and drift detection algorithms, and validating rollback mechanisms in controlled, sandboxed conditions.
 -   **[Prismatic Core (`prismatic_core`)]**: `app_ai_evo_monitor` relies on `prismatic_core` for fundamental utilities, such as structured logging, robust configuration management, and event emission, ensuring a consistent operational foundation.
 -   **[Prismatic Agents (`prismatic_agents`)]**: AI agents managed by `prismatic_agents` are the primary subjects of evolution monitoring. They provide telemetry to `app_ai_evo_monitor` and can receive intervention signals.
--   **[App AI Drift (`app_ai_drift`)]**: Works in conjunction with `app_ai_drift` to provide a holistic view of AI stability, with `app_ai_drift` focusing on data/concept drift and `app_ai_evo_monitor` on broader behavioral evolution.
 -   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures that AI evolution pathways remain aligned with human values and ethical principles, with the monitor providing critical data for alignment evaluation and intervention.
 
 ### 3.1 Quick Start
@@ -174,13 +173,11 @@ Apps this one builds on:
 Apps that depend on this one:
 
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 
 ### Sibling Apps — AI Safety & Alignment
 
 - [`prismatic_ai_alignment_core`](../prismatic_ai_alignment_core/README.md)
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 - `app_ai_evo_monitor` _(this app)_
 - [`app_ai_interpretability`](../app_ai_interpretability/README.md)
 - [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)
