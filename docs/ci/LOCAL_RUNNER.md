@@ -6,6 +6,7 @@
 **Audience**: Anyone registering a self-hosted GitLab Runner against this project
 **Owner**: Tomáš Korcak (korczis)
 **Last updated**: 2026-05-09
+**Prerequisite**: [Colima](../development/colima-setup.md) provides the local Docker daemon (`colima start`). The runner's `executor = "docker"` talks to whatever `docker` CLI/socket is active — no Docker Desktop required.
 
 ---
 
@@ -120,9 +121,9 @@ docker pull registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:ar
 # 3. Pull the build image
 docker pull elixir:1.17-otp-27
 
-# 4. Restart Docker (resolves "EOF" socket errors after sleep/wake)
-osascript -e 'quit app "Docker"'
-open -a Docker
+# 4. Restart the Colima Docker backend (resolves "EOF" socket errors after sleep/wake)
+colima stop
+colima start
 # wait until docker info responds
 
 # 5. Restart runner
@@ -137,10 +138,10 @@ If the Docker socket EOF errors persist after a restart, common causes:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| EOF on `/var/run/docker.sock` immediately on first job | Docker Desktop in `inactive` state after macOS sleep | Restart Docker Desktop |
-| Slow EOF after image-pull starts | Slow disk / Docker storage corruption | `docker system prune -a` then restart |
+| EOF on `/var/run/docker.sock` immediately on first job | Colima VM stopped/asleep after macOS sleep | `colima stop && colima start` |
+| Slow EOF after image-pull starts | Slow disk / Docker storage corruption | `docker system prune -a` then `colima restart` |
 | EOF only on helper image | Wrong arch (amd64 helper on arm64 host) | Set `helper_image = "...:arm64-v18.11.1"` |
-| Random EOF mid-job | Docker Desktop "Use Rosetta for x86/amd64 emulation" enabled with mixed arch images | Disable Rosetta emulation in Docker Desktop |
+| Random EOF mid-job | Mixed amd64/arm64 images without Rosetta emulation | Recreate the VM with Rosetta support: `colima start --vm-type=vz --vz-rosetta` |
 
 ---
 

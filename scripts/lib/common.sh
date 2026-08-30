@@ -640,3 +640,75 @@ count_files() {
   local dir="${2:-.}"
   find "$dir" -name "$pattern" -type f 2>/dev/null | wc -l | tr -d ' '
 }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Colima Helpers (Docker daemon backend — replaces Docker Desktop)
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# WHY: The platform's local Docker backend is Colima, not Docker Desktop. The
+# `docker`/`docker-compose` CLI usage everywhere else in the repo is unchanged —
+# Colima just runs the daemon Colima exposes via a docker-compatible socket/context.
+# These helpers are the single place that knows how to detect/start/report on it,
+# so no script hand-rolls Docker-Desktop-specific restart logic (osascript, .app
+# paths, etc.) again.
+
+# Print install instructions for Colima + the Docker CLI tooling it needs.
+colima_install_hint() {
+  case "$(detect_os)" in
+    macos)
+      echo "  brew install colima docker docker-compose docker-buildx"
+      ;;
+    linux)
+      echo "  Debian/Ubuntu: sudo apt-get install docker.io docker-compose-v2 && brew install colima"
+      echo "  Or: see https://github.com/abiosoft/colima#installation"
+      ;;
+    *)
+      echo "  See https://github.com/abiosoft/colima#installation"
+      ;;
+  esac
+}
+
+# True if the colima CLI is installed.
+colima_installed() {
+  command_exists colima
+}
+
+# True if the Colima VM is up (i.e. `colima status` reports Running).
+colima_running() {
+  colima_installed && colima status >/dev/null 2>&1
+}
+
+# Ensure Colima is installed and running, starting it if needed.
+# Returns 0 if a docker-compatible daemon should now be reachable, 1 otherwise.
+# Never fails the caller's script by itself — callers decide whether a missing
+# daemon is fatal (some scripts have a Docker-optional path).
+ensure_colima() {
+  if ! colima_installed; then
+    log_warn "colima not found — required to run the local Docker daemon backend"
+    log_info "Install:"
+    colima_install_hint
+    return 1
+  fi
+
+  if colima_running; then
+    log_debug "colima already running"
+    return 0
+  fi
+
+  log_info "Starting Colima (Docker backend)..."
+  if colima start; then
+    log_success "Colima started"
+    return 0
+  fi
+
+  log_error "colima start failed — check: colima status / colima start --very-verbose"
+  return 1
+}
+
+# Fatal variant: ensure_colima but exits the calling script on failure.
+require_colima() {
+  ensure_colima || {
+    log_error "Colima (Docker backend) is not available. Fix the above and retry."
+    exit 1
+  }
+}

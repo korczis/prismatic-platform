@@ -334,7 +334,13 @@ just production-recover         # Emergency recovery to previous release
 
 ### Docker
 
+Local Docker daemon backend is [Colima](docs/development/colima-setup.md), not Docker Desktop —
+the `docker`/`docker-compose` CLI commands below are unchanged either way.
+
 ```bash
+brew install colima docker docker-compose   # one-time
+colima start                                # start the backend
+
 docker build -t prismatic .
 docker run -p 4000:4000 prismatic
 ```

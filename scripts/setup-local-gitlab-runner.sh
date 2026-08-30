@@ -66,8 +66,10 @@ cmd_status() {
   # post-heavy-cleanup). Hard 5s timeout prevents --status from becoming useless.
   if timeout 5 docker info >/dev/null 2>&1; then
     ok "docker daemon: reachable"
+  elif command -v colima >/dev/null 2>&1; then
+    warn "docker daemon: unreachable or hung (start/restart Colima: colima start)"
   else
-    warn "docker daemon: unreachable or hung (start/restart Docker Desktop / OrbStack / colima)"
+    warn "docker daemon: unreachable or hung (install Colima: brew install colima docker docker-compose && colima start)"
   fi
   echo
   if [[ -f "$CONFIG_FILE" ]]; then
@@ -90,7 +92,7 @@ cmd_register() {
 
   # Hard 5s timeout — docker info can hang indefinitely on stuck daemons
   if ! timeout 5 docker info >/dev/null 2>&1; then
-    err "Docker daemon not reachable or hung. Start/restart Docker Desktop / OrbStack / colima first."
+    err "Docker daemon not reachable or hung. Start Colima first: colima start"
     exit 2
   fi
   ok "All prerequisites present"

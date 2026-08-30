@@ -13,14 +13,25 @@ echo
 # Check if docker is available
 if ! command -v docker &> /dev/null; then
     echo "❌ FATAL: Docker is required but not installed"
-    echo "   Install Docker Desktop: https://www.docker.com/products/docker-desktop"
+    echo "   Install: brew install colima docker docker-compose"
     exit 1
 fi
 
 # Check if docker-compose is available
-if ! command -v docker-compose &> /dev/null; then
+if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/null 2>&1; then
     echo "❌ FATAL: docker-compose is required but not installed"
-    echo "   Install docker-compose or use Docker Desktop"
+    echo "   Install: brew install docker-compose"
+    exit 1
+fi
+
+# Check if the Docker daemon (Colima backend) is actually reachable
+if ! docker info &> /dev/null 2>&1; then
+    echo "❌ FATAL: Docker daemon not reachable"
+    if command -v colima &> /dev/null; then
+        echo "   Start it: colima start"
+    else
+        echo "   Install + start: brew install colima docker docker-compose && colima start"
+    fi
     exit 1
 fi
 

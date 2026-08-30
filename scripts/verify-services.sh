@@ -125,6 +125,11 @@ fi
 echo ""
 echo "Quick Start Commands:"
 echo "===================="
+if command -v colima &>/dev/null && ! colima status &>/dev/null 2>&1; then
+    echo "Colima (Docker backend) not running:"
+    echo "  colima start"
+    echo ""
+fi
 echo "Start core services:"
 echo "  docker-compose up -d postgres redis meilisearch"
 echo ""

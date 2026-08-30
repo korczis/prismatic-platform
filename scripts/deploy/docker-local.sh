@@ -57,12 +57,17 @@ check_prerequisites() {
 
     if ! command -v docker &>/dev/null; then
         print_error "Docker not installed"
-        print_info "Install: https://docs.docker.com/get-docker/"
+        print_info "Install: brew install colima docker docker-compose"
         exit 1
     fi
 
     if ! docker info &>/dev/null 2>&1; then
-        print_error "Docker daemon not running"
+        print_error "Docker daemon (Colima backend) not running"
+        if command -v colima &>/dev/null; then
+            print_info "Start it: colima start"
+        else
+            print_info "Install + start: brew install colima docker docker-compose && colima start"
+        fi
         exit 1
     fi
 

@@ -468,7 +468,7 @@ If you need a hard memory ceiling (jetsam-style auto-kill at threshold), add to 
 |----------|------|------|-----------------------|
 | **launchd LaunchAgent** | Native, fast cold start, low overhead, easy iteration | macOS-only | ✅ **CHOSEN** for personal dev/local always-on |
 | **launchd LaunchDaemon** | Runs without login (true 24/7) | sudo required, FileVault timing issues | Variant available — see above |
-| **Docker compose** | Portable, isolated | 30-60s cold start (Docker Desktop), 700 MB memory overhead, mount slowness on macOS | Skip — too much overhead for local |
+| **Docker compose** | Portable, isolated | Non-trivial cold start (Colima VM boot), several hundred MB memory overhead, mount slowness on macOS | Skip — too much overhead for local |
 | **`brew services` formula** | Standardized brew workflow | Requires tap + tarball release + version coupling; not ergonomic for project-local code | Use ONLY when publishing as artifact |
 | **systemd** | Best Linux equivalent | macOS not supported | N/A |
 

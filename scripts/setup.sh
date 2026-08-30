@@ -126,7 +126,7 @@ PREREQUISITES:
   - Elixir 1.19+ / OTP 27+
   - PostgreSQL 15+
   - Node.js 20+ (for assets)
-  - Docker (for services)
+  - Colima + Docker CLI (for containerized services): brew install colima docker docker-compose
 
 EOF
   exit 0
@@ -247,6 +247,7 @@ setup_services() {
   if [[ -f "$SCRIPT_DIR/start-services.sh" ]]; then
     "$SCRIPT_DIR/start-services.sh"
   elif command -v docker-compose &>/dev/null && [[ -f "docker-compose.yml" ]]; then
+    command -v ensure_colima &>/dev/null && ensure_colima
     run_step "Starting Docker services" "docker-compose up -d"
   else
     log_warn "No service startup script found"
@@ -426,6 +427,14 @@ cmd_restart() {
 cmd_status() {
   print_header "SERVICE STATUS"
 
+  echo -e "  ${BOLD}Colima (Docker backend):${NC}"
+  if command -v colima &>/dev/null; then
+    colima status 2>&1 | sed 's/^/    /' || true
+  else
+    echo "    colima not installed (brew install colima)"
+  fi
+
+  echo ""
   echo -e "  ${BOLD}Docker Services:${NC}"
   if command -v docker &>/dev/null; then
     docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null || echo "    No Docker services"

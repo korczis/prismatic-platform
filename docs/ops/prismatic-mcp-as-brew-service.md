@@ -260,8 +260,8 @@ launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.prismatic.mcp.plist
 
 | Concern | launchd | Docker | Verdict |
 |---------|---------|--------|---------|
-| Memory overhead | ~500 MB BEAM | ~700 MB (BEAM + Linux VM on macOS) | launchd wins |
-| Cold start | 5-10s | 30-60s (Docker Desktop) | launchd wins |
+| Memory overhead | ~500 MB BEAM | ~700 MB (BEAM + Colima Linux VM on macOS) | launchd wins |
+| Cold start | 5-10s | Non-trivial (Colima VM boot) | launchd wins |
 | File system access | Native (no mount) | Mount overhead, watchexec issues | launchd wins |
 | Tool version pinning | asdf shims (host) | Dockerfile FROM | Both work; asdf simpler for local |
 | Cross-host portability | macOS-only | Universal | Docker wins (irrelevant for personal MCP) |

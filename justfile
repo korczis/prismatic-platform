@@ -3841,8 +3841,35 @@ _setup_deps:
 
     echo "    ✅ Dependencies installed"
 
+# Ensure Colima (Docker backend) is installed and running.
+# WHY: local Docker daemon backend is Colima, not Docker Desktop — this is the
+# single place that knows how to detect/start it so no recipe below duplicates
+# the logic. Never fails the caller; docker-compose itself surfaces a clear
+# error if the daemon is genuinely unreachable.
+_ensure_colima:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v colima >/dev/null 2>&1; then
+        echo -e "{{YELLOW}}⚠️  colima not found — install: brew install colima docker docker-compose docker-buildx{{NC}}"
+        exit 0
+    fi
+    if ! colima status >/dev/null 2>&1; then
+        echo -e "{{CYAN}}🔄 Starting Colima (Docker backend)...{{NC}}"
+        colima start
+    fi
+
+# Colima lifecycle (local Docker daemon backend)
+colima-start:
+    colima start
+
+colima-stop:
+    colima stop
+
+colima-status:
+    colima status
+
 # Setup services
-_setup_services:
+_setup_services: _ensure_colima
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -3906,7 +3933,7 @@ _verify_setup:
     just _check_services >/dev/null 2>&1 && echo "    ✅ Services verified" || echo -e "    {{YELLOW}}⚠️  Service issues detected{{NC}}"
 
 # Ensure services are running
-_ensure_services:
+_ensure_services: _ensure_colima
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -4098,7 +4125,7 @@ fix-warnings:
     echo "    ✅ Warning fixes applied"
 
 # Service management helpers
-services-start service:
+services-start service: _ensure_colima
     docker-compose up -d {{service}}
 
 services-stop service:

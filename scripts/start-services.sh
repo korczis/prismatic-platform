@@ -6,11 +6,25 @@ set -Eeuo pipefail
 
 echo "🚀 Starting Prismatic Platform services..."
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh" 2>/dev/null || true
+
 # Check if Docker is available
 if ! command -v docker &> /dev/null; then
-    echo "❌ Docker is not installed. Please install Docker first."
-    echo "Visit: https://docs.docker.com/get-docker/"
+    echo "❌ Docker is not installed."
+    echo "Install: brew install colima docker docker-compose"
     exit 1
+fi
+
+# Ensure the Colima backend is up before touching docker-compose
+if command -v ensure_colima &> /dev/null; then
+    ensure_colima || echo "⚠️  Continuing without confirmed Colima state — docker-compose may fail."
+elif ! docker info &> /dev/null 2>&1; then
+    echo "⚠️  Docker daemon not reachable."
+    if command -v colima &> /dev/null; then
+        echo "   Start it: colima start"
+    fi
 fi
 
 # Determine docker-compose command
