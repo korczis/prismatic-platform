@@ -12,9 +12,17 @@
 #   3. No included YAML file references a bare `docker` runner tag
 #      (the `docker` tag lets local on-prem runners hijack jobs).
 #   4. Only `ci:runner:diagnostics` may use `local-macos-arm64`.
-#   5. The `default:` block sets `tags: [saas-linux-medium-amd64]`.
-#   6. Heavy includes (deploy/integration/release/...) carry an include-level
+#   5. Only `ci:local-mirror:quality:*` may use `local-linux-amd64`.
+#   6. The `default:` block sets `tags: [prismatic-linux-amd64]` (lundra).
+#   7. Heavy includes (deploy/integration/release/...) carry an include-level
 #      `rules:` clause that gates them to schedule/web/api/tag.
+#   8. Effective-configuration routing policy (scripts/ci/check_ci_routing.py):
+#      resolves include/extends/default and fails on any job or hidden
+#      template whose effective tags leave the closed vocabulary (no
+#      `saas-linux-*`, no bare `docker`, no untagged routing) unless the
+#      job/tag pair is allowlisted with a reason in ci-routing-allowlist.tsv.
+#      Hard failure where python3+PyYAML exist (the CI job installs both),
+#      soft warning otherwise.
 #
 # Exit codes:
 #   0 — all checks pass
@@ -28,7 +36,7 @@ set -eu
 
 ROOT_FILE=".gitlab-ci.yml"
 INCLUDE_DIR=".gitlab-ci"
-HEAVY_INCLUDES="deploy.yml integration.yml ultra-monitoring.yml ultra-performance.yml evolution.yml enterprise-pipeline.yml tamper-guard.yml chatgpt-sync.yml release.yml"
+HEAVY_INCLUDES="deploy.yml integration.yml ultra-monitoring.yml ultra-performance.yml evolution.yml tamper-guard.yml chatgpt-sync.yml release.yml"
 
 red()   { printf '\033[31m%s\033[0m\n' "$1" >&2; }
 green() { printf '\033[32m%s\033[0m\n' "$1"; }
@@ -138,12 +146,51 @@ else
 fi
 
 # -----------------------------------------------------------------------------
+# Check 5b: local-linux-amd64 only on the ci:local-mirror:quality:* job family
+# -----------------------------------------------------------------------------
+# The tag itself may appear either directly on a `ci:local-mirror:quality:*`
+# job, or once on the `.local_mirror_quality_base` hidden template that those
+# jobs `extends:` (split into build/checks/rest sub-jobs, 2026-08-30, to fit
+# each within a GitLab job timeout — see .gitlab-ci.yml comment above
+# ci:local-mirror:quality:build). Every occurrence must trace back to one of
+# those two names.
+local_linux_hits=$(grep -nE "^[[:space:]]+- local-linux-amd64[[:space:]]*$" "$ROOT_FILE" "$INCLUDE_DIR"/*.yml 2>/dev/null || true)
+local_linux_count=$(printf '%s' "$local_linux_hits" | grep -c '.' 2>/dev/null || echo 0)
+if [ "$local_linux_count" -eq 0 ]; then
+  ok "'local-linux-amd64' tag is unused (no lundra mirror job?)"
+else
+  bad_hits=""
+  printf '%s\n' "$local_linux_hits" | while IFS= read -r hit; do
+    [ -z "$hit" ] && continue
+    hit_line=$(printf '%s' "$hit" | sed -E 's/^[^:]+:([0-9]+):.*/\1/')
+    hit_file=$(printf '%s' "$hit" | sed -E 's/^([^:]+):.*/\1/')
+    start=$((hit_line - 30))
+    [ "$start" -lt 1 ] && start=1
+    context=$(sed -n "${start},${hit_line}p" "$hit_file" 2>/dev/null || true)
+    if ! printf '%s' "$context" | grep -qE '^(ci:local-mirror:quality:|\.local_mirror_quality_base:)'; then
+      echo "$hit_file:$hit_line"
+    fi
+  done > /tmp/lint_5b_bad_hits.$$ 2>/dev/null || true
+  bad_hits=$(cat /tmp/lint_5b_bad_hits.$$ 2>/dev/null || true)
+  rm -f /tmp/lint_5b_bad_hits.$$
+  if [ -n "$bad_hits" ]; then
+    fail "'local-linux-amd64' tag found outside the ci:local-mirror:quality:* job family:"
+    printf '%s\n' "$bad_hits" | sed 's/^/    /'
+  else
+    ok "'local-linux-amd64' tag used only by ci:local-mirror:quality:* jobs ($local_linux_count occurrence(s), correct)"
+  fi
+fi
+
+# -----------------------------------------------------------------------------
 # Check 6: default tags route to SaaS AMD64
 # -----------------------------------------------------------------------------
-if grep -A 6 '^default:$' "$ROOT_FILE" | grep -qE '^[[:space:]]+- saas-linux-medium-amd64$'; then
-  ok "default tags include saas-linux-medium-amd64"
+# Since 2026-08-30 (Build OS convergence) ordinary CI runs on lundra and
+# GitLab-hosted runners are disabled project-side; the default block must
+# route there. A `saas-linux-*` default would now mean "queue forever".
+if grep -A 6 '^default:$' "$ROOT_FILE" | grep -qE '^[[:space:]]+- prismatic-linux-amd64$'; then
+  ok "default tags route to prismatic-linux-amd64 (lundra)"
 else
-  fail "default block does not pin tags to saas-linux-medium-amd64"
+  fail "default block does not pin tags to prismatic-linux-amd64"
 fi
 
 # -----------------------------------------------------------------------------
@@ -165,6 +212,24 @@ for heavy in $HEAVY_INCLUDES; do
     fail "$heavy include is NOT gated (would run on every push)"
   fi
 done
+
+# -----------------------------------------------------------------------------
+# Check 8: effective-configuration routing policy (closed tag vocabulary)
+# -----------------------------------------------------------------------------
+# Checks 4–6 are literal greps; this resolves the config the way GitLab does
+# (include: last-wins + root-wins, extends: chains, default:) and validates
+# every runnable job's EFFECTIVE tags. Regression tests:
+# scripts/ci/test_check_ci_routing.sh.
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
+  if python3 "$SCRIPT_DIR/check_ci_routing.py"; then
+    ok "effective-config routing policy (check_ci_routing.py) passed"
+  else
+    fail "effective-config routing policy violated — see check_ci_routing.py output above"
+  fi
+else
+  warn "python3 + PyYAML unavailable: effective-config routing policy (Check 8) skipped"
+fi
 
 # -----------------------------------------------------------------------------
 # Summary

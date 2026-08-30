@@ -99,12 +99,13 @@ include:
       - if: '$CI_PIPELINE_SOURCE == "web"'
       - if: '$CI_PIPELINE_SOURCE == "api"'
       - if: '$CI_COMMIT_TAG'
-  - local: '.gitlab-ci/enterprise-pipeline.yml'  # PHASE 6: Enterprise CI/CD Automation
-    rules:
-      - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      - if: '$CI_PIPELINE_SOURCE == "web"'
-      - if: '$CI_PIPELINE_SOURCE == "api"'
-      - if: '$CI_COMMIT_TAG'
+  # enterprise-pipeline.yml removed 2026-08-30 (Build OS convergence P6):
+  # its MR-event rules were unreachable behind this schedule/web/api/tag
+  # gate, it re-implemented security/quality/build/deploy already owned by
+  # security.yml, ultra-quality.yml and deploy.yml (kill-matrix: "largest
+  # duplication hotspot"), needed docker:dind + kubectl the runner fleet
+  # does not provide, and no enterprise:* job appears in any recent
+  # web/api pipeline. Its unique bits (buildx multi-arch) live in git history.
   - local: '.gitlab-ci/tamper-guard.yml'
     rules:
       - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -210,6 +211,13 @@ stages:
 # - the bare `docker` tag is forbidden;
 # - runner outage must leave jobs PENDING, never silently fall back to hosted compute;
 # - protected deploy/build lanes may use separate explicit capability tags.
+#   That tag is `prismatic-local-deploy` (deploy.yml .fly_deploy_base, build:docker,
+#   release.yml version:release, review-apps.yml) — fail-closed until a dedicated
+#   locked deploy runner exists; see docs/ci/LOCAL_RUNNER.md §3d. GitLab-hosted
+#   runners were switched off project-side on 2026-08-30 (shared_runners_enabled=false).
+# - Enforced on the RESOLVED effective config by scripts/ci/check_ci_routing.py
+#   (lint_gitlab_ci.sh Check 8: closed tag vocabulary, no untagged routing,
+#   exceptions only via scripts/ci/ci-routing-allowlist.tsv). Doc: LOCAL_RUNNER.md §0/§3.
 #
 # Runner host contract (outside this YAML):
 # - GitLab Runner Docker executor on Ubuntu 24.04 / x86_64;
@@ -538,6 +546,116 @@ ci:runner:diagnostics:
       when: manual
   allow_failure: true
   timeout: 5 minutes
+
+# =============================================================================
+# Local Linux AMD64 Runner — Quality Mirror (lundra, dedicated builder)
+# =============================================================================
+# Functional mirror of the required SaaS quality suite (format/compile/
+# doctrine/credo/truth/quality.gates/sobelow/deps.audit/parity), run on the
+# self-hosted Linux AMD64 runner instead of GitLab SaaS. Existed to (a) prove
+# the runner is a working Docker executor end-to-end and (b) give ordinary
+# pushes a real CI path that does not consume GitLab-hosted compute minutes.
+# RETIREMENT PLANNED: since the 2026-08-30 `default:` swap every ordinary
+# job — including the real quality:unified / doctrine:enforcement / credo
+# gates — runs on lundra, so this chain now duplicates them. Delete the
+# chain, the `local-linux-amd64` tag and lint Check 5b together once those
+# real jobs are proven green on lundra (kept until then as the known-good
+# reference workload with the fail-closed proof attached to it).
+# It will pick up the `lundra` runner because of the `local-linux-amd64` tag
+# — this is the ONLY job that may carry that tag (enforced by
+# scripts/ci/lint_gitlab_ci.sh). DO NOT add this tag to any other job without
+# updating the lint script's allow-list in the same commit.
+# ci:local-mirror:quality was originally ONE job in `.pre`. Two problems
+# found running it for real on lundra, 2026-08-30:
+#  1. `.pre` is the pipeline's first stage — every later stage waits for it,
+#     so a slow/allow_failure local-mirror job would delay EVERY push/api/web
+#     pipeline by however long it takes, defeating the point of a side-channel
+#     mirror that should never gate normal CI. Moved to `audit`, the LAST
+#     stage in this file's `stages:` list, so nothing downstream waits on it.
+#  2. A single job can't fit the full quality suite in any timeout GitLab
+#     will allow. Cold-run evidence (job 16189399224, then 16189651605):
+#     git checkout ~2m15s; `mix format --check-formatted` (first mix
+#     loadpaths, compiles all ~95 apps from scratch) ~15m; `mix compile
+#     --warnings-as-errors` ~65s (already warm); `mix check.doctrines` alone
+#     varied 11m40s -> 36m+ between two cold runs with NO host resource
+#     contention (verified directly on lundra: `docker exec ... ps aux`
+#     showed the beam.smp process actively working, `uptime`/`free -h`
+#     showed load 1.88/8 cores, 11Gi RAM free). 30m timeout got SIGTERM'd
+#     mid quality:precommit; 60m (the project's build_timeout ceiling, see
+#     Settings > CI/CD > General Pipelines) STILL wasn't enough once
+#     check.doctrines ran long, with credo --strict/truth/quality.gates/
+#     sobelow/deps.audit/parity not even started. No higher per-job timeout
+#     is obtainable without an outward-facing project-wide setting change
+#     (not made here). Fix: split into 3 chained jobs, each independently
+#     timeout-bounded, sharing one cache key. See scripts/ci/
+#     local-gitlab-quality.sh --stage=<build|checks|rest>.
+#
+# All three carry the local-linux-amd64 tag — lint_gitlab_ci.sh Check 5b
+# allows the `ci:local-mirror:quality:` prefix, not a single fixed name.
+.local_mirror_quality_base:
+  image: elixir:1.19.0-otp-28
+  tags:
+    - local-linux-amd64
+  # None of these checks read git history (mix check.doctrines/credo/etc.
+  # all scan the working tree), so a shallow clone is safe — same reasoning
+  # as ci:config:self-check. Cuts get_sources on every one of the 3 chained
+  # jobs, not just the first.
+  variables:
+    GIT_DEPTH: "1"
+  cache:
+    # A static key never invalidates when mix.lock changes — cache.key.files
+    # derives the key from mix.lock's content hash instead (GitLab-native
+    # mechanism), matching the cache-identity guidance gathered from the
+    # prismatic-ci-build-os-dropin reference kit's CACHE_CONTRACT.md (OS/
+    # arch/Elixir/OTP/MIX_ENV/mix.lock as the minimum cache identity — this
+    # runner only ever sees one OS/arch/Elixir/OTP/MIX_ENV combination, so
+    # mix.lock is the one axis that actually varies here).
+    key:
+      files:
+        - mix.lock
+    paths:
+      - deps/
+      - _build/
+    policy: pull-push
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  allow_failure: true
+
+ci:local-mirror:quality:build:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs: []
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=build
+  # Observed cold-run worst case ~17m (checkout + deps.get + first-ever
+  # compile of ~95 apps via `mix format --check-formatted`'s loadpaths).
+  timeout: 30 minutes
+
+ci:local-mirror:quality:checks:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs:
+    - ci:local-mirror:quality:build
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=checks
+  # mix check.doctrines alone observed 11m40s-36m+ cold; check.precommit
+  # untested standalone yet. 45m gives headroom under the 60m project
+  # ceiling without assuming the worst case is the true ceiling.
+  timeout: 45 minutes
+
+ci:local-mirror:quality:rest:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs:
+    - ci:local-mirror:quality:checks
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=rest
+  # credo --strict on ~15,752 files + truth/quality.gates/sobelow/
+  # deps.audit/parity — none individually timed yet on lundra. 45m is a
+  # starting budget; revisit with real evidence once this stage has run.
+  timeout: 45 minutes
 
 # =============================================================================
 # CACHE PRIMING / WARMUP — compatibility phase during self-hosted migration

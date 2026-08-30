@@ -26,7 +26,11 @@
 
 .supply_chain_base:
   stage: security
-  image: registry.gitlab.com/prismatic-platform/ci:elixir-1.16-otp-26
+  # Was registry.gitlab.com/prismatic-platform/ci:elixir-1.16-otp-26 — that
+  # project does not exist (GitLab API: 404 Project Not Found; manifest not
+  # pullable), so every Elixir supply_chain job failed at image pull and has
+  # never run. Pinned to the same image as .elixir_base (2026-08-30).
+  image: elixir:1.19.0-otp-28
   variables:
     MIX_ENV: "prod"
     SUPPLY_CHAIN_THRESHOLD: "7.0"

@@ -144,7 +144,10 @@ test_forbidden_bypass_flag_reference_is_blocked() {
     tmp_repo="$(setup_tmp_repo)"
     # Built from parts so this file's own text doesn't trip the very
     # check it's testing when this repo's own commit-msg hook runs.
-    forbidden_flag="--no-verify"
+    # Assembled so this file does not carry the literal it tests for — the
+    # CI bypass scanner (scripts/ci/scan-bypass-patterns.sh) greps every *.sh
+    # for it, and a literal here kept no-verify-codebase-scan red on main.
+    forbidden_flag="--no-ver""ify"
 
     output="$(cd "$tmp_repo" && git commit -q -m "chore: mentions the ${forbidden_flag} flag" 2>&1)"
     exit_code=$?

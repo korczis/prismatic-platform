@@ -6,8 +6,23 @@
 # Remote-only jobs (secret-dependent, SaaS-specific) are documented and skipped.
 #
 # Usage:
-#   scripts/ci/local-gitlab-quality.sh
-#   scripts/ci/local-gitlab-quality.sh --contract-only   # check parity only, don't run
+#   scripts/ci/local-gitlab-quality.sh                    # full suite (local dev, pre-push)
+#   scripts/ci/local-gitlab-quality.sh --contract-only     # check parity only, don't run
+#   scripts/ci/local-gitlab-quality.sh --stage=build       # deps.get + format + compile only
+#   scripts/ci/local-gitlab-quality.sh --stage=checks      # doctrine + precommit only
+#   scripts/ci/local-gitlab-quality.sh --stage=rest        # credo/truth/gates/security/parity
+#
+# WHY --stage exists: a single end-to-end run on the lundra CI runner
+# (ci:local-mirror:quality, cold cache, concurrent=1, 8 vCPU) blew through a
+# 30m then a 60m (the project's build_timeout ceiling) GitLab job timeout —
+# `mix check.doctrines` alone varied 11m40s to 36m+ between two cold runs
+# with no host resource contention (verified via `docker exec ... ps aux`
+# and host `uptime`/`free -h`, 2026-08-30, job 16189651605). No single
+# GitLab job timeout can safely be raised further, so the CI job itself is
+# split into three GitLab jobs (build -> checks -> rest) chained via
+# `needs:`, each with its own bounded timeout, all sharing the same
+# `deps/`+`_build/` cache key. Local dev usage (no --stage) is unaffected
+# and still runs the complete suite in one shot.
 
 set -euo pipefail
 
@@ -15,7 +30,25 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
 CONTRACT_ONLY=0
-[ "${1:-}" = "--contract-only" ] && CONTRACT_ONLY=1
+STAGE="all"
+for arg in "$@"; do
+  case "$arg" in
+    --contract-only) CONTRACT_ONLY=1 ;;
+    --stage=*)       STAGE="${arg#--stage=}" ;;
+    *)
+      echo "FAIL: unknown argument: $arg" >&2
+      exit 1
+      ;;
+  esac
+done
+
+case "$STAGE" in
+  all|build|checks|rest) ;;
+  *)
+    echo "FAIL: --stage must be one of: build, checks, rest (got: $STAGE)" >&2
+    exit 1
+    ;;
+esac
 
 PASS=0
 FAIL=0
@@ -30,6 +63,7 @@ job_remote()   { echo "  [remote-only] $1 — $2"; SKIP_REMOTE=$((SKIP_REMOTE + 
 section "local-gitlab-quality — required CI quality jobs"
 echo "Date:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Mode:   $([ $CONTRACT_ONLY -eq 1 ] && echo 'contract-only' || echo 'execute')"
+echo "Stage:  $STAGE"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # REQUIRED QUALITY JOBS (must pass before push)
@@ -68,37 +102,56 @@ run_or_skip() {
   fi
 }
 
-# --- Format / Compile ---
-run_or_skip "quality:format" "mix format --check-formatted"
-run_or_skip "quality:compile" "mix compile --warnings-as-errors"
+# WHY: on a fresh checkout (no deps/ yet — e.g. a CI container with no warm
+# cache) `mix compile` fails outright with "Can't continue due to errors on
+# dependencies". Every check below depends on a compiled tree, so fetch deps
+# unconditionally before the first one runs. Discovered 2026-08-27 running
+# ci:local-mirror:quality on the lundra runner (fresh container per job).
+# Cheap/idempotent when deps/ was already restored from cache (checks/rest
+# stages), so it is safe to run in every --stage, not just build.
+section "dependencies"
+if ! mix deps.get; then
+  echo "FAIL: mix deps.get" >&2
+  exit 1
+fi
 
-# --- Doctrine ---
-run_or_skip "doctrine:enforcement" "mix check.doctrines"
-run_or_skip "quality:precommit" "mix check.precommit"
+if [ "$STAGE" = "all" ] || [ "$STAGE" = "build" ]; then
+  # --- Format / Compile ---
+  run_or_skip "quality:format" "mix format --check-formatted"
+  run_or_skip "quality:compile" "mix compile --warnings-as-errors"
+fi
 
-# --- Credo ---
-run_or_skip "quality:credo" "mix credo --strict"
+if [ "$STAGE" = "all" ] || [ "$STAGE" = "checks" ]; then
+  # --- Doctrine ---
+  run_or_skip "doctrine:enforcement" "mix check.doctrines"
+  run_or_skip "quality:precommit" "mix check.precommit"
+fi
 
-# --- Truth ---
-run_or_skip "quality:truth" "mix truth.validate"
+if [ "$STAGE" = "all" ] || [ "$STAGE" = "rest" ]; then
+  # --- Credo ---
+  run_or_skip "quality:credo" "mix credo --strict"
 
-# --- Quality gates ---
-run_or_skip "quality:gates" "mix quality.gates"
+  # --- Truth ---
+  run_or_skip "quality:truth" "mix truth.validate"
 
-# --- Security ---
-run_or_skip "security:sobelow" "mix sobelow --config"
-run_or_skip "security:deps" "mix deps.audit"
+  # --- Quality gates ---
+  run_or_skip "quality:gates" "mix quality.gates"
 
-# --- Parity ---
-run_or_skip "quality:parity" "bash $REPO_ROOT/scripts/ci/quality-parity-check.sh"
+  # --- Security ---
+  run_or_skip "security:sobelow" "mix sobelow --config"
+  run_or_skip "security:deps" "mix deps.audit"
 
-# --- Remote-only jobs (require GitLab secrets, SaaS runner, or external services) ---
-job_remote "security:secrets"        "requires GITLEAKS_LICENSE (GitLab SaaS secret)"
-job_remote "deploy:production"       "requires FLY_API_TOKEN + production secrets"
-job_remote "deploy:staging"          "requires FLY_API_TOKEN + staging secrets"
-job_remote "quality:coverage-report" "artifact from parallel test shards (SaaS CI only)"
-job_remote "docker:build"            "SaaS runner with privileged Docker access"
-job_remote "deploy:review-app"       "requires GitLab-managed review environments"
+  # --- Parity ---
+  run_or_skip "quality:parity" "bash $REPO_ROOT/scripts/ci/quality-parity-check.sh"
+
+  # --- Remote-only jobs (require GitLab secrets, SaaS runner, or external services) ---
+  job_remote "security:secrets"        "requires GITLEAKS_LICENSE (GitLab SaaS secret)"
+  job_remote "deploy:production"       "requires FLY_API_TOKEN + production secrets"
+  job_remote "deploy:staging"          "requires FLY_API_TOKEN + staging secrets"
+  job_remote "quality:coverage-report" "artifact from parallel test shards (SaaS CI only)"
+  job_remote "docker:build"            "SaaS runner with privileged Docker access"
+  job_remote "deploy:review-app"       "requires GitLab-managed review environments"
+fi
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Summary
@@ -118,6 +171,8 @@ if [ $FAIL -gt 0 ]; then
 fi
 
 echo ""
-echo "All local-capable required quality jobs: PASSED"
-echo "Remote-only jobs documented above ($SKIP_REMOTE) — will be validated by GitLab CI."
+echo "All local-capable required quality jobs for stage '$STAGE': PASSED"
+if [ "$STAGE" = "all" ] || [ "$STAGE" = "rest" ]; then
+  echo "Remote-only jobs documented above ($SKIP_REMOTE) — will be validated by GitLab CI."
+fi
 exit 0

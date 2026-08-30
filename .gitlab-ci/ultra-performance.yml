@@ -9,6 +9,15 @@
 performance:regression:
   stage: verify
   image: alpine:latest
+  # Migrated to lundra 2026-08-30 (Wave 1). This is the AUTHORITATIVE
+  # definition — ultra-performance.yml loads after ultra-monitoring.yml,
+  # so this shadows the same-named job there (two unrelated jobs share
+  # this name: this one curls live prod, the other reads
+  # pipeline_analytics.json — pre-existing duplicate-name collision, not
+  # introduced by this migration; flagged for separate cleanup, not fixed
+  # here). Plain HTTPS GET to prod — no secrets, ordinary egress.
+  tags:
+    - prismatic-linux-amd64
   before_script:
     - apk add --no-cache curl jq bc
   script:
