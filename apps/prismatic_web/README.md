@@ -1122,9 +1122,6 @@ Cross-cutting platform documentation and registries:
 - `PrismaticWeb.AgentRegistryController`
 - `PrismaticWeb.AgentRegistryLive`
 - `PrismaticWeb.AiAssistantLive`
-- `PrismaticWeb.AiDrift.DashboardLive`
-- `PrismaticWeb.AiDrift.HrDashboardLive`
-- `PrismaticWeb.AiDrift.ProductionLive`
 - `PrismaticWeb.AiSalesAcceleration.Engine`
 - `PrismaticWeb.AiSalesAccelerationLive`
 - `PrismaticWeb.AiadDashboardLive`
@@ -1274,7 +1271,6 @@ Cross-cutting platform documentation and registries:
 - `PrismaticWeb.Components.Accessibility`
 - `PrismaticWeb.Components.AdapterComponents`
 - `PrismaticWeb.Components.Admin.SystemDashboards`
-- `PrismaticWeb.Components.AiDriftComponents`
 - `PrismaticWeb.Components.AnalyticsCharts`
 - `PrismaticWeb.Components.AppsComponents`
 - `PrismaticWeb.Components.BlackboardComponents`

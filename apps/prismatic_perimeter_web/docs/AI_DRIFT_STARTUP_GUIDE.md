@@ -1,5 +1,17 @@
 # AI Drift Isolation-First Startup (EMPTY BY DEFAULT)
 
+> ## ⛔ HISTORICAL — THE PRODUCT THIS DESCRIBES NO LONGER EXISTS
+>
+> The AI Drift application has been **retired**. `apps/ai_drift_web` is absent,
+> no `AiDriftWeb.Endpoint` exists in any app or config, and nothing listens on
+> port 4003. Every startup command, port, route and verification step below
+> **will fail**.
+>
+> This file is kept only because other documents and a generated knowledge
+> vault link to it; it is a record of how the product was once started, not
+> instructions that can be followed. See the `drop_ai_drift_schema` migration
+> for the removal itself.
+
 **Scope:** DEV-ONLY standalone AI Drift Web server startup
 **Validation:** ≥180s stability, single endpoint start, HTTP 200 responses
 **Evidence Base:** Alpine Mode Protocol Iterations 6-7 (Perimeter fixes applied)

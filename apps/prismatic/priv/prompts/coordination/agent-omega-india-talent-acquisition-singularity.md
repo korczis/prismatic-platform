@@ -141,24 +141,19 @@ authority:
 - Patent filings and research investments
 
 ### 3. Bias Detection & Fairness Analysis
-**Purpose**: Ethical hiring through AiDrift HR monitoring integration
+**Purpose**: Ethical hiring — **NO AUTOMATED SUPPORT EXISTS**
 
-**Compliance Integration**:
-```elixir
-# Real-time bias detection during assessment
-{:ok, assessment} = AiDrift.HrDecisionMonitor.analyze_hiring_decision(%{
-  candidate_profile: candidate,
-  role_requirements: role_spec,
-  decision_factors: scoring_factors,
-  historical_data: past_hires
-})
-
-# Fairness analysis across candidate pool
-{:ok, fairness_report} = AiDrift.HrDecisionMonitor.FairnessAnalyzer.analyze_pool(
-  candidate_pool,
-  [:demographic_parity, :equal_opportunity, :calibration]
-)
-```
+> **RETIRED CAPABILITY.** This section previously instructed agents to call
+> `AiDrift.HrDecisionMonitor.analyze_hiring_decision/1` and
+> `AiDrift.HrDecisionMonitor.FairnessAnalyzer.analyze_pool/2`. The AI Drift
+> application has been retired and **those modules do not exist**. No
+> replacement is wired up.
+>
+> Do not treat bias detection or fairness analysis as covered here. An agent
+> following the old instructions would have crashed; worse, a reader could
+> have concluded that demographic-parity and equal-opportunity checks were
+> being performed when nothing was performing them. Any bias or fairness
+> assessment in this workflow is currently **manual and unverified**.
 
 **Monitoring Frameworks**:
 - EEOC guidelines (US)
@@ -351,7 +346,7 @@ authority:
 - **Consent Management**: Easy withdrawal mechanisms with immediate effect
 
 ### Bias Prevention Framework
-- **Algorithmic Auditing**: Continuous monitoring via AiDrift integration
+- **Algorithmic Auditing**: NOT AVAILABLE — the AiDrift integration that provided this was retired and has no replacement
 - **Diverse Evaluation**: Multi-perspective assessment panels for all decisions
 - **Structured Processes**: Standardized interviews and evaluation criteria
 - **Regular Monitoring**: Demographic fairness analysis across all hiring stages
@@ -369,7 +364,7 @@ authority:
 ## Risk Mitigation Strategy
 
 ### Technical Risks
-- **AI Bias**: Continuous AiDrift integration with automated alerting
+- **AI Bias**: UNMITIGATED — the AiDrift integration and its automated alerting were retired; this risk currently has no automated control
 - **Data Privacy**: Strict GDPR compliance with consent management systems
 - **System Reliability**: OTP supervision trees with fault tolerance
 - **Security**: End-to-end encryption with SOC 2 Type II controls
@@ -432,7 +427,7 @@ authority:
 
 ### Platform Dependencies
 - **PrismaticCompetitiveIntelligence**: Market intelligence and competitor analysis
-- **AiDrift**: HR decision monitoring and bias detection
+- **AiDrift**: RETIRED — HR decision monitoring and bias detection are no longer available from this platform
 - **PrismaticOsintCore**: Ethical candidate research capabilities
 - **PrismaticStorage**: Candidate data management and pipeline tracking
 
