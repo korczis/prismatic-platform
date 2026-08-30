@@ -198,12 +198,12 @@ concurrent=1?) before the next one moves.
 |---|---|---|---|
 | `ci:config:self-check` | `.pre` | 2026-08-30 | Smallest real gate job: alpine image, `GIT_DEPTH: 1`, 10m timeout, already written expecting a slow/self-hosted runner (see its own code comment, which predates this migration). Runs `lint_gitlab_ci.sh` — the exact script this migration keeps validating. Verified PASS: job 16190094455, 73.7s, `runner_id: 55592133`. |
 | `submodule:integrity:guard` | `security` | 2026-08-30 | Same shape as `ci:config:self-check`: `alpine/git` image, no Elixir/BEAM compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on essentially every ordinary pipeline (MR/default-branch/schedule/web/api) — frequent real-world signal. |
-| `repo-hygiene:check` | `quality` | 2026-08-30 | `alpine:3.20`, no compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on MR/default-branch/push. |
+| `repo-hygiene:check` | `quality` | 2026-08-30 | `alpine:3.20`, no compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on MR/default-branch/push. Verified PASS: job 16190189252, 80.3s, `runner_id: 55592133`. |
+| `quality:shellcheck` / `:full` / `:quick` | `quality` | 2026-08-30 | All three extend `.shellcheck_base` (migrated once, covers all three): standalone `koalaman/shellcheck-alpine` image, no Elixir/BEAM, no services/secrets. |
 
 **Not yet migrated but classified `SAFE-NEXT`** (found via a 2026-08-30 job-inventory
 audit covering all ~165 pipeline jobs; not yet acted on — pick the next one with the
-same confirm→tag→validate→prove→document process): `quality:shellcheck` (+ `:full`,
-`:quick`), `security:sobelow`/`:deps`/`:secrets`/`:audit`, `docs:validate`/`:links`/
+same confirm→tag→validate→prove→document process): `security:sobelow`/`:deps`/`:secrets`/`:audit`, `docs:validate`/`:links`/
 `:build`/`:verify`, `tamper_guard:verify`/`:scheduled`, `pipeline:analytics`,
 `pipeline:token-analysis`, `cache:performance`, `performance:regression`/`:health`,
 `version:analyze`, `verify:release`, `security:release-gate`. Jobs needing Postgres/

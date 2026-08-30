@@ -22,9 +22,16 @@
   variables:
     SHELLCHECK_FORMAT: "gcc"
     SHELLCHECK_SEVERITY: "warning"
+    # No git history needed — this job only greps the working tree for
+    # shell scripts. Project default is a full/unshallow clone otherwise.
+    GIT_DEPTH: "1"
   interruptible: true
+  # Migrated to the lundra forward-only lane 2026-08-30 (4th/5th/6th jobs:
+  # quality:shellcheck, :full, :quick all extend this one base). Standalone
+  # non-Elixir image, no services/secrets — same shape as the jobs already
+  # proven there. See docs/ci/LOCAL_RUNNER.md §3c.
   tags:
-    - saas-linux-medium-amd64
+    - prismatic-linux-amd64
 
 # -----------------------------------------------------------------------------
 # Primary ShellCheck Job (Merge Requests + Main Branch)
