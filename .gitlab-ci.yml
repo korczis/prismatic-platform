@@ -358,8 +358,23 @@ ci:runner:diagnostics:
   image: elixir:1.19.0-otp-28
   tags:
     - local-linux-amd64
+  # None of these checks read git history (mix check.doctrines/credo/etc.
+  # all scan the working tree), so a shallow clone is safe — same reasoning
+  # as ci:config:self-check. Cuts get_sources on every one of the 3 chained
+  # jobs, not just the first.
+  variables:
+    GIT_DEPTH: "1"
   cache:
-    key: "lundra-local-mirror-quality"
+    # A static key never invalidates when mix.lock changes — cache.key.files
+    # derives the key from mix.lock's content hash instead (GitLab-native
+    # mechanism), matching the cache-identity guidance gathered from the
+    # prismatic-ci-build-os-dropin reference kit's CACHE_CONTRACT.md (OS/
+    # arch/Elixir/OTP/MIX_ENV/mix.lock as the minimum cache identity — this
+    # runner only ever sees one OS/arch/Elixir/OTP/MIX_ENV combination, so
+    # mix.lock is the one axis that actually varies here).
+    key:
+      files:
+        - mix.lock
     paths:
       - deps/
       - _build/
@@ -602,6 +617,13 @@ submodule:integrity:guard:
   # real-world signal. See docs/ci/LOCAL_RUNNER.md §3c.
   tags:
     - prismatic-linux-amd64
+  # Without an override, get_sources uses the project's default GIT_DEPTH
+  # (0 = full/unshallow clone) — observed taking 90s+ on lundra for
+  # repo-hygiene:check, same root cause applies here. This job only checks
+  # `git ls-tree -r HEAD ai_drift_standalone` and .gitmodules — current HEAD
+  # only, never history. Same fix as ci:config:self-check's GIT_DEPTH: "1".
+  variables:
+    GIT_DEPTH: "1"
   image:
     name: alpine/git:latest
     entrypoint: [""]  # alpine/git's default entrypoint is `git`; clear it so the shell runs script:
