@@ -595,6 +595,13 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
+  # Migrated to the lundra forward-only lane 2026-08-30 (second job after
+  # ci:config:self-check) — same shape: tiny alpine image, no Elixir/BEAM
+  # compile, no services/secrets, 5m timeout. Runs on essentially every
+  # ordinary pipeline (MR/default-branch/schedule/web/api), giving frequent
+  # real-world signal. See docs/ci/LOCAL_RUNNER.md §3c.
+  tags:
+    - prismatic-linux-amd64
   image:
     name: alpine/git:latest
     entrypoint: [""]  # alpine/git's default entrypoint is `git`; clear it so the shell runs script:

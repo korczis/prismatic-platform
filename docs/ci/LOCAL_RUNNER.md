@@ -121,10 +121,15 @@ Registration (via the modern `glrt-` token workflow, `POST /user/runners`):
 ```
 name:          prismatic-linux-amd64-lundra
 runner_type:   project_type (korczis/prismatic-platform)
-tag_list:      [local-linux-amd64]
+tag_list:      [local-linux-amd64, prismatic-self-hosted, prismatic-linux-amd64]
 run_untagged:  false
 executor:      docker
 ```
+
+`local-linux-amd64` is reserved exclusively for `ci:local-mirror:quality:*`
+(§3 table). `prismatic-self-hosted` / `prismatic-linux-amd64` were added
+2026-08-30 (via `PUT /runners/:id`, not re-registration) for the forward-only
+migration lane — see §3c.
 
 Unlike the Mac diagnostics job, `ci:local-mirror:quality` (root
 `.gitlab-ci.yml`) is a **real** mirror of the required SaaS quality suite
@@ -132,6 +137,17 @@ Unlike the Mac diagnostics job, `ci:local-mirror:quality` (root
 runs on `push`/`api`/`web` sources and is meant to actually pass. It is
 `allow_failure: true` until it has a proven track record of passing on
 lundra; flip that once verified stable.
+
+**Concurrency and per-container limits** (`/etc/gitlab-runner/config.toml`,
+host-local, not tracked in this repo): `concurrent = 2` (raised from the
+initial `1` on 2026-08-30, after observing a small job queue behind a
+running `ci:local-mirror:quality:build` — see evidence in
+`.claude/session-context/2026-08-30-lundra-gitlab-builder-genesis.md`).
+`[runners.docker]` caps each job container at `cpus = "4"` / `memory = "6g"`
+so two concurrent jobs cannot jointly oversubscribe the host's 8 vCPU / 15GB
+RAM. GitLab Runner hot-reloads `config.toml` changes without a service
+restart — confirmed empirically, no `gitlab-runner restart` needed after
+editing it.
 
 Operational commands on the host:
 
@@ -180,14 +196,33 @@ concurrent=1?) before the next one moves.
 
 | Job | Stage | Migrated | Why this one first |
 |---|---|---|---|
-| `ci:config:self-check` | `.pre` | 2026-08-30 | Smallest real gate job: alpine image, `GIT_DEPTH: 1`, 10m timeout, already written expecting a slow/self-hosted runner (see its own code comment, which predates this migration). Runs `lint_gitlab_ci.sh` — the exact script this migration keeps validating. |
+| `ci:config:self-check` | `.pre` | 2026-08-30 | Smallest real gate job: alpine image, `GIT_DEPTH: 1`, 10m timeout, already written expecting a slow/self-hosted runner (see its own code comment, which predates this migration). Runs `lint_gitlab_ci.sh` — the exact script this migration keeps validating. Verified PASS: job 16190094455, 73.7s, `runner_id: 55592133`. |
+| `submodule:integrity:guard` | `security` | 2026-08-30 | Same shape as `ci:config:self-check`: `alpine/git` image, no Elixir/BEAM compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on essentially every ordinary pipeline (MR/default-branch/schedule/web/api) — frequent real-world signal. |
+| `repo-hygiene:check` | `quality` | 2026-08-30 | `alpine:3.20`, no compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on MR/default-branch/push. |
 
-To migrate another job: confirm it is safe to serialize behind lundra's
-single concurrent slot (check its typical SaaS duration and how often it
-runs), add the `prismatic-linux-amd64` tag directly on that job (not
-`default:`), validate with `sh scripts/ci/lint_gitlab_ci.sh` and GitLab's
-`POST /ci/lint` API, then prove it with a real pipeline run before adding
-the next one. Update the table above in the same commit.
+**Not yet migrated but classified `SAFE-NEXT`** (found via a 2026-08-30 job-inventory
+audit covering all ~165 pipeline jobs; not yet acted on — pick the next one with the
+same confirm→tag→validate→prove→document process): `quality:shellcheck` (+ `:full`,
+`:quick`), `security:sobelow`/`:deps`/`:secrets`/`:audit`, `docs:validate`/`:links`/
+`:build`/`:verify`, `tamper_guard:verify`/`:scheduled`, `pipeline:analytics`,
+`pipeline:token-analysis`, `cache:performance`, `performance:regression`/`:health`,
+`version:analyze`, `verify:release`, `security:release-gate`. Jobs needing Postgres/
+Meilisearch (`quality:comprehensive`, `test:integration:critical`, etc.) are
+`NEEDS-SERVICES` — feasible but untried, lundra has no CI services provisioned yet.
+Full-codebase scans with a documented 15-30m+ SaaS runtime (`quality:unified`,
+`nmnd:*`, `credo:nmnd:*`, `doctrine:enforcement`, `quality:dialyzer`) are `KEEP-SAAS`
+— would monopolize lundra's `concurrent=2` slots. All deploy/build jobs touching
+production (`FLY_API_TOKEN`, protected environments) or needing privileged
+Docker-in-Docker are `KEEP-SAAS`/`NEEDS-PRIVILEGED-DOCKER` and are not migration
+candidates at all.
+
+To migrate another job: confirm it is safe to run on lundra given the current
+`concurrent = 2` + per-container `cpus=4`/`memory=6g` limits (check its typical SaaS
+duration, how often it runs, and whether it needs services this runner doesn't have),
+add the `prismatic-linux-amd64` tag directly on that job (not `default:`), validate
+with `sh scripts/ci/lint_gitlab_ci.sh` and GitLab's `POST /ci/lint` API, then prove it
+with a real pipeline run (verify `runner_id` via the Jobs API, not tags alone) before
+adding the next one. Update the table above in the same commit.
 
 ---
 
