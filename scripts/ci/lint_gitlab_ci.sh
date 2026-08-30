@@ -12,8 +12,9 @@
 #   3. No included YAML file references a bare `docker` runner tag
 #      (the `docker` tag lets local on-prem runners hijack jobs).
 #   4. Only `ci:runner:diagnostics` may use `local-macos-arm64`.
-#   5. The `default:` block sets `tags: [saas-linux-medium-amd64]`.
-#   6. Heavy includes (deploy/integration/release/...) carry an include-level
+#   5. Only `ci:local-mirror:quality` may use `local-linux-amd64`.
+#   6. The `default:` block sets `tags: [saas-linux-medium-amd64]`.
+#   7. Heavy includes (deploy/integration/release/...) carry an include-level
 #      `rules:` clause that gates them to schedule/web/api/tag.
 #
 # Exit codes:
@@ -135,6 +136,29 @@ elif [ "$local_mac_count" -eq 1 ]; then
   fi
 else
   ok "'local-macos-arm64' tag is unused (no diagnostics job?)"
+fi
+
+# -----------------------------------------------------------------------------
+# Check 5b: local-linux-amd64 only on ci:local-mirror:quality
+# -----------------------------------------------------------------------------
+local_linux_hits=$(grep -nE "^[[:space:]]+- local-linux-amd64[[:space:]]*$" "$ROOT_FILE" "$INCLUDE_DIR"/*.yml 2>/dev/null || true)
+local_linux_count=$(printf '%s' "$local_linux_hits" | grep -c '.' 2>/dev/null || echo 0)
+if [ "$local_linux_count" -gt 1 ]; then
+  fail "'local-linux-amd64' tag used on $local_linux_count jobs (only ci:local-mirror:quality is allowed):"
+  printf '%s\n' "$local_linux_hits" | sed 's/^/    /'
+elif [ "$local_linux_count" -eq 1 ]; then
+  hit_line=$(printf '%s' "$local_linux_hits" | sed -E 's/^[^:]+:([0-9]+):.*/\1/')
+  hit_file=$(printf '%s' "$local_linux_hits" | sed -E 's/^([^:]+):.*/\1/')
+  start=$((hit_line - 30))
+  [ "$start" -lt 1 ] && start=1
+  context=$(sed -n "${start},${hit_line}p" "$hit_file" 2>/dev/null || true)
+  if printf '%s' "$context" | grep -qE '^ci:local-mirror:quality:|^[[:space:]]*ci:local-mirror:quality:'; then
+    ok "'local-linux-amd64' tag used only by ci:local-mirror:quality (correct)"
+  else
+    fail "'local-linux-amd64' tag found on a job other than ci:local-mirror:quality: $hit_file:$hit_line"
+  fi
+else
+  ok "'local-linux-amd64' tag is unused (no lundra mirror job?)"
 fi
 
 # -----------------------------------------------------------------------------

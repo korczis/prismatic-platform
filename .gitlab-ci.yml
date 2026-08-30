@@ -165,6 +165,11 @@ stages:
 #   `.gitlab-ci/pipeline-efficiency.yml` (still SaaS AMD64).
 # - Local Mac ARM runner: ONLY for jobs explicitly tagged `local-macos-arm64`,
 #   which MUST be manual/web-trigger only (see `ci:runner:diagnostics`).
+# - Local Linux AMD64 runner (lundra, dedicated builder host): ONLY for jobs
+#   explicitly tagged `local-linux-amd64` (see `ci:local-mirror:quality`).
+#   Unlike the Mac diagnostics job this one is a real functional mirror of
+#   the SaaS quality suite, so it also allows `push`/`api` sources — not
+#   manual-only. Config + doctrine: see docs/ci/LOCAL_RUNNER.md.
 # - The bare `docker` tag is FORBIDDEN in this repo — it lets any local
 #   runner registered with `docker` hijack normal jobs (root cause of the
 #   2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro).
@@ -291,6 +296,39 @@ ci:runner:diagnostics:
       when: manual
   allow_failure: true
   timeout: 5 minutes
+
+# =============================================================================
+# Local Linux AMD64 Runner — Quality Mirror (lundra, dedicated builder)
+# =============================================================================
+# Functional mirror of the required SaaS quality suite (format/compile/
+# doctrine/credo/truth/quality.gates/sobelow/deps.audit/parity), run on the
+# self-hosted Linux AMD64 runner instead of GitLab SaaS. Exists to (a) prove
+# the runner is a working Docker executor end-to-end and (b) give ordinary
+# pushes a real CI path that does not consume GitLab-hosted compute minutes.
+# It will pick up the `lundra` runner because of the `local-linux-amd64` tag
+# — this is the ONLY job that may carry that tag (enforced by
+# scripts/ci/lint_gitlab_ci.sh). DO NOT add this tag to any other job without
+# updating the lint script's allow-list in the same commit.
+ci:local-mirror:quality:
+  stage: .pre
+  image: elixir:1.19.0-otp-28
+  tags:
+    - local-linux-amd64
+  needs: []
+  cache:
+    key: "lundra-local-mirror-quality"
+    paths:
+      - deps/
+      - _build/
+    policy: pull-push
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  allow_failure: true
+  timeout: 30 minutes
 
 # =============================================================================
 # ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)

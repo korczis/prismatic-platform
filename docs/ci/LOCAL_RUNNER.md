@@ -99,7 +99,51 @@ guarantees the local runner only fires for the **one** job that opts into it:
 | `saas-linux-small-amd64` | `.resource_small` template | GitLab SaaS Linux AMD64 (small) |
 | `saas-linux-large-amd64` | `.resource_large` template | GitLab SaaS Linux AMD64 (large) |
 | `local-macos-arm64` | `ci:runner:diagnostics` ONLY | Local Mac ARM (Tomass-MacBook-Pro) |
+| `local-linux-amd64` | `ci:local-mirror:quality` ONLY | Local Linux AMD64 (lundra, dedicated builder) |
 | ~~`docker`~~ | **FORBIDDEN** | (was hijack vector pre-hardening) |
+
+**Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–7 above and is
+invoked by `ci:config:self-check` on every MR / main-branch / web / api /
+schedule pipeline.
+
+---
+
+## 3b. Linux AMD64 runner (lundra)
+
+`lundra` (HP Elite 7500 MT, Linux Mint 22.3/Noble, x86_64, 8 vCPU / 15 GB RAM)
+is a **dedicated builder host** (as of 2026-08-30) — not a shared desktop.
+Docker (Ubuntu `docker.io` 29.1.3) and `gitlab-runner` 19.3.1 run as native
+systemd services; `gitlab-runner` is a member of the `docker` group.
+
+Registration (via the modern `glrt-` token workflow, `POST /user/runners`):
+
+```
+name:          prismatic-linux-amd64-lundra
+runner_type:   project_type (korczis/prismatic-platform)
+tag_list:      [local-linux-amd64]
+run_untagged:  false
+executor:      docker
+```
+
+Unlike the Mac diagnostics job, `ci:local-mirror:quality` (root
+`.gitlab-ci.yml`) is a **real** mirror of the required SaaS quality suite
+(`scripts/ci/local-gitlab-quality.sh`) — not a manual-only probe — so it
+runs on `push`/`api`/`web` sources and is meant to actually pass. It is
+`allow_failure: true` until it has a proven track record of passing on
+lundra; flip that once verified stable.
+
+Operational commands on the host:
+
+```bash
+sudo gitlab-runner list             # confirm registration
+sudo gitlab-runner verify           # confirm auth against GitLab
+sudo systemctl status docker gitlab-runner
+sudo journalctl -u gitlab-runner --since "10 minutes ago"
+```
+
+Config lives at `/etc/gitlab-runner/config.toml` (root install). Do not
+hand-edit the `token` line; re-run `gitlab-runner register` (or the GitLab
+API) to rotate it, never commit it anywhere.
 
 **Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–6 above and is
 invoked by `ci:config:self-check` on every MR / main-branch / web / api /

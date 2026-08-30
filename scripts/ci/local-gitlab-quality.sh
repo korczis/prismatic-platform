@@ -68,6 +68,17 @@ run_or_skip() {
   fi
 }
 
+# WHY: on a fresh checkout (no deps/ yet — e.g. a CI container with no warm
+# cache) `mix compile` fails outright with "Can't continue due to errors on
+# dependencies". Every check below depends on a compiled tree, so fetch deps
+# unconditionally before the first one runs. Discovered 2026-08-27 running
+# ci:local-mirror:quality on the lundra runner (fresh container per job).
+section "dependencies"
+if ! mix deps.get; then
+  echo "FAIL: mix deps.get" >&2
+  exit 1
+fi
+
 # --- Format / Compile ---
 run_or_skip "quality:format" "mix format --check-formatted"
 run_or_skip "quality:compile" "mix compile --warnings-as-errors"
