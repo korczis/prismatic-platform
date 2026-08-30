@@ -38,6 +38,10 @@ defmodule Mix.Tasks.Quality.GatesFast do
   # Performance target (30 seconds - 15K+ files need more than 10s)
   @target_time 30_000
 
+  # Margin between each check's own budget and the outer Task.yield_many/2
+  # bound, so a slow check reports its own timeout before the batch gives up.
+  @await_margin_ms 2_000
+
   # Critical checks that must pass
   @critical_checks [
     :memory_safety,
@@ -122,25 +126,70 @@ defmodule Mix.Tasks.Quality.GatesFast do
   # ============================================================================
 
   defp execute_fast_checks(timeout) do
-    # Create tasks for parallel execution
+    # The checks run CONCURRENTLY, so they share the wall clock rather than
+    # dividing it. `div(timeout, 2)` capped every check at 15s of a 30s budget
+    # for no reason: all four then reported `ERROR (timeout)` and the task
+    # produced no verdict at all, while `pct_under` computed
+    # (30_000 - 15_094) / 30_000 and congratulated itself on being
+    # "50% under target" — a win obtained by not doing the work. Measured four
+    # different verdicts on one unchanged tree. See #2048.
+    check_timeout = max(timeout - @await_margin_ms, 1_000)
+
     tasks =
       @critical_checks
       |> Enum.map(fn check_name ->
         Task.async(fn ->
-          {check_name, execute_check(check_name, div(timeout, 2))}
+          {check_name, execute_check(check_name, check_timeout)}
         end)
       end)
 
-    # Await results with timeout
-    try do
-      task_results = Task.await_many(tasks, timeout)
-      Map.new(task_results)
-    rescue
-      e ->
-        # Kill any remaining tasks
-        Enum.each(tasks, &Task.shutdown/1)
-        %{error: "Execution failed: #{Exception.message(e)}"}
-    end
+    # `Task.await_many/2` EXITS on timeout, it does not raise. The previous
+    # `try/rescue` around it therefore could never fire for the one case it
+    # existed to handle, so `Task.shutdown/1` never ran and the whole task
+    # died without the "Execution failed" it promised. Verified empirically:
+    # awaiting a task past its timeout inside try/rescue never reaches the
+    # rescue clause — the exit is only observable via an exit-trapping clause,
+    # which reports {:exited, :timeout}.
+    #
+    # `yield_many/2` returns instead of exiting, so every task is accounted
+    # for and a slow check degrades to one honest `{:error, "timeout"}`
+    # instead of taking the batch down with it. Order is preserved, so zipping
+    # against @critical_checks keeps each result attached to its own name.
+    tasks
+    |> Task.yield_many(timeout)
+    |> normalize_results(@critical_checks)
+  end
+
+  @doc """
+  Maps `Task.yield_many/2` output onto check names.
+
+  Public only so the unfinished and crashed branches can be tested. Inducing a
+  real timeout here would need a check that genuinely hangs past the budget,
+  which a test cannot arrange without making the suite slow and flaky — so
+  without this seam those two branches stay permanently unexercised, which is
+  how #2048 survived: every check timed out, and nothing asserted what a
+  timed-out check should report.
+
+  `Task.yield_many/2` preserves task order, so zipping against `names` keeps
+  each verdict attached to its own check rather than silently shifting them.
+  """
+  @spec normalize_results([{Task.t(), {:ok, term()} | {:exit, term()} | nil}], [atom()]) ::
+          %{atom() => term()}
+  def normalize_results(yielded, names) do
+    yielded
+    |> Enum.zip(names)
+    |> Enum.map(fn
+      {{_task, {:ok, {check_name, result}}}, _expected} ->
+        {check_name, result}
+
+      {{task, nil}, check_name} ->
+        Task.shutdown(task, :brutal_kill)
+        {check_name, {:error, "timeout"}}
+
+      {{_task, {:exit, reason}}, check_name} ->
+        {check_name, {:error, "check crashed: #{inspect(reason)}"}}
+    end)
+    |> Map.new()
   end
 
   defp execute_check(:memory_safety, timeout) do

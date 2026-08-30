@@ -163,4 +163,42 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
       refute Plug.Crypto.secure_compare("abc", "abcd")
     end
   end
+
+  describe "normalize_results/2 — the branches #2048 left unexercised" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    # Every one of the four critical checks used to report ERROR (timeout), so
+    # nothing ever asserted what a timed-out check SHOULD report. Two defects
+    # caused it: each check got div(timeout, 2) despite running concurrently,
+    # and Task.await_many/2 EXITS on timeout rather than raising, so the
+    # try/rescue around it could never fire.
+    defp fake_task,
+      do: %Task{pid: self(), ref: make_ref(), owner: self(), mfa: {__MODULE__, :f, 0}}
+
+    test "a finished check keeps its own result" do
+      yielded = [{fake_task(), {:ok, {:memory_safety, {:ok, 0}}}}]
+      assert %{memory_safety: {:ok, 0}} = GatesFast.normalize_results(yielded, [:memory_safety])
+    end
+
+    test "an unfinished check reports its own timeout, not success" do
+      slow = Task.async(fn -> Process.sleep(:infinity) end)
+
+      assert %{memory_safety: {:error, "timeout"}} =
+               GatesFast.normalize_results([{slow, nil}], [:memory_safety])
+    end
+
+    test "a crashed check is reported as crashed, not as passing" do
+      yielded = [{fake_task(), {:exit, :killed}}]
+      assert %{compilation: {:error, msg}} = GatesFast.normalize_results(yielded, [:compilation])
+      assert msg =~ "crashed"
+    end
+
+    test "each verdict stays attached to its own check" do
+      slow = Task.async(fn -> Process.sleep(:infinity) end)
+      yielded = [{slow, nil}, {fake_task(), {:ok, {:compilation, {:ok, 0}}}}]
+
+      assert %{memory_safety: {:error, "timeout"}, compilation: {:ok, 0}} =
+               GatesFast.normalize_results(yielded, [:memory_safety, :compilation])
+    end
+  end
 end
