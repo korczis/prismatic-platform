@@ -16,14 +16,17 @@
   # toolchain (verified: clean local 1.19.0 build exits 0). See #1861.
   image: elixir:1.19.0-otp-28
   interruptible: true
-  # NOTE: saas-linux-large-amd64 is NOT provisioned on this account
-  # (no_matching_runner — every Elixir job failed instantly). Reverted to
-  # medium. The medium runner (~4 GB/2 vCPU) starves the timescaledb service +
-  # BEAM compile/test (trivial CREATE TABLE logged SLOW QUERY 10420ms,
-  # ecto.create "killed"). Resolving that needs either large runners enabled on
-  # the GitLab plan (billing) or reduced parallelism/service footprint.
+  # Routed to lundra (self-hosted Linux AMD64, runner 55592133) since
+  # 2026-08-30 — GitLab-hosted runners are disabled for this project. This
+  # template is the highest-leverage routing point in the pipeline (~60
+  # Elixir jobs extend it: warmup, tests with Postgres/Meilisearch services,
+  # ultra-quality, security, tamper-guard, evolution, merge-trains, ...).
+  # Per-container limits (cpus=4, memory=6g) live in the runner's
+  # config.toml; the earlier saas-linux-medium starvation notes (SLOW QUERY
+  # 10s on CREATE TABLE, ecto.create killed) no longer apply. See
+  # docs/ci/LOCAL_RUNNER.md §0/§3.
   tags:
-    - saas-linux-medium-amd64
+    - prismatic-linux-amd64
   variables:
     MIX_ENV: "test"
     ERL_FLAGS: "+JPperf true"

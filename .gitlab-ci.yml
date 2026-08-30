@@ -66,12 +66,13 @@ include:
       - if: '$CI_PIPELINE_SOURCE == "web"'
       - if: '$CI_PIPELINE_SOURCE == "api"'
       - if: '$CI_COMMIT_TAG'
-  - local: '.gitlab-ci/enterprise-pipeline.yml'  # PHASE 6: Enterprise CI/CD Automation
-    rules:
-      - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      - if: '$CI_PIPELINE_SOURCE == "web"'
-      - if: '$CI_PIPELINE_SOURCE == "api"'
-      - if: '$CI_COMMIT_TAG'
+  # enterprise-pipeline.yml removed 2026-08-30 (Build OS convergence P6):
+  # its MR-event rules were unreachable behind this schedule/web/api/tag
+  # gate, it re-implemented security/quality/build/deploy already owned by
+  # security.yml, ultra-quality.yml and deploy.yml (kill-matrix: "largest
+  # duplication hotspot"), needed docker:dind + kubectl the runner fleet
+  # does not provide, and no enterprise:* job appears in any recent
+  # web/api pipeline. Its unique bits (buildx multi-arch) live in git history.
   - local: '.gitlab-ci/tamper-guard.yml'
     rules:
       - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -157,37 +158,47 @@ stages:
 # =============================================================================
 
 # =============================================================================
-# Runner Routing Policy (CANONICAL)
+# Runner Routing Policy (CANONICAL) — Build OS baseline, 2026-08-30
 # =============================================================================
-# All normal CI jobs MUST resolve to GitLab SaaS Linux AMD64 runners.
-# - Default tag: `saas-linux-medium-amd64` (this default block).
-# - Resource overrides: `.resource_small` / `.resource_large` in
-#   `.gitlab-ci/pipeline-efficiency.yml` (still SaaS AMD64).
-# - Local Mac ARM runner: ONLY for jobs explicitly tagged `local-macos-arm64`,
-#   which MUST be manual/web-trigger only (see `ci:runner:diagnostics`).
-# - Local Linux AMD64 runner (lundra, dedicated builder host): two tag
-#   families on the SAME runner (id 55592133), kept deliberately separate:
-#     * `local-linux-amd64` — ONLY `ci:local-mirror:quality:*`, a
-#       non-blocking side-channel mirror of the SaaS quality suite
-#       (allow_failure: true, stage: audit — never gates other stages).
-#     * `prismatic-linux-amd64` (+ `prismatic-self-hosted`) — the
-#       forward-only CI migration lane (started 2026-08-30): real,
-#       blocking `ordinary jobs` moved off SaaS one deliberately-chosen
-#       group at a time (lundra is concurrent=1 — see docs/ci/LOCAL_RUNNER.md
-#       §3c for the incremental-migration rationale and the current migrated
-#       job list). NEVER swap the `default:` block below to this tag; that
-#       would serialize the entire ~165-job pipeline behind one 8-vCPU box.
-#   Config + doctrine: see docs/ci/LOCAL_RUNNER.md.
-# - The bare `docker` tag is FORBIDDEN in this repo — it lets any local
-#   runner registered with `docker` hijack normal jobs (root cause of the
-#   2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro).
-# - Local Mac runner config requirements: see docs/ci/LOCAL_RUNNER.md.
+# Compute planes:
+#   MacBook = developer/control client · GitLab = scheduler/control plane
+#   (executes nothing) · lundra = the ONLY place ordinary CI jobs run.
+# GitLab-hosted (SaaS) shared runners are DISABLED for this project
+# server-side (`shared_runners_enabled: false`), so routing is fail-closed:
+# a job whose tags no online runner provides stays `pending` — it is never
+# silently picked up by hosted compute. Closed tag vocabulary (enforced on
+# the resolved effective config by scripts/ci/check_ci_routing.py, run from
+# scripts/ci/lint_gitlab_ci.sh Check 8 in `ci:config:self-check`):
+# - `prismatic-linux-amd64` — this `default:` block + `.elixir_base`. Every
+#   ordinary job (static checks, docs, compile, unit/integration tests with
+#   Postgres/Meilisearch services, security scans, GitLab Pages build,
+#   version bumps, GitLab's own SAST/secret-detection template jobs).
+#   Runner id 55592133 (lundra, Docker executor, privileged=false,
+#   concurrent=2). Queueing behind those 2 slots is expected, not failure.
+# - `prismatic-self-hosted` — same runner, generic alias; not used by jobs.
+# - `prismatic-local-deploy` — the privileged/production trust boundary:
+#   jobs holding FLY_API_TOKEN/flyctl, docker:dind builds, registry pushes,
+#   SSH deploy keys (deploy.yml, release.yml version:release, review-apps.yml).
+#   Deliberately NOT provided by the general lundra runner (it must stay
+#   privileged=false with no host Docker socket) — today no online runner
+#   provides it, so these jobs fail closed (pending) until a dedicated,
+#   locked deploy runner is registered. See docs/ci/LOCAL_RUNNER.md §3d.
+# - `local-linux-amd64` — transitional, ONLY `ci:local-mirror:quality:*`
+#   (retire together with that chain once the real quality jobs are proven
+#   green on lundra — the mirror now duplicates them).
+# - `local-macos-arm64` — ONLY `ci:runner:diagnostics` (manual, web-only);
+#   allowlisted in scripts/ci/ci-routing-allowlist.tsv.
+# FORBIDDEN anywhere (jobs and hidden templates): `saas-linux-*`, the bare
+# `docker` tag (lets any locally registered runner hijack jobs — root cause
+# of the 2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro), any tag
+# outside the list above, and untagged/empty effective tags.
+# Full doctrine, runner config and evidence: docs/ci/LOCAL_RUNNER.md.
 #
 # Retry policy: only infrastructure failures retry. Script failures must fail.
 default:
   image: elixir:1.19.0-otp-28
   tags:
-    - saas-linux-medium-amd64
+    - prismatic-linux-amd64
   interruptible: true
   retry:
     max: 1
@@ -258,16 +269,10 @@ variables:
 ci:config:self-check:
   stage: .pre
   image: alpine:3.20
-  # First job migrated off SaaS as part of the forward-only lundra CI
-  # migration (2026-08-30) — small, fast, GIT_DEPTH:1, already written with
-  # a self-hosted runner in mind (see the comment below, which predates this
-  # migration). Uses the runner's `prismatic-linux-amd64` tag, added
-  # 2026-08-30 alongside its existing `local-linux-amd64` (still used
-  # exclusively by ci:local-mirror:quality:*, see docs/ci/LOCAL_RUNNER.md
-  # Check 5b) — NOT the `default:` block, so every other job stays on
-  # saas-linux-medium-amd64 until deliberately migrated one group at a time
-  # (lundra is concurrent=1; a blind default: swap would serialize the
-  # whole ~165-job pipeline behind one 8-vCPU box).
+  # First job migrated off SaaS (2026-08-30, forward-only lane) — small,
+  # fast, GIT_DEPTH:1. The tag is now also the `default:`; kept explicit
+  # here because this job is the one that validates the routing policy and
+  # must never depend on the block it is checking.
   tags:
     - prismatic-linux-amd64
   # This job only lints .gitlab-ci.yml — it needs no history, so a shallow clone keeps
@@ -320,9 +325,15 @@ ci:runner:diagnostics:
 # =============================================================================
 # Functional mirror of the required SaaS quality suite (format/compile/
 # doctrine/credo/truth/quality.gates/sobelow/deps.audit/parity), run on the
-# self-hosted Linux AMD64 runner instead of GitLab SaaS. Exists to (a) prove
+# self-hosted Linux AMD64 runner instead of GitLab SaaS. Existed to (a) prove
 # the runner is a working Docker executor end-to-end and (b) give ordinary
 # pushes a real CI path that does not consume GitLab-hosted compute minutes.
+# RETIREMENT PLANNED: since the 2026-08-30 `default:` swap every ordinary
+# job — including the real quality:unified / doctrine:enforcement / credo
+# gates — runs on lundra, so this chain now duplicates them. Delete the
+# chain, the `local-linux-amd64` tag and lint Check 5b together once those
+# real jobs are proven green on lundra (kept until then as the known-good
+# reference workload with the fail-closed proof attached to it).
 # It will pick up the `lundra` runner because of the `local-linux-amd64` tag
 # — this is the ONLY job that may carry that tag (enforced by
 # scripts/ci/lint_gitlab_ci.sh). DO NOT add this tag to any other job without

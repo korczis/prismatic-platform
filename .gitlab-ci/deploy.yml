@@ -44,6 +44,14 @@
 .fly_deploy_base:
   image: flyio/flyctl:latest
   interruptible: false
+  # Production trust boundary (2026-08-30): every job extending this base
+  # holds FLY_API_TOKEN and talks to production Fly.io. It must NOT run on
+  # the general lundra MR runner (privileged=false, untrusted MR code). No
+  # online runner currently provides this tag, so these jobs fail closed
+  # (stay pending) until a dedicated locked deploy runner is registered —
+  # see docs/ci/LOCAL_RUNNER.md §3d.
+  tags:
+    - prismatic-local-deploy
   before_script:
     - flyctl version
     - apk add --no-cache curl jq bc
@@ -129,6 +137,12 @@ build:docker:
   image: docker:24-dind
   services:
     - docker:24-dind
+  # Needs a privileged Docker daemon (docker:dind) + registry push
+  # credentials — the general lundra runner is privileged=false by design.
+  # Same fail-closed deploy boundary as .fly_deploy_base; see
+  # docs/ci/LOCAL_RUNNER.md §3d for the rootless/unprivileged build options.
+  tags:
+    - prismatic-local-deploy
   variables:
     DOCKER_BUILDKIT: "1"
   before_script:

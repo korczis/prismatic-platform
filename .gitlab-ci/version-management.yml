@@ -33,8 +33,11 @@ variables:
     - mix local.hex --force
     - mix local.rebar --force
     - mix deps.get --only dev
+  # Ordinary compute with a repo-write credential (protected CI variable,
+  # only exposed on main) — not a production/privileged boundary, so it runs
+  # on the general lundra runner. Routed 2026-08-30 (Build OS convergence).
   tags:
-    - saas-linux-medium-amd64
+    - prismatic-linux-amd64
 
 # Auto Version Bump Job — runs on every push to main.
 auto-version-bump:

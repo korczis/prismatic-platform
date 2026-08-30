@@ -21,6 +21,11 @@
 review:deploy:
   stage: deploy
   image: flyio/flyctl:latest
+  # FLY_API_TOKEN + flyctl deploy from an MR pipeline: production-credential
+  # trust boundary, must not run on the general lundra MR runner. Manual job;
+  # fails closed (pending) until a deploy runner exists — LOCAL_RUNNER.md §3d.
+  tags:
+    - prismatic-local-deploy
   variables:
     FLY_REVIEW_APP: "prismatic-mr-${CI_MERGE_REQUEST_IID}"
     FLY_REGION: "fra"
@@ -137,6 +142,9 @@ review:deploy:
 review:stop:
   stage: deploy
   image: flyio/flyctl:latest
+  # Same deploy trust boundary as review:deploy (LOCAL_RUNNER.md §3d).
+  tags:
+    - prismatic-local-deploy
   variables:
     FLY_REVIEW_APP: "prismatic-mr-${CI_MERGE_REQUEST_IID}"
     GIT_STRATEGY: none
@@ -172,6 +180,9 @@ review:stop:
 review:cleanup:
   stage: deploy
   image: flyio/flyctl:latest
+  # Same deploy trust boundary as review:deploy (LOCAL_RUNNER.md §3d).
+  tags:
+    - prismatic-local-deploy
   variables:
     GIT_STRATEGY: none
     MAX_AGE_DAYS: "7"

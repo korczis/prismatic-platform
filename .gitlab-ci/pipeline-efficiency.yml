@@ -58,32 +58,16 @@
     max: 0
 
 # -----------------------------------------------------------------------------
-# Resource Optimization Templates
+# Resource Optimization Templates — REMOVED 2026-08-30
 # -----------------------------------------------------------------------------
-# Match resources to job requirements
+# .resource_small / .resource_medium / .resource_large carried
+# saas-linux-{small,medium,large}-amd64 tags. No job extended them (verified
+# against the resolved effective config), GitLab-hosted runners are disabled
+# for this project (docs/ci/LOCAL_RUNNER.md §0), and a hidden template that
+# silently re-routes a job to hosted compute is exactly the trap
+# scripts/ci/check_ci_routing.py now fails on. Sizing on lundra is done with
+# per-container cpus/memory limits in the runner's config.toml, not tags.
 # -----------------------------------------------------------------------------
-
-.resource_small:
-  tags:
-    - saas-linux-small-amd64
-  variables:
-    FF_USE_FASTZIP: "true"
-    ARTIFACT_COMPRESSION_LEVEL: "fast"
-
-.resource_medium:
-  tags:
-    - saas-linux-medium-amd64
-  variables:
-    FF_USE_FASTZIP: "true"
-    ARTIFACT_COMPRESSION_LEVEL: "default"
-
-.resource_large:
-  tags:
-    - saas-linux-large-amd64
-  variables:
-    FF_USE_FASTZIP: "true"
-    ARTIFACT_COMPRESSION_LEVEL: "slow"
-    ELIXIR_MAKE_CONCURRENCY: "8"
 
 # -----------------------------------------------------------------------------
 # Fail-Fast Templates

@@ -1,0 +1,12 @@
+# scripts/ci/ci-routing-allowlist.tsv — runner-routing policy exceptions
+#
+# One exception per line: <job name> <TAB> <tag> <TAB> <reason>.
+# Consumed by scripts/ci/check_ci_routing.py (lint_gitlab_ci.sh Check 8).
+# A job/tag pair listed here may carry a tag outside the closed vocabulary
+# (docs/ci/LOCAL_RUNNER.md §3). Every entry needs a reason; entries without
+# one are rejected. Hidden templates (`.name`) cannot be allowlisted — a
+# template that re-routes jobs to forbidden compute is always a violation.
+#
+# Adding a line here is a routing-policy change: it must be reviewed with the
+# same care as editing the `default:` block.
+ci:runner:diagnostics	local-macos-arm64	Manual, web-trigger-only diagnostics job for the on-prem Mac ARM runner (Tomass-MacBook-Pro); the only legitimate way to route work there — see .gitlab-ci.yml and docs/ci/LOCAL_RUNNER.md §5.

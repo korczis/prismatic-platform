@@ -119,6 +119,12 @@ version:analyze:
 version:release:
   stage: deploy
   image: node:${NODE_VERSION}-alpine
+  # Holds SSH_PRIVATE_KEY, GITLAB_TOKEN and CI_REGISTRY_PASSWORD and runs
+  # docker build/push — production/privileged trust boundary, not the
+  # general lundra MR runner. Fails closed until a deploy runner exists
+  # (docs/ci/LOCAL_RUNNER.md §3d). 2026-08-30.
+  tags:
+    - prismatic-local-deploy
   <<: *cache_pull_template
   rules:
     # Disabled: replaced by release:auto-patch for always-patch behaviour.

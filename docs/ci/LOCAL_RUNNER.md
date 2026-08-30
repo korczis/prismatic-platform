@@ -49,11 +49,16 @@ an untagged job. Fix is a plain `PUT /runners/50756079` with `run_untagged=false
 
 ## TL;DR / Shrnutí
 
-The repository default routes every CI job to GitLab SaaS Linux AMD64 runners (`saas-linux-medium-amd64` tag). The local Mac runner must:
+Since 2026-08-30 the repository default routes every ordinary CI job to **lundra**
+(`prismatic-linux-amd64` tag, runner id 55592133) and GitLab-hosted runners are disabled
+for the project (§0). Historically (2026-05-09 → 2026-08-30) the default was GitLab SaaS
+(`saas-linux-medium-amd64`); the Mac-runner rules below were written for that era and
+still hold. The local Mac runner must:
 
 1. Use **only** the tag `local-macos-arm64`
 2. Have `run_untagged = false`
-3. **Never** carry the tag `saas-linux-medium-amd64` or the bare tag `docker`
+3. **Never** carry `prismatic-linux-amd64`, `prismatic-local-deploy`, any `saas-linux-*`
+   tag, or the bare tag `docker`
 
 If the local runner is misconfigured, normal CI jobs (especially the historical bare-`docker`-tagged jobs) will land on the local Docker executor and fail at the helper-image pull stage — exactly the failure observed on 2026-05-09:
 
@@ -130,19 +135,26 @@ guarantees the local runner only fires for the **one** job that opts into it:
 
 ## 3. Tag policy (CANONICAL)
 
+Closed vocabulary — anything not in this table is a policy violation:
+
 | Tag | Where used | Runner |
 |---|---|---|
-| `saas-linux-medium-amd64` | `default:` block + every job not overriding | GitLab SaaS Linux AMD64 (medium) |
-| `saas-linux-small-amd64` | `.resource_small` template | GitLab SaaS Linux AMD64 (small) |
-| `saas-linux-large-amd64` | `.resource_large` template | GitLab SaaS Linux AMD64 (large) |
-| `local-macos-arm64` | `ci:runner:diagnostics` ONLY | Local Mac ARM (Tomass-MacBook-Pro) |
-| `local-linux-amd64` | `ci:local-mirror:quality:*` ONLY | Local Linux AMD64 (lundra, dedicated builder) |
-| `prismatic-linux-amd64` / `prismatic-self-hosted` | forward-only migration lane — see §3c for the current job list | Local Linux AMD64 (lundra, same runner as above) |
+| `prismatic-linux-amd64` | `default:` block, `.elixir_base`, `.version-bump-base` — every ordinary job | lundra (id 55592133), Docker executor, `privileged=false`, `concurrent=2` |
+| `prismatic-self-hosted` | generic alias on the same runner; no job uses it | lundra |
+| `prismatic-local-deploy` | privileged/production trust boundary: `.fly_deploy_base` jobs, `build:docker`, `version:release`, `review:*` — see §3d | **none online** (fail-closed / pending) — historically runner 54544163 "prismatic-deploy (imac, protected)", locked, stale |
+| `local-linux-amd64` | `ci:local-mirror:quality:*` ONLY (transitional; retired with that chain) | lundra |
+| `local-macos-arm64` | `ci:runner:diagnostics` ONLY, allowlisted in `scripts/ci/ci-routing-allowlist.tsv` | Local Mac ARM (Tomass-MacBook-Pro, id 52981787) |
+| ~~`saas-linux-*`~~ | **FORBIDDEN** (2026-08-30) — hosted runners are disabled project-side; a job carrying it queues forever | (GitLab SaaS, no longer eligible) |
 | ~~`docker`~~ | **FORBIDDEN** | (was hijack vector pre-hardening) |
 
-**Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–7 above and is
-invoked by `ci:config:self-check` on every MR / main-branch / web / api /
-schedule pipeline.
+**Enforcement**: `scripts/ci/lint_gitlab_ci.sh` — literal checks 4–7 plus Check 8, which
+runs `scripts/ci/check_ci_routing.py` on the *resolved effective configuration*
+(`include:` precedence, `extends:` chains, `default:` inheritance) and fails on any job or
+hidden template whose effective tags leave the vocabulary above, or that ends up untagged.
+Exceptions live only in `scripts/ci/ci-routing-allowlist.tsv` (job, tag, mandatory reason).
+Regression tests: `scripts/ci/test_check_ci_routing.sh`. Invoked by `ci:config:self-check`
+on every MR / main-branch / web / api / schedule pipeline; run locally with
+`bash scripts/ci/lint_gitlab_ci.sh` before pushing (needs python3 + PyYAML for Check 8).
 
 ---
 
@@ -209,25 +221,31 @@ schedule pipeline.
 
 Started 2026-08-30, per an explicit mission to move real "ordinary" jobs off
 GitLab SaaS onto lundra — distinct from `ci:local-mirror:quality:*`
-(`local-linux-amd64`), which is a non-blocking side-channel mirror, not part
+(`local-linux-amd64`), which was a non-blocking side-channel mirror, not part
 of the gated pipeline.
 
-**Why incremental, not a `default:` swap**: the pipeline has ~165 jobs across
-9 stages (quality 37, verify 22, deploy 29, security 18, test/integration
-several dozen more). GitLab SaaS runs these with effectively unbounded
-horizontal parallelism (many separate runner instances). lundra's GitLab
-Runner is `concurrent = 1` — one job at a time. Swapping the `default:` block
-to route everything to lundra would serialize the entire pipeline behind a
-single 8-vCPU/15GB host, turning a few-minutes SaaS pipeline into a
-many-hours one. `scripts/ci/lint_gitlab_ci.sh` Check 6 deliberately keeps the
-`default:` block pinned to `saas-linux-medium-amd64` to make that swap a
-conscious, auditable change, not an accident.
+**Phase 1 — incremental (2026-08-30, morning)**: while GitLab-hosted runners
+were still enabled, a `default:` swap was deliberately avoided: lundra was
+`concurrent = 1` (later 2), the pipeline has ~80 active jobs, and any job that
+did not fit would have silently fallen back to — or been raced by — hosted
+compute. Jobs were moved one small group at a time by adding
+`tags: [prismatic-linux-amd64]` to that job, and lint Check 6 pinned the
+`default:` block to `saas-linux-medium-amd64` so the swap could only ever be a
+conscious change. The table below is that phase's proof trail.
 
-**Migration model**: jobs move one at a time (or in small deliberately-picked
-groups), by adding `tags: [prismatic-linux-amd64]` to that specific job —
-never by touching `default:`. Each migrated job is measured (does it fit its
-timeout on lundra? does it materially slow the pipeline given
-concurrent=1?) before the next one moves.
+**Phase 2 — convergence (2026-08-30, afternoon)**: after the acute SaaS
+compute-quota incident (evidence ledger), hosted runners were disabled
+project-side (§0), which removed the fallback risk entirely: a job lundra
+cannot take now *queues* instead of burning hosted minutes. With that
+circuit breaker in place the routing was flipped at the template level in one
+reviewed change — `default:` and `.elixir_base` (the two points ~100 jobs
+inherit from) now route to `prismatic-linux-amd64`; the `saas-linux-*`
+`.resource_*` templates were deleted; the privileged/production jobs got their
+own fail-closed boundary tag (§3d); dead/obsolete CI files were removed
+rather than migrated (`enterprise-pipeline.yml` and 7 never-included files);
+and lint Check 6 was inverted plus Check 8 (effective-config policy) added.
+Queueing behind `concurrent=2` is expected and is not a failure — it is the
+fail-closed invariant working.
 
 **Currently migrated jobs**:
 
@@ -252,29 +270,19 @@ fail-closed test, `lint_gitlab_ci.sh` has a dedicated Check 5b built around this
 tag name, and several doc/code comments reference it by name; the rename needs its own
 careful pass rather than folding into an unrelated batch.
 
-**Not yet migrated but classified `SAFE-NEXT`** (found via a 2026-08-30 job-inventory
-audit covering all 80 active pipeline jobs — GitLab CI Lint API with `merged_yaml`,
-resolved against this branch's ref, not just local grep; ~108 still on
-`saas-linux-medium-amd64` after the Wave 1 batch above): `security:sobelow`/`:deps`/
-`:secrets`/`:audit`, `supply_chain:*`, `tamper_guard:verify`/`:scheduled`,
-`version:analyze`, `verify:release`, `security:release-gate`, `pages`/`pages:preview`.
-Jobs needing Postgres (`reference_graph:validate` — explicitly documented in-file as
-needing a live Postgres for `--with-graph`) are `NEEDS-SERVICES` — feasible but untried,
-lundra has no CI services provisioned/proven yet. Full-codebase scans with a documented
-11–44 *minute* runtime variance on lundra's own hardware (`quality:unified`,
-`nmnd:*`, `credo:nmnd:*`, `doctrine:enforcement`, `doctrine:no-verify-detector`,
-`doctrine:readme-freshness`, `quality:dialyzer`, `quality:comprehensive`,
-`quality:release`, `quality:scheduled`, `nmnd:quality:gate`) all extend
-`.ultra_quality_base` (→ `.elixir_base`) and are `KEEP-SAAS-FOR-NOW` — migrating that
-one shared template would move ~13 jobs with unpredictable multi-minute-to-tens-of-
-minutes runtime onto `concurrent=2` at once; the `mix check.doctrines`/`credo`
-performance variability itself is explicitly out of scope for this migration (see
-session-context evidence ledger). `test:unit`×8/`test:integration:*`/`test:all` are
-Wave 2/3 (DB services) candidates, not yet attempted. All deploy/build jobs touching
-production (`FLY_API_TOKEN`, protected environments) or needing privileged
-Docker-in-Docker are `KEEP-SAAS`/`NEEDS-PRIVILEGED-DOCKER` and are not migration
-candidates at all — see `.claude/session-context/2026-08-30-lundra-gitlab-builder-genesis.md`
-for the full per-job classification.
+**Since Phase 2 every ordinary job routes to lundra by inheritance**, so the table above
+is history, not the current allowlist. What remains open is *dynamic* proof per job
+class (P11/P12 of the Build OS mission — see the evidence ledger for the running
+STEP SUMMARY): static/docs/hygiene jobs are proven (table above); `warmup:*`, the
+`.ultra_quality_base` family (`quality:unified`, `doctrine:*`, `nmnd:*`, `credo:nmnd:*`,
+`quality:dialyzer` — the ones with the documented 11–44 min runtime variance, which is
+out of scope here), `test:unit`×8 / `test:*` / `integration:*` / `merge_train:*` with
+Postgres + Meilisearch `services:`, `security:*`, `supply_chain:*`, `tamper_guard:*`,
+`evolution:*`, `pages` and GitLab's own SAST/secret-detection template jobs are routed
+but not yet individually proven green on lundra. Any of them that cannot pass there
+is a code/test issue to fix or a job to retire — never a reason to re-enable hosted
+compute. Full per-job classification and evidence:
+`.claude/session-context/2026-08-30-lundra-gitlab-builder-genesis.md`.
 
 To migrate another job: confirm it is safe to run on lundra given the current
 `concurrent = 2` + per-container `cpus=4`/`memory=6g` limits (check its typical SaaS
@@ -283,6 +291,37 @@ add the `prismatic-linux-amd64` tag directly on that job (not `default:`), valid
 with `sh scripts/ci/lint_gitlab_ci.sh` and GitLab's `POST /ci/lint` API, then prove it
 with a real pipeline run (verify `runner_id` via the Jobs API, not tags alone) before
 adding the next one. Update the table above in the same commit.
+
+---
+
+## 3d. Privileged / production trust boundary (`prismatic-local-deploy`)
+
+The general lundra runner deliberately stays `privileged = false` with no host Docker
+socket mounted (`volumes = ["/cache"]` only), because it executes untrusted merge-request
+code. Jobs that genuinely need more were classified (2026-08-30) and moved to a distinct
+capability tag instead of being run on the MR runner:
+
+| Job(s) | Why it cannot run on the general runner |
+|---|---|
+| `deploy:preflight` / `:canary` / `:health-gate` / `:production` / `:verify-performance` / `:rollback` / `:api:staging` / `:api:production` (all via `.fly_deploy_base`) | `FLY_API_TOKEN` + `flyctl` against production Fly.io apps |
+| `build:docker` | `docker:24-dind` service (privileged daemon) + `CI_REGISTRY_PASSWORD` push |
+| `version:release` | `SSH_PRIVATE_KEY`, `GITLAB_TOKEN`, `docker build/push` to the project registry |
+| `review:deploy` / `review:stop` / `review:cleanup` | `FLY_API_TOKEN` + `flyctl` from MR pipelines |
+
+Everything else that merely *reads* production (`verify:release`, `performance:health`,
+`performance:regression` — plain `curl` of a public URL, `FLY_APP_NAME` only) or holds a
+repo-write token scoped by GitLab's protected-variable rules (`auto-version-bump`,
+`release:auto-patch`) is ordinary compute and stays on `prismatic-linux-amd64`.
+
+**Current state: fail-closed.** No online runner provides `prismatic-local-deploy`, so
+these jobs stay `pending` when their (schedule/web/api/tag-gated, or manual) rules create
+them. That is intentional until a dedicated deploy runner exists. When one is registered
+it must be: a separate registration (its own token, `locked = true`, protected-refs only),
+tagged only `prismatic-local-deploy`, `run_untagged = false`, and it should prefer a
+rootless/unprivileged build path (BuildKit rootless, `kaniko`, or `podman`) over
+`privileged = true` + dind. The tag name reuses the one the earlier "prismatic-deploy
+(imac, protected)" runner (id 54544163, stale) was registered with, so no new vocabulary
+was introduced.
 
 ---
 
