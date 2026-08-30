@@ -5,8 +5,45 @@
 **Status**: Mandatory configuration reference
 **Audience**: Anyone registering a self-hosted GitLab Runner against this project
 **Owner**: Tomáš Korcak (korczis)
-**Last updated**: 2026-05-09
+**Last updated**: 2026-08-30
 **Prerequisite**: [Colima](../development/colima-setup.md) provides the local Docker daemon (`colima start`). The runner's `executor = "docker"` talks to whatever `docker` CLI/socket is active — no Docker Desktop required.
+
+---
+
+## 0. Current architecture (2026-08-30, Build OS convergence)
+
+**GitLab-hosted (SaaS) shared/instance runners are disabled project-side** —
+`shared_runners_enabled: false` on `korczis/prismatic-platform` (project 74495585), set
+via `PUT /projects/:id` and confirmed with a fresh `GET`, not just a YAML convention.
+`group_runners_enabled` is moot: this project's namespace is a personal (`user`-kind)
+namespace, not a group, so there is no group-runner path either.
+
+Baseline architecture:
+
+```
+MacBook   = developer / control client
+GitLab    = scheduler / control plane (CI orchestration only, executes nothing itself)
+lundra    = Linux AMD64 CI compute plane (only place ordinary CI jobs actually run)
+```
+
+Invariant this enforces: **lundra online → eligible (tagged) jobs run there. lundra
+offline, or a job still carries an unmigrated `saas-linux-medium-amd64` tag → the job
+stays `pending`, forever if need be. GitLab-hosted compute never silently claims it** —
+because the fleet that used to be able to is now switched off at the project level, not
+merely asked nicely via `tags:`. See §3c for the incremental job-by-job migration this
+makes necessary (jobs not yet retagged to `prismatic-linux-amd64` simply queue until
+they are), and the evidence ledger
+(`.claude/session-context/2026-08-30-lundra-gitlab-builder-genesis.md`) for the full
+SaaS-compute-quota incident that motivated this and the fail-closed proof.
+
+One known residual gap, found during the same audit, **not yet closed** (blocked by the
+Claude Code permission classifier on the mutating API call — needs a human or an
+explicitly re-authorized follow-up): project-scoped runner id `50756079` (undocumented,
+tags `local`/`macos`, currently offline/stale) has `run_untagged: true` +
+`active: true`. It is not part of the SaaS fleet and unaffected by
+`shared_runners_enabled`, so if it were ever brought back online it could silently claim
+an untagged job. Fix is a plain `PUT /runners/50756079` with `run_untagged=false`
+(+ `paused=true`); not executed yet.
 
 ---
 
@@ -200,21 +237,44 @@ concurrent=1?) before the next one moves.
 | `submodule:integrity:guard` | `security` | 2026-08-30 | Same shape as `ci:config:self-check`: `alpine/git` image, no Elixir/BEAM compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on essentially every ordinary pipeline (MR/default-branch/schedule/web/api) — frequent real-world signal. |
 | `repo-hygiene:check` | `quality` | 2026-08-30 | `alpine:3.20`, no compile, no services/secrets, 5m timeout, `allow_failure: false`. Runs on MR/default-branch/push. Verified PASS: job 16190189252, 80.3s, `runner_id: 55592133`. |
 | `quality:shellcheck` / `:full` / `:quick` | `quality` | 2026-08-30 | All three extend `.shellcheck_base` (migrated once, covers all three): standalone `koalaman/shellcheck-alpine` image, no Elixir/BEAM, no services/secrets. |
+| `docs:validate` / `:links` / `:build` / `:verify` / `:coverage-report` | `quality`/`audit` | 2026-08-30 | Wave 1 (Build OS convergence). All 5 extend `.elixir_base` + `.cache_all`, no DB service, no `check.doctrines`/`credo` invocation — verified by grepping each script body before migrating. |
+| `no-verify-environment-check` / `:codebase-scan` / `:commit-history-check` / `:final-gate` | `.pre` | 2026-08-30 | Wave 1. All 4 extend `.no_verify_detection` (migrated once). `alpine:latest`, pure grep/git-log scanning — was explicitly untagged before (`# Removed docker tag - use default shared runners`, a pre-lundra-era comment), inheriting `default: saas-linux-medium-amd64`. |
+| `pipeline:analytics`, `cache:performance`, `pipeline:token-analysis` | `verify` | 2026-08-30 | Wave 1. `alpine:3.20`/`.elixir_base`, no services, pure reporting scripts. |
+| `performance:regression` | `verify` | 2026-08-30 | Wave 1 — with a caveat: **two unrelated jobs share this name** (one in `ultra-monitoring.yml` reads `pipeline_analytics.json`, one in `ultra-performance.yml` curls live prod). `ultra-performance.yml` loads later, so its job is authoritative and got the tag; the `ultra-monitoring.yml` copy's tag is currently inert (left in place, commented, in case the name collision is ever fixed). Pre-existing duplicate, not introduced by this migration — flagged for separate cleanup. |
+| `cache:maintenance` | `.pre` | 2026-08-30 | Wave 1. `schedule`-only, `.elixir_base`, plain shell script, no services. |
+
+Tag vocabulary audit (2026-08-30, Build OS convergence P2): `local-linux-amd64` is a
+migration-era duplicate of `prismatic-linux-amd64` — both resolve to the same lundra
+runner (`tag_list` carries both). Recommendation: retire `local-linux-amd64`, retag the
+3 `ci:local-mirror:quality:*` jobs to `prismatic-linux-amd64`, and drop the unused tag
+from the runner. **Not yet executed** — that chain is the one with the proven
+fail-closed test, `lint_gitlab_ci.sh` has a dedicated Check 5b built around this exact
+tag name, and several doc/code comments reference it by name; the rename needs its own
+careful pass rather than folding into an unrelated batch.
 
 **Not yet migrated but classified `SAFE-NEXT`** (found via a 2026-08-30 job-inventory
-audit covering all ~165 pipeline jobs; not yet acted on — pick the next one with the
-same confirm→tag→validate→prove→document process): `security:sobelow`/`:deps`/`:secrets`/`:audit`, `docs:validate`/`:links`/
-`:build`/`:verify`, `tamper_guard:verify`/`:scheduled`, `pipeline:analytics`,
-`pipeline:token-analysis`, `cache:performance`, `performance:regression`/`:health`,
-`version:analyze`, `verify:release`, `security:release-gate`. Jobs needing Postgres/
-Meilisearch (`quality:comprehensive`, `test:integration:critical`, etc.) are
-`NEEDS-SERVICES` — feasible but untried, lundra has no CI services provisioned yet.
-Full-codebase scans with a documented 15-30m+ SaaS runtime (`quality:unified`,
-`nmnd:*`, `credo:nmnd:*`, `doctrine:enforcement`, `quality:dialyzer`) are `KEEP-SAAS`
-— would monopolize lundra's `concurrent=2` slots. All deploy/build jobs touching
+audit covering all 80 active pipeline jobs — GitLab CI Lint API with `merged_yaml`,
+resolved against this branch's ref, not just local grep; ~108 still on
+`saas-linux-medium-amd64` after the Wave 1 batch above): `security:sobelow`/`:deps`/
+`:secrets`/`:audit`, `supply_chain:*`, `tamper_guard:verify`/`:scheduled`,
+`version:analyze`, `verify:release`, `security:release-gate`, `pages`/`pages:preview`.
+Jobs needing Postgres (`reference_graph:validate` — explicitly documented in-file as
+needing a live Postgres for `--with-graph`) are `NEEDS-SERVICES` — feasible but untried,
+lundra has no CI services provisioned/proven yet. Full-codebase scans with a documented
+11–44 *minute* runtime variance on lundra's own hardware (`quality:unified`,
+`nmnd:*`, `credo:nmnd:*`, `doctrine:enforcement`, `doctrine:no-verify-detector`,
+`doctrine:readme-freshness`, `quality:dialyzer`, `quality:comprehensive`,
+`quality:release`, `quality:scheduled`, `nmnd:quality:gate`) all extend
+`.ultra_quality_base` (→ `.elixir_base`) and are `KEEP-SAAS-FOR-NOW` — migrating that
+one shared template would move ~13 jobs with unpredictable multi-minute-to-tens-of-
+minutes runtime onto `concurrent=2` at once; the `mix check.doctrines`/`credo`
+performance variability itself is explicitly out of scope for this migration (see
+session-context evidence ledger). `test:unit`×8/`test:integration:*`/`test:all` are
+Wave 2/3 (DB services) candidates, not yet attempted. All deploy/build jobs touching
 production (`FLY_API_TOKEN`, protected environments) or needing privileged
 Docker-in-Docker are `KEEP-SAAS`/`NEEDS-PRIVILEGED-DOCKER` and are not migration
-candidates at all.
+candidates at all — see `.claude/session-context/2026-08-30-lundra-gitlab-builder-genesis.md`
+for the full per-job classification.
 
 To migrate another job: confirm it is safe to run on lundra given the current
 `concurrent = 2` + per-container `cpus=4`/`memory=6g` limits (check its typical SaaS

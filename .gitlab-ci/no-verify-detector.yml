@@ -18,7 +18,13 @@
 
 .no_verify_detection:
   stage: .pre
-  # Removed docker tag - use default shared runners
+  # Migrated to the lundra forward-only lane 2026-08-30 (Wave 1: all 4
+  # no-verify-* jobs via this one base — tiny alpine image, no
+  # services/secrets, pure grep/git-log scanning). Was previously untagged
+  # (inheriting default: saas-linux-medium-amd64). See
+  # docs/ci/LOCAL_RUNNER.md §3c.
+  tags:
+    - prismatic-linux-amd64
   image: alpine:latest
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

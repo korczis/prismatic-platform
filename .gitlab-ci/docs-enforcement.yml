@@ -20,6 +20,12 @@ docs:validate:
   extends:
     - .elixir_base
     - .cache_all
+  # Migrated to the lundra forward-only lane 2026-08-30 (Wave 1: all 5
+  # docs:* jobs in this file — no DB service, no check.doctrines/credo
+  # invocation, ordinary Elixir compile+script). Overrides .elixir_base's
+  # saas-linux-medium-amd64 tag. See docs/ci/LOCAL_RUNNER.md §3c.
+  tags:
+    - prismatic-linux-amd64
   needs:
     - job: "warmup:build"
       artifacts: true
@@ -62,6 +68,9 @@ docs:links:
   extends:
     - .elixir_base
     - .cache_all
+  # Migrated to lundra 2026-08-30 (Wave 1, see docs:validate above).
+  tags:
+    - prismatic-linux-amd64
   needs:
     - job: "warmup:build"
       artifacts: true
@@ -101,6 +110,9 @@ docs:build:
   extends:
     - .elixir_base
     - .cache_all
+  # Migrated to lundra 2026-08-30 (Wave 1, see docs:validate above).
+  tags:
+    - prismatic-linux-amd64
   variables:
     MIX_ENV: "dev"
   needs:
@@ -162,6 +174,9 @@ docs:verify:
   extends:
     - .elixir_base
     - .cache_all
+  # Migrated to lundra 2026-08-30 (Wave 1, see docs:validate above).
+  tags:
+    - prismatic-linux-amd64
   variables:
     MIX_ENV: "dev"
   needs:
@@ -210,6 +225,9 @@ docs:coverage-report:
   extends:
     - .elixir_base
     - .cache_all
+  # Migrated to lundra 2026-08-30 (Wave 1, see docs:validate above).
+  tags:
+    - prismatic-linux-amd64
   before_script:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing

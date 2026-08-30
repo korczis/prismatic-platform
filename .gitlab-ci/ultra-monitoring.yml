@@ -19,6 +19,14 @@ pipeline:analytics:
   stage: verify
   image: alpine:3.20
   interruptible: true
+  # Migrated to the lundra forward-only lane 2026-08-30 (Wave 1: all 4
+  # jobs in this file — alpine/elixir-base scripts, no DB service, no
+  # check.doctrines/credo). This is the authoritative definition (this
+  # file loads AFTER pipeline-efficiency.yml, whose same-named job is
+  # shadowed — do not edit that copy, it has no effect). See
+  # docs/ci/LOCAL_RUNNER.md §3c.
+  tags:
+    - prismatic-linux-amd64
   variables:
     # Collect comprehensive metrics
     METRICS_MODE: "comprehensive"
@@ -121,6 +129,9 @@ pipeline:analytics:
 cache:performance:
   stage: verify
   extends: .elixir_base
+  # Migrated to lundra 2026-08-30 (Wave 1, see pipeline:analytics above).
+  tags:
+    - prismatic-linux-amd64
   needs:
     - job: "warmup:ultra"
       artifacts: true
@@ -160,6 +171,9 @@ cache:performance:
 pipeline:token-analysis:
   stage: verify
   image: alpine:3.20
+  # Migrated to lundra 2026-08-30 (Wave 1, see pipeline:analytics above).
+  tags:
+    - prismatic-linux-amd64
   script:
     - echo "=== PIPELINE TOKEN EFFICIENCY ANALYSIS ==="
     - apk add --no-cache bash
@@ -225,6 +239,15 @@ pipeline:token-analysis:
 performance:regression:
   stage: verify
   image: alpine:3.20
+  # NOTE: this job definition is currently SHADOWED — ultra-performance.yml
+  # defines a same-named `performance:regression` job (a different check:
+  # live-prod curl vs. this one's pipeline_analytics.json read) and loads
+  # after this file, so its definition wins in the merged config. The tags:
+  # below are inert until that name collision is resolved. Left in place
+  # (not removed) so it takes effect immediately if the collision is ever
+  # fixed. See the authoritative copy in ultra-performance.yml.
+  tags:
+    - prismatic-linux-amd64
   variables:
     PERFORMANCE_THRESHOLD: "20"  # Max acceptable increase in minutes
   script:

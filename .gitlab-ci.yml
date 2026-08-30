@@ -515,6 +515,10 @@ warmup:plt:
 cache:maintenance:
   stage: .pre
   extends: .elixir_base
+  # Migrated to the lundra forward-only lane 2026-08-30 (Wave 1: schedule-only,
+  # no DB service, plain shell script). See docs/ci/LOCAL_RUNNER.md §3c.
+  tags:
+    - prismatic-linux-amd64
   script:
     - echo "=== CACHE MAINTENANCE ==="
     - .gitlab-ci/scripts/cache-manager.sh full
