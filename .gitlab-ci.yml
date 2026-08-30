@@ -165,11 +165,19 @@ stages:
 #   `.gitlab-ci/pipeline-efficiency.yml` (still SaaS AMD64).
 # - Local Mac ARM runner: ONLY for jobs explicitly tagged `local-macos-arm64`,
 #   which MUST be manual/web-trigger only (see `ci:runner:diagnostics`).
-# - Local Linux AMD64 runner (lundra, dedicated builder host): ONLY for jobs
-#   explicitly tagged `local-linux-amd64` (see `ci:local-mirror:quality`).
-#   Unlike the Mac diagnostics job this one is a real functional mirror of
-#   the SaaS quality suite, so it also allows `push`/`api` sources — not
-#   manual-only. Config + doctrine: see docs/ci/LOCAL_RUNNER.md.
+# - Local Linux AMD64 runner (lundra, dedicated builder host): two tag
+#   families on the SAME runner (id 55592133), kept deliberately separate:
+#     * `local-linux-amd64` — ONLY `ci:local-mirror:quality:*`, a
+#       non-blocking side-channel mirror of the SaaS quality suite
+#       (allow_failure: true, stage: audit — never gates other stages).
+#     * `prismatic-linux-amd64` (+ `prismatic-self-hosted`) — the
+#       forward-only CI migration lane (started 2026-08-30): real,
+#       blocking `ordinary jobs` moved off SaaS one deliberately-chosen
+#       group at a time (lundra is concurrent=1 — see docs/ci/LOCAL_RUNNER.md
+#       §3c for the incremental-migration rationale and the current migrated
+#       job list). NEVER swap the `default:` block below to this tag; that
+#       would serialize the entire ~165-job pipeline behind one 8-vCPU box.
+#   Config + doctrine: see docs/ci/LOCAL_RUNNER.md.
 # - The bare `docker` tag is FORBIDDEN in this repo — it lets any local
 #   runner registered with `docker` hijack normal jobs (root cause of the
 #   2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro).
@@ -250,8 +258,18 @@ variables:
 ci:config:self-check:
   stage: .pre
   image: alpine:3.20
+  # First job migrated off SaaS as part of the forward-only lundra CI
+  # migration (2026-08-30) — small, fast, GIT_DEPTH:1, already written with
+  # a self-hosted runner in mind (see the comment below, which predates this
+  # migration). Uses the runner's `prismatic-linux-amd64` tag, added
+  # 2026-08-30 alongside its existing `local-linux-amd64` (still used
+  # exclusively by ci:local-mirror:quality:*, see docs/ci/LOCAL_RUNNER.md
+  # Check 5b) — NOT the `default:` block, so every other job stays on
+  # saas-linux-medium-amd64 until deliberately migrated one group at a time
+  # (lundra is concurrent=1; a blind default: swap would serialize the
+  # whole ~165-job pipeline behind one 8-vCPU box).
   tags:
-    - saas-linux-medium-amd64
+    - prismatic-linux-amd64
   # This job only lints .gitlab-ci.yml — it needs no history, so a shallow clone keeps
   # get_sources fast enough to fit the timeout even on a slow (self-hosted) runner.
   variables:

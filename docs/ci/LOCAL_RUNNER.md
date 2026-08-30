@@ -99,7 +99,8 @@ guarantees the local runner only fires for the **one** job that opts into it:
 | `saas-linux-small-amd64` | `.resource_small` template | GitLab SaaS Linux AMD64 (small) |
 | `saas-linux-large-amd64` | `.resource_large` template | GitLab SaaS Linux AMD64 (large) |
 | `local-macos-arm64` | `ci:runner:diagnostics` ONLY | Local Mac ARM (Tomass-MacBook-Pro) |
-| `local-linux-amd64` | `ci:local-mirror:quality` ONLY | Local Linux AMD64 (lundra, dedicated builder) |
+| `local-linux-amd64` | `ci:local-mirror:quality:*` ONLY | Local Linux AMD64 (lundra, dedicated builder) |
+| `prismatic-linux-amd64` / `prismatic-self-hosted` | forward-only migration lane — see §3c for the current job list | Local Linux AMD64 (lundra, same runner as above) |
 | ~~`docker`~~ | **FORBIDDEN** | (was hijack vector pre-hardening) |
 
 **Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–7 above and is
@@ -148,6 +149,45 @@ API) to rotate it, never commit it anywhere.
 **Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–6 above and is
 invoked by `ci:config:self-check` on every MR / main-branch / web / api /
 schedule pipeline.
+
+---
+
+## 3c. Forward-only CI migration lane (`prismatic-linux-amd64`)
+
+Started 2026-08-30, per an explicit mission to move real "ordinary" jobs off
+GitLab SaaS onto lundra — distinct from `ci:local-mirror:quality:*`
+(`local-linux-amd64`), which is a non-blocking side-channel mirror, not part
+of the gated pipeline.
+
+**Why incremental, not a `default:` swap**: the pipeline has ~165 jobs across
+9 stages (quality 37, verify 22, deploy 29, security 18, test/integration
+several dozen more). GitLab SaaS runs these with effectively unbounded
+horizontal parallelism (many separate runner instances). lundra's GitLab
+Runner is `concurrent = 1` — one job at a time. Swapping the `default:` block
+to route everything to lundra would serialize the entire pipeline behind a
+single 8-vCPU/15GB host, turning a few-minutes SaaS pipeline into a
+many-hours one. `scripts/ci/lint_gitlab_ci.sh` Check 6 deliberately keeps the
+`default:` block pinned to `saas-linux-medium-amd64` to make that swap a
+conscious, auditable change, not an accident.
+
+**Migration model**: jobs move one at a time (or in small deliberately-picked
+groups), by adding `tags: [prismatic-linux-amd64]` to that specific job —
+never by touching `default:`. Each migrated job is measured (does it fit its
+timeout on lundra? does it materially slow the pipeline given
+concurrent=1?) before the next one moves.
+
+**Currently migrated jobs**:
+
+| Job | Stage | Migrated | Why this one first |
+|---|---|---|---|
+| `ci:config:self-check` | `.pre` | 2026-08-30 | Smallest real gate job: alpine image, `GIT_DEPTH: 1`, 10m timeout, already written expecting a slow/self-hosted runner (see its own code comment, which predates this migration). Runs `lint_gitlab_ci.sh` — the exact script this migration keeps validating. |
+
+To migrate another job: confirm it is safe to serialize behind lundra's
+single concurrent slot (check its typical SaaS duration and how often it
+runs), add the `prismatic-linux-amd64` tag directly on that job (not
+`default:`), validate with `sh scripts/ci/lint_gitlab_ci.sh` and GitLab's
+`POST /ci/lint` API, then prove it with a real pipeline run before adding
+the next one. Update the table above in the same commit.
 
 ---
 
