@@ -139,26 +139,39 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# Check 5b: local-linux-amd64 only on ci:local-mirror:quality
+# Check 5b: local-linux-amd64 only on the ci:local-mirror:quality:* job family
 # -----------------------------------------------------------------------------
+# The tag itself may appear either directly on a `ci:local-mirror:quality:*`
+# job, or once on the `.local_mirror_quality_base` hidden template that those
+# jobs `extends:` (split into build/checks/rest sub-jobs, 2026-08-30, to fit
+# each within a GitLab job timeout — see .gitlab-ci.yml comment above
+# ci:local-mirror:quality:build). Every occurrence must trace back to one of
+# those two names.
 local_linux_hits=$(grep -nE "^[[:space:]]+- local-linux-amd64[[:space:]]*$" "$ROOT_FILE" "$INCLUDE_DIR"/*.yml 2>/dev/null || true)
 local_linux_count=$(printf '%s' "$local_linux_hits" | grep -c '.' 2>/dev/null || echo 0)
-if [ "$local_linux_count" -gt 1 ]; then
-  fail "'local-linux-amd64' tag used on $local_linux_count jobs (only ci:local-mirror:quality is allowed):"
-  printf '%s\n' "$local_linux_hits" | sed 's/^/    /'
-elif [ "$local_linux_count" -eq 1 ]; then
-  hit_line=$(printf '%s' "$local_linux_hits" | sed -E 's/^[^:]+:([0-9]+):.*/\1/')
-  hit_file=$(printf '%s' "$local_linux_hits" | sed -E 's/^([^:]+):.*/\1/')
-  start=$((hit_line - 30))
-  [ "$start" -lt 1 ] && start=1
-  context=$(sed -n "${start},${hit_line}p" "$hit_file" 2>/dev/null || true)
-  if printf '%s' "$context" | grep -qE '^ci:local-mirror:quality:|^[[:space:]]*ci:local-mirror:quality:'; then
-    ok "'local-linux-amd64' tag used only by ci:local-mirror:quality (correct)"
-  else
-    fail "'local-linux-amd64' tag found on a job other than ci:local-mirror:quality: $hit_file:$hit_line"
-  fi
-else
+if [ "$local_linux_count" -eq 0 ]; then
   ok "'local-linux-amd64' tag is unused (no lundra mirror job?)"
+else
+  bad_hits=""
+  printf '%s\n' "$local_linux_hits" | while IFS= read -r hit; do
+    [ -z "$hit" ] && continue
+    hit_line=$(printf '%s' "$hit" | sed -E 's/^[^:]+:([0-9]+):.*/\1/')
+    hit_file=$(printf '%s' "$hit" | sed -E 's/^([^:]+):.*/\1/')
+    start=$((hit_line - 30))
+    [ "$start" -lt 1 ] && start=1
+    context=$(sed -n "${start},${hit_line}p" "$hit_file" 2>/dev/null || true)
+    if ! printf '%s' "$context" | grep -qE '^(ci:local-mirror:quality:|\.local_mirror_quality_base:)'; then
+      echo "$hit_file:$hit_line"
+    fi
+  done > /tmp/lint_5b_bad_hits.$$ 2>/dev/null || true
+  bad_hits=$(cat /tmp/lint_5b_bad_hits.$$ 2>/dev/null || true)
+  rm -f /tmp/lint_5b_bad_hits.$$
+  if [ -n "$bad_hits" ]; then
+    fail "'local-linux-amd64' tag found outside the ci:local-mirror:quality:* job family:"
+    printf '%s\n' "$bad_hits" | sed 's/^/    /'
+  else
+    ok "'local-linux-amd64' tag used only by ci:local-mirror:quality:* jobs ($local_linux_count occurrence(s), correct)"
+  fi
 fi
 
 # -----------------------------------------------------------------------------

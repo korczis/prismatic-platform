@@ -309,41 +309,82 @@ ci:runner:diagnostics:
 # — this is the ONLY job that may carry that tag (enforced by
 # scripts/ci/lint_gitlab_ci.sh). DO NOT add this tag to any other job without
 # updating the lint script's allow-list in the same commit.
-ci:local-mirror:quality:
-  stage: .pre
+# ci:local-mirror:quality was originally ONE job in `.pre`. Two problems
+# found running it for real on lundra, 2026-08-30:
+#  1. `.pre` is the pipeline's first stage — every later stage waits for it,
+#     so a slow/allow_failure local-mirror job would delay EVERY push/api/web
+#     pipeline by however long it takes, defeating the point of a side-channel
+#     mirror that should never gate normal CI. Moved to `audit`, the LAST
+#     stage in this file's `stages:` list, so nothing downstream waits on it.
+#  2. A single job can't fit the full quality suite in any timeout GitLab
+#     will allow. Cold-run evidence (job 16189399224, then 16189651605):
+#     git checkout ~2m15s; `mix format --check-formatted` (first mix
+#     loadpaths, compiles all ~95 apps from scratch) ~15m; `mix compile
+#     --warnings-as-errors` ~65s (already warm); `mix check.doctrines` alone
+#     varied 11m40s -> 36m+ between two cold runs with NO host resource
+#     contention (verified directly on lundra: `docker exec ... ps aux`
+#     showed the beam.smp process actively working, `uptime`/`free -h`
+#     showed load 1.88/8 cores, 11Gi RAM free). 30m timeout got SIGTERM'd
+#     mid quality:precommit; 60m (the project's build_timeout ceiling, see
+#     Settings > CI/CD > General Pipelines) STILL wasn't enough once
+#     check.doctrines ran long, with credo --strict/truth/quality.gates/
+#     sobelow/deps.audit/parity not even started. No higher per-job timeout
+#     is obtainable without an outward-facing project-wide setting change
+#     (not made here). Fix: split into 3 chained jobs, each independently
+#     timeout-bounded, sharing one cache key. See scripts/ci/
+#     local-gitlab-quality.sh --stage=<build|checks|rest>.
+#
+# All three carry the local-linux-amd64 tag — lint_gitlab_ci.sh Check 5b
+# allows the `ci:local-mirror:quality:` prefix, not a single fixed name.
+.local_mirror_quality_base:
   image: elixir:1.19.0-otp-28
   tags:
     - local-linux-amd64
-  needs: []
   cache:
     key: "lundra-local-mirror-quality"
     paths:
       - deps/
       - _build/
     policy: pull-push
-  script:
-    - bash scripts/ci/local-gitlab-quality.sh
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
   allow_failure: true
-  # 30m was not enough for a COLD run: git checkout ~2m15s, mix format
-  # --check-formatted (first mix loadpaths, compiles all ~95 apps from
-  # scratch) ~15m, mix compile --warnings-as-errors ~65s (already warm),
-  # mix check.doctrines ~11m40s, then SIGTERM mid quality:precommit before
-  # credo/truth/quality.gates/sobelow/deps.audit/parity even started.
-  # Confirmed via job 16189399224 trace, 2026-08-30 (failure_reason:
-  # job_execution_timeout, not a script failure). Root cause: the deps/ and
-  # _build/ cache (key lundra-local-mirror-quality) was empty on this first
-  # ever run and is only written when the script exits 0 — a timeout never
-  # reaches save_cache, so it would loop forever at 30m. 60m is the project's
-  # configured build_timeout ceiling (Settings > CI/CD > General pipelines),
-  # so it is the most headroom obtainable without an outward-facing project
-  # setting change. Once deps/_build are cached, subsequent runs should be
-  # far faster and this can likely be lowered again — revisit after a few
-  # green runs.
-  timeout: 60 minutes
+
+ci:local-mirror:quality:build:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs: []
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=build
+  # Observed cold-run worst case ~17m (checkout + deps.get + first-ever
+  # compile of ~95 apps via `mix format --check-formatted`'s loadpaths).
+  timeout: 30 minutes
+
+ci:local-mirror:quality:checks:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs:
+    - ci:local-mirror:quality:build
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=checks
+  # mix check.doctrines alone observed 11m40s-36m+ cold; check.precommit
+  # untested standalone yet. 45m gives headroom under the 60m project
+  # ceiling without assuming the worst case is the true ceiling.
+  timeout: 45 minutes
+
+ci:local-mirror:quality:rest:
+  extends: .local_mirror_quality_base
+  stage: audit
+  needs:
+    - ci:local-mirror:quality:checks
+  script:
+    - bash scripts/ci/local-gitlab-quality.sh --stage=rest
+  # credo --strict on ~15,752 files + truth/quality.gates/sobelow/
+  # deps.audit/parity — none individually timed yet on lundra. 45m is a
+  # starting budget; revisit with real evidence once this stage has run.
+  timeout: 45 minutes
 
 # =============================================================================
 # ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
