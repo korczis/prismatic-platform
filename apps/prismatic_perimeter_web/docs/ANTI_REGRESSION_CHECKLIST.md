@@ -218,6 +218,11 @@ grep -r "swaggerui\|SwaggerUI" apps/prismatic_perimeter_web/lib/perimeter_web/ro
 
 ### ✅ Check 3.2: Swagger UI Route Exists for AI Drift
 
+> **RETIRED — SKIP.** The AI Drift application no longer exists (`apps/ai_drift_web`
+> is absent, no `AiDriftWeb.Endpoint` is defined, nothing listens on 4003). This
+> check cannot pass and must not be treated as a regression when it fails.
+
+
 **Purpose:** Verify AI Drift SwaggerUI route configuration
 
 **Command:**
@@ -434,6 +439,11 @@ fi
 - Target: 10/10 successful single endpoint starts
 
 ### ✅ Check 5.2: AI Drift Reliability Run (10 Attempts)
+
+> **RETIRED — SKIP.** The AI Drift application no longer exists (`apps/ai_drift_web`
+> is absent, no `AiDriftWeb.Endpoint` is defined, nothing listens on 4003). This
+> check cannot pass and must not be treated as a regression when it fails.
+
 
 **Purpose:** Verify AI Drift can start consistently with single endpoint across multiple attempts
 

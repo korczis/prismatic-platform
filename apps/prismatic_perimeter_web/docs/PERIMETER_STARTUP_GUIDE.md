@@ -43,9 +43,11 @@ IMPORTANT — NOT A TEMPLATE
 This guide is the RESULT of Perimeter-specific fixes and historical failures.
 It MUST NOT be used as a template for starting a new product.
 
-Any new product (including AI Drift) MUST start from a minimal,
-isolation-first profile as defined in PRODUCT_ISOLATION_BLUEPRINT.md
-and AI_DRIFT_STARTUP_GUIDE.md.
+Any new product MUST start from a minimal, isolation-first profile as
+defined in PRODUCT_ISOLATION_BLUEPRINT.md. (AI Drift, previously named here
+as the worked example, has been retired; AI_DRIFT_STARTUP_GUIDE.md is kept
+only as a historical record and describes an application that no longer
+exists.)
 
 Copying Perimeter startup logic into a new product is explicitly forbidden.
 ---
@@ -181,7 +183,7 @@ Evidence from Alpine Mode Iterations 6-7:
   - Guard: `System.get_env("PRISMATIC_PRODUCT") == "perimeter"`
 
 **MUST BE ISOLATED:**
-- `ai_drift_web` - AI Drift web interface (different product)
+- `ai_drift_web` - RETIRED; this application no longer exists in the umbrella
 - `prismatic_web` - Main platform web interface (different product)
 - `sparkline` - Analytics platform (not required for EASM)
 
