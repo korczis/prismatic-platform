@@ -116,12 +116,7 @@ defmodule Prismatic.Health do
           result
 
         {{:exit, _reason}, component} ->
-          %{
-            name: to_string(component),
-            status: if(component in @critical_components, do: "down", else: "degraded"),
-            latency_ms: nil,
-            error: "health check timed out after #{timeout + 1000}ms"
-          }
+          timed_out_result(component, timeout + 1000)
       end)
 
     # Determine overall status
@@ -135,6 +130,26 @@ defmodule Prismatic.Health do
       status: to_string(overall_status),
       checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       components: component_results
+    }
+  end
+
+  @doc """
+  Builds the result for a component whose check was killed on timeout.
+
+  Extracted so the mapping is testable. The alternative — inducing a real timeout —
+  would require making a live check hang past `timeout + 1000`ms, which a test
+  cannot control. Getting this wrong is not cosmetic: `determine_overall_status/1`
+  classifies by name, so a result that loses its component name is dropped from
+  both the critical and non-critical lists and a hung `:db` reports "degraded"
+  instead of "down".
+  """
+  @spec timed_out_result(component_name(), pos_integer()) :: component_result()
+  def timed_out_result(component, elapsed_ms) do
+    %{
+      name: to_string(component),
+      status: if(component in @critical_components, do: "down", else: "degraded"),
+      latency_ms: nil,
+      error: "health check timed out after #{elapsed_ms}ms"
     }
   end
 

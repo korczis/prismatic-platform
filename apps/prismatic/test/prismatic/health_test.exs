@@ -5,20 +5,46 @@ defmodule Prismatic.HealthTest do
   alias Prismatic.Health
 
   describe "check/1 component identity" do
-    # Pins the naming invariant: every configured component is present and carries
-    # its own name.
+    # REGRESSION, now actually exercised.
     #
-    # SCOPE, stated honestly: this does NOT exercise the timeout branch. The
-    # underlying defect was that Task.async_stream(on_timeout: :kill_task) yields
-    # {:exit, _}, which the old code mapped to %{name: "unknown"} — and
-    # determine_overall_status/1 classifies by name against @critical_components /
-    # @non_critical_components, where "unknown" appears in NEITHER, so a timed-out
-    # component was dropped from both lists and a hung :db reported "degraded"
-    # rather than "down". Reintroducing that mapping does NOT fail this test,
-    # because no component times out in this environment; verified by reverting the
-    # fix and re-running (6 tests, 0 failures). Inducing a deterministic timeout
-    # would mean making a real check hang for >timeout+1000ms, which is not
-    # controllable from here. The timeout branch is covered by inspection only.
+    # Task.async_stream(on_timeout: :kill_task) yields {:exit, _}, which used to be
+    # mapped to %{name: "unknown"}. determine_overall_status/1 classifies by name
+    # against @critical_components / @non_critical_components, and "unknown" is in
+    # NEITHER — so a timed-out component was dropped from both lists and a hung :db
+    # reported the platform "degraded" rather than "down", with no "db" entry at
+    # all. The mapping is extracted as timed_out_result/2 precisely so this can be
+    # asserted; inducing a real timeout would need a live check to hang past
+    # timeout+1000ms, which a test cannot control.
+    test "a timed-out critical component reports down, keeping its name" do
+      for component <- [:db, :pubsub] do
+        result = Health.timed_out_result(component, 6_000)
+
+        assert result.name == to_string(component)
+        assert result.status == "down", "#{component} is critical and must report down"
+        assert result.error =~ "timed out"
+        refute result.name == "unknown"
+      end
+    end
+
+    test "a timed-out non-critical component reports degraded, keeping its name" do
+      for component <- [:meilisearch, :kuzu, :redis, :blackboard] do
+        result = Health.timed_out_result(component, 6_000)
+
+        assert result.name == to_string(component)
+        assert result.status == "degraded", "#{component} is non-critical"
+        refute result.name == "unknown"
+      end
+    end
+
+    test "a timed-out component is classified, not dropped from the status roll-up" do
+      # The actual consequence: the entry must land in one of the two lists that
+      # determine_overall_status/1 partitions by, which it does iff it kept its name.
+      for component <- [:db, :pubsub, :meilisearch, :kuzu, :redis, :blackboard] do
+        name = Health.timed_out_result(component, 6_000).name
+        assert String.to_existing_atom(name) == component
+      end
+    end
+
     test "every configured component appears in the result, named" do
       result = Health.check(timeout: 2_000)
 
