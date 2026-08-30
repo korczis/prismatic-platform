@@ -35,10 +35,10 @@ defmodule Mix.Tasks.Check.Doctrines.Otel do
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
+  defp check_file(file, opts) do
     content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :otel) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(content, file, :otel) or Helpers.comment_only_changes?(file, opts) do
       []
     else
       List.flatten([

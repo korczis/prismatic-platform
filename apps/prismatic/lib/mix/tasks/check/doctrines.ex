@@ -119,6 +119,12 @@ defmodule Mix.Tasks.Check.Doctrines do
         aliases: [c: :changed, p: :pillar, f: :fix, v: :verbose]
       )
 
+    # Repository change state is discovered ONCE per invocation. Pillars consult
+    # it through `Helpers.comment_only_changes?/2` as an in-memory lookup; the
+    # per-file variant spawns 2 git subprocesses and multiplied into ~138k
+    # processes (files × pillars × 2) on a full scan — the 2026-08-30 CI timeout.
+    opts = Keyword.put(opts, :comment_only, Helpers.comment_only_staged_files())
+
     files = collect_files(opts)
     pillars = parse_pillars(opts)
 

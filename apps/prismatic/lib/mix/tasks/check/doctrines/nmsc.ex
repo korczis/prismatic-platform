@@ -37,14 +37,14 @@ defmodule Mix.Tasks.Check.Doctrines.Nmsc do
     end
   end
 
-  defp check_file(file, _opts) do
+  defp check_file(file, opts) do
     content = Helpers.read_file(file)
 
     cond do
       Helpers.exempt?(content, file, :nmsc) ->
         []
 
-      Helpers.comment_only_changes?(file) ->
+      Helpers.comment_only_changes?(file, opts) ->
         []
 
       not mix_task?(file) and genserver_module?(content) ->

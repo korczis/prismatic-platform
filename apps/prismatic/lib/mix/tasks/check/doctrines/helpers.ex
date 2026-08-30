@@ -390,43 +390,111 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   @doc """
   Checks if changes are comment-only (no code changes).
   Returns false if the file is not tracked by git (always check untracked files).
+
+  ⚠️ Spawns two git subprocesses per call. Inside a per-file/per-pillar loop that
+  multiplies into `files × pillars × 2` processes — the 2026-08-30 CI timeout was
+  exactly this (≈138k spawns for a full scan that answered `false` every time,
+  because a CI checkout has a clean index). Hot paths must use
+  `comment_only_changes?/2` with the set precomputed once by
+  `comment_only_staged_files/0`; this arity stays as the semantic reference
+  implementation and the fallback for direct callers.
   """
   @spec comment_only_changes?(String.t()) :: boolean()
   def comment_only_changes?(file) do
     # If file is not tracked by git, it's new — always check it
     case System.cmd("git", ["ls-files", "--error-unmatch", file], stderr_to_stdout: true) do
-      {_, 0} -> :ok
+      {_, 0} -> staged_diff_comment_only?(file)
       _ -> false
     end
-    |> case do
-      false ->
+  end
+
+  @doc """
+  Precomputed-set variant of `comment_only_changes?/1` for per-file hot paths.
+
+  When the caller's `opts` carry `:comment_only` (a `MapSet` built once per task
+  invocation by `comment_only_staged_files/0`), this is a pure in-memory
+  membership test — zero subprocesses. Without the key it falls back to the
+  per-file reference implementation, so pillar modules invoked directly (tests,
+  ad-hoc calls) keep the exact historical behavior.
+  """
+  @spec comment_only_changes?(String.t(), keyword()) :: boolean()
+  def comment_only_changes?(file, opts) when is_list(opts) do
+    case Keyword.fetch(opts, :comment_only) do
+      {:ok, %MapSet{} = precomputed} -> MapSet.member?(precomputed, file)
+      _ -> comment_only_changes?(file)
+    end
+  end
+
+  @doc """
+  The set of files whose staged changes are comment-only, computed with a
+  bounded number of git subprocesses: one `git diff --cached --name-only` for
+  the candidate list plus one `git diff --cached -U0 <file>` per staged file.
+  With a clean index (every CI full scan) that is exactly one subprocess,
+  independent of how many files or pillars will consult the result.
+
+  Only files with a staged ACMR change can be comment-only under the
+  `comment_only_changes?/1` contract: an untracked file fails its `ls-files`
+  gate and a tracked-but-unstaged file has an empty `--cached` diff, and both
+  answer `false`. Every file with a staged change is in the index, so the
+  per-file `ls-files` gate is subsumed by the candidate list. Deletions (`D`)
+  answer `false` either way and are filtered out rather than diffed.
+
+  If git itself fails, the set is empty — nothing gets skipped, matching the
+  fail-closed `false` of the reference implementation.
+  """
+  @spec comment_only_staged_files() :: MapSet.t(String.t())
+  def comment_only_staged_files do
+    args = ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"]
+
+    case System.cmd("git", args, stderr_to_stdout: true) do
+      {output, 0} ->
+        output
+        |> String.split(<<0>>, trim: true)
+        |> Enum.filter(&staged_diff_comment_only?/1)
+        |> MapSet.new()
+
+      _ ->
+        MapSet.new()
+    end
+  end
+
+  # Classifies the staged diff of one file: true only when a non-empty `--cached`
+  # diff exists and every added/removed line is blank or a `#` comment.
+  #
+  # ⚠️ Latent defect, preserved deliberately: `String.trim_leading(line, "+-")`
+  # strips the literal string "+-", not the characters `+`/`-`, so a real diff
+  # line like `+# comment` keeps its prefix, fails the `#` test and counts as
+  # code. In practice the classifier answers `true` only for diffs with no
+  # content lines at all (mode-only or binary changes) — comment-only edits are
+  # NOT skipped and never were. This is kept byte-for-byte because "fixing" it
+  # would start skipping doctrine checks on comment-only commits, a widening of
+  # exemptions that must be its own reviewed change, not a side effect of a
+  # performance repair. See helpers_comment_only_test.exs, which pins this.
+  @spec staged_diff_comment_only?(String.t()) :: boolean()
+  defp staged_diff_comment_only?(file) do
+    case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
+      {"", 0} ->
+        # No staged changes — in full-scan mode, always check
         false
 
-      :ok ->
-        case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
-          {"", 0} ->
-            # No staged changes — in full-scan mode, always check
-            false
+      {output, 0} ->
+        code_lines =
+          output
+          |> String.split("\n")
+          |> Enum.filter(fn line ->
+            (String.starts_with?(line, "+") or String.starts_with?(line, "-")) and
+              not String.starts_with?(line, "+++") and
+              not String.starts_with?(line, "---")
+          end)
+          |> Enum.reject(fn line ->
+            trimmed = String.trim_leading(line, "+-")
+            String.starts_with?(String.trim(trimmed), "#") or String.trim(trimmed) == ""
+          end)
 
-          {output, 0} ->
-            code_lines =
-              output
-              |> String.split("\n")
-              |> Enum.filter(fn line ->
-                (String.starts_with?(line, "+") or String.starts_with?(line, "-")) and
-                  not String.starts_with?(line, "+++") and
-                  not String.starts_with?(line, "---")
-              end)
-              |> Enum.reject(fn line ->
-                trimmed = String.trim_leading(line, "+-")
-                String.starts_with?(String.trim(trimmed), "#") or String.trim(trimmed) == ""
-              end)
+        code_lines == []
 
-            code_lines == []
-
-          _ ->
-            false
-        end
+      _ ->
+        false
     end
   end
 

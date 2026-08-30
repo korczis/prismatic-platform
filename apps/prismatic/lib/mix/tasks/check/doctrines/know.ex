@@ -11,19 +11,36 @@ defmodule Mix.Tasks.Check.Doctrines.Know do
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, _opts) do
+    # Only new files (not modifications) matter to KNOW. The staged-added list
+    # is invariant for the whole run, so it is discovered ONCE — this spawn used
+    # to sit inside the Enum.filter closure below, re-running the identical
+    # command per candidate file (~6.9k git subprocesses on a full scan; same
+    # N+1 class as the comment_only_changes?/1 amplification, see
+    # helpers_comment_only_test.exs).
+    #
+    # Membership stays `String.contains?(output, f)` byte-for-byte: it can
+    # false-positive when one staged path is a substring of another, and git
+    # failure yields no candidates (fail-open). Both are pre-existing semantics,
+    # preserved so this stays a pure subprocess-count change.
+    added_output =
+      case System.cmd("git", ["diff", "--cached", "--diff-filter=A", "--name-only"],
+             stderr_to_stdout: true
+           ) do
+        {output, 0} -> output
+        _ -> nil
+      end
+
     # KNOW only applies to significant new modules, not all files
     new_modules =
-      files
-      |> Helpers.lib_files_only()
-      |> Enum.filter(fn f ->
-        # Only check new files (not modifications)
-        case System.cmd("git", ["diff", "--cached", "--diff-filter=A", "--name-only"],
-               stderr_to_stdout: true
-             ) do
-          {output, 0} -> String.contains?(output, f)
-          _ -> false
-        end
-      end)
+      case added_output do
+        nil ->
+          []
+
+        output ->
+          files
+          |> Helpers.lib_files_only()
+          |> Enum.filter(&String.contains?(output, &1))
+      end
 
     if new_modules == [] do
       :ok

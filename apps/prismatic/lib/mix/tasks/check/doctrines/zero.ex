@@ -90,7 +90,7 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     if Helpers.exempt?(full_content, file, :zero) do
       []
     else
-      if Helpers.comment_only_changes?(file) do
+      if Helpers.comment_only_changes?(file, opts) do
         []
       else
         # In --changed mode only newly-added lines are scanned, so pre-existing
