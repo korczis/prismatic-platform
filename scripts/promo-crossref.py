@@ -57,7 +57,9 @@ def build_glossary_terms():
         "Strategic Command": "strategic-command",
         "Tactical Execution": "tactical-execution",
         "GARDEN": "garden",
-        "Sparkline": "sparkline",
+        # "Sparkline" removed: product retired, glossary/sparkline.md deleted;
+        # build_glossary_terms() would only warn and skip it, but a dead mapping
+        # here is a trap for the next person who copies this dict.
         "Mycelial Network": "mycelial-network",
         "Blackboard": "blackboard",
         "3NL": "three-nl",

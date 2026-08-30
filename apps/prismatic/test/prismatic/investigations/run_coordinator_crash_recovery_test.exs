@@ -26,7 +26,10 @@ defmodule Prismatic.Investigations.RunCoordinatorCrashRecoveryTest do
   use Prismatic.E2ECase, async: true
 
   import Prismatic.MCPTestHelpers
-  import ExUnit.CaptureLog
+  # No `import ExUnit.CaptureLog` here: Prismatic.E2ECase already provides
+  # capture_log/1 (test/support/e2e_case.ex:293, a straight delegate to
+  # ExUnit.CaptureLog.capture_log/1). Importing both made every call ambiguous and
+  # the module failed to compile, so none of these crash-recovery tests ever ran.
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator

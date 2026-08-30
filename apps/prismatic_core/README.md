@@ -1468,7 +1468,6 @@ Apps that depend on this one:
 - [`prismatic_tooling`](../prismatic_tooling/README.md)
 - [`prismatic_visitor_intelligence`](../prismatic_visitor_intelligence/README.md)
 - [`prismatic_web`](../prismatic_web/README.md)
-- [`sparkline`](../sparkline/README.md)
 
 
 ## Platform Documentation

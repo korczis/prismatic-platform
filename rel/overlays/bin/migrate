@@ -12,9 +12,10 @@ echo "[INFO] Environment: ${MIX_ENV:-production}"
 echo "[INFO] Timestamp: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
 echo "[INFO] Database host: ${DB_HOST:-not_set}"
 echo "[INFO] Database name: ${DB_NAME:-not_set}"
-echo "[INFO] AI Drift DB: ${AI_DRIFT_DB_NAME:-not_set}"
+# AI Drift and Sparkline were retired; their apps, configs, and DBs are gone and
+# config/runtime.exs no longer defines AI_DRIFT_* / SPARKLINE_* at all, so these
+# echoes only ever printed "not_set" and misled anyone reading deploy logs.
 echo "[INFO] Hawkeye DB: ${HAWKEYE_DB_NAME:-not_set}"
-echo "[INFO] Sparkline DB: ${SPARKLINE_DB_NAME:-not_set}"
 echo "========================================================================"
 
 # Diagnostic: check if DATABASE_URL or DB_HOST is set

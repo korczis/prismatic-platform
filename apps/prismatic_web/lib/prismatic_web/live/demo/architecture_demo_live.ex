@@ -159,8 +159,8 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
         id: "web",
         name: "Web Interface",
         description: "Phoenix LiveView dashboards with Flowbite design system.",
-        app_count: 5,
-        apps: ["prismatic_web", "prismatic_api", "prismatic_hawkeye_web", "sparkline"]
+        app_count: 3,
+        apps: ["prismatic_web", "prismatic_api", "prismatic_hawkeye_web"]
       },
       %{
         id: "storage",

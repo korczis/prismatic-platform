@@ -767,7 +767,10 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       timestamp: System.system_time(:millisecond),
       memory_mb: :erlang.memory(:total) / 1_024 / 1_024,
       process_count: length(Process.list()),
-      reductions: element(0, :erlang.statistics(:reductions))
+      # `element/2` is Erlang's (and 1-indexed); Elixir's accessor is elem/2, which
+      # is 0-indexed. :erlang.statistics(:reductions) returns
+      # {total_reductions, since_last_call}, so index 0 is the total.
+      reductions: elem(:erlang.statistics(:reductions), 0)
     }
 
     Agent.update(:validation_perf_monitor, fn samples -> [sample | samples] end)
@@ -804,8 +807,14 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
     else
       mean = Enum.sum(values) / length(values)
 
+      # `|> (Enum.sum() / length(values))` cannot compile: the pipe targets the `/`
+      # operator, which already takes two arguments. This whole 1030-line suite has
+      # therefore never run.
       variance =
-        Enum.map(values, fn x -> :math.pow(x - mean, 2) end) |> (Enum.sum() / length(values))
+        values
+        |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
+        |> Enum.sum()
+        |> Kernel./(length(values))
 
       std_dev = :math.sqrt(variance)
 
@@ -867,8 +876,12 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
       avg_confidence =
         if !Enum.empty?(all_scores), do: Enum.sum(all_scores) / length(all_scores), else: 0.0
 
+      # Same pipe-into-`/` defect as calculate_coefficient_variation/1 above.
       avg_completeness =
-        samples |> Enum.map(& &1.feature_completeness) |> (Enum.sum() / length(samples))
+        samples
+        |> Enum.map(& &1.feature_completeness)
+        |> Enum.sum()
+        |> Kernel./(length(samples))
 
       %{
         feature_completeness: avg_completeness,

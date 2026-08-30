@@ -4,6 +4,69 @@ defmodule Prismatic.HealthTest do
 
   alias Prismatic.Health
 
+  describe "check/1 component identity" do
+    # REGRESSION, now actually exercised.
+    #
+    # Task.async_stream(on_timeout: :kill_task) yields {:exit, _}, which used to be
+    # mapped to %{name: "unknown"}. determine_overall_status/1 classifies by name
+    # against @critical_components / @non_critical_components, and "unknown" is in
+    # NEITHER — so a timed-out component was dropped from both lists and a hung :db
+    # reported the platform "degraded" rather than "down", with no "db" entry at
+    # all. The mapping is extracted as timed_out_result/2 precisely so this can be
+    # asserted; inducing a real timeout would need a live check to hang past
+    # timeout+1000ms, which a test cannot control.
+    test "a timed-out critical component reports down, keeping its name" do
+      for component <- [:db, :pubsub] do
+        result = Health.timed_out_result(component, 6_000)
+
+        assert result.name == to_string(component)
+        assert result.status == "down", "#{component} is critical and must report down"
+        assert result.error =~ "timed out"
+        refute result.name == "unknown"
+      end
+    end
+
+    test "a timed-out non-critical component reports degraded, keeping its name" do
+      for component <- [:meilisearch, :kuzu, :redis, :blackboard] do
+        result = Health.timed_out_result(component, 6_000)
+
+        assert result.name == to_string(component)
+        assert result.status == "degraded", "#{component} is non-critical"
+        refute result.name == "unknown"
+      end
+    end
+
+    test "a timed-out component is classified, not dropped from the status roll-up" do
+      # The actual consequence: the entry must land in one of the two lists that
+      # determine_overall_status/1 partitions by, which it does iff it kept its name.
+      for component <- [:db, :pubsub, :meilisearch, :kuzu, :redis, :blackboard] do
+        name = Health.timed_out_result(component, 6_000).name
+        assert String.to_existing_atom(name) == component
+      end
+    end
+
+    test "every configured component appears in the result, named" do
+      result = Health.check(timeout: 2_000)
+
+      names = MapSet.new(result.components, & &1.name)
+
+      for component <- [:db, :pubsub, :meilisearch, :kuzu, :redis, :blackboard] do
+        assert MapSet.member?(names, to_string(component)),
+               "#{component} missing from health output: #{inspect(MapSet.to_list(names))}"
+      end
+
+      refute MapSet.member?(names, "unknown"),
+             "a component lost its identity: #{inspect(MapSet.to_list(names))}"
+    end
+
+    test "every component carries a status from the declared vocabulary" do
+      for component <- Health.check(timeout: 2_000).components do
+        assert component.status in ["ok", "down", "degraded", "unknown"],
+               "#{component.name} has an unexpected status: #{inspect(component.status)}"
+      end
+    end
+  end
+
   describe "kuzu health check regression tests" do
     @moduletag :regression
 
