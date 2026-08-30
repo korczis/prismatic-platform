@@ -48,6 +48,14 @@
     # hawkeye_test<partition>. Create + migrate its repo explicitly.
     - mix ecto.create -r PrismaticHawkeye.Repo --quiet
     - mix ecto.migrate -r PrismaticHawkeye.Repo --quiet
+    # Same gap, second repo: :prismatic_storage_ecto declares no ecto_repos, so
+    # the umbrella create above skips prismatic_storage_ecto_test<partition>.
+    # Its test_helper.exs calls Sandbox.checkout(TestRepo, sandbox: false) at
+    # LOAD time — before any tag filter — so without this the app's whole test
+    # run aborts with FATAL 3D000, in every shard, including --only unit.
+    # No migrate: the helper creates its one table with raw SQL and the app has
+    # no priv/repo/migrations.
+    - mix ecto.create -r TestRepo --quiet
   artifacts:
     reports:
       junit: _build/test/lib/*/test-results.xml
@@ -88,6 +96,14 @@
     # hawkeye_test<partition>. Create + migrate its repo explicitly.
     - mix ecto.create -r PrismaticHawkeye.Repo --quiet
     - mix ecto.migrate -r PrismaticHawkeye.Repo --quiet
+    # Same gap, second repo: :prismatic_storage_ecto declares no ecto_repos, so
+    # the umbrella create above skips prismatic_storage_ecto_test<partition>.
+    # Its test_helper.exs calls Sandbox.checkout(TestRepo, sandbox: false) at
+    # LOAD time — before any tag filter — so without this the app's whole test
+    # run aborts with FATAL 3D000, in every shard, including --only unit.
+    # No migrate: the helper creates its one table with raw SQL and the app has
+    # no priv/repo/migrations.
+    - mix ecto.create -r TestRepo --quiet
   artifacts:
     reports:
       junit: _build/test/lib/*/test-results.xml
