@@ -1,5 +1,6 @@
 # =============================================================================
 # GitLab CI/CD Pipeline - Prismatic Platform
+# vNext: Self-Hosted Linux/AMD64, Cost-Aware, Cache-First CI (2026-08-30)
 # =============================================================================
 #
 # UNIFIED DEVELOPER WORKFLOW
@@ -14,6 +15,38 @@
 # UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence (2025-12-05)
 # =============================================================================
 
+
+# =============================================================================
+# vNext Operating Model
+# =============================================================================
+#
+# CONTROL PLANE
+#   GitLab: pipeline creation, rules, job state, MR status, artifacts/reports.
+#
+# COMPUTE PLANE
+#   lundra: Ubuntu 24.04, x86_64, self-hosted project runner, Docker executor.
+#
+# DEVELOPER PLANE
+#   macOS: WOS/worktrees + local pre-commit/commit-msg/pre-push.
+#
+# COST MODEL
+#   Ordinary MR/main jobs: self-hosted only.
+#   GitLab-hosted runners: disabled at project level after migration verification.
+#   Expensive exhaustive work: schedule/tag/manual unless it is merge-critical.
+#
+# DATA MOVEMENT MODEL
+#   Cache: dependencies / compiled reusable state.
+#   Artifacts: reports, evidence, releases, SBOMs, deployables.
+#   Never use GitLab artifacts as a routine transport for `deps/` or `_build/`.
+#
+# PERFORMANCE MODEL
+#   1. cancel superseded work;
+#   2. fail fast on blocking failures;
+#   3. run only relevant jobs;
+#   4. use DAG `needs` rather than stage barriers;
+#   5. prefer local persistent cache over WAN transfer;
+#   6. benchmark cold and warm paths before changing concurrency.
+#
 # =============================================================================
 # GitLab Security Templates (SAST, Dependency Scanning, Container Scanning)
 # =============================================================================
@@ -90,7 +123,10 @@ include:
       - if: '$CI_PIPELINE_SOURCE == "api"'
       - if: '$CI_COMMIT_TAG'
   - local: '.gitlab-ci/security.yml'           # ARCHER SUPREME Security (Sobelow + deps audit)
-  - local: '.gitlab-ci/docs-enforcement.yml'  # Documentation Enforcement (NO MERCY, NO DOUBTS)
+  - local: '.gitlab-ci/docs-enforcement.yml'
+  # Sparkline contract include intentionally removed: the current repository
+  # no longer contains `.gitlab-ci/sparkline-contracts.yml`. CI must follow
+  # the current source tree rather than resurrecting a deleted legacy surface.  # Documentation Enforcement (NO MERCY, NO DOUBTS)
   - local: '.gitlab-ci/shellcheck.yml'        # Shell Script Quality (ARCHER SUPREME)
   - local: '.gitlab-ci/doctrine-enforcement.yml'  # Canonical 16-pillar doctrine enforcement (mix check.doctrines)
   - local: '.gitlab-ci/repo-hygiene.yml'     # Repository Hygiene (Apple/Windows metadata prevention)
@@ -106,14 +142,16 @@ include:
 # Workflow Configuration - Pipeline Optimization
 # =============================================================================
 # - Auto-cancel redundant pipelines on same branch
-# - Merge trains support for optimized MR handling
-# - Skip CI on documentation-only changes
+# - Fail fast when a blocking job fails
+# - Prefer DAG execution over stage barriers
+# - Route ordinary compute to the dedicated Linux/AMD64 self-hosted runner
+# - Keep expensive/exhaustive suites out of the ordinary MR critical path
 # =============================================================================
 workflow:
   name: '$CI_COMMIT_REF_NAME | $CI_PIPELINE_SOURCE'
   auto_cancel:
     on_new_commit: interruptible
-    on_job_failure: none
+    on_job_failure: all
   rules:
     # Skip pipeline for [skip ci] or [ci skip] in commit message
     - if: $CI_COMMIT_MESSAGE =~ /\[(skip ci|ci skip)\]/i
@@ -158,41 +196,35 @@ stages:
 # =============================================================================
 
 # =============================================================================
-# Runner Routing Policy (CANONICAL) — Build OS baseline, 2026-08-30
+# Runner Routing Policy (CANONICAL)
 # =============================================================================
-# Compute planes:
-#   MacBook = developer/control client · GitLab = scheduler/control plane
-#   (executes nothing) · lundra = the ONLY place ordinary CI jobs run.
-# GitLab-hosted (SaaS) shared runners are DISABLED for this project
-# server-side (`shared_runners_enabled: false`), so routing is fail-closed:
-# a job whose tags no online runner provides stays `pending` — it is never
-# silently picked up by hosted compute. Closed tag vocabulary (enforced on
-# the resolved effective config by scripts/ci/check_ci_routing.py, run from
-# scripts/ci/lint_gitlab_ci.sh Check 8 in `ci:config:self-check`):
-# - `prismatic-linux-amd64` — this `default:` block + `.elixir_base`. Every
-#   ordinary job (static checks, docs, compile, unit/integration tests with
-#   Postgres/Meilisearch services, security scans, GitLab Pages build,
-#   version bumps, GitLab's own SAST/secret-detection template jobs).
-#   Runner id 55592133 (lundra, Docker executor, privileged=false,
-#   concurrent=2). Queueing behind those 2 slots is expected, not failure.
-# - `prismatic-self-hosted` — same runner, generic alias; not used by jobs.
-# - `prismatic-local-deploy` — the privileged/production trust boundary:
-#   jobs holding FLY_API_TOKEN/flyctl, docker:dind builds, registry pushes,
-#   SSH deploy keys (deploy.yml, release.yml version:release, review-apps.yml).
-#   Deliberately NOT provided by the general lundra runner (it must stay
-#   privileged=false with no host Docker socket) — today no online runner
-#   provides it, so these jobs fail closed (pending) until a dedicated,
-#   locked deploy runner is registered. See docs/ci/LOCAL_RUNNER.md §3d.
-# - `local-linux-amd64` — transitional, ONLY `ci:local-mirror:quality:*`
-#   (retire together with that chain once the real quality jobs are proven
-#   green on lundra — the mirror now duplicates them).
-# - `local-macos-arm64` — ONLY `ci:runner:diagnostics` (manual, web-only);
-#   allowlisted in scripts/ci/ci-routing-allowlist.tsv.
-# FORBIDDEN anywhere (jobs and hidden templates): `saas-linux-*`, the bare
-# `docker` tag (lets any locally registered runner hijack jobs — root cause
-# of the 2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro), any tag
-# outside the list above, and untagged/empty effective tags.
-# Full doctrine, runner config and evidence: docs/ci/LOCAL_RUNNER.md.
+# Ordinary CI compute MUST resolve to the dedicated self-hosted Linux/AMD64
+# project runner. GitLab remains the control plane; `lundra` is the compute plane.
+#
+# Canonical ordinary runner tag:
+#   `prismatic-linux-amd64`
+#
+# Invariants:
+# - ordinary jobs MUST NOT use `saas-linux-*`;
+# - ordinary jobs MUST NOT be untagged;
+# - the Mac ARM runner remains an explicit diagnostic-only capability;
+# - the bare `docker` tag is forbidden;
+# - runner outage must leave jobs PENDING, never silently fall back to hosted compute;
+# - protected deploy/build lanes may use separate explicit capability tags.
+#   That tag is `prismatic-local-deploy` (deploy.yml .fly_deploy_base, build:docker,
+#   release.yml version:release, review-apps.yml) — fail-closed until a dedicated
+#   locked deploy runner exists; see docs/ci/LOCAL_RUNNER.md §3d. GitLab-hosted
+#   runners were switched off project-side on 2026-08-30 (shared_runners_enabled=false).
+# - Enforced on the RESOLVED effective config by scripts/ci/check_ci_routing.py
+#   (lint_gitlab_ci.sh Check 8: closed tag vocabulary, no untagged routing,
+#   exceptions only via scripts/ci/ci-routing-allowlist.tsv). Doc: LOCAL_RUNNER.md §0/§3.
+#
+# Runner host contract (outside this YAML):
+# - GitLab Runner Docker executor on Ubuntu 24.04 / x86_64;
+# - `run_untagged = false`;
+# - `privileged = false` for ordinary validation;
+# - persistent local cache mounted by runner configuration;
+# - Docker image layers retained locally with bounded GC.
 #
 # Retry policy: only infrastructure failures retry. Script failures must fail.
 default:
@@ -209,6 +241,31 @@ default:
 
 variables:
   MIX_ENV: "test"
+
+  # ---------------------------------------------------------------------------
+  # Checkout / transfer policy
+  # ---------------------------------------------------------------------------
+  # Most CI jobs do not need full repository history. Jobs that genuinely need
+  # deeper history override this locally.
+  GIT_STRATEGY: "fetch"
+  GIT_DEPTH: "20"
+
+  # Fast compression favors local self-hosted compute where CPU time is more
+  # valuable than squeezing a few additional bytes out of cache/artifacts.
+  FF_USE_FASTZIP: "true"
+  CACHE_COMPRESSION_LEVEL: "fastest"
+  ARTIFACT_COMPRESSION_LEVEL: "fast"
+  TRANSFER_METER_FREQUENCY: "5s"
+
+  # ---------------------------------------------------------------------------
+  # Cache namespace contract
+  # ---------------------------------------------------------------------------
+  # Cache identity MUST encode platform + toolchain. Bump CACHE_EPOCH only when
+  # deliberately invalidating all CI caches.
+  PRISMATIC_CI_CACHE_EPOCH: "v8"
+  PRISMATIC_CI_PLATFORM: "linux-amd64"
+  PRISMATIC_ELIXIR_SERIES: "1.19"
+  PRISMATIC_OTP_SERIES: "28"
 
   # Service container readiness — the runner's default 30s TCP health check
   # times out against the slow timescaledb service boot, leaving every DB-backed
@@ -229,9 +286,10 @@ variables:
   GIT_SUBMODULE_STRATEGY: "none"
 
   # ===========================================================================
-  # Resource constraints for saas-linux-medium-amd64
+  # Conservative defaults for portable CI jobs
   # ===========================================================================
-  # The runner has ~4 GB RAM and 2 vCPU. EXLA's XLA NIF compile runs `make -j N`
+  # These are safe baseline values. Resource templates below may increase
+  # concurrency on lundra after measurement; do not infer host size here. EXLA's XLA NIF compile runs `make -j N`
   # which OOM-kills cc1plus (~1+ GB per process). MAKEFLAGS=-j2 fits.
   # EXLA_BUILD/XLA_BUILD=false uses the precompiled NIF/extension instead of
   # building from source — eliminates the C++ compile entirely on supported
@@ -259,6 +317,179 @@ variables:
   OPENAI_API_KEY: "test-api-key"
   ANTHROPIC_API_KEY: "test-api-key"
 
+
+# =============================================================================
+# Self-Hosted Runner & Cache Compatibility Overrides (vNext)
+# =============================================================================
+# These root-level definitions intentionally override legacy hidden templates
+# from `.gitlab-ci/templates.yml` and `.gitlab-ci/pipeline-efficiency.yml`.
+#
+# WHY ROOT OVERRIDES EXIST:
+# The repository currently carries several generations of cache/resource policy
+# (v5, v6, smart) designed around ephemeral GitLab-hosted runners. During the
+# migration to lundra we keep existing job names/extends stable while changing
+# their runtime semantics centrally. Once all includes are migrated, these
+# compatibility overrides should move into one canonical template file and the
+# legacy generations should be deleted.
+#
+# IMPORTANT:
+# One physical runner does not magically create small/medium/large machines.
+# Resource classes therefore share the same routing tag. They may only tune
+# process-level concurrency; hard resource isolation belongs in runner/container
+# configuration, not decorative YAML labels.
+
+.resource_small:
+  tags: [prismatic-linux-amd64]
+  variables:
+    MAKEFLAGS: "-j2"
+    ELIXIR_MAKE_CONCURRENCY: "2"
+
+.resource_medium:
+  tags: [prismatic-linux-amd64]
+  variables:
+    MAKEFLAGS: "-j4"
+    ELIXIR_MAKE_CONCURRENCY: "4"
+
+.resource_large:
+  tags: [prismatic-linux-amd64]
+  variables:
+    MAKEFLAGS: "-j6"
+    ELIXIR_MAKE_CONCURRENCY: "6"
+
+# ---------------------------------------------------------------------------
+# Canonical dependency/build cache
+# ---------------------------------------------------------------------------
+# `files: [mix.lock]` gives content invalidation; prefix encodes the binary
+# compatibility boundary. The default branch is the stable fallback for feature
+# branches. Cache is optimization only: every consumer must still be able to
+# regenerate missing state.
+.cache_deps_readonly:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_COMMIT_REF_SLUG}"
+      fallback_keys:
+        - "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/test/
+      policy: pull
+
+.cache_deps_readwrite:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_COMMIT_REF_SLUG}"
+      fallback_keys:
+        - "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/test/
+      policy: pull-push
+
+.cache_deps:
+  extends: .cache_deps_readonly
+
+.cache_deps_write:
+  extends: .cache_deps_readwrite
+
+# ---------------------------------------------------------------------------
+# Canonical PLT cache
+# ---------------------------------------------------------------------------
+.cache_plt_readonly:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-plt"
+      fallback_keys:
+        - "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-plt-${CI_DEFAULT_BRANCH}"
+      paths:
+        - priv/plts/
+      policy: pull
+
+.cache_plt_readwrite:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-plt"
+      fallback_keys:
+        - "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-plt-${CI_DEFAULT_BRANCH}"
+      paths:
+        - priv/plts/
+      policy: pull-push
+
+.cache_plt:
+  extends: .cache_plt_readonly
+
+.cache_plt_write:
+  extends: .cache_plt_readwrite
+
+# Combined cache used by quality jobs.
+.cache_all:
+  cache:
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_COMMIT_REF_SLUG}"
+      fallback_keys:
+        - "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-deps-${CI_DEFAULT_BRANCH}"
+      paths:
+        - deps/
+        - _build/test/
+      policy: pull
+    - key:
+        files: [mix.lock]
+        prefix: "${PRISMATIC_CI_CACHE_EPOCH}-${PRISMATIC_CI_PLATFORM}-elixir${PRISMATIC_ELIXIR_SERIES}-otp${PRISMATIC_OTP_SERIES}-plt"
+      paths:
+        - priv/plts/
+      policy: pull
+
+.cache_all_readonly:
+  extends: .cache_all
+
+# ---------------------------------------------------------------------------
+# Warmup compatibility contract
+# ---------------------------------------------------------------------------
+# Downstream includes still `needs:` warmup:build. Preserve the dependency edge,
+# but stop using GitLab artifact storage as a bulk transport for deps/_build.
+# Consumers already fall back to `mix deps.get` when cache is absent.
+warmup:build:
+  stage: .pre
+  extends:
+    - .elixir_base
+    - .cache_deps_readwrite
+    - .rules_mr_and_main
+  script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix compile --warnings-as-errors
+  artifacts:
+    # Only small evidence leaves the runner. Compiled state stays in cache.
+    expire_in: 1 day
+    when: on_failure
+    paths: []
+
+# Default needs helper no longer requests giant warmup artifacts.
+.needs_warmup_artifacts:
+  needs:
+    - job: "warmup:build"
+      artifacts: false
+      optional: true
+
+# ---------------------------------------------------------------------------
+# Git history profiles
+# ---------------------------------------------------------------------------
+# Static jobs should explicitly extend/use this behavior where possible.
+.shallow_checkout:
+  variables:
+    GIT_DEPTH: "1"
+
+# Jobs that require merge-base/history can opt into this instead of fetching all.
+.merge_history_checkout:
+  variables:
+    GIT_DEPTH: "100"
+
+
 # =============================================================================
 # CI Configuration Self-Check (.pre stage, blocking on MR/main/web/api/schedule)
 # =============================================================================
@@ -269,10 +500,6 @@ variables:
 ci:config:self-check:
   stage: .pre
   image: alpine:3.20
-  # First job migrated off SaaS (2026-08-30, forward-only lane) — small,
-  # fast, GIT_DEPTH:1. The tag is now also the `default:`; kept explicit
-  # here because this job is the one that validates the routing policy and
-  # must never depend on the block it is checking.
   tags:
     - prismatic-linux-amd64
   # This job only lints .gitlab-ci.yml — it needs no history, so a shallow clone keeps
@@ -293,7 +520,7 @@ ci:config:self-check:
     - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_COMMIT_TAG'
-  timeout: 10 minutes
+  timeout: 3 minutes
 
 # =============================================================================
 # Local Mac Runner Diagnostics (manual, web-trigger only)
@@ -431,7 +658,7 @@ ci:local-mirror:quality:rest:
   timeout: 45 minutes
 
 # =============================================================================
-# ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
+# CACHE PRIMING / WARMUP — compatibility phase during self-hosted migration
 # =============================================================================
 # Single ultra-optimized warmup job:
 # 1. Parallel system + Elixir setup
@@ -458,19 +685,15 @@ warmup:ultra:
     EXLA_TARGET: "cpu"
   script:
     - .gitlab-ci/scripts/warmup-ultra.sh
+  # Dependencies/build trees are cache material, not GitLab artifacts.
+  # Keep only the tiny diagnostic output. This removes repeated archive/upload/
+  # download cycles for deps/_build/PLTs on a persistent self-hosted runner.
   artifacts:
-    name: "warmup-ultra-${CI_COMMIT_SHORT_SHA}"
+    name: "warmup-ultra-metrics-${CI_COMMIT_SHORT_SHA}"
     paths:
-      - deps/
-      - _build/test
-      - _build/prod
-      - priv/plts/
       - warmup_metrics.json
-    expire_in: 2 days  # Extended for feature branch support
-    exclude:
-      - _build/*/lib/*/consolidated/
-      - deps/*/src/
-      - deps/*/.git/
+    expire_in: 1 day
+    when: always
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -489,7 +712,7 @@ warmup:plt:
     - .retry_infra_only
   needs:
     - job: "warmup:build"
-      artifacts: true
+      artifacts: false
   variables:
     # Constrain BEAM memory during PLT build (12,627 modules) to avoid OOM on
     # medium/small runners. dialyzer --plt builds a BEAM PLT and invokes no
@@ -510,11 +733,8 @@ warmup:plt:
         echo "PLT is up to date, skipping build"
       fi
     - echo "=== PLT WARMUP COMPLETE ==="
-  artifacts:
-    name: "warmup-plt-${CI_COMMIT_SHORT_SHA}"
-    paths:
-      - priv/plts/
-    expire_in: 7 days
+  # PLT is persistent cache state on the self-hosted runner; do not ship it
+  # through GitLab artifact storage on every pipeline.
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Enable for MRs
@@ -526,10 +746,6 @@ warmup:plt:
 cache:maintenance:
   stage: .pre
   extends: .elixir_base
-  # Migrated to the lundra forward-only lane 2026-08-30 (Wave 1: schedule-only,
-  # no DB service, plain shell script). See docs/ci/LOCAL_RUNNER.md §3c.
-  tags:
-    - prismatic-linux-amd64
   script:
     - echo "=== CACHE MAINTENANCE ==="
     - .gitlab-ci/scripts/cache-manager.sh full
@@ -554,7 +770,7 @@ hawkeye_snapshot:
     - .cache_deps_readonly
   needs:
     - job: "warmup:build"
-      artifacts: true
+      artifacts: false
       optional: true
 
   before_script:
@@ -625,20 +841,6 @@ hawkeye_snapshot_nightly:
 
 submodule:integrity:guard:
   stage: security
-  # Migrated to the lundra forward-only lane 2026-08-30 (second job after
-  # ci:config:self-check) — same shape: tiny alpine image, no Elixir/BEAM
-  # compile, no services/secrets, 5m timeout. Runs on essentially every
-  # ordinary pipeline (MR/default-branch/schedule/web/api), giving frequent
-  # real-world signal. See docs/ci/LOCAL_RUNNER.md §3c.
-  tags:
-    - prismatic-linux-amd64
-  # Without an override, get_sources uses the project's default GIT_DEPTH
-  # (0 = full/unshallow clone) — observed taking 90s+ on lundra for
-  # repo-hygiene:check, same root cause applies here. This job only checks
-  # `git ls-tree -r HEAD ai_drift_standalone` and .gitmodules — current HEAD
-  # only, never history. Same fix as ci:config:self-check's GIT_DEPTH: "1".
-  variables:
-    GIT_DEPTH: "1"
   image:
     name: alpine/git:latest
     entrypoint: [""]  # alpine/git's default entrypoint is `git`; clear it so the shell runs script:
@@ -661,3 +863,36 @@ submodule:integrity:guard:
     - if: '$CI_PIPELINE_SOURCE == "api"'
   allow_failure: false  # STOP-THE-LINE: Pipeline fails if submodule integrity is compromised
   timeout: 5 minutes
+
+
+# =============================================================================
+# MIGRATION FOLLOW-UPS — REMOVE AFTER THE INCLUDE TREE IS CANONICAL
+# =============================================================================
+#
+# This root file intentionally preserves the current include graph. The next CI
+# consolidation pass should eliminate these legacy patterns from `.gitlab-ci/**`:
+#
+# 1. direct `saas-linux-*` tags;
+# 2. v5/v6/smart duplicate cache template generations;
+# 3. `needs: warmup:*` with `artifacts: true` for deps/_build/PLT;
+# 4. repeated `apt-get` and `mix local.hex/rebar` bootstrap in ordinary jobs;
+# 5. jobs that run on every MR despite having a provable affected-file scope;
+# 6. stage-only serialization where an explicit DAG edge is sufficient;
+# 7. artifacts containing dependency/build caches rather than reports/outputs;
+# 8. resource-class names that imply hardware sizes not actually provided by
+#    the single lundra runner.
+#
+# Preferred end state:
+#
+#   source change
+#       -> cheap config/change classifier
+#       -> affected lanes only
+#       -> cache-backed compile
+#       -> parallel DAG quality/tests
+#       -> merge authority
+#
+#   schedule/tag/manual
+#       -> exhaustive/full-platform/benchmark/deep-security/release lanes
+#
+# Every deletion must be backed by effective merged-CI inspection and real
+# GitLab pipeline measurements. Optimization is not permission to narrow safety.

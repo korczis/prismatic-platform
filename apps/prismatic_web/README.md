@@ -791,7 +791,6 @@ Auto-scaffolded navigation to source folders:
 
 Apps this one builds on:
 
-- [`ai_drift`](../ai_drift/README.md)
 - [`prismatic`](../prismatic/README.md)
 - [`prismatic_academy`](../prismatic_academy/README.md)
 - [`prismatic_agents`](../prismatic_agents/README.md)

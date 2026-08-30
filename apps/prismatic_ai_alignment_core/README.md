@@ -12,7 +12,7 @@
 
 Traity jsou organizovány do 4 kategorií: Core Alignment (Alignable, ValueAssessable, SafetyCheckable) pokrývá fundamentální alignment operace, Analysis (Interpretable, Transparent, Measurable) pokrývá vysvětlení, audit a metriky, Evolution (Evolvable, Verifiable) řeší detekci driftu a formální verifikaci a Integration (Mycelializable, EpistemicAware, Observable, Configurable) zajišťuje konektivitu napříč platformou. Každý trait specifikuje povinné callbacky — například Alignable vyžaduje `assess_alignment/3` a `enforce_alignment/3`, Mycelializable vyžaduje `create_knowledge_state/3`, `propagate_knowledge/3` a `merge_knowledge/4` (CRDT-based knowledge sync).
 
-Adapter makro vynucuje compliance přes `@after_compile` hook — pokud adaptér deklaruje implementaci traitu, ale nemá všechny požadované callbacky, kompilace selže. ContractTest makro automaticky generuje testovací sadu pro každý implementovaný trait. Health modul v runtime ověřuje, že všech 12 traitů je nahráno, a poskytuje discovery mechanismus pro zaregistrované adaptéry. Konzumentskými aplikacemi jsou `app_ai_value_align`, `app_ai_safety`, `app_ai_interpretability`, `app_ai_transparency`, `app_ai_metacognitive` a `app_ai_drift` — každá implementuje podmnožinu traitů relevantní pro svou doménu.
+Adapter makro vynucuje compliance přes `@after_compile` hook — pokud adaptér deklaruje implementaci traitu, ale nemá všechny požadované callbacky, kompilace selže. ContractTest makro automaticky generuje testovací sadu pro každý implementovaný trait. Health modul v runtime ověřuje, že všech 12 traitů je nahráno, a poskytuje discovery mechanismus pro zaregistrované adaptéry. Konzumentskými aplikacemi jsou `app_ai_value_align`, `app_ai_safety`, `app_ai_interpretability`, `app_ai_transparency`, `app_ai_metacognitive` a `app_ai_evo_monitor` — každá implementuje podmnožinu traitů relevantní pro svou doménu.
 
 Modul je navržen jako trvalá architektonická základna pro odpovědnou AI v rámci celé platformy. Trait-based přístup zajišťuje, že nové AI moduly se mohou snadno připojit do ekosystému slazení tím, že implementují požadované rozhraní bez nutnosti znalosti vnitřních detailů ostatních modulů. Protokoly umožňují odeslání zpráv napříč adaptéry — například AlignmentProtocol pro přenos výsledků hodnocení slazení, EpistemicProtocol pro distribuci epistemických operací nebo SyncProtocol pro synchronizaci znalostí přes mycelial síť. GenServer behaviory poskytují připravené šablony pro nejčastější vzory — alignment engine, safety monitor, value assessor, transparency tracker — a tím urychlují vývoj nových adaptérů. Tato vrstva separace zaručuje, že platforma může růst o nové AI služby, aniž by docházelo k narušení kontraktu mezi stávajícími moduly.
 
@@ -228,7 +228,7 @@ mix credo --strict
 | `app_ai_interpretability` | Interpretable, Measurable |
 | `app_ai_transparency` | Transparent, Observable |
 | `app_ai_metacognitive` | EpistemicAware, Verifiable |
-| `app_ai_drift` | Evolvable |
+| `app_ai_evo_monitor` | Alignable, Evolvable, Observable, Configurable, Measurable |
 
 ## Platform Integration
 
@@ -292,7 +292,6 @@ Apps that depend on this one:
 
 - `prismatic_ai_alignment_core` _(this app)_
 - [`ai_compliance_audit`](../ai_compliance_audit/README.md)
-- [`ai_drift`](../ai_drift/README.md)
 - [`app_ai_evo_monitor`](../app_ai_evo_monitor/README.md)
 - [`app_ai_interpretability`](../app_ai_interpretability/README.md)
 - [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)

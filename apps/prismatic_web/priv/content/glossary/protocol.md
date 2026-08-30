@@ -4,7 +4,7 @@ weight = 43
 [extra]
 description = "Elixir mechanism for type-based polymorphic dispatch"
 category = "elixir"
-related_terms = ["behaviour", "adapter-pattern", "otp", "sparkline", "elixir", "umbrella-application"]
+related_terms = ["behaviour", "adapter-pattern", "otp", "elixir", "umbrella-application"]
 author = "Tomas Korcak (korczis)"
 reading_time = "7 min"
 word_count = 1483

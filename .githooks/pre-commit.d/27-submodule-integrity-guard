@@ -59,8 +59,22 @@ evaluate_integrity() {
   local mode="$1" entry_count="$2" declared="$3"
   local rc=0
 
+  # The leak check must run REGARDLESS of whether .gitmodules declares the
+  # submodule. Returning early on `declared != yes` made this hook vacuous the
+  # moment the ai_drift_standalone entry was retired: nothing is declared, so the
+  # function returned 0 before ever looking at what is staged, and
+  # `git add ai_drift_standalone/<anything>` passed pre-commit. The CI twin
+  # (scripts/ci/check_submodule_integrity.sh) already fails on any tracked entry
+  # at that path whether or not a submodule is declared; this mirrors it.
+  if [[ "$entry_count" -gt 0 && "$declared" != "yes" ]]; then
+    err "Found ${entry_count} staged entrie(s) under ${SUBMODULE_PATH}/ with no submodule declared."
+    err "Private AI Drift code must NEVER be tracked as plain files in the public repo."
+    log_audit "BLOCK: $entry_count entries under retired submodule path"
+    return 1
+  fi
+
   if [[ "$declared" != "yes" ]]; then
-    # Submodule not declared in .gitmodules → nothing to guard here.
+    # Nothing declared and nothing staged at that path → nothing to guard.
     return 0
   fi
 
@@ -107,7 +121,14 @@ run_self_test() {
   _assert 1 ""       0 "yes" "missing gitlink blocks (the 3437a23f71 regression)"
   _assert 1 "100644" 1 "yes" "wrong mode (plain file) blocks"
   _assert 1 "160000" 7 "yes" "extra tracked files under path block"
-  _assert 0 ""       0 "no"  "not declared in .gitmodules → no-op"
+  _assert 0 ""       0 "no"  "not declared and nothing staged → no-op"
+  # THE REGRESSION THIS HOOK ACQUIRED WHEN ai_drift_standalone WAS RETIRED.
+  # With no submodule declared, evaluate_integrity/3 returned 0 before it ever
+  # looked at entry_count — so staging private files at that path passed
+  # pre-commit and was caught only in CI. The old self-test could not see it,
+  # because every case it exercised passed declared="yes".
+  _assert 1 ""       1 "no"  "not declared but files staged → blocks (retired-submodule leak)"
+  _assert 1 ""       9 "no"  "not declared, many files staged → blocks"
   echo
   if [[ "$fails" -eq 0 ]]; then ok "self-test: all checks passed"; return 0
   else err "self-test: $fails check(s) failed"; return 1; fi

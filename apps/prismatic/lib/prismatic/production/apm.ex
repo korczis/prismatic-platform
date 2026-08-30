@@ -2,6 +2,13 @@ defmodule Prismatic.Production.APM do
   @moduledoc """
   Application Performance Monitoring for Production Readiness.
 
+  The `## Examples` blocks below are illustrative, NOT `iex>` doctests. `get_alerts/1`
+  showed `{:ok, [...]}`, which is not valid Elixir and so could not compile — that
+  failure took the whole `Prismatic.Production.APMTest` module, and its 16 real
+  tests, down with it. The remaining examples show fabricated counts
+  (`request_count: 15_234`) against a live GenServer, so they could never have
+  matched either.
+
   Provides comprehensive APM instrumentation with Phoenix Telemetry integration,
   custom metrics collection, real-time dashboards, and automated alerting.
 
@@ -101,11 +108,11 @@ defmodule Prismatic.Production.APM do
 
   ## Examples
 
-      iex> APM.track_business_metric(:investigation_started, 1)
-      :ok
+      APM.track_business_metric(:investigation_started, 1)
+      #=> :ok
 
-      iex> APM.track_business_metric(:report_generated, 1, %{type: :epistemic})
-      :ok
+      APM.track_business_metric(:report_generated, 1, %{type: :epistemic})
+      #=> :ok
   """
   @spec track_business_metric(atom(), number(), map()) :: :ok
   def track_business_metric(metric_name, value, metadata \\ %{}) do
@@ -118,8 +125,8 @@ defmodule Prismatic.Production.APM do
 
   ## Examples
 
-      iex> APM.record_latency(:osint_fetch, 1250)
-      :ok
+      APM.record_latency(:osint_fetch, 1250)
+      #=> :ok
   """
   @spec record_latency(atom(), non_neg_integer(), map()) :: :ok
   def record_latency(operation, duration_ms, metadata \\ %{}) do
@@ -132,12 +139,12 @@ defmodule Prismatic.Production.APM do
 
   ## Examples
 
-      iex> APM.get_metrics()
-      {:ok, %{
-        http: %{request_count: 15_234, avg_duration_ms: 125.3},
-        database: %{query_count: 8912, avg_duration_ms: 45.2},
-        business: %{investigations: 42, reports: 38}
-      }}
+      APM.get_metrics()
+      #=> {:ok, %{
+        #=> http: %{request_count: 15_234, avg_duration_ms: 125.3},
+        #=> database: %{query_count: 8912, avg_duration_ms: 45.2},
+        #=> business: %{investigations: 42, reports: 38}
+      #=> }}
   """
   @spec get_metrics() :: {:ok, map()} | {:error, term()}
   def get_metrics do
@@ -149,8 +156,8 @@ defmodule Prismatic.Production.APM do
 
   ## Examples
 
-      iex> APM.get_alerts(limit: 10)
-      {:ok, [...]}
+      APM.get_alerts(limit: 10)
+      #=> {:ok, [...]}
   """
   @spec get_alerts(keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_alerts(opts \\ []) do

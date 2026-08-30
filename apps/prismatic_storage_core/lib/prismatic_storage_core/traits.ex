@@ -30,7 +30,7 @@ defmodule PrismaticStorageCore.Traits do
 
       iex> traits = PrismaticStorageCore.Traits.all()
       iex> length(traits)
-      6
+      7
       iex> PrismaticStorageCore.Traits.Storable in traits
       true
 
@@ -58,7 +58,8 @@ defmodule PrismaticStorageCore.Traits do
         PrismaticStorageCore.Traits.Queryable,
         PrismaticStorageCore.Traits.Streamable,
         PrismaticStorageCore.Traits.Transactional,
-        PrismaticStorageCore.Traits.Observable
+        PrismaticStorageCore.Traits.Observable,
+        PrismaticStorageCore.Traits.Exportable
       ]
 
   """
@@ -102,7 +103,8 @@ defmodule PrismaticStorageCore.Traits do
         PrismaticStorageCore.Traits.Queryable,
         PrismaticStorageCore.Traits.Streamable,
         PrismaticStorageCore.Traits.Transactional,
-        PrismaticStorageCore.Traits.Observable
+        PrismaticStorageCore.Traits.Observable,
+        PrismaticStorageCore.Traits.Exportable
       ]
 
   """
