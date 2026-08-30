@@ -38,11 +38,12 @@ defmodule PrismaticIrPvm.Cache do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :ir_pvm_cache
-  @default_ttl :timer.minutes(5)
-  @cleanup_interval :timer.minutes(1)
+  @default_ttl to_timeout(minute: 5)
+  @cleanup_interval to_timeout(minute: 1)
 
   # Client API
 
@@ -75,7 +76,7 @@ defmodule PrismaticIrPvm.Cache do
 
     case :ets.lookup(@table_name, cache_key) do
       [{^cache_key, value, expires_at}] ->
-        if DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :lt do
+        if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.compare(expires_at) == :lt do
           {:ok, value}
         else
           delete(namespace, key)
@@ -166,8 +167,12 @@ defmodule PrismaticIrPvm.Cache do
   """
   @spec invalidate_pattern(tuple()) :: :ok
   def invalidate_pattern(pattern) do
-    match_spec = [{pattern, :_, :_}]
-    :ets.match_delete(@table_name, List.to_tuple(match_spec))
+    # The match pattern is the tuple shape stored in ETS, {key, value, expires_at}.
+    # It used to be built as a LIST containing that tuple and then passed through
+    # List.to_tuple/1, which wraps the list into a 1-tuple: {{pattern, :_, :_}}.
+    # ETS holds 3-tuples, so nothing ever matched and invalidate_pattern/1 was a
+    # silent no-op — it returned :ok while deleting nothing.
+    :ets.match_delete(@table_name, {pattern, :_, :_})
     :ok
   end
 

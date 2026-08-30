@@ -84,8 +84,8 @@ defmodule PVM.Instruction do
   @enforce_keys [:op]
   defstruct [:op, :id, :node_id, :args, :inputs, :outputs, :metadata]
 
+  # Core Instructions (11)
   @type op ::
-          # Core Instructions (11)
           :read_data
           | :transform
           | :aggregate
@@ -175,7 +175,15 @@ defmodule PVM.Instruction do
       ...>   "outputs" => ["r1"],
       ...>   "metadata" => %{}
       ...> })
-      %PVM.Instruction{op: :read_data, id: "i1", ...}
+      %PVM.Instruction{
+        op: :read_data,
+        id: "i1",
+        node_id: "n1",
+        args: %{source: "api"},
+        inputs: [],
+        outputs: ["r1"],
+        metadata: %{}
+      }
   """
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
@@ -197,11 +205,10 @@ defmodule PVM.Instruction do
   # Normalizes args to have atom keys where needed
   defp normalize_args(args) when is_map(args) do
     args
-    |> Enum.map(fn {k, v} ->
+    |> Map.new(fn {k, v} ->
       key = if is_binary(k), do: String.to_existing_atom(k), else: k
       {key, v}
     end)
-    |> Map.new()
   end
 
   @doc """
@@ -210,22 +217,69 @@ defmodule PVM.Instruction do
   @spec category(t()) :: :core | :io_crawling | :extraction_parsing | :session_context
   def category(%__MODULE__{op: op}) do
     cond do
-      op in [:read_data, :transform, :aggregate, :write_data, :write_output, :branch, :call_tool,
-             :parallel_begin, :parallel_end, :log, :assert] ->
+      op in [
+        :read_data,
+        :transform,
+        :aggregate,
+        :write_data,
+        :write_output,
+        :branch,
+        :call_tool,
+        :parallel_begin,
+        :parallel_end,
+        :log,
+        :assert
+      ] ->
         :core
 
-      op in [:http_fetch, :browser_script, :pagination, :rate_limit, :proxy_rotate,
-             :session_manage, :download_file, :upload_data, :websocket_connect, :api_auth,
-             :retry_logic, :timeout_handle] ->
+      op in [
+        :http_fetch,
+        :browser_script,
+        :pagination,
+        :rate_limit,
+        :proxy_rotate,
+        :session_manage,
+        :download_file,
+        :upload_data,
+        :websocket_connect,
+        :api_auth,
+        :retry_logic,
+        :timeout_handle
+      ] ->
         :io_crawling
 
-      op in [:parse_html, :extract_pattern, :normalize_entity, :json_transform, :csv_parse,
-             :xml_extract, :pdf_extract, :image_ocr, :validate_format, :schema_validate] ->
+      op in [
+        :parse_html,
+        :extract_pattern,
+        :normalize_entity,
+        :json_transform,
+        :csv_parse,
+        :xml_extract,
+        :pdf_extract,
+        :image_ocr,
+        :validate_format,
+        :schema_validate
+      ] ->
         :extraction_parsing
 
-      op in [:session_start, :session_end, :file_create, :file_modify, :file_delete,
-             :ticket_create, :ticket_complete, :ticket_update, :quality_check, :test_run,
-             :benchmark, :git_commit, :git_push, :record_decision, :squad_deploy, :squad_aggregate] ->
+      op in [
+        :session_start,
+        :session_end,
+        :file_create,
+        :file_modify,
+        :file_delete,
+        :ticket_create,
+        :ticket_complete,
+        :ticket_update,
+        :quality_check,
+        :test_run,
+        :benchmark,
+        :git_commit,
+        :git_push,
+        :record_decision,
+        :squad_deploy,
+        :squad_aggregate
+      ] ->
         :session_context
 
       true ->
@@ -237,8 +291,7 @@ defmodule PVM.Instruction do
   Returns true if instruction is a control flow instruction.
   """
   @spec control_flow?(t()) :: boolean()
-  def control_flow?(%__MODULE__{op: op}) when op in [:branch, :parallel_begin, :parallel_end],
-    do: true
+  def control_flow?(%__MODULE__{op: op}) when op in [:branch, :parallel_begin, :parallel_end], do: true
 
   def control_flow?(%__MODULE__{}), do: false
 
@@ -247,10 +300,23 @@ defmodule PVM.Instruction do
   """
   @spec side_effect?(t()) :: boolean()
   def side_effect?(%__MODULE__{op: op})
-      when op in [:write_data, :write_output, :call_tool, :download_file, :upload_data,
-                   :websocket_connect, :session_manage, :file_create, :file_modify, :file_delete,
-                   :ticket_create, :ticket_complete, :ticket_update, :git_commit, :git_push],
-      do: true
+      when op in [
+             :write_data,
+             :write_output,
+             :call_tool,
+             :download_file,
+             :upload_data,
+             :websocket_connect,
+             :session_manage,
+             :file_create,
+             :file_modify,
+             :file_delete,
+             :ticket_create,
+             :ticket_complete,
+             :ticket_update,
+             :git_commit,
+             :git_push
+           ], do: true
 
   def side_effect?(%__MODULE__{}), do: false
 
@@ -259,10 +325,22 @@ defmodule PVM.Instruction do
   """
   @spec parallelizable?(t()) :: boolean()
   def parallelizable?(%__MODULE__{op: op})
-      when op in [:read_data, :transform, :aggregate, :http_fetch, :parse_html, :extract_pattern,
-                   :normalize_entity, :json_transform, :csv_parse, :xml_extract, :pdf_extract,
-                   :image_ocr, :validate_format, :schema_validate],
-      do: true
+      when op in [
+             :read_data,
+             :transform,
+             :aggregate,
+             :http_fetch,
+             :parse_html,
+             :extract_pattern,
+             :normalize_entity,
+             :json_transform,
+             :csv_parse,
+             :xml_extract,
+             :pdf_extract,
+             :image_ocr,
+             :validate_format,
+             :schema_validate
+           ], do: true
 
   def parallelizable?(%__MODULE__{}), do: false
 
@@ -271,9 +349,7 @@ defmodule PVM.Instruction do
   """
   @spec network_access?(t()) :: boolean()
   def network_access?(%__MODULE__{op: op})
-      when op in [:http_fetch, :browser_script, :websocket_connect, :api_auth, :download_file,
-                   :upload_data],
-      do: true
+      when op in [:http_fetch, :browser_script, :websocket_connect, :api_auth, :download_file, :upload_data], do: true
 
   def network_access?(%__MODULE__{}), do: false
 
@@ -282,9 +358,17 @@ defmodule PVM.Instruction do
   """
   @spec data_transformation?(t()) :: boolean()
   def data_transformation?(%__MODULE__{op: op})
-      when op in [:transform, :parse_html, :extract_pattern, :normalize_entity, :json_transform,
-                   :csv_parse, :xml_extract, :pdf_extract, :image_ocr],
-      do: true
+      when op in [
+             :transform,
+             :parse_html,
+             :extract_pattern,
+             :normalize_entity,
+             :json_transform,
+             :csv_parse,
+             :xml_extract,
+             :pdf_extract,
+             :image_ocr
+           ], do: true
 
   def data_transformation?(%__MODULE__{}), do: false
 
@@ -556,8 +640,7 @@ defmodule PVM.Instruction do
   defp validate_op_specific(%__MODULE__{op: :test_run}), do: :ok
   defp validate_op_specific(%__MODULE__{op: :benchmark}), do: :ok
 
-  defp validate_op_specific(%__MODULE__{op: op} = instruction)
-       when op in [:file_create, :file_modify, :file_delete] do
+  defp validate_op_specific(%__MODULE__{op: op} = instruction) when op in [:file_create, :file_modify, :file_delete] do
     if Map.has_key?(instruction.args, :path) do
       :ok
     else
@@ -591,6 +674,7 @@ defmodule PVM.Instruction do
 
       {template, args_fn} when is_binary(template) and is_function(args_fn) ->
         args = args_fn.(instruction.args)
+
         String.replace(template, ~r/\{(\w+)\}/, fn _, key ->
           Map.get(args, key, "unknown")
         end)
