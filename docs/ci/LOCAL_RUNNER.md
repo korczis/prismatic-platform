@@ -240,10 +240,18 @@ cannot take now *queues* instead of burning hosted minutes. With that
 circuit breaker in place the routing was flipped at the template level in one
 reviewed change — `default:` and `.elixir_base` (the two points ~100 jobs
 inherit from) now route to `prismatic-linux-amd64`; the `saas-linux-*`
-`.resource_*` templates were deleted; the privileged/production jobs got their
-own fail-closed boundary tag (§3d); dead/obsolete CI files were removed
-rather than migrated (`enterprise-pipeline.yml` and 7 never-included files);
-and lint Check 6 was inverted plus Check 8 (effective-config policy) added.
+`.resource_*` templates in `pipeline-efficiency.yml` were deleted; the
+privileged/production jobs got their own fail-closed boundary tag (§3d);
+dead/obsolete CI files were removed rather than migrated
+(`enterprise-pipeline.yml` and 7 never-included files); and lint Check 6 was
+inverted plus Check 8 (effective-config policy) added. In parallel the
+operator's direct "vNext" edit of the root `.gitlab-ci.yml` on `main`
+(`866eafc837`, same morning) set the same `default:`, added root-level
+epoch-prefixed cache templates (`PRISMATIC_CI_CACHE_EPOCH`, per-branch key
+with default-branch fallback), a cache-first `warmup:build` without
+artifacts, `auto_cancel.on_job_failure: all`, and lundra-tagged
+`.resource_*` root overrides that only tune `MAKEFLAGS`/
+`ELIXIR_MAKE_CONCURRENCY`; the two were merged with main's file as the base.
 Queueing behind `concurrent=2` is expected and is not a failure — it is the
 fail-closed invariant working.
 
