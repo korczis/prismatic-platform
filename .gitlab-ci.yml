@@ -328,7 +328,22 @@ ci:local-mirror:quality:
     - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
   allow_failure: true
-  timeout: 30 minutes
+  # 30m was not enough for a COLD run: git checkout ~2m15s, mix format
+  # --check-formatted (first mix loadpaths, compiles all ~95 apps from
+  # scratch) ~15m, mix compile --warnings-as-errors ~65s (already warm),
+  # mix check.doctrines ~11m40s, then SIGTERM mid quality:precommit before
+  # credo/truth/quality.gates/sobelow/deps.audit/parity even started.
+  # Confirmed via job 16189399224 trace, 2026-08-30 (failure_reason:
+  # job_execution_timeout, not a script failure). Root cause: the deps/ and
+  # _build/ cache (key lundra-local-mirror-quality) was empty on this first
+  # ever run and is only written when the script exits 0 — a timeout never
+  # reaches save_cache, so it would loop forever at 30m. 60m is the project's
+  # configured build_timeout ceiling (Settings > CI/CD > General pipelines),
+  # so it is the most headroom obtainable without an outward-facing project
+  # setting change. Once deps/_build are cached, subsequent runs should be
+  # far faster and this can likely be lowered again — revisit after a few
+  # green runs.
+  timeout: 60 minutes
 
 # =============================================================================
 # ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
