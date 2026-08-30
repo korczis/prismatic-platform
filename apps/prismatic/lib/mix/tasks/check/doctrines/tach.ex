@@ -26,10 +26,10 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
     end
   end
 
-  defp check_file(file, _opts) do
+  defp check_file(file, opts) do
     content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :tach) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(content, file, :tach) or Helpers.comment_only_changes?(file, opts) do
       []
     else
       List.flatten([

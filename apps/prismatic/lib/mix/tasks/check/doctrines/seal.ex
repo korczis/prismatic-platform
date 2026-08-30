@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
   defp check_file(file, opts) do
     full_content = Helpers.read_file(file)
 
-    if Helpers.exempt?(full_content, file, :seal) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(full_content, file, :seal) or Helpers.comment_only_changes?(file, opts) do
       []
     else
       # Scan the whole source, then report only the lines this commit touches

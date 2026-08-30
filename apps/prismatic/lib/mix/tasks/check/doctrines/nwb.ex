@@ -29,10 +29,10 @@ defmodule Mix.Tasks.Check.Doctrines.Nwb do
     |> Helpers.to_result()
   end
 
-  defp check_file(file, _opts) do
+  defp check_file(file, opts) do
     content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :nwb) or Helpers.comment_only_changes?(file) do
+    if Helpers.exempt?(content, file, :nwb) or Helpers.comment_only_changes?(file, opts) do
       []
     else
       Enum.flat_map(@patterns, fn {pattern, check_name, message, marker} ->
