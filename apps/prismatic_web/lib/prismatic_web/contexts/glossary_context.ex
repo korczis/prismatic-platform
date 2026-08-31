@@ -17,6 +17,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   `glossary/gdpr-token-secret.md` (the signing credential behind Article 15/17/20
   data-subject-request tokens, implemented by
   `PrismaticVisitorIntelligence.GDPR.TokenSecret`).
+
+  The `milestones` domain (`Prismatic.Milestones`, the milestone execution
+  protocol: executable milestone specs, issue dependency DAGs, GitLab projection
+  and autonomy verdicts) is covered by `glossary/milestone.md`.
   """
 
   alias Prismatic.Glossary.GlossaryIndexer

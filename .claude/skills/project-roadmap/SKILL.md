@@ -53,6 +53,11 @@ For a scoped feature or backlog item that needs to become an ordered plan:
 5. **Output** a short numbered plan — step, files touched, validation command. Not a multi-page
    ecosystem document; a plan a human can execute step by step.
 
+If the plan is a coherent feature, refactor or program that should be tracked and executed as a
+unit, do not create its issues by hand: hand the synthesis (decisions, rejected alternatives, scope,
+acceptance criteria) to `/milestone propose <key>`, which compiles it into a validated GitLab
+milestone with a dependency-linked issue DAG (`docs/architecture/milestones/README.md`).
+
 If the work is large enough to need repository-wide doctrine coverage (typing, tests, docs across
 many modules), hand off to the `/doctrine-mission` skill instead of expanding this plan indefinitely
 — that is its explicit purpose, this skill is not a substitute for it.

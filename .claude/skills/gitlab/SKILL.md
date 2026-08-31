@@ -1,14 +1,14 @@
 ---
 name: gitlab
 description: "GitLab issue, merge-request, and CI/CD pipeline operations via the glab CLI and mix tasks; also covers GITL commit-issue traceability audits. Use for /gitlab with any subcommand (issue, mr, ci, audit) or just /gitlab for status."
-argument-hint: "[status | issue <action> | mr <action> | ci <action> | audit [N]]"
+argument-hint: "[status | issue <action> | milestone <action> | mr <action> | ci <action> | audit [N]]"
 ---
 
 # /gitlab - Unified GitLab Workflow Hub
 
-Single entry point pro GitLab operace — issues, merge requesty, CI/CD pipeline a GITL
-traceability audit. Deleguje na existující infrastrukturu (`glab` CLI, `mix gitlab.issues`,
-`scripts/gitl-create-issue.sh`, `justfile` recepty) — nepřidává novou vrstvu.
+Single entry point for GitLab operations — issues, merge requests, CI/CD pipelines and the GITL
+traceability audit. It delegates to existing infrastructure (`glab` CLI, `scripts/gitl-create-issue.sh`,
+`mix milestone.*`, `justfile` recipes) — it does not add a new layer.
 
 ## Subcommand Routing
 
@@ -18,6 +18,7 @@ Parse `$ARGS`. Default to `status` if no args.
 |-------|--------|
 | `/gitlab` or `/gitlab status` | Run **STATUS** below |
 | `/gitlab issue [action]` | Run **ISSUE** below |
+| `/gitlab milestone [action]` | Run **MILESTONE** below |
 | `/gitlab mr [action]` | Run **MR** below |
 | `/gitlab ci [action]` | Run **CI** below |
 | `/gitlab audit [N]` | Run **AUDIT** below |
@@ -50,16 +51,15 @@ just gitl-create-issue -t "fix(scope): clear specific statement of the problem"
 Refuses duplicates by title (bypass with `--no-dedup`) and refuses templated fallback titles
 unless `--allow-templated-title` is passed (see `scripts/gitl-create-issue.sh --help`).
 
-**Raw CRUD** via the `mix gitlab.issues` task (needs `GITLAB_TOKEN` + `GITLAB_PROJECT_ID`):
+**Raw CRUD** via the `glab` CLI (there is no compiled `mix gitlab.issues` task in the umbrella —
+the files under the repository-root `lib/mix/tasks/` are not built):
 
 ```bash
-mix gitlab.issues list [--state opened|closed|all] [--labels bug,feature] [--milestone "v1.0"]
-mix gitlab.issues show <iid>
-mix gitlab.issues create --title "..." [--description "..."] [--labels "bug,priority/P1"]
-mix gitlab.issues close <iid>
-mix gitlab.issues reopen <iid>
-mix gitlab.issues comment <iid> --body "..."
-mix gitlab.issues assign <iid> --user <username>
+glab issue list --state opened --label "priority/P1"
+glab issue view <iid>
+glab issue close <iid> ; glab issue reopen <iid>
+glab issue note <iid> --message "..."
+glab issue update <iid> --assignee <username> --label "type/fix"
 ```
 
 **Search before creating** (reuse an existing umbrella/parent issue when possible):
@@ -72,6 +72,21 @@ glab issue list --state opened --search "<keywords>" --per-page 10
 `type/<feat|fix|refactor|docs|...>`, `scope/<app-or-domain>`, `priority/P0`..`priority/P3`.
 
 ---
+
+## MILESTONE
+
+Milestone-backed work (a coherent feature, refactor or program with a dependency-linked issue DAG,
+readiness and an autonomy verdict) is owned by the `/milestone` skill — see
+`docs/architecture/milestones/README.md`. This hub only routes:
+
+```bash
+mix milestone.validate <key>            # compile the spec
+mix milestone.sync <key> [--apply]      # dry run, then project into GitLab
+mix milestone.inspect <key> --remote    # reconcile: ready / blocked / drift
+glab api "projects/:id/milestones?state=active&per_page=50"   # raw read
+```
+
+Do not create milestone issues one by one with `gitl-create-issue` when a spec exists; sync the spec.
 
 ## MR
 
@@ -137,7 +152,7 @@ Full doctrine: `.aiad/policies/gitl-traceability-doctrine.policy.md`.
 
 ## Rules
 
-- This skill is a ROUTER. It delegates to `glab`, `mix gitlab.issues`, `scripts/gitl-create-issue.sh`,
+- This skill is a ROUTER. It delegates to `glab`, `scripts/gitl-create-issue.sh`, `mix milestone.*`
   and `justfile` recipes — it does not reimplement them.
 - Do not invent GitLab API calls, webhook servers, or sync daemons that do not exist in this repo.
 - Keep output concise — a dashboard, not a wall of text.

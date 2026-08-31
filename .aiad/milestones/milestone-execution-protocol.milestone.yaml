@@ -1,0 +1,293 @@
+# The first milestone compiled by the milestone execution protocol is the protocol itself.
+# Source: .claude/session-context/2026-08-31-mission-control-archaeology.md and ADR-0112.
+schema_version: 1
+key: milestone-execution-protocol
+title: "Milestone Execution Protocol — planning plane over GitLab (MVP)"
+due_date: 2026-09-30
+intent:
+  problem: >
+    Prismatic had four GitLab issue write paths, two runtime issue models and a dormant milestone
+    automator, but nothing that could say for a milestone what outcome must become true, what is
+    out of scope, which decisions were made, what depends on what, which work is executable now,
+    which doctrines apply, or whether autonomous execution is safe. Agents invented that context
+    per issue or skipped it, and brainstorms turned directly into piles of issues.
+  outcome: >
+    A typed milestone specification is compiled into structured findings, a validated issue DAG,
+    ready/blocked work with reasons and an autonomy verdict, then projected idempotently into a
+    GitLab milestone with dependency-linked issues; GitLab remains the system of record and the
+    execution plane is a clean, provider-agnostic seam.
+scope:
+  included:
+    - "Prismatic.Milestones planning plane in apps/prismatic (spec, issue contract, DAG, doctrine applicability, validator, renderer)"
+    - "GitLab projection and reconciliation through the canonical Prismatic.Issues.Adapters.GitLab"
+    - "Invocation surface: mix milestone.*, just milestone-*, /milestone skill, AGENTS.md and CLAUDE.md routing"
+    - "Execution seam over Prismatic.AIBridge.Provider (requirements and eligible executors)"
+    - "Documentation set under docs/architecture/milestones and ADR-0112"
+  excluded:
+    - "An autonomous executor or any provider adapter (Claude Code, Codex, local models)"
+    - "A second issue or milestone database, event sourcing, or a conversational brainstorm UI"
+    - "Migration of historical GitLab milestones and issues"
+    - "Deletion of the dormant Prismatic.GitLab.* tree and root lib/mix/tasks/gitlab.* (recorded as follow-ups)"
+    - "GitLab blocks/is_blocked_by links (Premium feature; project is on the free plan)"
+decisions:
+  - id: D-001
+    question: "Which application and namespace own the planning plane?"
+    decision: "apps/prismatic, namespace Prismatic.Milestones"
+    rationale: >
+      The GitLab adapter and its configuration, the live pillar registry, the LLM provider registry
+      and the AIBridge collaboration-bus records all live in apps/prismatic; prismatic_issue_intel is a
+      runtime-orphaned leaf and Prismatic.Issues is an ETS runtime tracker with its own state machine.
+    alternatives:
+      - "Nest under Prismatic.Issues.* (blurs the planning/runtime boundary)"
+      - "Extend PrismaticIssueIntel.Issue into the contract (incident-shaped validator, drifted pillar list, no dependents)"
+    evidence:
+      - ".claude/session-context/2026-08-31-mission-control-archaeology.md"
+    status: accepted
+  - id: D-002
+    question: "How are issue dependencies represented in GitLab on the free plan?"
+    decision: "Machine-managed Dependencies block in each issue body (canonical) plus relates_to links for navigation; readiness is derived, never stored"
+    rationale: "blocks/is_blocked_by links require GitLab Premium; the namespace is on the free plan."
+    alternatives:
+      - "GitLab blocks links (unavailable)"
+      - "Store readiness in labels as the source of truth (would freeze readiness once written back)"
+    status: accepted
+  - id: D-003
+    question: "Which graph substrate computes the DAG?"
+    decision: "OTP :digraph (cycle paths via get_cycle/2, acyclicity via digraph_utils) with spec-ordered topological order"
+    rationale: "Zero new dependencies and no 28th topological-sort implementation in the umbrella."
+    alternatives:
+      - "Prismatic.Orchestrator.DependencyGraph (Job-typed, reports cycles without the path)"
+      - "libgraph (only a transitive test dependency today)"
+    status: accepted
+  - id: D-004
+    question: "What is the executor contract?"
+    decision: "Prismatic.AIBridge.Provider (capabilities/0, execute/2) selected by capability; no executor shipped and none faked"
+    rationale: "A production-quality seam beats simulation theater; Prismatic.Auto.* has no implement step and is not reused."
+    alternatives:
+      - "Prismatic.LLM.ProviderBehaviour directly (model-level, not task-level)"
+      - "Ship mock executors to demonstrate the loop (rejected as theater)"
+    status: accepted
+  - id: D-005
+    question: "Where is the durable execution-attempt record stored once an executor exists?"
+    decision: "Undecided — candidates are Prismatic.AIBridge.Handoff/GateResult with a durable Store, or Prismatic.Agents.Schema.AgentExecution"
+    rationale: "Introducing a table before an executor exists would be schema without a consumer."
+    alternatives:
+      - "New Ecto table now"
+      - "GitLab notes only"
+    status: proposed
+assumptions:
+  - "GitLab labels type/*, scope/*, priority/P0-P3 and status/* keep their current meaning"
+  - "The check.precommit alias in mix.exs stays the definition of universal doctrine pillars"
+  - "Commits in this repository must reference a GitLab issue (GITL v3.0.0)"
+risks:
+  - id: R-001
+    description: "Two issue-body dialects coexist (gitl-create-issue.sh RFC body vs projected contract) until converged"
+    mitigation: "Both satisfy the GITL Summary/Acceptance Criteria requirement; convergence filed as a follow-up"
+    severity: low
+  - id: R-002
+    description: "GITLAB_TOKEN in the local environment is stale (401), so the live projection depends on a refreshed token"
+    mitigation: "Dry run never needs write access; the runbook documents refreshing the token from glab"
+    severity: medium
+  - id: R-003
+    description: "Stale foreign worktree claims (apps/, AGENTS.md, CLAUDE.md, justfile) block the commit hook"
+    mitigation: "Owner abandons the finished worktrees or the commit carries the documented narrow-case marker"
+    severity: medium
+acceptance:
+  - priority: must
+    description: "Planning-plane, projection and Mix task suites are green"
+    verification: "mix test apps/prismatic/test/prismatic/milestones apps/prismatic/test/prismatic/milestones_test.exs apps/prismatic/test/mix/tasks/milestone"
+  - priority: must
+    description: "Adapter extension suite is green without network access"
+    verification: "mix test apps/prismatic/test/prismatic/issues/adapters/gitlab_test.exs"
+  - priority: must
+    description: "Projecting this spec twice creates nothing the second time"
+    verification: "mix milestone.sync milestone-execution-protocol --apply --format json"
+  - priority: must
+    description: "Reconciliation matches every issue of this spec and reports no revision drift"
+    verification: "mix milestone.inspect milestone-execution-protocol --remote"
+  - priority: should
+    description: "Changed files pass the pre-commit doctrine pillars"
+    verification: "mix check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme"
+evidence:
+  - kind: test_run
+    description: "Test output for the three suites above"
+  - kind: command_output
+    description: "Dry-run and apply output of mix milestone.sync for this spec"
+  - kind: gitlab_link
+    description: "The GitLab milestone and its issues created by the projection"
+  - kind: document
+    description: "ADR-0112 and the archaeology session-context file"
+doctrine:
+  applicable: [docs, otel, know, nllb, gitl, m5m, nwb, nmsc, team, nclb]
+  not_applicable:
+    fllm: "No LiveView or CSS change"
+    orch: "No AIAD command specification is added or changed"
+execution:
+  autonomy: 1
+  max_parallelism: 2
+  escalate_on:
+    - "new production dependency"
+    - "new umbrella application"
+    - "schema or migration"
+    - "change to the commit gate or hooks"
+issues:
+  - key: archaeology
+    title: "docs(core): archaeology of milestone, issue, orchestration and evidence tooling"
+    kind: investigation
+    type: docs
+    scope_label: architecture
+    priority: P1
+    objective: "An evidence-backed reuse/extend/delete matrix exists for every subsystem the protocol could touch, so nothing is built twice."
+    context: "Four GitLab write paths, two issue models, a dormant milestone automator and an unwired AIBridge slice were found; each is classified with path:line evidence."
+    acceptance:
+      - description: "Session-context report lists REUSE / EXTEND / NOT BUILD / MUST ADD with evidence per claim"
+        verification: "test -s .claude/session-context/2026-08-31-mission-control-archaeology.md"
+      - description: "Every CANONICAL and DEAD claim was adversarially re-verified by an independent read-only pass"
+        verification: "grep -c 'verified' .claude/session-context/2026-08-31-mission-control-archaeology.md"
+    evidence:
+      - "Archaeology report with per-claim evidence"
+    doctrine:
+      not_applicable:
+        otel: "Documentation only"
+        m5m: "Documentation only"
+        nmsc: "Documentation only"
+        know: "Investigation report, not a platform concept"
+        gitl: "No commit is produced by the investigation itself"
+        nwb: "No code"
+        team: "Read-only investigation"
+    execution:
+      capabilities: [analyze]
+  - key: planning-plane
+    title: "feat(core): milestone spec, issue contract, DAG, doctrine applicability and validator"
+    kind: implementation
+    type: feat
+    scope_label: core
+    priority: P0
+    objective: "A YAML/JSON milestone spec compiles into structured findings, a validated issue DAG, ready/blocked work with reasons and an autonomy verdict."
+    current_state: "No machine-readable milestone spec, no issue DAG, no ready-work computation exists."
+    desired_state: "Prismatic.Milestones.{Spec,IssueSpec,Spec.Loader,Graph,Doctrine,Finding,Validator,Validation,Render,Marker,Execution,Telemetry} with behavioural tests."
+    scope:
+      included: ["apps/prismatic/lib/prismatic/milestones/", "apps/prismatic/test/prismatic/milestones/"]
+      excluded: ["GitLab I/O", "Mix tasks"]
+    requires: [archaeology]
+    decisions: [D-001, D-003, D-004]
+    acceptance:
+      - description: "Cycle, missing dependency, self dependency, diamond, superseded node and blocked decision are detected with the fixture and reported with stable codes"
+        verification: "mix test apps/prismatic/test/prismatic/milestones/graph_test.exs apps/prismatic/test/prismatic/milestones/validator_test.exs"
+      - description: "Doctrine names are validated against Prismatic.NCLB.Inventory.Pillars and the universal set is derived from mix.exs"
+        verification: "mix test apps/prismatic/test/prismatic/milestones/doctrine_test.exs"
+      - description: "Rendered bodies are byte-stable and respect the live milestone template"
+        verification: "mix test apps/prismatic/test/prismatic/milestones/render_test.exs apps/prismatic/test/prismatic/milestones/marker_test.exs"
+    validation:
+      - "mix test apps/prismatic/test/prismatic/milestones"
+      - "mix compile --warnings-as-errors"
+    regression:
+      - "Byte-vs-character offsets in Marker.split with multi-byte text"
+      - "Deterministic marker JSON key order across OTP releases"
+    evidence:
+      - "Test output"
+    risks:
+      - "Validator rules encode today's GITL policy; policy changes need a test update"
+    execution:
+      capabilities: [implement, modify_repository]
+    estimate_minutes: 240
+  - key: gitlab-adapter
+    title: "feat(core): extend the GitLab adapter with milestones, raw issues and links; fix api_base"
+    kind: implementation
+    type: feat
+    scope_label: core
+    priority: P1
+    objective: "Prismatic.Issues.Adapters.GitLab can find/create/update milestones, create/update/get/list raw issues with pagination and create/list relates_to links, honours api_base, and is testable without network."
+    current_state: "The adapter ignored the api_base config and its tests defined a MockReq that was never injected."
+    requires: [archaeology]
+    acceptance:
+      - description: "api_base from config reaches every HTTP helper and req_options route every call through an injected plug"
+        verification: "mix test apps/prismatic/test/prismatic/issues/adapters/gitlab_test.exs"
+    validation:
+      - "mix test apps/prismatic/test/prismatic/issues/adapters/gitlab_test.exs"
+      - "mix security.audit --changed"
+    regression:
+      - "api_base regression test and req_options regression test (mutation-verified)"
+    evidence:
+      - "Test output (Req.Test stubs, no sockets)"
+    doctrine:
+      applicable: [seal]
+    execution:
+      capabilities: [implement, modify_repository]
+    estimate_minutes: 120
+  - key: gitlab-projection
+    title: "feat(core): idempotent GitLab projection, reconciliation and projection cache"
+    kind: implementation
+    type: feat
+    scope_label: core
+    priority: P0
+    objective: "A validated spec is projected into a GitLab milestone and dependency-linked issues idempotently, human edits are preserved, and GitLab state is reconciled back into readiness."
+    requires: [planning-plane, gitlab-adapter]
+    decisions: [D-002]
+    acceptance:
+      - description: "Applying the fixture twice creates nothing the second time; a revision bump regenerates managed regions and keeps human text outside them; a human edit inside the region is skipped unless forced"
+        verification: "mix test apps/prismatic/test/prismatic/milestones/gitlab/projection_test.exs"
+      - description: "Reconciliation matches by marker, falls back to title, derives done/in-progress/blocked and reports drift"
+        verification: "mix test apps/prismatic/test/prismatic/milestones/gitlab/reconcile_test.exs"
+    validation:
+      - "mix test apps/prismatic/test/prismatic/milestones/gitlab"
+    regression:
+      - "Derived blocked label must never be read back as an external block"
+    evidence:
+      - "Test output"
+    execution:
+      capabilities: [implement, modify_repository]
+    estimate_minutes: 240
+  - key: surface
+    title: "feat(dx): mix milestone.* tasks, /milestone skill, just recipes, docs, ADR and agent routing"
+    kind: implementation
+    type: feat
+    scope_label: dx
+    priority: P1
+    objective: "A fresh agent reading CLAUDE.md or AGENTS.md can discover how to propose, validate, inspect and sync a milestone, what autonomy boundaries exist and where provenance lives."
+    requires: [gitlab-projection]
+    acceptance:
+      - description: "mix milestone.validate, inspect, sync and new work end to end against the in-memory GitLab double"
+        verification: "mix test apps/prismatic/test/mix/tasks/milestone"
+      - description: "AGENTS.md and CLAUDE.md route to the skill and the docs; the gitlab skill no longer references the uncompiled mix gitlab.issues"
+        verification: "grep -n milestone AGENTS.md CLAUDE.md .claude/skills/gitlab/SKILL.md"
+      - description: "Docs set exists: README, specification, gitlab, autonomy; ADR-0112 recorded"
+        verification: "ls docs/architecture/milestones docs/adrs/ADR-0112-milestone-execution-protocol.md"
+    validation:
+      - "mix test apps/prismatic/test/mix/tasks/milestone"
+      - "scripts/claude-tooling-lint.sh --only skills"
+    evidence:
+      - "Test output; lint output"
+    execution:
+      capabilities: [implement, modify_repository]
+    estimate_minutes: 180
+  - key: golden-path
+    title: "test(core): golden path — project this milestone into GitLab and audit convergence"
+    kind: validation
+    type: test
+    scope_label: core
+    priority: P1
+    objective: "This spec is validated, dry-run, applied to GitLab, re-applied without duplicates and reconciled with every issue matched; the convergence audit records what is implemented, partial and deferred."
+    requires: [surface]
+    acceptance:
+      - description: "Second apply reports zero create operations"
+        verification: "mix milestone.sync milestone-execution-protocol --apply --format json"
+      - description: "inspect --remote matches all six issues and shows no revision drift"
+        verification: "mix milestone.inspect milestone-execution-protocol --remote"
+    validation:
+      - "mix milestone.validate milestone-execution-protocol"
+    evidence:
+      - "Command output attached to the session-context mission file"
+      - "GitLab milestone URL"
+    doctrine:
+      not_applicable:
+        otel: "Validation run, no new code"
+        m5m: "Validation run, no new code"
+        nmsc: "Validation run, no new code"
+        nwb: "Validation run, no new code"
+    execution:
+      capabilities: [verify, execute_tools]
+metadata:
+  source: ".claude/session-context/2026-08-31-mission-control-archaeology.md"
+  revision: 1
+  authors: ["Claude Code (wt/claude/mission-control/20260830-214947)", "Tomas Korcak (korczis)"]

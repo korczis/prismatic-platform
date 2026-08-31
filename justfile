@@ -1411,6 +1411,27 @@ gitl-audit N="50":
 gitl-create-issue *ARGS:
     @scripts/gitl-create-issue.sh {{ARGS}}
 
+# === Milestone execution protocol (docs/architecture/milestones, ADR-0112) ===
+# Compile a milestone spec: findings, issue DAG, ready work, autonomy verdict
+[group('milestone')]
+milestone-validate key *ARGS:
+    @mix milestone.validate {{key}} {{ARGS}}
+
+# Inspect a milestone locally or reconciled with GitLab (pass --remote)
+[group('milestone')]
+milestone-inspect key *ARGS:
+    @mix milestone.inspect {{key}} {{ARGS}}
+
+# Project a milestone spec into GitLab — dry run by default, --apply to execute
+[group('milestone')]
+milestone-sync key *ARGS:
+    @mix milestone.sync {{key}} {{ARGS}}
+
+# Scaffold a milestone spec skeleton in .aiad/milestones/
+[group('milestone')]
+milestone-new key *ARGS:
+    @mix milestone.new {{key}} {{ARGS}}
+
 # === KNOW (Knowledge Network Omnipresent Wiki) ===
 [group('doctrine')]
 validate-know:

@@ -89,6 +89,7 @@ _Path: `apps/prismatic/lib/prismatic`_
   - [memory/](./memory/README.md)
   - [mendel/](./mendel/README.md)
   - [meta_evolution/](./meta_evolution/README.md)
+  - [milestones/](./milestones/README.md)
   - [ml/](./ml/README.md)
   - [modalities/](./modalities/README.md)
   - [mycelial_hub/](./mycelial_hub/README.md)
