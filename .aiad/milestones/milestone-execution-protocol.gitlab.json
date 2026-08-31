@@ -1,0 +1,44 @@
+{
+  "spec": "milestone-execution-protocol",
+  "revision": 1,
+  "project": "korczis/prismatic-platform",
+  "milestone": {
+    "id": 7578480,
+    "title": "Milestone Execution Protocol — planning plane over GitLab (MVP)",
+    "web_url": "https://gitlab.com/korczis/prismatic-platform/-/milestones/116",
+    "iid": 116
+  },
+  "issues": {
+    "archaeology": {
+      "id": 200450930,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2059",
+      "iid": 2059
+    },
+    "gitlab-adapter": {
+      "id": 200450935,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2061",
+      "iid": 2061
+    },
+    "gitlab-projection": {
+      "id": 200450940,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2062",
+      "iid": 2062
+    },
+    "golden-path": {
+      "id": 200450943,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2064",
+      "iid": 2064
+    },
+    "planning-plane": {
+      "id": 200450932,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2060",
+      "iid": 2060
+    },
+    "surface": {
+      "id": 200450941,
+      "web_url": "https://gitlab.com/korczis/prismatic-platform/-/work_items/2063",
+      "iid": 2063
+    }
+  },
+  "synced_at": "2026-08-30T23:29:04.840163Z"
+}

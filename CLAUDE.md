@@ -40,3 +40,12 @@ Never hand-write application counts, agent counts, file counts, or health scores
 they go stale within days. Measure them: `mix git_trees apps`, `mix health.score`,
 `mix prismatic.stats.validate`.
 
+## Milestone execution protocol
+
+Coherent features, refactors and programs are planned as an executable milestone specification and
+executed from GitLab (the system of record): `/milestone propose|validate|inspect|sync` →
+`mix milestone.*` → `Prismatic.Milestones` (`apps/prismatic`). The spec (`.aiad/milestones/<key>.milestone.yaml`)
+compiles into structured findings, a dependency-linked issue DAG, READY/BLOCKED work with reasons and
+an autonomy verdict (L0 bookkeeping · L1 tactical replanning · L2 escalate · L3 human); the projection
+into GitLab is idempotent and preserves human edits. Reference: `docs/architecture/milestones/README.md`,
+[ADR-0112](docs/adrs/ADR-0112-milestone-execution-protocol.md), agent obligations in `AGENTS.md`.

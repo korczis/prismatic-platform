@@ -97,6 +97,27 @@ remain in `.claude/archives/2026-08-15-tooling-migration/`.
 
 ---
 
+## Milestone-backed work — preferred for coherent features, refactors and programs
+
+> **Rule**: when a task is a coherent piece of work with more than a couple of steps, prefer a
+> milestone-backed execution contract over ad-hoc issues: `/milestone propose <key>` turns the
+> synthesis into `.aiad/milestones/<key>.milestone.yaml`, `mix milestone.validate` compiles it
+> (findings, issue DAG, ready work, autonomy verdict) and `mix milestone.sync --apply` projects it
+> into GitLab, which remains the system of record. Reference: `docs/architecture/milestones/README.md`,
+> ADR-0112, code `Prismatic.Milestones`.
+
+Agents executing milestone-backed work MUST: respect the milestone's intent and scope; read the
+issue's `## Dependencies` and claim only issues `mix milestone.inspect <key> --remote` reports as
+READY; work in a dedicated worktree; reference the issue in every commit; record evidence in the
+issue's Completion Report; report discovered dependencies as spec changes (L1, with a rationale and a
+`metadata.revision` bump); and escalate architecture or scope changes (L2) and intent changes (L3)
+instead of deciding them. Agents MUST NOT silently broaden scope, create duplicate issues (the sync is
+idempotent — re-run it), close issues without evidence, declare a milestone complete from issue counts,
+rewrite milestone intent to match what was built, or bypass doctrine validation. Autonomy levels and
+finding codes: `docs/architecture/milestones/autonomy.md`.
+
+---
+
 ## Worktree OS — mandatory for non-trivial agent work
 
 > **Rule**: before a non-trivial code change, run `just wt-current`. If the output is `ROOT`, create a
