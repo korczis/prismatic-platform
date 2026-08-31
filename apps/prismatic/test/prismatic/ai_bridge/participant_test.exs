@@ -38,4 +38,11 @@ defmodule Prismatic.AIBridge.ParticipantTest do
     assert p.trust_level == 1
     assert is_binary(p.id)
   end
+
+  test "capabilities/0 lists the canonical bus vocabulary once" do
+    caps = Participant.capabilities()
+    assert caps == Enum.uniq(caps)
+    assert Enum.all?(caps, &is_atom/1)
+    assert :implement in caps and :approve_merge in caps
+  end
 end

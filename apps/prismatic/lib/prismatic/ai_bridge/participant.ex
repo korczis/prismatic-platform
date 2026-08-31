@@ -56,6 +56,21 @@ defmodule Prismatic.AIBridge.Participant do
   @spec types() :: [type()]
   def types, do: @types
 
+  @capabilities ~w(analyze implement review challenge verify summarize upload_artifact
+                   consume_artifact execute_tools modify_repository approve_merge)a
+
+  @doc """
+  All capabilities a participant may declare — the canonical bus-side
+  vocabulary (mirrors `t:capability/0`).
+
+      iex> :implement in Prismatic.AIBridge.Participant.capabilities()
+      true
+      iex> length(Prismatic.AIBridge.Participant.capabilities())
+      11
+  """
+  @spec capabilities() :: [capability()]
+  def capabilities, do: @capabilities
+
   @doc """
   Build a participant.
 
