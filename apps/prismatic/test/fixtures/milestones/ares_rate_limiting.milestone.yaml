@@ -1,0 +1,180 @@
+# Test fixture: a small, credible software change expressed as a milestone spec.
+# Used by the Prismatic.Milestones test suite (golden path at unit level).
+schema_version: 1
+key: ares-rate-limiting
+title: "ARES adapter rate limiting"
+due_date: 2026-10-15
+intent:
+  problem: >
+    The ARES registry adapter issues requests as fast as callers ask, so bulk
+    due-diligence runs trip the registry's throttling and fail half-way.
+  outcome: >
+    Every ARES request passes through a per-host token bucket; bulk runs
+    complete without 429 responses and expose their pacing in telemetry.
+scope:
+  included:
+    - "PrismaticOsintSources.Ares request path"
+    - "Token bucket rate limiter shared by ARES callers"
+    - "Telemetry for throttled requests"
+  excluded:
+    - "Other Czech registries (ISIR, Justice)"
+    - "Distributed rate limiting across nodes"
+decisions:
+  - id: D-001
+    question: "Where does the limiter state live?"
+    decision: "In-process ETS owned by the adapter supervisor"
+    rationale: "Single-node deployment today; Cachex would add a dependency for no gain."
+    alternatives:
+      - "Cachex-backed limiter"
+      - "Per-request sleep without shared state"
+    evidence:
+      - "docs/architecture/osint-adapters.md"
+    status: accepted
+  - id: D-002
+    question: "Should throttled requests be retried automatically?"
+    decision: "Retry once after the bucket refills"
+    rationale: "Needs confirmation from the DD pipeline owners"
+    alternatives:
+      - "Fail fast and let the caller retry"
+    status: proposed
+assumptions:
+  - "ARES tolerates 2 requests per second per client IP"
+risks:
+  - id: R-001
+    description: "Limiter state lost on adapter restart lets a burst through"
+    mitigation: "Conservative refill on cold start"
+    severity: medium
+acceptance:
+  - priority: must
+    description: "A 500-entity bulk run completes with zero HTTP 429 responses"
+    verification: "mix test apps/prismatic_osint_sources/test/ares_bulk_test.exs"
+  - priority: should
+    description: "Throttle events are visible in telemetry"
+    verification: "mix telemetry.events --filter ares"
+evidence:
+  - kind: test_run
+    description: "Bulk run test output attached to the milestone"
+  - kind: benchmark
+    description: "Requests-per-second measurement before and after"
+doctrine:
+  universal: [zero, seal, perf, hygiene, nmnd, tach, deps, rdme]
+  applicable: [docs, otel, m5m, gitl, nllb]
+  not_applicable:
+    fllm: "No UI change"
+    know: "Glossary already defines rate limiting"
+    nwb: "No compatibility shim is introduced"
+    nmsc: "No Mix subprocess is spawned"
+    nclb: "No numeric claims are added to documentation"
+    orch: "No AIAD command surface is touched"
+    team: "Single worktree, single owner"
+execution:
+  autonomy: 1
+  max_parallelism: 2
+  escalate_on:
+    - "new production dependency"
+    - "cross-node state"
+issues:
+  - key: adr
+    title: "docs(osint): record the ARES rate-limit policy decision"
+    kind: documentation
+    type: docs
+    scope_label: osint
+    priority: P2
+    objective: "ADR captures D-001 with the rejected alternatives so the limiter design is reviewable."
+    acceptance:
+      - description: "ADR merged under docs/adrs with status Accepted"
+        verification: "mix adr.validate"
+    validation:
+      - "mix check.doctrines --pillar nllb --changed"
+  - key: token-bucket
+    title: "feat(osint): add a per-host token bucket rate limiter"
+    kind: implementation
+    type: feat
+    scope_label: osint
+    priority: P1
+    objective: "A reusable token bucket limits ARES calls to the configured rate."
+    context: "The adapter currently calls Req directly with no pacing."
+    current_state: "Bulk runs of more than ~100 entities receive HTTP 429."
+    desired_state: "Calls wait for a token; the bucket refills at 2 requests per second."
+    scope:
+      included: ["PrismaticOsintSources.RateLimiter"]
+      excluded: ["Any change to response parsing"]
+    requires: [adr]
+    decisions: [D-001]
+    acceptance:
+      - priority: must
+        description: "Sustained throughput stays at or below 2 requests per second measured over 60 s"
+        verification: "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs"
+      - priority: must
+        description: "Bucket state survives a caller crash"
+        verification: "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs --only crash"
+    validation:
+      - "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs"
+      - "mix check.doctrines --pillar otel --changed"
+    regression:
+      - "Property test: token count never exceeds capacity"
+    evidence:
+      - "Test output for rate_limiter_test.exs"
+    risks:
+      - "Clock skew makes refill uneven"
+    execution:
+      capabilities: [implement, modify_repository]
+      autonomy: 1
+    estimate_minutes: 180
+  - key: adapter-integration
+    title: "feat(osint): route ARES requests through the rate limiter"
+    kind: implementation
+    type: feat
+    scope_label: osint
+    priority: P1
+    objective: "Every ARES HTTP call acquires a token before it is sent."
+    requires: [token-bucket]
+    acceptance:
+      - description: "All three ARES endpoints acquire a token"
+        verification: "mix test apps/prismatic_osint_sources/test/ares_test.exs"
+    validation:
+      - "mix test apps/prismatic_osint_sources/test/ares_test.exs"
+    execution:
+      autonomy: 1
+  - key: telemetry
+    title: "feat(osint): emit throttle telemetry for ARES"
+    kind: implementation
+    type: feat
+    scope_label: osint
+    priority: P2
+    objective: "Throttled and retried requests emit [:prismatic, :osint, :ares, :throttled] events."
+    requires: [adapter-integration]
+    decisions: [D-002]
+    acceptance:
+      - description: "Event emitted with wait_ms measurement"
+        verification: "mix test apps/prismatic_osint_sources/test/ares_telemetry_test.exs"
+    validation:
+      - "mix test apps/prismatic_osint_sources/test/ares_telemetry_test.exs"
+  - key: docs
+    title: "docs(osint): document ARES pacing for operators"
+    kind: documentation
+    type: docs
+    scope_label: osint
+    priority: P3
+    objective: "Operators can find the configured rate and how to observe throttling."
+    requires: [adapter-integration]
+    acceptance:
+      - description: "Runbook section exists with the telemetry event names"
+        verification: "mix check.doctrines --pillar nllb --changed"
+  - key: e2e
+    title: "test(osint): bulk ARES run completes without 429"
+    kind: validation
+    type: test
+    scope_label: osint
+    priority: P1
+    objective: "A 500-entity bulk run passes with zero 429 responses and visible throttle events."
+    requires: [telemetry, docs]
+    acceptance:
+      - description: "Bulk test green in CI"
+        verification: "mix test apps/prismatic_osint_sources/test/ares_bulk_test.exs"
+    validation:
+      - "mix test apps/prismatic_osint_sources/test/ares_bulk_test.exs"
+metadata:
+  source: "test fixture"
+  revision: 1
+  authors: ["Prismatic test suite"]

@@ -22,6 +22,7 @@ _Path: `apps/prismatic/lib/mix/tasks`_
   - [glossary/](./glossary/README.md)
   - [horde/](./horde/README.md)
   - [investigate/](./investigate/README.md)
+  - [milestone/](./milestone/README.md)
   - [neuroevolve/](./neuroevolve/README.md)
   - [nmnd/](./nmnd/README.md)
   - [performance/](./performance/README.md)

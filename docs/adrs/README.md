@@ -112,3 +112,6 @@
 | [ADR-0107](ADR-0107-product-positioning-competitive-landscape.md) | Product Positioning & Competitive Landscape | — |
 | [ADR-0108](ADR-0108-migration-roadmap-deletion-strategy.md) | Migration Roadmap & Deletion Strategy (Phase 07) | — |
 | [ADR-0109](ADR-0109-reference-topology-core.md) | Rekurzivní bidirekcionální referenční topologie — jádrová vrstva (schema + resolver + NLLB rozšíření) | — |
+| [ADR-0110](ADR-0110-obsidian-knowledge-vault-and-markdown-compiler.md) | Obsidian Knowledge Vault + Markdown Knowledge Compiler (Phase 1) | — |
+| [ADR-0111](ADR-0111-authority-boundary-for-self-modifying-subsystems.md) | Authority Boundary for Self-Modifying Subsystems | — |
+| [ADR-0112](ADR-0112-milestone-execution-protocol.md) | Milestone Execution Protocol — planning plane over GitLab | — |

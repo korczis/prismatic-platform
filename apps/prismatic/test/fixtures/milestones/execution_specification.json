@@ -1,0 +1,130 @@
+{
+  "acceptance_criteria": [
+    {
+      "description": "Sustained throughput stays at or below 2 requests per second measured over 60 s",
+      "priority": "must",
+      "verification": "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs"
+    },
+    {
+      "description": "Bucket state survives a caller crash",
+      "priority": "must",
+      "verification": "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs --only crash"
+    }
+  ],
+  "autonomy": 1,
+  "capabilities": [
+    "implement",
+    "modify_repository"
+  ],
+  "constraints": [],
+  "context": {
+    "current_state": "Bulk runs of more than ~100 entities receive HTTP 429.",
+    "desired_state": "Calls wait for a token; the bucket refills at 2 requests per second.",
+    "summary": "The adapter currently calls Req directly with no pacing."
+  },
+  "dependencies": {
+    "decisions": [
+      {
+        "decision": "In-process ETS owned by the adapter supervisor",
+        "id": "D-001",
+        "status": "accepted"
+      }
+    ],
+    "discovered_from": null,
+    "requires": [
+      "adr"
+    ]
+  },
+  "doctrine": {
+    "applicable": [
+      "docs",
+      "gitl",
+      "m5m",
+      "nllb",
+      "otel"
+    ],
+    "not_applicable": {
+      "fllm": "No UI change",
+      "know": "Glossary already defines rate limiting",
+      "nclb": "No numeric claims are added to documentation",
+      "nmsc": "No Mix subprocess is spawned",
+      "nwb": "No compatibility shim is introduced",
+      "orch": "No AIAD command surface is touched",
+      "team": "Single worktree, single owner"
+    },
+    "unclassified": [],
+    "universal": [
+      "deps",
+      "hygiene",
+      "nmnd",
+      "perf",
+      "rdme",
+      "seal",
+      "tach",
+      "zero"
+    ]
+  },
+  "done_condition": [
+    "Every `must` acceptance criterion is verified by its stated method",
+    "Every validation command exits 0 on the final revision",
+    "Evidence is recorded in the GitLab issue's Completion Report",
+    "The GitLab issue is closed by a reviewer, not by the executor"
+  ],
+  "evidence_requirements": [
+    "Test output for rate_limiter_test.exs"
+  ],
+  "extensions": {
+    "provider_specific": {}
+  },
+  "goal": "A reusable token bucket limits ARES calls to the configured rate.",
+  "human_required": false,
+  "issue": {
+    "estimate_minutes": 180,
+    "key": "token-bucket",
+    "kind": "implementation",
+    "priority": "P1",
+    "title": "feat(osint): add a per-host token bucket rate limiter",
+    "type": "feat"
+  },
+  "milestone": {
+    "key": "ares-rate-limiting",
+    "revision": 1,
+    "title": "ARES adapter rate limiting"
+  },
+  "provenance": {
+    "discovered_from": null,
+    "issue_key": "token-bucket",
+    "spec_key": "ares-rate-limiting",
+    "spec_revision": 1,
+    "spec_source": "test fixture"
+  },
+  "regression": [
+    "Property test: token count never exceeds capacity"
+  ],
+  "schema_version": 1,
+  "scope": {
+    "excluded": [
+      "Any change to response parsing"
+    ],
+    "included": [
+      "PrismaticOsintSources.RateLimiter"
+    ]
+  },
+  "unknown_capabilities": [],
+  "validation": [
+    "mix test apps/prismatic_osint_sources/test/rate_limiter_test.exs",
+    "mix check.doctrines --pillar otel --changed",
+    "mix check.doctrines --pillar deps --changed",
+    "mix check.doctrines --pillar docs --changed",
+    "mix check.doctrines --pillar gitl --changed",
+    "mix check.doctrines --pillar hygiene --changed",
+    "mix check.doctrines --pillar m5m --changed",
+    "mix check.doctrines --pillar nllb --changed",
+    "mix check.doctrines --pillar nmnd --changed",
+    "mix check.doctrines --pillar perf --changed",
+    "mix check.doctrines --pillar rdme --changed",
+    "mix check.doctrines --pillar seal --changed",
+    "mix check.doctrines --pillar tach --changed",
+    "mix check.doctrines --pillar zero --changed"
+  ]
+}
