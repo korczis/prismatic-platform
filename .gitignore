@@ -529,14 +529,25 @@ apps/prismatic_web/priv/dd_cases/
 # App-level session context (ephemeral per-app metrics)
 apps/*/.claude/session-context/
 
+# ==== .ai/ vendor-neutral session-continuity protocol (added 2026-09-01, ====
+# ==== hzs_radar transfer — see .ai/README.md and docs/adrs/ADR-0113)     ====
+# Raw prompt history may contain anything the user typed (credentials, private
+# URLs); no redaction is attempted, so the whole tier stays local-only.
+# Context notes are mutable worktree-local scratch. The protocol READMEs stay
+# tracked. .ai/handovers/ is DELIBERATELY visible to git: a handover is a
+# sanitized, review-then-commit checkpoint — never auto-staged.
+/.ai/context/*.md
+!/.ai/context/README.md
+/.ai/history/prompts/*
+!/.ai/history/prompts/README.md
+
 # Raw prompt-history captures inside session-context missions: unreviewed,
 # unredacted, byte-for-byte user prompt text (may contain anything the user
-# typed). This repo's session-context convention normally commits its dated
-# files (unlike this pattern's inspiration, ~/dev/hzs_radar/.ai/, which
-# gitignores its whole .ai/history/prompts/ tree) — this narrower carve-out
-# keeps that raw-capture tier local-only while INDEX.md/topics/ derived
-# summaries remain committable, mirroring hzs_radar's context-vs-handover
-# git-visibility split at the leaf level instead of the whole tree.
+# typed). The vendor-neutral capture tier now lives at /.ai/history/prompts/
+# (see .ai/README.md — ported 2026-09-01 from ~/dev/hzs_radar/.ai/, which
+# originally inspired this carve-out). This narrower session-context pattern
+# remains for legacy raw/ captures inside mission directories, so derived
+# INDEX.md/topics/ summaries stay committable while the raw tier is local.
 .claude/session-context/**/raw/
 
 # Promo site build artifacts

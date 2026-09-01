@@ -1,0 +1,83 @@
+#!/bin/sh
+# Session-orientation report for the .ai/ vendor-neutral session-continuity protocol.
+# Prints validated Git ground truth (repository, branch, HEAD, status, hooks) plus
+# discovery pointers: .ai/context/current.md, branch-keyed handover candidates under
+# .ai/handovers/, and the newest Claude-native note in .claude/session-context/ (a
+# separate, complementary store — .ai/ does not replace it). Unrelated to .aiad/,
+# the AI-Assisted Development runtime standard. See scripts/test-ai-context.sh.
+set -eu
+
+if ! repo_root=$(git rev-parse --show-toplevel 2>/dev/null); then
+  echo "ai-context: not inside a Git worktree" >&2
+  exit 2
+fi
+
+worktree=$repo_root
+head=$(git rev-parse HEAD)
+
+if branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null); then
+  branch_state=$branch
+else
+  branch_state=DETACHED
+fi
+
+branch_key=$(printf '%s' "$branch_state" | sed 's/[^A-Za-z0-9._-]/-/g')
+
+if test -n "$(git status --porcelain --untracked-files=normal)"; then
+  status=dirty
+else
+  status=clean
+fi
+
+if test "$(git config --get core.hooksPath || true)" = ".githooks"; then
+  hooks=installed
+else
+  hooks='NOT installed (run: git config core.hooksPath .githooks)'
+fi
+
+printf 'Repository: %s\n' "$repo_root"
+printf 'Worktree: %s\n' "$worktree"
+printf 'Branch: %s\n' "$branch_state"
+printf 'Branch key: %s\n' "$branch_key"
+printf 'HEAD: %s\n' "$head"
+printf 'Status: %s\n' "$status"
+printf 'Git hooks: %s\n' "$hooks"
+
+protocol_root=$repo_root/.ai
+context_file=$protocol_root/context/current.md
+handover_dir=$protocol_root/handovers
+
+if test -f "$context_file"; then
+  printf 'Current context: .ai/context/current.md\n'
+else
+  printf 'Current context: none\n'
+fi
+
+printf 'Relevant handover candidates:\n'
+found=false
+
+if test -d "$handover_dir"; then
+  for file in "$handover_dir"/*--"$branch_key"--*.md; do
+    test -f "$file" || continue
+    found=true
+    printf '  %s\n' "${file#"$repo_root"/}"
+  done
+fi
+
+if test "$found" = false; then
+  printf '  No relevant handover found.\n'
+fi
+
+# Discovery bridge to the existing Claude-native session-notes store. mtime
+# ordering is exactly what "newest" means here, and the store's filenames are
+# repository-controlled (date-prefixed slugs, no newlines), so ls -t is safe.
+# shellcheck disable=SC2012
+newest_note=$(ls -t "$repo_root"/.claude/session-context/*.md 2>/dev/null | head -n 1 || true)
+if test -n "$newest_note"; then
+  printf 'Newest session-context note: %s\n' "${newest_note#"$repo_root"/}"
+else
+  printf 'Newest session-context note: none\n'
+fi
+
+printf '%s\n' 'Validate every artifact against the Git state above before planning.'
+printf '%s\n' 'Run ./scripts/handover resolve for validated handover recovery.'

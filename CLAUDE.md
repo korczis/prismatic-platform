@@ -1,6 +1,6 @@
 # CLAUDE.md — Prismatic repository operating contract
 
-**Version**: 19.4.0 (Claude Code tooling modernization — 2026-08-20)
+**Version**: 19.5.0 (vendor-neutral session continuity — 2026-09-01)
 **Doctrine**: 23 pillars (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+
 RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST). Full pillar detail, banned patterns, and enforcement
 mechanics: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
@@ -49,3 +49,10 @@ compiles into structured findings, a dependency-linked issue DAG, READY/BLOCKED 
 an autonomy verdict (L0 bookkeeping · L1 tactical replanning · L2 escalate · L3 human); the projection
 into GitLab is idempotent and preserves human edits. Reference: `docs/architecture/milestones/README.md`,
 [ADR-0112](docs/adrs/ADR-0112-milestone-execution-protocol.md), agent obligations in `AGENTS.md`.
+
+## Session continuity
+
+Cross-client continuation state (handovers, prompt provenance) lives in `.ai/` — see
+[.ai/README.md](.ai/README.md). Distinct from `.claude/session-context/` (Claude-native notes)
+and `.aiad/` (AIAD runtime standard). Continuing prior work: `./scripts/ai-context`, then
+`./scripts/handover resolve`.

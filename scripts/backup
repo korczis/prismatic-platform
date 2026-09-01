@@ -1,0 +1,154 @@
+#!/bin/sh
+# Deterministic primitives for the /backup skill (.claude/skills/backup/SKILL.md).
+# Only the mechanical/dangerous Git plumbing lives here — diff review,
+# changelog authorship, and commit-message wording stay in the skill, where
+# judgement belongs. See scripts/test-backup.sh for coverage.
+#
+# IMPORTANT (prismatic): this helper is unrelated to the mix.exs "backup:"
+# alias (prismatic.archive S3 upload). Never call "mix backup" from here;
+# the /backup skill drives this script.
+set -eu
+
+usage() {
+  echo "usage: backup <preflight|protected-branch NAME|secret-scan|tag-name|create-tag NAME FILE|push-tag REMOTE NAME>" >&2
+  exit 2
+}
+
+cmd_preflight() {
+  repo_root=$(git rev-parse --show-toplevel 2>/dev/null) ||
+    { echo "backup: not inside a Git worktree" >&2; exit 2; }
+
+  git_dir=$(cd "$(git rev-parse --git-dir)" && pwd)
+
+  branch=$(git branch --show-current)
+  if [ -n "$branch" ]; then detached=false; else detached=true; fi
+
+  head=$(git rev-parse HEAD)
+
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
+  if [ -n "$upstream" ]; then
+    remote=${upstream%%/*}
+  else
+    remote=$(git remote | head -n1)
+  fi
+
+  merge_in_progress=false
+  [ -f "$git_dir/MERGE_HEAD" ] && merge_in_progress=true
+
+  rebase_in_progress=false
+  if [ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ]; then
+    rebase_in_progress=true
+  fi
+
+  cherry_pick_in_progress=false
+  [ -f "$git_dir/CHERRY_PICK_HEAD" ] && cherry_pick_in_progress=true
+
+  if [ -z "$(git status --porcelain)" ]; then clean=true; else clean=false; fi
+
+  printf 'repo_root=%s\n' "$repo_root"
+  printf 'branch=%s\n' "$branch"
+  printf 'detached=%s\n' "$detached"
+  printf 'head=%s\n' "$head"
+  printf 'upstream=%s\n' "$upstream"
+  printf 'remote=%s\n' "$remote"
+  printf 'merge_in_progress=%s\n' "$merge_in_progress"
+  printf 'rebase_in_progress=%s\n' "$rebase_in_progress"
+  printf 'cherry_pick_in_progress=%s\n' "$cherry_pick_in_progress"
+  printf 'clean=%s\n' "$clean"
+}
+
+cmd_protected_branch() {
+  name=${1:-}
+  case "$name" in
+    main | master | production | prod) exit 0 ;;
+    *) exit 1 ;;
+  esac
+}
+
+secret_scan_tmp=""
+cleanup_secret_scan() {
+  [ -n "$secret_scan_tmp" ] && rm -f "$secret_scan_tmp"
+}
+
+check_secret_path() {
+  path=$1
+  [ -n "$path" ] || return 0
+  base=$(basename -- "$path")
+  case "$base" in
+    .env | .env.* | *.pem | *.key | credentials* | secrets* | private_key* | id_rsa* \
+      | *.p12 | *.pfx | *.keystore | *.jks | .netrc | .npmrc | .pypirc)
+      printf '%s\n' "$path" >> "$secret_scan_tmp"
+      ;;
+  esac
+}
+
+# Filename-shape check ONLY — deliberately no content scanning or redaction.
+# It catches credential-shaped files (.env, keys, id_rsa...) that are about
+# to be swept into a checkpoint; it can NOT catch a secret embedded inside an
+# arbitrary file. Content-level review stays with the human/skill diff review.
+cmd_secret_scan() {
+  secret_scan_tmp=$(mktemp)
+  trap cleanup_secret_scan EXIT
+
+  git status --porcelain | while IFS= read -r line; do
+    rest=$(printf '%s\n' "$line" | cut -c4-)
+    case "$rest" in
+      *' -> '*)
+        old=${rest%% -> *}
+        new=${rest#* -> }
+        check_secret_path "$old"
+        check_secret_path "$new"
+        ;;
+      *)
+        check_secret_path "$rest"
+        ;;
+    esac
+  done
+
+  if [ -s "$secret_scan_tmp" ]; then
+    sort -u "$secret_scan_tmp"
+    exit 1
+  fi
+  exit 0
+}
+
+cmd_tag_name() {
+  base="backup/$(date '+%Y-%m-%d-%H%M%S')"
+  name=$base
+  n=2
+  while git rev-parse -q --verify "refs/tags/$name" > /dev/null; do
+    name="$base-$n"
+    n=$((n + 1))
+  done
+  printf '%s\n' "$name"
+}
+
+cmd_create_tag() {
+  name=${1:?tag name required}
+  message_file=${2:?message file required}
+  if git rev-parse -q --verify "refs/tags/$name" > /dev/null; then
+    echo "backup: tag '$name' already exists, refusing to overwrite" >&2
+    exit 1
+  fi
+  git tag -a "$name" -F "$message_file"
+}
+
+cmd_push_tag() {
+  remote=${1:?remote required}
+  name=${2:?tag name required}
+  git push "$remote" "refs/tags/$name"
+}
+
+cmd=${1:-}
+[ -n "$cmd" ] || usage
+shift
+
+case "$cmd" in
+  preflight) cmd_preflight ;;
+  protected-branch) cmd_protected_branch "$@" ;;
+  secret-scan) cmd_secret_scan ;;
+  tag-name) cmd_tag_name ;;
+  create-tag) cmd_create_tag "$@" ;;
+  push-tag) cmd_push_tag "$@" ;;
+  *) usage ;;
+esac

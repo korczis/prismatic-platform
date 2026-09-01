@@ -541,6 +541,9 @@ defmodule Prismatic.Umbrella.MixProject do
         # `((var++))` under `set -e` aborts at the first zero-valued increment.
         # Four confirmed occurrences, all in enforcement infrastructure.
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-set-e-arithmetic.sh check\"",
+        # Instruction-file budget + pointer integrity (CLAUDE.md/AGENTS.md always load;
+        # a budget without a failing check is a wish). See docs/adrs/ADR-0113.
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/test-instruction-budget.sh check\"",
         # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
         # See docs/architecture/decision_pipeline_enforcement_policy.md.
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
@@ -565,6 +568,8 @@ defmodule Prismatic.Umbrella.MixProject do
       # Tests run with exclusions for external services (integration, e2e, slow, property, performance)
       "check.ci": [
         "check.common",
+        # .ai/ session-continuity tooling regression tests (docs/adrs/ADR-0113).
+        "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-ai-protocol.sh\"",
         "truth.validate --strict",
         "prismatic.stats.validate",
         "check.consistency",
