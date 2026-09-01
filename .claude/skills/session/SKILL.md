@@ -90,6 +90,14 @@ There is no automation for this either — the current `.claude/session-context/
 files from 2026-02-28 still present, well past any 90-day claim, which is direct evidence no
 scheduled job runs this. Do it as a manual `git mv` batch when asked, not as a background promise.
 
+## Vendor-neutral handovers
+
+`/handover` writes git-validated checkpoints to `.ai/handovers/` for cross-client continuation
+(see `.ai/README.md`); `/session` remains the Claude-native session-context store. On session
+start, `./scripts/ai-context` and `./scripts/handover resolve` complement the DEBRIEF above —
+they surface current Git identity and the latest relevant handover, not a replacement for these
+notes.
+
 ## Rules
 
 - This skill is a ROUTER over real files and one real mix task — it does not reimplement

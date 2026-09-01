@@ -1,7 +1,7 @@
 # AGENTS.md — Agent Ecosystem Navigation Hub
 
-**Version**: 19.4.0 (23-pillar doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST)
-**Last updated**: 2026-08-20
+**Version**: 19.5.0 (23-pillar doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST)
+**Last updated**: 2026-09-01
 **Statistics**: 14 native Claude Code specialists in `.claude/agents/` | 552 AIAD agents in `.aiad/agents/` (dynamic, run `mix truth.report`) | 233 AIAD commands
 
 This file describes **who does what** when work is delegated to a Claude Code subagent. How the
@@ -181,9 +181,17 @@ YYYY-MM-DD-{mission-slug}[-phase-indicator].md
 
 ### Enforcement
 
-Pre-commit hook `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh` validates all new
-`.md` files in `.claude/session-context/`. Full documentation:
-[.claude/session-context/README.md](.claude/session-context/README.md).
+`.githooks/pre-commit.d/75-session-context-timestamp-enforcement` validates all new `.md` files in
+`.claude/session-context/`. It is dispatched by `.githooks/pre-commit` (Layer 7) behind an
+`[ -x ... ]` guard — verify both dispatch and the executable bit before claiming enforcement.
+Full documentation: [.claude/session-context/README.md](.claude/session-context/README.md).
+
+### Vendor-neutral handovers
+
+`.claude/session-context/` is the Claude-native store this section governs. Cross-client
+continuation checkpoints go through `./scripts/handover write` into `.ai/handovers/` instead —
+git-validated, client-agnostic, never auto-staged. See [.ai/README.md](.ai/README.md) and the
+`/handover` skill; recovery on session start is `./scripts/ai-context` + `./scripts/handover resolve`.
 
 ---
 
