@@ -1,253 +1,101 @@
-# Project Management Documentation
-## 📑 Navigation
+# Prismatic GitLab Project Management Control Plane
 
-- **[← Back to Documentation](../README.md)** - Parent documentation
-- **[← Docs Home](../../docs/README.md)** - Documentation root
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-
-
-
-**Comprehensive project management system for Prismatic development**
-
-This directory contains all project management documentation, tracking, and workflow resources for the Prismatic project. The system provides structured approaches to issue tracking, sprint planning, progress monitoring, and team collaboration.
-
-## 📁 Directory Structure
-
-```
-docs/project-management/
-├── README.md                    # This file - main project management overview
-├── tasks/                       # Individual issue tracking files
-│   ├── README.md               # Task management overview
-│   ├── BUG-BEAM-001-fix-compilation-warnings.md
-│   ├── BUG-DOCS-001-missing-private-functions.md
-│   └── [ISSUE-ID]-[brief-description].md
-├── planning/                    # Roadmaps and sprint planning
-│   ├── README.md               # Planning overview
-│   ├── roadmap-2025.md         # Annual roadmap
-│   ├── sprint-planning/        # Sprint planning documents
-│   └── milestones/             # Project milestones
-├── tracking/                    # Progress monitoring and status reports
-│   ├── README.md               # Tracking overview
-│   ├── status-reports/         # Weekly/monthly status reports
-│   ├── metrics/                # Project metrics and KPIs
-│   └── dashboards/             # Progress dashboard configurations
-├── workflows/                   # Process documentation and procedures
-│   ├── README.md               # Workflow overview
-│   ├── development-process.md  # Development workflow
-│   ├── issue-lifecycle.md      # Issue management lifecycle
-│   ├── code-review-process.md  # Code review procedures
-│   └── release-process.md      # Release management workflow
-└── resources/                   # Templates and reference materials
-    ├── README.md               # Resources overview
-    ├── templates/              # Document templates
-    ├── checklists/             # Process checklists
-    └── reference/              # Reference materials
-```
-
-## 🎯 System Overview
-
-### Issue Tracking System
-
-Our project uses a semantic issue ID system with the format: `{TYPE}-{DOMAIN}-{NUMBER}`
-
-**Types:**
-- `BUG`: Bug fixes and error corrections
-- `FEATURE`: New features and enhancements  
-- `REFACTOR`: Code refactoring and improvements
-- `DOCS`: Documentation updates and additions
-- `INFRA`: Infrastructure and deployment
-- `SECURITY`: Security-related items
-- `PERF`: Performance optimizations
-
-**Domains:**
-- `BEAM`: BEAM VM introspection system
-- `TODO`: TODO management system
-- `DOCS`: Documentation generation system
-- `LLM`: AI/LLM integration system
-- `WEB`: Web interface and UI
-- `CORE`: Core shared functionality
-- `DB`: Database and data layer
-- `API`: REST API endpoints
-- `AUTH`: Authentication and authorization
-- `INFRA`: Infrastructure and operations
-
-### File Naming Convention
-
-All task files follow the pattern: `[ISSUE-ID]-[brief-description].md`
-
-**Examples:**
-- `BUG-BEAM-001-fix-compilation-warnings.md`
-- `FEATURE-WEB-001-implement-dashboard.md`
-- `SECURITY-AUTH-001-api-authentication.md`
-
-### Cross-Reference System
-
-Documents use consistent linking patterns:
-- **Task References**: `[ISSUE-ID]` links to `../tasks/[ISSUE-ID]-*.md`
-- **Planning References**: `[PLAN-REF]` links to planning documents
-- **Workflow References**: `[WORKFLOW-REF]` links to process documentation
-
-## 🚀 Quick Start
-
-### For Project Managers
-
-1. **Review Current Status**: Check [`tracking/current-status.md`](tracking/current-status.md)
-2. **Plan Next Sprint**: Use [`planning/sprint-planning/`](planning/sprint-planning/)
-3. **Track Progress**: Monitor [`tracking/metrics/`](tracking/metrics/)
-4. **Generate Reports**: Use [`resources/templates/`](resources/templates/)
-
-### For Developers
-
-1. **Check Assigned Tasks**: Review your tasks in [`tasks/`](tasks/)
-2. **Follow Workflows**: Use [`workflows/`](workflows/) for procedures
-3. **Update Progress**: Maintain task status in individual task files
-4. **Follow Process**: Adhere to [`workflows/development-process.md`](workflows/development-process.md)
-
-### For Team Leads
-
-1. **Review Roadmap**: Check [`planning/roadmap-2025.md`](planning/roadmap-2025.md)
-2. **Monitor Team Progress**: Use [`tracking/dashboards/`](tracking/dashboards/)
-3. **Conduct Reviews**: Follow [`workflows/code-review-process.md`](workflows/code-review-process.md)
-4. **Plan Resources**: Use [`planning/resource-allocation.md`](planning/resource-allocation.md)
-
-## 📊 Current Project Status
-
-**Active Sprint**: Sprint 1 - Foundation Phase  
-**Total Issues**: 47 across 6 categories  
-**Critical Issues**: 8 requiring immediate attention  
-**Team Members**: 12 across 5 specialized teams  
-
-### Priority Distribution
-
-- 🔥 **Critical**: 8 issues (immediate attention)
-- 🚀 **High**: 15 issues (next 2-4 weeks)
-- 📈 **Medium**: 12 issues (next 4-8 weeks)
-- 🔧 **Low**: 8 issues (future releases)
-- 📋 **Technical Debt**: 4 ongoing items
-
-## 📈 Key Metrics
-
-- **Velocity**: 45 story points per sprint (2-week sprints)
-- **Code Coverage**: Target 90%+ (currently 78%)
-- **Bug Rate**: <5% of total issues
-- **Documentation Coverage**: Target 100% API coverage
-- **Team Satisfaction**: 4.2/5.0 (last survey)
-
-## 🔄 Process Integration
-
-### Agile Methodology
-
-We follow **Scrum** with 2-week sprints:
-- **Sprint Planning**: Every 2 weeks
-- **Daily Standups**: Daily at 9:00 AM
-- **Sprint Review**: End of each sprint
-- **Retrospectives**: After each sprint
-
-### Tools Integration
-
-- **Issue Tracking**: GitHub Issues + Project Management Docs
-- **Code Review**: GitHub Pull Requests + [`workflows/code-review-process.md`](workflows/code-review-process.md)
-- **CI/CD**: GitHub Actions + [`workflows/release-process.md`](workflows/release-process.md)
-- **Communication**: Slack + status reports
-
-## 📚 Documentation Standards
-
-### Task Documentation
-
-Each task file must include:
-- **Metadata**: Issue ID, type, priority, assignee
-- **Description**: Clear problem statement
-- **Acceptance Criteria**: Definition of done
-- **Progress Updates**: Regular status updates
-- **Cross-References**: Related issues and documents
-
-### Planning Documentation
-
-Planning documents should include:
-- **Objectives**: Clear goals and outcomes
-- **Timeline**: Realistic time estimates
-- **Dependencies**: Prerequisites and blockers
-- **Resources**: Required team members and tools
-- **Success Metrics**: Measurable outcomes
-
-### Status Reporting
-
-Status reports should contain:
-- **Progress Summary**: High-level progress overview
-- **Completed Work**: Finished tasks and deliverables
-- **Current Work**: Active tasks and focus areas
-- **Upcoming Work**: Next sprint priorities
-- **Blockers**: Issues requiring attention
-- **Metrics**: Key performance indicators
-
-## 🛠️ Maintenance
-
-### Weekly Tasks
-
-- [ ] Update task progress in individual files
-- [ ] Generate weekly status report
-- [ ] Review and update sprint board
-- [ ] Update project metrics
-
-### Monthly Tasks
-
-- [ ] Conduct sprint retrospectives
-- [ ] Update roadmap and milestones
-- [ ] Review team allocation and capacity
-- [ ] Generate monthly progress report
-
-### Quarterly Tasks
-
-- [ ] Review and update workflows
-- [ ] Analyze project metrics and trends
-- [ ] Update project goals and objectives
-- [ ] Conduct team satisfaction survey
-
-## 🤝 Contributing to Project Management
-
-### Adding New Issues
-
-1. Create task file using template: [`resources/templates/task-template.md`](resources/templates/task-template.md)
-2. Follow naming convention: `[ISSUE-ID]-[brief-description].md`
-3. Add cross-references to related issues
-4. Update relevant planning documents
-
-### Updating Progress
-
-1. Modify task file status and progress sections
-2. Update timeline if necessary
-3. Add progress notes with dates
-4. Update cross-referenced documents
-
-### Process Improvements
-
-1. Propose changes via [`workflows/process-improvement.md`](workflows/process-improvement.md)
-2. Discuss in team meetings
-3. Update documentation accordingly
-4. Communicate changes to all team members
-
-## 📞 Support and Resources
-
-- **Project Manager**: [project-manager@prismatic.dev](mailto:project-manager@prismatic.dev)
-- **Tech Lead**: [tech-lead@prismatic.dev](mailto:tech-lead@prismatic.dev)
-- **Team Slack**: `#prismatic-dev`
-- **Project Board**: [GitHub Projects](https://github.com/korczis/prismatic/projects)
+**Version**: 1.0.0  
+**Classification**: CANONICAL GOVERNANCE & DELIVERY OPERATING SYSTEM  
+**Doctrine**: GITL v1.4.0 · NMND · ZERO · PERF · TACH · SEAL · SCTX  
+**GitLab Project**: [`korczis/prismatic-platform`](https://gitlab.com/korczis/prismatic-platform) (ID: `74495585`)
 
 ---
 
-**Last Updated**: January 3, 2025  
-**Next Review**: January 10, 2025  
-**Document Owner**: Project Management Office  
-**Version**: 1.0.0
+## 1. Executive Summary
 
-For questions about project management processes, please contact the Project Management Office or create an issue in the project repository.
+The **Prismatic GitLab Project Management Control Plane** is a deterministic, high-information delivery operating system built on native GitLab capabilities and repository-backed declarative configuration.
+
+It replaces fragmented spreadsheets, manual status tracking, and chaotic board sprawl with a **single source of truth** that provides immediate situational awareness across engineering, due diligence, and OSINT capabilities.
+
+```text
+                    DOCUMENTATION (CLAUDE.md / AGENTS.md)
+                                     │
+                                     ▼
+                       REQUIREMENTS / ADRs / SPECS
+                                     │
+                                     ▼
+                      ACTIVE RELEASE MILESTONES
+                                     │
+                                     ▼
+                      RFC-GRADE ISSUES (GITL v1.4.0)
+                                     │
+                 ┌───────────────────┼───────────────────┐
+                 ▼                   ▼                   ▼
+           SCOPED LABELS       RELATIONSHIPS          WEIGHTS
+                 │                   │                   │
+                 └───────────────────┼───────────────────┘
+                                     ▼
+                            CANONICAL WORKFLOW
+                                     │
+                 ┌───────────────────┼───────────────────┐
+                 ▼                   ▼                   ▼
+           6 FOCUSED BOARDS      METRICS & FLOW       DRIFT GATES
+                 │                   │                   │
+                 └───────────────────┼───────────────────┘
+                                     ▼
+                          MANAGEMENT DECISIONS
+```
 
 ---
 
-## Connect & Contribute
+## 2. Fast Situational Awareness & Primary Commands
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+All project management operations are executable via the root `justfile` and python reconciler:
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+```bash
+just pm-status   # Real-time PM situational awareness dashboard
+just pm-metrics  # Deep flow metrics, lead time, throughput, WIP
+just pm-plan     # Reconcile & preview remote board/label mutations (dry-run)
+just pm-apply    # Idempotently apply declarative project management spec
+just pm-drift    # Automated drift detection gate (exits 1 on drift)
+just pm-test     # Execute unit and integration tests (0.002s)
+```
+
+---
+
+## 3. Canonical Board Topology (6 High-Information Views)
+
+| # | Board Name | Question Answered | Target Audience | Key Dimension |
+|---|---|---|---|---|
+| **01** | [**`01 · Flow (Execution)`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571379) | *What is currently being worked on and where is work queued?* | Engineering, Autonomous Agents | Workflow (`status/*`) |
+| **02** | [**`02 · Priorities (Command)`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571380) | *What is the next most critical item to implement or unblock?* | Release Engineer, Architect | Urgency (`priority/*`) |
+| **03** | [**`03 · Delivery (Release Waves)`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571387) | *How is feature and fix delivery progressing through verification?* | Project Manager, Stakeholders | Conventional Type (`type/*`) |
+| **04** | [**`04 · Blockers & Risks`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571382) | *What is blocking delivery or at risk of stalling release?* | Doctrine Auditor, Release Lead | Blockers (`P0`/`P1`/WIP) |
+| **05** | [**`05 · Review & Integration`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571383) | *What work is implemented and waiting on review or merge?* | Reviewers, Security Auditor | Pre-merge (`review`/`verification`) |
+| **06** | [**`06 · Workstreams (Scope)`**](https://gitlab.com/korczis/prismatic-platform/-/boards/11571384) | *How is workload distributed across architecture subsystems?* | Domain Specialists, Architects | Subsystems (`scope/*`) |
+
+---
+
+## 4. Documentation Index
+
+- [`OPERATING_MODEL.md`](OPERATING_MODEL.md) — 12-dimensional canonical data model, ownership, and planning rules.
+- [`WORKFLOW.md`](WORKFLOW.md) — State transitions, Definition of Ready, Definition of Done, and WIP policy.
+- [`BOARDS.md`](BOARDS.md) — Detailed board specifications, entry/exit criteria, and anti-patterns.
+- [`METRICS.md`](METRICS.md) — Formulas, target SLOs, action triggers, and DORA capability gating.
+- [`ANALYTICS.md`](ANALYTICS.md) — Question-to-view mapping, lead time analysis, and GitLab tier matrices.
+- [`RUNBOOK.md`](RUNBOOK.md) — Daily execution, weekly sprint planning, and operator recovery.
+- [`PORTABILITY.md`](PORTABILITY.md) — Multi-environment deployment, self-managed GitLab, and fresh project bootstrapping.
+
+---
+
+## 5. Declarative Repository Configuration Source
+
+All configurations are stored declaratively in `config/gitlab/project-management/`:
+
+```text
+config/gitlab/project-management/
+├── boards.yml     # Canonical board definitions & list configurations
+├── boards.json    # Machine-readable companion
+├── labels.yml     # Standardized GITL label taxonomy & colors
+├── labels.json    # Machine-readable companion
+├── workflow.yml   # Workflow transitions, DoR, DoD, and WIP limits
+├── workflow.json  # Machine-readable companion
+├── metrics.yml    # Metrics catalog, formulas, and dashboards
+└── metrics.json   # Machine-readable companion
+```

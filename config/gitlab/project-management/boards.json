@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "project": "korczis/prismatic-platform",
+  "description": "Minimal, high-information project board topology with graceful degradation",
+  "boards": [
+    {
+      "key": "flow",
+      "name": "01 \u00b7 Flow (Execution)",
+      "purpose": "Real-time execution flow from Backlog to Done with stage visibility",
+      "audience": "Engineering, Pairing Agents, Daily Execution",
+      "question": "What are we actually doing right now and where is work queued?",
+      "hide_backlog_list": false,
+      "hide_closed_list": false,
+      "lists": [
+        {
+          "type": "label",
+          "label": "status/todo",
+          "target_wip": 15
+        },
+        {
+          "type": "label",
+          "label": "status/in-progress",
+          "target_wip": 5
+        },
+        {
+          "type": "label",
+          "label": "status/review",
+          "target_wip": 5
+        },
+        {
+          "type": "label",
+          "label": "status/ready-for-verification",
+          "target_wip": 5
+        }
+      ]
+    },
+    {
+      "key": "priorities",
+      "name": "02 \u00b7 Priorities (Command)",
+      "purpose": "Priority-driven triage and release-blocker resolution",
+      "audience": "Release Engineer, Architect, Sprint Command",
+      "question": "What is the next most critical item to implement or unblock?",
+      "hide_backlog_list": false,
+      "hide_closed_list": true,
+      "lists": [
+        {
+          "type": "label",
+          "label": "priority/P0",
+          "description": "Critical - blocks release"
+        },
+        {
+          "type": "label",
+          "label": "priority/P1",
+          "description": "High - commit in current milestone"
+        },
+        {
+          "type": "label",
+          "label": "priority/P2",
+          "description": "Medium - standard planned backlog"
+        },
+        {
+          "type": "label",
+          "label": "priority/P3",
+          "description": "Low - nice to have"
+        }
+      ]
+    },
+    {
+      "key": "delivery",
+      "name": "03 \u00b7 Delivery (Release Waves)",
+      "purpose": "Release delivery tracking across deliverables and test verification",
+      "audience": "Lead Architect, Project Manager, Stakeholders",
+      "question": "How is feature and fix delivery progressing through verification?",
+      "hide_backlog_list": false,
+      "hide_closed_list": false,
+      "lists": [
+        {
+          "type": "label",
+          "label": "type/feat"
+        },
+        {
+          "type": "label",
+          "label": "type/fix"
+        },
+        {
+          "type": "label",
+          "label": "type/test"
+        },
+        {
+          "type": "label",
+          "label": "type/security"
+        },
+        {
+          "type": "label",
+          "label": "type/doctrine"
+        }
+      ]
+    },
+    {
+      "key": "blockers",
+      "name": "04 \u00b7 Blockers & Risks",
+      "purpose": "Critical bottlenecks, P0/P1 risks, and stale execution tracking",
+      "audience": "Engineering, Doctrine Auditor, Release Lead",
+      "question": "What is blocking delivery or at risk of stalling the release?",
+      "hide_backlog_list": true,
+      "hide_closed_list": true,
+      "lists": [
+        {
+          "type": "label",
+          "label": "priority/P0"
+        },
+        {
+          "type": "label",
+          "label": "priority/P1"
+        },
+        {
+          "type": "label",
+          "label": "status/in-progress"
+        }
+      ]
+    },
+    {
+      "key": "review",
+      "name": "05 \u00b7 Review & Integration",
+      "purpose": "Pre-merge lifecycle, test gate verification, and evidence check",
+      "audience": "Code Reviewer, Security Auditor, Test Engineer",
+      "question": "What work is implemented and waiting on code review, verification, or merge?",
+      "hide_backlog_list": true,
+      "hide_closed_list": false,
+      "lists": [
+        {
+          "type": "label",
+          "label": "status/in-progress"
+        },
+        {
+          "type": "label",
+          "label": "status/review"
+        },
+        {
+          "type": "label",
+          "label": "status/ready-for-verification"
+        },
+        {
+          "type": "label",
+          "label": "status/done-evidence-found"
+        }
+      ]
+    },
+    {
+      "key": "workstreams",
+      "name": "06 \u00b7 Workstreams (Scope)",
+      "purpose": "Cross-domain subsystem balance across umbrella architecture",
+      "audience": "Domain Specialists, Platform Architects",
+      "question": "How is workload distributed across core, OSINT, web, security, and storage?",
+      "hide_backlog_list": false,
+      "hide_closed_list": true,
+      "lists": [
+        {
+          "type": "label",
+          "label": "scope/core"
+        },
+        {
+          "type": "label",
+          "label": "scope/osint"
+        },
+        {
+          "type": "label",
+          "label": "scope/web"
+        },
+        {
+          "type": "label",
+          "label": "scope/infrastructure"
+        },
+        {
+          "type": "label",
+          "label": "scope/security"
+        },
+        {
+          "type": "label",
+          "label": "scope/storage"
+        },
+        {
+          "type": "label",
+          "label": "scope/doctrine"
+        }
+      ]
+    }
+  ]
+}

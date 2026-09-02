@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0.0",
+  "project": "korczis/prismatic-platform",
+  "description": "Actionable flow, delivery, quality, and traceability metrics",
+  "metrics": [
+    {
+      "id": "flow_wip",
+      "category": "flow",
+      "name": "Work In Progress (WIP)",
+      "description": "Total count of active open issues across in-progress and review stages",
+      "source": "gitlab_api",
+      "unit": "issues",
+      "formula": "count(issues where state == 'opened' and label in ['status/in-progress', 'status/review'])",
+      "direction": "lower_is_better",
+      "target": "<= 15",
+      "action_trigger": "If WIP > 15, trigger WIP freeze: finish active reviews before pulling new work"
+    },
+    {
+      "id": "lead_time",
+      "category": "flow",
+      "name": "Issue Lead Time",
+      "description": "Duration from issue creation to verified completion",
+      "source": "gitlab_api",
+      "unit": "hours",
+      "formula": "timestamp(closed_at) - timestamp(created_at)",
+      "direction": "lower_is_better",
+      "window": "30_days",
+      "aggregation": "median_and_p90",
+      "target": "median <= 48h, P90 <= 120h",
+      "action_trigger": "If Lead Time P90 > 120h, analyze intake queue and ready-buffer refinement"
+    },
+    {
+      "id": "cycle_time",
+      "category": "flow",
+      "name": "Execution Cycle Time",
+      "description": "Duration from entering active implementation to closure",
+      "source": "gitlab_api",
+      "unit": "hours",
+      "formula": "timestamp(closed_at) - timestamp(first_in_progress_event)",
+      "direction": "lower_is_better",
+      "window": "30_days",
+      "aggregation": "median_and_p90",
+      "target": "median <= 24h, P90 <= 72h",
+      "action_trigger": "If Cycle Time > 72h, investigate single-issue blast radius and break down into smaller units"
+    },
+    {
+      "id": "throughput",
+      "category": "flow",
+      "name": "Throughput Velocity",
+      "description": "Number of completed, evidence-backed issues delivered per week",
+      "source": "gitlab_api",
+      "unit": "issues/week",
+      "formula": "count(issues closed with evidence in rolling 7-day window)",
+      "direction": "higher_is_better",
+      "window": "7_days",
+      "target": ">= 20 issues/week",
+      "action_trigger": "If throughput drops > 30% week-over-week, run bottleneck analysis across reviews and CI"
+    },
+    {
+      "id": "milestone_completion",
+      "category": "delivery",
+      "name": "Milestone Completion Rate",
+      "description": "Percentage of milestone issues completed vs total scope",
+      "source": "gitlab_api",
+      "unit": "percentage",
+      "formula": "closed_milestone_issues / total_milestone_issues * 100",
+      "direction": "higher_is_better",
+      "target": "100% by milestone due_date",
+      "action_trigger": "If completion rate lags schedule progress by > 20%, trigger milestone scope triage"
+    },
+    {
+      "id": "scope_churn",
+      "category": "delivery",
+      "name": "Milestone Scope Churn",
+      "description": "Ratio of issues added to milestone after sprint start vs baseline scope",
+      "source": "gitlab_api",
+      "unit": "percentage",
+      "formula": "emergent_issues_added_post_start / initial_committed_scope * 100",
+      "direction": "lower_is_better",
+      "target": "<= 15%",
+      "action_trigger": "If churn > 20%, review intake discipline and prevent unplanned feature creep"
+    },
+    {
+      "id": "commit_issue_linkage",
+      "category": "traceability",
+      "name": "GITL Commit Linkage Rate",
+      "description": "Percentage of git commits referencing a valid GitLab issue (#NNN)",
+      "source": "local_git_and_api",
+      "unit": "percentage",
+      "formula": "count(commits with 'Refs: #NNN' or 'Closes: #NNN') / total_commits * 100",
+      "direction": "higher_is_better",
+      "target": "100.0% (NMND strict zero-tolerance)",
+      "action_trigger": "If linkage < 100%, pre-commit hook blocks commit and alerts author"
+    },
+    {
+      "id": "metadata_completeness",
+      "category": "traceability",
+      "name": "Issue Metadata Completeness",
+      "description": "Percentage of open issues having milestone, priority, type, scope, and assignee",
+      "source": "gitlab_api",
+      "unit": "percentage",
+      "formula": "count(issues satisfying all required fields) / total_open_issues * 100",
+      "direction": "higher_is_better",
+      "target": "100.0%",
+      "action_trigger": "If completeness < 100%, automated triage script flags unclassified issues"
+    },
+    {
+      "id": "pipeline_success_rate",
+      "category": "cicd",
+      "name": "CI Pipeline Success Rate",
+      "description": "Percentage of pipeline executions passing on default branch",
+      "source": "gitlab_ci_api",
+      "unit": "percentage",
+      "formula": "successful_pipelines / total_pipelines * 100",
+      "direction": "higher_is_better",
+      "target": ">= 95%",
+      "action_trigger": "If success rate < 90%, investigate flaky test jobs or runner bottlenecks"
+    },
+    {
+      "id": "mr_time_to_merge",
+      "category": "cicd",
+      "name": "MR Time to Merge",
+      "description": "Duration from merge request opening to merge",
+      "source": "gitlab_api",
+      "unit": "hours",
+      "formula": "timestamp(merged_at) - timestamp(created_at)",
+      "direction": "lower_is_better",
+      "window": "30_days",
+      "target": "median <= 12h",
+      "action_trigger": "If review time > 24h, reassign reviewers or initiate pair-review"
+    }
+  ],
+  "dashboards": [
+    {
+      "id": "executive",
+      "title": "Executive Decision Dashboard",
+      "metrics": [
+        "flow_wip",
+        "milestone_completion",
+        "scope_churn",
+        "commit_issue_linkage",
+        "pipeline_success_rate"
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "Engineering Flow & Quality Dashboard",
+      "metrics": [
+        "flow_wip",
+        "lead_time",
+        "cycle_time",
+        "throughput",
+        "mr_time_to_merge",
+        "pipeline_success_rate"
+      ]
+    },
+    {
+      "id": "governance",
+      "title": "Doctrine Governance & Traceability Dashboard",
+      "metrics": [
+        "commit_issue_linkage",
+        "metadata_completeness",
+        "scope_churn"
+      ]
+    }
+  ]
+}
