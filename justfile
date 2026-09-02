@@ -1347,69 +1347,49 @@ validate-otel:
 # === GITL (GitLab Integration & Traceability Linkage) ===
 [group('doctrine')]
 validate-gitl:
-    #!/usr/bin/env bash
-    echo -e "{{CYAN}}🔗 GITL Doctrine Validation{{NC}}"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "Auditing recent commit issue linkage..."
-    TOTAL=0
-    LINKED=0
-    UNLINKED=0
-    UNLINKED_LIST=""
-    while IFS= read -r line; do
-        HASH=$(echo "$line" | cut -d' ' -f1)
-        MSG=$(echo "$line" | cut -d' ' -f2-)
-        TOTAL=$((TOTAL + 1))
-        if echo "$MSG" | grep -qE '#[0-9]+|Refs:|Closes|Fixes|Resolves|Related:|Part of|See #'; then
-            LINKED=$((LINKED + 1))
-        else
-            # Check exemptions
-            if echo "$MSG" | grep -qE '^\(Merge|chore\(doctrine\)|GITL:EXEMPT|\[skip-gitl\]|chore.*update.*platform|chore.*update.*quality|chore.*update.*context'; then
-                LINKED=$((LINKED + 1))
-            else
-                UNLINKED=$((UNLINKED + 1))
-                UNLINKED_LIST="${UNLINKED_LIST}\n  ❌ ${HASH} ${MSG}"
-            fi
-        fi
-    done < <(git log --oneline -20)
-    RATE=$((LINKED * 100 / TOTAL))
-    echo "  Total commits (last 20): $TOTAL"
-    echo "  With issue linkage: $LINKED"
-    echo "  Without issue linkage: $UNLINKED"
-    echo "  Linkage rate: ${RATE}%"
-    if [[ $UNLINKED -gt 0 ]]; then
-        echo -e "\n  Unlinked commits:${UNLINKED_LIST}"
-    fi
-    echo ""
-    echo "Checking GitLab milestone coverage..."
-    if command -v glab >/dev/null 2>&1; then
-        OPEN_ISSUES=$(glab issue list --per-page=100 2>/dev/null | wc -l || echo "0")
-        echo "  Open issues: $OPEN_ISSUES"
-    else
-        echo "  glab CLI not available - skipping milestone check"
-    fi
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo -e "{{GREEN}}✅ GITL audit complete (${RATE}% linkage rate){{NC}}"
+    @./scripts/gitl-audit.py 20
 
 # Audit GITL compliance for last N commits
 [group('doctrine')]
 gitl-audit N="50":
-    #!/usr/bin/env bash
-    echo -e "{{CYAN}}🔗 GITL Audit (last {{N}} commits){{NC}}"
-    LINKED=0
-    TOTAL=0
-    while IFS= read -r line; do
-        TOTAL=$((TOTAL + 1))
-        if echo "$line" | grep -qE '#[0-9]+'; then
-            LINKED=$((LINKED + 1))
-        fi
-    done < <(git log --oneline -{{N}})
-    echo "  Commits: $TOTAL | Linked: $LINKED | Rate: $((LINKED * 100 / TOTAL))%"
+    @./scripts/gitl-audit.py {{N}}
 
 # Create a properly structured GitLab issue (rich body, labels, milestone)
 # Forwards all args to scripts/gitl-create-issue.sh — see --help for full options.
 [group('doctrine')]
 gitl-create-issue *ARGS:
     @scripts/gitl-create-issue.sh {{ARGS}}
+
+# === PROJECT MANAGEMENT CONTROL PLANE ===
+# Real-time PM situational awareness dashboard
+[group('project-management')]
+pm-status:
+    @python3 scripts/gitlab_pm_reconciler.py --status
+
+# Flow, lead time, throughput, and delivery metrics
+[group('project-management')]
+pm-metrics:
+    @python3 scripts/gitlab_pm_reconciler.py --metrics
+
+# Reconcile & dry-run plan for boards, lists, and labels
+[group('project-management')]
+pm-plan:
+    @python3 scripts/gitlab_pm_reconciler.py --plan
+
+# Idempotently apply project management configuration
+[group('project-management')]
+pm-apply:
+    @python3 scripts/gitlab_pm_reconciler.py --apply
+
+# Detect project management drift (exits 1 on drift)
+[group('project-management')]
+pm-drift:
+    @python3 scripts/gitlab_pm_reconciler.py --check
+
+# Run unit and integration tests for PM reconciler
+[group('project-management')]
+pm-test:
+    @python3 scripts/test_gitlab_pm_reconciler.py
 
 # === Milestone execution protocol (docs/architecture/milestones, ADR-0112) ===
 # Compile a milestone spec: findings, issue DAG, ready work, autonomy verdict

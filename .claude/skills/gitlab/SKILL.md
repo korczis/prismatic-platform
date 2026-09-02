@@ -1,14 +1,20 @@
 ---
 name: gitlab
 description: "GitLab issue, merge-request, and CI/CD pipeline operations via the glab CLI and mix tasks; also covers GITL commit-issue traceability audits. Use for /gitlab with any subcommand (issue, mr, ci, audit) or just /gitlab for status."
-argument-hint: "[status | issue <action> | milestone <action> | mr <action> | ci <action> | audit [N]]"
+argument-hint: "[status | pm <action> | issue <action> | milestone <action> | mr <action> | ci <action> | audit [N]]"
 ---
 
 # /gitlab - Unified GitLab Workflow Hub
 
-Single entry point for GitLab operations — issues, merge requests, CI/CD pipelines and the GITL
-traceability audit. It delegates to existing infrastructure (`glab` CLI, `scripts/gitl-create-issue.sh`,
-`mix milestone.*`, `justfile` recipes) — it does not add a new layer.
+Single entry point for GitLab operations — issues, merge requests, CI/CD pipelines, the Project
+Management Control Plane and the GITL traceability audit. It delegates to existing infrastructure
+(`glab` CLI, `scripts/gitlab_pm_reconciler.py`, `scripts/gitl-create-issue.sh`, `mix milestone.*`,
+`justfile` recipes) — it does not add a new layer.
+
+The two planes are distinct and must not be conflated: the **control plane**
+(`pm-*`, `config/gitlab/project-management/`) owns the label vocabulary, boards and workflow states;
+the **planning plane** (`mix milestone.*`, `.aiad/milestones/`) owns milestone and issue *content*,
+dependencies and readiness. See `docs/architecture/milestones/control-plane.md`.
 
 ## Subcommand Routing
 
@@ -17,11 +23,25 @@ Parse `$ARGS`. Default to `status` if no args.
 | Input | Action |
 |-------|--------|
 | `/gitlab` or `/gitlab status` | Run **STATUS** below |
+| `/gitlab pm [status\|metrics\|plan\|apply\|drift]` | Run **PM CONTROL PLANE** below |
 | `/gitlab issue [action]` | Run **ISSUE** below |
 | `/gitlab milestone [action]` | Run **MILESTONE** below |
 | `/gitlab mr [action]` | Run **MR** below |
 | `/gitlab ci [action]` | Run **CI** below |
 | `/gitlab audit [N]` | Run **AUDIT** below |
+
+---
+
+## PM CONTROL PLANE
+
+```bash
+just pm-status   # Real-time PM situational awareness dashboard
+just pm-metrics  # Flow, lead time, throughput, and WIP metrics
+just pm-plan     # Reconcile & preview remote board/label mutations (dry-run)
+just pm-apply    # Idempotently apply declarative project management spec
+just pm-drift    # Automated drift detection gate (exits 1 on drift)
+just pm-test     # Execute PM test suite
+```
 
 ---
 

@@ -1,0 +1,93 @@
+# config/gitlab/project-management/workflow.yml
+# Canonical Delivery Workflow & Quality Gate Specification
+# Schema Version: 1.0.0
+# Author: ARCHER SUPREME (COSMIC CLEARANCE)
+# Doctrine: GITL v1.4.0 · NMND · ZERO · TACH · SEAL · PERF
+
+schema_version: "1.0.0"
+project: "korczis/prismatic-platform"
+description: "Formal Definition of Ready, Definition of Done, State Transitions, and WIP Limits"
+
+wip_policy:
+  principle: "Stop starting, start finishing"
+  limits:
+    total_in_progress: 10
+    per_agent_in_progress: 2
+    ready_buffer_min: 5
+    ready_buffer_max: 30
+    stale_threshold_days:
+      in_progress: 5
+      review: 3
+      ready: 14
+      blocked: 3
+
+definition_of_ready:
+  required_fields:
+    - title: "Actionable, conventional prefix, <100 chars"
+    - milestone: "Must belong to an active release milestone"
+    - priority: "Must have exactly 1 priority/P0..P3 label"
+    - type: "Must have exactly 1 type/* label"
+    - scope: "Must have >=1 scope/* label"
+    - assignee: "Must have at least 1 designated owner"
+    - summary: "Clear 1-3 sentences stating WHY this exists"
+    - acceptance_criteria: "Explicit observable, testable conditions"
+    - linked_context: "Linked ADRs, doctrine policies, or affected apps"
+    - quality_score: "Quality score >= 90 (RFC-grade brief via gitl-create-issue.sh)"
+
+definition_of_done:
+  required_evidence:
+    - implementation: "Code merged or staged in valid branch/worktree"
+    - test_coverage: "mix test suite green, regression test included (TACH)"
+    - doctrine_clean: "mix check.doctrines passes with 0 violations (NMND/ZERO/SEAL/PERF)"
+    - precommit_hooks: "All pre-commit hooks passing without --no-verify"
+    - documentation: "Moduledocs, READMEs, ADRs updated where behaviour changes"
+    - gitl_linkage: "Commit references issue via Refs/Closes #NNN"
+
+states:
+  - id: "todo"
+    label: "status/todo"
+    name: "Ready / Backlog"
+    description: "Item meets Definition of Ready and is queued for execution"
+    entry_criteria: "Meets Definition of Ready, score >= 90"
+    exit_criteria: "Assigned agent claims work, switches worktree and updates label"
+    next_states: ["in-progress"]
+    max_age_days: 14
+
+  - id: "in-progress"
+    label: "status/in-progress"
+    name: "In Progress"
+    description: "Active implementation in isolated worktree"
+    entry_criteria: "Developer/Agent assigned, claimed paths registered in Worktree OS"
+    exit_criteria: "Implementation complete, tests pass locally, MR created"
+    next_states: ["review", "todo"]
+    max_age_days: 5
+    wip_limit: 10
+
+  - id: "review"
+    label: "status/review"
+    name: "Review"
+    description: "MR open, automated CI check running, peer/specialist review requested"
+    entry_criteria: "MR submitted with issue reference (Closes #NNN), clean CI run"
+    exit_criteria: "Approval received, code reviewer comments resolved"
+    next_states: ["ready-for-verification", "in-progress"]
+    max_age_days: 3
+    wip_limit: 5
+
+  - id: "verification"
+    label: "status/ready-for-verification"
+    name: "Verification"
+    description: "Pre-merge integration gate, doctrine audit, and staging smoke test"
+    entry_criteria: "Approved MR, quality gates green (`just quality`)"
+    exit_criteria: "Evidence verified against Definition of Done"
+    next_states: ["done", "in-progress"]
+    max_age_days: 2
+    wip_limit: 5
+
+  - id: "done"
+    label: "status/done"
+    name: "Done"
+    description: "Merged into target branch with complete evidence and traceability trail"
+    entry_criteria: "All DoD requirements met, MR merged, issue closed"
+    exit_criteria: "Permanent historical record"
+    next_states: []
+    max_age_days: null
