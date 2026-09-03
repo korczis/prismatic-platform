@@ -219,8 +219,11 @@ fi
 # histories, unsupported flag). Distinguishing these matters because each wants
 # a different answer, and inferring them from whether `rev-parse` happens to
 # accept the first line collapses all three into one silent path.
-MERGE_TREE_OUT="$(git merge-tree --write-tree "$BASE_SHA" HEAD 2>/dev/null)"
-MERGE_TREE_RC=$?
+# Under `set -e` a plain VAR="$(cmd)" assignment exits the script when cmd
+# fails, so rc=1 (conflicts) killed the whole gate here with no message at
+# all. Capture the status on the same compound command instead.
+MERGE_TREE_RC=0
+MERGE_TREE_OUT="$(git merge-tree --write-tree "$BASE_SHA" HEAD 2>/dev/null)" || MERGE_TREE_RC=$?
 MERGED_TREE="$(printf '%s\n' "$MERGE_TREE_OUT" | head -1)"
 
 if [ "$MERGE_TREE_RC" -ge 128 ] || ! git rev-parse --quiet --verify "${MERGED_TREE:-missing}^{tree}" >/dev/null 2>&1; then

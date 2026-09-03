@@ -27,6 +27,7 @@ run_suite() {
 run_suite "unit"        "$SCRIPT_DIR/test_unit.sh"
 run_suite "integration" "$SCRIPT_DIR/test_integration.sh"
 run_suite "env-delegation" "$SCRIPT_DIR/test_env_delegation.sh"
+run_suite "lifecycle"   "$SCRIPT_DIR/test_lifecycle.sh"
 
 printf '%s━━━ summary ━━━%s\n' "$CYAN" "$NC"
 printf 'passed: %d / %d\n' "$passed" "$((passed + failed))"

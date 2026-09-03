@@ -11,3 +11,8 @@ garden/ export-ignore
 __MACOSX export-ignore
 Thumbs.db export-ignore
 desktop.ini export-ignore
+
+# Append-only audit ledgers: concurrent branches both append, which the default
+# merge driver reports as a content conflict. Line union is the semantically
+# correct result for these journals (same resolution sweep-integrate applies).
+.aiad/audit/*.jsonl merge=union
