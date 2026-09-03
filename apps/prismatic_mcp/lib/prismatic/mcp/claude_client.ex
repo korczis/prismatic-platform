@@ -100,6 +100,12 @@ defmodule Prismatic.MCP.ClaudeClient do
   @error_tests_failed "TESTS_FAILED"
   @error_quality_gates_failed "QUALITY_GATES_FAILED"
   @error_unknown_tool "UNKNOWN_TOOL"
+  @error_recursive_test_check "RECURSIVE_TEST_CHECK"
+
+  # Set in the environment of every `mix test` child that `claude.test_check` spawns.
+  # A nested `test_check` (a test suite that itself calls this tool) sees it and
+  # refuses, so one tool call can never fan out into an unbounded tree of BEAMs.
+  @nested_guard_env "PRISMATIC_MCP_TEST_CHECK_NESTED"
 
   # Timeout configuration (milliseconds)
   # 2 minutes
@@ -329,11 +335,46 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   defp handle_test_check(%{"pattern" => pattern}) do
+    if nested_test_check?() do
+      {:error,
+       error_response(
+         @error_recursive_test_check,
+         "claude.test_check refused: already running inside a test_check child",
+         %{pattern: pattern, guard: @nested_guard_env}
+       )}
+    else
+      run_test_check(pattern)
+    end
+  end
+
+  defp handle_test_check(_params) do
+    # Default to all tests
+    handle_test_check(%{"pattern" => "test/"})
+  end
+
+  @doc false
+  @spec nested_test_check?() :: boolean()
+  def nested_test_check?, do: System.get_env(@nested_guard_env) == "1"
+
+  @doc false
+  @spec nested_guard_env() :: String.t()
+  def nested_guard_env, do: @nested_guard_env
+
+  # The child always excludes :integration. The integration tests in this app's own
+  # suite call test_check/quality_gates themselves; running them from inside a
+  # test_check child is exactly the recursion the guard above exists to stop.
+  @spec test_check_args(String.t()) :: [String.t()]
+  defp test_check_args(test_path), do: ["test", test_path, "--exclude", "integration"]
+
+  defp run_test_check(pattern) do
     task =
       Task.async(fn ->
         test_path = if pattern == "", do: "test/", else: pattern
 
-        case System.cmd("mix", ["test", test_path], stderr_to_stdout: true) do
+        case System.cmd("mix", test_check_args(test_path),
+               stderr_to_stdout: true,
+               env: [{@nested_guard_env, "1"}]
+             ) do
           {output, 0} ->
             stats = parse_test_output(output)
 
@@ -379,11 +420,6 @@ defmodule Prismatic.MCP.ClaudeClient do
            pattern: pattern
          })}
     end
-  end
-
-  defp handle_test_check(_params) do
-    # Default to all tests
-    handle_test_check(%{"pattern" => "test/"})
   end
 
   defp handle_quality_gates(_params) do

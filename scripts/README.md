@@ -123,6 +123,12 @@ Enhanced library providing:
 | `git-trees.sh` | Fast codebase exploration | `./scripts/git-trees.sh find "*.ex"` |
 | `setup-mcp-servers.sh` | Setup MCP infrastructure | `./scripts/setup-mcp-servers.sh` |
 
+### Incident Recovery
+
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `gitlab_incident_restore.py` | Restore GitLab issue state after an unauthorized bulk mutation, reconstructing the prior state from GitLab's own `resource_state_events` / `resource_label_events`. Read-only until `--apply`; refuses an empty or unexpected plan. | `python3 scripts/gitlab_incident_restore.py` then `--apply --expect <n>` |
+
 ---
 
 ## 📁 Directory Structure

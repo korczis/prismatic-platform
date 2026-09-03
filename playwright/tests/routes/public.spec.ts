@@ -23,7 +23,7 @@ test.describe('Public Routes - Landing Pages', () => {
 
   test('GET / - Landing page has call-to-action', async ({ page }) => {
     await page.goto('/');
-    const cta = page.locator('a[href*="register"], a[href*="demo"], button:has-text("Get Started")');
+    const cta = page.locator('a[href*="early-access"], a[href*="register"], a[href*="demo"], button:has-text("Get Started")');
     await expect(cta.first()).toBeVisible();
   });
 

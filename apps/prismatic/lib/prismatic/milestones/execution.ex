@@ -183,7 +183,13 @@ defmodule Prismatic.Milestones.Execution do
   @doc """
   Builds the execution plan for a set of issue keys: requirement, candidates,
   the provider-neutral `Prismatic.Milestones.Execution.Specification` and a
-  verdict per issue (`:eligible`, `:no_executor`, `:human_required`).
+  verdict per issue (`:eligible`, `:no_executor`, `:human_required`,
+  `:invalid_capabilities`).
+
+  `:invalid_capabilities` wins over executor matching: an issue that names a
+  capability the registry does not know is never dispatched, because the
+  unknown name is dropped before matching and the issue would otherwise run
+  under its kind's default capabilities instead of the declared ones.
   """
   @spec plan(Spec.t(), [String.t()], [module()]) :: %{String.t() => map()}
   def plan(%Spec{} = spec, keys, executors \\ configured_executors()) do
@@ -194,9 +200,21 @@ defmodule Prismatic.Milestones.Execution do
 
       verdict =
         cond do
-          requirement.human_required -> :human_required
-          Enum.any?(candidates, & &1.eligible?) -> :eligible
-          true -> :no_executor
+          requirement.human_required ->
+            :human_required
+
+          # A capability the registry does not know is dropped when the
+          # requirement is built, so the issue silently falls back to its
+          # kind's defaults. Dispatching on defaults the author never declared
+          # is permission widening by typo: fail closed and make it visible.
+          requirement.unknown_capabilities != [] ->
+            :invalid_capabilities
+
+          Enum.any?(candidates, & &1.eligible?) ->
+            :eligible
+
+          true ->
+            :no_executor
         end
 
       specification = Specification.build(spec, issue, requirement: requirement)

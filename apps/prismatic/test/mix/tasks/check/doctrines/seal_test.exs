@@ -543,14 +543,10 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "UNSAFE_DESERIALIZATION"))
     end
 
-    # The regex's own negative lookahead used to sit AFTER the greedy
-    # `[^)]*\)` had already consumed `[:safe]` as part of the matched arg
-    # list, so this exact call — the checker's own documented remediation —
-    # was flagged as a violation 100% of the time. No test asserted the
-    # `:ok` (no-violation) case for the safe form before this one; only the
-    # true-positive above existed, which is exactly why the false positive
-    # shipped undetected.
-    test "does not flag binary_to_term WITH :safe (the checker's own remediation)" do
+    test "accepts binary_to_term with :safe in the argument list" do
+      # Regression: the detector's lookahead used to scan past the closing
+      # paren, so `:erlang.binary_to_term(data, [:safe])` — the exact form the
+      # violation message prescribes — was itself flagged.
       file =
         write_lib_file("""
         defmodule Foo do
@@ -558,15 +554,19 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
         end
         """)
 
-      result = Seal.check([file], [])
+      assert Seal.check([file], []) == :ok
+    end
 
-      deser =
-        case result do
-          :ok -> []
-          {:violations, vs} -> Enum.filter(vs, &(&1.check == "UNSAFE_DESERIALIZATION"))
+    test "still detects unsafe call on a line that mentions :safe later" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar(data), do: {:erlang.binary_to_term(data), [:safe]}
         end
+        """)
 
-      assert deser == []
+      assert {:violations, violations} = Seal.check([file], [])
+      assert Enum.any?(violations, &(&1.check == "UNSAFE_DESERIALIZATION"))
     end
   end
 

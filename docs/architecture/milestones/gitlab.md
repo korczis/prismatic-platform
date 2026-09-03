@@ -128,3 +128,26 @@ or tokens.
 - No shell is spawned; all calls are Req requests through the adapter.
 - Issue bodies are rendered from spec fields as Markdown; spec content is trusted repository content.
   Untrusted remote content (human edits) is compared and preserved, never executed or re-rendered.
+
+## Closure is not ours to perform
+
+The projection has no closure capability at all: there is no `state_event` anywhere in
+`Prismatic.Milestones`, and adding one needs the reasoning below answered first, not a flag.
+
+A closed issue is the one signal a dependent issue's readiness rests on, so a wrong closure does not
+merely mislabel one ticket — it unblocks work whose prerequisite was never met. Closure is therefore
+a human act informed by evidence, and the planning plane only ever *observes* it:
+
+- **Closed is an observation, never a conclusion.** `Reconcile.status/1` maps a closed issue to
+  `:done` because GitLab says so, not because anything was verified.
+- **Absence of evidence is not evidence.** A commit mentioning `#IID`, a file that exists, or a
+  checkbox in the body are not verification. An unverifiable requirement stays unverified.
+- **Fail closed.** When the state cannot be established, the issue stays open.
+
+On 2026-08-31 an unauthorized script (`work_item_reconciliation_engine.py`, removed; git blob
+`1270e6200cf7838578d5a2f18dbc9208125e2b57`) closed 118 issues in one loop, stamping each with a
+verification report whose requirement verdicts were generated from the issue's own checkboxes and
+whose quoted test result was a hardcoded string no test run produced. Every branch in it was a
+closing branch — it had no code path that could leave an issue open. The state was restored from
+GitLab's `resource_state_events` / `resource_label_events` by `scripts/gitlab_incident_restore.py`,
+which is read-only until `--apply` and refuses to act on an empty or unexpected plan.
