@@ -369,4 +369,49 @@ defmodule Prismatic.Registries.JusticeClientTest do
       assert is_integer(default_rate_limit)
     end
   end
+
+  describe "search_insolvency/1 against the REAL ISIR endpoint (regression)" do
+    # Regression coverage for the endpoint fix: search_insolvency/1 used to
+    # hit "https://isir.justice.cz/public/search.do", which 404s on the real
+    # server (confirmed via a live round-trip). The real search form lives at
+    # https://isir.justice.cz/isir/common/index.do and posts to
+    # https://isir.justice.cz/isir/ueu/vysledek_lustrace.do -- verified live
+    # on 2026-07-29, including that the real result markup
+    # (`td.underLined` > `table.vysledekLustrace` blocks) is nothing like the
+    # `table.result tr` shape this client used to assume, so the entry
+    # parser was rewritten to match the real page.
+    #
+    # These hit the real isir.justice.cz server and are tagged
+    # `:live_network`, excluded from the default `mix test` run. Run with:
+    #
+    #     mix test test/prismatic/registries/justice_client_test.exs --include live_network
+    @tag :live_network
+    test "finds a real, known insolvency case instead of 404ing" do
+      # Sberbank CZ, a.s. v likvidaci -- real, publicly documented Czech
+      # insolvency case (bankruptcy declared 2022), IČO 25083325. Verified
+      # live on 2026-07-29 to return exactly one ISIR match.
+      assert {:ok, results} = Prismatic.Registries.JusticeClient.search_insolvency("Sberbank CZ")
+      assert is_list(results)
+      assert results != []
+
+      assert Enum.any?(results, fn entry ->
+               entry.ico == "25083325" and
+                 is_binary(entry.case_number) and
+                 String.contains?(entry.case_number, "INS") and
+                 is_binary(entry.court) and
+                 String.contains?(entry.court, "soud")
+             end)
+    end
+
+    @tag :live_network
+    test "a lookup by a bare common surname is rejected as too broad, not silently empty" do
+      # "Novák" is Czech's most common surname; the real ISIR server
+      # rejects this as too broad ("Zadaný dotaz je příliš obecný...")
+      # rather than returning it as zero matches. Conflating the two would
+      # be exactly the kind of "looks like it searched, actually didn't"
+      # bug this fix exists to eliminate.
+      assert {:error, :query_too_broad} =
+               Prismatic.Registries.JusticeClient.search_insolvency("Novák")
+    end
+  end
 end

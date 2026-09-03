@@ -222,98 +222,21 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   end
 
   # ISIR (Insolvency Registry) Implementation
-
+  #
+  # Delegates to JusticeClient.search_insolvency/1 instead of duplicating a
+  # second, independently-broken ISIR client here. Historically this module
+  # had its own copy hitting "https://isir.justice.cz/isir/public/search.do"
+  # (a 500 on the real server) while JusticeClient hit a different, also-wrong
+  # "https://isir.justice.cz/public/search.do" (a 404) -- two divergent wrong
+  # URLs for the same lookup. JusticeClient.search_insolvency/1 now hits the
+  # real, verified ISIR search endpoint
+  # (https://isir.justice.cz/isir/ueu/vysledek_lustrace.do), so this module
+  # reuses that single implementation.
   defp search_insolvency_registry(query) do
-    url = "https://isir.justice.cz/isir/public/search.do"
-
-    params = %{
-      "nazev" => query,
-      "druhRizeni" => "",
-      "typHledani" => "obsahuje"
-    }
-
-    case make_isir_request(url, params) do
-      {:ok, html} -> parse_isir_results(html)
+    case JusticeClient.search_insolvency(query) do
+      {:ok, results} -> {:ok, Enum.map(results, &Map.put(&1, :registry, "ISIR"))}
       {:error, reason} -> {:error, reason}
     end
-  end
-
-  defp make_isir_request(url, params) do
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research)"},
-        {"Accept-Language", "cs,en;q=0.9"}
-      ],
-      receive_timeout: 30_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 2
-    ]
-
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
-
-      {:ok, %{status: status}} ->
-        Logger.error("ISIR registry error: status=#{status}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("ISIR registry request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
-  end
-
-  defp parse_isir_results(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results = extract_isir_entries(document)
-        {:ok, results}
-
-      {:error, reason} ->
-        Logger.error("Failed to parse ISIR HTML: #{inspect(reason)}")
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_isir_entries(document) do
-    document
-    |> Floki.find("table.result tr, div.insolvency-item")
-    # Skip header
-    |> Enum.drop(1)
-    |> Enum.map(&parse_isir_entry/1)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp parse_isir_entry(row) do
-    case Floki.find(row, "td") do
-      [case_cell, debtor_cell, status_cell, court_cell | _] ->
-        %{
-          case_number: extract_text(case_cell),
-          debtor: extract_text(debtor_cell),
-          status: extract_text(status_cell),
-          court: extract_text(court_cell),
-          detail_url: extract_isir_detail_url(case_cell),
-          registry: "ISIR"
-        }
-
-      _ ->
-        parse_isir_div(row)
-    end
-  end
-
-  defp parse_isir_div(element) do
-    %{
-      case_number: extract_isir_case_number(element),
-      debtor: extract_isir_debtor(element),
-      status: extract_isir_status(element),
-      court: extract_isir_court(element),
-      detail_url: extract_isir_detail_url(element),
-      registry: "ISIR"
-    }
   end
 
   # Additional registry search implementations
@@ -766,31 +689,36 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   # Person-specific searches
 
+  # NOTE: these return {:ok, results} | {:error, source, reason} (rather than
+  # silently collapsing an error into an empty list) so that
+  # consolidate_person_results/2 can tell "we checked and found nothing"
+  # apart from "the underlying registry call failed" -- see the `errors` /
+  # `sources_failed` fields on the consolidated result.
   defp search_person_ares(name) do
     case AresClient.search_by_person(name) do
-      {:ok, results} -> results
-      {:error, _} -> []
+      {:ok, results} -> {:ok, results}
+      {:error, reason} -> {:error, :ares, reason}
     end
   end
 
   defp search_person_justice(name) do
     case JusticeClient.search_court_decisions(name) do
-      {:ok, results} -> results
-      {:error, _} -> []
+      {:ok, results} -> {:ok, results}
+      {:error, reason} -> {:error, :justice, reason}
     end
   end
 
   defp search_person_isir(name) do
     case search_insolvency_registry(name) do
-      {:ok, results} -> results
-      {:error, _} -> []
+      {:ok, results} -> {:ok, results}
+      {:error, reason} -> {:error, :isir, reason}
     end
   end
 
   defp search_person_cuzk(name) do
     case CuzkClient.search_by_owner(name) do
-      {:ok, results} -> results
-      {:error, _} -> []
+      {:ok, results} -> {:ok, results}
+      {:error, reason} -> {:error, :cuzk, reason}
     end
   end
 
@@ -888,15 +816,35 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp consolidate_person_results(results, person_name) do
     [ares, justice, isir, cuzk] = results
 
+    {business_connections, ares_error} = unwrap_person_search_result(ares)
+    {court_records, justice_error} = unwrap_person_search_result(justice)
+    {insolvency_records, isir_error} = unwrap_person_search_result(isir)
+    {property_ownership, cuzk_error} = unwrap_person_search_result(cuzk)
+
+    errors = Enum.reject([ares_error, justice_error, isir_error, cuzk_error], &is_nil/1)
+
     %{
       search_term: person_name,
-      business_connections: ares,
-      court_records: justice,
-      insolvency_records: isir,
-      property_ownership: cuzk,
+      business_connections: business_connections,
+      court_records: court_records,
+      insolvency_records: insolvency_records,
+      property_ownership: property_ownership,
       risk_indicators: assess_person_risks(results),
+      # Explicit failure surfacing: an empty list above means "checked, no
+      # matches" ONLY when the corresponding source is absent from `errors`.
+      # If a source appears here, that field is empty because the lookup
+      # itself failed, not because nothing was found -- callers must not
+      # treat an errored source as a clean negative result.
+      errors: errors,
+      sources_failed: Enum.map(errors, & &1.source),
       search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
+  end
+
+  defp unwrap_person_search_result({:ok, results}), do: {results, nil}
+
+  defp unwrap_person_search_result({:error, source, reason}) do
+    {[], %{source: source, reason: reason}}
   end
 
   defp consolidate_property_results(by_address, by_owner) do
@@ -1040,22 +988,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     |> Floki.text()
     |> String.trim()
   end
-
-  defp extract_isir_detail_url(element) do
-    element
-    |> Floki.find("a")
-    |> Floki.attribute("href")
-    |> List.first()
-    |> case do
-      nil -> nil
-      url -> "https://isir.justice.cz" <> url
-    end
-  end
-
-  defp extract_isir_case_number(element), do: extract_text(Floki.find(element, ".case-number"))
-  defp extract_isir_debtor(element), do: extract_text(Floki.find(element, ".debtor"))
-  defp extract_isir_status(element), do: extract_text(Floki.find(element, ".status"))
-  defp extract_isir_court(element), do: extract_text(Floki.find(element, ".court"))
 
   defp extract_potential_ico(query) do
     # Extract potential IČO from query string

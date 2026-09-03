@@ -11,6 +11,7 @@ defmodule Prismatic.Registries.JusticeClient do
   """
 
   require Logger
+  alias Prismatic.Registries.ReqOptions
 
   @base_url "https://or.justice.cz"
   @insolvency_url "https://isir.justice.cz"
@@ -19,10 +20,10 @@ defmodule Prismatic.Registries.JusticeClient do
   @doc """
   Search commercial register by company name.
 
-  ## Examples
+  ## Example (live registry call, not a doctest)
 
-      iex> JusticeClient.search_commercial_register("Padeliky Brno")
-      {:ok, [%{ico: "12345678", name: "Padeliky Brno s.r.o.", court: "Krajský soud v Brně"}]}
+      JusticeClient.search_commercial_register("Padeliky Brno")
+      #=> {:ok, [%{ico: "12345678", name: "Padeliky Brno s.r.o.", court: "Krajský soud v Brně"}]}
   """
   @spec search_commercial_register(term()) :: term()
   def search_commercial_register(query) when is_binary(query) do
@@ -61,23 +62,47 @@ defmodule Prismatic.Registries.JusticeClient do
   end
 
   @doc """
-  Search insolvency register by debtor name or IČO.
+  Search insolvency register by debtor/company name or IČO.
 
-  ## Examples
+  Hits ISIR's real public "lustrace" search form (confirmed via live
+  investigation of `https://isir.justice.cz/isir/common/index.do`'s search
+  form on 2026-07-29). The previously configured paths
+  (`/public/search.do`, and a second divergent copy in
+  `CzechRegistryClient` at `/isir/public/search.do`) both 404/500 on the
+  real server and never existed.
 
-      iex> JusticeClient.search_insolvency("Martin Pavlik")
-      {:ok, [%{case_number: "INS 12345/23", debtor: "Martin Pavlik", status: "active"}]}
+  Two behaviors of the real endpoint that matter for correctness:
+
+    * It requires an explicit `aktualnost` (case-status scope) parameter.
+      Without it, the endpoint silently returns zero results for every
+      query — it does NOT default to "all cases" server-side despite the
+      form's radio button appearing pre-checked in a browser. Omitting it
+      would look exactly like a legitimate "no debtor found" answer, so we
+      always send it explicitly.
+    * An overly broad query (e.g. a bare common surname) is rejected with
+      "Zadaný dotaz je příliš obecný..." ("query too broad") rather than a
+      result list. We surface that as `{:error, :query_too_broad}` instead
+      of quietly returning `{:ok, []}`, since the two are not the same
+      thing (one means "not searched", the other means "searched, no
+      match").
+
+  ## Example (live registry call, not a doctest)
+
+      JusticeClient.search_insolvency("Martin Pavlik")
+      #=> {:ok, [%{case_number: "INS 12345/23", debtor: "Martin Pavlik", status: "active"}]}
   """
   @spec search_insolvency(term()) :: term()
   def search_insolvency(query) when is_binary(query) do
     Logger.info("Searching insolvency register for: #{query}")
 
-    params = %{
-      "nazev" => query,
-      "druhRizeni" => ""
-    }
+    params =
+      if Regex.match?(~r/^\d{8}$/, query) do
+        %{"ic" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => "50"}
+      else
+        %{"nazev_osoby" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => "50"}
+      end
 
-    case make_insolvency_request("/public/search.do", params) do
+    case make_insolvency_request("/isir/ueu/vysledek_lustrace.do", params) do
       {:ok, html} ->
         parse_insolvency_results(html)
 
@@ -93,7 +118,7 @@ defmodule Prismatic.Registries.JusticeClient do
   def get_insolvency_details(case_id) when is_binary(case_id) do
     Logger.info("Fetching insolvency details for case: #{case_id}")
 
-    case make_insolvency_request("/public/detail.do", %{"id" => case_id}) do
+    case make_insolvency_request("/isir/ueu/evidence_upadcu_detail.do", %{"id" => case_id}) do
       {:ok, html} ->
         parse_insolvency_details(html)
 
@@ -158,7 +183,7 @@ defmodule Prismatic.Registries.JusticeClient do
     ]
 
     result =
-      case Req.get(options) do
+      case Req.get(ReqOptions.merge(options)) do
         {:ok, %{status: 200, body: body}} ->
           {:ok, body}
 
@@ -268,7 +293,7 @@ defmodule Prismatic.Registries.JusticeClient do
     ]
 
     result =
-      case Req.get(options) do
+      case Req.get(ReqOptions.merge(options)) do
         {:ok, %{status: 200, body: body}} ->
           {:ok, body}
 
@@ -299,41 +324,124 @@ defmodule Prismatic.Registries.JusticeClient do
     result
   end
 
+  # Real ISIR "lustrace" search-result markup (verified live 2026-07-29) is
+  # nothing like the `table.result tr` / plain `<td>` cells this parser used
+  # to assume (that shape never existed on the real server, so this always
+  # returned `{:ok, []}` even for queries with real matches). Each result is
+  # a `<td class="underLined">` containing several `<table class="vysledekLustrace">`
+  # blocks: a header (index + detail link), a "Spisová značka" (case
+  # number + court) block, a person/IČ/birth-info/address block, and a
+  # "Stav řízení" (status) block. See `parse_insolvency_entry/1`.
   defp parse_insolvency_results(html) do
     case Floki.parse_document(html) do
       {:ok, document} ->
-        results = extract_insolvency_entries(document)
-        {:ok, results}
+        if query_too_broad?(document) do
+          {:error, :query_too_broad}
+        else
+          {:ok, extract_insolvency_entries(document)}
+        end
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
     end
   end
 
+  # ISIR rejects overly broad queries (e.g. a bare common surname) with
+  # "Zadaný dotaz je příliš obecný..." instead of a result list. That must
+  # not be reported as "no debtor found" -- see search_insolvency/1 doc.
+  defp query_too_broad?(document) do
+    document
+    |> Floki.text()
+    |> String.contains?("příliš obecný")
+  end
+
   defp extract_insolvency_entries(document) do
     document
-    |> Floki.find("table.result tr")
-    # Skip header
-    |> Enum.drop(1)
+    |> Floki.find("td.underLined")
+    |> Enum.filter(fn td -> Floki.find(td, "table.vysledekLustrace") != [] end)
     |> Enum.map(&parse_insolvency_entry/1)
     |> Enum.reject(&is_nil/1)
   end
 
-  defp parse_insolvency_entry(row) do
-    cells = Floki.find(row, "td")
+  defp parse_insolvency_entry(entry) do
+    case Floki.find(entry, "table") do
+      [header_table, spisova_table | rest] ->
+        {case_number, court} = parse_spisova_znacka(spisova_table)
+        fields = extract_labeled_isir_fields(rest)
 
-    case cells do
-      [case_cell, debtor_cell, status_cell, court_cell | _] ->
         %{
-          case_number: extract_text(case_cell),
-          debtor: extract_text(debtor_cell),
-          status: extract_text(status_cell),
-          court: extract_text(court_cell),
-          detail_url: extract_insolvency_detail_url(case_cell)
+          case_number: case_number,
+          court: court,
+          debtor: Map.get(fields, "Jméno/název"),
+          ico: Map.get(fields, "IČ"),
+          birth_info: Map.get(fields, "Rodné číslo / Datum nar."),
+          address: Map.get(fields, "Sídlo společnosti") || Map.get(fields, "Bydliště"),
+          status: Map.get(fields, "Stav řízení"),
+          detail_url: extract_isir_result_detail_url(header_table)
         }
 
       _ ->
         nil
+    end
+  end
+
+  # The "Spisová značka" (case number) table nests the case number span
+  # and, inside a following <i>/<b>, the court name span. ISIR uses two
+  # different span classes depending on case status -- `vysledekLustrace`
+  # for active cases (e.g. "Prohlášený konkurs"), `skoncenyVysledekLustrace`
+  # for closed ones (e.g. "Odškrtnutá - skončená věc") -- both confirmed via
+  # live queries, so both must be matched.
+  defp parse_spisova_znacka(table) do
+    case Floki.find(table, "span.vysledekLustrace, span.skoncenyVysledekLustrace") do
+      [case_span, court_span | _] ->
+        {collapse_whitespace(case_span), collapse_whitespace(court_span)}
+
+      [case_span] ->
+        {collapse_whitespace(case_span), nil}
+
+      [] ->
+        {nil, nil}
+    end
+  end
+
+  # Builds a "label" => "value" map from a set of `<table>`s whose rows are
+  # `<th>label:</th><td>value</td>` pairs (used for the person/IČ/address
+  # and status blocks).
+  defp extract_labeled_isir_fields(tables) do
+    tables
+    |> Floki.find("tr")
+    |> Enum.reduce(%{}, fn row, acc ->
+      with [th | _] <- Floki.find(row, "th"),
+           [td | _] <- Floki.find(row, "td") do
+        label = th |> Floki.text() |> String.trim() |> String.trim_trailing(":")
+        Map.put(acc, label, collapse_whitespace(td))
+      else
+        _ -> acc
+      end
+    end)
+  end
+
+  defp extract_isir_result_detail_url(header_table) do
+    header_table
+    |> Floki.find("a[href^='evidence_upadcu_detail.do']")
+    |> Floki.attribute("href")
+    |> List.first()
+    |> case do
+      nil -> nil
+      href -> @insolvency_url <> "/isir/ueu/" <> href
+    end
+  end
+
+  # Collapses the newline/indentation-heavy whitespace inside ISIR's HTML
+  # (e.g. a case number rendered across several lines) into single spaces.
+  defp collapse_whitespace(element) do
+    element
+    |> Floki.text()
+    |> String.split()
+    |> Enum.join(" ")
+    |> case do
+      "" -> nil
+      text -> text
     end
   end
 
@@ -373,7 +481,7 @@ defmodule Prismatic.Registries.JusticeClient do
     ]
 
     result =
-      case Req.get(options) do
+      case Req.get(ReqOptions.merge(options)) do
         {:ok, %{status: 200, body: body}} ->
           {:ok, body}
 
@@ -450,17 +558,6 @@ defmodule Prismatic.Registries.JusticeClient do
     |> Floki.find("a")
     |> Floki.attribute("href")
     |> List.first()
-  end
-
-  defp extract_insolvency_detail_url(element) do
-    element
-    |> Floki.find("a")
-    |> Floki.attribute("href")
-    |> List.first()
-    |> case do
-      nil -> nil
-      url -> @insolvency_url <> url
-    end
   end
 
   defp extract_basic_company_info(document) do
