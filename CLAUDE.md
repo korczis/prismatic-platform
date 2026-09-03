@@ -56,3 +56,9 @@ Cross-client continuation state (handovers, prompt provenance) lives in `.ai/` â
 [.ai/README.md](.ai/README.md). Distinct from `.claude/session-context/` (Claude-native notes)
 and `.aiad/` (AIAD runtime standard). Continuing prior work: `./scripts/ai-context`, then
 `./scripts/handover resolve`.
+
+## Operating contract detail
+
+Commands that actually exist, the worktree mandate, what blocks a commit, delegation and
+parallelism, evidence and completion, and where things are:
+[docs/development/repository-operating-contract.md](docs/development/repository-operating-contract.md).
