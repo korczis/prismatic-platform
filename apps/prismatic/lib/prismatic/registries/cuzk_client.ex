@@ -9,19 +9,56 @@ defmodule Prismatic.Registries.CuzkClient do
   - Ownership history and transfers
   - Liens and encumbrances
   - Building permits and approvals
+
+  ## IMPORTANT: ČÚZK does not expose a public, unauthenticated search API
+
+  Every endpoint in this module lives under `https://nahlizenidokn.cuzk.cz`,
+  and (verified via multiple live round-trips, 2026-07-29) **every** request
+  to that host -- including the bare homepage, with no query at all -- ends
+  up redirected to a Radware Bot Manager challenge page at
+  `validate.perfdrive.com`. The exact redirect chain is not fully stable:
+  sometimes it is a direct 302 straight to `validate.perfdrive.com`;
+  sometimes (observed from this client's exact User-Agent/header set) it is
+  a 301 to a same-organization successor host,
+  `https://nahlizenidokn.cuzk.gov.cz`, which itself then redirects to the
+  same `validate.perfdrive.com` challenge on the very next hop. Either way,
+  the destination is the same bot wall, never real property data -- this is
+  not specific to owner-name search, it is a host-level bot-protection gate
+  in front of the entire "Nahlížení do KN" web UI. There is no legitimate,
+  publicly reachable JSON/HTML endpoint on this host that a server-side
+  client can query without solving that challenge, and this module
+  intentionally does **not** attempt to solve, bypass, or work around it --
+  and specifically does NOT follow redirects itself in order to "confirm"
+  the second hop, since chasing redirects to get past the first gate would
+  itself start to look like bypass behavior.
+
+  As a result, every public function below can return
+  `{:error, :not_publicly_searchable}` -- callers MUST treat that
+  distinctly from "no matching records found" (`{:ok, []}`/`{:ok, %{}}`):
+  it means ČÚZK was never actually queried, not that the query came back
+  empty. If a legitimate authenticated/licensed ČÚZK data channel (e.g. the
+  paid ISKN/RÚIAN data services) becomes available, this client should be
+  pointed at that instead of the bot-protected public web UI.
   """
 
   require Logger
+  alias Prismatic.Registries.ReqOptions
 
   @base_url "https://nahlizenidokn.cuzk.cz"
 
   @doc """
   Search property by address.
 
-  ## Examples
+  NOTE: verified live (2026-07-29) that this hits the same
+  `nahlizenidokn.cuzk.cz` host-level Radware bot-protection challenge as
+  `search_by_owner/1` -- see the moduledoc. Returns
+  `{:error, :not_publicly_searchable}` rather than a misleading `{:ok, []}`
+  when the challenge redirect is detected.
 
-      iex> CuzkClient.search_by_address("Katlářská", "Brno")
-      {:ok, [%{parcel_number: "123/4", address: "Katlářská 123, Brno", ...}]}
+  ## Example (live registry call, not a doctest)
+
+      CuzkClient.search_by_address("Katlářská", "Brno")
+      #=> {:ok, [%{parcel_number: "123/4", address: "Katlářská 123, Brno", ...}]}
   """
   @spec search_by_address(term(), term(), term()) :: term()
   def search_by_address(street, city, house_number \\ nil) do
@@ -41,10 +78,22 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Search property by owner name.
 
-  ## Examples
+  NOTE: ČÚZK does not expose this as a public, unauthenticated search --
+  see the moduledoc. Verified live (2026-07-29): this request is redirected
+  to a Radware Bot Manager challenge page rather than returning real data.
+  This function detects that redirect and returns
+  `{:error, :not_publicly_searchable}` instead of a misleading `{:ok, []}`
+  (which would look identical to "searched and found no properties").
 
-      iex> CuzkClient.search_by_owner("Martin Pavlik")
-      {:ok, [%{owner: "Martin Pavlik", properties: [...]}]}
+  ## Example
+
+  Not written as an `iex>` doctest on purpose: unlike the other examples in
+  this module, this one is now syntactically valid and would otherwise be
+  picked up and executed as a real network call by every default
+  (non-`:live_network`) `mix test` run, via this module's `doctest` call.
+
+      CuzkClient.search_by_owner("Martin Pavlik")
+      #=> {:error, :not_publicly_searchable}
   """
   @spec search_by_owner(term()) :: term()
   def search_by_owner(owner_name) when is_binary(owner_name) do
@@ -197,24 +246,36 @@ defmodule Prismatic.Registries.CuzkClient do
       retry: :transient,
       retry_log_level: :debug,
       max_retries: 3,
-      # Follow redirects for login/session management
-      redirect: true
+      # Do NOT auto-follow redirects: nahlizenidokn.cuzk.cz redirects every
+      # request (even the bare homepage) to a Radware Bot Manager challenge
+      # at validate.perfdrive.com -- sometimes directly, sometimes via an
+      # intermediate 301 to a same-organization successor host
+      # (nahlizenidokn.cuzk.gov.cz) that itself redirects to the same
+      # challenge on the next hop (both confirmed live, 2026-07-29 -- see
+      # moduledoc). We do not chase the chain to "confirm" the final hop --
+      # that would itself start to look like working around the gate.
+      # Every redirect this host produces has been observed to lead to the
+      # bot wall and never to real data, so any redirect at all is reported
+      # honestly as challenge-gated rather than silently followed and
+      # Floki-parsed as if it were a real (empty) search result.
+      redirect: false
     ]
 
-    case Req.get(options) do
+    case Req.get(ReqOptions.merge(options)) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
 
-      {:ok, %{status: 302, headers: headers}} ->
-        # Handle redirects manually if needed
-        case get_location_header(headers) do
-          nil ->
-            {:error, :redirect_without_location}
+      {:ok, %{status: status, headers: headers}} when status in [301, 302, 303, 307, 308] ->
+        location = get_location_header(headers)
 
-          location ->
-            Logger.info("Following redirect to: #{location}")
-            make_request_direct(location, %{})
-        end
+        Logger.warning(
+          "ČÚZK request redirected (#{status}) to #{inspect(location)}; nahlizenidokn.cuzk.cz " <>
+            "has no redirect target that has ever been observed to lead anywhere but its " <>
+            "Radware bot-protection challenge, so this is reported as not publicly " <>
+            "searchable rather than followed"
+        )
+
+        {:error, :not_publicly_searchable}
 
       {:ok, %{status: 404}} ->
         {:error, :not_found}
@@ -233,31 +294,12 @@ defmodule Prismatic.Registries.CuzkClient do
     end
   end
 
-  defp make_request_direct(url, params) do
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research Tool)"}
-      ],
-      receive_timeout: 30_000
-    ]
-
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
   defp get_location_header(headers) do
     headers
     |> Enum.find(fn {key, _value} -> String.downcase(key) == "location" end)
     |> case do
-      {_key, location} -> location
+      {_key, [location | _]} -> location
+      {_key, location} when is_binary(location) -> location
       nil -> nil
     end
   end

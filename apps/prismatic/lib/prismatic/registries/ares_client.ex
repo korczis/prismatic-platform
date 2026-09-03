@@ -11,11 +11,19 @@ defmodule Prismatic.Registries.AresClient do
   """
 
   require Logger
+  alias Prismatic.Registries.ReqOptions
 
   @public_api_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
 
   @doc """
   Search for business entity by name.
+
+  Issues a `POST` with a JSON body against ARES v3's
+  `/ekonomicke-subjekty/vyhledat` endpoint, matching against the
+  `obchodniJmeno` (registered business name) field. This is the only
+  free-text filter the real ARES REST API (v1.3.0) exposes on this
+  endpoint — confirmed against the live OpenAPI schema at
+  `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/v3/api-docs`.
 
   ## Examples
 
@@ -29,13 +37,13 @@ defmodule Prismatic.Registries.AresClient do
   def search_by_name(name) when is_binary(name) do
     Logger.info("Searching ARES for business name: #{name}")
 
-    params = %{
-      "nazev" => name,
+    body = %{
+      "obchodniJmeno" => name,
       "start" => 0,
       "pocet" => 100
     }
 
-    case make_request("/ekonomicke-subjekty/vyhledat", params) do
+    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
@@ -70,19 +78,35 @@ defmodule Prismatic.Registries.AresClient do
   end
 
   @doc """
-  Search for businesses by person name (statutory representatives).
+  Search for businesses registered under a person's name.
+
+  IMPORTANT (capability caveat, verified against the live ARES v3 OpenAPI
+  schema): ARES's public REST API has **no filter for an engaged/statutory
+  person's name** on any economic-subject search endpoint (checked
+  `/ekonomicke-subjekty/vyhledat`, `-vr`, `-res`, `-rzp`, `-ros`, all of
+  which only accept `ico` and/or `obchodniJmeno`/pagination — there is an
+  `AngazovanaOsobaFiltr` schema with `jmeno`/`prijmeni` fields defined, but
+  it is not wired into any complex filter that public callers can use).
+  This function therefore searches the same `obchodniJmeno` (registered
+  business name) field as `search_by_name/1`. In practice this still finds
+  real matches for self-employed sole traders (OSVČ), who are registered
+  in ARES under their own name as the `obchodniJmeno` — e.g. searching
+  "Jan Novák" returns any sole trader literally named "Jan Novák". It will
+  **not** find companies where the person is merely a director/statutory
+  representative/shareholder but the company trades under a different
+  name — ARES's public API has no way to search for that linkage.
   """
   @spec search_by_person(term()) :: term()
   def search_by_person(name) when is_binary(name) do
-    Logger.info("Searching ARES for person: #{name}")
+    Logger.info("Searching ARES for person (business-name match only): #{name}")
 
-    params = %{
-      "jmeno" => name,
+    body = %{
+      "obchodniJmeno" => name,
       "start" => 0,
       "pocet" => 50
     }
 
-    case make_request("/ekonomicke-subjekty/vyhledat", params) do
+    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
@@ -132,7 +156,50 @@ defmodule Prismatic.Registries.AresClient do
       max_retries: 3
     ]
 
-    case Req.get(options) do
+    case Req.get(ReqOptions.merge(options)) do
+      {:ok, %{status: 200, body: body}} ->
+        {:ok, body}
+
+      {:ok, %{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %{status: status, body: body}} ->
+        Logger.error("ARES API error: status=#{status}, body=#{inspect(body)}")
+        {:error, {:api_error, status, body}}
+
+      {:error, %{reason: reason}} ->
+        Logger.error("ARES request failed: #{inspect(reason)}")
+        {:error, {:request_failed, reason}}
+
+      {:error, reason} ->
+        Logger.error("ARES unexpected error: #{inspect(reason)}")
+        {:error, {:unexpected_error, reason}}
+    end
+  end
+
+  # ARES v3's `/ekonomicke-subjekty*/vyhledat` search endpoints only accept
+  # POST with a JSON request body (schema: EkonomickeSubjektyKomplexFiltr) —
+  # a GET with query-string params is rejected with a 400 CHYBA_VSTUPU
+  # validation error. Confirmed against the live OpenAPI schema at
+  # https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/v3/api-docs and via a
+  # live round-trip against https://ares.gov.cz/ekonomicke-subjekty-v-be/rest.
+  defp make_post_request(endpoint, body) do
+    url = @public_api_url <> endpoint
+
+    options = [
+      url: url,
+      json: body,
+      headers: [
+        {"Accept", "application/json"},
+        {"User-Agent", "PrismaticWeb/1.0 OSINT Research Tool"}
+      ],
+      receive_timeout: 30_000,
+      retry: :transient,
+      retry_log_level: :debug,
+      max_retries: 3
+    ]
+
+    case Req.post(ReqOptions.merge(options)) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
 
