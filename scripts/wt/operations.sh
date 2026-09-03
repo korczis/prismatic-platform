@@ -1553,6 +1553,14 @@ LIFECYCLE
   abandon <id> [--force]         Mark abandoned (preserves files)
   clean [--dry-run] [--force]    Remove merged/abandoned/missing-path worktrees
   prune                          git worktree prune
+  audit [--json] [--check]       Lifecycle view of every linked worktree from git truth:
+        [--base <ref>]           AGE DIRTY AHEAD ACTIVE STATE (BROKEN|GENERATED|ACTIVE|
+                                 DIRTY_ABANDONED|UNLANDED|LANDED_RETIRABLE)
+  sweep [--apply] [--base <ref>] Dry-run by default; --apply retires only LANDED_RETIRABLE
+        [--delete-landed-branches] trees with every deletion signal positive (never prune)
+  retire <id> --rescued-as <ref> Remove ONE dirty tree only when its full state equals <ref>
+  reconcile [--apply]            Registry <-> git: register unlisted, archive gone, mark landed
+  metrics [--json] [--since D]   created vs retired, net growth, lifetimes, current states
 
 DIAGNOSTICS
   open-conflicts                 Show overlap conflicts
@@ -1563,6 +1571,8 @@ ENV
   WT_PARENT_ROOT      Override default ../prismatic-worktrees parent
   WT_ASSUME_YES=1     Skip confirmation prompts
   WT_STALE_DAYS       Days until worktree marked stale (default 14)
+  WT_ACTIVE_WINDOW_S  Seconds since last commit/edit that still count as ACTIVE (86400)
+  WT_SWEEP_MIN_AGE_S  Minimum age before `wt sweep --apply` may retire a tree (86400)
   PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1
                       Allow non-trivial edits in main repo root (audit logged)
 

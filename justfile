@@ -4693,6 +4693,36 @@ wt-clean *args="":
 wt-prune:
     @"{{justfile_directory()}}/scripts/wt/wt" prune
 
+# Lifecycle view of every linked worktree from git truth (AGE DIRTY AHEAD ACTIVE STATE). Pass --json / --check / --base <ref>.
+[group('worktree')]
+[no-cd]
+wt-audit *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" audit {{args}}
+
+# Dry-run by default; `--apply` retires only LANDED_RETIRABLE trees with every deletion signal positive. Never prunes.
+[group('worktree')]
+[no-cd]
+wt-sweep *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" sweep {{args}}
+
+# Remove ONE dirty worktree only after proving its index+working tree equals the rescue ref (`--rescued-as <ref>`). Never prunes.
+[group('worktree')]
+[no-cd]
+wt-retire id *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" retire "{{id}}" {{args}}
+
+# Registry <-> git reconciliation: register unlisted trees, archive gone ones, mark landed ones merged. Dry-run unless --apply.
+[group('worktree')]
+[no-cd]
+wt-reconcile *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" reconcile {{args}}
+
+# Worktree creation vs retirement metrics from the event log (net growth, lifetimes, current states).
+[group('worktree')]
+[no-cd]
+wt-metrics *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" metrics {{args}}
+
 # Show overlap conflicts.
 [group('worktree')]
 [no-cd]

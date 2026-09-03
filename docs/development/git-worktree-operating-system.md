@@ -17,6 +17,7 @@
 - [Workflow: Codex/ChatGPT review](#workflow-codexchatgpt-review)
 - [Merge workflow](#merge-workflow)
 - [Cleanup workflow](#cleanup-workflow)
+- [Lifecycle: audit, sweep, reconcile, metrics](#lifecycle-audit-sweep-reconcile-metrics)
 - [Emergency workflow](#emergency-workflow)
 - [Common failures + recovery](#common-failures--recovery)
 - [Anti-patterns](#anti-patterns)
@@ -449,6 +450,78 @@ just wt-clean                 # nyní lze
 
 `wt-clean --dry-run` ukáže kandidáty bez akce.
 `wt-clean --force` skip interaktivních prompts (jen pro skripty).
+
+---
+
+## Lifecycle: audit, sweep, reconcile, metrics
+
+Measured 2026-09-01 (issue #2075): 46 linked worktrees, 13 of them unknown to the
+registry, and every registry entry still `active` although 24 branches had landed
+through GitLab merge requests weeks earlier. The cause is structural, not
+carelessness: `wt merge` is the only thing that ever wrote `status: merged`, and
+nothing lands through `wt merge` any more — everything lands through an MR. So
+`wt clean` never had a candidate and worktrees only ever left the machine in
+hand-run bulk sweeps (2026-08-20, 2026-08-26). Four commands close that gap. They
+read `git worktree list --porcelain`, git history against the merge target and live
+process cwds as the truth; the registry is reconciled against them, never trusted
+over them.
+
+| Command | What it does |
+|---|---|
+| `just wt-audit [--json] [--check] [--base <ref>]` | One screen per linked worktree: `AGE DIRTY AHEAD ACTIVE STATE REGISTRY`. `--check` exits 1 when a `LANDED_RETIRABLE` or `DIRTY_ABANDONED` tree exists, 2 when a `BROKEN` or unregistered tree exists. |
+| `just wt-sweep [--apply] [--delete-landed-branches]` | Dry run by default: `RETIRE`/`KEEP` with the reason. `--apply` retires only trees for which **every** signal is positive. |
+| `just wt-reconcile [--apply]` | Registers unlisted trees (id = directory name), archives entries whose path is gone, marks landed entries `merged` so `wt clean` sees them. |
+| `just wt-retire <id> --rescued-as <ref>` | Removes one **dirty** tree that `wt sweep` refuses, only after proving that a tree built from its index + working files equals `<ref>` (and `<ref>` contains HEAD). Registry entry archived as `abandoned` with `rescue_ref`; branch kept. |
+| `just wt-metrics [--json] [--since D]` | `created - retired` from `events.jsonl`, net growth, median / p95 lifetime, current state counts. Positive net growth for weeks means a leak. |
+
+### STATE (first match wins)
+
+| STATE | Rule |
+|---|---|
+| `BROKEN` | directory missing, gitfile unreadable, or `HEAD` does not resolve |
+| `GENERATED` | `tmp/ci-local/merge-result-*` gate worktree; owned by the merge-result GC in `scripts/ci/quality-merge-result.sh`, only reported here |
+| `ACTIVE` | a live process has its cwd inside the tree, a rebase/merge/cherry-pick is in progress, or a commit / dirty edit is younger than `WT_ACTIVE_WINDOW_S` (default 86400) |
+| `DIRTY_ABANDONED` | uncommitted paths (append-only `.aiad/audit/*.jsonl` ledgers excluded) and no activity signal |
+| `UNLANDED` | `git cherry <base> HEAD` still lists a `+` patch — content the merge target does not have |
+| `LANDED_RETIRABLE` | clean, inactive, every patch already in the merge target (by patch id, so squash/rebase landings count) |
+
+The merge target is `origin/main` when it resolves, else `main` (`--base` overrides).
+
+### Deletion gate for `wt sweep --apply`
+
+A tree is retired only when all of these hold; any unknown answer keeps it:
+`STATE == LANDED_RETIRABLE`, the directory exists and `HEAD` resolves, the gitfile
+points into **this** repository's `.git/worktrees/`, the live-process check ran and
+found nothing, no rebase/merge in progress, zero non-ledger dirt, zero unlanded
+patches, not a generated gate tree, older than `WT_SWEEP_MIN_AGE_S` (default 86400),
+not locked, not the current directory, inside `../prismatic-worktrees` or
+`.claude/worktrees`. Retirement copies the registry entry to `predelete/`, copies
+any uncommitted ledger lines to `predelete/<id>.<ts>.ledger.jsonl`, runs
+`git worktree remove` (`--force` only when the ledgers are the sole difference git
+sees), sets `status: merged`, archives the entry and logs `worktree.swept`.
+`git worktree prune` is never run — the merge-result GC explains why a blanket prune
+deletes a peer's running gate. A sweep lock (`.claude/worktrees/.sweep.lock`) serialises
+concurrent sweeps; a dead holder is reclaimed, a live one makes the second sweep exit 3.
+
+`--delete-landed-branches` deletes the local branch with `git branch -d` only when its
+head is an ancestor of the merge target; a squash-landed branch is reported, not deleted.
+
+### The happy path
+
+```bash
+just wt-audit                 # what is leaked, what is dirty, what is unlanded
+just wt-sweep                 # dry run — read the reasons
+just wt-sweep --apply         # retire what is provably landed
+just wt-reconcile --apply     # registry catches up with git
+just wt-audit --check         # 0 = converged
+```
+
+`scripts/wt/sweep-integrate.sh <worktree>` integrates one unlanded branch without a
+rebase, producing history the gate marker sentinel accepts (see its header).
+
+Regression coverage: `scripts/test/wt/test_lifecycle.sh` (dirty, untracked, unmerged,
+patch-equivalent, ledger-only, live-process, foreign-owned, broken, generated,
+lookalike-name, locked, current-directory, dry-run, reconcile, metrics).
 
 ---
 

@@ -30,6 +30,7 @@ wt_fixture_setup() {
   mkdir -p "$TMP_REPO/scripts/wt" "$TMP_REPO/scripts/dev" "$TMP_REPO/apps" "$TMP_REPO/config"
   cp "$orig/scripts/wt/lib.sh"        "$TMP_REPO/scripts/wt/lib.sh"
   cp "$orig/scripts/wt/operations.sh" "$TMP_REPO/scripts/wt/operations.sh"
+  cp "$orig/scripts/wt/lifecycle.sh"  "$TMP_REPO/scripts/wt/lifecycle.sh"
   cp "$orig/scripts/wt/wt"            "$TMP_REPO/scripts/wt/wt"
   cp "$orig/scripts/worktree-env.sh"  "$TMP_REPO/scripts/worktree-env.sh"
   cp "$orig/scripts/dev/prismatic-dev" "$TMP_REPO/scripts/dev/prismatic-dev"

@@ -11,6 +11,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 # shellcheck source=operations.sh
 source "$SCRIPT_DIR/operations.sh"
+# shellcheck source=lifecycle.sh
+source "$SCRIPT_DIR/lifecycle.sh"
 
 if [[ $# -eq 0 ]]; then
   wt_help
@@ -37,6 +39,11 @@ case "$SUBCMD" in
   prune)            wt_prune "$@" ;;
   open-conflicts)   wt_open_conflicts "$@" ;;
   repair-metadata)  wt_repair_metadata "$@" ;;
+  audit)            wt_audit "$@" ;;
+  sweep)            wt_sweep "$@" ;;
+  retire)           wt_retire "$@" ;;
+  reconcile)        wt_reconcile "$@" ;;
+  metrics)          wt_metrics "$@" ;;
   help|-h|--help|"") wt_help ;;
   *)
     wt_error "unknown subcommand: $SUBCMD"
