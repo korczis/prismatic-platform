@@ -1,420 +1,333 @@
 defmodule Prismatic.MCP.Tools.Pack do
   @moduledoc """
-  MCP Tool integration for source archive functionality.
+  MCP tools that forward to `scripts/pack-sources.sh`.
 
-  Provides MCP tool endpoints for creating AI-optimized source archives
-  that can be uploaded to ChatGPT, Claude, or other LLM services.
+  Every tool here is a passthrough. The arguments a caller supplies reach the
+  script unchanged, in order, and nothing in this module interprets them. That
+  is deliberate: this wrapper previously kept its own table of the script's
+  flags, and the table went stale — it advertised `garden`, `mycelial`,
+  `osint`, `split` and `quality`, all of which the script had already demoted
+  to deprecated no-ops, and it described `--focus` as a selection filter when
+  the script uses it as the body text of `FOCUS.md` in snapshot mode. A tool
+  called by an agent has no operator watching the console, so a flag that is
+  accepted and quietly dropped produces a wrong artifact that nobody notices.
 
-  ## Tools Provided
+  The script is the single source of truth for its own flag surface. Ask it:
 
-  - `pack.create` - Create source archive with options
-  - `pack.fast` - Quick pack for rapid iteration (~50MB)
-  - `pack.full` - Complete pack with everything (~400MB)
-  - `pack.status` - Get pack status and recent archives
-  - `pack.estimate` - Estimate archive size without creating
+      {"name": "pack.create", "arguments": {"args": ["--help"]}}
 
-  ## Usage via MCP
+  ## Tools
 
-      {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "tools/call",
-        "params": {
-          "name": "pack.fast",
-          "arguments": {
-            "manifest": true,
-            "quality": true
-          }
-        }
-      }
+    * `pack.create`   — run the script with the given arguments
+    * `pack.fast`     — `--profile core` prepended
+    * `pack.full`     — `--profile full` prepended
+    * `pack.estimate` — `--estimate` prepended
 
-  ## Integration
+  Prepended arguments come first, so a caller's own `--profile` overrides them.
 
-  All tools delegate to the pack-sources.sh script and mix pack task,
-  ensuring consistent behavior across CLI and MCP invocations.
+  `pack.status` used to exist and has been removed: no invocation of the script
+  corresponds to it. It scanned a directory for `prismatic-platform-*.zip`,
+  which is not an operation the script offers, and `zip` is not even the
+  script's default format (`tar.gz` is). `--list` shows the contents of an
+  archive after creating it, and `--verify ARCHIVE` audits one named archive;
+  neither is a directory listing. Both remain reachable through `pack.create`.
+
+  ## Result shape
+
+  On success the caller receives the script's `exit_status`, `stdout` and
+  `stderr` separately, plus the `args` that were actually used. Nothing is
+  scraped out of the output — pass `--json` and parse `stdout` if you need the
+  archive path, because the script's human-readable output is not an interface.
+
+  A non-zero exit status is returned as an error result carrying the same
+  fields, never as a success shape with the failure buried in the text.
+
+  ## Script location
+
+  Resolved relative to the umbrella root. Set
+  `config :prismatic, :pack_script_path, "/some/other/script.sh"` to point
+  elsewhere; tests use this to substitute a stub. This is the same key
+  `mix pack` reads, so both wrappers always run the same script.
   """
+
   require Logger
 
-  @script_path "scripts/pack-sources.sh"
+  @default_script "scripts/pack-sources.sh"
+
+  # Set for the wrapping shell only, so the script's stderr lands in a file we
+  # can read back separately from its stdout.
+  @stderr_env "PRISMATIC_PACK_STDERR"
+
+  # `$0` is the script, `"$@"` the arguments — each preserved as one word, so
+  # nothing is re-split or glob-expanded on the way through the shell.
+  @shell_wrapper ~S(exec bash "$0" "$@" 2>"$PRISMATIC_PACK_STDERR")
+
+  # The only script knowledge this module holds: one prepended flag per tool.
+  @tools [
+    {"pack.create", [],
+     "Run scripts/pack-sources.sh. Arguments are forwarded verbatim; " <>
+       ~s(call with args ["--help"] for the authoritative flag reference.)},
+    {"pack.fast", ["--profile", "core"],
+     "Run scripts/pack-sources.sh with --profile core prepended " <>
+       "(the smallest reviewable snapshot)."},
+    {"pack.full", ["--profile", "full"],
+     "Run scripts/pack-sources.sh with --profile full prepended."},
+    {"pack.estimate", ["--estimate"],
+     "Run scripts/pack-sources.sh with --estimate prepended: size and token " <>
+       "estimate only, no archive is written."}
+  ]
+
+  @tool_names Enum.map(@tools, fn {name, _prefix, _description} -> name end)
+
+  @args_description String.trim("""
+                    Arguments passed to scripts/pack-sources.sh verbatim, one list element per shell word.
+                    """)
 
   # ============================================================================
-  # Tool Definitions
+  # Tool definitions
   # ============================================================================
 
+  @doc """
+  Returns the MCP tool definitions.
+
+  Each schema advertises exactly one parameter, `args`, because that is the
+  only thing this module can honour. `additionalProperties: false` makes a
+  caller's unrecognised key a schema violation rather than a silent no-op.
+  """
   @spec tool_definitions() :: [map()]
   def tool_definitions do
-    [
+    for {name, _prefix, description} <- @tools do
       %{
-        "name" => "pack.create",
-        "description" => "Create AI-optimized source archive for LLM analysis",
+        "name" => name,
+        "description" => description,
         "inputSchema" => %{
           "type" => "object",
           "properties" => %{
-            "mode" => %{
-              "type" => "string",
-              "description" => "Pack mode: fast, full, or balanced",
-              "enum" => ["fast", "full", "balanced"],
-              "default" => "balanced"
-            },
-            "focus" => %{
-              "type" => "string",
-              "description" => "Focus area: source, docs, agents, osint, architecture",
-              "enum" => ["source", "docs", "agents", "osint", "architecture"]
-            },
-            "manifest" => %{
-              "type" => "boolean",
-              "description" => "Generate JSON manifest with checksums",
-              "default" => true
-            },
-            "quality" => %{
-              "type" => "boolean",
-              "description" => "Include quality score in manifest",
-              "default" => true
-            },
-            "git" => %{
-              "type" => "boolean",
-              "description" => "Include git history",
-              "default" => true
-            },
-            "git_depth" => %{
-              "type" => "integer",
-              "description" => "Git history depth (commits)",
-              "default" => 5000,
-              "minimum" => 10,
-              "maximum" => 10_000
-            },
-            "session" => %{
-              "type" => "boolean",
-              "description" => "Include session context",
-              "default" => true
-            },
-            "garden" => %{
-              "type" => "boolean",
-              "description" => "Include Garden legacy repositories",
-              "default" => false
-            },
-            "mycelial" => %{
-              "type" => "boolean",
-              "description" => "Include mycelial network patterns",
-              "default" => false
-            },
-            "osint" => %{
-              "type" => "boolean",
-              "description" => "Include OSINT sources metadata",
-              "default" => false
-            },
-            "output_dir" => %{
-              "type" => "string",
-              "description" => "Output directory for archive",
-              "default" => "."
+            "args" => %{
+              "type" => "array",
+              "description" => @args_description,
+              "items" => %{"type" => "string"}
             }
           },
-          "required" => []
-        }
-      },
-      %{
-        "name" => "pack.fast",
-        "description" => "Quick source pack for rapid iteration (~50MB)",
-        "inputSchema" => %{
-          "type" => "object",
-          "properties" => %{
-            "manifest" => %{
-              "type" => "boolean",
-              "description" => "Generate JSON manifest",
-              "default" => true
-            },
-            "quality" => %{
-              "type" => "boolean",
-              "description" => "Include quality score",
-              "default" => true
-            },
-            "output_dir" => %{
-              "type" => "string",
-              "description" => "Output directory",
-              "default" => "."
-            }
-          }
-        }
-      },
-      %{
-        "name" => "pack.full",
-        "description" => "Complete source pack with everything (~400MB)",
-        "inputSchema" => %{
-          "type" => "object",
-          "properties" => %{
-            "manifest" => %{
-              "type" => "boolean",
-              "description" => "Generate JSON manifest",
-              "default" => true
-            },
-            "quality" => %{
-              "type" => "boolean",
-              "description" => "Include quality score",
-              "default" => true
-            },
-            "garden" => %{
-              "type" => "boolean",
-              "description" => "Include Garden repos",
-              "default" => false
-            },
-            "mycelial" => %{
-              "type" => "boolean",
-              "description" => "Include mycelial patterns",
-              "default" => true
-            },
-            "output_dir" => %{
-              "type" => "string",
-              "description" => "Output directory",
-              "default" => "."
-            },
-            "split" => %{
-              "type" => "boolean",
-              "description" => "Split into 450MB parts",
-              "default" => false
-            }
-          }
-        }
-      },
-      %{
-        "name" => "pack.status",
-        "description" => "Get pack status and list recent archives",
-        "inputSchema" => %{
-          "type" => "object",
-          "properties" => %{
-            "output_dir" => %{
-              "type" => "string",
-              "description" => "Directory to scan for archives",
-              "default" => "."
-            },
-            "limit" => %{
-              "type" => "integer",
-              "description" => "Maximum archives to list",
-              "default" => 10,
-              "minimum" => 1,
-              "maximum" => 50
-            }
-          }
-        }
-      },
-      %{
-        "name" => "pack.estimate",
-        "description" => "Estimate archive size without creating",
-        "inputSchema" => %{
-          "type" => "object",
-          "properties" => %{
-            "mode" => %{
-              "type" => "string",
-              "description" => "Pack mode to estimate",
-              "enum" => ["fast", "full", "balanced"],
-              "default" => "balanced"
-            },
-            "garden" => %{
-              "type" => "boolean",
-              "description" => "Include Garden repos in estimate",
-              "default" => false
-            }
-          }
+          "required" => [],
+          "additionalProperties" => false
         }
       }
-    ]
-  end
-
-  # ============================================================================
-  # Tool Execution
-  # ============================================================================
-
-  @spec execute_tool(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
-  def execute_tool("pack.create", args) do
-    execute_pack(:create, args)
-  end
-
-  def execute_tool("pack.fast", args) do
-    execute_pack(:fast, args)
-  end
-
-  def execute_tool("pack.full", args) do
-    execute_pack(:full, args)
-  end
-
-  def execute_tool("pack.status", args) do
-    execute_status(args)
-  end
-
-  def execute_tool("pack.estimate", args) do
-    execute_estimate(args)
-  end
-
-  def execute_tool(unknown_tool, _args) do
-    {:error, "Unknown pack tool: #{unknown_tool}"}
-  end
-
-  # ============================================================================
-  # Private Functions
-  # ============================================================================
-
-  defp execute_pack(mode, args) do
-    Logger.info("[MCP Pack] Executing #{mode} pack with args: #{inspect(args)}")
-
-    script_args = build_script_args(mode, args)
-
-    unless File.exists?(@script_path) do
-      {:error, "Script not found: #{@script_path}"}
-    else
-      case System.cmd("bash", [@script_path | script_args], stderr_to_stdout: true) do
-        {output, 0} ->
-          archive_path = extract_archive_path(output)
-          manifest_path = extract_manifest_path(output)
-
-          {:ok,
-           %{
-             status: "success",
-             mode: to_string(mode),
-             archive: archive_path,
-             manifest: manifest_path,
-             output: output
-           }}
-
-        {output, code} ->
-          Logger.error("[MCP Pack] Pack failed with code #{code}: #{output}")
-          {:error, "Pack failed with exit code #{code}: #{output}"}
-      end
     end
   end
 
-  defp execute_status(args) do
-    output_dir = Map.get(args, "output_dir", ".")
-    limit = Map.get(args, "limit", 10)
+  @doc "Names of the tools this module provides."
+  @spec tool_names() :: [String.t()]
+  def tool_names, do: @tool_names
 
-    # Using Path.wildcard for generated zip files (not tracked in git)
-    # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
-    all_zips = Path.wildcard(Path.join(output_dir, "prismatic-platform-*.zip"))
+  # ============================================================================
+  # Tool execution
+  # ============================================================================
 
-    archives =
-      all_zips
-      |> Enum.sort()
-      |> Enum.reverse()
-      |> Enum.take(limit)
-      |> Enum.map(fn path ->
-        stat = File.stat!(path)
+  @doc """
+  Runs `tool_name` with `params`.
 
-        %{
-          path: path,
-          name: Path.basename(path),
-          size: stat.size,
-          size_human: human_size(stat.size),
-          created: stat.mtime |> NaiveDateTime.from_erl!() |> NaiveDateTime.to_iso8601()
-        }
-      end)
+  `params` accepts a single key, `args`, holding a list of strings. Any other
+  key is rejected rather than ignored.
+  """
+  @spec execute_tool(String.t(), map()) :: {:ok, map()} | {:error, map()}
+  def execute_tool(tool_name, params) when is_map(params) do
+    case prefix_for(tool_name) do
+      {:ok, prefix} ->
+        with {:ok, args} <- caller_args(params) do
+          run_script(tool_name, prefix ++ args)
+        end
 
-    {:ok,
+      :error ->
+        {:error,
+         %{
+           code: "PACK_UNKNOWN_TOOL",
+           message:
+             "Unknown pack tool: #{tool_name}. Known tools: #{Enum.join(@tool_names, ", ")}",
+           severity: :error
+         }}
+    end
+  end
+
+  # ============================================================================
+  # Parameters
+  # ============================================================================
+
+  defp prefix_for(tool_name) do
+    case Enum.find(@tools, fn {name, _prefix, _description} -> name == tool_name end) do
+      {_name, prefix, _description} -> {:ok, prefix}
+      nil -> :error
+    end
+  end
+
+  defp caller_args(params) do
+    normalized = Map.new(params, fn {key, value} -> {stringify_key(key), value} end)
+
+    case Map.keys(normalized) -- ["args"] do
+      [] -> validate_args(Map.get(normalized, "args", []))
+      unknown -> {:error, unknown_parameters(unknown)}
+    end
+  end
+
+  defp stringify_key(key) when is_atom(key), do: Atom.to_string(key)
+  defp stringify_key(key) when is_binary(key), do: key
+  defp stringify_key(key), do: inspect(key)
+
+  defp validate_args(nil), do: {:ok, []}
+
+  defp validate_args(args) when is_list(args) do
+    if Enum.all?(args, &is_binary/1) do
+      {:ok, args}
+    else
+      {:error,
+       %{
+         code: "PACK_INVALID_ARGUMENTS",
+         message:
+           "args must be a list of strings; got #{inspect(args)}. " <>
+             "Numbers must be written as strings, e.g. [\"--depth\", \"100\"].",
+         severity: :error
+       }}
+    end
+  end
+
+  defp validate_args(other) do
+    {:error,
      %{
-       status: "success",
-       archive_count: length(archives),
-       archives: archives,
-       output_dir: output_dir
+       code: "PACK_INVALID_ARGUMENTS",
+       message: "args must be a list of strings; got #{inspect(other)}",
+       severity: :error
      }}
   end
 
-  defp execute_estimate(args) do
-    mode = Map.get(args, "mode", "balanced")
-    garden = Map.get(args, "garden", false)
+  defp unknown_parameters(unknown) do
+    %{
+      code: "PACK_UNKNOWN_PARAMETERS",
+      message:
+        "Unsupported parameter(s): #{Enum.join(Enum.sort(unknown), ", ")}. " <>
+          "This tool takes only args, a list of scripts/pack-sources.sh arguments. " <>
+          "Options the script no longer honours (--garden, --mycelial, --osint, " <>
+          "--split, --quality, --upload) are deprecated no-ops there and are not " <>
+          "accepted here.",
+      severity: :error
+    }
+  end
 
-    script_args = ["--estimate"]
-    script_args = if mode == "fast", do: ["--fast" | script_args], else: script_args
-    script_args = if mode == "full", do: ["--full" | script_args], else: script_args
-    script_args = if garden, do: ["--garden" | script_args], else: script_args
+  # ============================================================================
+  # Script invocation
+  # ============================================================================
 
-    case System.cmd("bash", [@script_path | script_args], stderr_to_stdout: true) do
-      {output, 0} ->
-        {:ok,
-         %{
-           status: "success",
-           mode: mode,
-           estimate: output
-         }}
+  defp run_script(tool_name, args) do
+    root = umbrella_root()
 
-      {output, _code} ->
-        {:error, "Estimate failed: #{output}"}
+    case resolve_script(root) do
+      {:ok, script} -> invoke(tool_name, script, root, args)
+      {:error, path} -> {:error, script_not_found(path)}
     end
   end
 
-  defp build_script_args(:fast, args) do
-    base = ["--fast"]
-    add_common_args(base, args)
+  defp invoke(tool_name, script, root, args) do
+    Logger.info("[MCP Pack] #{tool_name}: #{script} #{Enum.join(args, " ")}")
+
+    stderr_path =
+      Path.join(
+        System.tmp_dir!(),
+        "prismatic-pack-stderr-#{System.unique_integer([:positive])}"
+      )
+
+    {stdout, exit_status} =
+      System.cmd("bash", ["-c", @shell_wrapper, script | args],
+        cd: root,
+        env: [{@stderr_env, stderr_path}]
+      )
+
+    stderr = take_stderr(stderr_path)
+
+    result = %{
+      tool: tool_name,
+      script: script,
+      args: args,
+      exit_status: exit_status,
+      stdout: stdout,
+      stderr: stderr
+    }
+
+    if exit_status == 0 do
+      {:ok, result}
+    else
+      Logger.error("[MCP Pack] #{tool_name} exited #{exit_status}: #{excerpt(stderr, stdout)}")
+
+      {:error,
+       Map.merge(result, %{
+         code: "PACK_SCRIPT_FAILED",
+         message: "scripts/pack-sources.sh exited #{exit_status}: #{excerpt(stderr, stdout)}",
+         severity: :error
+       })}
+    end
   end
 
-  defp build_script_args(:full, args) do
-    base = ["--full"]
-    base = if Map.get(args, "split", false), do: ["--split" | base], else: base
-    add_common_args(base, args)
-  end
+  defp take_stderr(path) do
+    content =
+      case File.read(path) do
+        {:ok, data} ->
+          data
 
-  defp build_script_args(:create, args) do
-    base = []
-
-    base =
-      case Map.get(args, "mode", "balanced") do
-        "fast" -> ["--fast" | base]
-        "full" -> ["--full" | base]
-        _ -> base
+        {:error, reason} ->
+          Logger.warning("[MCP Pack] stderr capture unreadable: #{:file.format_error(reason)}")
+          "<stderr capture unavailable: #{:file.format_error(reason)}>"
       end
 
-    base =
-      case Map.get(args, "focus") do
-        nil -> base
-        focus -> ["--focus", focus | base]
+    _ = File.rm(path)
+    content
+  end
+
+  # The last of stderr, falling back to stdout, for consumers that read only
+  # the error message. The full streams are always in the result.
+  defp excerpt(stderr, stdout) do
+    text = if String.trim(stderr) == "", do: stdout, else: stderr
+    trimmed = String.trim(text)
+
+    if String.length(trimmed) > 500 do
+      "..." <> String.slice(trimmed, -500, 500)
+    else
+      trimmed
+    end
+  end
+
+  defp script_not_found(path) do
+    %{
+      code: "PACK_SCRIPT_NOT_FOUND",
+      message: "pack script not found: #{path}",
+      severity: :error,
+      script: path
+    }
+  end
+
+  defp resolve_script(root) do
+    configured = Application.get_env(:prismatic, :pack_script_path, @default_script)
+
+    path =
+      case Path.type(configured) do
+        :absolute -> configured
+        _relative -> Path.join(root, configured)
       end
 
-    base = if Map.get(args, "git", true) == false, do: ["--no-git" | base], else: base
-
-    base =
-      case Map.get(args, "git_depth") do
-        nil -> base
-        depth -> ["--depth", to_string(depth) | base]
-      end
-
-    add_common_args(base, args)
+    if File.regular?(path), do: {:ok, path}, else: {:error, path}
   end
 
-  defp add_common_args(base, args) do
-    base = if Map.get(args, "manifest", true), do: ["--manifest" | base], else: base
-    base = if Map.get(args, "session", true) == false, do: ["--no-session" | base], else: base
-    base = if Map.get(args, "garden", false), do: ["--garden" | base], else: base
-    base = if Map.get(args, "mycelial", false), do: ["--mycelial" | base], else: base
-    base = if Map.get(args, "osint", false), do: ["--osint" | base], else: base
+  # Walks up to the umbrella root so the script runs with the repository root
+  # as its working directory, whichever application the tool was called from.
+  defp umbrella_root do
+    cwd = File.cwd!()
+    find_umbrella_root(cwd, cwd)
+  end
 
-    case Map.get(args, "output_dir") do
-      nil -> base
-      "." -> base
-      dir -> ["--output-dir", dir | base]
+  defp find_umbrella_root(dir, fallback) do
+    parent = Path.dirname(dir)
+
+    cond do
+      File.dir?(Path.join(dir, "apps")) and File.regular?(Path.join(dir, "mix.exs")) -> dir
+      parent == dir -> fallback
+      true -> find_umbrella_root(parent, fallback)
     end
   end
-
-  defp extract_archive_path(output) do
-    case Regex.run(~r/Path:\s+(.+\.zip)/, output) do
-      [_, path] -> String.trim(path)
-      _ -> nil
-    end
-  end
-
-  defp extract_manifest_path(output) do
-    case Regex.run(~r/Manifest.*:\s+(.+\.manifest\.json)/, output) do
-      [_, path] -> String.trim(path)
-      _ -> nil
-    end
-  end
-
-  defp human_size(bytes) when bytes >= 1_073_741_824 do
-    "#{Float.round(bytes / 1_073_741_824, 1)}GB"
-  end
-
-  defp human_size(bytes) when bytes >= 1_048_576 do
-    "#{Float.round(bytes / 1_048_576, 1)}MB"
-  end
-
-  defp human_size(bytes) when bytes >= 1024 do
-    "#{Float.round(bytes / 1024, 1)}KB"
-  end
-
-  defp human_size(bytes), do: "#{bytes}B"
 end

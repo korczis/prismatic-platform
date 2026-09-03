@@ -20,8 +20,18 @@ defmodule Prismatic.Umbrella.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
-      # Include umbrella-level lib/ for shared mix tasks
-      elixirc_paths: elixirc_paths(Mix.env()),
+      # NOTE: there is deliberately NO `elixirc_paths:` here. An umbrella root
+      # (a project with `apps_path:`) compiles no source of its own — Mix's
+      # compile task recurses into `apps/*` and never reads the root project's
+      # `:elixirc_paths`. A previous revision set `elixirc_paths: ["lib"]` with
+      # the comment "Include umbrella-level lib/ for shared mix tasks"; that
+      # config was silently inert and every `Mix.Tasks.*` module under the
+      # repo-root `lib/mix/tasks/` was therefore never compiled and never
+      # dispatchable (`mix help <task>` → "could not be found"), while CI jobs
+      # kept invoking them. Shared mix tasks MUST live inside an app —
+      # `apps/prismatic/lib/mix/tasks/` is the canonical home. The regression
+      # test `apps/prismatic/test/mix/tasks/ci_referenced_tasks_test.exs`
+      # asserts that every task referenced by CI/justfile actually resolves.
       listeners: [Phoenix.CodeReloader],
       releases: releases(),
 
@@ -224,10 +234,6 @@ defmodule Prismatic.Umbrella.MixProject do
   end
 
   defp elixirc_options(_), do: elixirc_options(:dev)
-
-  # Umbrella-level elixirc_paths - compile mix tasks from lib/
-  defp elixirc_paths(:test), do: ["lib", "test/support"]
-  defp elixirc_paths(_env), do: ["lib"]
 
   # ✨ NEW: Dialyzer configuration
   defp dialyzer_config do

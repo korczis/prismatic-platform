@@ -1,45 +1,26 @@
 defmodule Mix.Tasks.Pack.Chatgpt do
   @moduledoc """
-  Creates a ChatGPT-optimized archive and optionally uploads it.
+  Runs `mix pack` with `--profile chatgpt` prepended.
 
-  Optimized for the 512MB ChatGPT upload limit with manifest generation.
-  Can directly upload to OpenAI API if OPENAI_API_KEY is set.
+  What `chatgpt` includes is defined by the script, not by this task; run
+  `mix pack --help` for the profile reference. Uploading is not part of this
+  task — use `scripts/chatgpt-project-sync.sh`.
 
-  ## Usage
+  Arguments are appended after the prepended profile, so passing your own
+  `--profile` overrides it.
 
       mix pack.chatgpt
-      mix pack.chatgpt --upload
-      mix pack.chatgpt --quality --manifest
-
-  ## Requirements for upload
-
-      export OPENAI_API_KEY="sk-..."
-
-  ## Features
-
-  - Balanced size for ChatGPT context window
-  - JSON manifest with checksums
-  - Quality score integration
-  - Session context inclusion
-  - Direct API upload support
-
-  ## Example workflow
-
-      # Create and upload
-      mix pack.chatgpt --upload --quality
-
-      # Create locally with manifest
-      mix pack.chatgpt --manifest --quality
+      mix pack.chatgpt --dry-run
   """
 
   use Mix.Task
 
-  @shortdoc "ChatGPT-optimized source pack with upload support"
+  @shortdoc "Run scripts/pack-sources.sh with --profile chatgpt"
 
+  @doc "Runs `mix pack` with `--profile chatgpt` prepended to `args`."
   @impl Mix.Task
+  @spec run([String.t()]) :: :ok | no_return()
   def run(args) do
-    # Default to manifest and quality for ChatGPT
-    enhanced_args = ["--manifest", "--quality" | args]
-    Mix.Tasks.Pack.run(enhanced_args)
+    Mix.Tasks.Pack.run(["--profile", "chatgpt" | args])
   end
 end

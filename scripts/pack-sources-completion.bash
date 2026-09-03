@@ -10,7 +10,7 @@
 #   echo "source $(pwd)/scripts/pack-sources-completion.bash" >> ~/.bashrc
 #   echo "source $(pwd)/scripts/pack-sources-completion.bash" >> ~/.zshrc
 #
-# Covers the canonical v6 flag surface.
+# Covers the canonical v6 flag surface. Run scripts/pack-sources.sh --help for the authoritative list.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _pack_sources_completions() {
@@ -22,20 +22,20 @@ _pack_sources_completions() {
     opts="\
 --help -h --version -v --verbose -q --quiet --debug \
 --profile --format --compress --output-dir --outdir --parallel \
---manifest --no-manifest --list \
+--manifest --no-manifest --list --print-list \
 --dry-run --json --estimate \
 --verify --diff-manifest \
 --since --changed --recent-days --app \
 --git --no-git --depth \
---tests --no-tests --docs --no-docs --aiad --no-aiad \
+--source --no-source --tests --no-tests --docs --no-docs --aiad --no-aiad \
 --claude-context --no-claude-context --session --no-session --infra --no-infra \
 --include-lockfiles --include-vendor --include-generated --include-static --include-large-data --include-reports \
 --max-file-mb --max-archive-mb --warn-large-files \
---include --exclude \
+--include --exclude --sweep --llm-meta --no-llm-meta \
 --snapshot --ci --name --intent --focus --prev-manifest \
 --artifact-bundle --no-artifact-bundle --keep-root-outputs --allow-dirty --non-interactive \
 --fast --brutal --full --llm --upload --garden --mycelial --osint --split --split-size \
---with-tests --with-docs --with-scripts --with-infra --with-lean --all --quality"
+--with-tests --with-docs --with-scripts --with-infra --with-lean --all"
 
     profiles="default balanced core claude chatgpt bugfix infra product dd promo analyst full llm-max forensic"
     formats="tar.gz tar.zst zip"
