@@ -85,4 +85,36 @@ defmodule Prismatic.Milestones.ExecutionTest do
   test "unknown_capabilities/1 is case-insensitive" do
     assert Execution.unknown_capabilities(["IMPLEMENT", "nope"]) == ["nope"]
   end
+
+  test "plan/3 refuses to dispatch an issue naming an unknown capability" do
+    # An unknown name is dropped when the requirement is built, so the issue
+    # falls back to its kind's defaults. Without a verdict guard it would be
+    # indistinguishable from a correctly declared issue and run under
+    # capabilities its author never asked for.
+    spec = %{
+      spec()
+      | issues: [
+          %IssueSpec{
+            key: "declared",
+            kind: :implementation,
+            execution: %{capabilities: ["implement"], autonomy: nil}
+          },
+          %IssueSpec{
+            key: "typo",
+            kind: :implementation,
+            execution: %{capabilities: ["telepathy"], autonomy: nil}
+          }
+        ]
+    }
+
+    plan = Execution.plan(spec, ["declared", "typo"], [MockClaude])
+
+    assert plan["declared"].verdict == :eligible
+    assert plan["typo"].verdict == :invalid_capabilities
+    assert plan["typo"].requirement.unknown_capabilities == ["telepathy"]
+
+    # The fallback itself is what makes the two look alike: assert it happens,
+    # so this test fails loudly if the resolution rule ever changes.
+    assert plan["typo"].requirement.capabilities == [:implement, :modify_repository]
+  end
 end

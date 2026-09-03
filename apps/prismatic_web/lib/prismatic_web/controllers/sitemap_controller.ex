@@ -110,8 +110,27 @@ defmodule PrismaticWeb.SitemapController do
 
   ## Private Functions
 
-  defp build_main_sitemap do
+  # PrismaticOsintCore is optionally auto-started (see
+  # PrismaticOsintCore.Application) and stays dormant unless
+  # START_PRISMATIC_OSINT_CORE=true / :prismatic_osint_core, :auto_start.
+  # Sitemap generation must degrade to platform-only URLs rather than 500
+  # when ToolRegistry isn't running.
+  defp tool_registry_available? do
+    Process.whereis(ToolRegistry) != nil
+  end
+
+  defp fetch_categories do
     {:ok, categories} = ToolRegistry.get_categories()
+    categories
+  end
+
+  defp fetch_tools(opts \\ %{}) do
+    {:ok, tools} = ToolRegistry.list_tools(opts)
+    tools
+  end
+
+  defp build_main_sitemap do
+    categories = if tool_registry_available?(), do: fetch_categories(), else: []
 
     urls =
       List.flatten([
@@ -129,8 +148,12 @@ defmodule PrismaticWeb.SitemapController do
   end
 
   defp build_osint_sitemap do
-    {:ok, tools} = ToolRegistry.list_tools()
-    {:ok, categories} = ToolRegistry.get_categories()
+    {tools, categories} =
+      if tool_registry_available?() do
+        {fetch_tools(), fetch_categories()}
+      else
+        {[], []}
+      end
 
     # Main OSINT pages
     main_urls = [
@@ -169,7 +192,12 @@ defmodule PrismaticWeb.SitemapController do
   end
 
   defp build_category_sitemap(category) do
-    {:ok, tools} = ToolRegistry.list_tools(category: category)
+    tools =
+      if tool_registry_available?() do
+        fetch_tools(category: category)
+      else
+        []
+      end
 
     # Category main page
     category_url = [

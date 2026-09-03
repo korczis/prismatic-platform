@@ -133,7 +133,7 @@ defmodule Prismatic.Milestones.Graph do
       if MapSet.member?(done, key) do
         %{acc | done: acc.done ++ [key]}
       else
-        classify(
+        bucket_by_readiness(
           acc,
           key,
           block_reasons(graph, key, done, blocked, cycle_members, missing_by_key)
@@ -142,8 +142,10 @@ defmodule Prismatic.Milestones.Graph do
     end)
   end
 
-  defp classify(acc, key, []), do: %{acc | ready: acc.ready ++ [key]}
-  defp classify(acc, key, reasons), do: %{acc | blocked: Map.put(acc.blocked, key, reasons)}
+  defp bucket_by_readiness(acc, key, []), do: %{acc | ready: acc.ready ++ [key]}
+
+  defp bucket_by_readiness(acc, key, reasons),
+    do: %{acc | blocked: Map.put(acc.blocked, key, reasons)}
 
   defp block_reasons(graph, key, done, blocked, cycle_members, missing_by_key) do
     superseded_reason(graph, key) ++

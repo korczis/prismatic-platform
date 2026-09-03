@@ -90,6 +90,11 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
      "PATH_TRAVERSAL",
      "File operation with user-controlled path. Validate and sandbox path first.",
      "SEAL:PATH_TRAVERSAL_OK"},
+    # The negative lookahead must inspect the ARGUMENTS, not the text after the
+    # closing paren: the old form `\([^)]*\)\s*(?!.*\[:safe\])` consumed
+    # `[:safe]` inside the parens and then looked for it beyond them, flagging
+    # every correctly-safe call. Assert the option is absent from the argument
+    # list itself before consuming it.
     {:unsafe_deserialization, ~r/:erlang\.binary_to_term\((?![^)]*\[:safe\])[^)]*\)/,
      "UNSAFE_DESERIALIZATION",
      ":erlang.binary_to_term without :safe option. Use :erlang.binary_to_term(data, [:safe]).",

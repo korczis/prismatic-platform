@@ -137,6 +137,12 @@ defmodule Prismatic.MCP.ClaudeClientTest do
       end
     end
 
+    # :integration is load-bearing here, not cosmetic. Untagged, this test ran in
+    # every profile and spawned `mix test test/`, whose own integration tests
+    # spawned test_check again -> unbounded BEAM fan-out (132 BEAMs, load 87 on
+    # 2026-08-20, pre-push gate never converged).
+    @tag :integration
+    @tag timeout: 120_000
     test "defaults to all tests when pattern not specified" do
       # This may timeout in CI, so we just verify it doesn't crash
       task =
