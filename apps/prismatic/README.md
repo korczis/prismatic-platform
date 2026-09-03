@@ -732,6 +732,7 @@ Cross-cutting platform documentation and registries:
 - `Mix.Tasks.Docs.Validate`
 - `Mix.Tasks.Doctor.McpBlackboard`
 - `Mix.Tasks.Doctrine.AstCheck`
+- `Mix.Tasks.Doctrine.Validate`
 - `Mix.Tasks.DriftDetection`
 - `Mix.Tasks.Dx.Brutal`
 - `Mix.Tasks.Dx.Fix`
@@ -2256,6 +2257,7 @@ Cross-cutting platform documentation and registries:
 - `Prismatic.Registries.CuzkClient`
 - `Prismatic.Registries.CzechRegistryClient`
 - `Prismatic.Registries.JusticeClient`
+- `Prismatic.Registries.ReqOptions`
 - `Prismatic.Release`
 - `Prismatic.Replay`
 - `Prismatic.Repo`
