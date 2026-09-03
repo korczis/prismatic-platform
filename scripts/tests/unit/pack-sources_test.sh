@@ -385,6 +385,163 @@ test_defines_v6_version() {
 }
 run_test test_defines_v6_version
 
+# ──────────────────────── reproducibility honesty ──────────────────────────
+
+test_has_reproducibility_block_function() {
+  grep -q '^reproducibility_block()' "$SCRIPT_PATH"
+}
+run_test test_has_reproducibility_block_function
+
+# Every field in the manifest's reproducibility object must be computed at run
+# time. A hard-coded true/false there is exactly the defect this block had.
+test_reproducibility_fields_are_not_hardcoded() {
+  local bad
+  bad=$(grep -nE '"(deterministic_tar|normalized_ownership|normalized_timestamps|sorted_file_list|member_order_sorted|copyfile_disabled)": *(true|false),?$' \
+        "$SCRIPT_PATH" || true)
+  if [[ -n "$bad" ]]; then
+    echo "hard-coded reproducibility literal(s) in the manifest:"
+    echo "$bad"
+    return 1
+  fi
+}
+run_test test_reproducibility_fields_are_not_hardcoded
+
+# ──────────────────────── profile source gating ────────────────────────────
+
+test_apps_lib_source_is_profile_gated() {
+  # The apps/*/lib selectors must sit inside the INCLUDE_SOURCE guard, not
+  # merely somewhere in the same file; ungated, --profile infra ships the
+  # entire codebase.
+  local block
+  block=$(awk '/^  if \$INCLUDE_SOURCE; then$/ { f = 1 } f { print } f && /^  fi$/ { exit }' \
+          "$SCRIPT_PATH")
+  grep -qF 'apps/[^/]+/lib/' <<<"$block" || {
+    echo "apps/*/lib selectors are not inside the INCLUDE_SOURCE guard"
+    return 1
+  }
+}
+run_test test_apps_lib_source_is_profile_gated
+
+test_infra_and_promo_profiles_disable_source() {
+  # Scan only the body of each profile's case branch (up to its `;;`), so the
+  # `--no-source` line further down the argument parser cannot satisfy this.
+  local prof block
+  for prof in infra promo; do
+    block=$(awk -v pat="^    ${prof}\\)$" '
+      $0 ~ pat { f = 1; next }
+      f && /^      ;;$/ { exit }
+      f { print }
+    ' "$SCRIPT_PATH")
+    grep -qx '      INCLUDE_SOURCE=false' <<<"$block" || {
+      echo "--profile $prof does not set INCLUDE_SOURCE=false in its own case branch"
+      return 1
+    }
+  done
+}
+run_test test_infra_and_promo_profiles_disable_source
+
+# ──────────────────────── secret classification ────────────────────────────
+#
+# Runs the packer's OWN awk classifier — extracted from the script, not a copy
+# of the patterns — over every path shape that was measured escaping it. Pure
+# string classification, so case variants that would collide on a
+# case-insensitive volume can be covered here as well as on disk.
+
+_extract_categorize_awk() {
+  awk '/^awk_categorize_function\(\) \{$/ { f = 1; next }
+       f && /^AWK$/ { exit }
+       f && /^  cat <<.AWK.$/ { next }
+       f { print }' "$SCRIPT_PATH"
+}
+
+_classify_paths() {
+  local prog
+  prog=$(_extract_categorize_awk)
+  [[ -n "$prog" ]] || { echo "could not extract awk_categorize_function" >&2; return 1; }
+  awk "$prog"'{ printf "%s\t%s\n", $0, (is_secret_path($0) ? "secret" : categorize($0)) }'
+}
+
+SECRET_SHAPES=(
+  .env-production .env_local local.env prod.env 'config/production.env' secrets.env
+  .ENV ID_RSA Id_rsa my.PEM .envrc.example gcp-credentials.json google_credentials.yaml
+  client_secret_1234.json serviceAccount.json terraform.tfvars.json
+  .env .env.production .envrc id_rsa credentials credentials.json kubeconfig
+  '.zed/deploy.pem' 'apps/x/priv/tls/server.KEY'
+)
+TEMPLATE_SHAPES=(
+  .env.template .env.example .env.production.template .env.staging.example
+  .env.test.sample .env.dev.dist 'config/.env.local.template'
+)
+NON_SECRET_SHAPES=(
+  README.md mix.exs 'apps/foo/lib/secrets.ex' 'docs/secrets-policy.md'
+  'apps/foo/test/credentials_property_test.exs' 'apps/foo/lib/reports/query.ex'
+  'assets/js/app.js'
+)
+
+test_secret_shapes_classify_as_secret() {
+  local out rc=0 p
+  out=$(printf '%s\n' "${SECRET_SHAPES[@]}" | _classify_paths) || return 1
+  for p in "${SECRET_SHAPES[@]}"; do
+    grep -qxF "${p}$(printf '\t')secret" <<<"$out" || {
+      echo "not classified as secret: $p -> $(grep -F "$p" <<<"$out" | head -1)"
+      rc=1
+    }
+  done
+  return $rc
+}
+run_test test_secret_shapes_classify_as_secret
+
+# The deliberate exception. These must classify as includable ("" — not merely
+# "not secret"), otherwise the bundle ships no configuration surface at all.
+test_env_template_shapes_are_includable() {
+  local out rc=0 p
+  out=$(printf '%s\n' "${TEMPLATE_SHAPES[@]}" | _classify_paths) || return 1
+  for p in "${TEMPLATE_SHAPES[@]}"; do
+    grep -qxF "${p}$(printf '\t')" <<<"$out" || {
+      echo "environment template not includable: $p -> $(grep -F "$p" <<<"$out" | head -1)"
+      rc=1
+    }
+  done
+  return $rc
+}
+run_test test_env_template_shapes_are_includable
+
+# Guard the widened patterns against swallowing source and prose.
+test_non_secret_shapes_stay_includable() {
+  local out rc=0 p
+  out=$(printf '%s\n' "${NON_SECRET_SHAPES[@]}" | _classify_paths) || return 1
+  for p in "${NON_SECRET_SHAPES[@]}"; do
+    grep -qxF "${p}$(printf '\t')" <<<"$out" || {
+      echo "false positive, path should be includable: $p -> $(grep -F "$p" <<<"$out" | head -1)"
+      rc=1
+    }
+  done
+  return $rc
+}
+run_test test_non_secret_shapes_stay_includable
+
+test_help_documents_the_verification_gate() {
+  local out
+  out=$("$SCRIPT_PATH" --help 2>&1)
+  assert_contains "$out" "--allow-verify-failure"
+  assert_contains "$out" "VERIFICATION GATE"
+}
+run_test test_help_documents_the_verification_gate
+
+# Every git read that emits paths must disable core.quotePath, or the 876
+# tracked files with non-ASCII names come back C-quoted and are dropped.
+test_git_path_reads_disable_quotepath() {
+  local bad
+  bad=$( { grep -nE 'git (ls-files|ls-tree)|git log[^|]*--name-only|git diff --name-only' \
+            "$SCRIPT_PATH" || true; } | grep -v 'core\.quotePath=false' || true)
+  if [[ -n "$bad" ]]; then
+    echo "git path read(s) without core.quotePath=false:"
+    echo "$bad"
+    return 1
+  fi
+}
+run_test test_git_path_reads_disable_quotepath
+
 # ──────────────────────────── perf budget ──────────────────────────────────
 
 test_dry_run_under_8s() {

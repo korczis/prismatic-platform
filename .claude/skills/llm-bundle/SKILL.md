@@ -5,13 +5,13 @@ description: Build the largest useful zip of the whole repository (source, confi
 
 # /llm-bundle — Whole-repository LLM upload bundle
 
-**Command**: `/llm-bundle [--out PATH] [--dry-run] [--allow-dirty] [--exclude REGEX]`
+**Command**: `/llm-bundle [--output-dir PATH] [--dry-run] [--allow-dirty] [--exclude REGEX]`
 **Backing tool**: `scripts/pack-sources.sh --profile llm-max` (`just pack-llm-max`)
 **Category**: DX / AI integration **Priority**: normal
 
 ## What it produces
 
-One zip archive (default name `prismatic-platform-<date>-llm-max.zip` in the repo root, or
+One zip archive (default name `prismatic-platform-llm-max-<timestamp>.zip` in the repo root, or
 the snapshot directory in `--snapshot` mode) containing every *text* file git knows about:
 
 | Included | Excluded |
@@ -21,7 +21,7 @@ the snapshot directory in `--snapshot` mode) containing every *text* file git kn
 | Tooling: `scripts/`, `.githooks/`, Playwright/E2E suites | GeoIP `.mmdb`, `.beam`, `.dets`, sqlite, `.so`/`.dylib` |
 | Docs: `docs/`, README/CHANGELOG, ADRs, `obsidian/` vault, `sites/` content | Bulk reference data: `data/reference/`, `data/geonames/` |
 | AI infra: `.claude/` (agents, skills, session-context), `.aiad/`, `AGENTS.md`, `CLAUDE.md` | Submodules: `garden/`, `ai_drift_standalone/` |
-| `.env.*.template` / `.env.*.example` | Real `.env*`, `.envrc`, `*.pem`, `*.key`, `credentials.json`, ssh keys |
+| | Real `.env*`, `.env.*.template`, `.env.*.example`, `.envrc`, `*.pem`, `*.key`, `credentials.json`, ssh keys |
 | Untracked files not matched by `.gitignore` (work in progress) | Files > 10 MB (`--max-file-mb` to change) |
 
 Plus a derived **`_meta/` layer** and root **`AI_README.md`** (git history is included as
@@ -41,14 +41,13 @@ text, not as a git bundle — a model can read a log, not a packfile):
 | `file-last-touched.tsv` — staleness map (path → last commit) | `routes.tsv` — Phoenix routes (verb, path, plug); `umbrella-dep-graph.tsv`; `todo-inventory.tsv` |
 
 Tunables: `LLM_META_LOG_COMMITS` (0 = all), `LLM_META_PATCH_COMMITS` (400),
-`LLM_META_PATCH_CAP_MB` (24), `LLM_META_PATCH_PER_COMMIT_MB` (2), `LLM_META_LOG_CAP_MB` (96); `--no-llm-meta` skips the layer.
+`LLM_META_PATCH_CAP_MB` (96), `LLM_META_PATCH_PER_COMMIT_MB` (2), `LLM_META_LOG_CAP_MB` (96); `--no-llm-meta` skips the layer.
 
 Profile `llm-max` = **sweep mode** (`git ls-files -co --exclude-standard`) + all content toggles ON
 (tests, docs, AIAD, Claude context, session-context, infra, lockfiles, generated, static, reports),
-git bundle OFF, format `zip`, hard cap 512 MB (`MAX_ARCHIVE_MB`).
+git bundle OFF, format `zip`, 512 MB warning threshold (`MAX_ARCHIVE_MB`; script exits 0 if exceeded, manifest warns).
 
-Reference run (2026-08-26, `main` @ 86f1778bb4): **53,995 files · 561 MB raw · ~170 MB zip ·
-~147M tokens**.
+Measured values drift with the codebase. Run `./scripts/pack-sources.sh --profile llm-max --dry-run --json` to get current file count, size, and token estimates.
 
 ## Procedure
 
@@ -93,7 +92,7 @@ Reference run (2026-08-26, `main` @ 86f1778bb4): **53,995 files · 561 MB raw ·
 | `--llm-meta` / `--no-llm-meta` | Force/skip the `_meta/` layer (on for llm-max; usable with any profile) |
 | `--sweep` | Sweep selection with any profile |
 | `--snapshot` | Write snapshot folder with UPLOAD_INSTRUCTIONS, summary.json |
-| `--name TAG` | Tag in the output filename |
+| `--name TAG` | Label the snapshot directory (not the archive filename; archive name is determined by profile + timestamp) |
 | `--verify PATH` | Verify an existing archive |
 
 ## When NOT to use this profile
@@ -106,12 +105,16 @@ Reference run (2026-08-26, `main` @ 86f1778bb4): **53,995 files · 561 MB raw ·
 
 Full profile matrix: `docs/ops/archive-profiles.md`.
 
-## Guarantees and their tests
+## Guarantees
 
-`scripts/test-pack-sources.sh` → `t_profile_llm_max_is_zip_sweep_superset` asserts:
-format is zip; reports/generated/lockfiles enabled; file count strictly greater than `--profile
-full`; no `.png/.mmdb/.pdf/.jpg` members. Secrets are blocked by the `secret` category in
-`awk_categorize_function` regardless of profile.
+The `llm-max` profile guarantees:
+- Format is zip
+- Reports/generated/lockfiles enabled
+- File count strictly greater than `--profile full`
+- No `.png/.mmdb/.pdf/.jpg` members
+- Secrets are blocked by the `secret` category in `awk_categorize_function` regardless of profile
+
+Test suite: `scripts/test-pack-sources.sh` (run manually; not automatic in CI, hooks, mix aliases or justfile).
 
 ## Relationship to other skills
 

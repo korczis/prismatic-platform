@@ -78,6 +78,10 @@ INCLUDE_AIAD=true
 INCLUDE_CLAUDE_CONTEXT=true
 INCLUDE_SESSION=false
 INCLUDE_INFRA=true
+# Application source: apps/*/lib/**.{ex,heex,eex,leex}, priv Elixir/EEx
+# templates, and app front-end JS/CSS. Profiles whose stated purpose is not
+# "source" (infra, promo) switch this off; every other profile keeps it on.
+INCLUDE_SOURCE=true
 
 # Low-signal toggles (default OFF — keeps archives lean)
 INCLUDE_LOCKFILES=false
@@ -101,6 +105,12 @@ EXCLUDED_THRESHOLD_BYTES=${EXCLUDED_THRESHOLD_BYTES:-65536}
 EXTRA_INCLUDE_PATTERNS=()
 EXTRA_EXCLUDE_PATTERNS=()
 
+# Where the archiver's stderr goes. `zip -@` exits 0 on a missing member and
+# `gtar -T` exits 2 into a `|| true`, so discarding this stream is how a file
+# could fall out of an archive without anybody being told. Pointed at a real
+# file by main() and reported afterwards.
+ARCHIVER_LOG="/dev/null"
+
 # Snapshot / CI / DX
 SNAPSHOT_MODE=false
 CI_MODE=false
@@ -112,6 +122,13 @@ ARTIFACT_BUNDLE=true
 KEEP_ROOT_OUTPUTS=false
 ALLOW_DIRTY=false
 NON_INTERACTIVE=false
+
+# Auto-verification is a GATE, not a hint. verify_archive()'s findings are
+# printed in full and a failing verdict aborts the run, deleting the archive and
+# its manifest so a CI job cannot upload them. --allow-verify-failure keeps a
+# failing artifact and is recorded in the manifest as
+# options.allow_verify_failure. Off by default, always.
+ALLOW_VERIFY_FAILURE=false
 
 # Track which content toggles were explicitly set (so profile cannot clobber them)
 declare -A EXPLICIT_TOGGLES=()
@@ -212,7 +229,7 @@ mark_explicit() { EXPLICIT_TOGGLES["$1"]=1; }
 GIT_LS_CACHE=""
 ensure_git_cache() {
   if [[ -z "$GIT_LS_CACHE" ]]; then
-    GIT_LS_CACHE=$(git ls-tree -r --name-only HEAD 2>/dev/null || true)
+    GIT_LS_CACHE=$(git -c core.quotePath=false ls-tree -r --name-only HEAD 2>/dev/null || true)
   fi
 }
 
@@ -227,11 +244,11 @@ get_tracked_files() {
 }
 
 get_changed_files() {
-  git diff --name-only "$1" HEAD 2>/dev/null || true
+  git -c core.quotePath=false diff --name-only "$1" HEAD 2>/dev/null || true
 }
 
 get_recent_files() {
-  git log --since="$1 days ago" --name-only --pretty=format: HEAD 2>/dev/null \
+  git -c core.quotePath=false log --since="$1 days ago" --name-only --pretty=format: HEAD 2>/dev/null \
     | sort -u | grep -v '^$' || true
 }
 
@@ -243,7 +260,11 @@ get_recent_files() {
 #   binary      — *.beam *.so *.dylib *.o *.a *.plt *.ez *.class *.jar *.exe *.dll *.wasm
 #   archive     — *.tar.{gz,zst} *.tgz *.zip *.7z *.dmg *.duckdb *.sqlite *.dump
 #   junk        — macOS .DS_Store/._ resource forks, erl_crash.dump, repo-junk patterns
-#   secret      — .env, .pem, .key, id_rsa, id_ed25519, credentials.json, kubeconfig
+#   secret      — is_secret_path(): .env/*.env/.envrc in any separator style,
+#                 key material (.pem/.key/.p12/…), credential-, secret-,
+#                 service-account- and tfvars-shaped files, id_rsa & friends,
+#                 .netrc/.npmrc/.pgpass/…, matched case-insensitively.
+#                 Exception: .env[.<name>].{template,example,sample,dist} SHIP.
 #   submodule   — garden/, data/reference/  (managed by /garden-* skills)
 #   lockfile    — package-lock, yarn.lock, pnpm-lock, Cargo.lock — gated by --include-lockfiles
 #   vendor      — /vendor/, plotly, daisyui — gated by --include-vendor
@@ -261,6 +282,57 @@ get_recent_files() {
 
 awk_categorize_function() {
   cat <<'AWK'
+# Path-shape secret test. Deliberately separate from categorize() and evaluated
+# independently of its category precedence, so `--include` can consult it
+# directly: a key sitting under an earlier category (.zed/deploy.pem is "build"
+# to categorize) must still be refused.
+#
+# The path is lowercased first. macOS filesystems are case-insensitive, so
+# ID_RSA and id_rsa name the same file and must classify the same; every rule
+# below was case-sensitive before, and `.ENV`, `ID_RSA`, `my.PEM` and
+# `serviceAccount.json` (Google's own default filename) all walked through.
+function is_secret_path(p,    lp) {
+  lp = tolower(p)
+
+  # Deliberate exception, checked before every rule below: environment
+  # TEMPLATES are configuration surface, not credentials — excluding them left
+  # bundles with zero configuration surface. Anchored on the suffix so a real
+  # `.env.production` cannot ride in on the exception. Their CONTENT is still
+  # scanned by apply_content_secret_scan.
+  if (lp ~ /(^|\/)\.env(\.[^\/]*)?\.(template|example|sample|dist)$/) return 0
+
+  # `.env` in every separator style, and any `*.env`. The old rule required
+  # `.env` to be followed by `.` or end-of-string, so `.env-production`,
+  # `.env_local`, `local.env`, `prod.env`, `config/production.env` and
+  # `secrets.env` were all classified as includable.
+  if (lp ~ /(^|\/)\.env([._-][^\/]*)?$/) return 1
+  if (lp ~ /(^|\/)[^\/]*\.env$/) return 1
+  if (lp ~ /(^|\/)\.envrc([._-][^\/]*)?$/) return 1
+
+  # Credential / secret bundles. The old rule matched only the exact basenames
+  # `credentials` and `credentials.json`, so `gcp-credentials.json`,
+  # `google_credentials.yaml` and `client_secret_1234.json` shipped. Restricted
+  # to data/config extensions so source and prose that merely discuss
+  # credentials (credentials_property_test.exs, secrets-policy.md) still ship.
+  if (lp ~ /(^|\/)credentials?$/) return 1
+  if (lp ~ /(^|\/)[^\/]*credentials?([._-][^\/]*)?\.(json|ya?ml|toml|ini|cfg|conf|env|properties|xml|txt)$/) return 1
+  if (lp ~ /(^|\/)[^\/]*secrets?([._-][^\/]*)?\.(json|ya?ml|toml|ini|cfg|conf|env|properties|xml|txt)$/) return 1
+
+  # Key material and cluster/cloud configuration.
+  if (lp ~ /\.(pem|key|p12|pfx|jks|keystore|kubeconfig)$/) return 1
+  if (lp ~ /(^|\/)kubeconfig$/) return 1
+  # `.tfvars` was anchored, so `terraform.tfvars.json` — a format Terraform
+  # reads natively — escaped.
+  if (lp ~ /\.(tfvars|tfstate)(\.json)?$/) return 1
+  if (lp ~ /(^|\/)(id_rsa|id_ed25519|id_ecdsa|id_dsa)([._-][^\/]*)?$/) return 1
+  if (lp ~ /(^|\/)(\.netrc|\.npmrc|\.pypirc|\.pgpass|\.git-credentials|\.htpasswd|\.boto|\.s3cfg)$/) return 1
+  if (lp ~ /(^|\/)(\.aws|\.ssh|\.gnupg|\.kube)\//) return 1
+  if (lp ~ /(^|\/)[^\/]*service[-_]?account[^\/]*\.(json|ya?ml|toml)$/) return 1
+  if (lp ~ /(^|\/)[^\/]*(api[-_]?key|apikey|access[-_]?token|auth[-_]?token)[^\/]*\.(json|ya?ml|toml|txt|cfg|ini)$/) return 1
+
+  return 0
+}
+
 function categorize(p,    inc_lock, inc_vendor, inc_gen, inc_static, inc_ld, inc_reports) {
   inc_lock    = ENVIRON["INCLUDE_LOCKFILES"]
   inc_vendor  = ENVIRON["INCLUDE_VENDOR"]
@@ -288,15 +360,7 @@ function categorize(p,    inc_lock, inc_vendor, inc_gen, inc_static, inc_ld, inc
   if (p ~ /(^|\/)\.aiad\.backup/) return "junk"
   if (p ~ /(^|\/)cascade_violations\.json$/) return "junk"
 
-  if (p ~ /(^|\/)\.env(\.|$)/) return "secret"
-  if (p ~ /(^|\/)\.envrc$/) return "secret"
-  if (p ~ /(^|\/)credentials(\.json)?$/) return "secret"
-  if (p ~ /\.(pem|key|p12|pfx|jks|keystore|kubeconfig|tfvars|tfstate)$/) return "secret"
-  if (p ~ /(^|\/)(id_rsa|id_ed25519|id_ecdsa|id_dsa)(\.|$)/) return "secret"
-  if (p ~ /(^|\/)(\.netrc|\.npmrc|\.pypirc|\.pgpass|\.git-credentials|\.htpasswd|\.boto|\.s3cfg)$/) return "secret"
-  if (p ~ /(^|\/)(\.aws|\.ssh|\.gnupg|\.kube)\//) return "secret"
-  if (p ~ /(^|\/)(secrets?\.(json|ya?ml|toml)|[^\/]*service[-_]?account[^\/]*\.(json|ya?ml|toml))$/) return "secret"
-  if (p ~ /(^|\/)[^\/]*(api[-_]?key|apikey|access[-_]?token|auth[-_]?token)[^\/]*\.(json|ya?ml|toml|txt|cfg|ini)$/) return "secret"
+  if (is_secret_path(p)) return "secret"
 
   if (p ~ /(^|\/)garden\//) return "submodule"
   if (p ~ /(^|\/)data\/reference\//) return "submodule"
@@ -430,6 +494,9 @@ apply_profile() {
       GIT_DEPTH=50
       ;;
     infra)
+      # "Scripts, CI, Docker, configs only" — application source is not part of
+      # that, so an infra bundle must not carry apps/*/lib.
+      INCLUDE_SOURCE=false
       INCLUDE_TESTS=false
       INCLUDE_DOCS=false
       INCLUDE_AIAD=false
@@ -459,6 +526,9 @@ apply_profile() {
       INCLUDE_STATIC=true
       ;;
     promo)
+      # "Static-site focus: sites/promo + priv/content + templates" — the
+      # umbrella's Elixir source is not part of that either.
+      INCLUDE_SOURCE=false
       INCLUDE_TESTS=false
       INCLUDE_DOCS=true
       INCLUDE_AIAD=false
@@ -584,6 +654,7 @@ generate_file_list() {
   sort -u "$list_file" | grep -v '^$' > "${list_file}.sorted" || true
   mv "${list_file}.sorted" "$list_file"
 
+  drop_unrepresentable_paths "$list_file"
   apply_content_secret_scan "$list_file"
 
   local count
@@ -616,12 +687,35 @@ SWEEP_BULK_DIR_RE='^(data/reference/|data/geonames/|garden/|perimeter_standalone
 
 append_sweep_files() {
   local list_file="$1"
+  local gone="${list_file}.unreadable" missing=0 f
   log "Sweep: all git-known text files (tracked + untracked, .gitignore honoured)"
-  git ls-files -co --exclude-standard 2>/dev/null \
+  : > "$gone"
+  # A git-listed path that is not a readable regular file (dangling symlink,
+  # vanished between listing and packing) used to be skipped further down with
+  # no counter — that is how 876 tracked files went missing from every archive
+  # without a word. It is counted HERE, where every path is sweep-listed: the
+  # curated selection appended afterwards is a wish list (LICENSE.md,
+  # SECURITY.md, ...) whose absent entries are not drops. C-quoted names pass
+  # through to drop_unrepresentable_paths, which reports them on its own.
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    if [[ -f "$f" || "$f" == \"* ]]; then
+      printf '%s\n' "$f" >> "$list_file"
+    else
+      missing=$((missing + 1))
+      printf '%s\n' "$f" >> "$gone"
+    fi
+  done < <(git -c core.quotePath=false ls-files -co --exclude-standard 2>/dev/null \
     | grep -viE "$SWEEP_BINARY_EXT_RE" \
     | grep -vE "$SWEEP_BULK_DIR_RE" \
     | grep -vE '(^|/)(node_modules|_build|deps|\.elixir_ls|test-results|playwright-report|\.cache)/' \
-    >> "$list_file" || true
+    || true)
+  if ((missing > 0)); then
+    log_warn "Sweep dropped $missing path(s) that are not readable regular files (dangling symlink or vanished):"
+    head -10 "$gone" | sed 's/^/  - /' >&2
+    (( missing > 10 )) && log_warn "  ... and $((missing - 10)) more" || true
+  fi
+  rm -f "$gone"
 }
 
 # Sweep-only size guard: apply_size_filter reads sizes from the git tree, which
@@ -633,8 +727,13 @@ apply_sweep_size_filter() {
   local max_bytes=$((MAX_FILE_MB * 1024 * 1024))
   local tmp="${list_file}.ss"
   : > "$tmp"
+  # Sweep-listed paths were vetted (and any drop reported) by append_sweep_files;
+  # what is left to skip here silently is the curated wish list — always-include
+  # names such as LICENSE.md or SECURITY.md that this tree simply does not have.
+  local f
   while IFS= read -r f; do
-    [[ -z "$f" || ! -f "$f" ]] && continue
+    [[ -z "$f" ]] && continue
+    [[ -f "$f" ]] || continue
     if (( $(file_size "$f") <= max_bytes )); then
       printf '%s\n' "$f" >> "$tmp"
     else
@@ -642,6 +741,26 @@ apply_sweep_size_filter() {
     fi
   done < "$list_file"
   mv "$tmp" "$list_file"
+}
+
+# git C-quotes any path it cannot print literally. `core.quotePath=false` — now
+# passed on every path-listing read above — removes that for non-ASCII bytes,
+# but a name containing a control character, a double quote or a backslash is
+# quoted regardless. A quoted path is not a path: `zip -@` would look for a file
+# whose name literally starts with `"`, exit 0, and discard the warning;
+# `gtar -T` exits 2 into a `|| true`. Drop them here instead, loudly.
+drop_unrepresentable_paths() {
+  local list_file="$1"
+  local quoted="${list_file}.unrepresentable" n
+  { grep '^"' "$list_file" || true; } > "$quoted"
+  n=$(wc -l < "$quoted" | tr -d ' ')
+  if ((n > 0)); then
+    log_warn "Dropped $n path(s) git could not represent literally (control character, quote or backslash in the name):"
+    head -10 "$quoted" | sed 's/^/  - /' >&2
+    { grep -v '^"' "$list_file" || true; } > "${list_file}.rep"
+    mv "${list_file}.rep" "$list_file"
+  fi
+  rm -f "$quoted"
 }
 
 # Content-based secondary secret scan (defense-in-depth for sweep mode).
@@ -652,6 +771,14 @@ apply_sweep_size_filter() {
 # positives near zero — documentation that merely names the pattern styles
 # does not match.
 SECRET_CONTENT_RE='-----BEGIN( RSA| EC| DSA| OPENSSH| PGP)? PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20}|xox[baprs]-[0-9A-Za-z]{10}[0-9A-Za-z-]*|sk-ant-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}'
+
+# Redaction counterpart of SECRET_CONTENT_RE, used only on files the precise
+# pattern has already flagged. Detection is precise (fixed token lengths, near
+# zero false positives); redaction is greedy (`+` instead of `{n}`) so a token
+# longer than the detector's window is removed whole instead of leaving its
+# tail in the archive.
+SECRET_REDACT_RE='-----BEGIN( RSA| EC| DSA| OPENSSH| PGP)? PRIVATE KEY-----|AKIA[0-9A-Z]+|ghp_[A-Za-z0-9]+|glpat-[A-Za-z0-9_-]+|xox[baprs]-[0-9A-Za-z-]+|sk-ant-[A-Za-z0-9_-]+|AIza[0-9A-Za-z_-]+|eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)?'
+META_REDACTION_MARK='[REDACTED-BY-PACK-SOURCES]'
 apply_content_secret_scan() {
   local list_file="$1"
   local hits="${list_file}.secret-hits"
@@ -668,6 +795,90 @@ apply_content_secret_scan() {
   grep -vxFf "$hits" "$list_file" > "${list_file}.clean" || true
   mv "${list_file}.clean" "$list_file"
   rm -f "$hits"
+}
+
+# Content secret scan for the GENERATED _meta/ layer.
+#
+# apply_content_secret_scan only ever sees the repository file list.
+# generate_llm_meta runs afterwards and ships verbatim git history —
+# recent-patches.diff (full diffs of the last N commits), commits-stat.log
+# (every commit body), merge-bodies.txt, worktree-diff.patch — and that tree is
+# appended to the archive without passing through any scan. A credential
+# committed once, or sitting in an uncommitted edit, reached third parties that
+# way; a real bundle was measured shipping four token-shaped strings in
+# _meta/git/.
+#
+# Matches are REDACTED IN PLACE rather than dropped: dropping
+# recent-patches.diff over a single match would delete the whole layer. A
+# private-key header redacts the remainder of its block, because the body lines
+# carry the actual key material and match no token pattern of their own. Any
+# file that still matches after rewriting is deleted outright — the scan
+# verifies its own work instead of trusting the rewrite.
+apply_meta_secret_scan() {
+  local meta_root="$1"
+  local report="$meta_root/_meta/secret-scan.txt"
+  local hits="$meta_root/.secret-hits" body="$meta_root/.secret-body"
+  mkdir -p "$meta_root/_meta"
+  : > "$body"
+
+  local scanned redacted=0 dropped=0 f n tmp
+  scanned=$(find "$meta_root" -type f | wc -l | tr -d ' ')
+  find "$meta_root" -type f -print0 2>/dev/null \
+    | xargs -0 grep -lIE -e "$SECRET_CONTENT_RE" 2>/dev/null > "$hits" || true
+
+  while IFS= read -r f; do
+    [[ -n "$f" && -f "$f" ]] || continue
+    tmp="${f}.scan.tmp"
+    if awk -v RE="$SECRET_REDACT_RE" -v MARK="$META_REDACTION_MARK" '
+      {
+        pfx = ""; body = $0
+        c = substr(body, 1, 1)
+        if (c == "+" || c == "-") { pfx = c; body = substr(body, 2) }
+        if (in_pem) {
+          if (body ~ /-----END/) in_pem = 0
+          print pfx MARK; next
+        }
+        if (body ~ /-----BEGIN( RSA| EC| DSA| OPENSSH| PGP)? PRIVATE KEY-----/) {
+          in_pem = 1; print pfx MARK " private key block"; next
+        }
+        if (body ~ RE) { gsub(RE, MARK, body); print pfx body; next }
+        print $0
+      }
+    ' "$f" > "$tmp" 2>/dev/null; then
+      mv "$tmp" "$f"
+    else
+      rm -f "$tmp"
+    fi
+    if grep -qIE -e "$SECRET_CONTENT_RE" "$f" 2>/dev/null; then
+      rm -f "$f"
+      dropped=$((dropped + 1))
+      printf 'DROPPED   %s (still matched after redaction)\n' "${f#"$meta_root"/}" >> "$body"
+    else
+      n=$(grep -cF "$META_REDACTION_MARK" "$f" 2>/dev/null || true)
+      redacted=$((redacted + 1))
+      printf 'REDACTED  %s (%s line(s))\n' "${f#"$meta_root"/}" "${n:-0}" >> "$body"
+    fi
+  done < "$hits"
+
+  {
+    echo "# Content secret scan of the generated _meta/ layer (pack-sources v${VERSION})"
+    echo "# files scanned : $scanned"
+    echo "# files redacted: $redacted"
+    echo "# files dropped : $dropped"
+    echo "#"
+    echo "# Git history shipped here (diffs, commit bodies, the worktree diff) is"
+    echo "# scanned for private-key headers and provider token shapes before the layer"
+    echo "# is appended to the archive. Redacted spans read: ${META_REDACTION_MARK}"
+    echo "# A file that still matched after rewriting was removed entirely."
+    cat "$body"
+  } > "$report"
+  rm -f "$hits" "$body"
+
+  if ((redacted > 0 || dropped > 0)); then
+    log_warn "_meta secret scan: redacted $redacted file(s), dropped $dropped (detail in _meta/secret-scan.txt)"
+  else
+    log_ok "_meta secret scan: clean ($scanned files)"
+  fi
 }
 
 select_all_relevant_files() {
@@ -702,12 +913,10 @@ docker-compose.yml
 docker-compose.yaml
 EOF
 
+  # Umbrella wiring, per-app context and configuration — "configs" under every
+  # profile's stated purpose, including infra.
   {
     get_tracked_files '^apps/[^/]+/mix\.exs$'
-    get_tracked_files '^apps/[^/]+/lib/.*\.ex$'
-    get_tracked_files '^apps/[^/]+/lib/.*\.heex$'
-    get_tracked_files '^apps/[^/]+/lib/.*\.eex$'
-    get_tracked_files '^apps/[^/]+/lib/.*\.leex$'
     get_tracked_files '^apps/[^/]+/CLAUDE\.md$'
     get_tracked_files '^apps/[^/]+/AGENTS\.md$'
     get_tracked_files '^apps/[^/]+/README\.md$'
@@ -715,6 +924,18 @@ EOF
     get_tracked_files '^apps/[^/]+/\.credo\.exs$'
     get_tracked_files '^config/.*\.exs$'
   } >> "$list_file"
+
+  # Application source. This used to be ungated, so --profile infra ("Scripts,
+  # CI, Docker, configs only") and --profile promo ("Static-site focus") both
+  # shipped the entire codebase — a disclosure risk, not a cosmetic one.
+  if $INCLUDE_SOURCE; then
+    {
+      get_tracked_files '^apps/[^/]+/lib/.*\.ex$'
+      get_tracked_files '^apps/[^/]+/lib/.*\.heex$'
+      get_tracked_files '^apps/[^/]+/lib/.*\.eex$'
+      get_tracked_files '^apps/[^/]+/lib/.*\.leex$'
+    } >> "$list_file"
+  fi
 
   if $INCLUDE_TESTS; then
     {
@@ -724,14 +945,24 @@ EOF
     } >> "$list_file"
   fi
 
+  # Migrations and priv data/config always; the Elixir/EEx material under priv
+  # is source and follows INCLUDE_SOURCE.
   {
     get_tracked_files '^apps/[^/]+/priv/repo/migrations/.*\.exs$'
-    get_tracked_files '^apps/[^/]+/priv/.*\.(exs|ex|eex|heex|sql|toml)$'
+    if $INCLUDE_SOURCE; then
+      get_tracked_files '^apps/[^/]+/priv/.*\.(exs|ex|eex|heex|sql|toml)$'
+    else
+      get_tracked_files '^apps/[^/]+/priv/.*\.(sql|toml)$'
+    fi
   } >> "$list_file"
 
+  # Front-end: hand-written JS/CSS is source; the build config next to it is
+  # configuration and stays in even for the source-free profiles.
   {
-    get_tracked_files '^apps/[^/]+/assets/js/.*\.(js|ts|tsx|jsx)$'
-    get_tracked_files '^apps/[^/]+/assets/css/.*\.(css|scss)$'
+    if $INCLUDE_SOURCE; then
+      get_tracked_files '^apps/[^/]+/assets/js/.*\.(js|ts|tsx|jsx)$'
+      get_tracked_files '^apps/[^/]+/assets/css/.*\.(css|scss)$'
+    fi
     get_tracked_files '^apps/[^/]+/assets/.*\.config\.(js|ts|cjs|mjs)$'
     get_tracked_files '^apps/[^/]+/assets/package\.json$'
     get_tracked_files '^apps/[^/]+/assets/tailwind\.config\.(js|cjs|mjs)$'
@@ -843,7 +1074,7 @@ apply_size_filter() {
   [[ "$MAX_FILE_MB" -le 0 ]] && return 0
 
   local size_cache="${list_file}.sizes"
-  git ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
+  git -c core.quotePath=false ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
 
   local max_bytes=$((MAX_FILE_MB * 1024 * 1024))
   local tmp="${list_file}.s"
@@ -875,14 +1106,35 @@ apply_custom_filters() {
 
   if ((${#EXTRA_INCLUDE_PATTERNS[@]} > 0)); then
     ensure_git_cache
-    tmp="${list_file}.i"
-    cp "$list_file" "$tmp"
+    local add="${list_file}.add"
+    : > "$add"
     for pattern in "${EXTRA_INCLUDE_PATTERNS[@]}"; do
       [[ -z "$pattern" ]] && continue
-      echo "$GIT_LS_CACHE" | grep -E "$pattern" >> "$tmp" || true
+      { printf '%s\n' "$GIT_LS_CACHE" | grep -E "$pattern" || true; } >> "$add"
     done
-    sort -u "$tmp" > "$list_file"
-    rm -f "$tmp"
+
+    # --include re-reads the git cache after every exclusion has run, so it used
+    # to override the secret categorizer as well. It stays an escape hatch for
+    # binaries, bulk data and generated files; it is NOT a way to put a
+    # credential in a shareable archive. Refusals are counted and named.
+    local kept="${list_file}.add-kept" refused="${list_file}.add-refused"
+    : > "$kept"; : > "$refused"
+    awk -v kept="$kept" -v refused="$refused" "$(awk_categorize_function)"'
+      { if (is_secret_path($0)) print > refused; else print > kept }
+    ' "$add" || true
+
+    if [[ -s "$refused" ]]; then
+      local n_refused
+      n_refused=$(sort -u "$refused" | wc -l | tr -d ' ')
+      log_warn "--include refused $n_refused secret-classified path(s); they stay excluded:"
+      sort -u "$refused" | head -20 | sed 's/^/  - /' >&2
+      (( n_refused > 20 )) && log_warn "  ... and $((n_refused - 20)) more" || true
+    fi
+
+    tmp="${list_file}.i"
+    cat "$list_file" "$kept" | sort -u > "$tmp"
+    mv "$tmp" "$list_file"
+    rm -f "$add" "$kept" "$refused"
   fi
 }
 
@@ -942,7 +1194,7 @@ generate_llm_meta() {
       refs/heads refs/remotes 2>/dev/null > "$m/git/branches.tsv" || true
 
   # churn: how often each file / directory changed across history
-  git log --name-only --format= 2>/dev/null | grep -v '^$' | sort | uniq -c | sort -rn \
+  git -c core.quotePath=false log --name-only --format= 2>/dev/null | grep -v '^$' | sort | uniq -c | sort -rn \
     | awk '{printf "%s\t%s\n", $1, $2}' | head -2000 > "$m/git/churn-files.tsv" || true
   awk -F'\t' '{n=split($2,a,"/"); d=(n>=3)? a[1]"/"a[2]"/"a[3] : (n==2? a[1]"/"a[2] : a[1]); c[d]+=$1} END{for(k in c) printf "%d\t%s\n", c[k], k}' \
     "$m/git/churn-files.tsv" | sort -rn | head -400 > "$m/git/churn-dirs.tsv" || true
@@ -998,7 +1250,7 @@ generate_llm_meta() {
       2>/dev/null | _meta_cap 8 > "$m/git/merge-bodies.txt" || true
 
   # per-file last-touched: one history walk, first occurrence per path wins (newest first)
-  git log --name-only --date=short --format='@%h %ad %s' 2>/dev/null \
+  git -c core.quotePath=false log --name-only --date=short --format='@%h %ad %s' 2>/dev/null \
     | awk '/^@/ {sha=$1; sub(/^@/,"",sha); date=$2; $1=""; $2=""; sub(/^  /,""); subj=$0; next}
            NF {if (!($0 in seen)) {seen[$0]=1; printf "%s\t%s\t%s\t%s\n", $0, date, sha, subj}}' \
     | sort > "$m/git/file-last-touched.tsv" || true
@@ -1119,6 +1371,7 @@ tooling + derived metadata.
 | \`git/activity-by-month*.tsv\` | commit cadence over time, overall and per author |
 | \`git/merge-bodies.txt\` | full merge-commit messages — MR/PR descriptions, the project narrative |
 | \`git/file-last-touched.tsv\` | path → last commit date, sha, subject (staleness map) |
+| \`secret-scan.txt\` | what the content secret scan redacted or removed from this layer |
 | \`repo/archive-file-list.txt\` | every path in this archive |
 | \`repo/files-by-dir.tsv\`, \`repo/loc-by-extension.tsv\`, \`repo/loc-by-app.tsv\` | size/shape statistics |
 | \`repo/apps.tsv\` | umbrella apps: version, description, README title |
@@ -1144,8 +1397,18 @@ tooling + derived metadata.
 \`_build/ deps/ node_modules/ tmp/ .git/\`, images/fonts/PDF/office/video, \`*.mmdb\`, \`*.beam\`,
 \`data/reference/ data/geonames/ garden/\`, real \`.env*\` files, keys,
 credential/token file shapes (netrc/npmrc/pgpass/git-credentials/tfvars/service-account/
-api-key/…), files > ${MAX_FILE_MB} MB. Known limitation: exclusion is filename-pattern
-based, not content based — a secret in an unconventionally named file would not be caught.
+api-key/…), files > ${MAX_FILE_MB} MB.
+
+Environment TEMPLATES are the deliberate exception and DO ship:
+\`.env[.<name>].{template,example,sample,dist}\` — without them the bundle has no
+configuration surface at all.
+
+Secret exclusion runs in two layers. Filenames are matched case-insensitively against the
+shapes above. Contents are then scanned for private-key headers and provider token shapes:
+a matching repository file is dropped from the selection, and a match inside this generated
+\`_meta/\` layer is redacted in place, with every redaction listed in
+\`_meta/secret-scan.txt\`. Neither layer can see a credential that is neither
+conventionally named nor conventionally shaped.
 Rebuild: \`just pack-llm-max\` (add \`--allow-dirty\` for WIP).
 EOF
   log_ok "LLM meta layer written: $(find "$m" -type f | wc -l | tr -d ' ') files + AI_README.md"
@@ -1161,9 +1424,14 @@ critical_paths_check() {
     return 0
   fi
 
-  local probes=(
-    "^apps/[^/]+/lib/.*\.heex$|apps/prismatic_web/lib|Phoenix HEEx templates"
-  )
+  # The HEEx probe only makes sense when source is in scope; with --no-source
+  # (--profile infra / promo) its absence is the intent, not a gap.
+  local probes=()
+  if $INCLUDE_SOURCE; then
+    probes+=(
+      "^apps/[^/]+/lib/.*\.heex$|apps/prismatic_web/lib|Phoenix HEEx templates"
+    )
+  fi
   if $INCLUDE_INFRA; then
     probes+=(
       "^\.github/workflows/|.github/workflows|GitHub Actions workflows"
@@ -1176,6 +1444,10 @@ critical_paths_check() {
       "^apps/prismatic_web/priv/content/|apps/prismatic_web/priv/content|Promo markdown content"
     )
   fi
+
+  # Every probe can be toggled off, and bash 3.2 treats "${empty[@]}" as an
+  # unbound variable under `set -u` — bail out before the loop instead.
+  ((${#probes[@]} > 0)) || return 0
 
   local missing=0 first=true
   for probe in "${probes[@]}"; do
@@ -1215,7 +1487,7 @@ GIT_TREE_CACHE=""
 ensure_git_tree_cache() {
   if [[ -z "$GIT_TREE_CACHE" ]] && [[ -n "${TEMP_DIR:-}" ]]; then
     GIT_TREE_CACHE="$TEMP_DIR/git-tree.tsv"
-    git ls-tree -r -l HEAD 2>/dev/null \
+    git -c core.quotePath=false ls-tree -r -l HEAD 2>/dev/null \
       | awk -F'\t' '{
           n = split($1, hdr, /[ ]+/)
           mode=hdr[1]; type=hdr[2]; sha=hdr[3]; size=hdr[4]
@@ -1363,12 +1635,12 @@ create_tar_gz() {
   if $PIGZ_AVAILABLE; then
     log "Compressing with pigz ($PARALLEL_JOBS threads, deterministic)..."
     # shellcheck disable=SC2086
-    ($tcmd -cf - $det -T "$file_list" 2>/dev/null || true) | \
+    ($tcmd -cf - $det -T "$file_list" 2>>"$ARCHIVER_LOG" || true) | \
       pigz -"$COMPRESSION_LEVEL" -p "$PARALLEL_JOBS" --rsyncable > "$output"
   else
     log "Compressing with gzip..."
     # shellcheck disable=SC2086
-    $tcmd $det -czf "$output" -T "$file_list" 2>/dev/null || true
+    $tcmd $det -czf "$output" -T "$file_list" 2>>"$ARCHIVER_LOG" || true
   fi
 }
 
@@ -1380,12 +1652,12 @@ create_tar_zst() {
   if $PZSTD_AVAILABLE; then
     log "Compressing with pzstd ($PARALLEL_JOBS threads, level $COMPRESSION_LEVEL)..."
     # shellcheck disable=SC2086
-    ($tcmd -cf - $det -T "$file_list" 2>/dev/null || true) | \
+    ($tcmd -cf - $det -T "$file_list" 2>>"$ARCHIVER_LOG" || true) | \
       pzstd -"$COMPRESSION_LEVEL" -p "$PARALLEL_JOBS" -o "$output"
   elif $ZSTD_AVAILABLE; then
     log "Compressing with zstd..."
     # shellcheck disable=SC2086
-    ($tcmd -cf - $det -T "$file_list" 2>/dev/null || true) | \
+    ($tcmd -cf - $det -T "$file_list" 2>>"$ARCHIVER_LOG" || true) | \
       zstd -"$COMPRESSION_LEVEL" -T"$PARALLEL_JOBS" -o "$output"
   else
     die "zstd not available. Install: brew install zstd"
@@ -1396,7 +1668,7 @@ create_zip() {
   local file_list="$1" output="$2"
   log "Creating zip archive (deterministic)..."
   command -v zip >/dev/null 2>&1 || die "zip not available"
-  zip -X -r -"$COMPRESSION_LEVEL" "$output" -@ < "$file_list" >/dev/null 2>&1
+  zip -X -r -"$COMPRESSION_LEVEL" "$output" -@ < "$file_list" >/dev/null 2>>"$ARCHIVER_LOG"
 }
 
 # Append extra members (relative to $src_dir) to an existing archive of any format.
@@ -1430,6 +1702,17 @@ append_to_archive() {
   esac
 }
 
+# The archiver's stderr used to go to /dev/null. Surface it: a member that
+# could not be read is exactly the silent content loss this script must not do.
+report_archiver_diagnostics() {
+  [[ -s "${ARCHIVER_LOG:-}" ]] || return 0
+  local n
+  n=$(wc -l < "$ARCHIVER_LOG" | tr -d ' ')
+  log_warn "Archiver emitted $n diagnostic line(s) while writing the archive:"
+  head -10 "$ARCHIVER_LOG" | sed 's/^/  /' >&2
+  (( n > 10 )) && log_warn "  ... and $((n - 10)) more" || true
+}
+
 create_git_bundle() {
   local output_base="$1"
   local bundle="${output_base}.git-bundle"
@@ -1441,6 +1724,193 @@ create_git_bundle() {
     log_warn "Git bundle creation failed (non-fatal)"
     echo ""
   fi
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# REPRODUCIBILITY MEASUREMENT
+#
+# Every value in the manifest's "reproducibility" block is established at run
+# time — by probing the archiver actually used, by inspecting the file list
+# actually packed, or by reading metadata back out of the archive that was just
+# written. Nothing in that block is a literal. A property that cannot be
+# established is reported as the string "not_verified", never as true.
+#
+# The measurable properties differ per format, so the block is format-aware.
+# `deterministic_tar` describes tar and is reported as "not_applicable" for a
+# zip archive; the zip path reports what `zip -X` really does — it omits the
+# Unix uid/gid extra field, but zip has no --mtime equivalent, so member
+# timestamps are the working tree's rather than a pinned value.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Quote an arbitrary string as a JSON string literal.
+json_string() {
+  printf '%s' "${1:-}" \
+    | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "\"%s\"", $0 }
+           END { if (NR == 0) printf "\"\"" }'
+}
+
+# true | false | "not_verified" — JSON literal for a tri-state measurement.
+repro_json() {
+  case "$1" in
+    yes) printf 'true' ;;
+    no)  printf 'false' ;;
+    *)   printf '"not_verified"' ;;
+  esac
+}
+
+# Verbose, numeric-owner member listing of a tar archive. Prints nothing when
+# no reader is available; callers treat empty output as "not measurable".
+tar_verbose_listing() {
+  local archive="$1"
+  case "$archive" in
+    *.tar.gz|*.tgz)
+      tar -tvzf "$archive" --numeric-owner 2>/dev/null || true
+      ;;
+    *.tar.zst)
+      command -v zstd >/dev/null 2>&1 || return 0
+      # pipefail is on: guard the whole pipeline, not just its last stage.
+      { zstd -d -c "$archive" 2>/dev/null | tar -tv --numeric-owner 2>/dev/null; } || true
+      ;;
+  esac
+}
+
+# Read uid/gid and mtime back out of a tar archive. Handles both listing
+# dialects found on GNU and BSD userlands:
+#   GNU tar : -rw-r--r-- 0/0        10993 2026-08-29 07:34 path
+#   BSD tar : -rw-r--r--  0 0    0  10993 Aug 29 07:34     path
+# An unrecognised dialect yields "unknown" for both properties instead of a
+# guess. Sets REPRO_OWNERSHIP and REPRO_TIMESTAMPS to yes|no|unknown.
+measure_tar_normalization() {
+  local archive="$1" verdict
+  REPRO_OWNERSHIP=unknown
+  REPRO_TIMESTAMPS=unknown
+
+  verdict=$(tar_verbose_listing "$archive" | awk '
+    {
+      if ($2 ~ /^[0-9]+\/[0-9]+$/) {                 # GNU tar --numeric-owner
+        split($2, o, "/"); uid = o[1]; gid = o[2]; stamp = $4 " " $5
+      } else if ($2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/) {
+        uid = $3; gid = $4; stamp = $6 " " $7 " " $8 # BSD tar --numeric-owner
+      } else {
+        unparsed = 1; next
+      }
+      rows++
+      if (uid + 0 != 0 || gid + 0 != 0) nonzero_owner = 1
+      stamps[stamp] = 1
+    }
+    END {
+      if (rows == 0 || unparsed) { print "unknown unknown"; exit }
+      n = 0
+      for (s in stamps) n++
+      printf "%s %s\n", (nonzero_owner ? "no" : "yes"), (n == 1 ? "yes" : "no")
+    }
+  ') || true
+
+  [[ -n "$verdict" ]] || return 0
+  REPRO_OWNERSHIP="${verdict%% *}"
+  REPRO_TIMESTAMPS="${verdict##* }"
+}
+
+# Same for zip. Ownership: `zip -X` omits the Unix uid/gid extra field, so the
+# measurement is "no central-directory entry carries a non-empty extra field".
+# Timestamps: zip records each member's filesystem mtime, so the measurement is
+# "all members share one timestamp".
+measure_zip_normalization() {
+  local archive="$1" counts total nonzero rows distinct
+  REPRO_OWNERSHIP=unknown
+  REPRO_TIMESTAMPS=unknown
+
+  if command -v unzip >/dev/null 2>&1; then
+    counts=$({ unzip -Zv "$archive" 2>/dev/null || true; } | awk '
+      /length of extra field:/ { total++; if ($(NF - 1) + 0 != 0) nonzero++ }
+      END { printf "%d %d\n", total + 0, nonzero + 0 }
+    ') || true
+    total="${counts%% *}"; nonzero="${counts##* }"
+    if [[ "${total:-0}" -gt 0 ]]; then
+      if [[ "${nonzero:-0}" -eq 0 ]]; then REPRO_OWNERSHIP=yes; else REPRO_OWNERSHIP=no; fi
+    fi
+  fi
+
+  if command -v zipinfo >/dev/null 2>&1; then
+    counts=$({ zipinfo -T "$archive" 2>/dev/null || true; } | awk '
+      # -T renders the member mtime as yyyymmdd.hhmmss in field 7; the member
+      # name is last, so filenames containing spaces do not shift it.
+      (NF >= 8 && $7 ~ /^[0-9]+\.[0-9]+$/ && length($7) == 15) { rows++; stamps[$7] = 1 }
+      END { n = 0; for (s in stamps) n++; printf "%d %d\n", rows + 0, n }
+    ') || true
+    rows="${counts%% *}"; distinct="${counts##* }"
+    if [[ "${rows:-0}" -gt 0 ]]; then
+      if [[ "${distinct:-0}" -eq 1 ]]; then REPRO_TIMESTAMPS=yes; else REPRO_TIMESTAMPS=no; fi
+    fi
+  fi
+}
+
+# Emit the body (no braces) of the manifest's "reproducibility" object.
+# $3 is the archive member listing generate_manifest already produced.
+reproducibility_block() {
+  local archive="$1" file_list="$2" actual_listing="${3:-}"
+  local det_tar_json flags_json measurement
+  local ownership timestamps member_order list_sorted copyfile
+
+  REPRO_OWNERSHIP=unknown
+  REPRO_TIMESTAMPS=unknown
+
+  case "$FORMAT" in
+    tar.gz|tar.zst)
+      det_tar_json=$(tar_supports_sort 2>/dev/null && echo "true" || echo "false")
+      flags_json=$(json_string "$(deterministic_tar_flags)")
+      measurement="tar-verbose-listing"
+      measure_tar_normalization "$archive"
+      ;;
+    zip)
+      # Not produced by tar at all — reporting a tar property here would be
+      # meaningless, so the field says so instead of guessing.
+      det_tar_json='"not_applicable"'
+      flags_json=$(json_string "-X -r -${COMPRESSION_LEVEL} -@")
+      measurement="zip-central-directory"
+      measure_zip_normalization "$archive"
+      ;;
+    *)
+      det_tar_json='"not_verified"'
+      flags_json='""'
+      measurement="none"
+      ;;
+  esac
+
+  ownership=$(repro_json "$REPRO_OWNERSHIP")
+  timestamps=$(repro_json "$REPRO_TIMESTAMPS")
+
+  # Member order and file-list order are compared with the ambient collation —
+  # the same `sort` that produced the list — so "sorted" means the same thing
+  # on both sides. The collation is reported alongside so the claim is
+  # self-describing rather than locale-blind.
+  if [[ -s "${actual_listing:-/dev/null}" ]]; then
+    member_order=$(sort -c "$actual_listing" 2>/dev/null && echo true || echo false)
+  else
+    member_order='"not_verified"'
+  fi
+
+  if [[ -s "$file_list" ]]; then
+    list_sorted=$(sort -c "$file_list" 2>/dev/null && echo true || echo false)
+  else
+    list_sorted='"not_verified"'
+  fi
+
+  # Measured from the environment the archiver actually ran in, not asserted.
+  if [[ "${COPYFILE_DISABLE:-}" == "1" ]]; then copyfile=true; else copyfile=false; fi
+
+  cat <<JSON
+    "format": "$FORMAT",
+    "measured_by": "$measurement",
+    "collation": $(json_string "${LC_ALL:-${LC_COLLATE:-${LANG:-C}}}"),
+    "archiver_normalization_flags": $flags_json,
+    "deterministic_tar": $det_tar_json,
+    "normalized_ownership": $ownership,
+    "normalized_timestamps": $timestamps,
+    "member_order_sorted": $member_order,
+    "sorted_file_list": $list_sorted,
+    "copyfile_disabled": $copyfile
+JSON
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1503,7 +1973,7 @@ generate_manifest() {
 
   local size_cache="$temp_dir/sizes.txt"
   if [[ ! -s "$size_cache" ]]; then
-    git ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
+    git -c core.quotePath=false ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
   fi
 
   local total_bytes
@@ -1597,6 +2067,9 @@ $(printf '%s' "$duplicates" | sed '$ s/,$//')
   dirty_porcelain_escaped=$(printf '%s' "$GIT_STATUS_PORCELAIN" \
     | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s\\n", $0 }')
 
+  local repro_block
+  repro_block=$(reproducibility_block "$archive" "$file_list" "$actual_listing")
+
   local warnings_json="[]"
   if $GIT_DIRTY; then
     warnings_json="[\"working tree dirty at archive time — manifest contains git.dirty_files snapshot\"]"
@@ -1638,6 +2111,7 @@ $(printf '%s' "$duplicates" | sed '$ s/,$//')
   },
   "options": {
     "profile": $profile_json,
+    "include_source": $INCLUDE_SOURCE,
     "include_tests": $INCLUDE_TESTS,
     "include_docs": $INCLUDE_DOCS,
     "include_aiad": $INCLUDE_AIAD,
@@ -1655,7 +2129,8 @@ $(printf '%s' "$duplicates" | sed '$ s/,$//')
     "excluded_threshold_bytes": $EXCLUDED_THRESHOLD_BYTES,
     "parallel_jobs": $PARALLEL_JOBS,
     "incremental": $incremental_json,
-    "allow_dirty": $ALLOW_DIRTY
+    "allow_dirty": $ALLOW_DIRTY,
+    "allow_verify_failure": $ALLOW_VERIFY_FAILURE
   },
   "breakdown": {
     "by_extension": {
@@ -1680,11 +2155,7 @@ $top_files
     "pack_duration_seconds": $duration
   },
   "reproducibility": {
-    "deterministic_tar": $(tar_supports_sort 2>/dev/null && echo "true" || echo "false"),
-    "normalized_ownership": true,
-    "normalized_timestamps": true,
-    "sorted_file_list": true,
-    "copyfile_disabled": true
+$repro_block
   },
   "tools": {
     "pigz": $PIGZ_AVAILABLE,
@@ -1782,13 +2253,24 @@ verify_archive() {
       log_err "Unknown archive format: $archive"; return 1 ;;
   esac
 
-  local sensitive
-  # Anchor each pattern to a path-segment boundary. Avoid matching every file
-  # whose name happens to contain "credentials" / "id_rsa" as a substring
-  # (we want the actual `credentials.json`, not e.g. `…credentials_property_test.exs`).
-  sensitive=$(grep -E '(^|/)(\.env|\.env\..+|credentials\.json|id_rsa(\.pub)?|id_ed25519(\.pub)?|kubeconfig)$|\.(pem|key|p12)$' "$listing_file" 2>/dev/null | head -5 || true)
+  # Reuse the packer's own classifier rather than a second, drifting copy of
+  # the patterns: whatever categorize() calls a secret is exactly what must not
+  # be in the archive, and the `.env.*.{template,example,sample,dist}`
+  # exception applies on both sides by construction.
+  # One member is_secret_path() flags by NAME and must ship anyway: the
+  # generated layer's own redaction ledger, `_meta/secret-scan.txt`. It lists
+  # file names, counts and the redaction mark — never a matched value — and it
+  # is the artefact that proves the layer was scanned at all.
+  local sensitive_file="${listing_file}.sensitive" sensitive n_sensitive
+  awk "$(awk_categorize_function)"'
+    $0 == "_meta/secret-scan.txt" { next }
+    is_secret_path($0) { print }
+  ' "$listing_file" > "$sensitive_file" 2>/dev/null || true
+  n_sensitive=$(wc -l < "$sensitive_file" | tr -d ' ')
+  sensitive=$(head -5 "$sensitive_file")
+  rm -f "$sensitive_file"
   if [[ -n "$sensitive" ]]; then
-    log_err "Potentially sensitive files in archive:"
+    log_err "Potentially sensitive files in archive ($n_sensitive):"
     printf '%s\n' "$sensitive" | sed 's/^/    /'
     errors=$((errors + 1))
   else
@@ -1977,7 +2459,7 @@ dry_run_report() {
 
   local size_cache="$temp_dir/sizes.txt"
   if [[ ! -s "$size_cache" ]]; then
-    git ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
+    git -c core.quotePath=false ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
   fi
 
   local total_bytes
@@ -2040,6 +2522,7 @@ dry_run_report() {
     "dirty_untracked_count": $GIT_DIRTY_UNTRACKED
   },
   "options": {
+    "source": $INCLUDE_SOURCE,
     "tests": $INCLUDE_TESTS,
     "docs": $INCLUDE_DOCS,
     "aiad": $INCLUDE_AIAD,
@@ -2286,7 +2769,7 @@ EOF
       echo
       echo "## Files changed"
       echo
-      git diff --name-only "$SINCE_REF"...HEAD
+      git -c core.quotePath=false diff --name-only "$SINCE_REF"...HEAD
     } > "$snap_dir/CHANGELOG_SINCE.md"
   fi
 
@@ -2414,8 +2897,10 @@ GIT BUNDLE:
   --depth N                Git bundle depth (default: 100).
 
 CONTENT TOGGLES:
-  --no-tests --no-docs --no-aiad --no-claude-context --no-session --no-infra
-  --tests --docs --aiad --claude-context --session --infra
+  --no-source --no-tests --no-docs --no-aiad --no-claude-context --no-session --no-infra
+  --source --tests --docs --aiad --claude-context --session --infra
+  (--no-source drops apps/*/lib sources, priv Elixir/EEx templates and app
+   front-end JS/CSS; it is the default for --profile infra and --profile promo.)
 
 LOW-SIGNAL TOGGLES (default OFF):
   --include-lockfiles      Include package-lock.json/yarn.lock/etc.
@@ -2438,6 +2923,26 @@ CUSTOM PATTERNS (extended regex, applied after default filters):
                            Add/skip the _meta/ layer (git history, churn, stats,
                            inventories) + root AI_README.md. On for llm-max.
   --exclude PATTERN        Drop files matching PATTERN.
+
+VERIFICATION GATE:
+  Every real archive is verified immediately after creation. If verification
+  reports an error — sensitive files, _build/deps/node_modules leakage,
+  compiled binaries, checksum or integrity failure — the findings are printed
+  and the run FAILS; the archive and its manifest are deleted so they cannot be
+  uploaded. Warnings never fail a run.
+  --allow-verify-failure   Keep a failing archive and exit 0 anyway. Off by
+                           default; recorded in the manifest as
+                           options.allow_verify_failure.
+
+SECRET HANDLING:
+  Paths classified as secrets (.env in any separator style, *.env, .envrc,
+  key material, credential/secret/service-account/tfvars files, dotfiles such
+  as .netrc/.npmrc/.pgpass) are excluded and --include cannot re-add them.
+  Environment TEMPLATES are the one deliberate exception and DO ship:
+  .env[.<name>].{template,example,sample,dist}. Included files are also
+  content-scanned for private-key headers and provider token shapes; so is the
+  generated _meta/ layer, where matches are redacted in place and logged in
+  _meta/secret-scan.txt.
 
 DIRTY TREE:
   By default, real archive creation FAILS on a dirty working tree.
@@ -2554,6 +3059,8 @@ parse_args() {
       --no-session)          INCLUDE_SESSION=false; mark_explicit INCLUDE_SESSION; shift ;;
       --infra)               INCLUDE_INFRA=true;  mark_explicit INCLUDE_INFRA; shift ;;
       --no-infra)            INCLUDE_INFRA=false; mark_explicit INCLUDE_INFRA; shift ;;
+      --source)              INCLUDE_SOURCE=true;  mark_explicit INCLUDE_SOURCE; shift ;;
+      --no-source)           INCLUDE_SOURCE=false; mark_explicit INCLUDE_SOURCE; shift ;;
 
       --include-lockfiles)   INCLUDE_LOCKFILES=true;  mark_explicit INCLUDE_LOCKFILES; shift ;;
       --include-vendor)      INCLUDE_VENDOR=true;     mark_explicit INCLUDE_VENDOR;    shift ;;
@@ -2603,6 +3110,7 @@ parse_args() {
       --no-artifact-bundle)   ARTIFACT_BUNDLE=false; shift ;;
       --keep-root-outputs)    KEEP_ROOT_OUTPUTS=true; shift ;;
       --allow-dirty)          ALLOW_DIRTY=true; shift ;;
+      --allow-verify-failure) ALLOW_VERIFY_FAILURE=true; shift ;;
       --non-interactive)      NON_INTERACTIVE=true; shift ;;
       --debug)                VERBOSE=true; shift ;;
 
@@ -2672,6 +3180,7 @@ main() {
   if [[ -n "$PROFILE" ]]; then
     local _t="$INCLUDE_TESTS" _d="$INCLUDE_DOCS" _a="$INCLUDE_AIAD" _c="$INCLUDE_CLAUDE_CONTEXT"
     local _s="$INCLUDE_SESSION" _i="$INCLUDE_INFRA" _l="$INCLUDE_LOCKFILES" _v="$INCLUDE_VENDOR"
+    local _src="$INCLUDE_SOURCE"
     local _g="$INCLUDE_GENERATED" _st="$INCLUDE_STATIC" _ld="$INCLUDE_LARGE_DATA" _r="$INCLUDE_REPORTS"
     local _git="$INCLUDE_GIT" _gd="$GIT_DEPTH" _f="$FORMAT" _cl="$COMPRESSION_LEVEL"
 
@@ -2683,6 +3192,7 @@ main() {
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_CLAUDE_CONTEXT]:-}"  ]] && INCLUDE_CLAUDE_CONTEXT="$_c"
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_SESSION]:-}"         ]] && INCLUDE_SESSION="$_s"
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_INFRA]:-}"           ]] && INCLUDE_INFRA="$_i"
+    [[ -n "${EXPLICIT_TOGGLES[INCLUDE_SOURCE]:-}"          ]] && INCLUDE_SOURCE="$_src"
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_LOCKFILES]:-}"       ]] && INCLUDE_LOCKFILES="$_l"
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_VENDOR]:-}"          ]] && INCLUDE_VENDOR="$_v"
     [[ -n "${EXPLICIT_TOGGLES[INCLUDE_GENERATED]:-}"       ]] && INCLUDE_GENERATED="$_g"
@@ -2763,6 +3273,7 @@ main() {
     printf '  Parallel:    %s threads\n' "$PARALLEL_JOBS"
     [[ -n "$PROFILE" ]] && printf '  Profile:     %s\n' "$PROFILE"
     printf '  Git:         %s\n'    "$($INCLUDE_GIT && echo "bundle ($GIT_DEPTH commits)" || echo "no")"
+    printf '  Source:      %s\n'    "$($INCLUDE_SOURCE && echo yes || echo no)"
     printf '  Tests:       %s\n'    "$($INCLUDE_TESTS && echo yes || echo no)"
     printf '  Docs:        %s\n'    "$($INCLUDE_DOCS && echo yes || echo no)"
     printf '  AIAD:        %s\n'    "$($INCLUDE_AIAD && echo yes || echo no)"
@@ -2808,7 +3319,7 @@ main() {
   if $ESTIMATE_ONLY; then
     if ! $JSON_OUTPUT; then header "Size Estimation"; fi
     local size_cache="$temp_dir/sizes.txt"
-    git ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
+    git -c core.quotePath=false ls-tree -r -l HEAD 2>/dev/null | awk '{print $4, $5}' > "$size_cache" || true
     local total_bytes
     total_bytes=$(awk 'NR==FNR{sizes[$2]=$1; next} ($0 in sizes){sum+=sizes[$0]} END{print sum+0}' \
       "$size_cache" "$file_list")
@@ -2827,16 +3338,20 @@ main() {
   fi
 
   header "Creating Archive"
+  ARCHIVER_LOG="$temp_dir/archiver-stderr.log"
+  : > "$ARCHIVER_LOG"
   case "$FORMAT" in
     tar.gz)  create_tar_gz "$file_list" "$output_file" ;;
     tar.zst) create_tar_zst "$file_list" "$output_file" ;;
     zip)     create_zip "$file_list" "$output_file" ;;
   esac
+  report_archiver_diagnostics
 
   if $LLM_META; then
     local meta_root="$temp_dir/llm-meta"
     mkdir -p "$meta_root"
     generate_llm_meta "$meta_root" "$file_list"
+    apply_meta_secret_scan "$meta_root"
     append_to_archive "$output_file" "$meta_root" "_meta" "AI_README.md"
   fi
 
@@ -2856,12 +3371,28 @@ main() {
     manifest_path="${output_file}.manifest.json"
   fi
 
+  # Auto-verification is a gate. Discarding verify_archive's stdout AND stderr
+  # and downgrading its verdict to a warning that named nothing is how an
+  # archive containing a secret shipped with exit 0. Surface the findings and
+  # fail closed: the artifact is removed unless the operator explicitly opted
+  # out with --allow-verify-failure.
   if $GENERATE_MANIFEST; then
     log "Auto-verifying archive..."
-    if verify_archive "$output_file" >/dev/null 2>&1; then
+    local verify_log="$temp_dir/auto-verify.log" verify_rc=0
+    verify_archive "$output_file" > "$verify_log" 2>&1 || verify_rc=$?
+    if ((verify_rc == 0)); then
       log_ok "Auto-verification passed"
+      $VERBOSE && cat "$verify_log" || true
     else
-      log_warn "Auto-verification had issues (run --verify for details)"
+      log_err "Auto-verification FAILED — findings follow:"
+      cat "$verify_log" >&2
+      if $ALLOW_VERIFY_FAILURE; then
+        log_warn "--allow-verify-failure is set: keeping $(basename "$output_file") despite the findings above."
+        log_warn "The manifest records options.allow_verify_failure=true."
+      else
+        rm -f "$output_file" "${output_file}.manifest.json"
+        die "Auto-verification failed; archive and manifest deleted so they cannot be shipped. Fix the findings above, or re-run with --allow-verify-failure to keep the artifact."
+      fi
     fi
   fi
 

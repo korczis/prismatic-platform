@@ -222,7 +222,12 @@ defmodule Prismatic.MCP.Executor do
       {Prismatic.MCP.Tools.SessionHygiene, :tool_definitions, :session, false},
       {Prismatic.MCP.Tools.Reload, :tool_definitions, :runtime, false},
       {Prismatic.MCP.Tools.SEADF, :tool_definitions, :runtime, true},
-      {Prismatic.MCP.Tools.Pack, :tool_definitions, :development, true},
+      # Not read-only: it shells out to scripts/pack-sources.sh and writes a
+      # multi-hundred-MB archive of the whole repository. Under read_only the
+      # registry gave it auth_scope "mcp:read" and audit_class :log, so the one
+      # operation that packages every source file was reachable with read
+      # permission and left no persisted audit record.
+      {Prismatic.MCP.Tools.Pack, :tool_definitions, :development, false},
       {Prismatic.MCP.Tools.PVMExecution, :tool_definitions, :development, true},
       {Prismatic.MCP.Tools.IRPipeline, :tool_definitions, :development, true},
       {Prismatic.MCP.Tools.ThreeNL, :tool_definitions, :runtime, true},

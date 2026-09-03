@@ -843,7 +843,6 @@ Cross-cutting platform documentation and registries:
 - `Mix.Tasks.Pack.Estimate`
 - `Mix.Tasks.Pack.Fast`
 - `Mix.Tasks.Pack.Full`
-- `Mix.Tasks.Pack.Status`
 - `Mix.Tasks.Performance.Analyze`
 - `Mix.Tasks.Performance.Benchmark`
 - `Mix.Tasks.Performance.Check`

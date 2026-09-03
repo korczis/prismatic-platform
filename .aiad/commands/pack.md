@@ -35,63 +35,34 @@ command-spec:
     - Archive status listing
 
   subcommands:
-    - name: "fast"
-      description: "Quick pack for rapid iteration (~50MB)"
+    - name: "pack.fast"
+      description: "Quick pack for rapid iteration — shorthand for `mix pack --profile core`"
       command: "mix pack.fast"
 
-    - name: "full"
-      description: "Complete pack with everything (~400MB)"
+    - name: "pack.full"
+      description: "Complete pack with everything — shorthand for `mix pack --profile full`"
       command: "mix pack.full"
 
-    - name: "chatgpt"
-      description: "ChatGPT-optimized with upload support"
+    - name: "pack.chatgpt"
+      description: "ChatGPT-optimized zip — shorthand for `mix pack --profile chatgpt`"
       command: "mix pack.chatgpt"
 
-    - name: "status"
-      description: "List recent archives"
-      command: "mix pack.status"
-
-    - name: "estimate"
-      description: "Estimate archive size"
+    - name: "pack.estimate"
+      description: "Size and token estimate without building — shorthand for `mix pack --estimate`"
       command: "mix pack.estimate"
 
+
   parameters:
-    - name: "--fast"
-      aliases: ["-f"]
-      type: flag
-      description: "Quick pack: no git, essential files only (~50MB)"
-
-    - name: "--full"
-      type: flag
-      description: "Everything: git + archives + all docs (~400MB)"
-
-    - name: "--quality"
-      aliases: ["-q"]
-      type: flag
-      description: "Include quality score in manifest"
-
-    - name: "--manifest"
-      aliases: ["-m"]
-      type: flag
-      description: "Generate JSON manifest with checksums"
+    - name: "--profile PROFILE"
+      type: enum
+      options: ["default", "balanced", "core", "claude", "chatgpt", "bugfix", "infra", "product", "dd", "promo", "analyst", "full", "llm-max", "forensic"]
+      description: "Profile: balanced (default), core (minimal), llm-max (largest), etc."
 
     - name: "--focus"
       type: enum
       options: ["source", "docs", "agents", "osint", "architecture"]
       description: "Focus mode for specialized archives"
 
-    - name: "--garden"
-      aliases: ["-g"]
-      type: flag
-      description: "Include Garden legacy repositories"
-
-    - name: "--mycelial"
-      type: flag
-      description: "Include mycelial network patterns"
-
-    - name: "--osint"
-      type: flag
-      description: "Include OSINT sources metadata"
 
     - name: "--output-dir"
       aliases: ["-o"]
@@ -130,8 +101,6 @@ command-spec:
       - "pack.create"
       - "pack.fast"
       - "pack.full"
-      - "pack.status"
-      - "pack.estimate"
 
   enforcement:
     doctrine: "no-mercy-no-doubts"
@@ -168,41 +137,32 @@ command-spec:
 
 # ChatGPT-optimized pack
 /pack chatgpt
-
-# List recent archives
-/pack status
-
-# Estimate size before creating
-/pack estimate
 ```
 
 ### Advanced Usage
 
 ```bash
-# Focus on specific area
-/pack --focus agents --quality --manifest
-
-# Include Garden repositories
-/pack --garden --mycelial
-
 # Custom output directory
-/pack --fast --output-dir ./archives
+/pack --output-dir ./archives
 
 # Dry run to preview
-/pack --full --dry-run
+/pack --profile full --dry-run
+
+# Profile-specific usage
+/pack --profile core --allow-dirty
+/pack --profile llm-max --snapshot --name handoff
 ```
 
 ### Mix Task Integration
 
 ```bash
-# All pack commands are available as mix tasks
-mix pack                    # Standard pack
-mix pack --fast             # Fast pack
-mix pack.fast               # Fast pack (subcommand)
-mix pack.full               # Full pack
-mix pack.chatgpt            # ChatGPT pack
-mix pack.status             # List archives
-mix pack.estimate           # Size estimation
+# All pack commands pass through to scripts/pack-sources.sh verbatim
+mix pack --profile core                     # Core profile
+mix pack.fast                               # Shorthand: mix pack --profile core
+mix pack.full                               # Shorthand: mix pack --profile full
+mix pack.chatgpt                            # Shorthand: mix pack --profile chatgpt
+mix pack --profile llm-max --allow-dirty    # LLM max with uncommitted work
+mix pack --help                             # See full flag surface
 ```
 
 ### MCP Tool Usage
@@ -297,7 +257,7 @@ LLM Compatibility
 ## Integration Points
 
 - **Mix Tasks**: `mix pack`, `mix pack.fast`, `mix pack.full`, etc.
-- **MCP Tools**: `pack.create`, `pack.fast`, `pack.status`, etc.
+- **MCP Tools**: `pack.create`, `pack.fast`, `pack.full`, `pack.estimate`
 - **Quality Gates**: Auto-includes quality score when available
 - **Session Context**: Auto-includes latest session file
 
