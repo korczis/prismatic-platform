@@ -1,0 +1,22 @@
+# Majordomus bootstrap (generated)
+
+The repository's provider-neutral AI context lives under [`.ai/`](.ai/). Everything
+outside this generated region is Prismatic's own hand-written operating contract, and it
+still applies; this region only routes into the Majordomus layer.
+
+Read [`.ai/README.md`](.ai/README.md) and follow its discovery protocol: the effective
+rules under `.ai/repo/rules/` with their dependencies, the workflows and knowledge the task
+needs, and never `.ai/local/`.
+
+Before working under a path, run `majordomus context resolve <path>` (or read the
+`README.md` chain from `.ai/` down to that directory): each document adds to its
+ancestors and the nearest one does not replace them.
+
+This repository is supervised by Majordomus. Run `majordomus context` before working;
+the task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; the default profile is
+`{{DEFAULT_PROFILE}}`. `AGENTS.md` carries the same bootstrap for every other worker.
+
+Worktrees follow Prismatic's Worktree OS, not Majordomus's `-wt` topology: create them with
+`just wt-new <agent> <purpose>` under `../prismatic-worktrees/`, and see the Worktree OS
+section of `AGENTS.md`. Do not use `majordomus worktree create` or `majordomus worktree migrate`
+here.

@@ -1,0 +1,27 @@
+#!/bin/sh
+# 80-majordomus-doctor — ADVISORY Majordomus layer check (docs/adrs/ADR-0114).
+#
+# Runs `majordomus doctor` and prints its findings. It never blocks a commit:
+# the exit code is reported and discarded, which is why the policy
+# (.ai/repo/policy.yaml) does not declare doctor under `enforcement`.
+# Promote to blocking only once doctor reports zero FAIL findings here.
+#
+# A missing binary is "not installed", not a pass: say so and continue.
+command -v majordomus >/dev/null 2>&1 || {
+  echo "[majordomus] not installed — advisory doctor skipped" \
+    "(curl -fsSL https://majordomus.dev/install.sh | sh)"
+  exit 0
+}
+
+# Hooks in linked worktrees inherit these; doctor must address this checkout.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+
+out=$(majordomus doctor 2>&1)
+status=$?
+if [ "$status" -eq 0 ]; then
+  echo "[majordomus] doctor: ok"
+else
+  printf '%s\n' "$out" | grep -E '^(FAIL|WARN)' | sed 's/^/[majordomus] /'
+  echo "[majordomus] doctor exited $status — ADVISORY, commit not blocked"
+fi
+exit 0

@@ -209,5 +209,12 @@ if [ -x ".githooks/pre-commit.d/60-commit-signature-check" ]; then
   bash .githooks/pre-commit.d/60-commit-signature-check || exit 1
 fi
 
+# Layer 9: Majordomus doctor — ADVISORY (docs/adrs/ADR-0114)
+# Prints layer findings; the subhook always exits 0, and no `|| exit 1` here
+# either, so this layer can never block. Promote deliberately, not by accident.
+if [ -x ".githooks/pre-commit.d/80-majordomus-doctor" ]; then
+  sh .githooks/pre-commit.d/80-majordomus-doctor
+fi
+
 echo "Doctrine enforcement passed"
 exit 0

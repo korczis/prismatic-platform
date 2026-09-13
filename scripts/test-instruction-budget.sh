@@ -40,6 +40,8 @@ check_budget() {
 }
 
 # Budgets: modest headroom above current size; they bite on regrowth, not today.
+# AGENTS.md carries a generated Majordomus region (~40 lines / ~2 KB, ADR-0114) on
+# top of the hand-written catalog; its budget grew by that and no more.
 check_budget CLAUDE.md 150 9000
 check_budget AGENTS.md 360 19000
 
@@ -67,18 +69,19 @@ for hub in CLAUDE.md AGENTS.md; do
   done
 done
 
-# .ai/ protocol integrity: the protocol README is decoration if its commands
-# or contract files are gone.
-for f in .ai/README.md .ai/handovers/README.md .ai/context/README.md \
-  .ai/history/prompts/README.md; do
+# Majordomus AI layer (docs/adrs/ADR-0114): the instruction hubs point at it, so
+# its manifest and policy must exist. Deeper integrity is `majordomus doctor`,
+# which this script deliberately does not require to be installed.
+for f in .ai/manifest.yaml .ai/repo/policy.yaml; do
   if [ ! -f "$f" ]; then
-    echo "test-instruction-budget: .ai/ protocol file missing: $f" >&2
+    echo "test-instruction-budget: Majordomus layer file missing: $f" >&2
     fail=1
   fi
 done
+# The retired protocol must not come back through a stale branch.
 for s in scripts/handover scripts/prompt-log scripts/ai-context; do
-  if [ ! -x "$s" ]; then
-    echo "test-instruction-budget: .ai/ protocol command missing or not executable: $s" >&2
+  if [ -e "$s" ]; then
+    echo "test-instruction-budget: retired .ai/ protocol command reappeared: $s (ADR-0114)" >&2
     fail=1
   fi
 done

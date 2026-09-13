@@ -189,9 +189,10 @@ Full documentation: [.claude/session-context/README.md](.claude/session-context/
 ### Vendor-neutral handovers
 
 `.claude/session-context/` is the Claude-native store this section governs. Cross-client
-continuation checkpoints go through `./scripts/handover write` into `.ai/handovers/` instead —
-git-validated, client-agnostic, never auto-staged. See [.ai/README.md](.ai/README.md) and the
-`/handover` skill; recovery on session start is `./scripts/ai-context` + `./scripts/handover resolve`.
+continuation checkpoints go through `majordomus handover` into `.ai/local/state/handovers/`
+instead — git-validated, client-agnostic, never staged. See
+[ADR-0114](docs/adrs/ADR-0114-majordomus-supervisory-control-layer.md) and the `/handover` skill;
+recovery on session start is `majordomus context` + `majordomus handover --resolve`.
 
 ---
 
@@ -323,3 +324,32 @@ can kill the process before cleanup. If `mix phx.server` starts slowly (>30s), c
 *Property of Prismatic Platform. Unauthorized distribution prohibited.*
 
 [GHL License](docs/ghl/README.md)
+
+<!-- majordomus:begin 4137fba26144 44192bb9d2ac4033 -->
+# Majordomus bootstrap (generated)
+
+The provider-neutral AI context and governance layer lives under [`.ai/`](.ai/). The
+agent catalog above this generated region is Prismatic's own and still applies.
+
+Before substantive planning, implementation, review or repository mutation:
+
+1. read [`.ai/README.md`](.ai/README.md) and follow its discovery protocol,
+2. load the effective rules under `.ai/repo/rules/` and resolve their dependencies,
+3. load only the skills, workflows and knowledge the task is about,
+4. never load `.ai/local/` implicitly; it is this checkout's own state and not context.
+
+This repository is supervised by Majordomus. Run `majordomus context` before working,
+take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md`, and expect `check`
+and `finish` to refuse work outside the task's scope. The default profile is
+`implementation`; the checkpoint interval it sets is `15m`.
+
+Before working under a path, run `majordomus context resolve <path>` (or read the
+`README.md` chain from `.ai/` down to that directory): each document adds to its
+ancestors and the nearest one does not replace them.
+
+Worktrees follow the Worktree OS section above (`just wt-new`, `../prismatic-worktrees/`),
+not Majordomus's `-wt` topology; do not use `majordomus worktree create` or `migrate` here.
+
+A `.majordomus/` directory, if one exists, is an optional installation of the tool and not
+repository context.
+<!-- majordomus:end -->

@@ -52,13 +52,39 @@ into GitLab is idempotent and preserves human edits. Reference: `docs/architectu
 
 ## Session continuity
 
-Cross-client continuation state (handovers, prompt provenance) lives in `.ai/` — see
-[.ai/README.md](.ai/README.md). Distinct from `.claude/session-context/` (Claude-native notes)
-and `.aiad/` (AIAD runtime standard). Continuing prior work: `./scripts/ai-context`, then
-`./scripts/handover resolve`.
+`.ai/` is the Majordomus layer (`majordomus`, [majordomus.dev](https://majordomus.dev/)) — see
+[ADR-0114](docs/adrs/ADR-0114-majordomus-supervisory-control-layer.md). Distinct from
+`.claude/session-context/` (Claude-native notes) and `.aiad/` (AIAD runtime standard). Continuing
+prior work: `majordomus context`, then `majordomus handover --resolve`. Edit
+`.ai/repo/policy.yaml`, never the generated `majordomus:begin` region, then `majordomus update`.
 
 ## Operating contract detail
 
 Commands that actually exist, the worktree mandate, what blocks a commit, delegation and
 parallelism, evidence and completion, and where things are:
 [docs/development/repository-operating-contract.md](docs/development/repository-operating-contract.md).
+
+<!-- majordomus:begin 4137fba26144 2fe8baa35e32a1ed -->
+# Majordomus bootstrap (generated)
+
+The repository's provider-neutral AI context lives under [`.ai/`](.ai/). Everything
+outside this generated region is Prismatic's own hand-written operating contract, and it
+still applies; this region only routes into the Majordomus layer.
+
+Read [`.ai/README.md`](.ai/README.md) and follow its discovery protocol: the effective
+rules under `.ai/repo/rules/` with their dependencies, the workflows and knowledge the task
+needs, and never `.ai/local/`.
+
+Before working under a path, run `majordomus context resolve <path>` (or read the
+`README.md` chain from `.ai/` down to that directory): each document adds to its
+ancestors and the nearest one does not replace them.
+
+This repository is supervised by Majordomus. Run `majordomus context` before working;
+the task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; the default profile is
+`implementation`. `AGENTS.md` carries the same bootstrap for every other worker.
+
+Worktrees follow Prismatic's Worktree OS, not Majordomus's `-wt` topology: create them with
+`just wt-new <agent> <purpose>` under `../prismatic-worktrees/`, and see the Worktree OS
+section of `AGENTS.md`. Do not use `majordomus worktree create` or `majordomus worktree migrate`
+here.
+<!-- majordomus:end -->

@@ -115,3 +115,5 @@
 | [ADR-0110](ADR-0110-obsidian-knowledge-vault-and-markdown-compiler.md) | Obsidian Knowledge Vault + Markdown Knowledge Compiler (Phase 1) | — |
 | [ADR-0111](ADR-0111-authority-boundary-for-self-modifying-subsystems.md) | Authority Boundary for Self-Modifying Subsystems | — |
 | [ADR-0112](ADR-0112-milestone-execution-protocol.md) | Milestone Execution Protocol — planning plane over GitLab | — |
+| [ADR-0113](ADR-0113-vendor-neutral-session-continuity-protocol.md) | Vendor-neutral session continuity protocol (.ai/) | SUPERSEDED by ADR-0114 |
+| [ADR-0114](ADR-0114-majordomus-supervisory-control-layer.md) | Majordomus as the supervisory control layer (.ai/) | — |

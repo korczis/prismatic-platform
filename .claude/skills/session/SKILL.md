@@ -92,11 +92,11 @@ scheduled job runs this. Do it as a manual `git mv` batch when asked, not as a b
 
 ## Vendor-neutral handovers
 
-`/handover` writes git-validated checkpoints to `.ai/handovers/` for cross-client continuation
-(see `.ai/README.md`); `/session` remains the Claude-native session-context store. On session
-start, `./scripts/ai-context` and `./scripts/handover resolve` complement the DEBRIEF above —
-they surface current Git identity and the latest relevant handover, not a replacement for these
-notes.
+`/handover` writes git-validated checkpoints through `majordomus handover` into
+`.ai/local/state/handovers/` for cross-client continuation (ADR-0114); `/session` remains the
+Claude-native session-context store. On session start, `majordomus context` and
+`majordomus handover --resolve` complement the DEBRIEF above — they surface the scoped briefing
+and the latest relevant handover, not a replacement for these notes.
 
 ## Rules
 

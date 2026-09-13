@@ -1,11 +1,11 @@
 # ADR-0113: Vendor-neutral session continuity protocol (.ai/)
 
-**Status:** Proposed
+**Status:** Superseded
 **Date:** 2026-09-01
 **Authors:** Tomas Korcak + Claude
 **Reviewers:** —
 **Supersedes:** None
-**Superseded by:** None
+**Superseded by:** [ADR-0114](ADR-0114-majordomus-supervisory-control-layer.md) (2026-09-13)
 
 ## Context
 
