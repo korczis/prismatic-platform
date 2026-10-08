@@ -218,6 +218,20 @@ case "$HOOK_NAME" in
             trinity_log "AUDITED BYPASS: $PREPUSH_BYPASS_VARS -> .aiad/audit/bypass_attempts.jsonl"
         fi
 
+        # Majordomus finish contract (docs/adrs/ADR-0114). Passes when no task is
+        # active; with an active task it refuses the push until `majordomus finish`
+        # would accept it. Declared as `finish-on-push` in .ai/repo/policy.yaml,
+        # which is why its exit code must reach this hook. Not installed = skipped.
+        # The block between the markers is executed as-is by
+        # scripts/test-majordomus-hooks.sh; keep it self-contained.
+        # >>> majordomus-finish
+        if command -v majordomus >/dev/null 2>&1; then
+            majordomus finish --check </dev/null || exit $?
+        else
+            trinity_log "majordomus not installed — finish contract not checked"
+        fi
+        # <<< majordomus-finish
+
         # ─── Merge-result validation (quality-merge-result.sh) ───────────────
         # Validates that MERGED code (branch + origin/main) passes all quality
         # gates — not just the branch in isolation.

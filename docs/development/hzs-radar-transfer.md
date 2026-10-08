@@ -2,6 +2,9 @@
 
 Recorded 2026-09-01. Direction: `~/dev/hzs_radar` -> `prismatic-platform`.
 
+> **Superseded 2026-09-13.** The shell port recorded here was retired in favour of Majordomus;
+> see `docs/adrs/ADR-0114-majordomus-supervisory-control-layer.md`. Kept as the historical record.
+
 hzs_radar was the small lab where several Prismatic patterns were adopted and
 adapted (check-alias family, instruction budget, worktree seeding — see
 `docs/dx/baseline.md` in hzs_radar for that transfer record). This document

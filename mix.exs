@@ -574,8 +574,11 @@ defmodule Prismatic.Umbrella.MixProject do
       # Tests run with exclusions for external services (integration, e2e, slow, property, performance)
       "check.ci": [
         "check.common",
-        # .ai/ session-continuity tooling regression tests (docs/adrs/ADR-0113).
-        "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-ai-protocol.sh\"",
+        # /backup tooling regression test. The .ai/ protocol aggregator it used to ride on
+        # was retired with the protocol (docs/adrs/ADR-0114); Majordomus tests itself.
+        "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-backup.sh\"",
+        # Majordomus hook wiring: advisory doctor, fail-open finish on push (ADR-0114).
+        "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-majordomus-hooks.sh\"",
         "truth.validate --strict",
         "prismatic.stats.validate",
         "check.consistency",
