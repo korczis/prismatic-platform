@@ -856,6 +856,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     Req.get(endpoint,
       params: params,
       headers: headers,
+      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      compressed: true,
       receive_timeout: 30_000,
       retry: false
     )

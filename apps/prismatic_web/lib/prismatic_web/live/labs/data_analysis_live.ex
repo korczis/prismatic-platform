@@ -813,7 +813,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
         raw(~s(<span class="text-gray-500">—</span>))
 
       {val, "number"} when is_number(val) ->
-        Number.Delimit.number_to_delimited(val)
+        PrismaticWeb.Helpers.NumberFormat.number_to_delimited(val)
 
       {val, "date"} ->
         case Date.from_iso8601(to_string(val)) do

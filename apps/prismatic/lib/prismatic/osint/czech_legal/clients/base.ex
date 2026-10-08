@@ -26,6 +26,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
       Req.new(
         url: url,
         headers: headers,
+        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        compressed: true,
         params: params,
         receive_timeout: timeout,
         retry: false
@@ -69,6 +71,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
       Req.new(
         url: url,
         headers: headers,
+        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        compressed: true,
         json: body,
         receive_timeout: timeout,
         retry: false

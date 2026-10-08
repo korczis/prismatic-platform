@@ -242,6 +242,8 @@ defmodule Prismatic.Registries.CuzkClient do
         {"Accept-Encoding", "gzip, deflate"},
         {"Referer", @base_url}
       ],
+      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      compressed: true,
       receive_timeout: 45_000,
       retry: :transient,
       retry_log_level: :debug,

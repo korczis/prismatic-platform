@@ -475,7 +475,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
   end
 
   defp format_qdp(qdp) when is_integer(qdp) do
-    Number.Delimit.number_to_delimited(qdp, delimiter: ",")
+    PrismaticWeb.Helpers.NumberFormat.number_to_delimited(qdp, delimiter: ",")
   end
 
   defp calculate_progress(baseline, current, target) do

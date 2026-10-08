@@ -67,6 +67,8 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
       Req.new(
         base_url: url,
         headers: default_headers() ++ headers,
+        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        compressed: true,
         receive_timeout: timeout,
         retry: :transient,
         retry_log_level: :debug,
@@ -128,6 +130,8 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
       Req.new(
         base_url: url,
         headers: default_headers() ++ headers,
+        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        compressed: true,
         receive_timeout: timeout,
         retry: :transient,
         retry_log_level: :debug,

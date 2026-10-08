@@ -176,6 +176,8 @@ defmodule Prismatic.Registries.JusticeClient do
         {"Accept-Language", "cs,en;q=0.9"},
         {"Accept-Encoding", "gzip, deflate"}
       ],
+      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      compressed: true,
       receive_timeout: 45_000,
       retry: :transient,
       retry_log_level: :debug,

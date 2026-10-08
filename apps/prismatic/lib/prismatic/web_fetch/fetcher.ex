@@ -916,6 +916,8 @@ defmodule Prismatic.WebFetch.Fetcher do
   defp execute_http_request(url, opts) do
     req_opts = [
       headers: Keyword.get(opts, :headers, []),
+      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      compressed: true,
       receive_timeout: Keyword.get(opts, :timeout, @default_timeout),
       follow_redirects: Keyword.get(opts, :follow_redirects, true),
       max_redirects: Keyword.get(opts, :max_redirects, @max_redirects)

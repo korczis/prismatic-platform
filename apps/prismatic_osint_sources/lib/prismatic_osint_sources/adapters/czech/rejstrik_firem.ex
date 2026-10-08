@@ -164,6 +164,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
     options = [
       headers: headers,
+      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      compressed: true,
       max_redirects: 3,
       receive_timeout: @timeout
     ]

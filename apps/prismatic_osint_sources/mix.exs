@@ -71,7 +71,7 @@ defmodule PrismaticOsintSources.MixProject do
       {:floki, "~> 0.38.0"},
 
       # Exact monetary amounts (ARES share capital uses ';' as decimal separator)
-      {:decimal, "~> 2.0"},
+      {:decimal, "~> 3.1"},
 
       # ML dependencies
       {:axon, "~> 0.6"},

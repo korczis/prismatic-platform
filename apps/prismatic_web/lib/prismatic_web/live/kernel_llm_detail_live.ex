@@ -214,13 +214,13 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           <div :if={@backend_info} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="text-center">
               <div class="text-3xl font-bold text-white">
-                {Number.Delimit.number_to_delimited(@backend_info.requests_total)}
+                {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@backend_info.requests_total)}
               </div>
               <div class="text-sm text-gray-400 mt-1">Total Requests</div>
             </div>
             <div class="text-center">
               <div class="text-3xl font-bold text-red-400">
-                {Number.Delimit.number_to_delimited(@backend_info.error_count)}
+                {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@backend_info.error_count)}
               </div>
               <div class="text-sm text-gray-400 mt-1">Total Errors</div>
             </div>

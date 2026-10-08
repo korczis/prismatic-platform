@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
         <.metric_card
           title="Active Processes"
-          value={Number.Delimit.number_to_delimited(@system_metrics.active_processes || 0)}
+          value={PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@system_metrics.active_processes || 0)}
           trend="STABLE"
           icon="hero-cpu-chip"
           color="blue"
