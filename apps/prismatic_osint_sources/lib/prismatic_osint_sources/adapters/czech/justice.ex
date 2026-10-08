@@ -573,7 +573,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"accept-language", "cs,en;q=0.9"},
       # Callers must pass `compressed: true`: Req >= 0.6.1 only decompresses on request.
-      {"accept-encoding", "gzip, deflate, br"}
+      {"accept-encoding", "gzip, deflate"}
     ]
   end
 
