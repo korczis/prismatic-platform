@@ -31,14 +31,9 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
 
   describe "JusticeClient.search_commercial_register/1" do
     test "a gzip-encoded result page is decompressed before parsing" do
-      html = """
-      <html><body><table class="result-table">
-        <tr><th>Název</th><th>IČO</th><th>Soud</th><th>Stav</th></tr>
-        <tr><td><a href="/ias/ui/rejstrik-firma?subjektId=1">Padeliky Brno s.r.o.</a></td>
-            <td>12345678</td><td>Krajský soud v Brně</td><td>Aktivní</td></tr>
-      </table></body></html>
-      """
-
+      # a captured or.justice.cz result page: the register's own markup is what the
+      # parser reads, so a gzip body it could not decompress would read as no result
+      html = Prismatic.OrJusticeFixtures.html("search_name_REDACTED_holding.html")
       test_pid = self()
 
       stub(fn conn ->
@@ -46,9 +41,9 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
         gzip(conn, html)
       end)
 
-      assert {:ok, [entry]} = JusticeClient.search_commercial_register("Padeliky Brno")
-      assert entry.name == "Padeliky Brno s.r.o."
-      assert entry.ico == "12345678"
+      assert {:ok, [entry]} = JusticeClient.search_commercial_register("REDACTED HOLDING")
+      assert entry.name == "REDACTED HOLDING, SE"
+      assert entry.ico == "27927822"
       assert_received {:advertises_gzip, true}
     end
   end

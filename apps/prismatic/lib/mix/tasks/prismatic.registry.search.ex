@@ -23,10 +23,15 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       --type TYPE        Search type: person, business, property, auto (default)
       --format FORMAT    Output format: summary (default), detailed, json
       --output FILE      Save results to file
-      --registries LIST  Specific registries: ares,justice,isir,cuzk (default: all)
-      --timeout SECONDS  Search timeout in seconds (default: 60)
-      --parallel         Run searches in parallel (default: true)
+      --timeout SECONDS  Search timeout in seconds, 1-300 (default: 60)
       --verbose          Verbose output with debugging information
+      --ico              The query is an IČO (for business searches)
+
+  `--registries`, `--parallel` and `--limit` are accepted and validated but
+  have no effect yet; the task says so when one is given.
+
+  A source that could not be read is reported as such (`NOT READ`, or
+  `ares_error` / `justice_error` in JSON); it is never shown as empty.
 
   ## Examples
 
@@ -41,188 +46,189 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
       # Detailed JSON output
       mix prismatic.registry.search "Martin Pavlik" --format json --output martin_pavlik_report.json
-
-      # Only specific registries
-      mix prismatic.registry.search "Martin Pavlik" --registries ares,isir --verbose
   """
 
   use Mix.Task
 
   alias Prismatic.Registries.AresClient
   alias Prismatic.Registries.CzechRegistryClient
+  alias Prismatic.Registries.JsonSafe
   alias Prismatic.Registries.JusticeClient
 
   @shortdoc "Search Czech registries for due diligence"
 
+  @types %{"auto" => :auto, "person" => :person, "business" => :business, "property" => :property}
+  @formats %{"summary" => :summary, "detailed" => :detailed, "json" => :json}
+  @registries %{"ares" => :ares, "justice" => :justice, "isir" => :isir, "cuzk" => :cuzk}
+  @switches [
+    type: :string,
+    format: :string,
+    output: :string,
+    registries: :string,
+    timeout: :integer,
+    parallel: :boolean,
+    verbose: :boolean,
+    ico: :boolean,
+    help: :boolean,
+    limit: :integer
+  ]
+  @aliases [t: :type, f: :format, o: :output, r: :registries, v: :verbose, h: :help, l: :limit]
+  # Parsed and validated, but nothing downstream reads them yet.
+  @ineffective_options [:registries, :parallel, :limit]
+  @transcript_key {__MODULE__, :transcript}
+
   @impl Mix.Task
-  @spec run(term()) :: term()
+  @spec run([String.t()]) :: :ok
   def run(args) do
-    # Start applications required for HTTP requests
-    Application.ensure_all_started(:req)
-    Application.ensure_all_started(:floki)
+    case parse_args(args) do
+      :help ->
+        print_usage()
 
-    {options, [query], _} = parse_args(args)
+      {:ok, query, options} ->
+        # Start applications required for HTTP requests
+        Application.ensure_all_started(:req)
+        Application.ensure_all_started(:floki)
 
-    if String.trim(query) == "" do
-      Mix.shell().error("Error: Search query cannot be empty")
-      print_usage()
-      System.halt(1)
+        if options.verbose do
+          Mix.shell().info("Starting Czech registry search...")
+          Mix.shell().info("Query: #{query}")
+          Mix.shell().info("Options: #{inspect(options)}")
+        end
+
+        warn_ineffective(options)
+
+        query
+        |> perform_search(options)
+        |> output_results(options)
+
+      {:error, message} ->
+        Mix.raise(message <> "\n\n" <> usage())
     end
 
-    # Validate options
-    options = validate_and_normalize_options(options)
-
-    if Map.get(options, :verbose) do
-      Mix.shell().info("Starting Czech registry search...")
-      Mix.shell().info("Query: #{query}")
-      Mix.shell().info("Options: #{inspect(options)}")
-    end
-
-    # Perform search
-    result = perform_search(query, options)
-
-    # Output results
-    output_results(result, options)
+    :ok
   end
 
-  defp parse_args(args) do
-    OptionParser.parse(
-      args,
-      strict: [
-        type: :string,
-        format: :string,
-        output: :string,
-        registries: :string,
-        timeout: :integer,
-        parallel: :boolean,
-        verbose: :boolean,
-        ico: :boolean,
-        help: :boolean,
-        limit: :integer
-      ],
-      aliases: [
-        t: :type,
-        f: :format,
-        o: :output,
-        r: :registries,
-        v: :verbose,
-        h: :help,
-        l: :limit
-      ]
-    )
-  end
+  @doc """
+  Parses the command line into `{:ok, query, options}`, `:help`, or
+  `{:error, message}`.
 
-  defp validate_and_normalize_options(options) do
-    options
-    |> normalize_type()
-    |> normalize_format()
-    |> normalize_registries()
-    |> normalize_timeout()
-    |> normalize_parallel()
-  end
+  `options` is a map with every key present, so the rest of the task reads one
+  shape: `:type`, `:format`, `:output`, `:registries`, `:timeout` (ms),
+  `:parallel`, `:verbose`, `:ico`, `:limit`, and `:given` (the switches the
+  user actually passed).
+  """
+  @spec parse_args([String.t()]) :: {:ok, String.t(), map()} | :help | {:error, String.t()}
+  def parse_args(args) do
+    {parsed, positional, invalid} = OptionParser.parse(args, strict: @switches, aliases: @aliases)
 
-  defp normalize_type(options) do
-    type = Map.get(options, :type) || "auto"
+    cond do
+      Keyword.get(parsed, :help, false) ->
+        :help
 
-    valid_types = ["auto", "person", "business", "property"]
+      invalid != [] ->
+        {:error, "Unknown or malformed option: " <> Enum.map_join(invalid, ", ", &elem(&1, 0))}
 
-    if type in valid_types do
-      Keyword.put(options, :type, String.to_existing_atom(type))
-    else
-      Mix.shell().error(
-        "Error: Invalid type '#{type}'. Valid types: #{Enum.join(valid_types, ", ")}"
-      )
-
-      System.halt(1)
-    end
-  end
-
-  defp normalize_format(options) do
-    format = Map.get(options, :format) || "summary"
-
-    valid_formats = ["summary", "detailed", "json"]
-
-    if format in valid_formats do
-      Keyword.put(options, :format, String.to_existing_atom(format))
-    else
-      Mix.shell().error(
-        "Error: Invalid format '#{format}'. Valid formats: #{Enum.join(valid_formats, ", ")}"
-      )
-
-      System.halt(1)
-    end
-  end
-
-  defp normalize_registries(options) do
-    case Map.get(options, :registries) do
-      nil ->
-        Keyword.put(options, :registries, [:ares, :justice, :isir, :cuzk])
-
-      registries_str ->
-        registry_names =
-          registries_str
-          |> String.split(",")
-          |> Enum.map(&String.trim/1)
-
-        valid_registry_names = ["ares", "justice", "isir", "cuzk"]
-        invalid_registries = registry_names -- valid_registry_names
-
-        if invalid_registries == [] do
-          registries = Enum.map(registry_names, &String.to_existing_atom/1)
-          Keyword.put(options, :registries, registries)
-        else
-          Mix.shell().error("Error: Invalid registries: #{Enum.join(invalid_registries, ", ")}")
-          Mix.shell().error("Valid registries: #{Enum.join(valid_registry_names, ", ")}")
-          System.halt(1)
+      true ->
+        with {:ok, query} <- query(positional),
+             {:ok, type} <- choice(parsed, :type, "auto", @types),
+             :ok <- ico_flag(Keyword.get(parsed, :ico, false), type),
+             {:ok, format} <- choice(parsed, :format, "summary", @formats),
+             {:ok, registries} <- registries(Keyword.get(parsed, :registries)),
+             {:ok, timeout} <- timeout(Keyword.get(parsed, :timeout, 60)) do
+          {:ok, query,
+           %{
+             type: type,
+             format: format,
+             output: Keyword.get(parsed, :output),
+             registries: registries,
+             timeout: timeout,
+             parallel: Keyword.get(parsed, :parallel, true),
+             verbose: Keyword.get(parsed, :verbose, false),
+             ico: Keyword.get(parsed, :ico, false),
+             limit: Keyword.get(parsed, :limit),
+             given: Keyword.keys(parsed)
+           }}
         end
     end
   end
 
-  defp normalize_timeout(options) do
-    timeout = Map.get(options, :timeout, 60)
+  # `--ico` was silently ignored for every type but business.
+  defp ico_flag(true, type) when type != :business do
+    {:error, "--ico only applies to --type business (got --type #{type})"}
+  end
 
-    if timeout > 0 and timeout <= 300 do
-      Keyword.put(options, :timeout, timeout * 1000)
-    else
-      Mix.shell().error("Error: Timeout must be between 1 and 300 seconds")
-      System.halt(1)
+  defp ico_flag(_ico, _type), do: :ok
+
+  defp query([query]) do
+    case String.trim(query) do
+      "" -> {:error, "Search query cannot be empty"}
+      trimmed -> {:ok, trimmed}
     end
   end
 
-  defp normalize_parallel(options) do
-    Keyword.put(options, :parallel, Map.get(options, :parallel) != false)
+  defp query([]), do: {:error, "Missing search query"}
+
+  defp query(many) do
+    {:error, "Expected one search query, got #{length(many)} (quote a query that has spaces)"}
+  end
+
+  # User input is mapped through an explicit table, never turned into an atom.
+  defp choice(parsed, key, default, allowed) do
+    value = Keyword.get(parsed, key, default)
+
+    case Map.fetch(allowed, value) do
+      {:ok, atom} ->
+        {:ok, atom}
+
+      :error ->
+        {:error,
+         "Invalid #{key} '#{value}'. Valid: #{allowed |> Map.keys() |> Enum.sort() |> Enum.join(", ")}"}
+    end
+  end
+
+  defp registries(nil), do: {:ok, [:ares, :justice, :isir, :cuzk]}
+
+  defp registries(list) do
+    names = list |> String.split(",") |> Enum.map(&String.trim/1)
+
+    case Enum.reject(names, &Map.has_key?(@registries, &1)) do
+      [] ->
+        {:ok, Enum.map(names, &Map.fetch!(@registries, &1))}
+
+      invalid ->
+        valid = @registries |> Map.keys() |> Enum.sort() |> Enum.join(", ")
+        {:error, "Invalid registries: #{Enum.join(invalid, ", ")}. Valid: #{valid}"}
+    end
+  end
+
+  defp timeout(seconds) when seconds > 0 and seconds <= 300, do: {:ok, seconds * 1000}
+  defp timeout(_seconds), do: {:error, "Timeout must be between 1 and 300 seconds"}
+
+  defp warn_ineffective(options) do
+    case Enum.filter(@ineffective_options, &(&1 in options.given)) do
+      [] ->
+        :ok
+
+      ignored ->
+        Mix.shell().error(
+          "Note: " <>
+            Enum.map_join(ignored, ", ", &"--#{&1}") <>
+            " is accepted but has no effect; the search runs as if it were not given."
+        )
+    end
   end
 
   defp perform_search(query, options) do
     start_time = System.monotonic_time(:millisecond)
 
-    if Map.get(options, :verbose) do
-      Mix.shell().info("Performing #{Map.get(options, :type)} search for: #{query}")
+    if options.verbose do
+      Mix.shell().info("Performing #{options.type} search for: #{query}")
     end
 
-    result =
-      case Map.get(options, :type) do
-        :auto ->
-          CzechRegistryClient.comprehensive_search(query)
+    result = run_with_timeout(fn -> search(query, options) end, options.timeout)
+    duration = System.monotonic_time(:millisecond) - start_time
 
-        :person ->
-          CzechRegistryClient.search_person(query)
-
-        :business ->
-          if Map.get(options, :ico) do
-            search_business_by_ico(query)
-          else
-            CzechRegistryClient.search_business(query)
-          end
-
-        :property ->
-          CzechRegistryClient.search_property(query)
-      end
-
-    end_time = System.monotonic_time(:millisecond)
-    duration = end_time - start_time
-
-    if Map.get(options, :verbose) do
+    if options.verbose do
       Mix.shell().info("Search completed in #{duration}ms")
     end
 
@@ -230,75 +236,136 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       {:ok, data} ->
         Map.put(data, :search_metadata, %{
           query: query,
-          type: Map.get(options, :type),
+          type: options.type,
           duration_ms: duration,
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
+      {:error, {:not_registered, ico}} ->
+        Mix.raise(
+          "Not registered: ARES and the public register (or.justice.cz) both answered and " <>
+            "neither lists IČO #{ico}."
+        )
+
       {:error, reason} ->
-        Mix.shell().error("Search failed: #{inspect(reason)}")
-        System.halt(1)
+        Mix.raise("Search failed — the registries could not be read: #{inspect(reason)}")
     end
   end
 
-  defp search_business_by_ico(ico) do
-    with {:ok, ares_data} <- AresClient.get_by_ico(ico),
-         {:ok, justice_data} <- JusticeClient.get_commercial_details(ico) do
-      {:ok,
-       %{
-         ares: ares_data,
-         justice: justice_data,
-         consolidated: merge_business_data(ares_data, justice_data)
-       }}
-    else
-      {:error, reason} -> {:error, reason}
+  defp search(query, %{type: :auto}), do: CzechRegistryClient.comprehensive_search(query)
+  defp search(query, %{type: :person}), do: CzechRegistryClient.search_person(query)
+  defp search(query, %{type: :business, ico: true}), do: search_business_by_ico(query)
+  defp search(query, %{type: :business}), do: CzechRegistryClient.search_business(query)
+  defp search(query, %{type: :property}), do: CzechRegistryClient.search_property(query)
+
+  defp run_with_timeout(fun, timeout) do
+    task = Task.async(fun)
+
+    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+      {:ok, result} -> result
+      nil -> {:error, {:timeout, "no answer within #{div(timeout, 1000)}s"}}
     end
   end
+
+  # ARES and the public register are read independently. Whichever could not
+  # be read is carried as `ares_error` / `justice_error` and shown, so a
+  # missing answer is never mistaken for an empty one. (ARES answers HTTP 404
+  # for struck-off subjects, which the public register still lists.)
+  defp search_business_by_ico(ico) do
+    ares = AresClient.get_by_ico(ico)
+    justice = JusticeClient.get_commercial_details(ico)
+
+    case {ares, justice} do
+      # Both answered and neither knows the IČO: a confirmed absence.
+      {{:error, :not_found}, {:error, :not_found}} ->
+        {:error, {:not_registered, ico}}
+
+      {{:error, ares_reason}, {:error, justice_reason}} ->
+        {:error, %{ares: ares_reason, justice: justice_reason}}
+
+      _at_least_one ->
+        ares_data = ok_value(ares)
+        justice_data = ok_value(justice)
+
+        {:ok,
+         %{
+           ares: ares_data,
+           ares_error: error_text(ares),
+           justice: justice_data,
+           justice_error: error_text(justice),
+           consolidated: merge_business_data(ares_data || %{}, justice_data)
+         }}
+    end
+  end
+
+  defp ok_value({:ok, value}), do: value
+  defp ok_value({:error, _reason}), do: nil
+
+  defp error_text({:ok, _value}), do: nil
+  defp error_text({:error, reason}), do: inspect(reason)
 
   defp merge_business_data(ares_data, justice_data) do
+    basic_info = (justice_data && justice_data.basic_info) || %{}
+    pick = fn key -> Map.get(ares_data, key) || Map.get(basic_info, key) end
+
     %{
-      ico: ares_data.ico,
-      name: ares_data.name || justice_data.basic_info.name,
-      address: ares_data.address || justice_data.basic_info.address,
-      legal_form: ares_data.legal_form || justice_data.basic_info.legal_form,
-      registration_date: ares_data.registration_date || justice_data.basic_info.registration_date,
-      business_activities: ares_data.business_activities,
-      statutory_representatives: justice_data.statutory_representatives,
-      court_registration: justice_data.court_registration
+      ico: pick.(:ico),
+      name: pick.(:name),
+      address: pick.(:address),
+      legal_form: pick.(:legal_form),
+      registration_date: pick.(:registration_date),
+      business_activities: Map.get(ares_data, :business_activities),
+      statutory_representatives: justice_data && justice_data.statutory_representatives,
+      court_registration: justice_data && justice_data.court_registration
     }
   end
 
+  # Every line of a summary/detailed report goes through `say/1`, which prints
+  # it and keeps it, so `--output` saves exactly what was shown.
   defp output_results(results, options) do
-    case Map.get(options, :format) do
+    Process.put(@transcript_key, [])
+
+    case options.format do
       :summary -> output_summary(results, options)
       :detailed -> output_detailed(results, options)
       :json -> output_json(results, options)
     end
 
-    # Save to file if requested
-    if output_file = Map.get(options, :output) do
-      save_to_file(results, output_file, options)
+    if options.output do
+      save_to_file(results, options.output, options)
     end
   end
 
+  defp say(line) do
+    Process.put(@transcript_key, [line | Process.get(@transcript_key, [])])
+    Mix.shell().info(line)
+  end
+
+  defp transcript do
+    @transcript_key |> Process.get([]) |> Enum.reverse() |> Enum.join("\n")
+  end
+
   defp output_summary(results, options) do
-    Mix.shell().info("=== CZECH REGISTRY SEARCH SUMMARY ===")
-    Mix.shell().info("")
+    say("=== CZECH REGISTRY SEARCH SUMMARY ===")
+    say("")
 
     if metadata = Map.get(results, :search_metadata) do
-      Mix.shell().info("Query: #{metadata.query}")
-      Mix.shell().info("Type: #{metadata.type}")
-      Mix.shell().info("Duration: #{metadata.duration_ms}ms")
-      Mix.shell().info("Timestamp: #{metadata.timestamp}")
-      Mix.shell().info("")
+      say("Query: #{metadata.query}")
+      say("Type: #{metadata.type}")
+      say("Duration: #{metadata.duration_ms}ms")
+      say("Timestamp: #{metadata.timestamp}")
+      say("")
     end
 
     case results do
       %{summary: summary} ->
         output_comprehensive_summary(summary, results, options)
 
-      %{ares: _ares} ->
+      %{ares: _ares, consolidated: _consolidated} ->
         output_business_summary(results, options)
+
+      %{consolidated_entities: _entities} ->
+        output_business_matches(results)
 
       %{business_connections: _} ->
         output_person_summary(results, options)
@@ -307,26 +374,26 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
         output_property_summary(results, options)
 
       _ ->
-        Mix.shell().info("Results: #{inspect(results)}")
+        say("Results: #{inspect(results)}")
     end
   end
 
   defp output_comprehensive_summary(summary, results, options) do
-    Mix.shell().info("📊 COMPREHENSIVE SEARCH RESULTS")
-    Mix.shell().info("Registries searched: #{summary.registries_searched}")
-    Mix.shell().info("Total matches: #{summary.total_matches}")
-    Mix.shell().info("Risk level: #{summary.risk_level}")
-    Mix.shell().info("Confidence: #{Float.round(summary.confidence_score, 1)}%")
-    Mix.shell().info("")
+    say("📊 COMPREHENSIVE SEARCH RESULTS")
+    say("Registries answered: #{registry_list(summary.registries_answered)}")
+    say("Registries NOT read: #{registry_list(summary.registries_failed)}")
+    say("Total matches in the registries that answered: #{summary.total_matches}")
+    say("No risk level is computed; a registry that was not read says nothing about the subject.")
+    say("")
 
     if summary.key_findings != [] do
-      Mix.shell().info("🔍 KEY FINDINGS:")
+      say("🔍 KEY FINDINGS:")
 
       Enum.each(summary.key_findings, fn finding ->
-        Mix.shell().info("  • #{finding}")
+        say("  • #{finding}")
       end)
 
-      Mix.shell().info("")
+      say("")
     end
 
     # Show results from each registry
@@ -343,163 +410,193 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     case data do
       %{status: :success, data: registry_results} ->
         count = Enum.count(registry_results)
-        Mix.shell().info("#{registry_name}: #{count} results")
+        say("#{registry_name}: #{count} results")
 
         if count > 0 and count <= 3 do
           Enum.each(registry_results, fn result ->
             summary = format_result_summary(result, registry)
-            Mix.shell().info("  • #{summary}")
+            say("  • #{summary}")
           end)
         end
 
       %{status: :error, reason: reason} ->
-        Mix.shell().info("#{registry_name}: Error - #{inspect(reason)}")
+        say("#{registry_name}: Error - #{inspect(reason)}")
 
       _ ->
-        Mix.shell().info("#{registry_name}: No data")
+        say("#{registry_name}: No data")
     end
   end
 
   defp output_business_summary(results, _options) do
-    Mix.shell().info("🏢 BUSINESS SEARCH RESULTS")
+    say("🏢 BUSINESS SEARCH RESULTS")
 
     if ares_data = Map.get(results, :ares) do
-      Mix.shell().info("Company: #{ares_data.name}")
-      Mix.shell().info("IČO: #{ares_data.ico}")
-      Mix.shell().info("Legal form: #{format_legal_form(ares_data.legal_form)}")
-      Mix.shell().info("Address: #{format_address(ares_data.address)}")
+      say("Company: #{ares_data.name}")
+      say("IČO: #{ares_data.ico}")
+      say("Legal form: #{format_legal_form(ares_data.legal_form)}")
+      say("Address: #{format_address(ares_data.address)}")
 
       if ares_data.vat_payer do
-        Mix.shell().info("VAT payer: Yes (DIČ: #{ares_data.dic})")
+        say("VAT payer: Yes (DIČ: #{ares_data.dic})")
       end
 
-      Mix.shell().info("Registration date: #{ares_data.registration_date}")
+      say("Registration date: #{ares_data.registration_date}")
+    else
+      say("ARES: NOT READ (#{Map.get(results, :ares_error)})")
     end
 
+    say("")
+
     if justice_data = Map.get(results, :justice) do
-      Mix.shell().info("")
-      Mix.shell().info("📋 Court Registration:")
+      registration = justice_data.court_registration
+      say("📋 Public register (or.justice.cz):")
+      say("Name: #{justice_data.basic_info.name}")
+      say("Legal form: #{format_legal_form(justice_data.basic_info.legal_form)}")
+      say("File: #{registration.file_mark}, #{registration.court_name}")
+      say("Registered: #{registration.registration_date}")
 
       if justice_data.statutory_representatives != [] do
-        Mix.shell().info("Statutory representatives:")
+        say("Statutory representatives:")
 
         Enum.each(justice_data.statutory_representatives, fn rep ->
-          Mix.shell().info("  • #{rep.name} (#{rep.function})")
+          say("  • #{rep.name} (#{rep.function})")
         end)
       end
+    else
+      say("📋 Public register (or.justice.cz): NOT READ (#{Map.get(results, :justice_error)})")
     end
   end
 
+  # Result of a business search by name: what each register returned.
+  defp output_business_matches(results) do
+    say("🏢 BUSINESS SEARCH RESULTS")
+    say("ARES matches: #{length(results.ares_matches)}")
+
+    results.ares_matches
+    |> Enum.take(10)
+    |> Enum.each(&say("  • #{format_result_summary(&1, :ares)}"))
+
+    say("Public register matches: #{length(results.justice_matches)}")
+
+    results.justice_matches
+    |> Enum.take(10)
+    |> Enum.each(&say("  • #{format_detailed_item(&1, :justice)}"))
+  end
+
   defp output_person_summary(results, _options) do
-    Mix.shell().info("👤 PERSON SEARCH RESULTS")
+    say("👤 PERSON SEARCH RESULTS")
 
     if results.business_connections != [] do
-      Mix.shell().info("Business connections: #{Enum.count(results.business_connections)}")
+      say("Business connections: #{Enum.count(results.business_connections)}")
 
       Enum.take(results.business_connections, 3)
       |> Enum.each(fn business ->
-        Mix.shell().info("  • #{business.name} (#{business.ico})")
+        say("  • #{business.name} (#{business.ico})")
       end)
     end
 
     if results.court_records != [] do
-      Mix.shell().info("Court records: #{Enum.count(results.court_records)}")
+      say("Court records: #{Enum.count(results.court_records)}")
     end
 
     if results.insolvency_records != [] do
-      Mix.shell().info("⚠️  Insolvency records: #{Enum.count(results.insolvency_records)}")
+      say("⚠️  Insolvency records: #{Enum.count(results.insolvency_records)}")
     end
 
     if results.property_ownership != [] do
-      Mix.shell().info("Property ownership: #{Enum.count(results.property_ownership)} properties")
+      say("Property ownership: #{Enum.count(results.property_ownership)} properties")
     end
 
-    if risk = results.risk_indicators do
-      Mix.shell().info("")
-      Mix.shell().info("🚨 Risk Assessment:")
-      Mix.shell().info("  Business risk: #{risk.business_risk}")
-      Mix.shell().info("  Legal risk: #{risk.legal_risk}")
-      Mix.shell().info("  Financial risk: #{risk.financial_risk}")
-      Mix.shell().info("  Property risk: #{risk.property_risk}")
-    end
+    # An empty section above means "none found" only for a source that is
+    # not listed here.
+    Enum.each(Map.get(results, :errors, []), fn %{source: source, reason: reason} ->
+      say("#{registry_display_name(source)}: NOT READ (#{inspect(reason)})")
+    end)
   end
 
+  defp registry_list([]), do: "none"
+  defp registry_list(registries), do: Enum.map_join(registries, ", ", &registry_display_name/1)
+
   defp output_property_summary(results, _options) do
-    Mix.shell().info("🏠 PROPERTY SEARCH RESULTS")
+    say("🏠 PROPERTY SEARCH RESULTS")
 
     properties = results.consolidated_properties
     properties_count = Enum.count(properties)
 
-    Mix.shell().info("Properties found: #{properties_count}")
+    say("Properties found: #{properties_count}")
 
     Enum.take(properties, 5)
     |> Enum.each(fn property ->
-      Mix.shell().info("  • #{property.address} (#{property.parcel_number})")
-      Mix.shell().info("    Owner: #{property.owner}")
-      Mix.shell().info("    Area: #{property.area}")
+      say("  • #{property.address} (#{property.parcel_number})")
+      say("    Owner: #{property.owner}")
+      say("    Area: #{property.area}")
     end)
 
     if properties_count > 5 do
-      Mix.shell().info("  ... and #{properties_count - 5} more properties")
+      say("  ... and #{properties_count - 5} more properties")
     end
   end
 
   defp output_detailed(results, options) do
     output_summary(results, options)
-    Mix.shell().info("")
-    Mix.shell().info("=== DETAILED RESULTS ===")
-    Mix.shell().info("")
+    say("")
+    say("=== DETAILED RESULTS ===")
+    say("")
 
+    # The comprehensive result also has `:ares` and `:justice` keys (status
+    # wrappers, not records), so it is matched first; a business lookup is
+    # recognised by its `:consolidated` key.
     case results do
-      %{ares: ares, justice: justice} when not is_nil(ares) and not is_nil(justice) ->
-        output_detailed_business(ares, justice)
-
       %{summary: _summary} ->
         output_detailed_comprehensive(results)
 
+      %{ares: ares, justice: justice, consolidated: _}
+      when not is_nil(ares) and not is_nil(justice) ->
+        output_detailed_business(ares, justice)
+
       _ ->
-        Mix.shell().info(inspect(results, pretty: true, limit: :infinity))
+        say(inspect(results, pretty: true, limit: :infinity))
     end
   end
 
   defp output_detailed_business(ares_data, justice_data) do
-    Mix.shell().info("📊 DETAILED BUSINESS ANALYSIS")
-    Mix.shell().info("")
+    say("📊 DETAILED BUSINESS ANALYSIS")
+    say("")
 
-    Mix.shell().info("ARES Data:")
-    Mix.shell().info("  Name: #{ares_data.name}")
-    Mix.shell().info("  IČO: #{ares_data.ico}")
-    Mix.shell().info("  DIČ: #{ares_data.dic}")
-    Mix.shell().info("  VAT Payer: #{ares_data.vat_payer}")
-    Mix.shell().info("  Status: #{ares_data.status}")
-    Mix.shell().info("  Registration: #{ares_data.registration_date}")
-    Mix.shell().info("  Address: #{format_address(ares_data.address)}")
+    say("ARES Data:")
+    say("  Name: #{ares_data.name}")
+    say("  IČO: #{ares_data.ico}")
+    say("  DIČ: #{ares_data.dic}")
+    say("  VAT Payer: #{ares_data.vat_payer}")
+    say("  Status: #{ares_data.status}")
+    say("  Registration: #{ares_data.registration_date}")
+    say("  Address: #{format_address(ares_data.address)}")
 
     if ares_data.business_activities != [] do
-      Mix.shell().info("  Business Activities:")
+      say("  Business Activities:")
 
       Enum.each(ares_data.business_activities, fn activity ->
         main_indicator = if activity.main, do: " (MAIN)", else: ""
-        Mix.shell().info("    • #{activity.name}#{main_indicator}")
+        say("    • #{activity.name}#{main_indicator}")
       end)
     end
 
-    Mix.shell().info("")
-    Mix.shell().info("Justice.cz Data:")
+    say("")
+    say("Justice.cz Data:")
 
     if justice_data.statutory_representatives != [] do
-      Mix.shell().info("  Statutory Representatives:")
+      say("  Statutory Representatives:")
 
       Enum.each(justice_data.statutory_representatives, fn rep ->
-        Mix.shell().info("    • #{rep.name}")
-        Mix.shell().info("      Function: #{rep.function}")
-        Mix.shell().info("      From: #{rep.from_date}")
-        if rep.to_date, do: Mix.shell().info("      To: #{rep.to_date}")
+        say("    • #{rep.name}")
+        say("      Function: #{rep.function}")
+        say("      From: #{rep.from_date}")
+        if to_date = Map.get(rep, :to_date), do: say("      To: #{to_date}")
       end)
     end
 
     if justice_data.share_capital do
-      Mix.shell().info(
+      say(
         "  Share Capital: #{justice_data.share_capital.amount} #{justice_data.share_capital.currency}"
       )
     end
@@ -508,134 +605,54 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   defp output_detailed_comprehensive(results) do
     Enum.each([:ares, :justice, :isir, :cuzk], fn registry ->
       if registry_data = results[registry] do
-        Mix.shell().info("#{String.upcase(to_string(registry))} REGISTRY:")
+        say("#{String.upcase(to_string(registry))} REGISTRY:")
 
         case registry_data do
           %{status: :success, data: data} ->
             if data == [] do
-              Mix.shell().info("  No results found")
+              say("  No results found")
             else
               Enum.each(data, fn item ->
-                Mix.shell().info("  • #{format_detailed_item(item, registry)}")
+                say("  • #{format_detailed_item(item, registry)}")
               end)
             end
 
           %{status: :error, reason: reason} ->
-            Mix.shell().info("  Error: #{inspect(reason)}")
+            say("  Error: #{inspect(reason)}")
 
           _ ->
-            Mix.shell().info("  No data available")
+            say("  No data available")
         end
 
-        Mix.shell().info("")
+        say("")
       end
     end)
   end
 
   defp output_json(results, _options) do
-    json = Jason.encode!(results, pretty: true)
-    Mix.shell().info(json)
+    Mix.shell().info(encode_json(results))
+  end
+
+  # Results carry tuples (error reasons) and Decimal amounts, which Jason
+  # cannot encode as they are.
+  defp encode_json(results) do
+    results |> JsonSafe.convert() |> Jason.encode!(pretty: true)
   end
 
   defp save_to_file(results, filename, options) do
     content =
-      case Map.get(options, :format) do
-        :json ->
-          Jason.encode!(results, pretty: true)
-
-        _ ->
-          # For non-JSON formats, create a structured text report
-          generate_text_report(results, options)
+      case options.format do
+        :json -> encode_json(results)
+        _text -> transcript() <> "\n"
       end
 
     case File.write(filename, content) do
       :ok ->
-        if Map.get(options, :verbose) do
-          Mix.shell().info("Results saved to: #{filename}")
-        end
+        Mix.shell().info("Results saved to: #{filename}")
 
       {:error, reason} ->
-        Mix.shell().error("Failed to save file: #{inspect(reason)}")
+        Mix.raise("Failed to save #{filename}: #{:file.format_error(reason)}")
     end
-  end
-
-  defp generate_text_report(results, _options) do
-    # Generate a comprehensive text report
-    header = ["=== CZECH REGISTRY SEARCH REPORT ===", ""]
-
-    metadata_lines =
-      case Map.get(results, :search_metadata) do
-        nil ->
-          []
-
-        metadata ->
-          [
-            "Query: #{metadata.query}",
-            "Search Type: #{metadata.type}",
-            "Duration: #{metadata.duration_ms}ms",
-            "Timestamp: #{metadata.timestamp}",
-            ""
-          ]
-      end
-
-    summary_lines =
-      case Map.get(results, :summary) do
-        nil ->
-          []
-
-        summary ->
-          base_summary = [
-            "SUMMARY:",
-            "  Registries searched: #{summary.registries_searched}",
-            "  Total matches: #{summary.total_matches}",
-            "  Risk level: #{summary.risk_level}",
-            "  Confidence: #{Float.round(summary.confidence_score, 1)}%",
-            ""
-          ]
-
-          if summary.key_findings != [] do
-            base_summary ++
-              ["KEY FINDINGS:"] ++
-              Enum.map(summary.key_findings, &"  • #{&1}") ++
-              [""]
-          else
-            base_summary
-          end
-      end
-
-    detailed_lines =
-      ["DETAILED RESULTS:", ""] ++
-        Enum.flat_map([:ares, :justice, :isir, :cuzk], fn registry ->
-          case results[registry] do
-            nil ->
-              []
-
-            registry_data ->
-              registry_name = registry_display_name(registry)
-              result_lines = ["#{registry_name}:"]
-
-              content_lines =
-                case registry_data do
-                  %{status: :success, data: data} ->
-                    if data == [] do
-                      ["  No results found"]
-                    else
-                      Enum.map(data, &"  • #{format_detailed_item(&1, registry)}")
-                    end
-
-                  %{status: :error, reason: reason} ->
-                    ["  Error: #{inspect(reason)}"]
-
-                  _ ->
-                    ["  No data available"]
-                end
-
-              result_lines ++ content_lines ++ [""]
-          end
-        end)
-
-    all_lines = header ++ metadata_lines ++ summary_lines ++ detailed_lines
-    Enum.join(all_lines, "\n")
   end
 
   # Utility functions
@@ -671,7 +688,8 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp format_detailed_item(item, :justice) do
-    "#{item.name} - Court: #{item.court} - Status: #{item.status}"
+    state = if Map.get(item, :struck_off), do: "struck off (#{item.status})", else: "registered"
+    "#{item.name} (IČO: #{item.ico}) - Court: #{item.court} - Status: #{state}"
   end
 
   defp format_detailed_item(item, :isir) do
@@ -706,28 +724,33 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   defp format_address(_), do: "N/A"
 
-  defp print_usage do
-    Mix.shell().info("""
+  defp print_usage, do: Mix.shell().info(usage())
+
+  defp usage do
+    """
     Usage: mix prismatic.registry.search QUERY [OPTIONS]
 
     Search Czech registries for comprehensive due diligence.
 
     Examples:
       mix prismatic.registry.search "Martin Pavlik"
-      mix prismatic.registry.search "Padeliky Brno" --type business
-      mix prismatic.registry.search "12345678" --type business --ico
+      mix prismatic.registry.search "REDACTED HOLDING" --type business
+      mix prismatic.registry.search "25725882" --type business --ico
       mix prismatic.registry.search "Martin Pavlik" --format json --output report.json
 
     Options:
       --type TYPE        Search type: person, business, property, auto (default)
       --format FORMAT    Output format: summary (default), detailed, json
       --output FILE      Save results to file
-      --registries LIST  Specific registries: ares,justice,isir,cuzk (default: all)
-      --timeout SECONDS  Search timeout in seconds (default: 60)
-      --parallel         Run searches in parallel (default: true)
+      --timeout SECONDS  Search timeout in seconds, 1-300 (default: 60)
       --verbose          Verbose output with debugging information
-      --ico              Search by IČO (for business searches)
+      --ico              The query is an IČO (for business searches)
       --help             Show this help message
-    """)
+
+    Accepted but currently without effect:
+      --registries LIST  ares,justice,isir,cuzk
+      --parallel         every search already runs its sources in parallel
+      --limit N
+    """
   end
 end

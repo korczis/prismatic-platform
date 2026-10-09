@@ -8,57 +8,93 @@ defmodule Prismatic.Registries.JusticeClient do
   - Court decisions and proceedings
   - Criminal records (public portions)
   - Association and foundation registers
+
+  ## Removed in #2093
+
+  `get_commercial_details/1` no longer returns `:authorized_persons` and
+  `:court_entries`, and a `search_commercial_register/1` entry is now built
+  from the real result row (`:name`, `:ico`, `:court`, `:file_number`,
+  `:registration_date`, `:address`, `:status`, `:struck_off`, `:subjekt_id`,
+  `:detail_url`).
+
+  Why: both functions requested endpoints and matched selectors that do not
+  exist on or.justice.cz (`.authorized-persons tr`, `.court-entries tr`,
+  `table.result-table tr`), so those keys were always `[]` and a search always
+  returned `{:ok, []}`. The current extract has no such sections.
+
+  Caller audit (2026-10-08). Note that `git grep -E` does not honour `\\b`
+  (it matches nothing and so reads as "no reader"); use `-w`:
+
+      git grep -nwE 'authorized_persons|court_entries' -- apps e2e-playwright ':!apps/prismatic/test'
+
+  Hits: `ares_client.ex` and `prismatic_web/lib/mix/tasks/prismatic.osint.czech.business.ex`,
+  each building its own `:authorized_persons` key; none reads this module's
+  result. The readers of this module's commercial results are
+  `prismatic_web/lib/prismatic_web/live/czech_registries_live.ex` (`:name`,
+  `:ico`), `prismatic/osint/real_intelligence_sources.ex` (`[:basic_info, :name]`),
+  `CzechRegistryClient` (`:ico`) and `mix prismatic.registry.search`; all are
+  pinned in `test/prismatic/registries/consumer_contract_test.exs`.
   """
 
   require Logger
+  alias Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
   alias Prismatic.Registries.ReqOptions
 
-  @base_url "https://or.justice.cz"
   @insolvency_url "https://isir.justice.cz"
+  @isir_rows_at_once 50
+  @isir_rows Integer.to_string(@isir_rows_at_once)
   @court_decisions_url "https://infosoud.justice.cz"
 
   @doc """
-  Search commercial register by company name.
+  Search the public register (or.justice.cz) by subject name.
+
+  Delegates to `Prismatic.OSINT.CzechLegal.Clients.CommercialRegister`, the
+  one client whose parser is built against the live result markup. The search
+  matches the beginning of every word of the name and includes struck-off
+  subjects.
+
+  `{:ok, []}` means the register answered and listed nothing. A register that
+  could not be read is `{:error, reason}`.
 
   ## Example (live registry call, not a doctest)
 
-      JusticeClient.search_commercial_register("Padeliky Brno")
-      #=> {:ok, [%{ico: "12345678", name: "Padeliky Brno s.r.o.", court: "Krajský soud v Brně"}]}
+      JusticeClient.search_commercial_register("REDACTED HOLDING")
+      #=> {:ok, [%{ico: "27927822", name: "REDACTED HOLDING, SE",
+      #=>          court: "Městský soud v Praze", subjekt_id: "329650", ...}]}
   """
-  @spec search_commercial_register(term()) :: term()
+  @spec search_commercial_register(String.t()) :: {:ok, [map()]} | {:error, term()}
   def search_commercial_register(query) when is_binary(query) do
     Logger.info("Searching commercial register for: #{query}")
 
-    params = %{
-      "nazev" => query,
-      "typHledani" => "obsahuje"
-    }
-
-    case make_commercial_request("/ias/ui/rejstrik", params) do
-      {:ok, html} ->
-        parse_commercial_results(html)
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    with_commercial_telemetry("/ias/ui/rejstrik-$firma", fn ->
+      with {:ok, hits} <- CommercialRegister.search_by_name(query, mode: :word_prefix) do
+        {:ok, Enum.map(hits, &commercial_entry/1)}
+      end
+    end)
   end
 
   @doc """
-  Get detailed commercial register information by IČO.
+  Get the current public-register extract of a subject by IČO.
+
+  Looks the IČO up to obtain the register's `subjektId`, then reads the
+  current extract. Fields the extract does not carry are `nil` or `[]`.
+
+    * `{:error, :not_found}` — the register answered and lists no subject
+      with this IČO.
+    * `{:error, :no_current_extract}` — the subject is struck off; the
+      register only offers its full (historical) extract.
+    * any other `{:error, reason}` — the register could not be read.
   """
-  @spec get_commercial_details(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_commercial_details(String.t()) :: {:ok, map()} | {:error, term()}
   def get_commercial_details(ico) when is_binary(ico) do
     Logger.info("Fetching commercial register details for IČO: #{ico}")
 
-    params = %{"ico" => ico}
-
-    case make_commercial_request("/ias/ui/rejstrik-detail", params) do
-      {:ok, html} ->
-        parse_commercial_details(html)
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    with_commercial_telemetry("/ias/ui/rejstrik-firma.vysledky", fn ->
+      with {:ok, hit} <- commercial_hit(ico),
+           {:ok, extract} <- CommercialRegister.get_company_details(hit.subjekt_id) do
+        {:ok, commercial_details(hit, extract)}
+      end
+    end)
   end
 
   @doc """
@@ -85,6 +121,11 @@ defmodule Prismatic.Registries.JusticeClient do
       of quietly returning `{:ok, []}`, since the two are not the same
       thing (one means "not searched", the other means "searched, no
       match").
+    * A real result page always states "POČET NALEZENÝCH DLUŽNÍKŮ <n>",
+      also for zero. `{:ok, []}` is returned only for a page that states
+      zero. A 200 page without that statement, a result cell that does not
+      have the real layout, or a count that disagrees with the entries read
+      is `{:error, {:unexpected_page, reason}}`.
 
   ## Example (live registry call, not a doctest)
 
@@ -93,13 +134,35 @@ defmodule Prismatic.Registries.JusticeClient do
   """
   @spec search_insolvency(term()) :: term()
   def search_insolvency(query) when is_binary(query) do
+    with {:ok, page} <- search_insolvency_page(query), do: {:ok, page.entries}
+  end
+
+  @doc """
+  Search the insolvency register and say whether the list is complete.
+
+  Same query and errors as `search_insolvency/1`. Returns
+  `%{entries: entries, stated_count: n, truncated: boolean}`. ISIR returns at
+  most #{@isir_rows_at_once} debtors per request; when it states more,
+  `truncated` is `true` and `entries` holds only the first
+  #{@isir_rows_at_once}. `search_insolvency/1` returns the same entries as a
+  bare list and cannot show this, so a caller that reports "these are the
+  proceedings" must use this function.
+  """
+  @spec search_insolvency_page(String.t()) ::
+          {:ok, %{entries: [map()], stated_count: non_neg_integer(), truncated: boolean()}}
+          | {:error, term()}
+  def search_insolvency_page(query) when is_binary(query) do
     Logger.info("Searching insolvency register for: #{query}")
 
     params =
       if Regex.match?(~r/^\d{8}$/, query) do
-        %{"ic" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => "50"}
+        %{"ic" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => @isir_rows}
       else
-        %{"nazev_osoby" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => "50"}
+        %{
+          "nazev_osoby" => query,
+          "aktualnost" => "AKTUALNI_I_UKONCENA",
+          "rowsAtOnce" => @isir_rows
+        }
       end
 
     case make_insolvency_request("/isir/ueu/vysledek_lustrace.do", params) do
@@ -163,42 +226,86 @@ defmodule Prismatic.Registries.JusticeClient do
 
   # Private functions for Commercial Register
 
-  defp make_commercial_request(endpoint, params) do
+  defp commercial_hit(ico) do
+    case CommercialRegister.search_by_ico(ico) do
+      {:ok, []} ->
+        {:error, :not_found}
+
+      {:ok, hits} ->
+        case Enum.find(hits, & &1.has_current_extract) do
+          nil -> {:error, :no_current_extract}
+          hit -> {:ok, hit}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp commercial_entry(hit) do
+    %{
+      name: hit.company_name,
+      ico: hit.ico,
+      court: hit.registration_court,
+      file_number: hit.file_number,
+      registration_date: hit.registration_date,
+      address: hit.registered_office,
+      status: hit.subject_state,
+      struck_off: hit.struck_off,
+      subjekt_id: hit.subjekt_id,
+      detail_url: hit.extract_url || hit.full_extract_url
+    }
+  end
+
+  defp commercial_details(hit, extract) do
+    %{
+      # Same top-level keys as a `search_commercial_register/1` entry, so a
+      # caller listing either kind (the registries LiveView does) reads one shape.
+      name: extract.company_name,
+      ico: extract.ico,
+      subjekt_id: hit.subjekt_id,
+      basic_info: %{
+        name: extract.company_name,
+        ico: extract.ico,
+        address: extract.registered_office,
+        legal_form: extract.legal_form,
+        registration_date: extract.registration_date
+      },
+      court_registration: %{
+        court_name: extract.registration_court,
+        file_mark: extract.file_number,
+        registration_date: extract.registration_date
+      },
+      statutory_representatives: body_members(extract.statutory_body),
+      supervisory_board: body_members(extract.supervisory_board),
+      acting: extract.statutory_body && extract.statutory_body.acting,
+      shareholders: extract.shareholders,
+      business_activities: extract.business_activities,
+      share_capital:
+        extract.share_capital &&
+          %{amount: extract.share_capital, currency: extract.share_capital_currency},
+      share_capital_text: extract.share_capital_text,
+      source_url: extract.source_url,
+      fetched_at: extract.fetched_at
+    }
+  end
+
+  defp body_members(nil), do: []
+
+  defp body_members(%{members: members}) do
+    Enum.map(members, fn member ->
+      %{
+        name: member.name || member.text,
+        function: member.role,
+        from_date: member.since,
+        birth_date: member.birth_date
+      }
+    end)
+  end
+
+  defp with_commercial_telemetry(endpoint, fun) do
     start_time = System.monotonic_time(:millisecond)
-    url = @base_url <> endpoint
-
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research)"},
-        {"Accept-Language", "cs,en;q=0.9"},
-        {"Accept-Encoding", "gzip, deflate"}
-      ],
-      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
-      compressed: true,
-      receive_timeout: 45_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 2
-    ]
-
-    result =
-      case Req.get(ReqOptions.merge(options)) do
-        {:ok, %{status: 200, body: body}} ->
-          {:ok, body}
-
-        {:ok, %{status: status}} ->
-          Logger.error("Commercial register error: status=#{status}")
-          {:error, {:api_error, status}}
-
-        {:error, reason} ->
-          Logger.error("Commercial register request failed: #{inspect(reason)}")
-          {:error, {:request_failed, reason}}
-      end
-
-    # Emit telemetry event
+    result = fun.()
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
     :telemetry.execute(
@@ -214,64 +321,6 @@ defmodule Prismatic.Registries.JusticeClient do
     )
 
     result
-  end
-
-  defp parse_commercial_results(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results = extract_commercial_entries(document)
-        {:ok, results}
-
-      {:error, reason} ->
-        Logger.error("Failed to parse commercial register HTML: #{inspect(reason)}")
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_commercial_entries(document) do
-    document
-    |> Floki.find("table.result-table tr")
-    # Skip header row
-    |> Enum.drop(1)
-    |> Enum.map(&parse_commercial_entry/1)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp parse_commercial_entry(row) do
-    cells = Floki.find(row, "td")
-
-    case cells do
-      [name_cell, ico_cell, court_cell, status_cell | _] ->
-        %{
-          name: extract_text(name_cell),
-          ico: extract_text(ico_cell),
-          court: extract_text(court_cell),
-          status: extract_text(status_cell),
-          detail_url: extract_detail_url(name_cell)
-        }
-
-      _ ->
-        nil
-    end
-  end
-
-  defp parse_commercial_details(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        details = %{
-          basic_info: extract_basic_company_info(document),
-          statutory_representatives: extract_statutory_representatives(document),
-          authorized_persons: extract_authorized_persons(document),
-          business_activities: extract_business_activities(document),
-          share_capital: extract_share_capital(document),
-          court_entries: extract_court_entries(document)
-        }
-
-        {:ok, details}
-
-      {:error, reason} ->
-        {:error, {:parse_error, reason}}
-    end
   end
 
   # Private functions for Insolvency Register
@@ -334,13 +383,25 @@ defmodule Prismatic.Registries.JusticeClient do
   # blocks: a header (index + detail link), a "Spisová značka" (case
   # number + court) block, a person/IČ/birth-info/address block, and a
   # "Stav řízení" (status) block. See `parse_insolvency_entry/1`.
+  # Positive evidence or an error. The real result page always states
+  # "POČET NALEZENÝCH DLUŽNÍKŮ <n>" above the list (also for n = 0), so:
+  #
+  #   * no such statement -> the page is not a result list -> error;
+  #   * a result cell that does not have the real layout -> error (it used to
+  #     be dropped silently, which turned a debtor into "none found");
+  #   * the number of entries read must equal the stated count, or the page
+  #     size when the register found more than one page holds.
+  #
+  # An empty `entries` list is returned only for a page that states zero.
   defp parse_insolvency_results(html) do
     case Floki.parse_document(html) do
       {:ok, document} ->
         if query_too_broad?(document) do
           {:error, :query_too_broad}
         else
-          {:ok, extract_insolvency_entries(document)}
+          with {:ok, stated} <- stated_debtor_count(document) do
+            check_insolvency_entries(extract_insolvency_entries(document), stated)
+          end
         end
 
       {:error, reason} ->
@@ -357,12 +418,44 @@ defmodule Prismatic.Registries.JusticeClient do
     |> String.contains?("příliš obecný")
   end
 
+  defp stated_debtor_count(document) do
+    text = document |> Floki.text(sep: " ") |> String.replace(~r/\s+/u, " ")
+
+    case Regex.run(~r/POČET NALEZENÝCH DLUŽNÍKŮ (\d+)/u, text) do
+      [_, count] -> {:ok, String.to_integer(count)}
+      nil -> {:error, {:unexpected_page, :no_result_count}}
+    end
+  end
+
+  defp check_insolvency_entries(entries, stated) do
+    expected = min(stated, @isir_rows_at_once)
+
+    cond do
+      Enum.any?(entries, &is_nil/1) ->
+        {:error, {:unexpected_page, :unreadable_result}}
+
+      length(entries) != expected ->
+        {:error,
+         {:unexpected_page, {:result_count_mismatch, stated: stated, parsed: length(entries)}}}
+
+      stated > @isir_rows_at_once ->
+        Logger.warning(
+          "ISIR found #{stated} debtors and returned the first #{@isir_rows_at_once}; " <>
+            "the list is incomplete"
+        )
+
+        {:ok, %{entries: entries, stated_count: stated, truncated: true}}
+
+      true ->
+        {:ok, %{entries: entries, stated_count: stated, truncated: false}}
+    end
+  end
+
   defp extract_insolvency_entries(document) do
     document
     |> Floki.find("td.underLined")
     |> Enum.filter(fn td -> Floki.find(td, "table.vysledekLustrace") != [] end)
     |> Enum.map(&parse_insolvency_entry/1)
-    |> Enum.reject(&is_nil/1)
   end
 
   defp parse_insolvency_entry(entry) do
@@ -547,142 +640,14 @@ defmodule Prismatic.Registries.JusticeClient do
   defp extract_status({:ok, _}), do: 200
   defp extract_status({:error, {:api_error, status}}), do: status
   defp extract_status({:error, {:request_failed, _}}), do: 0
+  defp extract_status({:error, {:http_error, status}}), do: status
+  defp extract_status({:error, {:transport_error, _}}), do: 0
   defp extract_status(_), do: nil
 
   defp extract_text(element) do
     element
     |> Floki.text()
     |> String.trim()
-  end
-
-  defp extract_detail_url(element) do
-    element
-    |> Floki.find("a")
-    |> Floki.attribute("href")
-    |> List.first()
-  end
-
-  defp extract_basic_company_info(document) do
-    %{
-      name: extract_company_name(document),
-      ico: extract_company_ico(document),
-      address: extract_company_address(document),
-      legal_form: extract_legal_form(document),
-      registration_date: extract_registration_date(document)
-    }
-  end
-
-  defp extract_company_name(document) do
-    document
-    |> Floki.find("h1")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_company_ico(document) do
-    document
-    |> Floki.find(".ico")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_company_address(document) do
-    document
-    |> Floki.find(".address")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_legal_form(document) do
-    document
-    |> Floki.find(".legal-form")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_registration_date(document) do
-    document
-    |> Floki.find(".registration-date")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_statutory_representatives(document) do
-    document
-    |> Floki.find(".statutory-representatives tr")
-    |> Enum.drop(1)
-    |> Enum.map(fn row ->
-      cells = Floki.find(row, "td")
-
-      case cells do
-        [name_cell, function_cell, from_cell | _] ->
-          %{
-            name: extract_text(name_cell),
-            function: extract_text(function_cell),
-            from_date: extract_text(from_cell)
-          }
-
-        _ ->
-          nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp extract_authorized_persons(document) do
-    document
-    |> Floki.find(".authorized-persons tr")
-    |> Enum.drop(1)
-    |> Enum.map(fn row ->
-      cells = Floki.find(row, "td")
-
-      case cells do
-        [name_cell, scope_cell | _] ->
-          %{
-            name: extract_text(name_cell),
-            scope: extract_text(scope_cell)
-          }
-
-        _ ->
-          nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp extract_business_activities(document) do
-    document
-    |> Floki.find(".business-activities li")
-    |> Enum.map(&extract_text/1)
-  end
-
-  defp extract_share_capital(document) do
-    document
-    |> Floki.find(".share-capital")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_court_entries(document) do
-    document
-    |> Floki.find(".court-entries tr")
-    |> Enum.drop(1)
-    |> Enum.map(fn row ->
-      cells = Floki.find(row, "td")
-
-      case cells do
-        [date_cell, type_cell, description_cell | _] ->
-          %{
-            date: extract_text(date_cell),
-            type: extract_text(type_cell),
-            description: extract_text(description_cell)
-          }
-
-        _ ->
-          nil
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
   end
 
   # Insolvency parsing functions

@@ -23,7 +23,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     timeout = Map.get(opts, :timeout) || @default_timeout
 
     request =
-      Req.new(
+      [
         url: url,
         headers: headers,
         # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
@@ -31,7 +31,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         params: params,
         receive_timeout: timeout,
         retry: false
-      )
+      ]
+      |> merge_req_overrides()
+      |> Req.new()
 
     Logger.debug("Czech OSINT API request: #{url}")
 
@@ -64,11 +66,14 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   """
   @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
+    # Callers pass a keyword list; `Map.get/2` on it raised BadMapError.
+    opts = if is_list(opts), do: Enum.into(opts, %{}), else: opts
+
     headers = build_headers(Map.get(opts, :headers) || [])
     timeout = Map.get(opts, :timeout) || @default_timeout
 
     request =
-      Req.new(
+      [
         url: url,
         headers: headers,
         # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
@@ -76,7 +81,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
         json: body,
         receive_timeout: timeout,
         retry: false
-      )
+      ]
+      |> merge_req_overrides()
+      |> Req.new()
 
     Logger.debug("Czech OSINT API POST request: #{url}")
 
@@ -139,6 +146,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     |> String.trim()
   end
 
+  # Single injection point for `Req` options. Production leaves
+  # `:czech_legal_req_options` unset; tests set `plug: {Req.Test, name}` so no
+  # socket is opened (the same seam as `Prismatic.Registries.ReqOptions`).
+  defp merge_req_overrides(options) do
+    Keyword.merge(options, Application.get_env(:prismatic, :czech_legal_req_options, []))
+  end
+
   # Build request headers with User-Agent and Accept headers.
   defp build_headers(custom_headers) do
     default_headers = [
@@ -148,7 +162,15 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
       {"Accept-Encoding", "gzip, deflate"}
     ]
 
-    Keyword.merge(default_headers, custom_headers)
+    # Header names are strings, so `Keyword.merge/2` raised ArgumentError as
+    # soon as a caller passed its own headers. A custom header replaces the
+    # default of the same (case-insensitive) name.
+    custom_names =
+      MapSet.new(custom_headers, fn {name, _value} -> name |> to_string() |> String.downcase() end)
+
+    Enum.reject(default_headers, fn {name, _value} ->
+      MapSet.member?(custom_names, String.downcase(name))
+    end) ++ custom_headers
   end
 
   @doc """

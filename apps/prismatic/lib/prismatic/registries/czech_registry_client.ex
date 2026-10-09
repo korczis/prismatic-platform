@@ -9,15 +9,47 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   - ČÚZK (Property/Land Registry)
   - Additional specialized registries
 
-  This module coordinates searches across all registries and provides
-  consolidated due diligence reports.
+  This module coordinates searches across all registries.
+
+  ## Removed in #2093
+
+    * `get_entity_report/2` and `check_legal_status/1`, with their helpers.
+      Their content came from placeholders (`merge_business_info/2 -> %{}`,
+      `calculate_overall_risk_level/1 -> :medium`, `calculate_risk_score/1 ->
+      5.0`, `check_business_violations/1` and others).
+    * `summary.risk_level` of `comprehensive_search/1`: computed from four
+      functions that returned `false`, so it was `:low` for every query.
+    * `summary.confidence_score`: `count_successful_searches/1` returned `0`,
+      so it was `0.0` for every query.
+    * `:risk_indicators` of `search_person/1`: four functions returning `:low`.
+
+  The summary now carries `:registries_answered` and `:registries_failed`
+  instead; no risk level is stated because nothing computes one.
+
+  Caller audit (2026-10-08). `git grep -E` does not honour `\\b` — a pattern
+  written with it matches nothing and reads as "no reader" — so use `-w`:
+
+      git grep -nwE 'get_entity_report|check_legal_status' -- .
+      git grep -nwE 'risk_indicators' -- apps e2e-playwright ':!apps/prismatic/test'
+
+  The first finds only an unrelated private `check_legal_status/1` in
+  `prismatic_cer/vetting.ex`. The second has many hits, all of them other
+  modules' own `risk_indicators` data; none is fed by `search_person/1`. This
+  module's results are read by `prismatic_web/…/live/czech_registries_live.ex`
+  (`summary.registries_searched`, `summary.total_matches`),
+  `prismatic/investigations/person_investigation.ex` (the `search_person/1`
+  result as a whole) and `mix prismatic.registry.search`; what they read is
+  pinned in `test/prismatic/registries/consumer_contract_test.exs`.
   """
 
   require Logger
 
+  @main_registries [:ares, :justice, :isir, :cuzk]
+
   alias Prismatic.Registries.AresClient
   alias Prismatic.Registries.CuzkClient
   alias Prismatic.Registries.JusticeClient
+  alias Prismatic.Registries.ReqOptions
 
   @doc """
   Perform comprehensive due diligence search across all Czech registries.
@@ -47,11 +79,13 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     ]
 
     # Collect results with timeout
+    # Keys first: `Enum.zip(results, keys)` built a map keyed by the result
+    # maps, so `results[:ares]` was nil for every registry and the summary
+    # always reported zero matches.
     results =
-      tasks
-      |> Task.await_many(60_000)
-      |> Enum.zip([:ares, :justice, :isir, :cuzk, :additional])
-      |> Enum.into(%{})
+      [:ares, :justice, :isir, :cuzk, :additional]
+      |> Enum.zip(Task.await_many(tasks, 60_000))
+      |> Map.new()
 
     # Generate consolidated summary
     summary = generate_summary(results, query)
@@ -124,52 +158,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         Logger.error("Property search failed: #{inspect(reason)}")
         {:error, reason}
     end
-  end
-
-  @doc """
-  Get detailed entity report combining all available information.
-  """
-  @spec get_entity_report(term(), term()) :: {:ok, term()} | {:error, term()}
-  def get_entity_report(identifier, type \\ :auto) when is_binary(identifier) do
-    Logger.info("Generating entity report for: #{identifier} (type: #{type})")
-
-    case type do
-      :business -> get_business_report(identifier)
-      :person -> get_person_report(identifier)
-      :property -> get_property_report(identifier)
-      :auto -> get_auto_report(identifier)
-    end
-  end
-
-  @doc """
-  Check for any legal issues or red flags across all registries.
-  """
-  @spec check_legal_status(term()) :: term()
-  def check_legal_status(identifier) when is_binary(identifier) do
-    Logger.info("Checking legal status for: #{identifier}")
-
-    tasks = [
-      Task.async(fn -> check_insolvency_status(identifier) end),
-      Task.async(fn -> check_court_proceedings(identifier) end),
-      Task.async(fn -> check_business_violations(identifier) end),
-      Task.async(fn -> check_property_liens(identifier) end)
-    ]
-
-    results = Task.await_many(tasks, 30_000)
-
-    risk_assessment = assess_legal_risks(results)
-
-    %{
-      insolvency: Enum.at(results, 0),
-      court_proceedings: Enum.at(results, 1),
-      business_violations: Enum.at(results, 2),
-      property_liens: Enum.at(results, 3),
-      risk_assessment: risk_assessment
-    }
-  rescue
-    error ->
-      Logger.error("Legal status check failed: #{inspect(error)}")
-      {:error, {:check_failed, error}}
   end
 
   # Private functions for individual registry searches
@@ -332,7 +320,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       max_retries: 2
     ]
 
-    case Req.get(options) do
+    case Req.get(ReqOptions.merge(options)) do
       {:ok, %{status: 200, body: body}} ->
         parse_professional_registry_results(body, profession_type)
 
@@ -556,7 +544,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       max_retries: 1
     ]
 
-    case Req.get(options) do
+    case Req.get(ReqOptions.merge(options)) do
       {:ok, %{status: 200, body: body}} ->
         parse_municipal_results(body, city_name)
 
@@ -741,66 +729,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     CuzkClient.search_by_owner(owner)
   end
 
-  # Legal status checks
-
-  defp check_insolvency_status(identifier) do
-    case search_insolvency_registry(identifier) do
-      {:ok, results} ->
-        %{
-          has_insolvency: results != [],
-          active_cases: filter_active_cases(results),
-          total_cases: Enum.count(results)
-        }
-
-      {:error, _} ->
-        %{has_insolvency: false, active_cases: [], total_cases: 0}
-    end
-  end
-
-  defp check_court_proceedings(identifier) do
-    case JusticeClient.search_court_decisions(identifier) do
-      {:ok, results} ->
-        %{
-          has_proceedings: results != [],
-          recent_cases: filter_recent_cases(results),
-          total_cases: Enum.count(results)
-        }
-
-      {:error, _} ->
-        %{has_proceedings: false, recent_cases: [], total_cases: 0}
-    end
-  end
-
-  defp check_business_violations(_identifier) do
-    # Check for business license violations, tax issues, etc.
-    # This would require integration with regulatory bodies
-    %{
-      has_violations: false,
-      violations: [],
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-  end
-
-  defp check_property_liens(identifier) do
-    # Check for property liens and encumbrances
-    case CuzkClient.search_by_owner(identifier) do
-      {:ok, properties} ->
-        liens =
-          properties
-          |> Enum.flat_map(&get_property_liens/1)
-          |> Enum.reject(&is_nil/1)
-
-        %{
-          has_liens: liens != [],
-          liens: liens,
-          properties_checked: Enum.count(properties)
-        }
-
-      {:error, _} ->
-        %{has_liens: false, liens: [], properties_checked: 0}
-    end
-  end
-
   # Consolidation and reporting functions
 
   defp consolidate_business_results(ares_results, justice_results, business_name) do
@@ -829,7 +757,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       court_records: court_records,
       insolvency_records: insolvency_records,
       property_ownership: property_ownership,
-      risk_indicators: assess_person_risks(results),
       # Explicit failure surfacing: an empty list above means "checked, no
       # matches" ONLY when the corresponding source is absent from `errors`.
       # If a source appears here, that field is empty because the lookup
@@ -859,126 +786,15 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp generate_summary(results, query) do
     %{
       search_query: query,
-      registries_searched: count_searched_registries(results),
+      registries_searched: length(@main_registries),
+      # Which registries answered and which did not. No risk level is
+      # stated: nothing in this module computes one.
+      registries_answered: registries_with_status(results, :success),
+      registries_failed: registries_with_status(results, :error),
       total_matches: count_total_matches(results),
-      risk_level: assess_overall_risk(results),
       key_findings: extract_key_findings(results),
-      confidence_score: calculate_confidence_score(results),
       search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
-  end
-
-  # Report generation functions
-
-  defp get_business_report(identifier) do
-    with {:ok, ares_data} <- AresClient.get_by_ico(identifier),
-         {:ok, justice_data} <- JusticeClient.get_commercial_details(identifier) do
-      %{
-        basic_info: merge_business_info(ares_data, justice_data),
-        financial_info: extract_financial_info(ares_data),
-        legal_status: check_legal_status(identifier),
-        ownership_structure: extract_ownership_structure(justice_data),
-        business_activities: extract_business_activities(ares_data),
-        compliance_status: assess_compliance_status(ares_data, justice_data),
-        report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    else
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp get_person_report(identifier) do
-    results = search_person(identifier)
-
-    case results do
-      {:ok, data} ->
-        %{
-          personal_info: extract_personal_info(data),
-          business_involvement: data.business_connections,
-          legal_history: data.court_records,
-          financial_status: data.insolvency_records,
-          property_portfolio: data.property_ownership,
-          risk_assessment: data.risk_indicators,
-          report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp get_property_report(identifier) do
-    case search_property(identifier) do
-      {:ok, property_data} ->
-        %{
-          property_details: property_data.consolidated_properties,
-          ownership_history: get_ownership_history_for_properties(property_data),
-          liens_and_encumbrances: get_liens_for_properties(property_data),
-          valuation_info: get_valuation_for_properties(property_data),
-          legal_restrictions: get_restrictions_for_properties(property_data),
-          report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp get_auto_report(identifier) do
-    # Determine type automatically based on format and search results
-    cond do
-      looks_like_ico?(identifier) -> get_business_report(identifier)
-      looks_like_address?(identifier) -> get_property_report(identifier)
-      true -> get_person_report(identifier)
-    end
-  end
-
-  # Risk assessment functions
-
-  defp assess_legal_risks(results) do
-    [insolvency, court_proceedings, business_violations, property_liens] = results
-
-    risk_factors = [
-      {insolvency.has_insolvency, :high, "Active insolvency proceedings"},
-      {court_proceedings.has_proceedings, :medium, "Court proceedings found"},
-      {business_violations.has_violations, :high, "Business violations detected"},
-      {property_liens.has_liens, :medium, "Property liens present"}
-    ]
-
-    active_risks = Enum.filter(risk_factors, fn {present, _level, _desc} -> present end)
-
-    %{
-      overall_risk: calculate_overall_risk_level(active_risks),
-      risk_factors: active_risks,
-      risk_score: calculate_risk_score(active_risks),
-      assessment_date: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-  end
-
-  defp assess_person_risks(results) do
-    # Assess risks based on person search results
-    %{
-      business_risk: assess_business_involvement_risk(Enum.at(results, 0)),
-      legal_risk: assess_legal_history_risk(Enum.at(results, 1)),
-      financial_risk: assess_financial_status_risk(Enum.at(results, 2)),
-      property_risk: assess_property_ownership_risk(Enum.at(results, 3))
-    }
-  end
-
-  defp assess_overall_risk(results) do
-    risk_indicators = [
-      has_insolvency_records?(results),
-      has_court_proceedings?(results),
-      has_business_violations?(results),
-      has_property_issues?(results)
-    ]
-
-    case Enum.count(risk_indicators, & &1) do
-      0 -> :low
-      1 -> :medium
-      2 -> :medium_high
-      _ -> :high
-    end
   end
 
   # Utility functions
@@ -994,39 +810,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     case Regex.run(~r/\b\d{8}\b/, query) do
       [ico] -> ico
       _ -> ""
-    end
-  end
-
-  defp filter_active_cases(results) do
-    Enum.filter(results, fn case_info ->
-      case_info.status not in ["uzavřeno", "skončeno", "closed", "terminated"]
-    end)
-  end
-
-  defp filter_recent_cases(results) do
-    # Filter cases from last 5 years
-    cutoff_date =
-      DateTime.utc_now()
-      |> DateTime.truncate(:second)
-      |> DateTime.add(-5 * 365 * 24 * 60 * 60, :second)
-
-    Enum.filter(results, fn case_info ->
-      case parse_date(case_info.date) do
-        {:ok, parsed_date} ->
-          DateTime.compare(parsed_date, cutoff_date) == :gt
-
-        {:error, _} ->
-          # If date parsing fails, include in results (safety measure)
-          true
-      end
-    end)
-  end
-
-  defp get_property_liens(property) do
-    # Get liens for specific property
-    case property.detail_url do
-      nil -> nil
-      url -> fetch_property_liens(url)
     end
   end
 
@@ -1053,133 +836,34 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     by_address ++ additional_from_owner
   end
 
-  defp count_searched_registries(results) do
-    Map.keys(results)
-    |> Enum.reject(&(&1 == :summary))
-    |> Enum.count()
+  defp registries_with_status(results, status) do
+    for registry <- @main_registries,
+        match?(%{status: ^status}, Map.get(results, registry)),
+        do: registry
   end
 
+  # Matches in the four main registries. The `:additional` bundle carries a
+  # map of sub-lookups, not a list of matches, and is not counted.
   defp count_total_matches(results) do
-    results
-    |> Map.values()
-    |> Enum.filter(&(is_map(&1) and Map.get(&1, :status) == :success))
-    |> Enum.map(&Enum.count(Map.get(&1, :data, [])))
-    |> Enum.sum()
+    for registry <- @main_registries,
+        %{status: :success, data: data} when is_list(data) <- [Map.get(results, registry)],
+        reduce: 0 do
+      total -> total + length(data)
+    end
   end
 
+  # One line per registry that answered with at least one match.
   defp extract_key_findings(results) do
-    findings = []
+    labels = [
+      ares: "Business registrations found in ARES",
+      justice: "Subjects found in the public register",
+      isir: "Insolvency records found",
+      cuzk: "Property ownership found"
+    ]
 
-    # Check for significant findings in each registry
-    findings =
-      if has_business_registrations?(results),
-        do: ["Business registrations found" | findings],
-        else: findings
-
-    findings = if has_court_cases?(results), do: ["Court cases found" | findings], else: findings
-
-    findings =
-      if has_insolvency?(results), do: ["Insolvency records found" | findings], else: findings
-
-    findings =
-      if has_properties?(results), do: ["Property ownership found" | findings], else: findings
-
-    findings
-  end
-
-  defp calculate_confidence_score(results) do
-    # Calculate confidence based on successful registry responses
-    total_registries = count_searched_registries(results)
-    successful_searches = count_successful_searches(results)
-
-    if total_registries > 0 do
-      successful_searches / total_registries * 100
-    else
-      0
+    for {registry, label} <- labels,
+        %{status: :success, data: [_ | _] = data} <- [Map.get(results, registry)] do
+      "#{label} (#{length(data)})"
     end
   end
-
-  # Helper functions for type detection
-
-  defp looks_like_ico?(identifier) do
-    Regex.match?(~r/^\d{8}$/, identifier)
-  end
-
-  defp looks_like_address?(identifier) do
-    String.contains?(identifier, [",", "ulice", "street", " ", "Brno", "Praha"])
-  end
-
-  # Placeholder functions for complex operations
-
-  defp merge_business_info(_ares_data, _justice_data), do: %{}
-  defp extract_financial_info(_ares_data), do: %{}
-  defp extract_ownership_structure(_justice_data), do: %{}
-  defp extract_business_activities(_ares_data), do: %{}
-  defp assess_compliance_status(_ares_data, _justice_data), do: %{}
-  defp extract_personal_info(_data), do: %{}
-  defp get_ownership_history_for_properties(_property_data), do: %{}
-  defp get_liens_for_properties(_property_data), do: %{}
-  defp get_valuation_for_properties(_property_data), do: %{}
-  defp get_restrictions_for_properties(_property_data), do: %{}
-  defp calculate_overall_risk_level(_active_risks), do: :medium
-  defp calculate_risk_score(_active_risks), do: 5.0
-  defp assess_business_involvement_risk(_results), do: :low
-  defp assess_legal_history_risk(_results), do: :low
-  defp assess_financial_status_risk(_results), do: :low
-  defp assess_property_ownership_risk(_results), do: :low
-  defp has_insolvency_records?(_results), do: false
-  defp has_court_proceedings?(_results), do: false
-  defp has_business_violations?(_results), do: false
-  defp has_property_issues?(_results), do: false
-
-  defp parse_date(date_string) when is_binary(date_string) do
-    # Handle common Czech date formats: "dd.mm.yyyy", "dd/mm/yyyy", "yyyy-mm-dd"
-    date_string = String.trim(date_string)
-
-    cond do
-      # ISO format: "2024-01-15" or "2024-01-15T10:30:00"
-      Regex.match?(~r/^\d{4}-\d{2}-\d{2}/, date_string) ->
-        case DateTime.from_iso8601(date_string <> "T00:00:00Z") do
-          {:ok, datetime, _} ->
-            {:ok, datetime}
-
-          {:error, _} ->
-            # Try parsing as date only
-            case Date.from_iso8601(date_string) do
-              {:ok, date} -> {:ok, DateTime.new!(date, ~T[00:00:00])}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      # Czech format: "15.1.2024" or "15/1/2024"
-      Regex.match?(~r|^\d{1,2}[\./]\d{1,2}[\./]\d{4}$|, date_string) ->
-        [day, month, year] = Regex.split(~r{[\./]}, date_string)
-
-        with {day_int, ""} <- Integer.parse(day),
-             {month_int, ""} <- Integer.parse(month),
-             {year_int, ""} <- Integer.parse(year),
-             {:ok, date} <- Date.new(year_int, month_int, day_int) do
-          {:ok, DateTime.new!(date, ~T[00:00:00])}
-        else
-          _ -> {:error, :invalid_czech_format}
-        end
-
-      # Empty string
-      date_string == "" ->
-        {:error, :empty_date}
-
-      # Unknown format
-      true ->
-        {:error, :unknown_format}
-    end
-  end
-
-  defp parse_date(nil), do: {:error, :nil_date}
-  defp parse_date(_), do: {:error, :invalid_type}
-  defp fetch_property_liens(_url), do: nil
-  defp has_business_registrations?(_results), do: false
-  defp has_court_cases?(_results), do: false
-  defp has_insolvency?(_results), do: false
-  defp has_properties?(_results), do: false
-  defp count_successful_searches(_results), do: 0
 end

@@ -68,8 +68,14 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
           "ares.gov.cz" ->
             Req.Test.json(conn, %{"pocetCelkem" => 0, "ekonomickeSubjekty" => []})
 
+          # The register's real zero-debtor page. A bare "<td>nic</td>" page
+          # stood here; it carries no stated count and is now, correctly, an
+          # unread source rather than an answer.
           "isir.justice.cz" ->
-            Req.Test.html(conn, "<html><body><table><tr><td>nic</td></tr></table></body></html>")
+            Req.Test.html(
+              conn,
+              Prismatic.OrJusticeFixtures.isir("lustrace_ic_25725882_zero_debtors.html")
+            )
 
           "nahlizenidokn.cuzk.cz" ->
             Req.Test.html(conn, "<html><body></body></html>")

@@ -1,353 +1,284 @@
 defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
   @moduledoc """
-  Client for Czech Commercial Register (Obchodní rejstřík).
+  Client for the Czech public register (Veřejný rejstřík, `or.justice.cz`).
 
-  Connects to https://or.justice.cz/ias/ui/rejstrik to search and retrieve
-  company information from the official Czech business registry.
+  ## Endpoints (verified against the live site)
 
-  ## API Endpoints
+    * Search: `https://or.justice.cz/ias/ui/rejstrik-$firma?ico=<ico>` or
+      `?nazev=<name>`; every hit links to its `subjektId`.
+    * Current extract:
+      `https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=<id>&typ=PLATNY`
+    * Full extract (history): the same with `typ=UPLNY`. Its URL is returned
+      with every hit; its content is not parsed here.
 
-  - Search: https://or.justice.cz/ias/ui/rejstrik-$firma
-  - Detail: https://or.justice.cz/ias/ui/rejstrik-firma/{id}
+  Searches always send `jenPlatne=VSECHNY`. The site default (`PLATNE`) hides
+  struck-off subjects, so a deleted company would read as "not registered".
 
-  ## Data Retrieved
+  ## Result contract
 
-  - Company name, IČO (company ID), DIČ (tax ID)
-  - Legal form, registration date and court
-  - Registered office address
-  - Business activities
-  - Statutory body (executives, board members)
-  - Shareholders and ownership structure
-  - Share capital information
+    * `{:ok, []}` — the register answered and reported zero subjects.
+    * `{:ok, hits}` — what the register returned, including the real
+      `subjektId` of every hit.
+    * `{:error, reason}` — the register could not be read: transport failure,
+      a non-200 status, or a page that is not a result list (the site answers
+      refused queries with HTTP 200 and a bare form). This is never folded
+      into `{:ok, []}`.
+
+  Parsing lives in `Prismatic.OSINT.CzechLegal.Clients.CommercialRegister.Parser`.
+
+  ## Configuration
+
+      config :prismatic, Prismatic.OSINT.CzechLegal.Clients.CommercialRegister,
+        rate_limit_ms: 2_000
+
+  `rate_limit_ms` is the pause taken before each request (default 2 s). The
+  HTTP layer is `Prismatic.OSINT.CzechLegal.Clients.Base`, which tests point
+  at a `Req.Test` stub through `:czech_legal_req_options`.
   """
 
   alias Prismatic.OSINT.CzechLegal.Clients.Base
+  alias Prismatic.OSINT.CzechLegal.Clients.CommercialRegister.Parser
 
   require Logger
 
   @base_url "https://or.justice.cz/ias/ui"
   @search_endpoint "#{@base_url}/rejstrik-$firma"
-  # 2 seconds between requests
-  @rate_limit_delay 2000
+  @extract_endpoint "#{@base_url}/rejstrik-firma.vysledky"
+  @documents_endpoint "#{@base_url}/vypis-sl-firma"
+  @default_rate_limit_ms 2_000
+  @request_timeout 30_000
+  @name_search_modes %{starts_with: "STARTS_WITH", word_prefix: "CONTAINS"}
+  @page_sizes [50, 200, 500]
 
-  @doc """
-  Search for companies by name.
-
-  Returns list of matching companies with basic information.
-  """
-  @spec search_by_name(term()) :: term()
-  def search_by_name(company_name) when is_binary(company_name) do
-    sanitized_name = Base.sanitize_query(company_name)
-
-    Logger.info("Czech Commercial Register search: #{sanitized_name}")
-
-    # Rate limit to be respectful to Czech government servers
-    Base.rate_limit(@rate_limit_delay)
-
-    # Search endpoint
-    search_url = @search_endpoint
-
-    params = [
-      {"subjektNazev", sanitized_name},
-      {"typHledani", "STARTS_WITH"}
-    ]
-
-    case Base.get(search_url, params: params, timeout: 30_000) do
-      {:ok, html_body} ->
-        # Parse search results from HTML
-        parse_search_results(html_body, sanitized_name)
-
-      {:error, :not_found} ->
-        Logger.info("No companies found for: #{sanitized_name}")
-        {:ok, []}
-
-      {:error, reason} = error ->
-        Logger.error("Commercial Register search failed: #{inspect(reason)}")
-        error
-    end
-  end
-
-  @doc """
-  Search for company by IČO (Czech company ID).
-
-  More precise search using the unique company identifier.
-  """
-  @spec search_by_ico(term()) :: term()
-  def search_by_ico(ico) when is_binary(ico) do
-    sanitized_ico = String.replace(ico, ~r/\D/, "")
-
-    Logger.info("Czech Commercial Register ICO search: #{sanitized_ico}")
-
-    Base.rate_limit(@rate_limit_delay)
-
-    search_url = @search_endpoint
-
-    params = [
-      {"ico", sanitized_ico}
-    ]
-
-    case Base.get(search_url, params: params, timeout: 30_000) do
-      {:ok, html_body} ->
-        parse_search_results(html_body, sanitized_ico)
-
-      {:error, :not_found} ->
-        Logger.info("No company found for IČO: #{sanitized_ico}")
-        {:ok, []}
-
-      {:error, reason} = error ->
-        Logger.error("Commercial Register ICO search failed: #{inspect(reason)}")
-        error
-    end
-  end
-
-  @doc """
-  Get detailed company information.
-
-  Retrieves full company record including all available details.
-  """
-  @spec get_company_details(term()) :: {:ok, term()} | {:error, term()}
-  def get_company_details(company_id) when is_binary(company_id) do
-    Logger.info("Czech Commercial Register detail fetch: #{company_id}")
-
-    Base.rate_limit(@rate_limit_delay)
-
-    detail_url = "#{@base_url}/rejstrik-firma/#{URI.encode(company_id)}"
-
-    case Base.get(detail_url, timeout: 30_000) do
-      {:ok, html_body} ->
-        parse_company_details(html_body, company_id)
-
-      {:error, reason} = error ->
-        Logger.error("Commercial Register detail fetch failed: #{inspect(reason)}")
-        error
-    end
-  end
-
-  ## Private Parsing Functions
-
-  defp parse_search_results(html, search_term) when is_binary(html) do
-    Logger.debug("CommercialRegister parsing search results for: #{search_term}")
-
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results =
-          document
-          |> Floki.find(
-            "table.company-results tbody tr, table.search-results tbody tr, tr.company-row"
-          )
-          |> Enum.map(&extract_company_from_row/1)
-          |> Enum.reject(&is_nil/1)
-
-        Logger.info(
-          "CommercialRegister parsed #{Enum.count(results)} companies for: #{search_term}"
-        )
-
-        {:ok, results}
-
-      {:error, reason} ->
-        Logger.error("CommercialRegister search parsing failed: #{inspect(reason)}")
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_company_from_row(row) do
-    cells = Floki.find(row, "td")
-
-    if Enum.count(cells) >= 3 do
-      %{
-        company_id: extract_company_id(row),
-        company_name: extract_text_from_element(Enum.at(cells, 0)),
-        ico: extract_text_from_element(Enum.at(cells, 1)),
-        legal_form: extract_text_from_element(Enum.at(cells, 2)) || "unknown",
-        registration_court: extract_text_from_element(Enum.at(cells, 3)),
-        status: extract_text_from_element(Enum.at(cells, 4)) || "active",
-        source_url: @search_endpoint
-      }
-    else
-      nil
-    end
-  end
-
-  defp extract_company_id(row) do
-    # Try to extract company ID from link href
-    case Floki.find(row, "a[href*='detail']") do
-      [link | _] ->
-        href = Floki.attribute(link, "href") |> List.first()
-        if href, do: extract_id_from_url(href), else: "UNKNOWN_#{:rand.uniform(99999)}"
-
-      _ ->
-        "UNKNOWN_#{:rand.uniform(99999)}"
-    end
-  end
-
-  defp extract_id_from_url(url) do
-    case Regex.run(~r{detail[/=](\w+)}, url) do
-      [_, id] -> id
-      _ -> "UNKNOWN_#{:rand.uniform(99999)}"
-    end
-  end
-
-  defp parse_company_details(html, company_id) when is_binary(html) do
-    Logger.debug("CommercialRegister parsing company details for: #{company_id}")
-
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        details = %{
-          company_id: company_id,
-          company_name:
-            extract_text(document, ".company-name, .detail-name, h1.name") || "Unknown Company",
-          ico: extract_text(document, ".ico, .company-ico, td.ico"),
-          dic: extract_text(document, ".dic, .company-dic, td.dic"),
-          legal_form: extract_text(document, ".legal-form, .company-type, td.type") || "unknown",
-          registration_date:
-            parse_date(extract_text(document, ".registration-date, .reg-date, td.registration")),
-          registration_court:
-            extract_text(document, ".registration-court, .court, td.court") ||
-              "Unknown Court",
-          registered_office:
-            extract_text(document, ".registered-office, .address, td.address") ||
-              "Unknown Address",
-          business_activities:
-            extract_text(document, ".business-activities, .activities, .przedmet") ||
-              "Not specified",
-          share_capital: parse_share_capital(document),
-          statutory_body: extract_statutory_body(document),
-          shareholders: extract_shareholders(document),
-          status: extract_text(document, ".status, .company-status, td.status") || "active",
-          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          source_url: "#{@base_url}/rejstrik-firma/#{company_id}"
+  @typedoc "A search hit as returned by the register, plus the URLs derived from its `subjektId`."
+  @type hit :: %{
+          subjekt_id: String.t(),
+          company_name: String.t(),
+          ico: String.t() | nil,
+          file_reference: String.t() | nil,
+          file_number: String.t() | nil,
+          registration_court: String.t() | nil,
+          registration_date: Date.t() | nil,
+          registered_office: String.t() | nil,
+          subject_state: String.t() | nil,
+          struck_off: boolean(),
+          has_current_extract: boolean(),
+          extract_url: String.t() | nil,
+          full_extract_url: String.t(),
+          documents_url: String.t(),
+          source_url: String.t()
         }
 
-        Logger.info("CommercialRegister successfully parsed details for: #{company_id}")
-        {:ok, details}
+  @typedoc "Hits of one search plus whether the register cut the list off."
+  @type search_page :: %{
+          hits: [hit()],
+          truncated: boolean(),
+          stated_count: non_neg_integer() | nil
+        }
 
-      {:error, reason} ->
-        Logger.error(
-          "CommercialRegister detail parsing failed for #{company_id}: #{inspect(reason)}"
-        )
+  @type error ::
+          :invalid_ico
+          | :invalid_name
+          | :invalid_subjekt_id
+          | {:http_error, pos_integer()}
+          | {:transport_error, term()}
+          | {:unexpected_page, term()}
+          | {:parse_error, term()}
+          | term()
 
-        {:error, {:parse_error, reason}}
+  @doc """
+  Search for a subject by IČO.
+
+  The IČO is reduced to its digits and left-padded to eight, the form the
+  register prints. Anything that is not one to eight digits is
+  `{:error, :invalid_ico}` and no request is made.
+  """
+  @spec search_by_ico(String.t()) :: {:ok, [hit()]} | {:error, error()}
+  def search_by_ico(ico) when is_binary(ico) do
+    with {:ok, normalized} <- normalize_ico(ico) do
+      Logger.info("Czech Commercial Register IČO search: #{normalized}")
+      search([{"ico", normalized}, {"jenPlatne", "VSECHNY"}])
     end
-  end
-
-  defp extract_text(document, selectors) when is_binary(selectors) do
-    document
-    |> Floki.find(selectors)
-    |> List.first()
-    |> extract_text_from_element()
-  end
-
-  defp extract_text_from_element(nil), do: nil
-
-  defp extract_text_from_element(element) do
-    element
-    |> Floki.text()
-    |> String.trim()
-    |> case do
-      "" -> nil
-      text -> text
-    end
-  end
-
-  defp parse_date(nil), do: nil
-  defp parse_date(""), do: nil
-
-  defp parse_date(date_string) when is_binary(date_string) do
-    # Try multiple Czech date formats
-    formats = [
-      ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-      ~r|(\d{1,2})/(\d{1,2})/(\d{4})|,
-      ~r/(\d{4})-(\d{1,2})-(\d{1,2})/
-    ]
-
-    Enum.find_value(formats, fn regex ->
-      case Regex.run(regex, date_string) do
-        [_full, part1, part2, part3] ->
-          try_parse_date_parts(regex, part1, part2, part3)
-
-        _ ->
-          nil
-      end
-    end)
-  end
-
-  defp try_parse_date_parts(regex, part1, part2, part3) do
-    # Determine date part order based on regex pattern
-    iso_format_regex = ~r/\(\d\{4\}\)-/
-
-    if Regex.match?(iso_format_regex, Regex.source(regex)) do
-      # ISO format: YYYY-MM-DD
-      case Date.new(
-             String.to_integer(part1),
-             String.to_integer(part2),
-             String.to_integer(part3)
-           ) do
-        {:ok, date} -> date
-        _ -> nil
-      end
-    else
-      # European format: DD.MM.YYYY or DD/MM/YYYY
-      case Date.new(
-             String.to_integer(part3),
-             String.to_integer(part2),
-             String.to_integer(part1)
-           ) do
-        {:ok, date} -> date
-        _ -> nil
-      end
-    end
-  end
-
-  defp parse_share_capital(document) do
-    capital_text =
-      extract_text(document, ".share-capital, .capital, td.capital, .zakladni-kapital")
-
-    case capital_text do
-      nil ->
-        Decimal.new("0")
-
-      text ->
-        # Extract numbers from text like "200 000 Kč" or "200000 CZK"
-        case Regex.run(~r/(\d[\d\s]*\d|\d+)/, text) do
-          [_, number_str] ->
-            number_str
-            |> String.replace(~r/\s/, "")
-            |> Decimal.new()
-
-          _ ->
-            Decimal.new("0")
-        end
-    end
-  end
-
-  defp extract_statutory_body(document) do
-    executives =
-      document
-      |> Floki.find(".executive, .statutory-body tr, .jednatel")
-      |> Enum.map(&extract_text_from_element/1)
-      |> Enum.reject(&is_nil/1)
-
-    %{executives: executives}
-  end
-
-  defp extract_shareholders(document) do
-    owners =
-      document
-      |> Floki.find(".shareholder, .owner, .spolecnik")
-      |> Enum.map(&extract_text_from_element/1)
-      |> Enum.reject(&is_nil/1)
-
-    %{owners: owners}
   end
 
   @doc """
-  Health check for Commercial Register API.
+  Search for subjects by name.
+
+  ## Options
+
+    * `:mode` — the site's "Typ hledání v názvu" select (labels read from the
+      live form on 2026-10-08): `:starts_with` (default) sends `STARTS_WITH`,
+      labelled "Od začátku" — the name begins with the query; `:word_prefix`
+      sends `CONTAINS`, labelled "Dle začátku slov" — the query words begin
+      words anywhere in the name. Despite its value, `CONTAINS` is not a
+      substring search: `OLDING, SE` finds nothing, `HOLDING, SE` finds
+      "REDACTED HOLDING, SE".
+    * `:max_results` — `50`, `200` or `500` (default `500`).
+
+  The result is the plain list of hits. When the register has more subjects
+  than `:max_results` it returns only the first N; this function cannot show
+  that, so a caller for whom a missing name matters must use
+  `search_page_by_name/2` and read `:truncated`.
   """
-  @spec health_check() :: term()
+  @spec search_by_name(String.t(), keyword()) :: {:ok, [hit()]} | {:error, error()}
+  def search_by_name(company_name, opts \\ []) when is_binary(company_name) and is_list(opts) do
+    with {:ok, page} <- search_page_by_name(company_name, opts), do: {:ok, page.hits}
+  end
+
+  @doc """
+  Search for subjects by name and say whether the list is complete.
+
+  Same options as `search_by_name/2`. Returns `%{hits: hits, truncated:
+  boolean, stated_count: n | nil}`. `truncated: true` means the register
+  answered "prvních N": more subjects match than were returned, the total is
+  not stated (`stated_count: nil`), and the absence of a name from `hits`
+  proves nothing.
+  """
+  @spec search_page_by_name(String.t(), keyword()) :: {:ok, search_page()} | {:error, error()}
+  def search_page_by_name(company_name, opts \\ [])
+      when is_binary(company_name) and is_list(opts) do
+    with {:ok, name} <- normalize_name(company_name),
+         {:ok, mode} <- fetch_option(@name_search_modes, Keyword.get(opts, :mode, :starts_with)),
+         {:ok, page_size} <- page_size(Keyword.get(opts, :max_results, 500)) do
+      Logger.info("Czech Commercial Register name search: #{name}")
+
+      search_page([
+        {"nazev", name},
+        {"typHledani", mode},
+        {"jenPlatne", "VSECHNY"},
+        {"polozek", Integer.to_string(page_size)}
+      ])
+    end
+  end
+
+  @doc """
+  Fetch and parse the current extract (`typ=PLATNY`) of a subject.
+
+  `subjekt_id` is the register's own identifier, taken from a search hit.
+  Fields the extract does not carry are `nil`; nothing is defaulted.
+  """
+  @spec get_company_details(String.t()) :: {:ok, map()} | {:error, error()}
+  def get_company_details(subjekt_id) when is_binary(subjekt_id) do
+    if Regex.match?(~r/^\d+$/, subjekt_id) do
+      Logger.info("Czech Commercial Register extract fetch: subjektId=#{subjekt_id}")
+      url = extract_url(subjekt_id, "PLATNY")
+
+      with {:ok, html} <- fetch(@extract_endpoint, [{"subjektId", subjekt_id}, {"typ", "PLATNY"}]),
+           {:ok, extract} <- Parser.parse_extract(html) do
+        {:ok,
+         Map.merge(extract, %{
+           subjekt_id: subjekt_id,
+           extract_type: :current,
+           fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
+           source_url: url
+         })}
+      else
+        {:error, reason} = error ->
+          Logger.error("Commercial Register extract unreadable: #{inspect(reason)}")
+          error
+      end
+    else
+      {:error, :invalid_subjekt_id}
+    end
+  end
+
+  @doc """
+  Health check: the search form is reachable.
+  """
+  @spec health_check() :: {:ok, :healthy} | {:error, term()}
   def health_check do
-    case Base.get(@base_url, timeout: 10_000) do
-      {:ok, _} -> {:ok, :healthy}
+    case Base.get(@search_endpoint, timeout: 10_000) do
+      {:ok, _body} -> {:ok, :healthy}
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Request plumbing
+  # ---------------------------------------------------------------------------
+
+  defp search(params) do
+    with {:ok, page} <- search_page(params), do: {:ok, page.hits}
+  end
+
+  defp search_page(params) do
+    with {:ok, html} <- fetch(@search_endpoint, params),
+         {:ok, page} <- Parser.parse_search_page(html) do
+      if page.truncated do
+        Logger.warning(
+          "Commercial Register returned only the first #{length(page.hits)} subjects; " <>
+            "the list is incomplete"
+        )
+      end
+
+      {:ok, %{page | hits: Enum.map(page.hits, &with_urls/1)}}
+    else
+      {:error, reason} = error ->
+        Logger.error("Commercial Register search unreadable: #{inspect(reason)}")
+        error
+    end
+  end
+
+  # One polite, sequential request. Every non-success is an error; HTTP 404 on
+  # these endpoints means the endpoint is wrong, not that a company is absent.
+  defp fetch(url, params) do
+    Base.rate_limit(rate_limit_ms())
+
+    case Base.get(url, params: params, timeout: @request_timeout) do
+      {:ok, body} when is_binary(body) -> {:ok, body}
+      {:ok, _other} -> {:error, {:unexpected_page, :non_html_body}}
+      {:error, :not_found} -> {:error, {:http_error, 404}}
+      {:error, :rate_limited} -> {:error, {:http_error, 429}}
+      {:error, {:http_error, status, _body}} -> {:error, {:http_error, status}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp with_urls(hit) do
+    Map.merge(hit, %{
+      extract_url: if(hit.has_current_extract, do: extract_url(hit.subjekt_id, "PLATNY")),
+      full_extract_url: extract_url(hit.subjekt_id, "UPLNY"),
+      documents_url: "#{@documents_endpoint}?subjektId=#{hit.subjekt_id}",
+      source_url: @search_endpoint
+    })
+  end
+
+  defp extract_url(subjekt_id, type) do
+    "#{@extract_endpoint}?subjektId=#{subjekt_id}&typ=#{type}"
+  end
+
+  defp normalize_ico(ico) do
+    digits = String.replace(ico, ~r/\D/, "")
+
+    if byte_size(digits) in 1..8 do
+      {:ok, String.pad_leading(digits, 8, "0")}
+    else
+      {:error, :invalid_ico}
+    end
+  end
+
+  # Punctuation is part of a registered name ("REDACTED HOLDING, SE",
+  # "REDACTED a.s."); stripping it makes the register miss the company.
+  defp normalize_name(name) do
+    case name |> String.replace(~r/\s+/u, " ") |> String.trim() do
+      "" -> {:error, :invalid_name}
+      normalized -> {:ok, normalized}
+    end
+  end
+
+  defp fetch_option(options, key) do
+    case Map.fetch(options, key) do
+      {:ok, value} -> {:ok, value}
+      :error -> {:error, {:invalid_option, key}}
+    end
+  end
+
+  defp page_size(size) when size in @page_sizes, do: {:ok, size}
+  defp page_size(size), do: {:error, {:invalid_option, size}}
+
+  defp rate_limit_ms do
+    :prismatic
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:rate_limit_ms, @default_rate_limit_ms)
   end
 end

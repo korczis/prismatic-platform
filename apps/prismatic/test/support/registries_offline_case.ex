@@ -10,6 +10,12 @@ defmodule Prismatic.Registries.OfflineCase do
   `Plug.Conn` they receive (method, path, body) while answering with fixture
   HTML or JSON.
 
+  The public-register client (`Prismatic.OSINT.CzechLegal.Clients.CommercialRegister`,
+  which `JusticeClient` delegates to) sends its requests through
+  `Prismatic.OSINT.CzechLegal.Clients.Base`; that seam
+  (`:czech_legal_req_options`) is pointed at the same stub, and the client's
+  two-second pause between requests is set to zero.
+
   The application environment is global, so modules using this template run
   with `async: false`.
   """
@@ -17,6 +23,8 @@ defmodule Prismatic.Registries.OfflineCase do
   use ExUnit.CaseTemplate
 
   @env_key :registries_req_options
+  @czech_legal_env_key :czech_legal_req_options
+  @commercial_register Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
   @stub_name Prismatic.Registries
 
   using do
@@ -26,18 +34,25 @@ defmodule Prismatic.Registries.OfflineCase do
   end
 
   setup do
-    previous = Application.get_env(:prismatic, @env_key)
+    overrides = [plug: {Req.Test, @stub_name}, retry: false]
 
-    Application.put_env(:prismatic, @env_key,
-      plug: {Req.Test, @stub_name},
-      retry: false
-    )
+    restore =
+      for {key, value} <- [
+            {@env_key, overrides},
+            {@czech_legal_env_key, overrides},
+            {@commercial_register, [rate_limit_ms: 0]}
+          ] do
+        previous = Application.fetch_env(:prismatic, key)
+        Application.put_env(:prismatic, key, value)
+        {key, previous}
+      end
 
     on_exit(fn ->
-      if previous do
-        Application.put_env(:prismatic, @env_key, previous)
-      else
-        Application.delete_env(:prismatic, @env_key)
+      for {key, previous} <- restore do
+        case previous do
+          {:ok, value} -> Application.put_env(:prismatic, key, value)
+          :error -> Application.delete_env(:prismatic, key)
+        end
       end
     end)
 

@@ -2,72 +2,218 @@ defmodule Prismatic.MA.DataCollector do
   @moduledoc """
   Collects data from Czech OSINT sources for M&A due diligence.
 
-  Uses existing infrastructure:
-  - CommercialRegister (OR - Obchodní rejstřík)
-  - ISIR (Insolvence)
+  Sources:
+  - CommercialRegister (OR - Obchodní rejstřík): search hit plus current extract
+  - ISIR (insolvency register) by IČO, through
+    `Prismatic.Registries.JusticeClient.search_insolvency/1`, the client that
+    parses the real "lustrace" result markup
   - CourtCases (Justice.cz)
   - Executors (Exekuce)
 
-  Returns canonical data model defined in Prismatic.MA.Types.
+  Returns the canonical data model defined in `Prismatic.MA.Types`.
+
+  ## Unknown is not clean
+
+  Every source ends up as a `t:Prismatic.MA.Types.source_result/0` with an
+  explicit `:status`. A source that failed, crashed or timed out is
+  `:unavailable` and contributes no records; the report names it, the risk
+  level becomes `:incomplete` unless the sources that did answer already
+  justify `:high`, and a red flag lists what could not be checked. A failed
+  fetch is never folded into "no records found".
+
+  This holds for the commercial register as much as for the legal sources: an
+  unread register, or a subject whose extract could not be read (`:partial`),
+  makes the report `:incomplete` and raises a red flag. A struck-off subject
+  and an IČO the register does not list raise red flags too.
+
+  ## What is scored
+
+  Only legal findings are scored (`risk.legal`). There is no corporate score:
+  nothing computes one. `risk.legal` is `nil` when no legal source was read.
+
+  ## Time budget
+
+  `@collection_timeout` is 120 s. The slowest sources are the commercial
+  register (a search and an extract, each a 2 s pause plus up to 30 s: 64 s)
+  and ISIR through `JusticeClient` (30 s per attempt, up to three attempts
+  with backoff: about 95 s).
+
+  Each source runs in its own unlinked task under `Prismatic.TaskSupervisor`,
+  so one source raising does not take the collection down with it.
+
+  ## Sources whose empty answer proves nothing
+
+  The `CourtCases` and `Executors` clients match result rows with selectors
+  that were never checked against a live page, and return `{:ok, []}` for any
+  page those selectors do not match (measured 2026-10-08: the court search
+  endpoint answers with an application shell, the enforcement one with HTTP
+  404). An empty list from them is therefore recorded as `:unavailable`
+  ("no verified result"), not as "none found". Records, if they ever return
+  any, pass through. Remove a source from `@unverified_when_empty` once its
+  client can tell a confirmed empty result from an unread page.
   """
 
   alias Prismatic.MA.Types
-  alias Prismatic.OSINT.CzechLegal.Clients.{CommercialRegister, CourtCases, Executors, ISIR}
+  alias Prismatic.OSINT.CzechLegal.Clients.{CommercialRegister, CourtCases, Executors}
+  alias Prismatic.Registries.JusticeClient
 
   require Logger
 
-  @type collection_result :: {:ok, Types.report()} | {:error, term()}
+  @type collection_result :: {:ok, Types.report()}
+
+  @task_supervisor Prismatic.TaskSupervisor
+  @collection_timeout 120_000
+  @legal_sources [:isir, :court_cases, :executors]
+  @unverified_when_empty [:court_cases, :executors]
+
+  @source_labels %{
+    commercial_register: "Commercial Register",
+    isir: "ISIR (insolvency register)",
+    court_cases: "Court cases",
+    executors: "Enforcement proceedings"
+  }
 
   @doc """
   Collect all available data for a company by IČO.
 
-  ## Example
-
-      iex> DataCollector.collect(%{ico: "12345678", name: "ORLEN Česká republika a.s."})
-      {:ok, %{
-        subject: %{...},
-        legal: %{...},
-        risk: %{...},
-        sources: %{
-          commercial_register: {:ok, data},
-          isir: {:ok, []},
-          court_cases: {:ok, [...]}
-        }
-      }}
+  Always returns `{:ok, report}`; what could not be collected is carried in
+  `report.sources` and `report.risk.unavailable_sources`.
   """
   @spec collect(Types.subject_ref()) :: collection_result()
   def collect(%{ico: ico, name: name} = subject_ref) do
     Logger.info("Collecting data for: #{name} (#{ico})")
 
-    # Collect from all sources in parallel (non-blocking)
-    tasks = [
-      Task.async(fn -> {:commercial_register, fetch_commercial_register(ico)} end),
-      Task.async(fn -> {:isir, fetch_insolvencies(ico, name)} end),
-      Task.async(fn -> {:court_cases, fetch_court_cases(name)} end),
-      Task.async(fn -> {:executors, fetch_enforcement(name)} end)
-    ]
+    sources =
+      run_sources(
+        commercial_register: fn -> fetch_commercial_register(subject_ref) end,
+        isir: fn -> fetch_insolvencies(ico) end,
+        court_cases: fn -> fetch_court_cases(name) end,
+        executors: fn -> fetch_enforcement(name) end
+      )
 
-    # Wait for all tasks with timeout
-    results =
-      tasks
-      |> Task.await_many(60_000)
-      |> Map.new()
-
-    # Normalize to canonical model
-    normalize_results(subject_ref, results)
+    {:ok, build_report(subject_ref, sources)}
   end
 
-  # Fetch from Commercial Register (OR)
-  defp fetch_commercial_register(ico) do
+  @doc """
+  Human-readable name of a source key.
+  """
+  @spec source_label(atom()) :: String.t()
+  def source_label(source), do: Map.get(@source_labels, source, to_string(source))
+
+  @doc """
+  Build the canonical report from per-source results.
+
+  `raw_sources` maps each source to `{:ok, data}` or `{:error, reason}`:
+
+    * `:commercial_register` — `{:ok, %{hit: hit | nil, extract: map | nil,
+      extract_error: term | nil}}`
+    * `:isir`, `:court_cases`, `:executors` — `{:ok, [record]}`, or
+      `{:partial, [record], reason}` when the source says its list is cut off
+
+  A missing key is treated as `{:error, :not_collected}`. Pure: no I/O.
+  """
+  @spec build_report(Types.subject_ref(), map()) :: Types.report()
+  def build_report(subject_ref, raw_sources) when is_map(raw_sources) do
+    sources =
+      Map.new([:commercial_register | @legal_sources], fn source ->
+        {source, source_result(source, Map.get(raw_sources, source, {:error, :not_collected}))}
+      end)
+
+    legal = %{
+      insolvencies: sources.isir.records,
+      cases: sources.court_cases.records,
+      enforcement: sources.executors.records
+    }
+
+    all_sources = [:commercial_register | @legal_sources]
+    unavailable = for source <- all_sources, sources[source].status == :unavailable, do: source
+    partial = for source <- all_sources, sources[source].status == :partial, do: source
+    subject = company(subject_ref, sources.commercial_register)
+
+    %{
+      subject: subject,
+      legal: legal,
+      risk: calculate_risk(legal, unavailable, partial),
+      red_flags:
+        identify_red_flags(legal, unavailable) ++
+          register_red_flags(subject_ref, sources.commercial_register),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      sources: sources
+    }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Source execution
+  # ---------------------------------------------------------------------------
+
+  defp run_sources(jobs) do
+    tasks =
+      Enum.map(jobs, fn {source, fun} ->
+        {source, Task.Supervisor.async_nolink(@task_supervisor, fun)}
+      end)
+
+    tasks
+    |> Enum.map(fn {_source, task} -> task end)
+    |> Task.yield_many(@collection_timeout)
+    |> Enum.zip_with(tasks, fn {task, outcome}, {source, _task} ->
+      {source, task_result(source, task, outcome)}
+    end)
+    |> Map.new()
+  end
+
+  defp task_result(_source, _task, {:ok, result}), do: result
+
+  defp task_result(source, _task, {:exit, reason}) do
+    Logger.error("#{source_label(source)} collection crashed: #{Exception.format_exit(reason)}")
+    {:error, {:source_crashed, crash_summary(reason)}}
+  end
+
+  defp task_result(source, task, nil) do
+    Task.shutdown(task, :brutal_kill)
+    Logger.error("#{source_label(source)} collection timed out")
+    {:error, :timeout}
+  end
+
+  defp crash_summary({%{__exception__: true} = exception, _stacktrace}) do
+    "#{inspect(exception.__struct__)}: #{Exception.message(exception)}"
+  end
+
+  defp crash_summary(reason), do: inspect(reason)
+
+  # The resolver already found the subject: read its extract directly instead
+  # of searching the register a second time.
+  defp fetch_commercial_register(%{subjekt_id: subjekt_id, struck_off: false} = subject_ref)
+       when is_binary(subjekt_id) do
+    Logger.info("Fetching Commercial Register extract for subjektId: #{subjekt_id}")
+
+    {:ok,
+     with_extract(%{
+       subjekt_id: subjekt_id,
+       company_name: subject_ref.name,
+       ico: subject_ref.ico,
+       struck_off: false,
+       subject_state: nil,
+       has_current_extract: true
+     })}
+  end
+
+  # Search hit, then the current extract of that subject (sequential, the
+  # client paces its own requests).
+  defp fetch_commercial_register(%{ico: ico}) do
     Logger.info("Fetching Commercial Register data for IČO: #{ico}")
+    wanted = ico |> String.replace(~r/\D/, "") |> String.pad_leading(8, "0")
 
     case CommercialRegister.search_by_ico(ico) do
-      {:ok, [company | _]} ->
-        {:ok, company}
-
       {:ok, []} ->
-        Logger.warning("No Commercial Register data found for #{ico}")
-        {:ok, nil}
+        Logger.warning("Commercial Register lists no subject for #{ico}")
+        {:ok, %{hit: nil, extract: nil, extract_error: nil}}
+
+      {:ok, hits} ->
+        # A hit for another IČO means the page is not the answer to our question.
+        case Enum.filter(hits, &(&1.ico == wanted)) do
+          [] -> {:error, {:ico_mismatch, Enum.map(hits, & &1.ico)}}
+          matching -> {:ok, with_extract(Enum.find(matching, hd(matching), &(not &1.struck_off)))}
+        end
 
       {:error, reason} = error ->
         Logger.error("Commercial Register fetch failed: #{inspect(reason)}")
@@ -75,168 +221,219 @@ defmodule Prismatic.MA.DataCollector do
     end
   end
 
-  # Fetch from ISIR (Insolvence)
-  defp fetch_insolvencies(ico, name) do
-    Logger.info("Fetching insolvency data for: #{name} (#{ico})")
+  # A struck-off subject has no current extract; that is a fact, not a failure.
+  defp with_extract(%{has_current_extract: false} = hit) do
+    %{hit: hit, extract: nil, extract_error: nil}
+  end
 
-    # Try by IČO first, fallback to name
-    result =
-      case ISIR.search_by_ico(ico) do
-        {:ok, data} when data != [] -> {:ok, data}
-        _ -> ISIR.search_by_name(name)
-      end
+  defp with_extract(hit) do
+    case CommercialRegister.get_company_details(hit.subjekt_id) do
+      {:ok, %{ico: extract_ico}} when is_binary(extract_ico) and extract_ico != hit.ico ->
+        %{hit: hit, extract: nil, extract_error: {:ico_mismatch, extract_ico}}
 
-    case result do
-      {:ok, insolvencies} ->
-        Logger.info("Found #{length(insolvencies)} insolvency records")
-        {:ok, insolvencies}
+      {:ok, extract} ->
+        %{hit: hit, extract: extract, extract_error: nil}
 
-      {:error, reason} = error ->
-        Logger.error("ISIR fetch failed: #{inspect(reason)}")
-        error
+      {:error, reason} ->
+        %{hit: hit, extract: nil, extract_error: reason}
     end
   end
 
-  # Fetch court cases
+  # By IČO only. A name search matches substrings of other debtors' names, so
+  # it can neither confirm nor clear this subject.
+  defp fetch_insolvencies(ico) do
+    Logger.info("Fetching insolvency data for IČO: #{ico}")
+
+    case ico |> String.pad_leading(8, "0") |> JusticeClient.search_insolvency_page() do
+      # ISIR stated more debtors than it returned: what we hold is a part.
+      {:ok, %{truncated: true, entries: entries, stated_count: stated}} ->
+        {:partial, entries,
+         "ISIR states #{stated} debtors and returned only the first #{length(entries)}"}
+
+      {:ok, %{entries: entries}} ->
+        {:ok, entries}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
   defp fetch_court_cases(name) do
     Logger.info("Fetching court cases for: #{name}")
-
-    # Search civil cases (most relevant for companies)
-    case CourtCases.search_civil(name) do
-      {:ok, cases} ->
-        Logger.info("Found #{length(cases)} court cases")
-        {:ok, cases}
-
-      {:error, reason} = error ->
-        Logger.error("Court cases fetch failed: #{inspect(reason)}")
-        error
-    end
+    CourtCases.search_civil(name)
   end
 
-  # Fetch enforcement proceedings
   defp fetch_enforcement(name) do
     Logger.info("Fetching enforcement proceedings for: #{name}")
 
+    # The shared HTTP layer names HTTP 404 `:not_found`; spelled out here so it
+    # cannot be read as "no proceedings found".
     case Executors.search_debtor(name) do
-      {:ok, proceedings} ->
-        Logger.info("Found #{length(proceedings)} enforcement proceedings")
-        {:ok, proceedings}
-
-      {:error, reason} = error ->
-        Logger.error("Enforcement fetch failed: #{inspect(reason)}")
-        error
+      {:error, :not_found} -> {:error, {:http_error, 404}}
+      other -> other
     end
   end
 
-  # Normalize collected data to canonical model
-  defp normalize_results(subject_ref, sources) do
-    # Extract company data from OR
-    company_data =
-      case sources.commercial_register do
-        {:ok, company} when company != nil -> company
-        _ -> %{}
-      end
+  # ---------------------------------------------------------------------------
+  # Normalisation
+  # ---------------------------------------------------------------------------
 
-    # Extract legal data
-    legal_data = %{
-      insolvencies: extract_ok(sources.isir, []),
-      cases: extract_ok(sources.court_cases, []),
-      enforcement: extract_ok(sources.executors, [])
-    }
-
-    # Build canonical company record
-    company = %{
-      name: subject_ref.name,
-      ico: subject_ref.ico,
-      legal_form: Map.get(company_data, :legal_form),
-      address: Map.get(company_data, :address),
-      nace: Map.get(company_data, :nace) || [],
-      registration: %{
-        registry: "OR",
-        court: Map.get(company_data, :court),
-        file_number: Map.get(company_data, :file_number),
-        since: Map.get(company_data, :registration_date)
-      },
-      officers: Map.get(company_data, :officers) || [],
-      owners: Map.get(company_data, :owners) || [],
-      history: Map.get(company_data, :history) || []
-    }
-
-    # Calculate basic risk score
-    risk = calculate_risk(company, legal_data)
-
-    # Identify red flags
-    red_flags = identify_red_flags(legal_data)
-
-    {:ok,
-     %{
-       subject: company,
-       legal: legal_data,
-       risk: risk,
-       red_flags: red_flags,
-       generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-       sources: sources
-     }}
-  end
-
-  defp extract_ok({:ok, data}, _default), do: data
-  defp extract_ok({:error, _}, default), do: default
-  defp extract_ok(nil, default), do: default
-
-  # Simple risk calculation (will be refined in risk_calculator.ex)
-  defp calculate_risk(_company, legal) do
-    insolvency_count = length(legal.insolvencies)
-    case_count = length(legal.cases)
-    enforcement_count = length(legal.enforcement)
-
-    legal_score =
-      min(
-        100,
-        insolvency_count * 30 +
-          case_count * 5 +
-          enforcement_count * 10
-      )
-
-    composite_score = legal_score
+  defp source_result(:commercial_register, {:ok, %{hit: hit} = data}) do
+    extract_error = Map.get(data, :extract_error)
 
     %{
-      corporate: 0,
-      legal: legal_score,
-      composite: composite_score,
-      risk_level: risk_level(composite_score)
+      status: if(extract_error, do: :partial, else: :ok),
+      records: List.wrap(hit),
+      extract: Map.get(data, :extract),
+      error: extract_error && "current extract unreadable: #{inspect(extract_error)}"
     }
   end
 
-  defp risk_level(score) when score < 20, do: :low
-  defp risk_level(score) when score < 50, do: :medium
-  defp risk_level(_score), do: :high
+  defp source_result(source, {:ok, []}) when source in @unverified_when_empty do
+    Logger.warning("#{source_label(source)}: empty answer is not a verified result")
 
-  defp identify_red_flags(legal) do
-    flags = []
+    unavailable(
+      source,
+      "no verified result: this client cannot tell an empty result from an unread page"
+    )
+  end
 
-    flags =
-      if legal.insolvencies != [] do
-        ["Active or past insolvency proceedings (#{length(legal.insolvencies)})" | flags]
-      else
-        flags
+  defp source_result(source, {:ok, records}) when source in @legal_sources and is_list(records) do
+    Logger.info("#{source_label(source)}: #{length(records)} record(s)")
+    %{status: :ok, records: records, error: nil}
+  end
+
+  # A legal source that answered with a list it says is incomplete.
+  defp source_result(source, {:partial, records, reason})
+       when source in @legal_sources and is_list(records) do
+    Logger.warning("#{source_label(source)} partly read: #{reason}")
+    %{status: :partial, records: records, error: reason}
+  end
+
+  defp source_result(source, {:error, reason}) do
+    Logger.error("#{source_label(source)} unavailable: #{inspect(reason)}")
+    unavailable(source, reason)
+  end
+
+  defp source_result(source, other) do
+    Logger.error("#{source_label(source)} returned an unexpected shape")
+    unavailable(source, {:unexpected_result, other})
+  end
+
+  defp unavailable(:commercial_register, reason) do
+    %{status: :unavailable, records: [], extract: nil, error: error_text(reason)}
+  end
+
+  defp unavailable(_source, reason) do
+    %{status: :unavailable, records: [], error: error_text(reason)}
+  end
+
+  defp error_text(reason) when is_binary(reason), do: reason
+  defp error_text(reason), do: inspect(reason, limit: 20, printable_limit: 300)
+
+  # Only what the register returned; an absent field stays nil.
+  defp company(subject_ref, %{records: records} = source) do
+    hit = List.first(records) || %{}
+    extract = Map.get(source, :extract) || %{}
+    field = fn key -> Map.get(extract, key) || Map.get(hit, key) end
+
+    %{
+      name: subject_ref.name,
+      ico: subject_ref.ico,
+      legal_form: Map.get(extract, :legal_form),
+      address: field.(:registered_office),
+      # The public register carries no NACE classification.
+      nace: [],
+      registration: %{
+        registry: "OR",
+        court: field.(:registration_court),
+        file_number: field.(:file_number),
+        since: field.(:registration_date),
+        subjekt_id: Map.get(hit, :subjekt_id),
+        state: Map.get(hit, :subject_state)
+      },
+      officers: officers(extract),
+      owners: owners(extract),
+      history: []
+    }
+  end
+
+  defp officers(extract) do
+    [Map.get(extract, :statutory_body), Map.get(extract, :supervisory_board)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.flat_map(fn body ->
+      Enum.map(body.members, fn member ->
+        %{name: member.name || member.text, role: member.role || body.name, since: member.since}
+      end)
+    end)
+  end
+
+  defp owners(extract) do
+    extract
+    |> Map.get(:shareholders, [])
+    |> Enum.map(fn holder ->
+      %{
+        name: holder.name || holder.text,
+        ico: holder.ico,
+        share: holder.share_percent && Decimal.to_float(holder.share_percent)
+      }
+    end)
+  end
+
+  # Legal findings of the sources that answered. Nothing else is scored.
+  defp calculate_risk(legal, unavailable, partial) do
+    legal_read = @legal_sources -- unavailable
+
+    legal_score =
+      if legal_read != [] do
+        min(
+          100,
+          length(legal.insolvencies) * 30 +
+            length(legal.cases) * 5 +
+            length(legal.enforcement) * 10
+        )
       end
 
-    case_count = Enum.count(legal.cases)
+    %{
+      legal: legal_score,
+      legal_sources_read: legal_read,
+      risk_level: risk_level(legal_score, unavailable ++ partial),
+      unavailable_sources: unavailable,
+      partial_sources: partial
+    }
+  end
 
-    flags =
-      if case_count > 5 do
-        ["Significant litigation history (#{case_count} cases)" | flags]
-      else
-        flags
-      end
+  defp risk_level(score, _gaps) when is_integer(score) and score >= 50, do: :high
+  defp risk_level(_score, [_ | _]), do: :incomplete
+  defp risk_level(score, []) when score < 20, do: :low
+  defp risk_level(_score, []), do: :medium
 
-    flags =
-      if legal.enforcement != [] do
-        ["Enforcement proceedings found (#{length(legal.enforcement)})" | flags]
-      else
-        flags
-      end
+  defp register_red_flags(subject_ref, %{status: status, records: records}) do
+    hit = List.first(records)
 
-    flags
+    [
+      status == :partial &&
+        "Commercial Register extract not read — legal form, officers and owners unknown",
+      status == :ok && records == [] &&
+        "The Commercial Register lists no subject for IČO #{subject_ref.ico}",
+      (Map.get(subject_ref, :struck_off, false) or (hit && Map.get(hit, :struck_off, false))) &&
+        "Subject is struck off the Commercial Register (Vymazáno)"
+    ]
+    |> Enum.filter(&is_binary/1)
+  end
+
+  defp identify_red_flags(legal, unavailable) do
+    case_count = length(legal.cases)
+
+    [
+      legal.insolvencies != [] &&
+        "Active or past insolvency proceedings (#{length(legal.insolvencies)})",
+      case_count > 5 && "Significant litigation history (#{case_count} cases)",
+      legal.enforcement != [] &&
+        "Enforcement proceedings found (#{length(legal.enforcement)})",
+      unavailable != [] &&
+        "Not checked — source unavailable: #{Enum.map_join(unavailable, ", ", &source_label/1)}"
+    ]
+    |> Enum.filter(&is_binary/1)
   end
 end
