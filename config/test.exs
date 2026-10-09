@@ -270,6 +270,10 @@ config :prismatic_ollama,
   base_url: "http://localhost:0",
   timeout_ms: 5_000
 
+# Per-process NodeMac key/token overrides (NodeMac.with_overrides/2). Test only;
+# off by default everywhere else.
+config :prismatic_osint_social_media, allow_test_overrides: true
+
 # Perimeter Web endpoint (disabled in test)
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4106],
