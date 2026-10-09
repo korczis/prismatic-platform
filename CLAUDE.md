@@ -64,7 +64,7 @@ Commands that actually exist, the worktree mandate, what blocks a commit, delega
 parallelism, evidence and completion, and where things are:
 [docs/development/repository-operating-contract.md](docs/development/repository-operating-contract.md).
 
-<!-- majordomus:begin 4137fba26144 2fe8baa35e32a1ed -->
+<!-- majordomus:begin cf128f86694d 2fe8baa35e32a1ed -->
 # Majordomus bootstrap (generated)
 
 The repository's provider-neutral AI context lives under [`.ai/`](.ai/). Everything
