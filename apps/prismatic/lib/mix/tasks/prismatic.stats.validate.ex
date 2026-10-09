@@ -41,6 +41,8 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
 
   use Mix.Task
 
+  alias Prismatic.NCLB.Inventory.Discovery
+
   require Logger
 
   @shortdoc "Validate platform statistics against filesystem reality"
@@ -158,7 +160,8 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   end
 
   @doc """
-  Counts AIAD agent files (*.agent.md) recursively under .aiad/agents/.
+  Counts AIAD agents by the canonical rule of `Prismatic.NCLB.Inventory.Discovery.agents/1`:
+  `*.agent.md` under .aiad/agents/, without backups/ and templates.
 
   ## Examples
 
@@ -168,15 +171,13 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
 
   """
   @spec count_aiad_agents(String.t()) :: non_neg_integer()
-  def count_aiad_agents(root) do
-    Path.join([root, ".aiad", "agents", "**", "*.agent.md"])
-    |> Path.wildcard()
-    |> Enum.reject(&String.contains?(&1, "/backups/"))
-    |> length()
-  end
+  def count_aiad_agents(root), do: Discovery.agents(root).count
 
   @doc """
-  Counts AIAD command files (*.md) under .aiad/commands/.
+  Counts AIAD commands under .aiad/commands/, by the canonical rule of
+  `Prismatic.NCLB.Inventory.Discovery.commands/1`: the directory's README.md documents the
+  contract and is not a command. A second glob here counted it, so this task and
+  `mix truth.validate` reported 234 and 233 for the same tree.
 
   ## Examples
 
@@ -186,11 +187,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
 
   """
   @spec count_aiad_commands(String.t()) :: non_neg_integer()
-  def count_aiad_commands(root) do
-    Path.join([root, ".aiad", "commands", "**", "*.md"])
-    |> Path.wildcard()
-    |> length()
-  end
+  def count_aiad_commands(root), do: Discovery.commands(root).count
 
   @doc """
   Counts Elixir source files (*.ex and *.exs) recursively under apps/.
