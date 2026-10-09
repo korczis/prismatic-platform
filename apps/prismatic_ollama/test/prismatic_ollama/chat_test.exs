@@ -152,6 +152,88 @@ defmodule PrismaticOllama.ChatTest do
     end
   end
 
+  # ── build_chat_body/3: temperature precedence ───────────────────────
+
+  describe "build_chat_body/3 temperature precedence" do
+    test "explicit :temperature wins over options.temperature (atom key)" do
+      body = Chat.build_chat_body("hi", "m", temperature: 0.1, options: %{temperature: 0.9})
+      assert body.options == %{temperature: 0.1}
+    end
+
+    test "explicit :temperature replaces a string-keyed options temperature" do
+      body = Chat.build_chat_body("hi", "m", temperature: 0.2, options: %{"temperature" => 0.9})
+      assert body.options == %{temperature: 0.2}
+    end
+
+    test "options.temperature is kept when no explicit :temperature is given" do
+      assert Chat.build_chat_body("hi", "m", options: %{temperature: 0.9}).options ==
+               %{temperature: 0.9}
+
+      assert Chat.build_chat_body("hi", "m", options: %{"temperature" => 0.9}).options ==
+               %{"temperature" => 0.9}
+    end
+
+    test "default temperature applies only when neither layer sets one" do
+      assert Chat.build_chat_body("hi", "m", []).options == %{temperature: 0.7}
+
+      assert Chat.build_chat_body("hi", "m", options: %{num_ctx: 16_384}).options ==
+               %{temperature: 0.7, num_ctx: 16_384}
+    end
+
+    test "other caller options survive alongside an explicit temperature" do
+      body = Chat.build_chat_body("hi", "m", temperature: 0.0, options: %{seed: 1, num_ctx: 8})
+      assert body.options == %{temperature: 0.0, seed: 1, num_ctx: 8}
+    end
+
+    test "format and context are included only when given" do
+      bare = Chat.build_chat_body("hi", "m", [])
+      refute Map.has_key?(bare, :format)
+      refute Map.has_key?(bare, :context)
+
+      full = Chat.build_chat_body("hi", "m", format: "json", context: [1, 2])
+      assert full.format == "json"
+      assert full.context == [1, 2]
+    end
+  end
+
+  # ── chat/2 request wiring ───────────────────────────────────────────
+
+  describe "chat/2 request wiring" do
+    setup do
+      Process.put(:mock_capture_posts, true)
+      on_exit(fn -> Process.delete(:mock_capture_posts) end)
+      :ok
+    end
+
+    test "sends the explicit temperature over options.temperature" do
+      {:ok, _} = Chat.chat("Hello", temperature: 0.1, options: %{temperature: 0.9, seed: 3})
+      assert_received {:mock_post, "/api/chat", body, _opts}
+      assert body.options == %{temperature: 0.1, seed: 3}
+    end
+
+    test "forwards :timeout to the HTTP client as post/3 opts" do
+      {:ok, _} = Chat.chat("Hello", timeout: 1_234)
+      assert_received {:mock_post, "/api/chat", _body, [timeout: 1_234]}
+    end
+
+    test "omits HTTP opts when no :timeout is given" do
+      {:ok, _} = Chat.chat("Hello")
+      assert_received {:mock_post, "/api/chat", _body, []}
+    end
+  end
+
+  # ── HttpClient implementations ──────────────────────────────────────
+
+  describe "HttpClient implementations" do
+    test "every implementation accepts post/3 with opts" do
+      for mod <- [PrismaticOllama.HttpClient.Default, PrismaticOllama.HttpClient.Mock] do
+        Code.ensure_loaded!(mod)
+        assert function_exported?(mod, :post, 3), "#{inspect(mod)} lacks post/3"
+        assert function_exported?(mod, :get, 2), "#{inspect(mod)} lacks get/2"
+      end
+    end
+  end
+
   # ── build_messages/2 ────────────────────────────────────────────────
 
   describe "build_messages/2" do
