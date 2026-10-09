@@ -850,7 +850,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       {"user-agent", @user_agent},
       {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"accept-language", "cs,en;q=0.9"},
-      {"accept-encoding", "gzip, deflate, br"}
+      {"accept-encoding", "gzip, deflate"}
     ]
 
     Req.get(endpoint,

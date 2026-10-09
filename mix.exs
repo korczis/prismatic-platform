@@ -663,9 +663,11 @@ defmodule Prismatic.Umbrella.MixProject do
 
       "deps.clean": ["deps.clean --unused --unlock"],
       "deps.update": ["deps.update --all"],
-      "deps.audit": ["hex.audit", "deps.unlock --check-unused", "deps.tree"],
+      # NOTE: no "deps.audit" alias here. An alias of that name shadows the mix_audit task
+      # (`mix deps.audit`), and CI flags such as --ignore-package-names then reach no audit tool.
+      "deps.hygiene": ["hex.audit", "deps.unlock --check-unused", "deps.tree"],
       "deps.outdated": ["hex.outdated"],
-      "deps.update.check": ["deps.outdated", "deps.audit"],
+      "deps.update.check": ["deps.outdated", "deps.hygiene"],
 
       # ========================================================================
       # RELEASE MANAGEMENT
@@ -710,6 +712,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # ========================================================================
 
       # Legacy audit (kept for backward compatibility)
+      # "deps.audit" here is the mix_audit task (vulnerability scan), not an alias.
       audit: ["deps.audit", "hex.audit", "sobelow --config"],
 
       # ARCHER SUPREME Security Commands
