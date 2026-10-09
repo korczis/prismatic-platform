@@ -127,16 +127,33 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
     start_time = System.monotonic_time()
 
     result =
-      with {:ok, profile_url} <- normalize_subject(subject),
-           :ok <- check_rate_limit(state.rate_limit_key),
-           :ok <- ensure_browser_started(),
-           {:ok, html} <- fetch_profile_html(profile_url, state),
-           {:ok, profile} <- ProfileExtractor.extract_from_html(html) do
+      with {:ok, %{profile_url: profile_url, html: html, profile: profile}} <-
+             fetch(subject, state) do
         {:ok, [build_finding(profile_url, profile, html)]}
       end
 
     emit_telemetry(result, start_time)
     result
+  end
+
+  @doc """
+  Fetches and extracts one profile without wrapping it in a `Finding`.
+
+  Returns the normalized profile URL, the raw DOM (for evidence hashing) and the
+  `ProfileExtractor` map. Used by callers that build their own result shape, such
+  as `PrismaticOsintSocialMedia.Providers.LinkedIn`.
+  """
+  @spec fetch(String.t() | map(), state()) ::
+          {:ok, %{profile_url: String.t(), html: String.t(), profile: map()}}
+          | {:error, term()}
+  def fetch(subject, state) do
+    with {:ok, profile_url} <- normalize_subject(subject),
+         :ok <- check_rate_limit(state.rate_limit_key),
+         :ok <- ensure_browser_started(),
+         {:ok, html} <- fetch_profile_html(profile_url, state),
+         {:ok, profile} <- ProfileExtractor.extract_from_html(html) do
+      {:ok, %{profile_url: profile_url, html: html, profile: profile}}
+    end
   end
 
   # ---------------------------------------------------------------------------

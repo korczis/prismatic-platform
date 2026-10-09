@@ -1,0 +1,134 @@
+{
+  "version": "2.0.0",
+  "generated_at": "2026-08-31T03:00:00Z",
+  "governance_standard": "GITL-v3.0.0",
+  "capabilities": [
+    {
+      "id": "social.observe.authenticated",
+      "owner": "PrismaticOsintSocialMedia.Providers.LinkedIn",
+      "status": "OPERATIONAL",
+      "production_module": "PrismaticOsintSocialMedia.Providers.LinkedIn",
+      "canonical_entrypoint": "PrismaticOsintSocialMedia.observe/3",
+      "providers": [
+        "linkedin",
+        "mock_fixture"
+      ],
+      "transports": [
+        "authenticated_browser",
+        "offline_fixture"
+      ],
+      "real_dependencies": [
+        "Playwright",
+        "AuditLedger",
+        "PolicyEngine"
+      ],
+      "authorization_required": true,
+      "runtime_evidence": "test/prismatic_osint_social_media/linkedin_vertical_test.exs",
+      "tests": [
+        "test/prismatic_osint_social_media/linkedin_vertical_test.exs",
+        "test/prismatic_osint_social_media/providers/linkedin_test.exs"
+      ]
+    },
+    {
+      "id": "security.bot_defense.assess",
+      "owner": "PrismaticOsintSocialMedia.SecurityLab",
+      "status": "OPERATIONAL",
+      "production_module": "PrismaticOsintSocialMedia.SecurityLab",
+      "canonical_entrypoint": "PrismaticOsintSocialMedia.SecurityLab.assess_bot_defense/2",
+      "providers": [
+        "mock_fixture"
+      ],
+      "transports": [
+        "authorized_test_harness",
+        "offline_fixture"
+      ],
+      "real_dependencies": [
+        "RestrictedExecutor",
+        "ExecutionGrant",
+        "PolicyEngine"
+      ],
+      "authorization_required": true,
+      "runtime_evidence": "test/prismatic_osint_social_media/security_lab_test.exs",
+      "tests": [
+        "test/prismatic_osint_social_media/security_lab_test.exs"
+      ],
+      "approval": "signed_execution_grant"
+    },
+    {
+      "id": "security.rate_limit.assess",
+      "owner": "PrismaticOsintSocialMedia.SecurityLab",
+      "status": "OPERATIONAL",
+      "production_module": "PrismaticOsintSocialMedia.SecurityLab",
+      "canonical_entrypoint": "PrismaticOsintSocialMedia.SecurityLab.assess_rate_limits/2",
+      "providers": [
+        "mock_fixture"
+      ],
+      "transports": [
+        "authorized_test_harness"
+      ],
+      "real_dependencies": [
+        "OperationalBudget",
+        "RestrictedExecutor"
+      ],
+      "authorization_required": true,
+      "runtime_evidence": "test/prismatic_osint_social_media/security_lab_test.exs",
+      "tests": [
+        "test/prismatic_osint_social_media/security_lab_test.exs",
+        "test/prismatic_osint_social_media/restricted_operations_phase2_test.exs"
+      ],
+      "approval": "signed_execution_grant"
+    },
+    {
+      "id": "social.interact.comment",
+      "owner": "PrismaticOsintSocialMedia.Intervention",
+      "status": "OPERATIONAL",
+      "production_module": "PrismaticOsintSocialMedia.Intervention",
+      "canonical_entrypoint": "PrismaticOsintSocialMedia.execute_intervention/4",
+      "providers": [
+        "mock_fixture"
+      ],
+      "transports": [
+        "offline_fixture",
+        "authorized_test_harness"
+      ],
+      "real_dependencies": [
+        "PolicyEngine",
+        "AuditLedger",
+        "ExecutionGrant"
+      ],
+      "authorization_required": true,
+      "runtime_evidence": "test/prismatic_osint_social_media/linkedin_vertical_test.exs",
+      "tests": [
+        "test/prismatic_osint_social_media/linkedin_vertical_test.exs"
+      ],
+      "approval": "signed_execution_grant"
+    },
+    {
+      "id": "social.interact.post",
+      "owner": "PrismaticOsintSocialMedia.Providers.LinkedIn.ArticlePublisher",
+      "status": "OPERATIONAL",
+      "production_module": "PrismaticOsintSocialMedia.Providers.LinkedIn.ArticlePublisher",
+      "canonical_entrypoint": "PrismaticOsintSocialMedia.execute_intervention/4",
+      "providers": [
+        "linkedin"
+      ],
+      "transports": [
+        "cdp"
+      ],
+      "real_dependencies": [
+        "PrismaticBrowser.Adapters.Playwright",
+        "AuditLedger",
+        "PolicyEngine"
+      ],
+      "authorization_required": true,
+      "runtime_evidence": "test/prismatic_osint_social_media/providers/linkedin/article_publisher_test.exs",
+      "tests": [
+        "test/prismatic_osint_social_media/providers/linkedin/article_publisher_test.exs",
+        "test/prismatic_osint_social_media/providers/linkedin_test.exs"
+      ],
+      "approval": "signed_execution_grant"
+    }
+  ],
+  "note": "Validation status fields were removed: nothing computed them. Ledger/taxonomy consistency is enforced by capability_ledger_test.exs.",
+  "approval_note": "Approval-gated capabilities are OPERATIONAL only through a signed approval grant (ExecutionGrant.issue_approval/7, approved_by != operator) accepted by PolicyEngine.lift_approval/2. PolicyEngine ignores approvals claimed in request metadata or approval_chain."
+}

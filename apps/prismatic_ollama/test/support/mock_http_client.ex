@@ -11,7 +11,10 @@ defmodule PrismaticOllama.HttpClient.Mock do
 
   @impl true
   @spec post(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
-  def post(path, body, _opts \\ []) do
+  def post(path, body, opts \\ []) do
+    # Opt-in capture so tests can assert the exact request (body and opts,
+    # e.g. `:timeout`) a caller sent: `Process.put(:mock_capture_posts, true)`.
+    if Process.get(:mock_capture_posts), do: send(self(), {:mock_post, path, body, opts})
     route_post(path, body)
   end
 

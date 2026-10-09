@@ -5,17 +5,28 @@ defmodule PrismaticOsintSocialMedia.Application do
 
   use Application
 
+  alias PrismaticOsintSocialMedia.NodeMac
+
   @impl true
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
     children = [
-      # Starts a worker by calling: PrismaticOsintSocialMedia.Worker.start_link(arg)
-      # {PrismaticOsintSocialMedia.Worker, arg}
+      PrismaticOsintSocialMedia.AuditLedger
     ]
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PrismaticOsintSocialMedia.Supervisor]
-    Supervisor.start_link(children, opts)
+
+    # The node key and instance token, before any child can issue or verify an
+    # execution grant or a NodeMac. Raises, failing the start, when it cannot.
+    init_then_start(&NodeMac.init!/0, fn -> Supervisor.start_link(children, opts) end)
+  end
+
+  @doc false
+  # Runs `init` (which must return :ok or raise) and only then `start`, so a
+  # failed init never starts the supervisor.
+  @spec init_then_start((-> :ok), (-> result)) :: result when result: term()
+  def init_then_start(init, start) do
+    :ok = init.()
+    start.()
   end
 end

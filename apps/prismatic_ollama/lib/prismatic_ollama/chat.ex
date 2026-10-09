@@ -8,6 +8,8 @@ defmodule PrismaticOllama.Chat do
 
   alias PrismaticOllama.Telemetry
 
+  @default_temperature 0.7
+
   @doc """
   Send a chat message to an Ollama model.
 
@@ -17,8 +19,15 @@ defmodule PrismaticOllama.Chat do
     * `opts` - Options:
       * `:model` - Model name (default: configured default)
       * `:system` - System prompt
-      * `:temperature` - Sampling temperature (0.0-2.0)
+      * `:temperature` - Sampling temperature (0.0-2.0). Wins over any
+        `temperature` inside `:options`; see `build_chat_body/3` for precedence.
       * `:context` - Previous conversation context
+      * `:format` - `"json"` or a JSON schema map; Ollama then constrains the
+        reply to it (structured output)
+      * `:options` - extra Ollama model options merged into `options`, e.g.
+        `%{num_ctx: 16_384, seed: 1}`. Ollama's default context window is small
+        and silently truncates long prompts.
+      * `:timeout` - HTTP receive timeout in ms (default: `:timeout_ms` config)
 
   ## Returns
 
@@ -39,27 +48,14 @@ defmodule PrismaticOllama.Chat do
   @spec chat(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def chat(prompt, opts \\ []) when is_binary(prompt) do
     model = Keyword.get(opts, :model, default_model())
-    system = Keyword.get(opts, :system)
-    temperature = Keyword.get(opts, :temperature, 0.7)
-    context = Keyword.get(opts, :context)
-
-    messages = build_messages(prompt, system)
-
-    body = %{
-      model: model,
-      messages: messages,
-      stream: false,
-      options: %{temperature: temperature}
-    }
-
-    body = if context, do: Map.put(body, :context, context), else: body
+    body = build_chat_body(prompt, model, opts)
 
     metadata = %{model: model, prompt_length: byte_size(prompt)}
 
     Telemetry.span([:prismatic_ollama, :chat], metadata, fn ->
       start_time = System.monotonic_time(:millisecond)
 
-      case http_client().post("/api/chat", body) do
+      case post_chat(body, opts) do
         {:ok, %{"message" => %{"content" => content}} = response} ->
           latency = System.monotonic_time(:millisecond) - start_time
 
@@ -177,6 +173,74 @@ defmodule PrismaticOllama.Chat do
       %{role: "system", content: system},
       %{role: "user", content: prompt}
     ]
+  end
+
+  @doc """
+  Build the `/api/chat` request body for `prompt` and `model` from `chat/2` options.
+
+  ## Temperature precedence
+
+  The model `options` map is resolved in three layers, highest priority last:
+
+    1. the default temperature `#{@default_temperature}`, used only when neither
+       layer below sets one;
+    2. the caller's `:options` map (atom or string keys), merged as given;
+    3. an explicit `:temperature` option, which always wins — it replaces any
+       `temperature` / `"temperature"` key coming from `:options`.
+
+  ## Examples
+
+      iex> body = PrismaticOllama.Chat.build_chat_body("hi", "m", temperature: 0.1,
+      ...>   options: %{temperature: 0.9, seed: 1})
+      iex> body.options
+      %{temperature: 0.1, seed: 1}
+
+      iex> PrismaticOllama.Chat.build_chat_body("hi", "m", options: %{temperature: 0.9}).options
+      %{temperature: 0.9}
+
+      iex> PrismaticOllama.Chat.build_chat_body("hi", "m", []).options
+      %{temperature: 0.7}
+
+  """
+  @spec build_chat_body(String.t(), String.t(), keyword()) :: map()
+  def build_chat_body(prompt, model, opts) when is_binary(prompt) and is_list(opts) do
+    body = %{
+      model: model,
+      messages: build_messages(prompt, Keyword.get(opts, :system)),
+      stream: false,
+      options: model_options(opts)
+    }
+
+    body
+    |> put_if_present(:context, Keyword.get(opts, :context))
+    |> put_if_present(:format, Keyword.get(opts, :format))
+  end
+
+  defp model_options(opts) do
+    caller_options = Keyword.get(opts, :options, %{})
+
+    case Keyword.fetch(opts, :temperature) do
+      {:ok, temperature} ->
+        caller_options
+        |> Map.delete("temperature")
+        |> Map.put(:temperature, temperature)
+
+      :error ->
+        if Map.has_key?(caller_options, :temperature) or
+             Map.has_key?(caller_options, "temperature"),
+           do: caller_options,
+           else: Map.put(caller_options, :temperature, @default_temperature)
+    end
+  end
+
+  defp put_if_present(map, _key, nil), do: map
+  defp put_if_present(map, key, value), do: Map.put(map, key, value)
+
+  defp post_chat(body, opts) do
+    case Keyword.fetch(opts, :timeout) do
+      {:ok, timeout} -> http_client().post("/api/chat", body, timeout: timeout)
+      :error -> http_client().post("/api/chat", body)
+    end
   end
 
   @spec default_model() :: String.t()
