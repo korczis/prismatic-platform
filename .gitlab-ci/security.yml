@@ -101,12 +101,22 @@ security:deps:
     - mkdir -p .aiad/reports/security
     - |
       # Run mix_audit for known vulnerabilities.
-      # ACCEPTED (documented, re-check on upstream patch): hackney 1.25.0 has unpatched
-      # advisories EEF-CVE-2026-47071 (HIGH), -47075 (MED), -47076 (MED), -47069 (LOW).
-      # 1.25.0 is the latest hackney release (direct dep `~> 1.20`/`~> 1.18` + transitive
-      # via httpoison `~> 1.21`); no fixed version exists yet, so it cannot be remediated by
-      # an update. Ignore the hackney package here so the gate stays active for every OTHER
-      # dependency; REMOVE this ignore once a patched hackney is published.
+      # ACCEPTED (documented, re-check when a blocker below moves): hackney 1.25.0 is
+      # affected by advisories EEF-CVE-2026-47071 (HIGH), -47075 (MED), -47076 (MED), -47069 (LOW).
+      # A fix exists -- all four are fixed in hackney 4.0.1 (latest 4.8.5, checked
+      # 2026-10-08) -- but 1.25.0 is the last 1.x release and the 4.x line is not
+      # resolvable here yet (tracking: #2085). What pins hackney to 1.x, per mix.lock:
+      #   - testcontainers 1.14.1 (`~> 1.20`); its latest release 2.4.0 still requires
+      #     `~> 1.20`, so no testcontainers release accepts hackney 4 -- the hard blocker;
+      #   - httpoison 2.3.0 (`~> 1.21`); 3.0.0 requires `~> 4.0` (major upgrade);
+      #   - stripity_stripe 3.2.0 (`~> 1.18`); 3.3.2 requires `~> 4.0`;
+      #   - tzdata 1.1.4 (`~> 1.17`); 1.2.2 allows `~> 4.0`;
+      #   - web_driver_client 0.2.0 (`~> 1.6`, via wallaby 0.30.12); 0.3.0 allows `~> 4.0`
+      #     and needs wallaby 0.31;
+      #   - our own declarations: `~> 1.20` (prismatic_osint_sources) and `~> 1.18`
+      #     (prismatic_re_sources, prismatic_property_intelligence).
+      # Ignore the hackney package here so the gate stays active for every OTHER
+      # dependency; REMOVE this ignore once hackney >= 4.0.1 resolves.
       echo "Checking dependencies for known vulnerabilities..."
       mix deps.audit --ignore-package-names hackney > .aiad/reports/security/deps-audit-${CI_COMMIT_SHORT_SHA}.txt 2>&1 || DEPS_EXIT=$?
 

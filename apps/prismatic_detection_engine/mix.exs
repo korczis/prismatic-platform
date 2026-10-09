@@ -45,7 +45,7 @@ defmodule PrismaticDetectionEngine.MixProject do
       {:prismatic_storage_core, in_umbrella: true},
 
       # External dependencies
-      {:decimal, "~> 2.1"},
+      {:decimal, "~> 3.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
       # Machine learning for pattern detection
@@ -53,7 +53,7 @@ defmodule PrismaticDetectionEngine.MixProject do
       # ML algorithms
       {:scholar, "~> 0.3"},
       # Data analysis
-      {:explorer, "~> 0.10 or ~> 0.11"},
+      {:explorer, "~> 0.13"},
       # Parallel processing
       {:flow, "~> 1.2"},
 

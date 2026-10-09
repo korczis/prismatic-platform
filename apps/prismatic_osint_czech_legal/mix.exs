@@ -46,7 +46,7 @@ defmodule PrismaticOsintCzechLegal.MixProject do
       {:prismatic_osint_sources, in_umbrella: true},
 
       # Data processing
-      {:decimal, "~> 2.1"},
+      {:decimal, "~> 3.1"},
       {:jason, "~> 1.4"},
 
       # HTTP client for ARES API

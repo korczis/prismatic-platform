@@ -528,6 +528,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     case Req.post(@search_endpoint,
            form: params,
            headers: headers,
+           compressed: true,
            receive_timeout: 30_000
          ) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
@@ -571,6 +572,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       {"content-type", "application/x-www-form-urlencoded; charset=UTF-8"},
       {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"accept-language", "cs,en;q=0.9"},
+      # Callers must pass `compressed: true`: Req >= 0.6.1 only decompresses on request.
       {"accept-encoding", "gzip, deflate, br"}
     ]
   end
@@ -629,7 +631,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     detail_url = "#{@base_url}/ias/ui/rejstrik-firma.vysledky?subjektId=#{subject_id}&typ=PLATNY"
     headers = build_headers(session)
 
-    case Req.get(detail_url, headers: headers, receive_timeout: 30_000) do
+    case Req.get(detail_url, headers: headers, compressed: true, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
         parse_company_details(html_body, company_id)
@@ -649,7 +651,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     doc_url = "#{@base_url}/subjekt/#{company_id}/dokumenty"
     headers = build_headers(session)
 
-    case Req.get(doc_url, headers: headers, receive_timeout: 30_000) do
+    case Req.get(doc_url, headers: headers, compressed: true, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
         parse_documents(html_body, company_id)

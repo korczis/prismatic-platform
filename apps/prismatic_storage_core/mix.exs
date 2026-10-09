@@ -46,7 +46,7 @@ defmodule PrismaticStorageCore.MixProject do
       # lib/ uses Decimal (canonical/*) and UUID (adapter.ex generate_key) —
       # previously undeclared: worked at umbrella root (siblings load them)
       # but broke per-app runs. Versions already in the umbrella mix.lock.
-      {:decimal, "~> 2.0"},
+      {:decimal, "~> 3.1"},
       {:uuid, "~> 1.1"},
 
       # Testing dependencies

@@ -150,7 +150,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
               />
               <.metric_row
                 label="Garbage Collections"
-                value={Number.Delimit.number_to_delimited(@metrics.vm.garbage_collections)}
+                value={PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.vm.garbage_collections)}
                 icon="trash"
               />
             </div>

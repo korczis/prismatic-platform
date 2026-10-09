@@ -475,7 +475,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
                 Registered Capital
               </span>
               <p class="text-lg font-semibold text-white">
-                {Number.Delimit.number_to_delimited(@target_entity.capital_czk)} CZK
+                {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@target_entity.capital_czk)} CZK
               </p>
             </div>
             <div>

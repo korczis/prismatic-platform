@@ -1711,7 +1711,9 @@ defmodule PrismaticWeb.Labs.IndexLive do
     |> Enum.map_join(" ", &String.capitalize/1)
   end
 
-  defp format_value(value) when is_number(value), do: Number.Delimit.number_to_delimited(value, precision: 2)
+  defp format_value(value) when is_number(value),
+    do: PrismaticWeb.Helpers.NumberFormat.number_to_delimited(value, precision: 2)
+
   defp format_value(value) when is_binary(value), do: value
   defp format_value(value), do: inspect(value)
 

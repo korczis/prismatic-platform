@@ -525,7 +525,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
         <div class="flex items-center justify-between">
           <dt class="text-sm font-medium text-gray-400">Query Count</dt>
           <dd class="text-sm font-semibold text-white">
-            {Number.Delimit.number_to_delimited(@metrics.query_count)}
+            {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.query_count)}
           </dd>
         </div>
         <div class="flex items-center justify-between">

@@ -40,7 +40,7 @@ defmodule PrismaticOsintEuInstitutions.MixProject do
       {:prismatic_osint_sources, in_umbrella: true},
 
       # External dependencies
-      {:decimal, "~> 2.1"},
+      {:decimal, "~> 3.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
 

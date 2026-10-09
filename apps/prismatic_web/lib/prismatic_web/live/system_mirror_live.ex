@@ -185,7 +185,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
       <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="text-sm font-medium text-gray-400">Atoms Used</div>
         <div class="text-2xl font-bold text-white mt-1">
-          {Number.Delimit.number_to_delimited(@assigns.atom_count, precision: 0)}
+          {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@assigns.atom_count, precision: 0)}
         </div>
       </div>
       <div class="bg-white/5 rounded-lg shadow p-6">
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
                   </td>
                   <td class="px-4 py-3 text-sm text-white text-right">{proc.queue_len}</td>
                   <td class="px-4 py-3 text-sm text-white text-right">
-                    {Number.Delimit.number_to_delimited(proc.reductions, precision: 0)}
+                    {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(proc.reductions, precision: 0)}
                   </td>
                 </tr>
               <% end %>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
             <div class="text-sm font-medium text-gray-400">{format_memory_label(category)}</div>
             <div class="text-xl font-bold text-white mt-1">{format_bytes(bytes)}</div>
             <div class="text-xs text-gray-500 mt-1">
-              {Number.Delimit.number_to_delimited(bytes, precision: 0)} bytes
+              {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(bytes, precision: 0)} bytes
             </div>
           </div>
         <% end %>

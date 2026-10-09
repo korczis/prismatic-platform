@@ -173,7 +173,7 @@ defmodule PrismaticWeb.KernelSystemLive do
               />
               <.metric_row
                 label="Atoms"
-                value={"#{Number.Delimit.number_to_delimited(@metrics.atoms.count)} / #{Number.Delimit.number_to_delimited(@metrics.atoms.limit)} (#{@metrics.atoms.usage_percentage}%)"}
+                value={"#{PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.atoms.count)} / #{PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.atoms.limit)} (#{@metrics.atoms.usage_percentage}%)"}
                 icon="tag"
               />
               <div class="mt-4">
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.KernelSystemLive do
                 </h4>
                 <.metric_row
                   label="Collections"
-                  value={Number.Delimit.number_to_delimited(@metrics.gc.collections)}
+                  value={PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.gc.collections)}
                   icon="trash"
                 />
                 <.metric_row

@@ -18,14 +18,14 @@ defmodule PrismaticPropertyIntelligence.MixProject do
       aliases: aliases(),
       deps: deps(),
       # NMND: NO MERCY test coverage enforcement
-test_coverage: [
-  tool: ExCoveralls,
-  minimum_coverage: 100,
-  output: "cover",
-  html_output: "cover",
-  export: "none",
-  fail_on_minimum: true
-],
+      test_coverage: [
+        tool: ExCoveralls,
+        minimum_coverage: 100,
+        output: "cover",
+        html_output: "cover",
+        export: "none",
+        fail_on_minimum: true
+      ],
       docs: docs(),
       description: description(),
       package: package()
@@ -61,7 +61,7 @@ test_coverage: [
       {:exla, "~> 0.7", optional: true},
       {:axon, "~> 0.6"},
       {:scholar, "~> 0.3"},
-      {:explorer, "~> 0.10 or ~> 0.11"},
+      {:explorer, "~> 0.13"},
       {:polaris, "~> 0.1"},
 
       # Storage (will use PrismaticStorage once available)
@@ -84,10 +84,9 @@ test_coverage: [
   defp aliases do
     [
       # NMND: Coverage enforcement aliases
-"test.coverage": ["coveralls.html --warnings-as-errors"],
-"test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
-"test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
-
+      "test.coverage": ["coveralls.html --warnings-as-errors"],
+      "test.coverage.detail": ["coveralls.detail --warnings-as-errors"],
+      "test.enforce": ["test --cover --warnings-as-errors", "coveralls"],
       setup: ["deps.get"],
       test: ["test"],
       "test.watch": ["test.watch"],
@@ -105,20 +104,20 @@ test_coverage: [
         "Core API": [
           PrismaticPropertyIntelligence
         ],
-        "Clients": [
+        Clients: [
           PrismaticPropertyIntelligence.CUZKClient
         ],
-        "Crawlers": [
+        Crawlers: [
           PrismaticPropertyIntelligence.PropertyCrawler
         ],
-        "Agents": [
+        Agents: [
           PrismaticPropertyIntelligence.ValuationAgent
         ],
         "Data Services": [
           PrismaticPropertyIntelligence.MarketData,
           PrismaticPropertyIntelligence.Storage
         ],
-        "Infrastructure": [
+        Infrastructure: [
           PrismaticPropertyIntelligence.RateLimiter,
           PrismaticPropertyIntelligence.Application
         ]

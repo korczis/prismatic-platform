@@ -1366,13 +1366,15 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <.metric_card
           title="Total Leaked Accounts"
-          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))}
+          value={
+            PrismaticWeb.Helpers.NumberFormat.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))
+          }
           icon="🔐"
           color="red"
         />
         <.metric_card
           title="New Leaks (24h)"
-          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :new_leaks_24h, 0))}
+          value={PrismaticWeb.Helpers.NumberFormat.number_to_delimited(Map.get(@credential_leaks, :new_leaks_24h, 0))}
           icon="🆕"
           color="amber"
         />
@@ -1428,7 +1430,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                       {type.percentage}%
                     </div>
                     <div class="text-xs text-gray-400">
-                      {Number.Delimit.number_to_delimited(type.count)}
+                      {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(type.count)}
                     </div>
                   </div>
                 </div>
@@ -1469,7 +1471,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   <div>
                     <p class="font-medium text-white">{breach.source}</p>
                     <p class="text-sm text-gray-400">
-                      {Number.Delimit.number_to_delimited(breach.accounts)} accounts • {Calendar.strftime(
+                      {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(breach.accounts)} accounts • {Calendar.strftime(
                         breach.date,
                         "%m/%d/%Y"
                       )}
@@ -1531,7 +1533,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                       {domain.domain}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                      {Number.Delimit.number_to_delimited(domain.leaked_accounts)}
+                      {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(domain.leaked_accounts)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {domain.breach_count}

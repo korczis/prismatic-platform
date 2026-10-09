@@ -410,11 +410,11 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     |> Decimal.to_float()
     |> :erlang.float_to_binary(decimals: 0)
     |> String.to_integer()
-    |> Number.Currency.number_to_currency()
+    |> PrismaticWeb.Helpers.NumberFormat.number_to_currency()
   end
 
   defp format_currency(amount) when is_number(amount) do
-    Number.Currency.number_to_currency(amount)
+    PrismaticWeb.Helpers.NumberFormat.number_to_currency(amount)
   end
 
   defp format_percentage(nil), do: "0%"

@@ -224,7 +224,7 @@ defmodule PrismaticWeb.KernelLlmLive do
             </div>
             <div class="text-center">
               <div class="text-lg font-semibold text-white">
-                {Number.Delimit.number_to_delimited(@metrics.total_requests)}
+                {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(@metrics.total_requests)}
               </div>
               <div class="text-sm text-gray-400">Total Requests</div>
             </div>
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.KernelLlmLive do
                       {if backend.success_rate, do: "#{backend.success_rate}%", else: "N/A"}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
-                      {Number.Delimit.number_to_delimited(backend.requests_total)}
+                      {PrismaticWeb.Helpers.NumberFormat.number_to_delimited(backend.requests_total)}
                       <div :if={backend.error_count > 0} class="text-xs text-red-500">
                         {backend.error_count} errors
                       </div>
