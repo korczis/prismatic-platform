@@ -325,7 +325,7 @@ can kill the process before cleanup. If `mix phx.server` starts slowly (>30s), c
 
 [GHL License](docs/ghl/README.md)
 
-<!-- majordomus:begin 4137fba26144 44192bb9d2ac4033 -->
+<!-- majordomus:begin cf128f86694d 44192bb9d2ac4033 -->
 # Majordomus bootstrap (generated)
 
 The provider-neutral AI context and governance layer lives under [`.ai/`](.ai/). The
