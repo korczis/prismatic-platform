@@ -105,6 +105,29 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
 
       assert Validate.count_aiad_commands(tmp) == 2
     end
+
+    test "does not count the directory's README.md, as the canonical discovery does not" do
+      tmp = Path.join(System.tmp_dir!(), "stats_validate_test_#{:rand.uniform(1_000_000)}")
+      cmds_dir = Path.join([tmp, ".aiad", "commands"])
+      File.mkdir_p!(cmds_dir)
+      File.write!(Path.join(cmds_dir, "deploy.md"), "# Deploy")
+      File.write!(Path.join(cmds_dir, "README.md"), "# The directory contract")
+
+      on_exit(fn -> File.rm_rf!(tmp) end)
+
+      assert Validate.count_aiad_commands(tmp) == 1
+
+      assert Validate.count_aiad_commands(tmp) ==
+               Prismatic.NCLB.Inventory.Discovery.commands(tmp).count
+    end
+
+    test "agrees with the canonical discovery on the real tree" do
+      assert Validate.count_aiad_commands(project_root()) ==
+               Prismatic.NCLB.Inventory.Discovery.commands(project_root()).count
+
+      assert Validate.count_aiad_agents(project_root()) ==
+               Prismatic.NCLB.Inventory.Discovery.agents(project_root()).count
+    end
   end
 
   describe "count_precommit_hooks/1" do
@@ -236,10 +259,15 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
       end)
     end
 
-    test "finds at least some claims from CLAUDE.md" do
+    # CLAUDE.md forbids hand-written application, agent and file counts ("they go stale
+    # within days. Measure them"), so the instruction file carries none. This test used to
+    # assert the opposite and failed on every tree that obeyed the rule.
+    test "finds no count claims in CLAUDE.md, which forbids hand-written counts" do
       claims = Validate.extract_all_claims(project_root())
       claude_claims = Enum.filter(claims, &(&1.file == "CLAUDE.md"))
-      assert claude_claims != [], "Expected to find claims in CLAUDE.md"
+
+      assert claude_claims == [],
+             "CLAUDE.md carries hand-written counts: #{inspect(claude_claims)}"
     end
   end
 
