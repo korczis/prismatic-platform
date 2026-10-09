@@ -1,5 +1,60 @@
 defmodule Prismatic.OSINT.CzechLegal.Clients.BaseTest do
   @moduledoc """
+  Regression tests for the shared HTTP layer of the Czech legal clients.
+
+  `post/3` called `Map.get/2` on its keyword options (`BadMapError`) and
+  `build_headers/1` called `Keyword.merge/2` on string-keyed header lists
+  (`ArgumentError`), so every caller that passed options or its own headers —
+  `CourtCases.search_civil/1` does both — crashed before a request was made.
+  """
+  use Prismatic.Registries.OfflineCase, async: false
+
+  alias Prismatic.OSINT.CzechLegal.Clients.Base
+
+  defp echo_headers do
+    test = self()
+
+    stub(fn conn ->
+      send(test, {:request, conn.method, Map.new(conn.req_headers)})
+      Req.Test.html(conn, "<html>ok</html>")
+    end)
+  end
+
+  test "post/3 accepts keyword options and custom headers" do
+    echo_headers()
+
+    assert {:ok, "<html>ok</html>"} =
+             Base.post("https://example.test/search", %{"q" => "x"},
+               timeout: 5_000,
+               headers: [{"Accept", "text/html"}, {"X-Probe", "1"}]
+             )
+
+    assert_received {:request, "POST", headers}
+    assert headers["accept"] == "text/html"
+    assert headers["x-probe"] == "1"
+    assert headers["user-agent"] == "PrismaticPlatform/1.0 (Legal Research)"
+  end
+
+  test "post/3 works without options" do
+    echo_headers()
+
+    assert {:ok, _body} = Base.post("https://example.test/search", %{"q" => "x"})
+  end
+
+  test "get/2 lets a custom header replace the default of the same name" do
+    echo_headers()
+
+    assert {:ok, _body} =
+             Base.get("https://example.test/", headers: [{"accept-language", "en"}])
+
+    assert_received {:request, "GET", headers}
+    assert headers["accept-language"] == "en"
+    assert headers["accept"] =~ "text/html"
+  end
+end
+
+defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
+  @moduledoc """
   Offline coverage for the shared Czech legal HTTP client: no socket is opened,
   every request built by `Req.new/1` is answered by a plug installed through
   `Req.default_options/1` (the client has no injection seam of its own).

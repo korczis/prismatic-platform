@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="cs" class="ff ff-1">
+<head><meta charset="utf-8"><title>Veřejný rejstřík a Sbírka listin - Ministerstvo spravedlnosti České republiky</title></head>
+<body>
+<div id="page">
+<div id="page-c">
+<div id="frag-rejstrik-switchComp-wholebead">
+<div class="section">
+<div class="section-h">
+<div class="inner">
+<h1>
+<span>Veřejný rejstřík podle subjektů</span><span class="nobold"></span>
+</h1>
+</div>
+</div>
+<div class="section-c">
+<div class="inner">
+<div id="AdvancedSearch" class="inner">
+<form class="search-form noprint" id="id1" method="get" action=""><div style="width:0px;height:0px;position:absolute;left:-100px;top:-100px;overflow:hidden"><input type="hidden" name="id1_hf_0" id="id1_hf_0" /><input type="hidden" name="./rejstrik-$firma" value="" /></div>
+<div class="search clearfix">
+<div class="search-main">
+<table class="wide">
+<colgroup>
+<col width="150">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<th><label id="id2-w-lbl" for="id2">Název subjektu:</label> <sup>*</sup></th>
+<td colspan="2"><span class="field field-text"> <input type="text" title="Název subjektu" maxlength="40" class="text hint" name="nazev" value="a" id="id2"/>
+</span></td>
+</tr>
+<tr>
+<th><label class="tiny" id="id3-w-lbl" for="id3">Identifikační
+číslo:</label> <sup>*</sup></th>
+<td colspan="2"><span class="field field-text"> <input type="text" title="Identifikační číslo" maxlength="10" class="text hint tiny" name="ico" value="" id="id3"/>
+</span></td>
+</tr>
+<tr>
+<th><label class="short" id="id4-w-lbl" for="id4">Obec:</label></th>
+<td colspan="2"><span id="obec-field" class="field field-text">
+<input type="text" title="Obec" maxlength="150" class="text hint short" name="obec" value="" id="id4"/>
+</span></td>
+</tr>
+<tr>
+<th><label class="short" id="id5-w-lbl" for="id5">Ulice:</label></th>
+<td colspan="2"><span class="field field-text"> <input type="text" title="Ulice" maxlength="150" class="text hint short" name="ulice" value="" id="id5"/>
+</span></td>
+</tr>
+<tr>
+<th><label class="wide" id="id6-w-lbl" for="id6">Právní
+forma:</label></th>
+<td colspan="2"><span class="field field-enum"> <select title="Právní forma" class="hint wide" data-validations="#forma-validations" name="forma" id="id6"></select>
+</span></td>
+</tr>
+<tr>
+<th rowspan="2">Spisová zn.: <sup>*</sup></th>
+<td><span class="field field-text"> <input type="text" maxlength="12" placeholder="Oddíl" title="Identifikace oddílu (A, B, C, Dr, Pr, H, N, O, S, L, U)" class="text hint placeholder tiny" name="oddil" value=""/>
+</span></td>
+<td><span class="field field-text"> <input type="text" maxlength="10" placeholder="Vložka" title="Číslo vložky (je součástí údaje &quot;Spisová značka&quot;)" class="text hint placeholder short" name="vlozka" value=""/>
+</span></td>
+</tr>
+<tr>
+<td><strong><label class="auto" id="id7-w-lbl" for="id7">vedená
+u:</label> </strong></td>
+<td><span class="field field-enum"> <select title="Místně příslušný rejstříkový soud" class="hint auto" name="soud" id="id7"></select>
+</span></td>
+</tr>
+</tbody>
+</table>
+<p id="AdvancedSearch-validation">
+<span><sup>*</sup> Vyplňte alespoň jedno z polí: <strong>Název
+subjektu</strong>, <strong>Identifikační číslo</strong>, <strong>Spisová
+zn.</strong>.</span>
+</p>
+</div>
+<div class="search-settings">
+<table>
+<tbody>
+<tr>
+<th><label class="" id="id8-w-lbl" for="id8">Max.
+počet zobrazených položek:</label></th>
+</tr>
+<tr>
+<td><span class="field field-enum"> <select title="Max. počet zobrazených položek" class="hint" name="polozek" id="id8">
+<option selected="selected" value="50">50</option>
+<option value="200">200</option>
+<option value="500">500</option>
+</select>
+</span></td>
+</tr>
+<tr>
+<th><label class="" id="id9-w-lbl" for="id9">Typ
+hledání v názvu:</label></th>
+</tr>
+<tr>
+<td><span class="field field-enum"> <select title="Typ hledání v názvu" class="hint" name="typHledani" id="id9">
+<option value="CONTAINS">Dle začátku slov</option>
+<option selected="selected" value="STARTS_WITH">Od začátku</option>
+</select>
+</span></td>
+</tr>
+<tr>
+<th><label class="" id="ida-w-lbl" for="ida">Vyhledávat
+údaje:</label></th>
+</tr>
+<tr>
+<td><span class="field field-enum"> <select title="Vyhledávat údaje" class="hint" name="jenPlatne" id="ida">
+<option selected="selected" value="PLATNE">Jen platné</option>
+<option value="VSECHNY">Platné i neplatné</option>
+</select>
+</span></td>
+</tr>
+<tr>
+<th><label class="" id="idb-w-lbl" for="idb">V případě spolku nebo pobočného spolku vyhledávat:</label></th>
+</tr>
+<tr>
+<td><span class="field field-enum"> <select title="Typy spolku" class="hint" name="typHledaniSpolku" id="idb">
+<option value="AKTIVNI">Aktivní</option>
+<option selected="selected" value="ALL">Všechny</option>
+<option value="NEAKTIVNI">Neaktivní</option>
+</select>
+</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="idc">
+</div>
+<p class="search-buttons">
+<button class="button" type="submit" onclick="var e=document.getElementById(&#039;id1_hf_0&#039;); e.name=&#039;p::submit&#039;; e.value=&#039;x&#039;;var f=document.getElementById(&#039;id1&#039;);var ff=f;if (ff.onsubmit != undefined) { if (ff.onsubmit()==false) return false; }f.submit();e.value=&#039;&#039;;e.name=&#039;&#039;;return false;">
+<span class=" i-16 i-search"> Vyhledat</span>
+</button>
+&mdash; <a target="_blank" href="./napoveda">Nápověda</a> <a class="button search-clear" href="./rejstrik-$firma"> <span
+class="i-16 i-cancel"> Vyčistit formulář</span>
+</a>
+</p>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

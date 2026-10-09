@@ -367,6 +367,8 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     ares_data = get_result(results, :ares)
     commercial_data = get_result(results, :justice_commercial)
     insolvency_data = get_result(results, :justice_insolvency)
+    sources_failed = failed_sources(results)
+    insolvency_checked = match?({:ok, _}, Keyword.get(results, :justice_insolvency))
 
     # Extract company name for additional searches
     company_name =
@@ -379,6 +381,9 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       identifier_type: :ico,
       gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
       sources_queried: extract_successful_sources(results),
+      # Sources that were asked and could not be read, with the reason. A
+      # field fed by one of these is empty because nothing is known.
+      sources_failed: sources_failed,
       intelligence: %{
         business: %{
           ico: ico,
@@ -394,10 +399,16 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         legal: %{
           commercial_register: commercial_data,
           insolvency: insolvency_data,
-          has_insolvency_record: has_insolvency?(insolvency_data),
+          insolvency_checked: insolvency_checked,
+          # true / false only when the insolvency register answered; nil
+          # ("unknown") when it was skipped or could not be read.
+          has_insolvency_record: if(insolvency_checked, do: has_insolvency?(insolvency_data)),
           is_active: get_in(ares_data, [:legal_status]) == :active
         },
-        risk: calculate_business_risk(ares_data, commercial_data, insolvency_data)
+        risk:
+          ares_data
+          |> calculate_business_risk(commercial_data, insolvency_data)
+          |> flag_unchecked_sources(sources_failed)
       },
       confidence: calculate_confidence(results),
       metadata: %{
@@ -447,14 +458,14 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         @rate_limit_delay -> :rate_limited
       end
 
-      case JusticeClient.get_commercial_details(ico) do
-        {:ok, data} -> {:ok, data}
-        {:error, _} -> {:ok, %{}}
-      end
+      # An unread register is an error, not an empty company record.
+      JusticeClient.get_commercial_details(ico)
     end)
     |> Task.await(@default_timeout)
   rescue
-    _e in [RuntimeError, ArgumentError, ErlangError] -> {:ok, %{}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("[RealIntelligenceSources] Commercial register fetch failed: #{inspect(e)}")
+      {:error, {:commercial_register_failed, Exception.message(e)}}
   end
 
   defp fetch_justice_insolvency(ico) do
@@ -467,14 +478,17 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       end
 
       # Search by ICO or company name
+      # An unread insolvency register is an error, not "no records".
       case JusticeClient.search_insolvency(ico) do
         {:ok, results} -> {:ok, %{records: results, has_records: results != []}}
-        {:error, _} -> {:ok, %{records: [], has_records: false}}
+        {:error, reason} -> {:error, reason}
       end
     end)
     |> Task.await(@default_timeout)
   rescue
-    _ in [RuntimeError, ArgumentError, ErlangError] -> {:ok, %{records: [], has_records: false}}
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("[RealIntelligenceSources] Insolvency fetch failed: #{inspect(e)}")
+      {:error, {:insolvency_register_failed, Exception.message(e)}}
   end
 
   # ============================================================================
@@ -803,6 +817,22 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       {:error, _} -> %{}
       nil -> %{}
     end
+  end
+
+  defp failed_sources(results) do
+    for {key, {:error, reason}} <- results, do: %{source: key, reason: inspect(reason)}
+  end
+
+  # A risk score computed while a source could not be read is a lower bound;
+  # say so in the result instead of presenting it as the assessment.
+  defp flag_unchecked_sources(risk, []), do: Map.put(risk, :complete, true)
+
+  defp flag_unchecked_sources(risk, sources_failed) do
+    names = Enum.map_join(sources_failed, ", ", & &1.source)
+
+    risk
+    |> Map.put(:complete, false)
+    |> Map.update!(:factors, &["Not checked (source unavailable): #{names}" | &1])
   end
 
   defp extract_successful_sources(results) do

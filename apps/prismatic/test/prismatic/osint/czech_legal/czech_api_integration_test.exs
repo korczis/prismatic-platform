@@ -108,6 +108,11 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
       clients_with_health_check = [ISIR, CourtCases, CommercialRegister]
 
       for client <- clients_with_health_check do
+        # function_exported?/3 is false for a module that is not loaded yet,
+        # so this test failed whenever it ran before any other test had
+        # touched the client.
+        Code.ensure_loaded!(client)
+
         assert function_exported?(client, :health_check, 0),
                "#{inspect(client)} should export health_check/0"
       end
@@ -267,43 +272,11 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
     end
   end
 
-  describe "CommercialRegister search operations" do
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_by_ico returns company data" do
-      case CommercialRegister.search_by_ico(@test_ico) do
-        {:ok, results} ->
-          assert is_list(results) or is_map(results)
-
-        {:error, _reason} ->
-          assert true
-      end
-    end
-
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_by_name returns company list" do
-      case CommercialRegister.search_by_name("Test") do
-        {:ok, results} ->
-          assert is_list(results)
-
-        {:error, _reason} ->
-          assert true
-      end
-    end
-
-    @tag :external_service
-    @tag timeout: 30_000
-    test "get_company_details returns company data" do
-      case CommercialRegister.get_company_details("12345") do
-        {:ok, details} ->
-          assert is_map(details)
-
-        {:error, _reason} ->
-          assert true
-      end
-    end
-  end
+  # CommercialRegister search and extract parsing are covered offline, against
+  # captured live pages, in clients/commercial_register_test.exs and
+  # clients/commercial_register/parser_test.exs; the live smoke test
+  # there is tagged :live_network. The three tests that stood here called the
+  # live site from the default run and passed on any result, error included.
 
   # ============================================================================
   # 3. Rate Limiting Tests
