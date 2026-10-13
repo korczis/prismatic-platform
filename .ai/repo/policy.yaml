@@ -34,6 +34,15 @@ handover:
 ledger:
   retention_max_lines: 5000
 
+# Whether a task is bound to the intent it serves before it starts. Absent or `off`,
+# `start` behaves as it always did and asks only when given --issue, --intent or --exempt.
+# This repository plans in GitLab milestones and issues (ADR-0112), not in intents.
+intent:
+  binding: off
+  exemptions:
+    - id: maintenance
+      description: Upkeep no issue covers
+
 # The prompt archive under .ai/local/prompts/. Nothing used to bound it: the ledger, the
 # handovers and the checkpoints each rotate under a cap because each restates state that is
 # still available elsewhere, and a prompt restates nothing — so the archive grew without
@@ -60,12 +69,21 @@ prompts:
 # discards the conversation while the work continues; the end event writes a derived
 # continuation record when the task is still active.
 session:
+  # The sections a closed episode's record carries in its body, composed from the worker's
+  # checkpoints and decisions where it left any and from git and the ledger where it did not.
+  record_sections: [What Happened, Progress Notes, Decisions, Open Questions, Outcome]
   briefing_on_start: true
   briefing_budget_lines: 60              # cap on what the start event injects, per episode
   checkpoint_on_compact: true            # also the checkpoint the close records, for the
                                          # same reason: both are moments at which what the
                                          # episode knows stops being reachable
   handover_on_end: true
+  handover_on_fill: true                 # ask the worker for a handover while the context
+                                         # window still has room to write one
+  brief_on_interval: true                # keep the session briefed on what surrounds it
+  brief_interval_minutes: 20             # how often a session reports on itself unasked
+  knowledge_on_end: true                 # derive what the episode says as it closes
+  knowledge_on_compact: true             # and at a compaction, independently of the checkpoint
   # The session record is still written under .ai/repo/sessions/, but the end hook neither
   # commits nor pushes it. That commit is made with git plumbing (commit-tree + update-ref),
   # so pre-commit and commit-msg never run on it, and in this repository every commit passes

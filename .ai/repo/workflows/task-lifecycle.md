@@ -3,9 +3,20 @@
 One active task per checkout. A task claims the paths it may touch and the profile it runs
 under; everything else is derived from Git and from what the task records.
 
+Every session first ensures the shared server and checks the mesh, including clients
+that do not emit the session-start hook. These commands are safe to repeat; do not wait
+for the user to ask for startup. `session.ensure_server_on_start: true` remains the
+automatic hook path. If a sandbox blocks process or socket access, retry with the
+required execution permission and report the actual result. If the server is ready but
+the mesh is inactive, report its reason; a missing or disabled declaration is not an
+active mesh. Never claim mesh health from server readiness alone.
+
 ```
+majordomus serve ensure        # ensure a ready server for this checkout
+majordomus mesh status         # verify mesh activation; report why if inactive
+majordomus context             # orient before starting or resuming work
 majordomus start "<task>" --scope <paths> [--profile <name>]
-majordomus context            # what you need to know now; run this first, every session
+majordomus context            # refresh after claiming the task
    ... work ...
 majordomus checkpoint         # progress, on stdin, at the profile's interval
 majordomus check              # before claiming anything is done
