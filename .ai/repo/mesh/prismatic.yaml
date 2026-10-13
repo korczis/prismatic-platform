@@ -1,0 +1,36 @@
+# The mesh declaration of this repository (Majordomus ADR 0050 discovery, ADR 0067
+# cooperation). Enabled on the owner's instruction of 2026-10-12: the shared servers of
+# this repository's checkouts and worktrees on the owner's machine find each other, link,
+# and share one journal of sessions, claims, handovers and reviews.
+#
+# Least privilege: multicast on the local segment only (TTL 1), no broadcast, no
+# rendezvous hub, no seed, loopback listening (nothing is dialable from another machine),
+# and `deny_unknown` — only the key listed below is trusted; any other node is observed
+# and trusted for nothing. `trust.allow` holds Ed25519 public keys, never a secret
+# (`majordomus mesh identity` prints a machine's). To add a machine: list its key here,
+# and declare a rendezvous endpoint or a cooperation seed, as docs/MESH.md of Majordomus
+# describes.
+schema: mesh/v1
+kind: mesh-declaration
+id: prismatic
+enabled: true
+multicast:
+  enabled: true
+  group: 239.255.77.77
+  port: 7741
+  ttl: 1
+  interval_seconds: 15
+broadcast:
+  mode: disabled
+rendezvous:
+  endpoints: []
+  interval_seconds: 60
+trust:
+  policy: deny_unknown
+  allow:
+    # 641bdb94 — the owner's MacBook Pro (Darwin arm64)
+    - 946e8aa593fe16c58d5eb43493338810896cd10bc6bdd44ffa8e9bfebd37ca1f
+cooperation:
+  enabled: true
+  heartbeat_seconds: 5
+  expiry_seconds: 30

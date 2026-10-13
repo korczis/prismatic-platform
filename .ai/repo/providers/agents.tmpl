@@ -10,8 +10,10 @@ Before substantive planning, implementation, review or repository mutation:
 3. load only the skills, workflows and knowledge the task is about,
 4. never load `.ai/local/` implicitly; it is this checkout's own state and not context.
 
-This repository is supervised by Majordomus. Run `majordomus context` before working,
-take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md`, and expect `check`
+This repository is supervised by Majordomus. At every session start, run
+`majordomus serve ensure`, `majordomus mesh status`, then `majordomus context`;
+report startup failures and inactive mesh with their reasons. Do not wait for a user request.
+Take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md`, and expect `check`
 and `finish` to refuse work outside the task's scope. The default profile is
 `{{DEFAULT_PROFILE}}`; the checkpoint interval it sets is `{{CHECKPOINT_DEFAULT}}`.
 

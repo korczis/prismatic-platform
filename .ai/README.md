@@ -142,6 +142,14 @@ source. Nothing here is repaired silently, defaulted silently, or overwritten si
 
 ## Majordomus
 
+At every session start, run `majordomus serve ensure`, then `majordomus mesh status`,
+then `majordomus context`, without waiting for a user request. `serve ensure` reuses a
+ready server or starts one. The session hook also requests this through
+`session.ensure_server_on_start: true`; agents must run the explicit sequence when a
+client does not fire that hook. A ready server does not prove the mesh is active: report
+startup failures and an inactive mesh with the reason the command gives. Follow
+`repo/workflows/task-lifecycle.md` for recovery and the rest of the session.
+
 `majordomus init` created this layer from the tool's skeleton; from that moment the files
 under `repo/` belong to this repository and a newer tool does not rewrite them.
 `majordomus doctor` proves the layer is real: the manifest resolves, the vendored package
