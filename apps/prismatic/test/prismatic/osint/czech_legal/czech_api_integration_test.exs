@@ -30,7 +30,6 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
   @test_ico "21893641"
   @test_name "Jan Novák"
   @test_case_number "INS 123/2024"
-  @test_debtor_name "Test Debtor"
 
   # Global setup to ensure RateLimiter is running
   setup_all do
@@ -73,24 +72,6 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
 
       assert match?({:ok, :healthy}, result) or match?({:error, _}, result),
              "ISIR health check should return valid result tuple"
-    end
-
-    @tag :health_check
-    @tag :external_service
-    test "CourtCases client reports health status" do
-      result = CourtCases.health_check()
-
-      assert match?({:ok, :healthy}, result) or match?({:error, _}, result),
-             "CourtCases health check should return valid result tuple"
-    end
-
-    @tag :health_check
-    @tag :external_service
-    test "Executors client reports health status" do
-      result = Executors.health_check()
-
-      assert match?({:ok, :healthy}, result) or match?({:error, _}, result),
-             "Executors health check should return valid result tuple"
     end
 
     @tag :health_check
@@ -181,96 +162,11 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
     end
   end
 
-  describe "CourtCases search operations" do
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_civil returns valid civil court cases", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        case CourtCases.search_civil(@test_name) do
-          {:ok, results} ->
-            assert is_list(results)
-
-            if results != [] do
-              result = hd(results)
-              assert Map.has_key?(result, :case_number) or Map.has_key?(result, :id)
-            end
-
-          {:error, _reason} ->
-            assert true
-        end
-      else
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_criminal returns valid criminal court cases", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        case CourtCases.search_criminal(@test_name) do
-          {:ok, results} ->
-            assert is_list(results)
-
-          {:error, _reason} ->
-            assert true
-        end
-      else
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_administrative returns valid administrative cases", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        case CourtCases.search_administrative(@test_name) do
-          {:ok, results} ->
-            assert is_list(results)
-
-          {:error, _reason} ->
-            assert true
-        end
-      else
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-  end
-
-  describe "Executors search operations" do
-    @tag :external_service
-    @tag timeout: 30_000
-    test "search_debtor returns valid executor proceedings", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        case Executors.search_debtor(@test_debtor_name) do
-          {:ok, results} ->
-            assert is_list(results)
-
-          {:error, _reason} ->
-            assert true
-        end
-      else
-        # Skip test when RateLimiter not available
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-
-    @tag :external_service
-    @tag timeout: 30_000
-    test "get_proceeding_details returns valid details", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        case Executors.get_proceeding_details("123/2024") do
-          {:ok, details} ->
-            assert is_map(details)
-
-          {:error, _reason} ->
-            assert true
-        end
-      else
-        # Skip test when RateLimiter not available
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-  end
+  # CourtCases and Executors answer {:error, :not_implemented} without a request
+  # (GitLab #2094: Infosoud has no party-name search, www.exekuce.cz has no
+  # enforcement search). That is covered offline, against the pages captured on
+  # 2026-10-18, in clients/court_cases_test.exs and clients/executors_test.exs.
+  # The five tests that stood here called the live sites and passed on any result.
 
   # CommercialRegister search and extract parsing are covered offline, against
   # captured live pages, in clients/commercial_register_test.exs and
@@ -343,29 +239,6 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
     test "ISIR handles empty name gracefully" do
       result = ISIR.search_by_name("")
       assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "CourtCases handles special characters in name", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        # Names with diacritics should work
-        result = CourtCases.search_civil("Řehoř Čapek")
-        assert match?({:ok, _}, result) or match?({:error, _}, result)
-      else
-        assert true, "Test skipped: RateLimiter not available"
-      end
-    end
-
-    test "Executors handles non-existent debtor name", context do
-      if Map.get(context, :rate_limiter_ready, false) do
-        # Non-existent debtor should return empty or error, not crash
-        result = Executors.search_debtor("NonExistentDebtor12345")
-
-        assert match?({:ok, []}, result) or match?({:ok, _}, result) or
-                 match?({:error, _}, result)
-      else
-        # Skip test when RateLimiter not available
-        assert true, "Test skipped: RateLimiter not available"
-      end
     end
   end
 

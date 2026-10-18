@@ -41,16 +41,19 @@ defmodule Prismatic.MA.DataCollector do
   Each source runs in its own unlinked task under `Prismatic.TaskSupervisor`,
   so one source raising does not take the collection down with it.
 
-  ## Sources whose empty answer proves nothing
+  ## Court cases and enforcement proceedings are not checked
 
-  The `CourtCases` and `Executors` clients match result rows with selectors
-  that were never checked against a live page, and return `{:ok, []}` for any
-  page those selectors do not match (measured 2026-10-08: the court search
-  endpoint answers with an application shell, the enforcement one with HTTP
-  404). An empty list from them is therefore recorded as `:unavailable`
-  ("no verified result"), not as "none found". Records, if they ever return
-  any, pass through. Remove a source from `@unverified_when_empty` once its
-  client can tell a confirmed empty result from an unread page.
+  The `CourtCases` and `Executors` clients answer `{:error, :not_implemented}`
+  (captured 2026-10-18, GitLab #2094: Infosoud has no party-name search and
+  answers the old endpoint with an application shell; the enforcement site has
+  no search and answers 404). Both sources are therefore always `:unavailable`
+  and the report says they were not checked.
+
+  `@unverified_when_empty` stays as a guard: if either client is implemented
+  and answers `{:ok, []}`, that is still recorded as "no verified result" until
+  the client is shown, against captured pages with a positive control, to tell
+  a stated empty result from an unread page. Remove the source from the list
+  then.
   """
 
   alias Prismatic.MA.Types
@@ -265,13 +268,7 @@ defmodule Prismatic.MA.DataCollector do
 
   defp fetch_enforcement(name) do
     Logger.info("Fetching enforcement proceedings for: #{name}")
-
-    # The shared HTTP layer names HTTP 404 `:not_found`; spelled out here so it
-    # cannot be read as "no proceedings found".
-    case Executors.search_debtor(name) do
-      {:error, :not_found} -> {:error, {:http_error, 404}}
-      other -> other
-    end
+    Executors.search_debtor(name)
   end
 
   # ---------------------------------------------------------------------------
