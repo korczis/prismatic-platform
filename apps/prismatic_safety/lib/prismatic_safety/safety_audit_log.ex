@@ -12,6 +12,35 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   requiring an external database. The log file is stored at
   `priv/safety_audit.dets` relative to the application root.
 
+  ## Recovery from an unreadable log
+
+  This process is an always-on child of `PrismaticSafety.Application`, so a
+  failing `init/1` takes the whole application down. DETS repairs a file that
+  was not closed properly by itself on open (the default `repair: true`). A file
+  that DETS reports as corrupt - it refuses to open it (`:not_a_dets_file`,
+  `:cannot_repair`, ...), or it opens and then fails traversal (`:bad_object`,
+  `:premature_eof`, ...) - is **quarantined** rather than repaired or
+  continued:
+
+  1. the damaged file is renamed to `<path>.unreadable-<UTC basic ISO 8601>` and
+     is never deleted or written to;
+  2. a new log is opened at the original path;
+  3. the first entry of the new log (id 1, category `:audit_log_quarantined`,
+     severity `:critical`) records the quarantined path, the reason, and the
+     SHA-256 digest and byte size of the quarantined file, so the new hash chain
+     is bound to the evidence it replaced and a later swap of the quarantined
+     file is detectable.
+
+  If step 2 or 3 fails, the damaged file is moved back to the original path and
+  `init/1` stops, so the next start quarantines it again. A new chain never
+  starts without the entry that names the file it replaced.
+
+  A forced repair (`repair: :force`) is not attempted because it can drop
+  objects without reporting which. Environmental errors (`:eacces`, `:eisdir`,
+  `:enospc`, a table already open with other arguments, ...) are not corruption:
+  the file may be perfectly readable, so it is left in place and `init/1`
+  returns `{:stop, reason}`.
+
   ## Entry Structure
 
   Each audit entry contains:
@@ -53,6 +82,26 @@ defmodule Prismatic.Safety.SafetyAuditLog do
         }
 
   @dets_table :prismatic_safety_audit_log
+
+  # DETS reasons that mean the file itself is damaged. See `corruption_reason?/1`.
+  @corruption_reasons [
+    :not_a_dets_file,
+    :tooshort,
+    :invalid_type_code,
+    :bad_version,
+    :bad_hash_bif,
+    :format_8_no_longer_supported,
+    :needs_repair,
+    :cannot_repair,
+    :bad_freelists,
+    :premature_eof,
+    :bad_object_header
+  ]
+
+  @digest_chunk_bytes 65_536
+
+  # The function that opens the DETS table (:dets.open_file/2 outside tests).
+  @typep open_file_fun :: (atom(), keyword() -> {:ok, :dets.tab_name()} | {:error, term()})
 
   # ---------------------------------------------------------------------------
   # Public API
@@ -122,23 +171,42 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   @impl GenServer
   def init(opts) do
     dets_path = Keyword.get(opts, :dets_path, default_dets_path())
+    # Test seam (undocumented): the function that opens the DETS table, so a test can
+    # make the reopen after a quarantine fail. Defaults to :dets.open_file/2.
+    open_file = Keyword.get(opts, :open_file, &:dets.open_file/2)
 
     # Ensure directory exists
     dets_path |> Path.dirname() |> File.mkdir_p!()
 
-    case :dets.open_file(@dets_table, file: String.to_charlist(dets_path), type: :set) do
+    case open_file.(@dets_table, file: String.to_charlist(dets_path), type: :set) do
       {:ok, table} ->
-        next_id = compute_next_id(table)
+        case compute_next_id(table) do
+          {:ok, next_id} ->
+            Logger.info(
+              "[SafetyAuditLog] Opened audit log at #{dets_path} with " <>
+                "#{next_id - 1} existing entries"
+            )
 
-        Logger.info(
-          "[SafetyAuditLog] Opened audit log at #{dets_path} with #{next_id - 1} existing entries"
-        )
+            {:ok, %{table: table, next_id: next_id, dets_path: dets_path}}
 
-        {:ok, %{table: table, next_id: next_id, dets_path: dets_path}}
+          {:error, reason} ->
+            # An unreadable log must not be silently continued - restarting the entry
+            # sequence on top of one is the gap a tamper-evident trail exists to close.
+            # But refusing to boot takes the whole application down over a local file
+            # that any unclean shutdown can damage, so a corrupt log is quarantined: it
+            # is preserved under a timestamped name, and the new log starts with an
+            # entry that says so. An environmental error is not corruption - the file
+            # may be readable once the cause is fixed - so it still stops.
+            _ = :dets.close(table)
+            handle_unreadable_log(dets_path, reason, open_file)
+        end
 
       {:error, reason} ->
-        Logger.error("[SafetyAuditLog] Failed to open DETS: #{inspect(reason)}")
-        {:stop, {:dets_open_failed, reason}}
+        # A file so damaged that :dets.open_file/2 refuses it (:not_a_dets_file on a
+        # truncated or overwritten file) has the same consequence as one that opens and
+        # then fails traversal, so it gets the same treatment rather than taking the
+        # application down. eacces, eisdir, enospc and the like do not.
+        handle_unreadable_log(dets_path, reason, open_file)
     end
   end
 
@@ -230,14 +298,236 @@ defmodule Prismatic.Safety.SafetyAuditLog do
       Path.join(["priv", "safety_audit.dets"])
   end
 
+  # Decides between quarantine (the file itself is damaged) and refusing to start
+  # (anything else). Returns whatever `init/1` should.
+  @spec handle_unreadable_log(String.t(), term(), open_file_fun()) ::
+          {:ok, map()} | {:stop, term()}
+  defp handle_unreadable_log(dets_path, reason, open_file) do
+    if corruption_reason?(reason) do
+      quarantine_unreadable_log(dets_path, reason, open_file)
+    else
+      Logger.error(
+        "[SafetyAuditLog] Could not open the audit log at #{dets_path} (#{inspect(reason)}). " <>
+          "This is not file corruption, so the file is left in place and the log refuses to " <>
+          "start rather than begin a new chain beside one that may still be readable."
+      )
+
+      {:stop, {:dets_open_failed, reason}}
+    end
+  end
+
+  @doc false
+  # Public only so the classification can be tested without building every damaged
+  # file by hand. DETS reports file damage as `{reason, file_name}` (see dets.erl,
+  # dets_v9.erl and dets_utils.erl); `{:bad_object, where}` carries a third element
+  # when DETS_DEBUG=true. Anything else - `{:file_error, file, posix}` (eacces, eisdir,
+  # enospc, emfile), `:incompatible_arguments`, `{:type_mismatch, file}`,
+  # `{:access_mode, file}` - says nothing about the bytes on disk.
+  @spec corruption_reason?(term()) :: boolean()
+  def corruption_reason?({reason, _file}) when reason in @corruption_reasons, do: true
+  def corruption_reason?({{:bad_object, _where}, _file}), do: true
+  def corruption_reason?({{:bad_object, _where, _extra}, _file}), do: true
+  def corruption_reason?(_reason), do: false
+
+  # Moves a damaged log aside, opens a fresh one, and records the quarantine as the
+  # first entry of the new chain. Returns whatever `init/1` should.
+  @spec quarantine_unreadable_log(String.t(), term(), open_file_fun()) ::
+          {:ok, map()} | {:stop, term()}
+  defp quarantine_unreadable_log(dets_path, reason, open_file) do
+    # The table may never have opened; closing an unopened table is a no-op error.
+    _ = :dets.close(@dets_table)
+    quarantined_at = DateTime.utc_now()
+    # Basic ISO 8601 has no ':' and is safe in a file name on every platform.
+    quarantined = dets_path <> ".unreadable-" <> DateTime.to_iso8601(quarantined_at, :basic)
+
+    # File.rename/2 replaces an existing destination, which would destroy an earlier
+    # quarantined log. The name carries microseconds, so this needs a clash in the same
+    # microsecond, but evidence is not overwritten on a bet.
+    rename_result =
+      if File.exists?(quarantined),
+        do: {:error, {:quarantine_target_exists, quarantined}},
+        else: File.rename(dets_path, quarantined)
+
+    case rename_result do
+      :ok ->
+        Logger.error(
+          "[SafetyAuditLog] Audit log at #{dets_path} was unreadable (#{inspect(reason)}) " <>
+            "and has been preserved at #{quarantined}. A new log has been started whose " <>
+            "first entry records the quarantine - entries written before this point are in " <>
+            "the quarantined file, not in the new one."
+        )
+
+        quarantine = %{
+          quarantined_path: quarantined,
+          reason: inspect(reason),
+          quarantined_at: quarantined_at
+        }
+
+        case open_after_quarantine(dets_path, quarantine, open_file) do
+          {:ok, state} -> {:ok, state}
+          {:stop, stop_reason} -> undo_quarantine(dets_path, quarantined, stop_reason)
+        end
+
+      {:error, rename_error} ->
+        Logger.error(
+          "[SafetyAuditLog] Audit log at #{dets_path} is unreadable (#{inspect(reason)}) " <>
+            "and could not be moved aside (#{inspect(rename_error)}). Refusing to start rather " <>
+            "than write new entries over a log that cannot be read."
+        )
+
+        {:stop, {:audit_log_unreadable, reason}}
+    end
+  end
+
+  # The quarantine only counts once the genesis entry naming it is on disk. If the new
+  # log cannot be opened or the genesis cannot be written, the damaged file goes back
+  # to its original path: otherwise the next start - the supervisor restarts this
+  # child at once, and PrismaticSafety.Application retries it in its fallback trees -
+  # would find no file, or an empty valid one, and begin a chain with no record that
+  # an earlier log existed. Moved back, the next start sees the same corruption and
+  # quarantines it again, with a genesis entry.
+  @spec undo_quarantine(String.t(), String.t(), term()) :: {:stop, term()}
+  defp undo_quarantine(dets_path, quarantined, stop_reason) do
+    _ = :dets.close(@dets_table)
+
+    with :ok <- remove_new_log(dets_path),
+         :ok <- File.rename(quarantined, dets_path) do
+      Logger.error(
+        "[SafetyAuditLog] Could not start a new log after quarantining #{quarantined} " <>
+          "(#{inspect(stop_reason)}). The unreadable log was moved back to #{dets_path}; " <>
+          "the next start will quarantine it again."
+      )
+
+      {:stop, stop_reason}
+    else
+      {:error, undo_error} ->
+        Logger.error(
+          "[SafetyAuditLog] Could not start a new log after quarantining #{quarantined} " <>
+            "(#{inspect(stop_reason)}), and could not move it back to #{dets_path} " <>
+            "(#{inspect(undo_error)}). Entries before this point are only in #{quarantined}."
+        )
+
+        {:stop, {:audit_log_quarantine_undo_failed, stop_reason, undo_error}}
+    end
+  end
+
+  # Whatever the failed reopen left at the original path is ours: the damaged file was
+  # renamed away first, so nothing else can be there.
+  @spec remove_new_log(String.t()) :: :ok | {:error, term()}
+  defp remove_new_log(dets_path) do
+    case File.rm(dets_path) do
+      :ok -> :ok
+      {:error, :enoent} -> :ok
+      {:error, reason} -> {:error, {:remove_new_log_failed, reason}}
+    end
+  end
+
+  @spec open_after_quarantine(String.t(), map(), open_file_fun()) ::
+          {:ok, map()} | {:stop, term()}
+  defp open_after_quarantine(dets_path, quarantine, open_file) do
+    case open_file.(@dets_table, file: String.to_charlist(dets_path), type: :set) do
+      {:ok, table} ->
+        write_quarantine_genesis(%{table: table, next_id: 1, dets_path: dets_path}, quarantine)
+
+      {:error, open_error} ->
+        {:stop, {:dets_open_failed, open_error}}
+    end
+  end
+
+  # Entry 1 of the new log. Without it the new chain would start at id 1 with a zero
+  # previous hash and nothing in it would show that an earlier log existed. The digest
+  # and size bind the new chain to the quarantined bytes, so replacing or editing the
+  # `.unreadable-*` file later is detectable from the tamper-evident log.
+  @spec write_quarantine_genesis(map(), map()) :: {:ok, map()} | {:stop, term()}
+  defp write_quarantine_genesis(state, quarantine) do
+    metadata = Map.merge(quarantine, quarantined_file_facts(quarantine.quarantined_path))
+
+    message =
+      "Previous audit log was unreadable and was quarantined at #{quarantine.quarantined_path}; " <>
+        "entries before this one are in that file, not in this log."
+
+    entry =
+      build_entry(state, :critical, :audit_log_quarantined, __MODULE__, message, metadata)
+
+    with :ok <- :dets.insert(state.table, {entry.id, entry}),
+         :ok <- :dets.sync(state.table) do
+      {:ok, %{state | next_id: entry.id + 1}}
+    else
+      {:error, write_error} ->
+        # A new log that cannot say it replaced a quarantined one would look like a
+        # clean first boot. Stop instead; undo_quarantine/3 moves the damaged file back.
+        _ = :dets.close(state.table)
+
+        Logger.error(
+          "[SafetyAuditLog] Could not record the quarantine of #{quarantine.quarantined_path} " <>
+            "in the new log at #{state.dets_path} (#{inspect(write_error)}). Refusing to start."
+        )
+
+        {:stop, {:audit_log_genesis_failed, write_error}}
+    end
+  end
+
+  # SHA-256 (lower-case hex) and byte size of the quarantined file, read in chunks so a
+  # large log is not loaded into memory. A file that cannot be read is reported as
+  # such, with nil facts, rather than with a digest of nothing.
+  @spec quarantined_file_facts(String.t()) :: map()
+  defp quarantined_file_facts(path) do
+    case File.open(path, [:read, :binary], &digest_device(&1, :crypto.hash_init(:sha256), 0)) do
+      {:ok, {:ok, sha256, size}} ->
+        %{sha256: sha256, size_bytes: size}
+
+      {:ok, {:error, reason}} ->
+        unreadable_file_facts(path, reason)
+
+      {:error, reason} ->
+        unreadable_file_facts(path, reason)
+    end
+  end
+
+  defp unreadable_file_facts(path, reason) do
+    Logger.error(
+      "[SafetyAuditLog] Could not digest the quarantined file #{path}: #{inspect(reason)}"
+    )
+
+    %{sha256: nil, size_bytes: nil, digest_error: inspect(reason)}
+  end
+
+  defp digest_device(device, hash, size) do
+    case IO.binread(device, @digest_chunk_bytes) do
+      :eof ->
+        {:ok, hash |> :crypto.hash_final() |> Base.encode16(case: :lower), size}
+
+      {:error, reason} ->
+        {:error, reason}
+
+      chunk when is_binary(chunk) ->
+        digest_device(device, :crypto.hash_update(hash, chunk), size + byte_size(chunk))
+    end
+  end
+
+  # `:dets.info/2` and `:dets.foldl/3` both answer {:error, reason} on a damaged table -
+  # for instance a :premature_eof after the VM was killed mid-write. This used to add 1
+  # to whatever came back, so a corrupt file raised ArithmeticError inside init/1 and
+  # took the whole prismatic_safety application down with an error that named arithmetic
+  # rather than the file. Match on integers only and report the real reason.
+  @spec compute_next_id(:dets.tab_name()) :: {:ok, pos_integer()} | {:error, term()}
   defp compute_next_id(table) do
     case :dets.info(table, :size) do
       0 ->
-        1
+        {:ok, 1}
 
-      _size ->
-        # Find the maximum key
-        :dets.foldl(fn {id, _entry}, acc -> max(id, acc) end, 0, table) + 1
+      size when is_integer(size) ->
+        case :dets.foldl(fn {id, _entry}, acc -> max(id, acc) end, 0, table) do
+          max_id when is_integer(max_id) -> {:ok, max_id + 1}
+          {:error, reason} -> {:error, reason}
+          other -> {:error, {:unexpected_fold_result, other}}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+
+      other ->
+        {:error, {:unexpected_dets_info, other}}
     end
   end
 
