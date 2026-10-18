@@ -90,6 +90,15 @@ session:
   # the gate and carries an issue reference (TEAM, GITL). Absent, both keys read as true.
   commit_record_on_end: false
   push_record_on_end: false
+  # The cap on the closed records the sessions section holds. A record is history and is
+  # never deleted: `majordomus session archive` moves the oldest over the cap into the
+  # section's archive/ directory, only when it is run. Over the cap, doctor fails.
+  retention_max_files: 500
+  archive: true
+  # Refuse an edit no mesh claim covers. Off: claims here are advisory, several sessions
+  # share one primary checkout, and a refusal would block the session that holds the
+  # working tree rather than the one that collides. Revisit once every worker claims.
+  edits_require_claim: false
   ensure_server_on_start: true           # the start event converges on a ready shared server
   stranded_after: 12h                    # an open episode silent this long may be recovered
   # How old a continuation record may be before it stops being current. Divergence

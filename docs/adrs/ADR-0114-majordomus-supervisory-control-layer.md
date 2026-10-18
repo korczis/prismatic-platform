@@ -79,3 +79,27 @@ Negative:
   contract or projections.
 - **Blocking `doctor` on pre-commit.** Rejected for now: adds tens of seconds and a new failure
   mode to a commit gate that already runs `mix check.precommit`. Promote once findings are zero.
+
+## Amendment 2026-10-18: the layer is refreshed to 0.29.0 and indexes the repository's knowledge
+
+The layer had been re-vendored at 0.16.0 and partly refreshed at 0.22; the installed tool was
+0.29.0, and `doctor` reported eight failures, most of them drift against the newer tool rather
+than defects here. The refresh:
+
+- re-vendors the rule baseline at 0.29.0 (`majordomus rules vendor update`), which adds
+  `majordomus.knowledge-graph` and `majordomus.task-on-the-mesh`;
+- adds the policy keys 0.29.0 requires or introduces (`session.retention_max_files`,
+  `session.archive`, `session.edits_require_claim: false`, with the reason beside it);
+- takes the skeleton's section documents, the profiles' `knowledge` keys and the stack blocks
+  of `scope.yaml`, and brings `CLAUDE.md` and every application's README into scope;
+- declares four `document` source classes over `docs/adrs/`, `docs/architecture/`,
+  `docs/development/` and `apps/*/README.md`, so `majordomus knowledge search` reaches the
+  ADRs, the Worktree OS and the operating contract;
+- adds curated, re-verified notes under `.ai/repo/knowledge/curated/` (gates, worktrees,
+  Czech registries, dev boot), the peer-overlap rule and workflow, and a large-task workflow
+  that composes the milestone protocol (ADR-0112), the Worktree OS and the Majordomus records.
+
+What remains is one advisory `doctor` failure: the `bootstrap` check reads the hand-written
+agent catalog around the generated region of `AGENTS.md` as a rule corpus. That, and the other
+tool defects met on the way, are reported to the Majordomus repository rather than worked
+around here; the rule is that a defect of the tool is fixed in the tool.
