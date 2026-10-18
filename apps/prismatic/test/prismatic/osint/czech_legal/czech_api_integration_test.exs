@@ -36,7 +36,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
   setup_all do
     # Check if RateLimiter ETS table exists (could be created by application or previous test)
     rate_limiter_ready =
-      case :ets.whereis(:osint_rate_limits) do
+      case :ets.whereis(:osint_czech_legal_rate_limits) do
         :undefined ->
           # Table doesn't exist, try to start RateLimiter
           case RateLimiter.start_link([]) do

@@ -11,11 +11,13 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
   1. **Prismatic.OSINT.SourcesInitializer** - Loads 27K+ sources into Meilisearch
   2. **Prismatic.OSINT.InvestigationOrchestrator** - AI-powered investigation coordination
   3. **Prismatic.OSINT.RateLimiter** - Token bucket rate limiting for external APIs
-  4. **Prismatic.OSINT.CircuitBreaker** - Failure detection and graceful degradation
-  5. **Prismatic.CzechCrawler.RateLimiter** - Czech-specific crawler rate limiting
-  6. **AutoCrawler Infrastructure** - Planner, EvidenceLedger, FetchSupervisor
-  7. **Prismatic.DataSources.Registry** - Connector registry for investigations
-  8. **Prismatic.Crawler.Worker** - Periodic web crawler
+  4. **Prismatic.OSINT.CzechLegal.Clients.RateLimiter** - Per-client limits for the
+     Czech legal clients (court cases, executors)
+  5. **Prismatic.OSINT.CircuitBreaker** - Failure detection and graceful degradation
+  6. **Prismatic.CzechCrawler.RateLimiter** - Czech-specific crawler rate limiting
+  7. **AutoCrawler Infrastructure** - Planner, EvidenceLedger, FetchSupervisor
+  8. **Prismatic.DataSources.Registry** - Connector registry for investigations
+  9. **Prismatic.Crawler.Worker** - Periodic web crawler
 
   ## Supervision Strategy
 
@@ -142,7 +144,12 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
     count = Map.get(report, :total_sources, 0)
     {:ok, %{loaded_sources: count, status: if(count > 0, do: :loaded, else: :pending)}}
   rescue
-    e -> {:error, e}
+    # A report that is not a map is the initializer's defect, reported rather than raised.
+    e in [BadMapError] -> {:error, {:malformed_deduplication_report, e}}
+  catch
+    # A GenServer.call that cannot be answered (not started, timeout) is an exit, which a
+    # rescue never sees; the bare rescue that stood here let both crash the caller.
+    :exit, reason -> {:error, {:sources_initializer_unavailable, reason}}
   end
 
   # Private Functions
@@ -163,6 +170,10 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
 
       # Rate limiting and circuit breaking
       Prismatic.OSINT.RateLimiter,
+      # Owns the token table the Czech legal clients (Executors, CourtCases)
+      # read on every request; without this process their check_rate/2
+      # refuses with {:error, :rate_limiter_not_started}.
+      Prismatic.OSINT.CzechLegal.Clients.RateLimiter,
       Prismatic.OSINT.CircuitBreaker,
 
       # Czech-specific crawler infrastructure

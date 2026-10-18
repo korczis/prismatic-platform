@@ -57,7 +57,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
           person: %{
             name: String.t(),
             birth_year: pos_integer(),
-            confidence: float()
+            confidence: float(),
+            sources_failed: [atom()]
           },
           companies: [company_info()],
           legal_history: [legal_record()],
@@ -104,6 +105,16 @@ defmodule Prismatic.Investigations.PersonInvestigation do
           last_updated: DateTime.t()
         }
 
+  # The registries CzechRegistryClient.search_person/1 queries, and the keys
+  # under which it returns each one's records.
+  @person_search_sources [:ares, :justice, :isir, :cuzk]
+  @person_record_keys [
+    :business_connections,
+    :court_records,
+    :insolvency_records,
+    :property_ownership
+  ]
+
   @default_opts [
     depth: :standard,
     include_legal_history: true,
@@ -140,9 +151,9 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       )
   """
   @spec investigate(String.t(), pos_integer(), investigation_opts()) ::
-          {:ok, person_report()} | {:error, atom()}
+          {:ok, person_report()} | {:error, term()}
   def investigate(name, birth_year, opts \\ []) when is_binary(name) and is_integer(birth_year) do
-    opts = Keyword.merge(@default_opts, opts)
+    opts = normalize_opts(opts)
     investigation_id = generate_investigation_id(name, birth_year)
 
     Logger.info("Starting ARCHER SUPREME person investigation",
@@ -217,6 +228,69 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       {:error, :not_found}
   end
 
+  @doc """
+  Merges the caller's options over the defaults into the map every stage of
+  `investigate/3` reads.
+
+  Callers pass a keyword list (`investigation_opts()`); the stages read it with
+  `Map.get/2`, and the options are stored in the case's `metadata` map, so they
+  are normalised once here rather than at each read.
+
+  ## Examples
+
+      iex> opts = Prismatic.Investigations.PersonInvestigation.normalize_opts(max_companies: 5)
+      iex> {opts.max_companies, opts.depth, opts.include_legal_history}
+      {5, :standard, true}
+  """
+  @spec normalize_opts(investigation_opts()) :: map()
+  def normalize_opts(opts) when is_list(opts) do
+    @default_opts
+    |> Keyword.merge(opts)
+    |> Map.new()
+  end
+
+  @doc """
+  Turns the result of `CzechRegistryClient.search_person/1` into the person data
+  an investigation scores.
+
+  `search_person/1` answers with one list of records per source
+  (`:business_connections`, `:court_records`, `:insolvency_records`,
+  `:property_ownership`) plus `:sources_failed`. The records are flattened into
+  `:registry_results` and the confidence is computed over them; the sources
+  that failed are carried along so a partial lookup is not read as a clean one.
+
+  ## Returns
+
+  - `{:ok, person_data}` - at least one registry answered
+  - `{:error, {:person_search_failed, reason}}` - the lookup raised, or every
+    registry failed: there is nothing to score, and a confidence of `0.0` would
+    report the failure as a confident "no match"
+  """
+  @spec person_data_from_search({:ok, map()} | {:error, term()}, String.t(), integer()) ::
+          {:ok, map()} | {:error, {:person_search_failed, term()}}
+  def person_data_from_search({:ok, %{} = results}, name, birth_year) do
+    sources_failed = Map.get(results, :sources_failed, [])
+
+    if Enum.all?(@person_search_sources, &(&1 in sources_failed)) do
+      {:error, {:person_search_failed, Map.get(results, :errors, sources_failed)}}
+    else
+      records = Enum.flat_map(@person_record_keys, &List.wrap(Map.get(results, &1, [])))
+
+      {:ok,
+       %{
+         name: name,
+         birth_year: birth_year,
+         registry_results: records,
+         sources_failed: sources_failed,
+         confidence: calculate_person_confidence(records, name, birth_year)
+       }}
+    end
+  end
+
+  def person_data_from_search({:error, reason}, _name, _birth_year) do
+    {:error, {:person_search_failed, reason}}
+  end
+
   # Private Functions
 
   defp generate_investigation_id(name, birth_year) do
@@ -247,30 +321,14 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   defp execute_person_search(_case, name, birth_year, _opts) do
     Logger.info("Executing person search in Czech registries", name: name, birth_year: birth_year)
 
-    # Use existing CzechRegistryClient.search_person function
-    case CzechRegistryClient.search_person(name) do
-      {:ok, results} ->
-        person_data = %{
-          name: name,
-          birth_year: birth_year,
-          registry_results: results,
-          confidence: calculate_person_confidence(results, name, birth_year)
-        }
-
-        {:ok, person_data}
-
-      {:error, reason} ->
-        Logger.warning("Person search failed", reason: reason)
-
-        # Return empty results for graceful degradation
-        {:ok,
-         %{
-           name: name,
-           birth_year: birth_year,
-           registry_results: [],
-           confidence: 0.0
-         }}
-    end
+    name
+    |> CzechRegistryClient.search_person()
+    |> person_data_from_search(name, birth_year)
+    |> tap(fn
+      {:ok, %{sources_failed: []}} -> :ok
+      {:ok, %{sources_failed: failed}} -> Logger.warning("Person search partial", failed: failed)
+      {:error, reason} -> Logger.warning("Person search failed", reason: inspect(reason))
+    end)
   end
 
   defp execute_company_discovery(_case, person_data, opts) do
@@ -686,7 +744,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     %{
       name: person_data.name,
       birth_year: person_data.birth_year,
-      confidence: person_data.confidence
+      confidence: person_data.confidence,
+      sources_failed: Map.get(person_data, :sources_failed, [])
     }
   end
 

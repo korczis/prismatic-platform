@@ -270,7 +270,64 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   end
 
   @impl true
-  def handle_call({:aggregatefrom_blackboard, investigation_id}, _from, state) do
+  def handle_call({:aggregate_from_blackboard, investigation_id}, _from, state) do
+    {result, new_state} = aggregate_investigation(investigation_id, state)
+    {:reply, result, new_state}
+  end
+
+  @impl true
+  def handle_call(:health_check, _from, state) do
+    agent_health = if Process.alive?(self()), do: :healthy, else: :unhealthy
+
+    health_data = %{
+      status: agent_health,
+      aggregations_processed: state.aggregations_processed,
+      last_aggregation_at: state.last_aggregation_at
+    }
+
+    {:reply, {:ok, health_data}, state}
+  end
+
+  @impl true
+  def handle_info(:check_ready_investigations, state) do
+    # Check for investigations ready for aggregation
+    {:ok, investigations} = BlackboardPublisher.list_active_investigations()
+
+    # Aggregate in-process: going through the public aggregate_from_blackboard/1
+    # here would be a GenServer.call to this very process and exit with
+    # :calling_self, taking the agent down on every ready investigation.
+    new_state =
+      investigations
+      |> Enum.filter(&(&1.status == :ready_for_aggregation))
+      |> Enum.reduce(state, fn investigation, acc_state ->
+        investigation_id = investigation.investigation_id
+        Logger.info("AggregatorAgent: Auto-aggregating investigation #{investigation_id}")
+
+        {result, next_state} = aggregate_investigation(investigation_id, acc_state)
+
+        case result do
+          {:ok, _} ->
+            Logger.info("AggregatorAgent: Auto-aggregation complete for #{investigation_id}")
+
+          {:error, reason} ->
+            Logger.warning(
+              "AggregatorAgent: Auto-aggregation failed for #{investigation_id}: #{inspect(reason)}"
+            )
+        end
+
+        next_state
+      end)
+
+    # Reschedule the check
+    schedule_aggregation_check()
+    {:noreply, new_state}
+  end
+
+  # Private Functions
+
+  # Shared by the aggregate_from_blackboard/1 call and the periodic readiness
+  # check, so neither path has to call back into this process.
+  defp aggregate_investigation(investigation_id, state) do
     Logger.info("AggregatorAgent aggregating from blackboard for: #{investigation_id}")
 
     result =
@@ -306,58 +363,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
         last_aggregation_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    {:reply, result, new_state}
+    {result, new_state}
   end
-
-  @impl true
-  def handle_call(:health_check, _from, state) do
-    agent_health = if Process.alive?(self()), do: :healthy, else: :unhealthy
-
-    health_data = %{
-      status: agent_health,
-      aggregations_processed: state.aggregations_processed,
-      last_aggregation_at: state.last_aggregation_at
-    }
-
-    {:reply, {:ok, health_data}, state}
-  end
-
-  @impl true
-  def handle_info(:check_ready_investigations, state) do
-    # Check for investigations ready for aggregation
-    {:ok, investigations} = BlackboardPublisher.list_active_investigations()
-
-    _state =
-      investigations
-      |> Enum.filter(&(&1.status == :ready_for_aggregation))
-      |> Enum.reduce(state, fn investigation, acc_state ->
-        Logger.info(
-          "AggregatorAgent: Auto-aggregating investigation #{investigation.investigation_id}"
-        )
-
-        case aggregate_from_blackboard(investigation.investigation_id) do
-          {:ok, _} ->
-            Logger.info(
-              "AggregatorAgent: Auto-aggregation complete for #{investigation.investigation_id}"
-            )
-
-            acc_state
-
-          {:error, reason} ->
-            Logger.warning(
-              "AggregatorAgent: Auto-aggregation failed for #{investigation.investigation_id}: #{inspect(reason)}"
-            )
-
-            acc_state
-        end
-      end)
-
-    # Reschedule the check
-    schedule_aggregation_check()
-    {:noreply, state}
-  end
-
-  # Private Functions
 
   defp schedule_aggregation_check do
     Process.send_after(self(), :check_ready_investigations, @aggregation_check_interval)
