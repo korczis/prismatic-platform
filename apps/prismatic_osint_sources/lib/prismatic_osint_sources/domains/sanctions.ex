@@ -71,18 +71,44 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   require Logger
 
   alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn, UNSanctions}
+  alias PrismaticOsintSources.Sanctions.NameMatch
 
   @type entity_type :: :individual | :entity
   @type sanctions_source :: :eu | :ofac | :un
   @type confidence_level :: :high | :medium | :low | :none
   @type risk_level :: :critical | :high | :medium | :low | :minimal
 
+  @typedoc """
+  Result of a multi-list screen.
+
+  - `hit` - at least one adapter graded a candidate `:match` (NameMatch >= 0.90),
+    i.e. auto-reportable. It is NOT "some candidate was collected": every
+    adapter collects down to a 0.70 floor, and a 0.75 partial name is a
+    candidate, not a hit.
+  - `review_required` - a person must look. True when any adapter flagged its
+    review band, or when candidates surfaced and none of them is a hit.
+    `hit: false, review_required: true` is a real outcome and must never be
+    read as clean.
+  - `candidates` - the adapters' own candidate counts, summed (adapters
+    truncate `:matches` to their top 10, so `length(matches)` under-counts).
+  - `sources_matched` - sources whose adapter graded a `:match`; empty
+    whenever `hit` is false.
+  - `candidate_sources` - sources that surfaced any candidate at all.
+  - `failed_sources` / `complete` - sources that returned an error. A
+    non-empty list means the screen is INCOMPLETE: `hit: false` then says
+    "nothing found in the lists that answered", not "not sanctioned".
+  """
   @type screening_result :: %{
           hit: boolean(),
+          review_required: boolean(),
+          candidates: non_neg_integer(),
+          complete: boolean(),
+          failed_sources: [sanctions_source()],
           confidence: confidence_level(),
           risk_level: risk_level(),
           risk_score: float(),
           sources_matched: [sanctions_source()],
+          candidate_sources: [sanctions_source()],
           matches: [unified_match()],
           screened_at: DateTime.t(),
           cross_list_correlation: map(),
@@ -95,16 +121,29 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
           source_id: String.t(),
           name: String.t(),
           similarity_score: float(),
+          match_verdict: NameMatch.verdict(),
           program: String.t(),
           listing_date: Date.t() | nil,
           details: map()
         }
+
+  @type source_outcome :: {:ok, map()} | {:error, term()}
 
   # Risk scoring weights
   @multi_list_multiplier 1.5
   @high_confidence_base 0.85
   @medium_confidence_base 0.65
   @low_confidence_base 0.45
+
+  # Highest risk score each confidence band may reach. Multi-list and
+  # source-count factors scale the score inside a band but never lift it into
+  # the next one: confidence comes from the adapters' NameMatch verdicts, and a
+  # domain-level multiplier must not turn two 0.80 :no_match candidates into a
+  # :critical risk while `hit` stays false. The ceilings sit just under the
+  # risk_level_from_score/1 boundaries (0.50 :medium, 0.70 :high).
+  @low_band_ceiling 0.49
+  @medium_band_ceiling 0.69
+  @high_band_ceiling 1.0
 
   # ============================================================================
   # Public API
@@ -135,7 +174,9 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
         dob: ~D[1965-03-20]
       )
 
-      result.hit             # => true
+      result.hit             # => true only when an adapter graded a :match
+      result.review_required # => true when candidates need a human decision
+      result.complete        # => false when a list did not answer
       result.risk_level      # => :high
       result.sources_matched # => [:ofac, :eu]
   """
@@ -231,6 +272,10 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
         entity_type: entity_type,
         sanctions_status: %{
           hit: result.hit,
+          review_required: result.review_required,
+          candidates: result.candidates,
+          complete: result.complete,
+          failed_sources: result.failed_sources,
           risk_level: result.risk_level,
           risk_score: result.risk_score,
           confidence: result.confidence
@@ -381,48 +426,119 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   end
 
   # ============================================================================
-  # Private - Result Building
+  # Result Building (aggregate/3 is public so the grading is testable offline)
   # ============================================================================
 
-  defp build_screening_result(results, entity_type, search_params) do
-    # Extract successful matches
-    all_matches =
-      results
-      |> Enum.flat_map(fn
-        {source, {:ok, %{matches: matches}}} ->
-          Enum.map(matches, &format_match(&1, source))
+  @doc """
+  Aggregates per-source adapter outcomes into one `t:screening_result/0`.
 
-        _ ->
-          []
+  Pure: no network, no cache. `screen_individual/2` and `screen_entity/2` call
+  it after the parallel adapter queries; it is public so the grading can be
+  tested without the sanctions lists.
+
+  `results` maps each queried source to the adapter's return value. An
+  `{:error, _}` outcome is never dropped: the source lands in
+  `failed_sources` and the result is marked `complete: false`.
+
+  Grading follows the adapters (and `PrismaticOsintBusinessFinancial.SanctionsScreener`):
+
+  - `hit` is true only when an adapter graded a candidate `:match`.
+  - `review_required` is true when an adapter flagged its review band, or when
+    candidates surfaced and none of them is a hit.
+  - `confidence` comes from the verdicts (`:match` -> `:high`, `:review` ->
+    `:medium`, any other candidate -> `:low`), never from a private bar.
+  - Every candidate stays in `matches`, so near-misses remain visible.
+
+  ## Example
+
+      results = %{
+        eu: {:ok, %{match: false, review_required: false, candidates: 1,
+                    matches: [%{name: "Ivan Sidorov", similarity_score: 0.75,
+                                match_verdict: :no_match}]}},
+        ofac: {:error, :timeout}
+      }
+
+      {:ok, result} = aggregate(results, :individual, %{name: "Ivan Sidorov"})
+      result.hit             # => false
+      result.review_required # => true
+      result.complete        # => false
+      result.failed_sources  # => [:ofac]
+  """
+  @spec aggregate(%{sanctions_source() => source_outcome()}, entity_type(), map()) ::
+          {:ok, screening_result()}
+  def aggregate(results, entity_type, search_params) when is_map(results) do
+    build_screening_result(results, entity_type, search_params)
+  end
+
+  defp build_screening_result(results, entity_type, search_params) do
+    {succeeded, failed} =
+      Enum.split_with(results, fn
+        {_source, {:ok, %{} = _result}} -> true
+        _ -> false
       end)
 
-    # Determine if hit
-    hit = all_matches != []
+    adapter_results = Enum.map(succeeded, fn {source, {:ok, result}} -> {source, result} end)
 
-    # Calculate cross-list correlation
-    correlation = calculate_cross_list_correlation(all_matches)
+    # A source that answered with an error used to map to [] here and vanish,
+    # so a screen where EU timed out read exactly like one where EU was clean.
+    failed_sources = failed |> Enum.map(fn {source, _} -> source end) |> Enum.sort()
 
-    # Determine confidence level
-    confidence = determine_confidence(all_matches, correlation)
+    # Every candidate an adapter collected stays visible, including the ones
+    # below the 0.90 bar: a partial name against a fuller record (~0.75) is a
+    # candidate a person must see, not something to drop.
+    all_matches =
+      Enum.flat_map(adapter_results, fn {source, result} ->
+        result |> Map.get(:matches, []) |> Enum.map(&format_match(&1, source))
+      end)
 
-    # Calculate risk score
-    risk_score = calculate_risk_score(all_matches, correlation, confidence)
-
-    # Determine risk level
-    risk_level = risk_level_from_score(risk_score)
-
-    # Get sources that had matches
+    # `hit` keeps the adapters' meaning: auto-reportable. It used to be
+    # `all_matches != []`, which made every candidate at the 0.70 collection
+    # floor a hit and fed it to CER and DD as a sanctions match.
     sources_matched =
-      all_matches
-      |> Enum.map(& &1.source)
-      |> Enum.uniq()
+      adapter_results
+      |> Enum.filter(fn {source, result} ->
+        Map.get(result, :match) == true or
+          Enum.any?(all_matches, &(&1.source == source and &1.match_verdict == :match))
+      end)
+      |> Enum.map(fn {source, _} -> source end)
+      |> Enum.sort()
+
+    hit = sources_matched != []
+
+    # Same rule as SanctionsScreener: any adapter review flag, or any candidate
+    # when nothing is a hit. Restricting it to the :review band would let a
+    # 0.70-0.82 near-miss come out hit: false, review_required: false - which
+    # every consumer reads as clean.
+    review_required =
+      Enum.any?(adapter_results, fn {_source, result} ->
+        Map.get(result, :review_required) == true
+      end) or (all_matches != [] and not hit)
+
+    candidates =
+      adapter_results
+      |> Enum.map(fn {_source, result} ->
+        Map.get(result, :candidates, length(Map.get(result, :matches, [])))
+      end)
+      |> Enum.sum()
+
+    candidate_sources = all_matches |> Enum.map(& &1.source) |> Enum.uniq() |> Enum.sort()
+
+    correlation = calculate_cross_list_correlation(all_matches)
+    confidence = determine_confidence(all_matches, hit)
+    risk_score = calculate_risk_score(all_matches, correlation, confidence)
+    risk_level = risk_level_from_score(risk_score)
 
     result = %{
       hit: hit,
+      review_required: review_required,
+      candidates: candidates,
+      complete: failed_sources == [],
+      failed_sources: failed_sources,
       confidence: confidence,
       risk_level: risk_level,
       risk_score: risk_score,
       sources_matched: sources_matched,
+      candidate_sources: candidate_sources,
       matches: all_matches,
       screened_at: DateTime.utc_now() |> DateTime.truncate(:second),
       cross_list_correlation: correlation,
@@ -434,16 +550,29 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   end
 
   defp format_match(match, source) do
+    score = match.similarity_score
+
     %{
       source: source,
       source_id: extract_source_id(match, source),
       name: match.name,
-      similarity_score: match.similarity_score,
+      similarity_score: score,
+      match_verdict: adapter_grade(match, score),
       program: extract_program(match, source),
       listing_date: extract_listing_date(match),
       details: match
     }
   end
+
+  # The adapters attach :match_verdict to every candidate; this only relays
+  # that grade. A candidate without one is graded by NameMatch, the same
+  # grader the adapters use, rather than assumed clean. No new decision logic.
+  defp adapter_grade(%{match_verdict: grade}, _score)
+       when grade in [:match, :review, :no_match],
+       do: grade
+
+  defp adapter_grade(_match, score) when is_number(score), do: NameMatch.classify(score * 1.0)
+  defp adapter_grade(_match, _score), do: :review
 
   defp extract_source_id(match, :eu), do: Map.get(match, :eu_reference, "unknown")
   defp extract_source_id(match, :ofac), do: Map.get(match, :sdn_id, "unknown")
@@ -532,27 +661,16 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   # Private - Risk Calculation
   # ============================================================================
 
-  defp determine_confidence(matches, correlation) do
-    if matches == [] do
-      :none
-    else
-      # Highest similarity score
-      max_similarity =
-        matches
-        |> Enum.map(& &1.similarity_score)
-        |> Enum.max()
-
-      # Multi-list boost
-      multi_list_boost = if correlation.multi_list_entities > 0, do: 0.1, else: 0.0
-
-      effective_confidence = min(max_similarity + multi_list_boost, 1.0)
-
-      cond do
-        effective_confidence >= 0.90 -> :high
-        effective_confidence >= 0.80 -> :medium
-        effective_confidence >= 0.70 -> :low
-        true -> :none
-      end
+  # Confidence is the adapters' grade, not a second opinion. This used to apply
+  # private 0.90/0.80/0.70 bars plus a +0.1 multi-list boost, which disagreed
+  # with NameMatch's 0.82 review bar and could promote a candidate across a
+  # verdict band.
+  defp determine_confidence(matches, hit) do
+    cond do
+      hit -> :high
+      Enum.any?(matches, &(&1.match_verdict == :review)) -> :medium
+      matches != [] -> :low
+      true -> :none
     end
   end
 
@@ -583,12 +701,17 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
       # Calculate final score
       raw_score = base_score * multi_list_factor * source_factor
 
-      # Cap at 1.0 and round
+      # Cap at the band ceiling so the factors never cross a verdict band
       raw_score
-      |> min(1.0)
+      |> min(band_ceiling(confidence))
       |> Float.round(2)
     end
   end
+
+  defp band_ceiling(:high), do: @high_band_ceiling
+  defp band_ceiling(:medium), do: @medium_band_ceiling
+  defp band_ceiling(:low), do: @low_band_ceiling
+  defp band_ceiling(:none), do: 0.0
 
   defp risk_level_from_score(score) do
     cond do

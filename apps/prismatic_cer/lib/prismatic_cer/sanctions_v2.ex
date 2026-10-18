@@ -51,6 +51,12 @@ defmodule PrismaticCer.SanctionsV2 do
   | `:low` | Acceptable | Standard monitoring |
   | `:minimal` | Acceptable | No additional action |
 
+  The level alone does not make a result compliant. `compliant` is true only
+  for a complete screen (`complete: true`) with no hit and no
+  `review_required` flag; a review-band candidate or a list that did not
+  answer sets `requires_review: true` whatever the level. Incomplete results
+  are not cached.
+
   ## Performance
 
   - **Response time**: 1-3 seconds (parallel screening)
@@ -75,6 +81,9 @@ defmodule PrismaticCer.SanctionsV2 do
           entity_id: String.t(),
           entity_type: entity_type(),
           hit: boolean(),
+          review_required: boolean(),
+          complete: boolean(),
+          failed_sources: [atom()],
           compliant: boolean(),
           risk_level: cer_risk_level(),
           risk_score: float(),
@@ -89,6 +98,13 @@ defmodule PrismaticCer.SanctionsV2 do
 
   # Cache TTL for screening results (6 hours)
   @cache_ttl :timer.hours(6)
+
+  # Cache key namespace. Bumped when the meaning of a cached field changes, so
+  # stale entries are never served under the new contract: "graded" marks the
+  # #1993 change where `hit` stopped meaning "some candidate at the 0.70 floor"
+  # and started meaning "an adapter graded a :match". Entries written under the
+  # old "sanctions_v2:" keys simply age out within @cache_ttl.
+  @cache_namespace "sanctions_v2:graded"
 
   # CER compliance thresholds
   @compliance_risk_threshold 0.50
@@ -228,12 +244,7 @@ defmodule PrismaticCer.SanctionsV2 do
         entity_id: entity_id,
         entity_type: entity_type,
         sanctions_intelligence: profile,
-        cer_assessment: %{
-          compliant: assess_compliance(profile.sanctions_status),
-          risk_level: map_risk_level(profile.sanctions_status.risk_level),
-          requires_review: requires_manual_review?(profile.sanctions_status),
-          recommendation: generate_recommendation(profile.sanctions_status)
-        },
+        cer_assessment: cer_assessment(profile.sanctions_status),
         retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -243,7 +254,48 @@ defmodule PrismaticCer.SanctionsV2 do
   end
 
   @doc """
+  CER assessment of a domain `sanctions_status` map
+  (`PrismaticOsintSources.Domains.Sanctions.get_sanctions_profile/2`).
+
+  `requires_review` is true when the domain flagged `review_required` (a
+  candidate surfaced that no adapter graded `:match`), on top of the existing
+  confidence and borderline-score heuristics. The recommendation never says
+  "No sanctions concerns identified" for a result that needs review or whose
+  screen was incomplete. A status without `:complete` is treated as
+  incomplete.
+
+  ## Examples
+
+      iex> status = %{hit: false, review_required: true, complete: true,
+      ...>   risk_level: :minimal, risk_score: 0.30, confidence: :low}
+      iex> assessment = PrismaticCer.SanctionsV2.cer_assessment(status)
+      iex> {assessment.requires_review, String.starts_with?(assessment.recommendation, "REVIEW")}
+      {true, true}
+  """
+  @spec cer_assessment(map()) :: %{
+          compliant: boolean(),
+          risk_level: cer_risk_level(),
+          requires_review: boolean(),
+          recommendation: String.t()
+        }
+  def cer_assessment(sanctions_status) when is_map(sanctions_status) do
+    # A status without :complete is treated as incomplete everywhere below.
+    sanctions_status = Map.put_new(sanctions_status, :complete, false)
+
+    %{
+      compliant: assess_compliance(sanctions_status),
+      risk_level: map_risk_level(sanctions_status.risk_level),
+      requires_review: requires_manual_review?(sanctions_status),
+      recommendation: generate_recommendation(sanctions_status)
+    }
+  end
+
+  @doc """
   Checks if entity has any sanctions hits (simple boolean check).
+
+  A hit is an adapter-graded `:match`; review-band candidates are not hits.
+  Use `screen_entity/3` and read `review_required` and `complete` when a
+  `false` answer must not be mistaken for "screened clean".
   """
   @spec has_sanctions_hit?(String.t(), entity_type(), keyword()) :: boolean()
   def has_sanctions_hit?(entity_id, entity_type, opts \\ []) do
@@ -306,26 +358,35 @@ defmodule PrismaticCer.SanctionsV2 do
         # Transform to CER format
         cer_result = transform_to_cer_format(result, entity_id, entity_type, start_time)
 
-        # Cache result
-        cache_result(entity_id, entity_type, cer_result)
+        # Only a complete screen is cached. An incomplete one is served once,
+        # so the next call queries the failed lists again instead of
+        # returning the same gap for @cache_ttl.
+        if cacheable?(cer_result), do: cache_result(entity_id, entity_type, cer_result)
 
         cer_result
 
       {:error, reason} ->
         Logger.error("Sanctions screening failed: #{inspect(reason)}")
 
-        # Return safe default (no hit) but log error
+        # Every source failed, so nothing was screened: the entity is not
+        # compliant and needs review. NOTE: risk_level/risk_score still read
+        # :minimal/0.0 for this unmeasured result (follow-up); compliant and
+        # requires_review no longer report it as clean.
         %{
           entity_id: entity_id,
           entity_type: entity_type,
           hit: false,
-          compliant: true,
+          review_required: false,
+          complete: false,
+          # perform_screening/5 queries the domain's default sources, all failed
+          failed_sources: Enum.map([:eu, :ofac, :un], &format_source_name/1),
+          compliant: false,
           risk_level: :minimal,
           risk_score: 0.0,
           confidence: :none,
           matches: [],
           sources_matched: [],
-          requires_review: false,
+          requires_review: true,
           screening_date: DateTime.utc_now() |> DateTime.truncate(:second),
           cache_status: :miss,
           metadata: %{
@@ -336,12 +397,31 @@ defmodule PrismaticCer.SanctionsV2 do
     end
   end
 
+  @doc """
+  Converts a domain screening result
+  (`PrismaticOsintSources.Domains.Sanctions.screen_entity/2`) into the CER
+  result shape. Pure apart from the duration measured against `start_time`
+  (a `System.monotonic_time(:millisecond)` value).
+
+  `hit`, `review_required`, `complete` and `failed_sources` are carried over
+  unchanged, so a review-band candidate or a partly failed screen reaches the
+  CER report instead of reading as clean. `compliant` is true only for a
+  complete screen with no hit, no review flag and a risk score under the CER
+  threshold; `requires_review` is true for any incomplete screen. The result is a
+  `t:cer_screening_result/0` without `:cache_status`, which `screen_entity/3`
+  adds.
+  """
+  @spec to_cer_result(map(), String.t(), entity_type(), integer()) :: map()
+  def to_cer_result(sanctions_result, entity_id, entity_type, start_time) do
+    transform_to_cer_format(sanctions_result, entity_id, entity_type, start_time)
+  end
+
   defp transform_to_cer_format(sanctions_result, entity_id, entity_type, start_time) do
     # Map risk level to CER scale
     cer_risk_level = map_risk_level(sanctions_result.risk_level)
 
     # Determine CER compliance
-    compliant = sanctions_result.risk_score < @compliance_risk_threshold
+    compliant = compliant?(sanctions_result)
 
     # Determine if manual review required
     requires_review = requires_manual_review?(sanctions_result)
@@ -363,6 +443,10 @@ defmodule PrismaticCer.SanctionsV2 do
       entity_id: entity_id,
       entity_type: entity_type,
       hit: sanctions_result.hit,
+      review_required: Map.get(sanctions_result, :review_required, false),
+      complete: Map.get(sanctions_result, :complete, false),
+      failed_sources:
+        sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&format_source_name/1),
       compliant: compliant,
       risk_level: cer_risk_level,
       risk_score: sanctions_result.risk_score,
@@ -389,20 +473,36 @@ defmodule PrismaticCer.SanctionsV2 do
   defp map_risk_level(:low), do: :low
   defp map_risk_level(:minimal), do: :minimal
 
-  defp assess_compliance(%{risk_score: score}) do
-    score < @compliance_risk_threshold
-  end
+  defp assess_compliance(sanctions_status), do: compliant?(sanctions_status)
 
-  defp requires_manual_review?(%{confidence: confidence, risk_score: score}) do
-    # Medium confidence or borderline scores need review
-    confidence == :medium or (score >= 0.40 and score < 0.60)
+  # Compliance needs a complete screen (a missing :complete counts as
+  # incomplete), no hit, no review flag, and a score under the threshold. A
+  # review-band candidate is capped below 0.50 by the domain, so the score
+  # alone would clear it.
+  defp compliant?(result) when is_map(result) do
+    Map.get(result, :complete, false) == true and
+      Map.get(result, :hit) != true and
+      Map.get(result, :review_required) != true and
+      Map.get(result, :risk_score, 1.0) < @compliance_risk_threshold
   end
 
   defp requires_manual_review?(result) when is_map(result) do
-    # For screening result format
-    Map.get(result, :confidence) == :medium or
-      (Map.get(result, :risk_score, 0.0) >= 0.40 and
-         Map.get(result, :risk_score, 0.0) < 0.60)
+    # The domain's review flag (a candidate no adapter graded :match), an
+    # incomplete screen, medium confidence, or a borderline score.
+    score = Map.get(result, :risk_score, 0.0)
+
+    Map.get(result, :review_required) == true or
+      Map.get(result, :complete, false) != true or
+      Map.get(result, :confidence) == :medium or
+      (score >= 0.40 and score < 0.60)
+  end
+
+  defp generate_recommendation(%{hit: false, review_required: true}) do
+    "REVIEW - Sanctions list candidates require manual review before engagement"
+  end
+
+  defp generate_recommendation(%{hit: false, complete: false}) do
+    "INCOMPLETE - Not every sanctions list answered; repeat screening before relying on it"
   end
 
   defp generate_recommendation(%{hit: false}), do: "No sanctions concerns identified"
@@ -428,16 +528,36 @@ defmodule PrismaticCer.SanctionsV2 do
   end
 
   # ============================================================================
-  # Private - Caching
+  # Caching
   # ============================================================================
 
+  @doc """
+  Whether a CER screening result may be cached for the full TTL.
+
+  Only a complete screen is cached. A result with `complete: false` (or no
+  `:complete` key) names lists that did not answer; caching it would serve
+  that gap for six hours instead of querying those lists again.
+
+  ## Examples
+
+      iex> PrismaticCer.SanctionsV2.cacheable?(%{complete: true})
+      true
+
+      iex> PrismaticCer.SanctionsV2.cacheable?(%{complete: false, failed_sources: [:ofac_sdn]})
+      false
+  """
+  @spec cacheable?(map()) :: boolean()
+  def cacheable?(cer_result) when is_map(cer_result) do
+    Map.get(cer_result, :complete, false) == true
+  end
+
   defp get_cached_result(entity_id, entity_type) do
-    cache_key = "sanctions_v2:#{entity_type}:#{entity_id}"
+    cache_key = "#{@cache_namespace}:#{entity_type}:#{entity_id}"
     Cache.get(:cer_cache, cache_key)
   end
 
   defp cache_result(entity_id, entity_type, result) do
-    cache_key = "sanctions_v2:#{entity_type}:#{entity_id}"
+    cache_key = "#{@cache_namespace}:#{entity_type}:#{entity_id}"
     Cache.put(:cer_cache, cache_key, result, ttl: @cache_ttl)
   end
 

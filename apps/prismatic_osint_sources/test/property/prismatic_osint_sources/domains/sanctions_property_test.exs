@@ -17,6 +17,10 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
 
       # Validate structure
       assert is_boolean(result.hit)
+      assert is_boolean(result.review_required)
+      assert is_boolean(result.complete)
+      assert is_list(result.failed_sources)
+      assert is_integer(result.candidates) and result.candidates >= 0
       assert result.confidence in [:high, :medium, :low, :none]
       assert result.risk_level in [:critical, :high, :medium, :low, :minimal]
       assert is_float(result.risk_score)
@@ -41,6 +45,10 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
 
       # Validate structure
       assert is_boolean(result.hit)
+      assert is_boolean(result.review_required)
+      assert is_boolean(result.complete)
+      assert is_list(result.failed_sources)
+      assert is_integer(result.candidates) and result.candidates >= 0
       assert result.confidence in [:high, :medium, :low, :none]
       assert result.risk_level in [:critical, :high, :medium, :low, :minimal]
       assert is_float(result.risk_score)
@@ -104,13 +112,24 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
     end
   end
 
-  property "no hit means empty sources_matched" do
+  # #1993: `hit` means an adapter graded a :match, not "some candidate was
+  # collected". The old invariant (no hit => matches == []) encoded the defect:
+  # it held only because every 0.70-floor candidate was reported as a hit.
+  # Near-misses now stay in `matches` with hit: false and review_required: true.
+  property "hit is exactly an adapter-graded :match" do
     check all(name <- string(:alphanumeric, min_length: 1, max_length: 50)) do
       {:ok, result} = Sanctions.screen_entity(name)
 
-      if not result.hit do
+      if result.hit do
+        assert result.sources_matched != []
+        assert Enum.any?(result.matches, &(&1.match_verdict == :match))
+      else
         assert result.sources_matched == []
-        assert result.matches == []
+        refute Enum.any?(result.matches, &(&1.match_verdict == :match))
+      end
+
+      if result.matches != [] and not result.hit do
+        assert result.review_required
       end
     end
   end
@@ -156,6 +175,8 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
       # Validate sanctions_status
       status = profile.sanctions_status
       assert is_boolean(status.hit)
+      assert is_boolean(status.review_required)
+      assert is_boolean(status.complete)
       assert status.risk_level in [:critical, :high, :medium, :low, :minimal]
       assert is_float(status.risk_score)
       assert status.confidence in [:high, :medium, :low, :none]
@@ -182,8 +203,9 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
 
       correlation = result.cross_list_correlation
 
-      # sources_matched_count should match actual sources
-      assert correlation.sources_matched_count == length(result.sources_matched)
+      # Correlation spans every candidate, so it counts candidate_sources
+      # (sources_matched is restricted to adapter-graded :match hits, #1993)
+      assert correlation.sources_matched_count == length(result.candidate_sources)
 
       # multi_list_entities should not exceed total matches
       assert correlation.multi_list_entities <= length(result.matches)
