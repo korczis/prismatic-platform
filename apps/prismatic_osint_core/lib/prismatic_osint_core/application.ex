@@ -21,6 +21,11 @@ defmodule PrismaticOsintCore.Application do
       ├── DynamicSupervisor (investigation_dynamic)
       └── Task.Supervisor (investigation_tasks)
   ```
+
+  `PrismaticOsintCore.Infrastructure.RateLimiter` is not in this tree. It runs
+  under `Prismatic.Supervisors.OSINTSupervisor`, because this application starts
+  no children when `:auto_start` is false (dev and test), and a second owner of
+  its `:osint_rate_limits` table is refused at `init/1` (GitLab #2102).
   """
 
   use Application

@@ -41,6 +41,14 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   Uses ETS table for O(1) token lookups with atomic operations.
   Background GenServer refills tokens periodically based on configured rates.
 
+  ## Ownership
+
+  One process owns the named table `:osint_rate_limits`. In the umbrella it runs
+  under `Prismatic.Supervisors.OSINTSupervisor`; `Prismatic.OSINT.RateLimiter`
+  delegates here instead of keeping a second copy (GitLab #2102). A start while
+  another process owns the table fails with `{:error, {:table_owned_by, pid}}`
+  rather than adopting the table and resetting its buckets.
+
   **Phase 3 - Mission Bravo**
   """
 
@@ -99,7 +107,11 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   ## Client API
 
   @doc """
-  Starts the rate limiter GenServer.
+  Starts the rate limiter GenServer, registered under this module's name.
+
+  Returns `{:error, {:already_started, pid}}` when the limiter already runs and
+  `{:error, {:table_owned_by, pid}}` (or `{:error, :table_name_taken}` on a
+  creation race) when some other process owns `:osint_rate_limits`.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -238,6 +250,7 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
     case :ets.lookup(@table_name, source_name) do
       [] ->
         initialize_source(source_name)
+        :ok
 
       [{^source_name, _current, max_tokens, refill_rate, _last}] ->
         :ets.insert(
@@ -275,41 +288,57 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   ## Server Callbacks
 
+  # The table must belong to this process. Adopting a table another process owns
+  # (what this callback used to do, GitLab #2102) re-seeds every bucket of the
+  # running limiter and leaves the table to die with its real owner, so a second
+  # owner is refused instead. ETS deletes a table when its owner exits (no heir is
+  # set), so an existing table always has a live owner other than this new process.
   @impl true
   def init(_opts) do
-    # Create ETS table for rate limit state (idempotent - check existence first).
-    # Use try/rescue to handle TOCTOU race between whereis and new.
+    case create_table() do
+      :ok ->
+        # Initialize all configured sources
+        Enum.each(@source_limits, fn {source_name, config} ->
+          initialize_source(source_name, config)
+        end)
+
+        # Schedule periodic refill
+        schedule_refill()
+
+        Logger.debug("Rate limiter started with #{map_size(@source_limits)} configured sources")
+
+        {:ok, %{}}
+
+      {:error, reason} ->
+        Logger.error("Rate limiter refused to start: #{inspect(reason)}")
+        {:stop, reason}
+    end
+  end
+
+  @spec create_table() :: :ok | {:error, {:table_owned_by, pid()} | :table_name_taken}
+  defp create_table do
     case :ets.whereis(@table_name) do
       :undefined ->
-        try do
-          :ets.new(@table_name, [
-            :named_table,
-            :set,
-            :public,
-            read_concurrency: true,
-            write_concurrency: true
-          ])
-        rescue
-          # Table was created by another process between check and create
-          ArgumentError -> :ok
-        end
+        :ets.new(@table_name, [
+          :named_table,
+          :set,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
 
-      _existing_tid ->
-        # Table already exists (e.g., from previous GenServer start in tests)
         :ok
+
+      existing_tid ->
+        case :ets.info(existing_tid, :owner) do
+          owner when is_pid(owner) -> {:error, {:table_owned_by, owner}}
+          # The owner exited after whereis/1; the name was taken a moment ago.
+          :undefined -> {:error, :table_name_taken}
+        end
     end
-
-    # Initialize all configured sources
-    Enum.each(@source_limits, fn {source_name, config} ->
-      initialize_source(source_name, config)
-    end)
-
-    # Schedule periodic refill
-    schedule_refill()
-
-    Logger.debug("Rate limiter started with #{map_size(@source_limits)} configured sources")
-
-    {:ok, %{}}
+  rescue
+    # Another process created the table between whereis/1 and new/2.
+    ArgumentError -> {:error, :table_name_taken}
   end
 
   @impl true

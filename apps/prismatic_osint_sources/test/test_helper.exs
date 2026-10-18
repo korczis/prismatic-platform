@@ -8,7 +8,13 @@ ExUnit.start(exclude: [:integration, :e2e, :performance])
 # started here. Two pieces are needed:
 #
 #   * RateLimiter — owns the `:osint_rate_limits` ETS table that every adapter
-#     consults before issuing a request;
+#     consults before issuing a request. In production
+#     `Prismatic.Supervisors.OSINTSupervisor` runs it, but `prismatic` depends on
+#     this app, so an umbrella `mix test` runs this suite first, in the same VM.
+#     The limiter started here is stopped after the suite, so that OSINTSupervisor
+#     can start its own when `prismatic` boots (GitLab #2102). A start while
+#     another process owns the table returns `{:error, {:table_owned_by, pid}}`
+#     and is warned about below;
 #   * CircuitBreakerRegistry — the `:via` registry that `CircuitBreakerMixin`
 #     looks up. Without it any adapter using the mixin raises
 #     `ArgumentError: unknown registry` on its first call, which made every
@@ -23,8 +29,13 @@ start_result = fn
 end
 
 unless Process.whereis(PrismaticOsintCore.Infrastructure.RateLimiter) do
-  case start_result.(PrismaticOsintCore.Infrastructure.RateLimiter.start_link([])) do
-    :ok ->
+  case PrismaticOsintCore.Infrastructure.RateLimiter.start_link([]) do
+    {:ok, limiter} ->
+      ExUnit.after_suite(fn _result ->
+        if Process.alive?(limiter), do: GenServer.stop(limiter)
+      end)
+
+    {:error, {:already_started, _pid}} ->
       :ok
 
     {:error, reason} ->

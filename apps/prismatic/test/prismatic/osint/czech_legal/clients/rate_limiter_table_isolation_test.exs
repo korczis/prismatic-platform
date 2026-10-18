@@ -6,13 +6,17 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTableIsolationTest do
   client limiter's `check_rate/2` wrote its 4-tuples into the general limiter's
   table, whose refill expects 5-tuples and crashed with a `FunctionClauseError`.
 
+  Since GitLab #2102 the general limiter process is
+  `PrismaticOsintCore.Infrastructure.RateLimiter`; `Prismatic.OSINT.RateLimiter`
+  only delegates to it, so the general side here is the core module.
+
   Both limiters register under their module names, so this module runs
   synchronously.
   """
   use ExUnit.Case, async: false
 
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter, as: ClientRateLimiter
-  alias Prismatic.OSINT.RateLimiter, as: GeneralRateLimiter
+  alias PrismaticOsintCore.Infrastructure.RateLimiter, as: GeneralRateLimiter
 
   @general_table :osint_rate_limits
   @client_table :osint_czech_legal_rate_limits
