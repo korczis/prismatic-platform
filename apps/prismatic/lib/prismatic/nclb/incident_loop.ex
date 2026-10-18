@@ -313,7 +313,23 @@ defmodule Prismatic.NCLB.IncidentLoop do
     |> Enum.reduce(%{}, fn claim, acc -> Map.put_new(acc, claim.fact, claim.value) end)
   end
 
-  @gaps_file "docs/reports/reality_gaps.jsonl"
+  @default_gaps_file "docs/reports/reality_gaps.jsonl"
+
+  @doc """
+  Path of the JSONL ledger that `persist/1` appends to and `load_history/0` reads.
+
+  Defaults to `#{@default_gaps_file}` under the platform root. Override it with
+  `config :prismatic, Prismatic.NCLB.IncidentLoop, gaps_path: path`; a relative path
+  resolves against the platform root. The test environment points it outside the
+  repository so that a test run never appends to the tracked ledger (GitLab #2098).
+  """
+  @spec gaps_path() :: Path.t()
+  def gaps_path do
+    :prismatic
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:gaps_path, @default_gaps_file)
+    |> Path.expand(PlatformTruth.platform_root())
+  end
 
   @doc """
   Persist detection run results to a JSONL ledger file.
@@ -321,8 +337,7 @@ defmodule Prismatic.NCLB.IncidentLoop do
   """
   @spec persist(map()) :: :ok | {:error, term()}
   def persist(result) do
-    root = PlatformTruth.platform_root()
-    path = Path.join(root, @gaps_file)
+    path = gaps_path()
     path |> Path.dirname() |> File.mkdir_p!()
 
     entry = %{
@@ -357,8 +372,7 @@ defmodule Prismatic.NCLB.IncidentLoop do
   """
   @spec load_history() :: {:ok, [map()]} | {:error, term()}
   def load_history do
-    root = PlatformTruth.platform_root()
-    path = Path.join(root, @gaps_file)
+    path = gaps_path()
 
     if File.exists?(path) do
       runs =

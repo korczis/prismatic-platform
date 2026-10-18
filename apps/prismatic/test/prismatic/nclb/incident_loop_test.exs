@@ -3,7 +3,7 @@ defmodule Prismatic.NCLB.IncidentLoopTest do
 
   @moduletag timeout: 300_000
 
-  alias Prismatic.NCLB.IncidentLoop
+  alias Prismatic.NCLB.{IncidentLoop, PlatformTruth}
 
   describe "run_detection_loop/0" do
     test "returns a map with incidents and health" do
@@ -78,6 +78,30 @@ defmodule Prismatic.NCLB.IncidentLoopTest do
 
       result = IncidentLoop.classify(incident)
       assert result.classification == :info
+    end
+  end
+
+  describe "gaps ledger" do
+    # Regression for GitLab #2098: run_detection_loop/0 persists every run, and the test
+    # environment used to append its runs to the tracked docs/reports/reality_gaps.jsonl.
+    test "a detection run leaves the tracked ledger untouched" do
+      tracked = Path.join(PlatformTruth.platform_root(), "docs/reports/reality_gaps.jsonl")
+      before = File.read(tracked)
+
+      result = IncidentLoop.run_detection_loop()
+
+      refute IncidentLoop.gaps_path() == tracked
+      assert File.read(tracked) == before
+      # Positive control: the run was persisted, to the configured ledger.
+      assert IncidentLoop.gaps_path() |> File.read!() |> String.contains?(result.run_at)
+    end
+
+    test "persist/1 appends to the configured ledger" do
+      run_at = "test-#{System.unique_integer([:positive])}"
+
+      assert :ok = IncidentLoop.persist(%{run_at: run_at, incidents: []})
+
+      assert IncidentLoop.gaps_path() |> File.read!() |> String.contains?(run_at)
     end
   end
 

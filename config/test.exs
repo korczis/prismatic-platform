@@ -81,6 +81,11 @@ config :prismatic, Prismatic.Embeddings.Providers.Ollama,
 # partitioning in CI environment for 8-way parallel execution.
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
 
+# A test run must not append to the tracked docs/reports/reality_gaps.jsonl (GitLab #2098).
+# One file per test VM, so concurrent runs (partitions, worktrees) never share a ledger.
+config :prismatic, Prismatic.NCLB.IncidentLoop,
+  gaps_path: Path.join(System.tmp_dir!(), "prismatic_test_reality_gaps_#{System.pid()}.jsonl")
+
 config :prismatic, Prismatic.Repo,
   username: "postgres",
   password: "postgres",
