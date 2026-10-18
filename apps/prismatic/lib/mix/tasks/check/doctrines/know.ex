@@ -18,28 +18,30 @@ defmodule Mix.Tasks.Check.Doctrines.Know do
     # N+1 class as the comment_only_changes?/1 amplification, see
     # helpers_comment_only_test.exs).
     #
-    # Membership stays `String.contains?(output, f)` byte-for-byte: it can
-    # false-positive when one staged path is a substring of another, and git
-    # failure yields no candidates (fail-open). Both are pre-existing semantics,
-    # preserved so this stays a pure subprocess-count change.
-    added_output =
+    # Membership is an exact path match. It used to be `String.contains?(output,
+    # f)`, which false-positives when one path is a substring of another; once the
+    # pillars also see umbrella-root files (#2050), a root `lib/x.ex` is a
+    # substring of every added `apps/<app>/lib/x.ex`, so a modified root file was
+    # judged as new. Git failure still yields no candidates (fail-open), a
+    # pre-existing semantic left unchanged here.
+    added_paths =
       case System.cmd("git", ["diff", "--cached", "--diff-filter=A", "--name-only"],
              stderr_to_stdout: true
            ) do
-        {output, 0} -> output
+        {output, 0} -> output |> String.split("\n", trim: true) |> MapSet.new()
         _ -> nil
       end
 
     # KNOW only applies to significant new modules, not all files
     new_modules =
-      case added_output do
+      case added_paths do
         nil ->
           []
 
-        output ->
+        added ->
           files
           |> Helpers.lib_files_only()
-          |> Enum.filter(&String.contains?(output, &1))
+          |> Enum.filter(&MapSet.member?(added, &1))
       end
 
     if new_modules == [] do

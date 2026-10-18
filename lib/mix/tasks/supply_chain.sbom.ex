@@ -132,6 +132,7 @@ defmodule Mix.Tasks.SupplyChain.Sbom do
     lock_file = Path.join(Mix.Project.project_file() |> Path.dirname(), "mix.lock")
 
     if File.exists?(lock_file) do
+      # SEAL:CODE_INJECTION_OK - reads the project's own mix.lock (Elixir term file), as Mix does
       case Code.eval_file(lock_file) do
         {lock_data, _} when is_map(lock_data) ->
           case Map.get(lock_data, dep.app) do

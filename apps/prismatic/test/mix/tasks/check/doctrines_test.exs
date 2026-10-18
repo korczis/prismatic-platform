@@ -29,6 +29,28 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
       assert Helpers.lib_files_only(files) == ["apps/foo/lib/bar.ex"]
     end
 
+    test "lib_files_only keeps umbrella-root lib files and still drops excluded ones" do
+      # #2050: a root path begins "lib/" with no leading slash, so the old
+      # contains?("/lib/") test dropped every root-lib file. Both outcomes of the
+      # new starts_with branch are pinned: a root task is kept, while the doctrine
+      # checker (excluded by segment) and a root non-lib path are not.
+      files = [
+        "lib/mix/tasks/foo.ex",
+        "apps/prismatic/lib/mix/tasks/check/doctrines/x.ex",
+        "libx/foo.ex",
+        "lib/mix/tasks/foo.exs"
+      ]
+
+      assert Helpers.lib_files_only(files) == ["lib/mix/tasks/foo.ex"]
+    end
+
+    test "lib_files_only keeps the enforcement subsystem" do
+      # #2050: `enforcement/` used to be an excluded segment.
+      path = "apps/prismatic/lib/prismatic/enforcement/hot_reload_coordinator.ex"
+      assert Helpers.lib_files_only([path]) == [path]
+      refute Helpers.excluded?(path)
+    end
+
     test "excluded? detects excluded paths" do
       assert Helpers.excluded?("apps/foo/_build/lib/bar.ex")
       assert Helpers.excluded?("deps/phoenix/lib/phoenix.ex")

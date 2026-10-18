@@ -585,4 +585,84 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "SSRF"))
     end
   end
+
+  defp code_injection_lines(result) do
+    case result do
+      :ok -> []
+      {:violations, vs} -> for %{check: "CODE_INJECTION", line: line} <- vs, do: line
+    end
+  end
+
+  describe "code-loading primitives ADR-0111 gates (#2050)" do
+    # The pattern matched only Code.eval_string/eval_quoted/eval_file/compile_string, so a
+    # new :code.load_binary/3 call site — the exact capability ADR-0111 decision 3 requires
+    # to sit behind a refusable check — passed SEAL clean.
+    #
+    # These tests go through Seal.check/2 on a real lib file, not through a copy of the
+    # regex: a copy keeps passing when the production pattern is reverted, so it could
+    # never catch the regression it exists for.
+    test "every loader primitive the ADR names is flagged" do
+      for call <- [
+            "Code.eval_string(s)",
+            "Code.compile_quoted(ast)",
+            "Code.compile_file(p)",
+            "Code.require_file(p)",
+            ":code.load_binary(m, f, b)",
+            ":code.load_file(m)",
+            ":code.load_abs(p)",
+            "Module.create(A, q, e)",
+            "Code.eval_quoted_with_env(q, [], e)",
+            "Enum.map(p, &Code.eval_string/1)",
+            "Enum.map(p, &:code.load_binary/3)",
+            "Enum.map(p, &Module.create/3)"
+          ] do
+        file =
+          write_lib_file("""
+          defmodule Foo do
+            def bar(m, f, b, s, ast, p, q, e), do: #{call}
+          end
+          """)
+
+        assert code_injection_lines(Seal.check([file], [])) == [2],
+               "#{call} must produce one CODE_INJECTION violation on line 2"
+      end
+    end
+
+    test "a module whose name merely ends in Module is not flagged" do
+      # Without the (?<![\w.]) lookbehind, `Module\.create\(` matches any identifier
+      # ending in "Module" followed by .create( — a context module with a create/1 would
+      # have tripped CODE_INJECTION across the repository.
+      for call <- [
+            "SomeModule.create(x)",
+            "UserModule.create(attrs)",
+            "MyModule.create()",
+            "Modules.create(x)",
+            ":other_code.load_binary(a)",
+            "Enum.map(x, &SomeModule.create/1)",
+            "\"see Code.eval_string/1\""
+          ] do
+        file =
+          write_lib_file("""
+          defmodule Foo do
+            def bar(x, attrs, a), do: #{call}
+          end
+          """)
+
+        assert code_injection_lines(Seal.check([file], [])) == [],
+               "#{call} must not be flagged as CODE_INJECTION"
+      end
+    end
+
+    test "SEAL:CODE_EVAL_OK still suppresses a newly matched loader form" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          # SEAL:CODE_EVAL_OK - trusted, repository-local path
+          def bar(p), do: Code.require_file(p)
+        end
+        """)
+
+      assert code_injection_lines(Seal.check([file], [])) == []
+    end
+  end
 end

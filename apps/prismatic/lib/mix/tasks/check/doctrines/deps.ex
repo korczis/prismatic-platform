@@ -19,8 +19,8 @@ defmodule Mix.Tasks.Check.Doctrines.Deps do
     # The "nothing to do" shortcut is only valid in --changed mode, where `files` is the
     # staged set and an empty mix_files genuinely means no manifest changed.
     #
-    # On a FULL scan `files` comes from Helpers.all_lib_files/0, which is
-    # `Path.wildcard("apps/*/lib/**/*.ex")` — it can never contain a mix.exs. The old
+    # On a FULL scan `files` comes from Helpers.all_lib_files/0, which globs
+    # `lib/**/*.ex` under apps/* and the umbrella root — it can never contain a mix.exs. The old
     # condition (`mix_files == [] and files != []`) was therefore always true on a full
     # run, so the whole DEPS pillar reported :ok without inspecting a single manifest.
     # Discovered by a mutation test: a deliberately injected bad dependency was not
