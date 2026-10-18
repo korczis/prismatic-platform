@@ -44,45 +44,72 @@ NMND_CHECKS=(
 )
 
 # =============================================================================
-# Full Credo Analysis with JSON Output
+# Credo Analysis with JSON Output
 # =============================================================================
+# The enforcement decision rests on the four NMND checks. The full --strict run only adds
+# the total count to the metrics, so when it cannot finish in its budget the NMND checks
+# run alone; when neither finishes, the gate has no verdict and says so instead of
+# reporting zero violations (a timeout used to read as "no issues").
 echo_info "Running comprehensive Credo analysis..."
 
 CREDO_JSON_FILE="$OUTPUT_DIR/credo_full_results.json"
 CREDO_NMND_FILE="$OUTPUT_DIR/credo_nmnd_results.json"
 METRICS_FILE="$OUTPUT_DIR/credo_metrics.env"
+NMND_ONLY="EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming"
+FULL_TIMEOUT="${CREDO_TIMEOUT_SECONDS:-420}"
+NMND_TIMEOUT="${CREDO_NMND_TIMEOUT_SECONDS:-180}"
+KILL_AFTER="${CREDO_KILL_AFTER_SECONDS:-15}"
 
-# Run full Credo analysis with JSON output (suppress ANSI colors)
-echo_info "Running Credo with timeout protection..."
-if timeout 120s bash -c "NO_COLOR=1 mix credo --strict --format json > '$CREDO_JSON_FILE' 2>/dev/null"; then
-    CREDO_EXIT_CODE=0
-    echo_success "Credo analysis completed successfully"
+# run_credo <outfile> <timeout-seconds> <credo args...>
+# Writes <outfile> only when Credo produced a JSON report with an issues list; returns 0
+# then, 124 on timeout, otherwise 1. Credo exits non-zero when it finds issues, so the
+# exit code alone says nothing about whether the report is usable.
+run_credo() {
+    local out="$1" limit="$2" raw rc=0
+    shift 2
+    # The report goes to a file of this call alone: a BEAM still shutting down after the
+    # timeout signal ("SIGTERM received") can never write into the file that is read.
+    raw="$(mktemp)"
+    NO_COLOR=1 timeout --kill-after="${KILL_AFTER}s" "${limit}s" mix credo "$@" --format json \
+        > "$raw" 2>/dev/null || rc=$?
+    # Compilation or notices can precede the report; it starts at the first line "{".
+    sed -n '/^{/,$p' "$raw" > "$raw.json"
+    rm -f "$raw"
+    if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+        rm -f "$raw.json"
+        return 124
+    fi
+    if jq -e '.issues | type == "array"' "$raw.json" > /dev/null 2>&1; then
+        mv "$raw.json" "$out"
+        return 0
+    fi
+    rm -f "$raw.json"
+    return 1
+}
+
+VERDICT_KNOWN=true
+TOTAL_KNOWN=true
+CREDO_EXIT_CODE=0
+echo_info "Running Credo --strict (budget ${FULL_TIMEOUT}s)..."
+run_credo "$CREDO_JSON_FILE" "$FULL_TIMEOUT" --strict || CREDO_EXIT_CODE=$?
+if [ "$CREDO_EXIT_CODE" -eq 0 ]; then
+    echo_success "Credo analysis completed"
 else
-    CREDO_EXIT_CODE=$?
-    if [ $CREDO_EXIT_CODE -eq 124 ]; then
-        echo_warn "Credo analysis timed out (120s), generating fallback results..."
-        echo "{\"issues\": [], \"error\": \"Credo analysis timed out after 120 seconds\"}" > "$CREDO_JSON_FILE"
+    TOTAL_KNOWN=false
+    if [ "$CREDO_EXIT_CODE" -eq 124 ]; then
+        echo_warn "Credo --strict did not finish in ${FULL_TIMEOUT}s; running the NMND checks alone"
     else
-        echo_warn "Credo analysis completed with violations (exit code: $CREDO_EXIT_CODE)"
+        echo_warn "Credo --strict produced no usable report; running the NMND checks alone"
     fi
-
-    # If JSON file is empty or contains ANSI codes, try simpler approach
-    if [ ! -s "$CREDO_JSON_FILE" ] || grep -q '\[0m\|' "$CREDO_JSON_FILE" 2>/dev/null; then
-        echo_warn "Retrying with NMND-only checks for faster processing..."
-        timeout 60s bash -c "NO_COLOR=1 mix credo --only EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming --format json > '$CREDO_JSON_FILE' 2>/dev/null" || \
-            echo "{\"issues\": [], \"error\": \"NMND-specific analysis also failed\"}" > "$CREDO_JSON_FILE"
+    NMND_EXIT=0
+    run_credo "$CREDO_JSON_FILE" "$NMND_TIMEOUT" --strict --only "$NMND_ONLY" || NMND_EXIT=$?
+    if [ "$NMND_EXIT" -ne 0 ]; then
+        VERDICT_KNOWN=false
+        CREDO_EXIT_CODE=$NMND_EXIT
+        echo_error "The NMND checks produced no usable report either (exit $NMND_EXIT)"
+        echo '{"issues": [], "error": "Credo produced no usable report; no verdict"}' \
+            > "$CREDO_JSON_FILE"
     fi
-fi
-
-# Verify JSON output exists and is valid
-if [ ! -f "$CREDO_JSON_FILE" ] || [ ! -s "$CREDO_JSON_FILE" ]; then
-    echo_error "Credo JSON output missing or empty"
-    echo "{\"issues\": [], \"error\": \"No JSON output generated\"}" > "$CREDO_JSON_FILE"
-elif ! jq empty "$CREDO_JSON_FILE" 2>/dev/null; then
-    echo_warn "Credo JSON output is invalid, creating fallback..."
-    echo "{\"issues\": [], \"error\": \"Invalid JSON output from Credo\"}" > "$CREDO_JSON_FILE"
-    TOTAL_VIOLATIONS="unknown"
-    NMND_VIOLATIONS="unknown"
 fi
 
 # =============================================================================
@@ -90,47 +117,50 @@ fi
 # =============================================================================
 echo_info "Extracting NMND-specific violations..."
 
-# Extract NMND violations using jq
-if command -v jq >/dev/null 2>&1; then
-    # Extract NMND violations
-    jq --arg timestamp "$TIMESTAMP" --arg pipeline "$PIPELINE_ID" --arg commit "$COMMIT_SHA" '
-    {
-        "timestamp": $timestamp,
-        "pipeline_id": $pipeline,
-        "commit_sha": $commit,
-        "nmnd_violations": [.issues[] | select(.check | test("EnumRandomInProduction|RandInProduction|IoPutsInProduction|ModuleNaming"))],
-        "total_violations": (.issues | length),
-        "nmnd_violation_count": [.issues[] | select(.check | test("EnumRandomInProduction|RandInProduction|IoPutsInProduction|ModuleNaming"))] | length,
-        "violation_breakdown": {
-            "EnumRandomInProduction": [.issues[] | select(.check == "Credo.Check.Warning.EnumRandomInProduction")] | length,
-            "RandInProduction": [.issues[] | select(.check == "Credo.Check.Warning.RandInProduction")] | length,
-            "IoPutsInProduction": [.issues[] | select(.check == "Credo.Check.Warning.IoPutsInProduction")] | length,
-            "ModuleNaming": [.issues[] | select(.check == "Credo.Check.Design.ModuleNaming")] | length
-        }
-    }' "$CREDO_JSON_FILE" > "$CREDO_NMND_FILE"
+if ! command -v jq >/dev/null 2>&1; then
+    echo_error "jq not available for JSON processing"
+    VERDICT_KNOWN=false
+    TOTAL_KNOWN=false
+fi
 
-    # Extract metrics for GitLab CI environment variables
-    TOTAL_VIOLATIONS=$(jq '.issues | length' "$CREDO_JSON_FILE")
-    NMND_VIOLATIONS=$(jq '[.issues[] | select(.check | test("EnumRandomInProduction|RandInProduction|IoPutsInProduction|ModuleNaming"))] | length' "$CREDO_JSON_FILE")
+# Unknown counts are JSON null, so the evidence file stays valid JSON.
+TOTAL_VIOLATIONS=null
+NMND_VIOLATIONS=null
+ENUM_RANDOM_COUNT=null
+RAND_COUNT=null
+IO_PUTS_COUNT=null
+MODULE_NAMING_COUNT=null
 
-    # Individual violation counts
+if [ "$VERDICT_KNOWN" = true ]; then
+    NMND_FILTER='[.issues[] | select(.check | test("EnumRandomInProduction|RandInProduction|IoPutsInProduction|ModuleNaming"))]'
+    NMND_VIOLATIONS=$(jq "$NMND_FILTER | length" "$CREDO_JSON_FILE")
     ENUM_RANDOM_COUNT=$(jq '[.issues[] | select(.check == "Credo.Check.Warning.EnumRandomInProduction")] | length' "$CREDO_JSON_FILE")
     RAND_COUNT=$(jq '[.issues[] | select(.check == "Credo.Check.Warning.RandInProduction")] | length' "$CREDO_JSON_FILE")
     IO_PUTS_COUNT=$(jq '[.issues[] | select(.check == "Credo.Check.Warning.IoPutsInProduction")] | length' "$CREDO_JSON_FILE")
     MODULE_NAMING_COUNT=$(jq '[.issues[] | select(.check == "Credo.Check.Design.ModuleNaming")] | length' "$CREDO_JSON_FILE")
-
+    if [ "$TOTAL_KNOWN" = true ]; then
+        TOTAL_VIOLATIONS=$(jq '.issues | length' "$CREDO_JSON_FILE")
+    fi
+    jq --arg timestamp "$TIMESTAMP" --arg pipeline "$PIPELINE_ID" --arg commit "$COMMIT_SHA" \
+        --argjson total "$TOTAL_VIOLATIONS" "
+    {
+        \"timestamp\": \$timestamp,
+        \"pipeline_id\": \$pipeline,
+        \"commit_sha\": \$commit,
+        \"nmnd_violations\": $NMND_FILTER,
+        \"total_violations\": \$total,
+        \"nmnd_violation_count\": ($NMND_FILTER | length),
+        \"violation_breakdown\": {
+            \"EnumRandomInProduction\": $ENUM_RANDOM_COUNT,
+            \"RandInProduction\": $RAND_COUNT,
+            \"IoPutsInProduction\": $IO_PUTS_COUNT,
+            \"ModuleNaming\": $MODULE_NAMING_COUNT
+        }
+    }" "$CREDO_JSON_FILE" > "$CREDO_NMND_FILE"
     echo_success "NMND violations extracted successfully"
 else
-    echo_error "jq not available for JSON processing"
-    # Fallback without jq
-    TOTAL_VIOLATIONS="unknown"
-    NMND_VIOLATIONS="unknown"
-    ENUM_RANDOM_COUNT=0
-    RAND_COUNT=0
-    IO_PUTS_COUNT=0
-    MODULE_NAMING_COUNT=0
-
-    echo "{\"error\": \"jq not available for processing\", \"timestamp\": \"$TIMESTAMP\"}" > "$CREDO_NMND_FILE"
+    printf '{"error": "no verdict: Credo produced no usable report", "timestamp": "%s"}\n' \
+        "$TIMESTAMP" > "$CREDO_NMND_FILE"
 fi
 
 # =============================================================================
@@ -162,7 +192,7 @@ echo_info "  Total Credo violations: $TOTAL_VIOLATIONS"
 echo_info "  NMND violations: $NMND_VIOLATIONS"
 echo_info "  Credo exit code: $CREDO_EXIT_CODE"
 
-if [ "$NMND_VIOLATIONS" != "unknown" ] && [ "$NMND_VIOLATIONS" -gt 0 ]; then
+if [ "$NMND_VIOLATIONS" != "null" ] && [ "$NMND_VIOLATIONS" -gt 0 ]; then
     echo ""
     echo_warn "🏹 NMND Violation Breakdown:"
     echo_warn "  Enum.random in production: $ENUM_RANDOM_COUNT"
@@ -177,8 +207,14 @@ fi
 echo ""
 echo_info "=== NMND ENFORCEMENT DECISION ==="
 
-# Decision logic based on NMND violations
-if [ "$NMND_VIOLATIONS" != "unknown" ] && [ "$NMND_VIOLATIONS" -gt 0 ]; then
+# Decision logic based on NMND violations. No verdict is a failure of the gate, never a pass.
+if [ "$VERDICT_KNOWN" != true ]; then
+    echo_error "❌ NMND COMPLIANCE: NO VERDICT"
+    echo_error "   Credo did not produce a usable report within its budget"
+    echo_error "   (CREDO_TIMEOUT_SECONDS=${FULL_TIMEOUT}, CREDO_NMND_TIMEOUT_SECONDS=${NMND_TIMEOUT})"
+    ENFORCEMENT_STATUS="NO_VERDICT"
+    ENFORCEMENT_EXIT_CODE=1
+elif [ "$NMND_VIOLATIONS" -gt 0 ]; then
     echo_error "❌ NMND COMPLIANCE: FAILED"
     echo_error "   $NMND_VIOLATIONS NMND violations detected"
     echo_error "   Run: mix credo --strict --only EnumRandomInProduction,RandInProduction,IoPutsInProduction,ModuleNaming"
