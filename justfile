@@ -3791,6 +3791,17 @@ doctor:
     echo -e "{{CYAN}}Database:{{NC}}"
     just _check_database && echo "✅ Database OK" || { echo "❌ Database issues"; note_fail; }
 
+    # CI runners: a required tag with no online runner leaves every pipeline pending
+    # without failing it (#2090). Unknown (offline, no glab auth) is a warning, not a pass.
+    echo -e "{{CYAN}}CI runners:{{NC}}"
+    rc=0; out="$(python3 scripts/ci/check_runner_coverage.py 2>&1)" || rc=$?
+    case "$rc" in
+        0) echo "✅ Every awaited CI tag has an online runner (or is fail-closed)" ;;
+        1) echo "❌ A CI tag has no online runner:"; grep -E '^UNCOVERED' <<<"$out" | sed 's/^/   /'
+           note_fail ;;
+        *) echo -e "{{YELLOW}}⚠️  CI runner coverage unknown: $(tail -1 <<<"$out"){{NC}}" ;;
+    esac
+
     if [ "$FAILED" -gt 0 ]; then
         echo -e "{{RED}}🩺 Health check FAILED: $FAILED check(s) unhealthy{{NC}}"
         exit 1
@@ -4576,6 +4587,11 @@ ci-list:
 ci-local job:
     @echo "[ci-local] Running job \"{{job}}\" locally via gitlab-ci-local"
     @gitlab-ci-local "{{job}}"
+
+# Can an online runner take every job CI defines? Exit 1 names the uncovered tag set (#2090)
+[group('local-ci')]
+ci-runner-coverage:
+    @python3 scripts/ci/check_runner_coverage.py
 
 # Validate .gitlab-ci.yml syntax against gitlab.com (server-side lint)
 [group('local-ci')]
