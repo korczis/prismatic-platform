@@ -22,7 +22,10 @@ defmodule Prismatic.Supervisors.OSINTSupervisorTest do
 
       assert is_pid(pid)
       assert Process.whereis(ClientRateLimiter) == pid
-      assert List.keymember?(children, Prismatic.OSINT.RateLimiter, 0)
+      # GitLab #2102: the general limiter is the core module; the prismatic
+      # facade delegates to it and has no process of its own.
+      assert List.keymember?(children, PrismaticOsintCore.Infrastructure.RateLimiter, 0)
+      refute List.keymember?(children, Prismatic.OSINT.RateLimiter, 0)
     end
   end
 end

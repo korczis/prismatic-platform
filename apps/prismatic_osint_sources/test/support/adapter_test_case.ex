@@ -245,25 +245,37 @@ defmodule PrismaticOsintSources.AdapterTestCase do
 
     @doc """
     Ensure rate limiter is started.
+
+    Fails the test with `ExUnit.AssertionError` when it cannot start. The limiter
+    refuses to start while another process owns `:osint_rate_limits`
+    (`{:table_owned_by, pid}`, GitLab #2102), and the `{:ok, _} =` match that
+    stood here turned that into a bare MatchError.
     """
+    @spec ensure_rate_limiter_started() :: :ok
     def ensure_rate_limiter_started do
-      case Process.whereis(PrismaticOsintCore.Infrastructure.RateLimiter) do
-        nil ->
-          {:ok, _} = PrismaticOsintCore.Infrastructure.RateLimiter.start_link([])
+      case PrismaticOsintCore.Infrastructure.RateLimiter.start_link([]) do
+        {:ok, _pid} ->
           :ok
 
-        _pid ->
+        {:error, {:already_started, _pid}} ->
           :ok
+
+        {:error, reason} ->
+          ExUnit.Assertions.flunk("rate limiter did not start: #{inspect(reason)}")
       end
     end
 
     @doc """
     Reset rate limiter for a source.
+
+    A missing `:osint_rate_limits` table (no limiter running) raises
+    `ArgumentError`, which is ignored here; nothing else is.
     """
+    @spec reset_rate_limiter(atom() | String.t()) :: :ok
     def reset_rate_limiter(source_id) do
       PrismaticOsintCore.Infrastructure.RateLimiter.reset(to_string(source_id))
     rescue
-      _ -> :ok
+      ArgumentError -> :ok
     end
 
     @doc """

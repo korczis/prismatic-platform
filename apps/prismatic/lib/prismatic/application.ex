@@ -34,7 +34,7 @@ defmodule Prismatic.Application do
   ├── Prismatic.Supervisors.OSINTSupervisor (:one_for_one)
   │   ├── Prismatic.OSINT.SourcesInitializer
   │   ├── Prismatic.OSINT.InvestigationOrchestrator
-  │   ├── Prismatic.OSINT.RateLimiter
+  │   ├── PrismaticOsintCore.Infrastructure.RateLimiter
   │   ├── Prismatic.OSINT.CircuitBreaker
   │   ├── Prismatic.CzechCrawler.RateLimiter
   │   ├── Prismatic.AutoCrawler.* (Planner, EvidenceLedger, FetchSupervisor)

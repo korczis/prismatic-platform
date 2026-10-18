@@ -65,10 +65,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   require Logger
 
-  # Not :osint_rate_limits: Prismatic.OSINT.RateLimiter owns that name and stores
-  # 5-tuples there. Sharing it meant this module either failed to start
-  # (the name was taken) or, through check_rate/2, wrote its 4-tuples into the
-  # general table, whose refill then crashed with a FunctionClauseError.
+  # Not :osint_rate_limits: PrismaticOsintCore.Infrastructure.RateLimiter owns
+  # that name and stores 5-tuples there. Sharing it meant this module either
+  # failed to start (the name was taken) or, through check_rate/2, wrote its
+  # 4-tuples into the general table, whose refill then crashed with a
+  # FunctionClauseError.
   @table_name :osint_czech_legal_rate_limits
   @default_bucket_size 10
   # 1 second

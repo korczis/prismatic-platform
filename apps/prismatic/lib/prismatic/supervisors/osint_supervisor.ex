@@ -10,7 +10,9 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
 
   1. **Prismatic.OSINT.SourcesInitializer** - Loads 27K+ sources into Meilisearch
   2. **Prismatic.OSINT.InvestigationOrchestrator** - AI-powered investigation coordination
-  3. **Prismatic.OSINT.RateLimiter** - Token bucket rate limiting for external APIs
+  3. **PrismaticOsintCore.Infrastructure.RateLimiter** - Token bucket rate limiting for
+     external APIs; sole owner of `:osint_rate_limits` (`Prismatic.OSINT.RateLimiter`
+     delegates to it)
   4. **Prismatic.OSINT.CzechLegal.Clients.RateLimiter** - Per-client limits for the
      Czech legal clients (court cases, executors)
   5. **Prismatic.OSINT.CircuitBreaker** - Failure detection and graceful degradation
@@ -168,8 +170,12 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
       # Investigation Orchestration
       Prismatic.OSINT.InvestigationOrchestrator,
 
-      # Rate limiting and circuit breaking
-      Prismatic.OSINT.RateLimiter,
+      # Rate limiting and circuit breaking.
+      # The one owner of :osint_rate_limits. It is supervised here, not in
+      # PrismaticOsintCore.Application, because that app skips its children in
+      # dev and test (:auto_start false); Prismatic.OSINT.RateLimiter delegates
+      # to it (GitLab #2102).
+      PrismaticOsintCore.Infrastructure.RateLimiter,
       # Owns the token table the Czech legal clients (Executors, CourtCases)
       # read on every request; without this process their check_rate/2
       # refuses with {:error, :rate_limiter_not_started}.

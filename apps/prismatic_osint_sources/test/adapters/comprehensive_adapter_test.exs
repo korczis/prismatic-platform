@@ -39,13 +39,12 @@ defmodule PrismaticOsintSources.Adapters.ComprehensiveAdapterTest do
   @test_timeout 30_000
 
   setup_all do
-    # Ensure rate limiter is running
-    case Process.whereis(PrismaticOsintCore.Infrastructure.RateLimiter) do
-      nil ->
-        {:ok, _} = PrismaticOsintCore.Infrastructure.RateLimiter.start_link([])
-
-      _pid ->
-        :ok
+    # Ensure rate limiter is running. It refuses to start while another process
+    # owns :osint_rate_limits (GitLab #2102); report that instead of a MatchError.
+    case PrismaticOsintCore.Infrastructure.RateLimiter.start_link([]) do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+      {:error, reason} -> flunk("rate limiter did not start: #{inspect(reason)}")
     end
 
     # Initialize all cache tables
