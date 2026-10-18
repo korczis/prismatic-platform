@@ -70,11 +70,13 @@ defmodule Mix.Tasks.Mcp.Stdio do
     # and forces pool_size=1 for Prismatic.Repo when set.
     System.put_env("MCP_STDIO_MODE", "1")
 
-    Mix.Task.run("app.start")
+    # Why: stdout is the JSON-RPC channel. The boot logs hundreds of lines, and the
+    # console formatter's trailing ANSI reset lands in front of the `initialize`
+    # response, so the client cannot parse it and times out. This must run before
+    # `app.start`.
+    :ok = redirect_logger_to_stderr()
 
-    :logger.update_handler_config(:default, %{
-      config: %{type: :standard_error}
-    })
+    Mix.Task.run("app.start")
 
     # Why: when the parent (Claude Code) dies cleanly it closes our stdin
     # and StdioTransport.run/0's `IO.read/2` returns :eof. That is the
@@ -95,4 +97,37 @@ defmodule Mix.Tasks.Mcp.Stdio do
   def nested_parent(nil), do: nil
   def nested_parent(""), do: nil
   def nested_parent(parent) when is_binary(parent), do: parent
+
+  @doc """
+  Moves the `:default` logger handler from stdout to stderr, now and across `app.start`.
+
+  `app.start` stops Logger and starts it again, and the restart re-installs `:default`
+  from `config :logger, :default_handler`, so the stderr type is written into that env.
+  The live handler is swapped as well: `logger_std_h` rejects a runtime change of
+  `type` (`:illegal_config_change`), so it is removed and added again with its level,
+  formatter and filters. Returns `:ok` when there is no `:default` handler or it
+  already writes to stderr.
+  """
+  @spec redirect_logger_to_stderr() :: :ok | {:error, term()}
+  def redirect_logger_to_stderr do
+    # `config :logger, :default_handler, false` disables the handler; leave that alone.
+    with handler_env when is_list(handler_env) <-
+           Application.get_env(:logger, :default_handler, []) do
+      config = handler_env |> Keyword.get(:config, []) |> Keyword.put(:type, :standard_error)
+      Application.put_env(:logger, :default_handler, Keyword.put(handler_env, :config, config))
+    end
+
+    case :logger.get_handler_config(:default) do
+      {:ok, %{module: :logger_std_h, config: %{type: :standard_io} = config} = handler} ->
+        with :ok <- :logger.remove_handler(:default) do
+          :logger.add_handler(:default, :logger_std_h, %{
+            handler
+            | config: %{config | type: :standard_error}
+          })
+        end
+
+      _ ->
+        :ok
+    end
+  end
 end
