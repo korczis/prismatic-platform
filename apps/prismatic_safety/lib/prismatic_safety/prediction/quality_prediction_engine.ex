@@ -88,10 +88,12 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.CrossAppIntegrationMapper
   alias Prismatic.Safety.QualityFloorGuardian
   alias Prismatic.Safety.SelfHealing.Coordinator, as: SelfHealingCoordinator
   alias Prismatic.Safety.SelfHealing.FailurePatternEngine
+  # The implementation, not the Prismatic.Safety.* namespace delegate: the process
+  # registers under this name, so Process.whereis/1 on the delegate is always nil.
+  alias PrismaticSafety.CrossAppIntegrationMapper
 
   # ETS tables
   @prediction_history_table :quality_prediction_history
@@ -160,8 +162,15 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           quality_score: float() | nil,
           violation_count: non_neg_integer(),
           trend_direction: atom(),
-          integration_health: float(),
-          coupling_score: float(),
+          # nil when CrossAppIntegrationMapper is not running or gave no usable answer:
+          # unmeasured is not perfect health or zero coupling. Every reader accepts nil:
+          # calculate_integration_adjustment/1 and calculate_coupling_adjustment/1 (a
+          # non-number clause returns 0.0), generate_recommendations (is_number guard),
+          # build_dashboard_metrics/1 (passes the value through), mix quality.predict
+          # (format_percent/format_decimal print "unmeasured"), and the GraphQL
+          # serializer (Map.get, null). No other module reads these two fields.
+          integration_health: float() | nil,
+          coupling_score: float() | nil,
           healing_rate: float(),
           failure_rate: float(),
           memory_usage: float(),
@@ -891,8 +900,9 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
         recommendations
       end
 
+    # nil (unmeasured) must not read as "not below 0.8" by accident of term order.
     recommendations =
-      if features.integration_health < 0.8 do
+      if is_number(features.integration_health) and features.integration_health < 0.8 do
         [
           %{
             type: :integration_health,
@@ -1060,59 +1070,75 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     end
   end
 
+  # nil whenever the mapper is not running or does not give a usable answer: a
+  # fabricated 1.0 here used to report perfect integration health that nobody measured.
   defp extract_integration_health do
     if Process.whereis(CrossAppIntegrationMapper) do
       try do
-        case CrossAppIntegrationMapper.generate_health_report() do
-          {:ok, report} ->
-            case report.overall_health do
-              :healthy -> 1.0
-              :warning -> 0.7
-              :critical -> 0.4
-            end
-
-          _ ->
-            1.0
-        end
-
-        # CrossAppIntegrationMapper.build_health_report/1 currently only ever
-        # produces :healthy/:warning/:critical, but the inner `case` above has
-        # no catch-all clause, so a future 4th health atom would raise
-        # CaseClauseError here (cross-module type drift risk).
-      rescue
-        _ in CaseClauseError -> 1.0
+        CrossAppIntegrationMapper.generate_health_report()
       catch
-        :exit, _ -> 1.0
+        :exit, reason ->
+          Logger.warning(
+            "[QualityPredictionEngine] CrossAppIntegrationMapper health report failed: " <>
+              inspect(reason)
+          )
+
+          nil
+      else
+        # A scan that read no apps (unreadable apps_path) or could not name every app
+        # reports :healthy over nothing; only a complete scan is a measurement.
+        {:ok, %{complete_scan: true, overall_health: :healthy}} ->
+          1.0
+
+        {:ok, %{complete_scan: true, overall_health: :warning}} ->
+          0.7
+
+        {:ok, %{complete_scan: true, overall_health: :critical}} ->
+          0.4
+
+        other ->
+          Logger.warning(
+            "[QualityPredictionEngine] Unusable CrossAppIntegrationMapper health report: " <>
+              inspect(other, limit: 5)
+          )
+
+          nil
       end
     else
-      1.0
+      nil
     end
   end
 
+  # nil whenever the mapper is not running, its last scan was incomplete, or its map
+  # carries no numeric :average_coupling: a fabricated 0.0 here used to report zero
+  # coupling.
   defp extract_coupling_score do
     if Process.whereis(CrossAppIntegrationMapper) do
       try do
-        case CrossAppIntegrationMapper.get_integration_map() do
-          {:ok, map} ->
-            metrics = map.metrics || %{}
-            Map.get(metrics, :average_coupling, 0.0)
-
-          _ ->
-            0.0
-        end
-
-        # GenServer.call/3 only ever exit/1's, already caught below via
-        # `catch :exit, _`; case above has a catch-all `_` clause and
-        # ZERO:CATCH_EXIT_OK - prose reference to an unreachable-by-rescue GenServer exit signal, not a real catch clause.
-        # build_integration_map/1 always includes the :metrics key.
-        # ZERO:BARE_RESCUE_OK - no raise-class exception identifiable here
-      rescue
-        _ -> 0.0
+        CrossAppIntegrationMapper.get_integration_map()
       catch
-        :exit, _ -> 0.0
+        :exit, reason ->
+          Logger.warning(
+            "[QualityPredictionEngine] CrossAppIntegrationMapper integration map failed: " <>
+              inspect(reason)
+          )
+
+          nil
+      else
+        {:ok, %{metrics: %{complete_scan: true, average_coupling: coupling}}}
+        when is_number(coupling) ->
+          coupling / 1.0
+
+        other ->
+          Logger.warning(
+            "[QualityPredictionEngine] Integration map has no complete-scan average_coupling: " <>
+              inspect(other, limit: 5)
+          )
+
+          nil
       end
     else
-      0.0
+      nil
     end
   end
 
@@ -1200,8 +1226,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           quality_score: 100.0,
           violation_count: 0,
           trend_direction: :stable,
-          integration_health: 1.0,
-          coupling_score: 0.0,
+          integration_health: nil,
+          coupling_score: nil,
           healing_rate: 1.0,
           failure_rate: 0.0,
           memory_usage: 0.0,

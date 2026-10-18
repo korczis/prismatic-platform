@@ -32,6 +32,12 @@ defmodule Mix.Tasks.Integration.Map do
       # Force rescan
       mix integration.map --rescan
 
+      # Scan a different apps directory
+      mix integration.map --apps-path /path/to/umbrella/apps
+
+  The mapper is not part of the `prismatic_safety` supervision tree, so the task
+  starts it itself (one scan of the apps directory) when it is not already running.
+
   ## Options
 
       --full      Show complete integration map
@@ -41,6 +47,8 @@ defmodule Mix.Tasks.Integration.Map do
       --health    Generate comprehensive health report
       --graphql   Export in GraphQL-compatible JSON format
       --rescan    Force immediate rescan of all dependencies
+      --apps-path Apps directory to scan when the task starts the mapper
+                  (default: the umbrella's apps directory)
       --json      Output in JSON format (for scripting)
       --quiet     Suppress informational messages
 
@@ -52,7 +60,9 @@ defmodule Mix.Tasks.Integration.Map do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Safety.CrossAppIntegrationMapper
+  # The implementation, not the Prismatic.Safety.* namespace delegate: the process
+  # registers under this name, so Process.whereis/1 on the delegate is always nil.
+  alias PrismaticSafety.CrossAppIntegrationMapper
 
   @shortdoc "Analyze cross-app integration patterns and dependencies"
 
@@ -64,26 +74,96 @@ defmodule Mix.Tasks.Integration.Map do
     health: :boolean,
     graphql: :boolean,
     rescan: :boolean,
+    apps_path: :string,
     json: :boolean,
     quiet: :boolean
   ]
 
+  # A CLI run needs one scan; the periodic rescan only matters for a long-lived mapper.
+  @cli_scan_interval :timer.hours(24)
+
   @impl Mix.Task
   def run(args) do
-    {opts, _rest, _invalid} = OptionParser.parse(args, switches: @switches)
+    {parsed, _rest, _invalid} = OptionParser.parse(args, switches: @switches)
+    # Every handler reads options with Map.get/2, which raises BadMapError on the
+    # keyword list OptionParser returns.
+    opts = Map.new(parsed)
 
     # Ensure application is started
     Mix.Task.run("app.start")
 
-    # Check if mapper is running
-    case Process.whereis(CrossAppIntegrationMapper) do
-      nil ->
-        Mix.shell().error("CrossAppIntegrationMapper is not running.")
-        Mix.shell().error("Ensure prismatic_safety application is started.")
+    with {:ok, _pid} <- ensure_mapper(Map.get_lazy(opts, :apps_path, &default_apps_path/0)),
+         :ok <- ensure_complete_scan() do
+      execute_command(opts)
+    else
+      {:error, {:incomplete_scan, status}} ->
+        report_incomplete_scan(status)
         exit({:shutdown, 1})
 
-      _pid ->
-        execute_command(opts)
+      {:error, reason} ->
+        Mix.shell().error("Could not start CrossAppIntegrationMapper: #{inspect(reason)}")
+        exit({:shutdown, 1})
+    end
+  end
+
+  @doc false
+  # An unreadable or empty apps directory, or apps this VM cannot name, gives a map
+  # with no cycles and no coupling, which every report below would print as HEALTHY
+  # with exit status 0. Refuse instead: a scan of nothing is not a verdict.
+  @spec ensure_complete_scan() :: :ok | {:error, {:incomplete_scan, map()}}
+  def ensure_complete_scan do
+    case CrossAppIntegrationMapper.get_status() do
+      {:ok, %{complete_scan: true}} -> :ok
+      {:ok, status} -> {:error, {:incomplete_scan, status}}
+    end
+  end
+
+  defp report_incomplete_scan(status) do
+    Mix.shell().error(
+      "CrossAppIntegrationMapper did not complete a scan of #{status.apps_path}: " <>
+        "#{status.apps_count} app(s) scanned."
+    )
+
+    if status.scan_error do
+      Mix.shell().error("  The apps directory could not be read: #{status.scan_error}")
+    end
+
+    if status.unresolved_apps != [] do
+      Mix.shell().error(
+        "  Not loaded in this VM, so not scanned: #{Enum.join(status.unresolved_apps, ", ")}. " <>
+          "Run the task from the umbrella root."
+      )
+    end
+  end
+
+  @doc false
+  # Returns the running mapper, or starts one scanning `apps_path`. No application
+  # supervises the mapper, so a lookup alone could never succeed in a mix VM.
+  @spec ensure_mapper(Path.t()) :: {:ok, pid()} | {:error, term()}
+  def ensure_mapper(apps_path) do
+    case Process.whereis(CrossAppIntegrationMapper) do
+      nil ->
+        case CrossAppIntegrationMapper.start_link(
+               apps_path: apps_path,
+               scan_interval: @cli_scan_interval
+             ) do
+          {:ok, pid} -> {:ok, pid}
+          {:error, {:already_started, pid}} -> {:ok, pid}
+          {:error, reason} -> {:error, reason}
+        end
+
+      pid ->
+        {:ok, pid}
+    end
+  end
+
+  # From the umbrella root the apps live under its :apps_path; from inside an
+  # umbrella app they are its siblings.
+  defp default_apps_path do
+    if Mix.Project.umbrella?() do
+      Mix.Project.config() |> Keyword.get(:apps_path, "apps") |> Path.expand()
+    else
+      Path.expand("..")
     end
   end
 

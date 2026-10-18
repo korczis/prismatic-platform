@@ -406,6 +406,22 @@ search is broken, not the code.
   outside its own namespace: `Phoenix.PubSub`, `Prismatic.MCP.Server` (`nmnd_coordinator.ex:1024`)
   and four evolution modules at `nmnd_coordinator.ex:878-882`, two of which do not exist.
 
+## Corrections since the measurement
+
+The tables above describe commit `64a765163f`. Rows superseded by a later fix:
+
+- **#2029** (enforcing-ones item 2, the `PrismaticSafety.CrossAppIntegrationMapper`, delegate and
+  `Mix.Tasks.Integration.Map` rows). `Prediction.QualityPredictionEngine` and
+  `mix integration.map` now look the process up as `PrismaticSafety.CrossAppIntegrationMapper`.
+  When it is not running, the engine reports `integration_health` and `coupling_score` as `nil`
+  (GraphQL `null`, "unmeasured" in `mix quality.predict`) instead of the invented `1.0` and `0.0`.
+  `mix integration.map` starts the mapper itself. The mapper is still in no supervision tree, so
+  inside a running application both features stay `nil` until something starts it; supervising it
+  is a separate decision. A scan that read no apps, or could not name every app directory in the
+  running VM, is marked `complete_scan: false`: the engine reports `nil` for it and
+  `mix integration.map` exits 1 instead of printing a HEALTHY verdict on zero apps. Runtime and
+  data dependencies are read from the scanned `apps_path`, not from the current directory.
+
 ## Related
 
 - [ADR-0111 — Authority Boundary for Self-Modifying Subsystems](../adrs/ADR-0111-authority-boundary-for-self-modifying-subsystems.md)

@@ -64,7 +64,7 @@ defmodule Mix.Tasks.Quality.Predict do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _remaining, _invalid} =
+    {parsed, _remaining, _invalid} =
       OptionParser.parse(args,
         strict: [
           horizon: :string,
@@ -79,6 +79,10 @@ defmodule Mix.Tasks.Quality.Predict do
           json: :boolean
         ]
       )
+
+    # Every handler reads options with Map.get/2, which raises BadMapError on the
+    # keyword list OptionParser returns.
+    opts = Map.new(parsed)
 
     # Ensure application is started
     Mix.Task.run("app.start", ["--no-start"])
@@ -467,7 +471,7 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Current Features:")
     IO.puts("  Quality Score: #{metrics.features.quality_score || "N/A"}")
     IO.puts("  Violations: #{metrics.features.violation_count}")
-    IO.puts("  Integration Health: #{Float.round(metrics.features.integration_health * 100, 1)}%")
+    IO.puts("  Integration Health: #{format_percent(metrics.features.integration_health)}")
     IO.puts("  Failure Rate: #{Float.round(metrics.features.failure_rate * 100, 1)}%")
     IO.puts("  Healing Rate: #{Float.round(metrics.features.healing_rate * 100, 1)}%")
     IO.puts("")
@@ -491,8 +495,8 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Violation Count: #{features.violation_count}")
     IO.puts("Trend Direction: #{features.trend_direction}")
     IO.puts("")
-    IO.puts("Integration Health: #{Float.round(features.integration_health * 100, 1)}%")
-    IO.puts("Coupling Score: #{Float.round(features.coupling_score, 3)}")
+    IO.puts("Integration Health: #{format_percent(features.integration_health)}")
+    IO.puts("Coupling Score: #{format_decimal(features.coupling_score)}")
     IO.puts("Healing Rate: #{Float.round(features.healing_rate * 100, 1)}%")
     IO.puts("Failure Rate: #{Float.round(features.failure_rate * 100, 1)}%")
     IO.puts("")
@@ -511,7 +515,7 @@ defmodule Mix.Tasks.Quality.Predict do
     )
 
     IO.puts(
-      "  Health: #{Float.round(features.integration_health * 100, 1)}% | " <>
+      "  Health: #{format_percent(features.integration_health)} | " <>
         "Failures: #{Float.round(features.failure_rate * 100, 1)}% | " <>
         "Memory: #{Float.round(features.memory_usage * 100, 1)}%"
     )
@@ -540,6 +544,14 @@ defmodule Mix.Tasks.Quality.Predict do
       end
     end
   end
+
+  # integration_health and coupling_score are nil when CrossAppIntegrationMapper is not
+  # running: print that they were not measured instead of crashing in Float.round/2.
+  defp format_percent(nil), do: "unmeasured"
+  defp format_percent(value) when is_number(value), do: "#{Float.round(value * 100.0, 1)}%"
+
+  defp format_decimal(nil), do: "unmeasured"
+  defp format_decimal(value) when is_number(value), do: "#{Float.round(value / 1.0, 3)}"
 
   defp format_score(score) do
     color =

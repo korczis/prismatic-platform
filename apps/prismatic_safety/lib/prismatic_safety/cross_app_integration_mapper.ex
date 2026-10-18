@@ -104,6 +104,8 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
           circular_dependencies: [list()],
           coupling_hotspots: [map()],
           orphan_apps: [app_name()],
+          complete_scan: boolean(),
+          unresolved_apps: [String.t()],
           integration_failures: float(),
           recommendations: [String.t()],
           generated_at: DateTime.t()
@@ -331,6 +333,8 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
     state = %{
       apps: [],
+      unresolved_apps: [],
+      scan_error: nil,
       last_scan: nil,
       scan_count: 0,
       scan_interval: Keyword.get(opts, :scan_interval, @scan_interval),
@@ -420,6 +424,10 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   def handle_call(:get_status, _from, state) do
     status = %{
       apps_count: length(state.apps),
+      apps_path: state.config.apps_path,
+      unresolved_apps: state.unresolved_apps,
+      scan_error: state.scan_error && inspect(state.scan_error),
+      complete_scan: complete_scan?(state),
       last_scan: state.last_scan,
       scan_count: state.scan_count,
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
@@ -459,23 +467,31 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   defp perform_scan(state) do
     start_time = System.monotonic_time(:millisecond)
 
+    apps_path = state.config.apps_path
+
     # Discover all apps
-    apps = discover_apps(state.config.apps_path)
+    {apps, unresolved_apps, scan_error} = discover_apps(apps_path)
 
     # Scan compile-time dependencies
-    compile_deps = scan_compile_dependencies(apps, state.config.apps_path)
+    compile_deps = scan_compile_dependencies(apps, apps_path)
 
     # Scan runtime dependencies (module analysis)
-    runtime_deps = scan_runtime_dependencies(apps)
+    runtime_deps = scan_runtime_dependencies(apps, apps_path)
 
     # Scan data dependencies (shared schemas, ETS)
-    data_deps = scan_data_dependencies(apps)
+    data_deps = scan_data_dependencies(apps, apps_path)
 
     # Store in ETS for fast access
     store_dependencies(compile_deps ++ runtime_deps ++ data_deps)
 
     # Calculate metrics
-    metrics = calculate_metrics(apps, compile_deps ++ runtime_deps ++ data_deps)
+    complete = complete_scan?(apps, unresolved_apps, scan_error)
+
+    metrics =
+      apps
+      |> calculate_metrics(compile_deps ++ runtime_deps ++ data_deps)
+      |> Map.put(:complete_scan, complete)
+
     store_metrics(metrics)
 
     duration = System.monotonic_time(:millisecond) - start_time
@@ -489,25 +505,59 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     %{
       state
       | apps: apps,
+        unresolved_apps: unresolved_apps,
+        scan_error: scan_error,
         last_scan: DateTime.utc_now(),
         scan_count: state.scan_count + 1
     }
   end
 
+  # A scan only measures something when it read the apps directory, found at least
+  # one app, and could name every app it found. An unreadable or empty directory has
+  # no cycles and no coupling, which the health report would otherwise present as
+  # :healthy with an average coupling of 0.0 - a verdict on nothing.
+  defp complete_scan?(%{last_scan: nil}), do: false
+
+  defp complete_scan?(state),
+    do: complete_scan?(state.apps, state.unresolved_apps, state.scan_error)
+
+  defp complete_scan?(apps, unresolved_apps, scan_error),
+    do: apps != [] and unresolved_apps == [] and is_nil(scan_error)
+
+  # Returns {apps, unresolved_app_names, read_error}. App names are directory names,
+  # and an app whose name is no atom in this VM is not loaded here (for example a
+  # sibling app when the VM was started from inside another umbrella app). Creating
+  # atoms from directory listings is banned, so such a directory is reported as
+  # unresolved instead of crashing the scan or vanishing from it.
+  @spec discover_apps(Path.t()) :: {[app_name()], [String.t()], term() | nil}
   defp discover_apps(apps_path) do
     case File.ls(apps_path) do
       {:ok, entries} ->
-        entries
-        |> Enum.filter(fn entry ->
-          File.dir?(Path.join(apps_path, entry)) and
-            File.exists?(Path.join([apps_path, entry, "mix.exs"]))
-        end)
-        |> Enum.map(&String.to_existing_atom/1)
-        |> Enum.sort()
+        {resolved, unresolved} =
+          entries
+          |> Enum.filter(fn entry ->
+            File.dir?(Path.join(apps_path, entry)) and
+              File.exists?(Path.join([apps_path, entry, "mix.exs"]))
+          end)
+          |> Enum.sort()
+          |> Enum.split_with(&(existing_atom(&1) != nil))
 
-      {:error, _} ->
-        Logger.warning("[CrossAppIntegrationMapper] Could not read apps directory: #{apps_path}")
-        []
+        if unresolved != [] do
+          Logger.warning(
+            "[CrossAppIntegrationMapper] #{length(unresolved)} app(s) under #{apps_path} " <>
+              "are not loaded in this VM and were not scanned: #{Enum.join(unresolved, ", ")}"
+          )
+        end
+
+        {for(name <- resolved, do: existing_atom(name)), unresolved, nil}
+
+      {:error, reason} ->
+        Logger.warning(
+          "[CrossAppIntegrationMapper] Could not read apps directory #{apps_path}: " <>
+            inspect(reason)
+        )
+
+        {[], [], {:apps_path_unreadable, reason}}
     end
   end
 
@@ -531,17 +581,37 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
 
     Regex.scan(regex, content)
     |> Enum.map(fn [_, dep_name] ->
-      %{
-        from: app,
-        to: String.to_existing_atom(dep_name),
-        type: :compile,
-        weight: 1.0,
-        metadata: %{
-          source: :mix_exs,
-          line: find_line_number(content, dep_name)
-        }
-      }
+      case existing_atom(dep_name) do
+        nil ->
+          nil
+
+        target ->
+          %{
+            from: app,
+            to: target,
+            type: :compile,
+            weight: 1.0,
+            metadata: %{
+              source: :mix_exs,
+              line: find_line_number(content, dep_name)
+            }
+          }
+      end
     end)
+    |> Enum.filter(& &1)
+  end
+
+  # Dependency targets are names read out of file contents (mix.exs, module names,
+  # PubSub topics, ETS table names), and the regexes also match commented-out lines
+  # such as `# {:sibling_app_in_umbrella, in_umbrella: true}` in
+  # apps/prismatic_lean/mix.exs. String.to_existing_atom/1 raised on any such name and
+  # crashed the scan, so the mapper never finished a scan of the real umbrella (#2029).
+  # A name with no atom cannot name an app loaded in this VM, so it is not an edge.
+  @spec existing_atom(String.t()) :: atom() | nil
+  defp existing_atom(name) do
+    String.to_existing_atom(name)
+  rescue
+    ArgumentError -> nil
   end
 
   defp find_line_number(content, pattern) do
@@ -554,15 +624,18 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     end
   end
 
-  defp scan_runtime_dependencies(apps) do
+  # Runtime and data scans read the same apps_path as discovery and the mix.exs
+  # parse; a cwd-relative "apps/<app>/lib" scanned another tree, or nothing, when
+  # apps_path pointed elsewhere.
+  defp scan_runtime_dependencies(apps, apps_path) do
     Enum.flat_map(apps, fn app ->
-      scan_app_runtime_deps(app)
+      scan_app_runtime_deps(app, apps_path)
     end)
   end
 
-  defp scan_app_runtime_deps(app) do
+  defp scan_app_runtime_deps(app, apps_path) do
     app_str = to_string(app)
-    lib_path = Path.join(["apps", app_str, "lib"])
+    lib_path = Path.join([apps_path, app_str, "lib"])
 
     case File.exists?(lib_path) do
       true ->
@@ -696,7 +769,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       [first | _] ->
         first
         |> Macro.underscore()
-        |> String.to_existing_atom()
+        |> existing_atom()
 
       _ ->
         nil
@@ -708,22 +781,22 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
     # e.g., "prismatic_agents:events" -> :prismatic_agents
     case String.split(topic, ":") do
       [app | _] when byte_size(app) > 0 ->
-        String.to_existing_atom(app)
+        existing_atom(app)
 
       _ ->
         nil
     end
   end
 
-  defp scan_data_dependencies(apps) do
+  defp scan_data_dependencies(apps, apps_path) do
     Enum.flat_map(apps, fn app ->
-      scan_app_data_deps(app)
+      scan_app_data_deps(app, apps_path)
     end)
   end
 
-  defp scan_app_data_deps(app) do
+  defp scan_app_data_deps(app, apps_path) do
     app_str = to_string(app)
-    lib_path = Path.join(["apps", app_str, "lib"])
+    lib_path = Path.join([apps_path, app_str, "lib"])
 
     case File.exists?(lib_path) do
       true ->
@@ -787,7 +860,9 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
           metadata: %{
             source: :ets,
             file: file_path,
-            table: String.to_existing_atom(table_name)
+            # The name as written in the source. Not an atom: a table that no loaded
+            # module created has no atom, and one type keeps metadata.table uniform.
+            table: table_name
           }
         }
       end
@@ -833,7 +908,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
           parts
           |> Enum.take(i)
           |> Enum.join("_")
-          |> String.to_existing_atom()
+          |> existing_atom()
 
         # Check if this could be an app name
         if String.starts_with?(to_string(candidate), "prismatic") do
@@ -1091,6 +1166,8 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
       coupling_hotspot_count: length(hotspots),
       orphan_apps: orphans,
       orphan_app_count: length(orphans),
+      complete_scan: complete_scan?(state),
+      unresolved_apps: state.unresolved_apps,
       integration_failures: failure_rate,
       total_apps: length(state.apps),
       total_dependencies: length(dependencies),

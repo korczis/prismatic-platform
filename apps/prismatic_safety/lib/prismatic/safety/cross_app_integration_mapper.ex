@@ -4,6 +4,14 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapper do
 
   This module provides the expected Prismatic.Safety.* namespace interface
   while delegating all functionality to the actual implementation.
+
+  ## Never use this module as a process name
+
+  It is not a process. `start_link/1` starts `PrismaticSafety.CrossAppIntegrationMapper`,
+  which registers under its own name, so
+  `Process.whereis(Prismatic.Safety.CrossAppIntegrationMapper)` is always `nil` whether
+  or not the mapper runs. Look the process up as
+  `Process.whereis(PrismaticSafety.CrossAppIntegrationMapper)`.
   """
 
   # Delegate all public API functions to the actual implementation
