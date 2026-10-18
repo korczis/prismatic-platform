@@ -1,69 +1,40 @@
 defmodule Prismatic.MCP.HealthAggregatorTest do
-  @moduledoc false
+  @moduledoc """
+  Singleton and message-handling contract of `Prismatic.MCP.HealthAggregator`.
+
+  The `:prismatic_mcp` application already runs the named aggregator in the test env,
+  so these tests never start or stop one: they observe the running singleton read-only
+  and drive callbacks directly on a state value.
+  """
 
   use ExUnit.Case, async: true
 
   alias Prismatic.MCP.HealthAggregator
 
-  @moduledoc """
-  Comprehensive test suite for Prismatic.MCP.HealthAggregator.
+  describe "singleton" do
+    test "is started by the application and registered" do
+      pid = Process.whereis(HealthAggregator)
 
-  Generated automatically to ensure 100% test coverage following NMND doctrine:
-  - NO MERCY: Every function and edge case covered
-  - NO DOUBTS: Clear test intentions and assertions
-  - NO WAY BACK: Prevents regressions permanently
-  """
-
-  describe "Prismatic.MCP.HealthAggregator" do
-    test "start_link/1 starts GenServer successfully" do
-      assert {:ok, pid} = Prismatic.MCP.HealthAggregator.start_link([])
+      assert is_pid(pid)
       assert Process.alive?(pid)
-      GenServer.stop(pid)
     end
 
-    test "check_server_health function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.HealthAggregator, :check_server_health, 1) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :check_server_health, 2) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :check_server_health, 3)
-    end
+    test "start_link/1 refuses a second instance" do
+      pid = Process.whereis(HealthAggregator)
 
-    test "init function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.HealthAggregator, :init, 1) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :init, 2) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :init, 3)
-    end
-
-    test "handle_call function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.HealthAggregator, :handle_call, 1) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :handle_call, 2) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :handle_call, 3)
-    end
-
-    test "handle_info function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.HealthAggregator, :handle_info, 1) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :handle_info, 2) or
-               function_exported?(Prismatic.MCP.HealthAggregator, :handle_info, 3)
+      assert is_pid(pid)
+      assert {:error, {:already_started, ^pid}} = HealthAggregator.start_link([])
     end
   end
 
-  describe "GenServer lifecycle" do
-    test "starts and stops properly" do
-      {:ok, pid} = Prismatic.MCP.HealthAggregator.start_link([])
-      assert Process.alive?(pid)
+  describe "handle_info/2" do
+    test "ignores unknown messages" do
+      state = %HealthAggregator{
+        overall_health: %{level: :unknown, score: 0},
+        recommendations: []
+      }
 
-      :ok = GenServer.stop(pid)
-      refute Process.alive?(pid)
-    end
-
-    test "handles unknown messages gracefully" do
-      {:ok, pid} = Prismatic.MCP.HealthAggregator.start_link([])
-
-      # Send unknown message - should not crash
-      send(pid, :unknown_message)
-      Process.sleep(10)
-      assert Process.alive?(pid)
-
-      GenServer.stop(pid)
+      assert {:noreply, ^state} = HealthAggregator.handle_info(:unknown_message, state)
     end
   end
 end

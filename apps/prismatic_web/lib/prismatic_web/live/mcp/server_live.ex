@@ -16,7 +16,14 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   # Dependency injection for testability
   # In tests, this will be PrismaticClaude.McpAutoLoaderMock
   # In production, this will be PrismaticClaude.McpAutoLoader
+  alias Prismatic.MCP.ServerManager
+
   require Logger
+
+  # Why: the connection test runs inside the LiveView process, so the wait for a child to
+  # honour SIGTERM is kept short (10 x 50ms) before escalating to SIGKILL.
+  @kill_grace_polls 10
+  @kill_grace_poll_ms 50
 
   @mcp_auto_loader Application.compile_env(
                      :prismatic_web,
@@ -692,8 +699,145 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     end
   end
 
+  @doc """
+  Decides whether the connection test may spawn the given stdio server entry.
+
+  Accepts either the atom-keyed `server` assign built by this LiveView or a raw string-keyed
+  `.claude/mcp-servers.json` entry. Returns `{:error, :self_spawn_refused}` when the entry
+  would boot this umbrella again, as decided by `Prismatic.MCP.ServerManager.self_spawn?/1`
+  (any `mix` launch, direct or wrapped), `:ok` otherwise.
+  """
+  @spec stdio_spawn_decision(map()) ::
+          :ok | {:error, :self_spawn_refused | :missing_command}
+  def stdio_spawn_decision(server) when is_map(server) do
+    config = %{
+      "command" => Map.get(server, :command) || Map.get(server, "command"),
+      "args" => Map.get(server, :args) || Map.get(server, "args") || []
+    }
+
+    cond do
+      # Why: an entry without a usable command cannot be spawned at all. Deciding that here
+      # keeps it a reported failure instead of a KeyError inside the spawn path.
+      not is_binary(config["command"]) or config["command"] == "" -> {:error, :missing_command}
+      ServerManager.self_spawn?(config) -> {:error, :self_spawn_refused}
+      true -> :ok
+    end
+  end
+
+  @doc """
+  Closes a port opened by the connection test and makes sure its OS process is gone.
+
+  Safe to call on a port that has already closed. Always returns `:ok`.
+  """
+  @spec close_test_port(port()) :: :ok
+  def close_test_port(port) when is_port(port) do
+    # Why: the OS pid must be read before closing; Port.info/2 answers nil afterwards.
+    os_pid =
+      case Port.info(port, :os_pid) do
+        {:os_pid, pid} when is_integer(pid) -> pid
+        _ -> nil
+      end
+
+    try do
+      Port.close(port)
+    rescue
+      # Why: the port is already closed once the child has exited on its own.
+      ArgumentError -> :ok
+    end
+
+    flush_port_messages(port)
+    terminate_os_process(os_pid)
+  end
+
+  # Why: output the child wrote before the close would otherwise sit in the LiveView mailbox.
+  defp flush_port_messages(port) do
+    receive do
+      {^port, _message} -> flush_port_messages(port)
+    after
+      0 -> :ok
+    end
+  end
+
+  defp terminate_os_process(nil), do: :ok
+
+  # Why: Port.close/1 only closes the child's stdio. A server that ignores EOF on stdin keeps
+  # running, so it is signalled explicitly: SIGTERM first, SIGKILL if it outlives the grace.
+  defp terminate_os_process(os_pid) do
+    if os_process_alive?(os_pid) do
+      signal_os_process("-TERM", os_pid)
+
+      if not exited_within_grace?(os_pid, @kill_grace_polls) do
+        signal_os_process("-KILL", os_pid)
+      end
+    end
+
+    :ok
+  end
+
+  defp exited_within_grace?(os_pid, polls_left) do
+    cond do
+      not os_process_alive?(os_pid) ->
+        true
+
+      polls_left <= 0 ->
+        false
+
+      true ->
+        Process.sleep(@kill_grace_poll_ms)
+        exited_within_grace?(os_pid, polls_left - 1)
+    end
+  end
+
+  defp os_process_alive?(os_pid), do: signal_os_process("-0", os_pid) == 0
+
+  defp signal_os_process(signal, os_pid) do
+    {_output, status} = System.cmd("kill", [signal, to_string(os_pid)], stderr_to_stdout: true)
+    status
+  rescue
+    # Why: without a `kill` executable there is nothing more to do; cleanup must not raise.
+    ErlangError -> 1
+  end
+
   defp test_stdio_connection(socket) do
     server = socket.assigns.server
+
+    case stdio_spawn_decision(server) do
+      :ok ->
+        run_stdio_connection_test(socket, server)
+
+      {:error, :missing_command} ->
+        name = Map.get(server, :name, "unknown")
+
+        :telemetry.execute(
+          [:prismatic_web, :mcp, :connection_test],
+          %{duration_ms: 0},
+          %{server_name: name, type: :stdio, result: :error, error: "missing_command"}
+        )
+
+        put_flash(socket, :error, "Connection test failed: #{name} has no command configured")
+
+      {:error, :self_spawn_refused} ->
+        Logger.warning("STDIO connection test refused for #{server.name}",
+          server: server.name,
+          reason: :self_spawn_refused
+        )
+
+        :telemetry.execute(
+          [:prismatic_web, :mcp, :connection_test],
+          %{duration_ms: 0},
+          %{server_name: server.name, type: :stdio, result: :refused}
+        )
+
+        put_flash(
+          socket,
+          :error,
+          "Connection test failed: refusing to spawn #{server.name}, " <>
+            "it would boot this umbrella again as a nested process"
+        )
+    end
+  end
+
+  defp run_stdio_connection_test(socket, server) do
     command = server.command
     args = Map.get(server, :args, [])
     env = Map.get(server, :env, %{})
@@ -702,17 +846,17 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     # Convert env map to list of tuples
     env_list = Enum.map(env, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
 
-    try do
-      # Spawn process with timeout
-      port =
-        Port.open({:spawn_executable, System.find_executable(command) || command}, [
-          {:args, args},
-          {:env, env_list},
-          :binary,
-          :exit_status,
-          :stderr_to_stdout
-        ])
+    # Spawn process with timeout
+    port =
+      Port.open({:spawn_executable, System.find_executable(command) || command}, [
+        {:args, args},
+        {:env, env_list},
+        :binary,
+        :exit_status,
+        :stderr_to_stdout
+      ])
 
+    try do
       # Wait for initial output or successful start
       receive do
         {^port, {:data, data}} ->
@@ -726,9 +870,6 @@ defmodule PrismaticWeb.Mcp.ServerLive do
             %{duration_ms: 0},
             %{server_name: server.name, type: :stdio, result: :success}
           )
-
-          # Close the port
-          Port.close(port)
 
           put_flash(socket, :info, "STDIO connection test successful (process spawned and responded)")
 
@@ -758,24 +899,37 @@ defmodule PrismaticWeb.Mcp.ServerLive do
             %{server_name: server.name, type: :stdio, result: :timeout}
           )
 
-          Port.close(port)
           put_flash(socket, :error, "Connection test failed: timeout after #{timeout}ms")
       end
-    rescue
-      error ->
-        Logger.error("STDIO connection test error for #{server.name}",
-          server: server.name,
-          error: inspect(error)
-        )
-
-        :telemetry.execute(
-          [:prismatic_web, :mcp, :connection_test],
-          %{duration_ms: 0},
-          %{server_name: server.name, type: :stdio, result: :error, error: inspect(error)}
-        )
-
-        put_flash(socket, :error, "Connection test failed: #{Exception.message(error)}")
+    after
+      # Why: every way out of the wait (reply, exit, timeout, raise) must release the port
+      # and its OS process, otherwise each click leaks a child of the web node.
+      close_test_port(port)
     end
+  rescue
+    # Why: a missing or non-executable command (ErlangError :enoent/:eacces) and a malformed
+    # entry (nil command, non-string args or env) are reported, not crashed on.
+    error in [
+      ErlangError,
+      ArgumentError,
+      FunctionClauseError,
+      Protocol.UndefinedError,
+      KeyError,
+      MatchError,
+      CaseClauseError
+    ] ->
+      Logger.error("STDIO connection test error for #{server.name}",
+        server: server.name,
+        error: inspect(error)
+      )
+
+      :telemetry.execute(
+        [:prismatic_web, :mcp, :connection_test],
+        %{duration_ms: 0},
+        %{server_name: server.name, type: :stdio, result: :error, error: inspect(error)}
+      )
+
+      put_flash(socket, :error, "Connection test failed: #{Exception.message(error)}")
   end
 
   # HTTP helper with timeout
