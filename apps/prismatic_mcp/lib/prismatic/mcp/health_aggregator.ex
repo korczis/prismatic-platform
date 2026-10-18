@@ -147,6 +147,14 @@ defmodule Prismatic.MCP.HealthAggregator do
     {:noreply, new_state}
   end
 
+  # Why: the comprehensive check shuts down timed-out tasks, and late task replies,
+  # :DOWN messages or stray sends would otherwise raise FunctionClauseError and restart
+  # the aggregator that every orchestrator health check depends on.
+  def handle_info(msg, state) do
+    Logger.debug(fn -> "[MCP.HealthAggregator] Ignoring message: #{inspect(msg)}" end)
+    {:noreply, state}
+  end
+
   # Private Functions
 
   defp perform_comprehensive_health_check(state) do

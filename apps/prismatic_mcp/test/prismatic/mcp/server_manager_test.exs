@@ -1,93 +1,39 @@
 defmodule Prismatic.MCP.ServerManagerTest do
-  @moduledoc false
+  @moduledoc """
+  Singleton, message-handling and env-expansion contract of `Prismatic.MCP.ServerManager`.
 
-  use ExUnit.Case, async: true
+  The `:prismatic_mcp` application already runs the named manager in the test env, so
+  these tests never start or stop one: they observe the running singleton read-only and
+  drive callbacks directly on a state value.
+
+  async: false — the placeholder tests mutate OS environment variables.
+  """
+
+  use ExUnit.Case, async: false
 
   alias Prismatic.MCP.ServerManager
 
-  @moduledoc """
-  Comprehensive test suite for Prismatic.MCP.ServerManager.
+  describe "singleton" do
+    test "is started by the application and registered" do
+      pid = Process.whereis(ServerManager)
 
-  Generated automatically to ensure 100% test coverage following NMND doctrine:
-  - NO MERCY: Every function and edge case covered
-  - NO DOUBTS: Clear test intentions and assertions
-  - NO WAY BACK: Prevents regressions permanently
-  """
-
-  describe "Prismatic.MCP.ServerManager" do
-    test "start_link/1 starts GenServer successfully" do
-      assert {:ok, pid} = Prismatic.MCP.ServerManager.start_link([])
+      assert is_pid(pid)
       assert Process.alive?(pid)
-      GenServer.stop(pid)
     end
 
-    test "get_server_status function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :get_server_status, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :get_server_status, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :get_server_status, 3)
-    end
+    test "start_link/1 refuses a second instance" do
+      pid = Process.whereis(ServerManager)
 
-    test "start_server function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :start_server, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :start_server, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :start_server, 3)
-    end
-
-    test "stop_server function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :stop_server, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :stop_server, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :stop_server, 3)
-    end
-
-    test "restart_server function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :restart_server, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :restart_server, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :restart_server, 3)
-    end
-
-    test "check_server_health function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :check_server_health, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :check_server_health, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :check_server_health, 3)
-    end
-
-    test "init function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :init, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :init, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :init, 3)
-    end
-
-    test "terminate function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :terminate, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :terminate, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :terminate, 3)
-    end
-
-    test "handle_call function exists and has proper arity" do
-      assert function_exported?(Prismatic.MCP.ServerManager, :handle_call, 1) or
-               function_exported?(Prismatic.MCP.ServerManager, :handle_call, 2) or
-               function_exported?(Prismatic.MCP.ServerManager, :handle_call, 3)
+      assert is_pid(pid)
+      assert {:error, {:already_started, ^pid}} = ServerManager.start_link([])
     end
   end
 
-  describe "GenServer lifecycle" do
-    test "starts and stops properly" do
-      {:ok, pid} = Prismatic.MCP.ServerManager.start_link([])
-      assert Process.alive?(pid)
+  describe "handle_info/2" do
+    test "ignores unknown messages" do
+      state = %{}
 
-      :ok = GenServer.stop(pid)
-      refute Process.alive?(pid)
-    end
-
-    test "handles unknown messages gracefully" do
-      {:ok, pid} = Prismatic.MCP.ServerManager.start_link([])
-
-      # Send unknown message - should not crash
-      send(pid, :unknown_message)
-      Process.sleep(10)
-      assert Process.alive?(pid)
-
-      GenServer.stop(pid)
+      assert {:noreply, ^state} = ServerManager.handle_info(:unknown_message, state)
     end
   end
 

@@ -22,15 +22,46 @@ defmodule Mix.Tasks.Mcp.Stdio do
           }
         }
       }
+
+  ## Recursion guards
+
+  A stdio server never starts another one:
+
+    * this task sets `PRISMATIC_MCP_STDIO_PARENT` and refuses to boot when it is
+      already set (it was started from inside another stdio server);
+    * `MCP_STDIO_MODE=1` keeps `Prismatic.MCP.AutoBootOrchestrator` dormant;
+    * `Prismatic.MCP.ServerManager.start_server/1` refuses configs that would launch
+      `mix mcp.stdio` / `mix mcp.serve`.
   """
 
   use Mix.Task
 
   @shortdoc "Start MCP stdio server for Claude Code"
 
+  # Set to the OS pid of the running stdio server; inherited by every process it spawns.
+  @parent_env "PRISMATIC_MCP_STDIO_PARENT"
+
   @impl Mix.Task
   @spec run(list()) :: :ok
   def run(_args) do
+    # Why: a stdio server started from inside another stdio server is never legitimate.
+    # It is how the 2026-10-06 runaway tree formed (each server's AutoBootOrchestrator
+    # spawned `mix mcp.stdio` again). Refusing here bounds the depth at one regardless
+    # of which code path tries the spawn. This must run before `app.start`.
+    case nested_parent(System.get_env(@parent_env)) do
+      nil ->
+        :ok
+
+      parent ->
+        Mix.raise(
+          "mix mcp.stdio refused: already running inside mcp.stdio server OS pid #{parent} " <>
+            "(#{@parent_env} is set). A stdio MCP server must be started by an MCP client, " <>
+            "never by another stdio server."
+        )
+    end
+
+    System.put_env(@parent_env, System.pid())
+
     # Why: each `mix mcp.stdio` invocation boots the full umbrella OTP app.
     # Without this signal every spawn opens its own Repo pool (5+ connections
     # per repo × 6 repos = 30 connections per stdio process). Claude Code may
@@ -55,4 +86,13 @@ defmodule Mix.Tasks.Mcp.Stdio do
 
     Prismatic.MCP.StdioTransport.run()
   end
+
+  @doc """
+  Returns the parent stdio server's OS pid when this invocation is nested inside one,
+  given the value of `PRISMATIC_MCP_STDIO_PARENT`, or `nil` when it is a top-level start.
+  """
+  @spec nested_parent(String.t() | nil) :: String.t() | nil
+  def nested_parent(nil), do: nil
+  def nested_parent(""), do: nil
+  def nested_parent(parent) when is_binary(parent), do: parent
 end

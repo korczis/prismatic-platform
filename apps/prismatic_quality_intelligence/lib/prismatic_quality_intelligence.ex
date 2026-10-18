@@ -91,6 +91,42 @@ defmodule PrismaticQualityIntelligence do
 
       # Sync with GitLab
       {:ok, synced} = PrismaticQualityIntelligence.sync_gitlab()
+
+  ## Background loops and working-tree safety
+
+  This GenServer starts in every umbrella BEAM (`mix phx.server`, `iex -S mix`, and every
+  `mix mcp.stdio` server). On 2026-10-06 its unconditional 15-minute healing timer was found
+  running a writing `mix format` child under every `mcp.stdio` node, rewriting the working
+  tree without anyone asking. Three rules now hold:
+
+  1. **Timer-driven cycles never mutate the working tree.** Scheduled healing detects and
+     reports only. A code-mutating fix (`:run_formatter`, see `mutating_fix?/1`) runs only for
+     an explicit `heal/2` call, which applies fixes unless it passes `dry_run: true` or
+     `apply_fixes: false`. The decision is `fix_permitted?/3`.
+  2. **`MCP_STDIO_MODE=1` schedules no timers at all** (`dormant_reason/0`), mirroring
+     `Prismatic.MCP.AutoBootOrchestrator.dormant_reason/0`. A stdio MCP server is a
+     request/response tool, not a host for background maintenance.
+  3. **Each loop is opt-in or opt-out by configuration**, read from `start_link/1` options
+     first and the application environment second:
+
+         config :prismatic_quality_intelligence,
+           scheduled_evolution_enabled: true,    # default true  (in-memory only)
+           scheduled_healing_enabled: false,     # default false (spawns `mix` gate children)
+           scheduled_gitlab_sync_enabled: false  # default false (spawns `mix` gate children)
+
+     Healing and GitLab sync default to off because their detection step shells out to the
+     quality gates (`mix compile`, `mix credo`, `mix test`, `mix format --check-formatted`),
+     which no node should do on a timer unless an operator asked for it. GitLab sync runs
+     that same detection step whenever a token is configured, and its issue and merge-request
+     writers are not implemented yet, so the loop being off by default loses no behaviour.
+
+  `schedule_plan/2` is the single source of truth for which timers get armed; the armed timer
+  references are kept in the state's `:timers` map.
+
+  A gate that ends in `:error` or `:timeout` did not produce a verdict, so it is treated as
+  unknown rather than as a violation (`gate_violation?/1`). Unknown is not clean: such gates
+  are counted in the healing result's `:gates_inconclusive` and logged as a warning, so a
+  cycle in which no gate could run does not read as a tree with zero violations.
   """
 
   use GenServer
@@ -127,10 +163,27 @@ defmodule PrismaticQualityIntelligence do
     :last_healing,
     :last_sync,
     :metrics,
-    :config
+    :config,
+    timers: %{}
   ]
 
+  # Why: one table drives init, rescheduling and schedule_plan/2, so a loop cannot be armed
+  # through a path that skips the enabled flag or the dormant check.
+  @loops [
+    {:scheduled_evolution, :scheduled_evolution_enabled, :evolution_interval},
+    {:scheduled_healing, :scheduled_healing_enabled, :healing_interval},
+    {:scheduled_gitlab_sync, :scheduled_gitlab_sync_enabled, :gitlab_sync_interval}
+  ]
+
+  # Fix kinds that rewrite files in the working tree.
+  @mutating_fixes [:run_formatter]
+
+  # Gate statuses that carry no verdict about the code.
+  @inconclusive_gate_statuses [:error, :timeout]
+
   @type quality_score :: 0..100
+  @type heal_origin :: :explicit | :scheduled
+  @type loop_message :: :scheduled_evolution | :scheduled_healing | :scheduled_gitlab_sync
   @type evolution_generation :: non_neg_integer()
   @type analysis_result :: %{
           quality_score: quality_score(),
@@ -155,6 +208,17 @@ defmodule PrismaticQualityIntelligence do
   - `:name` - Process name (default: __MODULE__)
   - `:evolution_interval` - Evolution cycle interval (default: 1 hour)
   - `:healing_interval` - Healing cycle interval (default: 15 minutes)
+  - `:gitlab_sync_interval` - GitLab sync interval (default: 5 minutes)
+  - `:scheduled_evolution_enabled` - arm the evolution timer (default: true)
+  - `:scheduled_healing_enabled` - arm the detection-only healing timer (default: false)
+  - `:scheduled_gitlab_sync_enabled` - arm the GitLab sync timer (default: false)
+  - `:quality_gates_runner` - zero-arity function replacing the quality-gate run
+    (returns `{:ok, %{gates: [...]}} | {:error, term()}`); an injection seam for tests
+  - `:formatter` - zero-arity function replacing `mix format` (returns `true` on success);
+    an injection seam for tests
+
+  The three `:scheduled_*_enabled` flags fall back to the `:prismatic_quality_intelligence`
+  application environment. No timer is armed when `dormant_reason/0` is non-nil.
   - `:gitlab_config` - GitLab API configuration
   - `:three_nl_config` - 3NL system configuration
   """
@@ -206,6 +270,17 @@ defmodule PrismaticQualityIntelligence do
   - `:predictive` - Fix predicted violations before they manifest
   - `:preventive` - System hardening to prevent violation categories
   - `:autonomous` - Full self-management with auto-rollback
+
+  ## Options
+
+  - `:level` - healing level (default: `:reactive`)
+  - `:dry_run` - generate fixes but apply none (default: `false`)
+  - `:apply_fixes` - allow fixes that rewrite the working tree, i.e. `mix format`
+    (default: `true`). With `apply_fixes: false` the call detects and reports only; withheld
+    fixes are counted in the result's `:fixes_withheld`.
+
+  An explicit call is the only way a code-mutating fix runs. Timer-driven cycles never apply
+  one, whatever their options (`fix_permitted?/3`).
   """
   # Healing timeout - 30 seconds for fix application
   @healing_timeout 30_000
@@ -257,6 +332,119 @@ defmodule PrismaticQualityIntelligence do
   end
 
   # ===========================================================================
+  # Scheduling and healing policy (pure decisions)
+  # ===========================================================================
+
+  @doc """
+  Returns why this node must not run background loops, or `nil` when it may.
+
+  Mirrors `Prismatic.MCP.AutoBootOrchestrator.dormant_reason/0` for the stdio case: with
+  `MCP_STDIO_MODE=1` the BEAM is a `mix mcp.stdio` server and arms no periodic timers.
+  """
+  @spec dormant_reason() :: {:stdio_mode, String.t()} | nil
+  def dormant_reason do
+    # Why: 2026-10-06 incident - every mcp.stdio node carried its own healing timer and so
+    # its own writing `mix format` child. A stdio server never hosts background maintenance.
+    if System.get_env("MCP_STDIO_MODE") == "1" do
+      {:stdio_mode, "running inside a mix mcp.stdio server (MCP_STDIO_MODE=1)"}
+    else
+      nil
+    end
+  end
+
+  @doc """
+  Returns the timers to arm for `config` as `{message, interval_ms}` pairs.
+
+  A loop is in the plan only when its `:scheduled_*_enabled` flag is exactly `true` and its
+  interval is a non-negative integer. A missing flag means disabled. The plan is empty
+  whenever `dormant` (default: `dormant_reason/0`) is non-nil.
+  """
+  @spec schedule_plan(map(), term()) :: [{loop_message(), non_neg_integer()}]
+  def schedule_plan(config, dormant \\ dormant_reason())
+
+  def schedule_plan(config, nil) when is_map(config) do
+    for {message, flag, interval_key} <- @loops,
+        Map.get(config, flag, false) == true,
+        interval = Map.get(config, interval_key),
+        is_integer(interval) and interval >= 0 do
+      {message, interval}
+    end
+  end
+
+  def schedule_plan(config, _dormant) when is_map(config), do: []
+
+  @doc """
+  Returns true when applying the fix kind rewrites files in the working tree.
+  """
+  @spec mutating_fix?(term()) :: boolean()
+  def mutating_fix?(fix_kind), do: fix_kind in @mutating_fixes
+
+  @doc """
+  Decides whether a fix kind may be applied for a healing cycle of the given origin.
+
+  Non-mutating fix kinds are always permitted. A mutating fix kind is permitted only for an
+  `:explicit` request, unless its options contain `dry_run: true` or `apply_fixes: false`. A
+  `:scheduled` cycle can never be granted a mutating fix, whatever the options say.
+  """
+  @spec fix_permitted?(term(), heal_origin(), keyword()) :: boolean()
+  def fix_permitted?(fix_kind, origin, opts \\ []) do
+    # Why: 2026-10-06 incident - the timer path reached System.cmd("mix", ["format"]) and
+    # rewrote the working tree every 15 minutes. Origin is checked first so no option can
+    # re-open that path for a background cycle.
+    cond do
+      not mutating_fix?(fix_kind) -> true
+      origin != :explicit -> false
+      Keyword.get(opts, :dry_run, false) == true -> false
+      true -> Keyword.get(opts, :apply_fixes, true) != false
+    end
+  end
+
+  @doc """
+  Names why `fix_permitted?/3` withholds mutating fixes for this origin and options, or
+  returns `nil` when it would grant them.
+  """
+  @spec withheld_reason(heal_origin(), keyword()) ::
+          :background_origin | :dry_run | :apply_fixes_disabled | nil
+  def withheld_reason(origin, opts \\ []) do
+    cond do
+      origin != :explicit -> :background_origin
+      Keyword.get(opts, :dry_run, false) == true -> :dry_run
+      Keyword.get(opts, :apply_fixes, true) == false -> :apply_fixes_disabled
+      true -> nil
+    end
+  end
+
+  @doc """
+  Filters generated fixes (maps with a `:fix` kind) down to those `fix_permitted?/3` allows.
+  """
+  @spec permitted_fixes([map()], heal_origin(), keyword()) :: [map()]
+  def permitted_fixes(fixes, origin, opts \\ []) when is_list(fixes) do
+    Enum.filter(fixes, &fix_permitted?(Map.get(&1, :fix), origin, opts))
+  end
+
+  @doc """
+  Returns true when a quality-gate result is a real violation.
+
+  `:pass` is clean. `:error` and `:timeout` mean the gate produced no verdict (the command
+  could not run or did not finish), so they are unknown, not violations.
+  """
+  @spec gate_violation?(term()) :: boolean()
+  def gate_violation?(%{status: status}) do
+    # Why: 2026-10-06 incident - every gate reported :error (an invalid System.cmd option),
+    # which read as a :format violation and triggered the formatter fix on every cycle.
+    status != :pass and status not in @inconclusive_gate_statuses
+  end
+
+  def gate_violation?(_gate), do: false
+
+  @doc """
+  Returns true when a quality-gate result carries no verdict (`:error` or `:timeout`).
+  """
+  @spec gate_inconclusive?(term()) :: boolean()
+  def gate_inconclusive?(%{status: status}), do: status in @inconclusive_gate_statuses
+  def gate_inconclusive?(_gate), do: false
+
+  # ===========================================================================
   # GenServer Callbacks
   # ===========================================================================
 
@@ -281,18 +469,30 @@ defmodule PrismaticQualityIntelligence do
       last_healing: nil,
       last_sync: nil,
       metrics: initial_metrics(),
-      config: config
+      config: config,
+      timers: %{}
     }
 
     # Initialize subsystems asynchronously
     send(self(), :initialize_subsystems)
 
-    # Schedule periodic tasks
-    schedule_evolution(config.evolution_interval)
-    schedule_healing(config.healing_interval)
-    schedule_gitlab_sync(config.gitlab_sync_interval)
+    # Why: timers are armed only from schedule_plan/2 (empty under MCP_STDIO_MODE=1 and for
+    # disabled loops) and their refs are kept in state, so "this node runs no background
+    # loop" is an observable fact rather than an assumption.
+    case dormant_reason() do
+      {reason, message} ->
+        Logger.info("[QualityIntelligence] #{message} (#{reason}), no periodic loops armed")
 
-    {:ok, state}
+      nil ->
+        :ok
+    end
+
+    timers =
+      Map.new(schedule_plan(config), fn {message, interval} ->
+        {message, Process.send_after(self(), message, interval)}
+      end)
+
+    {:ok, %{state | timers: timers}}
   end
 
   @impl true
@@ -336,38 +536,44 @@ defmodule PrismaticQualityIntelligence do
           "[QualityIntelligence] Evolution complete: generation #{evolution_result.generation}"
         )
 
-        schedule_evolution(state.config.evolution_interval)
-        {:noreply, new_state}
+        {:noreply, reschedule(new_state, :scheduled_evolution)}
 
       {:error, reason} ->
         Logger.error("[QualityIntelligence] Evolution failed: #{inspect(reason)}")
-        schedule_evolution(state.config.evolution_interval)
-        {:noreply, state}
+        {:noreply, reschedule(state, :scheduled_evolution)}
     end
   end
 
   @impl true
+  def handle_info(:scheduled_healing, %__MODULE__{healing_engine: nil} = state) do
+    # Why: before :initialize_subsystems has run there is nothing to heal with; spawning the
+    # quality gates from a half-initialized process only adds `mix` children.
+    Logger.debug("[QualityIntelligence] Scheduled healing skipped - subsystems not ready")
+    {:noreply, reschedule(state, :scheduled_healing)}
+  end
+
   def handle_info(:scheduled_healing, state) do
-    Logger.debug("[QualityIntelligence] Running scheduled healing cycle...")
+    Logger.debug("[QualityIntelligence] Running scheduled healing cycle (detection only)...")
 
     result =
       try do
-        do_heal(state, [], level: :predictive)
-        # ErlangError: apply_fixes/2 shells out via System.cmd("mix", ["format"], ...)
-        # for :run_formatter fixes; raises ErlangError (:enoent) if mix isn't on PATH.
+        # Why: 2026-10-06 incident - this timer path used to reach `mix format` and rewrite
+        # the working tree every 15 minutes under every mcp.stdio node. The :scheduled
+        # origin makes fix_permitted?/3 withhold every code-mutating fix.
+        do_heal(state, [], [level: :predictive], :scheduled)
+        # ErlangError: the detection step shells out via System.cmd("mix", ...), which
+        # raises ErlangError (:enoent) if mix isn't on PATH.
       rescue
         e in [ErlangError] -> {:error, Exception.message(e)}
       end
 
     case result do
       {:ok, _healing_result, new_state} ->
-        schedule_healing(state.config.healing_interval)
-        {:noreply, new_state}
+        {:noreply, reschedule(new_state, :scheduled_healing)}
 
       {:error, reason} ->
         Logger.warning("[QualityIntelligence] Healing cycle warning: #{inspect(reason)}")
-        schedule_healing(state.config.healing_interval)
-        {:noreply, state}
+        {:noreply, reschedule(state, :scheduled_healing)}
     end
   end
 
@@ -386,13 +592,11 @@ defmodule PrismaticQualityIntelligence do
 
     case result do
       {:ok, _sync_result, new_state} ->
-        schedule_gitlab_sync(state.config.gitlab_sync_interval)
-        {:noreply, new_state}
+        {:noreply, reschedule(new_state, :scheduled_gitlab_sync)}
 
       {:error, reason} ->
         Logger.warning("[QualityIntelligence] GitLab sync warning: #{inspect(reason)}")
-        schedule_gitlab_sync(state.config.gitlab_sync_interval)
-        {:noreply, state}
+        {:noreply, reschedule(state, :scheduled_gitlab_sync)}
     end
   end
 
@@ -451,7 +655,7 @@ defmodule PrismaticQualityIntelligence do
 
     result =
       try do
-        do_heal(state, violations, opts)
+        do_heal(state, violations, opts, :explicit)
         # ErlangError: apply_fixes/2 shells out via System.cmd("mix", ["format"], ...)
         # for :run_formatter fixes; raises ErlangError (:enoent) if mix isn't on PATH.
       rescue
@@ -558,8 +762,23 @@ defmodule PrismaticQualityIntelligence do
       gitlab_config: Keyword.get(opts, :gitlab_config, load_gitlab_config()),
       three_nl_config: Keyword.get(opts, :three_nl_config, %{}),
       quality_floor: Keyword.get(opts, :quality_floor, @quality_floor),
-      evolution_threshold: Keyword.get(opts, :evolution_threshold, @evolution_threshold)
+      evolution_threshold: Keyword.get(opts, :evolution_threshold, @evolution_threshold),
+      # Why: evolution only reshuffles in-memory state, so it stays on. Healing and GitLab
+      # sync both run the quality gates (`mix` children) and are therefore opt-in; see the
+      # 2026-10-06 incident in the @moduledoc.
+      scheduled_evolution_enabled: loop_enabled?(opts, :scheduled_evolution_enabled, true),
+      scheduled_healing_enabled: loop_enabled?(opts, :scheduled_healing_enabled, false),
+      scheduled_gitlab_sync_enabled: loop_enabled?(opts, :scheduled_gitlab_sync_enabled, false),
+      quality_gates_runner: Keyword.get(opts, :quality_gates_runner),
+      formatter: Keyword.get(opts, :formatter)
     }
+  end
+
+  # Explicit start option wins over the application environment; anything but `true`
+  # disables the loop, so a typo cannot switch a background loop on.
+  defp loop_enabled?(opts, key, default) do
+    app_value = Application.get_env(:prismatic_quality_intelligence, key, default)
+    Keyword.get(opts, key, app_value) == true
   end
 
   defp load_gitlab_config do
@@ -743,19 +962,28 @@ defmodule PrismaticQualityIntelligence do
     {:ok, result, new_state}
   end
 
-  defp do_heal(state, violations, opts) do
+  defp do_heal(state, violations, opts, origin) do
     level = Keyword.get(opts, :level, :reactive)
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    Logger.info("[QualityIntelligence] Starting healing cycle at level: #{level}")
+    Logger.info("[QualityIntelligence] Starting #{origin} healing cycle at level: #{level}")
 
     # Detect violations if not provided
-    violations =
+    {violations, gates_inconclusive} =
       if Enum.empty?(violations) do
-        detect_violations(state)
+        detect_gate_report(state)
       else
-        violations
+        {violations, 0}
       end
+
+    # Why: a gate that could not run says nothing about the code. Without this the cycle
+    # reports zero violations, which is indistinguishable from a clean tree.
+    if gates_inconclusive > 0 do
+      Logger.warning(
+        "[QualityIntelligence] #{gates_inconclusive} quality gate(s) produced no verdict " <>
+          "(:error or :timeout); the violation count below is incomplete"
+      )
+    end
 
     # Analyze and prioritize
     prioritized = prioritize_violations(violations, state)
@@ -763,10 +991,22 @@ defmodule PrismaticQualityIntelligence do
     # Generate fixes
     fixes = generate_fixes(prioritized, level, state)
 
+    # Why: only fixes that fix_permitted?/3 grants for this origin ever reach apply_fixes/2,
+    # which is the sole caller of `mix format`. A :scheduled cycle is therefore read-only.
+    permitted = permitted_fixes(fixes, origin, opts)
+    withheld_count = length(fixes) - length(permitted)
+
+    if withheld_count > 0 do
+      Logger.info(
+        "[QualityIntelligence] #{withheld_count} code-mutating fix(es) withheld " <>
+          "(#{withheld_reason(origin, opts)})"
+      )
+    end
+
     # Apply fixes unless dry run
     applied_fixes =
       unless dry_run do
-        apply_fixes(fixes, state)
+        apply_fixes(permitted, state)
       else
         []
       end
@@ -776,8 +1016,11 @@ defmodule PrismaticQualityIntelligence do
 
     result = %{
       level: level,
+      origin: origin,
       violations_found: length(violations),
+      gates_inconclusive: gates_inconclusive,
       fixes_generated: length(fixes),
+      fixes_withheld: withheld_count,
       fixes_applied: length(applied_fixes),
       healed_count: verification.healed_count,
       verification: verification,
@@ -990,23 +1233,32 @@ defmodule PrismaticQualityIntelligence do
   # Healing Functions
   # ===========================================================================
 
-  defp detect_violations(_state) do
-    # Run quality gates to detect violations
-    case run_quality_gates() do
+  defp detect_violations(state) do
+    {violations, _gates_inconclusive} = detect_gate_report(state)
+    violations
+  end
+
+  # Runs the quality gates once and returns the violations together with the number of
+  # gates that produced no verdict.
+  defp detect_gate_report(state) do
+    case run_quality_gates(state) do
       {:ok, result} ->
-        result.gates
-        |> Enum.filter(&(&1.status != :pass))
-        |> Enum.map(fn gate ->
-          %{
-            type: gate.name,
-            severity: if(gate.name in [:compilation, :tests], do: :critical, else: :high),
-            details: gate.metadata,
-            output: gate.output
-          }
-        end)
+        violations =
+          result.gates
+          |> Enum.filter(&gate_violation?/1)
+          |> Enum.map(fn gate ->
+            %{
+              type: gate.name,
+              severity: if(gate.name in [:compilation, :tests], do: :critical, else: :high),
+              details: gate.metadata,
+              output: gate.output
+            }
+          end)
+
+        {violations, Enum.count(result.gates, &gate_inconclusive?/1)}
 
       {:error, _} ->
-        []
+        {[], 0}
     end
   end
 
@@ -1047,19 +1299,29 @@ defmodule PrismaticQualityIntelligence do
     end)
   end
 
-  defp apply_fixes(fixes, _state) do
-    # Apply fixes to codebase
+  defp apply_fixes(fixes, state) do
+    # Apply fixes to codebase. Callers pass only permitted_fixes/3 output.
     Enum.filter(fixes, fn fix ->
       case fix.fix do
         :run_formatter ->
-          {_, exit_code} = System.cmd("mix", ["format"], stderr_to_stdout: true)
-          exit_code == 0
+          run_formatter(state)
 
         _ ->
           # Other fixes require more complex logic
           false
       end
     end)
+  end
+
+  defp run_formatter(state) do
+    case Map.get(state.config, :formatter) do
+      formatter when is_function(formatter, 0) ->
+        formatter.() == true
+
+      _ ->
+        {_, exit_code} = System.cmd("mix", ["format"], stderr_to_stdout: true)
+        exit_code == 0
+    end
   end
 
   defp verify_healing(applied_fixes, _state) do
@@ -1095,6 +1357,13 @@ defmodule PrismaticQualityIntelligence do
   # ===========================================================================
   # Helper Functions
   # ===========================================================================
+
+  defp run_quality_gates(state) do
+    case Map.get(state.config, :quality_gates_runner) do
+      runner when is_function(runner, 0) -> runner.()
+      _ -> run_quality_gates()
+    end
+  end
 
   defp run_quality_gates do
     # Try to use the platform's quality gates if available
@@ -1297,16 +1566,17 @@ defmodule PrismaticQualityIntelligence do
   # Scheduling
   # ===========================================================================
 
-  defp schedule_evolution(interval) do
-    Process.send_after(self(), :scheduled_evolution, interval)
-  end
+  # Why: re-arming goes through schedule_plan/2 again, so a loop that is disabled (or a node
+  # that is dormant) cannot keep itself alive just because one message was delivered.
+  defp reschedule(state, message) do
+    case List.keyfind(schedule_plan(state.config), message, 0) do
+      {^message, interval} ->
+        ref = Process.send_after(self(), message, interval)
+        %{state | timers: Map.put(state.timers || %{}, message, ref)}
 
-  defp schedule_healing(interval) do
-    Process.send_after(self(), :scheduled_healing, interval)
-  end
-
-  defp schedule_gitlab_sync(interval) do
-    Process.send_after(self(), :scheduled_gitlab_sync, interval)
+      nil ->
+        state
+    end
   end
 
   # ===========================================================================

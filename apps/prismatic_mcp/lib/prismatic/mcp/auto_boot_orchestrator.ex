@@ -60,6 +60,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   # Exhausted servers can be re-enabled by restarting the orchestrator.
   @max_recovery_attempts 5
 
+  # Why: statuses that end automatic management of a server. `:exhausted` used up its
+  # recovery budget; `:skipped` is missing an env var listed in `skipIfMissingEnv`, which
+  # no retry can supply. Health checks and boot phases must leave both untouched: every
+  # code path that rewrote them to :failed re-armed recovery and made the cap ineffective.
+  @terminal_statuses [:exhausted, :skipped]
+
   # Phoenix readiness wait — eliminates chicken-and-egg econnrefused warnings
   # for the 5 prismatic-* HTTP MCP servers. Foundation phase completes fast,
   # but Phase 2 (priority HTTP servers) tries to reach localhost:4000/api/mcp/*
@@ -81,7 +87,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           | :validation
           | :ready
           | :error
-  @type server_status :: :starting | :running | :failed | :unknown
+  @type server_status :: :starting | :running | :failed | :unknown | :exhausted | :skipped
   @type server_tier :: :essential | :important | :optional
 
   defmodule State do
@@ -196,6 +202,81 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     end
   end
 
+  @doc """
+  Returns why the orchestrator must stay dormant, or `nil` when it may manage servers.
+
+  Dormant means no server is ever started, health-checked or recovered. Two causes:
+
+    * `{:mcp_disabled, _}` - `PRISMATIC_MCP_DISABLED` is `"true"` or `"1"`.
+    * `{:stdio_mode, _}` - this BEAM is a `mix mcp.stdio` server (`MCP_STDIO_MODE=1`).
+
+  Why stdio mode is dormant: a stdio server belongs to one MCP client session, and that
+  client launches its own servers from `.mcp.json`. When the orchestrator ran here, its
+  30-second health check marked never-started essential servers `:failed` and "recovered"
+  them, which included `prismatic-mcp-stdio` itself (`mix mcp.stdio`). Each child repeated
+  this, so the process tree grew without bound (2026-10-06: 26 nested BEAMs, 65 GB swap).
+  """
+  @spec dormant_reason() :: {:mcp_disabled | :stdio_mode, String.t()} | nil
+  def dormant_reason do
+    cond do
+      System.get_env("PRISMATIC_MCP_DISABLED") in ["true", "1"] ->
+        {:mcp_disabled, "MCP disabled via PRISMATIC_MCP_DISABLED"}
+
+      System.get_env("MCP_STDIO_MODE") == "1" ->
+        {:stdio_mode, "running inside a mix mcp.stdio server (MCP_STDIO_MODE=1)"}
+
+      true ->
+        nil
+    end
+  end
+
+  @doc """
+  Returns true when a server entry from `.claude/mcp-servers.json` may be started
+  automatically, by boot phases or by health-check recovery.
+
+  Both `"enabled": false` and `"autoLoad": false` opt an entry out. A missing key means
+  `true`, matching the config's existing convention.
+  """
+  @spec autoloadable?(term()) :: boolean()
+  def autoloadable?(server_config) when is_map(server_config) do
+    Map.get(server_config, "enabled", true) != false and
+      Map.get(server_config, "autoLoad", true) != false
+  end
+
+  def autoloadable?(_server_config), do: false
+
+  @doc """
+  Classifies a health-probe result as `:healthy`, `:unhealthy` or `:inconclusive`.
+
+  A probe that timed out or whose callee exited says nothing about the server itself.
+  Counting it as unhealthy would spend the recovery budget on a busy `HealthAggregator`
+  and permanently retire a healthy server after a few slow ticks, so the health check
+  leaves the entry unchanged for `:inconclusive`.
+  """
+  @spec probe_outcome(term()) :: :healthy | :unhealthy | :inconclusive
+  def probe_outcome({:ok, _health}), do: :healthy
+
+  def probe_outcome({:error, reason})
+      when reason in [:health_check_timeout, :server_manager_timeout],
+      do: :inconclusive
+
+  def probe_outcome({:error, {:exit, _reason}}), do: :inconclusive
+  def probe_outcome(_other), do: :unhealthy
+
+  @doc """
+  Maps a `Prismatic.MCP.ServerManager.start_server/1` reply to `:ok | {:error, reason}`.
+
+  `start_server/1` replies `{:ok, port_or_pid}` on success. This function used to match only
+  `:ok`, so every successful spawn raised `CaseClauseError`, was rescued as a failure, and
+  was retried every health check, spawning another live child each time.
+  """
+  @spec normalize_start_result(term()) :: :ok | {:error, term()}
+  def normalize_start_result({:ok, _handle}), do: :ok
+  def normalize_start_result({:error, :already_running}), do: :ok
+  def normalize_start_result({:skipped, missing_envs}), do: {:error, {:skipped, missing_envs}}
+  def normalize_start_result({:error, reason}), do: {:error, reason}
+  def normalize_start_result(other), do: {:error, {:unexpected_start_result, other}}
+
   # =============================================================================
   # Server Callbacks
   # =============================================================================
@@ -204,94 +285,92 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   def init(opts) do
     Process.flag(:trap_exit, true)
 
-    # PHASE 2 STRICT FIX: Check if MCP is disabled via environment variable
-    mcp_disabled = System.get_env("PRISMATIC_MCP_DISABLED")
+    case dormant_reason() do
+      {reason, message} = dormant ->
+        Logger.info("[MCP.AutoBootOrchestrator] #{message} (#{reason}), entering dormant state")
 
-    if mcp_disabled in ["true", "1"] do
-      Logger.info(
-        "[MCP.AutoBootOrchestrator] MCP is disabled via PRISMATIC_MCP_DISABLED=true, entering dormant state"
-      )
+        # Return a minimal dormant state with no servers and no health checks
+        state = %State{
+          phase: :dormant,
+          servers: %{},
+          health_check_ref: nil,
+          startup_ref: nil,
+          config: %{"mcpServers" => %{}},
+          started_at: nil,
+          errors: [dormant]
+        }
 
-      # Return a minimal dormant state with no servers and no health checks
-      state = %State{
-        phase: :dormant,
-        servers: %{},
-        health_check_ref: nil,
-        startup_ref: nil,
-        config: %{"mcpServers" => %{}},
-        started_at: nil,
-        errors: [{:mcp_disabled, "MCP disabled via environment variable"}]
-      }
+        {:ok, state}
 
-      {:ok, state}
-    else
-      config_path = Keyword.get(opts, :config_path, @mcp_servers_config_path)
-      _startup_timeout = Keyword.get(opts, :startup_timeout, @startup_timeout)
-      health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
-
-      result = load_server_config(config_path)
-      is_test_env = System.get_env("MIX_ENV") == "test"
-      is_dev_env = System.get_env("MIX_ENV") == "dev"
-
-      # In test/dev environment, gracefully degrade if config is missing
-      {config, init_warning} =
-        case {result, is_test_env, is_dev_env} do
-          {{:ok, config}, _, _} ->
-            {config, nil}
-
-          {{:error, reason}, true, _} ->
-            Logger.warning(
-              "[MCP.AutoBootOrchestrator] Config not found in test env, using empty config: #{inspect(reason)}"
-            )
-
-            {%{"mcpServers" => %{}}, {:degraded, reason}}
-
-          {{:error, reason}, false, true} ->
-            Logger.warning(
-              "[MCP.AutoBootOrchestrator] Config not found in dev env, using empty config: #{inspect(reason)}"
-            )
-
-            {%{"mcpServers" => %{}}, {:degraded, reason}}
-
-          {{:error, reason}, false, false} ->
-            Logger.warning(
-              "[MCP.AutoBootOrchestrator] Config not found in prod env, using empty config: #{inspect(reason)}"
-            )
-
-            {%{"mcpServers" => %{}}, {:degraded, reason}}
-        end
-
-      state = %State{
-        phase: :idle,
-        servers: initialize_server_states(config),
-        health_check_ref: nil,
-        startup_ref: nil,
-        config: config,
-        started_at: nil,
-        errors: if(init_warning, do: [init_warning], else: [])
-      }
-
-      Logger.info(
-        "[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers"
-      )
-
-      # Schedule periodic health checks
-      health_ref = schedule_health_check(health_check_interval)
-
-      {:ok, %{state | health_check_ref: health_ref}}
+      nil ->
+        init_active(opts)
     end
   catch
     {:config_error, reason} ->
       {:stop, {:config_error, reason}}
   end
 
+  defp init_active(opts) do
+    config_path = Keyword.get(opts, :config_path, @mcp_servers_config_path)
+    _startup_timeout = Keyword.get(opts, :startup_timeout, @startup_timeout)
+    health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
+
+    result = load_server_config(config_path)
+    is_test_env = System.get_env("MIX_ENV") == "test"
+    is_dev_env = System.get_env("MIX_ENV") == "dev"
+
+    # In test/dev environment, gracefully degrade if config is missing
+    {config, init_warning} =
+      case {result, is_test_env, is_dev_env} do
+        {{:ok, config}, _, _} ->
+          {config, nil}
+
+        {{:error, reason}, true, _} ->
+          Logger.warning(
+            "[MCP.AutoBootOrchestrator] Config not found in test env, using empty config: #{inspect(reason)}"
+          )
+
+          {%{"mcpServers" => %{}}, {:degraded, reason}}
+
+        {{:error, reason}, false, true} ->
+          Logger.warning(
+            "[MCP.AutoBootOrchestrator] Config not found in dev env, using empty config: #{inspect(reason)}"
+          )
+
+          {%{"mcpServers" => %{}}, {:degraded, reason}}
+
+        {{:error, reason}, false, false} ->
+          Logger.warning(
+            "[MCP.AutoBootOrchestrator] Config not found in prod env, using empty config: #{inspect(reason)}"
+          )
+
+          {%{"mcpServers" => %{}}, {:degraded, reason}}
+      end
+
+    state = %State{
+      phase: :idle,
+      servers: initialize_server_states(config),
+      health_check_ref: nil,
+      startup_ref: nil,
+      config: config,
+      started_at: nil,
+      errors: if(init_warning, do: [init_warning], else: [])
+    }
+
+    Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
+
+    # Schedule periodic health checks
+    health_ref = schedule_health_check(health_check_interval)
+
+    {:ok, %{state | health_check_ref: health_ref}}
+  end
+
   @impl true
   def handle_call(:start_all_servers, _from, %State{phase: :dormant} = state) do
-    Logger.warning(
-      "[MCP.AutoBootOrchestrator] Cannot start servers - MCP is disabled via PRISMATIC_MCP_DISABLED=true"
-    )
+    [{reason, message} | _] = state.errors
+    Logger.warning("[MCP.AutoBootOrchestrator] Cannot start servers - #{message}")
 
-    {:reply, {:error, :mcp_disabled}, state}
+    {:reply, {:error, reason}, state}
   end
 
   def handle_call(:start_all_servers, _from, %State{phase: :idle} = state) do
@@ -398,7 +477,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           "[MCP.AutoBootOrchestrator] Phoenix not ready after " <>
             "#{@phoenix_wait_max_attempts * @phoenix_wait_interval}ms — proceeding anyway. " <>
             "prismatic-* HTTP servers will fail initial load + retry via health checks. " <>
-            "After 5 failed retries each, they transition to :exhausted."
+            "After #{@max_recovery_attempts} recovery attempts without a healthy check, " <>
+            "each transitions to :exhausted."
         )
 
         startup_ref = Process.send_after(self(), :execute_priority_servers_phase, 100)
@@ -464,6 +544,14 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     health_ref = schedule_health_check(@health_check_interval)
 
     {:noreply, %{recovery_state | health_check_ref: health_ref}}
+  end
+
+  # Why: init/1 sets trap_exit, so every linked process that ends (the Task.async workers
+  # of the external-servers phase, for one) delivers {:EXIT, pid, reason} here. Without a
+  # catch-all that message raised FunctionClauseError and took the orchestrator down.
+  def handle_info(msg, state) do
+    Logger.debug(fn -> "[MCP.AutoBootOrchestrator] Ignoring message: #{inspect(msg)}" end)
+    {:noreply, state}
   end
 
   @impl true
@@ -652,8 +740,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Enum.filter(fn {_name, config} ->
       priority = config.priority
 
-      priority >= min_priority and priority <= max_priority and
-        Map.get(config.config, "enabled", true)
+      priority >= min_priority and priority <= max_priority and autoloadable?(config.config)
     end)
     |> Map.new()
   end
@@ -702,22 +789,68 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     end)
   end
 
-  defp start_individual_server(name) do
-    # Use ServerManager to start individual servers
-    case ServerManager.start_server(name) do
-      :ok -> :ok
-      # Consider already running as success
-      {:error, :already_running} -> :ok
-      {:error, reason} -> {:error, reason}
-    end
+  defp start_individual_server(name), do: start_server_safely(name)
+
+  @doc """
+  Asks the server manager to start a server and reduces every outcome, including a
+  manager that raises or exits, to `:ok | {:error, reason}`.
+
+  `Prismatic.MCP.ServerManager.start_server/1` is a `GenServer.call`, so its failures
+  arrive as exits. That is a property of the callee, not of this function: one server's
+  start must never be able to crash the orchestrator, whose restarts would take every
+  managed server's bookkeeping with it. Exits and the listed exception types are
+  therefore both turned into `{:error, _}`. `manager` exists so tests can prove that.
+  """
+  @spec start_server_safely(term(), module()) :: :ok | {:error, term()}
+  def start_server_safely(name, manager \\ ServerManager) do
+    guarded_start(name, fn -> name |> manager.start_server() |> normalize_start_result() end)
+  end
+
+  @doc """
+  Starts a server that the health check judged failed, restarting it when its process
+  is still alive.
+
+  `ServerManager.start_server/1` refuses a live tracked port with
+  `{:error, :already_running}`. For a boot phase that means the server is up. For
+  recovery it means the server is alive but unhealthy, and treating the refusal as
+  success would spend the whole recovery budget without one real restart, so recovery
+  asks `ServerManager.restart_server/1` instead. Failures are contained exactly as in
+  `start_server_safely/2`.
+  """
+  @spec recover_server(term(), module()) :: :ok | {:error, term()}
+  def recover_server(name, manager \\ ServerManager) do
+    guarded_start(name, fn ->
+      case manager.start_server(name) do
+        {:error, :already_running} ->
+          name |> manager.restart_server() |> normalize_start_result()
+
+        reply ->
+          normalize_start_result(reply)
+      end
+    end)
+  end
+
+  defp guarded_start(name, start) do
+    start.()
   rescue
-    error -> {:error, error}
+    error in [ArgumentError, ErlangError, RuntimeError, KeyError, FunctionClauseError] ->
+      Logger.error(
+        "[MCP.AutoBootOrchestrator] Starting server #{inspect(name)} raised: " <>
+          Exception.message(error)
+      )
+
+      {:error, {:exception, error}}
+  catch
+    :exit, reason -> {:error, {:exit, reason}}
   end
 
   defp mark_servers_as_running(servers, server_names) do
     Enum.reduce(server_names, servers, fn name, acc ->
       case Map.get(acc, name) do
         nil ->
+          acc
+
+        %{status: status} when status in @terminal_statuses ->
           acc
 
         server_config ->
@@ -731,6 +864,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     Enum.reduce(server_names, servers, fn name, acc ->
       case Map.get(acc, name) do
         nil ->
+          acc
+
+        %{status: status} when status in @terminal_statuses ->
           acc
 
         server_config ->
@@ -770,9 +906,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp get_essential_server_names(config) do
     config["mcpServers"]
     |> Enum.filter(fn {_name, server_config} ->
-      priority = Map.get(server_config, "priority", 999)
-      enabled = Map.get(server_config, "enabled", true)
-      priority <= 5 and enabled
+      Map.get(server_config, "priority", 999) <= 5 and autoloadable?(server_config)
     end)
     |> Enum.map(fn {name, _config} -> name end)
   end
@@ -799,6 +933,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     Enum.reduce(health_results, servers, fn {name, health_result}, acc ->
       case Map.get(acc, name) do
         nil ->
+          acc
+
+        %{status: status} when status in @terminal_statuses ->
           acc
 
         server_config ->
@@ -929,9 +1066,13 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     end
   end
 
+  # Why autoloadable?/1 here too: recovery runs for every failed server once any essential
+  # one fails, so an opt-out honoured only by the boot phases is still spawned from here.
   defp get_failed_servers(servers) do
     servers
-    |> Enum.filter(fn {_name, config} -> config.status == :failed end)
+    |> Enum.filter(fn {_name, config} ->
+      config.status == :failed and autoloadable?(config.config)
+    end)
     |> Enum.map(fn {name, config} -> {name, config.tier} end)
   end
 
@@ -940,9 +1081,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Enum.map(fn {name, tier} ->
       Logger.info("[MCP.AutoBootOrchestrator] Attempting recovery for #{tier} server: #{name}")
 
+      # Why: normalize_start_result/1 reports a skip as an error for the boot phases, but
+      # for recovery a skip is terminal rather than one more failure to retry.
       result =
-        case start_individual_server(name) do
+        case recover_server(name) do
           :ok -> :recovered
+          {:error, {:skipped, missing_envs}} -> {:skipped, missing_envs}
           {:error, reason} -> {:failed, reason}
         end
 
@@ -959,28 +1103,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
         server_config ->
           attempts = Map.get(server_config, :recovery_attempts, 0)
-
-          {status, new_attempts} =
-            case result do
-              :recovered ->
-                {:running, 0}
-
-              {:failed, _} ->
-                next = attempts + 1
-
-                if next >= @max_recovery_attempts do
-                  Logger.info(
-                    "[MCP.AutoBootOrchestrator] Server '#{name}' marked :exhausted after " <>
-                      "#{@max_recovery_attempts} consecutive recovery failures — will not retry " <>
-                      "until orchestrator restart. Investigate npm package availability, " <>
-                      "required env vars, or backing service (e.g., phx.server) status."
-                  )
-
-                  {:exhausted, next}
-                else
-                  {:failed, next}
-                end
-            end
+          {status, new_attempts} = recovery_outcome(name, result, attempts)
 
           updated =
             server_config
@@ -990,6 +1113,43 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           Map.put(acc, name, updated)
       end
     end)
+  end
+
+  # Why a successful start still counts as an attempt: a start only proves that the port
+  # opened (or, for HTTP servers, nothing at all). Resetting the counter here let a server
+  # that starts and then dies be respawned on every health check forever. The counter is
+  # reset by refresh_server_health/2 once a health check actually observes the server
+  # healthy; a server that used up its budget without that is exhausted there.
+  defp recovery_outcome(_name, :recovered, attempts), do: {:running, attempts + 1}
+
+  defp recovery_outcome(name, {:skipped, missing_envs}, attempts) do
+    Logger.info(
+      "[MCP.AutoBootOrchestrator] Server '#{name}' marked :skipped — missing env " <>
+        "#{Enum.join(missing_envs, ", ")} (skipIfMissingEnv). It will not be retried " <>
+        "until orchestrator restart."
+    )
+
+    {:skipped, attempts}
+  end
+
+  defp recovery_outcome(name, {:failed, _reason}, attempts) do
+    next = attempts + 1
+
+    if next >= @max_recovery_attempts do
+      log_exhausted(name, next)
+      {:exhausted, next}
+    else
+      {:failed, next}
+    end
+  end
+
+  defp log_exhausted(name, attempts) do
+    Logger.info(
+      "[MCP.AutoBootOrchestrator] Server '#{name}' marked :exhausted after #{attempts} " <>
+        "recovery attempts without a healthy check — will not retry until orchestrator " <>
+        "restart. Investigate npm package availability, required env vars, or backing " <>
+        "service (e.g., phx.server) status."
+    )
   end
 
   defp stop_servers_gracefully(state) do
@@ -1026,25 +1186,45 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   defp update_server_health(servers) do
-    servers
-    |> Enum.map(fn {name, config} ->
-      health_result = check_server_health(name)
+    Map.new(servers, fn {name, config} -> {name, refresh_server_health(name, config)} end)
+  end
 
-      status =
-        case health_result do
-          {:ok, _} -> :running
-          {:error, _} -> :failed
+  # Why terminal entries are returned untouched (no health call, no status change): this
+  # function used to rewrite every status to :running/:failed, so an :exhausted server
+  # became :failed again on the next tick and was retried forever.
+  defp refresh_server_health(_name, %{status: status} = config)
+       when status in @terminal_statuses,
+       do: config
+
+  defp refresh_server_health(name, config) do
+    checked = %{config | last_health_check: DateTime.utc_now()}
+
+    case probe_outcome(check_server_health(name)) do
+      :healthy ->
+        # Why Map.replace/3: an observed-healthy server earns its recovery budget back,
+        # but entries that were never recovered keep their original shape.
+        Map.replace(%{checked | status: :running}, :recovery_attempts, 0)
+
+      :inconclusive ->
+        config
+
+      :unhealthy ->
+        attempts = Map.get(config, :recovery_attempts, 0)
+
+        if attempts >= @max_recovery_attempts do
+          log_exhausted(name, attempts)
+          %{checked | status: :exhausted}
+        else
+          %{checked | status: :failed}
         end
-
-      updated_config = %{config | status: status, last_health_check: DateTime.utc_now()}
-
-      {name, updated_config}
-    end)
-    |> Map.new()
+    end
   end
 
   defp maybe_recover_essential_servers(state) do
-    # Check if any essential servers are failed and attempt automatic recovery
+    # Check if any essential servers are failed and attempt automatic recovery.
+    # Why only :failed arms recovery: :skipped and :exhausted are terminal (see
+    # @terminal_statuses); an essential server in either state must not trigger a
+    # recovery round for every other failed server on each tick.
     essential_servers = get_essential_server_names(state.config)
 
     failed_essential =

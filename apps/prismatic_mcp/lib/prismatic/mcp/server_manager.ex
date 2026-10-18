@@ -19,6 +19,11 @@ defmodule Prismatic.MCP.ServerManager do
   # shutdown doesn't stall on a hung child.
   @kill_grace_ms 2_000
 
+  # Why: launchers that can hide a mix/iex/elixir invocation inside their arguments
+  # (`sh -c "mix ..."`, `env MIX_ENV=dev mix ...`); see self_spawn?/1.
+  @wrapper_launchers ~w(sh bash zsh dash ksh fish env just nohup exec xargs timeout nice time
+                        sudo asdf direnv)
+
   @doc """
   Start the ServerManager GenServer.
   """
@@ -49,6 +54,13 @@ defmodule Prismatic.MCP.ServerManager do
   Returns `{:skipped, missing_envs}` when the server's `skipIfMissingEnv`
   config lists env vars that are unset/empty, instead of starting npx and
   producing E404/auth-failure noise. See `missing_required_envs/1`.
+
+  Returns `{:error, :already_running}` without spawning anything when the server's
+  tracked port is still open. Starting again would overwrite the tracked port and OS
+  pid, leaving the previous OS process untracked and therefore unreapable. Use
+  `restart_server/1` to replace a running server.
+
+  Returns `{:error, :self_spawn_refused}` for configs matched by `self_spawn?/1`.
   """
   @spec start_server(term()) ::
           {:ok, pid() | port() | atom()} | {:skipped, [String.t()]} | {:error, term()}
@@ -199,27 +211,34 @@ defmodule Prismatic.MCP.ServerManager do
 
   @impl true
   def handle_call({:start_server, server_name}, _from, state) do
-    case start_server_process(server_name) do
-      {:ok, pid} ->
-        # Why: Port doesn't expose OS pid directly — extract via Port.info/1
-        # so terminate/2 and external diagnostics can target the OS process.
-        os_pid = port_os_pid(pid)
+    # Why: a second start used to open a new Port and overwrite the tracked pid/os_pid,
+    # so the first OS process became untracked — terminate/2 could never reap it. The
+    # entry is left untouched here: the server is running, not failed.
+    if tracked_port_alive?(server_name) do
+      {:reply, {:error, :already_running}, state}
+    else
+      case start_server_process(server_name) do
+        {:ok, pid} ->
+          # Why: Port doesn't expose OS pid directly — extract via Port.info/1
+          # so terminate/2 and external diagnostics can target the OS process.
+          os_pid = port_os_pid(pid)
 
-        update_server_status(server_name, :running, %{
-          pid: pid,
-          os_pid: os_pid,
-          started_at: DateTime.utc_now()
-        })
+          update_server_status(server_name, :running, %{
+            pid: pid,
+            os_pid: os_pid,
+            started_at: DateTime.utc_now()
+          })
 
-        {:reply, {:ok, pid}, state}
+          {:reply, {:ok, pid}, state}
 
-      {:skipped, missing} ->
-        update_server_status(server_name, :skipped, %{missing_envs: missing})
-        {:reply, {:skipped, missing}, state}
+        {:skipped, missing} ->
+          update_server_status(server_name, :skipped, %{missing_envs: missing})
+          {:reply, {:skipped, missing}, state}
 
-      {:error, reason} ->
-        update_server_status(server_name, :failed, %{error: reason})
-        {:reply, {:error, reason}, state}
+        {:error, reason} ->
+          update_server_status(server_name, :failed, %{error: reason})
+          {:reply, {:error, reason}, state}
+      end
     end
   end
 
@@ -252,7 +271,9 @@ defmodule Prismatic.MCP.ServerManager do
         :ok
     end
 
-    # Then start
+    # Then start. Why: this calls start_server_process/1 directly rather than going
+    # through the :start_server clause — Port.close/1 above is synchronous, so the old
+    # port is already gone and the already-running guard has nothing left to protect.
     case start_server_process(server_name) do
       {:ok, pid} ->
         update_server_status(server_name, :running, %{
@@ -403,11 +424,20 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   defp start_stdio_server(server_name, config) do
-    case missing_required_envs(config) do
-      [] ->
+    case {self_spawn?(config), missing_required_envs(config)} do
+      {true, _missing} ->
+        Logger.warning(
+          "Refusing to start stdio MCP server #{server_name}: its command launches " <>
+            "mix/iex/elixir, which boots this umbrella with its own server manager and " <>
+            "would spawn recursively"
+        )
+
+        {:error, :self_spawn_refused}
+
+      {false, []} ->
         do_start_stdio_server(server_name, config)
 
-      missing ->
+      {false, missing} ->
         Logger.info(fn ->
           "Skipping stdio MCP server #{server_name}: missing env #{Enum.join(missing, ", ")} (skipIfMissingEnv)"
         end)
@@ -494,6 +524,80 @@ defmodule Prismatic.MCP.ServerManager do
 
   def missing_required_envs(_), do: []
 
+  @doc """
+  Returns true when a server config would launch `mix` — directly, through
+  `elixir`/`iex -S mix`, or hidden inside a shell or launcher wrapper.
+
+  ## Why every mix launch is refused
+
+  On 2026-10-06 the entry `prismatic-mcp-stdio` (`mix mcp.stdio`) was started by the
+  AutoBootOrchestrator of a node that was itself `mix mcp.stdio`. The child booted the
+  full umbrella, including another ServerManager and AutoBootOrchestrator, which did
+  the same: 26 nested BEAMs and 65 GB of swap.
+
+  The first guard was a denylist of two task names (`mcp.stdio`, `mcp.serve`). It missed
+  `mix mcp.daemon`, `mix mcp.autoboot`, `mix phx.server` and `mix run`, all of which
+  boot the same supervision tree. No legitimate external MCP server in
+  `.claude/mcp-servers.json` is a mix task, and any mix task run from this directory
+  boots or at least compiles this umbrella, so the rule is now: no mix launch at all.
+
+  ## Recognised forms
+
+    * command basename `mix`, whatever the arguments (`mix phx.server`, `/usr/bin/mix run`)
+    * command basename `elixir` or `iex` with a `mix` argument (`elixir -S mix ...`)
+    * a wrapper launcher (a shell, `env`, `just`, `nohup`, `exec`, `xargs`, `timeout`, `nice`,
+      `time`, `sudo`, `asdf`, `direnv`) whose joined arguments contain `mix`, `iex` or
+      `elixir` as a command word — `sh -c "cd x && mix mcp.stdio"`,
+      `bash -lc "mix run"`, `env MIX_ENV=dev mix mcp.stdio`, `sh -c "/usr/bin/mix run"`
+
+  The wrapper match is word-bounded, so an argument such as `mixer` is not flagged.
+  The cost is a possible false positive: a foreign server launched through a wrapper with
+  `mix`, `iex` or `elixir` as an ordinary argument is refused too. Refusing is the safe
+  side, and no entry in the registry has that shape.
+
+  ## Known limit
+
+  Indirection that does not spell out the launcher cannot be seen from the config:
+  `just serve` or a script file that runs mix internally returns false. The child-side
+  guard in `Mix.Tasks.Mcp.Stdio` covers the MCP task for those cases.
+
+  `start_server/1` refuses a matching config unconditionally with
+  `{:error, :self_spawn_refused}`, whatever `.claude/mcp-servers.json` says.
+  """
+  @spec self_spawn?(term()) :: boolean()
+  def self_spawn?(%{"command" => command} = config) when is_binary(command) do
+    args = config |> Map.get("args", []) |> binary_args()
+
+    case Path.basename(command) do
+      "mix" ->
+        true
+
+      launcher when launcher in ~w(elixir iex) ->
+        Enum.any?(args, &(Path.basename(&1) == "mix"))
+
+      launcher when launcher in @wrapper_launchers ->
+        wrapped_beam_launcher?(Enum.join(args, " "))
+
+      _other ->
+        false
+    end
+  end
+
+  def self_spawn?(_config), do: false
+
+  # Why: a malformed config (args not a list, non-string elements) must not crash the
+  # manager; it simply contributes nothing to the match.
+  defp binary_args(args) when is_list(args), do: Enum.filter(args, &is_binary/1)
+  defp binary_args(_args), do: []
+
+  # Why: the launcher must appear as a command word — at the start, or after whitespace,
+  # a shell separator (`;`, `&`, `|`, `(`) or a path separator (`/usr/bin/mix`) — and be
+  # followed by whitespace, a shell terminator, a quote or the end, so `mixer` and
+  # `remix-server` do not match while `mix; true`, `(mix)` and `'mix' run` do.
+  defp wrapped_beam_launcher?(joined_args) do
+    Regex.match?(~r{(^|[\s;&|(/'"`])(mix|iex|elixir)(\s|$|[;&|)'"`])}, joined_args)
+  end
+
   defp start_http_server(_server_name, _config) do
     # HTTP servers are typically external services that we connect to
     # but don't start ourselves. We just verify connectivity.
@@ -529,6 +633,21 @@ defmodule Prismatic.MCP.ServerManager do
 
       [] ->
         {:error, :server_not_found}
+    end
+  end
+
+  # True only for a tracked stdio port that is still open. :external (HTTP), nil and a
+  # closed port all mean there is no OS process a new start could orphan.
+  defp tracked_port_alive?(server_name) do
+    case :ets.lookup(@table_name, server_name) do
+      [{^server_name, entry}] ->
+        case Map.get(entry, :pid) do
+          port when is_port(port) -> Port.info(port) != nil
+          _other -> false
+        end
+
+      [] ->
+        false
     end
   end
 
