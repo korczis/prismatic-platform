@@ -44,21 +44,33 @@ defmodule PrismaticWeb.SitemapControllerTest do
   end
 
   # A registry that answers list_tools/1 and get_categories/0 with `tools`.
-  defp registry_listing(tools) do
+  # It applies a `:category` option the way ToolRegistry does (map or keyword
+  # opts) and reports every list_tools/1 opts it receives to `observer`.
+  defp registry_listing(tools, observer \\ nil) do
     categories = tools |> Enum.map(fn {_module, config} -> config.category end) |> Enum.uniq()
-    spawn(fn -> answer_registry_calls(tools, categories) end)
+    spawn(fn -> answer_registry_calls(tools, categories, observer) end)
   end
 
-  defp answer_registry_calls(tools, categories) do
+  defp answer_registry_calls(tools, categories, observer) do
     receive do
-      {:"$gen_call", from, {:list_tools, _opts}} -> GenServer.reply(from, {:ok, tools})
-      {:"$gen_call", from, :get_categories} -> GenServer.reply(from, {:ok, categories})
+      {:"$gen_call", from, {:list_tools, opts}} ->
+        if observer, do: send(observer, {:list_tools_opts, opts})
+        GenServer.reply(from, {:ok, filter_by_category(tools, opts[:category])})
+
+      {:"$gen_call", from, :get_categories} ->
+        GenServer.reply(from, {:ok, categories})
     end
 
-    answer_registry_calls(tools, categories)
+    answer_registry_calls(tools, categories, observer)
   end
 
+  defp filter_by_category(tools, nil), do: tools
+
+  defp filter_by_category(tools, category),
+    do: Enum.filter(tools, fn {_module, config} -> config.category == category end)
+
   @sample_tool {__MODULE__, %{category: :czech, slug: "sitemap-test-tool", name: "Sitemap test tool"}}
+  @other_tool {__MODULE__, %{category: :social, slug: "sitemap-other-tool", name: "Sitemap other tool"}}
 
   describe "GET /sitemap.xml" do
     test "returns XML sitemap", %{conn: conn} do
@@ -201,6 +213,21 @@ defmodule PrismaticWeb.SitemapControllerTest do
         assert conn.resp_body =~ "/osint/tools/czech</loc>"
         refute conn.resp_body =~ "/osint/tools/czech/"
       end)
+    end
+
+    # The category filter reaches ToolRegistry.list_tools/1, which reads opts
+    # through opts_get/3 and so accepts a map as well as a keyword list.
+    test "asks the registry for that category's tools only", %{conn: conn} do
+      registry = registry_listing([@sample_tool, @other_tool], self())
+
+      with_tool_registry(registry, fn ->
+        conn = get(conn, "/sitemap/category/czech")
+        assert conn.status == 200
+        assert conn.resp_body =~ "/osint/tools/czech/sitemap-test-tool</loc>"
+        refute conn.resp_body =~ "sitemap-other-tool"
+      end)
+
+      assert_received {:list_tools_opts, %{category: :czech}}
     end
 
     test "answers 404 for a category that does not exist", %{conn: conn} do
