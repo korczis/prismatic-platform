@@ -52,6 +52,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   require Logger
 
@@ -158,7 +159,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
       {"Accept", "text/html,application/xhtml+xml"},
       {"Accept-Language", "cs-CZ,cs;q=0.9,en;q=0.8"},
-      {"Accept-Encoding", "gzip, deflate"},
+      {"Accept-Encoding", "gzip"},
       {"Cache-Control", "no-cache"}
     ]
 
@@ -173,8 +174,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
     with_circuit_breaker(
       fn ->
         case Req.get(url, options) do
-          {:ok, %Req.Response{status: 200, body: body}} ->
-            {:ok, body}
+          {:ok, %Req.Response{status: 200} = response} ->
+            # parse_company_info/2 turns a still-compressed body into a company
+            # with every field nil; refuse it here instead (#2095)
+            with {:ok, %Req.Response{body: body}} <- ContentEncoding.ensure_decoded(response) do
+              {:ok, body}
+            end
 
           {:ok, %Req.Response{status: status}} ->
             {:error, {:http_error, status}}

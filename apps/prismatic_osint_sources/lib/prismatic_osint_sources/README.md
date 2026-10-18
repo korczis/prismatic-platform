@@ -12,6 +12,7 @@ _Path: `apps/prismatic_osint_sources/lib/prismatic_osint_sources`_
   - [benchmark/](./benchmark/README.md)
   - [domains/](./domains/README.md)
   - [features/](./features/README.md)
+  - [http/](./http/README.md)
   - [integration/](./integration/README.md)
   - [mycelial/](./mycelial/README.md)
   - [pipeline/](./pipeline/README.md)

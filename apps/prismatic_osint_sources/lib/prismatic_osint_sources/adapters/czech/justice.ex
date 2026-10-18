@@ -90,6 +90,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   use GenServer
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Http.ContentEncoding
   require Logger
 
   @source_name "czech_justice"
@@ -531,9 +532,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
            compressed: true,
            receive_timeout: 30_000
          ) do
-      {:ok, %Req.Response{status: 200, body: html_body}} ->
-        record_success()
-        parse_search_results(html_body, query)
+      {:ok, %Req.Response{status: 200} = response} ->
+        # A body Req left compressed parses to zero rows; refuse it (#2095)
+        with {:ok, %Req.Response{body: html_body}} <- ContentEncoding.ensure_decoded(response) do
+          record_success()
+          parse_search_results(html_body, query)
+        end
 
       {:ok, %Req.Response{status: status}} ->
         {:error, {:http_error, status}}
@@ -573,7 +577,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
       {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"accept-language", "cs,en;q=0.9"},
       # Callers must pass `compressed: true`: Req >= 0.6.1 only decompresses on request.
-      {"accept-encoding", "gzip, deflate"}
+      {"accept-encoding", "gzip"}
     ]
   end
 
@@ -632,9 +636,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     headers = build_headers(session)
 
     case Req.get(detail_url, headers: headers, compressed: true, receive_timeout: 30_000) do
-      {:ok, %Req.Response{status: 200, body: html_body}} ->
-        record_success()
-        parse_company_details(html_body, company_id)
+      {:ok, %Req.Response{status: 200} = response} ->
+        with {:ok, %Req.Response{body: html_body}} <- ContentEncoding.ensure_decoded(response) do
+          record_success()
+          parse_company_details(html_body, company_id)
+        end
 
       {:ok, %Req.Response{status: 404}} ->
         {:error, :not_found}
@@ -652,9 +658,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     headers = build_headers(session)
 
     case Req.get(doc_url, headers: headers, compressed: true, receive_timeout: 30_000) do
-      {:ok, %Req.Response{status: 200, body: html_body}} ->
-        record_success()
-        parse_documents(html_body, company_id)
+      {:ok, %Req.Response{status: 200} = response} ->
+        with {:ok, %Req.Response{body: html_body}} <- ContentEncoding.ensure_decoded(response) do
+          record_success()
+          parse_documents(html_body, company_id)
+        end
 
       {:ok, %Req.Response{status: status}} ->
         {:error, {:http_error, status}}

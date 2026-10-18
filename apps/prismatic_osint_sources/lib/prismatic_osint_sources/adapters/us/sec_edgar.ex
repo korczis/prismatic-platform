@@ -331,7 +331,7 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
       headers: [
         {"User-Agent", user_agent},
         {"Accept", accept},
-        {"Accept-Encoding", "gzip, deflate"}
+        {"Accept-Encoding", "gzip"}
       ],
       # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
       compressed: true,

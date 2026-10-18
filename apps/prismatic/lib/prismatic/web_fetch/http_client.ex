@@ -377,7 +377,7 @@ defmodule Prismatic.WebFetch.HttpClient do
         custom_headers: %{
           "user-agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
           "accept-language" => "en-US,en;q=0.9",
-          "accept-encoding" => "gzip, deflate, br"
+          "accept-encoding" => "gzip"
         },
         proxy_rotation: true,
         request_spacing: %{min: 100, max: 2000},
@@ -443,7 +443,7 @@ defmodule Prismatic.WebFetch.HttpClient do
 
       # Compression settings
       compression_config = %{
-        accept_encoding: ["gzip", "deflate", "br"],
+        accept_encoding: ["gzip"],
         compression_threshold: 1024,  # bytes
         compression_level: 6,
         auto_decompress: true

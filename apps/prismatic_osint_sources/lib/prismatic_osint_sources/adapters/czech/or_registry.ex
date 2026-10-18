@@ -109,6 +109,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   use GenServer
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   # Enhanced configuration
   @source_name "czech_or_enhanced"
@@ -812,9 +813,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   defp execute_or_request(endpoint, params, state) do
     # Execute request with circuit breaker and rate limiting
+    # A non-2xx page and a body Req left compressed both used to reach
+    # parse_with_ml_enhancement and read as zero companies (#2095).
     with :ok <- check_circuit_breaker(state),
          :ok <- apply_adaptive_rate_limit(state),
-         {:ok, response} <- make_http_request(endpoint, params) do
+         {:ok, response} <- make_http_request(endpoint, params),
+         :ok <- require_success_status(response),
+         {:ok, response} <- ContentEncoding.ensure_decoded(response) do
       # Record success for learning
       record_request_success(endpoint, params, state)
       {:ok, response.body}
@@ -833,6 +838,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     end
   end
 
+  defp require_success_status(%Req.Response{status: status}) when status in 200..299, do: :ok
+  defp require_success_status(%Req.Response{status: status}), do: {:error, {:http_error, status}}
+
   defp check_circuit_breaker(_state) do
     # Simple circuit breaker implementation
     # In production, this would use the learned circuit breaker configuration
@@ -850,7 +858,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       {"user-agent", @user_agent},
       {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"accept-language", "cs,en;q=0.9"},
-      {"accept-encoding", "gzip, deflate"}
+      {"accept-encoding", "gzip"}
     ]
 
     Req.get(endpoint,
@@ -2059,7 +2067,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     enhance_single_result(data, state)
   end
 
-  # Fallback functions for when GenServer is not started
+  # Fallback functions for when GenServer is not started.
+  #
+  # These are the paths production takes: nothing in the supervision tree
+  # starts this GenServer, so search/2 and get_details/2 land here. They ask
+  # Req to decompress (`compressed: true`, which advertises only the codecs Req
+  # can decode at runtime) and refuse a body Req left compressed, instead of
+  # parsing it into `{:ok, []}` (#2095).
 
   defp basic_search(query, _opts) do
     Logger.debug("🔍 Basic OR search for: #{query}")
@@ -2073,10 +2087,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
         :name -> [{"subjektNazev", query}, {"typHledani", "STARTS_WITH"}]
       end
 
-    case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
-      {:ok, %{status: 200, body: html}} ->
-        results = parse_basic_or_response(html, query)
-        {:ok, results}
+    case Req.get(@search_endpoint, params: params, compressed: true, receive_timeout: 30_000) do
+      {:ok, %Req.Response{status: 200} = response} ->
+        with {:ok, %Req.Response{body: html}} <- ContentEncoding.ensure_decoded(response) do
+          {:ok, parse_basic_or_response(html, query)}
+        end
 
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
@@ -2091,9 +2106,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
     params = [{"subjektId", source_id}, {"typ", "PLATNY"}]
 
-    case Req.get(@detail_endpoint, params: params, receive_timeout: 30_000) do
-      {:ok, %{status: 200, body: html}} ->
-        parse_basic_or_details(html, source_id)
+    case Req.get(@detail_endpoint, params: params, compressed: true, receive_timeout: 30_000) do
+      {:ok, %Req.Response{status: 200} = response} ->
+        with {:ok, %Req.Response{body: html}} <- ContentEncoding.ensure_decoded(response) do
+          parse_basic_or_details(html, source_id)
+        end
 
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}

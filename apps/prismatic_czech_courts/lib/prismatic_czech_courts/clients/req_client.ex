@@ -12,11 +12,13 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
   ## Examples
 
-      iex> ReqClient.get("https://infodeska.justice.cz/subjekt.aspx?subjkod=201001")
-      {:ok, %Req.Response{status: 200, body: "..."}}
+  These call live court systems, so they are illustrations, not doctests:
 
-      iex> ReqClient.get("https://invalid-url.cz")
-      {:error, %Req.TransportError{reason: :nxdomain}}
+      ReqClient.get("https://infodeska.justice.cz/subjekt.aspx?subjkod=201001")
+      #=> {:ok, %Req.Response{status: 200, body: "<html>..."}}
+
+      ReqClient.get("https://invalid-url.cz")
+      #=> {:error, %Req.TransportError{reason: :nxdomain}}
   """
 
   require Logger
@@ -31,6 +33,14 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
     * `:timeout` - Request timeout in ms (default: 30_000)
     * `:headers` - Additional headers (default: [])
     * `:rate_limit` - Rate limit per domain in req/sec (default: 0.2 = 1 req/5sec)
+
+  ## Returns
+
+    * `{:ok, response}` for a 2xx response whose body is decoded
+    * `{:error, {:undecoded_content_encoding, codecs}}` for a 2xx response whose
+      body Req left compressed (a `content-encoding` it cannot decode)
+    * `{:error, {:http_error, status, response}}` for any other status
+    * `{:error, exception}` for transport errors
 
   ## Examples
 
@@ -91,7 +101,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
     case Req.Request.run(req) do
       {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
-        {:ok, response}
+        ensure_decoded(response)
 
       {:ok, %Req.Response{status: status} = response} ->
         {:error, {:http_error, status, response}}
@@ -103,6 +113,9 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
   @doc """
   Performs POST request with automatic retries and rate limiting.
+
+  Returns the same shapes as `get/2`, including
+  `{:error, {:undecoded_content_encoding, codecs}}` for a still-compressed body.
 
   ## Performance
 
@@ -147,7 +160,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
     case Req.Request.run(req) do
       {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
-        {:ok, response}
+        ensure_decoded(response)
 
       {:ok, %Req.Response{status: status} = response} ->
         {:error, {:http_error, status, response}}
@@ -177,6 +190,30 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
   # Private functions
 
+  # Req decompresses only codecs it can decode at runtime; for any other
+  # content-encoding it keeps the compressed bytes and the codec in the header
+  # (Req 0.6.3 decompress_body/1). Returning that body as {:ok, response} let
+  # callers parse compressed bytes into an empty page (#2095), so it is a typed
+  # error instead. download/3 goes through get/2 and inherits the check.
+  #
+  # Deliberate duplicate of PrismaticOsintSources.Http.ContentEncoding.ensure_decoded/1:
+  # prismatic_czech_courts does not depend on prismatic_osint_sources, and taking
+  # that dependency for one function would invert the app layering.
+  # CDUP_OK: intentional private copy, see PrismaticOsintSources.Http.ContentEncoding
+  defp ensure_decoded(%Req.Response{} = response) do
+    codecs =
+      response
+      |> Req.Response.get_header("content-encoding")
+      |> Enum.flat_map(&String.split(&1, ","))
+      |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
+      |> Enum.reject(&(&1 in ["", "identity"]))
+
+    case codecs do
+      [] -> {:ok, response}
+      codecs -> {:error, {:undecoded_content_encoding, codecs}}
+    end
+  end
+
   defp default_headers do
     [
       {"user-agent",
@@ -184,7 +221,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
       {"accept",
        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"},
       {"accept-language", "cs-CZ,cs;q=0.9,en-US;q=0.8,en;q=0.7"},
-      {"accept-encoding", "gzip, deflate"},
+      {"accept-encoding", "gzip"},
       {"cache-control", "no-cache"},
       {"pragma", "no-cache"}
     ]

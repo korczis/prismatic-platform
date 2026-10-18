@@ -25,6 +25,51 @@ defmodule PrismaticCzechCourts.Clients.ReqClienttest do
     |> Plug.Conn.send_resp(status, :zlib.gzip(body))
   end
 
+  # A codec Req never decodes, so the assertion holds whether or not the
+  # optional :brotli / :ezstd libraries are loaded (#2095).
+  defp undecodable(conn, status) do
+    conn
+    |> Plug.Conn.put_resp_content_type("text/html")
+    |> Plug.Conn.put_resp_header("content-encoding", "x-unsupported")
+    |> Plug.Conn.send_resp(status, <<0x8B, 0x00, 0xFF, 0x13, 0x37>>)
+  end
+
+  describe "undecodable content-encoding (#2095)" do
+    test "get/2 refuses a body Req left compressed" do
+      stub(fn conn -> undecodable(conn, 200) end)
+
+      assert {:error, {:undecoded_content_encoding, ["x-unsupported"]}} = ReqClient.get(url())
+    end
+
+    test "post/3 refuses a body Req left compressed" do
+      stub(fn conn -> undecodable(conn, 200) end)
+
+      assert {:error, {:undecoded_content_encoding, ["x-unsupported"]}} =
+               ReqClient.post(url("/search"), "spisova_znacka=1")
+    end
+
+    @tag :tmp_dir
+    test "download/3 writes nothing for a body Req left compressed", %{tmp_dir: tmp_dir} do
+      stub(fn conn -> undecodable(conn, 200) end)
+      target = Path.join(tmp_dir, "opaque.html")
+
+      assert {:error, {:undecoded_content_encoding, ["x-unsupported"]}} =
+               ReqClient.download(url("/doc"), target)
+
+      refute File.exists?(target)
+    end
+
+    test "an identity content-encoding is not an error" do
+      stub(fn conn ->
+        conn
+        |> Plug.Conn.put_resp_header("content-encoding", "identity")
+        |> Plug.Conn.send_resp(200, "plain")
+      end)
+
+      assert {:ok, %Req.Response{status: 200, body: "plain"}} = ReqClient.get(url())
+    end
+  end
+
   describe "get/2" do
     test "decompresses a gzip response it asked for (Req >= 0.6.1 does so only on request)" do
       test_pid = self()
