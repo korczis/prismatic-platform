@@ -45,3 +45,12 @@ How to handle it:
 - A `gate_passed` line whose `resulting_commit` stays `pending` belongs to an attempt that
   `commit-msg` refused afterwards; it is a known defect of the audit trail (GitLab #2099),
   not a sign of a lost commit.
+
+## Verified
+
+2026-10-18, on four commits landed from linked worktrees (6d11fc4951, 8528fe416f, d8fd1fbd65,
+f99f8ae611): after each one `git status` showed `.aiad/audit/commit-gate-passed.jsonl`
+modified and nothing else, and each task had named `.aiad/audit` in its scope, so
+`majordomus finish` and the pre-push finish check passed. Widening a scope was done with
+`majordomus handover --derive --close` followed by a new `majordomus start`, which keeps the
+task's record instead of marking it blocked.
