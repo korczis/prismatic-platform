@@ -77,8 +77,19 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
      "SQL_INJECTION",
      "String interpolation in SQL query. Use parameterized: fragment(\"?\", ^value).",
      "SEAL:RAW_SQL_OK"},
-    {:code_eval, ~r/Code\.(eval_string|eval_quoted|eval_file|compile_string)\(/, "CODE_INJECTION",
-     "Code.eval detected (code injection risk). Use compile-time macros instead.",
+    # ADR-0111 decision 3 names the primitives that load code into the running VM.
+    # This pattern used to match only the four Code.eval*/compile_string forms, so a
+    # new `:code.load_binary/3` call site - the exact capability the ADR gates - passed
+    # this check clean. Verified by negative control: a file containing all five of the
+    # loader forms below produced zero violations before this line was widened.
+    # Function captures (`&Code.eval_string/1`) hand the same primitive to other code,
+    # so the explicit `&` capture form is matched too; a bare `Code.eval_string/1` in
+    # prose is not, which keeps doc and comment mentions out of the report.
+    {:code_eval,
+     ~r/Code\.(eval_string|eval_quoted|eval_quoted_with_env|eval_file|compile_string|compile_quoted|compile_file|require_file)\(|:code\.(load_binary|load_file|load_abs)\(|(?<![\w.])Module\.create\(|&(Code\.(eval_string|eval_quoted|eval_quoted_with_env|eval_file|compile_string|compile_quoted|compile_file|require_file)|:code\.(load_binary|load_file|load_abs)|Module\.create)\/\d/,
+     "CODE_INJECTION",
+     "Runtime code loading detected (code injection risk). Gate it behind a refusable " <>
+       "authority check, or keep it unreachable from a supervised process (ADR-0111).",
      "SEAL:CODE_EVAL_OK"},
     {:command_injection, ~r/(System\.cmd|:os\.cmd)\(.*#\{/, "COMMAND_INJECTION",
      "System.cmd with interpolated input. Use explicit arg list.", "SEAL:SYSTEM_CMD_OK"},

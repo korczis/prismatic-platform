@@ -17,9 +17,14 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
 
   @type check_result :: :ok | {:violations, [violation()]}
 
+  # `enforcement/` used to be listed here. It reads as "exclude the doctrine machinery",
+  # but the doctrine machinery is `check/doctrines/` and `doctrine/`, which are excluded
+  # separately. `apps/prismatic/lib/prismatic/enforcement/` is the hot-reload and
+  # self-modification subsystem - the exact code ADR-0111 was written about - so this
+  # entry meant the pillars could not see the one place they most needed to look.
   @excluded_path_segments ~w(
     _build deps/ node_modules .elixir_ls .git/ .cache
-    /tmp/ cover/ .pack enforcement/ doctrine/ /migrations/
+    /tmp/ cover/ .pack doctrine/ /migrations/
     check/doctrines/
   )
 
@@ -78,11 +83,19 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   end
 
   @doc """
-  Returns all lib/*.ex files across all umbrella apps.
+  Returns all lib/*.ex files across all umbrella apps and the umbrella root's own
+  `lib/` tree.
+
+  Paths are relative to the current working directory, which must be the umbrella
+  root (where `mix check.doctrines` runs). From an app directory the root `lib/`
+  glob would return that app's own lib tree instead.
   """
+  # The umbrella root has its own lib/ tree. Globbing only apps/*/lib left those files
+  # unscanned in both --changed and full modes, so a pillar could report PASS over a set
+  # that never included them.
   @spec all_lib_files() :: [String.t()]
   def all_lib_files do
-    Path.wildcard("apps/*/lib/**/*.ex")
+    Path.wildcard("apps/*/lib/**/*.ex") ++ Path.wildcard("lib/**/*.ex")
   end
 
   @doc """
@@ -97,12 +110,17 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
 
   @doc """
   Filters files to only lib/*.ex files (not tests, configs, migrations).
+
+  Accepts both app paths (`apps/<app>/lib/...`) and umbrella-root paths
+  (`lib/...`), minus the excluded segments.
   """
   @spec lib_files_only([String.t()]) :: [String.t()]
   def lib_files_only(files) do
     Enum.filter(files, fn f ->
+      # A repository-root path begins "lib/" with no leading slash, so a
+      # contains?("/lib/") test alone silently dropped every root-lib file.
       String.ends_with?(f, ".ex") and
-        String.contains?(f, "/lib/") and
+        (String.contains?(f, "/lib/") or String.starts_with?(f, "lib/")) and
         not excluded?(f)
     end)
   end
@@ -441,6 +459,10 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
 
   If git itself fails, the set is empty — nothing gets skipped, matching the
   fail-closed `false` of the reference implementation.
+
+  Since #2055 step 1 the classifier answers `false` for every staged change, so
+  the set is empty in practice; the comment on the private classifier explains
+  why and names the open decision.
   """
   @spec comment_only_staged_files() :: MapSet.t(String.t())
   def comment_only_staged_files do
@@ -458,43 +480,88 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
     end
   end
 
-  # Classifies the staged diff of one file: true only when a non-empty `--cached`
-  # diff exists and every added/removed line is blank or a `#` comment.
+  # The porcelain `git diff` honours user configuration that rewrites its output:
+  # `color.ui=always` prefixes every line with an escape sequence, `diff.external`
+  # hands the diff to another program, and a textconv driver replaces the content.
+  # Any of them leaves no line that begins with `+`/`-`. The flags pin the plain
+  # unified format. They come after `-U0` so the argv still contains the
+  # contiguous `diff --cached -U0` signature that the spawn-bound tests count.
+  @classifier_diff_args [
+    "diff",
+    "--cached",
+    "-U0",
+    "--no-color",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--"
+  ]
+
+  # Classifies the staged diff of one file for the comment-only skip that ten
+  # pillars consult (DOCS, M5M, NMND, NMSC, NWB, OTEL, PERF, SEAL, TACH, ZERO).
   #
-  # ⚠️ Latent defect, preserved deliberately: `String.trim_leading(line, "+-")`
-  # strips the literal string "+-", not the characters `+`/`-`, so a real diff
-  # line like `+# comment` keeps its prefix, fails the `#` test and counts as
-  # code. In practice the classifier answers `true` only for diffs with no
-  # content lines at all (mode-only or binary changes) — comment-only edits are
-  # NOT skipped and never were. This is kept byte-for-byte because "fixing" it
-  # would start skipping doctrine checks on comment-only commits, a widening of
-  # exemptions that must be its own reviewed change, not a side effect of a
-  # performance repair. See helpers_comment_only_test.exs, which pins this.
+  # #2055, step 1: fail closed. The previous classifier never matched a real
+  # comment edit: `String.trim_leading(line, "+-")` strips the literal string
+  # "+-", so `+# comment` kept its prefix and counted as code. Every `true` it
+  # returned was a file the pillars should have checked:
+  #
+  #   * a staged diff with no content line: a mode-only change, a binary
+  #     modification ("Binary files ... differ"), a newly added empty file;
+  #   * any staged diff once `color.ui=always`, `diff.external` or textconv had
+  #     rewritten the output so that no line began with `+`/`-`;
+  #   * content lines dropped as file headers because they began with `++`/`--`
+  #     (the old filter matched the `+++`/`---` prefix anywhere in the diff);
+  #   * added lines whose own text begins with `-` (`+-# x`, `+-`), which the
+  #     literal "+-" strip turned into a comment or a blank.
+  #
+  # Now the output format is pinned (`@classifier_diff_args`), content lines come
+  # only from hunk bodies (after an `@@` header), a diff without a content line
+  # answers false, and no content line counts as a comment. The classifier
+  # therefore answers false for every staged change.
+  #
+  # Whether a genuinely comment-only edit should be skipped at all — remove the
+  # exemption, or classify comments properly — is the open decision on #2055.
+  # This change takes neither side and widens nothing; deciding it means either
+  # deleting this machinery or replacing `comment_line?/1`.
   @spec staged_diff_comment_only?(String.t()) :: boolean()
   defp staged_diff_comment_only?(file) do
-    case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
-      {"", 0} ->
-        # No staged changes — in full-scan mode, always check
-        false
+    case System.cmd("git", @classifier_diff_args ++ [file], stderr_to_stdout: true) do
+      {output, 0} -> output |> hunk_content_lines() |> only_comment_lines?()
+      _ -> false
+    end
+  end
 
-      {output, 0} ->
-        code_lines =
-          output
-          |> String.split("\n")
-          |> Enum.filter(fn line ->
-            (String.starts_with?(line, "+") or String.starts_with?(line, "-")) and
-              not String.starts_with?(line, "+++") and
-              not String.starts_with?(line, "---")
-          end)
-          |> Enum.reject(fn line ->
-            trimmed = String.trim_leading(line, "+-")
-            String.starts_with?(String.trim(trimmed), "#") or String.trim(trimmed) == ""
-          end)
+  # Nothing to classify (no hunk, so no content line) is not "comment-only": the
+  # change still has to be checked.
+  @spec only_comment_lines?([String.t()]) :: boolean()
+  defp only_comment_lines?([]), do: false
+  defp only_comment_lines?(lines), do: Enum.all?(lines, &comment_line?/1)
 
-        code_lines == []
+  # No content line is classified as a comment until #2055 settles the semantics
+  # (see `staged_diff_comment_only?/1`).
+  @spec comment_line?(String.t()) :: boolean()
+  defp comment_line?(_line), do: false
 
-      _ ->
-        false
+  # The `+`/`-` lines inside hunk bodies, in order. File headers (`--- a/x`,
+  # `+++ b/x`) sit before the first `@@` header and are never collected, so a
+  # content line whose own text begins with `++` or `--` is kept rather than
+  # mistaken for a header.
+  @spec hunk_content_lines(String.t()) :: [String.t()]
+  defp hunk_content_lines(diff) do
+    diff
+    |> String.split("\n")
+    |> Enum.reduce({[], false}, &collect_hunk_content_line/2)
+    |> elem(0)
+    |> Enum.reverse()
+  end
+
+  @spec collect_hunk_content_line(String.t(), {[String.t()], boolean()}) ::
+          {[String.t()], boolean()}
+  defp collect_hunk_content_line(line, {acc, in_hunk?}) do
+    cond do
+      hunk_new_start(line) != nil -> {acc, true}
+      String.starts_with?(line, "diff --git ") -> {acc, false}
+      in_hunk? and String.starts_with?(line, ["+", "-"]) -> {[line | acc], true}
+      true -> {acc, in_hunk?}
     end
   end
 

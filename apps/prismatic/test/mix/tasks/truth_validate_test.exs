@@ -5,8 +5,12 @@ defmodule Mix.Tasks.Truth.ValidateTest do
   This suite previously asserted that English-only regexes matched the
   top-level documents. Platform doctrine requires Czech prose in those files,
   so the assertions had quietly become false: `546 AIAD agentů` does not match
-  `AIAD agents`. The extractor is now bilingual, and these tests check that it
-  reads the documents as they actually are.
+  `AIAD agents`. The extractor is now bilingual.
+
+  The live documents no longer carry hand-written agent or app counts (CLAUDE.md
+  forbids them, and #1928 removed the rest), so the extractor's bilingual
+  reading is proven on fixed text, and the live documents are checked for the
+  absence of current count claims instead.
   """
   use ExUnit.Case, async: true
 
@@ -16,19 +20,29 @@ defmodule Mix.Tasks.Truth.ValidateTest do
   alias Prismatic.NCLB.PlatformTruth
 
   describe "claim extraction from live documents" do
-    test "reads the Czech statistics line in CLAUDE.md" do
-      claims = read_claims("CLAUDE.md")
-      facts = MapSet.new(claims, & &1.fact)
+    test "reads Czech and English count claims" do
+      # Positive control for the two tests below: an empty result from the live
+      # documents must mean "no claim", not "the extractor reads nothing".
+      czech = ClaimExtractor.extract("Platforma má 546 AIAD agentů a 97 umbrella aplikací.")
+      english = ClaimExtractor.extract("The platform ships 552 AIAD agents across 96 apps.")
 
-      # The English-only extractor found none of these.
-      assert MapSet.member?(facts, "aiad_agents")
-      assert MapSet.member?(facts, "umbrella_apps")
+      assert %{"aiad_agents" => 546, "umbrella_apps" => 97} = facts_to_values(czech)
+      assert %{"aiad_agents" => 552, "umbrella_apps" => 96} = facts_to_values(english)
     end
 
-    test "reads AGENTS.md regardless of which language it uses" do
+    test "CLAUDE.md carries no agent or app count" do
+      # CLAUDE.md forbids hand-written counts; this used to assert the opposite.
+      facts = "CLAUDE.md" |> read_claims() |> MapSet.new(& &1.fact)
+
+      refute MapSet.member?(facts, "aiad_agents")
+      refute MapSet.member?(facts, "umbrella_apps")
+    end
+
+    test "AGENTS.md carries no agent count (#1928)" do
       claims = read_claims("AGENTS.md")
 
-      assert Enum.any?(claims, &(&1.fact == "aiad_agents"))
+      assert Enum.filter(claims, &(&1.fact == "aiad_agents")) == [],
+             "AGENTS.md carries a hand-written agent count: #{inspect(claims)}"
     end
 
     test "every extracted claim carries a positive value and a line number" do
@@ -91,8 +105,14 @@ defmodule Mix.Tasks.Truth.ValidateTest do
   end
 
   defp read_claims(doc) do
-    PlatformTruth.platform_root()
-    |> Path.join(doc)
-    |> ClaimExtractor.extract_file()
+    path = Path.join(PlatformTruth.platform_root(), doc)
+
+    # extract_file/1 answers [] for an unreadable path, which would make the
+    # absence assertions above pass without reading anything.
+    assert File.regular?(path), "#{path} does not exist"
+
+    ClaimExtractor.extract_file(path)
   end
+
+  defp facts_to_values(claims), do: Map.new(claims, &{&1.fact, &1.value})
 end

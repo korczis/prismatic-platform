@@ -1,4 +1,7 @@
-# SEAL:CODE_EVAL_OK - SEADF self-modification by design
+# Deliberately NOT SEAL-exempt (#2050): runtime compilation here is what ADR-0111 decision 3
+# gates (#2015, #2021). `check.doctrines --changed` reports only lines a commit
+# touches; full scans list each loader call as open ADR-0111 debt until it sits
+# behind a refusable authority check. Do not restore a file-wide marker.
 defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   @moduledoc """
   SEADF Safe Code Generation Engine - AST-Level Code Synthesis

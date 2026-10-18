@@ -10,12 +10,16 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersCommentOnlyTest do
   invocation and hands it to pillars via `opts[:comment_only]`, making the hot
   path a pure in-memory lookup.
 
-  These tests also pin the classifier's REAL semantics, discovered while
-  writing the equivalence oracle: `String.trim_leading(line, "+-")` strips the
-  literal string `"+-"`, not the characters, so `+# comment` counts as code and
-  comment-only edits are NOT skipped (and never were). The only staged changes
-  that classify as "comment-only" are diffs with no ± content lines at all,
-  e.g. a mode-only change. The optimization must not silently change that.
+  These tests also pin the classifier's semantics. It never matched a real
+  comment edit: `String.trim_leading(line, "+-")` strips the literal string
+  `"+-"`, not the characters, so `+# comment` counted as code. The staged
+  changes it DID call comment-only were all changes the ten skipping pillars
+  should have checked: mode-only and binary changes, newly added empty files,
+  any diff under `color.ui=always`, content lines beginning `++`/`--` mistaken
+  for file headers, and added lines beginning `-` (`+-# x`). #2055 step 1
+  closes every one of those, so the classifier now answers false for every
+  staged change; whether real comment-only edits should be skipped is the open
+  decision on #2055.
 
   Why `async: false`: the subprocess-bound tests count git processes through a
   PATH wrapper and the equivalence tests seed the index via `GIT_INDEX_FILE` —
@@ -27,6 +31,10 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersCommentOnlyTest do
   alias Mix.Tasks.Check.Doctrines.Helpers
 
   @moduletag :unit
+
+  # A GIT_DIR or GIT_WORK_TREE inherited from a hook would point `git -C <scratch>` at the
+  # real repository, and the scratch `commit` would land on the developer's branch.
+  @scratch_git_env [{"GIT_INDEX_FILE", nil}, {"GIT_DIR", nil}, {"GIT_WORK_TREE", nil}]
 
   @repo_root (case System.cmd("git", ["rev-parse", "--show-toplevel"], stderr_to_stdout: true) do
                 {out, 0} -> String.trim(out)
@@ -110,9 +118,77 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersCommentOnlyTest do
     Enum.filter(spawns, &String.contains?(&1, signature))
   end
 
+  # A scratch repository whose HEAD holds `files`. Hooks and signing are off so
+  # the commit cannot depend on the developer's configuration.
+  defp scratch_repo(files) do
+    repo =
+      Path.join(System.tmp_dir!(), "comment_only_repo_#{:erlang.unique_integer([:positive])}")
+
+    File.mkdir_p!(repo)
+    on_exit(fn -> File.rm_rf!(repo) end)
+
+    {_, 0} = System.cmd("git", ["init", "-q", "-b", "main", repo], stderr_to_stdout: true)
+
+    for {name, content} <- files do
+      File.write!(Path.join(repo, name), content)
+      {_, 0} = scratch_git(repo, ["add", "--", name])
+    end
+
+    {_, 0} = scratch_git(repo, ["commit", "-q", "-m", "baseline"])
+    repo
+  end
+
+  defp scratch_git(repo, args) do
+    config = [
+      "-C",
+      repo,
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "user.name=doctrine-test",
+      "-c",
+      "commit.gpgsign=false",
+      "-c",
+      "core.hooksPath=/dev/null"
+    ]
+
+    System.cmd("git", config ++ args, stderr_to_stdout: true, env: @scratch_git_env)
+  end
+
+  defp stage_in(repo, name, content) do
+    File.write!(Path.join(repo, name), content)
+    {_, 0} = scratch_git(repo, ["add", "--", name])
+    :ok
+  end
+
+  # All three entry points must agree that `name` is NOT comment-only: the
+  # per-file reference, the precomputed set, and the arity the pillars call.
+  defp assert_not_comment_only(repo, name) do
+    File.cd!(repo, fn ->
+      set = Helpers.comment_only_staged_files()
+
+      refute Helpers.comment_only_changes?(name), "#{name}: reference implementation"
+      refute MapSet.member?(set, name), "#{name}: precomputed set"
+      refute Helpers.comment_only_changes?(name, comment_only: set), "#{name}: pillar arity"
+    end)
+  end
+
   setup do
+    # The scratch-repository probes must see their own index, not one a caller
+    # (a hook, another test) left in the environment.
+    previous_index = System.get_env("GIT_INDEX_FILE")
+    System.delete_env("GIT_INDEX_FILE")
+
     File.mkdir_p!(@probe_dir)
-    on_exit(fn -> File.rm_rf!(@probe_dir) end)
+
+    on_exit(fn ->
+      File.rm_rf!(@probe_dir)
+
+      if previous_index,
+        do: System.put_env("GIT_INDEX_FILE", previous_index),
+        else: System.delete_env("GIT_INDEX_FILE")
+    end)
+
     :ok
   end
 
@@ -211,46 +287,74 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersCommentOnlyTest do
       end)
     end
 
-    test "mode-only staged change (no ± content lines): both say true" do
-      # The one staged shape the classifier really does call comment-only: a
-      # `--cached` diff with headers but zero ± content lines. Needs its own
-      # HEAD to diff against, hence a scratch repository.
-      repo =
-        Path.join(System.tmp_dir!(), "comment_only_repo_#{:erlang.unique_integer([:positive])}")
+    test "comment-only edit inside a tracked file: both say false" do
+      # The real comment-only shape. Still not skipped: #2055 step 1 widens
+      # nothing, and the decision to skip such edits is still open.
+      repo = scratch_repo(%{"probe.ex" => "defmodule Probe do\nend\n"})
+      stage_in(repo, "probe.ex", "# a new comment\ndefmodule Probe do\nend\n")
 
-      File.mkdir_p!(repo)
-      on_exit(fn -> File.rm_rf!(repo) end)
+      assert_not_comment_only(repo, "probe.ex")
+    end
+  end
 
-      {_, 0} = System.cmd("git", ["init", "-q", "-b", "main", repo], stderr_to_stdout: true)
-      scratch_git = fn args -> System.cmd("git", ["-C", repo] ++ args, stderr_to_stdout: true) end
+  describe "#2055 step 1: no-content and rewritten diffs are not comment-only" do
+    # Every case below answered `true` before the fix, so all ten pillars that
+    # consult the classifier skipped the file. Each probe runs in its own
+    # scratch repository so `git diff --cached` has a defined HEAD.
 
-      File.write!(Path.join(repo, "mode_probe.ex"), "defmodule ModeProbe do\nend\n")
-      {_, 0} = scratch_git.(["add", "mode_probe.ex"])
+    test "mode-only staged change" do
+      repo = scratch_repo(%{"mode_probe.ex" => "defmodule ModeProbe do\nend\n"})
+      {_, 0} = scratch_git(repo, ["update-index", "--chmod=+x", "mode_probe.ex"])
 
-      {_, 0} =
-        scratch_git.([
-          "-c",
-          "user.email=test@test",
-          "-c",
-          "user.name=test",
-          "commit",
-          "-q",
-          "--no-verify",
-          "-m",
-          "baseline"
-        ])
-
-      {_, 0} = scratch_git.(["update-index", "--chmod=+x", "mode_probe.ex"])
-
-      File.cd!(repo, fn ->
-        set = Helpers.comment_only_staged_files()
-
-        assert Helpers.comment_only_changes?("mode_probe.ex")
-        assert MapSet.member?(set, "mode_probe.ex")
-        assert Helpers.comment_only_changes?("mode_probe.ex", comment_only: set)
-      end)
+      assert_not_comment_only(repo, "mode_probe.ex")
     end
 
+    test "binary content modification" do
+      # `Binary files a/x and b/x differ`: a real content change with no hunk.
+      repo = scratch_repo(%{"blob.bin" => <<0, 1, 2, 3>>})
+      stage_in(repo, "blob.bin", <<0, 9, 8, 7>>)
+
+      assert_not_comment_only(repo, "blob.bin")
+    end
+
+    test "newly added empty file" do
+      # `new file mode` with no hunk.
+      repo = scratch_repo(%{"keep.ex" => "defmodule Keep do\nend\n"})
+      stage_in(repo, "empty.ex", "")
+
+      assert_not_comment_only(repo, "empty.ex")
+    end
+
+    test "a code change under color.ui=always" do
+      # Forced colour prefixes every diff line with an escape sequence, so no
+      # line began with `+`/`-` and every staged file read as comment-only.
+      repo = scratch_repo(%{"probe.ex" => "defmodule Probe do\nend\n"})
+      {_, 0} = scratch_git(repo, ["config", "color.ui", "always"])
+      {_, 0} = scratch_git(repo, ["config", "color.diff", "always"])
+      stage_in(repo, "probe.ex", "defmodule Probe do\n  def x, do: 1\nend\n")
+
+      assert_not_comment_only(repo, "probe.ex")
+    end
+
+    test "a removed line whose text begins with -- is content, not a header" do
+      # The diff line is `--- legacy`, which the old prefix filter took for the
+      # `--- a/file` header and dropped, leaving nothing to classify.
+      repo = scratch_repo(%{"probe.ex" => "-- legacy\ndefmodule Probe do\nend\n"})
+      stage_in(repo, "probe.ex", "defmodule Probe do\nend\n")
+
+      assert_not_comment_only(repo, "probe.ex")
+    end
+
+    test "an added line whose text begins with - is not a comment" do
+      # Diff line `+-# x`: the literal "+-" strip left `# x`, a "comment".
+      repo = scratch_repo(%{"probe.ex" => "defmodule Probe do\nend\n"})
+      stage_in(repo, "probe.ex", "defmodule Probe do\nend\n-# x\n")
+
+      assert_not_comment_only(repo, "probe.ex")
+    end
+  end
+
+  describe "semantic equivalence with comment_only_changes?/1 (tracked, unstaged)" do
     test "tracked file with no staged change: both say false" do
       tracked = "apps/prismatic/lib/mix/tasks/check/doctrines/helpers.ex"
 

@@ -11,6 +11,8 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
 
   alias Mix.Tasks.Prismatic.Stats.Validate
 
+  doctest Validate, only: [doc_files: 0]
+
   # Resolve the umbrella root at runtime via the mix lockfile location.
   # In an umbrella project, Mix.Project.config()[:lockfile] lives at the
   # umbrella root level, so Path.dirname gives us the correct root.
@@ -268,6 +270,50 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
 
       assert claude_claims == [],
              "CLAUDE.md carries hand-written counts: #{inspect(claude_claims)}"
+    end
+  end
+
+  describe "documented files carry no hand-written counts (#1928)" do
+    # extract_all_claims/1 skips a missing file without a word, so every file is
+    # asserted to exist first: otherwise a wrong root (apps/ instead of the
+    # umbrella) would read nothing and pass. The list comes from the task itself;
+    # the seven names below are the floor it must not shrink below.
+    @known_documented_files ~w(CLAUDE.md README.md AGENTS.md .aiad/README.md
+                               .aiad/manifest.toml .claude/modules/core/core-platform.md
+                               .claude/README.md)
+
+    test "the task still reads every known document" do
+      assert @known_documented_files -- Validate.doc_files() == []
+    end
+
+    test "every documented file exists under the resolved root" do
+      root = project_root()
+
+      for file <- Validate.doc_files() do
+        assert File.regular?(Path.join(root, file)), "#{file} not found under #{root}"
+      end
+    end
+
+    test "no documented file yields a count claim" do
+      root = project_root()
+      assert Enum.all?(Validate.doc_files(), &File.regular?(Path.join(root, &1)))
+
+      assert Validate.extract_all_claims(root) == [],
+             "hand-written counts are back; measure them with `mix truth.report` instead"
+    end
+
+    test "positive control: a table row in the old README shape is extracted" do
+      tmp =
+        Path.join(System.tmp_dir!(), "stats_validate_ctl_#{System.unique_integer([:positive])}")
+
+      File.mkdir_p!(tmp)
+      on_exit(fn -> File.rm_rf!(tmp) end)
+
+      path = Path.join(tmp, "README.md")
+      File.write!(path, "| Metric | Value |\n|--------|-------|\n| **Umbrella Apps** | 96 |\n")
+
+      assert [%{metric: :umbrella_apps, claimed: 96}] =
+               Validate.extract_claims_from_file(path, "README.md")
     end
   end
 

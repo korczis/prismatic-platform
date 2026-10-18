@@ -25,24 +25,21 @@ Platforma vynucuje dvacet tři doktrínních pilířů na úrovni pre-commit hoo
 
 ### English summary
 
-Prismatic is a monorepo intelligence platform with **95 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 23-pillar automated governance system that validates every commit. The newest pillar (FAST — Flow Acceleration & Slowdown Termination) enforces development cycle speed invariants while preserving previous pillars (TEAM, SCTX, etc.) for operational discipline.
+Prismatic is a monorepo intelligence platform built as a single Elixir umbrella of OTP applications, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 23-pillar automated governance system that validates every commit. The newest pillar (FAST — Flow Acceleration & Slowdown Termination) enforces development cycle speed invariants while preserving previous pillars (TEAM, SCTX, etc.) for operational discipline.
 
 ### At a Glance
 
-<!-- Statistics validated by mix truth.validate. Do not update manually. -->
+<!-- Counts are measured, never hand-written: they go stale within days, and
+     `mix prismatic.stats.validate` fails CI on any that drift. -->
 
-| Metric | Value |
-|--------|-------|
-| **Umbrella Apps** | 96 |
-| **Source Files** | 15,912 `.ex`/`.exs` files |
-| **Test Files** | 6,660 |
-| **AIAD Agents** | 552 |
-| **AIAD Commands** | 234 |
-| **Mix Task Files** | 448 |
-| **Pre-commit Hooks** | 26 scripts |
-| **Hex Dependencies** | 237 |
+| Metric | Where the current value comes from |
+|--------|------------------------------------|
+| **Umbrella applications** | `mix git_trees apps` or `mix truth.report` |
+| **Source and test files** | `mix truth.report` |
+| **AIAD agents and commands** | `mix truth.report` |
+| **Mix task files, pre-commit hooks, Hex dependencies** | `mix truth.report` |
 | **Elixir** | 1.19+ / OTP 28 |
-| **Health Score** | Run `mix health.score` for current value |
+| **Health Score** | `mix health.score` |
 
 ---
 
@@ -87,13 +84,13 @@ mix phx.server
 Frontend : Phoenix LiveView, TailwindCSS, Flowbite, Alpine.js, Chart.js, Cytoscape.js
 Backend  : Elixir 1.19, Phoenix 1.7, OTP 28, GenServer, Supervision Trees
 Storage  : PostgreSQL, ETS, Meilisearch, KuzuDB (graph), DuckDB
-AI/ML    : 552 AIAD agents, MCP servers, Ollama, Claude integration
+AI/ML    : AIAD agents, MCP servers, Ollama, Claude integration
 DevOps   : GitLab CI/CD, GitHub Actions, Fly.io, Docker
 ```
 
 ### Umbrella Structure
 
-The platform is organized as an Elixir umbrella with 94 applications grouped by domain:
+The platform is organized as an Elixir umbrella whose applications are grouped by domain:
 
 ```
 apps/
@@ -131,7 +128,7 @@ apps/
 ├── prismatic_telemetry/          # Observability and metrics
 ├── prismatic_credo/              # Custom Credo checks
 │
-└── ... (94+ more apps)
+└── ... (the rest: `mix git_trees apps` lists every app)
 ```
 
 ### Key Design Patterns
@@ -285,11 +282,11 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 
 ```
 .aiad/
-├── agents/     # 552 agent specifications (.agent.md)
-├── commands/   # 228 command definitions (.md)
+├── agents/     # Agent specifications (.agent.md)
+├── commands/   # Command definitions (.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
-├── workflows/  # 40 workflow definitions
+├── workflows/  # Workflow definitions
 └── README.md   # AIAD standard documentation
 ```
 
@@ -361,18 +358,18 @@ docker run -p 4000:4000 prismatic
 
 ```
 prismatic-platform/
-├── apps/                       # 94 umbrella applications
+├── apps/                       # Umbrella applications
 ├── config/                     # Shared configuration
 ├── priv/                       # Static assets and migrations
 ├── .aiad/                      # AIAD agent ecosystem
-│   ├── agents/                 # 552 agent specs
-│   ├── commands/               # 228 commands
+│   ├── agents/                 # Agent specs
+│   ├── commands/               # Commands
 │   ├── policies/               # Quality policies
 │   └── doctrine/               # Enforcement doctrines
 ├── .claude/                    # Claude Code integration
 │   ├── modules/                # Modular documentation
-│   ├── skills/                 # 340+ slash commands
-│   ├── workflows/              # 47 workflows
+│   ├── skills/                 # Slash-command skills
+│   ├── workflows/              # Workflows
 │   └── AGENT_REGISTRY.md       # Agent catalog
 ├── .githooks/                  # Pre-commit hooks (9 blocking, 24 total pillars)
 │   └── pre-commit.d/           # Hook scripts

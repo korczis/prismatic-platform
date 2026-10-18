@@ -70,6 +70,7 @@ defmodule Mix.Tasks.Bench do
       |> maybe_add_flag(:compare_baseline, Keyword.get(opts, :compare_baseline))
 
     # Run benchmark suite
+    # SEAL:CODE_INJECTION_OK - fixed, repository-local script path; developer-invoked mix task
     Code.eval_file("benchmarks/run_all_benchmarks.exs", cmd_args)
   end
 

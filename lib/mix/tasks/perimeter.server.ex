@@ -50,6 +50,7 @@ defmodule Mix.Tasks.Perimeter.Server do
     System.put_env("_PRODUCT_TASK_RUNNING", "true")
 
     # Use the helper to set up the environment
+    # SEAL:CODE_INJECTION_OK - fixed, repository-local helper path; developer-invoked mix task
     Code.require_file("lib/mix/tasks/helpers/product_isolation_helper.ex")
     Mix.Tasks.Helpers.ProductIsolationHelper.setup_product_environment(:perimeter, 4001)
 

@@ -20,6 +20,10 @@ defmodule Mix.Tasks.Check.Doctrines.PillarChangedModeTest do
 
   @moduletag :unit
 
+  # A GIT_DIR or GIT_WORK_TREE inherited from a hook would point `git -C <scratch>` at the
+  # real repository, and the scratch `commit` would land on the developer's branch.
+  @scratch_git_env [{"GIT_INDEX_FILE", nil}, {"GIT_DIR", nil}, {"GIT_WORK_TREE", nil}]
+
   # The pillars only look at files under a `lib/` path, and skip anything whose
   # path matches an exclusion segment — `check/doctrines/` among them, which is
   # why the fixture does not live under a name resembling this test's own path.
@@ -59,7 +63,7 @@ defmodule Mix.Tasks.Check.Doctrines.PillarChangedModeTest do
       "core.hooksPath=/dev/null"
     ]
 
-    System.cmd("git", config ++ args, stderr_to_stdout: true, env: [{"GIT_INDEX_FILE", nil}])
+    System.cmd("git", config ++ args, stderr_to_stdout: true, env: @scratch_git_env)
   end
 
   # Commits `base`, then stages `updated`, so only the difference is "changed".
@@ -279,6 +283,40 @@ defmodule Mix.Tasks.Check.Doctrines.PillarChangedModeTest do
       assert Enum.any?(found, fn v -> v.line == 4 end),
              "the added Repo call inside the untouched Enum.map must still be seen: " <>
                inspect(found)
+    end
+  end
+
+  describe "comment-only skip through the real task (#2055 step 1)" do
+    # Helper-level tests prove the classifier; this proves the consumers. It runs
+    # `mix check.doctrines` itself, so the skip set is precomputed exactly as
+    # doctrines.ex does it and handed to a whole-file pillar. Before the fix a
+    # staged chmod put the file in that set and DOCS skipped it, so a module with
+    # no @moduledoc passed the gate.
+    test "a staged chmod does not hide a whole-file DOCS violation", %{repo: repo} do
+      path = Path.join(repo, @rel)
+      File.write!(path, "defmodule Fixture.Probe do\n  def untouched, do: :ok\nend\n")
+      {_, 0} = git(repo, ["add", "--", @rel])
+      {_, 0} = git(repo, ["commit", "-m", "base"])
+      {_, 0} = git(repo, ["update-index", "--chmod=+x", "--", @rel])
+
+      previous_shell = Mix.shell()
+      Mix.shell(Mix.Shell.Process)
+
+      try do
+        assert_raise Mix.Error, ~r/Doctrine enforcement failed: 1\/1 pillar/, fn ->
+          File.cd!(repo, fn ->
+            Mix.Tasks.Check.Doctrines.run(["--changed", "--pillar", "docs"])
+          end)
+        end
+
+        assert_received {:mix_shell, :error, [summary]}
+        assert summary =~ "DOCS: "
+
+        assert_received {:mix_shell, :error, [line]}
+        assert line =~ "[MISSING_MODULEDOC]"
+      after
+        Mix.shell(previous_shell)
+      end
     end
   end
 end
