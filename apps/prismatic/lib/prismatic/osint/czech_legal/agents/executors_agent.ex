@@ -1,12 +1,20 @@
 defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   @moduledoc """
-  Agent for enforcement proceeding searches (exekuce.cz).
+  Agent for enforcement proceeding searches.
 
-  Capabilities:
-  - Debtor searches in enforcement proceedings
-  - Executor office identification
-  - Proceeding status tracking
-  - Amount owed aggregation
+  **The client behind it is not implemented.** `Clients.Executors` answers every lookup with
+  `{:error, :not_implemented}` (no public enforcement register is wired; see that module), so
+  every task fails with that reason and publishes nothing to the blackboard. A failed task
+  means "enforcement proceedings not checked", never "no enforcement proceedings".
+
+  ## Configuration
+
+  The client module is read at run time, on every task, from
+
+      config :prismatic, Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent, client: MyClient
+
+  The default is `Clients.Executors`. `MyClient` must export the same functions; tests use
+  this to drive the result path with a client that answers.
 
   Integrates with PrismaticAgents for distributed task execution.
 
@@ -256,7 +264,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   @impl true
   def handle_call(:health_check, _from, state) do
     client_health =
-      case Executors.health_check() do
+      case client().health_check() do
         {:ok, :healthy} -> :healthy
         {:error, _} -> :unhealthy
       end
@@ -283,12 +291,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   # Private Functions
 
-  defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params) do
+  defp client do
+    :prismatic |> Application.get_env(__MODULE__, []) |> Keyword.get(:client, Executors)
+  end
+
+  defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params)
+       when is_binary(entity_id) and entity_id != "" do
     # For now, use entity_id as debtor name
     # In production, this would need to differentiate between ICO and name searches
     debtor_identifier = entity_id
 
-    case Executors.search_debtor(debtor_identifier) do
+    case client().search_debtor(debtor_identifier) do
       {:ok, proceedings_data} ->
         proceedings = parse_proceedings(proceedings_data)
         active_count = count_active_proceedings(proceedings)
@@ -307,6 +320,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
         {:error, reason}
     end
   end
+
+  # Without an entity name (missing, nil, empty or not a string) there is nothing to
+  # search, and the client's is_binary guard would raise and crash the agent.
+  defp execute_search(_params), do: {:error, :invalid_task}
 
   defp parse_proceedings(proceedings_data) when is_list(proceedings_data) do
     proceedings_data
@@ -336,15 +353,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
     |> length()
   end
 
+  # Always a Decimal (as documented). Summing into an integer accumulator made the
+  # type depend on the input and raised ArithmeticError for a Decimal followed by
+  # an integer. Amounts that are not numbers are not counted.
   defp calculate_total_debt(proceedings) do
     proceedings
-    |> Enum.map(fn p -> Map.get(p, :total_amount, 0) end)
-    |> Enum.reduce(0, fn amount, acc ->
-      case amount do
-        %{__struct__: Decimal} = decimal -> Decimal.add(acc, decimal)
-        number when is_number(number) -> acc + number
-        _ -> acc
-      end
+    |> Enum.map(fn p -> Map.get(p, :total_amount) end)
+    |> Enum.reduce(Decimal.new(0), fn
+      %Decimal{} = amount, acc -> Decimal.add(acc, amount)
+      amount, acc when is_integer(amount) -> Decimal.add(acc, amount)
+      amount, acc when is_float(amount) -> Decimal.add(acc, Decimal.from_float(amount))
+      _amount, acc -> acc
     end)
   end
 
@@ -355,7 +374,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
     # Increase confidence based on data completeness
     proceedings_bonus = if data.proceedings != [], do: 0.15, else: 0.0
     active_bonus = if data.active_count > 0, do: 0.1, else: 0.0
-    debt_bonus = if data.total_debt > 0, do: 0.05, else: 0.0
+    # `>` on a Decimal compares the struct by term order and is always true.
+    debt_bonus = if Decimal.compare(data.total_debt, 0) == :gt, do: 0.05, else: 0.0
 
     min(1.0, base_confidence + proceedings_bonus + active_bonus + debt_bonus)
   end

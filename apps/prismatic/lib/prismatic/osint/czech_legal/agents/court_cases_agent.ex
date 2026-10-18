@@ -1,14 +1,20 @@
 defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   @moduledoc """
-  Agent for court case searches via justice.cz InfoSoud portal.
+  Agent for court case searches (Infosoud).
 
-  Capabilities:
-  - Civil case searches
-  - Criminal case searches
-  - Administrative case searches
-  - Case detail retrieval with participant lists
+  **The client behind it is not implemented.** `Clients.CourtCases` answers every lookup
+  with `{:error, :not_implemented}` (Infosoud has no party-name search; see that module), so
+  every task fails with that reason and publishes nothing to the blackboard. A failed task
+  means "court proceedings not checked", never "no court proceedings".
 
-  Note: HTML parsing required - justice.cz has NO published API.
+  ## Configuration
+
+  The client module is read at run time, on every task, from
+
+      config :prismatic, Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent, client: MyClient
+
+  The default is `Clients.CourtCases`. `MyClient` must export the same functions; tests use
+  this to drive the result path with a client that answers.
 
   ## Task Structure
 
@@ -259,7 +265,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   @impl true
   def handle_call(:health_check, _from, state) do
     client_health =
-      case CourtCases.health_check() do
+      case client().health_check() do
         {:ok, :healthy} -> :healthy
         {:error, _} -> :unhealthy
       end
@@ -286,13 +292,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
   # Private Functions
 
-  defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params) do
-    # Search across all case types with production HTML parsing
+  defp client do
+    :prismatic |> Application.get_env(__MODULE__, []) |> Keyword.get(:client, CourtCases)
+  end
+
+  defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params)
+       when is_binary(entity_id) and entity_id != "" do
+    # All three case types; any failure fails the task (no partial "clean" result).
     Logger.info("CourtCasesAgent searching for entity: #{entity_id}")
 
-    with {:ok, civil_cases} <- CourtCases.search_civil(entity_id),
-         {:ok, criminal_cases} <- CourtCases.search_criminal(entity_id),
-         {:ok, admin_cases} <- CourtCases.search_administrative(entity_id) do
+    client = client()
+
+    with {:ok, civil_cases} <- client.search_civil(entity_id),
+         {:ok, criminal_cases} <- client.search_criminal(entity_id),
+         {:ok, admin_cases} <- client.search_administrative(entity_id) do
       total_cases = length(civil_cases) + length(criminal_cases) + length(admin_cases)
 
       Logger.info("CourtCasesAgent found #{total_cases} cases for #{entity_id}")
@@ -311,6 +324,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
         {:error, reason}
     end
   end
+
+  # Without an entity name (missing, nil, empty or not a string) there is nothing to
+  # search, and the client's is_binary guard would raise and crash the agent.
+  defp execute_search(_params), do: {:error, :invalid_task}
 
   defp parse_cases(cases_data, case_type) when is_list(cases_data) do
     cases_data
