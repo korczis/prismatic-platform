@@ -40,7 +40,7 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       assert is_float(metadata.confidence_score)
 
       # Verify risk assessment
-      assert risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
+      assert risk_assessment.level in [:minimal, :low, :incomplete, :medium, :high, :critical]
       assert is_float(risk_assessment.overall_score)
       assert risk_assessment.overall_score >= 0.0 and risk_assessment.overall_score <= 1.0
       assert is_list(risk_assessment.factors)
@@ -100,7 +100,14 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       assert report.person.confidence >= 0.0
 
       # Risk assessment should still be calculated
-      assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
+      assert report.risk_assessment.level in [
+               :minimal,
+               :low,
+               :incomplete,
+               :medium,
+               :high,
+               :critical
+             ]
 
       # Should have valid metadata
       assert String.starts_with?(

@@ -58,10 +58,12 @@ defmodule Prismatic.Investigations.PersonInvestigation do
             name: String.t(),
             birth_year: pos_integer(),
             confidence: float(),
-            sources_failed: [atom()]
+            sources_failed: [atom()],
+            sources_truncated: [atom()]
           },
           companies: [company_info()],
           legal_history: [legal_record()],
+          legal_history_gaps: [legal_history_gap()],
           risk_assessment: risk_assessment(),
           investigation_metadata: investigation_metadata(),
           report_classification: String.t(),
@@ -87,12 +89,29 @@ defmodule Prismatic.Investigations.PersonInvestigation do
           status: String.t()
         }
 
+  @typedoc """
+  A lookup whose answer `legal_history` does not fully hold: ISIR found more
+  debtors than it returned (`truncated: true`), the lookup failed (`error`),
+  or the company has no IČO to look up (`error: :no_ico`).
+  """
+  @type legal_history_gap :: %{
+          required(:source) => :isir,
+          required(:ico) => String.t() | nil,
+          optional(:company) => String.t(),
+          optional(:truncated) => true,
+          optional(:stated_count) => non_neg_integer(),
+          optional(:returned) => non_neg_integer(),
+          optional(:error) => term()
+        }
+
   @type risk_assessment :: %{
           overall_score: float(),
-          level: :minimal | :low | :medium | :high | :critical,
+          level: :minimal | :low | :incomplete | :medium | :high | :critical,
           factors: [String.t()],
           recommendations: [String.t()],
-          compliance_status: boolean()
+          compliance_status: boolean(),
+          complete: boolean(),
+          incomplete_reasons: [map()]
         }
 
   @type investigation_metadata :: %{
@@ -114,6 +133,9 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     :insolvency_records,
     :property_ownership
   ]
+
+  # First recommendation of any assessment whose lookups were not all whole.
+  @incomplete_recommendation "Assessment incomplete: some registry lookups failed or were cut off"
 
   @default_opts [
     depth: :standard,
@@ -167,15 +189,22 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     with {:ok, case} <- create_investigation_case(investigation_id, name, birth_year, opts),
          {:ok, person_data} <- execute_person_search(case, name, birth_year, opts),
          {:ok, companies} <- execute_company_discovery(case, person_data, opts),
-         {:ok, legal_history} <- execute_legal_intelligence(case, person_data, companies, opts),
+         {:ok, {legal_history, legal_history_gaps}} <-
+           execute_legal_intelligence(case, person_data, companies, opts),
          {:ok, risk_assessment} <-
-           execute_risk_assessment(case, person_data, companies, legal_history, opts),
+           execute_risk_assessment(
+             case,
+             person_data,
+             companies,
+             {legal_history, legal_history_gaps},
+             opts
+           ),
          {:ok, report} <-
            build_investigation_report(
              case,
              person_data,
              companies,
-             legal_history,
+             {legal_history, legal_history_gaps},
              risk_assessment,
              start_time,
              opts
@@ -257,7 +286,9 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   (`:business_connections`, `:court_records`, `:insolvency_records`,
   `:property_ownership`) plus `:sources_failed`. The records are flattened into
   `:registry_results` and the confidence is computed over them; the sources
-  that failed are carried along so a partial lookup is not read as a clean one.
+  that failed are carried along so a partial lookup is not read as a clean one,
+  and `:sources_truncated` lists `:isir` when ISIR found more debtors than it
+  returned (`:insolvency_truncated`), so a cut-off list is not read as whole.
 
   ## Returns
 
@@ -282,6 +313,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
          birth_year: birth_year,
          registry_results: records,
          sources_failed: sources_failed,
+         sources_truncated:
+           if(Map.get(results, :insolvency_truncated) == true, do: [:isir], else: []),
          confidence: calculate_person_confidence(records, name, birth_year)
        }}
     end
@@ -395,13 +428,11 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
       # Collect legal records for person and their companies
       person_legal = collect_person_legal_records(person_data)
-      company_legal = collect_company_legal_records(companies)
+      {company_legal, gaps} = company_insolvency_records(companies)
 
-      all_legal = person_legal ++ company_legal
-
-      {:ok, all_legal}
+      {:ok, {person_legal ++ company_legal, gaps}}
     else
-      {:ok, []}
+      {:ok, {[], []}}
     end
   end
 
@@ -464,55 +495,193 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     ]
   end
 
-  defp collect_company_legal_records(companies) do
-    companies
-    |> Enum.flat_map(fn company ->
-      collect_company_legal_records_for_ico(company.ico)
-    end)
+  @doc """
+  Looks every company up in ISIR by IČO and returns `{records, gaps}`.
+
+  `records` are the insolvency proceedings found, as `legal_record()`s.
+  `gaps` lists each company whose answer `records` does not fully hold (see
+  `legal_history_gap()`): ISIR returns at most 50 debtors per request and says
+  when it found more (`truncated: true`, `stated_count`, `returned`); a lookup
+  that failed is `error: reason`; a company without an IČO cannot be looked
+  up (`error: :no_ico`, also for the `"N/A"` placeholder or a blank value).
+  An IČO is up to eight digits, optionally separated by whitespace and
+  optionally prefixed with "CZ" in any case; it is padded to eight before
+  the lookup ("CZ25083325", "cz 250 83 325" and "250 83 325" are 25083325).
+  Anything else ("ABC123", "12-345", nine digits) is
+  `error: {:invalid_ico, value}` and ISIR is not asked. A failed lookup used
+  to contribute nothing, which read as "no insolvency" for that company.
+  """
+  @spec company_insolvency_records([map()]) :: {[legal_record()], [legal_history_gap()]}
+  def company_insolvency_records(companies) when is_list(companies) do
+    {records, gaps} =
+      companies
+      |> Enum.map(&company_insolvency_lookup/1)
+      |> Enum.unzip()
+
+    {List.flatten(records), List.flatten(gaps)}
   end
 
-  defp collect_company_legal_records_for_ico(ico) when is_binary(ico) and ico != "N/A" do
-    # Collect legal records for specific company ICO using existing JusticeClient
-    case JusticeClient.search_insolvency(ico) do
-      {:ok, insolvency_records} ->
-        formatted_records = Enum.map(insolvency_records, &format_insolvency_record/1)
-        formatted_records
+  # search_insolvency_page/1 treats only eight digits as an IČO and sends
+  # anything else as a name, which matches nobody. So a written IČO
+  # ("CZ25083325", "250 83 325") is reduced to its digits and padded. Only
+  # digits, whitespace and a leading "CZ" are accepted: stripping every other
+  # character turned "ABC123" into 00000123, a different company's IČO.
+  defp company_insolvency_lookup(%{ico: raw_ico} = company) when is_binary(raw_ico) do
+    case normalize_ico(raw_ico) do
+      {:ok, ico} ->
+        lookup_company_ico(ico, company)
 
-      {:error, _reason} ->
-        []
+      :no_ico ->
+        no_ico_gap(company)
+
+      :invalid ->
+        Logger.warning("Not an IČO, ISIR not searched", ico: raw_ico)
+        {[], [%{source: :isir, ico: raw_ico, error: {:invalid_ico, raw_ico}}]}
     end
   end
 
-  defp collect_company_legal_records_for_ico(_ico), do: []
+  defp company_insolvency_lookup(company), do: no_ico_gap(company)
 
-  defp execute_risk_assessment(_case, person_data, companies, legal_history, _opts) do
+  # "N/A" is the placeholder enrich_company_data/1 writes for a company
+  # without an IČO.
+  defp normalize_ico(raw_ico) do
+    trimmed = String.trim(raw_ico)
+
+    cond do
+      trimmed in ["", "N/A"] ->
+        :no_ico
+
+      # ASCII digits only: with the `u` flag \d would admit other scripts'
+      # digits, which ISIR does not read as an IČO.
+      Regex.match?(~r/\A(?:CZ)?[0-9\s]+\z/i, trimmed) ->
+        digits = String.replace(trimmed, ~r/[^0-9]/, "")
+
+        if digits != "" and byte_size(digits) <= 8,
+          do: {:ok, String.pad_leading(digits, 8, "0")},
+          else: :invalid
+
+      true ->
+        :invalid
+    end
+  end
+
+  defp lookup_company_ico(ico, company) do
+    case JusticeClient.search_insolvency_page(ico) do
+      {:ok, %{entries: entries, truncated: true, stated_count: stated}} ->
+        {Enum.map(entries, &format_insolvency_record/1),
+         [
+           %{
+             source: :isir,
+             ico: ico,
+             truncated: true,
+             stated_count: stated,
+             returned: length(entries)
+           }
+         ]}
+
+      {:ok, %{entries: entries}} ->
+        {Enum.map(entries, &format_insolvency_record/1), []}
+
+      {:error, reason} ->
+        Logger.warning("ISIR lookup failed: #{inspect(reason)}",
+          ico: ico,
+          company: Map.get(company, :name)
+        )
+
+        {[], [%{source: :isir, ico: ico, error: reason}]}
+    end
+  end
+
+  defp no_ico_gap(company) do
+    {[], [%{source: :isir, ico: nil, company: Map.get(company, :name), error: :no_ico}]}
+  end
+
+  defp execute_risk_assessment(_case, person_data, companies, {legal_history, gaps}, _opts) do
     Logger.info("Executing ARCHER SUPREME risk assessment")
+    {:ok, assess_risk(person_data, companies, legal_history, gaps)}
+  end
 
-    # Use CER module for professional risk assessment
-    risk_factors = []
-    risk_factors = risk_factors ++ analyze_legal_risk_factors(legal_history)
-    risk_factors = risk_factors ++ analyze_business_risk_factors(companies)
-    risk_factors = risk_factors ++ analyze_person_risk_factors(person_data)
+  @doc """
+  Scores the investigation's findings into a `risk_assessment()`.
 
+  A score can only be as low as what was checked. `incomplete_reasons` lists
+  every lookup whose answer is not whole: each `legal_history_gaps` entry (an
+  ISIR lookup that failed, was cut at 50 debtors, or had no IČO) and each
+  person-search source in `:sources_failed` or `:sources_truncated`. When it is
+  not empty, `complete` is `false`, a `:minimal` or `:low` level becomes
+  `:incomplete` (`:medium` and higher stand, since what was found already
+  raises them), the recommendations open with the incompleteness, and
+  `compliance_status` is `false` at every level: an unchecked company must
+  not read as a compliant one, whatever its score. `compliance_status` stays
+  a boolean (the report template, `mix investigate.person` and
+  `MycelialIntegration` read it as one); `complete: false` is what tells
+  "not compliant" from "not verified".
+  """
+  @spec assess_risk(map(), [map()], [legal_record()], [legal_history_gap()]) ::
+          risk_assessment()
+  def assess_risk(person_data, companies, legal_history, gaps) do
+    risk_factors =
+      analyze_legal_risk_factors(legal_history) ++
+        analyze_business_risk_factors(companies) ++ analyze_person_risk_factors(person_data)
+
+    incomplete_reasons = incomplete_reasons(person_data, gaps)
     overall_score = calculate_overall_risk_score(risk_factors)
-    risk_level = determine_risk_level(overall_score)
 
-    assessment = %{
+    risk_level =
+      case determine_risk_level(overall_score) do
+        level when level in [:minimal, :low] and incomplete_reasons != [] -> :incomplete
+        level -> level
+      end
+
+    complete = incomplete_reasons == []
+
+    %{
       overall_score: overall_score,
       level: risk_level,
       factors: risk_factors,
-      recommendations: generate_risk_recommendations(risk_level, risk_factors),
-      compliance_status: determine_compliance_status(risk_level, legal_history)
+      recommendations: risk_recommendations(risk_level, risk_factors, complete),
+      compliance_status: complete and determine_compliance_status(risk_level, legal_history),
+      complete: complete,
+      incomplete_reasons: incomplete_reasons
     }
+  end
 
-    {:ok, assessment}
+  # :incomplete already opens with the incompleteness; a :medium or higher
+  # level computed over partial data has to say it too.
+  defp risk_recommendations(level, factors, complete)
+       when complete or level == :incomplete,
+       do: generate_risk_recommendations(level, factors)
+
+  defp risk_recommendations(level, factors, _complete),
+    do: [@incomplete_recommendation | generate_risk_recommendations(level, factors)]
+
+  defp incomplete_reasons(person_data, gaps) do
+    failed =
+      for source <- Map.get(person_data, :sources_failed, []),
+          do: %{source: source, scope: :person_search, reason: :failed}
+
+    truncated =
+      for source <- Map.get(person_data, :sources_truncated, []),
+          do: %{source: source, scope: :person_search, reason: :truncated}
+
+    companies =
+      for gap <- gaps do
+        %{
+          source: gap.source,
+          scope: :company,
+          ico: gap.ico,
+          reason: if(Map.get(gap, :truncated), do: :truncated, else: Map.get(gap, :error))
+        }
+      end
+
+    failed ++ truncated ++ companies
   end
 
   defp build_investigation_report(
          case,
          person_data,
          companies,
-         legal_history,
+         {legal_history, legal_history_gaps},
          risk_assessment,
          start_time,
          _opts
@@ -534,6 +703,9 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       person: extract_person_summary(person_data),
       companies: companies,
       legal_history: legal_history,
+      # Lookups legal_history does not fully cover; empty means every company
+      # was looked up and every list ISIR returned was complete.
+      legal_history_gaps: legal_history_gaps,
       risk_assessment: risk_assessment,
       investigation_metadata: metadata,
       report_classification: "ARCHER SUPREME COSMIC CLEARANCE",
@@ -664,6 +836,13 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   defp generate_risk_recommendations(:minimal, _factors),
     do: ["No significant risks identified", "Standard monitoring recommended"]
 
+  defp generate_risk_recommendations(:incomplete, factors),
+    do:
+      [
+        @incomplete_recommendation,
+        "Repeat the failed lookups before relying on this result"
+      ] ++ factor_specific_recommendations(factors)
+
   defp generate_risk_recommendations(:low, factors),
     do: ["Enhanced due diligence recommended"] ++ factor_specific_recommendations(factors)
 
@@ -712,6 +891,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     case risk_level do
       :minimal -> true
       :low -> true
+      :incomplete -> false
       :medium -> legal_history == []
       :high -> false
       :critical -> false
@@ -745,7 +925,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       name: person_data.name,
       birth_year: person_data.birth_year,
       confidence: person_data.confidence,
-      sources_failed: Map.get(person_data, :sources_failed, [])
+      sources_failed: Map.get(person_data, :sources_failed, []),
+      sources_truncated: Map.get(person_data, :sources_truncated, [])
     }
   end
 

@@ -80,6 +80,13 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
     - `{:ok, enrichment_result}` - Successful processing with entities and sources
     - `{:error, {category, reason}}` - Error with categorization for debugging
 
+  `search_metadata` says how much of ISIR's answer the entities cover:
+  `stated_count` is the number of debtors ISIR states it found, `truncated`
+  is `true` when that is more than the 50 one request returns (the entities
+  then come from the first 50 only), and `max_results_applied` is `true` when
+  `:max_results` dropped some of the returned debtors. For a `:case_number`
+  detail lookup `stated_count` is `nil` and both flags are `false`.
+
   ## Examples
       # Search by IČO (Czech company ID)
       iex> Justice.search_isir(%{
@@ -119,7 +126,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, validated_params} <- validate_search_params(search_params),
-         {:ok, raw_results} <- fetch_isir_data(validated_params, opts),
+         {:ok, raw_results, coverage} <- fetch_isir_data(validated_params, opts),
          {:ok, enrichment_results} <-
            process_through_pipeline(raw_results, validated_params, opts) do
       end_time = System.monotonic_time(:millisecond)
@@ -128,13 +135,14 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
       result = %{
         entities: enrichment_results.entities,
         raw_sources: enrichment_results.raw_sources,
-        search_metadata: %{
-          query: validated_params.query,
-          type: validated_params.type,
-          case_id: validated_params.case_id,
-          results_count: length(enrichment_results.entities),
-          searched_sources: [:isir]
-        },
+        search_metadata:
+          Map.merge(coverage, %{
+            query: validated_params.query,
+            type: validated_params.type,
+            case_id: validated_params.case_id,
+            results_count: length(enrichment_results.entities),
+            searched_sources: [:isir]
+          }),
         statistics: %{
           processing_time_ms: processing_time,
           entities_created: enrichment_results.statistics.entities_created,
@@ -193,7 +201,13 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
           }
         )
 
-        error
+        # The categorised reason inside its {:error, _}, as integration_result()
+        # states; the bare {category, reason} used to be returned here. No
+        # caller under lib/ depends on the old shape (#2094, 2026-10-18):
+        # `git grep -n -w search_isir -- apps | grep /lib/` finds only this
+        # module and CzechRegistryClient's unrelated private search_isir/1, and
+        # `git grep -n ":search_isir" -- apps config` only a test.
+        {:error, error}
     end
   end
 
@@ -401,50 +415,50 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
 
   def validate_ico_checksum(_), do: false
 
+  # The search returns the page form (entries plus ISIR's stated count and
+  # truncation flag) so the caller can tell a complete list from the first 50
+  # of more; the bare-list search_insolvency/1 dropped that marker.
   @spec fetch_isir_data(search_params(), keyword()) ::
-          {:ok, list(map())} | {:error, {:justice_client, term()}}
+          {:ok, list(map()), map()}
+          | {:error, {:justice_client, term()} | {:no_results, map()}}
   defp fetch_isir_data(%{query: query, type: type}, opts) do
     timeout = Keyword.get(opts, :timeout, 30_000)
     max_results = Keyword.get(opts, :max_results, 20)
     include_details = Keyword.get(opts, :include_details, true)
 
-    # Use different client methods based on search type
+    # Use different client methods based on search type. An IČO and a name
+    # both go to the lustrace search; a case number with "INS" is a detail.
     client_result =
-      case type do
-        :ico ->
-          # For IČO, search by the number directly
-          JusticeClient.search_insolvency(query)
-
-        :name ->
-          # For name, search as text
-          JusticeClient.search_insolvency(query)
-
-        :case_number ->
-          # For case number, get details directly
-          case String.contains?(query, "INS") do
-            true -> JusticeClient.get_insolvency_details(query)
-            false -> JusticeClient.search_insolvency(query)
-          end
+      if type == :case_number and String.contains?(query, "INS") do
+        JusticeClient.get_insolvency_details(query)
+      else
+        JusticeClient.search_insolvency_page(query)
       end
 
     case client_result do
-      {:ok, []} ->
+      {:ok, %{entries: []}} ->
         {:error, {:no_results, %{query: query, type: type}}}
 
-      {:ok, results} when is_list(results) ->
+      {:ok, %{entries: results, stated_count: stated, truncated: truncated}} ->
         limited_results = Enum.take(results, max_results)
+
+        coverage = %{
+          stated_count: stated,
+          truncated: truncated,
+          max_results_applied: length(limited_results) < length(results)
+        }
 
         if include_details do
           # Fetch detailed information for each result
           detailed_results = fetch_detailed_results(limited_results, timeout)
-          {:ok, detailed_results}
+          {:ok, detailed_results, coverage}
         else
-          {:ok, limited_results}
+          {:ok, limited_results, coverage}
         end
 
       {:ok, single_result} when is_map(single_result) ->
-        # Single result from get_insolvency_details
-        {:ok, [single_result]}
+        # Single result from get_insolvency_details: not a list, nothing cut.
+        {:ok, [single_result], %{stated_count: nil, truncated: false, max_results_applied: false}}
 
       {:error, reason} ->
         {:error, {:justice_client, reason}}
@@ -594,7 +608,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
     # Simple connectivity test to Justice.cz
     test_query = "TEST"
 
-    case JusticeClient.search_insolvency(test_query) do
+    case JusticeClient.search_insolvency_page(test_query) do
       {:ok, _results} -> :ok
       # 404 is expected for test query
       {:error, {:api_error, 404}} -> :ok

@@ -492,6 +492,92 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     end
   end
 
+  # Review finding P1-b (#2094): an assessment whose lookups failed or were
+  # cut off must say so, and say which; the bare label is not enough, and an
+  # empty legal_history must not read "ISIR: Clear".
+  describe "incomplete assessment" do
+    defp incomplete_report(level, compliance_status) do
+      build_person_report(%{
+        risk_assessment: %{
+          level: level,
+          overall_score: 0.3,
+          compliance_status: compliance_status,
+          complete: false,
+          incomplete_reasons: [
+            %{source: :isir, scope: :company, ico: "25083325", reason: :truncated},
+            %{source: :isir, scope: :company, ico: nil, reason: :no_ico},
+            %{
+              source: :isir,
+              scope: :company,
+              ico: "27074358",
+              reason: {:unexpected_page, :no_result_count}
+            },
+            %{source: :ares, scope: :person_search, reason: :failed},
+            %{source: :isir, scope: :person_search, reason: :truncated}
+          ],
+          factors: [],
+          recommendations: []
+        },
+        legal_history_gaps: [
+          %{source: :isir, ico: "25083325", truncated: true, stated_count: 60, returned: 50},
+          %{source: :isir, ico: nil, company: "Bez ICO s.r.o.", error: :no_ico},
+          %{
+            source: :isir,
+            ico: "27074358",
+            error: {:unexpected_page, :no_result_count}
+          }
+        ],
+        person: %{
+          name: "Jan Novak",
+          birth_year: 1985,
+          confidence: 0.8,
+          sources_failed: [:ares],
+          sources_truncated: [:isir]
+        }
+      })
+    end
+
+    test "an :incomplete report renders and lists every reason" do
+      result = PersonReportTemplate.generate_report(incomplete_report(:incomplete, false))
+
+      assert result =~ "ASSESSMENT INCOMPLETE"
+      assert result =~ "[INCOMPLETE]"
+      assert result =~ "ISIR, IČO 25083325: truncated, 50 of 60 debtors returned"
+      assert result =~ "ISIR, Bez ICO s.r.o.: not looked up, no IČO"
+      assert result =~ "ISIR, IČO 27074358: lookup failed ({:unexpected_page, :no_result_count})"
+      assert result =~ "Person search, ARES: failed"
+      assert result =~ "Person search, ISIR: truncated"
+      assert result =~ "UNVERIFIED"
+      refute result =~ "COMPLIANCE STATUS: COMPLIANT"
+      refute result =~ "COMPLIANCE STATUS: NON-COMPLIANT"
+      refute result =~ "ISIR): Clear"
+      refute result =~ "All queries executed successfully"
+    end
+
+    test "a :medium report with gaps lists the reasons too" do
+      result = PersonReportTemplate.generate_report(incomplete_report(:medium, false))
+
+      assert result =~ "ASSESSMENT INCOMPLETE"
+      assert result =~ "[MEDIUM]"
+      assert result =~ "ISIR, IČO 25083325: truncated, 50 of 60 debtors returned"
+    end
+
+    test "a complete report shows no incompleteness section" do
+      report =
+        build_person_report(%{
+          risk_assessment: %{complete: true, incomplete_reasons: []},
+          legal_history_gaps: []
+        })
+
+      result = PersonReportTemplate.generate_report(report)
+
+      refute result =~ "ASSESSMENT INCOMPLETE"
+      refute result =~ "UNVERIFIED"
+      assert result =~ "ISIR): Clear"
+      assert result =~ "All queries executed successfully"
+    end
+  end
+
   describe "Edge cases and boundary conditions" do
     test "handles complete person report gracefully" do
       person_report =

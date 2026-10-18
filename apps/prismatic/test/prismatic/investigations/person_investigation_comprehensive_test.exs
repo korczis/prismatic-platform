@@ -160,10 +160,16 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
           1990
         )
 
-      # Empty profile should have minimal risk
+      # Empty profile should have minimal risk, unless a lookup failed or was
+      # cut off: then it is :incomplete and not compliant (#2094).
       if Enum.empty?(report.companies) and Enum.empty?(report.legal_history) do
-        assert report.risk_assessment.level in [:minimal, :low]
-        assert report.risk_assessment.compliance_status == true
+        if report.risk_assessment.complete do
+          assert report.risk_assessment.level in [:minimal, :low]
+          assert report.risk_assessment.compliance_status == true
+        else
+          assert report.risk_assessment.level == :incomplete
+          assert report.risk_assessment.compliance_status == false
+        end
       end
     end
 
@@ -174,12 +180,16 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
         level when level in [:minimal, :low] ->
           assert report.risk_assessment.compliance_status == true
 
-        level when level in [:high, :critical] ->
+        level when level in [:incomplete, :high, :critical] ->
           assert report.risk_assessment.compliance_status == false
 
         :medium ->
-          # Medium compliance depends on legal history
+          # Medium compliance depends on legal history and on every lookup
+          # having been whole (#2094).
           assert is_boolean(report.risk_assessment.compliance_status)
+
+          if report.risk_assessment.complete == false,
+            do: assert(report.risk_assessment.compliance_status == false)
       end
     end
 
@@ -546,7 +556,15 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
     assert Map.has_key?(report.risk_assessment, :factors)
     assert Map.has_key?(report.risk_assessment, :recommendations)
     assert Map.has_key?(report.risk_assessment, :compliance_status)
-    assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
+
+    assert report.risk_assessment.level in [
+             :minimal,
+             :low,
+             :incomplete,
+             :medium,
+             :high,
+             :critical
+           ]
 
     # Metadata
     assert Map.has_key?(report, :investigation_metadata)
