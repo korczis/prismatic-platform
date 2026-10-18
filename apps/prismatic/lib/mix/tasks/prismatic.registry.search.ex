@@ -559,6 +559,10 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end
   end
 
+  # ARES leaves a field nil when its record does not carry it; print that, not an empty value.
+  defp format_known(nil), do: "unknown (not in the ARES record)"
+  defp format_known(value), do: to_string(value)
+
   defp output_detailed_business(ares_data, justice_data) do
     say("📊 DETAILED BUSINESS ANALYSIS")
     say("")
@@ -566,19 +570,24 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     say("ARES Data:")
     say("  Name: #{ares_data.name}")
     say("  IČO: #{ares_data.ico}")
-    say("  DIČ: #{ares_data.dic}")
-    say("  VAT Payer: #{ares_data.vat_payer}")
-    say("  Status: #{ares_data.status}")
-    say("  Registration: #{ares_data.registration_date}")
+    say("  DIČ: #{format_known(ares_data.dic)}")
+    say("  VAT Payer: #{format_known(ares_data.vat_payer)}")
+    say("  Status: #{format_known(ares_data.status)}")
+    say("  Registration: #{format_known(ares_data.registration_date)}")
     say("  Address: #{format_address(ares_data.address)}")
 
-    if ares_data.business_activities != [] do
-      say("  Business Activities:")
+    # nil means the ARES record carries no CZ-NACE codes: say so instead of raising on it.
+    case ares_data.business_activities do
+      [_ | _] = activities ->
+        say("  Business Activities:")
 
-      Enum.each(ares_data.business_activities, fn activity ->
-        main_indicator = if activity.main, do: " (MAIN)", else: ""
-        say("    • #{activity.name}#{main_indicator}")
-      end)
+        Enum.each(activities, fn activity ->
+          main_indicator = if activity.main, do: " (MAIN)", else: ""
+          say("    • #{activity.name || activity.code}#{main_indicator}")
+        end)
+
+      _none_or_unknown ->
+        say("  Business Activities: not in the ARES record")
     end
 
     say("")

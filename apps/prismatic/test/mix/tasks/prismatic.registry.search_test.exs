@@ -241,6 +241,23 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
       assert output =~ "Share Capital: 350000000 CZK"
     end
 
+    # Regression (GitLab #2094 item 4): ARES fields the record does not carry are nil, and
+    # the detailed view ran Enum.each over a nil business_activities.
+    test "--format detailed says what the ARES record lacks instead of raising on nil" do
+      record = Fixtures.ares("25725882") |> Map.delete("czNace") |> Map.delete("seznamRegistraci")
+
+      stub(fn
+        %Plug.Conn{host: "ares.gov.cz"} = conn -> Req.Test.json(conn, record)
+        conn -> Fixtures.route(conn)
+      end)
+
+      assert :ok = Search.run(["25725882", "--type", "business", "--ico", "--format", "detailed"])
+
+      output = Enum.join(printed(), "\n")
+      assert output =~ "Business Activities: not in the ARES record"
+      assert output =~ "VAT Payer: unknown (not in the ARES record)"
+    end
+
     test "a business name search lists what each register returned" do
       stub(fn
         %Plug.Conn{host: "ares.gov.cz"} = conn ->
