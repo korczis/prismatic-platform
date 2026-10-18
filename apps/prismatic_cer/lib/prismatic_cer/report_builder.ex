@@ -51,9 +51,9 @@ defmodule PrismaticCer.ReportBuilder do
   Authority: ARCHER SUPREME HP4 Mission
   """
 
-  require Logger
-
   alias PrismaticCer.Cache
+
+  require Logger
 
   # ============================================================================
   # Types
@@ -165,7 +165,7 @@ defmodule PrismaticCer.ReportBuilder do
         format: format,
         generated_at: context.generated_at,
         path: path,
-        content: if(format == :pdf, do: nil, else: output_content),
+        content: if(format != :pdf, do: output_content),
         metadata: %{
           language: language,
           duration_ms: duration,
@@ -265,8 +265,9 @@ defmodule PrismaticCer.ReportBuilder do
         name: Map.get(data, :company_name) || "Unknown Company",
         ico: Map.get(data, :ico) || "N/A",
         legal_form: get_in(data, [:company_info, :legal_form]) || "N/A",
-        address: get_in(data, [:company_info, :address, :full_address]) ||
-                 get_in(data, [:company_info, :address]) || "N/A",
+        address:
+          get_in(data, [:company_info, :address, :full_address]) ||
+            get_in(data, [:company_info, :address]) || "N/A",
         registration_date: get_in(data, [:company_info, :registration_date]),
         status: get_in(data, [:company_info, :status]) || "Unknown"
       },
@@ -518,7 +519,7 @@ defmodule PrismaticCer.ReportBuilder do
     email_count = Enum.count(findings, &(&1.type == :email_risk))
     social_count = Enum.count(findings, &(&1.type == :social_profile))
 
-    min(100, (email_count * 10) + (social_count * 15))
+    min(100, email_count * 10 + social_count * 15)
   end
 
   defp calculate_total_amount(executions) do
@@ -1175,19 +1176,20 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_beneficial_owners(owners) do
-    cards = Enum.map(owners, fn owner ->
-      """
-      <div class="owner-card">
-        <strong>#{Map.get(owner, :name) || "Neznamy"}</strong>
-        <table class="data-table" style="margin-top: 10px;">
-          <tr><td>Podil</td><td>#{format_ownership_share(owner)}%</td></tr>
-          <tr><td>Overeno</td><td>#{if Map.get(owner, :verified), do: "ANO", else: "NE"}</td></tr>
-          <tr><td>Statni prislusnost</td><td>#{Map.get(owner, :nationality) || "N/A"}</td></tr>
-          <tr><td>PEP</td><td>#{if Map.get(owner, :pep), do: "ANO", else: "NE"}</td></tr>
-        </table>
-      </div>
-      """
-    end)
+    cards =
+      Enum.map(owners, fn owner ->
+        """
+        <div class="owner-card">
+          <strong>#{Map.get(owner, :name) || "Neznamy"}</strong>
+          <table class="data-table" style="margin-top: 10px;">
+            <tr><td>Podil</td><td>#{format_ownership_share(owner)}%</td></tr>
+            <tr><td>Overeno</td><td>#{if Map.get(owner, :verified), do: "ANO", else: "NE"}</td></tr>
+            <tr><td>Statni prislusnost</td><td>#{Map.get(owner, :nationality) || "N/A"}</td></tr>
+            <tr><td>PEP</td><td>#{if Map.get(owner, :pep), do: "ANO", else: "NE"}</td></tr>
+          </table>
+        </div>
+        """
+      end)
 
     Enum.join(cards, "\n")
   end
@@ -1197,15 +1199,16 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_insolvency_proceedings(proceedings) do
-    rows = Enum.map(proceedings, fn p ->
-      """
-      <tr>
-        <td>#{Map.get(p, :case_number) || "N/A"}</td>
-        <td>#{Map.get(p, :type) || Map.get(p, :description) || "N/A"}</td>
-        <td>#{Map.get(p, :status) || "N/A"}</td>
-      </tr>
-      """
-    end)
+    rows =
+      Enum.map(proceedings, fn p ->
+        """
+        <tr>
+          <td>#{Map.get(p, :case_number) || "N/A"}</td>
+          <td>#{Map.get(p, :type) || Map.get(p, :description) || "N/A"}</td>
+          <td>#{Map.get(p, :status) || "N/A"}</td>
+        </tr>
+        """
+      end)
 
     """
     <table class="data-table">
@@ -1220,15 +1223,16 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_court_case_details(cases) do
-    rows = Enum.map(cases, fn c ->
-      """
-      <tr>
-        <td>#{Map.get(c, :case_number) || "N/A"}</td>
-        <td>#{Map.get(c, :type) || "N/A"}</td>
-        <td>#{Map.get(c, :status) || "N/A"}</td>
-      </tr>
-      """
-    end)
+    rows =
+      Enum.map(cases, fn c ->
+        """
+        <tr>
+          <td>#{Map.get(c, :case_number) || "N/A"}</td>
+          <td>#{Map.get(c, :type) || "N/A"}</td>
+          <td>#{Map.get(c, :status) || "N/A"}</td>
+        </tr>
+        """
+      end)
 
     """
     <table class="data-table">
@@ -1243,15 +1247,16 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_execution_details(executions) do
-    rows = Enum.map(executions, fn e ->
-      """
-      <tr>
-        <td>#{Map.get(e, :case_number) || Map.get(e, :execution_number) || "N/A"}</td>
-        <td>#{format_currency(Map.get(e, :amount))} CZK</td>
-        <td>#{Map.get(e, :status) || "N/A"}</td>
-      </tr>
-      """
-    end)
+    rows =
+      Enum.map(executions, fn e ->
+        """
+        <tr>
+          <td>#{Map.get(e, :case_number) || Map.get(e, :execution_number) || "N/A"}</td>
+          <td>#{format_currency(Map.get(e, :amount))} CZK</td>
+          <td>#{Map.get(e, :status) || "N/A"}</td>
+        </tr>
+        """
+      end)
 
     """
     <table class="data-table">
@@ -1266,16 +1271,17 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_legal_issues_summary(issues) do
-    rows = Enum.map(issues, fn issue ->
-      """
-      <tr>
-        <td>#{issue_type_cs(issue.type)}</td>
-        <td>#{Map.get(issue, :case_number) || "N/A"}</td>
-        <td>#{Map.get(issue, :status) || "N/A"}</td>
-        <td>#{Map.get(issue, :description) || "N/A"}</td>
-      </tr>
-      """
-    end)
+    rows =
+      Enum.map(issues, fn issue ->
+        """
+        <tr>
+          <td>#{issue_type_cs(issue.type)}</td>
+          <td>#{Map.get(issue, :case_number) || "N/A"}</td>
+          <td>#{Map.get(issue, :status) || "N/A"}</td>
+          <td>#{Map.get(issue, :description) || "N/A"}</td>
+        </tr>
+        """
+      end)
 
     """
     <table class="data-table">
@@ -1286,9 +1292,10 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_sources_checked(sources) do
-    tags = Enum.map(sources, fn source ->
-      "<span class='source-tag'>#{source_name_cs(source)}</span>"
-    end)
+    tags =
+      Enum.map(sources, fn source ->
+        "<span class='source-tag'>#{source_name_cs(source)}</span>"
+      end)
 
     Enum.join(tags, "\n")
   end
@@ -1298,14 +1305,15 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_screening_findings(findings, _finding_type) do
-    items = Enum.map(findings, fn f ->
-      """
-      <div class="finding-item severity-#{f.severity}">
-        <strong>#{finding_type_cs(f.type)}</strong>
-        <p>#{f.description}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(findings, fn f ->
+        """
+        <div class="finding-item severity-#{f.severity}">
+          <strong>#{finding_type_cs(f.type)}</strong>
+          <p>#{f.description}</p>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1315,14 +1323,15 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_osint_findings(findings) do
-    items = Enum.map(findings, fn f ->
-      """
-      <div class="finding-item severity-#{f.severity}">
-        <strong>#{finding_type_cs(f.type)}</strong>
-        <p>#{f.description}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(findings, fn f ->
+        """
+        <div class="finding-item severity-#{f.severity}">
+          <strong>#{finding_type_cs(f.type)}</strong>
+          <p>#{f.description}</p>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1344,14 +1353,15 @@ defmodule PrismaticCer.ReportBuilder do
   defp render_findings_group([], _label), do: ""
 
   defp render_findings_group(findings, label) do
-    items = Enum.map(findings, fn f ->
-      """
-      <div class="finding-item severity-#{f.severity}">
-        <strong>[#{f.source}] #{finding_type_cs(f.type)}</strong>
-        <p>#{f.description}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(findings, fn f ->
+        """
+        <div class="finding-item severity-#{f.severity}">
+          <strong>[#{f.source}] #{finding_type_cs(f.type)}</strong>
+          <p>#{f.description}</p>
+        </div>
+        """
+      end)
 
     """
     <h3>#{label} (#{length(findings)})</h3>
@@ -1364,23 +1374,29 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_priority_triggers(triggers) do
-    critical_html = if not Enum.empty?(Map.get(triggers, :critical, [])) do
-      items = Enum.map(triggers.critical, fn t ->
-        "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
-      end)
-      "<h3>Kriticke triggery</h3><ul>#{Enum.join(items, "\n")}</ul>"
-    else
-      ""
-    end
+    critical_html =
+      if Enum.empty?(Map.get(triggers, :critical, [])) do
+        ""
+      else
+        items =
+          Enum.map(triggers.critical, fn t ->
+            "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
+          end)
 
-    high_risk_html = if not Enum.empty?(Map.get(triggers, :high_risk, [])) do
-      items = Enum.map(triggers.high_risk, fn t ->
-        "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
-      end)
-      "<h3>Vysoke riziko triggery</h3><ul>#{Enum.join(items, "\n")}</ul>"
-    else
-      ""
-    end
+        "<h3>Kriticke triggery</h3><ul>#{Enum.join(items, "\n")}</ul>"
+      end
+
+    high_risk_html =
+      if Enum.empty?(Map.get(triggers, :high_risk, [])) do
+        ""
+      else
+        items =
+          Enum.map(triggers.high_risk, fn t ->
+            "<li><strong>Skore: #{t.score}</strong> - #{t.reason}</li>"
+          end)
+
+        "<h3>Vysoke riziko triggery</h3><ul>#{Enum.join(items, "\n")}</ul>"
+      end
 
     """
     <section class="section">
@@ -1401,13 +1417,14 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_breach_details(details) do
-    items = Enum.map(details, fn d ->
-      """
-      <div class="finding-item severity-#{d.severity}">
-        <strong>#{d.description}</strong>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(details, fn d ->
+        """
+        <div class="finding-item severity-#{d.severity}">
+          <strong>#{d.description}</strong>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1417,15 +1434,16 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_social_profiles(profiles) do
-    items = Enum.map(profiles, fn p ->
-      """
-      <div class="finding-item severity-info">
-        <strong>#{p.platform}</strong>
-        #{if p.url, do: "<p>URL: #{p.url}</p>", else: ""}
-        <p>Overeno: #{if p.verified, do: "ANO", else: "NE"}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(profiles, fn p ->
+        """
+        <div class="finding-item severity-info">
+          <strong>#{p.platform}</strong>
+          #{if p.url, do: "<p>URL: #{p.url}</p>", else: ""}
+          <p>Overeno: #{if p.verified, do: "ANO", else: "NE"}</p>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1435,14 +1453,15 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_legal_findings(findings, _finding_type) do
-    items = Enum.map(findings, fn f ->
-      """
-      <div class="finding-item severity-#{f.severity}">
-        <strong>#{finding_type_cs(f.type)}</strong>
-        <p>#{f.description}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(findings, fn f ->
+        """
+        <div class="finding-item severity-#{f.severity}">
+          <strong>#{finding_type_cs(f.type)}</strong>
+          <p>#{f.description}</p>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1452,13 +1471,14 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_media_details(details) do
-    items = Enum.map(details, fn d ->
-      """
-      <div class="finding-item severity-#{d.severity}">
-        <strong>#{d.description}</strong>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(details, fn d ->
+        """
+        <div class="finding-item severity-#{d.severity}">
+          <strong>#{d.description}</strong>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1468,14 +1488,15 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_connections(connections) do
-    items = Enum.map(connections, fn c ->
-      """
-      <div class="finding-item severity-#{c.risk_level}">
-        <strong>#{c.entity_name}</strong>
-        <p>Vztah: #{c.relationship}</p>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(connections, fn c ->
+        """
+        <div class="finding-item severity-#{c.risk_level}">
+          <strong>#{c.entity_name}</strong>
+          <p>Vztah: #{c.relationship}</p>
+        </div>
+        """
+      end)
 
     Enum.join(items, "\n")
   end
@@ -1485,15 +1506,16 @@ defmodule PrismaticCer.ReportBuilder do
   end
 
   defp render_evidence_chain(evidence) do
-    items = Enum.map(evidence, fn e ->
-      """
-      <div class="evidence-item">
-        <span class="source-tag">#{e.source}</span>
-        <span>#{finding_type_cs(e.type)}</span>
-        <span style="color: #6b7280;">#{format_datetime(e.timestamp)}</span>
-      </div>
-      """
-    end)
+    items =
+      Enum.map(evidence, fn e ->
+        """
+        <div class="evidence-item">
+          <span class="source-tag">#{e.source}</span>
+          <span>#{finding_type_cs(e.type)}</span>
+          <span style="color: #6b7280;">#{format_datetime(e.timestamp)}</span>
+        </div>
+        """
+      end)
 
     """
     <section class="section evidence-section">
@@ -1655,7 +1677,7 @@ defmodule PrismaticCer.ReportBuilder do
 
   defp format_currency(nil), do: "0"
   defp format_currency(%Decimal{} = d), do: Decimal.to_string(d, :normal)
-  defp format_currency(n) when is_number(n), do: :erlang.float_to_binary(n / 1, [decimals: 0])
+  defp format_currency(n) when is_number(n), do: :erlang.float_to_binary(n / 1, decimals: 0)
   defp format_currency(_), do: "0"
 
   defp format_legal_form(nil), do: "N/A"
