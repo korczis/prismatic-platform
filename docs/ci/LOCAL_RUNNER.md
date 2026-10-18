@@ -152,9 +152,21 @@ runs `scripts/ci/check_ci_routing.py` on the *resolved effective configuration*
 (`include:` precedence, `extends:` chains, `default:` inheritance) and fails on any job or
 hidden template whose effective tags leave the vocabulary above, or that ends up untagged.
 Exceptions live only in `scripts/ci/ci-routing-allowlist.tsv` (job, tag, mandatory reason).
+
 Regression tests: `scripts/ci/test_check_ci_routing.sh`. Invoked by `ci:config:self-check`
 on every MR / main-branch / web / api / schedule pipeline; run locally with
 `bash scripts/ci/lint_gitlab_ci.sh` before pushing (needs python3 + PyYAML for Check 8).
+
+**Liveness**: routing says where a job may go; `just ci-runner-coverage`
+(`scripts/ci/check_runner_coverage.py`, also run by `just doctor`) says whether anything is
+there to take it. It resolves the same effective tags, reads the project's runners and fails
+when a tag set that awaited jobs require is held by no online, unpaused runner — the state
+that left every MR pipeline `pending` for three weeks in #2090. A tag set only a
+protected-refs runner holds passes as `COVERED-PROTECTED` and is named, because jobs on the
+default branch and tags run while MR pipelines on other branches would wait. On-request jobs
+never fail it; `prismatic-local-deploy` is reported as fail-closed (§3d); an unreadable
+runner list, an unreadable include or a crash of the check is exit 2, never a pass. Offline
+regression tests: `bash scripts/ci/test_check_runner_coverage.sh`.
 
 ---
 
