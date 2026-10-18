@@ -3,6 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractorTest do
 
   alias PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor
 
+  doctest ProfileExtractor
+
   @fixtures Path.join(__DIR__, "fixtures")
 
   defp fixture(name), do: File.read!(Path.join(@fixtures, name))
@@ -97,6 +99,15 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractorTest do
                ProfileExtractor.extract_from_html(fixture("content_unavailable.html"))
     end
 
+    test "a login title behind the site suffix is a login wall (#2086 7h)" do
+      # main read "Log in to Facebook | Facebook" as :no_profile_markers
+      assert {:error, :login_wall} =
+               ProfileExtractor.extract_from_html(fixture("login_wall_suffixed_title.html"))
+
+      assert {:error, :login_wall} =
+               ProfileExtractor.extract_posts_from_html(fixture("login_wall_suffixed_title.html"))
+    end
+
     test "page with no profile marker is an error" do
       assert {:error, :no_profile_markers} =
                ProfileExtractor.extract_from_html(fixture("no_profile_markers.html"))
@@ -133,6 +144,17 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractorTest do
       assert profile.location == nil
     end
 
+    test "ASCII-space digit groups are ambiguous: nil, never merged or truncated (#2086 7g)" do
+      # main merged "Posts 7" and "120 followers" into 7120
+      html = profile_html("<span>Posts 7 120 followers</span>")
+      assert {:ok, %{followers_count: nil}} = ProfileExtractor.extract_from_html(html)
+    end
+
+    test "non-breaking-space digit groups still parse (positive control for 7g)" do
+      html = profile_html("<span>12\u00A0345 followers</span>")
+      assert {:ok, %{followers_count: 12_345}} = ProfileExtractor.extract_from_html(html)
+    end
+
     test "og:title is the name fallback when there is no heading" do
       html = """
       <html><head><title>Facebook</title>
@@ -164,6 +186,19 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractorTest do
       assert ProfileExtractor.parse_count("1.5") == nil
       assert ProfileExtractor.parse_count("1,23") == nil
       assert ProfileExtractor.parse_count("12X") == nil
+    end
+
+    test "ASCII-space grouping is ambiguous and yields nil (#2086 7g)" do
+      assert ProfileExtractor.parse_count("1 234") == nil
+      assert ProfileExtractor.parse_count("7 120") == nil
+      assert ProfileExtractor.parse_count("1 234 567") == nil
+      assert ProfileExtractor.parse_count("1 234K") == nil
+      # non-breaking spaces (U+00A0, U+202F) are Facebook's grouping and still parse
+      assert ProfileExtractor.parse_count("1\u00A0234") == 1_234
+      assert ProfileExtractor.parse_count("1\u202F234\u202F567") == 1_234_567
+      # a space between the number and its suffix is not grouping
+      assert ProfileExtractor.parse_count("4 mil.") == 4_000_000
+      assert ProfileExtractor.parse_count("1,2 tis.") == 1_200
     end
 
     test "resolves ',' vs '.' before a suffix deterministically" do
@@ -202,6 +237,93 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractorTest do
       assert ProfileExtractor.parse_count("١٢") == nil
       assert ProfileExtractor.parse_count("١٫٢K") == nil
       assert ProfileExtractor.parse_count("١,٢K") == nil
+    end
+  end
+
+  describe "extract_from_html/2 Intro card (#2086 7e, 7f)" do
+    test "a bio opening with a fact prefix is the bio, not a hometown" do
+      assert {:ok, profile} = ProfileExtractor.extract_from_html(fixture("intro_from_bio.html"))
+
+      assert profile.hometown == nil
+      assert profile.bio == "From Prague with love"
+      assert profile.location == "Brno, Czech Republic"
+    end
+
+    test "unlinked list facts and linked facts with trailing detail are kept" do
+      assert {:ok, profile} =
+               ProfileExtractor.extract_from_html(fixture("intro_unlinked_facts.html"))
+
+      assert profile.bio == "From Prague with love"
+      assert profile.hometown == "Ostrava"
+      assert profile.education == "Gymnázium Fixture"
+      assert profile.work == "Acme Fixture s.r.o. in Prague"
+    end
+
+    test "category, contact and count lines before the bio are never the bio" do
+      assert {:ok, profile} =
+               ProfileExtractor.extract_from_html(fixture("intro_category_contact.html"))
+
+      assert profile.bio == "Fiktivní restaurace pro testovací data."
+      assert profile.headline == "Restaurace"
+      assert profile.location == "Praha"
+    end
+
+    test "an Intro card with only a category line has no bio" do
+      html =
+        profile_html("""
+        <div><h2><span>Intro</span></h2><span dir="auto">Page · Coffee shop</span></div>
+        """)
+
+      assert {:ok, %{bio: nil, headline: "Coffee shop"}} =
+               ProfileExtractor.extract_from_html(html)
+    end
+  end
+
+  describe "extract_posts_from_html/1 post units (#2086 7a-7c)" do
+    test "article units that yield nothing are unparsed, not an empty feed" do
+      # main returned {:ok, []} because a feed container was present
+      assert {:error, {:no_posts, :unparsed_articles}} =
+               ProfileExtractor.extract_posts_from_html(fixture("feed_unparsed_articles.html"))
+    end
+
+    test "readable posts are returned when other units are unreadable" do
+      html = """
+      <html><head><title>Alex Example | Facebook</title></head><body><div role="feed">
+      <div role="article"><h3>Alex Example</h3><div dir="auto">Readable post.</div></div>
+      <div role="article"><img src="https://scontent.example/x.jpg" alt=""></div>
+      </div></body></html>
+      """
+
+      assert {:ok, [%{content: "Readable post."}]} =
+               ProfileExtractor.extract_posts_from_html(html)
+    end
+
+    test "a userContentWrapper inside an article is that post, not a second post" do
+      html = fixture("nested_user_content_wrapper.html")
+      assert {:ok, [post]} = ProfileExtractor.extract_posts_from_html(html)
+
+      assert post.author_name == "Alex Example"
+      assert post.content == "One post rendered inside a legacy content wrapper."
+    end
+
+    test "identical sibling posts are both kept" do
+      assert {:ok, [first, second]} =
+               ProfileExtractor.extract_posts_from_html(fixture("identical_posts.html"))
+
+      assert first == second
+      assert first.content == "Good morning!"
+    end
+
+    test "a top-level post equal to a nested comment elsewhere is still a post" do
+      assert {:ok, [first, second]} =
+               ProfileExtractor.extract_posts_from_html(
+                 fixture("top_level_equals_nested_comment.html")
+               )
+
+      assert first.author_name == "Alex Example"
+      assert first.content == "A post with one comment."
+      assert second.author_name == "Blake Fixture"
+      assert second.content == "Same words."
     end
   end
 
