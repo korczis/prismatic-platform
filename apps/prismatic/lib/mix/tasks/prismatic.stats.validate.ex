@@ -265,6 +265,20 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   # ---------------------------------------------------------------------------
 
   @doc """
+  The documents, relative to the umbrella root, that this task reads claims from.
+
+  Exposed so tests check the real list instead of a hand-copied mirror of it.
+
+  ## Examples
+
+      iex> "README.md" in Mix.Tasks.Prismatic.Stats.Validate.doc_files()
+      true
+
+  """
+  @spec doc_files() :: [String.t()]
+  def doc_files, do: @doc_files
+
+  @doc """
   Extracts all numeric claims from all validated documentation files.
 
   Returns a flat list of claim maps, each containing the source file,

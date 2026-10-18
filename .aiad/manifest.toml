@@ -3,7 +3,7 @@
 
 [project]
 name = "Prismatic Platform"
-description = "Unified, trait-based storage platform with AIAD ecosystem (552 agents, 228 commands). Run `mix truth.report` for current metrics."
+description = "Unified, trait-based storage platform with AIAD ecosystem. Run `mix truth.report` for current metrics."
 repository = "https://gitlab.com/korczis/prismatic-platform"
 
 version = "3.0.0"
@@ -23,15 +23,9 @@ features = [
   "deterministic_output"
 ]
 
-# Entity counts — STALE: use `mix truth.report` for canonical values
-# These are approximate reference values, not the source of truth.
-[project.entity_counts]
-agents = 552
-commands = 228
-pipelines = 37
-workflows = 87
-prompts = 13
-total = 917
+# Entity counts are not recorded here: hand-written totals went stale and
+# `mix prismatic.stats.validate` failed CI on them (#1928). Measure them with
+# `mix truth.report`.
 
 # Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
 [meta_evolution]
@@ -1598,7 +1592,7 @@ classification = "SUPREME_COMMAND"
 description = "MANDATORY multiuser coordination and parallel-safe session management across ALL AI providers"
 
 # ============================================================================
-# COMPLETE AGENT REGISTRY (257 agents - EVOLVE Phase 2 Synchronization)
+# AGENT REGISTRY SNAPSHOT (EVOLVE Phase 2 Synchronization, historical)
 # Last Updated: 2025-12-09
 # Authority: Consolidation Architect v2 - Emergency Registry Synchronization
 # ============================================================================
@@ -1606,7 +1600,7 @@ description = "MANDATORY multiuser coordination and parallel-safe session manage
 [agents_registry]
 name = "Complete AIAD Agent Registry"
 version = "2.0.0"
-description = "Comprehensive registry of all 257 AIAD agents"
+description = "Registry snapshot of AIAD agents as of last_synchronized; live count: mix truth.report"
 last_synchronized = "2025-12-10"
 total_agents = 257
 

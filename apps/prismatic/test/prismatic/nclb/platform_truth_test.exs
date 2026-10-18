@@ -5,6 +5,8 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
 
   alias Prismatic.NCLB.PlatformTruth
 
+  doctest PlatformTruth, only: [manifest_count_claims: 1]
+
   describe "compute_all/0" do
     test "returns a map with all metric categories" do
       result = PlatformTruth.compute_all()
@@ -261,12 +263,21 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       end
     end
 
-    test "total results cover multiple docs" do
+    test "the checked docs carry no hand-written app, agent, command or file count" do
+      # #1928: these counts are measured (`mix truth.report`), never written by
+      # hand. This used to require CLAUDE.md to produce claims, which contradicts
+      # the rule CLAUDE.md itself states.
+      root = PlatformTruth.platform_root()
       results = PlatformTruth.validate_all_claims()
+
+      for doc <- results.sources_checked do
+        assert File.regular?(Path.join(root, doc)), "#{doc} is missing, so nothing was read"
+      end
+
+      guarded = ~w(aiad_agents aiad_commands umbrella_apps source_files test_files)
       all_items = results.passed ++ results.drifted ++ results.errors
-      files = all_items |> Enum.map(& &1.file) |> Enum.uniq()
-      # At least CLAUDE.md should produce claims
-      assert "CLAUDE.md" in files
+
+      assert Enum.filter(all_items, &(&1.key in guarded)) == []
     end
   end
 
@@ -385,6 +396,44 @@ defmodule Prismatic.NCLB.PlatformTruthTest do
       assert truth1.glossary_terms.count == truth2.glossary_terms.count
       assert truth1.playwright_specs.count == truth2.playwright_specs.count
       assert truth1.ci_blocking_pillars.count == truth2.ci_blocking_pillars.count
+    end
+  end
+
+  describe "manifest_count_claims/1 and compute_manifest_consistency/0 (#1928)" do
+    test "only keys named exactly agents/commands with an integer value count" do
+      content = """
+      [project.entity_counts]
+      agents = 552
+        commands = 228
+      [registry]
+      total_agents = 8
+      total_commands = 1
+      agents = [
+        "a.agent.md"
+      ]
+      """
+
+      assert PlatformTruth.manifest_count_claims(content) == %{
+               "agents" => 552,
+               "commands" => 228
+             }
+    end
+
+    test "registry sub-totals are not read as the platform totals" do
+      # The unanchored regexes matched `total_agents = 8` here and reported drift.
+      content = "total_agents = 8\ntotal_commands = 1\nagents = [\n]\ncommands = [\n]\n"
+
+      assert PlatformTruth.manifest_count_claims(content) == %{}
+    end
+
+    test "the live manifest declares no totals, so nothing drifts" do
+      path = Path.join(PlatformTruth.platform_root(), ".aiad/manifest.toml")
+      assert File.regular?(path), "#{path} is missing, so nothing was read"
+
+      assert path |> File.read!() |> PlatformTruth.manifest_count_claims() == %{}
+
+      assert %{status: :no_claims, checked: 0, mismatches: []} =
+               PlatformTruth.compute_manifest_consistency()
     end
   end
 end

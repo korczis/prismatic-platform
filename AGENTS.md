@@ -2,7 +2,7 @@
 
 **Version**: 19.5.0 (23-pillar doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+BURL+CDUP+TEAM+SCTX+FAST)
 **Last updated**: 2026-09-01
-**Statistics**: 14 native Claude Code specialists in `.claude/agents/` | 552 AIAD agents in `.aiad/agents/` (dynamic, run `mix truth.report`) | 233 AIAD commands
+**Statistics**: native Claude Code specialists live in `.claude/agents/`, AIAD agents in `.aiad/agents/` and AIAD commands in `.aiad/commands/`; counts are measured, never hand-written (`mix truth.report`)
 
 This file describes **who does what** when work is delegated to a Claude Code subagent. How the
 Claude Code control plane itself is built, and how to extend it without letting it sprawl again, is
@@ -86,14 +86,15 @@ message flow and restart semantics."* Not usable: *"An elite agent for high-qual
 Least sufficient permissions. `Bash` is a write capability — an agent that has it is not read-only, no
 matter what its description claims. Validated by `scripts/claude-tooling-lint.sh`.
 
-The cap is 25 agents. When approaching it, consolidate instead of adding.
+The catalog is capped at 25 specialists. When approaching the cap, consolidate instead of adding.
 
 ## History
 
-Through August 2026 this catalog held 546 agents wired in via symlinks, roughly half of them template
-clones and over a hundred product-vision descriptions rather than engineering capabilities. The mapping
-of what moved where is in [`.claude/MIGRATION_MAP.md`](.claude/MIGRATION_MAP.md). The original files
-remain in `.claude/archives/2026-08-15-tooling-migration/`.
+Through August 2026 this catalog held 546 subagent definitions wired in via symlinks, roughly half
+of them template clones and over a hundred product-vision descriptions rather than engineering
+capabilities. The mapping of what moved where is in
+[`.claude/MIGRATION_MAP.md`](.claude/MIGRATION_MAP.md). The original files remain in
+`.claude/archives/2026-08-15-tooling-migration/`.
 
 ---
 

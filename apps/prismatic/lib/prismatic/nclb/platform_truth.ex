@@ -1091,10 +1091,14 @@ defmodule Prismatic.NCLB.PlatformTruth do
   @doc """
   Check consistency of .aiad/manifest.toml against computed truth.
 
-  Parses key metrics from the manifest and validates against PlatformTruth values.
+  Parses the `agents = N` / `commands = N` lines (in any table) from the manifest
+  (see `manifest_count_claims/1`) and validates them against PlatformTruth
+  values. Only keys the manifest actually declares are checked: `:no_claims`
+  means it declares none, which is the expected state since #1928 removed the
+  hand-written totals.
   """
   @spec compute_manifest_consistency() :: %{
-          status: atom(),
+          status: :consistent | :drift | :no_claims | :missing,
           checked: non_neg_integer(),
           mismatches: [map()]
         }
@@ -1103,34 +1107,62 @@ defmodule Prismatic.NCLB.PlatformTruth do
 
     case File.read(manifest_path) do
       {:ok, content} ->
-        checks = [
-          {"agents", ~r/agents\s*=\s*(\d+)/, compute_agents().count},
-          {"commands", ~r/commands\s*=\s*(\d+)/, compute_commands().count}
-        ]
+        claims = manifest_count_claims(content)
+        actuals = %{"agents" => &compute_agents/0, "commands" => &compute_commands/0}
 
         mismatches =
-          Enum.reduce(checks, [], fn {name, regex, actual}, acc ->
-            case Regex.run(regex, content) do
-              [_, claimed_str] ->
-                claimed = String.to_integer(claimed_str)
+          claims
+          |> Enum.sort()
+          |> Enum.flat_map(fn {name, claimed} ->
+            actual = Map.fetch!(actuals, name).().count
 
-                if claimed != actual do
-                  [%{field: name, manifest_value: claimed, actual_value: actual} | acc]
-                else
-                  acc
-                end
-
-              _ ->
-                acc
-            end
+            if claimed == actual,
+              do: [],
+              else: [%{field: name, manifest_value: claimed, actual_value: actual}]
           end)
 
-        status = if mismatches == [], do: :consistent, else: :drift
-        %{status: status, checked: length(checks), mismatches: mismatches}
+        status =
+          cond do
+            claims == %{} -> :no_claims
+            mismatches == [] -> :consistent
+            true -> :drift
+          end
+
+        %{status: status, checked: map_size(claims), mismatches: mismatches}
 
       {:error, _} ->
         %{status: :missing, checked: 0, mismatches: []}
     end
+  end
+
+  @doc """
+  The `agents` / `commands` totals a manifest declares, keyed by name.
+
+  Only a key that is exactly `agents` or `commands`, alone on its line with an
+  integer value (optionally followed by a TOML `#` comment), counts. A stale
+  claim with a trailing comment must still be read, or it would report
+  `:no_claims` instead of drift. The regexes used to be unanchored, so once the
+  real totals were removed (#1928) they matched the first `total_agents = 8` or
+  `total_commands = 1` of some registry section and reported invented drift.
+  TOML arrays (`agents = [`) never match either.
+
+  ## Examples
+
+      iex> alias Prismatic.NCLB.PlatformTruth
+      iex> PlatformTruth.manifest_count_claims("agents = 552\\ncommands = 228\\n")
+      %{"agents" => 552, "commands" => 228}
+      iex> PlatformTruth.manifest_count_claims("total_agents = 8\\nagents = [\\n]\\n")
+      %{}
+      iex> PlatformTruth.manifest_count_claims("agents = 552 # stale\\n")
+      %{"agents" => 552}
+
+  """
+  @spec manifest_count_claims(String.t()) :: %{optional(String.t()) => non_neg_integer()}
+  def manifest_count_claims(content) when is_binary(content) do
+    for name <- ["agents", "commands"],
+        [_, value] <- [Regex.run(~r/^[ \t]*#{name}[ \t]*=[ \t]*(\d+)[ \t]*(?:#.*)?$/m, content)],
+        into: %{},
+        do: {name, String.to_integer(value)}
   end
 
   # --- Private helpers ---
