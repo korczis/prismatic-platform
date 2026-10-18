@@ -97,7 +97,9 @@ defmodule Prismatic.Registries.CuzkClient do
   """
   @spec search_by_owner(term()) :: term()
   def search_by_owner(owner_name) when is_binary(owner_name) do
-    Logger.info("Searching ČÚZK for owner: #{owner_name}")
+    # An owner is often a natural person (CzechRegistryClient.search_person/1
+    # passes the person's name here): the name is not logged.
+    Logger.debug("Searching ČÚZK by owner")
 
     params = %{
       "jmeno" => owner_name,

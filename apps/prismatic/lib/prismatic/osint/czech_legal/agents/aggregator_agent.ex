@@ -37,7 +37,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
         entity_profile: %{...},
         risk_assessment: %{
           overall_score: 0..100,
-          insolvency_risk: :low | :medium | :high,
+          insolvency_risk: :low | :medium | :high | :unknown,
+          unknown_factors: [atom()],
           litigation_exposure: integer(),
           enforcement_debt: Decimal.t()
         },
@@ -45,6 +46,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
         summary: %{...},
         aggregated_at: DateTime.t()
       }
+
+  `insolvency_risk` is `:unknown`, and `summary.insolvency_proceedings` is
+  `:unknown`, when the ISIR result is missing, truncated or has proceedings
+  whose state could not be read: an unmeasured input is not a low risk (#2094).
+  `unknown_factors` names the inputs that were not known, and
+  `summary.insolvency_proceedings_at_least` is the number of proceedings known
+  to be active (a lower bound; equal to the count when the count is known).
+  Every value stays JSON-encodable (atoms and integers, no tuples).
+
+  Consumers (audited 2026-10-18 with `git grep` across apps/ for
+  `AggregatorAgent`, `aggregate_results`, `insolvency_risk` and
+  `insolvency_proceedings`): none outside this module. Its result reaches the
+  blackboard through `BlackboardPublisher.complete_investigation/3` and the
+  text summary built here.
   """
 
   use GenServer
@@ -415,7 +430,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     Risk Level: #{risk.insolvency_risk} (Score: #{risk.overall_score}/100)
     Active Enforcements: #{summary.active_enforcements}
     Court Cases: #{summary.court_cases}
-    Insolvency Proceedings: #{summary.insolvency_proceedings}
+    Insolvency Proceedings: #{format_count(summary.insolvency_proceedings, summary.insolvency_proceedings_at_least)}
     Total Debt: #{format_debt(summary.total_debt)}
     Flags: #{Enum.join(summary.flags, ", ")}
     """
@@ -424,6 +439,13 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   defp format_debt(debt) when is_number(debt), do: "#{debt} CZK"
   defp format_debt(%{__struct__: Decimal} = debt), do: "#{Decimal.to_string(debt)} CZK"
   defp format_debt(_), do: "Unknown"
+
+  defp format_count(count, _at_least) when is_integer(count), do: Integer.to_string(count)
+
+  defp format_count(_unknown, at_least) when is_integer(at_least) and at_least > 0,
+    do: "at least #{at_least} (incomplete)"
+
+  defp format_count(_unknown, _at_least), do: "Unknown"
 
   defp perform_aggregation(investigation_id, source_results) do
     # Normalize data from all sources
@@ -467,7 +489,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       commercial = get_in(data, [:commercial_register, :company_name]) ->
         commercial
 
-      executors = get_in(data, [:executors, :proceedings]) |> List.first() ->
+      executors = first_executors_proceeding(data) ->
         get_in(executors, [:debtor_name])
 
       true ->
@@ -477,15 +499,29 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
   defp extract_ico(data) do
     get_in(data, [:commercial_register, :ico]) ||
-      get_in(data, [:executors, :proceedings]) |> List.first() |> get_in([:debtor_ico])
+      get_in(first_executors_proceeding(data) || %{}, [:debtor_ico])
+  end
+
+  # Without an executors result this was List.first(nil), which crashed every
+  # aggregation of the other sources alone (found with an ISIR-only test).
+  defp first_executors_proceeding(data) do
+    data |> get_in([:executors, :proceedings]) |> List.wrap() |> List.first()
   end
 
   defp compute_risk_score(data) do
     score = 0
 
-    # Active insolvency proceedings: +40 points
-    isir_data = get_in(data, [:isir]) || %{}
-    insolvency_score = if Map.get(isir_data, :active_count, 0) > 0, do: 40, else: 0
+    # Active insolvency proceedings: +40 points. An unknown count scores
+    # nothing but keeps the level from reading :low (below).
+    isir_active = isir_active_count(get_in(data, [:isir]) || %{})
+
+    insolvency_score =
+      case isir_active do
+        {:known, n} when n > 0 -> 40
+        {:at_least, n} when n > 0 -> 40
+        _none_or_unknown -> 0
+      end
+
     score = score + insolvency_score
 
     # Active enforcements: +30 points
@@ -504,17 +540,22 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     debt_score = if compare_debt(total_debt, 500_000) == :gt, do: 10, else: 0
     score = score + debt_score
 
-    # Determine risk level
+    unknown_factors = if match?({:known, _}, isir_active), do: [], else: [:isir_active_count]
+
+    # Determine risk level. A score that is low only because an input is
+    # unknown is not a low risk: it is :unknown.
     risk_level =
       cond do
         score >= 61 -> :high
         score >= 31 -> :medium
+        unknown_factors != [] -> :unknown
         true -> :low
       end
 
     %{
       overall_score: score,
       insolvency_risk: risk_level,
+      unknown_factors: unknown_factors,
       litigation_exposure: case_count,
       enforcement_debt: total_debt,
       breakdown: %{
@@ -537,7 +578,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       active_enforcements: Map.get(executors_data, :active_count, 0),
       total_debt: Map.get(executors_data, :total_debt, 0),
       court_cases: Map.get(court_data, :total_cases, 0),
-      insolvency_proceedings: Map.get(isir_data, :active_count, 0),
+      insolvency_proceedings:
+        case isir_active_count(isir_data) do
+          {:known, count} -> count
+          _at_least_or_unknown -> :unknown
+        end,
+      insolvency_proceedings_at_least:
+        case isir_active_count(isir_data) do
+          {:known, count} -> count
+          {:at_least, count} -> count
+          :unknown -> 0
+        end,
       flags: generate_flags(data, risk_assessment)
     }
   end
@@ -557,10 +608,18 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     isir_data = get_in(data, [:isir]) || %{}
 
     flags =
-      if Map.get(isir_data, :active_count, 0) > 0 do
-        ["ACTIVE_INSOLVENCY" | flags]
-      else
-        flags
+      case isir_active_count(isir_data) do
+        {:known, count} when count > 0 ->
+          ["ACTIVE_INSOLVENCY" | flags]
+
+        {:known, _none} ->
+          flags
+
+        {:at_least, count} when count > 0 ->
+          ["ACTIVE_INSOLVENCY", "INSOLVENCY_STATE_UNKNOWN" | flags]
+
+        _unknown ->
+          ["INSOLVENCY_STATE_UNKNOWN" | flags]
       end
 
     # Active enforcements
@@ -594,6 +653,22 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       end
 
     flags
+  end
+
+  # The ISIR agent's `active_count` is an integer, or nil when a proceeding's
+  # state could not be read from the result list (#2094). nil must reach
+  # neither `> 0` (term order makes `nil > 0` true) nor arithmetic, and must
+  # not read as zero. A truncated list leaves the count unknown but its visible
+  # part is a lower bound (`active_count_at_least`). No ISIR result at all (the
+  # agent failed or did not run) is unknown, not zero: unmeasured is not clean.
+  defp isir_active_count(isir_data) when map_size(isir_data) == 0, do: :unknown
+
+  defp isir_active_count(isir_data) do
+    case {Map.get(isir_data, :active_count), Map.get(isir_data, :active_count_at_least)} do
+      {count, _} when is_integer(count) -> {:known, count}
+      {_unknown, at_least} when is_integer(at_least) and at_least > 0 -> {:at_least, at_least}
+      _unknown -> :unknown
+    end
   end
 
   defp compare_debt(debt, threshold) when is_number(debt) and is_number(threshold) do

@@ -5,94 +5,216 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   Connects to https://isir.justice.cz to search and retrieve insolvency
   proceedings, bankruptcy cases, and restructuring proceedings.
 
-  ## API Endpoints
+  ## Searches delegate to `Prismatic.Registries.JusticeClient` (#2094)
 
-  - Search: https://isir.justice.cz/isir/common/index.do
-  - Detail: https://isir.justice.cz/isir/ueu/vysledek_lustrace.do
+  `search_by_ico/1`, `search_by_name/1` and `search_by_person_name/1` call
+  `JusticeClient.search_insolvency_page/1` /
+  `JusticeClient.search_person_insolvency_page/1`, whose parser is built
+  against the real "lustrace" result page and requires the page's own
+  statement of how many debtors it found. This module used to parse with
+  selectors the site does not render (`tr.result`, `table.isir-table tbody
+  tr`, `.proceeding-row`) and turned a parse failure into `{:ok, []}`, so every
+  debtor with real proceedings read as clean.
 
-  ## Data Retrieved
+  A search returns
+  `{:ok, %{proceedings: [proceeding], stated_count: n, truncated: boolean}}`.
+  ISIR returns at most 50 debtors per request; `truncated` is `true` when it
+  states more and `proceedings` holds only the first 50. `{:ok, %{proceedings:
+  []}}` means ISIR answered and stated zero. A page that cannot be read is
+  `{:error, {:parse_error, reason}}`; ISIR's "query too broad" rejection is
+  `{:error, :query_too_broad}`; HTTP failures keep JusticeClient's reasons.
 
-  - Insolvency proceedings (bankruptcy, restructuring, debt relief)
-  - Debtor information and identification
-  - Court and case numbers
-  - Administrator/trustee details
-  - Creditor claims and amounts
-  - Proceeding status and outcomes
+  A proceeding carries what the result list shows: `:case_number`, `:court`,
+  `:debtor_name`, `:debtor_ico`, `:debtor_birth_info`, `:debtor_address`,
+  `:status` (ISIR's own wording, e.g. "Prohlášený konkurs"), `:state`,
+  `:detail_url` and `:source_url`. `:state` is `:active` or `:closed` from the
+  register's own closed-case marking (`JusticeClient`'s `:case_closed`), and
+  `:unknown` when the marking is missing or contradicts the wording (a case
+  marked current whose status says "skončená"). Proceeding type, filing date,
+  administrator and claims are on the case detail, not the list, and are not
+  returned.
+
+  ## Return shape changed in #2094: consumer audit (2026-10-18)
+
+  `search_by_ico/1` and `search_by_name/1` used to return `{:ok, [proceeding]}`.
+  Every caller under `lib/` was looked up with whole-word matching (a
+  `git grep` pathspec of `'apps/*/lib'` matches nothing, so the paths are
+  filtered afterwards):
+
+      git grep -n -w search_by_name -- apps | grep /lib/
+      git grep -n -w search_by_ico -- apps | grep /lib/
+      git grep -n -w search_by_person_name -- apps | grep /lib/
+      git grep -n 'Clients.ISIR' -- apps config
+
+  The only caller of this module is `Prismatic.OSINT.CzechLegal.Agents.ISIRAgent`
+  (updated). The other `Isir.search_by_*` hits are different modules:
+  `prismatic_cer` (`minimal_vetting.ex`, `vetting.ex`, `supplier_risk.ex`,
+  `monitoring/registry_poller.ex`), `prismatic_osint_czech_legal/domain.ex` and
+  `prismatic_osint_sources/pipelines/czech_business_intelligence.ex` alias
+  `PrismaticOsintSources.Adapters.Czech.Isir`; `prismatic_web`'s
+  `contexts/czech_legal_intelligence.ex` aliases
+  `PrismaticWeb.CzechLegal.Clients.Isir`. The live test
+  `test/prismatic/osint/czech_legal/czech_api_integration_test.exs` was updated
+  to the new shape.
+
+  ## Configuration
+
+      config :prismatic, Prismatic.OSINT.CzechLegal.Clients.ISIR,
+        rate_limit_ms: 2_000
+
+  `rate_limit_ms` is the pause taken before each request (default 2 s).
   """
 
   alias Prismatic.OSINT.CzechLegal.Clients.Base
+  alias Prismatic.Registries.JusticeClient
 
   require Logger
 
   @base_url "https://isir.justice.cz"
-  @search_endpoint "#{@base_url}/isir/common/index.do"
-  # Use vysledek_lustrace.do for ICO search - supports aktualnost parameter
-  @ico_search_endpoint "#{@base_url}/isir/ueu/vysledek_lustrace.do"
-  # 2 seconds between requests
-  @rate_limit_delay 2000
+  @lustrace_url "#{@base_url}/isir/ueu/vysledek_lustrace.do"
+  @default_rate_limit_ms 2_000
+
+  @typedoc "One debtor's proceeding as the ISIR result list shows it."
+  @type proceeding :: %{
+          case_number: String.t() | nil,
+          court: String.t() | nil,
+          debtor_name: String.t() | nil,
+          debtor_ico: String.t() | nil,
+          debtor_birth_info: String.t() | nil,
+          debtor_address: String.t() | nil,
+          status: String.t() | nil,
+          state: :active | :closed | :unknown,
+          detail_url: String.t() | nil,
+          source_url: String.t()
+        }
+
+  @typedoc "A search answer and whether ISIR returned every debtor it found."
+  @type search_result :: %{
+          proceedings: [proceeding()],
+          stated_count: non_neg_integer(),
+          truncated: boolean()
+        }
 
   @doc """
   Search for insolvency proceedings by debtor name.
+
+  The name goes whole into ISIR's "Příjmení/název" field, which is what a
+  company name needs. For a natural person use `search_by_person_name/1`.
   """
-  @spec search_by_name(term()) :: term()
+  @spec search_by_name(String.t()) :: {:ok, search_result()} | {:error, term()}
   def search_by_name(debtor_name) when is_binary(debtor_name) do
-    sanitized_name = Base.sanitize_query(debtor_name)
+    # Trimmed only: Base.sanitize_query/1 strips "," and "." and would turn
+    # "Sberbank CZ, a.s." into a name ISIR does not hold.
+    case String.trim(debtor_name) do
+      "" ->
+        {:error, :empty_query}
 
-    Logger.info("ISIR search by name: #{sanitized_name}")
-
-    Base.rate_limit(@rate_limit_delay)
-
-    params = [
-      {"jmeno", sanitized_name},
-      {"oddil", "subjekt"}
-    ]
-
-    case Base.get(@search_endpoint, params: params, timeout: 30_000) do
-      {:ok, html_body} ->
-        parse_search_results(html_body, :name, sanitized_name)
-
-      {:error, :not_found} ->
-        Logger.info("No ISIR proceedings found for: #{sanitized_name}")
-        {:ok, []}
-
-      {:error, reason} = error ->
-        Logger.error("ISIR search failed: #{inspect(reason)}")
-        error
+      name ->
+        # The name may be a natural person's: not logged.
+        Logger.debug("ISIR search by name")
+        search(fn -> JusticeClient.search_insolvency_page(name) end)
     end
   end
 
   @doc """
-  Search for insolvency proceedings by IČO.
+  Search for a natural person's insolvency proceedings.
+
+  Takes a full name (split by `JusticeClient.split_person_name/1`) or
+  `{first_name, surname}` and sends the first name and the surname in ISIR's
+  separate fields.
   """
-  @spec search_by_ico(term()) :: term()
+  @spec search_by_person_name(String.t() | {String.t() | nil, String.t()}) ::
+          {:ok, search_result()} | {:error, term()}
+  def search_by_person_name(name) when is_binary(name) or is_tuple(name) do
+    Logger.debug("ISIR search by person name")
+    search(fn -> JusticeClient.search_person_insolvency_page(name) end)
+  end
+
+  @doc """
+  Search for insolvency proceedings by IČO.
+
+  Non-digits are removed and a shorter number is padded with leading zeros to
+  the eight digits ISIR's IČ field takes; anything longer is
+  `{:error, :invalid_ico}`.
+  """
+  @spec search_by_ico(String.t()) :: {:ok, search_result()} | {:error, term()}
   def search_by_ico(ico) when is_binary(ico) do
-    sanitized_ico = String.replace(ico, ~r/\D/, "")
+    case String.replace(ico, ~r/\D/, "") do
+      digits when byte_size(digits) in 1..8 ->
+        padded = String.pad_leading(digits, 8, "0")
+        Logger.info("ISIR search by IČO: #{padded}")
+        search(fn -> JusticeClient.search_insolvency_page(padded) end)
 
-    Logger.info("ISIR search by IČO: #{sanitized_ico}")
-
-    Base.rate_limit(@rate_limit_delay)
-
-    params = [
-      {"ic", sanitized_ico},
-      {"oddil", "subjekt"},
-      # CRITICAL: Include both current AND completed insolvencies for CER compliance
-      # Without this parameter, only active insolvencies are returned (false negatives)
-      {"aktualnost", "AKTUALNI_I_UKONCENA"}
-    ]
-
-    # Use vysledek_lustrace.do endpoint which supports aktualnost parameter
-    case Base.get(@ico_search_endpoint, params: params, timeout: 30_000) do
-      {:ok, html_body} ->
-        parse_search_results(html_body, :ico, sanitized_ico)
-
-      {:error, :not_found} ->
-        Logger.info("No ISIR proceedings found for IČO: #{sanitized_ico}")
-        {:ok, []}
-
-      {:error, reason} = error ->
-        Logger.error("ISIR ICO search failed: #{inspect(reason)}")
-        error
+      _ ->
+        {:error, :invalid_ico}
     end
+  end
+
+  defp search(fetch_page) do
+    Base.rate_limit(rate_limit_ms())
+
+    case fetch_page.() do
+      {:ok, %{entries: entries, stated_count: stated, truncated: truncated}} ->
+        {:ok,
+         %{
+           proceedings: Enum.map(entries, &proceeding/1),
+           stated_count: stated,
+           truncated: truncated
+         }}
+
+      {:error, reason} ->
+        Logger.error("ISIR search failed: #{inspect(reason)}")
+        {:error, search_error(reason)}
+    end
+  end
+
+  # JusticeClient names a 200 page that is not a readable result list
+  # `{:unexpected_page, why}`; for this client's callers that is a parse
+  # failure, the one error a reader must never mistake for "nothing found".
+  defp search_error({:unexpected_page, why}), do: {:parse_error, why}
+  defp search_error(reason), do: reason
+
+  defp proceeding(entry) do
+    %{
+      case_number: entry.case_number,
+      court: entry.court,
+      debtor_name: entry.debtor,
+      debtor_ico: entry.ico,
+      debtor_birth_info: entry.birth_info,
+      debtor_address: entry.address,
+      status: entry.status,
+      state: proceeding_state(entry),
+      detail_url: entry.detail_url,
+      source_url: entry.detail_url || @lustrace_url
+    }
+  end
+
+  # Active or closed from what the list shows, never guessed: the register's
+  # closed-case marking decides, and a case marked current whose wording says
+  # it ended ("Odškrtnutá - skončená věc", "Pravomocně skončená věc") is
+  # contradictory and so :unknown, as is a case without the marking.
+  defp proceeding_state(%{case_closed: true}), do: :closed
+
+  defp proceeding_state(%{case_closed: false} = entry) do
+    if ended_wording?(entry.status), do: :unknown, else: :active
+  end
+
+  defp proceeding_state(_entry), do: :unknown
+
+  # Stems of ISIR wordings for a proceeding that ended: finished, stopped,
+  # rejected, cancelled, withdrawn. A case marked current with one of them is
+  # contradictory, so its state is unknown rather than active.
+  @ended_stems ["skončen", "ukončen", "zastaven", "odmítnut", "zrušen", "zpětvzet", "vzat zpět"]
+
+  defp ended_wording?(status) when is_binary(status),
+    do: String.contains?(String.downcase(status), @ended_stems)
+
+  defp ended_wording?(_status), do: false
+
+  defp rate_limit_ms do
+    :prismatic
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:rate_limit_ms, @default_rate_limit_ms)
   end
 
   @doc """
@@ -102,15 +224,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   def get_proceeding_details(case_number) when is_binary(case_number) do
     Logger.info("ISIR proceeding detail fetch: #{case_number}")
 
-    Base.rate_limit(@rate_limit_delay)
+    Base.rate_limit(rate_limit_ms())
 
     params = [
       {"vec", case_number}
     ]
 
-    detail_url = "#{@base_url}/isir/ueu/vysledek_lustrace.do"
-
-    case Base.get(detail_url, params: params, timeout: 30_000) do
+    case Base.get(@lustrace_url, params: params, timeout: 30_000) do
       {:ok, html_body} ->
         parse_proceeding_details(html_body, case_number)
 
@@ -121,76 +241,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   end
 
   ## Private Parsing Functions
-
-  defp parse_search_results(html, search_type, search_term) do
-    # Production HTML parsing with Floki for ISIR insolvency search results
-    Logger.debug("Parsing ISIR search results with Floki (#{search_type}): #{search_term}")
-
-    with {:ok, document} <- Floki.parse_document(html),
-         proceedings <- extract_isir_search_proceedings(document, search_type, search_term) do
-      {:ok, proceedings}
-    else
-      {:error, reason} ->
-        Logger.warning("Failed to parse ISIR HTML: #{inspect(reason)}, returning empty")
-        {:ok, []}
-    end
-  end
-
-  defp extract_isir_search_proceedings(document, search_type, search_term) do
-    # Extract proceeding entries from ISIR search results
-    # ISIR typically uses tables with class "result-table" or "isir-table"
-    document
-    |> Floki.find("tr.result, table.isir-table tbody tr, .proceeding-row")
-    |> Enum.map(&extract_isir_proceeding_from_row(&1, search_type, search_term))
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp extract_isir_proceeding_from_row(row, search_type, search_term) do
-    case_number =
-      row
-      |> Floki.find(".case-number, td:nth-child(1), .spisovazn")
-      |> Floki.text()
-      |> String.trim()
-
-    court = row |> Floki.find(".court, td:nth-child(2), .soud") |> Floki.text() |> String.trim()
-
-    debtor_name =
-      row |> Floki.find(".debtor, td:nth-child(3), .dluznik") |> Floki.text() |> String.trim()
-
-    debtor_ico = row |> Floki.find(".ico, .ic, td:nth-child(4)") |> Floki.text() |> String.trim()
-
-    proceeding_type_text =
-      row |> Floki.find(".type, .druh, td:nth-child(5)") |> Floki.text() |> String.trim()
-
-    filing_date_text =
-      row |> Floki.find(".filing-date, .datum, td:nth-child(6)") |> Floki.text() |> String.trim()
-
-    status_text =
-      row |> Floki.find(".status, .stav, td:nth-child(7)") |> Floki.text() |> String.trim()
-
-    administrator =
-      row
-      |> Floki.find(".administrator, .spravce, td:nth-child(8)")
-      |> Floki.text()
-      |> String.trim()
-
-    # Skip rows with no case number
-    if case_number != "" do
-      %{
-        case_number: case_number,
-        court: court,
-        debtor_name: if(debtor_name != "", do: debtor_name, else: search_term),
-        debtor_ico: if(search_type == :ico, do: search_term, else: debtor_ico),
-        proceeding_type: normalize_proceeding_type(proceeding_type_text),
-        filing_date: parse_isir_date(filing_date_text),
-        status: normalize_isir_status(status_text),
-        administrator_name: administrator,
-        source_url: @search_endpoint
-      }
-    else
-      nil
-    end
-  end
 
   defp parse_isir_date(date_text) do
     # Parse Czech date format: "DD.MM.YYYY" or "D.M.YYYY"

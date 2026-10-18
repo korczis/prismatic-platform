@@ -14,10 +14,14 @@ defmodule Prismatic.Registries.OfflineCase do
   which `JusticeClient` delegates to) sends its requests through
   `Prismatic.OSINT.CzechLegal.Clients.Base`; that seam
   (`:czech_legal_req_options`) is pointed at the same stub, and the client's
-  two-second pause between requests is set to zero.
+  two-second pause between requests is set to zero, as is the pause of
+  `Prismatic.OSINT.CzechLegal.Clients.ISIR` (which delegates to `JusticeClient`).
 
   The application environment is global, so modules using this template run
-  with `async: false`.
+  with `async: false`. A module that needs another case template (for example
+  `Prismatic.DataCase`) can take the same routing with
+  `setup {Prismatic.Registries.OfflineCase, :route_requests_to_stub}` and
+  `import Prismatic.Registries.OfflineCase, only: [stub: 1]`.
   """
 
   use ExUnit.CaseTemplate
@@ -25,6 +29,7 @@ defmodule Prismatic.Registries.OfflineCase do
   @env_key :registries_req_options
   @czech_legal_env_key :czech_legal_req_options
   @commercial_register Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
+  @isir_client Prismatic.OSINT.CzechLegal.Clients.ISIR
   @stub_name Prismatic.Registries
 
   using do
@@ -33,14 +38,23 @@ defmodule Prismatic.Registries.OfflineCase do
     end
   end
 
-  setup do
+  setup {__MODULE__, :route_requests_to_stub}
+
+  @doc """
+  Points every registry client at the `Req.Test` stub for the current test and
+  restores the previous configuration when it exits. The setup of this
+  template; public so a module using another case template can call it.
+  """
+  @spec route_requests_to_stub(map()) :: :ok
+  def route_requests_to_stub(_context) do
     overrides = [plug: {Req.Test, @stub_name}, retry: false]
 
     restore =
       for {key, value} <- [
             {@env_key, overrides},
             {@czech_legal_env_key, overrides},
-            {@commercial_register, [rate_limit_ms: 0]}
+            {@commercial_register, [rate_limit_ms: 0]},
+            {@isir_client, [rate_limit_ms: 0]}
           ] do
         previous = Application.fetch_env(:prismatic, key)
         Application.put_env(:prismatic, key, value)

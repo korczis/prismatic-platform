@@ -60,6 +60,130 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgentTest do
     end
   end
 
+  # Review finding (#2094): the ISIR agent reports `active_count: nil` when a
+  # proceeding's state cannot be read. `nil > 0` is true in Elixir term
+  # order, so the aggregator flagged an active insolvency it did not know of.
+  describe "an unknown ISIR active count" do
+    test "is neither an active insolvency nor a low risk" do
+      assert {:ok, risk} =
+               AggregatorAgent.calculate_risk_score(%{
+                 isir: %{proceedings: [%{state: :unknown}], active_count: nil}
+               })
+
+      assert risk.breakdown.insolvency_score == 0
+      assert risk.insolvency_risk == :unknown
+      assert risk.unknown_factors == [:isir_active_count]
+    end
+
+    test "is flagged as unknown in the aggregated summary" do
+      assert {:ok, aggregated} =
+               AggregatorAgent.aggregate_results("aggregator-isir-unknown", [
+                 {:isir, %{proceedings: [%{state: :unknown}], active_count: nil}}
+               ])
+
+      assert "INSOLVENCY_STATE_UNKNOWN" in aggregated.summary.flags
+      refute "ACTIVE_INSOLVENCY" in aggregated.summary.flags
+      assert aggregated.summary.insolvency_proceedings == :unknown
+    end
+
+    test "a known active count still scores (positive control)" do
+      assert {:ok, risk} =
+               AggregatorAgent.calculate_risk_score(%{isir: %{active_count: 1}})
+
+      assert risk.breakdown.insolvency_score == 40
+      assert risk.unknown_factors == []
+      assert risk.insolvency_risk == :medium
+    end
+  end
+
+  # Review finding (#2094): a list ISIR cut off at 50 debtors left a known
+  # active count of 0 when the visible cases were closed, and no ISIR result at
+  # all read as zero proceedings; both came out :low.
+  describe "an incomplete or missing ISIR result" do
+    test "a truncated list with no visible active case is not a low risk" do
+      assert {:ok, risk} =
+               AggregatorAgent.calculate_risk_score(%{
+                 isir: %{truncated: true, active_count: nil, active_count_at_least: 0}
+               })
+
+      assert risk.breakdown.insolvency_score == 0
+      assert risk.insolvency_risk == :unknown
+      assert risk.unknown_factors == [:isir_active_count]
+    end
+
+    test "a truncated list with a visible active case scores and stays flagged unknown" do
+      assert {:ok, risk} =
+               AggregatorAgent.calculate_risk_score(%{
+                 isir: %{truncated: true, active_count: nil, active_count_at_least: 2}
+               })
+
+      assert risk.breakdown.insolvency_score == 40
+      assert risk.unknown_factors == [:isir_active_count]
+
+      assert {:ok, aggregated} =
+               AggregatorAgent.aggregate_results("aggregator-isir-truncated", [
+                 {:isir, %{truncated: true, active_count: nil, active_count_at_least: 2}}
+               ])
+
+      assert "ACTIVE_INSOLVENCY" in aggregated.summary.flags
+      assert "INSOLVENCY_STATE_UNKNOWN" in aggregated.summary.flags
+      assert aggregated.summary.insolvency_proceedings == :unknown
+      assert aggregated.summary.insolvency_proceedings_at_least == 2
+    end
+
+    test "one active and one unreadable case still scores the active one" do
+      assert {:ok, aggregated} =
+               AggregatorAgent.aggregate_results("aggregator-isir-mixed", [
+                 {:isir,
+                  %{
+                    proceedings: [%{state: :active}, %{state: :unknown}],
+                    active_count: nil,
+                    active_count_at_least: 1
+                  }}
+               ])
+
+      assert aggregated.risk_assessment.breakdown.insolvency_score == 40
+      assert "ACTIVE_INSOLVENCY" in aggregated.summary.flags
+      assert aggregated.summary.insolvency_proceedings == :unknown
+      assert aggregated.summary.insolvency_proceedings_at_least == 1
+      assert {:ok, _json} = Jason.encode(aggregated.summary)
+    end
+
+    test "a truncated ISIR result aggregates from the blackboard without crashing the text summary",
+         %{agent: pid} do
+      investigation_id = "aggregator-isir-truncated-#{System.unique_integer([:positive])}"
+
+      {:ok, _meta} =
+        BlackboardPublisher.start_investigation(investigation_id, "25083325", agents: [:isir])
+
+      {:ok, _entry} =
+        BlackboardPublisher.publish_agent_result(investigation_id, "isir_agent", %{
+          proceedings: [%{state: :active}],
+          truncated: true,
+          stated_count: 60,
+          active_count: nil,
+          active_count_at_least: 1,
+          total_debt: nil
+        })
+
+      on_exit(fn -> BlackboardPublisher.cleanup_investigation(investigation_id) end)
+
+      # The blackboard path also builds the text summary from these values.
+      assert {:ok, aggregated} = AggregatorAgent.aggregate_from_blackboard(investigation_id)
+      assert aggregated.summary.insolvency_proceedings == :unknown
+      assert aggregated.summary.insolvency_proceedings_at_least == 1
+      assert {:ok, _json} = Jason.encode(aggregated.summary)
+      assert Process.alive?(pid)
+    end
+
+    test "no ISIR result at all is unknown, not zero proceedings" do
+      assert {:ok, risk} = AggregatorAgent.calculate_risk_score(%{})
+
+      assert risk.insolvency_risk == :unknown
+      assert risk.unknown_factors == [:isir_active_count]
+    end
+  end
+
   describe "periodic readiness check" do
     test "aggregates a ready investigation without calling itself", %{agent: pid} do
       investigation_id = ready_investigation()

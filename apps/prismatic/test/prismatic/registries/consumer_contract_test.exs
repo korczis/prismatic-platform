@@ -102,6 +102,8 @@ defmodule Prismatic.Registries.ConsumerContractTest do
                :court_records,
                :errors,
                :insolvency_records,
+               :insolvency_stated_count,
+               :insolvency_truncated,
                :property_ownership,
                :search_term,
                :search_timestamp,
