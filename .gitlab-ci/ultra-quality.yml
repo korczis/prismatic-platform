@@ -294,7 +294,9 @@ credo:nmnd:enforcement:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: false  # NMND violations block the pipeline
-  timeout: 10 minutes
+  # Credo --strict gets 420 s and the NMND-only fallback 180 s (the script's defaults), plus
+  # setup; at 10 minutes a slow runner was cut off before either could report.
+  timeout: 15 minutes
 
 # Comprehensive NMND Analysis (Scheduled)
 credo:nmnd:analysis:
