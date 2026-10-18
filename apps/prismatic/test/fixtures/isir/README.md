@@ -20,3 +20,12 @@ company, and its "Rodné číslo / Datum nar." field is empty as captured. Compa
 number, court, address and case status are real.
 
 Sizes as captured / now: 9,253 → 2,831 bytes, 6,194 → 1,534 bytes, 3,522 → 443 bytes.
+
+## No person page was captured (#2094)
+
+`https://isir.justice.cz/robots.txt` reads `User-agent: *` / `Disallow: /` (checked 2026-10-18),
+so no further page was fetched for the person-search tests. Their page is synthetic:
+`Prismatic.OrJusticeFixtures.isir_person_page/3` rewrites the one-debtor page above with a
+made-up natural person (name, birth date, address). The first-name field name `jmeno_osoby`
+used by `JusticeClient.search_person_insolvency_page/1` was read from the public search form
+(`/isir/common/index.do`) on 2026-10-18; that form page is not stored here.

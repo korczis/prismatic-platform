@@ -7,4 +7,22 @@ defmodule Prismatic.Supervisors.OSINTSupervisorTest do
       assert Code.ensure_loaded?(Prismatic.Supervisors.OSINTSupervisor)
     end
   end
+
+  describe "children" do
+    # Regression (GitLab #2094, item 8): nothing started the Czech legal client
+    # rate limiter, so the clients either wrote into another limiter's table or,
+    # once the tables were separated, had no table at all.
+    test "supervises the Czech legal client rate limiter beside the general one" do
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter, as: ClientRateLimiter
+
+      children = Supervisor.which_children(Prismatic.Supervisors.OSINTSupervisor)
+
+      assert {ClientRateLimiter, pid, :worker, _modules} =
+               List.keyfind(children, ClientRateLimiter, 0)
+
+      assert is_pid(pid)
+      assert Process.whereis(ClientRateLimiter) == pid
+      assert List.keymember?(children, Prismatic.OSINT.RateLimiter, 0)
+    end
+  end
 end

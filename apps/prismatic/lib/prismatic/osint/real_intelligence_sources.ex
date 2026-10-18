@@ -477,11 +477,21 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
         @rate_limit_delay -> :rate_limited
       end
 
-      # Search by ICO or company name
-      # An unread insolvency register is an error, not "no records".
-      case JusticeClient.search_insolvency(ico) do
-        {:ok, results} -> {:ok, %{records: results, has_records: results != []}}
-        {:error, reason} -> {:error, reason}
+      # An unread insolvency register is an error, not "no records". ISIR
+      # returns at most 50 debtors per request; `truncated` says when it found
+      # more and `records` holds only the first page (`stated_count` of them).
+      case JusticeClient.search_insolvency_page(ico) do
+        {:ok, %{entries: results, stated_count: stated, truncated: truncated}} ->
+          {:ok,
+           %{
+             records: results,
+             has_records: results != [],
+             stated_count: stated,
+             truncated: truncated
+           }}
+
+        {:error, reason} ->
+          {:error, reason}
       end
     end)
     |> Task.await(@default_timeout)

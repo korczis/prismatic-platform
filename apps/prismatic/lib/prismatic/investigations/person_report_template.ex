@@ -23,7 +23,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     • Confidence Level: #{Float.round(person_report.person.confidence * 100, 1)}%
 
     CLASSIFICATION: #{classification_level(person_report)}
-
+    #{format_incompleteness_section(person_report)}
     ===============================================================================
     EXECUTIVE SUMMARY
     ===============================================================================
@@ -32,7 +32,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     RISK CLASSIFICATION: #{String.upcase(to_string(person_report.risk_assessment.level))} #{risk_indicator(person_report.risk_assessment.level)}
     BUSINESS NETWORK: #{Enum.count(person_report.companies)} associated entities discovered
     LEGAL INTELLIGENCE: #{Enum.count(person_report.legal_history)} legal records identified
-    COMPLIANCE STATUS: #{if person_report.risk_assessment.compliance_status, do: "COMPLIANT", else: "NON-COMPLIANT"}
+    COMPLIANCE STATUS: #{compliance_label(person_report)}
 
     KEY FINDINGS:
     #{format_key_findings(person_report)}
@@ -72,7 +72,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     OVERALL RISK PROFILE:
     • Risk Score: #{Float.round(person_report.risk_assessment.overall_score, 3)}/1.000
     • Risk Level: #{String.upcase(to_string(person_report.risk_assessment.level))} #{risk_indicator(person_report.risk_assessment.level)}
-    • Compliance Status: #{if person_report.risk_assessment.compliance_status, do: "COMPLIANT", else: "NON-COMPLIANT"}
+    • Compliance Status: #{compliance_label(person_report)}
 
     RISK FACTORS IDENTIFIED (#{Enum.count(person_report.risk_assessment.factors)} total):
     #{format_risk_factors(person_report.risk_assessment.factors)}
@@ -104,7 +104,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     • Investigation Depth: #{determine_investigation_depth(person_report)}
 
     TECHNICAL VALIDATION:
-    [✓] All queries executed successfully
+    #{query_validation_line(person_report)}
     [✓] Data integrity verified
     [✓] Cross-reference validation complete
     [✓] ARCHER SUPREME protocols followed
@@ -148,6 +148,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     case person_report.risk_assessment.level do
       :minimal -> "MINIMAL RISK"
       :low -> "LOW RISK"
+      :incomplete -> "INCOMPLETE - RISK NOT ESTABLISHED"
       :medium -> "MEDIUM RISK"
       :high -> "HIGH RISK"
       :critical -> "CRITICAL RISK"
@@ -158,11 +159,118 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     case level do
       :minimal -> "[MINIMAL]"
       :low -> "[LOW]"
+      # Some lookups failed or were cut off (#2094): not a low risk.
+      :incomplete -> "[INCOMPLETE]"
       :medium -> "[MEDIUM]"
       :high -> "[HIGH]"
       :critical -> "[CRITICAL]"
     end
   end
+
+  # An assessment is incomplete when PersonInvestigation.assess_risk/4 says so
+  # (`complete: false`, `incomplete_reasons`, level `:incomplete`) or when the
+  # report carries lookups `legal_history` does not cover (#2094).
+  defp incomplete?(person_report) do
+    assessment = person_report.risk_assessment
+
+    Map.get(assessment, :complete) == false or assessment.level == :incomplete or
+      Map.get(assessment, :incomplete_reasons, []) != [] or
+      Map.get(person_report, :legal_history_gaps, []) != []
+  end
+
+  # compliance_status is false for an incomplete assessment; "NON-COMPLIANT"
+  # would claim a finding where there is only a gap.
+  defp compliance_label(person_report) do
+    cond do
+      incomplete?(person_report) -> "UNVERIFIED (assessment incomplete)"
+      person_report.risk_assessment.compliance_status -> "COMPLIANT"
+      true -> "NON-COMPLIANT"
+    end
+  end
+
+  defp query_validation_line(person_report) do
+    if incomplete?(person_report),
+      do: "[!] Some queries failed or returned partial results (see ASSESSMENT INCOMPLETE)",
+      else: "[✓] All queries executed successfully"
+  end
+
+  defp format_incompleteness_section(person_report) do
+    if incomplete?(person_report) do
+      """
+
+      ===============================================================================
+      ASSESSMENT INCOMPLETE
+      ===============================================================================
+
+      The lookups below failed, were cut off, or could not be made. The risk level
+      and compliance status cover only what was checked; absence of records is not
+      established for these:
+      #{Enum.map_join(incompleteness_lines(person_report), "\n", &("  • " <> &1))}
+      """
+    else
+      ""
+    end
+  end
+
+  defp incompleteness_lines(person_report) do
+    person = person_report.person
+
+    lines =
+      Enum.map(Map.get(person_report, :legal_history_gaps, []), &format_gap/1) ++
+        Enum.map(
+          Map.get(person, :sources_failed, []),
+          &"Person search, #{source_name(&1)}: failed"
+        ) ++
+        Enum.map(
+          Map.get(person, :sources_truncated, []),
+          &"Person search, #{source_name(&1)}: truncated, more records exist than were returned"
+        )
+
+    # When the report carries the reasons only in the assessment, list those;
+    # the section is never left without a line.
+    reasons =
+      if lines == [],
+        do:
+          Enum.map(
+            Map.get(person_report.risk_assessment, :incomplete_reasons, []),
+            &format_reason/1
+          ),
+        else: lines
+
+    if reasons == [], do: ["reason not recorded"], else: reasons
+  end
+
+  defp format_gap(%{truncated: true} = gap) do
+    "#{source_name(gap.source)}, #{gap_subject(gap)}: truncated, " <>
+      "#{Map.get(gap, :returned, "?")} of #{Map.get(gap, :stated_count, "?")} debtors returned"
+  end
+
+  defp format_gap(%{error: :no_ico} = gap),
+    do: "#{source_name(gap.source)}, #{gap_subject(gap)}: not looked up, no IČO"
+
+  defp format_gap(%{error: {:invalid_ico, value}} = gap),
+    do: "#{source_name(gap.source)}, value #{inspect(value)}: not looked up, not an IČO"
+
+  defp format_gap(gap),
+    do:
+      "#{source_name(gap.source)}, #{gap_subject(gap)}: lookup failed " <>
+        "(#{inspect(Map.get(gap, :error))})"
+
+  defp gap_subject(%{ico: ico}) when is_binary(ico), do: "IČO #{ico}"
+  defp gap_subject(gap), do: Map.get(gap, :company) || "company without a name"
+
+  defp format_reason(%{scope: :person_search} = reason),
+    do: "Person search, #{source_name(reason.source)}: #{inspect(reason.reason)}"
+
+  defp format_reason(reason),
+    do:
+      "#{source_name(Map.get(reason, :source))}, #{gap_subject(reason)}: " <>
+        inspect(Map.get(reason, :reason))
+
+  defp source_name(source) when is_atom(source) and not is_nil(source),
+    do: source |> Atom.to_string() |> String.upcase()
+
+  defp source_name(source), do: inspect(source)
 
   defp format_datetime(datetime) do
     datetime
@@ -212,10 +320,19 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     legal_count = Enum.count(person_report.legal_history)
 
     findings_after_legal =
-      if legal_count > 0 do
-        ["  • #{legal_count} legal records require attention" | findings_after_companies]
-      else
-        ["  • No adverse legal records found in public registries" | findings_after_companies]
+      cond do
+        legal_count > 0 ->
+          ["  • #{legal_count} legal records require attention" | findings_after_companies]
+
+        incomplete?(person_report) ->
+          [
+            "  • [INCOMPLETE] No legal records in the lookups that completed; " <>
+              "see ASSESSMENT INCOMPLETE"
+            | findings_after_companies
+          ]
+
+        true ->
+          ["  • No adverse legal records found in public registries" | findings_after_companies]
       end
 
     findings_after_legal
@@ -234,6 +351,12 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         """
           • [APPROVE] Enhanced due diligence recommended
           • [MONITOR] Quarterly monitoring suggested
+        """
+
+      :incomplete ->
+        """
+          • [HOLD] Do not rely on this assessment until the lookups are complete
+          • [REPEAT] Repeat the lookups listed under ASSESSMENT INCOMPLETE
         """
 
       :medium ->
@@ -357,36 +480,61 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   end
 
   defp format_legal_intelligence_section(person_report) do
-    if person_report.legal_history != [] do
-      """
+    cond do
+      person_report.legal_history != [] ->
+        format_legal_records_section(person_report)
 
-      ===============================================================================
-      LEGAL INTELLIGENCE REPORT
-      ===============================================================================
+      # No records, but not every lookup was whole: absence is not "Clear".
+      incomplete?(person_report) ->
+        """
 
-      LEGAL RECORDS IDENTIFIED: #{Enum.count(person_report.legal_history)} records
+        ===============================================================================
+        LEGAL INTELLIGENCE REPORT
+        ===============================================================================
 
-      #{format_legal_records_summary(person_report.legal_history)}
+        [INCOMPLETE] NO LEGAL RECORDS FOUND IN THE LOOKUPS THAT COMPLETED
+        • Czech Insolvency Register (ISIR): Not fully checked (see ASSESSMENT INCOMPLETE)
+        • Criminal Records: Not accessible via public registries
 
-      LEGAL RISK ASSESSMENT:
-      #{format_legal_risk_analysis(person_report.legal_history)}
-      """
-    else
-      """
+        STATUS: Absence of legal records is not established.
+        """
 
-      ===============================================================================
-      LEGAL INTELLIGENCE REPORT
-      ===============================================================================
-
-      [CLEAR] NO ADVERSE LEGAL RECORDS FOUND
-      • Czech Insolvency Register (ISIR): Clear
-      • Court Cases Registry: Clear
-      • Enforcement Proceedings: Clear
-      • Criminal Records: Not accessible via public registries
-
-      STATUS: No public legal issues identified in Czech registries.
-      """
+      true ->
+        format_clear_legal_section()
     end
+  end
+
+  defp format_legal_records_section(person_report) do
+    """
+
+    ===============================================================================
+    LEGAL INTELLIGENCE REPORT
+    ===============================================================================
+
+    LEGAL RECORDS IDENTIFIED: #{Enum.count(person_report.legal_history)} records
+
+    #{format_legal_records_summary(person_report.legal_history)}
+
+    LEGAL RISK ASSESSMENT:
+    #{format_legal_risk_analysis(person_report.legal_history)}
+    """
+  end
+
+  defp format_clear_legal_section do
+    """
+
+    ===============================================================================
+    LEGAL INTELLIGENCE REPORT
+    ===============================================================================
+
+    [CLEAR] NO ADVERSE LEGAL RECORDS FOUND
+    • Czech Insolvency Register (ISIR): Clear
+    • Court Cases Registry: Clear
+    • Enforcement Proceedings: Clear
+    • Criminal Records: Not accessible via public registries
+
+    STATUS: No public legal issues identified in Czech registries.
+    """
   end
 
   defp format_legal_records_summary(legal_records) do
@@ -485,6 +633,13 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         [APPROVE] Enhanced due diligence required
         [MONITOR] Quarterly reviews recommended
         [REQUIREMENTS] Additional documentation may be needed
+        """
+
+      :incomplete ->
+        """
+        [HOLD] No decision: the registry lookups are incomplete
+        [REPEAT] Repeat the failed or cut-off lookups, then reassess
+        [REQUIREMENTS] Complete registry coverage before approval
         """
 
       :medium ->

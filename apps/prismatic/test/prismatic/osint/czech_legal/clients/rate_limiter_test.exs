@@ -8,7 +8,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
     unless Process.whereis(RateLimiter) do
       # ETS table might exist from previous test or application
       try do
-        :ets.delete(:osint_rate_limits)
+        :ets.delete(:osint_czech_legal_rate_limits)
       catch
         :error, :badarg -> :ok
       end

@@ -169,7 +169,15 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
           assert !Enum.empty?(report.investigation_metadata.sources_queried)
 
           # Validate risk assessment
-          assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
+          assert report.risk_assessment.level in [
+                   :minimal,
+                   :low,
+                   :incomplete,
+                   :medium,
+                   :high,
+                   :critical
+                 ]
+
           assert is_list(report.risk_assessment.recommendations)
 
           IO.puts("""

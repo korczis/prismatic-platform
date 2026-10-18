@@ -29,12 +29,35 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
       {:ok, %{
         source: :isir,
         data: %{
-          proceedings: [%ISIRProceeding{}],
-          active_count: integer(),
-          total_debt: Decimal.t(),
+          proceedings: [map()],
+          stated_count: non_neg_integer(),
+          truncated: boolean(),
+          active_count: non_neg_integer() | nil,
+          unknown_state_count: non_neg_integer(),
+          total_debt: Decimal.t() | nil,
           retrieved_at: DateTime.t()
         }
       }}
+
+  The ISIR result list shows each case's status wording and the register's
+  closed-case marking, nothing about claims, type, dates or administrator.
+  So each proceeding has `:state` (`:active`, `:closed` or `:unknown`, from
+  `Clients.ISIR`), `active_count` counts the `:active` ones and is `nil` when
+  any state is `:unknown` (a count that skipped them would understate), and
+  `total_debt` is `nil` whenever a proceeding is listed: the claims are on
+  the case detail, and summing absent amounts as zero would report "no debt".
+  With no proceedings both are zero. `proceeding_type`, `administrator_name`,
+  `total_claims`, `date_started` and `date_ended` are `nil` for the same reason.
+
+  `stated_count` is the number of debtors ISIR states it found; `truncated` is
+  `true` when that exceeds the 50 one request returns, and `proceedings` then
+  holds only the first 50. A search the client could not read (HTTP failure,
+  `{:parse_error, _}`, `:query_too_broad`) is returned as `{:error, reason}`,
+  never as an empty `proceedings` list.
+
+  An `:individual` is searched by first name and surname in ISIR's separate
+  fields (`ISIR.search_by_person_name/1`); a `:company` name goes whole into
+  the "Příjmení/název" field; an eight-digit `entity_id` is an IČO.
   """
 
   use GenServer
@@ -285,7 +308,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   # Private Functions
 
   defp execute_search(%{entity_id: entity_id, entity_type: entity_type} = _params) do
-    Logger.info("ISIRAgent searching for entity: #{entity_id} (#{entity_type})")
+    # entity_id is a person's name for :individual: only the type is logged.
+    Logger.debug("ISIRAgent search", entity_type: entity_type)
 
     # Determine search method based on entity_id format
     search_result =
@@ -294,21 +318,37 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
         String.match?(entity_id, ~r/^\d{8}$/) ->
           ISIR.search_by_ico(entity_id)
 
-        # Otherwise search by name
+        # A person's full name in the surname field matches nobody.
+        entity_type == :individual ->
+          ISIR.search_by_person_name(entity_id)
+
         true ->
           ISIR.search_by_name(entity_id)
       end
 
     case search_result do
-      {:ok, proceedings_data} ->
+      {:ok, %{proceedings: proceedings_data, stated_count: stated, truncated: truncated}} ->
         proceedings = parse_proceedings(proceedings_data)
-        active_count = count_active_proceedings(proceedings)
-        total_debt = calculate_total_debt(proceedings)
+        visible_active = count_active_proceedings(proceedings)
+        # Cases known to be active are a lower bound even when other states
+        # are unknown or ISIR cut the list off.
+        known_active = Enum.count(proceedings, &(&1.state == :active))
+        unknown_state_count = Enum.count(proceedings, &(&1.state == :unknown))
+
+        # A list ISIR cut off shows only the first debtors: the cases it left
+        # out may be active, so the count and the debt are unknown (#2094).
+        # What the visible part shows is still a lower bound.
+        active_count = if truncated, do: nil, else: visible_active
+        total_debt = if truncated, do: nil, else: calculate_total_debt(proceedings)
 
         {:ok,
          %{
            proceedings: proceedings,
+           stated_count: stated,
+           truncated: truncated,
            active_count: active_count,
+           active_count_at_least: known_active,
+           unknown_state_count: unknown_state_count,
            total_debt: total_debt,
            retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
@@ -330,12 +370,16 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
     %{
       case_number: Map.get(proceeding_map, :case_number),
       proceeding_type: Map.get(proceeding_map, :proceeding_type),
-      court_name: Map.get(proceeding_map, :court_name),
+      # The client names it :court; :court_name was never set, so every
+      # proceeding reached the blackboard without its court.
+      court_name: Map.get(proceeding_map, :court) || Map.get(proceeding_map, :court_name),
       debtor_name: Map.get(proceeding_map, :debtor_name),
       debtor_ico: Map.get(proceeding_map, :debtor_ico),
       administrator_name: Map.get(proceeding_map, :administrator_name),
       total_claims: Map.get(proceeding_map, :total_claims),
-      status: Map.get(proceeding_map, :status, "unknown"),
+      status: Map.get(proceeding_map, :status) || "unknown",
+      state: Map.get(proceeding_map, :state, :unknown),
+      detail_url: Map.get(proceeding_map, :detail_url),
       date_started: Map.get(proceeding_map, :start_date),
       date_ended: Map.get(proceeding_map, :end_date),
       retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -344,23 +388,36 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
 
   defp parse_proceeding(_), do: nil
 
+  # Readers of this nil (audit, #2094, 2026-10-18). The result goes to the
+  # blackboard as "isir_agent" and through ParallelCoordinator unchanged as
+  # `isir:`; the one reader of its numbers is AggregatorAgent, which now maps
+  # nil to unknown (isir_active_count/1) instead of `> 0` / 0. Found with
+  #   git grep -n -E "active_count|total_debt" -- apps | grep /lib/
+  #   git grep -n '"isir_agent"' -- apps | grep /lib/
+  #   git grep -n -w ISIRAgent -- apps | grep /lib/
+  # The other hits are unrelated counters, and AggregatorAgent's total_debt
+  # reads the executors' data, not this agent's.
+  #
+  # Counted from each proceeding's :state. The old count also treated every
+  # proceeding without an end date as active; the list never has an end date,
+  # so closed cases were counted too. Unknown states make the count unknown.
   defp count_active_proceedings(proceedings) do
-    proceedings
-    |> Enum.filter(fn p ->
-      # Active proceedings typically don't have an end date or status is "active"
-      is_nil(p.date_ended) or p.status in ["active", "ongoing", "probíhající"]
-    end)
-    |> length()
+    if Enum.any?(proceedings, &(&1.state == :unknown)) do
+      nil
+    else
+      Enum.count(proceedings, &(&1.state == :active))
+    end
   end
 
+  # The sum of the proceedings' claims, or nil when any amount is not known.
+  # A missing amount used to count as 0, so a debtor in bankruptcy showed no
+  # debt; the ISIR result list carries no amounts at all.
   defp calculate_total_debt(proceedings) do
-    proceedings
-    |> Enum.map(fn p -> Map.get(p, :total_claims, 0) end)
-    |> Enum.reduce(0, fn amount, acc ->
-      case amount do
-        %{__struct__: Decimal} = decimal -> Decimal.add(acc, decimal)
-        number when is_number(number) -> acc + number
-        _ -> acc
+    Enum.reduce_while(proceedings, Decimal.new(0), fn proceeding, total ->
+      case proceeding.total_claims do
+        %Decimal{} = amount -> {:cont, Decimal.add(total, amount)}
+        amount when is_number(amount) -> {:cont, Decimal.add(total, Decimal.new("#{amount}"))}
+        _unknown -> {:halt, nil}
       end
     end)
   end
@@ -371,7 +428,13 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
 
     # Increase confidence based on data completeness
     proceedings_bonus = if data.proceedings != [], do: 0.15, else: 0.0
-    debt_bonus = if data.total_debt > 0, do: 0.1, else: 0.0
+    # `data.total_debt > 0` was true for every Decimal and for nil (term order
+    # puts both above numbers), so the bonus was given without a known debt.
+    debt_bonus =
+      if match?(%Decimal{}, data.total_debt) and Decimal.gt?(data.total_debt, 0),
+        do: 0.1,
+        else: 0.0
+
     # Data is always fresh from API
     freshness_bonus = 0.05
 

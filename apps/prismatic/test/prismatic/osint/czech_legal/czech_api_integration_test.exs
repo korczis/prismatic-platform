@@ -35,7 +35,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
   setup_all do
     # Check if RateLimiter ETS table exists (could be created by application or previous test)
     rate_limiter_ready =
-      case :ets.whereis(:osint_rate_limits) do
+      case :ets.whereis(:osint_czech_legal_rate_limits) do
         :undefined ->
           # Table doesn't exist, try to start RateLimiter
           case RateLimiter.start_link([]) do
@@ -113,8 +113,10 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
     @tag timeout: 30_000
     test "search_by_ico returns valid structure" do
       case ISIR.search_by_ico(@test_ico) do
-        {:ok, results} ->
+        {:ok, %{proceedings: results, stated_count: stated, truncated: truncated}} ->
           assert is_list(results)
+          assert is_integer(stated)
+          assert is_boolean(truncated)
 
           if results != [] do
             result = hd(results)
@@ -137,7 +139,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
     @tag timeout: 30_000
     test "search_by_name returns valid structure" do
       case ISIR.search_by_name(@test_name) do
-        {:ok, results} ->
+        {:ok, %{proceedings: results}} ->
           assert is_list(results)
 
         {:error, _reason} ->

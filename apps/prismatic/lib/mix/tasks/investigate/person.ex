@@ -308,7 +308,7 @@ defmodule Mix.Tasks.Investigate.Person do
   end
 
   defp output_json_report(report, opts) do
-    json_report = Jason.encode!(report, pretty: true)
+    json_report = report |> json_safe() |> Jason.encode!(pretty: true)
 
     case Keyword.get(opts, :output) do
       nil ->
@@ -329,6 +329,24 @@ defmodule Mix.Tasks.Investigate.Person do
 
     :ok
   end
+
+  @doc """
+  Makes a report encodable as JSON.
+
+  `legal_history_gaps` and `risk_assessment.incomplete_reasons` carry lookup
+  errors as terms such as `{:unexpected_page, :no_result_count}` (#2094);
+  Jason has no encoder for a tuple, so a tuple is written as its inspect form.
+  Structs (dates, decimals) are left for their own encoders.
+
+      iex> Mix.Tasks.Investigate.Person.json_safe(%{reason: {:invalid_ico, "ABC"}})
+      %{reason: ~s({:invalid_ico, "ABC"})}
+  """
+  @spec json_safe(term()) :: term()
+  def json_safe(%{__struct__: _} = struct), do: struct
+  def json_safe(map) when is_map(map), do: Map.new(map, fn {k, v} -> {k, json_safe(v)} end)
+  def json_safe(list) when is_list(list), do: Enum.map(list, &json_safe/1)
+  def json_safe(tuple) when is_tuple(tuple), do: inspect(tuple)
+  def json_safe(other), do: other
 
   defp output_pdf_report(report, opts) do
     # PDF generation implementation using HTML to PDF conversion
@@ -377,8 +395,14 @@ defmodule Mix.Tasks.Investigate.Person do
   defp display_success_summary(report, duration_ms) do
     risk_level = report.risk_assessment.level
 
+    # compliance_status is false for an incomplete assessment (#2094); that
+    # is a gap, not a finding of non-compliance.
     compliance =
-      if report.risk_assessment.compliance_status, do: "✅ COMPLIANT", else: "❌ NON-COMPLIANT"
+      cond do
+        Map.get(report.risk_assessment, :complete) == false -> "⚪ UNVERIFIED (incomplete)"
+        report.risk_assessment.compliance_status -> "✅ COMPLIANT"
+        true -> "❌ NON-COMPLIANT"
+      end
 
     Mix.shell().info("""
 
@@ -403,29 +427,38 @@ defmodule Mix.Tasks.Investigate.Person do
     """)
   end
 
-  defp risk_indicator(:minimal), do: "🟢"
-  defp risk_indicator(:low), do: "🟡"
-  defp risk_indicator(:medium), do: "🟠"
-  defp risk_indicator(:high), do: "🔴"
-  defp risk_indicator(:critical), do: "⚫"
+  @doc "The marker printed beside a risk level, for every level an investigation reports."
+  @spec risk_indicator(atom()) :: String.t()
+  def risk_indicator(:minimal), do: "🟢"
+  def risk_indicator(:low), do: "🟡"
+  def risk_indicator(:incomplete), do: "⚪"
+  def risk_indicator(:medium), do: "🟠"
+  def risk_indicator(:high), do: "🔴"
+  def risk_indicator(:critical), do: "⚫"
 
-  defp format_decision_recommendation(:minimal) do
+  @doc "The decision line printed for a risk level, for every level an investigation reports."
+  @spec format_decision_recommendation(atom()) :: String.t()
+  def format_decision_recommendation(:minimal) do
     "✅ **RECOMMENDATION**: APPROVE - Standard processing authorized"
   end
 
-  defp format_decision_recommendation(:low) do
+  def format_decision_recommendation(:low) do
     "🟡 **RECOMMENDATION**: APPROVE with enhanced due diligence"
   end
 
-  defp format_decision_recommendation(:medium) do
+  def format_decision_recommendation(:incomplete) do
+    "⚪ **RECOMMENDATION**: HOLD - Registry lookups incomplete, repeat them before deciding"
+  end
+
+  def format_decision_recommendation(:medium) do
     "🟠 **RECOMMENDATION**: CONDITIONAL - Manual review required"
   end
 
-  defp format_decision_recommendation(:high) do
+  def format_decision_recommendation(:high) do
     "🔴 **RECOMMENDATION**: RESTRICT - Senior approval required"
   end
 
-  defp format_decision_recommendation(:critical) do
+  def format_decision_recommendation(:critical) do
     "⚫ **RECOMMENDATION**: REJECT - Immediate escalation required"
   end
 

@@ -26,6 +26,19 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   The summary now carries `:registries_answered` and `:registries_failed`
   instead; no risk level is stated because nothing computes one.
 
+  ## Changed in #2094
+
+    * `search_person/1` asks ISIR for the person with the first name and the
+      surname in their own form fields
+      (`JusticeClient.search_person_insolvency_page/1`). The whole name used to
+      go into the surname field, which matches nobody, so every person lookup
+      answered a stated zero for a query ISIR was never asked.
+    * ISIR returns at most 50 debtors per request. `search_person/1` adds
+      `:insolvency_stated_count` and `:insolvency_truncated` (both `nil` when
+      ISIR could not be read), and the `:isir` entry of
+      `comprehensive_search/1` carries `:stated_count` and `:truncated` when it
+      succeeded, so a list ISIR cut off is not read as complete.
+
   Caller audit (2026-10-08). `git grep -E` does not honour `\\b` — a pattern
   written with it matches nothing and reads as "no reader" — so use `-w`:
 
@@ -122,7 +135,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   """
   @spec search_person(term()) :: term()
   def search_person(person_name) when is_binary(person_name) do
-    Logger.info("Searching for person: #{person_name}")
+    # The person's name is personal data and is not logged.
+    Logger.debug("Searching for person")
 
     tasks = [
       Task.async(fn -> search_person_ares(person_name) end),
@@ -178,8 +192,17 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp search_isir(query) do
     case search_insolvency_registry(query) do
-      {:ok, results} -> %{status: :success, data: results, source: :isir}
-      {:error, reason} -> %{status: :error, reason: reason, source: :isir}
+      {:ok, page} ->
+        %{
+          status: :success,
+          data: page.entries,
+          stated_count: page.stated_count,
+          truncated: page.truncated,
+          source: :isir
+        }
+
+      {:error, reason} ->
+        %{status: :error, reason: reason, source: :isir}
     end
   end
 
@@ -211,21 +234,25 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   # ISIR (Insolvency Registry) Implementation
   #
-  # Delegates to JusticeClient.search_insolvency/1 instead of duplicating a
+  # Delegates to JusticeClient.search_insolvency_page/1 instead of duplicating a
   # second, independently-broken ISIR client here. Historically this module
   # had its own copy hitting "https://isir.justice.cz/isir/public/search.do"
   # (a 500 on the real server) while JusticeClient hit a different, also-wrong
   # "https://isir.justice.cz/public/search.do" (a 404) -- two divergent wrong
-  # URLs for the same lookup. JusticeClient.search_insolvency/1 now hits the
+  # URLs for the same lookup. JusticeClient now hits the
   # real, verified ISIR search endpoint
   # (https://isir.justice.cz/isir/ueu/vysledek_lustrace.do), so this module
-  # reuses that single implementation.
+  # reuses that single implementation. The page form, not the bare list, so
+  # the callers can say when ISIR found more debtors than it returned.
   defp search_insolvency_registry(query) do
-    case JusticeClient.search_insolvency(query) do
-      {:ok, results} -> {:ok, Enum.map(results, &Map.put(&1, :registry, "ISIR"))}
-      {:error, reason} -> {:error, reason}
-    end
+    query |> JusticeClient.search_insolvency_page() |> tag_isir_entries()
   end
+
+  defp tag_isir_entries({:ok, page}) do
+    {:ok, %{page | entries: Enum.map(page.entries, &Map.put(&1, :registry, "ISIR"))}}
+  end
+
+  defp tag_isir_entries({:error, reason}), do: {:error, reason}
 
   # Additional registry search implementations
 
@@ -696,9 +723,11 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     end
   end
 
+  # A person is looked up by first name and surname in their own ISIR fields;
+  # search_insolvency_registry/1 would put the whole name in the surname field.
   defp search_person_isir(name) do
-    case search_insolvency_registry(name) do
-      {:ok, results} -> {:ok, results}
+    case name |> JusticeClient.search_person_insolvency_page() |> tag_isir_entries() do
+      {:ok, page} -> {:ok, page}
       {:error, reason} -> {:error, :isir, reason}
     end
   end
@@ -746,7 +775,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
     {business_connections, ares_error} = unwrap_person_search_result(ares)
     {court_records, justice_error} = unwrap_person_search_result(justice)
-    {insolvency_records, isir_error} = unwrap_person_search_result(isir)
+    {isir_page, isir_error} = unwrap_isir_page(isir)
     {property_ownership, cuzk_error} = unwrap_person_search_result(cuzk)
 
     errors = Enum.reject([ares_error, justice_error, isir_error, cuzk_error], &is_nil/1)
@@ -755,7 +784,11 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       search_term: person_name,
       business_connections: business_connections,
       court_records: court_records,
-      insolvency_records: insolvency_records,
+      insolvency_records: isir_page.entries,
+      # How many debtors ISIR stated and whether `insolvency_records` holds
+      # only the first page of them; both nil when ISIR could not be read.
+      insolvency_stated_count: isir_page.stated_count,
+      insolvency_truncated: isir_page.truncated,
       property_ownership: property_ownership,
       # Explicit failure surfacing: an empty list above means "checked, no
       # matches" ONLY when the corresponding source is absent from `errors`.
@@ -772,6 +805,12 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp unwrap_person_search_result({:error, source, reason}) do
     {[], %{source: source, reason: reason}}
+  end
+
+  defp unwrap_isir_page({:ok, page}), do: {page, nil}
+
+  defp unwrap_isir_page({:error, source, reason}) do
+    {%{entries: [], stated_count: nil, truncated: nil}, %{source: source, reason: reason}}
   end
 
   defp consolidate_property_results(by_address, by_owner) do

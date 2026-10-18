@@ -65,7 +65,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   require Logger
 
-  @table_name :osint_rate_limits
+  # Not :osint_rate_limits: Prismatic.OSINT.RateLimiter owns that name and stores
+  # 5-tuples there. Sharing it meant this module either failed to start
+  # (the name was taken) or, through check_rate/2, wrote its 4-tuples into the
+  # general table, whose refill then crashed with a FunctionClauseError.
+  @table_name :osint_czech_legal_rate_limits
   @default_bucket_size 10
   # 1 second
   @refill_interval 1000
@@ -85,7 +89,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   @doc """
   Check if a rate-limited operation is allowed for the given client.
 
-  Returns `:ok` if allowed, `{:error, :rate_limited}` if denied.
+  Returns `:ok` if allowed, `{:error, :rate_limited}` if denied, and
+  `{:error, :rate_limiter_not_started}` when the limiter process (which owns the
+  token table) is not running — the request is refused rather than sent
+  unthrottled.
 
   ## Parameters
 
@@ -99,8 +106,22 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
       # => :ok (first request initializes bucket)
       # => {:error, :rate_limited} (when tokens exhausted)
   """
-  @spec check_rate(module(), {pos_integer(), :second | :minute}) :: :ok | {:error, :rate_limited}
-  def check_rate(client_module, {requests, unit}) do
+  @spec check_rate(module(), {pos_integer(), :second | :minute}) ::
+          :ok | {:error, :rate_limited | :rate_limiter_not_started}
+  def check_rate(client_module, rate) do
+    if table_ready?() do
+      check_rate_in_table(client_module, rate)
+    else
+      Logger.warning("Rate limiter not started - refusing request for #{inspect(client_module)}")
+      {:error, :rate_limiter_not_started}
+    end
+  rescue
+    # The table dies with its owner: a limiter that stops between table_ready?/0 and the
+    # lookup makes :ets raise ArgumentError, which is the same refusal, not a crash.
+    ArgumentError -> {:error, :rate_limiter_not_started}
+  end
+
+  defp check_rate_in_table(client_module, {requests, unit}) do
     client_key = client_to_key(client_module)
     # Each operation costs 1 token
     cost = 1
@@ -169,23 +190,30 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
       RateLimiter.get_stats(MyClient)
       # => {:ok, %{tokens: 8, max_tokens: 10, refill_rate: 2, refill_unit: :second}}
   """
-  @spec get_stats(module()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_stats(module()) :: {:ok, map()} | {:error, :not_found | :rate_limiter_not_started}
   def get_stats(client_module) do
     client_key = client_to_key(client_module)
 
-    case :ets.lookup(@table_name, client_key) do
-      [{^client_key, tokens, max_tokens, refill_rate}] ->
-        {:ok,
-         %{
-           tokens: tokens,
-           max_tokens: max_tokens,
-           refill_rate: refill_rate,
-           refill_unit: :second
-         }}
+    if table_ready?() do
+      case :ets.lookup(@table_name, client_key) do
+        [{^client_key, tokens, max_tokens, refill_rate}] ->
+          {:ok,
+           %{
+             tokens: tokens,
+             max_tokens: max_tokens,
+             refill_rate: refill_rate,
+             refill_unit: :second
+           }}
 
-      [] ->
-        {:error, :not_found}
+        [] ->
+          {:error, :not_found}
+      end
+    else
+      {:error, :rate_limiter_not_started}
     end
+  rescue
+    # Same race as check_rate/2: the owner stopped after table_ready?/0 answered.
+    ArgumentError -> {:error, :rate_limiter_not_started}
   end
 
   @doc """
@@ -329,6 +357,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   end
 
   # Private Functions
+
+  # The table belongs to the limiter process and disappears with it; without
+  # this check every lookup would raise ArgumentError in the caller.
+  defp table_ready?, do: :ets.whereis(@table_name) != :undefined
 
   defp client_to_key(client_module) when is_atom(client_module) do
     client_module

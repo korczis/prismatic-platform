@@ -127,50 +127,212 @@ defmodule Prismatic.Registries.JusticeClient do
       have the real layout, or a count that disagrees with the entries read
       is `{:error, {:unexpected_page, reason}}`.
 
+  A name query goes into ISIR's "Příjmení/název" field whole, which is right
+  for a company name. For a natural person use
+  `search_person_insolvency_page/1`: a full name in the surname field matches
+  no debtor.
+
+  This function returns the entries as a bare list and drops the
+  `truncated` / `stated_count` marker of `search_insolvency_page/1`, so it
+  cannot tell a complete list from the first #{@isir_rows_at_once} of more. No
+  caller under `lib/` uses it (#2094); a caller that reports "these are the
+  proceedings" must use the page form.
+
   ## Example (live registry call, not a doctest)
 
-      JusticeClient.search_insolvency("Martin Pavlik")
-      #=> {:ok, [%{case_number: "INS 12345/23", debtor: "Martin Pavlik", status: "active"}]}
+      JusticeClient.search_insolvency("25083325")
+      #=> {:ok, [%{case_number: "MSPH 95 INS 12575 / 2022",
+      #=>          debtor: "Sberbank CZ, a.s. v likvidaci", ...}]}
   """
-  @spec search_insolvency(term()) :: term()
+  @spec search_insolvency(String.t()) :: {:ok, [map()]} | {:error, term()}
   def search_insolvency(query) when is_binary(query) do
     with {:ok, page} <- search_insolvency_page(query), do: {:ok, page.entries}
   end
+
+  @typedoc """
+  One ISIR result page: the debtors listed, the count the page states, and
+  whether the register found more debtors than one request returns.
+  """
+  @type insolvency_page :: %{
+          entries: [map()],
+          stated_count: non_neg_integer(),
+          truncated: boolean()
+        }
+
+  @typedoc """
+  A person search answer: an `insolvency_page()`, and for a full name the
+  `{first_name, surname}` queries that were sent.
+  """
+  @type person_insolvency_page :: %{
+          required(:entries) => [map()],
+          required(:stated_count) => non_neg_integer(),
+          required(:truncated) => boolean(),
+          optional(:queries) => [{String.t() | nil, String.t()}]
+        }
 
   @doc """
   Search the insolvency register and say whether the list is complete.
 
   Same query and errors as `search_insolvency/1`. Returns
-  `%{entries: entries, stated_count: n, truncated: boolean}`. ISIR returns at
+  `%{entries: entries, stated_count: n, truncated: boolean}`. Each entry has
+  `:case_number`, `:court`, `:debtor`, `:ico`, `:birth_info`, `:address`,
+  `:status` (ISIR's wording), `:detail_url` and `:case_closed` (`true` /
+  `false` from the register's own closed-case marking, `nil` if absent). ISIR returns at
   most #{@isir_rows_at_once} debtors per request; when it states more,
   `truncated` is `true` and `entries` holds only the first
   #{@isir_rows_at_once}. `search_insolvency/1` returns the same entries as a
   bare list and cannot show this, so a caller that reports "these are the
   proceedings" must use this function.
   """
-  @spec search_insolvency_page(String.t()) ::
-          {:ok, %{entries: [map()], stated_count: non_neg_integer(), truncated: boolean()}}
-          | {:error, term()}
+  @spec search_insolvency_page(String.t()) :: {:ok, insolvency_page()} | {:error, term()}
   def search_insolvency_page(query) when is_binary(query) do
-    Logger.info("Searching insolvency register for: #{query}")
+    # No query text in the log: a name query may be a natural person's name.
+    if Regex.match?(~r/^\d{8}$/, query) do
+      Logger.debug("ISIR search by IČ")
+      fetch_insolvency_page(%{"ic" => query})
+    else
+      Logger.debug("ISIR search by name")
+      fetch_insolvency_page(%{"nazev_osoby" => query})
+    end
+  end
 
-    params =
-      if Regex.match?(~r/^\d{8}$/, query) do
-        %{"ic" => query, "aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => @isir_rows}
-      else
-        %{
-          "nazev_osoby" => query,
-          "aktualnost" => "AKTUALNI_I_UKONCENA",
-          "rowsAtOnce" => @isir_rows
-        }
+  @doc """
+  Search the insolvency register for a natural person.
+
+  ISIR's search form has separate fields for the surname ("Příjmení/název",
+  `nazev_osoby`) and the first name ("Jméno fyzické osoby", `jmeno_osoby`);
+  field names read from the public form on 2026-10-18. A full name sent as
+  the surname matches no debtor, which reads exactly like a clean answer.
+
+  Accepts `{first_name, surname}` (`first_name` may be `nil`), searched as
+  given, or a full name. A full name is turned into one or two queries by
+  `person_name_candidates/1`: with three or more words the surname may be the
+  last word or the last two (Czech compound surnames such as "Nováková
+  Svobodová"), and guessing one would answer a stated zero for the other. Both
+  are searched and the results merged: entries are deduplicated (by detail
+  link, else by case number and debtor), `stated_count` is the sum of both
+  stated counts less the duplicates removed, `truncated` is `true` if either
+  answer was cut, and `:queries` lists each `{first_name, surname}` sent. If
+  either query fails the whole search is that error: half an answer is not a
+  clean one.
+
+  Returns what `search_insolvency_page/1` returns (plus `:queries` for a
+  full name); `{:error, :invalid_person_name}` when no surname remains.
+
+  ## Example (live registry call, not a doctest)
+
+      JusticeClient.search_person_insolvency_page("Martin Pavlík")
+      # sends nazev_osoby=Pavlík&jmeno_osoby=Martin
+  """
+  @spec search_person_insolvency_page(String.t() | {String.t() | nil, String.t()}) ::
+          {:ok, person_insolvency_page()} | {:error, term()}
+  def search_person_insolvency_page({first_name, surname})
+      when (is_binary(first_name) or is_nil(first_name)) and is_binary(surname) do
+    surname = String.trim(surname)
+    first_name = first_name && String.trim(first_name)
+
+    cond do
+      surname == "" ->
+        {:error, :invalid_person_name}
+
+      first_name in [nil, ""] ->
+        # A natural person's name is personal data: never logged.
+        Logger.debug("ISIR person search (surname only)")
+        fetch_insolvency_page(%{"nazev_osoby" => surname})
+
+      true ->
+        Logger.debug("ISIR person search")
+        fetch_insolvency_page(%{"nazev_osoby" => surname, "jmeno_osoby" => first_name})
+    end
+  end
+
+  def search_person_insolvency_page(full_name) when is_binary(full_name) do
+    candidates = person_name_candidates(full_name)
+
+    candidates
+    |> Enum.reduce_while([], fn candidate, pages ->
+      case search_person_insolvency_page(candidate) do
+        {:ok, page} -> {:cont, [page | pages]}
+        {:error, reason} -> {:halt, {:error, reason}}
       end
+    end)
+    |> case do
+      {:error, reason} -> {:error, reason}
+      pages -> {:ok, pages |> Enum.reverse() |> merge_pages() |> Map.put(:queries, candidates)}
+    end
+  end
 
-    case make_insolvency_request("/isir/ueu/vysledek_lustrace.do", params) do
-      {:ok, html} ->
-        parse_insolvency_results(html)
+  @doc """
+  The `{first_name, surname}` queries a full name needs in ISIR.
 
-      {:error, reason} ->
-        {:error, reason}
+  One query from `split_person_name/1` for one or two words. For three or
+  more words a second query takes the last two words as the surname, because
+  Czech compound surnames ("Jana Nováková Svobodová") are common and ISIR
+  matches the surname field literally. Titles and suffixes ending in a full
+  stop (`Ing.`, `Jr.`, `ml.`) are already dropped by the split.
+
+  ## Examples
+
+      iex> Prismatic.Registries.JusticeClient.person_name_candidates("Martin Pavlík")
+      [{"Martin", "Pavlík"}]
+
+      iex> Prismatic.Registries.JusticeClient.person_name_candidates("Jana Nováková Svobodová")
+      [{"Jana Nováková", "Svobodová"}, {"Jana", "Nováková Svobodová"}]
+
+      iex> Prismatic.Registries.JusticeClient.person_name_candidates("John Smith Jr.")
+      [{"John", "Smith"}]
+  """
+  @spec person_name_candidates(String.t()) :: [{String.t() | nil, String.t()}]
+  def person_name_candidates(full_name) when is_binary(full_name) do
+    case split_person_name(full_name) do
+      {first, surname} when is_binary(first) ->
+        case String.split(first) do
+          [_, _ | _] = first_words ->
+            {rest, [last_given]} = Enum.split(first_words, -1)
+            [{first, surname}, {Enum.join(rest, " "), last_given <> " " <> surname}]
+
+          _ ->
+            [{first, surname}]
+        end
+
+      single ->
+        [single]
+    end
+  end
+
+  @doc """
+  Splits a person's full name into `{first_name, surname}` for ISIR.
+
+  The surname is the last word and the first name everything before it; a
+  single word is a surname with no first name. Academic titles are dropped
+  because ISIR matches the name fields literally and a title in either of
+  them matches nobody: every word ending in a full stop (`Ing.`, `Ph.D.`) and
+  everything after the first comma (`, MBA`).
+
+  ## Examples
+
+      iex> Prismatic.Registries.JusticeClient.split_person_name("Martin Pavlík")
+      {"Martin", "Pavlík"}
+
+      iex> Prismatic.Registries.JusticeClient.split_person_name("Ing. Jan Josef Novák, Ph.D.")
+      {"Jan Josef", "Novák"}
+
+      iex> Prismatic.Registries.JusticeClient.split_person_name("Dvořák")
+      {nil, "Dvořák"}
+  """
+  @spec split_person_name(String.t()) :: {String.t() | nil, String.t()}
+  def split_person_name(full_name) when is_binary(full_name) do
+    words =
+      full_name
+      |> String.split(",", parts: 2)
+      |> hd()
+      |> String.split()
+      |> Enum.reject(&String.ends_with?(&1, "."))
+
+    case Enum.split(words, -1) do
+      {[], [surname]} -> {nil, surname}
+      {first_names, [surname]} -> {Enum.join(first_names, " "), surname}
+      {[], []} -> {nil, ""}
     end
   end
 
@@ -195,7 +357,8 @@ defmodule Prismatic.Registries.JusticeClient do
   """
   @spec search_court_decisions(term()) :: term()
   def search_court_decisions(query) when is_binary(query) do
-    Logger.info("Searching court decisions for: #{query}")
+    # CzechRegistryClient.search_person/1 passes a person's name here.
+    Logger.debug("Searching court decisions")
 
     params = %{
       "druhRizeni" => "",
@@ -324,6 +487,38 @@ defmodule Prismatic.Registries.JusticeClient do
   end
 
   # Private functions for Insolvency Register
+
+  # Merges the answers to several person queries (see
+  # search_person_insolvency_page/1). A debtor found by two queries is one
+  # debtor, so it is listed once and taken off the summed stated count.
+  defp merge_pages([page]), do: page
+
+  defp merge_pages(pages) do
+    all = Enum.flat_map(pages, & &1.entries)
+    entries = Enum.uniq_by(all, &entry_identity/1)
+
+    %{
+      entries: entries,
+      stated_count:
+        Enum.sum(Enum.map(pages, & &1.stated_count)) - (length(all) - length(entries)),
+      truncated: Enum.any?(pages, & &1.truncated)
+    }
+  end
+
+  defp entry_identity(%{detail_url: url}) when is_binary(url), do: url
+  defp entry_identity(entry), do: {entry.case_number, entry.debtor}
+
+  # Every lustrace search carries the case-status scope explicitly (without it
+  # ISIR answers zero for everything, see search_insolvency/1) and the page
+  # size the truncation check in check_insolvency_entries/2 counts against.
+  defp fetch_insolvency_page(criteria) do
+    params =
+      Map.merge(criteria, %{"aktualnost" => "AKTUALNI_I_UKONCENA", "rowsAtOnce" => @isir_rows})
+
+    with {:ok, html} <- make_insolvency_request("/isir/ueu/vysledek_lustrace.do", params) do
+      parse_insolvency_results(html)
+    end
+  end
 
   defp make_insolvency_request(endpoint, params) do
     start_time = System.monotonic_time(:millisecond)
@@ -472,6 +667,7 @@ defmodule Prismatic.Registries.JusticeClient do
           birth_info: Map.get(fields, "Rodné číslo / Datum nar."),
           address: Map.get(fields, "Sídlo společnosti") || Map.get(fields, "Bydliště"),
           status: Map.get(fields, "Stav řízení"),
+          case_closed: case_closed(spisova_table),
           detail_url: extract_isir_result_detail_url(header_table)
         }
 
@@ -496,6 +692,17 @@ defmodule Prismatic.Registries.JusticeClient do
 
       [] ->
         {nil, nil}
+    end
+  end
+
+  # The register's own marking of a closed case is the span class above:
+  # `true` for `skoncenyVysledekLustrace`, `false` for `vysledekLustrace`
+  # only, `nil` when the block carries neither (state not shown).
+  defp case_closed(table) do
+    cond do
+      Floki.find(table, "span.skoncenyVysledekLustrace") != [] -> true
+      Floki.find(table, "span.vysledekLustrace") != [] -> false
+      true -> nil
     end
   end
 

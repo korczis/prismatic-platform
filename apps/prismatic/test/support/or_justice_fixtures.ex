@@ -144,6 +144,72 @@ defmodule Prismatic.OrJusticeFixtures do
       String.duplicate(row, listed) <> "</table>\n</div>" <> tail
   end
 
+  @doc """
+  An ISIR result page listing one natural person as the debtor.
+
+  No captured page names a natural person, and ISIR's `robots.txt` disallows
+  all crawling, so none was fetched: this is the captured one-debtor page with
+  the company replaced by the synthetic person `name` (for example
+  `"Martin Pavlík"`), born `birth_date`, living at `address`. The IČ is
+  emptied and the address row is relabelled "Bydliště" (the label
+  `JusticeClient` reads for a person). Case number, court and status stay as
+  captured. How ISIR orders a person's first name and surname in the
+  "Jméno/název" cell is not captured; the order given in `name` is used.
+  """
+  @spec isir_person_page(String.t(), String.t(), String.t()) :: binary()
+  def isir_person_page(name, birth_date, address) do
+    "lustrace_ic_25083325_one_debtor.html"
+    |> isir()
+    |> String.replace(
+      "<td>IČ:</td>\n<td><b>25083325</b></td>",
+      "<td>Příjmení:</td>\n<td><b>#{name}</b></td>"
+    )
+    |> String.replace("Sberbank CZ, a.s. v likvidaci", name)
+    |> String.replace(
+      "<span class=\"vysledekLustrace\">\n25083325\n</span>",
+      ~s(<span class="vysledekLustrace">\n</span>)
+    )
+    |> String.replace(
+      "<span class=\"vysledekLustrace\">\n/\n</span>",
+      ~s(<span class="vysledekLustrace">\n/ #{birth_date}\n</span>)
+    )
+    |> String.replace("Sídlo společnosti:", "Bydliště:")
+    |> String.replace("Praha 5, U Trezorky 921/2, PSČ 158 00", address)
+    |> String.replace(
+      ~r{<a class="hidden_for_print" href="https://or.justice.cz[^"]*">Obchodní rejstřík</a>},
+      ""
+    )
+  end
+
+  @doc """
+  The captured one-debtor page with its case shown as `status`, optionally
+  marked closed.
+
+  No closed case was captured (and ISIR's `robots.txt` disallows fetching
+  one). With `closed: true` every `vysledekLustrace` span becomes
+  `skoncenyVysledekLustrace`, the class the register uses for a closed case
+  (recorded from live pages in `JusticeClient`'s parser comments); only the
+  "Spisová značka" block's class is read. Synthetic apart from the captured
+  company, case number and court.
+  """
+  @spec isir_case_page(String.t(), keyword()) :: binary()
+  def isir_case_page(status, opts \\ []) do
+    page =
+      "lustrace_ic_25083325_one_debtor.html"
+      |> isir()
+      |> String.replace("\nProhlášený konkurs\n", "\n#{status}\n")
+
+    if Keyword.get(opts, :closed, false) do
+      String.replace(
+        page,
+        ~s(<span class="vysledekLustrace">),
+        ~s(<span class="skoncenyVysledekLustrace">)
+      )
+    else
+      page
+    end
+  end
+
   @doc "Reads the captured ARES record for `ico`."
   @spec ares(String.t()) :: map()
   def ares(ico) do
