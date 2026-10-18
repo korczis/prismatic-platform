@@ -64,6 +64,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.OSINT.CzechLegal.Clients.Base
+  alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
 
   @url "https://czech-legal-base.test/search"
 
@@ -178,9 +179,17 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
     end
   end
 
-  describe "rate_limit/1" do
-    test "returns :ok after the delay" do
-      assert :ok = Base.rate_limit(1)
+  # Spacing across processes is covered in shared_rate_limit_test.exs.
+  describe "rate_limit/2" do
+    # rate_limit/2 needs the limiter; OSINTSupervisor runs it in the
+    # application tree, and the test starts its own when that is not running.
+    setup do
+      Process.whereis(RateLimiter) || start_supervised!(RateLimiter)
+      :ok
+    end
+
+    test "returns :ok once the source's slot has come" do
+      assert :ok = Base.rate_limit({__MODULE__, make_ref()}, 1)
     end
   end
 end

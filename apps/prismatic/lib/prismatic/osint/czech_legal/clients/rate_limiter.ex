@@ -35,6 +35,19 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   Each client has a bucket with a maximum capacity of tokens. Operations consume tokens.
   Tokens are refilled at a constant rate. If the bucket is empty, requests are denied.
 
+  ## Request spacing
+
+  `reserve/2` spaces the requests of one source `interval_ms` apart across
+  every process of the VM. The sources are the clients that call
+  `Base.rate_limit/2`: `CommercialRegister` (the public register) and `ISIR`.
+  ISIR requests sent through `Prismatic.Registries.JusticeClient` (the due
+  diligence pipeline, `CzechRegistryClient`) do not pass through here and are
+  not spaced, against each other or against `ISIR`. The reservations are
+  made one at a time inside this GenServer, so N callers that ask at once get
+  waits of 0, d, 2d, ... `Prismatic.OSINT.CzechLegal.Clients.Base.rate_limit/2`
+  is the caller. Before GitLab #2094 (item 12) the pause was taken in the
+  calling process alone, so concurrent callers sent their requests together.
+
   ## Adaptive Learning
 
   When a 429 response is received, the rate limit is reduced by 20% to prevent
@@ -180,6 +193,35 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   end
 
   @doc """
+  Reserve the next request slot of `source`.
+
+  Slots of one source are `interval_ms` apart, whichever process reserved the
+  previous one; distinct sources do not wait for each other. Returns
+  `{:ok, wait_ms}`: the caller sends its request `wait_ms` from now. Without
+  the limiter process the answer is `{:error, :rate_limiter_not_started}`,
+  never an unspaced request.
+
+  ## Example
+
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+      RateLimiter.reserve(MyClient, 2_000)
+      # => {:ok, 0} (the first request goes now)
+      RateLimiter.reserve(MyClient, 2_000)
+      # => {:ok, 2000} (the next one two seconds after it)
+  """
+  @spec reserve(term(), non_neg_integer()) ::
+          {:ok, non_neg_integer()}
+          | {:error, :rate_limiter_not_started | {:rate_limiter_unavailable, term()}}
+  def reserve(source, interval_ms) when is_integer(interval_ms) and interval_ms >= 0 do
+    GenServer.call(__MODULE__, {:reserve, source, interval_ms}, 30_000)
+  catch
+    # Not registered: the limiter was never started or has stopped.
+    :exit, {:noproc, _call} -> {:error, :rate_limiter_not_started}
+    # Registered but did not answer (stopped mid-call, timed out).
+    :exit, reason -> {:error, {:rate_limiter_unavailable, reason}}
+  end
+
+  @doc """
   Get statistics for a specific client's rate limiting.
 
   Returns current token count, max tokens, and refill rate.
@@ -281,7 +323,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
     Logger.info("Rate limiter started with table #{@table_name}")
 
-    {:ok, %{}}
+    # next_slot: source => monotonic ms at which its next request may go.
+    {:ok, %{next_slot: %{}}}
   end
 
   @impl true
@@ -292,6 +335,15 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     initialize_client(client_module, rate, bucket_size)
 
     {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call({:reserve, source, interval_ms}, _from, state) do
+    now = System.monotonic_time(:millisecond)
+    slot = max(now, Map.get(state.next_slot, source, now))
+
+    {:reply, {:ok, slot - now},
+     %{state | next_slot: Map.put(state.next_slot, source, slot + interval_ms)}}
   end
 
   @impl true
@@ -353,10 +405,17 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     # Schedule next refill
     schedule_refill()
 
-    {:noreply, state}
+    {:noreply, %{state | next_slot: drop_past_slots(state.next_slot)}}
   end
 
   # Private Functions
+
+  # A slot already in the past spaces nothing: the next reservation of that
+  # source starts from "now" whether or not it is still in the map.
+  defp drop_past_slots(next_slot) do
+    now = System.monotonic_time(:millisecond)
+    Map.reject(next_slot, fn {_source, slot} -> slot <= now end)
+  end
 
   # The table belongs to the limiter process and disappears with it; without
   # this check every lookup would raise ArgumentError in the caller.

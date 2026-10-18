@@ -62,7 +62,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
       config :prismatic, Prismatic.OSINT.CzechLegal.Clients.ISIR,
         rate_limit_ms: 2_000
 
-  `rate_limit_ms` is the pause taken before each request (default 2 s).
+  `rate_limit_ms` is the least time between two ISIR requests of this client
+  (default 2 s), counted across every process of the VM through
+  `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`; without that limiter a
+  lookup is `{:error, :rate_limiter_not_started}` and sends nothing.
   """
 
   alias Prismatic.OSINT.CzechLegal.Clients.Base
@@ -151,20 +154,20 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   end
 
   defp search(fetch_page) do
-    Base.rate_limit(rate_limit_ms())
+    with :ok <- Base.rate_limit(__MODULE__, rate_limit_ms()) do
+      case fetch_page.() do
+        {:ok, %{entries: entries, stated_count: stated, truncated: truncated}} ->
+          {:ok,
+           %{
+             proceedings: Enum.map(entries, &proceeding/1),
+             stated_count: stated,
+             truncated: truncated
+           }}
 
-    case fetch_page.() do
-      {:ok, %{entries: entries, stated_count: stated, truncated: truncated}} ->
-        {:ok,
-         %{
-           proceedings: Enum.map(entries, &proceeding/1),
-           stated_count: stated,
-           truncated: truncated
-         }}
-
-      {:error, reason} ->
-        Logger.error("ISIR search failed: #{inspect(reason)}")
-        {:error, search_error(reason)}
+        {:error, reason} ->
+          Logger.error("ISIR search failed: #{inspect(reason)}")
+          {:error, search_error(reason)}
+      end
     end
   end
 
@@ -224,19 +227,19 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   def get_proceeding_details(case_number) when is_binary(case_number) do
     Logger.info("ISIR proceeding detail fetch: #{case_number}")
 
-    Base.rate_limit(rate_limit_ms())
-
     params = [
       {"vec", case_number}
     ]
 
-    case Base.get(@lustrace_url, params: params, timeout: 30_000) do
-      {:ok, html_body} ->
-        parse_proceeding_details(html_body, case_number)
+    with :ok <- Base.rate_limit(__MODULE__, rate_limit_ms()) do
+      case Base.get(@lustrace_url, params: params, timeout: 30_000) do
+        {:ok, html_body} ->
+          parse_proceeding_details(html_body, case_number)
 
-      {:error, reason} = error ->
-        Logger.error("ISIR detail fetch failed: #{inspect(reason)}")
-        error
+        {:error, reason} = error ->
+          Logger.error("ISIR detail fetch failed: #{inspect(reason)}")
+          error
+      end
     end
   end
 

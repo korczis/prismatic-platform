@@ -213,17 +213,22 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
       end
     end
 
-    test "base rate_limit function adds delay" do
-      # Track timing
+    # GitLab #2094 item 12: the delay used to be taken in the calling process
+    # alone; the spacing is now per source across processes
+    # (clients/shared_rate_limit_test.exs covers concurrent callers).
+    test "base rate_limit spaces consecutive requests of one source" do
+      # The limiter is the application's (OSINTSupervisor); without it
+      # rate_limit/2 refuses, and the test starts its own.
+      Process.whereis(RateLimiter) || start_supervised!(RateLimiter)
+      source = {__MODULE__, make_ref()}
       start_time = System.monotonic_time(:millisecond)
 
-      # Apply 50ms delay
-      Base.rate_limit(50)
-
+      # The first slot is now, the second 50 ms after it.
+      assert :ok = Base.rate_limit(source, 50)
+      assert :ok = Base.rate_limit(source, 50)
       elapsed = System.monotonic_time(:millisecond) - start_time
 
-      # Should have waited at least 50ms
-      assert elapsed >= 50, "Base.rate_limit should add delay"
+      assert elapsed >= 50, "Base.rate_limit should space requests of one source"
     end
   end
 
