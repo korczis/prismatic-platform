@@ -1,23 +1,22 @@
-# TACH:EXEMPT - Pre-existing test gap, change was a 1-line bugfix only
 defmodule Mix.Tasks.Quality.GatesFast do
   @moduledoc """
   FAST QUALITY GATES CHECK (NO MERCY ENFORCEMENT)
 
-  Optimized for speed - runs critical quality checks in <10 seconds.
-  Used by pre-commit hooks and CI fast paths.
+  Runs the four critical checks concurrently inside one time budget and
+  reports a single verdict. Called by `.githooks/pre-push`.
 
-  ## Performance Targets
+  ## Budget
 
-  - Total execution: <10 seconds
-  - Critical checks only
-  - Parallel execution where possible
-  - Immediate failure on critical violations
+  - Default budget: 30 seconds (`--timeout <ms>` overrides it)
+  - Each check gets the budget minus a 2 second margin (at least 1 second),
+    because the checks share the wall clock rather than dividing it
 
   ## Usage
 
-      mix quality.gates.check --fast           # Fast mode
-      mix quality.gates.check --critical       # Critical checks only
-      mix quality.gates.check --count-only     # Return counts only
+      mix quality.gates_fast                   # human-readable report
+      mix quality.gates_fast --json            # JSON report
+      mix quality.gates_fast --count-only      # one line: a count, or `no_verdict`
+      mix quality.gates_fast --timeout 60000   # larger budget
 
   ## Critical Checks (P0)
 
@@ -26,6 +25,26 @@ defmodule Mix.Tasks.Quality.GatesFast do
   3. Regression Prevention - Critical patterns only
   4. Forbidden Patterns - Mocks, stubs, placeholders
 
+  ## Verdict and exit codes
+
+  A check that finished reports a violation count. A check that ran out of
+  budget reports `{:error, "timeout"}` and has NO verdict: it is not counted as
+  a violation, and the run is not reported as a pass either (#2048). Any other
+  error (a crashed check, an unexpected result, a compile that exited non-zero
+  without a counted warning) counts as a failure, so a gate that broke keeps
+  blocking. The checks run in unlinked supervised tasks, so a crashing check is
+  reported as `ERROR (check crashed: ...)` instead of taking the VM down.
+
+  | exit | meaning |
+  |------|---------|
+  | 0    | every check finished with 0 violations, within budget |
+  | 1    | violations found, or a check crashed |
+  | 2    | every check passed, but the run exceeded its budget |
+  | 3    | no violations and no crash, but at least one check timed out: no verdict |
+
+  `no_verdict` takes precedence over the budget overrun (exit 3, not 2): a run
+  that did not finish its checks has nothing to say about their speed.
+
   ## Authority
 
   **NO MERCY, NO DOUBTS** - Critical violations block commits immediately.
@@ -33,13 +52,13 @@ defmodule Mix.Tasks.Quality.GatesFast do
 
   use Mix.Task
 
-  @shortdoc "Fast quality gates check (<10s execution)"
+  @shortdoc "Fast quality gates check (critical checks, 30s budget)"
 
   # Performance target (30 seconds - 15K+ files need more than 10s)
   @target_time 30_000
 
-  # Margin between each check's own budget and the outer Task.yield_many/2
-  # bound, so a slow check reports its own timeout before the batch gives up.
+  # Taken off the budget for the checks' shared Task.yield_many/2 bound, so the
+  # timed-out checks are shut down and the report printed within the budget.
   @await_margin_ms 2_000
 
   # Critical checks that must pass
@@ -50,10 +69,88 @@ defmodule Mix.Tasks.Quality.GatesFast do
     :forbidden_patterns
   ]
 
-  @doc "Run critical quality gates (memory safety, compilation, regression, forbidden patterns); halts non-zero on violation."
+  @typedoc "Overall verdict of one run."
+  @type verdict :: :passed | :failed | :no_verdict
+
+  @typedoc "What `summarize/2` derives from the per-check results."
+  @type summary :: %{
+          violations: non_neg_integer(),
+          timed_out: non_neg_integer(),
+          crashed: non_neg_integer(),
+          verdict: verdict()
+        }
+
+  @doc "Run critical quality gates (memory safety, compilation, regression, forbidden patterns); halts 1, 2 or 3 per the moduledoc."
   @impl Mix.Task
   @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
+    %{timeout: timeout, count_only: count_only, json: json_output} = parse_args(args)
+    start_time = System.monotonic_time(:millisecond)
+
+    human_output = not (json_output or count_only)
+
+    if human_output do
+      print_header(timeout)
+    end
+
+    # Execute critical checks in parallel
+    results = execute_fast_checks(timeout)
+
+    summary = summarize(results)
+    execution_time = System.monotonic_time(:millisecond) - start_time
+
+    # Output results
+    cond do
+      count_only ->
+        IO.puts(count_only_output(summary))
+
+      json_output ->
+        output_json(results, summary, execution_time, timeout)
+
+      true ->
+        print_results(results, summary, execution_time, timeout)
+    end
+
+    # Check performance target
+    check_performance_target(execution_time, timeout)
+
+    # Exit with error code for CI
+    case exit_code(summary, execution_time, timeout) do
+      0 ->
+        if human_output, do: Mix.shell().info("✅ ALL CRITICAL CHECKS PASSED")
+        :ok
+
+      1 ->
+        if human_output, do: Mix.shell().error("❌ CRITICAL QUALITY VIOLATIONS DETECTED")
+        System.halt(1)
+
+      2 ->
+        if human_output, do: Mix.shell().error("❌ PERFORMANCE TARGET EXCEEDED")
+        System.halt(2)
+
+      3 ->
+        if human_output do
+          Mix.shell().error(
+            "⚠️  NO VERDICT: #{summary.timed_out} check(s) did not complete within the budget"
+          )
+        end
+
+        System.halt(3)
+    end
+  end
+
+  @doc """
+  Parses the command line into the options `run/1` acts on.
+
+  Unknown switches are ignored, as `OptionParser.parse/2` in strict mode does.
+  `--timeout` defaults to the 30 second budget.
+  """
+  @spec parse_args(OptionParser.argv()) :: %{
+          timeout: integer(),
+          count_only: boolean(),
+          json: boolean()
+        }
+  def parse_args(args) do
     {opts, _, _} =
       OptionParser.parse(args,
         strict: [
@@ -65,60 +162,135 @@ defmodule Mix.Tasks.Quality.GatesFast do
         ]
       )
 
-    start_time = System.monotonic_time(:millisecond)
-    timeout = opts[:timeout] || @target_time
-    count_only = Keyword.get(opts, :count_only, false)
-    json_output = Keyword.get(opts, :json, false)
+    %{
+      timeout: Keyword.get(opts, :timeout, @target_time),
+      count_only: Keyword.get(opts, :count_only, false),
+      json: Keyword.get(opts, :json, false)
+    }
+  end
 
-    unless json_output or count_only do
-      print_header()
-    end
+  # ============================================================================
+  # Verdict
+  # ============================================================================
 
-    # Execute critical checks in parallel
-    results = execute_fast_checks(timeout)
+  @doc """
+  Reduces per-check results to one verdict (#2048).
 
-    # Calculate violations
-    total_violations = calculate_total_violations(results)
-    execution_time = System.monotonic_time(:millisecond) - start_time
+  A timed-out check (`{:error, "timeout"}`) produced no verdict, so it is
+  counted in `:timed_out`, never as a violation. Every other error, and any
+  result that is not a non-negative integer count, is counted in `:crashed`:
+  a broken check must keep failing the gate, not slide into "no verdict". A
+  check missing from `results` counts as crashed for the same reason.
 
-    # Output results
-    cond do
-      count_only ->
-        IO.puts(total_violations)
+  Verdict rules, in order: `:failed` when there are violations or a crash;
+  otherwise `:no_verdict` when a check timed out; otherwise `:passed`.
+  """
+  @spec summarize(%{atom() => term()}, [atom()]) :: summary()
+  def summarize(results, names \\ @critical_checks) do
+    counts =
+      Enum.reduce(names, %{violations: 0, timed_out: 0, crashed: 0}, fn name, acc ->
+        case Map.get(results, name, {:error, "not_run"}) do
+          {:ok, count} when is_integer(count) and count >= 0 ->
+            %{acc | violations: acc.violations + count}
 
-      json_output ->
-        output_json(results, total_violations, execution_time)
+          {:error, "timeout"} ->
+            %{acc | timed_out: acc.timed_out + 1}
 
-      true ->
-        print_results(results, total_violations, execution_time)
-    end
-
-    # Check performance target
-    check_performance_target(execution_time, timeout)
-
-    # Exit with error code for CI
-    cond do
-      total_violations > 0 ->
-        unless json_output or count_only do
-          Mix.shell().error("❌ CRITICAL QUALITY VIOLATIONS DETECTED")
+          _crashed_or_unexpected ->
+            %{acc | crashed: acc.crashed + 1}
         end
+      end)
 
-        System.halt(1)
+    # Rules in order: a violation or a crash fails; otherwise a timeout means
+    # no verdict; otherwise the run passed. A pipeline-level gate verdict, not
+    # a business decision (Prismatic.DecisionPipeline does not apply).
+    verdict =
+      cond do
+        counts.violations > 0 or counts.crashed > 0 -> :failed
+        counts.timed_out > 0 -> :no_verdict
+        true -> :passed
+      end
 
-      execution_time > timeout ->
-        unless json_output or count_only do
-          Mix.shell().error("❌ PERFORMANCE TARGET EXCEEDED")
-        end
+    Map.put(counts, :verdict, verdict)
+  end
 
-        System.halt(2)
+  @doc """
+  Process exit code for a summary. See the moduledoc table.
 
-      true ->
-        unless json_output or count_only do
-          Mix.shell().info("✅ ALL CRITICAL CHECKS PASSED")
-        end
+  `:no_verdict` is decided before the budget overrun, so a run whose checks
+  timed out exits 3 even though it also took longer than the budget.
+  """
+  @spec exit_code(summary(), non_neg_integer(), pos_integer()) :: 0 | 1 | 2 | 3
+  def exit_code(%{verdict: :failed}, _execution_time, _timeout), do: 1
+  def exit_code(%{verdict: :no_verdict}, _execution_time, _timeout), do: 3
 
-        :ok
-    end
+  def exit_code(%{verdict: :passed}, execution_time, timeout) when execution_time > timeout,
+    do: 2
+
+  def exit_code(%{verdict: :passed}, _execution_time, _timeout), do: 0
+
+  @doc """
+  The single line `--count-only` prints.
+
+  A run without a verdict prints `no_verdict`, not `0`: a numeric zero would
+  tell any reader of the count that the code is clean when nothing was
+  measured. Crashed checks are added to the count, so a broken run never
+  prints `0` either.
+  """
+  @spec count_only_output(summary()) :: String.t()
+  def count_only_output(%{verdict: :no_verdict}), do: "no_verdict"
+
+  def count_only_output(%{violations: violations, crashed: crashed}),
+    do: Integer.to_string(violations + crashed)
+
+  @doc """
+  The summary line of the human-readable report.
+
+  The count always follows an opening parenthesis. `.githooks/pre-push`
+  recognises a real finding by the per-check form `: <N> violation(s)` with
+  N > 0, and this line must never match that form, because it is a summary
+  and not a finding.
+  """
+  @spec result_line(summary()) :: String.t()
+  def result_line(%{verdict: :passed}), do: "✅ RESULT: PASSED (0 violations)"
+
+  def result_line(%{verdict: :no_verdict, timed_out: timed_out}) do
+    "⚠️  RESULT: NO VERDICT (0 violations; #{timed_out} of " <>
+      "#{length(@critical_checks)} checks did not complete)"
+  end
+
+  def result_line(%{verdict: :failed} = summary) do
+    details =
+      [
+        "#{summary.violations} violations",
+        summary.crashed > 0 && "#{summary.crashed} check(s) crashed",
+        summary.timed_out > 0 && "#{summary.timed_out} check(s) timed out"
+      ]
+      |> Enum.filter(&is_binary/1)
+      |> Enum.join(", ")
+
+    "❌ RESULT: FAILED (#{details})"
+  end
+
+  @doc """
+  The `Performance:` line of the human-readable report.
+
+  Speed is only reported for a run whose checks all finished. A check that
+  timed out or crashed did not do its work, and the time it saved is not a
+  win: before #2048 an all-timeout run printed "50% under target".
+  """
+  @spec performance_status(non_neg_integer(), pos_integer(), non_neg_integer()) :: String.t()
+  def performance_status(_execution_time, _target, unverified) when unverified > 0,
+    do: "n/a: #{unverified} check(s) did not complete"
+
+  def performance_status(execution_time, target, _unverified) when execution_time <= target do
+    pct_under = round((target - execution_time) / target * 100)
+    "🚀 #{pct_under}% under target"
+  end
+
+  def performance_status(execution_time, target, _unverified) do
+    pct_over = round((execution_time - target) / target * 100)
+    "⚠️  #{pct_over}% over target"
   end
 
   # ============================================================================
@@ -126,49 +298,52 @@ defmodule Mix.Tasks.Quality.GatesFast do
   # ============================================================================
 
   defp execute_fast_checks(timeout) do
-    # The checks run CONCURRENTLY, so they share the wall clock rather than
-    # dividing it. `div(timeout, 2)` capped every check at 15s of a 30s budget
-    # for no reason: all four then reported `ERROR (timeout)` and the task
-    # produced no verdict at all, while `pct_under` computed
-    # (30_000 - 15_094) / 30_000 and congratulated itself on being
-    # "50% under target" — a win obtained by not doing the work. Measured four
-    # different verdicts on one unchanged tree. See #2048.
+    @critical_checks
+    |> Enum.map(fn check_name -> {check_name, fn -> execute_check(check_name) end} end)
+    |> run_checks(timeout)
+  end
+
+  @doc """
+  Runs `checks` (`{name, zero-arity fun}` pairs) concurrently and maps each
+  name to its result.
+
+  The checks run CONCURRENTLY, so they share the wall clock rather than
+  dividing it: each gets `timeout` minus a 2 second margin, at least 1 second.
+  `div(timeout, 2)` once capped every check at 15s of a 30s budget; all four
+  then reported `ERROR (timeout)` and the run produced no verdict (#2048).
+
+  Each check runs in a task started with `Task.Supervisor.async_nolink/2`. A
+  linked `Task.async/1` check that raised or exited took the caller, and with
+  it the whole Mix VM, down with it: `Task.yield/2` never returned
+  `{:exit, reason}`, the run never reached `summarize/2`, and the hook saw only
+  an `** (EXIT from ...)` trace. Unlinked, a crash comes back as
+  `{:error, "check crashed: ..."}`, which `summarize/2` counts as a failure.
+
+  `Task.yield_many/2` returns instead of exiting on timeout, so every task is
+  accounted for and a slow check degrades to one `{:error, "timeout"}`.
+  """
+  @spec run_checks([{atom(), (-> term())}], integer()) :: %{atom() => term()}
+  def run_checks(checks, timeout) do
     check_timeout = max(timeout - @await_margin_ms, 1_000)
+    {:ok, supervisor} = Task.Supervisor.start_link()
 
-    tasks =
-      @critical_checks
-      |> Enum.map(fn check_name ->
-        Task.async(fn ->
-          {check_name, execute_check(check_name, check_timeout)}
-        end)
+    try do
+      checks
+      |> Enum.map(fn {check_name, fun} ->
+        Task.Supervisor.async_nolink(supervisor, fn -> {check_name, fun.()} end)
       end)
-
-    # `Task.await_many/2` EXITS on timeout, it does not raise. The previous
-    # `try/rescue` around it therefore could never fire for the one case it
-    # existed to handle, so `Task.shutdown/1` never ran and the whole task
-    # died without the "Execution failed" it promised. Verified empirically:
-    # awaiting a task past its timeout inside try/rescue never reaches the
-    # rescue clause — the exit is only observable via an exit-trapping clause,
-    # which reports {:exited, :timeout}.
-    #
-    # `yield_many/2` returns instead of exiting, so every task is accounted
-    # for and a slow check degrades to one honest `{:error, "timeout"}`
-    # instead of taking the batch down with it. Order is preserved, so zipping
-    # against @critical_checks keeps each result attached to its own name.
-    tasks
-    |> Task.yield_many(timeout)
-    |> normalize_results(@critical_checks)
+      |> Task.yield_many(check_timeout)
+      |> normalize_results(Enum.map(checks, &elem(&1, 0)))
+    after
+      Supervisor.stop(supervisor)
+    end
   end
 
   @doc """
   Maps `Task.yield_many/2` output onto check names.
 
-  Public only so the unfinished and crashed branches can be tested. Inducing a
-  real timeout here would need a check that genuinely hangs past the budget,
-  which a test cannot arrange without making the suite slow and flaky — so
-  without this seam those two branches stay permanently unexercised, which is
-  how #2048 survived: every check timed out, and nothing asserted what a
-  timed-out check should report.
+  Public so the unfinished and crashed branches can be tested directly, next
+  to `run_checks/2`, which reaches them with real tasks.
 
   `Task.yield_many/2` preserves task order, so zipping against `names` keeps
   each verdict attached to its own check rather than silently shifting them.
@@ -187,94 +362,90 @@ defmodule Mix.Tasks.Quality.GatesFast do
         {check_name, {:error, "timeout"}}
 
       {{_task, {:exit, reason}}, check_name} ->
-        {check_name, {:error, "check crashed: #{inspect(reason)}"}}
+        {check_name, {:error, "check crashed: #{crash_reason(reason)}"}}
     end)
     |> Map.new()
   end
 
-  defp execute_check(:memory_safety, timeout) do
-    task =
-      Task.async(fn ->
-        case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
+  defp crash_reason({exception, stacktrace}) when is_exception(exception) and is_list(stacktrace),
+    do: "#{inspect(exception.__struct__)}: #{Exception.message(exception)}"
 
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> result
-      nil -> {:error, "timeout"}
-    end
-  rescue
-    e -> {:error, "exception: #{Exception.message(e)}"}
+  defp crash_reason(reason), do: inspect(reason, limit: 20, printable_limit: 200)
+
+  defp execute_check(:memory_safety),
+    do: mix_task_result(Mix.Task.run("quality.memory_safety", ["--count-only"]))
+
+  defp execute_check(:compilation) do
+    {output, status} =
+      System.cmd(
+        "mix",
+        ["compile", "--warnings-as-errors", "--force"],
+        stderr_to_stdout: true,
+        # ZERO:PORT_ENV_OK - System.cmd/3, not Port.open: its :env takes
+        # binaries and converts them itself (String.to_charlist/1).
+        env: [{"MIX_ENV", Mix.env() |> to_string()}]
+      )
+
+    compilation_result(status, output)
   end
 
-  defp execute_check(:compilation, timeout) do
-    task =
-      Task.async(fn ->
-        {output, status} =
-          System.cmd(
-            "mix",
-            ["compile", "--warnings-as-errors", "--force"],
-            stderr_to_stdout: true,
-            env: [{"MIX_ENV", Mix.env() |> to_string()}]
-          )
+  defp execute_check(:regression_prevention),
+    do:
+      mix_task_result(Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]))
 
-        warnings =
-          output
-          |> String.split("\n")
-          |> Enum.count(&real_warning?/1)
+  defp execute_check(:forbidden_patterns),
+    do: mix_task_result(Mix.Task.run("quality.forbidden_patterns", ["--count-only"]))
 
-        if status == 0 and warnings == 0 do
-          {:ok, 0}
-        else
-          {:ok, warnings}
-        end
-      end)
+  defp mix_task_result(:ok), do: {:ok, 0}
+  defp mix_task_result({:error, count}), do: {:ok, count}
+  defp mix_task_result(other), do: {:error, "Unexpected result: #{inspect(other)}"}
 
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> result
-      nil -> {:error, "timeout"}
+  @doc """
+  Turns the exit status and output of `mix compile --warnings-as-errors
+  --force` into the compilation check's result.
+
+  - Counted warnings (see `real_warning?/2`): `{:ok, count}`.
+  - Exit 0 and no counted warning: `{:ok, 0}`.
+  - Non-zero exit with a compiler error line (`error:`, `** (...)`,
+    `== Compilation error`): `{:error, ...}`, a crash. Before this, a hard
+    compile error printed no `warning:` line, counted 0 warnings and was
+    reported as `Compilation: 0 violations`.
+  - Non-zero exit whose only cause is `--warnings-as-errors` tripping on
+    exempted warnings (Elixir prints `Compilation failed due to warnings`):
+    `{:ok, 0}`, the exemptions `real_warning?/2` documents.
+  - Any other non-zero exit: `{:error, ...}`. An unexplained failure is never
+    read as clean.
+  """
+  @spec compilation_result(integer(), String.t(), boolean()) ::
+          {:ok, non_neg_integer()} | {:error, String.t()}
+  def compilation_result(
+        status,
+        output,
+        plug_crypto_available? \\ plug_crypto_secure_compare_available?()
+      ) do
+    lines = String.split(output, "\n")
+    warnings = Enum.count(lines, &real_warning?(&1, plug_crypto_available?))
+
+    cond do
+      warnings > 0 ->
+        {:ok, warnings}
+
+      status == 0 ->
+        {:ok, 0}
+
+      error_line = Enum.find(lines, &compiler_error_line?/1) ->
+        {:error, "compile exited #{status}: #{String.trim(error_line)}"}
+
+      Enum.any?(lines, &String.contains?(&1, "Compilation failed due to warnings")) ->
+        {:ok, 0}
+
+      true ->
+        {:error, "compile exited #{status} without a counted warning or error line"}
     end
-  rescue
-    e -> {:error, "exception: #{Exception.message(e)}"}
   end
 
-  defp execute_check(:regression_prevention, timeout) do
-    task =
-      Task.async(fn ->
-        case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
-
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> result
-      nil -> {:error, "timeout"}
-    end
-  rescue
-    e -> {:error, "exception: #{Exception.message(e)}"}
-  end
-
-  defp execute_check(:forbidden_patterns, timeout) do
-    task =
-      Task.async(fn ->
-        case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
-          :ok -> {:ok, 0}
-          {:error, count} -> {:ok, count}
-          other -> {:error, "Unexpected result: #{inspect(other)}"}
-        end
-      end)
-
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> result
-      nil -> {:error, "timeout"}
-    end
-  rescue
-    e -> {:error, "exception: #{Exception.message(e)}"}
+  defp compiler_error_line?(line) do
+    Regex.match?(~r/^\s*(error:|\*\* \(|== Compilation error)/, line)
   end
 
   @doc """
@@ -351,28 +522,18 @@ defmodule Mix.Tasks.Quality.GatesFast do
   # Results Processing
   # ============================================================================
 
-  defp calculate_total_violations(results) do
-    results
-    |> Enum.map(fn
-      {_check, {:ok, count}} -> count
-      # Count errors as violations
-      {_check, {:error, _}} -> 1
-    end)
-    |> Enum.sum()
-  end
-
-  defp print_header do
+  defp print_header(timeout) do
     Mix.shell().info("")
     Mix.shell().info("⚡ FAST QUALITY GATES CHECK")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    Mix.shell().info("   Target: <10s execution")
+    Mix.shell().info("   Budget: #{timeout}ms for all checks together")
     Mix.shell().info("   Mode: Critical checks only")
     Mix.shell().info("   Authority: NO MERCY")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("")
   end
 
-  defp print_results(results, total_violations, execution_time) do
+  defp print_results(results, summary, execution_time, timeout) do
     # Print individual check results
     Enum.each(@critical_checks, fn check_name ->
       case Map.get(results, check_name, {:error, "not_run"}) do
@@ -393,37 +554,47 @@ defmodule Mix.Tasks.Quality.GatesFast do
     Mix.shell().info("")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    # Summary
-    status_emoji = if total_violations == 0, do: "✅", else: "❌"
-    status_text = if total_violations == 0, do: "PASSED", else: "FAILED"
-
-    Mix.shell().info("#{status_emoji} RESULT: #{status_text} (#{total_violations} violations)")
+    Mix.shell().info(result_line(summary))
     Mix.shell().info("⏱️  Execution Time: #{execution_time}ms")
 
-    # Performance assessment
-    performance_status =
-      if execution_time <= @target_time do
-        pct_under = round((@target_time - execution_time) / @target_time * 100)
-        "🚀 #{pct_under}% under target"
-      else
-        pct_over = round((execution_time - @target_time) / @target_time * 100)
-        "⚠️  #{pct_over}% over target"
-      end
-
-    Mix.shell().info("📊 Performance: #{performance_status}")
+    unverified = summary.timed_out + summary.crashed
+    performance = performance_status(execution_time, timeout, unverified)
+    Mix.shell().info("📊 Performance: #{performance}")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("")
   end
 
-  defp output_json(results, total_violations, execution_time) do
-    report = %{
+  defp output_json(results, summary, execution_time, timeout) do
+    results
+    |> json_report(summary, execution_time, timeout)
+    |> Jason.encode!(pretty: true)
+    |> IO.puts()
+  end
+
+  @doc """
+  The `--json` report as a map, before encoding.
+
+  Public so the machine-readable contract (#2048: `status`,
+  `checks_without_verdict`, `checks_crashed`, `total_violations`,
+  `performance_target_met`) is asserted without running the gate.
+  """
+  @spec json_report(%{atom() => term()}, summary(), non_neg_integer(), integer()) :: map()
+  def json_report(results, summary, execution_time, timeout) do
+    unverified = summary.timed_out + summary.crashed
+
+    %{
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       mode: "fast",
       execution_time_ms: execution_time,
-      target_time_ms: @target_time,
-      performance_target_met: execution_time <= @target_time,
-      total_violations: total_violations,
-      status: if(total_violations == 0, do: "passed", else: "failed"),
+      target_time_ms: timeout,
+      # A run whose checks did not all finish met no target: it did less work.
+      performance_target_met: unverified == 0 and execution_time <= timeout,
+      # Crashed checks still count here (fail closed); timed-out ones do not,
+      # they are reported in checks_without_verdict instead (#2048).
+      total_violations: summary.violations + summary.crashed,
+      checks_without_verdict: summary.timed_out,
+      checks_crashed: summary.crashed,
+      status: Atom.to_string(summary.verdict),
       checks:
         Enum.map(@critical_checks, fn check_name ->
           result = Map.get(results, check_name, {:error, "not_run"})
@@ -434,6 +605,7 @@ defmodule Mix.Tasks.Quality.GatesFast do
               case result do
                 {:ok, 0} -> "passed"
                 {:ok, _} -> "violations"
+                {:error, "timeout"} -> "timeout"
                 {:error, _} -> "error"
               end,
             violations:
@@ -445,8 +617,6 @@ defmodule Mix.Tasks.Quality.GatesFast do
           }
         end)
     }
-
-    IO.puts(Jason.encode!(report, pretty: true))
   end
 
   @doc false

@@ -9,20 +9,352 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
   returned by OptionParser.parse.
   """
 
-  describe "run/1 argument parsing" do
-    test "handles empty args without BadMapError" do
-      # Regression: Map.get on keyword list [] caused BadMapError
-      # Fix: replaced Map.get with Keyword.get
-      assert_raise Mix.Error, fn ->
-        Mix.Tasks.Quality.GatesFast.run(["--count-only"])
+  @all_clean %{
+    memory_safety: {:ok, 0},
+    compilation: {:ok, 0},
+    regression_prevention: {:ok, 0},
+    forbidden_patterns: {:ok, 0}
+  }
+
+  # .githooks/pre-push treats a line of this form, N > 0, as a real finding.
+  @hook_real_violation ~r/: [1-9][0-9]* violations?/
+
+  describe "summarize/2 — a timeout is no verdict, never a violation (#2048)" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "one timed-out check beside three clean ones gives no verdict, not a violation" do
+      # Before #2048's follow-up this was 1 violation and exit 1: a check that
+      # never finished was reported as a finding in the code.
+      assert %{violations: 0, timed_out: 1, crashed: 0, verdict: :no_verdict} =
+               GatesFast.summarize(%{@all_clean | memory_safety: {:error, "timeout"}})
+    end
+
+    test "every check timed out: no verdict" do
+      all_timeout = Map.new(@all_clean, fn {name, _} -> {name, {:error, "timeout"}} end)
+
+      assert %{violations: 0, timed_out: 4, verdict: :no_verdict} =
+               GatesFast.summarize(all_timeout)
+    end
+
+    test "a real violation beside a timed-out check still fails" do
+      assert %{violations: 3, timed_out: 1, verdict: :failed} =
+               GatesFast.summarize(%{
+                 @all_clean
+                 | memory_safety: {:ok, 3},
+                   compilation: {:error, "timeout"}
+               })
+    end
+
+    test "a crashed check fails; it does not become no verdict" do
+      crashed = %{@all_clean | compilation: {:error, "check crashed: :killed"}}
+
+      assert %{crashed: 1, timed_out: 0, verdict: :failed} = GatesFast.summarize(crashed)
+    end
+
+    test "a crash beside a timeout fails" do
+      assert %{crashed: 1, timed_out: 1, verdict: :failed} =
+               GatesFast.summarize(%{
+                 @all_clean
+                 | compilation: {:error, "check crashed: :killed"},
+                   memory_safety: {:error, "timeout"}
+               })
+    end
+
+    test "an unexpected result counts as a crash" do
+      unexpected = %{@all_clean | forbidden_patterns: {:error, "Unexpected result: :x"}}
+      assert %{crashed: 1, verdict: :failed} = GatesFast.summarize(unexpected)
+
+      assert %{crashed: 1, verdict: :failed} =
+               GatesFast.summarize(%{@all_clean | forbidden_patterns: {:ok, -1}})
+    end
+
+    test "a check missing from the results counts as a crash" do
+      assert %{crashed: 1, verdict: :failed} =
+               GatesFast.summarize(Map.delete(@all_clean, :compilation))
+    end
+
+    test "four clean checks pass" do
+      assert %{violations: 0, timed_out: 0, crashed: 0, verdict: :passed} =
+               GatesFast.summarize(@all_clean)
+    end
+  end
+
+  describe "exit_code/3" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "no verdict exits 3, and takes precedence over a budget overrun" do
+      summary = GatesFast.summarize(%{@all_clean | compilation: {:error, "timeout"}})
+      assert GatesFast.exit_code(summary, 10_000, 30_000) == 3
+      assert GatesFast.exit_code(summary, 45_000, 30_000) == 3
+    end
+
+    test "a failure exits 1, whatever the time" do
+      summary = GatesFast.summarize(%{@all_clean | compilation: {:ok, 2}})
+      assert GatesFast.exit_code(summary, 10_000, 30_000) == 1
+      assert GatesFast.exit_code(summary, 45_000, 30_000) == 1
+    end
+
+    test "a crash exits 1, never 3 — a broken check must keep blocking the push" do
+      summary =
+        GatesFast.summarize(%{
+          @all_clean
+          | compilation: {:error, "check crashed: :killed"},
+            memory_safety: {:error, "timeout"}
+        })
+
+      assert GatesFast.exit_code(summary, 10_000, 30_000) == 1
+    end
+
+    test "a pass exits 0 within budget and 2 over it" do
+      summary = GatesFast.summarize(@all_clean)
+      assert GatesFast.exit_code(summary, 10_000, 30_000) == 0
+      assert GatesFast.exit_code(summary, 45_000, 30_000) == 2
+    end
+  end
+
+  describe "count_only_output/1" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "no verdict prints a non-numeric marker, never 0" do
+      summary = GatesFast.summarize(%{@all_clean | compilation: {:error, "timeout"}})
+      assert GatesFast.count_only_output(summary) == "no_verdict"
+    end
+
+    test "crashed checks are part of the count" do
+      summary = GatesFast.summarize(%{@all_clean | compilation: {:error, "check crashed: x"}})
+      assert GatesFast.count_only_output(summary) == "1"
+    end
+
+    test "a clean run prints 0" do
+      assert GatesFast.count_only_output(GatesFast.summarize(@all_clean)) == "0"
+    end
+  end
+
+  describe "result_line/1 and performance_status/3 — report only what was measured" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "the no-verdict summary says so" do
+      summary = GatesFast.summarize(%{@all_clean | compilation: {:error, "timeout"}})
+      line = GatesFast.result_line(summary)
+
+      assert line =~ "RESULT: NO VERDICT"
+      assert line =~ "1 of 4 checks did not complete"
+    end
+
+    test "no summary line can be mistaken for a per-check finding by the pre-push hook" do
+      summaries = [
+        @all_clean,
+        %{@all_clean | compilation: {:error, "timeout"}},
+        %{@all_clean | memory_safety: {:ok, 7}, compilation: {:error, "timeout"}},
+        %{@all_clean | memory_safety: {:ok, 1}},
+        %{@all_clean | compilation: {:error, "check crashed: :killed"}}
+      ]
+
+      for results <- summaries do
+        line = GatesFast.result_line(GatesFast.summarize(results))
+        refute Regex.match?(@hook_real_violation, line), "matches the hook regex: #{line}"
       end
     end
 
-    test "handles --json flag without BadMapError" do
-      # Regression: Map.get(opts, :json, false) crashed on keyword list
-      assert_raise Mix.Error, fn ->
-        Mix.Tasks.Quality.GatesFast.run(["--json"])
-      end
+    test "a failed summary names crashes and timeouts beside the violation count" do
+      line =
+        GatesFast.result_line(
+          GatesFast.summarize(%{
+            @all_clean
+            | memory_safety: {:ok, 2},
+              compilation: {:error, "check crashed: :killed"},
+              forbidden_patterns: {:error, "timeout"}
+          })
+        )
+
+      assert line == "❌ RESULT: FAILED (2 violations, 1 check(s) crashed, 1 check(s) timed out)"
+    end
+
+    test "a run with an unfinished check claims no speed win" do
+      # The old line computed this from the clock alone: an all-timeout run
+      # printed "50% under target", a win obtained by not doing the work.
+      refute GatesFast.performance_status(11_000, 30_000, 1) =~ "under target"
+      assert GatesFast.performance_status(11_000, 30_000, 1) =~ "did not complete"
+    end
+
+    test "a complete run still reports its margin" do
+      assert GatesFast.performance_status(15_000, 30_000, 0) == "🚀 50% under target"
+      assert GatesFast.performance_status(45_000, 30_000, 0) == "⚠️  50% over target"
+    end
+  end
+
+  describe "parse_args/1 (the BadMapError regression)" do
+    # Regression: Map.get on the keyword list from OptionParser.parse raised
+    # BadMapError. These tests used to call run/1 itself, which runs the real
+    # gate: --count-only printed a count instead of raising, and --json reached
+    # System.halt/1 and killed the ExUnit VM with no summary. The parsing is
+    # now a pure function and is asserted directly.
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "empty args give the defaults" do
+      assert GatesFast.parse_args([]) == %{timeout: 30_000, count_only: false, json: false}
+    end
+
+    test "--count-only and --json are parsed from the keyword list" do
+      assert %{count_only: true, json: false} = GatesFast.parse_args(["--count-only"])
+      assert %{count_only: false, json: true} = GatesFast.parse_args(["--json"])
+    end
+
+    test "--timeout overrides the budget" do
+      assert %{timeout: 60_000} = GatesFast.parse_args(["--timeout", "60000"])
+    end
+  end
+
+  describe "run_checks/2 — real tasks: a crash is reported, it does not kill the caller" do
+    alias Mix.Tasks.Quality.GatesFast
+    import ExUnit.CaptureLog
+
+    # Before the fix every check ran in a LINKED Task.async/1: a raise or an
+    # abnormal exit killed the caller (the Mix VM), so a crash never reached
+    # summarize/2 and these assertions never ran.
+    test "a raising check and an exiting check come back as crashes" do
+      log =
+        capture_log(fn ->
+          results =
+            GatesFast.run_checks(
+              [
+                memory_safety: fn -> {:ok, 0} end,
+                compilation: fn -> raise ArgumentError, "boom" end,
+                regression_prevention: fn -> exit({:timeout, {GenServer, :call, [:x]}}) end,
+                forbidden_patterns: fn -> {:ok, 0} end
+              ],
+              3_000
+            )
+
+          send(self(), {:results, results})
+        end)
+
+      assert_received {:results, results}
+      assert results.memory_safety == {:ok, 0}
+      assert {:error, "check crashed: ArgumentError: boom"} = results.compilation
+      assert {:error, "check crashed: " <> reason} = results.regression_prevention
+      assert reason =~ "GenServer"
+      assert %{crashed: 2, verdict: :failed} = GatesFast.summarize(results)
+      assert GatesFast.exit_code(GatesFast.summarize(results), 100, 30_000) == 1
+      assert log =~ "boom"
+    end
+
+    test "a check that outlives its budget is a timeout beside a finished one" do
+      results =
+        GatesFast.run_checks(
+          [memory_safety: fn -> Process.sleep(:infinity) end, compilation: fn -> {:ok, 2} end],
+          1_000
+        )
+
+      assert results == %{memory_safety: {:error, "timeout"}, compilation: {:ok, 2}}
+    end
+
+    test "a crash beside a timeout blocks; it never becomes no verdict" do
+      capture_log(fn ->
+        results =
+          GatesFast.run_checks(
+            [
+              memory_safety: fn -> Process.sleep(:infinity) end,
+              compilation: fn -> raise "crash" end,
+              regression_prevention: fn -> {:ok, 0} end,
+              forbidden_patterns: fn -> {:ok, 0} end
+            ],
+            1_000
+          )
+
+        send(self(), {:results, results})
+      end)
+
+      assert_received {:results, results}
+
+      assert %{timed_out: 1, crashed: 1, verdict: :failed} = GatesFast.summarize(results)
+    end
+  end
+
+  describe "json_report/4 — the --json contract reports only what was measured" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "a timeout is a check without a verdict, not a violation, and meets no target" do
+      results = %{@all_clean | compilation: {:error, "timeout"}}
+      report = GatesFast.json_report(results, GatesFast.summarize(results), 5_000, 30_000)
+
+      assert report.status == "no_verdict"
+      assert report.total_violations == 0
+      assert report.checks_without_verdict == 1
+      assert report.checks_crashed == 0
+      assert report.performance_target_met == false
+
+      assert %{name: :compilation, status: "timeout"} =
+               Enum.find(report.checks, &(&1.name == :compilation))
+
+      assert {:ok, _} = Jason.encode(report)
+    end
+
+    test "a crash counts in total_violations and fails the run" do
+      results = %{@all_clean | compilation: {:error, "check crashed: :killed"}}
+      report = GatesFast.json_report(results, GatesFast.summarize(results), 5_000, 30_000)
+
+      assert report.status == "failed"
+      assert report.total_violations == 1
+      assert report.checks_crashed == 1
+      assert report.performance_target_met == false
+    end
+
+    test "a clean run within budget meets the target" do
+      report = GatesFast.json_report(@all_clean, GatesFast.summarize(@all_clean), 5_000, 30_000)
+
+      assert %{status: "passed", total_violations: 0, performance_target_met: true} = report
+    end
+  end
+
+  describe "compilation_result/3 — a failed compile is never 0 violations" do
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "a clean compile is 0" do
+      assert GatesFast.compilation_result(0, "Compiling 3 files (.ex)\n", true) == {:ok, 0}
+    end
+
+    test "counted warnings are the violation count" do
+      output = "warning: variable \"x\" is unused\nwarning: unused alias Foo\n"
+      assert GatesFast.compilation_result(1, output, true) == {:ok, 2}
+    end
+
+    test "a hard compile error with no warning line is a crash, not 0" do
+      # Before the fix: status 1, zero `warning:` lines -> {:ok, 0}, and the
+      # report said "Compilation: 0 violations" for code that does not compile.
+      output = """
+      Compiling 1 file (.ex)
+          error: undefined variable "y"
+          │
+        3 │   def f, do: y
+          │              ^
+      == Compilation error in file lib/x.ex ==
+      ** (CompileError) lib/x.ex: cannot compile module X (errors have been logged)
+      """
+
+      assert {:error, "compile exited 1: error: undefined variable \"y\""} =
+               GatesFast.compilation_result(1, output, true)
+    end
+
+    test "a syntax error is a crash" do
+      output = "** (SyntaxError) invalid syntax found on lib/x.ex:2:1:\n"
+
+      assert {:error, "compile exited 1: ** (SyntaxError)" <> _} =
+               GatesFast.compilation_result(1, output, true)
+    end
+
+    test "--warnings-as-errors tripping only on exempted warnings stays 0" do
+      output = """
+      warning: redefining module Foo (current version loaded from _build/x)
+      Compilation failed due to warnings while using the --warnings-as-errors option
+      """
+
+      assert GatesFast.compilation_result(1, output, true) == {:ok, 0}
+    end
+
+    test "a non-zero exit with nothing to explain it is a crash" do
+      assert {:error, "compile exited 137 without a counted warning or error line"} =
+               GatesFast.compilation_result(137, "", true)
     end
   end
 
