@@ -251,43 +251,13 @@ end
    - Cross-reference with OSINT sources
 ```
 
-**Example Implementation**:
-```elixir
-defmodule Prismatic.Registries.CzechRegistryClient do
-  @moduledoc """
-  Unified client for Czech registry due diligence.
-
-  Agent Guidance:
-  - /czech_business_intelligence_specialist: ARES integration
-  - /czech_property_intelligence_analyst: ČÚZK integration
-  - /czech_legal_intelligence_specialist: Justice.cz integration
-  """
-
-  alias Prismatic.Registries.{AresClient, CuzkClient, JusticeClient}
-
-  def comprehensive_search(query) do
-    tasks = [
-      Task.async(fn -> AresClient.search_by_name(query) end),
-      Task.async(fn -> CuzkClient.search_by_owner(query) end),
-      Task.async(fn -> JusticeClient.search_court_cases(query) end)
-    ]
-
-    results = Task.await_many(tasks, 30_000)
-
-    {:ok, consolidate_results(results)}
-  end
-
-  defp consolidate_results(results) do
-    # Agent: /intel_osint_specialist - Report generation
-    %{
-      ares: Enum.at(results, 0),
-      cuzk: Enum.at(results, 1),
-      justice: Enum.at(results, 2),
-      summary: generate_summary(results)
-    }
-  end
-end
-```
+**Implementation**: `lib/prismatic/registries/czech_registry_client.ex`.
+`comprehensive_search/2` runs ARES, the public register (or.justice.cz), ISIR and
+ČÚZK, each in its own unlinked task, and returns one entry per registry with
+`status: :success` or `status: :error` (a crash or a timeout is an error, never an
+empty list). `:registries` selects which are read. ČÚZK owner search is not publicly
+searchable and always comes back `{:error, :not_publicly_searchable}`. The guessed
+professional-chamber, city-website and VAT lookups were removed in GitLab #2094.
 
 ---
 

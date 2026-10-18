@@ -2,14 +2,28 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @moduledoc """
   Unified client for all Czech registry systems.
 
-  Provides comprehensive access to:
+  Reads:
   - ARES (Business Registry)
-  - Justice.cz (Commercial Register, Court Records)
+  - Justice.cz: the public register (or.justice.cz) in `comprehensive_search/2`
+    and `search_business/1`; court decisions (InfoSoud) in `search_person/1`
   - ISIR (Insolvency Registry)
-  - ČÚZK (Property/Land Registry)
-  - Additional specialized registries
+  - ČÚZK (Property/Land Registry): not publicly searchable, so always reported
+    as not read (see `Prismatic.Registries.CuzkClient`)
 
-  This module coordinates searches across all registries.
+  This module coordinates searches across these registries.
+
+  ## Removed in #2094
+
+    * The `:additional` entry of `comprehensive_search/1` and everything
+      behind it: guessed professional-chamber lookups (cak.cz, lkcr.cz,
+      cka.cz, ckait.cz, with invented `/search` parameters), guessed endpoints
+      on eight city websites, and a VAT lookup that sent a bare `"CZ"` for a
+      name query. The bundle was `status: :success` whatever happened, every
+      failed lookup became `%{status: :not_found, data: []}`, and nothing read
+      it: the summary, `mix prismatic.registry.search` and
+      `czech_registries_live.ex` read only the four main registries. A
+      VAT or chamber lookup has to come back as its own registry, read from a
+      verified source, before it is shown.
 
   ## Removed in #2093
 
@@ -38,6 +52,17 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       ISIR could not be read), and the `:isir` entry of
       `comprehensive_search/1` carries `:stated_count` and `:truncated` when it
       succeeded, so a list ISIR cut off is not read as complete.
+    * `comprehensive_search/2` and `search_person/2` run each registry in its
+      own unlinked task. `Task.async/1` linked them to the caller, so one
+      registry that crashed killed the caller before the `rescue` (which never
+      sees an exit) could run, and one that hung past the timeout discarded
+      the answers of the others. A crashed registry is now `%{status: :error,
+      reason: {:registry_crashed, summary}}` and a slow one `%{status: :error,
+      reason: :timeout}` (in `search_person/2`, an entry of `errors` with that
+      reason); the others keep what they read.
+    * `comprehensive_search/2` takes `:registries` (a subset of
+      `[:ares, :justice, :isir, :cuzk]`) and `:timeout`; the result and
+      `summary.registries_searched` cover the selected registries only.
 
   Caller audit (2026-10-08). `git grep -E` does not honour `\\b` — a pattern
   written with it matches nothing and reads as "no reader" — so use `-w`:
@@ -58,59 +83,156 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   require Logger
 
   @main_registries [:ares, :justice, :isir, :cuzk]
+  @default_timeout 60_000
+  @person_timeout 45_000
 
   alias Prismatic.Registries.AresClient
   alias Prismatic.Registries.CuzkClient
   alias Prismatic.Registries.JusticeClient
-  alias Prismatic.Registries.ReqOptions
+
+  @typedoc "One of the registries `comprehensive_search/2` reads."
+  @type registry :: :ares | :justice | :isir | :cuzk
 
   @doc """
-  Perform comprehensive due diligence search across all Czech registries.
+  Search the main Czech registries for `query`, each in parallel.
 
-  ## Examples
+  The result has one entry per selected registry, keyed `:ares`, `:justice`
+  (the public register), `:isir` and `:cuzk`, plus `:summary`. Each entry is
+  `%{status: :success, data: [...], source: registry}` or
+  `%{status: :error, reason: reason, source: registry}`; a registry that
+  crashed or did not answer in time is an error, never an empty list.
 
-      iex> CzechRegistryClient.comprehensive_search("Martin Pavlik")
-      {:ok, %{
-        ares: [...],
-        justice: [...],
-        isir: [...],
-        cuzk: [...],
-        summary: %{...}
-      }}
+  ## Options
+
+    * `:registries` - the registries to read, a non-empty subset of
+      `[:ares, :justice, :isir, :cuzk]` (default: all four). Anything else is
+      `{:error, {:invalid_registries, given}}` before any request is made.
+    * `:timeout` - milliseconds every registry gets (default: 60_000).
+
+  ## Example (live registry call, not a doctest)
+
+      CzechRegistryClient.comprehensive_search("REDACTED HOLDING", registries: [:ares, :justice])
+      #=> {:ok, %{ares: %{status: :success, data: [...]},
+      #=>         justice: %{status: :success, data: [...]},
+      #=>         summary: %{registries_searched: 2, ...}}}
   """
-  @spec comprehensive_search(term()) :: term()
-  def comprehensive_search(query) when is_binary(query) do
-    Logger.info("Starting comprehensive Czech registry search for: #{query}")
+  @spec comprehensive_search(String.t(), [{:registries, [registry()]} | {:timeout, timeout()}]) ::
+          {:ok, map()} | {:error, term()}
+  def comprehensive_search(query, opts \\ []) when is_binary(query) and is_list(opts) do
+    selected = Keyword.get(opts, :registries, @main_registries)
+    timeout = Keyword.get(opts, :timeout, @default_timeout)
 
-    # Run searches in parallel across all registries
-    tasks = [
-      Task.async(fn -> search_ares(query) end),
-      Task.async(fn -> search_justice(query) end),
-      Task.async(fn -> search_isir(query) end),
-      Task.async(fn -> search_cuzk(query) end),
-      Task.async(fn -> search_additional_registries(query) end)
-    ]
-
-    # Collect results with timeout
-    # Keys first: `Enum.zip(results, keys)` built a map keyed by the result
-    # maps, so `results[:ares]` was nil for every registry and the summary
-    # always reported zero matches.
-    results =
-      [:ares, :justice, :isir, :cuzk, :additional]
-      |> Enum.zip(Task.await_many(tasks, 60_000))
-      |> Map.new()
-
-    # Generate consolidated summary
-    summary = generate_summary(results, query)
-
-    final_results = Map.put(results, :summary, summary)
-
-    {:ok, final_results}
-  rescue
-    error ->
-      Logger.error("Comprehensive search failed: #{inspect(error)}")
-      {:error, {:search_failed, error}}
+    with {:ok, registries} <- selected_registries(selected),
+         {:ok, results} <- search_registries(registries, query, timeout) do
+      {:ok, Map.put(results, :summary, generate_summary(results, registries, query))}
+    end
   end
+
+  # Kept in @main_registries order so the summary lists them the same way
+  # whatever order the caller named them in.
+  defp selected_registries([_ | _] = registries) do
+    case Enum.reject(registries, &(&1 in @main_registries)) do
+      [] -> {:ok, Enum.filter(@main_registries, &(&1 in registries))}
+      _unknown -> {:error, {:invalid_registries, registries}}
+    end
+  end
+
+  defp selected_registries(registries), do: {:error, {:invalid_registries, registries}}
+
+  defp search_registries(registries, query, timeout) do
+    Logger.info("Comprehensive Czech registry search: #{inspect(registries)}")
+
+    jobs =
+      Enum.map(registries, fn registry ->
+        {registry, fn -> search_registry(registry, query) end}
+      end)
+
+    with {:ok, outcomes} <- run_isolated(jobs, timeout) do
+      {:ok,
+       Map.new(outcomes, fn {registry, outcome} ->
+         {registry, registry_entry(registry, outcome)}
+       end)}
+    end
+  end
+
+  defp registry_entry(_registry, {:ok, result}), do: result
+
+  defp registry_entry(registry, {:crashed, summary}) do
+    %{status: :error, reason: {:registry_crashed, summary}, source: registry}
+  end
+
+  defp registry_entry(registry, :timeout),
+    do: %{status: :error, reason: :timeout, source: registry}
+
+  # Runs each `{key, fun}` in its own unlinked task under a supervisor owned by
+  # this call, so neither a crash nor a timeout in one of them reaches the
+  # caller or the others. Returns `{key, {:ok, result} | {:crashed, summary} |
+  # :timeout}` in the order of `jobs`. The supervisor is started here rather
+  # than taken from the application, because `mix prismatic.registry.search`
+  # runs without the application tree.
+  defp run_isolated(jobs, timeout) do
+    case Task.Supervisor.start_link() do
+      {:ok, supervisor} ->
+        try do
+          {:ok, collect_isolated(supervisor, jobs, timeout)}
+        after
+          # Unlinked first, so a caller that traps exits gets no stray
+          # {:EXIT, supervisor, :normal} message from the stop.
+          Process.unlink(supervisor)
+          Supervisor.stop(supervisor)
+        end
+
+      {:error, reason} ->
+        {:error, {:search_failed, reason}}
+    end
+  end
+
+  defp collect_isolated(supervisor, jobs, timeout) do
+    jobs
+    |> Enum.map(fn {_key, fun} -> Task.Supervisor.async_nolink(supervisor, fun) end)
+    |> Task.yield_many(timeout)
+    |> Enum.zip_with(jobs, fn {task, outcome}, {key, _fun} ->
+      {key, settle(key, task, outcome)}
+    end)
+  end
+
+  defp settle(_key, _task, {:ok, result}), do: {:ok, result}
+  defp settle(key, _task, {:exit, reason}), do: crashed(key, reason)
+
+  defp settle(key, task, nil) do
+    case Task.shutdown(task, :brutal_kill) do
+      {:ok, result} ->
+        {:ok, result}
+
+      {:exit, reason} ->
+        crashed(key, reason)
+
+      nil ->
+        Logger.error("#{key} did not answer in time; reported as not read")
+        :timeout
+    end
+  end
+
+  defp crashed(key, reason) do
+    summary = crash_summary(reason)
+    Logger.error("#{key} search crashed (#{summary}); reported as not read")
+    {:crashed, summary}
+  end
+
+  # The summary is logged, returned and shown in the LiveView, so it names
+  # the kind of failure only. An exception message or an exit term can carry
+  # the query, and a person search's query is a name: personal data.
+  defp crash_summary({%{__exception__: true} = exception, _stacktrace}),
+    do: inspect(exception.__struct__)
+
+  defp crash_summary(reason) when is_atom(reason), do: inspect(reason)
+  defp crash_summary({reason, _detail}) when is_atom(reason), do: inspect(reason)
+  defp crash_summary(_reason), do: "unexpected exit"
+
+  defp search_registry(:ares, query), do: search_ares(query)
+  defp search_registry(:justice, query), do: search_justice(query)
+  defp search_registry(:isir, query), do: search_isir(query)
+  defp search_registry(:cuzk, query), do: search_cuzk(query)
 
   @doc """
   Search specifically for business entities.
@@ -131,29 +253,39 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   end
 
   @doc """
-  Search specifically for individuals.
+  Search the registries for a person, each in parallel.
+
+  Every source runs in its own unlinked task (see `comprehensive_search/2`):
+  a source that crashed is listed in `errors` as `{:registry_crashed,
+  summary}`, one that did not answer within `:timeout` milliseconds (default
+  45_000) as `:timeout`, and the other sources keep what they read.
   """
-  @spec search_person(term()) :: term()
-  def search_person(person_name) when is_binary(person_name) do
+  @spec search_person(String.t(), [{:timeout, timeout()}]) :: {:ok, map()} | {:error, term()}
+  def search_person(person_name, opts \\ []) when is_binary(person_name) and is_list(opts) do
     # The person's name is personal data and is not logged.
     Logger.debug("Searching for person")
 
-    tasks = [
-      Task.async(fn -> search_person_ares(person_name) end),
-      Task.async(fn -> search_person_justice(person_name) end),
-      Task.async(fn -> search_person_isir(person_name) end),
-      Task.async(fn -> search_person_cuzk(person_name) end)
+    jobs = [
+      ares: fn -> search_person_ares(person_name) end,
+      justice: fn -> search_person_justice(person_name) end,
+      isir: fn -> search_person_isir(person_name) end,
+      cuzk: fn -> search_person_cuzk(person_name) end
     ]
 
-    results = Task.await_many(tasks, 45_000)
+    with {:ok, outcomes} <- run_isolated(jobs, Keyword.get(opts, :timeout, @person_timeout)) do
+      results =
+        Enum.map(outcomes, fn {source, outcome} -> person_source_result(source, outcome) end)
 
-    consolidated = consolidate_person_results(results, person_name)
-    {:ok, consolidated}
-  rescue
-    error ->
-      Logger.error("Person search failed: #{inspect(error)}")
-      {:error, {:search_failed, error}}
+      {:ok, consolidate_person_results(results, person_name)}
+    end
   end
+
+  defp person_source_result(_source, {:ok, result}), do: result
+
+  defp person_source_result(source, {:crashed, summary}),
+    do: {:error, source, {:registry_crashed, summary}}
+
+  defp person_source_result(source, :timeout), do: {:error, source, :timeout}
 
   @doc """
   Search property records.
@@ -206,30 +338,12 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     end
   end
 
+  # ČÚZK has no public owner search: CuzkClient.search_by_owner/1 answers
+  # {:error, :not_publicly_searchable} without a request, so ČÚZK is always
+  # reported as not read. A success clause here could never match.
   defp search_cuzk(query) do
-    case CuzkClient.search_by_owner(query) do
-      {:ok, results} -> %{status: :success, data: results, source: :cuzk}
-      {:error, reason} -> %{status: :error, reason: reason, source: :cuzk}
-    end
-  end
-
-  defp search_additional_registries(query) do
-    # Search additional specialized registries
-    results = %{}
-
-    # VAT Registry
-    vat_results = search_vat_registry(query)
-    results = Map.put(results, :vat, vat_results)
-
-    # Professional Registers (lawyers, doctors, etc.)
-    professional_results = search_professional_registers(query)
-    results = Map.put(results, :professional, professional_results)
-
-    # Municipal Registers
-    municipal_results = search_municipal_registers(query)
-    results = Map.put(results, :municipal, municipal_results)
-
-    %{status: :success, data: results, source: :additional}
+    {:error, reason} = CuzkClient.search_by_owner(query)
+    %{status: :error, reason: reason, source: :cuzk}
   end
 
   # ISIR (Insolvency Registry) Implementation
@@ -253,454 +367,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   end
 
   defp tag_isir_entries({:error, reason}), do: {:error, reason}
-
-  # Additional registry search implementations
-
-  defp search_vat_registry(query) do
-    # Search VAT registry for tax identification
-    case AresClient.get_vat_info("CZ" <> extract_potential_ico(query)) do
-      {:ok, vat_info} -> %{status: :success, data: vat_info}
-      {:error, _} -> %{status: :not_found, data: []}
-    end
-  end
-
-  defp search_professional_registers(query) do
-    # Search professional registers (lawyers, doctors, architects, etc.)
-    results = %{}
-
-    # Czech Bar Association (lawyers)
-    lawyer_results = search_czech_bar_association(query)
-    results = Map.put(results, :lawyers, lawyer_results)
-
-    # Czech Medical Association (doctors)
-    doctor_results = search_czech_medical_association(query)
-    results = Map.put(results, :doctors, doctor_results)
-
-    # Czech Chamber of Architects
-    architect_results = search_architect_chamber(query)
-    results = Map.put(results, :architects, architect_results)
-
-    # Czech Chamber of Engineers and Technicians
-    engineer_results = search_engineer_chamber(query)
-    results = Map.put(results, :engineers, engineer_results)
-
-    %{status: :success, data: results}
-  end
-
-  defp search_czech_bar_association(query) do
-    # Czech Bar Association - https://www.cak.cz
-    url = "https://www.cak.cz/scripts/detail.php"
-
-    case search_professional_registry(url, query, :lawyers) do
-      {:ok, results} -> %{status: :success, data: results, registry: "Czech Bar Association"}
-      {:error, _} -> %{status: :not_found, data: [], registry: "Czech Bar Association"}
-    end
-  end
-
-  defp search_czech_medical_association(query) do
-    # Czech Medical Association - https://www.lkcr.cz
-    case search_professional_registry("https://www.lkcr.cz", query, :doctors) do
-      {:ok, results} -> %{status: :success, data: results, registry: "Czech Medical Association"}
-      {:error, _} -> %{status: :not_found, data: [], registry: "Czech Medical Association"}
-    end
-  end
-
-  defp search_architect_chamber(query) do
-    # Czech Chamber of Architects - https://www.cka.cz
-    case search_professional_registry("https://www.cka.cz", query, :architects) do
-      {:ok, results} ->
-        %{status: :success, data: results, registry: "Czech Chamber of Architects"}
-
-      {:error, _} ->
-        %{status: :not_found, data: [], registry: "Czech Chamber of Architects"}
-    end
-  end
-
-  defp search_engineer_chamber(query) do
-    # Czech Chamber of Engineers - https://www.ckait.cz
-    case search_professional_registry("https://www.ckait.cz", query, :engineers) do
-      {:ok, results} -> %{status: :success, data: results, registry: "Czech Chamber of Engineers"}
-      {:error, _} -> %{status: :not_found, data: [], registry: "Czech Chamber of Engineers"}
-    end
-  end
-
-  defp search_professional_registry(base_url, query, profession_type) do
-    # Generic professional registry search
-    search_params = %{
-      "name" => query,
-      "surname" => extract_surname(query),
-      "action" => "search"
-    }
-
-    options = [
-      url: "#{base_url}/search",
-      params: search_params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent",
-         "Mozilla/5.0 (compatible; PrismaticWeb/1.0; Professional Registry Search)"},
-        {"Accept-Language", "cs,en;q=0.9"}
-      ],
-      receive_timeout: 15_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 2
-    ]
-
-    case Req.get(ReqOptions.merge(options)) do
-      {:ok, %{status: 200, body: body}} ->
-        parse_professional_registry_results(body, profession_type)
-
-      {:ok, %{status: status}} ->
-        Logger.warning("Professional registry search failed: #{base_url}, status=#{status}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.warning(
-          "Professional registry request failed: #{base_url}, reason=#{inspect(reason)}"
-        )
-
-        {:error, {:request_failed, reason}}
-    end
-  rescue
-    error ->
-      Logger.warning("Professional registry search error: #{inspect(error)}")
-      {:error, {:search_error, error}}
-  end
-
-  defp parse_professional_registry_results(html, profession_type) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results = extract_professional_entries(document, profession_type)
-        {:ok, results}
-
-      {:error, reason} ->
-        Logger.warning("Failed to parse professional registry HTML: #{inspect(reason)}")
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_professional_entries(document, profession_type) do
-    case profession_type do
-      :lawyers ->
-        document
-        |> Floki.find(".lawyer-record, .attorney-record, tr.result-row")
-        |> Enum.map(&parse_lawyer_entry/1)
-        |> Enum.reject(&is_nil/1)
-
-      :doctors ->
-        document
-        |> Floki.find(".doctor-record, .physician-record, tr.result-row")
-        |> Enum.map(&parse_doctor_entry/1)
-        |> Enum.reject(&is_nil/1)
-
-      :architects ->
-        document
-        |> Floki.find(".architect-record, tr.result-row")
-        |> Enum.map(&parse_architect_entry/1)
-        |> Enum.reject(&is_nil/1)
-
-      :engineers ->
-        document
-        |> Floki.find(".engineer-record, tr.result-row")
-        |> Enum.map(&parse_engineer_entry/1)
-        |> Enum.reject(&is_nil/1)
-
-      _ ->
-        []
-    end
-  end
-
-  defp parse_lawyer_entry(element) do
-    %{
-      name: extract_text_safe(Floki.find(element, ".name, .lawyer-name, td:nth-child(1)")),
-      registration_number: extract_text_safe(Floki.find(element, ".reg-number, td:nth-child(2)")),
-      specialization: extract_text_safe(Floki.find(element, ".specialization, td:nth-child(3)")),
-      office_address: extract_text_safe(Floki.find(element, ".address, td:nth-child(4)")),
-      status: extract_text_safe(Floki.find(element, ".status, td:nth-child(5)")) || "active",
-      profession: "lawyer",
-      registry: "Czech Bar Association"
-    }
-  end
-
-  defp parse_doctor_entry(element) do
-    %{
-      name: extract_text_safe(Floki.find(element, ".name, .doctor-name, td:nth-child(1)")),
-      registration_number: extract_text_safe(Floki.find(element, ".reg-number, td:nth-child(2)")),
-      specialization: extract_text_safe(Floki.find(element, ".specialization, td:nth-child(3)")),
-      workplace: extract_text_safe(Floki.find(element, ".workplace, td:nth-child(4)")),
-      status: extract_text_safe(Floki.find(element, ".status, td:nth-child(5)")) || "active",
-      profession: "doctor",
-      registry: "Czech Medical Association"
-    }
-  end
-
-  defp parse_architect_entry(element) do
-    %{
-      name: extract_text_safe(Floki.find(element, ".name, .architect-name, td:nth-child(1)")),
-      registration_number: extract_text_safe(Floki.find(element, ".reg-number, td:nth-child(2)")),
-      authorization: extract_text_safe(Floki.find(element, ".authorization, td:nth-child(3)")),
-      office_address: extract_text_safe(Floki.find(element, ".address, td:nth-child(4)")),
-      status: extract_text_safe(Floki.find(element, ".status, td:nth-child(5)")) || "active",
-      profession: "architect",
-      registry: "Czech Chamber of Architects"
-    }
-  end
-
-  defp parse_engineer_entry(element) do
-    %{
-      name: extract_text_safe(Floki.find(element, ".name, .engineer-name, td:nth-child(1)")),
-      registration_number: extract_text_safe(Floki.find(element, ".reg-number, td:nth-child(2)")),
-      field: extract_text_safe(Floki.find(element, ".field, td:nth-child(3)")),
-      authorization: extract_text_safe(Floki.find(element, ".authorization, td:nth-child(4)")),
-      status: extract_text_safe(Floki.find(element, ".status, td:nth-child(5)")) || "active",
-      profession: "engineer",
-      registry: "Czech Chamber of Engineers"
-    }
-  end
-
-  defp extract_text_safe(elements) when is_list(elements) do
-    case elements do
-      [element | _] -> extract_text(element)
-      [] -> nil
-    end
-  end
-
-  defp extract_text_safe(element) when is_tuple(element) do
-    extract_text(element)
-  end
-
-  defp extract_text_safe(_), do: nil
-
-  defp extract_surname(full_name) do
-    # Extract surname (last word) from full name for professional registry searches
-    full_name
-    |> String.split()
-    |> List.last()
-    |> case do
-      nil -> ""
-      surname -> String.trim(surname)
-    end
-  end
-
-  defp search_municipal_registers(query) do
-    # Search municipal business registers and local permits
-    # Major Czech cities municipal registers
-    cities = [
-      {"Praha", "https://www.praha.eu/"},
-      {"Brno", "https://www.brno.cz/"},
-      {"Ostrava", "https://www.ostrava.cz/"},
-      {"Plzen", "https://www.plzen.eu/"},
-      {"Liberec", "https://www.liberec.cz/"},
-      {"Olomouc", "https://www.olomouc.eu/"},
-      {"Ceske Budejovice", "https://www.c-budejovice.cz/"},
-      {"Hradec Kralove", "https://www.hradeckralove.org/"}
-    ]
-
-    # Search each major city's municipal records
-    city_results =
-      cities
-      |> Enum.map(fn {city_name, base_url} ->
-        Task.async(fn -> search_city_municipal_records(city_name, base_url, query) end)
-      end)
-      |> Task.await_many(30_000)
-      |> Enum.zip(cities)
-      |> Enum.into(%{}, fn {result, {city_name, _url}} ->
-        {String.downcase(city_name), result}
-      end)
-
-    %{status: :success, data: city_results}
-  rescue
-    error ->
-      Logger.warning("Municipal registers search failed: #{inspect(error)}")
-      %{status: :error, data: [], error: inspect(error)}
-  end
-
-  defp search_city_municipal_records(city_name, base_url, query) do
-    # Search municipal business registers and permits for specific city
-    search_endpoints = [
-      # Business register
-      "/podnikani/registr",
-      # Permits list
-      "/povoleni/seznam",
-      # Official announcements
-      "/uredni-deska",
-      # General search
-      "/search"
-    ]
-
-    results =
-      search_endpoints
-      |> Enum.map(fn endpoint ->
-        search_municipal_endpoint("#{base_url}#{endpoint}", query, city_name)
-      end)
-      |> Enum.reject(&is_nil/1)
-      |> List.flatten()
-
-    %{
-      city: city_name,
-      results: results,
-      count: Enum.count(results),
-      searched_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-  rescue
-    error ->
-      Logger.debug("Municipal search failed for #{city_name}: #{inspect(error)}")
-      %{city: city_name, results: [], count: 0, error: inspect(error)}
-  end
-
-  defp search_municipal_endpoint(url, query, city_name) do
-    search_params = %{
-      "q" => query,
-      "search" => query,
-      "query" => query,
-      "nazev" => query
-    }
-
-    options = [
-      url: url,
-      params: search_params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; Municipal Registry Search)"},
-        {"Accept-Language", "cs,en;q=0.9"}
-      ],
-      receive_timeout: 10_000,
-      retry: :safe_transient,
-      retry_log_level: :debug,
-      max_retries: 1
-    ]
-
-    case Req.get(ReqOptions.merge(options)) do
-      {:ok, %{status: 200, body: body}} ->
-        parse_municipal_results(body, city_name)
-
-      {:ok, %{status: status}} when status in 400..499 ->
-        # Client errors - don't retry, log as debug
-        Logger.debug("Municipal endpoint not found: #{url} (status: #{status})")
-        []
-
-      {:ok, %{status: status}} ->
-        # Server errors
-        Logger.debug("Municipal endpoint error: #{url} (status: #{status})")
-        []
-
-      {:error, reason} ->
-        Logger.debug("Municipal endpoint request failed: #{url}, reason: #{inspect(reason)}")
-        []
-    end
-  rescue
-    error ->
-      Logger.debug("Municipal endpoint search error: #{url}, error: #{inspect(error)}")
-      []
-  end
-
-  defp parse_municipal_results(html, city_name) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        extract_municipal_entries(document, city_name)
-
-      {:error, reason} ->
-        Logger.debug("Failed to parse municipal HTML for #{city_name}: #{inspect(reason)}")
-        []
-    end
-  end
-
-  defp extract_municipal_entries(document, city_name) do
-    # Extract various types of municipal records
-    results = []
-
-    # Business licenses and permits
-    business_entries =
-      document
-      |> Floki.find(".business-license, .permit-record, .license-entry, tr.result-row")
-      |> Enum.map(&parse_municipal_business_entry(&1, city_name))
-      |> Enum.reject(&is_nil/1)
-
-    results = results ++ business_entries
-
-    # Official announcements and notices
-    announcement_entries =
-      document
-      |> Floki.find(".announcement, .notice, .official-board-item")
-      |> Enum.map(&parse_municipal_announcement(&1, city_name))
-      |> Enum.reject(&is_nil/1)
-
-    results = results ++ announcement_entries
-
-    # General search results
-    general_entries =
-      document
-      |> Floki.find(".search-result, .result-item")
-      |> Enum.map(&parse_municipal_general_entry(&1, city_name))
-      |> Enum.reject(&is_nil/1)
-
-    results ++ general_entries
-  end
-
-  defp parse_municipal_business_entry(element, city_name) do
-    title = extract_text_safe(Floki.find(element, ".title, .name, td:nth-child(1), h3, h4"))
-
-    business_name =
-      extract_text_safe(Floki.find(element, ".business-name, .company, td:nth-child(2)"))
-
-    permit_type =
-      extract_text_safe(Floki.find(element, ".permit-type, .license-type, td:nth-child(3)"))
-
-    valid_until = extract_text_safe(Floki.find(element, ".valid-until, .expiry, td:nth-child(4)"))
-
-    if title && String.trim(title) != "" do
-      %{
-        type: "municipal_business_license",
-        title: title,
-        business_name: business_name || title,
-        permit_type: permit_type || "business_permit",
-        valid_until: valid_until,
-        city: city_name,
-        source: "municipal_registry"
-      }
-    else
-      nil
-    end
-  end
-
-  defp parse_municipal_announcement(element, city_name) do
-    title = extract_text_safe(Floki.find(element, ".title, .subject, h3, h4"))
-    date = extract_text_safe(Floki.find(element, ".date, .published"))
-    content_preview = extract_text_safe(Floki.find(element, ".content, .description, .preview"))
-
-    if title && String.trim(title) != "" do
-      %{
-        type: "municipal_announcement",
-        title: title,
-        date: date,
-        content_preview: content_preview,
-        city: city_name,
-        source: "municipal_official_board"
-      }
-    else
-      nil
-    end
-  end
-
-  defp parse_municipal_general_entry(element, city_name) do
-    title = extract_text_safe(Floki.find(element, ".title, h3, h4, a"))
-    description = extract_text_safe(Floki.find(element, ".description, .content, p"))
-    link = Floki.find(element, "a") |> Floki.attribute("href") |> List.first()
-
-    if title && String.trim(title) != "" do
-      %{
-        type: "municipal_general_record",
-        title: title,
-        description: description,
-        link: link,
-        city: city_name,
-        source: "municipal_website"
-      }
-    else
-      nil
-    end
-  end
 
   # Person-specific searches
 
@@ -732,11 +398,10 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     end
   end
 
+  # Always a source failure; see search_cuzk/1.
   defp search_person_cuzk(name) do
-    case CuzkClient.search_by_owner(name) do
-      {:ok, results} -> {:ok, results}
-      {:error, reason} -> {:error, :cuzk, reason}
-    end
+    {:error, reason} = CuzkClient.search_by_owner(name)
+    {:error, :cuzk, reason}
   end
 
   # Property-specific searches
@@ -822,34 +487,20 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     }
   end
 
-  defp generate_summary(results, query) do
+  # `registries` is what the caller selected: a registry left out was not
+  # searched and is neither answered nor failed.
+  defp generate_summary(results, registries, query) do
     %{
       search_query: query,
-      registries_searched: length(@main_registries),
+      registries_searched: length(registries),
       # Which registries answered and which did not. No risk level is
       # stated: nothing in this module computes one.
-      registries_answered: registries_with_status(results, :success),
-      registries_failed: registries_with_status(results, :error),
-      total_matches: count_total_matches(results),
+      registries_answered: registries_with_status(results, registries, :success),
+      registries_failed: registries_with_status(results, registries, :error),
+      total_matches: count_total_matches(results, registries),
       key_findings: extract_key_findings(results),
       search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
-  end
-
-  # Utility functions
-
-  defp extract_text(element) do
-    element
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_potential_ico(query) do
-    # Extract potential IČO from query string
-    case Regex.run(~r/\b\d{8}\b/, query) do
-      [ico] -> ico
-      _ -> ""
-    end
   end
 
   defp merge_business_entities(ares_results, justice_results) do
@@ -875,16 +526,15 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     by_address ++ additional_from_owner
   end
 
-  defp registries_with_status(results, status) do
-    for registry <- @main_registries,
+  defp registries_with_status(results, registries, status) do
+    for registry <- registries,
         match?(%{status: ^status}, Map.get(results, registry)),
         do: registry
   end
 
-  # Matches in the four main registries. The `:additional` bundle carries a
-  # map of sub-lookups, not a list of matches, and is not counted.
-  defp count_total_matches(results) do
-    for registry <- @main_registries,
+  # Matches in the selected registries that answered.
+  defp count_total_matches(results, registries) do
+    for registry <- registries,
         %{status: :success, data: data} when is_list(data) <- [Map.get(results, registry)],
         reduce: 0 do
       total -> total + length(data)
@@ -901,8 +551,16 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     ]
 
     for {registry, label} <- labels,
-        %{status: :success, data: [_ | _] = data} <- [Map.get(results, registry)] do
-      "#{label} (#{length(data)})"
+        %{status: :success, data: [_ | _] = data} = entry <- [Map.get(results, registry)] do
+      "#{label} (#{finding_count(entry, length(data))})"
     end
   end
+
+  # ISIR cuts its list at 50 debtors; the finding says so instead of reading
+  # as a complete count.
+  defp finding_count(%{truncated: true, stated_count: stated}, returned) when is_integer(stated),
+    do: "#{returned} returned of #{stated} stated; incomplete"
+
+  defp finding_count(%{truncated: true}, returned), do: "#{returned} returned; incomplete"
+  defp finding_count(_entry, returned), do: "#{returned}"
 end

@@ -4,7 +4,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   Provides tab-based interface for searching:
   - ARES (Business Registry)
-  - Justice.cz (Commercial Register, Courts)
+  - Justice.cz (Public Register, or.justice.cz)
   - ČÚZK (Property/Land Registry)
   - Unified (All registries combined)
 
@@ -186,25 +186,20 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     end
   end
 
+  # ČÚZK has no public owner search: CuzkClient.search_by_owner/1 answers
+  # {:error, :not_publicly_searchable} without a request (GitLab #2094), so
+  # the tab asks the address search only.
   @spec search_cuzk(String.t()) :: {:ok, list(map())} | {:error, term()}
   defp search_cuzk(query) do
-    # Try both owner and address search
-    case CuzkClient.search_by_owner(query) do
-      {:ok, [_ | _] = results} ->
-        {:ok, results}
+    parts = String.split(query, [",", " "], trim: true)
+
+    case parts do
+      [street | rest] ->
+        city = Enum.find(rest, fn part -> String.length(part) > 2 end) || "Brno"
+        CuzkClient.search_by_address(street, city)
 
       _ ->
-        # Try address search if owner search failed
-        parts = String.split(query, [",", " "], trim: true)
-
-        case parts do
-          [street | rest] ->
-            city = Enum.find(rest, fn part -> String.length(part) > 2 end) || "Brno"
-            CuzkClient.search_by_address(street, city)
-
-          _ ->
-            {:ok, []}
-        end
+        {:ok, []}
     end
   end
 
@@ -351,13 +346,24 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  # Registries that were not read are listed with their reason (GitLab #2094):
+  # a crashed or slow registry is an error inside {:ok, results}, and showing
+  # only "Registries Searched" and "Total Matches" made it read as a registry
+  # that answered with nothing.
   @spec unified_results(term()) :: term()
   def unified_results(assigns) do
+    summary = Map.get(assigns.results, :summary) || Map.get(assigns.results, "summary")
+
+    assigns =
+      assigns
+      |> assign(:summary, summary)
+      |> assign(:answered, summary && length(summary_field(summary, :registries_answered, [])))
+      |> assign(:not_read, summary && unread_registries(assigns.results, summary))
+
     ~H"""
     <div class="space-y-6">
       <h2 class="text-xl font-semibold text-white">Unified Search Results</h2>
-      <%= if Map.get(@results, :summary) || Map.get(@results, "summary") do %>
-        <% summary = Map.get(@results, :summary) || Map.get(@results, "summary") %>
+      <%= if @summary do %>
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-4">Summary</h3>
           <dl class="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -366,19 +372,67 @@ defmodule PrismaticWeb.CzechRegistriesLive do
                 Registries Searched
               </dt>
               <dd class="mt-1 text-2xl font-semibold text-white">
-                {Map.get(summary, :registries_searched) || Map.get(summary, "registries_searched", 0)}
+                {summary_field(@summary, :registries_searched, 0)}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-400">Total Matches</dt>
+              <dt class="text-sm font-medium text-gray-400">Registries Answered</dt>
+              <dd class="mt-1 text-2xl font-semibold text-white" data-role="registries-answered">
+                {@answered}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-400">
+                Matches in the registries that answered
+              </dt>
               <dd class="mt-1 text-2xl font-semibold text-white">
-                {Map.get(summary, :total_matches) || Map.get(summary, "total_matches", 0)}
+                {summary_field(@summary, :total_matches, 0)}
               </dd>
             </div>
           </dl>
+          <%= if @not_read != [] do %>
+            <div
+              class="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-4"
+              data-role="registries-not-read"
+            >
+              <p class="text-sm font-medium text-amber-200">
+                Not read: these registries say nothing about the subject.
+              </p>
+              <ul class="mt-2 list-disc pl-5 text-sm text-amber-100">
+                <%= for {name, reason} <- @not_read do %>
+                  <li>{name}: {reason}</li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
         </div>
       <% end %>
     </div>
     """
   end
+
+  defp summary_field(summary, key, default) do
+    case Map.fetch(summary, key) do
+      {:ok, value} -> value
+      :error -> Map.get(summary, Atom.to_string(key), default)
+    end
+  end
+
+  defp unread_registries(results, summary) do
+    for registry <- summary_field(summary, :registries_failed, []) do
+      reason =
+        case Map.get(results, registry) do
+          %{reason: reason} -> inspect(reason)
+          _ -> "no answer"
+        end
+
+      {unified_registry_name(registry), reason}
+    end
+  end
+
+  defp unified_registry_name(:ares), do: "ARES (Business Registry)"
+  defp unified_registry_name(:justice), do: "Justice.cz (Public Register)"
+  defp unified_registry_name(:isir), do: "ISIR (Insolvency Registry)"
+  defp unified_registry_name(:cuzk), do: "ČÚZK (Property Registry)"
+  defp unified_registry_name(registry), do: to_string(registry)
 end

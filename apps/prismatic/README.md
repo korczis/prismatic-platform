@@ -241,22 +241,24 @@ stream
 ```elixir
 alias Prismatic.Registries.CzechRegistryClient
 
-# Comprehensive due diligence search
+# Comprehensive due diligence search (all four registries, or pick some
+# with registries: [:ares, :justice, :isir, :cuzk])
 {:ok, results} = CzechRegistryClient.comprehensive_search("Martin Pavlik")
 
-# Results include:
-# - ARES business registry data
-# - Justice.cz commercial register entries
-# - ISIR insolvency proceedings
-# - ČÚZK property ownership records
-# - Consolidated summary report
+# One entry per registry, each %{status: :success, data: [...]} or
+# %{status: :error, reason: reason}; an error is "not read", never "none":
+# - :ares    ARES business registry
+# - :justice public register (or.justice.cz)
+# - :isir    insolvency proceedings
+# - :cuzk    always {:error, :not_publicly_searchable}: ČÚZK has no public owner search
+# - :summary registries_answered / registries_failed / total_matches
 
 IO.inspect(results, label: "Due Diligence Results")
 
 # Search specific registry
 {:ok, ares_data} = Prismatic.Registries.AresClient.search_by_name("ACME s.r.o.")
-{:ok, property_data} = Prismatic.Registries.CuzkClient.search_by_owner("Jan Novák")
-{:ok, court_cases} = Prismatic.Registries.JusticeClient.search_court_cases("ACME s.r.o.")
+{:ok, register} = Prismatic.Registries.JusticeClient.search_commercial_register("ACME s.r.o.")
+{:error, :not_publicly_searchable} = Prismatic.Registries.CuzkClient.search_by_owner("Jan Novák")
 ```text
 
 #### OSINT Investigation

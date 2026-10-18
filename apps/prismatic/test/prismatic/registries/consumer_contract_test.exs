@@ -33,16 +33,42 @@ defmodule Prismatic.Registries.ConsumerContractTest do
   defp route(conn), do: Plug.Conn.send_resp(conn, 404, "")
 
   describe "apps/prismatic_web/lib/prismatic_web/live/czech_registries_live.ex" do
-    test "unified_results/1 (lines 359-375) reads summary.registries_searched and summary.total_matches" do
+    test "unified_results/1 (lines 354-438) reads the summary counts, registries_failed and reasons" do
       stub(&route/1)
 
       assert {:ok, results} = CzechRegistryClient.comprehensive_search("REDACTED HOLDING")
 
-      # `Map.get(@results, :summary)`, then `Map.get(summary, :registries_searched)`
-      # and `Map.get(summary, :total_matches)`.
+      # `Map.get(@results, :summary)`, then `registries_searched`,
+      # `registries_answered` (counted), `total_matches` and
+      # `registries_failed`, whose entries are looked up in the results for
+      # their `:reason`.
       summary = Map.get(results, :summary)
       assert is_integer(Map.get(summary, :registries_searched))
       assert is_integer(Map.get(summary, :total_matches))
+      assert is_list(Map.get(summary, :registries_answered))
+      assert [_ | _] = failed = Map.get(summary, :registries_failed)
+
+      for registry <- failed do
+        assert %{status: :error, reason: _} = Map.get(results, registry)
+      end
+    end
+
+    # GitLab #2094: the result carries the four main registries and the
+    # summary, nothing else (the `:additional` bundle no reader used is gone),
+    # and "Registries Searched" is the number actually searched.
+    test "unified_results/1 shows registries_searched as the registries actually searched" do
+      stub(&route/1)
+
+      assert {:ok, all} = CzechRegistryClient.comprehensive_search("REDACTED HOLDING")
+      assert Enum.sort(Map.keys(all)) == [:ares, :cuzk, :isir, :justice, :summary]
+      assert all.summary.registries_searched == 4
+
+      assert {:ok, two} =
+               CzechRegistryClient.comprehensive_search("REDACTED HOLDING",
+                 registries: [:ares, :justice]
+               )
+
+      assert two.summary.registries_searched == 2
     end
 
     test "search_justice/1 (line 179) lists a get_commercial_details/1 result by :name and :ico" do
@@ -50,7 +76,7 @@ defmodule Prismatic.Registries.ConsumerContractTest do
 
       assert {:ok, details} = JusticeClient.get_commercial_details("25725882")
 
-      # justice_results/1 (lines 297-304): `Map.get(entry, :name)`, `Map.get(entry, :ico)`.
+      # justice_results/1 (lines 292-299): `Map.get(entry, :name)`, `Map.get(entry, :ico)`.
       assert Map.get(details, :name) == "REDACTED a.s."
       assert Map.get(details, :ico) == "25725882"
     end

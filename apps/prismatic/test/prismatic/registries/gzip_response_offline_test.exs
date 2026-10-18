@@ -7,7 +7,7 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
   `Accept-Encoding: gzip, deflate` header, so the servers answer gzip. Req 0.5
   decompressed such a response unconditionally; Req 0.6.1 decompresses only
   when the request sets `compressed: true`. Without that option the clients
-  hand raw gzip bytes to Floki, which finds no rows, and a company or an owner
+  hand raw gzip bytes to Floki, which finds no rows, and a company or a property
   that exists reads as `{:ok, []}` — a silent false negative.
   """
 
@@ -48,12 +48,15 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
     end
   end
 
-  describe "CuzkClient.search_by_owner/1" do
+  # The owner search sends no request any more (GitLab #2094 item 11); the
+  # address search shares the request path.
+  describe "CuzkClient.search_by_address/2" do
     test "a gzip-encoded result page is decompressed before parsing" do
       html = """
-      <html><body>
-        <div class="owner-result"><span class="name">Jan Novák</span></div>
-      </body></html>
+      <html><body><table class="result-table">
+        <tr><th>Adresa</th><th>Parcela</th><th>Výměra</th><th>Vlastník</th></tr>
+        <tr><td>Katlářská 1, Brno</td><td>123/4</td><td>500 m2</td><td>Jan Novák</td></tr>
+      </table></body></html>
       """
 
       test_pid = self()
@@ -63,7 +66,9 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
         gzip(conn, html)
       end)
 
-      assert {:ok, [_owner]} = CuzkClient.search_by_owner("Jan Novák")
+      assert {:ok, [property]} = CuzkClient.search_by_address("Katlářská", "Brno")
+      assert property.parcel_number == "123/4"
+      assert property.owner == "Jan Novák"
       assert_received {:advertises_gzip, true}
     end
   end
