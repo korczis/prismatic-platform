@@ -151,6 +151,7 @@ defmodule PrismaticCer.ScreeningTest do
         {:ok, screening} ->
           # v2.0: Should have epistemic score
           assert Map.has_key?(screening, :epistemic_score)
+
           if screening.epistemic_score do
             assert screening.epistemic_score >= 0
             assert screening.epistemic_score <= 100
@@ -169,6 +170,7 @@ defmodule PrismaticCer.ScreeningTest do
         {:ok, screening} ->
           # v2.0: Should have confidence level
           assert Map.has_key?(screening, :confidence_level)
+
           if screening.confidence_level do
             assert screening.confidence_level >= 0.0
             assert screening.confidence_level <= 1.0
@@ -187,6 +189,7 @@ defmodule PrismaticCer.ScreeningTest do
         {:ok, screening} ->
           # v2.0: Should have epistemic assessment
           assert Map.has_key?(screening, :epistemic_assessment)
+
           if screening.epistemic_assessment do
             assert Map.has_key?(screening.epistemic_assessment, :evidence_nodes)
             assert Map.has_key?(screening.epistemic_assessment, :reasoning_path)
@@ -367,7 +370,8 @@ defmodule PrismaticCer.ScreeningTest do
     test "handles partial failures gracefully" do
       employees = [
         %{name: "Valid Employee"},
-        %{name: "A"}  # Invalid - too short
+        # Invalid - too short
+        %{name: "A"}
       ]
 
       result = Screening.batch_screen(employees)
@@ -396,13 +400,14 @@ defmodule PrismaticCer.ScreeningTest do
   describe "result structure - comprehensive" do
     @tag :integration
     test "result has all required fields" do
-      result = Screening.screen_employee(%{
-        name: "Complete Test",
-        birth_date: ~D[1985-03-15],
-        position: "Developer",
-        access_level: :elevated,
-        email: "complete@test.com"
-      })
+      result =
+        Screening.screen_employee(%{
+          name: "Complete Test",
+          birth_date: ~D[1985-03-15],
+          position: "Developer",
+          access_level: :elevated,
+          email: "complete@test.com"
+        })
 
       case result do
         {:ok, screening} ->
@@ -675,10 +680,11 @@ defmodule PrismaticCer.ScreeningTest do
 
     @tag :integration
     test "includes OSINT sources when email provided" do
-      result = Screening.screen_employee(%{
-        name: "OSINT Sources Test",
-        email: "osint@test.com"
-      })
+      result =
+        Screening.screen_employee(%{
+          name: "OSINT Sources Test",
+          email: "osint@test.com"
+        })
 
       case result do
         {:ok, screening} ->

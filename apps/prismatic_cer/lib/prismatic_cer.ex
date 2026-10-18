@@ -496,10 +496,10 @@ defmodule PrismaticCer do
 
   defp check_database_health do
     # Check ETS tables exist
-    if :ets.whereis(:cer_cache) != :undefined do
-      :ok
-    else
+    if :ets.whereis(:cer_cache) == :undefined do
       :error
+    else
+      :ok
     end
   rescue
     _ -> :error

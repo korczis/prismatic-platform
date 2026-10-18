@@ -32,14 +32,14 @@ defmodule PrismaticCer.Vetting do
       # => [%{name: "Jan Novak", share: 75.0, verified: true}]
   """
 
-  require Logger
-
+  alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.VettingResult
-  alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
+
+  require Logger
 
   # Czech OSINT sources
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
 
   # TACTICAL: CER Vetting Simplification - Always use comprehensive depth
   # Strategic decision: Remove standard/comprehensive distinction
@@ -105,9 +105,10 @@ defmodule PrismaticCer.Vetting do
     timeout = Keyword.get(opts, :timeout, 30_000)
 
     # Run vetting in a task with timeout protection
-    task = Task.async(fn ->
-      do_vet_supplier_internal(ico, opts)
-    end)
+    task =
+      Task.async(fn ->
+        do_vet_supplier_internal(ico, opts)
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} ->
@@ -123,7 +124,8 @@ defmodule PrismaticCer.Vetting do
             {:ok, Map.put(cached, :partial, true)}
 
           :miss ->
-            {:error, {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
+            {:error,
+             {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
         end
     end
   end
@@ -140,9 +142,7 @@ defmodule PrismaticCer.Vetting do
 
     # Check cache first (unless force refresh)
     cached_result =
-      if force_refresh do
-        nil
-      else
+      if !force_refresh do
         case get_cached_result(ico, depth) do
           {:ok, cached} ->
             Logger.debug("Vetting cache hit for ICO: #{ico}")
@@ -177,7 +177,9 @@ defmodule PrismaticCer.Vetting do
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: result.risk_level})
 
-      Logger.info("Vetting completed for ICO #{sanitized_ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}")
+      Logger.info(
+        "Vetting completed for ICO #{sanitized_ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}"
+      )
 
       {:ok, result}
     else
@@ -213,7 +215,7 @@ defmodule PrismaticCer.Vetting do
     successful = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
     failed = Enum.filter(results, &match?({:error, _, _}, &1))
 
-    unless Enum.empty?(failed) do
+    if !Enum.empty?(failed) do
       Logger.warning("Batch vetting: #{length(successful)} successful, #{length(failed)} failed")
     end
 
@@ -260,7 +262,7 @@ defmodule PrismaticCer.Vetting do
               result = VettingResult.to_result(record)
 
               # Optionally re-cache for future lookups (6 hour TTL)
-              Cache.put(:cer_vetting, "id:#{id}", result, ttl: :timer.hours(6))
+              Cache.put(:cer_vetting, "id:#{id}", result, ttl: to_timeout(hour: 6))
 
               {:ok, result}
           end
@@ -371,7 +373,9 @@ defmodule PrismaticCer.Vetting do
       Task.async(fn -> {:executions, check_executions(ico)} end),
       Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico, :comprehensive)} end),
       # UBO Intelligence for akciová společnost (joint-stock companies)
-      Task.async(fn -> {:ubo_intelligence, PrismaticCer.UboIntelligence.analyze_ubo_intelligence(ico, company_info)} end),
+      Task.async(fn ->
+        {:ubo_intelligence, PrismaticCer.UboIntelligence.analyze_ubo_intelligence(ico, company_info)}
+      end),
       # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
       Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
       Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end),
@@ -385,24 +389,26 @@ defmodule PrismaticCer.Vetting do
     # Use comprehensive timeout (15 seconds per task)
     timeout_per_task = 15_000
 
-    results = all_tasks
-    |> Task.yield_many(timeout_per_task)
-    |> Enum.map(fn {task, result} ->
-      case result do
-        {:ok, value} ->
-          value
-        nil ->
-          # Task timed out, shut it down and return error
-          Task.shutdown(task, :brutal_kill)
-          Logger.warning("Task timed out during vetting data gathering")
-          {:error, :timeout}
-      end
-    end)
-    |> Enum.reject(&match?({_, {:error, :timeout}}, &1))
+    results =
+      all_tasks
+      |> Task.yield_many(timeout_per_task)
+      |> Enum.map(fn {task, result} ->
+        case result do
+          {:ok, value} ->
+            value
+
+          nil ->
+            # Task timed out, shut it down and return error
+            Task.shutdown(task, :brutal_kill)
+            Logger.warning("Task timed out during vetting data gathering")
+            {:error, :timeout}
+        end
+      end)
+      |> Enum.reject(&match?({_, {:error, :timeout}}, &1))
 
     data =
       results
-      |> Enum.into(%{})
+      |> Map.new()
       |> Map.put(:company_info, company_info)
 
     {:ok, data}
@@ -435,6 +441,7 @@ defmodule PrismaticCer.Vetting do
   rescue
     e ->
       Logger.warning("Sanctions screening exception for ICO #{ico}: #{inspect(e)}")
+
       %{
         has_sanctions_hit: false,
         confidence: :unknown,
@@ -464,6 +471,7 @@ defmodule PrismaticCer.Vetting do
 
       {:error, reason} ->
         Logger.warning("Tax compliance check failed for ICO #{ico}: #{inspect(reason)}")
+
         %{
           is_unreliable_payer: false,
           status: :unknown,
@@ -548,14 +556,17 @@ defmodule PrismaticCer.Vetting do
   # This fixes false-positive inactive status bug (VET-20251204-502347)
   defp active_status?(nil), do: false
   defp active_status?(status) when is_atom(status), do: active_status?(Atom.to_string(status))
+
   defp active_status?(status) when is_binary(status) do
-    normalized = status
+    normalized =
+      status
       |> String.trim()
       |> String.downcase()
       |> normalize_czech_diacritics()
 
     normalized in ["aktivni", "active"]
   end
+
   defp active_status?(_), do: false
 
   # Normalize Czech diacritics to ASCII equivalents
@@ -584,36 +595,43 @@ defmodule PrismaticCer.Vetting do
       {:ok, company_name} ->
         case PrismaticOsintSources.Adapters.Czech.CourtCases.search(company_name, case_type: :civil) do
           {:ok, cases} ->
-            formatted_cases = Enum.map(cases, fn case_data ->
-              %{
-                case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
-                court: get_in(case_data, [:data, :court]) || "Unknown",
-                type: get_in(case_data, [:data, :case_type]) || "civil",
-                status: get_in(case_data, [:data, :status]) || "Unknown",
-                parties: get_in(case_data, [:data, :parties]) || [],
-                severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
-              }
-            end)
+            formatted_cases =
+              Enum.map(cases, fn case_data ->
+                %{
+                  case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
+                  court: get_in(case_data, [:data, :court]) || "Unknown",
+                  type: get_in(case_data, [:data, :case_type]) || "civil",
+                  status: get_in(case_data, [:data, :status]) || "Unknown",
+                  parties: get_in(case_data, [:data, :parties]) || [],
+                  severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
+                }
+              end)
+
             %{cases: formatted_cases, total: length(formatted_cases)}
+
           {:error, reason} ->
             Logger.warning("Court cases check failed for ICO #{ico}: #{inspect(reason)}")
             %{cases: [], total: 0}
         end
+
       {:error, _reason} ->
         # If we can't find company name, search directly with ICO
         case PrismaticOsintSources.Adapters.Czech.CourtCases.search(ico, case_type: :civil) do
           {:ok, cases} ->
-            formatted_cases = Enum.map(cases, fn case_data ->
-              %{
-                case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
-                court: get_in(case_data, [:data, :court]) || "Unknown",
-                type: get_in(case_data, [:data, :case_type]) || "civil",
-                status: get_in(case_data, [:data, :status]) || "Unknown",
-                parties: get_in(case_data, [:data, :parties]) || [],
-                severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
-              }
-            end)
+            formatted_cases =
+              Enum.map(cases, fn case_data ->
+                %{
+                  case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
+                  court: get_in(case_data, [:data, :court]) || "Unknown",
+                  type: get_in(case_data, [:data, :case_type]) || "civil",
+                  status: get_in(case_data, [:data, :status]) || "Unknown",
+                  parties: get_in(case_data, [:data, :parties]) || [],
+                  severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
+                }
+              end)
+
             %{cases: formatted_cases, total: length(formatted_cases)}
+
           {:error, reason} ->
             Logger.warning("Court cases check failed for ICO #{ico}: #{inspect(reason)}")
             %{cases: [], total: 0}
@@ -627,36 +645,45 @@ defmodule PrismaticCer.Vetting do
       {:ok, company_name} ->
         case PrismaticOsintSources.Adapters.Czech.Executors.search_debtor(company_name) do
           {:ok, executions} ->
-            formatted_executions = Enum.map(executions, fn exec_data ->
-              %{
-                execution_number: get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
-                executor: get_in(exec_data, [:data, :executor]) || "Unknown",
-                status: get_in(exec_data, [:data, :status]) || "Unknown",
-                amount: get_in(exec_data, [:data, :amount_owed]),
-                type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
-                severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
-              }
-            end)
+            formatted_executions =
+              Enum.map(executions, fn exec_data ->
+                %{
+                  execution_number:
+                    get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
+                  executor: get_in(exec_data, [:data, :executor]) || "Unknown",
+                  status: get_in(exec_data, [:data, :status]) || "Unknown",
+                  amount: get_in(exec_data, [:data, :amount_owed]),
+                  type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
+                  severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
+                }
+              end)
+
             %{executions: formatted_executions, total: length(formatted_executions)}
+
           {:error, reason} ->
             Logger.warning("Executions check failed for ICO #{ico}: #{inspect(reason)}")
             %{executions: [], total: 0}
         end
+
       {:error, _reason} ->
         # If we can't find company name, search directly with ICO
         case PrismaticOsintSources.Adapters.Czech.Executors.search_debtor(ico) do
           {:ok, executions} ->
-            formatted_executions = Enum.map(executions, fn exec_data ->
-              %{
-                execution_number: get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
-                executor: get_in(exec_data, [:data, :executor]) || "Unknown",
-                status: get_in(exec_data, [:data, :status]) || "Unknown",
-                amount: get_in(exec_data, [:data, :amount_owed]),
-                type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
-                severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
-              }
-            end)
+            formatted_executions =
+              Enum.map(executions, fn exec_data ->
+                %{
+                  execution_number:
+                    get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
+                  executor: get_in(exec_data, [:data, :executor]) || "Unknown",
+                  status: get_in(exec_data, [:data, :status]) || "Unknown",
+                  amount: get_in(exec_data, [:data, :amount_owed]),
+                  type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
+                  severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
+                }
+              end)
+
             %{executions: formatted_executions, total: length(formatted_executions)}
+
           {:error, reason} ->
             Logger.warning("Executions check failed for ICO #{ico}: #{inspect(reason)}")
             %{executions: [], total: 0}
@@ -674,15 +701,20 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp determine_execution_severity(exec_data) do
-    amount = case Map.get(exec_data, :amount) do
-      amount when is_number(amount) -> amount
-      amount_str when is_binary(amount_str) ->
-        case Regex.run(~r/(\d+)/, String.replace(amount_str, ~r/\s/, "")) do
-          [_, num_str] -> String.to_integer(num_str)
-          _ -> 0
-        end
-      _ -> 0
-    end
+    amount =
+      case Map.get(exec_data, :amount) do
+        amount when is_number(amount) ->
+          amount
+
+        amount_str when is_binary(amount_str) ->
+          case Regex.run(~r/(\d+)/, String.replace(amount_str, ~r/\s/, "")) do
+            [_, num_str] -> String.to_integer(num_str)
+            _ -> 0
+          end
+
+        _ ->
+          0
+      end
 
     cond do
       amount >= 1_000_000 -> :critical
@@ -698,12 +730,15 @@ defmodule PrismaticCer.Vetting do
     case PrismaticOsintSources.Adapters.Czech.Ares.get_by_ico(ico) do
       {:ok, company_info} ->
         # Extract company name from the ARES response structure
-        company_name = get_in(company_info, [:data, :name]) ||
-                      get_in(company_info, [:data, :legal_name]) ||
-                      get_in(company_info, [:data, :obchodni_firma]) ||
-                      Map.get(company_info, :title) ||
-                      Map.get(company_info, :name)
+        company_name =
+          get_in(company_info, [:data, :name]) ||
+            get_in(company_info, [:data, :legal_name]) ||
+            get_in(company_info, [:data, :obchodni_firma]) ||
+            Map.get(company_info, :title) ||
+            Map.get(company_info, :name)
+
         if company_name, do: {:ok, company_name}, else: {:error, :no_name}
+
       {:error, _reason} ->
         {:error, :ares_failed}
     end
@@ -733,25 +768,32 @@ defmodule PrismaticCer.Vetting do
       Enum.map(reps, fn rep ->
         %{
           name: extract_name(rep),
-          ownership_percentage: nil,  # Changed from :share to :ownership_percentage for consistency
+          # Changed from :share to :ownership_percentage for consistency
+          ownership_percentage: nil,
           role: nil,
           verified: false,
           nationality: nil,
           pep: false,
-          sources: [:ares],  # Legacy method uses ARES
-          confidence: :low   # Single source = low confidence
+          # Legacy method uses ARES
+          sources: [:ares],
+          # Single source = low confidence
+          confidence: :low
         }
       end)
 
     # Return structure compatible with BeneficialOwnership.verify/2 result
     %{
-      beneficial_owners: owners,  # New structure for consistency
-      owners: owners,  # Legacy structure for test compatibility
+      # New structure for consistency
+      beneficial_owners: owners,
+      # Legacy structure for test compatibility
+      owners: owners,
       verified: false,
       verification_sources: [:ares],
-      confidence: 0.3,  # :low = 0.3
+      # :low = 0.3
+      confidence: 0.3,
       fetched_at: DateTime.utc_now(),
-      cache_ttl: 0,  # No caching for legacy results
+      # No caching for legacy results
+      cache_ttl: 0,
       metadata: %{
         source: :legacy_ares,
         fallback_reason: "Multi-source verification failed"
@@ -798,10 +840,13 @@ defmodule PrismaticCer.Vetting do
     legal_status_risk = calculate_legal_status_risk(vetting_data.legal_status)
     court_case_risk = calculate_court_case_risk(Map.get(vetting_data, :court_cases))
     execution_risk = calculate_execution_risk(Map.get(vetting_data, :executions))
-    ownership_risk = calculate_ownership_risk(
-      Map.get(vetting_data, :beneficial_owners),
-      Map.get(vetting_data, :company_info)
-    )
+
+    ownership_risk =
+      calculate_ownership_risk(
+        Map.get(vetting_data, :beneficial_owners),
+        Map.get(vetting_data, :company_info)
+      )
+
     financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
     # ARCHER SUPREME v2.0: Sanctions and tax compliance risk factors
@@ -821,7 +866,7 @@ defmodule PrismaticCer.Vetting do
       {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"},
       # ARCHER SUPREME v2.0: Sanctions hit (ABSOLUTE CRITICAL)
       {get_in(vetting_data, [:sanctions, :has_sanctions_hit]) == true and
-        get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"},
+         get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"},
       # Criminal conviction from Hlídač státu (CRITICAL - disqualifies from public contracts)
       {has_criminal_conviction?(vetting_data), 0.92, "Criminal conviction on record - public procurement ban"}
     ]
@@ -837,7 +882,8 @@ defmodule PrismaticCer.Vetting do
       # Multiple executions (financial distress pattern)
       {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"},
       # ARCHER SUPREME v2.0: Tax unreliable payer (HIGH risk for CER compliance)
-      {get_in(vetting_data, [:tax_compliance, :is_unreliable_payer]) == true, 0.78, "Listed as unreliable VAT payer by Tax Authority"},
+      {get_in(vetting_data, [:tax_compliance, :is_unreliable_payer]) == true, 0.78,
+       "Listed as unreliable VAT payer by Tax Authority"},
       # ARCHER SUPREME v2.0: Court-imposed business restrictions (10-year subsidy ban etc.)
       {has_court_imposed_restrictions?(vetting_data), 0.70, "Court-imposed business restrictions detected"},
       # ARCHER SUPREME v2.0: Cannot receive public funds/contracts
@@ -848,7 +894,8 @@ defmodule PrismaticCer.Vetting do
       {has_commercial_register_court_ruling?(vetting_data), 0.75, "Court ruling recorded in Commercial Register"},
       # ARCHER SUPREME v2.0: Potential sanctions match requiring review
       {get_in(vetting_data, [:sanctions, :requires_review]) == true and
-        get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65, "Potential sanctions match requires manual review"}
+         get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65,
+       "Potential sanctions match requires manual review"}
     ]
 
     # TACTICAL: Always use comprehensive weights
@@ -861,8 +908,10 @@ defmodule PrismaticCer.Vetting do
       ownership: 0.10,
       financial: 0.08,
       subsidiaries: 0.07,
-      sanctions: 0.15,        # HIGH weight - international compliance critical
-      tax_compliance: 0.10    # MEDIUM-HIGH weight - comprehensive check
+      # HIGH weight - international compliance critical
+      sanctions: 0.15,
+      # MEDIUM-HIGH weight - comprehensive check
+      tax_compliance: 0.10
     }
 
     base_risk_score =
@@ -930,7 +979,8 @@ defmodule PrismaticCer.Vetting do
        # ARCHER SUPREME: Track which priority conditions triggered elevated risk
        priority_triggers: %{
          critical: Enum.map(triggered_critical, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
-         high_risk: Enum.map(triggered_high_risk, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
+         high_risk:
+           Enum.map(triggered_high_risk, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
          base_score: base_risk_score,
          final_score: risk_score,
          override_applied: risk_score > base_risk_score
@@ -968,11 +1018,13 @@ defmodule PrismaticCer.Vetting do
 
   # ARCHER SUPREME v6.0: Enhanced ownership risk calculation with legal form analysis
   # Priority 1: Check for beneficial owner individual risk assessments (addresses HOPAX case)
-  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data, company_info) when is_list(owners) do
+  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data, company_info)
+       when is_list(owners) do
     # Find the highest individual owner risk score
-    max_owner_risk = owners
-    |> Enum.map(fn owner -> Map.get(owner, "risk_score", 0.0) end)
-    |> Enum.max(fn -> 0.0 end)
+    max_owner_risk =
+      owners
+      |> Enum.map(fn owner -> Map.get(owner, "risk_score", 0.0) end)
+      |> Enum.max(fn -> 0.0 end)
 
     # Use the highest individual risk score, but respect verification status
     base_verification_risk = calculate_basic_ownership_risk(ownership_data)
@@ -1081,13 +1133,15 @@ defmodule PrismaticCer.Vetting do
     liquidation_issues =
       case Map.get(vetting_data, :legal_status) do
         %{in_liquidation: true} ->
-          [%{
-            type: :liquidation,
-            case_number: nil,
-            status: "active",
-            amount: nil,
-            description: "Company is in liquidation (v likvidaci)"
-          }]
+          [
+            %{
+              type: :liquidation,
+              case_number: nil,
+              status: "active",
+              amount: nil,
+              description: "Company is in liquidation (v likvidaci)"
+            }
+          ]
 
         _ ->
           []
@@ -1097,22 +1151,26 @@ defmodule PrismaticCer.Vetting do
     status_issues =
       case Map.get(vetting_data, :legal_status) do
         %{active: false, in_liquidation: false} ->
-          [%{
-            type: :inactive_status,
-            case_number: nil,
-            status: "inactive",
-            amount: nil,
-            description: "Company is not actively registered"
-          }]
+          [
+            %{
+              type: :inactive_status,
+              case_number: nil,
+              status: "inactive",
+              amount: nil,
+              description: "Company is not actively registered"
+            }
+          ]
 
         %{active: false, in_liquidation: in_liq} when is_nil(in_liq) or in_liq == false ->
-          [%{
-            type: :inactive_status,
-            case_number: nil,
-            status: "inactive",
-            amount: nil,
-            description: "Company is not actively registered"
-          }]
+          [
+            %{
+              type: :inactive_status,
+              case_number: nil,
+              status: "inactive",
+              amount: nil,
+              description: "Company is not actively registered"
+            }
+          ]
 
         _ ->
           []
@@ -1128,18 +1186,21 @@ defmodule PrismaticCer.Vetting do
               case_number: match.list_id,
               status: "active",
               amount: nil,
-              description: "Sanctions match: #{match.matched_name} (#{match.sanctions_program}, #{Float.round(match.similarity_score * 100, 1)}% match)"
+              description:
+                "Sanctions match: #{match.matched_name} (#{match.sanctions_program}, #{Float.round(match.similarity_score * 100, 1)}% match)"
             }
           end)
 
         %{requires_review: true} ->
-          [%{
-            type: :sanctions_review_needed,
-            case_number: nil,
-            status: "pending_review",
-            amount: nil,
-            description: "Potential sanctions match requires manual review"
-          }]
+          [
+            %{
+              type: :sanctions_review_needed,
+              case_number: nil,
+              status: "pending_review",
+              amount: nil,
+              description: "Potential sanctions match requires manual review"
+            }
+          ]
 
         _ ->
           []
@@ -1149,23 +1210,28 @@ defmodule PrismaticCer.Vetting do
     tax_issues =
       case Map.get(vetting_data, :tax_compliance) do
         %{is_unreliable_payer: true, listing_date: date} ->
-          [%{
-            type: :unreliable_payer,
-            case_number: nil,
-            status: "listed",
-            amount: nil,
-            description: "Listed as unreliable VAT payer by Czech Tax Authority" <>
-              if(date, do: " (since #{Date.to_iso8601(date)})", else: "")
-          }]
+          [
+            %{
+              type: :unreliable_payer,
+              case_number: nil,
+              status: "listed",
+              amount: nil,
+              description:
+                "Listed as unreliable VAT payer by Czech Tax Authority" <>
+                  if(date, do: " (since #{Date.to_iso8601(date)})", else: "")
+            }
+          ]
 
         %{status: :unknown} ->
-          [%{
-            type: :tax_check_failed,
-            case_number: nil,
-            status: "verification_incomplete",
-            amount: nil,
-            description: "Tax Authority unreliable payer verification incomplete"
-          }]
+          [
+            %{
+              type: :tax_check_failed,
+              case_number: nil,
+              status: "verification_incomplete",
+              amount: nil,
+              description: "Tax Authority unreliable payer verification incomplete"
+            }
+          ]
 
         _ ->
           []
@@ -1176,16 +1242,19 @@ defmodule PrismaticCer.Vetting do
       case get_in(vetting_data, [:commercial_register]) do
         {:ok, %{other_facts: other_facts}} when is_binary(other_facts) and byte_size(other_facts) > 100 ->
           if has_commercial_register_court_ruling?(vetting_data) do
-            [%{
-              type: :court_ruling,
-              case_number: nil,
-              status: "recorded",
-              amount: nil,
-              description: "Court ruling recorded in Commercial Register - subsidy ban or business restrictions"
-            }]
+            [
+              %{
+                type: :court_ruling,
+                case_number: nil,
+                status: "recorded",
+                amount: nil,
+                description: "Court ruling recorded in Commercial Register - subsidy ban or business restrictions"
+              }
+            ]
           else
             []
           end
+
         _ ->
           []
       end
@@ -1238,7 +1307,8 @@ defmodule PrismaticCer.Vetting do
       metadata: %{
         risk_factors: risk_assessment.factors,
         analysis: %{
-          beneficial_owners: ownership_data  # Store full beneficial ownership data for tests
+          # Store full beneficial ownership data for tests
+          beneficial_owners: ownership_data
         }
       }
     }
@@ -1251,6 +1321,7 @@ defmodule PrismaticCer.Vetting do
   defp extract_nominee_risk_assessment(%{nominee_risk_assessment: assessment}) when is_map(assessment) do
     assessment
   end
+
   defp extract_nominee_risk_assessment(_), do: nil
 
   defp unwrap_ubo_intelligence({:ok, data}) when is_map(data), do: data
@@ -1316,32 +1387,50 @@ defmodule PrismaticCer.Vetting do
 
     # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
     # Ensure other_facts is a binary string and safe for regex processing
-    safe_other_facts = case other_facts do
-      s when is_binary(s) -> s
-      s when is_list(s) -> Jason.encode!(s)  # Convert list to JSON string
-      s -> inspect(s)  # Convert any other type to string representation
-    end
+    safe_other_facts =
+      case other_facts do
+        s when is_binary(s) -> s
+        # Convert list to JSON string
+        s when is_list(s) -> Jason.encode!(s)
+        # Convert any other type to string representation
+        s -> inspect(s)
+      end
 
     # Check for court-imposed restrictions patterns
     # Czech: "soud", "zákaz", "dotace", "veřejné zakázky", "omezení"
     # English: "court", "ban", "subsidy", "public contract", "restriction"
     # ARCHER SUPREME v3.0: CRITICAL FIX - Handle Czech verb forms (zakázal, zakázala, etc.)
     restriction_patterns = [
-      ~r/soud.*zákaz/i,                 # "soud zákaz" (noun - exact diacritics)
-      ~r/soud.*zakaz/i,                 # "soud zakaz" (noun - no diacritics)
-      ~r/soud.*zakázal/i,               # "soud zakázal" (verb past tense masculine)
-      ~r/soud.*zakazal/i,               # "soud zakazal" (verb - no diacritics)
-      ~r/soud.*zakázala/i,              # "soud zakázala" (verb past tense feminine)
-      ~r/soud.*zakazala/i,              # "soud zakazala" (verb - no diacritics)
-      ~r/krajský.*soud/i,               # "krajský soud" with diacritics
-      ~r/krajsky.*soud/i,               # "krajsky soud" without diacritics
-      ~r/zákaz.*dotac/i,                # "zákaz dotací" with variations
-      ~r/zakaz.*dotac/i,                # "zakaz dotaci" without diacritics
-      ~r/zákaz.*veřejn/i,               # "zákaz veřejných" with diacritics
-      ~r/zakaz.*verejn/i,               # "zakaz verejnych" without diacritics
-      ~r/omezen.*dotac/i,               # "omezení dotací"
-      ~r/rozhodl.*zákaz/i,              # "rozhodl o zákazu"
-      ~r/rozhodl.*zakaz/i,              # "rozhodl o zakazu" (no diacritics)
+      # "soud zákaz" (noun - exact diacritics)
+      ~r/soud.*zákaz/i,
+      # "soud zakaz" (noun - no diacritics)
+      ~r/soud.*zakaz/i,
+      # "soud zakázal" (verb past tense masculine)
+      ~r/soud.*zakázal/i,
+      # "soud zakazal" (verb - no diacritics)
+      ~r/soud.*zakazal/i,
+      # "soud zakázala" (verb past tense feminine)
+      ~r/soud.*zakázala/i,
+      # "soud zakazala" (verb - no diacritics)
+      ~r/soud.*zakazala/i,
+      # "krajský soud" with diacritics
+      ~r/krajský.*soud/i,
+      # "krajsky soud" without diacritics
+      ~r/krajsky.*soud/i,
+      # "zákaz dotací" with variations
+      ~r/zákaz.*dotac/i,
+      # "zakaz dotaci" without diacritics
+      ~r/zakaz.*dotac/i,
+      # "zákaz veřejných" with diacritics
+      ~r/zákaz.*veřejn/i,
+      # "zakaz verejnych" without diacritics
+      ~r/zakaz.*verejn/i,
+      # "omezení dotací"
+      ~r/omezen.*dotac/i,
+      # "rozhodl o zákazu"
+      ~r/rozhodl.*zákaz/i,
+      # "rozhodl o zakazu" (no diacritics)
+      ~r/rozhodl.*zakaz/i,
       ~r/court.*ban/i,
       ~r/court.*restriction/i,
       ~r/subsidy.*ban/i,
@@ -1353,7 +1442,10 @@ defmodule PrismaticCer.Vetting do
     end)
   rescue
     error ->
-      Logger.error("ARCHER SUPREME v4.0: Court restrictions detection failed: #{inspect(error)}, vetting_data: #{inspect(vetting_data)}")
+      Logger.error(
+        "ARCHER SUPREME v4.0: Court restrictions detection failed: #{inspect(error)}, vetting_data: #{inspect(vetting_data)}"
+      )
+
       # Return false on error to allow vetting to continue
       false
   end
@@ -1364,25 +1456,36 @@ defmodule PrismaticCer.Vetting do
     other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
 
     # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-    safe_other_facts = case other_facts do
-      s when is_binary(s) -> s
-      s when is_list(s) -> Jason.encode!(s)
-      s -> inspect(s)
-    end
+    safe_other_facts =
+      case other_facts do
+        s when is_binary(s) -> s
+        s when is_list(s) -> Jason.encode!(s)
+        s -> inspect(s)
+      end
 
     # Check for public fund restrictions
     # ARCHER SUPREME v3.0: Enhanced patterns for Czech fund restrictions - FIXED diacritics
     fund_restriction_patterns = [
-      ~r/nemůže.*přijímat.*dotac/i,                    # "nemůže přijímat dotace" (exact)
-      ~r/nemuze.*prijimat.*dotac/i,                    # "nemuze prijimat dotace" (no diacritics)
-      ~r/zákaz.*čerpání.*dotac/i,                      # "zákaz čerpání dotací"
-      ~r/zakaz.*cerpani.*dotac/i,                      # "zakaz cerpani dotaci" (no diacritics)
-      ~r/vyloučen.*veřejn/i,                           # "vyloučena z veřejných"
-      ~r/vyloucen.*verejn/i,                           # "vyloucena z verejnych" (no diacritics)
-      ~r/zákaz.*veřejn.*zakázek/i,                     # "zákaz veřejných zakázek"
-      ~r/zakaz.*verejn.*zakazek/i,                     # "zakaz verejnych zakazek" (no diacritics)
-      ~r/nemůže.*účastnit.*veřejn/i,                   # "nemůže účastnit veřejných zakázek"
-      ~r/nemuze.*ucastnit.*verejn/i,                   # "nemuze ucastnit verejnych zakazek" (no diacritics)
+      # "nemůže přijímat dotace" (exact)
+      ~r/nemůže.*přijímat.*dotac/i,
+      # "nemuze prijimat dotace" (no diacritics)
+      ~r/nemuze.*prijimat.*dotac/i,
+      # "zákaz čerpání dotací"
+      ~r/zákaz.*čerpání.*dotac/i,
+      # "zakaz cerpani dotaci" (no diacritics)
+      ~r/zakaz.*cerpani.*dotac/i,
+      # "vyloučena z veřejných"
+      ~r/vyloučen.*veřejn/i,
+      # "vyloucena z verejnych" (no diacritics)
+      ~r/vyloucen.*verejn/i,
+      # "zákaz veřejných zakázek"
+      ~r/zákaz.*veřejn.*zakázek/i,
+      # "zakaz verejnych zakazek" (no diacritics)
+      ~r/zakaz.*verejn.*zakazek/i,
+      # "nemůže účastnit veřejných zakázek"
+      ~r/nemůže.*účastnit.*veřejn/i,
+      # "nemuze ucastnit verejnych zakazek" (no diacritics)
+      ~r/nemuze.*ucastnit.*verejn/i,
       ~r/cannot.*receive.*subsid/i,
       ~r/prohibited.*public.*fund/i,
       ~r/excluded.*public.*contract/i,
@@ -1404,24 +1507,34 @@ defmodule PrismaticCer.Vetting do
     other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
 
     # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-    safe_other_facts = case other_facts do
-      s when is_binary(s) -> s
-      s when is_list(s) -> Jason.encode!(s)
-      s -> inspect(s)
-    end
+    safe_other_facts =
+      case other_facts do
+        s when is_binary(s) -> s
+        s when is_list(s) -> Jason.encode!(s)
+        s -> inspect(s)
+      end
 
     # Check for criminal court proceedings patterns
     # ARCHER SUPREME v3.0: Enhanced criminal court detection - FIXED diacritics
     criminal_patterns = [
-      ~r/trestní.*řízení/i,                         # "trestní řízení" (exact)
-      ~r/trestni.*rizeni/i,                         # "trestni rizeni" (no diacritics)
-      ~r/krajský.*soud.*rozhodl/i,                  # "krajský soud rozhodl"
-      ~r/krajsky.*soud.*rozhodl/i,                  # "krajsky soud rozhodl" (no diacritics)
-      ~r/rozsudek.*soudu/i,                         # "rozsudek soudu"
-      ~r/odsouzení.*k/i,                            # "odsouzení k" (exact)
-      ~r/odsouzeni.*k/i,                            # "odsouzeni k" (no diacritics)
-      ~r/trestný.*čin/i,                            # "trestný čin" (exact)
-      ~r/trestny.*cin/i,                            # "trestny cin" (no diacritics)
+      # "trestní řízení" (exact)
+      ~r/trestní.*řízení/i,
+      # "trestni rizeni" (no diacritics)
+      ~r/trestni.*rizeni/i,
+      # "krajský soud rozhodl"
+      ~r/krajský.*soud.*rozhodl/i,
+      # "krajsky soud rozhodl" (no diacritics)
+      ~r/krajsky.*soud.*rozhodl/i,
+      # "rozsudek soudu"
+      ~r/rozsudek.*soudu/i,
+      # "odsouzení k" (exact)
+      ~r/odsouzení.*k/i,
+      # "odsouzeni k" (no diacritics)
+      ~r/odsouzeni.*k/i,
+      # "trestný čin" (exact)
+      ~r/trestný.*čin/i,
+      # "trestny cin" (no diacritics)
+      ~r/trestny.*cin/i,
       ~r/criminal.*proceed/i,
       ~r/court.*ruling/i,
       ~r/criminal.*court/i,
@@ -1443,18 +1556,26 @@ defmodule PrismaticCer.Vetting do
       {:ok, %{other_facts: other_facts}} when is_binary(other_facts) ->
         # Check for Czech court ruling patterns
         court_patterns = [
-          ~r/rozsudku.*krajského.*soudu/i,   # "rozsudku krajského soudu"
-          ~r/soud.*rozhodl/i,                # "soud rozhodl"
-          ~r/na základě.*rozsudku/i,         # "na základě rozsudku"
-          ~r/zákaz.*dotac/i,                 # "zákaz dotací" (subsidy ban)
-          ~r/zákaz.*přijímat/i,              # "zákaz přijímat" (ban on receiving)
-          ~r/nemůže.*přijímat.*dotac/i,      # "nemůže přijímat dotace"
-          ~r/\d+.*let.*zákaz/i,              # "10 let zákaz" (X years ban)
+          # "rozsudku krajského soudu"
+          ~r/rozsudku.*krajského.*soudu/i,
+          # "soud rozhodl"
+          ~r/soud.*rozhodl/i,
+          # "na základě rozsudku"
+          ~r/na základě.*rozsudku/i,
+          # "zákaz dotací" (subsidy ban)
+          ~r/zákaz.*dotac/i,
+          # "zákaz přijímat" (ban on receiving)
+          ~r/zákaz.*přijímat/i,
+          # "nemůže přijímat dotace"
+          ~r/nemůže.*přijímat.*dotac/i,
+          # "10 let zákaz" (X years ban)
+          ~r/\d+.*let.*zákaz/i
         ]
 
         Enum.any?(court_patterns, fn pattern ->
           Regex.match?(pattern, other_facts)
         end)
+
       _ ->
         false
     end
@@ -1465,6 +1586,7 @@ defmodule PrismaticCer.Vetting do
     case CommercialRegister.get_details(ico) do
       {:ok, data} ->
         {:ok, data}
+
       {:error, reason} ->
         Logger.warning("Failed to fetch Commercial Register data for ICO #{ico}: #{inspect(reason)}")
         {:error, reason}
@@ -1476,8 +1598,9 @@ defmodule PrismaticCer.Vetting do
     case get_in(vetting_data, [:ubo_intelligence]) do
       {:ok, ubo_intel} when is_map(ubo_intel) ->
         # Check criminal records from Hlídač státu
-        criminal_records = get_in(ubo_intel, [:criminal_records]) ||
-                          get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
+        criminal_records =
+          get_in(ubo_intel, [:criminal_records]) ||
+            get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
 
         case criminal_records do
           %{has_records: true} -> true
@@ -1486,8 +1609,9 @@ defmodule PrismaticCer.Vetting do
 
       ubo_intel when is_map(ubo_intel) ->
         # Already unwrapped
-        criminal_records = get_in(ubo_intel, [:criminal_records]) ||
-                          get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
+        criminal_records =
+          get_in(ubo_intel, [:criminal_records]) ||
+            get_in(ubo_intel, [:hlidac_statu_intelligence, :criminal_records])
 
         case criminal_records do
           %{has_records: true} -> true

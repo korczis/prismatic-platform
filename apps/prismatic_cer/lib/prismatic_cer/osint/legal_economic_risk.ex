@@ -55,13 +55,12 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       # => [%{source: "idnes.cz", sentiment: :negative, ...}]
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
-
-  # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Executors, Isir}
 
+  require Logger
+
+  # Czech OSINT sources
   @type name :: String.t()
 
   @type analysis_params :: %{
@@ -180,6 +179,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   @spec analyze(name(), map()) :: {:ok, risk_profile()} | {:error, term()}
   def analyze(nil, _params), do: {:error, :invalid_name}
   def analyze(name, _params) when not is_binary(name), do: {:error, :invalid_name}
+
   def analyze(name, params) when is_binary(name) do
     start_time = System.monotonic_time(:millisecond)
     timeout = Map.get(params, :timeout, 45_000)
@@ -200,7 +200,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         with {:ok, normalized} <- normalize_name(name),
              {:ok, profile} <- gather_risk_profile(normalized, params, timeout, include_media, include_connections) do
           # Cache the result
-          Cache.put(:cer_osint, cache_key, profile, ttl: :timer.hours(4))
+          Cache.put(:cer_osint, cache_key, profile, ttl: to_timeout(hour: 4))
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -309,7 +309,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
   defp await_tasks(tasks, timeout, name) do
     tasks
-    |> Enum.map(fn {key, task} ->
+    |> Map.new(fn {key, task} ->
       result =
         try do
           Task.await(task, timeout)
@@ -321,7 +321,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
       {key, result}
     end)
-    |> Map.new()
   end
 
   # ============================================================================
@@ -472,7 +471,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     status = Map.get(data, :status) || "unknown"
     amount = format_amount(Map.get(data, :amount_owed))
 
-    "Execution #{case_num} (#{status}) by #{office}#{if amount != "N/A", do: " - #{amount} CZK", else: ""}"
+    "Execution #{case_num} (#{status}) by #{office}#{if amount == "N/A", do: "", else: " - #{amount} CZK"}"
   end
 
   defp format_amount(nil), do: "N/A"
@@ -596,7 +595,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
         risk_indicators = detect_company_risks(company_data)
 
-        if risk_indicators != [] do
+        if risk_indicators == [] do
+          []
+        else
           [
             %{
               entity_name: company_data.company_name,
@@ -606,8 +607,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
               risk_level: determine_connection_risk_level(risk_indicators)
             }
           ]
-        else
-          []
         end
 
       _ ->
@@ -732,7 +731,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       {:error, :media, e}
   end
 
-  defp simulate_media_search(_name) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_media_search(_name) do
     # Placeholder for actual media API integration
     # In production, this would search Czech media sources
     # Returns empty list as baseline
@@ -874,7 +874,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     screening_findings = []
 
     screening_findings =
-      if insolvency_findings != [] do
+      if insolvency_findings == [] do
+        screening_findings
+      else
         active_count = Enum.count(insolvency_findings, fn f -> f.status == :active end)
         max_severity = get_max_severity(insolvency_findings)
 
@@ -892,12 +894,12 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           }
           | screening_findings
         ]
-      else
-        screening_findings
       end
 
     screening_findings =
-      if court_findings != [] do
+      if court_findings == [] do
+        screening_findings
+      else
         criminal_count = Enum.count(court_findings, fn f -> f.type == :criminal end)
         max_severity = get_max_severity(court_findings)
 
@@ -915,8 +917,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           }
           | screening_findings
         ]
-      else
-        screening_findings
       end
 
     screening_findings
@@ -958,9 +958,10 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         data: %{
           total_count: length(connections),
           critical_count: critical_count,
-          entities: Enum.map(connections, fn c ->
-            %{name: c.entity_name, ico: c.entity_ico, reason: c.risk_reason}
-          end)
+          entities:
+            Enum.map(connections, fn c ->
+              %{name: c.entity_name, ico: c.entity_ico, reason: c.risk_reason}
+            end)
         }
       }
     ]
@@ -970,12 +971,14 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
   defp media_findings_to_screening(mentions) do
     negative_count = Enum.count(mentions, fn m -> m.sentiment == :negative end)
-    severity = cond do
-      negative_count > 5 -> :critical
-      negative_count > 2 -> :warning
-      negative_count > 0 -> :info
-      true -> :info
-    end
+
+    severity =
+      cond do
+        negative_count > 5 -> :critical
+        negative_count > 2 -> :warning
+        negative_count > 0 -> :info
+        true -> :info
+      end
 
     [
       %{
