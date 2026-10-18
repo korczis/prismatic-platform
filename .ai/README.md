@@ -157,3 +157,23 @@ matches its manifest, every enforced rule reaches the command that claims to run
 `local/` is ignored. `majordomus context` assembles what the next worker needs from
 `local/state/` within a budget. A `.majordomus/` directory, if one exists, is only an
 optional installation of the tool itself and is not repository AI state.
+
+## This repository
+
+Prismatic adopted the layer with `init --extend` over an existing operating contract
+(ADR-0114), so a few of the skeleton's places are empty on purpose and filled elsewhere:
+
+- **The plan** is not under `repo/project/`: milestones and issues live in GitLab, compiled
+  from `.aiad/milestones/*.milestone.yaml` by `mix milestone.*` (ADR-0112). Work that
+  outlives one session follows `repo/workflows/large-task.md`.
+- **Skills** are not under `repo/skills/`: they are Claude Code skills in `.claude/skills/`,
+  whose front matter is not the document contract, so the index does not read them.
+- **Knowledge** is indexed where it already lives: `repo/knowledge/sources.yaml` adds the
+  ADRs (`docs/adrs/`), the architecture notes, the development guides and every
+  application's README to the skeleton's classes, and `CLAUDE.md` is in scope. Find any of
+  it with `majordomus knowledge search <words>`. `repo/knowledge/curated/` holds verified
+  notes about traps this repository has hit (gates, worktrees, registries); read the ones a
+  task touches before starting it.
+- **Project rules** under `repo/rules/project/` add what the vendored baseline does not
+  say about this repository: research evidence, a task in its own checkout, tests that
+  leave the tree clean, and peer overlap settled by the sessions involved.

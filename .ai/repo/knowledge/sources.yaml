@@ -217,6 +217,37 @@ sources:
     pathspec: ':(glob)*.md'
     required: false
 
+  # Prismatic keeps its decisions and its operating knowledge under docs/ subdirectories
+  # the `document` class above does not reach (`*` never crosses a separator): the ADRs, the
+  # architecture notes (milestones, Worktree OS) and the development guides, where the
+  # repository operating contract lives. Each application's README is the entry point to
+  # that application. None of these files carries front matter, so each is a plain document.
+  # apps/*/CLAUDE.md is not declared: two of them carry front matter outside the document
+  # contract (application, category, version), and a class is all or nothing.
+  - id: adr_record
+    kind: document
+    discovery: vcs
+    pathspec: ':(glob)docs/adrs/*.md'
+    required: false
+
+  - id: architecture
+    kind: document
+    discovery: vcs
+    pathspec: ':(glob)docs/architecture/**/*.md'
+    required: false
+
+  - id: development
+    kind: document
+    discovery: vcs
+    pathspec: ':(glob)docs/development/*.md'
+    required: false
+
+  - id: application_readme
+    kind: document
+    discovery: vcs
+    pathspec: ':(glob)apps/*/README.md'
+    required: false
+
   # The claims matrix and its detail pages: doctrines and milestones name claims by id, so
   # a repository that keeps one has its claims as nodes the rest of the graph can reach.
   - id: claims
