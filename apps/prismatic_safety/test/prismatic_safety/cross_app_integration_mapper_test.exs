@@ -13,9 +13,15 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
   DOCTRINE: NO MERCY, NO DOUBTS - Complete test coverage without compromise.
   """
 
-  use ExUnit.Case, async: true
+  # async: false - setup_all stops any running mapper and starts the globally named one
+  # with its named ETS tables; QualityPredictionEngineTest depends on that name being
+  # free or started by itself.
+  use ExUnit.Case, async: false
 
-  alias Prismatic.Safety.CrossAppIntegrationMapper
+  # The implementation, not the Prismatic.Safety.* namespace delegate: the process
+  # registers under this name, so Process.whereis/1 on the delegate is always nil and
+  # the stale-process stop below never fired.
+  alias PrismaticSafety.CrossAppIntegrationMapper
 
   @moduletag :cross_app_integration_mapper
 
@@ -45,6 +51,16 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
       end
     end
 
+    # discover_apps/1 turns each apps/* directory name into an atom with
+    # String.to_existing_atom/1. A VM started at the umbrella root has those atoms from
+    # reading every child mix.exs; a run from apps/prismatic_safety does not, and the
+    # initial scan crashed on the first unknown name (:prismatic_dev), invalidating
+    # every test in this module. Intern the umbrella's own app names here.
+    @apps_path
+    |> File.ls!()
+    |> Enum.filter(&File.exists?(Path.join([@apps_path, &1, "mix.exs"])))
+    |> Enum.each(&String.to_atom/1)
+
     # Start the mapper with absolute path to apps
     {:ok, pid} =
       CrossAppIntegrationMapper.start_link(
@@ -69,6 +85,18 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
     end
 
     :ok
+  end
+
+  describe "namespace delegate (#2029)" do
+    test "the process registers under the implementation's name, not the delegate's",
+         %{pid: pid} do
+      assert Process.whereis(PrismaticSafety.CrossAppIntegrationMapper) == pid
+      assert Process.whereis(Prismatic.Safety.CrossAppIntegrationMapper) == nil
+
+      # The delegate still forwards every call to the registered process.
+      assert {:ok, %{apps_count: count}} = Prismatic.Safety.CrossAppIntegrationMapper.get_status()
+      assert is_integer(count)
+    end
   end
 
   describe "start_link/1" do
@@ -260,7 +288,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
 
       for rec <- report.recommendations do
         assert is_binary(rec)
-        assert String.rec() != []
+        assert String.trim(rec) != ""
       end
     end
   end

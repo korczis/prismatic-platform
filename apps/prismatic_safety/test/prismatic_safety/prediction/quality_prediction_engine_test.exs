@@ -8,9 +8,19 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
   DOCTRINE: NO MERCY, NO DOUBTS - Test quality prediction without compromise.
   """
 
-  use ExUnit.Case, async: true
+  # async: false - the integration-feature tests depend on whether the globally named
+  # PrismaticSafety.CrossAppIntegrationMapper is running, and start one themselves;
+  # CrossAppIntegrationMapperTest starts and stops the same name.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureIO
 
   alias Prismatic.Safety.Prediction.QualityPredictionEngine
+
+  @mapper PrismaticSafety.CrossAppIntegrationMapper
+  # Directory names the mapper turns into atoms with String.to_existing_atom/1; the
+  # literals here make sure those atoms exist.
+  @fixture_apps [:qpe_fixture_alpha, :qpe_fixture_beta]
 
   @moduletag :prediction_engine
 
@@ -177,8 +187,9 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
       assert is_number(features.quality_score) or is_nil(features.quality_score)
       assert is_integer(features.violation_count)
       assert features.trend_direction in [:improving, :stable, :degrading, :critical]
-      assert is_float(features.integration_health)
-      assert is_float(features.coupling_score)
+      # nil when CrossAppIntegrationMapper is not running: unmeasured, not 1.0 / 0.0.
+      assert is_float(features.integration_health) or is_nil(features.integration_health)
+      assert is_float(features.coupling_score) or is_nil(features.coupling_score)
       assert is_float(features.healing_rate)
       assert is_float(features.failure_rate)
       assert is_float(features.memory_usage)
@@ -194,8 +205,16 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
       end
 
       assert features.violation_count >= 0
-      assert features.integration_health >= 0.0 and features.integration_health <= 1.0
-      assert features.coupling_score >= 0.0
+      # Guarded: in Erlang term order nil is greater than every number, so an
+      # unguarded `>= 0.0` would pass vacuously on an unmeasured value.
+      if is_number(features.integration_health) do
+        assert features.integration_health >= 0.0 and features.integration_health <= 1.0
+      end
+
+      if is_number(features.coupling_score) do
+        assert features.coupling_score >= 0.0
+      end
+
       assert features.healing_rate >= 0.0 and features.healing_rate <= 1.0
       assert features.failure_rate >= 0.0 and features.failure_rate <= 1.0
       assert features.memory_usage >= 0.0 and features.memory_usage <= 1.0
@@ -525,7 +544,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
 
       # Should return default values when services are unavailable
       assert is_number(features.quality_score) or features.quality_score == 100.0
-      assert is_number(features.integration_health)
+      assert is_float(features.integration_health) or is_nil(features.integration_health)
     end
   end
 
@@ -559,5 +578,87 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
         assert %DateTime{} = features.timestamp
       end
     end
+  end
+
+  describe "integration features come from the registered mapper (#2029)" do
+    # The engine used to call Process.whereis/1 on the Prismatic.Safety.* namespace
+    # delegate, which is never a registered name, so integration_health was always an
+    # invented 1.0 and coupling_score an invented 0.0, whether or not the mapper ran.
+
+    test "with no mapper running both features are nil, not 1.0 and 0.0" do
+      assert Process.whereis(@mapper) == nil, "precondition: no mapper may be running"
+
+      assert {:ok, features} = QualityPredictionEngine.extract_features_now()
+      assert features.integration_health == nil
+      assert features.coupling_score == nil
+
+      # The stored feature set is what predictions, the dashboard and GraphQL read.
+      assert {:ok, current} = QualityPredictionEngine.get_current_features()
+      assert current.integration_health == nil
+      assert current.coupling_score == nil
+    end
+
+    test "with the mapper running the features are the mapper's own measurements" do
+      dir = cyclic_apps_fixture!()
+      start_supervised!({@mapper, apps_path: dir, scan_interval: :timer.hours(24)})
+
+      # Preconditions: the fixture yields values the old code could never produce by
+      # accident - not :healthy (old fallback 1.0) and coupling above 0.0.
+      assert {:ok, %{overall_health: :warning}} = @mapper.generate_health_report()
+      assert {:ok, %{metrics: %{average_coupling: coupling}}} = @mapper.get_integration_map()
+      assert coupling > 0.0
+
+      assert {:ok, features} = QualityPredictionEngine.extract_features_now()
+      assert features.integration_health == 0.7
+      assert features.coupling_score == coupling
+    end
+
+    test "a mapper whose scan read nothing yields nil, not a perfect score" do
+      # An unreadable apps directory gives zero apps, no cycles and no coupling, which
+      # the mapper's report calls :healthy with average_coupling 0.0.
+      missing = Path.join(System.tmp_dir!(), "qpe_missing_apps_#{System.unique_integer()}")
+      start_supervised!({@mapper, apps_path: missing, scan_interval: :timer.hours(24)})
+
+      assert {:ok, %{overall_health: :healthy, complete_scan: false}} =
+               @mapper.generate_health_report()
+
+      assert {:ok, features} = QualityPredictionEngine.extract_features_now()
+      assert features.integration_health == nil
+      assert features.coupling_score == nil
+    end
+
+    test "mix quality.predict prints unmeasured features instead of crashing" do
+      assert Process.whereis(@mapper) == nil, "precondition: no mapper may be running"
+      assert {:ok, _features} = QualityPredictionEngine.extract_features_now()
+
+      # The dashboard reads build_dashboard_metrics/1, not the feature set directly.
+      dashboard = capture_io(fn -> Mix.Tasks.Quality.Predict.run(["--dashboard"]) end)
+      assert dashboard =~ "Integration Health: unmeasured"
+
+      extracted = capture_io(fn -> Mix.Tasks.Quality.Predict.run(["--extract"]) end)
+      assert extracted =~ "Integration Health: unmeasured"
+      assert extracted =~ "Coupling Score: unmeasured"
+    end
+  end
+
+  # Two umbrella-style apps that depend on each other: the mapper reports the cycle
+  # (overall_health :warning) and an average coupling of 1.0.
+  defp cyclic_apps_fixture! do
+    dir = Path.join(System.tmp_dir!(), "qpe_apps_#{System.unique_integer([:positive])}")
+    on_exit(fn -> File.rm_rf(dir) end)
+    [alpha, beta] = @fixture_apps
+
+    for {app, dep} <- [{alpha, beta}, {beta, alpha}] do
+      app_dir = Path.join(dir, Atom.to_string(app))
+      File.mkdir_p!(app_dir)
+
+      File.write!(Path.join(app_dir, "mix.exs"), """
+      defmodule Fixture.MixProject do
+        def project, do: [deps: [{:#{dep}, in_umbrella: true}]]
+      end
+      """)
+    end
+
+    dir
   end
 end

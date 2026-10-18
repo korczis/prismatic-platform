@@ -97,8 +97,9 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Types do
           quality_score: float(),
           violation_count: non_neg_integer(),
           trend_direction: trend_direction(),
-          integration_health: float(),
-          coupling_score: float(),
+          # null when CrossAppIntegrationMapper is not running (unmeasured)
+          integration_health: float() | nil,
+          coupling_score: float() | nil,
           healing_rate: float(),
           failure_rate: float(),
           memory_usage: float(),
@@ -340,8 +341,12 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Types do
           field("qualityScore", :float, "Current quality score"),
           field("violationCount", :integer, "Active quality violations"),
           field("trendDirection", :string, "Current trend direction"),
-          field("integrationHealth", :float, "Cross-app integration health (0-1)"),
-          field("couplingScore", :float, "Component coupling score (0-1)"),
+          field(
+            "integrationHealth",
+            :float,
+            "Cross-app integration health (0-1); null when not measured"
+          ),
+          field("couplingScore", :float, "Component coupling score (0-1); null when not measured"),
           field("healingRate", :float, "Self-healing success rate (0-1)"),
           field("failureRate", :float, "System failure rate (0-1)"),
           field("memoryUsage", :float, "Memory utilization ratio (0-1)"),
