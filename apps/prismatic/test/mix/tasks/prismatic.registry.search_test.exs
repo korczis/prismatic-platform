@@ -10,6 +10,18 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
     * `--output` in a text format wrote "No data available" for a business
       lookup that had just printed the company.
 
+  And for GitLab #2094:
+
+    * item 11: `--registries`, `--parallel` and `--limit` were parsed and
+      ignored. `--registries` now selects what `--type auto` reads and is
+      refused for the other types; `--parallel` and `--limit` are gone.
+      `--type property` sent a request that could only end in
+      `:not_publicly_searchable`; it is refused before any request.
+    * item 13: the comprehensive search labelled the public register
+      "Justice.cz (Court Records)".
+    * item 12: the public register client needs the Czech legal rate limiter,
+      which the task (running without the application) has to start.
+
   No socket is opened: ARES and the public register are `Req.Test` stubs
   serving captured answers (`Prismatic.OrJusticeFixtures`).
   """
@@ -17,6 +29,9 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
   alias Mix.Tasks.Prismatic.Registry.Search
   alias Prismatic.OrJusticeFixtures, as: Fixtures
+  alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+
+  @osint_supervisor Prismatic.Supervisors.OSINTSupervisor
 
   setup do
     previous_shell = Mix.shell()
@@ -28,6 +43,25 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
   defp printed do
     receive do
       {:mix_shell, :info, [line]} -> [line | printed()]
+    after
+      0 -> []
+    end
+  end
+
+  # Answers with `router` and reports every request's host to the test; the
+  # searches run in other processes, so the pid is captured here.
+  defp recording(router) do
+    test_pid = self()
+
+    fn conn ->
+      send(test_pid, {:request_to, conn.host})
+      router.(conn)
+    end
+  end
+
+  defp hosts_asked do
+    receive do
+      {:request_to, host} -> [host | hosts_asked()]
     after
       0 -> []
     end
@@ -53,21 +87,39 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
                  "detailed",
                  "-o",
                  "out.txt",
-                 "-r",
-                 "ares, isir",
                  "--timeout",
                  "5",
-                 "--no-parallel",
-                 "-v",
-                 "-l",
-                 "3"
+                 "-v"
                ])
 
       assert %{type: :person, format: :detailed, output: "out.txt", verbose: true} = options
-      assert options.registries == [:ares, :isir]
       assert options.timeout == 5_000
-      assert options.parallel == false
-      assert options.limit == 3
+
+      assert {:ok, "q", %{type: :auto, registries: [:ares, :isir]}} =
+               Search.parse_args(["q", "-r", "ares, isir"])
+    end
+
+    test "--parallel and --limit are unknown options, not silently ignored ones" do
+      assert {:error, "Unknown or malformed option: --parallel"} =
+               Search.parse_args(["q", "--parallel"])
+
+      assert {:error, "Unknown or malformed option: --limit"} =
+               Search.parse_args(["q", "--limit", "5"])
+
+      assert {:error, "Unknown or malformed option: -l"} = Search.parse_args(["q", "-l", "5"])
+    end
+
+    test "--registries outside --type auto is refused instead of silently ignored" do
+      assert {:error, "--registries only applies to --type auto (got --type person)"} =
+               Search.parse_args(["q", "--type", "person", "--registries", "ares"])
+
+      assert {:error, "--registries only applies to --type auto (got --type business)"} =
+               Search.parse_args(["q", "-t", "business", "-r", "justice"])
+    end
+
+    test "--type property is refused: ČÚZK has no public search" do
+      assert {:error, "--type property cannot be searched: ČÚZK" <> _} =
+               Search.parse_args(["Katlářská, Brno", "--type", "property"])
     end
 
     test "no query is an error message, not a MatchError" do
@@ -124,6 +176,10 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
       assert :ok = Search.run(["--help"])
       assert_received {:mix_shell, :info, [usage]}
       assert usage =~ "Usage: mix prismatic.registry.search QUERY [OPTIONS]"
+
+      # --timeout is the deadline of each registry, not of the whole search.
+      assert usage =~ "--timeout SECONDS  Seconds each registry gets"
+      refute usage =~ "Search timeout in seconds"
     end
 
     test "a business IČO as JSON carries ARES and the public-register extract" do
@@ -281,14 +337,56 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
                "• REDACTED HOLDING, SE (IČO: 27927822) - Court: Městský soud v Praze - Status: registered"
     end
 
-    test "an option without effect is announced instead of silently ignored" do
+    test "--type property raises before any request is sent" do
+      stub(recording(&Fixtures.route/1))
+
+      error =
+        assert_raise Mix.Error, fn -> Search.run(["Katlářská, Brno", "--type", "property"]) end
+
+      assert error.message =~ "--type property cannot be searched"
+      assert error.message =~ "paid ČÚZK WSDP access"
+      assert hosts_asked() == []
+    end
+
+    # Regression (GitLab #2094 item 12): the task runs without the application,
+    # so OSINTSupervisor's limiter is not there; the public register client
+    # refuses to send a request without it.
+    test "starts the Czech legal rate limiter when it is not running" do
+      if Process.whereis(RateLimiter) do
+        :ok = Supervisor.terminate_child(@osint_supervisor, RateLimiter)
+        on_exit(&restore_supervised_rate_limiter/0)
+      end
+
+      refute Process.whereis(RateLimiter)
       stub(&Fixtures.route/1)
 
-      assert :ok = Search.run(["25725882", "--type", "business", "--ico", "--limit", "5"])
+      assert :ok = Search.run(["25725882", "--type", "business", "--ico"])
 
-      assert_received {:mix_shell, :error, [note]}
-      assert note =~ "--limit is accepted but has no effect"
+      assert is_pid(Process.whereis(RateLimiter))
+      output = Enum.join(printed(), "\n")
+      assert output =~ "File: B 29579, Městský soud v Praze"
+      refute output =~ "NOT READ"
     end
+  end
+
+  # Stops the limiter the task started and gives the application its own back.
+  defp restore_supervised_rate_limiter do
+    case Process.whereis(RateLimiter) do
+      nil ->
+        :ok
+
+      pid ->
+        ref = Process.monitor(pid)
+        Process.exit(pid, :kill)
+
+        receive do
+          {:DOWN, ^ref, :process, ^pid, _reason} -> :ok
+        after
+          5_000 -> raise "the rate limiter started by the task did not stop"
+        end
+    end
+
+    {:ok, _pid} = Supervisor.restart_child(@osint_supervisor, RateLimiter)
   end
 
   describe "run/1 with the default --type auto (regression)" do
@@ -312,7 +410,9 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
       assert :ok = Search.run(["REDACTED HOLDING"])
       output = Enum.join(printed(), "\n")
 
-      assert output =~ "Registries answered: ARES (Business Registry), Justice.cz (Court Records)"
+      assert output =~
+               "Registries answered: ARES (Business Registry), Justice.cz (Public Register)"
+
       assert output =~ "Registries NOT read: ISIR (Insolvency Registry), ČÚZK (Property Registry)"
       assert output =~ "Total matches in the registries that answered: 2"
       assert output =~ "No risk level is computed"
@@ -321,6 +421,24 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
       refute output =~ "Risk level:"
       refute output =~ "Confidence:"
+    end
+
+    test "--registries reads only the registries named" do
+      stub(recording(&comprehensive/1))
+
+      assert :ok = Search.run(["REDACTED HOLDING", "--registries", "ares"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~ "Registries answered: ARES (Business Registry)\n"
+      assert output =~ "Registries NOT read: none"
+      assert output =~ "ARES (Business Registry): 1 results"
+      refute output =~ "Justice.cz"
+      refute output =~ "ISIR"
+
+      asked = hosts_asked()
+      assert "ares.gov.cz" in asked
+      refute "or.justice.cz" in asked
+      refute "isir.justice.cz" in asked
     end
 
     test "--format detailed prints every registry instead of raising KeyError" do
@@ -339,6 +457,52 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
       assert output =~ "ISIR REGISTRY:"
       assert output =~ "Error: {:api_error, 500}"
+    end
+
+    # The task's own deadline equalled the per-registry one and started
+    # first, so it always fired first: it killed the whole search and raised
+    # "Search failed", discarding the registries that had answered.
+    @tag :capture_log
+    test "a registry past --timeout is not read; the registries that answered are still shown" do
+      stub(fn
+        %Plug.Conn{host: "isir.justice.cz"} = conn ->
+          receive do
+            :never_sent -> conn
+          after
+            30_000 -> Plug.Conn.send_resp(conn, 200, "")
+          end
+
+        conn ->
+          comprehensive(conn)
+      end)
+
+      assert :ok = Search.run(["REDACTED HOLDING", "--registries", "ares,isir", "--timeout", "2"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~ "Registries answered: ARES (Business Registry)\n"
+      assert output =~ "Registries NOT read: ISIR (Insolvency Registry)"
+      assert output =~ "ARES (Business Registry): 1 results"
+      assert output =~ "ISIR (Insolvency Registry): Error - :timeout"
+    end
+
+    test "an ISIR list cut off at 50 is printed as incomplete" do
+      stub(fn
+        %Plug.Conn{host: "isir.justice.cz"} = conn ->
+          Req.Test.html(conn, Fixtures.isir_page(60, 50))
+
+        conn ->
+          comprehensive(conn)
+      end)
+
+      assert :ok = Search.run(["Sberbank", "--registries", "isir"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~
+               "ISIR (Insolvency Registry): 50 results (ISIR stated 60; only the first ones " <>
+                 "were returned, the list is incomplete)"
+
+      assert output =~ "ISIR's list is incomplete; the total counts only the debtors it returned."
+      assert output =~ "Insolvency records found (50 returned of 60 stated; incomplete)"
     end
 
     test "--format json encodes the comprehensive result, error tuples included" do
@@ -375,8 +539,57 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
       assert output =~ "Business connections: 1"
       assert output =~ "ISIR (Insolvency Registry): NOT READ ({:api_error, 500})"
+
+      # Regression (GitLab #2094 item 13): in a person search :justice is the
+      # InfoSoud court-decision lookup, not the public register.
+      assert output =~ "Justice.cz (Court Decisions, InfoSoud): NOT READ ({:api_error, 404})"
+      refute output =~ "Public Register"
       refute output =~ "Risk Assessment"
       refute output =~ "risk: low"
+    end
+
+    @tag :capture_log
+    test "a source past --timeout is not read; the sources that answered are still shown" do
+      stub(fn
+        %Plug.Conn{host: "ares.gov.cz"} = conn ->
+          Req.Test.json(conn, %{
+            "pocetCelkem" => 1,
+            "ekonomickeSubjekty" => [Fixtures.ares("25725882")]
+          })
+
+        %Plug.Conn{host: "isir.justice.cz"} = conn ->
+          receive do
+            :never_sent -> conn
+          after
+            30_000 -> Plug.Conn.send_resp(conn, 200, "")
+          end
+
+        conn ->
+          Plug.Conn.send_resp(conn, 404, "")
+      end)
+
+      assert :ok = Search.run(["REDACTED", "--type", "person", "--timeout", "2"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~ "Business connections: 1"
+      assert output =~ "ISIR (Insolvency Registry): NOT READ (:timeout)"
+    end
+
+    test "an ISIR list cut off at 50 is printed as incomplete" do
+      stub(fn
+        %Plug.Conn{host: "isir.justice.cz"} = conn ->
+          Req.Test.html(conn, Fixtures.isir_page(60, 50))
+
+        conn ->
+          Plug.Conn.send_resp(conn, 404, "")
+      end)
+
+      assert :ok = Search.run(["Martin Pavlík", "--type", "person"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~
+               "Insolvency records: 50 (ISIR stated 60; only the first ones were returned, " <>
+                 "the list is incomplete)"
     end
   end
 end

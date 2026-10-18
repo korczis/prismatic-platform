@@ -11,7 +11,9 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       # Specific search types
       mix prismatic.registry.search "Martin Pavlik" --type person
       mix prismatic.registry.search "12345678" --type business --ico
-      mix prismatic.registry.search "Katlářská, Brno" --type property
+
+      # Only some registries (the default --type auto)
+      mix prismatic.registry.search "REDACTED HOLDING" --registries ares,justice
 
       # Output formats
       mix prismatic.registry.search "Martin Pavlik" --format json
@@ -20,18 +22,39 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   ## Options
 
-      --type TYPE        Search type: person, business, property, auto (default)
+      --type TYPE        Search type: person, business, auto (default)
       --format FORMAT    Output format: summary (default), detailed, json
       --output FILE      Save results to file
-      --timeout SECONDS  Search timeout in seconds, 1-300 (default: 60)
+      --timeout SECONDS  Seconds each registry gets, 1-300 (default: 60);
+                         for --type business, the whole lookup
       --verbose          Verbose output with debugging information
       --ico              The query is an IČO (for business searches)
+      --registries LIST  Read only these of ares,justice,isir,cuzk (--type auto)
 
-  `--registries`, `--parallel` and `--limit` are accepted and validated but
-  have no effect yet; the task says so when one is given.
+  An option is refused where it would have no effect: `--ico` outside
+  `--type business`, `--registries` outside `--type auto`. `--parallel` and
+  `--limit` were removed (GitLab #2094): every search already runs its
+  registries in parallel, and nothing read the limit.
+
+  `--type property` is refused before any request. ČÚZK, the cadastre, has no
+  public search: `nahlizenidokn.cuzk.cz` answers every request with a
+  bot-protection challenge, and reading it needs paid ČÚZK WSDP access, which
+  this task does not have.
+
+  The public register client spaces its requests through
+  `Prismatic.OSINT.CzechLegal.Clients.RateLimiter` (GitLab #2094 item 12).
+  The task does not start the application, so it starts that limiter itself.
 
   A source that could not be read is reported as such (`NOT READ`, or
-  `ares_error` / `justice_error` in JSON); it is never shown as empty.
+  `ares_error` / `justice_error` in JSON); it is never shown as empty. In
+  `--type auto` and `--type person`, `--timeout` is what each registry gets
+  (in `--type business` it bounds the whole lookup):
+  a registry that does not answer in time is reported as not read and the
+  others are still shown. The whole search gets 5 s more
+  before it is abandoned.
+
+  ISIR returns at most 50 debtors per request. When it states more, the
+  output says how many it stated and that only the first ones were returned.
 
   ## Examples
 
@@ -41,15 +64,13 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       # Business search with IČO
       mix prismatic.registry.search "12345678" --type business --ico
 
-      # Property search
-      mix prismatic.registry.search "Katlářská 123, Brno" --type property
-
       # Detailed JSON output
       mix prismatic.registry.search "Martin Pavlik" --format json --output martin_pavlik_report.json
   """
 
   use Mix.Task
 
+  alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
   alias Prismatic.Registries.AresClient
   alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.JsonSafe
@@ -66,16 +87,16 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     output: :string,
     registries: :string,
     timeout: :integer,
-    parallel: :boolean,
     verbose: :boolean,
     ico: :boolean,
-    help: :boolean,
-    limit: :integer
+    help: :boolean
   ]
-  @aliases [t: :type, f: :format, o: :output, r: :registries, v: :verbose, h: :help, l: :limit]
-  # Parsed and validated, but nothing downstream reads them yet.
-  @ineffective_options [:registries, :parallel, :limit]
+  @aliases [t: :type, f: :format, o: :output, r: :registries, v: :verbose, h: :help]
   @transcript_key {__MODULE__, :transcript}
+  # The per-registry deadline is enforced inside CzechRegistryClient, which
+  # keeps the answers of the registries that did answer. The task's own
+  # deadline is longer, so it never fires first and throws those away.
+  @search_grace_ms 5_000
 
   @impl Mix.Task
   @spec run([String.t()]) :: :ok
@@ -88,14 +109,13 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
         # Start applications required for HTTP requests
         Application.ensure_all_started(:req)
         Application.ensure_all_started(:floki)
+        start_rate_limiter()
 
         if options.verbose do
           Mix.shell().info("Starting Czech registry search...")
           Mix.shell().info("Query: #{query}")
           Mix.shell().info("Options: #{inspect(options)}")
         end
-
-        warn_ineffective(options)
 
         query
         |> perform_search(options)
@@ -114,8 +134,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   `options` is a map with every key present, so the rest of the task reads one
   shape: `:type`, `:format`, `:output`, `:registries`, `:timeout` (ms),
-  `:parallel`, `:verbose`, `:ico`, `:limit`, and `:given` (the switches the
-  user actually passed).
+  `:verbose` and `:ico`.
   """
   @spec parse_args([String.t()]) :: {:ok, String.t(), map()} | :help | {:error, String.t()}
   def parse_args(args) do
@@ -131,7 +150,9 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       true ->
         with {:ok, query} <- query(positional),
              {:ok, type} <- choice(parsed, :type, "auto", @types),
+             :ok <- searchable(type),
              :ok <- ico_flag(Keyword.get(parsed, :ico, false), type),
+             :ok <- registries_flag(Keyword.has_key?(parsed, :registries), type),
              {:ok, format} <- choice(parsed, :format, "summary", @formats),
              {:ok, registries} <- registries(Keyword.get(parsed, :registries)),
              {:ok, timeout} <- timeout(Keyword.get(parsed, :timeout, 60)) do
@@ -142,11 +163,8 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
              output: Keyword.get(parsed, :output),
              registries: registries,
              timeout: timeout,
-             parallel: Keyword.get(parsed, :parallel, true),
              verbose: Keyword.get(parsed, :verbose, false),
-             ico: Keyword.get(parsed, :ico, false),
-             limit: Keyword.get(parsed, :limit),
-             given: Keyword.keys(parsed)
+             ico: Keyword.get(parsed, :ico, false)
            }}
         end
     end
@@ -158,6 +176,25 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp ico_flag(_ico, _type), do: :ok
+
+  # Only the comprehensive search reads a chosen set of registries; the person
+  # and business searches read fixed sources.
+  defp registries_flag(true, type) when type != :auto do
+    {:error, "--registries only applies to --type auto (got --type #{type})"}
+  end
+
+  defp registries_flag(_given, _type), do: :ok
+
+  # Refused before any request: the search could only ever end in the same
+  # error, after a request to a host known to answer with a bot challenge.
+  defp searchable(:property) do
+    {:error,
+     "--type property cannot be searched: ČÚZK (nahlizenidokn.cuzk.cz) has no public " <>
+       "search and answers every request with a bot-protection challenge. Reading the " <>
+       "cadastre needs paid ČÚZK WSDP access, which this task does not have."}
+  end
+
+  defp searchable(_type), do: :ok
 
   defp query([query]) do
     case String.trim(query) do
@@ -204,17 +241,21 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   defp timeout(seconds) when seconds > 0 and seconds <= 300, do: {:ok, seconds * 1000}
   defp timeout(_seconds), do: {:error, "Timeout must be between 1 and 300 seconds"}
 
-  defp warn_ineffective(options) do
-    case Enum.filter(@ineffective_options, &(&1 in options.given)) do
-      [] ->
+  # The public register client waits for its turn in this limiter (GitLab
+  # #2094 item 12). The application supervises it (OSINTSupervisor), but this
+  # task does not start the application; when it is already running, the
+  # running one is used. A limiter started here is linked to the task process
+  # and stops with it.
+  defp start_rate_limiter do
+    case RateLimiter.start_link([]) do
+      {:ok, _pid} ->
         :ok
 
-      ignored ->
-        Mix.shell().error(
-          "Note: " <>
-            Enum.map_join(ignored, ", ", &"--#{&1}") <>
-            " is accepted but has no effect; the search runs as if it were not given."
-        )
+      {:error, {:already_started, _pid}} ->
+        :ok
+
+      {:error, reason} ->
+        Mix.raise("Could not start the Czech legal rate limiter: #{inspect(reason)}")
     end
   end
 
@@ -225,7 +266,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       Mix.shell().info("Performing #{options.type} search for: #{query}")
     end
 
-    result = run_with_timeout(fn -> search(query, options) end, options.timeout)
+    result = run_with_timeout(fn -> search(query, options) end, search_deadline(options))
     duration = System.monotonic_time(:millisecond) - start_time
 
     if options.verbose do
@@ -252,11 +293,20 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end
   end
 
-  defp search(query, %{type: :auto}), do: CzechRegistryClient.comprehensive_search(query)
-  defp search(query, %{type: :person}), do: CzechRegistryClient.search_person(query)
+  defp search(query, %{type: :auto, registries: registries, timeout: timeout}) do
+    CzechRegistryClient.comprehensive_search(query, registries: registries, timeout: timeout)
+  end
+
+  defp search(query, %{type: :person, timeout: timeout}),
+    do: CzechRegistryClient.search_person(query, timeout: timeout)
+
   defp search(query, %{type: :business, ico: true}), do: search_business_by_ico(query)
   defp search(query, %{type: :business}), do: CzechRegistryClient.search_business(query)
-  defp search(query, %{type: :property}), do: CzechRegistryClient.search_property(query)
+
+  defp search_deadline(%{type: type, timeout: timeout}) when type in [:auto, :person],
+    do: timeout + @search_grace_ms
+
+  defp search_deadline(%{timeout: timeout}), do: timeout
 
   defp run_with_timeout(fun, timeout) do
     task = Task.async(fun)
@@ -370,9 +420,6 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       %{business_connections: _} ->
         output_person_summary(results, options)
 
-      %{consolidated_properties: _} ->
-        output_property_summary(results, options)
-
       _ ->
         say("Results: #{inspect(results)}")
     end
@@ -383,6 +430,11 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     say("Registries answered: #{registry_list(summary.registries_answered)}")
     say("Registries NOT read: #{registry_list(summary.registries_failed)}")
     say("Total matches in the registries that answered: #{summary.total_matches}")
+
+    if match?(%{status: :success, truncated: true}, results[:isir]) do
+      say("ISIR's list is incomplete; the total counts only the debtors it returned.")
+    end
+
     say("No risk level is computed; a registry that was not read says nothing about the subject.")
     say("")
 
@@ -410,7 +462,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     case data do
       %{status: :success, data: registry_results} ->
         count = Enum.count(registry_results)
-        say("#{registry_name}: #{count} results")
+        say("#{registry_name}: #{count} results#{truncation_note(data)}")
 
         if count > 0 and count <= 3 do
           Enum.each(registry_results, fn result ->
@@ -500,7 +552,15 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end
 
     if results.insolvency_records != [] do
-      say("⚠️  Insolvency records: #{Enum.count(results.insolvency_records)}")
+      count = Enum.count(results.insolvency_records)
+
+      note =
+        truncation_note(%{
+          truncated: Map.get(results, :insolvency_truncated),
+          stated_count: Map.get(results, :insolvency_stated_count)
+        })
+
+      say("⚠️  Insolvency records: #{count}#{note}")
     end
 
     if results.property_ownership != [] do
@@ -510,32 +570,22 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     # An empty section above means "none found" only for a source that is
     # not listed here.
     Enum.each(Map.get(results, :errors, []), fn %{source: source, reason: reason} ->
-      say("#{registry_display_name(source)}: NOT READ (#{inspect(reason)})")
+      say("#{person_source_name(source)}: NOT READ (#{inspect(reason)})")
     end)
   end
+
+  # ISIR lists at most 50 debtors per request; a list it cut off is not
+  # printed as if it were complete.
+  defp truncation_note(%{truncated: true, stated_count: stated}) when is_integer(stated),
+    do: " (ISIR stated #{stated}; only the first ones were returned, the list is incomplete)"
+
+  defp truncation_note(%{truncated: true}),
+    do: " (ISIR cut the list off; it is incomplete)"
+
+  defp truncation_note(_data), do: ""
 
   defp registry_list([]), do: "none"
   defp registry_list(registries), do: Enum.map_join(registries, ", ", &registry_display_name/1)
-
-  defp output_property_summary(results, _options) do
-    say("🏠 PROPERTY SEARCH RESULTS")
-
-    properties = results.consolidated_properties
-    properties_count = Enum.count(properties)
-
-    say("Properties found: #{properties_count}")
-
-    Enum.take(properties, 5)
-    |> Enum.each(fn property ->
-      say("  • #{property.address} (#{property.parcel_number})")
-      say("    Owner: #{property.owner}")
-      say("    Area: #{property.area}")
-    end)
-
-    if properties_count > 5 do
-      say("  ... and #{properties_count - 5} more properties")
-    end
-  end
 
   defp output_detailed(results, options) do
     output_summary(results, options)
@@ -666,11 +716,19 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   # Utility functions
 
+  # Names of the comprehensive search's registries. Its :justice entry is the
+  # public register (JusticeClient.search_commercial_register/1), not court
+  # records (GitLab #2094 item 13).
   defp registry_display_name(:ares), do: "ARES (Business Registry)"
-  defp registry_display_name(:justice), do: "Justice.cz (Court Records)"
+  defp registry_display_name(:justice), do: "Justice.cz (Public Register)"
   defp registry_display_name(:isir), do: "ISIR (Insolvency Registry)"
   defp registry_display_name(:cuzk), do: "ČÚZK (Property Registry)"
   defp registry_display_name(registry), do: String.upcase(to_string(registry))
+
+  # In a person search, :justice is JusticeClient.search_court_decisions/1,
+  # which asks InfoSoud for court decisions, not the public register.
+  defp person_source_name(:justice), do: "Justice.cz (Court Decisions, InfoSoud)"
+  defp person_source_name(source), do: registry_display_name(source)
 
   defp format_result_summary(result, :ares) do
     "#{result.name} (IČO: #{result.ico})"
@@ -748,18 +806,18 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       mix prismatic.registry.search "Martin Pavlik" --format json --output report.json
 
     Options:
-      --type TYPE        Search type: person, business, property, auto (default)
+      --type TYPE        Search type: person, business, auto (default)
       --format FORMAT    Output format: summary (default), detailed, json
       --output FILE      Save results to file
-      --timeout SECONDS  Search timeout in seconds, 1-300 (default: 60)
+      --timeout SECONDS  Seconds each registry gets, 1-300 (default: 60); a
+                         registry slower than that is reported as not read
+                         (--type business: the whole lookup)
       --verbose          Verbose output with debugging information
       --ico              The query is an IČO (for business searches)
+      --registries LIST  Read only these of ares,justice,isir,cuzk (--type auto)
       --help             Show this help message
 
-    Accepted but currently without effect:
-      --registries LIST  ares,justice,isir,cuzk
-      --parallel         every search already runs its sources in parallel
-      --limit N
+    --type property is refused: ČÚZK has no public search.
     """
   end
 end
