@@ -74,8 +74,7 @@ Since Majordomus 0.29.0 `majordomus start` claims the task's scope on every link
 and reports an overlap with other worktrees' tasks, and `session.edits_require_claim` can
 refuse an edit no claim covers. Both read claims, not working trees: a session that edits
 without a task, or the primary checkout's shared working tree, is still invisible to them,
-and this repository keeps `edits_require_claim: false` (see `../../policy.yaml`). The
-numbers I2622-I2625 cited by the first draft of this rule were never allocated upstream.
+and this repository keeps `edits_require_claim: false` (see `../../policy.yaml`).
 Until a claim is derived from what a checkout actually changes, the rule is kept by the
 sessions and checked by a reviewer.
 
