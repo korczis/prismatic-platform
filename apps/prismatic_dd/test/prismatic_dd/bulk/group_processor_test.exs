@@ -15,6 +15,8 @@ defmodule PrismaticDd.Bulk.GroupProcessorTest do
 
   alias PrismaticDd.Bulk.GroupProcessor
 
+  doctest GroupProcessor
+
   # ============================================================================
   # Test Helpers
   # ============================================================================
@@ -408,6 +410,80 @@ defmodule PrismaticDd.Bulk.GroupProcessorTest do
   # ============================================================================
   # build_dd_entity_attrs/2 - Pure Function Tests
   # ============================================================================
+
+  # #1993: the sanctions domain now separates an adapter-graded hit from
+  # candidates that need review and from an incomplete screen. The stored DD
+  # analysis used to keep only "hit", so a review-band candidate became a
+  # plain hit: false and a failed list was indistinguishable from a clean one.
+  describe "sanctions_analysis_data/1" do
+    test "stores review_required and complete alongside a non-hit" do
+      result = %{
+        hit: false,
+        review_required: true,
+        complete: false,
+        failed_sources: [:eu],
+        candidates: 12,
+        risk_level: :low,
+        sources_matched: [],
+        matches: List.duplicate(%{name: "Ivan Sidorov"}, 10)
+      }
+
+      data = GroupProcessor.sanctions_analysis_data(result)
+
+      assert data["hit"] == false
+      assert data["review_required"] == true
+      assert data["complete"] == false
+      assert data["failed_sources"] == ["eu"]
+      assert data["candidate_count"] == 12
+      assert data["match_count"] == 10
+      assert data["risk_level"] == "low"
+    end
+
+    test "an error-shaped result without :complete is stored as incomplete" do
+      data =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: false,
+          error: :all_sources_failed,
+          risk_level: :minimal,
+          matches: []
+        })
+
+      assert data["hit"] == false
+      assert data["complete"] == false
+      assert data["review_required"] == false
+      # The failure cause is persisted, not dropped.
+      assert data["error"] == ":all_sources_failed"
+    end
+
+    test "a binary error reason is stored verbatim; a clean result stores no error" do
+      failed =
+        GroupProcessor.sanctions_analysis_data(%{hit: false, error: "boom", matches: []})
+
+      clean =
+        GroupProcessor.sanctions_analysis_data(%{hit: false, complete: true, matches: []})
+
+      assert failed["error"] == "boom"
+      refute Map.has_key?(clean, "error")
+    end
+
+    test "an adapter-graded hit is stored as a hit (positive control)" do
+      data =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: true,
+          review_required: false,
+          complete: true,
+          failed_sources: [],
+          candidates: 1,
+          risk_level: :critical,
+          sources_matched: [:eu, :ofac],
+          matches: [%{name: "Ivan Petrov"}]
+        })
+
+      assert data["hit"] == true
+      assert data["complete"] == true
+      assert data["sources_matched"] == ["eu", "ofac"]
+    end
+  end
 
   describe "build_dd_entity_attrs/2" do
     test "returns map with attributes, identifiers, and metadata keys" do

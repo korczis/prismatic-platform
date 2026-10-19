@@ -583,19 +583,65 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
       {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
   end
 
+  @doc """
+  Builds the `"sanctions_screening"` analysis map stored on a DD entity from a
+  `PrismaticOsintSources.Domains.Sanctions` screening result (or from the
+  error-shaped map this module records when screening failed).
+
+  `"hit"` is an adapter-graded `:match` only. Review-band and near-miss
+  candidates are stored as `"hit" => false` with `"review_required" => true`,
+  and a screen where any list failed is stored with `"complete" => false`.
+  `"complete"` defaults to `false` when the result does not carry it (the
+  error-shaped maps), so an unscreened entity is never recorded as complete.
+  When the result carries an `:error` (screening failed as a whole), its
+  reason is stored under `"error"` so the cause survives in the record.
+
+  ## Examples
+
+      iex> data = PrismaticDd.Bulk.GroupProcessor.sanctions_analysis_data(%{
+      ...>   hit: false, review_required: true, complete: true, candidates: 3,
+      ...>   failed_sources: [], risk_level: :low, sources_matched: [], matches: [%{}]
+      ...> })
+      iex> {data["hit"], data["review_required"], data["complete"], data["candidate_count"]}
+      {false, true, true, 3}
+  """
+  @spec sanctions_analysis_data(map()) :: map()
+  def sanctions_analysis_data(sanctions_result) when is_map(sanctions_result) do
+    matches = Map.get(sanctions_result, :matches, [])
+
+    sanctions_result
+    |> base_sanctions_data(matches)
+    |> put_sanctions_error(Map.fetch(sanctions_result, :error))
+  end
+
+  defp put_sanctions_error(data, {:ok, reason}) when is_binary(reason),
+    do: Map.put(data, "error", reason)
+
+  defp put_sanctions_error(data, {:ok, reason}), do: Map.put(data, "error", inspect(reason))
+  defp put_sanctions_error(data, :error), do: data
+
+  defp base_sanctions_data(sanctions_result, matches) do
+    %{
+      "hit" => Map.get(sanctions_result, :hit, false),
+      "review_required" => Map.get(sanctions_result, :review_required, false),
+      "complete" => Map.get(sanctions_result, :complete, false),
+      "failed_sources" =>
+        sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&to_string/1),
+      "risk_level" => sanctions_result |> Map.get(:risk_level, :minimal) |> to_string(),
+      "sources_matched" =>
+        sanctions_result |> Map.get(:sources_matched, []) |> Enum.map(&to_string/1),
+      "match_count" => length(matches),
+      "candidate_count" => Map.get(sanctions_result, :candidates, length(matches)),
+      "screened_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
+  end
+
   @spec store_sanctions_on_entity(String.t(), map() | nil, boolean()) :: :ok
   defp store_sanctions_on_entity(_entity_id, _result, true), do: :ok
   defp store_sanctions_on_entity(_entity_id, nil, _skip), do: :ok
 
   defp store_sanctions_on_entity(entity_id, sanctions_result, false) do
-    analysis_data = %{
-      "hit" => Map.get(sanctions_result, :hit, false),
-      "risk_level" => sanctions_result |> Map.get(:risk_level, :minimal) |> to_string(),
-      "sources_matched" =>
-        sanctions_result |> Map.get(:sources_matched, []) |> Enum.map(&to_string/1),
-      "match_count" => sanctions_result |> Map.get(:matches, []) |> length(),
-      "screened_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-    }
+    analysis_data = sanctions_analysis_data(sanctions_result)
 
     case PrismaticDd.add_analysis(entity_id, "sanctions_screening", analysis_data) do
       {:ok, _entity} -> :ok

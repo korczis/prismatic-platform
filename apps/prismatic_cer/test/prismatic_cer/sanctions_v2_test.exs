@@ -2,6 +2,9 @@ defmodule PrismaticCer.SanctionsV2Test do
   use ExUnit.Case, async: true
 
   alias PrismaticCer.SanctionsV2
+  alias PrismaticOsintSources.Domains.Sanctions
+
+  doctest SanctionsV2
 
   @moduletag :unit
 
@@ -237,8 +240,13 @@ defmodule PrismaticCer.SanctionsV2Test do
           name: "Low Risk Corp"
         )
 
-      if result.risk_level == :minimal or result.risk_level == :low do
+      # Compliance also needs a complete screen with no review flag (#1993):
+      # a review-band candidate is capped in the :low band.
+      if result.risk_level in [:minimal, :low] and result.complete and
+           not result.review_required do
         assert result.compliant == true
+      else
+        assert result.compliant == false
       end
     end
   end
@@ -351,6 +359,158 @@ defmodule PrismaticCer.SanctionsV2Test do
 
       assert is_integer(result.metadata.screening_duration_ms)
       assert result.metadata.screening_duration_ms >= 0
+    end
+  end
+
+  # #1993: the domain's `hit` now means an adapter-graded :match. A candidate
+  # below that bar comes back hit: false, review_required: true, and a failed
+  # list comes back complete: false. Neither may reach the CER report as
+  # "No sanctions concerns identified".
+  describe "graded results (#1993)" do
+    test "a review-required non-hit is flagged for review, not reported clean" do
+      # risk_score sits outside the 0.40-0.60 borderline band and confidence is
+      # not :medium, so requires_review can only come from review_required.
+      status = %{
+        hit: false,
+        review_required: true,
+        complete: true,
+        risk_level: :minimal,
+        risk_score: 0.30,
+        confidence: :low
+      }
+
+      assessment = SanctionsV2.cer_assessment(status)
+
+      assert assessment.requires_review == true
+      # The domain caps a review-band candidate below 0.50, so the score alone
+      # would read compliant.
+      assert assessment.compliant == false
+      assert assessment.recommendation =~ "REVIEW"
+      refute assessment.recommendation == "No sanctions concerns identified"
+    end
+
+    test "an incomplete non-hit is not reported clean" do
+      status = %{
+        hit: false,
+        review_required: false,
+        complete: false,
+        risk_level: :minimal,
+        risk_score: 0.0,
+        confidence: :none
+      }
+
+      assessment = SanctionsV2.cer_assessment(status)
+
+      assert assessment.recommendation =~ "INCOMPLETE"
+      assert assessment.compliant == false
+      assert assessment.requires_review == true
+    end
+
+    test "a status without :complete is treated as incomplete, consistently" do
+      status = %{hit: false, risk_level: :minimal, risk_score: 0.0, confidence: :none}
+
+      assessment = SanctionsV2.cer_assessment(status)
+
+      assert assessment.compliant == false
+      assert assessment.requires_review == true
+      assert assessment.recommendation =~ "INCOMPLETE"
+    end
+
+    test "a complete clean screen still reads clean (positive control)" do
+      status = %{
+        hit: false,
+        review_required: false,
+        complete: true,
+        risk_level: :minimal,
+        risk_score: 0.0,
+        confidence: :none
+      }
+
+      assessment = SanctionsV2.cer_assessment(status)
+
+      assert assessment.requires_review == false
+      assert assessment.compliant == true
+      assert assessment.recommendation == "No sanctions concerns identified"
+    end
+
+    test "to_cer_result carries review_required, complete and failed_sources" do
+      results = %{
+        eu: {:error, :timeout},
+        ofac:
+          {:ok,
+           %{
+             match: false,
+             review_required: false,
+             candidates: 1,
+             matches: [
+               %{name: "Ivan Sidorov", similarity_score: 0.75, match_verdict: :no_match}
+             ]
+           }},
+        un: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}}
+      }
+
+      {:ok, domain_result} = Sanctions.aggregate(results, :individual, %{name: "Ivan Sidorov"})
+
+      cer =
+        SanctionsV2.to_cer_result(
+          domain_result,
+          "person_1",
+          :person,
+          System.monotonic_time(:millisecond)
+        )
+
+      assert cer.hit == false
+      assert cer.review_required == true
+      assert cer.requires_review == true
+      assert cer.complete == false
+      assert cer.compliant == false
+      assert cer.failed_sources == [:eu_consolidated]
+      assert cer.sources_matched == []
+      assert [%{matched_name: "Ivan Sidorov"}] = cer.matches
+      refute SanctionsV2.cacheable?(cer)
+    end
+
+    test "a complete clean domain result is compliant and cacheable (positive control)" do
+      results = %{
+        eu: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        ofac: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        un: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}}
+      }
+
+      {:ok, domain_result} = Sanctions.aggregate(results, :individual, %{name: "Jana Novakova"})
+
+      cer = SanctionsV2.to_cer_result(domain_result, "person_2", :person, 0)
+
+      assert cer.complete == true
+      assert cer.compliant == true
+      assert cer.requires_review == false
+      assert SanctionsV2.cacheable?(cer)
+    end
+
+    test "a complete review-band result is not compliant" do
+      results = %{
+        eu: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        ofac:
+          {:ok,
+           %{
+             match: false,
+             review_required: false,
+             candidates: 1,
+             matches: [
+               %{name: "Ivan Sidorov", similarity_score: 0.75, match_verdict: :no_match}
+             ]
+           }},
+        un: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}}
+      }
+
+      {:ok, domain_result} = Sanctions.aggregate(results, :individual, %{name: "Ivan Sidorov"})
+
+      cer = SanctionsV2.to_cer_result(domain_result, "person_3", :person, 0)
+
+      assert cer.complete == true
+      assert cer.risk_score < 0.50
+      assert cer.compliant == false
+      assert cer.requires_review == true
     end
   end
 end

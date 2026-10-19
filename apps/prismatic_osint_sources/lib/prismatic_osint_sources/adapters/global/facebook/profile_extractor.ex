@@ -16,12 +16,21 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   that is not a profile (login wall, security checkpoint, "content isn't available",
   or a page without any profile marker) is an `{:error, reason}`, not an `{:ok, _}`
   profile named "Log into Facebook". Counts are parsed from the visible or
-  `aria-label` text (`1.2K`, `3M`, `1,234`, `1,2 tis.`); an unparseable count is
-  `nil` (profile) or omitted (post reactions).
+  `aria-label` text (`1.2K`, `3M`, `1,234`, `1,2 tis.`); an unparseable or
+  ambiguous count is `nil` (profile) or omitted (post reactions). Thousands
+  grouped with a plain ASCII space (`7 120`) are ambiguous - the page may show
+  "Posts 7" next to "120 followers" - so they are `nil`, never a truncated or
+  merged number; Facebook groups with a non-breaking space (U+00A0 / U+202F),
+  which is read normally.
 
   Text matching (the "Intro" card and its "Lives in" / "Works at" / "Studied at"
   facts) is done in Elixir: Floki does not implement Playwright's `:has-text()`
-  pseudo-class and silently matches nothing for it.
+  pseudo-class and silently matches nothing for it. A line is an Intro fact when
+  it opens with a fact prefix and either sits in the card's facts list (`li`,
+  where Facebook also shows unlinked, hand-typed entries) or carries a link
+  whose text follows the prefix ("Works at <a>Acme</a> in Prague"). The bio is
+  read outside the facts list, so a bio sentence such as "From Prague with
+  love" stays the bio and never becomes a hometown.
   """
 
   @type error_reason ::
@@ -31,6 +40,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
           | :content_unavailable
           | :no_profile_markers
           | {:no_posts, :markup_changed}
+          | {:no_posts, :unparsed_articles}
           | {:html_parse_failed, term()}
 
   @type profile :: %{
@@ -98,8 +108,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   @fact_prefixes @location_prefixes ++
                    @hometown_prefixes ++ @work_prefixes ++ @education_prefixes
 
-  # Either thousands-grouped ("1,234", "12 345") or a plain/decimal mantissa ("1.2",
-  # "1,2"); never glued to a preceding digit, so "2023 13,456" cannot read as one number.
+  # Either thousands-grouped ("1,234", "12\u00A0345") or a plain/decimal mantissa
+  # ("1.2", "1,2"); never glued to a preceding digit, so "2023 13,456" cannot read as
+  # one number. The ASCII space stays in the group class so that an ASCII-grouped
+  # run ("7 120") is captured whole and then rejected as ambiguous by parse_count/1,
+  # instead of matching its tail ("120") as a confident wrong count.
   @number_pattern "(?<![\\d.,])(?:\\d{1,3}(?:[.,\\x{00A0}\\x{202F} ]\\d{3})+|\\d+(?:[.,]\\d+)?)"
   @suffix_pattern "(?:[KkMmBb]|tis\\.|mil\\.|mld\\.)"
 
@@ -153,6 +166,24 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
                                "u"
                              )
 
+  # Intro-card lines that are never the bio: the page category, a phone number,
+  # an e-mail address, a bare URL or domain.
+  @non_bio_line_patterns [
+    ~r/^(?:Page|Stránka)\s*·/u,
+    ~r/^\+?[\d\s().\-\x{00A0}]{7,}$/u,
+    ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/u,
+    ~r/^(?:https?:\/\/|www\.)\S+$/iu,
+    ~r/^[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?$/iu
+  ]
+
+  # A whole line that is just a count ("1,2 tis. followers", "310 following").
+  @count_line_regex Regex.compile!(
+                      "^#{@number_pattern}\\s?#{@suffix_pattern}?\\s+" <>
+                        "(?:followers|following|likes|people follow this|people like this|" <>
+                        "sledujících|sledující|sleduje|to se mi líbí|lidem se to líbí)$",
+                      "iu"
+                    )
+
   @doc """
   Extracts structured profile/page attributes from raw HTML string.
 
@@ -177,20 +208,31 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   @doc """
   Extracts feed posts from raw HTML string.
 
-  Only top-level `role="article"` units are posts; articles nested inside them
-  (comments) are excluded from both the post list and the post content. A page
-  with no article units and no `role="feed"` container is
-  `{:error, {:no_posts, :markup_changed}}`; an empty feed container is `{:ok, []}`.
+  A post unit is the outermost `role="article"` or `div.userContentWrapper`
+  element; the walk does not descend into a unit, so a wrapper inside an article
+  is that post's content, not a second post, and identical sibling posts are
+  each kept. Articles nested inside a unit (comments) are excluded from both the
+  post list and the post content.
+
+  - No post units and no `role="feed"` container:
+    `{:error, {:no_posts, :markup_changed}}`.
+  - A feed container with no post units: `{:ok, []}` - a genuinely empty feed.
+  - Post units present but none yielding an author or content:
+    `{:error, {:no_posts, :unparsed_articles}}` - the page had posts this
+    extractor could not read, which is not an empty feed.
+  - Some units readable and others not: `{:ok, readable_posts}`; units without
+    an author or content are dropped.
   """
   @spec extract_posts_from_html(String.t()) :: {:ok, [post()]} | {:error, error_reason()}
   def extract_posts_from_html(html) when is_binary(html) and byte_size(html) > 0 do
     with {:ok, document} <- parse(html),
          :ok <- ensure_readable_page(document) do
-      document
-      |> top_level_articles()
+      units = top_level_articles(document)
+
+      units
       |> Enum.map(&build_post/1)
       |> Enum.filter(fn post -> post.content != "" or post.author_name != nil end)
-      |> finish_posts(document)
+      |> finish_posts(units, document)
     end
   end
 
@@ -199,17 +241,22 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   @doc """
   Parses a Facebook display count into an integer.
 
-  Handles thousands separators (`1,234`, `1 234`), magnitude suffixes with decimals
+  Handles thousands separators (`1,234`, `1.234`, and digit groups separated by
+  a non-breaking space, U+00A0 or U+202F), magnitude suffixes with decimals
   (`1.2K` → 1200, `3M`, `1,2 tis.`) and plain integers. With a suffix, a `,`
   followed by exactly three digits groups thousands (`1,234K` → 1_234_000) and any
   other single `.`/`,` is a decimal point; two or more separators before a suffix
-  (`1.234.567K`) are ambiguous. Returns `nil` for anything it cannot read
-  unambiguously — a count is never guessed.
+  (`1.234.567K`) are ambiguous. Digits grouped with a plain ASCII space
+  (`1 234`) are ambiguous too: in page text they are as likely two numbers as
+  one. Returns `nil` for anything it cannot read unambiguously — a count is
+  never guessed.
 
       iex> ProfileExtractor.parse_count("1.2K")
       1200
       iex> ProfileExtractor.parse_count("1,234")
       1234
+      iex> ProfileExtractor.parse_count("1 234")
+      nil
       iex> ProfileExtractor.parse_count("n/a")
       nil
   """
@@ -218,12 +265,24 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
 
   def parse_count(str) when is_binary(str) do
     case Regex.run(@count_regex, String.trim(str)) do
-      [_, number] -> parse_plain_count(number)
-      [_, number, ""] -> parse_plain_count(number)
-      [_, number, suffix] -> parse_scaled_count(number, multiplier(suffix))
-      nil -> nil
+      [_, number | _] = match ->
+        if ascii_space_grouped?(number), do: nil, else: parse_matched_count(match)
+
+      nil ->
+        nil
     end
   end
+
+  defp parse_matched_count([_, number]), do: parse_plain_count(number)
+  defp parse_matched_count([_, number, ""]), do: parse_plain_count(number)
+
+  defp parse_matched_count([_, number, suffix]),
+    do: parse_scaled_count(number, multiplier(suffix))
+
+  # The count regexes accept an ASCII space between digit groups on purpose: if
+  # they did not, "Posts 7 120 followers" would match only "120" and report a
+  # confident wrong value. Capturing "7 120" and rejecting it here is fail-closed.
+  defp ascii_space_grouped?(number), do: String.contains?(number, " ")
 
   # ---------------------------------------------------------------------------
   # Page classification
@@ -237,13 +296,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   end
 
   defp ensure_readable_page(document) do
-    title = document |> first_text("title") |> downcase()
+    raw_title = first_text(document, "title")
+    title = downcase(raw_title)
+    # "Log in to Facebook | Facebook" carries the same login title behind the
+    # site suffix; compared bare, it is a login wall rather than a page with no
+    # profile markers.
+    bare_title = raw_title |> strip_facebook_suffix() |> downcase()
     headings = document |> Floki.find("h1, h2") |> Enum.map(&(&1 |> text() |> downcase()))
 
     cond do
       checkpoint?(document, title) -> {:error, :checkpoint}
       unavailable?(document) -> {:error, :content_unavailable}
-      login_wall?(document, title, headings) -> {:error, :login_wall}
+      login_wall?(document, [title, bare_title], headings) -> {:error, :login_wall}
       true -> :ok
     end
   end
@@ -262,10 +326,11 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
 
   # A logged-out view of a public profile can carry a login overlay, so a login
   # form alone is a wall only when the page shows no profile heading.
-  defp login_wall?(document, title, headings) do
+  defp login_wall?(document, titles, headings) do
     login_prompt? = login_form?(document) or Enum.any?(headings, &(&1 in @login_titles))
 
-    title in @login_titles or (login_prompt? and profile_heading(document) == nil)
+    Enum.any?(titles, &(&1 in @login_titles)) or
+      (login_prompt? and profile_heading(document) == nil)
   end
 
   defp login_form?(document) do
@@ -356,14 +421,36 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
         nil
 
       card ->
+        # Facts-list entries are facts even without a link, never the bio.
         card
+        |> Floki.filter_out("li")
         |> Floki.find("[dir='auto']")
-        |> Enum.map(&text/1)
-        |> Enum.find(fn candidate ->
-          candidate != nil and downcase(candidate) not in @intro_headings and
-            not fact_text?(candidate)
-        end)
+        |> Enum.find_value(fn node -> if bio_candidate?(node), do: text(node) end)
     end
+  end
+
+  # The bio is a leaf text block of the Intro card. Rejected:
+  #   * wrappers - a [dir=auto] holding other [dir=auto] blocks, headings or
+  #     list items repeats the whole card (Floki.find returns ancestors first);
+  #   * the heading itself and link-anchored facts ("Lives in <a>Prague</a>");
+  #   * the page category ("Page · Restaurant"), contact lines (phone, e-mail,
+  #     URL) and count lines ("1,2 tis. followers"), which Facebook renders in
+  #     the same card and in the same [dir=auto] blocks as the bio.
+  defp bio_candidate?({_tag, _attrs, children} = node) do
+    candidate = text(node)
+
+    candidate != nil and
+      Floki.find(children, "[dir='auto'], h1, h2, h3, h4, h5, h6, li, ul") == [] and
+      downcase(candidate) not in @intro_headings and
+      not linked_fact?(node) and
+      not non_bio_line?(candidate)
+  end
+
+  defp bio_candidate?(_node), do: false
+
+  defp non_bio_line?(line) do
+    Enum.any?(@non_bio_line_patterns, &Regex.match?(&1, line)) or
+      Regex.match?(@count_line_regex, line)
   end
 
   # Innermost element that has an "Intro" heading child plus other content.
@@ -407,11 +494,48 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
     end
   end
 
-  defp fact_texts(scope) do
-    scope
-    |> Floki.find("span, li")
-    |> Enum.map(&text/1)
-    |> Enum.reject(&is_nil/1)
+  # Inside the Intro card the bio is free text and may itself open with a
+  # prefix ("From Prague with love"), so a prefixed line counts as a fact only
+  # in the facts list (`li`, linked or hand-typed) or when it carries a link.
+  defp fact_texts(card) do
+    listed =
+      card
+      |> Floki.find("li")
+      |> Enum.flat_map(&[&1 | Floki.find(&1, "span")])
+      |> Enum.filter(&prefixed_fact?/1)
+
+    linked =
+      card
+      |> Floki.filter_out("li")
+      |> Floki.find("span")
+      |> Enum.filter(&linked_fact?/1)
+
+    Enum.map(listed ++ linked, &text/1)
+  end
+
+  defp prefixed_fact?(node) do
+    node_text = text(node)
+    node_text != nil and Enum.any?(@fact_prefixes, &starts_with_word?(node_text, &1))
+  end
+
+  # A prefixed line whose remainder contains the text of a link inside it:
+  # "Lives in <a>Prague</a>", "Works at <a>Acme</a> in Prague".
+  defp linked_fact?(node) do
+    node_text = text(node)
+
+    node_text != nil and
+      Enum.any?(@fact_prefixes, fn prefix ->
+        starts_with_word?(node_text, prefix) and
+          linked_remainder?(strip_prefix(node_text, prefix), link_texts(node))
+      end)
+  end
+
+  defp linked_remainder?(remainder, links) do
+    Enum.any?(links, &(&1 != "" and String.contains?(remainder, &1)))
+  end
+
+  defp link_texts(node) do
+    node |> Floki.find("a") |> Enum.map(&text/1) |> Enum.reject(&is_nil/1)
   end
 
   # The shortest element text that starts with the prefix is the fact itself;
@@ -424,8 +548,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
       |> strip_prefix(prefix)
     end)
   end
-
-  defp fact_text?(text), do: Enum.any?(@fact_prefixes, &starts_with_word?(text, &1))
 
   defp starts_with_word?(text, prefix) do
     String.starts_with?(text, prefix <> " ")
@@ -450,28 +572,54 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   # Posts
   # ---------------------------------------------------------------------------
 
-  defp finish_posts([], document) do
+  defp finish_posts([], [], document) do
     if Floki.find(document, "div[role='feed']") == [],
       do: {:error, {:no_posts, :markup_changed}},
       else: {:ok, []}
   end
 
-  defp finish_posts(posts, _document), do: {:ok, posts}
+  # Post units were on the page but none yielded an author or content: the
+  # extractor failed to read them, which must not look like an empty feed.
+  defp finish_posts([], [_ | _], _document), do: {:error, {:no_posts, :unparsed_articles}}
 
+  defp finish_posts(posts, _units, _document), do: {:ok, posts}
+
+  # One walk over the tree: collect the outermost post unit on each path and do
+  # not descend into it. This replaces a comma selector plus Enum.uniq plus a
+  # set of nested articles, which (a) kept a userContentWrapper inside an
+  # article as a second post, (b) collapsed structurally identical sibling
+  # posts into one, and (c) dropped a top-level post that happened to equal a
+  # nested comment elsewhere on the page.
   defp top_level_articles(document) do
-    articles = Floki.find(document, "#{@article_selector}, div.userContentWrapper")
-
-    nested =
-      articles
-      |> Enum.flat_map(fn {_tag, _attrs, children} -> Floki.find(children, @article_selector) end)
-      |> MapSet.new()
-
-    articles
-    |> Enum.uniq()
-    |> Enum.reject(&MapSet.member?(nested, &1))
+    document
+    |> collect_post_units([])
+    |> Enum.reverse()
     |> Enum.map(fn {tag, attrs, children} ->
       {tag, attrs, Floki.filter_out(children, @article_selector)}
     end)
+  end
+
+  defp collect_post_units(nodes, acc) when is_list(nodes),
+    do: Enum.reduce(nodes, acc, &collect_post_units/2)
+
+  defp collect_post_units({_tag, _attrs, children} = node, acc) when is_list(children) do
+    if post_unit?(node), do: [node | acc], else: collect_post_units(children, acc)
+  end
+
+  defp collect_post_units(_node, acc), do: acc
+
+  defp post_unit?({"div", attrs, _children}) do
+    attribute(attrs, "role") == "article" or
+      "userContentWrapper" in String.split(attribute(attrs, "class") || "")
+  end
+
+  defp post_unit?(_node), do: false
+
+  defp attribute(attrs, name) do
+    case List.keyfind(attrs, name, 0) do
+      {^name, value} -> value
+      nil -> nil
+    end
   end
 
   defp build_post(article) do
@@ -566,9 +714,10 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   # ---------------------------------------------------------------------------
 
   # Without a magnitude suffix every separator must group thousands ("1,234",
-  # "1 234 567"); "1,5" or "1.23" is not a count and is rejected.
+  # "1\u00A0234\u00A0567"); "1,5" or "1.23" is not a count and is rejected. An
+  # ASCII space never reaches here (parse_count/1 rejects it as ambiguous).
   defp parse_plain_count(number) do
-    [head | groups] = String.split(number, ~r/[.,\x{00A0}\x{202F} ]/u)
+    [head | groups] = String.split(number, ~r/[.,\x{00A0}\x{202F}]/u)
 
     if Enum.all?(groups, &(String.length(&1) == 3)),
       do: digits_to_integer(head <> Enum.join(groups)),
@@ -576,7 +725,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Facebook.ProfileExtractor do
   end
 
   defp parse_scaled_count(number, multiplier) do
-    if String.match?(number, ~r/[\x{00A0}\x{202F} ]/u),
+    if String.match?(number, ~r/[\x{00A0}\x{202F}]/u),
       do: scale_integer(parse_plain_count(number), multiplier),
       else: parse_decimal_count(number, multiplier)
   end

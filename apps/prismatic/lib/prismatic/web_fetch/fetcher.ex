@@ -381,7 +381,7 @@ defmodule Prismatic.WebFetch.Fetcher do
       iex> # Header spoofing strategies
       iex> header_spoofing = %{
       iex>   accept_language_rotation: ["en-US,en;q=0.9", "en-GB,en;q=0.8", "en-US,en;q=0.5"],
-      iex>   accept_encoding_variation: ["gzip, deflate, br", "gzip, deflate", "identity"],
+      iex>   accept_encoding_variation: ["gzip", "identity"],
       iex>   dnt_randomization: ["1", "0"],
       iex>   upgrade_insecure_requests: ["1", "0"]
       iex> }

@@ -30,6 +30,24 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
   - **Session expiry**: `li_at` cookies typically last ~30 days; re-run
     `mix linkedin.login` when scrapes start returning the login wall.
 
+  ## Page readiness
+
+  After navigation the adapter waits for the profile to render instead of
+  sleeping a fixed time: it calls the browser adapter's `wait_for/3` on a
+  profile-ready target (default `main h1 >> nth=0`, the profile name heading)
+  with a deadline of `:page_settle_ms` (default 15000 ms; a value that is not a
+  positive integer falls back to the default, because a Playwright timeout of 0
+  means "wait forever"). It then reads the
+  DOM either way, so a login wall is still reported as `:session_expired`; a
+  page that never became ready is `{:error, {:page_not_ready, reason}}`, never
+  a capture of a half-rendered DOM.
+
+  Options for `init/1`: `:page_settle_ms` (readiness deadline),
+  `:ready_selector` (CSS / Playwright selector of the ready element) and
+  `:browser` (an adapter module implementing `new_session/1`, `goto/2`,
+  `wait_for/3`, `dom/1` and `close_session/1`; defaults to
+  `PrismaticBrowser.Adapters.Playwright`, injectable for tests).
+
   ## Subject Format
 
   Accepts any of:
@@ -75,19 +93,25 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
   alias PrismaticBrowser.Adapters.Playwright
+  alias PrismaticBrowser.Types.Target
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintSources.Adapters.Global.LinkedIn.ProfileExtractor
 
   require Logger
 
   @type state :: %{
-          storage_state_path: Path.t(),
-          headless: boolean(),
-          page_settle_ms: non_neg_integer(),
-          rate_limit_key: String.t()
+          required(:storage_state_path) => Path.t(),
+          required(:headless) => boolean(),
+          required(:page_settle_ms) => non_neg_integer(),
+          required(:rate_limit_key) => String.t(),
+          optional(:ready_selector) => String.t(),
+          optional(:browser) => module()
         }
 
-  @default_settle_ms 3_500
+  # Deadline for the profile-ready element, not a fixed delay: wait_for/3
+  # returns as soon as the element is visible.
+  @default_settle_ms 15_000
+  @default_ready_selector "main h1 >> nth=0"
   @rate_limit_key "linkedin_authenticated"
   @default_storage_path "~/.prismatic/linkedin/storage_state.json"
 
@@ -114,7 +138,9 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
          storage_state_path: path,
          headless: Keyword.get(opts, :headless, true),
          page_settle_ms: Keyword.get(opts, :page_settle_ms, @default_settle_ms),
-         rate_limit_key: Keyword.get(opts, :rate_limit_key, @rate_limit_key)
+         rate_limit_key: Keyword.get(opts, :rate_limit_key, @rate_limit_key),
+         ready_selector: Keyword.get(opts, :ready_selector, @default_ready_selector),
+         browser: Keyword.get(opts, :browser, Playwright)
        }}
     else
       {:error, {:missing_storage_state, path}}
@@ -147,10 +173,12 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
           {:ok, %{profile_url: String.t(), html: String.t(), profile: map()}}
           | {:error, term()}
   def fetch(subject, state) do
+    browser = Map.get(state, :browser, Playwright)
+
     with {:ok, profile_url} <- normalize_subject(subject),
          :ok <- check_rate_limit(state.rate_limit_key),
-         :ok <- ensure_browser_started(),
-         {:ok, html} <- fetch_profile_html(profile_url, state),
+         :ok <- ensure_browser_started(browser),
+         {:ok, html} <- fetch_profile_html(browser, profile_url, state),
          {:ok, profile} <- ProfileExtractor.extract_from_html(html) do
       {:ok, %{profile_url: profile_url, html: html, profile: profile}}
     end
@@ -188,10 +216,11 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
   # Browser orchestration
   # ---------------------------------------------------------------------------
 
-  @spec fetch_profile_html(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  defp fetch_profile_html(profile_url, state) do
+  @spec fetch_profile_html(module(), String.t(), state()) ::
+          {:ok, String.t()} | {:error, term()}
+  defp fetch_profile_html(browser, profile_url, state) do
     with {:ok, session_id} <-
-           Playwright.new_session(
+           browser.new_session(
              headless: state.headless,
              storage_state_path: state.storage_state_path,
              user_agent:
@@ -199,24 +228,47 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
                  "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
            ) do
       try do
-        with {:ok, _snapshot} <- Playwright.goto(session_id, profile_url),
-             :ok <- settle(state.page_settle_ms),
-             {:ok, html} <- Playwright.dom(session_id),
-             :ok <- assert_authenticated(html, profile_url) do
-          {:ok, html}
-        end
+        capture_profile(browser, session_id, profile_url, state)
       after
-        _ = Playwright.close_session(session_id)
+        _ = browser.close_session(session_id)
       end
     end
   end
 
-  defp settle(ms) when is_integer(ms) and ms > 0 do
-    Process.sleep(ms)
-    :ok
+  # The DOM is read even when the ready element never appeared, so a login wall
+  # (which has no profile heading) is still classified as :session_expired by
+  # assert_authenticated/2 before the readiness failure is reported.
+  defp capture_profile(browser, session_id, profile_url, state) do
+    with {:ok, _snapshot} <- browser.goto(session_id, profile_url) do
+      readiness = await_profile_ready(browser, session_id, state)
+
+      with {:ok, html} <- browser.dom(session_id),
+           :ok <- assert_authenticated(html, profile_url),
+           :ok <- readiness do
+        {:ok, html}
+      end
+    end
   end
 
-  defp settle(_), do: :ok
+  # Replaces a fixed sleep: a blind delay either wastes time on a fast page
+  # or captures a half-rendered DOM on a slow one, and nothing told the two
+  # apart. wait_for/3 returns as soon as the profile heading is visible and
+  # fails with a reason when the deadline passes.
+  defp await_profile_ready(browser, session_id, state) do
+    timeout_ms = state |> Map.get(:page_settle_ms) |> readiness_deadline()
+    selector = Map.get(state, :ready_selector, @default_ready_selector)
+    target = %Target{strategy: :css, value: selector}
+
+    case browser.wait_for(session_id, target, timeout_ms) do
+      {:ok, _snapshot} -> :ok
+      {:error, reason} -> {:error, {:page_not_ready, reason}}
+    end
+  end
+
+  # Playwright reads a 0 timeout as "no timeout", so 0 (which used to mean
+  # "do not sleep") or a non-integer would block forever; use the default.
+  defp readiness_deadline(ms) when is_integer(ms) and ms > 0, do: ms
+  defp readiness_deadline(_ms), do: @default_settle_ms
 
   # If the response carries a login form, our storageState is dead. Fail loud.
   defp assert_authenticated(html, profile_url) do
@@ -237,7 +289,11 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInAuthenticated do
     end
   end
 
-  defp ensure_browser_started do
+  # Only the default Playwright adapter is started here; an injected adapter
+  # owns its own lifecycle.
+  defp ensure_browser_started(browser) when browser != Playwright, do: :ok
+
+  defp ensure_browser_started(Playwright) do
     case Process.whereis(Playwright) do
       nil ->
         case Playwright.start_link([]) do
