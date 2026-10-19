@@ -335,6 +335,13 @@ config :prismatic_visitor_intelligence,
        :gdpr_token_secret,
        "test_only_gdpr_token_secret_deterministic_fixture_do_not_reuse_0000000"
 
+# The DevTools TestRunner never shells out to `mix test` and never watches the working tree
+# in tests (#2087). The application starts it as a singleton in the test env; tests that
+# exercise runs or the watcher inject fakes through this same application env.
+config :prismatic_web, PrismaticWeb.DevTools.TestRunner,
+  runner: :disabled,
+  watcher_starter: :disabled
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 # For E2E tests with Wallaby, server needs to be running

@@ -4,7 +4,7 @@ defmodule PrismaticWeb.DevTools.TestRunnerToolTest do
   # NOTE: `async: false` is intentional. `PrismaticWeb.DevTools.TestRunner` is a
   # GenServer registered under its own module name (a single global name), and this
   # suite repeatedly stops/restarts it to exercise real ETS-backed state. Running
-  # async would let this module's cases race against `test_runner_test.exs` (which
+  # async would let this module's cases race against `test_runner_lifecycle_test.exs` (which
   # manages the same named process).
   use ExUnit.Case, async: false
 
@@ -215,15 +215,47 @@ defmodule PrismaticWeb.DevTools.TestRunnerToolTest do
       assert TestRunner.get_test_status().status == :idle
     end
 
-    test ":toggle_watcher starts the watcher and reports success" do
-      assert TestRunnerTool.handle_shortcut(:toggle_watcher) == {:ok, %{action: :watcher_started}}
+    # #2087: the shortcut used to only ever start (stacking watchers). It now toggles. The
+    # watcher is a fake injected through the application env, so nothing watches the tree.
+    test ":toggle_watcher starts, then stops, the watcher" do
+      test_pid = self()
+      root = Path.join(System.tmp_dir!(), "tool-watch-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(Path.join([root, "apps", "foo", "lib"]))
+      File.mkdir_p!(Path.join([root, "apps", "foo", "test"]))
 
-      # Terminate the runner immediately (via its real supervisor) so the
-      # linked file-watcher process (which would otherwise fire a real
-      # `{:file_changed, ...}` message after a 5s timer) is torn down well
-      # before that timer elapses. The next `start_runner!/0` call brings a
-      # fresh instance back for later tests.
-      Supervisor.terminate_child(PrismaticWeb.Supervisor, TestRunner)
+      saved = Application.get_env(:prismatic_web, TestRunner, [])
+
+      on_exit(fn ->
+        Application.put_env(:prismatic_web, TestRunner, saved)
+        File.rm_rf!(root)
+      end)
+
+      Application.put_env(:prismatic_web, TestRunner,
+        runner: :disabled,
+        root: root,
+        watcher_starter: fn _dirs ->
+          watcher = spawn(fn -> Process.sleep(:infinity) end)
+          send(test_pid, {:watching, watcher})
+          {:ok, watcher}
+        end
+      )
+
+      assert TestRunnerTool.handle_shortcut(:toggle_watcher) == {:ok, %{action: :watcher_started}}
+      assert_receive {:watching, watcher}
+      assert TestRunner.watcher_status().running
+
+      ref = Process.monitor(watcher)
+      assert TestRunnerTool.handle_shortcut(:toggle_watcher) == {:ok, %{action: :watcher_stopped}}
+      assert_receive {:DOWN, ^ref, :process, ^watcher, _reason}, 1_000
+      refute TestRunner.watcher_status().running
+    end
+
+    test ":toggle_watcher reports an unavailable watcher instead of faking one" do
+      # config/test.exs disables the real watcher.
+      assert {:error, {:watcher_unavailable, _reason}} =
+               TestRunnerTool.handle_shortcut(:toggle_watcher)
+
+      refute TestRunner.watcher_status().running
     end
 
     test ":run_failed_tests with no failures reports nothing to re-run" do

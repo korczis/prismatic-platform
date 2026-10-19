@@ -81,6 +81,9 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_crawler, in_umbrella: true},
       {:prismatic_agents, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
+      # Called directly by PrismaticWeb.DevTools.TestRunner's file watcher (#2087); declared
+      # here because a transitive dependency trips the compile-time xref check.
+      {:file_system, "~> 1.0"},
       {:prismatic_storage_duckdb, in_umbrella: true},
       {:prismatic_browser_orchestrator, in_umbrella: true},
       {:prismatic_cer, in_umbrella: true},
