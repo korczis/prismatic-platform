@@ -23,9 +23,67 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   - Lidovky.cz - Daily news
   - Seznam Zprávy - Seznam news
   - Echo24.cz - Alternative news
+
+  ## Coverage is reported, not assumed
+
+  A source that could not be read is not a source with no mentions. `fetch/2` lists
+  the sources it actually read in `:sources_searched` and the ones it could not read,
+  with the reason, in `:sources_failed`; `:complete` is `true` only when every
+  requested source was read cleanly. When no source could be read, `fetch/2` returns
+  `{:error, {:all_sources_failed, failures}}` instead of zero mentions. A source
+  fails when the request fails, when the status is not 200, when it does not answer
+  within the per-source timeout, or when the page is not a recognisable results
+  page (a consent or "unusual traffic" interstitial parses as HTML but holds no
+  results and no results container).
+
+  A page the HTML parser rejected is read with a regex fallback that cannot tell a
+  results page from an interstitial. If the fallback finds articles, the source is
+  in `:sources_searched` and also in `:sources_degraded`, and `:complete` is
+  `false`; if it finds none, the source failed (`:parse_failed`): an unparsed page
+  with nothing extracted is not a clean zero.
+
+  Every entry of `:sources_failed` and `:sources_degraded` is a
+  `t:source_status/0`: `:source`, an atom `:reason`, and `:status` or `:detail`
+  where the reason has one. Entries hold only strings, atoms and integers, so the
+  result survives JSON encoding (`Prismatic.Investigations.DataCollector`
+  persists it into a `jsonb` column).
+
+  ## Metrics
+
+  `:metrics` is `calculate_metrics/1`. `:avg_sentiment` and the ratios are `nil`
+  when no article was scored: a caller must read `nil` as "not measured", never as
+  neutral `0.0`.
+
+  ## HTTP options
+
+  Every request goes through `Req`. Options under the `:czech_media_req_options`
+  application environment key are merged over the connector's own, which is how
+  tests route requests to a `Req.Test` stub (`plug: {Req.Test, CzechMedia}`).
+  `:czech_media_source_timeout_ms` bounds each source's search task (default
+  35 000 ms); a source that overruns is killed and fails with `:timeout`.
+
+  ## Isolation
+
+  Each source is searched in its own task under a `Task.Supervisor`
+  (`:czech_media_task_supervisor`, default `Prismatic.TaskSupervisor`), not linked
+  to the caller: a source whose request or parsing raises fails alone with
+  `:task_exit`, and the other sources are still reported. When that supervisor is
+  not running, `fetch/2` returns `{:error, {:task_supervisor_unavailable, name}}`
+  instead of searching unsupervised.
+
+  ## Errors reach callers as failures, not as empty results
+
+  Every `{:error, reason}` above (`:no_sources`, `{:all_sources_failed, _}`,
+  `{:task_supervisor_unavailable, _}`) is passed through by
+  `Prismatic.DataSources.Registry.execute/3`; `Prismatic.Investigations.DataCollector`
+  marks the fetch failed with the inspected reason, and `Prismatic.Reports.Builder`
+  renders that as "could not be checked". An article's `:published_at` is `nil`
+  when its date could not be read; the investigation timeline drops undated entries.
   """
 
   @behaviour Prismatic.DataSources.Connector
+
+  alias PrismaticCore.Lang.Sentiment.Czech, as: CzechSentiment
 
   require Logger
 
@@ -41,8 +99,29 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
 
   @timeout 30_000
 
+  @typedoc """
+  Why a source could not be read, or was read only partially.
+
+  `:reason` is one of `:http_error` (with `:status`), `:request_failed` (with
+  `:detail`, the transport error's message), `:timeout`, `:task_exit` (with
+  `:detail`), `:unknown_source`, `:unrecognized_results_page`, `:parse_failed`
+  (with `:detail`, the parser's error) and `:other` (with `:detail`, the inspected
+  reason) for a reason this list does not name.
+  """
+  @type source_status :: %{
+          required(:source) => String.t(),
+          required(:reason) => atom(),
+          optional(:status) => non_neg_integer(),
+          optional(:detail) => String.t()
+        }
+
   @impl true
-  @spec fetch(term(), term()) :: term()
+  @spec fetch(map(), map()) ::
+          {:ok, map()}
+          | {:error,
+             :no_sources
+             | {:all_sources_failed, [source_status()]}
+             | {:task_supervisor_unavailable, GenServer.name()}}
   def fetch(target, config) do
     lookback_days = config["lookback_days"] || 365
     sources = config["sources"] || Map.keys(@sources)
@@ -52,39 +131,46 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
 
     Logger.info("Searching Czech media for: #{inspect(search_terms)}")
 
-    # Search each source
-    results =
-      sources
-      |> Enum.map(fn source ->
-        Task.async(fn ->
-          search_source(source, search_terms, lookback_days, max_results)
-        end)
-      end)
-      |> Task.await_many(@timeout)
-      |> Enum.reject(&is_nil/1)
-      |> List.flatten()
+    with :ok <- require_sources(sources),
+         {:ok, outcomes} <- search_sources(sources, search_terms, lookback_days, max_results) do
+      report(target, config, outcomes)
+    end
+  end
 
-    # Perform sentiment analysis if enabled
-    results =
-      if config["sentiment_analysis"] do
-        Enum.map(results, &add_sentiment_analysis/1)
-      else
-        results
-      end
+  defp require_sources([]), do: {:error, :no_sources}
+  defp require_sources(_sources), do: :ok
 
-    # Calculate aggregate metrics
-    metrics = calculate_metrics(results)
+  defp report(target, config, outcomes) do
+    read = for {tag, source, articles, _note} <- outcomes, tag != :error, do: {source, articles}
+    failures = for {:error, source, _, reason} <- outcomes, do: source_status(source, reason)
+    degraded = for {:degraded, source, _, reason} <- outcomes, do: source_status(source, reason)
 
-    {:ok,
-     %{
-       source: "czech_media",
-       target: target,
-       results: results,
-       metrics: metrics,
-       sources_searched: sources,
-       total_mentions: length(results),
-       fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
-     }}
+    if read == [] do
+      {:error, {:all_sources_failed, failures}}
+    else
+      results = Enum.flat_map(read, fn {_source, articles} -> articles end)
+
+      results =
+        if config["sentiment_analysis"] do
+          Enum.map(results, &add_sentiment_analysis/1)
+        else
+          results
+        end
+
+      {:ok,
+       %{
+         source: "czech_media",
+         target: target,
+         results: results,
+         metrics: calculate_metrics(results),
+         sources_searched: Enum.map(read, fn {source, _articles} -> source end),
+         sources_failed: failures,
+         sources_degraded: degraded,
+         complete: failures == [] and degraded == [],
+         total_mentions: length(results),
+         fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
+    end
   end
 
   @impl true
@@ -126,48 +212,150 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp search_source(source, search_terms, lookback_days, max_results) do
-    base_url = @sources[source]
+  # One outcome per source, each {tag, source, articles, note}:
+  #   {:ok, source, articles, nil}           read and parsed
+  #   {:degraded, source, articles, reason}  read, but only the regex fallback parsed it
+  #   {:error, source, [], reason}           not read
+  #
+  # One task per source, supervised and not linked to the caller. A task that
+  # overruns is killed, and one that raises exits; either becomes that source's
+  # failure, not the whole fetch's. Linked tasks (Task.async_stream/3) took the
+  # caller down with any source whose parsing raised.
+  defp search_sources(sources, search_terms, lookback_days, max_results) do
+    supervisor = task_supervisor()
 
-    unless base_url do
-      Logger.warning("Unknown media source: #{source}")
-      nil
+    if GenServer.whereis(supervisor) do
+      outcomes =
+        supervisor
+        |> Task.Supervisor.async_stream_nolink(
+          sources,
+          &search_source(&1, search_terms, lookback_days, max_results),
+          timeout: source_timeout(),
+          on_timeout: :kill_task,
+          max_concurrency: max(length(sources), 1)
+        )
+        |> Enum.zip(sources)
+        |> Enum.map(fn
+          {{:ok, outcome}, _source} -> outcome
+          {{:exit, reason}, source} -> task_exit(source, reason)
+        end)
+
+      {:ok, outcomes}
     else
-      # Construct Google search query for site
-      # This is a placeholder - in production, use proper news APIs
-      search_query =
-        search_terms
-        |> Enum.join(" OR ")
-        |> URI.encode()
-
-      # Calculate date range
-      start_date = Date.add(Date.utc_today(), -lookback_days)
-
-      google_search_url =
-        "https://www.google.com/search?q=site:#{URI.parse(base_url).host}+#{search_query}&tbs=cdr:1,cd_min:#{start_date}"
-
-      Logger.info("Searching #{source}: #{google_search_url}")
-
-      # PLAT-1134: Proper scraping implementation with Floki (completed)
-      # Strategy: Fetch search results and extract articles using structured HTML parsing
-
-      case fetch_source_content(google_search_url) do
-        {:ok, html} ->
-          parse_search_results(html, source, base_url, search_terms, max_results)
-
-        {:error, reason} ->
-          Logger.warning("Failed to fetch #{source}: #{inspect(reason)}")
-          # Return empty list on error (fail gracefully)
-          []
-      end
+      Logger.error("Czech media search not run: #{inspect(supervisor)} is not running")
+      {:error, {:task_supervisor_unavailable, supervisor}}
     end
   end
 
-  defp add_sentiment_analysis(article) do
-    # Comprehensive Czech sentiment analysis using lexicon-based approach
-    # Handles Czech-specific linguistic patterns including diacritics and declensions
+  defp task_exit(source, {exception, stacktrace} = reason)
+       when is_exception(exception) and is_list(stacktrace) do
+    Logger.error(
+      "Searching #{source} raised: " <> Exception.format(:error, exception, stacktrace)
+    )
 
-    sentiment = calculate_czech_sentiment(article.title <> " " <> article.excerpt)
+    {:error, source, [], {:task_exit, reason}}
+  end
+
+  defp task_exit(source, reason), do: {:error, source, [], {:task_exit, reason}}
+
+  defp task_supervisor do
+    Application.get_env(:prismatic, :czech_media_task_supervisor, Prismatic.TaskSupervisor)
+  end
+
+  defp source_timeout do
+    Application.get_env(:prismatic, :czech_media_source_timeout_ms, @timeout + 5_000)
+  end
+
+  # The public, JSON-encodable form of a source's failure or degradation.
+  defp source_status(source, {:http_error, status}),
+    do: %{source: source, reason: :http_error, status: status}
+
+  defp source_status(source, {:request_failed, error}) when is_exception(error),
+    do: %{source: source, reason: :request_failed, detail: Exception.message(error)}
+
+  defp source_status(source, {:request_failed, error}),
+    do: %{source: source, reason: :request_failed, detail: inspect(error)}
+
+  defp source_status(source, {:task_exit, :timeout}), do: %{source: source, reason: :timeout}
+
+  # A task that raised: the banner names the exception and its message; the
+  # stacktrace went to the log (task_exit/2) and is not part of the result.
+  defp source_status(source, {:task_exit, {exception, stacktrace}})
+       when is_exception(exception) and is_list(stacktrace),
+       do: %{
+         source: source,
+         reason: :task_exit,
+         detail: Exception.format_banner(:error, exception)
+       }
+
+  defp source_status(source, {:task_exit, reason}),
+    do: %{source: source, reason: :task_exit, detail: inspect(reason)}
+
+  defp source_status(source, {:parse_failed, detail}) when is_binary(detail),
+    do: %{source: source, reason: :parse_failed, detail: detail}
+
+  defp source_status(source, {:parse_failed, detail}),
+    do: %{source: source, reason: :parse_failed, detail: inspect(detail)}
+
+  defp source_status(source, reason) when is_atom(reason), do: %{source: source, reason: reason}
+
+  # A reason shape added later without a clause above still names the source as
+  # failed; raising here would lose every source's result.
+  defp source_status(source, reason),
+    do: %{source: source, reason: :other, detail: inspect(reason)}
+
+  defp search_source(source, search_terms, lookback_days, max_results) do
+    case @sources[source] do
+      nil ->
+        Logger.warning("Unknown media source: #{source}")
+        {:error, source, [], :unknown_source}
+
+      base_url ->
+        # Google site: query with a date floor; a news API would be more reliable.
+        search_query =
+          search_terms
+          |> Enum.join(" OR ")
+          |> URI.encode()
+
+        start_date = Date.add(Date.utc_today(), -lookback_days)
+
+        google_search_url =
+          "https://www.google.com/search?q=site:#{URI.parse(base_url).host}+#{search_query}&tbs=cdr:1,cd_min:#{start_date}"
+
+        Logger.info("Searching #{source}: #{google_search_url}")
+
+        with {:ok, html} <- fetch_source_content(google_search_url),
+             {quality, articles, note} when quality in [:ok, :degraded] <-
+               parse_search_results(html, source, base_url, search_terms, max_results) do
+          {quality, source, articles, note}
+        else
+          {:error, reason} ->
+            Logger.warning("Failed to read #{source}: #{inspect(reason)}")
+            {:error, source, [], reason}
+        end
+    end
+  end
+
+  @doc """
+  Adds a Czech sentiment reading to a parsed article.
+
+  Scores the article's `title` and `excerpt` with
+  `PrismaticCore.Lang.Sentiment.Czech.score/1` and merges the reading under
+  `:sentiment`, plus the flat `:sentiment_score` and `:sentiment_label` fields that
+  `calculate_metrics/1` aggregates. Emits
+  `[:prismatic, :czech_media, :sentiment_analysis]` telemetry for every article.
+
+  Public so the scoring path can be tested without crawling news sites; `fetch/2`
+  calls it for every result when `"sentiment_analysis"` is enabled.
+  """
+  @spec add_sentiment_analysis(%{
+          required(:title) => String.t(),
+          required(:excerpt) => String.t(),
+          optional(atom()) => term()
+        }) :: map()
+  def add_sentiment_analysis(%{title: title, excerpt: excerpt} = article)
+      when is_binary(title) and is_binary(excerpt) do
+    sentiment = calculate_czech_sentiment(title <> " " <> excerpt)
 
     Map.merge(article, %{
       sentiment: sentiment,
@@ -176,155 +364,107 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     })
   end
 
+  # Sentiment scoring, its lexicon and its support reporting live in
+  # PrismaticCore.Lang.Sentiment.Czech: they are a language resource rather than a
+  # property of this connector. The connector keeps the telemetry, which is about
+  # this data source's output distribution.
   defp calculate_czech_sentiment(text) do
-    # Comprehensive Czech sentiment lexicon with diacritics
-    text_lower = String.downcase(text)
+    reading = CzechSentiment.score(text)
 
-    # Positive keywords (Czech with diacritics)
-    positive_keywords = ~w(
-      úspěch úspěšný vynikající skvělý výborný dobrý perfektní
-      zisk růst zvýšení pozitivní optimistický nadějný příznivý
-      pokrok vylepšení zlepšení kvalitní efektivní výhodný
-      spolehlivý důvěryhodný inovativní moderní profesionální
-      ocenění cena vítězství triumf победа vítěz
-      prosperita boom expanze rozvoj silný stabilní
-    )
-
-    # Negative keywords (Czech with diacritics)
-    negative_keywords = ~w(
-      problém potíže krize skandál korupce podvod
-      ztráta pokles pád snížení negativní pesimistický
-      špatný nekvalitní závažný kritický nebezpečný
-      riziko hrozba varování nebezpečí katastrofa
-      selhání neúspěch chyba omyl porušení
-      škoda škodlivý toxický nezákonný ilegální
-      bankrot úpadek krach kolaps devastace
-    )
-
-    # Intensifiers (Czech)
-    intensifiers = ~w(
-      velmi velice extrémně mimořádně silně značně
-      obrovský masivní dramatický zásadní kritický
-    )
-
-    # Negation words (Czech)
-    negations = ~w(
-      ne není nejsou nikdy nic žádný ani bez
-    )
-
-    # Count keywords with context awareness
-    positive_count = count_keywords(text_lower, positive_keywords)
-    negative_count = count_keywords(text_lower, negative_keywords)
-    intensifier_count = count_keywords(text_lower, intensifiers)
-    negation_count = count_keywords(text_lower, negations)
-
-    # Calculate base score
-    base_score = (positive_count - negative_count) / max(positive_count + negative_count, 1)
-
-    # Apply intensifier multiplier (increases magnitude)
-    intensifier_multiplier = 1.0 + intensifier_count * 0.2
-
-    # Apply negation adjustment (can flip sentiment)
-    negation_penalty =
-      if negation_count > 0 do
-        # Negations reduce confidence and can invert weak sentiments
-        case base_score do
-          # Flip weak sentiments
-          score when abs(score) < 0.3 -> -score
-          # Reduce strong sentiments
-          score -> score * (1.0 - negation_count * 0.1)
-        end
-      else
-        base_score
-      end
-
-    # Final score with intensifiers
-    raw_score = negation_penalty * intensifier_multiplier
-
-    # Normalize score to [-1.0, 1.0]
-    score = max(-1.0, min(1.0, raw_score))
-
-    # Determine label with confidence thresholds
-    label =
-      cond do
-        score > 0.4 -> "positive"
-        score > 0.1 -> "slightly_positive"
-        score < -0.4 -> "negative"
-        score < -0.1 -> "slightly_negative"
-        true -> "neutral"
-      end
-
-    # Calculate confidence based on keyword density
-    total_words = length(String.split(text_lower))
-    keyword_density = (positive_count + negative_count) / max(total_words, 1)
-    # 10% density = 100% confidence
-    confidence = min(1.0, keyword_density * 10)
-
-    # Emit telemetry for sentiment distribution tracking
     :telemetry.execute(
       [:prismatic, :czech_media, :sentiment_analysis],
-      %{score: score, confidence: confidence},
-      %{label: label, positive_count: positive_count, negative_count: negative_count}
+      %{score: reading.score, confidence: reading.confidence},
+      %{
+        label: reading.label,
+        support: reading.support,
+        positive_count: reading.details.positive_keywords,
+        negative_count: reading.details.negative_keywords
+      }
     )
 
-    %{
-      score: Float.round(score, 3),
-      label: label,
-      confidence: Float.round(confidence, 2),
-      details: %{
-        positive_keywords: positive_count,
-        negative_keywords: negative_count,
-        intensifiers: intensifier_count,
-        negations: negation_count
-      }
-    }
+    reading
   end
 
-  defp count_keywords(text, keywords) do
-    keywords
-    |> Enum.count(&String.contains?(text, &1))
-  end
+  @doc """
+  Aggregates the sentiment of articles into mention metrics.
 
-  defp calculate_metrics(results) do
+  Only articles the lexicon actually reached are averaged: those that went through
+  `add_sentiment_analysis/1` with a `:support` other than `:none`. An article with no
+  sentiment term scores `0.0` "neutral", and that carries no information; averaging
+  it in would dilute every real reading toward neutral. Such articles, and articles
+  never scored (`"sentiment_analysis"` disabled), are counted in
+  `:unscored_mentions`.
+
+  When no article was scored, `:avg_sentiment` and the ratios are `nil`, not `0.0`:
+  nothing was measured. `:date_range` spans the articles whose date could be read,
+  and is `nil` when none could.
+
+      iex> alias Prismatic.DataSources.Connectors.CzechMedia
+      iex> CzechMedia.calculate_metrics([])
+      %{total_mentions: 0, scored_mentions: 0, unscored_mentions: 0, avg_sentiment: nil,
+        positive_ratio: nil, negative_ratio: nil, neutral_ratio: nil, date_range: nil}
+  """
+  @spec calculate_metrics([map()]) :: %{
+          total_mentions: non_neg_integer(),
+          scored_mentions: non_neg_integer(),
+          unscored_mentions: non_neg_integer(),
+          avg_sentiment: float() | nil,
+          positive_ratio: float() | nil,
+          negative_ratio: float() | nil,
+          neutral_ratio: float() | nil,
+          date_range: %{earliest: DateTime.t(), latest: DateTime.t()} | nil
+        }
+  def calculate_metrics(results) when is_list(results) do
+    scored = Enum.filter(results, &scored?/1)
     total = length(results)
+    count = length(scored)
 
-    if total == 0 do
-      %{
-        total_mentions: 0,
-        avg_sentiment: 0.0,
-        positive_ratio: 0.0,
-        negative_ratio: 0.0,
-        neutral_ratio: 0.0
-      }
+    base = %{
+      total_mentions: total,
+      scored_mentions: count,
+      unscored_mentions: total - count,
+      date_range: get_date_range(results)
+    }
+
+    if count == 0 do
+      Map.merge(base, %{
+        avg_sentiment: nil,
+        positive_ratio: nil,
+        negative_ratio: nil,
+        neutral_ratio: nil
+      })
     else
-      sentiments = Enum.map(results, & &1.sentiment_score)
-      avg_sentiment = Enum.sum(sentiments) / total
+      avg_sentiment = scored |> Enum.map(& &1.sentiment_score) |> Enum.sum() |> Kernel./(count)
 
-      positive = Enum.count(results, &(&1.sentiment_label == "positive"))
-      negative = Enum.count(results, &(&1.sentiment_label == "negative"))
-      neutral = Enum.count(results, &(&1.sentiment_label == "neutral"))
-
-      %{
-        total_mentions: total,
+      Map.merge(base, %{
         avg_sentiment: Float.round(avg_sentiment, 2),
-        positive_ratio: Float.round(positive / total, 2),
-        negative_ratio: Float.round(negative / total, 2),
-        neutral_ratio: Float.round(neutral / total, 2),
-        date_range: get_date_range(results)
-      }
+        positive_ratio: label_ratio(scored, "positive", count),
+        negative_ratio: label_ratio(scored, "negative", count),
+        neutral_ratio: label_ratio(scored, "neutral", count)
+      })
     end
   end
 
-  defp get_date_range(results) do
-    dates = Enum.map(results, & &1.published_at)
+  defp scored?(%{sentiment: %{support: support}, sentiment_score: score})
+       when is_number(score),
+       do: support != :none
 
-    if Enum.empty?(dates) do
-      nil
-    else
-      %{
-        earliest: Enum.min(dates, DateTime),
-        latest: Enum.max(dates, DateTime)
-      }
+  defp scored?(_article), do: false
+
+  defp label_ratio(scored, label, count) do
+    Float.round(Enum.count(scored, &(&1.sentiment_label == label)) / count, 2)
+  end
+
+  defp get_date_range(results) do
+    case for(%{published_at: %DateTime{} = date} <- results, do: date) do
+      [] ->
+        nil
+
+      dates ->
+        %{
+          earliest: Enum.min(dates, DateTime),
+          latest: Enum.max(dates, DateTime)
+        }
     end
   end
 
@@ -338,7 +478,13 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
       accept_language: "cs,en;q=0.9"
     ]
 
-    case Req.get(url, headers: headers, pool_timeout: @timeout, receive_timeout: @timeout) do
+    options =
+      Keyword.merge(
+        [headers: headers, pool_timeout: @timeout, receive_timeout: @timeout],
+        Application.get_env(:prismatic, :czech_media_req_options, [])
+      )
+
+    case Req.get(url, options) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body}
 
@@ -350,22 +496,45 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     end
   end
 
+  # {:ok, articles, nil} for a results page, including one with no results;
+  # {:error, :unrecognized_results_page} for a page with neither results nor the
+  # results container, such as a consent or "unusual traffic" interstitial.
+  #
+  # A page the parser rejected goes to the regex fallback, which cannot check for the
+  # results container: articles found that way are {:degraded, articles, reason}, and
+  # finding none is {:error, {:parse_failed, reason}}, not a clean zero.
   defp parse_search_results(html, source, base_url, search_terms, max_results) do
-    # Parse Google search results HTML with Floki
     case Floki.parse_document(html) do
       {:ok, document} ->
-        document
-        |> extract_search_result_items()
-        |> Enum.map(&parse_search_result(&1, source, base_url, search_terms))
-        |> Enum.reject(&is_nil/1)
-        |> Enum.take(max_results)
+        case extract_search_result_items(document) do
+          [] ->
+            if results_page?(document),
+              do: {:ok, [], nil},
+              else: {:error, :unrecognized_results_page}
+
+          items ->
+            articles =
+              items
+              |> Enum.map(&parse_search_result(&1, source, base_url, search_terms))
+              |> Enum.reject(&is_nil/1)
+              |> Enum.take(max_results)
+
+            {:ok, articles, nil}
+        end
 
       {:error, reason} ->
         Logger.error("Floki parsing failed for #{source}: #{inspect(reason)}")
 
-        # Fallback: regex-based extraction
-        parse_search_results_regex(html, source, base_url, search_terms, max_results)
+        case parse_search_results_regex(html, source, base_url, search_terms, max_results) do
+          [] -> {:error, {:parse_failed, reason}}
+          articles -> {:degraded, articles, {:parse_failed, reason}}
+        end
     end
+  end
+
+  # The containers a Google results page has whether or not anything matched.
+  defp results_page?(document) do
+    Floki.find(document, "#search, #rso, #res, #topstuff") != []
   end
 
   defp extract_search_result_items(document) do
@@ -382,8 +551,9 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     url = extract_url_from_result(element, base_url)
     snippet = extract_snippet_from_result(element)
 
-    published_at =
-      extract_date_from_result(element) || DateTime.utc_now() |> DateTime.truncate(:second)
+    # nil when no date could be read: dating the article "now" would move it to the
+    # end of the metrics' date range.
+    published_at = extract_date_from_result(element)
 
     if title && url do
       %{
@@ -469,7 +639,9 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   end
 
   defp parse_czech_relative_date(text) do
-    # Parse relative dates like "před 2 dny", "před hodinou"
+    # Parse relative dates like "před 2 dny", "před hodinou". At most four digits: a
+    # run like "před 99999999999 dny" would take DateTime.add/3 out of the calendar's
+    # range and raise; it does not match, and the article is left undated.
     cond do
       String.contains?(text, "dnes") || String.contains?(text, "today") ->
         DateTime.utc_now() |> DateTime.truncate(:second)
@@ -477,12 +649,12 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
       String.contains?(text, "včera") || String.contains?(text, "yesterday") ->
         DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second)
 
-      match = Regex.run(~r/před\s+(\d+)\s+(dn|den|dny|dní)/, text) ->
+      match = Regex.run(~r/před\s+([0-9]{1,4})\s+(dn|den|dny|dní)/, text) ->
         [_, days_str, _] = match
         days = String.to_integer(days_str)
         DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86_400, :second)
 
-      match = Regex.run(~r/před\s+(\d+)\s+(hodin|hodinou|hodinami)/, text) ->
+      match = Regex.run(~r/před\s+([0-9]{1,4})\s+(hodin|hodinou|hodinami)/, text) ->
         [_, hours_str, _] = match
         hours = String.to_integer(hours_str)
         DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-hours * 3600, :second)
@@ -511,32 +683,33 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
 
     cond do
       # Format: DD. měsíce YYYY
-      match = Regex.run(~r/(\d{1,2})\.\s+(\w+)\s+(\d{4})/, text) ->
+      # `u`: without it \w is ASCII-only and never matches "května", "února", ...
+      # It also makes \d match every Unicode decimal digit ("１５", "١٥"), which
+      # String.to_integer/1 rejects with ArgumentError; digits are spelled [0-9].
+      match = Regex.run(~r/([0-9]{1,2})\.\s+(\w+)\s+([0-9]{4})/u, text) ->
         [_, day, month_name, year] = match
 
-        if month_num = czech_months[String.downcase(month_name)] do
-          {:ok, date} =
-            Date.new(String.to_integer(year), month_num, String.to_integer(day))
-
-          DateTime.new!(date, ~T[12:00:00])
-        else
-          nil
+        case czech_months[String.downcase(month_name)] do
+          nil -> nil
+          month_num -> noon_on(String.to_integer(year), month_num, String.to_integer(day))
         end
 
       # Format: DD.MM.YYYY
-      match = Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, text) ->
+      match = Regex.run(~r/([0-9]{1,2})\.([0-9]{1,2})\.([0-9]{4})/, text) ->
         [_, day, month, year] = match
-
-        {:ok, date} =
-          Date.new(String.to_integer(year), String.to_integer(month), String.to_integer(day))
-
-        DateTime.new!(date, ~T[12:00:00])
+        noon_on(String.to_integer(year), String.to_integer(month), String.to_integer(day))
 
       true ->
         nil
     end
-  rescue
-    _ -> nil
+  end
+
+  # nil for an impossible date such as 31. února; Date.new/3 reports it as an error.
+  defp noon_on(year, month, day) do
+    case Date.new(year, month, day) do
+      {:ok, date} -> DateTime.new!(date, ~T[12:00:00])
+      {:error, _reason} -> nil
+    end
   end
 
   defp clean_text(text) do
@@ -583,7 +756,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
         source: source,
         title: title,
         url: url,
-        published_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        published_at: nil,
         excerpt: "Extracted via regex fallback",
         relevance_score: calculate_relevance(title, "", search_terms)
       }

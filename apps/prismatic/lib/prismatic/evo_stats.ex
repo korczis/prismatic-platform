@@ -392,17 +392,72 @@ defmodule Prismatic.EvoStats do
         {new_front, next_pop}
       end)
 
-    # Calculate hypervolume (simplified)
-    hypervolume = calculate_hypervolume(final_front, objectives)
+    volume = hypervolume(final_front, objectives)
 
     {:ok,
      %{
        pareto_front: final_front,
-       hypervolume: hypervolume,
+       hypervolume: volume,
        generations: generations
      }}
   rescue
     e -> {:error, e}
+  end
+
+  @doc """
+  Hypervolume dominated by a Pareto front, for objectives that are maximised.
+
+  The volume of the union of the boxes spanned by each point and the origin, which is
+  the reference point; objective values at or below zero, and missing objectives,
+  contribute nothing, as does a point without an `:objectives` map; a front of
+  negative-valued objectives (a negated error, say) therefore has volume 0.0, so
+  shift such objectives to positive values first. Adding a point that another point
+  dominates leaves the volume unchanged, and adding any point never decreases it.
+
+      iex> front = [%{objectives: %{a: 2.0, b: 1.0}}, %{objectives: %{a: 1.0, b: 2.0}}]
+      iex> Prismatic.EvoStats.hypervolume(front, [:a, :b])
+      3.0
+
+      iex> Prismatic.EvoStats.hypervolume([], [:a, :b])
+      0.0
+  """
+  @spec hypervolume([map()], [atom()]) :: float()
+  def hypervolume(front, objectives) when is_list(front) and is_list(objectives) do
+    if front == [] or objectives == [] do
+      0.0
+    else
+      front
+      |> Enum.map(fn point -> Enum.map(objectives, &objective_value(point, &1)) end)
+      |> dominated_volume()
+    end
+  end
+
+  defp objective_value(%{objectives: values}, objective) when is_map(values) do
+    case Map.get(values, objective) do
+      value when is_number(value) and value > 0 -> value * 1.0
+      _ -> 0.0
+    end
+  end
+
+  # A point without an objectives map (none, nil, a list) dominates nothing.
+  defp objective_value(_point, _objective), do: 0.0
+
+  # Slices along the first objective: between two consecutive distinct levels, the
+  # dominated region is the hypervolume, in the remaining objectives, of the points
+  # that reach the upper level.
+  defp dominated_volume([[_single] | _] = vectors) do
+    vectors |> Enum.map(&hd/1) |> Enum.max()
+  end
+
+  defp dominated_volume(vectors) do
+    levels = vectors |> Enum.map(&hd/1) |> Enum.uniq() |> Enum.sort(:desc)
+
+    levels
+    |> Enum.zip(tl(levels) ++ [0.0])
+    |> Enum.reduce(0.0, fn {level, next_level}, acc ->
+      slice = for [value | rest] <- vectors, value >= level, do: rest
+      acc + (level - next_level) * dominated_volume(slice)
+    end)
   end
 
   @doc """
@@ -568,22 +623,35 @@ defmodule Prismatic.EvoStats do
         _include_history = Keyword.get(opts, :include_history, false)
 
         # Return fitness landscape data from cache
-        landscape_stats = FitnessLandscape.stats()
         pareto_front = FitnessLandscape.get_pareto_front()
+        objectives = pareto_objectives(pareto_front)
 
         {:ok,
          %{
            points: FitnessLandscape.get_all(),
            best: %{params: %{}, fitness: 0.0},
            pareto_front: pareto_front,
-           objectives: [],
+           objectives: objectives,
            confidence_intervals: %{},
-           hypervolume: Map.get(landscape_stats, :pareto_size) || 0
+           # The front's real hypervolume (FitnessLandscape maximises, as does
+           # hypervolume/2). This used to report the number of points on the front.
+           hypervolume: hypervolume(pareto_front, objectives)
          }}
 
       [] ->
         {:error, :not_found}
     end
+  end
+
+  # Objective names present on a Pareto front, in a stable order.
+  defp pareto_objectives(pareto_front) do
+    pareto_front
+    |> Enum.flat_map(fn
+      %{objectives: values} when is_map(values) -> Map.keys(values)
+      _point -> []
+    end)
+    |> Enum.uniq()
+    |> Enum.sort()
   end
 
   @doc """
@@ -953,20 +1021,6 @@ defmodule Prismatic.EvoStats do
         end
 
       Map.put(acc, key, value)
-    end)
-  end
-
-  defp calculate_hypervolume([], _objectives), do: 0.0
-
-  defp calculate_hypervolume(front, objectives) do
-    # Simplified hypervolume: sum of objective products
-    Enum.reduce(front, 0.0, fn point, acc ->
-      obj_product =
-        objectives
-        |> Enum.map(fn obj -> Map.get(point.objectives, obj, 0) end)
-        |> Enum.reduce(1.0, &(&1 * &2))
-
-      acc + obj_product
     end)
   end
 end

@@ -185,7 +185,7 @@
         <h2><%= section.title %></h2>
       </div>
       <div class="section-content">
-        <%= render_section_content(section) %>
+        <%= @render_section_content.(section) %>
       </div>
     </div>
   <% end %>

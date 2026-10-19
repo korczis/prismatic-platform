@@ -325,6 +325,38 @@ defmodule PrismaticCore.Utils.Logging do
 end
 ```
 
+#### 2.3.4 Language Resources (`PrismaticCore.Lang`)
+
+Text primitives shared by analysers across the platform. They live here because they
+are language resources rather than properties of whichever app first needed them, and
+because `prismatic_core` has no umbrella dependencies: an analyser that only compares
+strings should not pull in the neural stack.
+
+**`PrismaticCore.Lang.TermMatcher`**: word-boundary lexicon matching.
+
+Deciding "does this text contain this term" with `String.contains?/2` is substring
+matching, which fires inside longer words and silently corrupts every counter built on
+it. The Czech negation `"ne"` matches inside `nemůže`, `nejdříve` and `nebezpečný`.
+
+```elixir
+alias PrismaticCore.Lang.TermMatcher
+
+TermMatcher.count_terms(text, @markers)            # whole words, diacritics folded
+TermMatcher.contains_term?(text, "podvod*")        # stem: podvod, podvodu, podvodník
+TermMatcher.coverage(documents, lexicon)           # does this lexicon reach this corpus?
+```
+
+Diacritics are folded on both sides, so an accented lexicon reaches text typed without
+accents. A term ending in `*` is a stem that matches any word starting with it, with a
+word boundary still required on the left; that is how an inflected language keeps
+recall without substring false hits (`kvalitn*` does not match `nekvalitní`).
+
+**`PrismaticCore.Lang.Sentiment.Czech`**: Czech lexicon sentiment, used by the Czech
+media connector. Alongside `score`, `label` and `confidence` it reports `:support`
+(`:none` / `:low` / `:ok`), saying whether the lexicon reached the text at all.
+
+Full guidance: [`docs/lexicon-matching.md`](../../docs/lexicon-matching.md).
+
 ---
 
 ## 3. Platform Integration & Ecosystem Interconnection

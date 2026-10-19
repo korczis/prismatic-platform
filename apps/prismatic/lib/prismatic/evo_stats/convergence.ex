@@ -241,11 +241,32 @@ defmodule Prismatic.EvoStats.Convergence do
 
   Compares within-chain and between-chain variances to detect convergence
   across multiple independent chains.
+
+  `effective_size` is the crude multi-chain estimate `m * n * var_plus / B`, capped
+  at the `m * n` draws actually taken. When the chains agree exactly (between-chain
+  variance zero or vanishingly small) the cap applies instead of dividing by `B`.
+
+  Variances below `1.0e-24` times the largest squared draw count as zero: they are
+  rounding residues (ten draws of `0.55` leave a within-chain variance near `1e-32`),
+  not a measured spread. The returned `:between_chain_var` and `:within_chain_var`
+  are the raw values.
+
+  When every chain is constant (within-chain variance zero) the ratio is undefined.
+  If the chains also agree (between-chain variance zero) they sit on one value and
+  `r_hat` is `1.0`. If they disagree, each chain is stuck on a different value, the
+  textbook case of non-convergence, and `r_hat` is `:infinity` with
+  `converged: false`.
+
+  With fewer than two chains, or chains shorter than ten draws, nothing is measured:
+  the result carries `r_hat: :infinity`, `effective_size: 0` and an `:error` reason.
   """
   @spec gelman_rubin_test([[float()]], keyword()) :: %{
-          converged: boolean(),
-          r_hat: float(),
-          effective_size: non_neg_integer()
+          required(:converged) => boolean(),
+          required(:r_hat) => float() | :infinity,
+          required(:effective_size) => non_neg_integer(),
+          optional(:between_chain_var) => float(),
+          optional(:within_chain_var) => float(),
+          optional(:error) => String.t()
         }
   def gelman_rubin_test(chains, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, 1.1)
@@ -298,19 +319,19 @@ defmodule Prismatic.EvoStats.Convergence do
         # Pooled variance estimate
         var_plus = ((n - 1) * w + b) / n
 
-        # R-hat statistic
-        r_hat =
-          if w > 0 do
-            :math.sqrt(var_plus / w)
-          else
-            1.0
-          end
+        # Constant chains that agree leave w and b as rounding residues rather than
+        # exact zeros (ten draws of 0.55 give w ~ 1e-32; three chains of 1.65 give
+        # b ~ 7e-31), which read as "stuck apart" or as an absurd ratio. A variance
+        # below 1e-24 of the largest squared draw is a residue and counts as zero.
+        scale = trimmed_chains |> List.flatten() |> Enum.map(&(&1 * &1)) |> Enum.max()
+        w_eff = significant_variance(w, scale)
+        b_eff = significant_variance(b, scale)
 
-        # Effective sample size
-        effective_size = trunc(m * n * var_plus / b)
+        r_hat = gelman_rubin_r_hat(var_plus, w_eff, b_eff)
+        effective_size = gelman_rubin_effective_size(m, n, var_plus, b_eff)
 
         %{
-          converged: r_hat <= threshold,
+          converged: r_hat != :infinity and r_hat <= threshold,
           r_hat: r_hat,
           effective_size: effective_size,
           between_chain_var: b,
@@ -322,6 +343,14 @@ defmodule Prismatic.EvoStats.Convergence do
 
   @doc """
   Calculates effective sample size for a chain.
+
+  `n / tau` with the integrated autocorrelation time
+  `tau = 1 + 2 * (rho_1 + rho_2 + ... + rho_k)`, summed from lag 1 up to the first lag
+  whose autocorrelation is negligible (`|rho| <= 0.1`). The lag-0 autocorrelation is
+  1 by definition and is not part of the sum. `tau` is floored at 1, so the result
+  never exceeds `n`; an uncorrelated chain gets an effective size close to `n`.
+
+  Chains shorter than ten draws return 0.
   """
   @spec effective_sample_size([float()]) :: non_neg_integer()
   def effective_sample_size(chain) do
@@ -330,13 +359,15 @@ defmodule Prismatic.EvoStats.Convergence do
     if n < 10 do
       0
     else
-      autocorr = calculate_autocorrelation(chain, min(n - 1, 50))
+      # Lag 0 is the chain's correlation with itself (exactly 1.0); tau sums lags >= 1.
+      [_lag0 | autocorr] = calculate_autocorrelation(chain, min(n - 1, 50))
 
       # Find cutoff where autocorrelation becomes negligible
       cutoff = find_autocorr_cutoff(autocorr)
 
-      # Estimate effective size
-      tau = 1 + 2 * Enum.sum(Enum.take(autocorr, cutoff))
+      # Estimate effective size; a negative sum would push tau below 1 and the
+      # effective size above n, which the chain cannot have
+      tau = max(1.0, 1 + 2 * Enum.sum(Enum.take(autocorr, cutoff)))
       max(1, trunc(n / tau))
     end
   end
@@ -498,6 +529,30 @@ defmodule Prismatic.EvoStats.Convergence do
   # Statistical Utilities
   # =============================================================================
 
+  # A variance at or below `scale * 1.0e-24` (a relative spread of 1e-12) is rounding
+  # residue from the mean and squared-difference sums, not a measured spread.
+  defp significant_variance(variance, scale) when variance > scale * 1.0e-24, do: variance
+  defp significant_variance(_variance, _scale), do: 0.0
+
+  # R-hat = sqrt(var_plus / w). With w == 0 every chain is constant: identical
+  # constants (b == 0) agree, different constants are stuck apart and never converge.
+  defp gelman_rubin_r_hat(var_plus, w, _b) when w > 0, do: :math.sqrt(var_plus / w)
+  defp gelman_rubin_r_hat(_var_plus, _w, b) when b > 0, do: :infinity
+  defp gelman_rubin_r_hat(_var_plus, _w, _b), do: 1.0
+
+  # m * n * var_plus / b, capped at m * n. The cap is tested before dividing: b is
+  # exactly 0.0 for identical chains (division raises) and can be a rounding residue
+  # of ~1e-30 (division yields an absurd size or overflows).
+  defp gelman_rubin_effective_size(m, n, var_plus, b) do
+    draws = m * n
+
+    if b <= 0 or var_plus >= b do
+      draws
+    else
+      trunc(draws * var_plus / b)
+    end
+  end
+
   defp calculate_spectral_density(samples) do
     # Simplified spectral density estimation using sample variance
     samples_count = Enum.count(samples)
@@ -615,8 +670,12 @@ defmodule Prismatic.EvoStats.Convergence do
         end
       end
 
-    # Normalize by lag-0 autocovariance (variance)
-    variance = List.first(autocovariances, 0.0)
+    # Normalize by lag-0 autocovariance (variance). A constant chain leaves a rounding
+    # residue rather than 0.0 (ten draws of 0.55 give ~1e-32), and normalising by it
+    # turned residues into correlations near 1 and an effective size of 1; a residue
+    # counts as zero variance, as in gelman_rubin_test/2.
+    scale = chain |> Enum.map(&(&1 * &1)) |> Enum.max(fn -> 0.0 end)
+    variance = autocovariances |> List.first(0.0) |> significant_variance(scale)
 
     if variance > 0 do
       Enum.map(autocovariances, fn cov -> cov / variance end)

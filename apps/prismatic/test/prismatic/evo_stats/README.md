@@ -11,7 +11,15 @@ _Path: `apps/prismatic/test/prismatic/evo_stats`_
 
 ## Test Categories
 
-_TODO: list test categories grouped here (unit, integration, property, contract)._
+- `convergence_test.exs`: deterministic regression tests for effective sample size
+  and Gelman-Rubin. Chains are generated after seeding the process.
+- `bayesian_genetics_test.exs`: closed-form KL divergence, `:infinity` and typed
+  errors.
+- `coordinator_test.exs`: the Coordinator honours each run's breeding settings.
+- The Pareto hypervolume tests live in `../evo_stats_test.exs`, beside `EvoStats`.
+- `property_test.exs`: StreamData properties for cache keys, distribution invariants,
+  genetic operators, KL divergence, convergence detection and hypervolume (`:property`).
+- `integration_test.exs`: the EvoStats runtime end to end.
 
 ---
 
