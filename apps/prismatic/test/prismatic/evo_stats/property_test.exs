@@ -27,6 +27,10 @@ defmodule Prismatic.EvoStats.PropertyTest do
   #
   # Skipped rather than left red so the shared suite stays usable. Removing this
   # tag is the acceptance criterion for #2046.
+  #
+  # The KL divergence properties already assert the closed-form contract of
+  # BayesianGenetics.kl_divergence/2 ({:ok, float | :infinity} or a typed error);
+  # run them with `mix test --include skip` and their line numbers.
   @moduletag :skip
 
   alias Prismatic.EvoStats.{BayesianGenetics, Convergence, FitnessLandscape}
@@ -214,25 +218,75 @@ defmodule Prismatic.EvoStats.PropertyTest do
       end
     end
 
-    property "KL divergence satisfies mathematical properties" do
-      check all(
-              dist1 <- well_defined_distribution(),
-              dist2 <- well_defined_distribution()
-            ) do
-        kl_div = BayesianGenetics.kl_divergence(dist1, dist2)
+    property "KL divergence is zero against itself and positive otherwise, within a family" do
+      check all({dist1, dist2} <- same_family_pair()) do
+        assert {:ok, kl} = BayesianGenetics.kl_divergence(dist1, dist2)
+        assert {:ok, self_kl} = BayesianGenetics.kl_divergence(dist1, dist1)
+        assert {:ok, reverse_kl} = BayesianGenetics.kl_divergence(dist2, dist1)
 
-        # KL divergence is non-negative
-        assert kl_div >= 0
+        # Exact closed forms: no estimator noise, no clamp hiding a negative value.
+        assert abs(self_kl) < 1.0e-9
 
-        # KL divergence is 0 iff distributions are identical
-        same_kl = BayesianGenetics.kl_divergence(dist1, dist1)
-        assert_in_delta same_kl, 0, 0.001
-
-        # KL divergence is not symmetric (in general)
-        reverse_kl = BayesianGenetics.kl_divergence(dist2, dist1)
-        assert is_number(reverse_kl)
-        assert reverse_kl >= 0
+        if dist1 == dist2 do
+          assert abs(kl) < 1.0e-9
+        else
+          assert kl > 0.0
+          assert reverse_kl > 0.0
+        end
       end
+    end
+
+    property "KL divergence of uniforms is finite exactly when the support is nested" do
+      check all(
+              {:uniform, %{min: a1, max: b1}} = dist1 <- uniform_distribution(),
+              {:uniform, %{min: a2, max: b2}} = dist2 <- uniform_distribution()
+            ) do
+        case BayesianGenetics.kl_divergence(dist1, dist2) do
+          {:ok, :infinity} ->
+            refute a1 >= a2 and b1 <= b2
+
+          {:ok, kl} when is_float(kl) ->
+            assert a1 >= a2 and b1 <= b2
+            assert kl >= 0.0
+        end
+      end
+    end
+
+    # The one finite cross-family pair is an exponential with a gamma: the
+    # exponential is a gamma of shape 1, so its divergence is the gamma one.
+    property "KL across families is infinite, an explicit error, or exponential-as-gamma" do
+      check all(
+              dist1 <- cross_family_distribution(),
+              dist2 <- cross_family_distribution(),
+              elem(dist1, 0) != elem(dist2, 0)
+            ) do
+        case {elem(dist1, 0), elem(dist2, 0)} do
+          {:exponential, :gamma} ->
+            assert BayesianGenetics.kl_divergence(dist1, dist2) ==
+                     BayesianGenetics.kl_divergence(exponential_as_gamma(dist1), dist2)
+
+          {:gamma, :exponential} ->
+            assert BayesianGenetics.kl_divergence(dist1, dist2) ==
+                     BayesianGenetics.kl_divergence(dist1, exponential_as_gamma(dist2))
+
+          {type1, type2} ->
+            result = BayesianGenetics.kl_divergence(dist1, dist2)
+
+            assert result in [{:ok, :infinity}, {:error, {:unsupported_pair, type1, type2}}],
+                   "#{type1} vs #{type2} gave #{inspect(result)}"
+        end
+      end
+    end
+
+    test "an exponential against a gamma has the finite gamma divergence" do
+      exponential = {:exponential, %{rate: 0.5}}
+      gamma = {:gamma, %{shape: 2.0, scale: 3.0}}
+
+      assert {:ok, kl} = BayesianGenetics.kl_divergence(exponential, gamma)
+      assert is_float(kl) and kl > 0.0
+
+      assert {:ok, ^kl} =
+               BayesianGenetics.kl_divergence({:gamma, %{shape: 1.0, scale: 2.0}}, gamma)
     end
   end
 
@@ -473,6 +527,70 @@ defmodule Prismatic.EvoStats.PropertyTest do
       {constant(:beta),
        fixed_map(%{alpha: float(min: 1.0, max: 5.0), beta: float(min: 1.0, max: 5.0)})}
     ])
+  end
+
+  # Every family kl_divergence/2 knows, so the cross-family property meets the
+  # finite exponential/gamma pair as well as the infinite and unsupported ones.
+  defp cross_family_distribution do
+    one_of([
+      well_defined_distribution(),
+      log_normal_on_grid(),
+      gamma_on_grid()
+    ])
+  end
+
+  defp exponential_as_gamma({:exponential, %{rate: rate}}),
+    do: {:gamma, %{shape: 1.0, scale: 1.0 / rate}}
+
+  defp uniform_distribution do
+    gen all(params <- fixed_map(%{min: integer(0..5), max: integer(6..10)})) do
+      {:uniform, params}
+    end
+  end
+
+  # Pairs from one family on a coarse grid, so distinct members differ by at least
+  # 0.1 in a parameter and their divergence is well above rounding error. Uniforms are
+  # covered by their own property, since their divergence can be infinite.
+  defp same_family_pair do
+    one_of([
+      tuple({normal_on_grid(), normal_on_grid()}),
+      tuple({log_normal_on_grid(), log_normal_on_grid()}),
+      tuple({exponential_on_grid(), exponential_on_grid()}),
+      tuple({gamma_on_grid(), gamma_on_grid()}),
+      tuple({beta_on_grid(), beta_on_grid()})
+    ])
+  end
+
+  defp tenths(range), do: map(integer(range), &(&1 / 10))
+
+  defp normal_on_grid do
+    gen all(mean <- tenths(-50..50), std <- tenths(1..20)) do
+      {:normal, %{mean: mean, std: std}}
+    end
+  end
+
+  defp log_normal_on_grid do
+    gen all(mu <- tenths(-10..10), sigma <- tenths(1..20)) do
+      {:log_normal, %{mu: mu, sigma: sigma}}
+    end
+  end
+
+  defp exponential_on_grid do
+    gen all(rate <- tenths(1..20)) do
+      {:exponential, %{rate: rate}}
+    end
+  end
+
+  defp gamma_on_grid do
+    gen all(shape <- tenths(5..50), scale <- tenths(1..30)) do
+      {:gamma, %{shape: shape, scale: scale}}
+    end
+  end
+
+  defp beta_on_grid do
+    gen all(alpha <- tenths(5..50), beta <- tenths(5..50)) do
+      {:beta, %{alpha: alpha, beta: beta}}
+    end
   end
 
   defp individual_with_distributions do

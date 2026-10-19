@@ -320,14 +320,12 @@ defmodule Prismatic.EvoStatsTest do
       dist1 = {:normal, %{mean: 5, std: 1}}
       dist2 = {:normal, %{mean: 6, std: 1.2}}
 
-      kl_div = EvoStats.BayesianGenetics.kl_divergence(dist1, dist2)
+      assert {:ok, kl_div} = EvoStats.BayesianGenetics.kl_divergence(dist1, dist2)
+      assert_in_delta kl_div, 0.376766001238399, 1.0e-12
 
-      assert is_number(kl_div)
-      assert kl_div >= 0
-
-      # KL divergence should be 0 for identical distributions
-      same_kl = EvoStats.BayesianGenetics.kl_divergence(dist1, dist1)
-      assert_in_delta same_kl, 0, 0.001
+      # The closed form for two equal normals evaluates to exactly zero
+      assert {:ok, same_kl} = EvoStats.BayesianGenetics.kl_divergence(dist1, dist1)
+      assert abs(same_kl) < 1.0e-12
     end
   end
 

@@ -158,30 +158,218 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
   end
 
   @doc """
-  Calculates KL divergence between two distributions (approximated via sampling).
+  Kullback-Leibler divergence `KL(dist1 || dist2)`, in nats, from closed forms.
+
+  Computed exactly, never estimated from samples:
+
+  * same family: normal, log-normal, exponential, gamma, beta and uniform
+  * exponential against gamma, in either order (an exponential is a gamma of shape 1)
+
+  The divergence is infinite when `dist1` puts mass where `dist2` has none: a uniform
+  whose interval is not inside the other's, or any pair whose supports are not nested
+  that way (a normal against anything but a normal). That result is
+  `{:ok, :infinity}`, never a large finite number.
+
+  Pairs with a finite divergence but no closed form implemented here (for example two
+  different truncated normals, or a uniform against a normal) return
+  `{:error, {:unsupported_pair, type1, type2}}` rather than an estimate; a caller must
+  handle that result, it is not a number. A distribution compared with itself is
+  `{:ok, 0.0}` whether or not its family has a closed form, since `KL(p || p) = 0`
+  exactly; the families above still evaluate their formula for it. A distribution
+  with non-positive scale parameters, or a uniform with `max <= min`, returns
+  `{:error, {:invalid_distribution, dist}}`. Valid parameters so extreme that the
+  closed form leaves the float range (a standard deviation of `1.0e-200`, whose
+  square underflows to zero) return `{:error, {:not_representable, dist1, dist2}}`
+  rather than raising.
+
+      iex> alias Prismatic.EvoStats.BayesianGenetics
+      iex> {:ok, kl} =
+      ...>   BayesianGenetics.kl_divergence(
+      ...>     {:normal, %{mean: 0.0, std: 1.0}},
+      ...>     {:normal, %{mean: 1.0, std: 1.0}}
+      ...>   )
+      iex> Float.round(kl, 6)
+      0.5
+
+      iex> Prismatic.EvoStats.BayesianGenetics.kl_divergence(
+      ...>   {:uniform, %{min: 0.0, max: 2.0}},
+      ...>   {:uniform, %{min: 1.0, max: 3.0}}
+      ...> )
+      {:ok, :infinity}
+
+      iex> truncated = {:truncated_normal, %{mean: 0.0, std: 1.0, bounds: {-1.0, 1.0}}}
+      iex> Prismatic.EvoStats.BayesianGenetics.kl_divergence(truncated, truncated)
+      {:ok, 0.0}
   """
-  @spec kl_divergence(distribution(), distribution()) :: float()
+  @spec kl_divergence(distribution(), distribution()) ::
+          {:ok, float() | :infinity}
+          | {:error,
+             {:unsupported_pair, atom(), atom()}
+             | {:invalid_distribution, term()}
+             | {:not_representable, distribution(), distribution()}}
   def kl_divergence(dist1, dist2) do
-    samples1 = sample_n(dist1, 5000)
-    samples2 = sample_n(dist2, 5000)
+    cond do
+      not valid_parameters?(dist1) -> {:error, {:invalid_distribution, dist1}}
+      not valid_parameters?(dist2) -> {:error, {:invalid_distribution, dist2}}
+      true -> evaluate_closed_form(dist1, dist2)
+    end
+  end
 
-    # Approximate KL divergence via histograms
-    bins = 50
-    {min_val, max_val} = {Enum.min(samples1 ++ samples2), Enum.max(samples1 ++ samples2)}
-    bin_width = (max_val - min_val) / bins
+  # Float underflow to 0.0 followed by a division or :math.log/1, and float overflow,
+  # raise ArithmeticError. For valid parameters that only happens at extreme
+  # magnitudes, where the divergence has no float value; it is reported, not raised.
+  defp evaluate_closed_form(dist1, dist2) do
+    closed_form_kl(as_gamma(dist1, dist2), as_gamma(dist2, dist1))
+  rescue
+    _overflow in [ArithmeticError] -> {:error, {:not_representable, dist1, dist2}}
+  end
 
-    hist1 = histogram(samples1, min_val, bin_width, bins)
-    hist2 = histogram(samples2, min_val, bin_width, bins)
+  # An exponential paired with a gamma is compared as a gamma of shape 1.
+  defp as_gamma({:exponential, %{rate: rate}}, {:gamma, _}),
+    do: {:gamma, %{shape: 1.0, scale: 1.0 / rate}}
 
-    # Calculate KL divergence
-    Enum.zip(hist1, hist2)
-    |> Enum.reduce(0.0, fn {p, q}, acc ->
-      if p > 0 and q > 0 do
-        acc + p * :math.log(p / q)
-      else
-        acc
-      end
-    end)
+  defp as_gamma(dist, _other), do: dist
+
+  defp closed_form_kl({:normal, %{mean: m1, std: s1}}, {:normal, %{mean: m2, std: s2}}),
+    do: {:ok, gaussian_kl(m1, s1, m2, s2)}
+
+  # A log-normal is a normal in log space, and KL is invariant under that bijection.
+  defp closed_form_kl({:log_normal, %{mu: m1, sigma: s1}}, {:log_normal, %{mu: m2, sigma: s2}}),
+    do: {:ok, gaussian_kl(m1, s1, m2, s2)}
+
+  defp closed_form_kl({:exponential, %{rate: r1}}, {:exponential, %{rate: r2}}),
+    do: {:ok, :math.log(r1 / r2) + r2 / r1 - 1.0}
+
+  defp closed_form_kl({:gamma, %{shape: k1, scale: t1}}, {:gamma, %{shape: k2, scale: t2}}) do
+    kl =
+      (k1 - k2) * digamma(k1) - log_gamma(k1) + log_gamma(k2) + k2 * :math.log(t2 / t1) +
+        k1 * (t1 - t2) / t2
+
+    {:ok, kl}
+  end
+
+  defp closed_form_kl({:beta, %{alpha: a1, beta: b1}}, {:beta, %{alpha: a2, beta: b2}}) do
+    kl =
+      log_beta(a2, b2) - log_beta(a1, b1) + (a1 - a2) * digamma(a1) + (b1 - b2) * digamma(b1) +
+        (a2 - a1 + b2 - b1) * digamma(a1 + b1)
+
+    {:ok, kl}
+  end
+
+  defp closed_form_kl({:uniform, p1} = d1, {:uniform, p2} = d2) do
+    if support_within?(support(d1), support(d2)) do
+      {:ok, :math.log((p2.max - p2.min) / (p1.max - p1.min))}
+    else
+      {:ok, :infinity}
+    end
+  end
+
+  # KL(p || p) = 0 for every distribution, so a pair of equal distributions needs no
+  # closed form. `==` rather than a repeated pattern variable, so that integer and
+  # float spellings of one parameter (0 and 0.0) are the same distribution. Only
+  # families without a formula reach this clause; the clauses above still evaluate
+  # theirs for an identical pair, which is what the self-divergence tests exercise.
+  defp closed_form_kl(d1, d2) when d1 == d2, do: {:ok, 0.0}
+
+  defp closed_form_kl({type1, _} = d1, {type2, _} = d2) do
+    if support_within?(support(d1), support(d2)) do
+      {:error, {:unsupported_pair, type1, type2}}
+    else
+      {:ok, :infinity}
+    end
+  end
+
+  defp gaussian_kl(m1, s1, m2, s2) do
+    :math.log(s2 / s1) + (s1 * s1 + (m1 - m2) * (m1 - m2)) / (2.0 * s2 * s2) - 0.5
+  end
+
+  # Every parameter must be a number: nil and other atoms compare greater than every
+  # number in Erlang, so `nil > 0` is true and a bare comparison would let them pass.
+  defp valid_parameters?({:normal, %{mean: m, std: s}}) when is_number(m) and is_number(s),
+    do: s > 0
+
+  defp valid_parameters?({:truncated_normal, %{mean: m, std: s, bounds: {lo, hi}}})
+       when is_number(m) and is_number(s) and is_number(lo) and is_number(hi),
+       do: s > 0 and lo < hi
+
+  defp valid_parameters?({:uniform, %{min: a, max: b}}) when is_number(a) and is_number(b),
+    do: b > a
+
+  defp valid_parameters?({:log_normal, %{mu: m, sigma: s}}) when is_number(m) and is_number(s),
+    do: s > 0
+
+  defp valid_parameters?({:beta, %{alpha: a, beta: b}}) when is_number(a) and is_number(b),
+    do: a > 0 and b > 0
+
+  defp valid_parameters?({:exponential, %{rate: r}}) when is_number(r), do: r > 0
+
+  defp valid_parameters?({:gamma, %{shape: k, scale: t}}) when is_number(k) and is_number(t),
+    do: k > 0 and t > 0
+
+  defp valid_parameters?(_), do: false
+
+  # Support as {lower, upper}; :unbounded marks an infinite end. Kept apart from
+  # numbers because an atom compares greater than every number in Erlang.
+  defp support({:normal, _}), do: {:unbounded, :unbounded}
+  defp support({:truncated_normal, %{bounds: {lo, hi}}}), do: {lo, hi}
+  defp support({:uniform, %{min: a, max: b}}), do: {a, b}
+  defp support({:log_normal, _}), do: {0.0, :unbounded}
+  defp support({:beta, _}), do: {0.0, 1.0}
+  defp support({:exponential, _}), do: {0.0, :unbounded}
+  defp support({:gamma, _}), do: {0.0, :unbounded}
+
+  defp support_within?({lo1, hi1}, {lo2, hi2}),
+    do: lower_within?(lo1, lo2) and upper_within?(hi1, hi2)
+
+  defp lower_within?(_lo1, :unbounded), do: true
+  defp lower_within?(:unbounded, _lo2), do: false
+  defp lower_within?(lo1, lo2), do: lo1 >= lo2
+
+  defp upper_within?(_hi1, :unbounded), do: true
+  defp upper_within?(:unbounded, _hi2), do: false
+  defp upper_within?(hi1, hi2), do: hi1 <= hi2
+
+  defp log_beta(a, b), do: log_gamma(a) + log_gamma(b) - log_gamma(a + b)
+
+  # Lanczos approximation (g = 7, n = 9), accurate to about 15 significant digits.
+  @lanczos_coefficients [
+    0.99999999999980993,
+    676.5203681218851,
+    -1259.1392167224028,
+    771.32342877765313,
+    -176.61502916214059,
+    12.507343278686905,
+    -0.13857109526572012,
+    9.9843695780195716e-6,
+    1.5056327351493116e-7
+  ]
+
+  defp log_gamma(x) when x < 0.5 do
+    # Reflection: Gamma(x) Gamma(1 - x) = pi / sin(pi x); sin(pi x) > 0 for 0 < x < 0.5
+    :math.log(:math.pi() / :math.sin(:math.pi() * x)) - log_gamma(1.0 - x)
+  end
+
+  defp log_gamma(x) do
+    [c0 | rest] = @lanczos_coefficients
+    z = x - 1.0
+
+    series =
+      rest
+      |> Enum.with_index(1)
+      |> Enum.reduce(c0, fn {c, i}, acc -> acc + c / (z + i) end)
+
+    t = z + 7.5
+    0.5 * :math.log(2.0 * :math.pi()) + (z + 0.5) * :math.log(t) - t + :math.log(series)
+  end
+
+  # Recurrence up to x >= 10, then the asymptotic series (truncation error < 1e-10).
+  defp digamma(x) when x < 10.0, do: digamma(x + 1.0) - 1.0 / x
+
+  defp digamma(x) do
+    inv = 1.0 / x
+    inv2 = inv * inv
+
+    :math.log(x) - 0.5 * inv - inv2 * (1.0 / 12.0 - inv2 * (1.0 / 120.0 - inv2 / 252.0))
   end
 
   # =============================================================================
@@ -540,18 +728,6 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
 
   # Fallback
   defp fit_distribution(samples, _), do: fit_distribution(samples, :normal)
-
-  defp histogram(samples, min_val, bin_width, bins) do
-    counts = List.duplicate(0, bins)
-
-    samples
-    |> Enum.reduce(counts, fn sample, acc ->
-      bin = min(bins - 1, max(0, trunc((sample - min_val) / bin_width)))
-      List.update_at(acc, bin, &(&1 + 1))
-    end)
-    # Normalize
-    |> Enum.map(fn count -> count / length(samples) end)
-  end
 
   # Distribution sampling helpers
 
