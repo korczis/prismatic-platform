@@ -22,6 +22,32 @@ defmodule PrismaticQualityIntelligenceTest do
 
   alias PrismaticQualityIntelligence, as: QI
 
+  setup do
+    {:ok, task_supervisor: start_supervised!(Task.Supervisor)}
+  end
+
+  # heal and a token-configured sync run in a task under config.task_supervisor (#2126), so
+  # handle_call/3 only starts the run. This plays the GenServer's part: it hands the task's
+  # result to handle_info/2 and returns the GenServer.reply/2 the caller would receive,
+  # with the state after the run.
+  defp call_through_gate_run(request, state) do
+    tag = make_ref()
+    assert {:noreply, running} = QI.handle_call(request, {self(), tag}, state)
+    ref = running.gate_run.ref
+
+    assert_receive {^ref, _result} = message, 5_000
+    assert {:noreply, finished} = QI.handle_info(message, running)
+    assert_received {^tag, reply}
+    {reply, finished}
+  end
+
+  defp with_task_supervisor(state, task_supervisor) do
+    config =
+      Map.merge(state.config, %{task_supervisor: task_supervisor, gate_run_timeout: 60_000})
+
+    %{state | config: config}
+  end
+
   # Mirrors the state produced once `handle_info(:initialize_subsystems, _)` has
   # run: every subsystem populated, matching real `init/1` + async-boot output.
   defp initialized_state(overrides) do
@@ -142,12 +168,13 @@ defmodule PrismaticQualityIntelligenceTest do
   end
 
   describe "heal/2" do
-    test "processes explicitly supplied violations without any filesystem side effects (dry_run)" do
-      state = initialized_state()
+    test "processes explicitly supplied violations without any filesystem side effects (dry_run)",
+         context do
+      state = with_task_supervisor(initialized_state(), context.task_supervisor)
       violations = [%{type: :credo, severity: :medium, details: %{}, output: ""}]
 
-      assert {:reply, {:ok, result}, new_state} =
-               QI.handle_call({:heal, violations, [dry_run: true]}, self(), state)
+      assert {{:ok, result}, new_state} =
+               call_through_gate_run({:heal, violations, [dry_run: true]}, state)
 
       assert result.violations_found == 1
       assert result.fixes_generated == 1
@@ -156,12 +183,12 @@ defmodule PrismaticQualityIntelligenceTest do
       assert new_state.metrics.healings_count == 1
     end
 
-    test "defaults to the :reactive healing level" do
-      state = initialized_state()
+    test "defaults to the :reactive healing level", context do
+      state = with_task_supervisor(initialized_state(), context.task_supervisor)
       violations = [%{type: :format, severity: :low, details: %{}, output: ""}]
 
-      assert {:reply, {:ok, result}, _state} =
-               QI.handle_call({:heal, violations, [dry_run: true]}, self(), state)
+      assert {{:ok, result}, _state} =
+               call_through_gate_run({:heal, violations, [dry_run: true]}, state)
 
       assert result.level == :reactive
     end
@@ -230,7 +257,7 @@ defmodule PrismaticQualityIntelligenceTest do
                QI.handle_call({:sync_gitlab, []}, self(), state)
     end
 
-    test "syncs and updates last_sync/metrics when a token is configured" do
+    test "syncs and updates last_sync/metrics when a token is configured", context do
       # Why: with a token, sync runs the quality gates. Since #2088 they really execute
       # (`mix compile --force`, `mix test --cover`), so the runner is replaced here.
       state =
@@ -240,12 +267,14 @@ defmodule PrismaticQualityIntelligenceTest do
             quality_gates_runner: fn -> {:ok, %{gates: []}} end
           }
         )
+        |> with_task_supervisor(context.task_supervisor)
 
-      assert {:reply, {:ok, result}, new_state} =
-               QI.handle_call({:sync_gitlab, []}, self(), state)
+      assert {{:ok, result}, new_state} = call_through_gate_run({:sync_gitlab, []}, state)
 
       assert result.issues_created == 0
       assert result.issues_updated == 0
+      # An empty gate list is no verdict, so zero issues here does not mean a clean tree.
+      assert result.gate_verdict == {:no_verdict, :no_gates_ran}
       assert new_state.metrics.syncs_count == 1
       assert %DateTime{} = new_state.last_sync
     end
@@ -284,10 +313,12 @@ defmodule PrismaticQualityIntelligenceTest do
   end
 
   describe "start_link/1" do
-    test "starts the GenServer under a custom name and responds to real calls" do
+    test "starts the GenServer under a custom name and responds to real calls", context do
       name = :"qi_test_#{System.unique_integer([:positive])}"
 
-      assert {:ok, pid} = QI.start_link(name: name)
+      # Why: an instance reaps every task under its task supervisor at start-up, so the
+      # default (the app singleton's) would cost the singleton any run it has in flight.
+      assert {:ok, pid} = QI.start_link(name: name, task_supervisor: context.task_supervisor)
       assert Process.alive?(pid)
 
       assert {:ok, status} = GenServer.call(name, :get_status, 5_000)

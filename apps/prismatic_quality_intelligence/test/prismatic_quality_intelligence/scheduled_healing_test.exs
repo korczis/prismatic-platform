@@ -9,6 +9,10 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
 
   The quality gates and the formatter are replaced through the `:quality_gates_runner` and
   `:formatter` start options, so no test spawns `mix` or touches the working tree.
+
+  Since #2126 a heal runs in a task under `:task_supervisor`, and the callback only starts
+  it. `await_gate_run/1` plays the GenServer's part: it feeds the task's result message back
+  into `handle_info/2`, and `heal/2` collects the `GenServer.reply/2` the caller would get.
   """
 
   # Why: these tests mutate MCP_STDIO_MODE and the application environment, and init/1
@@ -45,6 +49,9 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
       end)
     end)
 
+    # Why: heal runs in a task under this supervisor (#2126). A fixed name is safe because
+    # the module is async: false.
+    start_supervised!({Task.Supervisor, name: __MODULE__.TaskSupervisor})
     :ok
   end
 
@@ -66,6 +73,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     opts =
       Keyword.merge(
         [
+          task_supervisor: __MODULE__.TaskSupervisor,
           scheduled_evolution_enabled: false,
           scheduled_healing_enabled: false,
           scheduled_gitlab_sync_enabled: false,
@@ -92,7 +100,35 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     Enum.each(timers, fn {_message, ref} -> Process.cancel_timer(ref) end)
   end
 
-  defp from, do: {self(), make_ref()}
+  # Plays the GenServer's part once a callback has started a gate run: waits for the task's
+  # result (or its :DOWN) and hands it to handle_info/2, as the process would.
+  defp await_gate_run(%QI{gate_run: %{ref: ref}} = state) do
+    receive do
+      {^ref, _result} = message ->
+        {:noreply, finished} = QI.handle_info(message, state)
+        finished
+
+      {:DOWN, ^ref, :process, _pid, _reason} = message ->
+        {:noreply, finished} = QI.handle_info(message, state)
+        finished
+    after
+      5_000 -> flunk("the gate run did not finish within 5 s")
+    end
+  end
+
+  # An explicit heal through the callbacks: the call itself only starts the run, and the
+  # caller's answer arrives through GenServer.reply/2 when the run finishes.
+  defp heal(state, opts) do
+    tag = make_ref()
+
+    assert {:noreply, running} = QI.handle_call({:heal, [], opts}, {self(), tag}, state)
+    assert %{kind: :heal, origin: :explicit} = running.gate_run
+
+    finished = await_gate_run(running)
+    assert finished.gate_run == nil
+    assert_received {^tag, reply}
+    {reply, finished}
+  end
 
   describe "mutating_fix?/1" do
     test "the formatter fix rewrites the working tree, the others do not" do
@@ -300,7 +336,9 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "detects and reports but never runs the formatter" do
       state = ready_state()
 
-      assert {:noreply, new_state} = QI.handle_info(:scheduled_healing, state)
+      assert {:noreply, running} = QI.handle_info(:scheduled_healing, state)
+      assert %{kind: :heal, origin: :scheduled, from: nil} = running.gate_run
+      new_state = await_gate_run(running)
 
       # Positive control: the cycle really ran detection and saw the :format violation.
       assert_received :gates_ran
@@ -314,7 +352,8 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "does not re-arm itself when the loop is disabled" do
       state = ready_state()
 
-      assert {:noreply, new_state} = QI.handle_info(:scheduled_healing, state)
+      assert {:noreply, running} = QI.handle_info(:scheduled_healing, state)
+      new_state = await_gate_run(running)
 
       assert new_state.timers == %{}
       refute_receive :scheduled_healing, 50
@@ -328,10 +367,15 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
       assert is_reference(rearmed.timers.scheduled_healing)
       refute rearmed.timers.scheduled_healing == state.timers.scheduled_healing
       cancel_timers(rearmed)
+      await_gate_run(rearmed)
 
+      # Dormancy only stops re-arming (schedule_plan/2): a tick that was already delivered
+      # still runs its one detection cycle, so a run exists here and is awaited.
       System.put_env("MCP_STDIO_MODE", "1")
       assert {:noreply, dormant} = QI.handle_info(:scheduled_healing, state)
       assert dormant.timers == state.timers
+      assert %{origin: :scheduled} = dormant.gate_run
+      await_gate_run(dormant)
       refute_received :formatter_ran
     end
 
@@ -360,8 +404,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "positive control: apply_fixes: true runs the formatter" do
       state = ready_state()
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [apply_fixes: true]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, apply_fixes: true)
 
       assert_received :gates_ran
       assert_received :formatter_ran
@@ -374,7 +417,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "an explicit heal applies the formatter by default" do
       state = ready_state()
 
-      assert {:reply, {:ok, result}, _new_state} = QI.handle_call({:heal, [], []}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, [])
 
       assert_received :formatter_ran
       assert result.fixes_withheld == 0
@@ -384,8 +427,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "with apply_fixes: false the formatter fix is withheld and reported" do
       state = ready_state()
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [apply_fixes: false]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, apply_fixes: false)
 
       refute_received :formatter_ran
       assert result.violations_found == 1
@@ -397,8 +439,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "dry_run wins over apply_fixes" do
       state = ready_state()
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [apply_fixes: true, dry_run: true]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, apply_fixes: true, dry_run: true)
 
       refute_received :formatter_ran
       assert result.fixes_applied == 0
@@ -422,8 +463,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
           end
         )
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [apply_fixes: true]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, apply_fixes: true)
 
       assert_received :gates_ran
       refute_received :formatter_ran
@@ -439,8 +479,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "a gate run that returns an error has no verdict, not zero violations" do
       state = ready_state(quality_gates_runner: fn -> {:error, :nested_gate_run} end)
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, dry_run: true)
 
       assert result.violations_found == 0
       assert result.gate_verdict == {:no_verdict, :nested_gate_run}
@@ -458,8 +497,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
 
       started = System.monotonic_time(:millisecond)
 
-      assert {:reply, {:ok, result}, _new_state} =
-               QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+      assert {{:ok, result}, _new_state} = heal(state, dry_run: true)
 
       assert result.gate_verdict == {:no_verdict, :quality_gates_unavailable}
       assert result.violations_found == 0
@@ -478,8 +516,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
       for {gates, verdict} <- [{partial, :incomplete}, {full, :complete}] do
         state = ready_state(quality_gates_runner: fn -> {:ok, %{gates: gates}} end)
 
-        assert {:reply, {:ok, result}, _new_state} =
-                 QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+        assert {{:ok, result}, _new_state} = heal(state, dry_run: true)
 
         assert result.gate_verdict == verdict
       end

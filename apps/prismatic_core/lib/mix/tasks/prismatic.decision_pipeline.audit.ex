@@ -34,6 +34,10 @@ defmodule Mix.Tasks.Prismatic.DecisionPipeline.Audit do
   | 6 | `LIVEVIEW_VERDICT` | LiveView module containing decision-synthesis | HIGH |
   | 7 | `BYPASSED` | Files with `# DECISION:*_OK` markers (audit log only) | INFO |
 
+  A `# DECISION:<KIND>_OK` marker covers its own line and, when it is a comment line, the
+  line directly below it. That is where `mix format` puts a trailing comment, so a marker
+  goes on the line immediately above the `def` it covers, one marker per clause.
+
   ## Approved namespaces (no findings)
 
   - `Prismatic.DecisionPipeline`
@@ -79,16 +83,13 @@ defmodule Mix.Tasks.Prismatic.DecisionPipeline.Audit do
   @line_marker_regex ~r/#\s*DECISION:[A-Z_]+_OK/
 
   @patterns [
-    {:defp_verdict, ~r/^\s*defp?\s+\w*verdict\w*\s*\(/, "HIGH",
-     "private/public function name contains 'verdict'"},
+    {:defp_verdict, ~r/^\s*defp?\s+\w*verdict\w*\s*\(/, "HIGH", "private/public function name contains 'verdict'"},
     {:defp_risk_level, ~r/^\s*defp?\s+\w*risk_level\w*\s*\(/, "HIGH",
      "private/public function name contains 'risk_level'"},
     {:defp_confidence, ~r/^\s*defp?\s+\w*confidence\w*\s*\(/, "MEDIUM",
      "private/public function name contains 'confidence'"},
-    {:defp_classify, ~r/^\s*defp?\s+\w*classify\w*\s*\(/, "MEDIUM",
-     "private/public function name contains 'classify'"},
-    {:defp_score, ~r/^\s*defp?\s+\w*score\w*\s*\(/, "LOW",
-     "private/public function name contains 'score'"}
+    {:defp_classify, ~r/^\s*defp?\s+\w*classify\w*\s*\(/, "MEDIUM", "private/public function name contains 'classify'"},
+    {:defp_score, ~r/^\s*defp?\s+\w*score\w*\s*\(/, "LOW", "private/public function name contains 'score'"}
   ]
 
   @impl Mix.Task
@@ -191,6 +192,7 @@ defmodule Mix.Tasks.Prismatic.DecisionPipeline.Audit do
 
     for severity <- ["HIGH", "MEDIUM", "LOW"] do
       items = Map.get(by_severity, severity, [])
+
       next_unless_empty(severity, items, fn ->
         IO.puts("\n## #{severity} (#{length(items)})\n")
 
@@ -319,11 +321,23 @@ defmodule Mix.Tasks.Prismatic.DecisionPipeline.Audit do
     app = app_for(rel_path)
     lines = String.split(content, "\n")
 
-    Enum.with_index(lines, 1)
-    |> Enum.flat_map(fn {line, line_no} -> match_line(line, line_no, rel_path, app) end)
+    # A marker covers its own line and the line directly below it. `mix format` moves a
+    # trailing comment to the line above its expression, so in a formatted file the line
+    # above the `def` is the only place a marker can sit.
+    lines
+    |> Enum.with_index(1)
+    |> Enum.flat_map_reduce(false, fn {line, line_no}, marked_above ->
+      {match_line(line, line_no, rel_path, app, marked_above), marker_comment_line?(line)}
+    end)
+    |> elem(0)
   end
 
-  defp match_line(line, line_no, rel_path, app) do
+  defp marker_comment_line?(line) do
+    String.starts_with?(String.trim_leading(line), "#") and
+      Regex.match?(@line_marker_regex, line)
+  end
+
+  defp match_line(line, line_no, rel_path, app, marked_above) do
     cond do
       Regex.match?(@line_marker_regex, line) ->
         marker = Regex.run(@line_marker_regex, line) |> List.first()
@@ -339,6 +353,9 @@ defmodule Mix.Tasks.Prismatic.DecisionPipeline.Audit do
             marker: marker
           }
         ]
+
+      marked_above ->
+        []
 
       true ->
         Enum.flat_map(@patterns, fn {kind, regex, severity, _desc} ->

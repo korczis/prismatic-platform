@@ -397,6 +397,7 @@ defmodule Prismatic.Autoevolve.QualityGates do
   defp working_dir(%{working_dir: dir}) when is_binary(dir), do: dir
   defp working_dir(_config), do: File.cwd!()
 
+  # DECISION:LOCAL_OK gate-run quality score, nil when no gate measured — #2088 — 2026-10-19
   defp score_or_nil(gate_results, inconclusive) do
     if length(inconclusive) == length(gate_results) do
       nil

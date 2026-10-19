@@ -771,16 +771,20 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   defp inconclusive_gates_of(_gates_run), do: []
 
   # A score is a measurement only when every gate produced a verdict.
+  # DECISION:LOCAL_OK relays QualityGates' score of a fully measured run — #2088 — 2026-10-19
   defp complete_score(%{inconclusive_gates: [], quality_score: score}) when is_float(score),
     do: score
 
+  # DECISION:LOCAL_OK a run with an unmeasured gate relays no score — #2088 — 2026-10-19
   defp complete_score(_gates_result), do: nil
 
   @doc false
   # The engine's last_quality_score after a cycle: the cycle's score when it measured one,
   # otherwise the previous value. A failed or inconclusive cycle never resets it to a number.
   @spec measured_quality_score(map(), float() | nil) :: float() | nil
+  # DECISION:LOCAL_OK stores the cycle's measured gate score in state — #2088 — 2026-10-19
   def measured_quality_score(%{quality_score: score}, _previous) when is_float(score), do: score
+  # DECISION:LOCAL_OK keeps the prior score when a cycle measured none — #2088 — 2026-10-19
   def measured_quality_score(_cycle_result, previous), do: previous
 
   defp transition_to_decide(cycle_state, engine_state) do
