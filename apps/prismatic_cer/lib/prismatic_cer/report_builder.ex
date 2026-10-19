@@ -238,6 +238,11 @@ defmodule PrismaticCer.ReportBuilder do
   # Data Normalization
   # ============================================================================
 
+  # The normalized maps never leave this module: `generate/3` hands them only to
+  # `render_html/3`; `:json` wraps the rendered HTML (`%{html: ...}`), `:pdf` prints it, and
+  # the report carries rendered content only. A source that was not read is `:not_checked`,
+  # or `checked: false` with `nil` counts, here and nowhere else (GitLab #2105); every
+  # template prints it as NEPROVERENO.
   defp normalize_data(:osint_dossier, data) do
     normalized = %{
       subject: %{
@@ -280,7 +285,8 @@ defmodule PrismaticCer.ReportBuilder do
       sanctions_screening: normalize_sanctions(data),
       tax_compliance: normalize_tax_compliance(data),
       risk_assessment: normalize_vetting_risk(data),
-      sources_checked: Map.get(data, :sources_checked, [])
+      sources_checked: Map.get(data, :sources_checked, []),
+      sources_not_checked: unread_source_list(data)
     }
 
     {:ok, normalized}
@@ -295,14 +301,15 @@ defmodule PrismaticCer.ReportBuilder do
         employer_ico: get_in(data, [:metadata, :employer_ico])
       },
       findings: Map.get(data, :findings, []),
-      insolvency_check: filter_findings_by_source(data, :isir),
-      court_cases: filter_findings_by_source(data, :court_cases),
-      executions: filter_findings_by_source(data, :executors),
+      insolvency_check: screening_source_findings(data, :isir),
+      court_cases: screening_source_findings(data, :court_cases),
+      executions: screening_source_findings(data, :executors),
       osint_profile: normalize_osint_profile(data),
       risk_assessment: normalize_screening_risk(data),
       epistemic_assessment: Map.get(data, :epistemic_assessment),
       priority_triggers: Map.get(data, :priority_triggers, %{}),
-      sources_checked: Map.get(data, :sources_checked, [])
+      sources_checked: Map.get(data, :sources_checked, []),
+      sources_not_checked: unread_source_list(data)
     }
 
     {:ok, normalized}
@@ -348,14 +355,31 @@ defmodule PrismaticCer.ReportBuilder do
     end)
   end
 
+  # A legal source the profile could not read has no findings to list: `:not_checked`, never
+  # `[]` (GitLab #2105). `LegalEconomicRisk` names the enforcement source `:executions`,
+  # vetting and screening `:executors`.
   defp normalize_legal_records(data) do
     findings = Map.get(data, :findings, [])
 
     %{
-      insolvency: Enum.filter(findings, &(&1.type in [:insolvency, :insolvency_exposure])),
-      court_cases: Enum.filter(findings, &(&1.type in [:court_case, :court_case_exposure])),
-      executions: Enum.filter(findings, &(&1.type in [:execution, :execution_exposure]))
+      insolvency: legal_record_findings(data, findings, [:isir], [:insolvency, :insolvency_exposure]),
+      court_cases:
+        legal_record_findings(data, findings, [:court_cases], [
+          :court_case,
+          :court_case_exposure
+        ]),
+      executions:
+        legal_record_findings(data, findings, [:executors, :executions], [
+          :execution,
+          :execution_exposure
+        ])
     }
+  end
+
+  defp legal_record_findings(data, findings, sources, types) do
+    if Enum.any?(sources, &not_checked?(data, &1)),
+      do: :not_checked,
+      else: Enum.filter(findings, &(&1.type in types))
   end
 
   defp normalize_financial_indicators(data) do
@@ -415,60 +439,110 @@ defmodule PrismaticCer.ReportBuilder do
     end)
   end
 
+  # An ISIR lookup that failed is not "no insolvency" (GitLab #2105).
   defp normalize_insolvency_status(data) do
-    legal_issues = Map.get(data, :legal_issues, [])
-    insolvency_issues = Enum.filter(legal_issues, &(&1.type == :insolvency))
+    if not_checked?(data, :isir) do
+      %{checked: false, has_insolvency: nil, active_proceedings: nil, proceedings: []}
+    else
+      legal_issues = Map.get(data, :legal_issues, [])
+      insolvency_issues = Enum.filter(legal_issues, &(&1.type == :insolvency))
 
-    %{
-      has_insolvency: insolvency_issues != [],
-      active_proceedings: Enum.count(insolvency_issues, &(&1.status in ["active", "AKTIVNI", :active])),
-      proceedings: insolvency_issues
-    }
+      %{
+        checked: true,
+        has_insolvency: insolvency_issues != [],
+        active_proceedings: Enum.count(insolvency_issues, &(&1.status in ["active", "AKTIVNI", :active])),
+        proceedings: insolvency_issues
+      }
+    end
   end
 
+  # A source the vetting could not read has no count: zero would read as "no court cases"
+  # (GitLab #2105).
   defp normalize_court_cases(data) do
-    legal_issues = Map.get(data, :legal_issues, [])
-    court_issues = Enum.filter(legal_issues, &(&1.type == :court_case))
+    if not_checked?(data, :court_cases) do
+      %{checked: false, total: nil, active: nil, cases: []}
+    else
+      legal_issues = Map.get(data, :legal_issues, [])
+      court_issues = Enum.filter(legal_issues, &(&1.type == :court_case))
 
-    %{
-      total: length(court_issues),
-      active: Enum.count(court_issues, &(&1.status in ["active", "pending"])),
-      cases: court_issues
-    }
+      %{
+        checked: true,
+        total: length(court_issues),
+        active: Enum.count(court_issues, &(&1.status in ["active", "pending"])),
+        cases: court_issues
+      }
+    end
   end
 
   defp normalize_executions(data) do
-    legal_issues = Map.get(data, :legal_issues, [])
-    execution_issues = Enum.filter(legal_issues, &(&1.type == :execution))
+    if not_checked?(data, :executors) do
+      %{checked: false, total: nil, active: nil, total_amount: nil, executions: []}
+    else
+      legal_issues = Map.get(data, :legal_issues, [])
+      execution_issues = Enum.filter(legal_issues, &(&1.type == :execution))
 
-    %{
-      total: length(execution_issues),
-      active: Enum.count(execution_issues, &(&1.status in ["active", "pending"])),
-      total_amount: calculate_total_amount(execution_issues),
-      executions: execution_issues
-    }
+      %{
+        checked: true,
+        total: length(execution_issues),
+        active: Enum.count(execution_issues, &(&1.status in ["active", "pending"])),
+        total_amount: calculate_total_amount(execution_issues),
+        executions: execution_issues
+      }
+    end
   end
 
+  # `sources_not_checked` is on a fresh vetting or screening result; a result read back from
+  # the database carries it in its metadata, with string keys and values.
+  defp unread_source_list(data) do
+    metadata = if is_map(Map.get(data, :metadata)), do: data.metadata, else: %{}
+
+    Map.get(data, :sources_not_checked) || Map.get(metadata, :sources_not_checked) ||
+      Map.get(metadata, "sources_not_checked") || []
+  end
+
+  defp not_checked?(data, source) do
+    Enum.any?(unread_source_list(data), &(to_string(&1) == to_string(source)))
+  end
+
+  # Vetting scores an unread sanctions list or unreliable-payer register like a clean one
+  # (factor 0.0), so the factor alone does not prove the source was read: a source listed in
+  # `sources_not_checked` is not checked (GitLab #2105). A missing factor is no hit either:
+  # `nil > 0.5` is true in Erlang term order.
+  @sanctions_report_sources [:eu_sanctions, :ofac_sanctions, :un_sanctions]
+
   defp normalize_sanctions(data) do
-    metadata = Map.get(data, :metadata, %{})
-    risk_factors = get_in(metadata, [:risk_factors]) || %{}
+    metadata = Map.get(data, :metadata) || %{}
+    factor = risk_factor(metadata, :sanctions)
 
     %{
-      checked: Map.has_key?(risk_factors, :sanctions),
-      hit: get_in(risk_factors, [:sanctions]) > 0.5,
+      checked:
+        is_number(factor) and
+          not Enum.any?(@sanctions_report_sources, &not_checked?(data, &1)),
+      hit: is_number(factor) and factor > 0.5,
       details: get_in(metadata, [:sanctions_details]) || []
     }
   end
 
   defp normalize_tax_compliance(data) do
-    metadata = Map.get(data, :metadata, %{})
-    risk_factors = get_in(metadata, [:risk_factors]) || %{}
+    metadata = Map.get(data, :metadata) || %{}
+    factor = risk_factor(metadata, :tax_compliance)
 
     %{
-      checked: Map.has_key?(risk_factors, :tax_compliance),
-      unreliable_payer: get_in(risk_factors, [:tax_compliance]) > 0.5,
+      checked: is_number(factor) and not not_checked?(data, :tax_authority_unreliable_payer),
+      unreliable_payer: is_number(factor) and factor > 0.5,
       details: get_in(metadata, [:tax_details])
     }
+  end
+
+  # A result read back from the database carries its metadata with string keys.
+  defp risk_factor(metadata, factor) do
+    case Map.get(metadata, :risk_factors) || Map.get(metadata, "risk_factors") do
+      factors when is_map(factors) ->
+        Map.get(factors, factor) || Map.get(factors, Atom.to_string(factor))
+
+      _absent ->
+        nil
+    end
   end
 
   defp normalize_vetting_risk(data) do
@@ -501,6 +575,11 @@ defmodule PrismaticCer.ReportBuilder do
       epistemic_score: Map.get(data, :epistemic_score),
       confidence_level: Map.get(data, :confidence_level)
     }
+  end
+
+  # An unread source has no findings to list: `:not_checked`, never `[]` (GitLab #2105).
+  defp screening_source_findings(data, source) do
+    if not_checked?(data, source), do: :not_checked, else: filter_findings_by_source(data, source)
   end
 
   defp filter_findings_by_source(data, source) do
@@ -697,6 +776,7 @@ defmodule PrismaticCer.ReportBuilder do
               <p><strong>Spolecnost:</strong> #{data.company.name}</p>
               <p><strong>ICO:</strong> #{data.company.ico}</p>
               <p><strong>Soulad s pozadavky CER:</strong> #{if data.risk_assessment.compliant, do: "ANO", else: "NE"}</p>
+              #{render_unread_summary(data.sources_not_checked)}
             </div>
           </div>
         </section>
@@ -733,50 +813,31 @@ defmodule PrismaticCer.ReportBuilder do
         <!-- Section 5: Insolvency Status -->
         <section class="section">
           <h2>5. Insolvencni status</h2>
-          <div class="alert-box #{if data.insolvency_status.has_insolvency, do: "alert-danger", else: "alert-success"}">
-            <p><strong>Insolvencni rizeni:</strong> #{if data.insolvency_status.has_insolvency, do: "ANO", else: "NE"}</p>
-            <p><strong>Aktivni rizeni:</strong> #{data.insolvency_status.active_proceedings}</p>
-          </div>
-          #{render_insolvency_proceedings(data.insolvency_status.proceedings)}
+          #{render_insolvency_status(data.insolvency_status)}
         </section>
 
         <!-- Section 6: Court Cases -->
         <section class="section">
           <h2>6. Soudni pripady</h2>
-          <table class="data-table">
-            <tr><td><strong>Celkem pripadu</strong></td><td>#{data.court_cases.total}</td></tr>
-            <tr><td><strong>Aktivni pripady</strong></td><td>#{data.court_cases.active}</td></tr>
-          </table>
-          #{render_court_case_details(data.court_cases.cases)}
+          #{render_court_cases(data.court_cases)}
         </section>
 
         <!-- Section 7: Executions -->
         <section class="section">
           <h2>7. Exekucni rizeni</h2>
-          <table class="data-table">
-            <tr><td><strong>Celkem exekuci</strong></td><td>#{data.executions.total}</td></tr>
-            <tr><td><strong>Aktivni exekuce</strong></td><td>#{data.executions.active}</td></tr>
-            <tr><td><strong>Celkova castka</strong></td><td>#{format_currency(data.executions.total_amount)} CZK</td></tr>
-          </table>
-          #{render_execution_details(data.executions.executions)}
+          #{render_executions(data.executions)}
         </section>
 
         <!-- Section 8: Sanctions Screening -->
         <section class="section">
           <h2>8. Sankcni proverka</h2>
-          <div class="alert-box #{if data.sanctions_screening.hit, do: "alert-danger", else: "alert-success"}">
-            <p><strong>Provereno:</strong> #{if data.sanctions_screening.checked, do: "ANO", else: "NE"}</p>
-            <p><strong>Nalez na sankcnich seznamech:</strong> #{if data.sanctions_screening.hit, do: "ANO - KRITICKE", else: "NE"}</p>
-          </div>
+          #{render_sanctions_screening(data.sanctions_screening)}
         </section>
 
         <!-- Section 9: Tax Compliance -->
         <section class="section">
           <h2>9. Danovy soulad</h2>
-          <div class="alert-box #{if data.tax_compliance.unreliable_payer, do: "alert-danger", else: "alert-success"}">
-            <p><strong>Provereno:</strong> #{if data.tax_compliance.checked, do: "ANO", else: "NE"}</p>
-            <p><strong>Nespolehlivy platce DPH:</strong> #{if data.tax_compliance.unreliable_payer, do: "ANO - VYSOKE RIZIKO", else: "NE"}</p>
-          </div>
+          #{render_tax_compliance(data.tax_compliance)}
         </section>
 
         <!-- Section 10: Legal Issues Summary -->
@@ -791,6 +852,7 @@ defmodule PrismaticCer.ReportBuilder do
           <div class="sources-list">
             #{render_sources_checked(data.sources_checked)}
           </div>
+          #{render_sources_not_checked(data.sources_not_checked)}
         </section>
       </main>
 
@@ -832,6 +894,7 @@ defmodule PrismaticCer.ReportBuilder do
               <p><strong>Jmeno:</strong> #{data.employee.name}</p>
               <p><strong>Pozice:</strong> #{data.employee.position}</p>
               <p><strong>Soulad s pozadavky:</strong> #{if data.risk_assessment.compliant, do: "DOPORUCENO", else: "NEDOPORUCENO"}</p>
+              #{render_unread_summary(data.sources_not_checked)}
               #{if data.risk_assessment.epistemic_score, do: "<p><strong>Epistemicke skore:</strong> #{data.risk_assessment.epistemic_score}/100</p>", else: ""}
               #{if data.risk_assessment.confidence_level, do: "<p><strong>Uroven spolehlivosti:</strong> #{format_percentage(data.risk_assessment.confidence_level)}</p>", else: ""}
             </div>
@@ -898,6 +961,7 @@ defmodule PrismaticCer.ReportBuilder do
           <div class="sources-list">
             #{render_sources_checked(data.sources_checked)}
           </div>
+          #{render_sources_not_checked(data.sources_not_checked)}
         </section>
       </main>
 
@@ -1194,6 +1258,18 @@ defmodule PrismaticCer.ReportBuilder do
     Enum.join(cards, "\n")
   end
 
+  defp render_insolvency_status(%{checked: false}), do: render_not_checked("Insolvencni rizeni")
+
+  defp render_insolvency_status(status) do
+    """
+    <div class="alert-box #{if status.has_insolvency, do: "alert-danger", else: "alert-success"}">
+      <p><strong>Insolvencni rizeni:</strong> #{if status.has_insolvency, do: "ANO", else: "NE"}</p>
+      <p><strong>Aktivni rizeni:</strong> #{status.active_proceedings}</p>
+    </div>
+    #{render_insolvency_proceedings(status.proceedings)}
+    """
+  end
+
   defp render_insolvency_proceedings([]) do
     "<p class='no-findings'>Zadna insolvencni rizeni nenalezena.</p>"
   end
@@ -1215,6 +1291,41 @@ defmodule PrismaticCer.ReportBuilder do
       <tr><th>Cislo pripadu</th><th>Typ</th><th>Status</th></tr>
       #{Enum.join(rows, "\n")}
     </table>
+    """
+  end
+
+  defp render_court_cases(%{checked: false}), do: render_not_checked("Soudni pripady")
+
+  defp render_court_cases(court_cases) do
+    """
+    <table class="data-table">
+      <tr><td><strong>Celkem pripadu</strong></td><td>#{court_cases.total}</td></tr>
+      <tr><td><strong>Aktivni pripady</strong></td><td>#{court_cases.active}</td></tr>
+    </table>
+    #{render_court_case_details(court_cases.cases)}
+    """
+  end
+
+  defp render_executions(%{checked: false}), do: render_not_checked("Exekucni rizeni")
+
+  defp render_executions(executions) do
+    """
+    <table class="data-table">
+      <tr><td><strong>Celkem exekuci</strong></td><td>#{executions.total}</td></tr>
+      <tr><td><strong>Aktivni exekuce</strong></td><td>#{executions.active}</td></tr>
+      <tr><td><strong>Celkova castka</strong></td><td>#{format_currency(executions.total_amount)} CZK</td></tr>
+    </table>
+    #{render_execution_details(executions.executions)}
+    """
+  end
+
+  # The source could not be read: no count is shown, and nothing reads as a clean result.
+  defp render_not_checked(label) do
+    """
+    <div class="alert-box alert-warning">
+      <p><strong>#{label}: NEPROVERENO</strong></p>
+      <p>Zdroj nebyl dostupny. Absence zaznamu nelze povazovat za cisty vysledek; vysledek vyzaduje rucni proverku.</p>
+    </div>
     """
   end
 
@@ -1299,6 +1410,89 @@ defmodule PrismaticCer.ReportBuilder do
 
     Enum.join(tags, "\n")
   end
+
+  # The sources a result could not read, so a reader never takes their absence for a clean
+  # result (GitLab #2105). A result read back from the database lists them as strings.
+  defp render_sources_not_checked([]), do: ""
+
+  defp render_sources_not_checked(sources) do
+    """
+    <h3>Neproverene zdroje</h3>
+    <div class="sources-list">
+      #{Enum.map_join(sources, "\n", &"<span class='source-tag'>#{source_label(&1)}</span>")}
+    </div>
+    """
+  end
+
+  # A result read back from the database lists its sources as strings; the known ones get
+  # their label, without creating atoms from stored data, and any other stored name is
+  # HTML-escaped.
+  @labelled_sources [
+    :ares,
+    :isir,
+    :commercial_register,
+    :court_cases,
+    :executors,
+    :executions,
+    :eu_sanctions,
+    :ofac_sanctions,
+    :un_sanctions,
+    :tax_authority_unreliable_payer,
+    :hlidac_statu
+  ]
+  @source_atoms_by_name Map.new(@labelled_sources, &{Atom.to_string(&1), &1})
+
+  defp source_label(source) when is_binary(source) do
+    case Map.fetch(@source_atoms_by_name, source) do
+      {:ok, known} -> source_name_cs(known)
+      :error -> escape_html(source)
+    end
+  end
+
+  defp source_label(source), do: source_name_cs(source)
+
+  defp escape_html(text) do
+    text
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&#39;")
+  end
+
+  defp render_unread_summary([]), do: ""
+
+  defp render_unread_summary(sources) do
+    names = Enum.map_join(sources, ", ", &source_label/1)
+    "<p><strong>Neproverene zdroje:</strong> #{names} - vysledek vyzaduje rucni proverku</p>"
+  end
+
+  # A hit is reported whatever else was read; without one, a list that was not read is
+  # NEPROVERENO, never "NE" (GitLab #2105).
+  defp render_sanctions_screening(%{checked: false, hit: false}), do: render_not_checked("Sankcni seznamy")
+
+  defp render_sanctions_screening(screening) do
+    """
+    <div class="alert-box #{if screening.hit, do: "alert-danger", else: "alert-success"}">
+      <p><strong>Provereno:</strong> #{if screening.checked, do: "ANO", else: "NE"}</p>
+      <p><strong>Nalez na sankcnich seznamech:</strong> #{if screening.hit, do: "ANO - KRITICKE", else: "NE"}</p>
+    </div>
+    """
+  end
+
+  defp render_tax_compliance(%{checked: false, unreliable_payer: false}),
+    do: render_not_checked("Nespolehlivy platce DPH")
+
+  defp render_tax_compliance(tax) do
+    """
+    <div class="alert-box #{if tax.unreliable_payer, do: "alert-danger", else: "alert-success"}">
+      <p><strong>Provereno:</strong> #{if tax.checked, do: "ANO", else: "NE"}</p>
+      <p><strong>Nespolehlivy platce DPH:</strong> #{if tax.unreliable_payer, do: "ANO - VYSOKE RIZIKO", else: "NE"}</p>
+    </div>
+    """
+  end
+
+  defp render_screening_findings(:not_checked, finding_type), do: render_not_checked(finding_type)
 
   defp render_screening_findings([], finding_type) do
     "<p class='no-findings'>Zadne #{finding_type} nalezy.</p>"
@@ -1447,6 +1641,8 @@ defmodule PrismaticCer.ReportBuilder do
 
     Enum.join(items, "\n")
   end
+
+  defp render_legal_findings(:not_checked, finding_type), do: render_not_checked(finding_type)
 
   defp render_legal_findings([], finding_type) do
     "<p class='no-findings'>Zadne #{finding_type} nalezy.</p>"
@@ -1757,6 +1953,8 @@ defmodule PrismaticCer.ReportBuilder do
   defp source_name_cs(:commercial_register), do: "Obchodni rejstrik"
   defp source_name_cs(:court_cases), do: "InfoSoud"
   defp source_name_cs(:executors), do: "Exekutori"
+  defp source_name_cs(:executions), do: "Exekuce"
+  defp source_name_cs(:hlidac_statu), do: "Hlidac statu"
   defp source_name_cs(:financial_statements), do: "Ucetni zaverky"
   defp source_name_cs(:subsidiaries), do: "Dceriny spolecnosti"
   defp source_name_cs(:eu_sanctions), do: "EU sankce"
