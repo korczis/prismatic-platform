@@ -978,6 +978,17 @@ if is_prod do
 end
 
 # ============================================================================
+# MCP AUTO-BOOT (#2089)
+# ============================================================================
+# Opt-in: PRISMATIC_MCP_AUTOBOOT=1 (or `true`) makes Prismatic.MCP.AutoBootOrchestrator boot
+# the MCP server fleet when it initialises. Read here, at boot, so a release honours the
+# variable of the environment it runs in rather than that of the build host. The test env
+# keeps the `autoboot: false` pin from config/test.exs (env_value is the deploy env above).
+if env_value != :test do
+  config :prismatic_mcp, autoboot: System.get_env("PRISMATIC_MCP_AUTOBOOT") in ["1", "true"]
+end
+
+# ============================================================================
 # PRISMATIC DEMO MODE CONFIGURATION
 # ============================================================================
 # When enabled, replaces all dangerous operations (OSINT, DD, agent execution)

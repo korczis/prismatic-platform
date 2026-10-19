@@ -34,6 +34,32 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       # Attempt recovery
       :ok = AutoBootOrchestrator.recover_failed_servers()
 
+  ## Opt-in (#2089)
+
+  The orchestrator is dormant unless auto-boot is enabled: `init/1` with `autoboot: true`,
+  or `config :prismatic_mcp, autoboot: true` (`config/runtime.exs` derives it from
+  `PRISMATIC_MCP_AUTOBOOT` at boot, and `config/test.exs` pins it off). The application env
+  also boots the fleet when the orchestrator initialises; the `init/1` option only enables
+  it, and `boot_on_init: true` adds the boot. `mix mcp.autoboot start` enables it for its
+  run. A dormant orchestrator starts, health-checks and recovers nothing,
+  `start_all_servers/0` replies `{:error, :not_enabled}`, and `stop_all_servers/0` leaves it
+  dormant.
+
+  When enabled, the orchestrator still manages only what it was asked to manage:
+
+    * the health-check timer is armed when a boot begins, not by `init/1`, and cancelled by
+      `stop_all_servers/0`; a second start never arms a second timer;
+    * `stop_all_servers/0` also cancels the pending boot step, and a boot step that arrives
+      while no boot is in progress is ignored, so no phase starts servers after a stop;
+    * `:started` holds the names a boot phase asked `ServerManager` to start (including an
+      `already_running` reply and a start that failed, which keeps the retry-by-health-check
+      path for servers that came up before Phoenix did). Only those names are ever
+      recovered. A server outside `:started` that probes unhealthy is `:not_started`, never
+      `:failed`. `stop_all_servers/0` clears the set.
+
+  The configuration is read from `PathGuard.project_root/0` (the umbrella root), the same
+  root `ServerManager` reads it from and spawns stdio servers in.
+
   ## Integration
 
   Leverages existing infrastructure:
@@ -46,7 +72,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.{Daemon, HealthAggregator, ServerManager}
+  alias Prismatic.MCP.{Daemon, HealthAggregator, PathGuard, ServerManager}
 
   @mcp_servers_config_path ".claude/mcp-servers.json"
   # 2 minutes max startup
@@ -78,6 +104,15 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   @phoenix_probe_port 4000
   @phoenix_probe_timeout 500
 
+  # The self-sent messages of one boot chain, in order.
+  @boot_steps [
+    :execute_foundation_phase,
+    :wait_for_phoenix,
+    :execute_priority_servers_phase,
+    :execute_external_servers_phase,
+    :execute_validation_phase
+  ]
+
   @type phase ::
           :dormant
           | :idle
@@ -87,7 +122,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           | :validation
           | :ready
           | :error
-  @type server_status :: :starting | :running | :failed | :unknown | :exhausted | :skipped
+  @type server_status ::
+          :starting | :running | :failed | :unknown | :not_started | :exhausted | :skipped
   @type server_tier :: :essential | :important | :optional
 
   defmodule State do
@@ -100,7 +136,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       :config,
       :started_at,
       :errors,
-      phoenix_wait_attempts: 0
+      phoenix_wait_attempts: 0,
+      started: MapSet.new(),
+      health_check_interval: 30_000
     ]
 
     @type t :: %__MODULE__{
@@ -111,7 +149,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
             config: map(),
             started_at: DateTime.t() | nil,
             errors: list(),
-            phoenix_wait_attempts: non_neg_integer()
+            phoenix_wait_attempts: non_neg_integer(),
+            started: MapSet.t(String.t()),
+            health_check_interval: pos_integer()
           }
   end
 
@@ -127,6 +167,10 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     * `:config_path` - Path to MCP servers config (default: .claude/mcp-servers.json)
     * `:startup_timeout` - Maximum startup time in ms (default: 120000)
     * `:health_check_interval` - Health check interval in ms (default: 30000)
+    * `:autoboot` - `true` enables the orchestrator regardless of the `:prismatic_mcp,
+      :autoboot` application env (default: that env, which defaults to `false`)
+    * `:boot_on_init` - `true` begins a boot as soon as the orchestrator is initialised
+      (default: the `:prismatic_mcp, :autoboot` application env)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -138,11 +182,41 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
   Returns `:ok` immediately and performs startup asynchronously.
   Use `get_status/0` to monitor progress.
+
+  A dormant orchestrator refuses with `{:error, reason}`, `reason` being the cause from
+  `dormant_reason/0` (`:not_enabled`, `:mcp_disabled` or `:stdio_mode`); a boot in progress
+  refuses with `{:error, {:already_starting, phase}}`. `refusal_message/1` turns either
+  into a sentence for an operator.
   """
   @spec start_all_servers() :: :ok | {:error, term()}
   def start_all_servers do
     GenServer.call(__MODULE__, :start_all_servers, 5_000)
   end
+
+  @doc """
+  Explains a `start_all_servers/0` or `recover_failed_servers/0` refusal to an operator.
+
+  Why: on a default node the orchestrator is dormant (#2089), so a "start" or "recover"
+  action in the web UI, the API or `mix mcp.autoboot` is refused with `:not_enabled`.
+  Rendered as an inspected atom, that read as a failure with no remedy; the remedy is to opt
+  in.
+  """
+  @spec refusal_message(term()) :: String.t()
+  def refusal_message(:not_enabled) do
+    "MCP auto-boot is opt-in and not enabled on this node: restart it with " <>
+      "PRISMATIC_MCP_AUTOBOOT=1 (or config :prismatic_mcp, autoboot: true) to manage servers"
+  end
+
+  def refusal_message(:mcp_disabled),
+    do: "MCP is disabled on this node (PRISMATIC_MCP_DISABLED); unset it and restart the node"
+
+  def refusal_message(:stdio_mode),
+    do: "this node is a mix mcp.stdio server, whose MCP client starts its own servers"
+
+  def refusal_message({:already_starting, phase}),
+    do: "MCP server startup is already in progress (phase #{phase})"
+
+  def refusal_message(reason), do: "MCP orchestrator refused: #{inspect(reason)}"
 
   @doc """
   Returns comprehensive status of the orchestrator and all servers.
@@ -167,6 +241,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   1. Individual server restart
   2. Process group restart
   3. Full daemon restart
+
+  Only servers this orchestrator started are recovered. A dormant orchestrator started none
+  and refuses with `{:error, reason}` (see `refusal_message/1`).
   """
   @spec recover_failed_servers() :: :ok | {:error, term()}
   def recover_failed_servers do
@@ -205,10 +282,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   @doc """
   Returns why the orchestrator must stay dormant, or `nil` when it may manage servers.
 
-  Dormant means no server is ever started, health-checked or recovered. Two causes:
+  Dormant means no server is ever started, health-checked or recovered. Three causes, in
+  order of precedence:
 
     * `{:mcp_disabled, _}` - `PRISMATIC_MCP_DISABLED` is `"true"` or `"1"`.
     * `{:stdio_mode, _}` - this BEAM is a `mix mcp.stdio` server (`MCP_STDIO_MODE=1`).
+    * `{:not_enabled, _}` - auto-boot is opt-in (#2089) and neither `opts[:autoboot]` nor
+      the `:prismatic_mcp, :autoboot` application env is `true`.
+
+  `dormant_reason/0` reads only the environment and the application env, so it answers for
+  the supervised singleton, which is started without options.
 
   Why stdio mode is dormant: a stdio server belongs to one MCP client session, and that
   client launches its own servers from `.mcp.json`. When the orchestrator ran here, its
@@ -216,8 +299,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   them, which included `prismatic-mcp-stdio` itself (`mix mcp.stdio`). Each child repeated
   this, so the process tree grew without bound (2026-10-06: 26 nested BEAMs, 65 GB swap).
   """
-  @spec dormant_reason() :: {:mcp_disabled | :stdio_mode, String.t()} | nil
-  def dormant_reason do
+  @spec dormant_reason() :: {:mcp_disabled | :stdio_mode | :not_enabled, String.t()} | nil
+  def dormant_reason, do: dormant_reason([])
+
+  @doc """
+  Same as `dormant_reason/0`, with `opts[:autoboot]` (as passed to `start_link/1`) able to
+  enable an orchestrator whose application env leaves auto-boot off.
+  """
+  @spec dormant_reason(keyword()) ::
+          {:mcp_disabled | :stdio_mode | :not_enabled, String.t()} | nil
+  def dormant_reason(opts) when is_list(opts) do
     cond do
       System.get_env("PRISMATIC_MCP_DISABLED") in ["true", "1"] ->
         {:mcp_disabled, "MCP disabled via PRISMATIC_MCP_DISABLED"}
@@ -225,9 +316,19 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       System.get_env("MCP_STDIO_MODE") == "1" ->
         {:stdio_mode, "running inside a mix mcp.stdio server (MCP_STDIO_MODE=1)"}
 
+      not autoboot_enabled?(opts) ->
+        {:not_enabled,
+         "MCP auto-boot is opt-in; set PRISMATIC_MCP_AUTOBOOT=1, " <>
+           "config :prismatic_mcp, autoboot: true, or run mix mcp.autoboot start"}
+
       true ->
         nil
     end
+  end
+
+  defp autoboot_enabled?(opts) do
+    Keyword.get(opts, :autoboot) == true or
+      Application.get_env(:prismatic_mcp, :autoboot, false) == true
   end
 
   @doc """
@@ -285,7 +386,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   def init(opts) do
     Process.flag(:trap_exit, true)
 
-    case dormant_reason() do
+    case dormant_reason(opts) do
       {reason, message} = dormant ->
         Logger.info("[MCP.AutoBootOrchestrator] #{message} (#{reason}), entering dormant state")
 
@@ -354,15 +455,27 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       startup_ref: nil,
       config: config,
       started_at: nil,
-      errors: if(init_warning, do: [init_warning], else: [])
+      errors: if(init_warning, do: [init_warning], else: []),
+      health_check_interval: health_check_interval
     }
 
     Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
 
-    # Schedule periodic health checks
-    health_ref = schedule_health_check(health_check_interval)
+    # Why no health-check timer here: armed in init/1, it ran in every non-dormant node
+    # whether or not any phase ever started a server, and turned never-started entries into
+    # :failed ones that recovery then spawned (#2089). start_all_servers/0 arms it.
+    #
+    # Why boot_on_init: `config :prismatic_mcp, autoboot: true` (PRISMATIC_MCP_AUTOBOOT=1)
+    # promises a booted fleet, and nothing else in the umbrella calls start_all_servers/0
+    # at boot. `opts[:autoboot]` alone only enables the orchestrator (tests drive it).
+    if boot_on_init?(opts), do: send(self(), :autoboot_start)
 
-    {:ok, %{state | health_check_ref: health_ref}}
+    {:ok, state}
+  end
+
+  defp boot_on_init?(opts) do
+    Keyword.get(opts, :boot_on_init, Application.get_env(:prismatic_mcp, :autoboot, false)) ==
+      true
   end
 
   @impl true
@@ -374,15 +487,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   def handle_call(:start_all_servers, _from, %State{phase: :idle} = state) do
-    Logger.info("[MCP.AutoBootOrchestrator] Starting all servers...")
-
-    # Start with foundation phase
-    updated_state = %{state | phase: :foundation, started_at: DateTime.utc_now(), errors: []}
-
-    # Schedule startup phases
-    startup_ref = Process.send_after(self(), :execute_foundation_phase, 100)
-
-    {:reply, :ok, %{updated_state | startup_ref: startup_ref}}
+    {:reply, :ok, begin_boot(state)}
   end
 
   def handle_call(:start_all_servers, _from, %State{phase: phase} = state) do
@@ -402,23 +507,45 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   @impl true
+  # Why a refusal: a dormant orchestrator started nothing, so recovery has nothing to act on,
+  # and replying :ok made `mix mcp.autoboot recover` (a fresh, dormant BEAM) report success
+  # for a recovery that could not run.
+  def handle_call(:recover_failed_servers, _from, %State{phase: :dormant} = state) do
+    [{reason, _message} | _] = state.errors
+    {:reply, {:error, reason}, state}
+  end
+
   def handle_call(:recover_failed_servers, _from, state) do
     {:ok, updated_state} = attempt_recovery(state)
     {:reply, :ok, updated_state}
   end
 
   @impl true
+  def handle_call(:stop_all_servers, _from, %State{phase: :dormant} = state) do
+    # Why a separate clause: rewriting :dormant to :idle would unlock start_all_servers/0
+    # on a node that must start nothing. A dormant orchestrator started nothing to stop.
+    {:reply, :ok, state}
+  end
+
   def handle_call(:stop_all_servers, _from, state) do
     Logger.info("[MCP.AutoBootOrchestrator] Stopping all servers...")
 
     # Stop all servers gracefully
     stop_result = stop_servers_gracefully(state)
 
+    # Why cancel and clear: a stopped orchestrator manages nothing. A live timer would keep
+    # ticking (and a later start would add a second chain), and names left in :started
+    # would make recovery restart servers the user just stopped.
     updated_state = %{
       state
       | phase: :idle,
         servers: reset_server_states(state.servers),
-        started_at: nil
+        started_at: nil,
+        started: MapSet.new(),
+        health_check_ref: cancel_health_check(state.health_check_ref),
+        # Why: a boot phase still pending would start the servers this stop just stopped.
+        startup_ref: cancel_boot_chain(state.startup_ref),
+        phoenix_wait_attempts: 0
     }
 
     {:reply, stop_result, updated_state}
@@ -431,6 +558,20 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   @impl true
+  def handle_info(:autoboot_start, %State{phase: :idle} = state) do
+    {:noreply, begin_boot(state)}
+  end
+
+  def handle_info(:autoboot_start, state), do: {:noreply, state}
+
+  # Why: stop_all_servers/0 cancels the chain and flushes a fired step, so a step that still
+  # arrives in a phase without a boot in progress is stale and must start nothing.
+  def handle_info(step, %State{phase: phase} = state)
+      when step in @boot_steps and phase in [:idle, :dormant] do
+    Logger.debug(fn -> "[MCP.AutoBootOrchestrator] Ignoring stale #{step} in #{phase}" end)
+    {:noreply, state}
+  end
+
   def handle_info(:execute_foundation_phase, state) do
     case execute_foundation_phase(state) do
       {:ok, updated_state} ->
@@ -494,12 +635,14 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
         startup_ref = Process.send_after(self(), :execute_external_servers_phase, 3_000)
         {:noreply, %{updated_state | startup_ref: startup_ref}}
 
-      {:error, reason} ->
+      {:error, reason, attempted_state} ->
         Logger.error(
           "[MCP.AutoBootOrchestrator] Priority servers phase failed: #{inspect(reason)}"
         )
 
-        error_state = %{state | phase: :error, errors: [reason | state.errors]}
+        # attempted_state keeps the :started names of the servers that came up before the
+        # failing one, so they stay under health-check management.
+        error_state = %{attempted_state | phase: :error, errors: [reason | state.errors]}
         {:noreply, error_state}
     end
   end
@@ -534,14 +677,14 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
   def handle_info(:health_check, state) do
     # Perform health check and update server states
-    updated_servers = update_server_health(state.servers)
+    updated_servers = update_server_health(state.servers, state.started)
 
     # Detect and attempt to recover failed essential servers
     updated_state = %{state | servers: updated_servers}
     recovery_state = maybe_recover_essential_servers(updated_state)
 
     # Schedule next health check
-    health_ref = schedule_health_check(@health_check_interval)
+    health_ref = schedule_health_check(state.health_check_interval || @health_check_interval)
 
     {:noreply, %{recovery_state | health_check_ref: health_ref}}
   end
@@ -571,6 +714,40 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   # Private Functions
   # =============================================================================
 
+  defp begin_boot(state) do
+    Logger.info("[MCP.AutoBootOrchestrator] Starting all servers...")
+
+    # Start with foundation phase
+    updated_state = %{
+      state
+      | phase: :foundation,
+        started_at: DateTime.utc_now(),
+        errors: [],
+        phoenix_wait_attempts: 0,
+        health_check_ref: ensure_health_check(state)
+    }
+
+    # Schedule startup phases
+    startup_ref = Process.send_after(self(), :execute_foundation_phase, 100)
+    %{updated_state | startup_ref: startup_ref}
+  end
+
+  # Cancels the pending boot step and drops one that already fired into the mailbox, and a
+  # queued :autoboot_start from init/1, which would otherwise begin a boot after the stop.
+  defp cancel_boot_chain(ref) do
+    if is_reference(ref), do: Process.cancel_timer(ref)
+    flush_boot_steps()
+    nil
+  end
+
+  defp flush_boot_steps do
+    receive do
+      step when step in [:autoboot_start | @boot_steps] -> flush_boot_steps()
+    after
+      0 -> :ok
+    end
+  end
+
   # TCP-probe localhost:4000. Returns :ready / :waiting / :timeout based on
   # connect success and attempts so far. TCP probe avoids Req+SSL startup
   # overhead — phoenix is up if the port is listening, full HTTP roundtrip
@@ -593,9 +770,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     end
   end
 
+  # Why PathGuard.project_root/0 and not File.cwd!/0: ServerManager reads the same file and
+  # spawns stdio servers from the same root. With File.cwd!/0 here and PWD there, the two
+  # could load different configurations (#2089), and a node started from an app directory
+  # found no config at all.
   defp load_server_config(config_path) do
-    project_root = File.cwd!()
-    full_path = Path.join(project_root, config_path)
+    full_path = Path.expand(config_path, PathGuard.project_root())
 
     case File.read(full_path) do
       {:ok, content} ->
@@ -671,13 +851,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
     priority_servers = get_servers_by_priority_range(state.servers, 1, 5)
 
-    case start_servers_sequentially(priority_servers) do
+    {attempted, result} = start_servers_sequentially(priority_servers)
+    state = record_started(state, attempted)
+
+    case result do
       :ok ->
         updated_servers = mark_servers_as_running(state.servers, Map.keys(priority_servers))
         {:ok, %{state | phase: :priority_servers, servers: updated_servers}}
 
       {:error, reason} ->
-        {:error, {:priority_servers_failed, reason}}
+        {:error, {:priority_servers_failed, reason}, state}
     end
   end
 
@@ -687,7 +870,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     external_servers = get_servers_by_priority_range(state.servers, 6, 20)
 
     # Start external servers in parallel (they can fail without blocking)
-    start_servers_parallel(external_servers)
+    attempted = start_servers_parallel(external_servers)
+    state = record_started(state, attempted)
 
     # Update server states (some may have failed but that's OK for external servers)
     updated_servers =
@@ -745,48 +929,61 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Map.new()
   end
 
+  # Returns the names it asked ServerManager to start, in order, with the phase result. A
+  # halt still reports every name attempted up to and including the failing one.
   defp start_servers_sequentially(servers) do
-    servers
-    |> Enum.sort_by(fn {_name, config} -> config.priority end)
-    |> Enum.reduce_while(:ok, fn {name, _config}, :ok ->
-      case start_individual_server(name) do
-        :ok ->
-          Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
-          # Brief delay between starts
-          receive do
-          after
-            500 -> :ok
-          end
+    {attempted, result} =
+      servers
+      |> Enum.sort_by(fn {_name, config} -> config.priority end)
+      |> Enum.reduce_while({[], :ok}, fn {name, _config}, {attempted, :ok} ->
+        case start_individual_server(name) do
+          :ok ->
+            Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
+            # Brief delay between starts
+            receive do
+            after
+              500 -> :ok
+            end
 
-          {:cont, :ok}
+            {:cont, {[name | attempted], :ok}}
 
-        {:error, reason} ->
-          Logger.error(
-            "[MCP.AutoBootOrchestrator] Failed to start server #{name}: #{inspect(reason)}"
-          )
+          {:error, reason} ->
+            Logger.error(
+              "[MCP.AutoBootOrchestrator] Failed to start server #{name}: #{inspect(reason)}"
+            )
 
-          {:halt, {:error, {name, reason}}}
-      end
-    end)
+            {:halt, {[name | attempted], {:error, {name, reason}}}}
+        end
+      end)
+
+    {Enum.reverse(attempted), result}
   end
 
+  # Returns the names it asked ServerManager to start.
   defp start_servers_parallel(servers) do
     # Start servers in parallel using tasks
     servers
     |> Enum.map(fn {name, _config} ->
       Task.async(fn -> {name, start_individual_server(name)} end)
     end)
-    |> Enum.each(fn task ->
+    |> Enum.map(fn task ->
       case Task.await(task, 10_000) do
         {name, :ok} ->
           Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
+          name
 
         {name, {:error, reason}} ->
           Logger.warning(
             "[MCP.AutoBootOrchestrator] Failed to start external server #{name}: #{inspect(reason)}"
           )
+
+          name
       end
     end)
+  end
+
+  defp record_started(state, names) do
+    %{state | started: MapSet.union(state.started, MapSet.new(names))}
   end
 
   defp start_individual_server(name), do: start_server_safely(name)
@@ -1051,7 +1248,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp attempt_recovery(state) do
     Logger.info("[MCP.AutoBootOrchestrator] Attempting recovery of failed servers")
 
-    failed_servers = get_failed_servers(state.servers)
+    failed_servers = get_failed_servers(state.servers, state.started)
 
     if Enum.empty?(failed_servers) do
       {:ok, state}
@@ -1068,10 +1265,13 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
   # Why autoloadable?/1 here too: recovery runs for every failed server once any essential
   # one fails, so an opt-out honoured only by the boot phases is still spawned from here.
-  defp get_failed_servers(servers) do
+  # Why `started` too: recovery restarts what a boot phase started. A server nothing ever
+  # asked to start is not this orchestrator's to spawn (#2089), whatever its status says.
+  defp get_failed_servers(servers, started) do
     servers
-    |> Enum.filter(fn {_name, config} ->
-      config.status == :failed and autoloadable?(config.config)
+    |> Enum.filter(fn {name, config} ->
+      config.status == :failed and autoloadable?(config.config) and
+        MapSet.member?(started, name)
     end)
     |> Enum.map(fn {name, config} -> {name, config.tier} end)
   end
@@ -1185,18 +1385,32 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Map.new()
   end
 
-  defp update_server_health(servers) do
-    Map.new(servers, fn {name, config} -> {name, refresh_server_health(name, config)} end)
+  defp update_server_health(servers, started) do
+    Map.new(servers, fn {name, config} ->
+      {name, refresh_server_health(name, config, MapSet.member?(started, name))}
+    end)
   end
 
   # Why terminal entries are returned untouched (no health call, no status change): this
   # function used to rewrite every status to :running/:failed, so an :exhausted server
   # became :failed again on the next tick and was retried forever.
-  defp refresh_server_health(_name, %{status: status} = config)
+  defp refresh_server_health(_name, %{status: status} = config, _started?)
        when status in @terminal_statuses,
        do: config
 
-  defp refresh_server_health(name, config) do
+  # Why :not_started and not :failed: a never-started server always probes unhealthy, and
+  # :failed is what arms recovery. That is how idle nodes used to spawn the fleet (#2089).
+  defp refresh_server_health(name, config, false = _started?) do
+    checked = %{config | last_health_check: DateTime.utc_now()}
+
+    case probe_outcome(check_server_health(name)) do
+      :healthy -> %{checked | status: :running}
+      :inconclusive -> config
+      :unhealthy -> %{checked | status: :not_started}
+    end
+  end
+
+  defp refresh_server_health(name, config, true = _started?) do
     checked = %{config | last_health_check: DateTime.utc_now()}
 
     case probe_outcome(check_server_health(name)) do
@@ -1249,5 +1463,25 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
   defp schedule_health_check(interval) do
     Process.send_after(self(), :health_check, interval)
+  end
+
+  # Reuses a live timer, so a second start never adds a second health-check chain.
+  defp ensure_health_check(%State{health_check_ref: ref}) when is_reference(ref), do: ref
+
+  defp ensure_health_check(state),
+    do: schedule_health_check(state.health_check_interval || @health_check_interval)
+
+  defp cancel_health_check(nil), do: nil
+
+  defp cancel_health_check(ref) do
+    Process.cancel_timer(ref)
+
+    # A timer that fired just before the cancel has already queued its message; drop it so
+    # it cannot re-arm a chain after the stop.
+    receive do
+      :health_check -> nil
+    after
+      0 -> nil
+    end
   end
 end

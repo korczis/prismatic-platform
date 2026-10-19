@@ -199,6 +199,7 @@ defmodule Prismatic.MCP.HealthAggregator do
       })
 
     system_health = Map.get(results, :system, %{cpu: %{usage: 0}, memory: %{usage: 0}})
+    servers_health = server_tiers_for(orchestrator_health, servers_health)
 
     # Calculate overall health
     overall_health = calculate_overall_health(orchestrator_health, servers_health, system_health)
@@ -217,6 +218,42 @@ defmodule Prismatic.MCP.HealthAggregator do
     }
   end
 
+  @doc """
+  Maps an AutoBootOrchestrator phase to a health level.
+
+  `:dormant` maps to `:inactive`, which raises no alarm and no recommendation: since #2089
+  auto-boot is opt-in, so a dormant orchestrator is the configured default, not a fault.
+  """
+  @spec orchestrator_level(atom()) :: :healthy | :warning | :critical | :degraded | :inactive
+  def orchestrator_level(:dormant), do: :inactive
+  def orchestrator_level(:ready), do: :healthy
+
+  # Why the phase names: the orchestrator's boot phases are :foundation, :priority_servers,
+  # :external_servers and :validation, and a failed boot ends in :error. The old mapping
+  # listed :starting and :failed, which it never emits, so a booting node read :degraded
+  # and a failed boot never read :critical.
+  def orchestrator_level(phase)
+      when phase in [:foundation, :priority_servers, :external_servers, :validation],
+      do: :warning
+
+  def orchestrator_level(:error), do: :critical
+  def orchestrator_level(_phase), do: :degraded
+
+  @doc """
+  Marks every server tier `:inactive` while the orchestrator is `:inactive` (dormant).
+
+  A dormant orchestrator starts no server (#2089), so configured servers that are not
+  running are the configured state, not an outage: without this the essential tier read
+  `:critical`, the overall level `:degraded`, and a "Restart failed essential servers"
+  recommendation fired on every default node. The healthy/total counts are kept.
+  """
+  @spec server_tiers_for(map(), map()) :: map()
+  def server_tiers_for(%{level: :inactive}, servers_health) do
+    Map.new(servers_health, fn {tier, health} -> {tier, Map.put(health, :level, :inactive)} end)
+  end
+
+  def server_tiers_for(_orchestrator_health, servers_health), do: servers_health
+
   defp check_orchestrator_health do
     case Process.whereis(Prismatic.MCP.AutoBootOrchestrator) do
       nil ->
@@ -226,17 +263,7 @@ defmodule Prismatic.MCP.HealthAggregator do
         try do
           case GenServer.call(pid, :get_status, 5000) do
             %{phase: phase} = status ->
-              level =
-                case phase do
-                  :ready -> :healthy
-                  :starting -> :warning
-                  :external_servers -> :warning
-                  :validation -> :warning
-                  :failed -> :critical
-                  _ -> :degraded
-                end
-
-              %{status: :running, level: level, phase: phase, details: status}
+              %{status: :running, level: orchestrator_level(phase), phase: phase, details: status}
 
             _ ->
               %{status: :running, level: :degraded, message: "Status unavailable"}
@@ -424,6 +451,8 @@ defmodule Prismatic.MCP.HealthAggregator do
   defp health_level_to_score(level) do
     case level do
       :healthy -> 100
+      # A dormant orchestrator is configuration (opt-in auto-boot), not lost health.
+      :inactive -> 100
       :warning -> 75
       :degraded -> 50
       :critical -> 25

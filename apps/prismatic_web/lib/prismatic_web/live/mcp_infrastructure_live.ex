@@ -100,7 +100,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           put_flash(socket, :info, "Orchestrator startup initiated")
 
         {:error, reason} ->
-          put_flash(socket, :error, "Failed to start orchestrator: #{inspect(reason)}")
+          put_flash(socket, :error, AutoBootOrchestrator.refusal_message(reason))
       end
 
     {:noreply, socket}
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           put_flash(socket, :info, "Recovery process initiated for all failed servers")
 
         {:error, reason} ->
-          put_flash(socket, :error, "Failed to initiate recovery: #{inspect(reason)}")
+          put_flash(socket, :error, AutoBootOrchestrator.refusal_message(reason))
       end
 
     {:noreply, socket}

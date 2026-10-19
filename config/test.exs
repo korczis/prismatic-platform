@@ -269,6 +269,10 @@ config :prismatic_ir_pvm, :env, :test
 # tests. Off in test; prod default keeps full self-healing kernel.
 config :prismatic_kernel, :health_monitor_enabled, false
 
+# MCP auto-boot stays dormant in tests whatever PRISMATIC_MCP_AUTOBOOT says (#2089). Tests
+# that exercise the orchestrator pass `autoboot: true` to init/1 explicitly.
+config :prismatic_mcp, autoboot: false
+
 # PrismaticOllama - Use mock HTTP client in tests
 config :prismatic_ollama,
   http_client: PrismaticOllama.HttpClient.Mock,
