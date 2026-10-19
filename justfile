@@ -943,6 +943,34 @@ validate-set-e-arithmetic:
     ./test/scripts/test_set_e_arithmetic.sh
     ./scripts/validate-set-e-arithmetic.sh
 
+# `out=$(cmd)` under `set -e` aborts the script at the assignment when cmd
+# fails, so the `$?` check or error branch written below it never runs (#2073,
+# #2109). Each suite stubs the failing command on PATH and asserts the script
+# reaches its error branch. Every failing suite is reported; finding no suite
+# at all is a failure.
+# Runs every test/scripts/test_set_e_assignment_*.sh suite.
+[group('doctrine')]
+validate-set-e-assignment:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    echo -e "{{BLUE}}🪤 set -e assignment: error branches are reachable{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    shopt -s nullglob
+    suites=(test/scripts/test_set_e_assignment_*.sh)
+    if (( ${#suites[@]} == 0 )); then
+      echo "validate-set-e-assignment: no test/scripts/test_set_e_assignment_*.sh found" >&2
+      exit 1
+    fi
+    failed=()
+    for t in "${suites[@]}"; do
+      bash "$t" || failed+=("$t")
+    done
+    echo "validate-set-e-assignment: ${#suites[@]} suites, ${#failed[@]} failed"
+    if (( ${#failed[@]} > 0 )); then
+      printf '  failed: %s\n' "${failed[@]}" >&2
+      exit 1
+    fi
+
 # `deploy-validate` interpolated {{target}} into its banner and into both
 # validation calls, but its deploy line was a literal `--app prismatic-prod`.
 # `just deploy-validate staging` printed "staging" on every line, shipped to

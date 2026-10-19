@@ -145,9 +145,12 @@ echo ""
 echo "[STEP 5] Clean Compilation"
 echo "Command: mix clean && mix compile --warnings-as-errors"
 
-# Capture compilation output to check for warnings
-COMPILE_OUTPUT=$(mix clean && mix compile --warnings-as-errors 2>&1)
-COMPILE_EXIT_CODE=$?
+# Capture compilation output to check for warnings.
+# Under `set -e` a bare `COMPILE_OUTPUT=$(...)` aborted the script at the
+# assignment when compilation failed, so the failure report below never ran
+# (GitLab #2109). `|| COMPILE_EXIT_CODE=$?` keeps the status and the output.
+COMPILE_EXIT_CODE=0
+COMPILE_OUTPUT=$({ mix clean && mix compile --warnings-as-errors; } 2>&1) || COMPILE_EXIT_CODE=$?
 
 echo "Exit code: $COMPILE_EXIT_CODE"
 
@@ -267,8 +270,12 @@ echo "Command: grep \"Running PrismaticPerimeterWeb.Endpoint\" tmp/start_server.
 
 sleep 2  # Give it time to log the start message
 
-# Filter out the "Command:" line that also contains the grep pattern
-ENDPOINT_COUNT=$(grep "Running PrismaticPerimeterWeb.Endpoint" "$LOG_FILE" | grep -v "Command:" | wc -l | tr -d ' ')
+# Filter out the "Command:" line that also contains the grep pattern.
+# grep exits 1 when nothing matches; under pipefail that aborted the script
+# here, so the "no endpoint start" warning below was unreachable. The count
+# wc prints is the value wanted either way.
+ENDPOINT_COUNT=$({ grep "Running PrismaticPerimeterWeb.Endpoint" "$LOG_FILE" || true; } \
+    | { grep -v "Command:" || true; } | wc -l | tr -d ' ')
 
 echo "Found: $ENDPOINT_COUNT endpoint starts (informational only)"
 
@@ -291,10 +298,16 @@ echo "[VERIFICATION 3] Health Endpoint Proof"
 echo "Command: curl -s http://localhost:${PORT}/api/v1/health"
 echo "Expected: HTTP 200 and contains 'healthy'"
 
-HTTP_RESPONSE=$(curl -s -w "%{http_code}" http://localhost:${PORT}/api/v1/health 2>/dev/null)
+# A failed curl (connection refused, timeout) used to abort the script at this
+# assignment under `set -e`, skipping the failure branch that stops the server
+# started in STEP 6. Keep curl's status and let the HTTP code decide.
+CURL_EXIT_CODE=0
+HTTP_RESPONSE=$(curl -s -w "%{http_code}" http://localhost:${PORT}/api/v1/health 2>/dev/null) \
+    || CURL_EXIT_CODE=$?
 HTTP_CODE="${HTTP_RESPONSE: -3}"
 HTTP_BODY="${HTTP_RESPONSE%???}"
 
+echo "curl exit code: $CURL_EXIT_CODE"
 echo "Response code: $HTTP_CODE"
 echo "Response body: $HTTP_BODY"
 
@@ -317,8 +330,11 @@ echo "[VERIFICATION 4] SwaggerUI Endpoint Proof"
 echo "Command: curl -s -o /dev/null -w \"%{http_code}\" http://localhost:${PORT}/swaggerui/"
 echo "Expected: HTTP/1.1 200 OK"
 
-HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:${PORT}/swaggerui/ 2>/dev/null)
+CURL_EXIT_CODE=0
+HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+    http://localhost:${PORT}/swaggerui/ 2>/dev/null) || CURL_EXIT_CODE=$?
 
+echo "curl exit code: $CURL_EXIT_CODE"
 echo "Response code: $HTTP_CODE"
 
 if [ "$HTTP_CODE" = "200" ]; then
@@ -340,10 +356,13 @@ echo "[VERIFICATION 5] OpenAPI Specification Proof"
 echo "Command: curl -s http://localhost:${PORT}/api/openapi"
 echo "Expected: HTTP 200 and contains '\"openapi\"'"
 
-HTTP_RESPONSE=$(curl -s -w "%{http_code}" http://localhost:${PORT}/api/openapi 2>/dev/null)
+CURL_EXIT_CODE=0
+HTTP_RESPONSE=$(curl -s -w "%{http_code}" http://localhost:${PORT}/api/openapi 2>/dev/null) \
+    || CURL_EXIT_CODE=$?
 HTTP_CODE="${HTTP_RESPONSE: -3}"
 HTTP_BODY="${HTTP_RESPONSE%???}"
 
+echo "curl exit code: $CURL_EXIT_CODE"
 echo "Response code: $HTTP_CODE"
 
 if [ "$HTTP_CODE" = "200" ] && echo "$HTTP_BODY" | grep -q '"openapi"'; then
