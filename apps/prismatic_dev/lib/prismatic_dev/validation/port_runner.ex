@@ -18,7 +18,8 @@ defmodule Prismatic.Dev.Validation.PortRunner do
 
   @doc """
   Run `executable` with `args` in `cwd`, merging `env` over a git-scrubbed
-  environment, with a `timeout_ms` deadline.
+  environment, with a `timeout_ms` deadline. A `nil` value unsets that
+  variable in the child.
 
   Output is combined stdout+stderr, tail-capped at `max_output_bytes`
   (default 64 KiB) to keep evidence records bounded. The accumulator is
@@ -30,7 +31,7 @@ defmodule Prismatic.Dev.Validation.PortRunner do
           String.t(),
           [String.t()],
           String.t(),
-          %{optional(String.t()) => String.t()},
+          %{optional(String.t()) => String.t() | nil},
           pos_integer(),
           keyword()
         ) ::

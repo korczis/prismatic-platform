@@ -121,6 +121,16 @@ echo "Layer 1 passed (grep-based ZERO/SEAL)"
 if [ "$SKIP_PRECOMMIT_LAYER2" = "1" ]; then
   echo "Layer 2 skipped (SKIP_PRECOMMIT_LAYER2=1)"
 elif command -v mix &>/dev/null && [ -f "mix.exs" ]; then
+  # #2072: `mix format` reuses <build>/.mix/cached_dot_formatter (absolute
+  # paths) without checking the cwd, so a build dir shared with another
+  # checkout made the format check below judge that checkout's files. The
+  # guard fails when the build dir belongs to another checkout and removes
+  # this checkout's cache otherwise.
+  if ! bash scripts/dev/format-cache-guard.sh; then
+    echo ""
+    echo "BLOCKED: the Mix build directory belongs to another checkout (see above)"
+    exit 1
+  fi
   echo "Layer 2: Running mix check.precommit..."
   if ! mix check.precommit 2>&1; then
     echo ""

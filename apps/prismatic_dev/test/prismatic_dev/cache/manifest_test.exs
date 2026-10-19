@@ -22,6 +22,31 @@ defmodule Prismatic.Dev.Cache.ManifestTest do
       assert {:ok, ^m} = Manifest.validate(m)
     end
 
+    test "seed.fingerprint_version is optional, kept through JSON, and never empty (#2077)" do
+      seed = %{build_dir: "/b/_build/dev", build_seed_key: key(:bsk), project_fingerprint: "p"}
+
+      versioned =
+        valid_fields(key(:v)) |> Map.put(:seed, Map.put(seed, :fingerprint_version, "2"))
+
+      assert {:ok, m} = versioned |> Manifest.new() |> Manifest.validate()
+      assert {:ok, decoded} = m |> Manifest.encode() |> Manifest.decode()
+      assert decoded.seed.fingerprint_version == "2"
+
+      assert {:ok, legacy} =
+               valid_fields(key(:l))
+               |> Map.put(:seed, seed)
+               |> Manifest.new()
+               |> Manifest.validate()
+
+      refute Map.has_key?(legacy.seed, :fingerprint_version)
+
+      assert {:error, {:invalid_string, :fingerprint_version, ""}} =
+               valid_fields(key(:e))
+               |> Map.put(:seed, Map.put(seed, :fingerprint_version, ""))
+               |> Manifest.new()
+               |> Manifest.validate()
+    end
+
     test "rejects unknown schema, bad keys, missing fields, unknown levels" do
       base = valid_fields(key(:r))
 

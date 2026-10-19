@@ -45,7 +45,7 @@ defmodule Prismatic.Dev.Validation.GitEnv do
       iex> {"MIX_ENV", "test"} in env and {"GIT_DIR", nil} in env
       true
   """
-  @spec merged(%{optional(String.t()) => String.t()}) :: [{String.t(), String.t() | nil}]
+  @spec merged(%{optional(String.t()) => String.t() | nil}) :: [{String.t(), String.t() | nil}]
   def merged(extra) when is_map(extra) do
     scrubbed() ++ Enum.to_list(extra)
   end

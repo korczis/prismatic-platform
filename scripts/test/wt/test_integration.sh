@@ -124,7 +124,7 @@ assert_grep "wt current returns id in worktree" "$WT_ID" <(echo "$output")
 echo "── wt env ──"
 output="$( cd "$WT_PATH" && "$WT" env 2>/dev/null )"
 assert_grep "env: PRISMATIC_WORKTREE_ID" "PRISMATIC_WORKTREE_ID=$WT_ID" <(echo "$output")
-assert_grep "env: MIX_BUILD_PATH"        "MIX_BUILD_PATH="              <(echo "$output")
+assert_grep "env: MIX_BUILD_ROOT"        "MIX_BUILD_ROOT="              <(echo "$output")
 assert_grep "env: PHX_PORT"              "PHX_PORT="                    <(echo "$output")
 assert_grep "env: TEST_DB_SUFFIX"        "PRISMATIC_TEST_DB_SUFFIX="    <(echo "$output")
 

@@ -58,16 +58,22 @@ defmodule Prismatic.Dev.Seed.SelectTest do
       },
       producer: %{context: "local", validation_level: "LOCAL_UNVERIFIED"},
       build_root: ctx.root,
-      seed: %{
-        build_dir: ctx.src,
-        build_seed_key: Keyword.get(overrides, :build_seed_key, s.build_seed_key),
-        project_fingerprint: s.project_fingerprint
-      }
+      seed:
+        %{
+          build_dir: ctx.src,
+          build_seed_key: Keyword.get(overrides, :build_seed_key, s.build_seed_key),
+          project_fingerprint: s.project_fingerprint
+        }
+        |> put_version(Keyword.get(overrides, :fingerprint_version, s.fingerprint_version))
     }
 
     {:ok, _} = Cache.publish(@kind, key, ctx.src, fields)
     key
   end
+
+  # `:absent` publishes a manifest written before the version was recorded.
+  defp put_version(seed, :absent), do: seed
+  defp put_version(seed, version), do: Map.put(seed, :fingerprint_version, version)
 
   test "empty store is a miss with an empty explanation", ctx do
     assert :miss = Select.select(ctx.root)
@@ -139,6 +145,46 @@ defmodule Prismatic.Dev.Seed.SelectTest do
     assert candidate.diff[:dependencies] == :changed
     assert candidate.diff[:toolchain] == :unchanged
     assert candidate.reason =~ "dependencies"
+  end
+
+  # Differs from HEAD in the project fingerprint only, so apart from the
+  # version it lands in the deps-only tier, the one tier that compares no keys.
+  defp deps_only_seed!(ctx, name, version) do
+    seed!(ctx, key(name),
+      base_sha: ctx.c2,
+      build_seed_key: key(:other_baseline),
+      summary: [project_fingerprint: key(:project_changed)],
+      fingerprint_version: version
+    )
+  end
+
+  describe "fingerprint algorithm version (#2077)" do
+    test "positive control: the current version reaches the deps-only tier", ctx do
+      current = deps_only_seed!(ctx, :current, ctx.now.fingerprint_version)
+
+      assert {:ok, selection} = Select.select(ctx.root)
+      assert selection.key == current
+      assert selection.reason == :deps_only
+    end
+
+    test "a seed without a recorded version (v1, flat tree) is rejected in every tier", ctx do
+      legacy = deps_only_seed!(ctx, :legacy, :absent)
+      exact_v1 = seed!(ctx, ctx.fp.key, fingerprint_version: :absent)
+
+      assert :miss = Select.select(ctx.root)
+      {:ok, report} = Select.explain(ctx.root)
+      by_key = Map.new(report.candidates, &{&1.key, &1})
+
+      for k <- [legacy, exact_v1] do
+        assert by_key[k].verdict == :rejected
+        assert by_key[k].reason =~ "fingerprint algorithm version 1"
+      end
+    end
+
+    test "a seed recorded under another version is rejected", ctx do
+      deps_only_seed!(ctx, :older, "1")
+      assert :miss = Select.select(ctx.root)
+    end
   end
 
   test "a different mix env never satisfies the deps-only tier", ctx do

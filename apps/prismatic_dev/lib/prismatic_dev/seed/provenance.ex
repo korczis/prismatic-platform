@@ -10,12 +10,11 @@ defmodule Prismatic.Dev.Seed.Provenance do
 
   Also owns the build-directory layout rule, derived from
   `Prismatic.Dev.Env` and never from inherited environment variables:
-
-    * a linked worktree (`worktree_id != nil`) builds through `MIX_BUILD_PATH`,
-      which Mix treats as the env-specific directory — the seed dir is
-      `env.build_path` itself (`<tmp>/_build/lib/...`);
-    * the main root builds with the default layout — the seed dir is
-      `<env.build_path>/<mix_env>`.
+  `env.build_path` is a build **root** for the main checkout and for every
+  linked worktree alike, and Mix writes `lib/` into `<build_path>/<mix_env>`.
+  Worktrees export it as `MIX_BUILD_ROOT` (#2077); they used to export it as
+  `MIX_BUILD_PATH`, which Mix does not suffix with the env, so dev and test
+  shared one `<tmp>/_build/lib`.
   """
 
   alias Prismatic.Dev.Cache.Manifest
@@ -26,7 +25,11 @@ defmodule Prismatic.Dev.Seed.Provenance do
   @kind "beam-build-seed"
   @absent "none"
 
-  @typedoc "Hashed component summary, one 64-hex digest (or `\"none\"`) per component."
+  @typedoc """
+  Hashed component summary, one 64-hex digest (or `"none"`) per component,
+  plus the fingerprint algorithm version the keys were computed under (`nil`
+  in a manifest written before the version was recorded).
+  """
   @type summary :: %{
           toolchain_fingerprint: String.t(),
           dependency_fingerprint: String.t(),
@@ -35,7 +38,8 @@ defmodule Prismatic.Dev.Seed.Provenance do
           tree: String.t(),
           mix_env: String.t(),
           build_seed_key: String.t(),
-          key: String.t()
+          key: String.t(),
+          fingerprint_version: String.t() | nil
         }
 
   @doc "Artifact kind used for build seeds."
@@ -59,7 +63,8 @@ defmodule Prismatic.Dev.Seed.Provenance do
       tree: digest(get_in(c, [:source_tree, :tree])),
       mix_env: to_string(Map.get(c, :mix_env, "dev")),
       build_seed_key: Fingerprint.build_seed_key(fp),
-      key: fp.key
+      key: fp.key,
+      fingerprint_version: Integer.to_string(fp.version)
     }
   end
 
@@ -94,7 +99,8 @@ defmodule Prismatic.Dev.Seed.Provenance do
       seed: %{
         build_dir: Keyword.fetch!(opts, :build_dir),
         build_seed_key: s.build_seed_key,
-        project_fingerprint: s.project_fingerprint
+        project_fingerprint: s.project_fingerprint,
+        fingerprint_version: s.fingerprint_version
       }
     }
   end
@@ -116,7 +122,9 @@ defmodule Prismatic.Dev.Seed.Provenance do
       tree: m.source.tree,
       mix_env: m.environment.mix_env,
       build_seed_key: m.seed.build_seed_key,
-      key: m.key
+      key: m.key,
+      # nil for a seed published before the field existed (version 1).
+      fingerprint_version: Map.get(m.seed, :fingerprint_version)
     }
   end
 
@@ -147,14 +155,12 @@ defmodule Prismatic.Dev.Seed.Provenance do
       ...> }
       iex> Prismatic.Dev.Seed.Provenance.build_dir(env)
       "/r/_build/dev"
-      iex> Prismatic.Dev.Seed.Provenance.build_dir(%{env | worktree_id: "wt", build_path: "/m/tmp/worktrees/wt/_build"})
-      "/m/tmp/worktrees/wt/_build"
+      iex> wt = %{env | worktree_id: "wt", build_path: "/m/tmp/worktrees/wt/_build"}
+      iex> Prismatic.Dev.Seed.Provenance.build_dir(wt)
+      "/m/tmp/worktrees/wt/_build/dev"
   """
   @spec build_dir(Env.t()) :: Path.t()
-  def build_dir(%Env{worktree_id: nil} = env),
-    do: Path.join(env.build_path, to_string(env.mix_env))
-
-  def build_dir(%Env{} = env), do: env.build_path
+  def build_dir(%Env{} = env), do: Path.join(env.build_path, to_string(env.mix_env))
 
   @doc "Whether `dir` looks like a Mix build directory (has a `lib/` subdir)."
   @spec build_dir?(Path.t()) :: boolean()

@@ -134,4 +134,23 @@ defmodule Prismatic.Dev.Seed.ProvenanceTest do
       assert Provenance.build_dir?(Path.join(tmp, "b"))
     end
   end
+
+  describe "build_dir/1" do
+    # #2077: a worktree's build_path is a root like the main checkout's; dev
+    # and test must never resolve to the same directory.
+    test "a worktree gets one directory per Mix env" do
+      wt =
+        Env.build(%{
+          repo_root: "/w/wt",
+          main_root: "/m",
+          worktree_id: "wt",
+          branch: "wt/x",
+          head_sha: "abc",
+          mix_env: :dev
+        })
+
+      assert Provenance.build_dir(wt) == "/m/tmp/worktrees/wt/_build/dev"
+      assert Provenance.build_dir(%{wt | mix_env: :test}) == "/m/tmp/worktrees/wt/_build/test"
+    end
+  end
 end

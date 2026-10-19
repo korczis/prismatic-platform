@@ -35,7 +35,7 @@ parallel.
 ```bash
 just wt-new claude <purpose> origin/main   # branch from origin/main
 cd ../prismatic-worktrees/claude-<purpose>-*
-source scripts/worktree-env.sh             # isolated PHX_PORT, MIX_BUILD_PATH
+source scripts/worktree-env.sh             # isolated PHX_PORT, MIX_BUILD_ROOT
 just wt-claim <paths>                      # declare path ownership
 just wt-doctor && just wt-test fast
 ```

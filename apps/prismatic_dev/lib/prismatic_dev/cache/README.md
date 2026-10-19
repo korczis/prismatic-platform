@@ -18,6 +18,7 @@ Facade: `../cache.ex` (`Prismatic.Dev.Cache`). CLI: `mix dev.cache`.
 | `result_cache.ex` | Validation-node results under `results/<node>/<fingerprint>.json`; only `:pass` records at sufficient trust satisfy a gate |
 | `gc.ex` | `plan/1` (protect / referenced / locked never evicted; rank by trust, last use, size) and `run/2` (`dry_run: true` default) |
 | `doctor.ex` | `quick`, `deep` (full verify), `repair` (dead-owner locks, dead-owner tmp dirs, quarantine of failed artifacts) |
+| `format_cache.ex` | Removes `.mix/cached_dot_formatter` from a restored build: Mix reuses it on mtime alone with absolute paths into the producer checkout (#2072); `mix dev.cache restore` calls it |
 
 ## Invariants
 

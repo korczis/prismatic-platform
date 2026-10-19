@@ -2,7 +2,7 @@ defmodule Prismatic.Dev.Bench.Scenarios.WarmNoop do
   @moduledoc """
   Scenario B — warm no-op compile.
 
-  Precondition: a build already exists at `MIX_BUILD_PATH` (restored or
+  Precondition: a dev build already exists under `MIX_BUILD_ROOT` (restored or
   previously compiled). Measured step: `mix compile --verbose` at the repo
   root. Assertion: zero modules compiled — the P0 gate G1 of the design. No
   fixture is edited.

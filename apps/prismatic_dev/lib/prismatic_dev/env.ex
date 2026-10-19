@@ -16,7 +16,9 @@ defmodule Prismatic.Dev.Env do
     * `tmp_dir`      = `<main_root>/tmp/worktrees/<worktree_id>`
     * `log_dir`      = `<tmp_dir>/logs`
     * `cache_dir`    = `<tmp_dir>/cache`
-    * `build_path`   = `<tmp_dir>/_build`
+    * `build_path`   = `<tmp_dir>/_build` — a build **root**, exported as
+      `MIX_BUILD_ROOT`; Mix appends the environment, so dev and test compile
+      into `<build_path>/dev` and `<build_path>/test`
     * `phx_port`     = `4100 + fnv1a32(id) rem 800`
     * `live_reload_port` = `5100 + fnv1a32(id) rem 800`
     * `test_db_suffix`   = `"_" <> id` with non-alphanumerics replaced by `_`,
@@ -25,6 +27,15 @@ defmodule Prismatic.Dev.Env do
   When resolved from the main repository root (`worktree_id == nil`) the
   build path is the plain `<repo_root>/_build` and no ports/suffix are
   assigned — exactly as a shell without `worktree-env.sh` behaves there.
+
+  `MIX_BUILD_PATH` is never exported (#2077). Mix treats it as the final
+  build directory and does not append the environment, so every env shared
+  one `lib/` tree: a dev compile left `prismatic_web.app` listing the
+  dev-only `phoenix_live_reload`, and the next `MIX_ENV=test mix test` in the
+  same tree failed with "could not find application file:
+  phoenix_live_reload.app". Mix also ignores `MIX_BUILD_ROOT` whenever
+  `MIX_BUILD_PATH` is set, which is why `scripts/worktree-env.sh` and
+  `scripts/dev/prismatic-dev` unset an inherited one.
 
   All git calls go through `System.cmd/3` with
   `Prismatic.Dev.Validation.GitEnv.scrubbed/0` (#1929 leak class).
@@ -125,8 +136,9 @@ defmodule Prismatic.Dev.Env do
   The `KEY=value` lines `wt env --export` prints (without the `export ` prefix),
   in the same order, so the bash facade can delegate verbatim.
 
-  For the main root (no worktree id) only `MIX_BUILD_PATH` is emitted: the
-  other variables have no worktree to describe.
+  For the main root (no worktree id) only `MIX_BUILD_ROOT` is emitted: the
+  other variables have no worktree to describe. `MIX_BUILD_ROOT` (never
+  `MIX_BUILD_PATH`) keeps one build tree per Mix environment.
 
   ## Examples
 
@@ -135,11 +147,11 @@ defmodule Prismatic.Dev.Env do
       ...>   build_path: "/r/_build", deps_path: "/r/deps", mix_env: :dev
       ...> }
       iex> Prismatic.Dev.Env.to_exports(env)
-      ["MIX_BUILD_PATH=/r/_build"]
+      ["MIX_BUILD_ROOT=/r/_build"]
   """
   @spec to_exports(t()) :: [String.t()]
   def to_exports(%__MODULE__{worktree_id: nil} = env) do
-    ["MIX_BUILD_PATH=#{env.build_path}"]
+    ["MIX_BUILD_ROOT=#{env.build_path}"]
   end
 
   def to_exports(%__MODULE__{} = env) do
@@ -152,7 +164,7 @@ defmodule Prismatic.Dev.Env do
       "PRISMATIC_CACHE_DIR=#{env.cache_dir}",
       "PRISMATIC_TEST_DB_SUFFIX=#{env.test_db_suffix}",
       "MIX_TEST_PARTITION=#{env.test_db_suffix}",
-      "MIX_BUILD_PATH=#{env.build_path}",
+      "MIX_BUILD_ROOT=#{env.build_path}",
       "PORT=#{env.phx_port}",
       "PHX_PORT=#{env.phx_port}",
       "LIVE_RELOAD_PORT=#{env.live_reload_port}"

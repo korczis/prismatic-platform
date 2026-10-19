@@ -18,9 +18,16 @@
 #   PRISMATIC_TEST_DB_SUFFIX      — _<id-sanitized>  (test DB isolation, informational)
 #   MIX_TEST_PARTITION            — same value, the variable config/test.exs actually
 #                                    reads (database: "..._test#{MIX_TEST_PARTITION}")
-#   MIX_BUILD_PATH                — tmp/worktrees/<id>/_build  (BEAM build isolation)
+#   MIX_BUILD_ROOT                — tmp/worktrees/<id>/_build  (BEAM build isolation;
+#                                    Mix builds into <root>/dev and <root>/test)
 #   PORT, PHX_PORT                — deterministic, 4100..4899
 #   LIVE_RELOAD_PORT              — deterministic, 5100..5899
+#
+# What it UNSETS:
+#   MIX_BUILD_PATH                — Mix uses it as the final build dir without the
+#                                    env segment, so dev and test shared one tree
+#                                    (#2077), and it overrides MIX_BUILD_ROOT. Shells
+#                                    that sourced an older copy of this file carry it.
 #
 # What it deliberately does NOT set:
 #   MIX_HOME / HEX_HOME           — kept shared; isolating them re-downloads deps
@@ -89,13 +96,16 @@ fi
 
 # eval the export lines.
 eval "$_wts_env_output"
+# The substrate never exports MIX_BUILD_PATH; drop one this shell inherited,
+# or Mix would keep building into the old flat tree and ignore MIX_BUILD_ROOT.
+unset MIX_BUILD_PATH
 
 # Create directories.
-mkdir -p "$PRISMATIC_LOG_DIR" "$PRISMATIC_TMP_DIR" "$PRISMATIC_CACHE_DIR" "$MIX_BUILD_PATH" 2>/dev/null || true
+mkdir -p "$PRISMATIC_LOG_DIR" "$PRISMATIC_TMP_DIR" "$PRISMATIC_CACHE_DIR" "$MIX_BUILD_ROOT" 2>/dev/null || true
 
 printf '\033[0;36m[wt-env]\033[0m active worktree: %s\n' "$PRISMATIC_WORKTREE_ID" >&2
 printf '\033[0;36m[wt-env]\033[0m branch:         %s\n' "$PRISMATIC_WORKTREE_BRANCH" >&2
 printf '\033[0;36m[wt-env]\033[0m PHX_PORT:       %s\n' "$PHX_PORT" >&2
-printf '\033[0;36m[wt-env]\033[0m MIX_BUILD_PATH: %s\n' "$MIX_BUILD_PATH" >&2
+printf '\033[0;36m[wt-env]\033[0m MIX_BUILD_ROOT: %s\n' "$MIX_BUILD_ROOT" >&2
 
 unset _wts_main_root _wts_top _wts_wt _wts_env_output

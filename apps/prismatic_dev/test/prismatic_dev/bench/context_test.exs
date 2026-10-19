@@ -28,12 +28,39 @@ defmodule Prismatic.Dev.Bench.ContextTest do
     c = Context.exec(c, "compile", ["compile", "--verbose"])
 
     assert_receive {:call, "mix", ["compile", "--verbose"], "/repo", env, 99}
-    assert env["MIX_BUILD_PATH"] == "/repo/b"
+    assert env["MIX_BUILD_ROOT"] == "/repo/b"
+    # #2077: MIX_BUILD_PATH is unset in the child, never forwarded.
+    assert Map.fetch(env, "MIX_BUILD_PATH") == {:ok, nil}
     phase = Context.phase(c, "compile")
     assert phase.exit_status == 0
     assert phase.modules_compiled == 2
     assert is_integer(phase.duration_ms)
     assert c.outputs["compile"] =~ "Compiled lib/a.ex"
+  end
+
+  # #2077: the build root holds one tree per env; a dev phase must not count
+  # beams a test compile wrote beside it.
+  @tag :tmp_dir
+  test "exec/4 counts changed beams only in the phase's env tree", %{tmp_dir: tmp} do
+    build = Path.join(tmp, "b")
+
+    # The runner writes the beams, so their mtime is never before `since`.
+    compile_both_envs = fn _exe, _args, _cwd, _env, _timeout ->
+      for env <- ["dev", "test"] do
+        ebin = Path.join([build, env, "lib", "app", "ebin"])
+        File.mkdir_p!(ebin)
+        File.write!(Path.join(ebin, "Elixir.A.beam"), "")
+      end
+
+      {:ok, "", 0}
+    end
+
+    c =
+      [repo_root: tmp, build_path: build, runner: compile_both_envs]
+      |> Context.new()
+      |> Context.exec("compile", ["compile"])
+
+    assert "phase compile: beams_changed_by_mtime=1" in c.notes
   end
 
   test "exec/4 records a timeout as a nil exit status" do

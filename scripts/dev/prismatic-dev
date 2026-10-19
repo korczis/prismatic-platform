@@ -7,22 +7,36 @@
 # `--plan`). Node commands still execute at the repository root — the graph
 # passes `cwd` explicitly.
 #
-# The private build path is DERIVED from worktree identity, never inherited:
-# a commit from a shell that had not sourced worktree-env.sh once produced a
-# second cold _build. The rule mirrors Prismatic.Dev.Env / `wt env`:
-#   <main repo>/tmp/worktrees/<id>/_build, id = registry entry whose `path`
-#   matches this worktree, else the directory basename. In the main checkout
-#   the default _build is used.
+# The private build root is DERIVED from worktree identity: a commit from a
+# shell that had not sourced worktree-env.sh once produced a second cold
+# _build. The rule mirrors Prismatic.Dev.Env / `wt env`:
+#   MIX_BUILD_ROOT=<main repo>/tmp/worktrees/<id>/_build, id = registry entry
+#   whose `path` matches this worktree, else the directory basename. In the
+#   main checkout the default _build is used. An inherited MIX_BUILD_ROOT is
+#   kept (the wt test fixture points it at a warm, test-only root).
+#
+# MIX_BUILD_PATH is always removed (#2077). Mix uses it as the final build
+# directory without appending MIX_ENV, so dev and test shared one lib/ tree,
+# and while it is set Mix ignores MIX_BUILD_ROOT entirely. A shell that
+# sourced an older worktree-env.sh still carries it.
 set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+if [[ -n "${MIX_BUILD_PATH:-}" ]]; then
+  printf 'prismatic-dev: ignoring inherited MIX_BUILD_PATH=%s (it merges dev and test builds; see #2077)\n' \
+    "$MIX_BUILD_PATH" >&2
+fi
+unset MIX_BUILD_PATH
 
 root="$(git rev-parse --show-toplevel)"
-common="$(git rev-parse --git-common-dir)"
-case "$common" in /*) main="$(dirname "$common")" ;; *) main="$(cd "$root/$common/.." && pwd -P)" ;; esac
+# Absolute: a relative --git-common-dir is relative to the cwd, not to the
+# toplevel, so a run from a subdirectory of the main checkout resolved the main
+# checkout to a path that does not exist (same rule as format-cache-guard.sh).
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
+main="$(dirname "$common")"
 root_p="$(cd "$root" && pwd -P)"
 main_p="$(cd "$main" && pwd -P)"
 
-if [[ -z "${MIX_BUILD_PATH:-}" && "$root_p" != "$main_p" ]]; then
+if [[ -z "${MIX_BUILD_ROOT:-}" && "$root_p" != "$main_p" ]]; then
   id=""
   for meta in "$main_p"/.claude/worktrees/active/*.json; do
     [[ -f "$meta" ]] || continue
@@ -34,7 +48,7 @@ if [[ -z "${MIX_BUILD_PATH:-}" && "$root_p" != "$main_p" ]]; then
     fi
   done
   [[ -n "$id" ]] || id="$(basename "$root_p")"
-  export MIX_BUILD_PATH="$main_p/tmp/worktrees/$id/_build"
+  export MIX_BUILD_ROOT="$main_p/tmp/worktrees/$id/_build"
 fi
 
 export PRISMATIC_REPO_ROOT="$root"

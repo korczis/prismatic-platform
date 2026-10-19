@@ -213,7 +213,7 @@ Všechny příkazy mají `--help`. `just wt-help` ukáže přehled.
 | `WT_STALE_DAYS` | Days do stale (default 14) |
 | `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` | Allow netrivial root edit (audit logged) |
 | `PRISMATIC_DEV_LAUNCHER` | Override the substrate launcher path (tests shadow it with a failing stub) |
-| `WT_TEST_BUILD_PATH` | Test suites only: warm build dir for the mirrored substrate (default `<main>/tmp/wt-test-build`) |
+| `WT_TEST_BUILD_ROOT` | Test suites only: warm build root (`MIX_BUILD_ROOT`) for the mirrored substrate (default `<main>/tmp/wt-test-build-root`) |
 
 ---
 
@@ -306,7 +306,7 @@ just wt-current
 just wt-new claude refactor-router
 cd ../prismatic-worktrees/claude-refactor-router-*
 
-# 2. Aktivuj izolovaný env (PHX_PORT, MIX_BUILD_PATH, …)
+# 2. Aktivuj izolovaný env (PHX_PORT, MIX_BUILD_ROOT, …)
 source scripts/worktree-env.sh
 
 # 3. Deklaruj přesný scope
@@ -593,7 +593,7 @@ Buď:
 ✅ Vždy claim alespoň top-level adresář, který upravuješ
 
 ❌ **Spustit `mix test` proti sdílenému `_build`** mezi worktrees
-✅ `source scripts/worktree-env.sh` aktivuje per-worktree `MIX_BUILD_PATH`
+✅ `source scripts/worktree-env.sh` aktivuje per-worktree `MIX_BUILD_ROOT`
 
 ❌ **`git push --force` na `wt/*` branch** (jiné session můžou na něm rebasovat)
 ✅ Hard-pin si svou branch — netrigeruj cizí session

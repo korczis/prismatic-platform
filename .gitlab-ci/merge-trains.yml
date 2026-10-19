@@ -38,7 +38,10 @@ merge_train:fast_check:
     - echo ""
     # Fast compilation check
     - mix compile --warnings-as-errors
-    # Fast format check
+    # Fast format check. The guard drops mix format's subdirectory cache, which
+    # holds absolute paths and may come from a cache written in another
+    # checkout directory (#2072).
+    - bash scripts/dev/format-cache-guard.sh
     - mix format --check-formatted
     # Fast credo (only refactoring opportunities, not readability)
     - mix credo --strict --only refactoring_opportunities,warning,consistency || true
@@ -75,7 +78,9 @@ merge_train:full_validation:
     - echo ""
     # Run stale tests only (affected by changes)
     - mix test --stale --max-failures 5
-    # Quality check
+    # Quality check. check.precommit starts with the format check, so the same
+    # guard as in merge_train:fast_check runs first (#2072).
+    - bash scripts/dev/format-cache-guard.sh
     - mix check.precommit
     - echo "Full validation passed"
   rules:

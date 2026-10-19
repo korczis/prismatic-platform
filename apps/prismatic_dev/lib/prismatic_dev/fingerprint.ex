@@ -24,14 +24,27 @@ defmodule Prismatic.Dev.Fingerprint do
   compiled baseline, while `source_tree` identifies the exact tree on top.
 
   `@algorithm_version` is part of every key; bump it whenever the component
-  set or the serialisation changes.
+  set, the serialisation, or the build layout the keyed artifacts come from
+  changes.
+
+  Version history:
+
+    * `1` — initial key.
+    * `2` — worktree builds moved from one flat tree per worktree
+      (`MIX_BUILD_PATH=<tmp>/_build`, every Mix env in one `lib/`) to one
+      tree per env (`MIX_BUILD_ROOT=<tmp>/_build` → `<tmp>/_build/<env>`,
+      #2077). Seeds published under version 1 were copied out of the shared
+      tree and can carry the other env's `.app` files and deps, so they must
+      never be selected again: their keys no longer match, and
+      `Prismatic.Dev.Seed.Select` rejects them in every tier, `:deps_only`
+      included, by the manifest's `seed.fingerprint_version`.
 
   Git calls use `Prismatic.Dev.Validation.GitEnv.scrubbed/0`.
   """
 
   alias Prismatic.Dev.Validation.GitEnv
 
-  @algorithm_version 1
+  @algorithm_version 2
 
   @components [:toolchain, :dependencies, :compile_config, :project, :source_tree, :mix_env]
   @seed_components @components -- [:source_tree]

@@ -24,7 +24,8 @@ defmodule PrismaticWeb.MixProject do
         fail_on_minimum: true
       ],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader],
+      # Dev only, as at the umbrella root (#2077).
+      listeners: if(Mix.env() == :dev, do: [Phoenix.CodeReloader], else: []),
       priv_paths: ["priv/llm", "priv/static", "priv/content"]
     ]
   end

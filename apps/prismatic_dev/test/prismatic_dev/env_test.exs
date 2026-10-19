@@ -106,11 +106,43 @@ defmodule Prismatic.Dev.EnvTest do
                "PRISMATIC_CACHE_DIR=/main/tmp/worktrees/claude-x/cache",
                "PRISMATIC_TEST_DB_SUFFIX=_claude_x",
                "MIX_TEST_PARTITION=_claude_x",
-               "MIX_BUILD_PATH=/main/tmp/worktrees/claude-x/_build",
+               "MIX_BUILD_ROOT=/main/tmp/worktrees/claude-x/_build",
                "PORT=#{Env.phx_port("claude-x")}",
                "PHX_PORT=#{Env.phx_port("claude-x")}",
                "LIVE_RELOAD_PORT=#{Env.live_reload_port("claude-x")}"
              ]
+    end
+
+    # #2077: Mix treats MIX_BUILD_PATH as the final build directory and does
+    # not append MIX_ENV, so exporting it made dev and test compile into one
+    # lib/ tree. MIX_BUILD_ROOT gets the env appended by Mix.
+    test "never exports MIX_BUILD_PATH; the build root goes out as MIX_BUILD_ROOT" do
+      worktree =
+        Env.build(%{
+          repo_root: "/wt/claude-x",
+          main_root: "/main",
+          worktree_id: "claude-x",
+          branch: "wt/claude/x",
+          head_sha: "deadbeef",
+          mix_env: :test
+        })
+
+      main =
+        Env.build(%{
+          repo_root: "/main",
+          main_root: "/main",
+          branch: "main",
+          head_sha: "deadbeef",
+          mix_env: :test
+        })
+
+      for env <- [worktree, main] do
+        exports = Env.to_exports(env)
+        refute Enum.any?(exports, &String.starts_with?(&1, "MIX_BUILD_PATH=")), inspect(exports)
+        assert "MIX_BUILD_ROOT=#{env.build_path}" in exports
+      end
+
+      assert Env.to_exports(main) == ["MIX_BUILD_ROOT=/main/_build"]
     end
   end
 

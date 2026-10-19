@@ -16,7 +16,7 @@ The substrate exists to make one invariant hold everywhere a build or a validati
 |---|---|
 | Same immutable input | No recompute. A node or artifact keyed on identical inputs is reused, never re-executed. |
 | Changed input | Exactly the cone that depends on the change is redone — no more (no `--force`), no less (no mtime heuristics). |
-| Private worktree | Private **writable** state: its own `MIX_BUILD_PATH`, ports, DB suffix. Isolation is the safety property. |
+| Private worktree | Private **writable** state: its own build root (`MIX_BUILD_ROOT`, one tree per Mix env), ports, DB suffix. Isolation is the safety property. |
 | Shared artifact | Immutable, checksum-verified state. A shared artifact is never written after publish; a private build is never shared. |
 
 The baseline put it as: *"A private writable build directory does not require a private
@@ -85,8 +85,12 @@ Every substrate command runs through `scripts/dev/prismatic-dev`. Two measured r
    `GIT_COMMON_DIR` (the #1929 leak class), resolves the main repo via
    `git rev-parse --git-common-dir`, matches the worktree path against
    `.claude/worktrees/active/*.json`, falls back to the directory basename, and sets
-   `MIX_BUILD_PATH=<main>/tmp/worktrees/<id>/_build`. In the main checkout the default
-   `_build` is used. `Prismatic.Dev.Env.resolve/1` applies the same rule in Elixir.
+   `MIX_BUILD_ROOT=<main>/tmp/worktrees/<id>/_build`, so Mix builds into `<root>/dev`
+   and `<root>/test`. In the main checkout the default `_build` is used.
+   `Prismatic.Dev.Env.resolve/1` applies the same rule in Elixir. An inherited
+   `MIX_BUILD_PATH` is dropped: Mix uses it as the final build directory without the env
+   segment, so dev and test once shared one tree and a dev-built `prismatic_web.app`
+   broke the next `mix test` (#2077).
    Rule for hooks, `wt`, CI and Claude sessions alike: never call root `mix dev.*`.
 
 ## 4. Artifact identity
@@ -318,7 +322,7 @@ within 5 s; registry-derived build path equals `dev.env`'s `build_path`; no stra
 (reported, never deleted). **`wt test <layer>`** maps exactly onto `mix dev.validate`
 (`fast`, `standard`, `strict` = `standard --with credo_strict`, `full`).
 
-**Isolated per worktree**: `MIX_BUILD_PATH=<main>/tmp/worktrees/<id>/_build`,
+**Isolated per worktree**: `MIX_BUILD_ROOT=<main>/tmp/worktrees/<id>/_build` (one tree per env),
 `PHX_PORT = 4100 + fnv1a32(id) rem 800`, `LIVE_RELOAD_PORT = 5100 + ...`,
 `PRISMATIC_TEST_DB_SUFFIX = "_" <> id` (sanitised, ≤ 32 chars), log and cache dirs.
 Shared: `MIX_HOME`/`HEX_HOME`. Deps *source* sharing (`MIX_DEPS_PATH`) is an open

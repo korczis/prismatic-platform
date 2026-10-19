@@ -5,7 +5,8 @@ defmodule Prismatic.Dev.Bench.Context do
 
   The context owns the **runner** — the only way a scenario starts a
   subprocess. The default runner is `Prismatic.Dev.Validation.PortRunner.run/6`
-  at the repo root with `MIX_BUILD_PATH` set from `Prismatic.Dev.Env`; tests
+  at the repo root with `MIX_BUILD_ROOT` set from `Prismatic.Dev.Env` (and any
+  inherited `MIX_BUILD_PATH` removed, #2077); tests
   inject a fake runner and never spawn anything. `exec/4` measures one phase
   (wall time around the runner call only), derives `modules_compiled` from the
   output through `Prismatic.Dev.Bench.Observer` and appends a
@@ -38,7 +39,7 @@ defmodule Prismatic.Dev.Bench.Context do
           (String.t(),
            [String.t()],
            String.t(),
-           %{optional(String.t()) => String.t()},
+           %{optional(String.t()) => String.t() | nil},
            pos_integer() ->
              PortRunner.result())
 
@@ -88,7 +89,7 @@ defmodule Prismatic.Dev.Bench.Context do
   Run `mix args` as one measured phase named `name`.
 
   Options: `:cwd` (default: repo root), `:env` (merged over the default
-  `MIX_BUILD_PATH`/`MIX_ENV`), `:executable` (default `"mix"`). The phase
+  `MIX_BUILD_ROOT`/`MIX_ENV`), `:executable` (default `"mix"`). The phase
   entry records wall time, exit status (`nil` on timeout) and
   `modules_compiled` from the output; the raw output is kept in
   `outputs[name]` for the scenario's assertion.
@@ -126,7 +127,9 @@ defmodule Prismatic.Dev.Bench.Context do
         {:timeout, output} -> {output, nil}
       end
 
-    beams = Observer.beams_changed_count(ctx.build_path, since)
+    # Count only the tree this phase compiled into: `<root>/<MIX_ENV>`.
+    beams =
+      Observer.beams_changed_count(Path.join(ctx.build_path, env["MIX_ENV"] || "dev"), since)
 
     phase =
       Record.phase(name,
@@ -154,9 +157,14 @@ defmodule Prismatic.Dev.Bench.Context do
   @spec phase(t(), String.t()) :: Record.phase() | nil
   def phase(%__MODULE__{phases: phases}, name), do: Enum.find(phases, &(&1.name == name))
 
-  @doc "Environment every phase inherits: private build path, dev env."
-  @spec default_env(t()) :: %{String.t() => String.t()}
+  @doc """
+  Environment every phase inherits: the private build root, the dev env, and
+  `MIX_BUILD_PATH` unset (`nil`). Mix ignores `MIX_BUILD_ROOT` whenever
+  `MIX_BUILD_PATH` is set, and `MIX_BUILD_PATH` collapses every env into one
+  tree (#2077), so an inherited value must not reach the subprocess.
+  """
+  @spec default_env(t()) :: %{String.t() => String.t() | nil}
   def default_env(%__MODULE__{build_path: build_path}) do
-    %{"MIX_BUILD_PATH" => build_path, "MIX_ENV" => "dev"}
+    %{"MIX_BUILD_ROOT" => build_path, "MIX_BUILD_PATH" => nil, "MIX_ENV" => "dev"}
   end
 end

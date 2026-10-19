@@ -217,16 +217,20 @@ defmodule Mix.Tasks.CiReferencedTasksTest do
   # -- available -------------------------------------------------------------
 
   # Every task with a compiled module on disk, across all build environments
-  # (a `only: :dev` dep such as dialyxir has no ebin under `_build/test`), plus
+  # (an `only: :dev` dep has no ebin under `<build root>/test`), plus
   # Mix's own built-ins, plus alias-defined pseudo-tasks from the umbrella root
   # and this app.
   defp available_task_names do
     build_path = Mix.Project.build_path()
 
-    # Two layouts must both be handled: the default `_build/<env>/lib/*/ebin`,
-    # and the flattened `<MIX_BUILD_PATH>/lib/*/ebin` produced when
-    # `scripts/worktree-env.sh` points MIX_BUILD_PATH at a per-worktree
-    # directory (which overrides build_path/0 wholesale, env dir included).
+    # Two layouts are handled: the per-env `<build root>/<env>/lib/*/ebin`
+    # (the default `_build`, and every worktree since #2077 exports
+    # MIX_BUILD_ROOT), and a flat `<MIX_BUILD_PATH>/lib/*/ebin` when a caller
+    # still sets MIX_BUILD_PATH, which overrides build_path/0 wholesale. In
+    # the per-env layout a task from an `only: :dev` dep is found only once a
+    # dev build exists beside the test one, exactly as in the main checkout.
+    # Every task CI references today resolves from the test build alone
+    # (dialyxir is `only: [:dev, :test]`); format_failure/1 names the case.
     # Mix's own built-ins (compile, deps.get, ...) and archive-installed
     # tasks (hex.audit, hex.outdated) live outside the build directory.
     # An installed archive nests as `<archives>/hex-x.y.z/hex-x.y.z/ebin`.
@@ -307,6 +311,11 @@ defmodule Mix.Tasks.CiReferencedTasksTest do
     module lives under the repo-root `lib/mix/tasks/`, it is NOT compiled: the
     umbrella root ignores `:elixirc_paths`. Move it into an app, e.g.
     `apps/prismatic/lib/mix/tasks/`.
+
+    A task from an `only: :dev` dependency has beams only under
+    `<build root>/dev` (#2077 gave dev and test separate trees). In a checkout
+    that has only a test build, run `mix compile` once with MIX_ENV=dev before
+    concluding that such a task is missing.
     """
   end
 end

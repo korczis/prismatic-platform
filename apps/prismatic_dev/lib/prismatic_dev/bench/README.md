@@ -16,7 +16,7 @@
   unique marker, reverted by content restore (never `git checkout`, so it works on
   dirty trees); `with_fixture/3` reverts even on raise.
 - `context.ex` — `Prismatic.Dev.Bench.Context`: execution context with the injectable
-  runner (default `PortRunner.run/6` with `MIX_BUILD_PATH` from `Prismatic.Dev.Env`);
+  runner (default `PortRunner.run/6` with `MIX_BUILD_ROOT` from `Prismatic.Dev.Env`);
   `exec/4` measures one phase.
 - `scenario.ex` — `Prismatic.Dev.Bench.Scenario`: behaviour (`name/0`, `setup/1`,
   `run/1`, `assert/2`, `cleanup/1`, `fixture_path/0`, `expectation/0`), registry and

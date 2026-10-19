@@ -120,6 +120,29 @@ defmodule Mix.Tasks.Dev.CacheTest do
     assert {1, _} = run(["verify", "--kind", @kind, "--key", k])
   end
 
+  # #2072: a restored build is not relocated, so the producer's `mix format`
+  # subdirectory cache (absolute paths into the producer checkout) must not
+  # survive the restore.
+  test "restore removes the producer's mix format cache from the destination", %{tmp_dir: tmp} do
+    src =
+      fixture_tree(tmp, "src-with-format-cache", %{
+        "lib/app/ebin/app.app" => "app",
+        ".mix/cached_dot_formatter" => "written by /other/checkout"
+      })
+
+    k = key(:format_cache)
+    assert {0, _} = run(["publish", "--kind", @kind, "--key", k, "--src", src])
+
+    dest = Path.join(tmp, "restored-build")
+
+    assert {0, out} =
+             run(["restore", "--kind", @kind, "--key", k, "--dest", dest, "--format", "json"])
+
+    assert %{"result" => "restored", "format_cache" => "removed"} = JSON.decode!(out)
+    assert File.read!(Path.join([dest, "lib", "app", "ebin", "app.app"])) == "app"
+    refute File.exists?(Path.join([dest, ".mix", "cached_dot_formatter"]))
+  end
+
   test "doctor repair and a failing doctor exit 1" do
     assert {1, out} = run(["doctor", "--format", "json"])
     assert %{"result" => "fail"} = JSON.decode!(out)
