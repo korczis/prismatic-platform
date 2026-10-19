@@ -74,6 +74,14 @@
 
       <%!-- Main content --%>
       <div class="lg:col-span-3 space-y-6">
+        <%!-- A dormant ToolRegistry is shown as unavailable, never as an empty catalogue --%>
+        <%= if @tool_catalogue_error do %>
+          <ToolCatalogueUnavailable.notice
+            id="investigation-tool-catalogue-unavailable"
+            reason={@tool_catalogue_error}
+          />
+        <% end %>
+
         <%!-- Tab navigation --%>
         <%= if @status == :idle do %>
           <div class="border-b border-white/10">
@@ -208,6 +216,14 @@
             </div>
 
             <%!-- Tool categories --%>
+            <%= if is_nil(@tool_catalogue_error) and @categories == [] do %>
+              <div
+                id="investigation-tool-catalogue-empty"
+                class="bg-white/5 rounded-lg p-4 text-sm text-gray-400"
+              >
+                The OSINT tool registry is running but lists no tools yet.
+              </div>
+            <% end %>
             <%= for category <- @categories do %>
               <% cat_tools = Map.get(@tools_by_category, category, []) %>
               <%= if cat_tools != [] do %>

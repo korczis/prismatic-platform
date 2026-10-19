@@ -13,9 +13,16 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
     7. Feedback Loop - outcome tracking and model updates
 
   Route: /hub/decisions/infrastructure
+
+  The OSINT source count comes from `PrismaticOsintCore.ToolRegistry`, read through
+  `PrismaticOsintCore.ToolRegistry.Guard`. A registry that is dormant or exits
+  mid-call is shown as "OSINT tool catalogue unavailable", never as 0 sources, and
+  the count reads as loading until the first read (GitLab #2114).
   """
 
   use PrismaticWeb, :live_view
+
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
 
   require Logger
 
@@ -114,7 +121,11 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-white tracking-tight">Decision Infrastructure</h1>
         <p class="text-sm text-gray-500 mt-1">
-          7-layer pipeline &middot; {@osint_tool_count} OSINT sources &middot; {@graph_node_count} graph nodes &middot; {@graph_edge_count} edges
+          7-layer pipeline &middot; <span id="decision-infra-osint-sources">{osint_sources_label(@osint_tool_count)}</span>
+          &middot;
+          <span id="decision-infra-graph-size">
+            {graph_size_label(@graph_node_count, @graph_edge_count, @graph_sample?)}
+          </span>
         </p>
       </div>
 
@@ -125,7 +136,12 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
           <%!-- 1. Ingest Layer --%>
           <.section_card number="1" title="Ingest Layer" color="cyan">
             <div class="space-y-2">
-              <.source_row icon="globe" label="OSINT" desc={"#{@osint_tool_count} adapters"} status="active" />
+              <.source_row
+                icon="globe"
+                label="OSINT"
+                desc={osint_adapters_desc(@osint_tool_count)}
+                status={osint_source_status(@osint_tool_count)}
+              />
               <.source_row icon="server" label="Internal Systems" desc="ERP, CRM, HR" status="active" />
               <.source_row icon="signal" label="Sensors & Telemetry" desc="IoT, network probes" status="idle" />
               <.source_row icon="user" label="Human Inputs" desc="Analyst notes, tips" status="active" />
@@ -270,7 +286,7 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
             <div class="space-y-1 text-xs">
               <div class="flex justify-between text-gray-400">
                 <span>Apps</span>
-                <span class="text-white">{@truth_apps}</span>
+                <span id="decision-infra-truth-apps" class="text-white">{@truth_apps}</span>
               </div>
               <div class="flex justify-between text-gray-400">
                 <span>Agents</span>
@@ -278,11 +294,11 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
               </div>
               <div class="flex justify-between text-gray-400">
                 <span>Source files</span>
-                <span class="text-white">{@truth_source_files}</span>
+                <span id="decision-infra-truth-source-files" class="text-white">{@truth_source_files}</span>
               </div>
               <div class="flex justify-between text-gray-400">
                 <span>Test files</span>
-                <span class="text-white">{@truth_test_files}</span>
+                <span id="decision-infra-truth-test-files" class="text-white">{@truth_test_files}</span>
               </div>
               <div class="flex justify-between text-gray-400">
                 <span>Health score</span>
@@ -460,8 +476,8 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
 
   defp initial_assigns do
     %{
-      # Ingest
-      osint_tool_count: 0,
+      # Ingest: :loading until the first read, then a count or {:unavailable, reason}
+      osint_tool_count: :loading,
       # Transformation
       transform_collector_count: 0,
       transform_parser_count: 0,
@@ -482,8 +498,9 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
       evidence_strength: 0.0,
       source_diversity: 0.0,
       # Graph
-      graph_node_count: 0,
-      graph_edge_count: 0,
+      graph_node_count: "-",
+      graph_edge_count: "-",
+      graph_sample?: false,
       graph_nodes: [],
       graph_edges: [],
       # Feedback
@@ -492,10 +509,10 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
       feedback_model_version: "v0",
       feedback_policy_count: 0,
       # Platform Truth
-      truth_apps: 0,
-      truth_agents: 0,
-      truth_source_files: 0,
-      truth_test_files: 0,
+      truth_apps: "-",
+      truth_agents: "-",
+      truth_source_files: "-",
+      truth_test_files: "-",
       truth_health_score: "-",
       # Node detail
       selected_node: nil,
@@ -519,17 +536,25 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
   end
 
   defp load_ingest_data(socket) do
-    tool_count =
-      try do
-        stats = PrismaticOsintCore.ToolRegistry.get_statistics()
-        Map.get(stats, :total_tools, 0)
-      rescue
-        e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
-          Logger.debug("OSINT tool stats unavailable: #{inspect(e.__struct__)}")
-          0
-      end
+    assign(socket, osint_tool_count: read_osint_tool_count())
+  end
 
-    assign(socket, osint_tool_count: tool_count)
+  # ToolRegistry.get_statistics/0 answers {:ok, map}. Reading it as a bare map raised
+  # BadMapError, which the ErlangError rescue turned into "0 OSINT sources"; a dormant
+  # registry made the call exit past that rescue (GitLab #2114).
+  @spec read_osint_tool_count() :: non_neg_integer() | {:unavailable, ToolRegistryGuard.reason()}
+  defp read_osint_tool_count do
+    case ToolRegistryGuard.get_statistics() do
+      {:ok, %{total_tools: total}} when is_integer(total) and total >= 0 ->
+        total
+
+      {:ok, stats} ->
+        {:unavailable, {:unexpected_reply, {:ok, stats}}}
+
+      {:error, reason} ->
+        Logger.debug("OSINT tool catalogue unavailable: #{inspect(reason)}")
+        {:unavailable, reason}
+    end
   end
 
   defp load_transformation_data(socket) do
@@ -637,19 +662,24 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
 
   defp load_graph_data(socket) do
     stats =
-      try do
-        PrismaticPowerGraph.get_statistics()
-      rescue
-        e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
-          Logger.debug("PowerGraph stats unavailable: #{inspect(e.__struct__)}")
-          %{node_count: 0, edge_count: 0}
+      case read_power_graph_statistics() do
+        {:ok, stats} ->
+          stats
+
+        {:error, reason} ->
+          Logger.debug("PowerGraph statistics unavailable: #{inspect(reason)}")
+          %{}
       end
 
-    node_count = Map.get(stats, :node_count, 0)
-    edge_count = Map.get(stats, :edge_count, 0)
+    # The Coordinator's statistics carry no :node_count or :edge_count; a count the
+    # answer does not contain is "-" (unmeasured), never 0, and the sample graph shown
+    # in its place is labelled as a sample.
+    node_count = graph_count(stats, :node_count)
+    edge_count = graph_count(stats, :edge_count)
+    measured_graph? = is_integer(node_count) and node_count > 0
 
     {nodes, edges} =
-      if node_count > 0 do
+      if measured_graph? do
         build_graph_from_stats(stats)
       else
         build_sample_graph()
@@ -658,6 +688,7 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
     assign(socket,
       graph_node_count: node_count,
       graph_edge_count: edge_count,
+      graph_sample?: not measured_graph?,
       graph_nodes: nodes,
       graph_edges: edges
     )
@@ -682,13 +713,52 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
           %{}
       end
 
+    # PlatformTruth answers %{apps: %{count: n}, agents: %{count: n}, ...}. The page read
+    # :umbrella_apps and :agent_count (absent, so 0) and rendered the source_files and
+    # test_files maps themselves (Protocol.UndefinedError on every :load_data).
     assign(socket,
-      truth_apps: Map.get(truth, :umbrella_apps, 0),
-      truth_agents: Map.get(truth, :agent_count, 0),
-      truth_source_files: Map.get(truth, :source_files, 0),
-      truth_test_files: Map.get(truth, :test_files, 0),
+      truth_apps: truth_count(truth, :apps),
+      truth_agents: truth_count(truth, :agents),
+      truth_source_files: truth_count(truth, :source_files),
+      truth_test_files: truth_count(truth, :test_files),
       truth_health_score: format_health_score(Map.get(truth, :health_score))
     )
+  end
+
+  # PrismaticPowerGraph.get_statistics/0 answers {:ok, map}. Map.get/3 on that tuple
+  # raised BadMapError and killed the LiveView on every :load_data; an error answer, an
+  # unexpected shape or a stopped Coordinator must not kill it either.
+  @spec read_power_graph_statistics() :: {:ok, map()} | {:error, term()}
+  defp read_power_graph_statistics do
+    case PrismaticPowerGraph.get_statistics() do
+      {:ok, stats} when is_map(stats) -> {:ok, stats}
+      {:error, reason} -> {:error, reason}
+      other -> {:error, {:unexpected_reply, other}}
+    end
+  rescue
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError, ErlangError] ->
+      {:error, {:raised, e.__struct__}}
+  catch
+    # ZERO:CATCH_EXIT_OK - a PowerGraph Coordinator that is not running, or stops while
+    # answering, leaves the graph unmeasured instead of exiting the LiveView.
+    :exit, reason -> {:error, {:power_graph_exited, reason}}
+  end
+
+  @spec graph_count(map(), atom()) :: non_neg_integer() | String.t()
+  defp graph_count(stats, key) do
+    case Map.get(stats, key) do
+      count when is_integer(count) and count >= 0 -> count
+      _unmeasured -> "-"
+    end
+  end
+
+  # A count PlatformTruth did not measure is shown as "-", not as 0.
+  @spec truth_count(map(), atom()) :: non_neg_integer() | String.t()
+  defp truth_count(truth, key) do
+    case Map.get(truth, key) do
+      %{count: count} when is_integer(count) and count >= 0 -> count
+      _unmeasured -> "-"
+    end
   end
 
   defp push_graph_events(socket) do
@@ -791,6 +861,32 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
   end
 
   # ── Formatting helpers ─────────────────────────────────────────────────
+
+  defp osint_sources_label(count) when is_integer(count), do: "#{count} OSINT sources"
+  defp osint_sources_label(:loading), do: "OSINT sources loading"
+  defp osint_sources_label({:unavailable, _reason}), do: "OSINT tool catalogue unavailable"
+
+  @spec graph_size_label(non_neg_integer() | String.t(), non_neg_integer() | String.t(), boolean()) ::
+          String.t()
+  defp graph_size_label(nodes, edges, sample?) do
+    size =
+      if is_integer(nodes) and is_integer(edges) do
+        "#{nodes} graph nodes \u00B7 #{edges} edges"
+      else
+        "graph size not measured"
+      end
+
+    if sample?, do: size <> " (sample graph shown)", else: size
+  end
+
+  defp osint_adapters_desc(count) when is_integer(count), do: "#{count} adapters"
+  defp osint_adapters_desc(:loading), do: "loading"
+
+  defp osint_adapters_desc({:unavailable, reason}), do: "catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
+
+  defp osint_source_status(count) when is_integer(count), do: "active"
+  defp osint_source_status(:loading), do: "idle"
+  defp osint_source_status({:unavailable, _reason}), do: "error"
 
   defp status_color("active"), do: "bg-emerald-400"
   defp status_color("idle"), do: "bg-gray-600"

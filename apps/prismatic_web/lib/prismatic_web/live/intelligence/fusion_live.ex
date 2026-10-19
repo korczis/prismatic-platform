@@ -11,11 +11,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   evidence chain visualization, and unified progress tracking.
 
   Route: /intelligence/fusion
+
+  The OSINT tool list comes from `PrismaticOsintCore.ToolRegistry`, which is dormant
+  unless `prismatic_osint_core` auto-starts it. It is read through
+  `PrismaticOsintCore.ToolRegistry.Guard`: when the registry is not running or exits
+  mid-call, the page shows "OSINT tool catalogue unavailable" and refuses to start a
+  workflow, instead of answering 500 or running one with no tools (GitLab #2114).
   """
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
+  alias PrismaticWeb.Components.ToolCatalogueUnavailable
 
   require Logger
 
@@ -66,6 +73,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       |> assign(:error_message, nil)
       # OSINT state
       |> assign(:osint_tools, [])
+      |> assign(:tool_catalogue_error, nil)
       |> assign(:osint_executions, %{})
       |> assign(:osint_results, %{})
       |> assign(:osint_progress, 0)
@@ -88,6 +96,22 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   @impl true
+  # The catalogue is read at mount; while it is unavailable, a submit reads it again
+  # first, so a registry that has started since then is used without a reload.
+  def handle_event("start_workflow", params, %{assigns: %{tool_catalogue_error: reason}} = socket)
+      when not is_nil(reason) do
+    socket = load_initial_data(socket)
+
+    case socket.assigns.tool_catalogue_error do
+      nil ->
+        handle_event("start_workflow", params, socket)
+
+      reason ->
+        message = "OSINT tool catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
+        {:noreply, put_flash(socket, :error, message)}
+    end
+  end
+
   def handle_event("start_workflow", %{"entity" => entity_params}, socket) do
     if validate_entity_form(entity_params, socket.assigns.selected_entity_type) do
       socket =
@@ -308,15 +332,22 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   # Private functions
 
+  # A registry that is not running, or exits mid-call, leaves :tool_catalogue_error
+  # set: the page shows the catalogue as unavailable rather than as empty.
   defp load_initial_data(socket) do
-    # Load available OSINT tools
-    osint_tools =
-      case ToolRegistry.list_tools() do
-        {:ok, tools} -> format_osint_tools(tools)
-        {:error, _} -> []
-      end
+    case ToolRegistryGuard.list_tools() do
+      {:ok, tools} ->
+        socket
+        |> assign(:osint_tools, format_osint_tools(tools))
+        |> assign(:tool_catalogue_error, nil)
 
-    assign(socket, :osint_tools, osint_tools)
+      {:error, reason} ->
+        Logger.info("[FusionLive] OSINT tool catalogue unavailable: #{inspect(reason)}")
+
+        socket
+        |> assign(:osint_tools, [])
+        |> assign(:tool_catalogue_error, reason)
+    end
   end
 
   defp format_osint_tools(tools) do
@@ -928,6 +959,13 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               </h3>
             </div>
             <div class="p-6">
+              <%= if @tool_catalogue_error do %>
+                <ToolCatalogueUnavailable.notice
+                  id="fusion-tool-catalogue-unavailable"
+                  reason={@tool_catalogue_error}
+                  class="mb-6"
+                />
+              <% end %>
               <%= if @current_stage == :input do %>
                 <!-- Entity Type Selection -->
                 <div class="mb-6">

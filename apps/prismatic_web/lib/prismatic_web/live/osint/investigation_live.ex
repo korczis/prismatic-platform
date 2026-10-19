@@ -11,6 +11,10 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   Both modes produce persistent investigation cases with stable UUIDs,
   re-runnable individual tools, and JSON export.
+
+  The tool catalogue is read through `PrismaticOsintCore.ToolRegistry.Guard`. When
+  the registry is dormant or exits mid-call, the page shows "OSINT tool catalogue
+  unavailable" instead of answering 500 or showing an empty catalogue (GitLab #2114).
   """
 
   use PrismaticWeb, :live_view
@@ -20,21 +24,21 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
   alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.EntityExtractor
   alias PrismaticOsintCore.InvestigationOrchestrator
-  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
+  alias PrismaticWeb.Components.ToolCatalogueUnavailable
 
   require Logger
 
   @compile {:no_warn_undefined,
             [
               EntityExtractor,
-              InvestigationOrchestrator,
-              ToolRegistry
+              InvestigationOrchestrator
             ]}
 
   @impl true
   @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
-    {categories, tools_by_category} = load_tool_catalog()
+    tool_catalogue = load_tool_catalog()
     history = load_history()
 
     socket =
@@ -49,8 +53,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       |> assign(:suggested_tools, [])
       |> assign(:selected_tools, MapSet.new())
       |> assign(:provider_query, "")
-      |> assign(:categories, categories)
-      |> assign(:tools_by_category, tools_by_category)
+      |> assign_tool_catalogue(tool_catalogue)
       |> assign(:investigation_id, nil)
       |> assign(:tool_statuses, %{})
       |> assign(:results, [])
@@ -58,18 +61,6 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       |> assign(:history, history)
       |> assign(:expanded_results, MapSet.new())
       |> assign(:show_investigation, nil)
-
-    # Provide user feedback if tool catalog failed to load
-    socket =
-      if Enum.empty?(categories) and Enum.empty?(Map.keys(tools_by_category)) do
-        put_flash(
-          socket,
-          :warning,
-          "OSINT tools catalog is temporarily unavailable. Some features may not work properly."
-        )
-      else
-        socket
-      end
 
     # Provide user feedback if history failed to load
     socket =
@@ -135,17 +126,37 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
       entities = EntityExtractor.extract(text)
       suggested = EntityExtractor.suggest_tools(entities)
 
-      # Filter to only tools that exist in registry
-      existing_slugs = get_all_tool_slugs()
-      valid_suggestions = Enum.filter(suggested, &(&1 in existing_slugs))
+      socket = assign(socket, :extracted_entities, entities)
 
-      socket =
-        socket
-        |> assign(:extracted_entities, entities)
-        |> assign(:suggested_tools, valid_suggestions)
-        |> assign(:selected_tools, MapSet.new(valid_suggestions))
+      # Suggest only tools that exist in the registry. A registry that cannot be read
+      # is reported as such; it does not silently drop every suggestion.
+      case registered_tool_slugs() do
+        {:ok, existing_slugs} ->
+          valid_suggestions = Enum.filter(suggested, &(&1 in existing_slugs))
 
-      {:noreply, socket}
+          # The registry answers now: re-read the catalogue so the providers tab and
+          # the unavailable notice match it, whatever it was at mount.
+          socket =
+            socket
+            |> assign(:suggested_tools, valid_suggestions)
+            |> assign(:selected_tools, MapSet.new(valid_suggestions))
+            |> assign_tool_catalogue(load_tool_catalog())
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          socket =
+            socket
+            |> assign(:suggested_tools, [])
+            |> assign(:selected_tools, MapSet.new())
+            |> assign_tool_catalogue({:error, reason})
+            |> put_flash(
+              :error,
+              "OSINT tool catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
+            )
+
+          {:noreply, socket}
+      end
     end
   end
 
@@ -453,46 +464,48 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
 
   # ── Private helpers ────────────────────────────────────────────────────
 
+  # Reads the categories and each category's tools. A registry that is not running
+  # or exits during any of the reads makes the whole catalogue unavailable: a
+  # partial catalogue would read as "these are all the tools".
+  @spec load_tool_catalog() ::
+          {:ok, [atom()], %{atom() => [{module(), map()}]}} | {:error, ToolRegistryGuard.reason()}
   defp load_tool_catalog do
-    case ToolRegistry.get_categories() do
-      {:ok, categories} ->
-        tools_by_category =
-          Enum.reduce(categories, %{}, fn cat, acc ->
-            case ToolRegistry.list_tools(%{category: cat}) do
-              {:ok, tools} ->
-                Map.put(acc, cat, tools)
-
-              {:error, reason} ->
-                Logger.error("Failed to load tools for category #{cat}: #{inspect(reason)}")
-                acc
-            end
-          end)
-
-        {categories, tools_by_category}
-
-      {:error, reason} ->
-        Logger.error("Failed to load tool categories: #{inspect(reason)}")
-        {[], %{}}
+    with {:ok, categories} <- ToolRegistryGuard.get_categories(),
+         {:ok, tools_by_category} <- load_tools_by_category(categories) do
+      {:ok, categories, tools_by_category}
+    else
+      {:error, reason} = error ->
+        Logger.info("[Osint.InvestigationLive] tool catalogue unavailable: #{inspect(reason)}")
+        error
     end
-  rescue
-    exception ->
-      Logger.error("Unexpected error loading tool catalog: #{Exception.message(exception)}")
-      {[], %{}}
   end
 
-  defp get_all_tool_slugs do
-    case ToolRegistry.list_tools() do
-      {:ok, tools} ->
-        Enum.map(tools, fn {_mod, config} -> config.slug end)
+  defp load_tools_by_category(categories) do
+    Enum.reduce_while(categories, {:ok, %{}}, fn category, {:ok, acc} ->
+      case ToolRegistryGuard.list_tools(%{category: category}) do
+        {:ok, tools} -> {:cont, {:ok, Map.put(acc, category, tools)}}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
+  end
 
-      {:error, reason} ->
-        Logger.error("Failed to get tool slugs from registry: #{inspect(reason)}")
-        []
+  defp assign_tool_catalogue(socket, {:ok, categories, tools_by_category}) do
+    assign(socket,
+      categories: categories,
+      tools_by_category: tools_by_category,
+      tool_catalogue_error: nil
+    )
+  end
+
+  defp assign_tool_catalogue(socket, {:error, reason}) do
+    assign(socket, categories: [], tools_by_category: %{}, tool_catalogue_error: reason)
+  end
+
+  @spec registered_tool_slugs() :: {:ok, [String.t()]} | {:error, ToolRegistryGuard.reason()}
+  defp registered_tool_slugs do
+    with {:ok, tools} <- ToolRegistryGuard.list_tools() do
+      {:ok, Enum.map(tools, fn {_mod, config} -> config.slug end)}
     end
-  rescue
-    exception ->
-      Logger.error("Unexpected error getting tool slugs: #{Exception.message(exception)}")
-      []
   end
 
   defp load_history do

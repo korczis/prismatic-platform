@@ -170,16 +170,24 @@
 <!-- OSINT Tools -->
           <div class="space-y-2">
             <label class="block text-sm font-medium text-gray-300">OSINT Tools</label>
-            <select
-              phx-change="load_osint_data"
-              name="tool_slug"
-              class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-4 focus:ring-blue-500"
-            >
-              <option value="">Select OSINT Tool...</option>
-              <%= for tool <- @osint_tools do %>
-                <option value={tool.slug}>{tool.name}</option>
-              <% end %>
-            </select>
+            <%= if @tool_catalogue_error do %>
+              <ToolCatalogueUnavailable.notice
+                id="data-analysis-tool-catalogue-unavailable"
+                reason={@tool_catalogue_error}
+              />
+            <% else %>
+              <select
+                id="data-analysis-osint-tools"
+                phx-change="load_osint_data"
+                name="tool_slug"
+                class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-4 focus:ring-blue-500"
+              >
+                <option value="">Select OSINT Tool...</option>
+                <%= for tool <- @osint_tools do %>
+                  <option value={tool.slug}>{tool.name}</option>
+                <% end %>
+              </select>
+            <% end %>
           </div>
           
 <!-- Livebook Sessions -->
@@ -418,7 +426,11 @@
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h3 class="text-lg font-semibold text-white mb-4">🔍 OSINT Integration</h3>
         <p class="text-gray-300 text-sm mb-4">
-          Direct integration with {length(@osint_tools)} OSINT tools for intelligence analysis.
+          <%= if @tool_catalogue_error do %>
+            OSINT tool catalogue unavailable.
+          <% else %>
+            Direct integration with {length(@osint_tools)} OSINT tools for intelligence analysis.
+          <% end %>
         </p>
         <ul class="space-y-2 text-sm text-gray-400">
           <li>• Real-time result streaming</li>
