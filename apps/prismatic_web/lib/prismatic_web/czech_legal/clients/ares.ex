@@ -1,4 +1,3 @@
-# REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   @moduledoc """
@@ -11,11 +10,38 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   - Documentation: https://ares.gov.cz/dokumentace-rest-api
 
   ## Features
-  - Company lookup by IČO
-  - Economic subject data retrieval
-  - VAT registration status
-  - Official business address
-  - Legal form and status
+  - Company lookup by IČO (`GET /ekonomicke-subjekty/{ico}`)
+  - Company search by registered name (`POST /ekonomicke-subjekty/vyhledat`)
+  - VAT registration status, official business address, legal form
+
+  ## What the ARES v3 base record carries (GitLab #2104)
+
+  Checked against the captured records in `apps/prismatic/test/fixtures/ares/` (see its
+  README) and the mapping of `Prismatic.Registries.AresClient`. A field the record does not
+  carry is `nil`, never `false` or `[]`:
+
+    * `:legal_form` is the three-digit `pravniForma` code; `:legal_form_text` is its name from
+      `Prismatic.Registries.AresClient.legal_form_names/0`, `nil` for any other code.
+    * `:vat_payer` is `true` if `seznamRegistraci.stavZdrojeDph` (VAT payers) or
+      `stavZdrojeSkDph` (VAT groups) is `AKTIVNI`, `false` if both say the subject is not
+      (or no longer) registered, `nil` otherwise. A VAT group member has no own `dic`.
+    * `:activities` are the CZ-NACE codes in `czNace` (`description: nil`; the record has no
+      names), `nil` when the record has none.
+    * `:statutory_body` is always `nil`: statutory bodies are in the VR source
+      (`/ekonomicke-subjekty-vr/{ico}`), which this client does not read;
+      `Prismatic.Registries.JusticeClient` reads them from the public register.
+    * `:status` is `"active"` when the RES or VR register state is `AKTIVNI`,
+      `"terminated"` when the record has `datumZaniku`, `"unknown"` otherwise.
+
+  Before #2104 this client read `platceDph`, `cinnosti` and `statutarniOrgan`, which the
+  record never carries (every company was a non-payer with no activities and no statutory
+  body), crashed on every search hit (`pravniForma` is a string, not a map), searched an
+  endpoint that does not exist, and answered a transport exception with an invented company
+  record.
+
+  ## Errors
+
+  An HTTP error or transport failure is `{:error, reason}`; there is no fallback data.
 
   ## Rate Limiting
   - No official rate limit
@@ -30,12 +56,23 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
 
   use GenServer
 
+  alias Prismatic.Registries.AresClient
+
   require Logger
 
   @base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
   # 6 hours in seconds
   @cache_ttl 21_600
   @rate_limit_per_minute 60
+
+  # Not `:ares_cache`: `PrismaticOsintSources.Adapters.Czech.Ares` caches its own, differently
+  # shaped records under that name, and a shared table let whichever client wrote first
+  # poison the other's reads for the TTL.
+  @cache_table :prismatic_web_ares_cache
+
+  # StavZdroje values (zdroj `com`) that answer "registered in this source now" / "not".
+  @registered_states ["AKTIVNI"]
+  @not_registered_states ["NEEXISTUJICI", "HISTORICKY", "ZANIKLY"]
 
   # Client API
 
@@ -50,6 +87,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   """
   @spec get_economic_subject(String.t()) :: {:ok, map()} | {:error, term()}
   def get_economic_subject(ico) do
+    # An IČO is eight digits; anything else would be interpolated into the request path.
+    if is_binary(ico) and String.match?(ico, ~r/^\d{8}$/),
+      do: cached_or_fetch(ico),
+      else: {:error, {:invalid_ico, ico}}
+  end
+
+  defp cached_or_fetch(ico) do
     case get_from_cache(ico) do
       {:ok, cached_data} ->
         Logger.debug("ARES cache hit for IČO: #{ico}")
@@ -61,9 +105,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   @doc """
-  Search for companies by name.
+  Search for companies by registered business name (`obchodniJmeno`).
 
-  Returns list of matching companies.
+  Returns list of matching companies; `{:ok, []}` means ARES answered and nothing matched.
 
   ## Examples
 
@@ -71,13 +115,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   """
   @spec search_by_name(String.t()) :: {:ok, list(map())} | {:error, term()}
   def search_by_name(name) do
-    url = "#{@base_url}/ekonomicke-subjekty-vyhledavani"
-    params = [{"obchodniJmeno", name}]
+    {:post, url, body} = search_request(name)
 
-    case http_get(url, params) do
-      {:ok, %{status: 200, body: body}} ->
-        data = parse_search_response(body)
-        {:ok, data}
+    case Req.post(url, json: body, headers: [{"accept", "application/json"}]) do
+      {:ok, %{status: 200, body: response}} ->
+        parse_search_response(response)
 
       {:ok, %{status: status}} ->
         Logger.error("ARES search failed with status #{status}")
@@ -89,16 +131,26 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     end
   end
 
+  @doc false
+  # The ARES v3 name search: `POST /ekonomicke-subjekty/vyhledat` with `obchodniJmeno` (the
+  # client used to GET an endpoint that does not exist, GitLab #2104). Public for offline
+  # tests.
+  @spec search_request(String.t()) :: {:post, String.t(), map()}
+  def search_request(name) do
+    {:post, "#{@base_url}/ekonomicke-subjekty/vyhledat", %{"obchodniJmeno" => name, "start" => 0, "pocet" => 100}}
+  end
+
   ## Private Implementation
 
   defp fetch_and_cache_subject(ico) do
     url = "#{@base_url}/ekonomicke-subjekty/#{ico}"
 
-    case http_get(url) do
+    case Req.get(url, headers: [{"accept", "application/json"}]) do
       {:ok, %{status: 200, body: body}} ->
-        data = parse_subject_response(body, ico)
-        put_in_cache(ico, data)
-        {:ok, data}
+        with {:ok, data} <- subject_result(body, ico) do
+          put_in_cache(ico, data)
+          {:ok, data}
+        end
 
       {:ok, %{status: 404}} ->
         Logger.warning("ARES: IČO #{ico} not found")
@@ -114,136 +166,132 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     end
   end
 
-  defp http_get(url, params \\ []) do
-    full_url = if params == [], do: url, else: "#{url}?#{URI.encode_query(params)}"
+  @doc false
+  # The ETS table this client caches in. Public for offline tests.
+  @spec cache_table() :: atom()
+  def cache_table, do: @cache_table
 
-    # Use Req library if available, otherwise fallback
-    if Code.ensure_loaded?(Req) do
-      case Req.get(full_url, headers: [{"accept", "application/json"}]) do
-        {:ok, %{status: status, body: body}} ->
-          {:ok, %{status: status, body: body}}
-
-        {:error, reason} ->
-          {:error, reason}
-      end
-    else
-      # Fallback to simple HTTP client
-      simple_http_get(full_url)
+  @doc false
+  # A `200` body that is not an ARES record is an error and is not cached: it used to come
+  # back as `{:ok, %{error: :parse_error}}` and stay in the cache for the TTL. Public for
+  # offline tests.
+  @spec subject_result(map() | String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def subject_result(body, ico) do
+    case parse_subject_response(body, ico) do
+      %{error: :parse_error} -> {:error, {:parse_error, bounded(body)}}
+      # An error object answered with 200 (`%{"kod" => ...}`) is not a record.
+      %{raw_data: raw} when not is_map_key(raw, "ico") -> {:error, {:unexpected_response, bounded(body)}}
+      data -> {:ok, data}
     end
   end
 
-  defp simple_http_get(url) do
-    headers = [
-      {~c"accept", ~c"application/json"}
-    ]
+  @doc false
+  # Maps an ARES v3 base record (decoded, or the raw JSON body) to this client's result.
+  # Public so the mapping can be checked against captured records offline (GitLab #2104).
+  @spec parse_subject_response(map() | String.t(), String.t()) :: map()
+  def parse_subject_response(body, ico) do
+    case decode(body) do
+      %{} = json when map_size(json) > 0 ->
+        json
+        |> map_subject()
+        |> Map.merge(%{
+          ico: ico,
+          source: "ares",
+          retrieved_at: DateTime.truncate(DateTime.utc_now(), :second),
+          raw_data: json
+        })
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [], body_format: :binary) do
-      {:ok, {{_, status, _}, _headers, body}} ->
-        {:ok, %{status: status, body: body}}
-
-      {:error, reason} ->
-        {:error, reason}
+      _empty_or_invalid ->
+        Logger.error("Empty or invalid ARES response")
+        %{ico: ico, error: :parse_error, raw_body: body}
     end
-  rescue
-    _ ->
-      # If all fails, return mock data for testing
-      {:ok, %{status: 200, body: mock_ares_response()}}
   end
 
-  # REAL:DEMO_OK - demo/simulation data generator
-  defp mock_ares_response do
-    """
-    {
-      "ico": "21893641",
-      "obchodniJmeno": "Navigara AI s.r.o.",
-      "pravniForma": {
-        "kod": "112",
-        "nazev": "Společnost s ručením omezeným"
-      },
-      "datumVzniku": "2024-01-01",
-      "stavZdravotniPojistovny": "AKTIVNI",
-      "sidlo": {
-        "nazevUlice": "Test Street",
-        "cisloDomovni": "123",
-        "nazevObce": "Prague",
-        "psc": "10000"
-      }
+  @doc false
+  # Maps an ARES v3 search answer (`ekonomickeSubjekty`) to this client's results. A body that
+  # is not a search answer is an error, not an empty result. Public for offline tests.
+  @spec parse_search_response(map() | String.t()) :: {:ok, [map()]} | {:error, term()}
+  def parse_search_response(body) do
+    case decode(body) do
+      %{"pocetCelkem" => 0} ->
+        {:ok, []}
+
+      %{"ekonomickeSubjekty" => subjects} when is_list(subjects) ->
+        {:ok, for(%{} = subject <- subjects, do: subject |> map_subject() |> search_fields())}
+
+      _other ->
+        {:error, {:unexpected_response, bounded(body)}}
+    end
+  end
+
+  defp search_fields(subject) do
+    Map.take(subject, [:ico, :company_name, :legal_form, :legal_form_text, :address, :status])
+  end
+
+  # `vat_payer` is true or false from the DPH source state and nil when the record does not
+  # say; `activities` is nil without `czNace` (unknown, not "no activities"); `statutory_body`
+  # is nil. They were `false`, `[]` and nil whatever the record said. Their readers
+  # (2026-10-20): `PrismaticWeb.Contexts.CzechLegalIntelligence` passes the result on as
+  # `{:ares, data}` without reading these fields; no lib module or template reads `vat_payer`,
+  # `activities` or `statutory_body` of it. (`PrismaticWeb.CzechLegal.Orchestrator` reads
+  # `[:ares, :activities] || []`, but its `:ares` source is not this client.)
+  defp map_subject(json) do
+    legal_form = legal_form_code(json["pravniForma"])
+
+    %{
+      ico: json["ico"],
+      company_name: json["obchodniJmeno"],
+      legal_form: legal_form,
+      legal_form_text: legal_form && Map.get(AresClient.legal_form_names(), legal_form),
+      status: determine_status(json),
+      address: parse_address(json["sidlo"]),
+      registration_date: parse_date(json["datumVzniku"]),
+      termination_date: parse_date(json["datumZaniku"]),
+      vat_number: json["dic"],
+      vat_group_number: json["dicSkDph"],
+      vat_payer: vat_payer(json),
+      activities: parse_activities(json["czNace"]),
+      # Statutory bodies are in the VR source, which this client does not read.
+      statutory_body: nil
     }
-    """
   end
 
-  defp parse_subject_response(body, ico) do
-    # Body might already be decoded by Req library
-    json =
-      if is_binary(body) do
-        case Jason.decode(body) do
-          {:ok, decoded} -> decoded
-          {:error, _} -> %{}
-        end
-      else
-        body
-      end
-
-    if map_size(json) > 0 do
-      # ARES returns legal form as string code, not nested object
-      legal_form = json["pravniForma"]
-
-      legal_form_info =
-        if is_map(legal_form) do
-          {legal_form["kod"], legal_form["nazev"]}
-        else
-          {legal_form, get_legal_form_text(legal_form)}
-        end
-
-      {legal_form_code, legal_form_text} = legal_form_info
-
-      %{
-        ico: ico,
-        company_name: json["obchodniJmeno"],
-        legal_form: legal_form_code,
-        legal_form_text: legal_form_text,
-        status: determine_status(json),
-        address: parse_address(json["sidlo"]),
-        registration_date: parse_date(json["datumVzniku"]),
-        vat_number: json["dic"],
-        vat_payer: Map.get(json, "platceDph", false) == true,
-        activities: parse_activities(json["cinnosti"]),
-        statutory_body: parse_statutory_body(json["statutarniOrgan"]),
-        source: "ares",
-        retrieved_at: DateTime.truncate(DateTime.utc_now(), :second),
-        raw_data: json
-      }
-    else
-      Logger.error("Empty or invalid ARES response")
-
-      %{
-        ico: ico,
-        error: :parse_error,
-        raw_body: body
-      }
-    end
-  end
-
-  defp parse_search_response(body) do
+  defp decode(body) when is_binary(body) do
     case Jason.decode(body) do
-      {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
-        Enum.map(subjects, fn subject ->
-          %{
-            ico: subject["ico"],
-            company_name: subject["obchodniJmeno"],
-            legal_form: get_in(subject, ["pravniForma", "nazev"]),
-            address: parse_address(subject["sidlo"]),
-            status: determine_status(subject)
-          }
-        end)
-
-      {:ok, _} ->
-        []
-
-      {:error, _} ->
-        []
+      {:ok, decoded} -> decoded
+      {:error, _reason} -> nil
     end
   end
+
+  defp decode(body), do: body
+
+  defp bounded(body) when is_binary(body), do: String.slice(body, 0, 500)
+  defp bounded(body), do: body
+
+  defp legal_form_code(code) when is_binary(code) and code != "", do: code
+  defp legal_form_code(_other), do: nil
+
+  # A VAT group member is a VAT payer although its own register says NEEXISTUJICI.
+  defp vat_payer(json) do
+    vat = registration_state(json, "stavZdrojeDph")
+    vat_group = registration_state(json, "stavZdrojeSkDph")
+
+    cond do
+      true in [vat, vat_group] -> true
+      vat == false and vat_group == false -> false
+      true -> nil
+    end
+  end
+
+  defp registration_state(%{"seznamRegistraci" => %{} = registrations}, key) do
+    case Map.get(registrations, key) do
+      state when state in @registered_states -> true
+      state when state in @not_registered_states -> false
+      _other -> nil
+    end
+  end
+
+  defp registration_state(_json, _key), do: nil
 
   defp parse_address(nil), do: nil
 
@@ -264,37 +312,12 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     }
   end
 
-  defp parse_activities(nil), do: []
-
-  defp parse_activities(activities) when is_list(activities) do
-    Enum.map(activities, fn activity ->
-      %{
-        code: activity["kod"],
-        description: activity["nazev"]
-      }
-    end)
+  # CZ-NACE codes only: the record carries no activity names.
+  defp parse_activities(codes) when is_list(codes) do
+    for code <- codes, is_binary(code), do: %{code: code, description: nil}
   end
 
-  defp parse_statutory_body(nil), do: nil
-
-  defp parse_statutory_body(body) when is_map(body) do
-    %{
-      type: body["nazev"],
-      members: parse_statutory_members(body["clenove"])
-    }
-  end
-
-  defp parse_statutory_members(nil), do: []
-
-  defp parse_statutory_members(members) when is_list(members) do
-    Enum.map(members, fn member ->
-      %{
-        name: member["jmeno"],
-        function: member["funkce"],
-        from_date: parse_date(member["clenstviOd"])
-      }
-    end)
-  end
+  defp parse_activities(_missing), do: nil
 
   defp determine_status(json) do
     registrations = json["seznamRegistraci"] || %{}
@@ -303,21 +326,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       registrations["stavZdrojeRes"] == "AKTIVNI" -> "active"
       registrations["stavZdrojeVr"] == "AKTIVNI" -> "active"
       json["datumZaniku"] -> "terminated"
-      json["datumVzniku"] -> "active"
       true -> "unknown"
     end
   end
-
-  defp get_legal_form_text(code) when is_binary(code) do
-    case code do
-      "112" -> "Společnost s ručením omezeným"
-      "121" -> "Akciová společnost"
-      "101" -> "Fyzická osoba podnikající dle živnostenského zákona"
-      _ -> "Unknown legal form"
-    end
-  end
-
-  defp get_legal_form_text(_), do: nil
 
   defp parse_date(nil), do: nil
 
@@ -331,7 +342,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   # Caching with ETS
 
   defp get_from_cache(ico) do
-    case :ets.lookup(:ares_cache, ico) do
+    case :ets.lookup(@cache_table, ico) do
       [{^ico, data, cached_at}] ->
         if cache_valid?(cached_at) do
           {:ok, data}
@@ -345,16 +356,16 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   rescue
     ArgumentError ->
       # Table doesn't exist, create it
-      :ets.new(:ares_cache, [:set, :public, :named_table])
+      :ets.new(@cache_table, [:set, :public, :named_table])
       :miss
   end
 
   defp put_in_cache(ico, data) do
-    :ets.insert(:ares_cache, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
+    :ets.insert(@cache_table, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
   rescue
     ArgumentError ->
-      :ets.new(:ares_cache, [:set, :public, :named_table])
-      :ets.insert(:ares_cache, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
+      :ets.new(@cache_table, [:set, :public, :named_table])
+      :ets.insert(@cache_table, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   defp cache_valid?(cached_at) do

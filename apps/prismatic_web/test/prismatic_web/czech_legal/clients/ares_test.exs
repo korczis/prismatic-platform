@@ -1,148 +1,152 @@
 defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
+  @moduledoc """
+  Regression tests for GitLab #2104: the web ARES client read keys the ARES v3 base record
+  never carries (`platceDph`, `cinnosti`, `statutarniOrgan`), so every company was a non-payer
+  with no activities; it crashed on every search hit (`get_in(subject, ["pravniForma",
+  "nazev"])` on a string) and invented "Unknown legal form".
+
+  The records are the captured ARES v3 responses in `apps/prismatic/test/fixtures/ares/`
+  (the canonical copies; this app depends on `:prismatic`). They run through the client's
+  own mapping, without a request. The previous tests called the live API and asserted
+  `match?({:ok, _}, r) or match?({:error, _}, r)`, which no result can fail.
+  """
   use ExUnit.Case, async: true
 
   alias PrismaticWeb.CzechLegal.Clients.Ares
 
-  @moduletag :czech_legal
+  @fixtures Path.expand("../../../../../prismatic/test/fixtures/ares", __DIR__)
 
-  describe "get_economic_subject/1" do
-    test "returns company data for valid IČO" do
-      # Valid IČO format
-      ico = "21893641"
+  defp record(ico) do
+    @fixtures |> Path.join("ekonomicke_subjekty_#{ico}.json") |> File.read!() |> Jason.decode!()
+  end
 
-      result = Ares.get_economic_subject(ico)
+  describe "positive control: the captured records have the v3 shape" do
+    test "pravniForma is a code string and there is no platceDph" do
+      skoda = record("00177041")
 
-      # Should return either cached or fetched data
-      assert match?({:ok, _data}, result) or match?({:error, _reason}, result)
-    end
-
-    test "handles invalid IČO format" do
-      invalid_ico = "invalid"
-
-      result = Ares.get_economic_subject(invalid_ico)
-
-      # Should handle gracefully
-      assert match?({:error, _reason}, result) or match?({:ok, _data}, result)
-    end
-
-    test "handles empty IČO" do
-      result = Ares.get_economic_subject("")
-
-      assert match?({:error, _reason}, result) or match?({:ok, _data}, result)
-    end
-
-    test "caches successful responses" do
-      ico = "27074358"
-
-      # First call
-      result1 = Ares.get_economic_subject(ico)
-
-      # Second call should hit cache
-      result2 = Ares.get_economic_subject(ico)
-
-      # Results should be consistent
-      assert result1 == result2
+      assert skoda["pravniForma"] == "121"
+      refute Map.has_key?(skoda, "platceDph")
+      refute Map.has_key?(skoda, "statutarniOrgan")
     end
   end
 
-  describe "search_by_name/1" do
-    test "searches for companies by name" do
-      company_name = "Navigara"
+  describe "parse_subject_response/2" do
+    test "maps the legal form code and its name from the code list" do
+      subject = Ares.parse_subject_response(record("00177041"), "00177041")
 
-      result = Ares.search_by_name(company_name)
-
-      # Should return results list or error
-      assert match?({:ok, _results}, result) or match?({:error, _reason}, result)
+      assert subject.legal_form == "121"
+      assert subject.legal_form_text == "Akciová společnost"
+      assert subject.company_name == "Škoda Auto a.s."
     end
 
-    test "handles empty search term" do
-      result = Ares.search_by_name("")
+    test "a code outside the code list has no name, never an invented one" do
+      body = Map.put(record("00177041"), "pravniForma", "999")
 
-      assert match?({:ok, _results}, result) or match?({:error, _reason}, result)
+      assert Ares.parse_subject_response(body, "00177041").legal_form_text == nil
     end
 
-    test "handles search with special characters" do
-      result = Ares.search_by_name("Test & Company s.r.o.")
+    test "VAT payer from the VAT register state, including a VAT group member" do
+      assert Ares.parse_subject_response(record("00177041"), "00177041").vat_payer == true
 
-      assert match?({:ok, _results}, result) or match?({:error, _reason}, result)
+      komercni = Ares.parse_subject_response(record("45317054"), "45317054")
+      assert komercni.vat_payer == true
+      assert komercni.vat_number == nil
+      assert komercni.vat_group_number == "CZ699001182"
     end
 
-    test "handles unicode characters in search" do
-      result = Ares.search_by_name("Česká společnost")
+    test "a record without register states does not know the VAT status" do
+      body = Map.delete(record("00177041"), "seznamRegistraci")
 
-      assert match?({:ok, _results}, result) or match?({:error, _reason}, result)
-    end
-  end
-
-  describe "rate limiting" do
-    @tag :rate_limit
-    test "respects rate limits" do
-      ico = "00000001"
-
-      # Make multiple requests
-      results =
-        for _i <- 1..5 do
-          Ares.get_economic_subject(ico)
-        end
-
-      # All requests should complete (may hit cache)
-      assert Enum.all?(results, fn result ->
-               match?({:ok, _}, result) or match?({:error, _}, result)
-             end)
-    end
-  end
-
-  describe "cache behavior" do
-    test "cache TTL is 6 hours" do
-      # Cache configuration test - stub for now since function may not exist
-      assert is_integer(21_600)
+      assert Ares.parse_subject_response(body, "00177041").vat_payer == nil
     end
 
-    test "cache stores and retrieves data" do
-      ico = "00000002"
+    test "activities are the CZ-NACE codes, never []" do
+      activities = Ares.parse_subject_response(record("25083325"), "25083325").activities
 
-      # Store in cache
-      _result = Ares.get_economic_subject(ico)
+      assert activities == [%{code: "64190", description: nil}]
 
-      # Next call should use cache
-      result = Ares.get_economic_subject(ico)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      body = Map.delete(record("25083325"), "czNace")
+      assert Ares.parse_subject_response(body, "25083325").activities == nil
+    end
+
+    test "the statutory body is not known from the base record" do
+      assert Ares.parse_subject_response(record("00177041"), "00177041").statutory_body == nil
+    end
+
+    test "the raw JSON body maps the same way as the decoded one" do
+      raw = File.read!(Path.join(@fixtures, "ekonomicke_subjekty_00177041.json"))
+      decoded = record("00177041")
+
+      parsed_raw = Ares.parse_subject_response(raw, "00177041")
+      parsed_decoded = Ares.parse_subject_response(decoded, "00177041")
+
+      assert Map.delete(parsed_raw, :retrieved_at) == Map.delete(parsed_decoded, :retrieved_at)
     end
   end
 
-  describe "error handling" do
-    test "handles network timeout gracefully" do
-      # This will likely timeout or fail
-      result = Ares.get_economic_subject("99999999")
+  describe "parse_search_response/1" do
+    test "search hits with a string pravniForma map without raising" do
+      body = %{"pocetCelkem" => 2, "ekonomickeSubjekty" => [record("00177041"), record("45317054")]}
 
-      assert match?({:error, _reason}, result) or match?({:ok, _data}, result)
+      assert {:ok, [skoda, komercni]} = Ares.parse_search_response(body)
+      assert skoda.ico == "00177041"
+      assert skoda.legal_form == "121"
+      assert skoda.legal_form_text == "Akciová společnost"
+      assert komercni.company_name == "Komerční banka, a.s."
     end
 
-    test "handles malformed API responses" do
-      # Test resilience to bad data
-      ico = "12345678"
-      result = Ares.get_economic_subject(ico)
+    test "no match is an empty result" do
+      assert Ares.parse_search_response(%{"pocetCelkem" => 0}) == {:ok, []}
+    end
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    test "a body that is not a search answer is an error, not an empty result" do
+      assert {:error, {:unexpected_response, _}} = Ares.parse_search_response("<html>")
+      assert {:error, {:unexpected_response, _}} = Ares.parse_search_response(%{"kod" => "CHYBA"})
     end
   end
 
-  describe "module structure" do
-    test "module defines expected functions" do
-      assert function_exported?(Ares, :get_economic_subject, 1)
-      assert function_exported?(Ares, :search_by_name, 1)
+  describe "subject_result/2" do
+    # A 200 body that was not a record came back as {:ok, %{error: :parse_error}} and was
+    # cached for six hours.
+    test "a body that is not an ARES record is an error" do
+      assert {:error, {:parse_error, "<html>údržba</html>"}} =
+               Ares.subject_result("<html>údržba</html>", "00177041")
+
+      assert {:error, {:parse_error, ""}} = Ares.subject_result("", "00177041")
     end
 
-    test "module has proper documentation" do
-      {:docs_v1, _annotation, _beam_language, _format, module_doc, _metadata, _docs} =
-        Code.fetch_docs(Ares)
+    test "positive control: a captured record is a result" do
+      assert {:ok, %{ico: "00177041", company_name: "Škoda Auto a.s."}} =
+               Ares.subject_result(record("00177041"), "00177041")
+    end
+  end
 
-      assert is_map(module_doc) or is_binary(module_doc)
+  describe "requests" do
+    test "the name search is a POST to /ekonomicke-subjekty/vyhledat" do
+      assert {:post, url, %{"obchodniJmeno" => "Navigara"}} = Ares.search_request("Navigara")
+      assert String.ends_with?(url, "/ekonomicke-subjekty/vyhledat")
     end
 
-    test "module compiles without warnings" do
-      # Module should already be compiled
-      assert Code.ensure_loaded?(Ares)
+    test "an IČO that is not eight digits is refused without a request" do
+      assert Ares.get_economic_subject("123/../x") == {:error, {:invalid_ico, "123/../x"}}
     end
+
+    test "an error object answered with 200 is not a record" do
+      assert {:error, {:unexpected_response, _}} =
+               Ares.subject_result(%{"kod" => "CHYBA_VSTUPU"}, "00177041")
+    end
+  end
+
+  # `PrismaticOsintSources.Adapters.Czech.Ares` caches differently shaped records in
+  # `:ares_cache`; sharing the table let one client's entry answer the other's lookup.
+  test "the client caches in its own table, not the osint_sources adapter's :ares_cache" do
+    refute Ares.cache_table() == :ares_cache
+  end
+
+  # The old `:httpc` fallback rescued every exception into a fabricated "Navigara AI s.r.o."
+  # record stamped with the requested IČO.
+  test "the client has no :httpc fallback that answered a failure with invented data" do
+    {:ok, {Ares, [imports: imports]}} = :beam_lib.chunks(:code.which(Ares), [:imports])
+    refute Enum.any?(imports, &match?({:httpc, _, _}, &1))
   end
 end

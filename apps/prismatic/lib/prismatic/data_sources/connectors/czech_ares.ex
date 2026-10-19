@@ -27,9 +27,20 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
 
   ## API Documentation
 
-  ARES provides both SOAP and REST APIs. This connector uses the REST API:
-  - Base URL: https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/vyhledat
+  ARES provides both SOAP and REST APIs. This connector uses the v3 REST API:
+  - By IČO: `GET https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/{ico}`
+    (one base record)
+  - By name: `POST .../ekonomicke-subjekty/vyhledat` with a JSON body
+    (`/vyhledat` accepts no GET query)
   - Documentation: https://ares.gov.cz/
+
+  ## What the base record carries (GitLab #2104)
+
+  Checked against the captured records in `test/fixtures/ares/`: `pravniForma` is a
+  three-digit code string, named from `Prismatic.Registries.AresClient.legal_form_names/0`
+  (`nil` for other codes), and economic activities are the CZ-NACE codes in `czNace`,
+  without names. The connector used to read `pravniForma` as a `{kod, nazev}` map, which
+  raises on every v3 record, and activities from `cinnosti`, which the record does not have.
 
   ## Rate Limiting
 
@@ -41,6 +52,8 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   @behaviour Prismatic.DataSources.Connector
 
   require Logger
+
+  alias Prismatic.Registries.AresClient
 
   @base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty"
   @timeout 30_000
@@ -128,20 +141,65 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   end
 
   defp fetch_company_data(search_params) do
-    url = "#{@base_url}/vyhledat"
-    query_string = URI.encode_query(search_params)
-    full_url = "#{url}?#{query_string}"
+    with {:ok, {method, url, body}} <- request_spec(search_params) do
+      Logger.info("ARES #{method} #{url}")
 
-    Logger.info("Fetching ARES data: #{full_url}")
+      method
+      |> request(url, body)
+      |> answer(search_params)
+    end
+  end
 
-    case Req.get(full_url,
-           headers: [
-             {"accept", "application/json"},
-             {"user-agent", "PrismaticOSINT/1.0"}
-           ],
-           pool_timeout: @timeout,
-           receive_timeout: @timeout
-         ) do
+  @doc false
+  # The ARES v3 request for the search parameters (GitLab #2104): one base record by IČO with
+  # `GET /ekonomicke-subjekty/{ico}`, a name search with `POST /ekonomicke-subjekty/vyhledat`
+  # (the endpoint takes no GET). Public for offline tests.
+  @spec request_spec(map()) :: {:ok, {:get | :post, String.t(), map() | nil}} | {:error, term()}
+  def request_spec(%{ico: ico}) when is_binary(ico) do
+    if String.match?(ico, ~r/^\d{8}$/),
+      do: {:ok, {:get, "#{@base_url}/#{ico}", nil}},
+      else: {:error, {:invalid_ico, ico}}
+  end
+
+  def request_spec(%{obchodniJmeno: name}) when is_binary(name) do
+    {:ok,
+     {:post, "#{@base_url}/vyhledat", %{"obchodniJmeno" => name, "start" => 0, "pocet" => 10}}}
+  end
+
+  def request_spec(other), do: {:error, {:invalid_search_params, other}}
+
+  @doc false
+  # Checks the shape of an ARES answer before it is parsed (GitLab #2104). A base record is
+  # wrapped in the search envelope `parse_company_data/2` reads; a body that is neither a
+  # record nor a search answer is an error, never "no results". Public for offline tests.
+  @spec answer({:ok, term()} | {:error, term()}, map()) :: {:ok, map()} | {:error, term()}
+  def answer({:ok, %{"ico" => _} = record}, %{ico: _}),
+    do: {:ok, %{"ekonomickeSubjekty" => [record]}}
+
+  def answer({:ok, %{"pocetCelkem" => _} = found}, %{obchodniJmeno: _}), do: {:ok, found}
+
+  def answer({:ok, %{"ekonomickeSubjekty" => list} = found}, %{obchodniJmeno: _})
+      when is_list(list),
+      do: {:ok, found}
+
+  def answer({:ok, other}, _search), do: {:error, {:unexpected_response, other}}
+  def answer({:error, reason}, _search), do: {:error, reason}
+
+  defp request(method, url, json) do
+    options = [
+      method: method,
+      url: url,
+      headers: [
+        {"accept", "application/json"},
+        {"user-agent", "PrismaticOSINT/1.0"}
+      ],
+      pool_timeout: @timeout,
+      receive_timeout: @timeout
+    ]
+
+    options = if json, do: Keyword.put(options, :json, json), else: options
+
+    case Req.request(options) do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 
@@ -163,7 +221,11 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
     end
   end
 
-  defp parse_company_data(api_response, config) do
+  @doc false
+  # Maps an ARES v3 search answer (or one record wrapped in it) to the connector's data.
+  # Public so the mapping can be checked against captured records offline (GitLab #2104).
+  @spec parse_company_data(map(), map()) :: {:ok, map()} | {:error, :no_results_found}
+  def parse_company_data(api_response, config) do
     # ARES API returns array of results in "ekonomickeSubjekty" field
     subjects = api_response["ekonomickeSubjekty"] || []
 
@@ -191,18 +253,11 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
     end
   end
 
-  defp extract_legal_form(subject) do
-    legal_form = get_in(subject, ["pravniForma"])
-
-    if legal_form do
-      %{
-        code: legal_form["kod"],
-        text: legal_form["nazev"]
-      }
-    else
-      nil
-    end
+  defp extract_legal_form(%{"pravniForma" => code}) when is_binary(code) and code != "" do
+    %{code: code, text: Map.get(AresClient.legal_form_names(), code)}
   end
+
+  defp extract_legal_form(_subject), do: nil
 
   defp extract_address(subject) do
     address = get_in(subject, ["sidlo"])
@@ -264,20 +319,22 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
     end
   end
 
+  # CZ-NACE codes without names or a primary flag; a record without `czNace` gives nil, not
+  # `[]`. No lib module reads `economic_activities` of this connector's answer (2026-10-20);
+  # the two that read a field of that name, `Prismatic.OSINT.RealIntelligenceSources` (`|| []`)
+  # and the OSINT orchestration adapter (a nil clause), read `AresClient` data.
   defp extract_economic_activities(subject, config) do
     if config["include_economic_activities"] do
-      activities = get_in(subject, ["cinnosti"]) || []
-      max_results = config["max_results"] || 10
+      case subject["czNace"] do
+        codes when is_list(codes) ->
+          codes
+          |> Enum.filter(&is_binary/1)
+          |> Enum.take(config["max_results"] || 10)
+          |> Enum.map(&%{code: &1, text: nil, primary: nil})
 
-      activities
-      |> Enum.take(max_results)
-      |> Enum.map(fn activity ->
-        %{
-          code: activity["kod"],
-          text: activity["nazev"],
-          primary: activity["hlavni"] == true
-        }
-      end)
+        _missing ->
+          nil
+      end
     else
       []
     end

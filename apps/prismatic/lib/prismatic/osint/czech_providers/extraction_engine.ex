@@ -64,6 +64,8 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   require Logger
 
+  alias Prismatic.Registries.AresClient
+
   @type provider :: map()
   @type query :: term()
   @type capability :: atom()
@@ -445,21 +447,27 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     end
   end
 
-  defp parse_ares_response(body) do
+  @doc false
+  # Parses the answer of `GET /ekonomicke-subjekty/{ico}`, which is one ARES v3 base record,
+  # not a search envelope (GitLab #2104): the old parser expected `ekonomickeSubjekty` and so
+  # answered `:invalid_response_format` for every record. A search envelope is still accepted.
+  # Public so it can be checked against captured records offline.
+  @spec parse_ares_response(String.t() | map()) :: {:ok, map()} | {:error, atom()}
+  def parse_ares_response(body) when is_binary(body) do
     case Jason.decode(body) do
-      {:ok, %{"ekonomickeSubjekty" => [subject | _]}} ->
-        {:ok, normalize_ares_data(subject)}
-
-      {:ok, %{"ekonomickeSubjekty" => []}} ->
-        {:error, :not_found}
-
-      {:ok, _} ->
-        {:error, :invalid_response_format}
-
-      {:error, _} ->
-        {:error, :invalid_json}
+      {:ok, decoded} -> parse_ares_response(decoded)
+      {:error, _} -> {:error, :invalid_json}
     end
   end
+
+  def parse_ares_response(%{"ico" => ico} = record) when is_binary(ico),
+    do: {:ok, normalize_ares_data(record)}
+
+  def parse_ares_response(%{"ekonomickeSubjekty" => [subject | _]}),
+    do: {:ok, normalize_ares_data(subject)}
+
+  def parse_ares_response(%{"ekonomickeSubjekty" => []}), do: {:error, :not_found}
+  def parse_ares_response(_other), do: {:error, :invalid_response_format}
 
   # Parse Justice.cz HTML response (used by extract_justice_data)
   @doc false
@@ -517,17 +525,26 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   ## Data Normalization
 
+  # `pravniForma` is a three-digit code string, not a `{kod, nazev}` map (indexing it raised
+  # on every record); its name comes from the captured PravniForma code list, `nil` for other
+  # codes. The registration date is `datumVzniku`; the record has no `datumZapisu`.
   defp normalize_ares_data(subject) do
+    legal_form_code = legal_form_code(subject["pravniForma"])
+
     %{
       ico: subject["ico"],
       name: subject["obchodniJmeno"],
       address: normalize_ares_address(subject["sidlo"]),
-      legal_form: subject["pravniForma"]["nazev"],
-      registration_date: subject["datumZapisu"],
+      legal_form: legal_form_code && Map.get(AresClient.legal_form_names(), legal_form_code),
+      legal_form_code: legal_form_code,
+      registration_date: subject["datumVzniku"],
       status: determine_company_status(subject),
       raw_data: subject
     }
   end
+
+  defp legal_form_code(code) when is_binary(code) and code != "", do: code
+  defp legal_form_code(_other), do: nil
 
   defp normalize_ares_address(%{"textovaAdresa" => address}) when is_binary(address) do
     # Parse Czech address format
