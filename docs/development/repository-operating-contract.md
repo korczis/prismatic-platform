@@ -72,7 +72,8 @@ pre-commit BLOCK vs CI vs advisory): [Core Enforcement Protocols](.claude/module
 
 `--no-verify` is forbidden — detected by `.githooks/pre-commit.d/46-team-no-bypass-check` (run from
 `commit-msg`) and refused at push time by `.githooks/pre-push-aiad-gate-marker`, which accepts only
-commits that carry a gate marker in `.aiad/audit/commit-gate-passed.jsonl` or merges whose
+commits that a gate record in `.aiad/audit/commit-gate-passed.jsonl` (or the worktree's staged
+passes) names or binds to by tree and parent, empty commits, and merges whose
 `git diff-tree -c` is empty. Rebasing or cherry-picking a gated commit strips its marker. When a
 gate fails, fix the cause and create a **new** commit; never amend. Every bug fix carries a
 regression test. Full commit-gate contract and mandatory agent behaviour (never suggest `--amend`,

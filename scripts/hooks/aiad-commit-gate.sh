@@ -489,7 +489,16 @@ compute_review_identity() {
     DIFF_SHA="$(printf '%s' "$diff_bytes" | _sha256 || true)"
   fi
 
-  TREE_SHA="$(git write-tree 2>/dev/null || true)"
+  # The tree of what was reviewed. Pre-commit reviews the staged index, so it
+  # is `git write-tree` (git exports GIT_INDEX_FILE to hooks, so `commit -a`
+  # and `commit <path>` give the tree of the commit about to be made). Every
+  # other mode reviews HEAD's own diff, so it is HEAD's tree: write-tree there
+  # would record whatever happens to be staged, which the review never saw.
+  if [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]]; then
+    TREE_SHA="$(git write-tree 2>/dev/null || true)"
+  else
+    TREE_SHA="$(git rev-parse --verify -q 'HEAD^{tree}' 2>/dev/null || true)"
+  fi
 
   local prompt_file="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
   if [[ -f "$AI_REVIEW_SCRIPT" ]]; then
@@ -623,56 +632,169 @@ cache_write() {
 }
 
 
-# Append a record to the gate-passed audit ledger.
-# diff_sha / tree_sha are additive fields; reused_from appears only on a
-# cache-hit PASS. The pre-push marker sentinel matches rows by the literal
-# substring "type":"gate_passed" plus the ts field — both are unchanged.
+# ---------------------------------------------------------------------------
+# Gate-pass records (#2099)
+# ---------------------------------------------------------------------------
 #
-# GC-2/GC-3 root-fix (issue: gate-marker sentinel timing bug): this function
-# runs from the `pre-commit` hook, BEFORE `git commit` creates the commit
-# object it is gating. `git rev-parse HEAD` at that point is necessarily the
-# PARENT of the commit-to-be, never the commit itself — there is no git
-# operation that can predict the resulting SHA ahead of time (it depends on
-# the tree, parent, message and both timestamps, none of which are final
-# until `git commit` actually runs). Writing that parent SHA into
-# `staged_for_commit` and letting a consumer treat it as "the commit this
-# passed for" is what forced `.githooks/pre-push-aiad-gate-marker` onto a
-# fuzzy time-window match instead of an exact one (see its own header
-# comment, "KNOWN APPROXIMATION").
+# A pre-commit pass is not yet a gated commit. Later pre-commit layers (BURL,
+# CDUP, SCTX, SIGN) and commit-msg (subject length, GITL linkage) can still
+# refuse the commit after this gate has passed, and the SHA of the commit is
+# unknowable here: it depends on the message and timestamps, which are not
+# final until `git commit` writes the object.
 #
-# The honest fix: record what IS knowable at pre-commit time under its own
-# name (`parent_at_gate_time`), and mark the field that consumers actually
-# need (`resulting_commit`) as `"pending"`. `post-commit-ai-review` — which
-# already runs unconditionally after every commit and already computes the
-# real `HEAD` correctly — resolves this by rewriting the pending line in
-# place with the real SHA once it exists (see that hook for the resolver).
-# A record that is never resolved (post-commit hook missing, disabled, or
-# the process was killed between the two hooks) stays `"pending"` forever,
-# which is honestly what it is — not silently wrong, just incomplete —
-# and the pre-push time-window fallback still covers that case exactly as
-# before. This function does not change its own fail-closed behavior: a
-# failed `git rev-parse` still degrades to a literal string, never to a
-# guess.
+# Until #2099 the pass went straight into the tracked ledger as
+# `"resulting_commit":"pending"`. Every refused attempt therefore left a row
+# behind and dirtied the tree, the post-commit resolver gave up as soon as two
+# such rows were fresh, and the pre-push sentinel accepted any row within
+# ±30 min, so an abandoned attempt could authorise a different commit.
+#
+# Now a pre-commit pass is STAGED in a per-worktree, untracked file inside the
+# git directory (`git rev-parse --git-path aiad/gate-pending.jsonl`; the same
+# expression is used by .githooks/post-commit-ai-review and
+# .githooks/pre-push-aiad-gate-marker). post-commit promotes the record whose
+# tree_sha equals the new commit's tree and whose parent_at_gate_time binds to
+# the commit's parent into the tracked ledger with the real SHA. A record that
+# no commit claims never reaches the ledger and is swept after a fixed TTL.
+#
+# Every other mode (`mix aiad.commit_gate --phase pre-push`) reviews HEAD's
+# own diff (`git show HEAD`), so the reviewed commit is known exactly. Those
+# passes go straight to the ledger with resulting_commit=HEAD, tree_sha =
+# HEAD^{tree} and the real parent: nothing is pending, so nothing is staged.
+#
+# Record schema (unchanged keys, so pending rows written before #2099 and
+# staged records are matched by the same code):
+#   ts, type=gate_passed, parent_at_gate_time, resulting_commit,
+#   staged_for_commit (legacy alias of the parent), branch, user, hostname,
+#   diff_sha, tree_sha, and reused_from on a cache-hit PASS.
+# The override path labels the parent "<sha>-override"; consumers strip the
+# suffix before comparing parents.
+
+# Absolute path of this worktree's staged-pass file, or return 1.
+_gate_pending_file() {
+  local p
+  p="$(git rev-parse --path-format=absolute --git-path aiad/gate-pending.jsonl 2>/dev/null)" \
+    || return 1
+  [[ -n "$p" ]] || return 1
+  printf '%s' "$p"
+}
+
+# Bounded mkdir lock shared with post-commit-ai-review (same directory name:
+# "<pending file>.lock"). post-commit rewrites the staged file with tmp + mv;
+# an append landing between its read and its mv would be lost, so the append
+# below takes the same lock. Stale locks (> 60s) are reclaimed, as in
+# post-commit-ai-review.
+_gate_pending_lock_acquire() {
+  local lock="$1" waited_ms=0 reclaims=0 age
+  while ! mkdir "$lock" 2>/dev/null; do
+    if [[ -d "$lock" ]]; then
+      age=$(( $(date -u +%s) - $(stat -c '%Y' "$lock" 2>/dev/null \
+        || stat -f '%m' "$lock" 2>/dev/null || date -u +%s) ))
+      if (( age > 60 )); then
+        rmdir "$lock" 2>/dev/null || true
+        reclaims=$(( reclaims + 1 ))
+        (( reclaims >= 50 )) && return 1
+        continue
+      fi
+    fi
+    (( waited_ms >= 5000 )) && return 1
+    sleep 0.1
+    waited_ms=$(( waited_ms + 100 ))
+  done
+  return 0
+}
+
+# Record a pass. $1 = reused_from (cache-hit timestamp, may be empty),
+# $2 = 1 when the pass is an accepted override.
+#
+# Fails closed: a pass that cannot be recorded, or that has no tree to match
+# its commit by, blocks the commit here with a reason. Letting it through
+# would only move the failure to pre-push, where the push is refused for a
+# missing marker with no hint that the gate itself could not write one.
 _record_pass() {
-  # $1 is the pre-commit-time PARENT sha (see the gate-marker timing-bug
-  # comment directly above this function for why it can never know the
-  # resulting commit's own sha) — kept as `parent_sha` for that reason, not
-  # renamed to `sha` even though most callers pass HEAD, because one caller
-  # (the override path below) deliberately passes a non-commit sentinel
-  # value and the name should not imply otherwise.
-  local parent_sha="${1:-pre-initial}"
-  local reused_from="${2:-}"
-  local branch user host ts extra
-  branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  local reused_from="${1:-}" override="${2:-0}"
+  local branch user host ts extra parent resulting dest suffix=""
+  # symbolic-ref first: before the first commit `git rev-parse --abbrev-ref
+  # HEAD` prints "HEAD" AND fails, so an `|| echo` fallback appended a second
+  # line and split the record in two. The record is one JSONL line; anything
+  # outside the refname charset is replaced.
+  branch="$(git symbolic-ref --short -q HEAD 2>/dev/null)" \
+    || branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" \
+    || branch="unknown"
+  branch="${branch//[^A-Za-z0-9._\/-]/_}"
   user="${USER:-$(id -un 2>/dev/null || echo unknown)}"
   host="$(hostname 2>/dev/null || echo unknown)"
+  user="${user//[^A-Za-z0-9._@-]/_}"
+  host="${host//[^A-Za-z0-9._-]/_}"
+  reused_from="${reused_from//[^0-9A-Za-z:._-]/_}"
   ts="$(date -u +%FT%TZ)"
   extra=""
   if [[ -n "$reused_from" ]]; then
     extra=",\"reused_from\":\"$reused_from\""
   fi
-  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s","diff_sha":"%s","tree_sha":"%s"%s}\n' \
-    "$ts" "$parent_sha" "$parent_sha" "$branch" "$user" "$host" "${DIFF_SHA:-}" "${TREE_SHA:-}" "$extra" >> "$AUDIT_PASSED"
+  [[ "$override" == "1" ]] && suffix="-override"
+
+  if [[ ! "${TREE_SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+    block "$EXIT_HOOK_INTERNAL_ERROR" "ERROR" \
+      "gate passed but the reviewed tree is unknown (write-tree/HEAD^{tree} failed); a pass without a tree cannot be matched to its commit" \
+      '{"record":"no_tree_sha"}'
+  fi
+
+  if [[ "${GATE_MODE:-pre-commit}" == "pre-commit" ]]; then
+    # Pre-commit: HEAD is the parent of the commit about to be made (or the
+    # commit being amended); the commit itself does not exist yet.
+    parent="$(git rev-parse --verify -q HEAD 2>/dev/null || echo pre-initial)"
+    resulting="pending"
+    dest="$(_gate_pending_file)" || block "$EXIT_HOOK_INTERNAL_ERROR" "ERROR" \
+      "gate passed but the staged-pass file path could not be resolved (git rev-parse --git-path aiad/gate-pending.jsonl)" \
+      '{"record":"no_pending_path"}'
+  else
+    # HEAD-reviewed mode: the reviewed commit is HEAD itself.
+    resulting="$(git rev-parse --verify -q HEAD 2>/dev/null || true)"
+    if [[ ! "$resulting" =~ ^[0-9a-f]{40}$ ]]; then
+      block "$EXIT_HOOK_INTERNAL_ERROR" "ERROR" \
+        "gate passed in ${GATE_MODE} mode but HEAD does not resolve to a commit" \
+        '{"record":"no_head"}'
+    fi
+    parent="$(git rev-parse --verify -q 'HEAD^1' 2>/dev/null || echo pre-initial)"
+    # A merge's review saw only its combined diff (empty for a clean merge),
+    # never HEAD^1 -> HEAD^{tree}. Its row names the merge exactly, but the
+    # parent label binds to no commit, so it can never authorise a
+    # single-parent commit that happens to have the same tree and parent.
+    if [[ "$(git rev-parse --verify -q 'HEAD^2' 2>/dev/null || true)" =~ ^[0-9a-f]{40}$ ]]; then
+      parent="merge-commit"
+    fi
+    dest="$AUDIT_PASSED"
+  fi
+  parent="${parent}${suffix}"
+
+  local line
+  line="$(printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"%s","staged_for_commit":"%s","branch":"%s","user":"%s","hostname":"%s","diff_sha":"%s","tree_sha":"%s"%s}' \
+    "$ts" "$parent" "$resulting" "$parent" "$branch" "$user" "$host" "${DIFF_SHA:-}" "$TREE_SHA" "$extra")"
+
+  if ! mkdir -p "$(dirname "$dest")" 2>/dev/null; then
+    block "$EXIT_HOOK_INTERNAL_ERROR" "ERROR" \
+      "gate passed but $(dirname "$dest") could not be created to record it" \
+      '{"record":"mkdir_failed"}'
+  fi
+
+  local locked=0
+  if [[ "$dest" != "$AUDIT_PASSED" ]]; then
+    if _gate_pending_lock_acquire "${dest}.lock"; then
+      locked=1
+    else
+      # A busy lock only risks this one line racing post-commit's rewrite;
+      # refusing a commit that already passed review over it would be worse.
+      warn "staged-pass lock ${dest}.lock busy for 5s; appending without it"
+    fi
+  fi
+  local write_rc=0
+  printf '%s\n' "$line" >> "$dest" || write_rc=$?
+  (( locked == 1 )) && { rmdir "${dest}.lock" 2>/dev/null || true; }
+  if (( write_rc != 0 )); then
+    block "$EXIT_HOOK_INTERNAL_ERROR" "ERROR" \
+      "gate passed but its record could not be written to $dest" \
+      '{"record":"write_failed"}'
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -973,7 +1095,7 @@ main() {
     _write_report "OVERRIDE_ACCEPTED" 0 \
       "override accepted; gates bypassed per policy §5" \
       '{"override":"accepted"}'
-    _record_pass "$(git rev-parse HEAD 2>/dev/null || echo pre-initial)-override"
+    _record_pass "" 1
     printf '%s✅ OVERRIDE ACCEPTED — commit may proceed.%s\n' "$GREEN" "$NC" >&2
     exit "$EXIT_PASS"
   fi
@@ -986,7 +1108,7 @@ main() {
 
   # 5. PASS
   _write_report "PASS" 0 "all required gates passed" '{}'
-  _record_pass "$(git rev-parse HEAD 2>/dev/null || echo pre-initial)" "$REUSED_FROM"
+  _record_pass "$REUSED_FROM" 0
   printf '%s✅ AIAD Commit Gate: PASS%s\n' "$GREEN" "$NC" >&2
   exit "$EXIT_PASS"
 }

@@ -556,6 +556,284 @@ t18() {
 }
 
 # ---------------------------------------------------------------------------
+# Tests 19-22: the pre-push sentinel ties a gate record to its commit by tree
+# and parent, never by time alone (#2099). Each repo puts refs/remotes/origin/
+# main at its base commit, so the push checks exactly the commit under test.
+# ---------------------------------------------------------------------------
+
+# push_marker <repo> <sha>: run the sentinel for a push of <sha>; prints rc.
+push_marker() {
+  local repo="$1" sha="$2" rc
+  set +e
+  (cd "$repo" && printf 'refs/heads/feature/x %s refs/heads/feature/x 0000000000000000000000000000000000000000\n' "$sha" \
+    | "$MARKER" origin https://example.com >/dev/null 2>&1)
+  rc=$?
+  set -e
+  printf '%s' "$rc"
+}
+
+# scoped_repo <name>: make_repo with origin/main at its base commit.
+scoped_repo() {
+  local d
+  d="$(make_repo "$1")"
+  (cd "$d" && /usr/bin/git update-ref refs/remotes/origin/main HEAD)
+  printf '%s' "$d"
+}
+
+# ---------------------------------------------------------------------------
+# Test 19: a current-format row ("resulting_commit":"pending") for ANOTHER
+# tree, timed now, does not authorise a push. Before #2099 the ±30 min window
+# accepted it: an attempt commit-msg refused could authorise any commit.
+# ---------------------------------------------------------------------------
+
+t19() {
+  WORKDIR="$(scoped_repo t19)"
+  local base sha rc
+  base="$(cd "$WORKDIR" && /usr/bin/git rev-parse HEAD)"
+  (cd "$WORKDIR" && echo "w" >> a.txt)
+  sha="$(fixture_commit "$WORKDIR" "unreviewed")"
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$(date -u +%FT%TZ)" "$base" "0000000000000000000000000000000000000007" \
+    > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T19: a pending row for another tree does not authorise the push (rc=16)"
+  else
+    fail "T19: expected rc=16; got rc=$rc"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 20: cut-over. A pending row written before #2099, far outside the time
+# window, still authorises the commit whose tree and parent it carries, so
+# commits gated but not yet pushed stay pushable. Same tree, wrong parent:
+# refused.
+# ---------------------------------------------------------------------------
+
+t20() {
+  WORKDIR="$(scoped_repo t20)"
+  local base sha tree rc other
+  base="$(cd "$WORKDIR" && /usr/bin/git rev-parse HEAD)"
+  (cd "$WORKDIR" && echo "v" >> a.txt)
+  sha="$(fixture_commit "$WORKDIR" "gated before the fix")"
+  tree="$(cd "$WORKDIR" && /usr/bin/git rev-parse "${sha}^{tree}")"
+  printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$base" "$tree" > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T20: a pending row with the commit's tree and parent authorises it (rc=0)"
+  else
+    fail "T20: an in-flight commit with a matching pending row was refused (rc=$rc)"
+  fi
+  other="$(cd "$WORKDIR" && printf 'unrelated\n' | /usr/bin/git commit-tree "$tree")"
+  printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$other" "$tree" > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T20: same tree, unrelated parent is refused (rc=16)"
+  else
+    fail "T20: a row with the right tree but an unrelated parent authorised the push (rc=$rc)"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 21: an empty commit (one parent, same tree) carries no content, and
+# pre-commit never gates it ("No changes to validate"); the sentinel accepts it.
+# ---------------------------------------------------------------------------
+
+t21() {
+  WORKDIR="$(scoped_repo t21)"
+  local sha rc
+  sha="$(fixture_commit "$WORKDIR" "chore: empty")"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T21: an empty commit is accepted without a gate record (rc=0)"
+  else
+    fail "T21: an empty commit was refused (rc=$rc)"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 22: the exact path finds an early row in a tail larger than a pipe
+# buffer. It used to be `tail | grep -F | grep -qF` under pipefail: `grep -q`
+# exits at the first hit, the writer before it dies of SIGPIPE, and the
+# pipeline reported "no marker" for a row that is there (#2130).
+# ---------------------------------------------------------------------------
+
+t22() {
+  WORKDIR="$(scoped_repo t22)"
+  local sha rc pad i
+  (cd "$WORKDIR" && echo "u" >> a.txt)
+  sha="$(fixture_commit "$WORKDIR" "named by an early row")"
+  pad="$(printf '%0300d' 0)"
+  {
+    printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","resulting_commit":"%s","tree_sha":"%040d"}\n' "$sha" 3
+    for ((i = 1; i < 5000; i++)); do
+      printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","resulting_commit":"%040d","tree_sha":"%040d","pad":"%s"}\n' \
+        "$i" "$i" "$pad"
+    done
+  } > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T22: an early exact row in a ~1.8 MB ledger tail is found (rc=0)"
+  else
+    fail "T22: the exact path missed its row on a large ledger (rc=$rc)"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 23: amend shape. A record taken with HEAD = X (the commit being amended)
+# reviewed only the delta on top of X, so it binds an amend of X (tree T2,
+# X's parent) only when X's own content is accounted for: X is empty, or X is
+# already on a remote-tracking ref (pushed from another checkout, whose
+# ledger row this checkout cannot see). An ungated, unpushed X is refused.
+# ---------------------------------------------------------------------------
+
+t23() {
+  WORKDIR="$(scoped_repo t23)"
+  local base x amended tree rc
+  base="$(cd "$WORKDIR" && /usr/bin/git rev-parse HEAD)"
+  # (a) X is an empty commit: never gated, adds nothing.
+  x="$(fixture_commit "$WORKDIR" "chore: wip")"
+  (cd "$WORKDIR" && echo "t" >> a.txt)
+  amended="$(cd "$WORKDIR" && /usr/bin/git add -A && tree="$(/usr/bin/git write-tree)" \
+    && printf 'feat: t\n' | /usr/bin/git commit-tree "$tree" -p "$base")"
+  tree="$(cd "$WORKDIR" && /usr/bin/git rev-parse "${amended}^{tree}")"
+  printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$x" "$tree" > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$amended")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T23: an amend of an empty commit binds through the delta's record (rc=0)"
+  else
+    fail "T23: an amend of an empty commit was refused (rc=$rc)"
+  fi
+  # (b) X carries content and no pass, and is on no remote ref: refused.
+  (cd "$WORKDIR" && /usr/bin/git update-ref HEAD "$base" && /usr/bin/git reset -q --hard "$base" \
+    && echo "x" > x.txt)
+  x="$(fixture_commit "$WORKDIR" "feat: never gated")"
+  (cd "$WORKDIR" && echo "t" >> a.txt)
+  amended="$(cd "$WORKDIR" && /usr/bin/git add -A && tree="$(/usr/bin/git write-tree)" \
+    && printf 'feat: t\n' | /usr/bin/git commit-tree "$tree" -p "$base")"
+  tree="$(cd "$WORKDIR" && /usr/bin/git rev-parse "${amended}^{tree}")"
+  printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$x" "$tree" > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$amended")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T23: an amend of an ungated, unpushed commit is refused (rc=16)"
+  else
+    fail "T23: an amend of an ungated, unpushed commit was accepted (rc=$rc)"
+  fi
+  # (c) The same X once it is on a remote-tracking ref: accepted.
+  (cd "$WORKDIR" && /usr/bin/git update-ref refs/remotes/origin/other "$x")
+  rc="$(push_marker "$WORKDIR" "$amended")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T23: an amend of a commit already on a remote ref binds (rc=0)"
+  else
+    fail "T23: an amend of a pushed commit was refused (rc=$rc)"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 24: staged passes. A record in the worktree's
+# `git rev-parse --git-path aiad/gate-pending.jsonl` (a push before, or after
+# a failed, post-commit promotion) binds by tree and parent while it is
+# younger than the 7-day TTL. Past the TTL, or dated more than 300s in the
+# future (it would never age out), it does not count. An "-override" parent
+# label binds like the parent itself.
+# ---------------------------------------------------------------------------
+
+t24() {
+  WORKDIR="$(scoped_repo t24)"
+  local base sha tree rc staged now
+  base="$(cd "$WORKDIR" && /usr/bin/git rev-parse HEAD)"
+  (cd "$WORKDIR" && echo "s" >> a.txt)
+  sha="$(fixture_commit "$WORKDIR" "staged only")"
+  tree="$(cd "$WORKDIR" && /usr/bin/git rev-parse "${sha}^{tree}")"
+  staged="$(cd "$WORKDIR" && /usr/bin/git rev-parse --path-format=absolute --git-path aiad/gate-pending.jsonl)"
+  mkdir -p "$(dirname "$staged")"
+  now="$(date -u +%s)"
+  stamp() { date -u -r "$1" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s-override","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$(stamp $((now - 60)))" "$base" "$tree" > "$staged"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T24: a fresh staged record (override-labelled parent) authorises the push (rc=0)"
+  else
+    fail "T24: a fresh staged record was not accepted (rc=$rc)"
+  fi
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$(stamp $((now - 691200)))" "$base" "$tree" > "$staged"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T24: a staged record past the TTL is refused (rc=16)"
+  else
+    fail "T24: a staged record past the TTL gave rc=$rc, expected 16"
+  fi
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+    "$(stamp $((now + 86400)))" "$base" "$tree" > "$staged"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T24: a staged record dated a day ahead is refused (rc=16)"
+  else
+    fail "T24: a future-dated staged record gave rc=$rc, expected 16"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
+# Test 25: what stays as it was. A pre-GC-2 row (no resulting_commit field)
+# still matches by the time window. A merge is never tree-bound: a record with
+# an evil merge's tree and first parent does not authorise it.
+# ---------------------------------------------------------------------------
+
+t25() {
+  WORKDIR="$(scoped_repo t25)"
+  local base sha rc side main_c merge_tree merge
+  base="$(cd "$WORKDIR" && /usr/bin/git rev-parse HEAD)"
+  (cd "$WORKDIR" && echo "l" >> a.txt)
+  sha="$(fixture_commit "$WORKDIR" "legacy-gated")"
+  printf '{"ts":"%s","type":"gate_passed","parent_at_gate_time":"%s"}\n' \
+    "$(date -u +%FT%TZ)" "$base" > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$sha")"
+  if [[ "$rc" -eq 0 ]]; then
+    pass "T25: a legacy row without resulting_commit still matches by time (rc=0)"
+  else
+    fail "T25: a legacy row inside the window was refused (rc=$rc)"
+  fi
+  # Evil merge: both parents carry exact rows; the merge adds evil.txt, which
+  # neither parent has. The ledger is removed first so fixture_commit's
+  # `add -A` does not commit it.
+  rm -f "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  (cd "$WORKDIR" && /usr/bin/git reset -q --hard "$base" && echo "side" > s.txt)
+  side="$(fixture_commit "$WORKDIR" "side")"
+  (cd "$WORKDIR" && /usr/bin/git reset -q --hard "$base" && echo "main" > m.txt)
+  main_c="$(fixture_commit "$WORKDIR" "main")"
+  merge_tree="$(cd "$WORKDIR" && echo "side" > s.txt && echo "evil" > evil.txt \
+    && /usr/bin/git add -A && /usr/bin/git write-tree)"
+  merge="$(cd "$WORKDIR" && printf 'Merge side\n' \
+    | /usr/bin/git commit-tree "$merge_tree" -p "$main_c" -p "$side")"
+  mkdir -p "$WORKDIR/.aiad/audit"
+  {
+    printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","resulting_commit":"%s","tree_sha":"%040d"}\n' "$side" 1
+    printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","resulting_commit":"%s","tree_sha":"%040d"}\n' "$main_c" 2
+    printf '{"ts":"2020-01-01T00:00:00Z","type":"gate_passed","parent_at_gate_time":"%s","resulting_commit":"pending","tree_sha":"%s"}\n' \
+      "$main_c" "$merge_tree"
+  } > "$WORKDIR/.aiad/audit/commit-gate-passed.jsonl"
+  rc="$(push_marker "$WORKDIR" "$merge")"
+  if [[ "$rc" -eq 16 ]]; then
+    pass "T25: an evil merge is not tree-bound by a record with its tree (rc=16)"
+  else
+    fail "T25: an evil merge was authorised by a tree-bound record (rc=$rc)"
+  fi
+  rm -rf "$WORKDIR"; WORKDIR=""
+}
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -566,6 +844,7 @@ t7; t8; t9; t10; t11; t12
 t13; t14
 t15; t16
 t17; t18
+t19; t20; t21; t22; t23; t24; t25
 
 printf '\n%sResults:%s %d passed, %d failed\n' "$YELLOW" "$NC" "$passed" "$failed"
 if (( failed > 0 )); then

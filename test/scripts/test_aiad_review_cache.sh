@@ -2,7 +2,7 @@
 # Locks the commit-gate AI-review verdict cache (EPIC 7 §56):
 #   - the first review of a staged diff calls the reviewer and records the verdict
 #   - an identical staged diff reuses the PASS without calling the reviewer,
-#     and the ledger row carries "reused_from"
+#     and the staged gate-pass row carries "reused_from"
 #   - a one-byte change to the staged diff calls the reviewer again
 #   - AIAD_REVIEW_NO_CACHE=1 forces a fresh review (cache bypass, not gate bypass)
 #   - a cached FAIL is never reused
@@ -104,7 +104,11 @@ stage_change() { # text
 }
 
 CACHE_DIR="$REPO/.aiad/cache/ai-review"
-LEDGER="$REPO/.aiad/audit/commit-gate-passed.jsonl"
+# A pre-commit pass is staged in the git directory until post-commit promotes it
+# into the tracked ledger (#2099). This suite runs the gate alone, never a
+# commit, so its rows stay staged and the tracked ledger must stay untouched.
+LEDGER="$(git -C "$REPO" rev-parse --path-format=absolute --git-path aiad/gate-pending.jsonl)"
+TRACKED_LEDGER="$REPO/.aiad/audit/commit-gate-passed.jsonl"
 
 echo "== aiad commit-gate verdict cache =="
 
@@ -131,6 +135,11 @@ case "$last_row" in
   *'"reused_from"'*) bad "fresh ledger row must not carry reused_from" ;;
   *) ok "fresh ledger row has no reused_from" ;;
 esac
+if [ -s "$TRACKED_LEDGER" ]; then
+  bad "a pre-commit pass was written to the tracked ledger before any commit existed"
+else
+  ok "the tracked ledger is untouched until a commit is promoted"
+fi
 
 # ---------------------------------------------------------------------------
 # 2. Identical staged diff reuses the verdict without calling the reviewer

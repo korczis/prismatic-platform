@@ -5,9 +5,36 @@
 # Sentinel: refuses to push commits that lack an AIAD gate marker.
 # Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5 + §6.1.
 #
-# A commit is considered marker-bearing when an entry in
-# .aiad/audit/commit-gate-passed.jsonl was recorded within
-# AIAD_PUSH_MARKER_WINDOW_S seconds of the commit timestamp (default 1800).
+# A commit is marker-bearing (is_marker_bearing) when any of these holds:
+#
+#   1. EXACT: a gate_passed row in .aiad/audit/commit-gate-passed.jsonl names
+#      it in resulting_commit (post-commit promotion, or a HEAD-reviewed pass
+#      from `mix aiad.commit_gate --phase pre-push`).
+#   2. LEGACY: a gate_passed row WITHOUT any resulting_commit field (written
+#      before GC-2, 424e29e60c) lies within AIAD_PUSH_MARKER_WINDOW_S seconds
+#      (default 1800) of the commit time. Only such rows still use the time
+#      window; they can be tied to nothing better.
+#   3. TREE-BOUND: a gate_passed row whose tree_sha equals the commit's tree and
+#      whose parent_at_gate_time binds to the commit's parent (the parent
+#      itself, or for `commit --amend` the amended commit, whose parent the
+#      amended commit keeps). Searched in the tracked ledger (resolved rows and
+#      the current-format "pending" rows written before #2099, which already
+#      carry tree_sha, so commits gated before this change stay pushable) and
+#      in this worktree's staged passes,
+#      `git rev-parse --git-path aiad/gate-pending.jsonl`, younger than
+#      PENDING_TTL_S (a push that runs before, or after a failed, post-commit
+#      promotion). Same tree and same parent means the gate reviewed exactly
+#      this commit's diff. Merge commits are never tree-bound.
+#
+# Not marker-bearing but still accepted: a clean merge (no content of its
+# own), an empty commit (tree equal to its single parent's tree; pre-commit
+# never gates one, and it carries no content), and an amnestied commit.
+#
+# Rejected since #2099: a "pending" or abandoned row matched only by time. A
+# commit-msg refusal used to leave such a row, and the time window let it
+# authorise any other commit made within ±30 min (evidence for revision A
+# satisfying revision B). A rebased or cherry-picked commit gets a new tree or
+# parent, so its old pass no longer binds; it needs a new gate pass.
 #
 # A commit-message trailer NO LONGER authorizes anything — see GC-1 at
 # is_marker_bearing below. Trailers are metadata; the gate writes the ledger.
@@ -15,27 +42,6 @@
 # This is best-effort defence against `--no-verify`-created commits. It can be
 # fooled by a determined adversary (see contract §6.2/§6.3) but it catches the
 # vast majority of accidental and casual bypasses.
-#
-# GC-2/GC-3 ROOT-FIXED: the producer (`scripts/hooks/aiad-commit-gate.sh`,
-# via `_record_pass`) cannot know the resulting commit SHA at pre-commit time
-# — only the parent's. It now writes that parent honestly under
-# `parent_at_gate_time` and marks `resulting_commit":"pending"`.
-# `.githooks/post-commit-ai-review`, which runs AFTER the commit object
-# exists, resolves the pending record in place with the real SHA. This hook
-# (`has_ledger_marker` below) checks `resulting_commit` for an EXACT match
-# against `$sha` FIRST — a real proof, not an approximation — and only falls
-# back to the pre-existing TIME-WINDOW heuristic when no resolved record is
-# found (record still pending, post-commit hook not installed/disabled, or a
-# pre-fix legacy ledger line that never carries `resulting_commit` at all).
-#
-# KNOWN WEAKNESS of the fallback path only, stated so a fallback pass is not
-# read as more than it is: the time-window match is on TIMESTAMP, not SHA.
-# Evidence written for revision A can still satisfy revision B when B's
-# commit time falls inside the window. This is now a documented degraded
-# mode, not the only mode — measured against an exact parent-SHA lookup over
-# 39 commits, the two disagreed 3 times (1 false pass, 2 false blocks) before
-# this fix; the exact-match path above closes that gap whenever the resolver
-# had a chance to run.
 #
 # This hook reads the standard pre-push stdin: <local_ref> <local_sha> <remote_ref> <remote_sha>
 #
@@ -55,6 +61,13 @@ else
 fi
 
 AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+# This worktree's staged gate passes (#2099); same expression as
+# scripts/hooks/aiad-commit-gate.sh and .githooks/post-commit-ai-review.
+PENDING_FILE="$(git rev-parse --path-format=absolute --git-path aiad/gate-pending.jsonl 2>/dev/null || true)"
+# Equal to the constant in .githooks/post-commit-ai-review (asserted by
+# test/scripts/test_commit_gate_wiring.sh). Not env-overridable: the pusher
+# controls the push environment.
+readonly PENDING_TTL_S=604800
 # No AUDIT_OVERRIDES working-tree path: has_gate_amnesty() reads
 # overrides.jsonl via `git show $push_tip:...` (as committed at the pushed
 # sha), not from disk — a plain filesystem path here would silently read
@@ -108,12 +121,24 @@ has_exact_ledger_marker() {
   # here. Require both substrings on the SAME line, matching the
   # resolver's own two-grep-piped pattern, so this "genuine proof" path
   # actually proves what its own comments claim it proves.
+  #
+  # One awk that reads its whole input, not `grep -F | grep -qF`: under
+  # pipefail, `grep -q` exits at the first hit and the writer before it dies
+  # of SIGPIPE once the matching tail exceeds a pipe buffer, so the pipeline
+  # reported "no marker" for a row that is there (#2130). Since #2099 the
+  # exact row is what authorises nearly every commit, so that false negative
+  # would block pushes as the ledger grows.
   tail -n 5000 "$AUDIT_PASSED" 2>/dev/null \
-    | grep -F "\"type\":\"gate_passed\"" \
-    | grep -qF "\"resulting_commit\":\"${sha}\""
+    | awk -v want="\"resulting_commit\":\"${sha}\"" '
+        index($0, "\"type\":\"gate_passed\"") && index($0, want) { found = 1 }
+        END { exit(found ? 0 : 1) }'
 }
 
-# Quick yes/no: was a gate_passed event recorded near $commit_ts?
+# LEGACY time window: was a pre-GC-2 gate_passed row (one with no
+# resulting_commit field at all) recorded near $commit_ts? A row that has the
+# field, "pending" included, is tied to its commit by tree and parent instead
+# (has_tree_bound_marker); matching it by time let an abandoned attempt
+# authorise an unrelated commit (#2099).
 has_ledger_marker() {
   local sha="$1"
   [[ -f "$AUDIT_PASSED" ]] || return 1
@@ -128,6 +153,7 @@ has_ledger_marker() {
   # Scan only the most recent 5000 lines (keeps perf bounded on long ledgers).
   tail -n 5000 "$AUDIT_PASSED" 2>/dev/null | while IFS= read -r line; do
     case "$line" in
+      *'"resulting_commit"'*) continue ;;
       *'"type":"gate_passed"'*) ;;
       *) continue ;;
     esac
@@ -143,10 +169,207 @@ has_ledger_marker() {
   done | grep -q '^match$'
 }
 
+# ---------------------------------------------------------------------------
+# Tree-bound records (#2099). Every _gate_* function from _gate_field to
+# _gate_file_binds is byte-identical to its copy in
+# .githooks/post-commit-ai-review (asserted by test_commit_gate_wiring.sh).
+# Copied, not sourced: several push-gate suites copy this hook alone into a
+# sandbox.
+# ---------------------------------------------------------------------------
+
+# Value of a string field that occurs exactly once in a single-line record.
+# Text extraction over records the hooks wrote themselves; a duplicated key is
+# refused rather than resolved, and values are restricted to the charset the
+# writers use (hex SHAs, "pending", "pre-initial", "-override", ISO timestamps).
+_gate_field() {
+  local line="$1" key="$2" n
+  n="$({ grep -o "\"${key}\":" <<< "$line" || true; } | wc -l | tr -d '[:space:]')"
+  [[ "$n" == "1" ]] || return 1
+  sed -n "s/.*\"${key}\":\"\([0-9A-Za-z._:-]*\)\".*/\1/p" <<< "$line"
+}
+
+# ISO-8601 UTC timestamp -> epoch seconds, BSD or GNU date. Returns 1 when the
+# timestamp cannot be parsed; never prints a stand-in value.
+_gate_epoch() {
+  local ts="$1" e
+  [[ -n "$ts" ]] || return 1
+  e="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$ts" +%s 2>/dev/null \
+    || date -u -d "$ts" +%s 2>/dev/null)" || return 1
+  [[ "$e" =~ ^[0-9]+$ ]] || return 1
+  printf '%s' "$e"
+}
+
+# Is a staged record with epoch $1 usable at time $2? Not older than
+# PENDING_TTL_S, and not dated more than 300s in the future: the gate stamps a
+# record on this machine before the commit exists, so a later date is clock
+# skew at most, and a record that is never "old" could never expire.
+_gate_staged_fresh() {
+  local e="$1" now="$2"
+  [[ "$e" =~ ^[0-9]+$ && "$now" =~ ^[0-9]+$ ]] || return 1
+  (( now - e <= PENDING_TTL_S && e - now <= 300 ))
+}
+
+# First parent of a commit, or "pre-initial" for a root commit (the label the
+# gate writes when HEAD did not exist yet).
+_gate_commit_parent() {
+  local p
+  if p="$(git rev-parse --verify -q "${1}^1^{commit}" 2>/dev/null)"; then
+    printf '%s' "$p"
+  else
+    printf 'pre-initial'
+  fi
+}
+
+# Does commit $1 carry a pass of its own: a ledger row naming it in
+# resulting_commit, or a record (ledger, or staged within PENDING_TTL_S) with
+# its tree whose parent_at_gate_time IS its parent? No amend step here, so
+# this never recurses.
+_gate_commit_directly_gated() {
+  local sha="$1" tree parent hits file staged line t e v now
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+  if [[ -f "$AUDIT_PASSED" ]]; then
+    hits="$(tail -n 5000 "$AUDIT_PASSED" 2>/dev/null | grep -F '"type":"gate_passed"' \
+      | grep -F "\"resulting_commit\":\"${sha}\"" || true)"
+    [[ -n "$hits" ]] && return 0
+  fi
+  tree="$(git rev-parse --verify -q "${sha}^{tree}" 2>/dev/null)" || return 1
+  parent="$(_gate_commit_parent "$sha")"
+  now="$(date -u +%s)"
+  for staged in 0 1; do
+    if [[ "$staged" == "0" ]]; then file="$AUDIT_PASSED"; else file="$PENDING_FILE"; fi
+    [[ -n "$file" && -f "$file" ]] || continue
+    hits="$(tail -n 5000 "$file" 2>/dev/null | grep -F '"type":"gate_passed"' \
+      | grep -F "\"tree_sha\":\"${tree}\"" || true)"
+    while IFS= read -r line; do
+      [[ -n "$line" ]] || continue
+      if [[ "$staged" == "1" ]]; then
+        t="$(_gate_field "$line" ts)" || continue
+        e="$(_gate_epoch "$t")" || continue
+        _gate_staged_fresh "$e" "$now" || continue
+      fi
+      v="$(_gate_field "$line" type)" || continue
+      [[ "$v" == "gate_passed" ]] || continue
+      v="$(_gate_field "$line" tree_sha)" || continue
+      [[ "$v" == "$tree" ]] || continue
+      v="$(_gate_field "$line" parent_at_gate_time)" || continue
+      [[ "${v%-override}" == "$parent" ]] && return 0
+    done <<< "$hits"
+  done
+  return 1
+}
+
+# Is the content commit $1 adds over its first parent accounted for, so that a
+# gate pass reviewed on top of it can bind an amend of it? Any of:
+#   - it carries a pass of its own (_gate_commit_directly_gated);
+#   - it adds no content: one parent, same tree (`commit --allow-empty`, which
+#     pre-commit never gates, so it can never carry a pass);
+#   - it is reachable from a remote-tracking ref: its content already left this
+#     checkout, so it was judged where it was pushed from (a commit gated in
+#     another worktree or clone, or amnestied). The pre-push scope
+#     (`--not --remotes`) already trusts remote-tracking refs the same way.
+# A rev-list failure counts as "not accounted for".
+_gate_commit_accounted() {
+  local sha="$1" n tree ptree out
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+  _gate_commit_directly_gated "$sha" && return 0
+  n="$({ git rev-parse "${sha}^@" 2>/dev/null || true; } | wc -l | tr -d '[:space:]')"
+  if [[ "$n" == "1" ]]; then
+    tree="$(git rev-parse --verify -q "${sha}^{tree}" 2>/dev/null)" || return 1
+    ptree="$(git rev-parse --verify -q "${sha}^1^{tree}" 2>/dev/null)" || return 1
+    [[ "$tree" == "$ptree" ]] && return 0
+  fi
+  out="$(git rev-list -n 1 "$sha" --not --remotes 2>/dev/null)" || return 1
+  [[ -z "$out" ]]
+}
+
+# Does a record's parent_at_gate_time bind to a commit whose first parent is
+# $2? Two shapes, both from the gate's own semantics (it reviews the staged
+# index against HEAD at gate time):
+#   - ordinary commit: HEAD at gate time IS the commit's parent;
+#   - `commit --amend`: HEAD at gate time was the commit being amended, and the
+#     amended commit keeps that commit's parent, so the recorded parent's own
+#     parent equals the commit's parent. The gate then reviewed only the delta
+#     on top of the amended commit, so the amended commit's own content must
+#     be accounted for (_gate_commit_accounted); otherwise a reviewed delta on
+#     top of an ungated commit would authorise that commit's content.
+# The override path labels the parent "<sha>-override"; the suffix is stripped.
+_gate_parent_binds() {
+  local rec_parent="${1%-override}" commit_parent="$2"
+  [[ -n "$rec_parent" && -n "$commit_parent" ]] || return 1
+  [[ "$rec_parent" == "$commit_parent" ]] && return 0
+  [[ "$rec_parent" =~ ^[0-9a-f]{40}$ ]] || return 1
+  git cat-file -e "${rec_parent}^{commit}" 2>/dev/null || return 1
+  [[ "$(_gate_commit_parent "$rec_parent")" == "$commit_parent" ]] || return 1
+  _gate_commit_accounted "$rec_parent"
+}
+
+# Does one record bind to a commit with tree $2 and first parent $3?
+_gate_record_binds() {
+  local line="$1" tree="$2" commit_parent="$3" v
+  v="$(_gate_field "$line" type)" || return 1
+  [[ "$v" == "gate_passed" ]] || return 1
+  v="$(_gate_field "$line" tree_sha)" || return 1
+  [[ "$v" =~ ^[0-9a-f]{40}$ && "$v" == "$tree" ]] || return 1
+  v="$(_gate_field "$line" parent_at_gate_time)" || return 1
+  _gate_parent_binds "$v" "$commit_parent"
+}
+
+# Does any record in $1 bind to tree $2 / parent $3? With $4 = 1 (staged
+# passes), a record older than PENDING_TTL_S, or with an unreadable ts, does
+# not count: post-commit sweeps those, and a push must not depend on whether
+# the sweep has run yet.
+_gate_file_binds() {
+  local file="$1" tree="$2" parent="$3" staged="$4" candidates line t e now
+  [[ -n "$file" && -f "$file" ]] || return 1
+  candidates="$(tail -n 5000 "$file" 2>/dev/null \
+    | grep -F '"type":"gate_passed"' | grep -F "\"tree_sha\":\"${tree}\"" || true)"
+  [[ -n "$candidates" ]] || return 1
+  now="$(date -u +%s)"
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    if [[ "$staged" == "1" ]]; then
+      t="$(_gate_field "$line" ts)" || continue
+      e="$(_gate_epoch "$t")" || continue
+      _gate_staged_fresh "$e" "$now" || continue
+    fi
+    _gate_record_binds "$line" "$tree" "$parent" && return 0
+  done <<< "$candidates"
+  return 1
+}
+
+# TREE-BOUND path (see header, rule 3). Single-parent and root commits only:
+# a merge never runs the gate and is judged by the merge rules below.
+has_tree_bound_marker() {
+  local sha="$1" tree parent nparents
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+  nparents="$({ git rev-parse "${sha}^@" 2>/dev/null || true; } | wc -l | tr -d '[:space:]')"
+  (( ${nparents:-0} <= 1 )) || return 1
+  tree="$(git rev-parse --verify -q "${sha}^{tree}" 2>/dev/null)" || return 1
+  [[ "$tree" =~ ^[0-9a-f]{40}$ ]] || return 1
+  parent="$(_gate_commit_parent "$sha")"
+  _gate_file_binds "$AUDIT_PASSED" "$tree" "$parent" 0 && return 0
+  _gate_file_binds "$PENDING_FILE" "$tree" "$parent" 1 && return 0
+  return 1
+}
+
+# An empty commit (`commit --allow-empty`, a reword that matches nothing):
+# exactly one parent and the same tree. pre-commit skips the gate when nothing
+# is staged, so such a commit can never earn a record; it adds no content, so
+# there is nothing a review could have judged.
+is_content_free_commit() {
+  local sha="$1" nparents tree ptree
+  nparents="$({ git rev-parse "${sha}^@" 2>/dev/null || true; } | wc -l | tr -d '[:space:]')"
+  [[ "${nparents:-0}" == "1" ]] || return 1
+  tree="$(git rev-parse --verify -q "${sha}^{tree}" 2>/dev/null)" || return 1
+  ptree="$(git rev-parse --verify -q "${sha}^1^{tree}" 2>/dev/null)" || return 1
+  [[ -n "$tree" && "$tree" == "$ptree" ]]
+}
+
 is_marker_bearing() {
   local sha="$1"
   has_exact_ledger_marker "$sha" && return 0
   has_ledger_marker "$sha" && return 0
+  has_tree_bound_marker "$sha" && return 0
   return 1
 }
 
@@ -711,6 +934,7 @@ is_unmarkable_clean_merge() {
 missing_count=0
 checked_count=0
 merge_ok_count=0
+empty_ok_count=0
 amnesty_count=0
 missing_list=()
 # Ref lines parsed, deletions included (#2092). Zero means git sent nothing
@@ -855,6 +1079,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       merge_ok_count=$((merge_ok_count + 1))
       continue
     fi
+    if is_content_free_commit "$sha"; then
+      empty_ok_count=$((empty_ok_count + 1))
+      continue
+    fi
     missing_count=$((missing_count + 1))
     missing_list+=("$sha")
   done <<< "$commits"
@@ -911,6 +1139,9 @@ if (( missing_count > 0 )); then
       fi
       printf '  - %s  %s%s\n' "$sha" "$(git log -1 --format='%s' "$sha" 2>/dev/null || echo '?')" "$tag" >&2
     done
+    printf '%sA commit counts as gated when a ledger record names it, or a gate record (ledger, or this%s\n' "$YELLOW" "$NC"
+    printf '%sworktree'"'"'s staged passes in %s) has its tree and parent.%s\n' "$YELLOW" "${PENDING_FILE:-<git-path aiad/gate-pending.jsonl>}" "$NC"
+    printf '%sA rebase or cherry-pick changes tree or parent, so the old pass no longer applies.%s\n' "$YELLOW" "$NC"
     printf '%sResolution: rewrite the commits on a topic branch so they pass the canonical gate.%s\n' "$YELLOW" "$NC"
     printf '%sFor an EVIL MERGE, redo the merge and commit its conflict resolution through the gate.%s\n' "$YELLOW" "$NC"
     printf '%sThere is no env-var bypass.%s\n' "$YELLOW" "$NC"
@@ -919,9 +1150,10 @@ if (( missing_count > 0 )); then
   exit 16
 fi
 
-if (( merge_ok_count > 0 || amnesty_count > 0 )); then
+if (( merge_ok_count > 0 || empty_ok_count > 0 || amnesty_count > 0 )); then
   printf '%s[aiad-push-marker] %d commit(s) verified' "$GREEN" "$checked_count" >&2
   (( merge_ok_count > 0 )) && printf ' (%d clean merge(s) accepted as structurally unmarkable)' "$merge_ok_count" >&2
+  (( empty_ok_count > 0 )) && printf ' (%d empty commit(s) accepted: same tree as their parent)' "$empty_ok_count" >&2
   (( amnesty_count > 0 )) && printf ' (%d amnestied — see .aiad/audit/overrides.jsonl)' "$amnesty_count" >&2
   printf '.%s\n' "$NC" >&2
 else

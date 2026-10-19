@@ -793,6 +793,8 @@ validate-push-gate:
       validate-merge-result-gate
       validate-merge-result-config-isolation
       validate-commit-gate-wiring
+      validate-commit-gate-ledger-pending
+      validate-aiad-review-cache
       validate-precommit-merge-skip
       validate-precommit-format-cache-guard
       validate-pre-receive-gate
@@ -830,6 +832,25 @@ validate-commit-gate-wiring:
     @echo -e "{{BLUE}}🔗 AIAD commit gate: wiring{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_commit_gate_wiring.sh
+
+# A pre-commit gate pass is staged in the worktree's git directory and promoted
+# into the tracked ledger by post-commit, matched by tree and parent (#2099).
+# Before, a commit that commit-msg refused still left a "pending" ledger row,
+# and pre-push accepted any row within ±30 min of a commit.
+[group('doctrine')]
+validate-commit-gate-ledger-pending:
+    @echo -e "{{BLUE}}🧾 AIAD commit gate: staged passes bound by tree and parent{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_commit_gate_ledger_pending.sh
+
+# The gate's review cache and the staged-pass rows it writes (#2099): a pass is
+# staged in the git directory, never written to the tracked ledger before a
+# commit exists. This suite existed but no recipe ran it.
+[group('doctrine')]
+validate-aiad-review-cache:
+    @echo -e "{{BLUE}}🗃  AIAD commit gate: review cache and staged pass rows{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_aiad_review_cache.sh
 
 # The pre-push perf and quality arms must not waive a real failure. This test
 # existed but was wired to nothing, and it fails while `.githooks/lib/audit.sh`
