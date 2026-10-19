@@ -5,7 +5,8 @@ defmodule Prismatic.Registries.JusticeClient do
   Provides access to:
   - Commercial Register (Obchodní rejstřík)
   - Insolvency Register (Insolvenční rejstřík)
-  - Court decisions and proceedings
+  - Court decisions and proceedings (InfoSoud): not implemented, see
+    `search_court_decisions/1`
   - Criminal records (public portions)
   - Association and foundation registers
 
@@ -43,7 +44,6 @@ defmodule Prismatic.Registries.JusticeClient do
   @insolvency_url "https://isir.justice.cz"
   @isir_rows_at_once 50
   @isir_rows Integer.to_string(@isir_rows_at_once)
-  @court_decisions_url "https://infosoud.justice.cz"
 
   @doc """
   Search the public register (or.justice.cz) by subject name.
@@ -353,26 +353,34 @@ defmodule Prismatic.Registries.JusticeClient do
   end
 
   @doc """
-  Search court decisions by person or company name.
+  Court proceedings (InfoSoud) by person or company name: **not implemented**.
+
+  Returns `{:error, :not_implemented}` at once and makes no request.
+
+  This function used to GET `https://infosoud.justice.cz/InfoSoud/public/search.do`
+  with the name. Captured on 2026-10-18 (`test/fixtures/infosoud/README.md`), that
+  endpoint answers `301 Moved Permanently` to `https://infosoud.gov.cz/InfoSoud`; `Req`
+  followed it and received `200` with an 18,235-byte Angular application shell
+  (`<app-root></app-root>`, no table, no row). The `div.result-item` selector matched
+  nothing on it, so every query came back `{:ok, []}`: "no court records" for a source
+  that was never read (GitLab #2124). InfoSoud looks a proceeding up by court plus case
+  number (spisová značka) and has no search by party name, so this query cannot be
+  answered by it at all.
+
+  `{:error, :not_implemented}` is a source failure, not a clean result:
+  `CzechRegistryClient.search_person/2` lists `:justice` in `errors` and
+  `sources_failed`, and `mix prismatic.registry.search --type person` prints the
+  source as NOT CHECKED. See `Prismatic.OSINT.CzechLegal.Clients.CourtCases` for the
+  same finding on the other InfoSoud client.
+
+      iex> Prismatic.Registries.JusticeClient.search_court_decisions("Jan Novák")
+      {:error, :not_implemented}
   """
-  @spec search_court_decisions(term()) :: term()
+  @spec search_court_decisions(String.t()) :: {:error, :not_implemented}
   def search_court_decisions(query) when is_binary(query) do
-    # CzechRegistryClient.search_person/1 passes a person's name here.
-    Logger.debug("Searching court decisions")
-
-    params = %{
-      "druhRizeni" => "",
-      "nazev" => query,
-      "typHledani" => "obsahuje"
-    }
-
-    case make_court_request("/InfoSoud/public/search.do", params) do
-      {:ok, html} ->
-        parse_court_decisions(html)
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # The query is often a person's name: personal data, not logged.
+    Logger.debug("InfoSoud has no party-name search; no request sent")
+    {:error, :not_implemented}
   end
 
   @doc """
@@ -766,81 +774,6 @@ defmodule Prismatic.Registries.JusticeClient do
     end
   end
 
-  # Private functions for Court Decisions
-
-  defp make_court_request(endpoint, params) do
-    start_time = System.monotonic_time(:millisecond)
-    url = @court_decisions_url <> endpoint
-
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research)"}
-      ],
-      receive_timeout: 30_000
-    ]
-
-    result =
-      case Req.get(ReqOptions.merge(options)) do
-        {:ok, %{status: 200, body: body}} ->
-          {:ok, body}
-
-        {:ok, %{status: status}} ->
-          {:error, {:api_error, status}}
-
-        {:error, reason} ->
-          {:error, {:request_failed, reason}}
-      end
-
-    # Emit telemetry event
-    duration_ms = System.monotonic_time(:millisecond) - start_time
-
-    :telemetry.execute(
-      [:prismatic, :osint, :justice, :request],
-      %{count: 1, duration_ms: duration_ms},
-      %{
-        source: :court_decisions,
-        endpoint: endpoint,
-        query_type: :court,
-        status: extract_status(result),
-        success: match?({:ok, _}, result)
-      }
-    )
-
-    result
-  end
-
-  defp parse_court_decisions(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results = extract_court_decision_entries(document)
-        {:ok, results}
-
-      {:error, reason} ->
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_court_decision_entries(document) do
-    document
-    |> Floki.find("div.result-item")
-    |> Enum.map(&parse_court_decision_entry/1)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp parse_court_decision_entry(item) do
-    %{
-      case_number: extract_case_number(item),
-      date: extract_decision_date(item),
-      court: extract_court_name(item),
-      type: extract_decision_type(item),
-      parties: extract_parties(item),
-      summary: extract_decision_summary(item)
-    }
-  end
-
   # Utility parsing functions
 
   # Extract HTTP status code from result tuple for telemetry
@@ -956,50 +889,6 @@ defmodule Prismatic.Registries.JusticeClient do
       phone: extract_administrator_phone(document),
       email: extract_administrator_email(document)
     }
-  end
-
-  # Court decisions parsing functions
-
-  defp extract_case_number(item) do
-    item
-    |> Floki.find(".case-number")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_decision_date(item) do
-    item
-    |> Floki.find(".decision-date")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_court_name(item) do
-    item
-    |> Floki.find(".court-name")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_decision_type(item) do
-    item
-    |> Floki.find(".decision-type")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_parties(item) do
-    item
-    |> Floki.find(".parties")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_decision_summary(item) do
-    item
-    |> Floki.find(".summary")
-    |> Floki.text()
-    |> String.trim()
   end
 
   # Extract case number from insolvency detail page

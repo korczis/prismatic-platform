@@ -5,12 +5,30 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   Reads:
   - ARES (Business Registry)
   - Justice.cz: the public register (or.justice.cz) in `comprehensive_search/2`
-    and `search_business/1`; court decisions (InfoSoud) in `search_person/1`
+    and `search_business/1`. Court decisions (InfoSoud) in `search_person/2`
+    are not implemented, so that source is always reported as not read (see
+    `JusticeClient.search_court_decisions/1`)
   - ISIR (Insolvency Registry)
   - ČÚZK (Property/Land Registry): not publicly searchable, so always reported
     as not read (see `Prismatic.Registries.CuzkClient`)
 
   This module coordinates searches across these registries.
+
+  ## Changed in #2124
+
+    * `search_person/2` reports `:justice` (InfoSoud court decisions) in
+      `errors` and `sources_failed` with `:not_implemented`.
+      `JusticeClient.search_court_decisions/1` used to follow InfoSoud's 301
+      to an Angular application shell and parse it into `{:ok, []}`, so
+      `court_records: []` read as "no court records" for a source that was
+      never read. `court_records` stays `[]`; the error is what says it was
+      not checked.
+    * `search_property/1` is removed. It sent a ČÚZK address request, which
+      the host answers only with its bot-protection challenge, and then
+      always failed through `CuzkClient.search_by_owner/1`
+      (`:not_publicly_searchable`, no request). Nothing called it:
+      `git grep -nw search_property -- apps` found only this definition and a
+      line of `CuzkClient`'s documentation.
 
   ## Removed in #2094
 
@@ -287,25 +305,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp person_source_result(source, :timeout), do: {:error, source, :timeout}
 
-  @doc """
-  Search property records.
-  """
-  @spec search_property(term()) :: term()
-  def search_property(address_or_owner) when is_binary(address_or_owner) do
-    Logger.info("Searching property records for: #{address_or_owner}")
-
-    # Try both address and owner searches
-    with {:ok, by_address} <- search_property_by_address(address_or_owner),
-         {:ok, by_owner} <- search_property_by_owner(address_or_owner) do
-      consolidated = consolidate_property_results(by_address, by_owner)
-      {:ok, consolidated}
-    else
-      {:error, reason} ->
-        Logger.error("Property search failed: #{inspect(reason)}")
-        {:error, reason}
-    end
-  end
-
   # Private functions for individual registry searches
 
   defp search_ares(query) do
@@ -382,11 +381,12 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     end
   end
 
+  # Always a source failure: InfoSoud has no party-name search and
+  # JusticeClient.search_court_decisions/1 answers {:error, :not_implemented}
+  # without a request (GitLab #2124). A success clause here could never match.
   defp search_person_justice(name) do
-    case JusticeClient.search_court_decisions(name) do
-      {:ok, results} -> {:ok, results}
-      {:error, reason} -> {:error, :justice, reason}
-    end
+    {:error, reason} = JusticeClient.search_court_decisions(name)
+    {:error, :justice, reason}
   end
 
   # A person is looked up by first name and surname in their own ISIR fields;
@@ -402,25 +402,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp search_person_cuzk(name) do
     {:error, reason} = CuzkClient.search_by_owner(name)
     {:error, :cuzk, reason}
-  end
-
-  # Property-specific searches
-
-  defp search_property_by_address(address) do
-    parts = String.split(address, [",", " "], trim: true)
-
-    case parts do
-      [street | rest] ->
-        city = Enum.find(rest, &(String.length(&1) > 2))
-        CuzkClient.search_by_address(street, city || "Brno")
-
-      _ ->
-        {:error, :invalid_address}
-    end
-  end
-
-  defp search_property_by_owner(owner) do
-    CuzkClient.search_by_owner(owner)
   end
 
   # Consolidation and reporting functions
@@ -478,15 +459,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     {%{entries: [], stated_count: nil, truncated: nil}, %{source: source, reason: reason}}
   end
 
-  defp consolidate_property_results(by_address, by_owner) do
-    %{
-      address_search: by_address,
-      owner_search: by_owner,
-      consolidated_properties: merge_property_results(by_address, by_owner),
-      search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-  end
-
   # `registries` is what the caller selected: a registry left out was not
   # searched and is neither answered nor failed.
   defp generate_summary(results, registries, query) do
@@ -513,17 +485,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         ares_entity -> %{source: :both, ares: ares_entity, justice: justice_entity}
       end
     end)
-  end
-
-  defp merge_property_results(by_address, by_owner) do
-    # Merge property results, avoiding duplicates
-    by_address_ids = MapSet.new(by_address, & &1.parcel_number)
-
-    additional_from_owner =
-      by_owner
-      |> Enum.reject(fn prop -> MapSet.member?(by_address_ids, prop.parcel_number) end)
-
-    by_address ++ additional_from_owner
   end
 
   defp registries_with_status(results, registries, status) do

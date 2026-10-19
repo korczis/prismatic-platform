@@ -520,19 +520,21 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
   describe "run/1 --type person (regression)" do
     test "prints what was found and which sources were not read, and no risk verdict" do
-      stub(fn
-        %Plug.Conn{host: "ares.gov.cz"} = conn ->
-          Req.Test.json(conn, %{
-            "pocetCelkem" => 1,
-            "ekonomickeSubjekty" => [Fixtures.ares("25725882")]
-          })
+      stub(
+        recording(fn
+          %Plug.Conn{host: "ares.gov.cz"} = conn ->
+            Req.Test.json(conn, %{
+              "pocetCelkem" => 1,
+              "ekonomickeSubjekty" => [Fixtures.ares("25725882")]
+            })
 
-        %Plug.Conn{host: "isir.justice.cz"} = conn ->
-          Plug.Conn.send_resp(conn, 500, "")
+          %Plug.Conn{host: "isir.justice.cz"} = conn ->
+            Plug.Conn.send_resp(conn, 500, "")
 
-        conn ->
-          Plug.Conn.send_resp(conn, 404, "")
-      end)
+          conn ->
+            Plug.Conn.send_resp(conn, 404, "")
+        end)
+      )
 
       assert :ok = Search.run(["REDACTED", "--type", "person"])
       output = Enum.join(printed(), "\n")
@@ -541,8 +543,16 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
       assert output =~ "ISIR (Insolvency Registry): NOT READ ({:api_error, 500})"
 
       # Regression (GitLab #2094 item 13): in a person search :justice is the
-      # InfoSoud court-decision lookup, not the public register.
-      assert output =~ "Justice.cz (Court Decisions, InfoSoud): NOT READ ({:api_error, 404})"
+      # InfoSoud court-decision lookup, not the public register. GitLab #2124:
+      # that lookup is not implemented and is printed as not checked, never
+      # as "no court records".
+      assert output =~
+               "Justice.cz (Court Decisions, InfoSoud): NOT CHECKED (this lookup is not " <>
+                 "implemented; the source says nothing about the person)"
+
+      refute output =~ "Court records:"
+      assert_received {:request_to, "ares.gov.cz"}
+      refute_received {:request_to, "infosoud.justice.cz"}
       refute output =~ "Public Register"
       refute output =~ "Risk Assessment"
       refute output =~ "risk: low"
