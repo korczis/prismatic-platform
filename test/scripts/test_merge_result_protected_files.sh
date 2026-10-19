@@ -53,9 +53,23 @@ grep -q 'merge-tree --write-tree' "$GATE_SCRIPT" \
 
 # A branch with no common ancestor defeats every comparison, so it must be
 # refused before any of them run.
-grep -q 'git merge-base "\$BASE_SHA" HEAD' "$GATE_SCRIPT" \
+# Both checks run against the commit being validated, not the pushing
+# worktree's HEAD (#2074): for `git push origin other:other` HEAD is a
+# different tree, and a guard keyed to it vouches for the wrong commit.
+grep -q 'git merge-base "\$BASE_SHA" "\$CURRENT_SHA"' "$GATE_SCRIPT" \
   && ok "guard refuses branches with no merge base" \
-  || bad "guard does not check for unrelated history — silently permissive there"
+  || bad "guard does not check the validated commit for unrelated history"
+
+grep -q 'git merge-tree --write-tree "\$BASE_SHA" "\$CURRENT_SHA"' "$GATE_SCRIPT" \
+  && ok "guard computes the merged tree of the validated commit" \
+  || bad "guard does not merge the validated commit — it may be checking HEAD"
+
+if grep -vE '^[[:space:]]*#' "$GATE_SCRIPT" \
+     | grep -qE 'git merge-(base|tree --write-tree) "\$BASE_SHA" HEAD'; then
+  bad "a guard still compares origin/main with the pushing worktree's HEAD"
+else
+  ok "no guard is keyed to the pushing worktree's HEAD any more"
+fi
 
 grep -q 'PROTECTION_REMOVAL_ACK' "$GATE_SCRIPT" \
   && ok "deliberate removal has an explicit escape hatch" \
@@ -70,9 +84,9 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # test exercises the shipped logic rather than a paraphrase of it.
 # Mirrors the shipped detection: what does the MERGED tree lose relative to base?
 detect() {
-  local base="$1"
+  local base="$1" commit="${2:-HEAD}"
   local merged
-  merged="$(git merge-tree --write-tree "$base" HEAD 2>/dev/null | head -1 || true)"
+  merged="$(git merge-tree --write-tree "$base" "$commit" 2>/dev/null | head -1 || true)"
   if [ -n "$merged" ] && git rev-parse -q --verify "$merged^{tree}" >/dev/null 2>&1; then
     comm -23 \
       <(git ls-tree -r --name-only "$base" | grep -E '^(test/scripts/|\.githooks/)' | sort) \

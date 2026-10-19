@@ -10,6 +10,13 @@ set -euo pipefail
 # Unlike post-commit (which is informational), this hook BLOCKS pushes
 # if critical P0/P1 issues are found without proper override.
 #
+# Exit codes (the wrapper .githooks/pre-push names each one):
+#   0   every commit in scope passed, or a real ref line had no new commits
+#   1   invalid arguments, or the batch is larger than AI_REVIEW_MAX_COMMITS
+#   10  one or more commits failed review
+#   11  no ref line on stdin, so nothing was reviewed (#2092)
+#   12  a line on stdin is not a four-field ref line
+#
 # Author: Tomáš Korcak (korczis)
 # Version: 1.0.0
 # License: GHL
@@ -281,6 +288,34 @@ main() {
     local stdin_data
     stdin_data=$(cat)
 
+    # Count ref lines BEFORE any deletion skip (#2092). A delete-only push is
+    # one real ref line and must not read as "no ref lines". An empty stdin, or
+    # the single blank line the wrapper replays for an empty capture, used to
+    # log "Checking push:  ->", find "No new commits to review" and exit 0 —
+    # a pass for a review that never looked at anything.
+    local ref_lines=0 malformed_lines=0
+    local f_local_ref f_local_sha f_remote_ref f_remote_sha
+    while read -r f_local_ref f_local_sha f_remote_ref f_remote_sha; do
+        [[ -z "${f_local_ref:-}" ]] && continue
+        if [[ -z "${f_local_sha:-}" || -z "${f_remote_ref:-}" || -z "${f_remote_sha:-}" ]]; then
+            error "Malformed ref line on stdin: '${f_local_ref} ${f_local_sha:-} ${f_remote_ref:-} ${f_remote_sha:-}'"
+            malformed_lines=$((malformed_lines + 1))
+            continue
+        fi
+        ref_lines=$((ref_lines + 1))
+    done <<< "$stdin_data"
+
+    if [[ $malformed_lines -gt 0 ]]; then
+        error "❌ $malformed_lines malformed ref line(s); expected '<local_ref> <local_sha> <remote_ref> <remote_sha>'."
+        error "   A line this hook cannot parse is a ref it cannot review. Push BLOCKED."
+        exit 12
+    fi
+    if [[ $ref_lines -eq 0 ]]; then
+        error "❌ No ref lines on stdin: nothing was reviewed, so nothing can pass."
+        error "   git sends none when every ref is already up to date or rejected; such a push needs no hook."
+        exit 11
+    fi
+
     # Batch-size guard: if the push is a large catch-up (e.g. stale mirror
     # remote that's thousands of commits behind), running AI review on every
     # commit is impractical (~8s/commit timeout × N commits). Skip with a
@@ -288,7 +323,9 @@ main() {
     local max_commits="${AI_REVIEW_MAX_COMMITS:-50}"
     local total_to_review=0
     while IFS= read -r line; do
-        [[ -z "$line" ]] && continue
+        # Whitespace-only lines too: `set -- $line` on one leaves $1 unset,
+        # and `set -u` would abort the hook on it.
+        [[ -z "${line//[[:space:]]/}" ]] && continue
         # shellcheck disable=SC2086
         set -- $line
         local local_ref="$1" local_sha="$2" remote_ref="$3" remote_sha="$4"
@@ -332,6 +369,8 @@ main() {
     local total_commits=0
 
     while read -r local_ref local_sha remote_ref remote_sha; do
+        # Blank lines carry no ref (validated above), mirroring the sentinel.
+        [[ -z "${local_ref:-}" ]] && continue
         # Skip deletions
         if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
             continue

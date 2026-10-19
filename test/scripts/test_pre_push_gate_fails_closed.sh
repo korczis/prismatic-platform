@@ -583,8 +583,11 @@ fi
 # are normalised away; git's own transport chatter is not hook output.
 normalize() {
     local repo="$1"
+    # Commit shas differ between the two fixture repos too (author dates), and
+    # the merge-result dispatch names the commit it validates (#2074).
     sed -e "s#${repo}#REPO#g" \
-        -e 's/[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9][0-9]:[0-9][0-9]:[0-9][0-9]//' |
+        -e 's/[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9][0-9]:[0-9][0-9]:[0-9][0-9]//' \
+        -e 's/[0-9a-f]\{40\}/SHA/g' |
     grep -vE '^(To |remote:|Enumerating|Counting|Compressing|Writing|Total |Delta|hint:| \* \[new branch\])'
 }
 if diff <(normalize "$RN" <<< "$OUTN") <(normalize "$RH" <<< "$OUTH") >/dev/null; then
