@@ -15,9 +15,19 @@ defmodule PrismaticOsintCzechLegal.AresClient do
 
   Uses PrismaticOsintCore.Infrastructure.RateLimiter with bucket "ares_api".
   Default: 10 requests per second.
+
+  ## What the base record carries (GitLab #2104)
+
+  `pravniForma` is a three-digit code string (`:legal_form_code`); `:legal_form` is its name
+  from `PrismaticOsintSources.Adapters.Czech.Ares.legal_form_names/0`, `nil` for other codes.
+  The base record has no subject state (`stavSubjektu` is a VR-source field), so `:state` is
+  `nil`. A missing value is `nil`, never the invented string "Unknown" this client used to
+  return for the name, the legal form and the state.
   """
 
   require Logger
+
+  alias PrismaticOsintSources.Adapters.Czech.Ares
 
   @ares_api_base "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty"
   @http_timeout 10_000
@@ -34,7 +44,8 @@ defmodule PrismaticOsintCzechLegal.AresClient do
         ico: "27074358",
         name: "Google Czech Republic s.r.o.",
         legal_form: "Společnost s ručením omezeným",
-        state: "AKTIVNI",
+        legal_form_code: "112",
+        state: nil,
         address: "..."
       }}
   """
@@ -86,13 +97,24 @@ defmodule PrismaticOsintCzechLegal.AresClient do
     end
   end
 
-  # Extract relevant company data from ARES response
-  defp extract_company_data(data, ico) do
+  @doc false
+  # Extract relevant company data from an ARES v3 base record. Public so the mapping can be
+  # checked offline (GitLab #2104).
+  @spec extract_company_data(map(), String.t()) :: map()
+  def extract_company_data(data, ico) do
+    legal_form_code =
+      case get_in(data, ["pravniForma"]) do
+        code when is_binary(code) and code != "" -> code
+        _ -> nil
+      end
+
     %{
       ico: ico,
-      name: get_in(data, ["obchodniJmeno"]) || "Unknown",
-      legal_form: get_in(data, ["pravniForma"]) || "Unknown",
-      state: get_in(data, ["stavSubjektu"]) || "Unknown",
+      name: get_in(data, ["obchodniJmeno"]),
+      legal_form: legal_form_code && Map.get(Ares.legal_form_names(), legal_form_code),
+      legal_form_code: legal_form_code,
+      # The base record has no subject state; `stavSubjektu` belongs to the VR source.
+      state: nil,
       address: extract_address(data),
       registration_date: get_in(data, ["datumVzniku"]),
       dic: get_in(data, ["dic"]),

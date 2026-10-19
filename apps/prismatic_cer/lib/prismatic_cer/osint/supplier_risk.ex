@@ -44,6 +44,10 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
   require Logger
 
+  # The lookups `verify_single_company/2` runs for each affiliated company.
+  @company_lookup_sources [:isir, :court_cases, :ares]
+  @profile_sources [:ares, :commercial_register, :isir, :court_cases]
+
   @type company_affiliation :: %{
           company_name: String.t(),
           ico: String.t(),
@@ -69,6 +73,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           ico: String.t(),
           company_name: String.t(),
           verification_status: atom(),
+          not_checked: [atom()],
           verification_checks: [map()],
           overall_health: atom(),
           financial_indicators: map(),
@@ -84,7 +89,9 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           risk_score: float(),
           risk_level: atom(),
           confidence_level: float(),
+          review_required: boolean(),
           sources_checked: [atom()],
+          sources_not_checked: [atom()],
           metadata: map()
         }
 
@@ -140,7 +147,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
     Telemetry.emit_osint_start(%{source: :supplier_risk, name: normalized_name})
 
-    with {:ok, affiliations} <- discover_company_affiliations(normalized_name, params),
+    with {:ok, affiliations, discovery_not_checked} <-
+           discover_company_affiliations(normalized_name, params),
          {:ok, verified_affiliations} <- verify_company_health(affiliations, params),
          {:ok, outsourcing_risks} <- detect_outsourcing_patterns(verified_affiliations, params),
          {:ok, risk_assessment} <- calculate_supplier_risk(verified_affiliations, outsourcing_risks) do
@@ -150,7 +158,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           verified_affiliations,
           outsourcing_risks,
           risk_assessment,
-          params
+          params,
+          discovery_not_checked
         )
 
       # Cache result
@@ -207,13 +216,23 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   # ============================================================================
 
   defp discover_company_affiliations(name, params) do
-    tasks = [
-      Task.async(fn -> search_ares_affiliations(name, params) end),
-      Task.async(fn -> search_commercial_register(name, params) end)
-    ]
-
     timeout = Map.get(params, :timeout) || 30_000
-    results = Task.await_many(tasks, timeout)
+
+    results =
+      run_lookups(
+        [
+          fn -> search_ares_affiliations(name, params) end,
+          fn -> search_commercial_register(name, params) end
+        ],
+        timeout
+      )
+
+    [ares_result, register_result] = results
+
+    # A failed search is a source that was not checked, not "no affiliations" (GitLab #2105).
+    not_checked =
+      for {source, {:error, _reason}} <- [ares: ares_result, commercial_register: register_result],
+          do: source
 
     affiliations =
       results
@@ -223,7 +242,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       end)
       |> deduplicate_affiliations()
 
-    {:ok, affiliations}
+    {:ok, affiliations, not_checked}
   end
 
   defp search_ares_affiliations(name, _params) do
@@ -241,9 +260,13 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         {:error, reason}
     end
 
-    # ZERO:BARE_RESCUE_OK - Ares adapter is JSON/get_in based; no evidenced raise path
+    # A raise while reading the answer is a search that was not read, never {:ok, []}.
+    # These are the shape errors a malformed answer raises, kept as a readable reason; any
+    # other raise is caught by `run_lookups/2` as `{:error, {:exit, reason}}`, also not checked.
   rescue
-    _ -> {:ok, []}
+    e in [KeyError, ArgumentError, MatchError, FunctionClauseError, BadMapError, CaseClauseError] ->
+      Logger.warning("ARES person search unreadable: #{inspect(e)}")
+      {:error, {:unreadable_response, e}}
   end
 
   defp search_commercial_register(name, _params) do
@@ -262,9 +285,9 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     end
 
     # CommercialRegister scrapes HTML and parses dates/amounts via String.to_integer/to_float,
-    # which raise ArgumentError on malformed registry data.
+    # which raise ArgumentError on malformed registry data: a page that was not read.
   rescue
-    _e in [ArgumentError] -> {:ok, []}
+    e in [ArgumentError] -> {:error, {:malformed_register_data, e}}
   end
 
   defp parse_ares_affiliation(result) do
@@ -380,7 +403,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         if include_deep and aff.ico != "" do
           verify_single_company(aff, timeout)
         else
-          %{aff | verification_status: :skipped}
+          # No company lookup ran: ISIR and court cases were not checked for it.
+          Map.merge(aff, %{verification_status: :skipped, checked: [], not_checked: [:isir, :court_cases]})
         end
       end)
 
@@ -388,16 +412,51 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   end
 
   defp verify_single_company(affiliation, timeout) do
-    tasks = [
-      Task.async(fn -> check_company_insolvency(affiliation.ico) end),
-      Task.async(fn -> check_company_court_cases(affiliation.ico) end),
-      Task.async(fn -> get_company_details(affiliation.ico) end)
-    ]
+    [insolvency_result, court_result, details_result] =
+      run_lookups(
+        [
+          fn -> check_company_insolvency(affiliation.ico) end,
+          fn -> check_company_court_cases(affiliation.ico) end,
+          fn -> get_company_details(affiliation.ico) end
+        ],
+        timeout
+      )
 
-    results = Task.await_many(tasks, timeout)
+    assess_company(affiliation, insolvency_result, court_result, details_result)
+  end
 
-    [insolvency_result, court_result, details_result] = results
+  @doc false
+  # Runs the company lookups concurrently under a `Task.Supervisor` started for this call,
+  # unlinked from the caller, with one shared `timeout`, answers in order (GitLab #2105). A
+  # lookup that raises or exits is `{:error, {:exit, reason}}` and one that has not answered is
+  # shut down and is `{:error, :timeout}`, so `assess_company/4` lists it as not checked. Linked
+  # `Task.async/1` + `Task.await_many/2` let one raising adapter crash the whole analysis.
+  # Public for offline tests.
+  @spec run_lookups([(-> term())], timeout()) :: [term()]
+  def run_lookups(lookups, timeout) do
+    {:ok, supervisor} = Task.Supervisor.start_link()
 
+    try do
+      lookups
+      |> Enum.map(&Task.Supervisor.async_nolink(supervisor, &1))
+      |> Task.yield_many(timeout)
+      |> Enum.map(fn {task, answer} -> lookup_answer(answer || Task.shutdown(task, :brutal_kill)) end)
+    after
+      Supervisor.stop(supervisor)
+    end
+  end
+
+  defp lookup_answer({:ok, answer}), do: answer
+  defp lookup_answer({:exit, reason}), do: {:error, {:exit, reason}}
+  defp lookup_answer(nil), do: {:error, :timeout}
+
+  @doc false
+  # Folds the three company lookups into the affiliation (GitLab #2105). A lookup that errors
+  # (ISIR, court cases, ARES details) used to be ignored and the company still marked
+  # `:verified`; it is now listed in the affiliation's `not_checked` (the rest in `checked`)
+  # and the company is only `:partial`ly verified. Public for offline tests.
+  @spec assess_company(map(), term(), term(), term()) :: map()
+  def assess_company(affiliation, insolvency_result, court_result, details_result) do
     risk_factors = []
     company_risk_level = :minimal
 
@@ -445,9 +504,18 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           new_level = if active_count > 2, do: max_risk_level(company_risk_level, :high), else: company_risk_level
           {risk_factors ++ new_factors, new_level}
 
-        {:error, _} ->
+        {:error, reason} ->
+          Logger.warning("Court cases not checked for #{affiliation.ico}: #{inspect(reason)}")
           {risk_factors, company_risk_level}
       end
+
+    not_checked =
+      for {source, {:error, _reason}} <- [
+            isir: insolvency_result,
+            court_cases: court_result,
+            ares: details_result
+          ],
+          do: source
 
     # Process company details (status)
     {risk_factors, company_risk_level, company_status} =
@@ -476,56 +544,66 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           {risk_factors, company_risk_level, affiliation.company_status}
       end
 
-    %{
-      affiliation
-      | company_status: company_status,
-        company_risk_level: company_risk_level,
-        risk_factors: risk_factors,
-        verification_status: :verified
-    }
+    affiliation
+    |> Map.merge(%{
+      company_status: company_status,
+      company_risk_level: company_risk_level,
+      risk_factors: risk_factors,
+      verification_status: if(not_checked == [], do: :verified, else: :partial)
+    })
+    |> Map.merge(%{checked: @company_lookup_sources -- not_checked, not_checked: not_checked})
 
     # insolvency/court result items are accessed via `.data` (e.g. Map.get(&1.data, :status));
     # a malformed record without :data raises KeyError.
   rescue
     e in [KeyError] ->
       Logger.warning("Company verification failed for #{affiliation.ico}: #{inspect(e)}")
-      %{affiliation | verification_status: :failed}
+
+      Map.merge(affiliation, %{
+        verification_status: :failed,
+        checked: [],
+        not_checked: @company_lookup_sources
+      })
   end
 
   defp check_company_insolvency(ico) do
     Isir.search_by_ico(ico)
     # Isir scrapes HTML and parses dates/counts via String.to_integer, which raises
-    # ArgumentError on malformed insolvency register data.
+    # ArgumentError on malformed insolvency register data: a register that was not read,
+    # never {:ok, []} (GitLab #2105).
   rescue
-    _e in [ArgumentError] -> {:ok, []}
+    e in [ArgumentError] -> {:error, {:malformed_register_data, e}}
   end
 
+  # The adapter parses nothing (it answers {:error, :not_implemented}); an error is a source
+  # that was not checked, never {:ok, []} (GitLab #2105).
   defp check_company_court_cases(ico) do
     CourtCases.search(ico, search_type: :ico)
-    # CourtCases scrapes HTML and parses dates via String.to_integer, which raises
-    # ArgumentError on malformed court register data.
-  rescue
-    _e in [ArgumentError] -> {:ok, []}
   end
 
   defp get_company_details(ico) do
-    case Ares.get_by_ico(ico) do
-      {:ok, company} ->
-        {:ok,
-         %{
-           status: parse_company_status(Map.get(company.data, :status) || Map.get(company.data, :stav)),
-           legal_form: Map.get(company.data, :legal_form) || Map.get(company.data, :pravni_forma),
-           capital: Map.get(company.data, :capital) || Map.get(company.data, :zakladni_kapital)
-         }}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-
-    # company.data field access raises KeyError when an ARES company record lacks :data
-  rescue
-    _e in [KeyError] -> {:error, :details_unavailable}
+    ico |> Ares.get_by_ico() |> company_details()
   end
+
+  @doc false
+  # The company details `assess_company/4` reads, from an `Ares.get_by_ico/1` answer. The
+  # adapter returns the record itself, not wrapped in `:data`; reading `company.data` raised
+  # KeyError for every company, which was rescued into `{:error, :details_unavailable}` and
+  # would now mark every company's ARES lookup as not checked (GitLab #2105). Public for
+  # offline tests.
+  @spec company_details({:ok, map()} | {:error, term()}) :: {:ok, map()} | {:error, term()}
+  def company_details({:ok, company}) when is_map(company) do
+    data = Map.get(company, :data) || company
+
+    {:ok,
+     %{
+       status: parse_company_status(Map.get(data, :status) || Map.get(data, :stav)),
+       legal_form: Map.get(data, :legal_form) || Map.get(data, :pravni_forma),
+       capital: Map.get(data, :capital) || Map.get(data, :zakladni_kapital)
+     }}
+  end
+
+  def company_details({:error, reason}), do: {:error, reason}
 
   defp severity_for_cases(active_count) when active_count > 3, do: :critical
   defp severity_for_cases(active_count) when active_count > 0, do: :warning
@@ -645,7 +723,16 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   # Private Functions - Risk Calculation
   # ============================================================================
 
-  defp calculate_supplier_risk(affiliations, outsourcing_risks) do
+  @doc false
+  # Every affiliation counts in the score whatever its `verification_status`; only
+  # `confidence_level` reads the status. It is the share of companies whose lookups were all
+  # read (`:verified`), so a `:partial` company (court cases unread while that adapter answers
+  # `:not_implemented`, GitLab #2105) lowers the confidence without leaving the score. The other
+  # status readers: `build_supplier_verifications/1` keeps `:verified` and `:partial`;
+  # `affiliation_to_finding/1` keys on `company_risk_level` (and adds a finding for `:failed`).
+  # Public for offline tests.
+  @spec calculate_supplier_risk([map()], [map()]) :: {:ok, map()}
+  def calculate_supplier_risk(affiliations, outsourcing_risks) do
     # Base score from affiliations
     affiliation_score =
       affiliations
@@ -853,7 +940,9 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   # Private Functions - Profile Building
   # ============================================================================
 
-  defp build_risk_profile(name, affiliations, outsourcing_risks, risk_assessment, params) do
+  defp build_risk_profile(name, affiliations, outsourcing_risks, risk_assessment, params, discovery_not_checked) do
+    {sources_checked, sources_not_checked} = source_accounting(affiliations, discovery_not_checked)
+
     %{
       person_name: name,
       analyzed_at: DateTime.utc_now(),
@@ -863,7 +952,9 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       risk_score: risk_assessment.risk_score,
       risk_level: risk_assessment.risk_level,
       confidence_level: risk_assessment.confidence_level,
-      sources_checked: [:ares, :commercial_register, :isir, :court_cases],
+      review_required: sources_not_checked != [],
+      sources_checked: sources_checked,
+      sources_not_checked: sources_not_checked,
       metadata: %{
         employer_ico: Map.get(params, :ico),
         include_deep_analysis: Map.get(params, :include_deep_analysis) != false,
@@ -874,14 +965,50 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     }
   end
 
-  defp build_supplier_verifications(affiliations) do
+  @doc false
+  # The sources a company lookup of any affiliation could not read (GitLab #2105). Public for
+  # offline tests.
+  @spec sources_not_checked([map()]) :: [atom()]
+  def sources_not_checked(affiliations) do
     affiliations
-    |> Enum.filter(&(&1.verification_status == :verified))
+    |> Enum.flat_map(&Map.get(&1, :not_checked, []))
+    |> Enum.uniq()
+  end
+
+  @doc false
+  # Which sources this analysis read and which it could not, in `@profile_sources` order
+  # (GitLab #2105). Discovery searched ARES and the Commercial Register; each assessed
+  # affiliation looked up ISIR, court cases and ARES for its company. A source is checked
+  # only if some lookup of it answered and none failed. With no affiliation there was no
+  # company to look up, so ISIR and court cases are neither checked nor not checked. Public
+  # for offline tests.
+  @spec source_accounting([map()], [atom()]) :: {[atom()], [atom()]}
+  def source_accounting(affiliations, discovery_not_checked) do
+    not_checked = discovery_not_checked ++ sources_not_checked(affiliations)
+
+    queried =
+      ([:ares, :commercial_register] -- discovery_not_checked) ++
+        Enum.flat_map(affiliations, &Map.get(&1, :checked, []))
+
+    {Enum.filter(@profile_sources, &(&1 in queried and &1 not in not_checked)),
+     Enum.filter(@profile_sources, &(&1 in not_checked))}
+  end
+
+  @doc false
+  # The companies whose lookups ran. A `:partial` company (a lookup could not be read, such
+  # as court cases while that adapter answers `:not_implemented`) is listed with what was
+  # read and its `not_checked`; filtering on `:verified` alone would drop every company
+  # (GitLab #2105). Public for offline tests.
+  @spec build_supplier_verifications([map()]) :: [map()]
+  def build_supplier_verifications(affiliations) do
+    affiliations
+    |> Enum.filter(&(&1.verification_status in [:verified, :partial]))
     |> Enum.map(fn a ->
       %{
         ico: a.ico,
         company_name: a.company_name,
         verification_status: a.verification_status,
+        not_checked: Map.get(a, :not_checked, []),
         verification_checks: a.risk_factors,
         overall_health: a.company_risk_level,
         financial_indicators: %{},

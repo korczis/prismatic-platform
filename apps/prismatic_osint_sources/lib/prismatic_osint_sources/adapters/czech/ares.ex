@@ -60,6 +60,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       # Circuit breaker statistics
       {:ok, stats} = Ares.circuit_breaker_stats()
 
+  ## What the ARES v3 base record carries (GitLab #2104)
+
+  Mapped from captured records (`test/support/fixtures/ares/`, see its README) and the
+  mapping of `Prismatic.Registries.AresClient` (GitLab #2094, package C). A key the record
+  does not carry is `nil` ("not known from ARES"), never `false` or `[]`:
+
+    * `:legal_form` — `pravniForma` is a three-digit code string, mapped to
+      `%{code: code, name: name}`; `name` comes from `legal_form_names/0` and is `nil` for
+      any other code.
+    * `:vat_payer` — `true` if `seznamRegistraci.stavZdrojeDph` (VAT payers) or
+      `stavZdrojeSkDph` (VAT groups) is `AKTIVNI`, `false` if both say the subject is not (or
+      no longer) registered, `nil` otherwise. A VAT group member has no own `dic`; the group
+      DIČ is `:vat_group_dic`.
+    * `:termination_date` — `datumZaniku`.
+    * `:business_activities` — the CZ-NACE codes in `czNace`, without names
+      (`name: nil, main: nil`); `nil` when the record has no `czNace`.
+    * `get_vat_info/1` — answered from the base record of the DIČ's IČO; registration
+      dates and the unreliable-payer flag are not in ARES (MFČR ADIS) and are `nil`.
+
+  Before #2104 these were read from keys the record never carries (`platceDph`,
+  `datumZanikuCinnosti`, `ekonomickeAktivity`/`cinnosti`, `pravniForma` as a map), so every
+  company was a non-payer with no activities, and most legal forms were
+  "Unknown legal form".
+
   ## Integration with Source Behaviour
 
   This adapter implements the `PrismaticOsintCore.Behaviours.Source` behaviour,
@@ -111,6 +135,36 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   @source_name "czech_ares"
   @cache_table :ares_cache
   @cache_ttl 21_600
+
+  # Current names (validity open-ended) from the ARES PravniForma code list, zdroj `res`,
+  # captured 2026-10-18 (test/support/fixtures/ares/ciselnik_pravni_forma_res.json). The same
+  # list as `Prismatic.Registries.AresClient`, which this app cannot depend on.
+  @legal_form_names %{
+    "101" => "Fyzická osoba podnikající dle živnostenského zákona",
+    "107" => "Zemědělský podnikatel - fyzická osoba",
+    "111" => "Veřejná obchodní společnost",
+    "112" => "Společnost s ručením omezeným",
+    "113" => "Společnost komanditní",
+    "117" => "Nadace",
+    "118" => "Nadační fond",
+    "121" => "Akciová společnost",
+    "141" => "Obecně prospěšná společnost",
+    "145" => "Společenství vlastníků jednotek",
+    "205" => "Družstvo",
+    "301" => "Státní podnik",
+    "325" => "Organizační složka státu",
+    "331" => "Příspěvková organizace",
+    "421" => "Odštěpný závod zahraniční právnické osoby",
+    "706" => "Spolek",
+    "711" => "Politická strana, politické hnutí",
+    "801" => "Obec nebo městská část hlavního města Prahy",
+    "932" => "Evropská společnost"
+  }
+
+  # Values of the StavZdroje code list (zdroj `com`) that answer "is the subject currently
+  # registered in this source". BUDOUCI, POZASTAVENY and LOGICKY_SMAZANY answer neither.
+  @registered_states ["AKTIVNI"]
+  @not_registered_states ["NEEXISTUJICI", "HISTORICKY", "ZANIKLY"]
 
   # ETS cache management
 
@@ -245,16 +299,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       "pocet" => limit
     }
 
-    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
+    "/ekonomicke-subjekty/vyhledat"
+    |> make_post_request(body)
+    |> search_result()
+  end
+
+  @doc false
+  # Classifies an answer of `POST /ekonomicke-subjekty/vyhledat` (GitLab #2104). Only
+  # `pocetCelkem: 0` is "nothing matched"; a body that is not a search result is an error,
+  # never `{:ok, []}`. Public for offline tests.
+  @spec search_result({:ok, term()} | {:error, term()}) :: {:ok, [map()]} | {:error, term()}
+  def search_result(response) do
+    case response do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
       {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
-        formatted_results = Enum.map(subjects, &format_business_entity/1)
-        {:ok, formatted_results}
+        {:ok, Enum.map(subjects, &format_business_entity/1)}
 
-      {:ok, _other} ->
-        {:ok, []}
+      {:ok, other} ->
+        {:error, {:unexpected_response, bounded(other)}}
 
       {:error, reason} ->
         {:error, reason}
@@ -299,20 +363,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       "pocet" => limit
     }
 
-    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
-      {:ok, %{"pocetCelkem" => 0}} ->
-        {:ok, []}
-
-      {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
-        formatted_results = Enum.map(subjects, &format_business_entity/1)
-        {:ok, formatted_results}
-
-      {:ok, _other} ->
-        {:ok, []}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    "/ekonomicke-subjekty/vyhledat"
+    |> make_post_request(body)
+    |> search_result()
   end
 
   @doc """
@@ -363,25 +416,33 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   @doc """
   Get VAT information by DIČ (tax identification number).
+
+  ARES v3 has no DIČ filter (`/ekonomicke-subjekty/vyhledat` is a POST search without one).
+  A legal entity's DIČ is `CZ` followed by its IČO, so such a DIČ is answered from the base
+  record of that IČO; any other DIČ (a natural person's, a VAT group's `CZ699…`) is
+  `{:error, {:unsupported_dic, dic}}` without a request. See `format_vat_record/2` for what
+  the record can and cannot answer.
   """
   @spec get_vat_info(String.t()) :: {:ok, map()} | {:error, Source.error_reason()}
   def get_vat_info(dic) when is_binary(dic) do
     Logger.info("Fetching VAT info for DIČ: #{dic}")
 
-    case make_request("/ekonomicke-subjekty/vyhledat", %{"dic" => dic}) do
-      {:ok, %{"ekonomickeSubjekty" => [entity | _]}} ->
-        {:ok, format_vat_info(entity)}
+    case Regex.run(~r/\ACZ(\d{8})\z/, dic, capture: :all_but_first) do
+      [ico] ->
+        case make_request("/ekonomicke-subjekty/#{ico}") do
+          {:ok, %{"ico" => ^ico} = record} -> {:ok, format_vat_record(record, dic)}
+          {:ok, other} -> {:error, {:unexpected_response, bounded(other)}}
+          {:error, reason} -> {:error, reason}
+        end
 
-      {:ok, %{"pocetCelkem" => 0}} ->
-        {:error, :not_found}
-
-      {:ok, _other} ->
-        {:error, :not_found}
-
-      {:error, reason} ->
-        {:error, reason}
+      nil ->
+        {:error, {:unsupported_dic, dic}}
     end
   end
+
+  # An unexpected body can be a whole HTML error page: errors carry only its start.
+  defp bounded(body) when is_binary(body), do: String.slice(body, 0, 500)
+  defp bounded(body), do: body
 
   ## Private Functions - HTTP Requests
 
@@ -572,10 +633,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       address: format_address(entity),
       status: extract_entity_status(entity),
       registration_date: parse_date(get_in(entity, ["datumVzniku"])),
-      termination_date: parse_date(get_in(entity, ["datumZanikuCinnosti"])),
+      termination_date: parse_date(get_in(entity, ["datumZaniku"])),
       business_activities: format_business_activities(entity),
       dic: get_in(entity, ["dic"]),
-      vat_payer: get_in(entity, ["platceDph"]) == true
+      vat_group_dic: get_in(entity, ["dicSkDph"]),
+      vat_payer: vat_payer(entity)
     }
   end
 
@@ -604,7 +666,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
             primary_status
 
           # If no termination date, consider as active
-          is_nil(get_in(entity, ["datumZanikuCinnosti"])) ->
+          is_nil(get_in(entity, ["datumZaniku"])) ->
             "AKTIVNI"
 
           # Has termination date - inactive
@@ -636,6 +698,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   defp format_detailed_entity(entity) do
     format_business_entity(entity)
   end
+
+  @doc false
+  # Maps one ARES v3 base record the way `get_by_ico/1` does, without the request or the
+  # cache. Public so the mapping can be checked against captured records offline
+  # (GitLab #2104).
+  @spec format_record(map()) :: map()
+  def format_record(record) when is_map(record), do: format_detailed_entity(record)
 
   # Second lookup against the VR endpoint, which is the only ARES surface
   # carrying registry relations. Opt-in, not default.
@@ -729,24 +798,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   defp date_sort_key(%Date{} = date), do: Date.to_iso8601(date)
   defp date_sort_key(_), do: ""
 
+  # `pravniForma` is a three-digit code string; the record carries no name. A code outside
+  # `legal_form_names/0` gets `name: nil`, never an invented "Unknown legal form".
   defp format_legal_form(entity) do
     case get_in(entity, ["pravniForma"]) do
-      %{"kod" => code, "nazev" => name} -> %{code: code, name: name}
-      code when is_binary(code) -> %{code: code, name: get_legal_form_text(code)}
-      _ -> nil
+      code when is_binary(code) and code != "" ->
+        %{code: code, name: Map.get(@legal_form_names, code)}
+
+      _ ->
+        nil
     end
   end
 
-  defp get_legal_form_text(code) when is_binary(code) do
-    case code do
-      "112" -> "Společnost s ručením omezeným"
-      "121" -> "Akciová společnost"
-      "101" -> "Fyzická osoba podnikající dle živnostenského zákona"
-      _ -> "Unknown legal form"
-    end
-  end
+  @doc """
+  The legal-form names this adapter attaches to a `pravniForma` code.
 
-  defp get_legal_form_text(_), do: nil
+  Each entry is the current name of that code in the ARES PravniForma code list (zdroj
+  `res`, captured 2026-10-18); a test checks every entry against the captured list. A code
+  outside this map gets `name: nil`.
+  """
+  @spec legal_form_names() :: %{String.t() => String.t()}
+  def legal_form_names, do: @legal_form_names
 
   defp format_address(entity) do
     address_data = get_in(entity, ["sidlo"]) || get_in(entity, ["adresaSidla"])
@@ -790,26 +862,62 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   defp format_house_number(house, orientation),
     do: "#{house}/#{orientation}"
 
-  defp format_business_activities(entity) do
-    activities = get_in(entity, ["ekonomickeAktivity"]) || get_in(entity, ["cinnosti"]) || []
-
-    Enum.map(activities, fn activity ->
-      %{
-        code: get_in(activity, ["kodAktivity"]) || get_in(activity, ["kod"]),
-        name: get_in(activity, ["nazevAktivity"]) || get_in(activity, ["nazev"]),
-        main: get_in(activity, ["hlavni"]) == true
-      }
-    end)
+  # `czNace` lists the CZ-NACE codes of the subject without names and without a main-activity
+  # flag. A record without the key gives `nil`, not `[]` ("no activities").
+  defp format_business_activities(%{"czNace" => codes}) when is_list(codes) do
+    for code <- codes, is_binary(code), do: %{code: code, name: nil, main: nil}
   end
 
-  defp format_vat_info(entity) do
+  defp format_business_activities(_entity), do: nil
+
+  # A VAT group member (Komerční banka: `stavZdrojeDph` NEEXISTUJICI, `stavZdrojeSkDph`
+  # AKTIVNI) is a VAT payer, so both registers are consulted: true if either is AKTIVNI,
+  # false only if both say the subject is not (or no longer) registered, nil otherwise.
+  defp vat_payer(entity) do
+    vat = registration_state(entity, "stavZdrojeDph")
+    vat_group = registration_state(entity, "stavZdrojeSkDph")
+
+    cond do
+      true in [vat, vat_group] -> true
+      vat == false and vat_group == false -> false
+      true -> nil
+    end
+  end
+
+  defp registration_state(%{"seznamRegistraci" => %{} = registrations}, key) do
+    case Map.get(registrations, key) do
+      status when status in @registered_states -> true
+      status when status in @not_registered_states -> false
+      _other -> nil
+    end
+  end
+
+  defp registration_state(_entity, _key), do: nil
+
+  @doc false
+  # The VAT answer for `requested_dic` from the base record of its IČO (GitLab #2104). The
+  # record has no `platceDph`, no registration or cancellation dates and no unreliable-payer
+  # flag (that is the MFČR ADIS service), so those are `nil`, never `false`. A subject whose
+  # own DIČ is not registered (a VAT group member) is a payer only under the group DIČ.
+  # Public so it can be checked against captured records offline.
+  @spec format_vat_record(map(), String.t()) :: map()
+  def format_vat_record(record, requested_dic) when is_map(record) do
+    vat_payer =
+      cond do
+        record["dic"] == requested_dic -> vat_payer(record)
+        record["dicSkDph"] == requested_dic -> registration_state(record, "stavZdrojeSkDph")
+        is_binary(record["dic"]) or is_binary(record["dicSkDph"]) -> false
+        true -> nil
+      end
+
     %{
-      ico: get_in(entity, ["ico"]),
-      dic: get_in(entity, ["dic"]),
-      vat_payer: get_in(entity, ["platceDph"]) == true,
-      vat_registration_date: parse_date(get_in(entity, ["datumRegistraceDph"])),
-      vat_cancellation_date: parse_date(get_in(entity, ["datumZruseniDph"])),
-      unreliable_payer: get_in(entity, ["nespolehlivyPlatce"]) == true
+      ico: get_in(record, ["ico"]),
+      dic: get_in(record, ["dic"]),
+      vat_group_dic: get_in(record, ["dicSkDph"]),
+      vat_payer: vat_payer,
+      vat_registration_date: nil,
+      vat_cancellation_date: nil,
+      unreliable_payer: nil
     }
   end
 

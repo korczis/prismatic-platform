@@ -820,7 +820,11 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     end)
   end
 
-  defp format_ares_company(ares_company, domain) do
+  @doc false
+  # Maps an `Adapters.Czech.Ares` record to a resolution. Public for offline tests
+  # (GitLab #2104).
+  @spec format_ares_company(map(), String.t()) :: map()
+  def format_ares_company(ares_company, domain) do
     %{
       name: Map.get(ares_company, :name),
       domain: domain,
@@ -836,11 +840,13 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     }
   end
 
+  # The ARES v3 base record carries CZ-NACE codes without names, and no `czNace` at all for
+  # some companies: `business_activities` is then `nil` (GitLab #2104), which used to match
+  # no clause here (CaseClauseError). No activity name is an unknown industry, `nil`.
   defp extract_industry_from_ares(company) do
-    # Extract industry from business activities
-    case Map.get(company, :business_activities, []) do
-      [] -> "Unknown"
-      [main_activity | _] -> Map.get(main_activity, :name, "Unknown")
+    case Map.get(company, :business_activities) do
+      [%{name: name} | _] when is_binary(name) and name != "" -> name
+      _no_named_activity -> nil
     end
   end
 

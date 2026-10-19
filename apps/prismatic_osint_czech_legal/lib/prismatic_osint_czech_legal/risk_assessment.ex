@@ -13,15 +13,35 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
   Calculate comprehensive risk score for company profile.
 
   Risk score ranges from 0.0 (no risk) to 1.0 (maximum risk).
+
+  The input holds the source data under `:isir`, `:court_cases`, `:executors` and
+  `:commercial_register`. A source listed in `:not_checked` could not be read (GitLab #2105):
+  it contributes no factor (an unread source scores neither clean nor risky), it is listed in
+  the result's `:not_checked`, and the result has `review_required: true`.
+
+  ## Examples
+
+      iex> {:ok, risk} =
+      ...>   PrismaticOsintCzechLegal.RiskAssessment.calculate(%{
+      ...>     isir: [],
+      ...>     not_checked: [:court_cases, :executors]
+      ...>   })
+      iex> {risk.factors, risk.not_checked, risk.review_required}
+      {[{:no_insolvency, 0.0}, {:active_status, 0.0}], [:court_cases, :executors], true}
   """
-  @spec calculate(term()) :: term()
+  @spec calculate(map()) :: {:ok, map()}
   def calculate(profile) when is_map(profile) do
-    risk_factors = [
-      assess_insolvency_risk(profile),
-      assess_court_risk(profile),
-      assess_execution_risk(profile),
-      assess_status_risk(profile)
-    ]
+    not_checked = Map.get(profile, :not_checked, [])
+
+    risk_factors =
+      for {source, assess} <- [
+            isir: &assess_insolvency_risk/1,
+            court_cases: &assess_court_risk/1,
+            executors: &assess_execution_risk/1,
+            commercial_register: &assess_status_risk/1
+          ],
+          source not in not_checked,
+          do: assess.(profile)
 
     total_score =
       risk_factors
@@ -34,7 +54,9 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
      %{
        score: total_score,
        level: risk_level(total_score),
-       factors: risk_factors
+       factors: risk_factors,
+       not_checked: not_checked,
+       review_required: not_checked != []
      }}
   end
 

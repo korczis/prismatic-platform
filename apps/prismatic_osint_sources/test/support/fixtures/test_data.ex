@@ -194,26 +194,6 @@ defmodule PrismaticOsintSources.Test.Fixtures.TestData do
   end
 
   @doc """
-  Generate mock ARES API response.
-  """
-  def mock_ares_response(ico) do
-    %{
-      "ico" => ico,
-      "obchodniJmeno" => "Test Company s.r.o.",
-      "sidlo" => %{
-        "nazevObce" => "Praha",
-        "psc" => "110 00"
-      },
-      "pravniForma" => %{
-        "kod" => "112",
-        "nazev" => "Spolecnost s rucenim omezenym"
-      },
-      "datumVzniku" => "2020-01-15",
-      "platceDph" => true
-    }
-  end
-
-  @doc """
   Generate mock HIBP API response.
   """
   def mock_hibp_response(_email) do

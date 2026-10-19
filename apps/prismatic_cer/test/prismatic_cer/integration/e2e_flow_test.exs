@@ -208,9 +208,11 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
         {:ok, vetting} ->
           assert vetting.depth == :comprehensive
 
-          # Comprehensive should have additional sources
+          # Subsidiaries and financial statements are never queried, so they are never
+          # listed as checked (GitLab #2105).
           sources = vetting.sources_checked
-          assert :financial_statements in sources or :subsidiaries in sources
+          refute :financial_statements in sources
+          refute :subsidiaries in sources
 
           # Should have financial health analysis
           if Map.has_key?(vetting, :financial_health) and is_map(vetting.financial_health) do

@@ -4,15 +4,16 @@ defmodule PrismaticCer.MinimalVettingTest do
   alias PrismaticCer.MinimalVetting
 
   describe "check_employee/3 - Minimal CER compliance" do
-    test "returns compliant for clean employee" do
-      # Mock clean responses
+    # This test asserted `criminal: :clean` and `compliant: true`, and passed only because the
+    # court-cases adapter read Infosoud's redirect page as zero cases (GitLab #2105). The
+    # adapter now answers {:error, :not_implemented}: unread criminal records are a review.
+    test "an employee whose criminal records cannot be read is review required" do
       {:ok, result} = MinimalVetting.check_employee("Test Person", ~D[1990-01-01])
 
-      assert result.compliant == true
-      assert result.status == :compliant
-      assert result.checks.criminal == :clean
-      assert result.checks.insolvency == :clean
-      assert Enum.empty?(result.issues)
+      assert result.checks.criminal == :error
+      assert result.status == :review_required
+      assert result.compliant == false
+      assert "Criminal court records not checked: source unavailable" in result.issues
     end
 
     test "returns non_compliant for employee with criminal record" do
@@ -38,11 +39,13 @@ defmodule PrismaticCer.MinimalVettingTest do
     end
 
     test "validates employee with employer ICO" do
-      {:ok, result} = MinimalVetting.check_employee(
-        "Employee Name",
-        ~D[1990-01-01],
-        ico: "27074358"  # Example ICO
-      )
+      {:ok, result} =
+        MinimalVetting.check_employee(
+          "Employee Name",
+          ~D[1990-01-01],
+          # Example ICO
+          ico: "27074358"
+        )
 
       assert result.name == "Employee Name"
       # Identity check runs when ICO provided
@@ -75,11 +78,12 @@ defmodule PrismaticCer.MinimalVettingTest do
       {:ok, _result1} = MinimalVetting.check_employee(name, birth_date)
 
       # Second call with force_refresh
-      {:ok, result2} = MinimalVetting.check_employee(
-        name,
-        birth_date,
-        force_refresh: true
-      )
+      {:ok, result2} =
+        MinimalVetting.check_employee(
+          name,
+          birth_date,
+          force_refresh: true
+        )
 
       assert result2.name == name
       # Should have fresh checked_at timestamp
@@ -90,7 +94,8 @@ defmodule PrismaticCer.MinimalVettingTest do
   describe "check_supplier/2 - Minimal CER compliance" do
     test "returns compliant for active supplier" do
       # Test with a known active Czech company
-      ico = "27074358"  # Example active company
+      # Example active company
+      ico = "27074358"
 
       {:ok, result} = MinimalVetting.check_supplier(ico)
 
@@ -104,7 +109,8 @@ defmodule PrismaticCer.MinimalVettingTest do
 
     test "returns non_compliant for company in liquidation" do
       # Would need a known company in liquidation for real test
-      ico = "12345678"  # Dummy ICO
+      # Dummy ICO
+      ico = "12345678"
 
       {:ok, result} = MinimalVetting.check_supplier(ico)
 
@@ -153,7 +159,8 @@ defmodule PrismaticCer.MinimalVettingTest do
       {:ok, result2} = MinimalVetting.check_supplier(ico)
       duration = System.monotonic_time(:millisecond) - start
 
-      assert duration < 100  # Cache hit should be fast
+      # Cache hit should be fast
+      assert duration < 100
       assert result1.status == result2.status
     end
   end
@@ -169,6 +176,7 @@ defmodule PrismaticCer.MinimalVettingTest do
       {:ok, results} = MinimalVetting.batch_check_employees(employees)
 
       assert length(results) <= length(employees)
+
       Enum.each(results, fn result ->
         assert Map.has_key?(result, :compliant)
         assert Map.has_key?(result, :status)
@@ -182,6 +190,7 @@ defmodule PrismaticCer.MinimalVettingTest do
       {:ok, results} = MinimalVetting.batch_check_suppliers(icos)
 
       assert length(results) <= length(icos)
+
       Enum.each(results, fn result ->
         assert Map.has_key?(result, :compliant)
         assert Map.has_key?(result, :status)

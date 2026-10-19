@@ -38,6 +38,13 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   - Risky connections: 0.2 impact
   - Negative media: 0.2 impact
 
+  ## Sources that could not be read (GitLab #2105)
+
+  `sources_checked` lists only the checks that answered `{:ok, _}`; every other check is in
+  `sources_not_checked`. The court-cases and enforcement adapters answer
+  `{:error, :not_implemented}`, so `:court_cases` and `:executions` are not checked and add
+  no findings, rather than reading as checked with nothing found.
+
   ## Example
 
       {:ok, risk_profile} = LegalEconomicRisk.analyze("Jan Novak", %{
@@ -55,13 +62,12 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       # => [%{source: "idnes.cz", sentiment: :negative, ...}]
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
-
-  # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Executors, Isir}
 
+  require Logger
+
+  # Czech OSINT sources
   @type name :: String.t()
 
   @type analysis_params :: %{
@@ -108,6 +114,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           media_mentions: [media_mention()],
           risky_connections: [risky_connection()],
           sources_checked: [atom()],
+          sources_not_checked: [atom()],
           metadata: map()
         }
 
@@ -180,6 +187,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   @spec analyze(name(), map()) :: {:ok, risk_profile()} | {:error, term()}
   def analyze(nil, _params), do: {:error, :invalid_name}
   def analyze(name, _params) when not is_binary(name), do: {:error, :invalid_name}
+
   def analyze(name, params) when is_binary(name) do
     start_time = System.monotonic_time(:millisecond)
     timeout = Map.get(params, :timeout, 45_000)
@@ -200,7 +208,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         with {:ok, normalized} <- normalize_name(name),
              {:ok, profile} <- gather_risk_profile(normalized, params, timeout, include_media, include_connections) do
           # Cache the result
-          Cache.put(:cer_osint, cache_key, profile, ttl: :timer.hours(4))
+          Cache.put(:cer_osint, cache_key, profile, ttl: to_timeout(hour: 4))
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -273,55 +281,75 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # ============================================================================
 
   defp gather_risk_profile(name, params, timeout, include_media, include_connections) do
-    # Launch parallel intelligence gathering tasks
-    tasks = build_task_list(name, params, include_media, include_connections)
+    results =
+      name
+      |> check_list(params, include_media, include_connections)
+      |> run_checks(timeout, name)
 
-    # Await all tasks with timeout
-    results = await_tasks(tasks, timeout, name)
-
-    # Build profile from results
     build_profile(name, results, params)
   end
 
-  defp build_task_list(name, params, include_media, include_connections) do
-    base_tasks = [
-      {:isir, Task.async(fn -> check_isir_detailed(name, params) end)},
-      {:executions, Task.async(fn -> check_executions_detailed(name, params) end)},
-      {:court_cases, Task.async(fn -> check_court_cases_detailed(name, params) end)}
+  @doc false
+  # The checks `analyze/2` runs, keyed as `build_profile/3` reads them; each is a function the
+  # caller runs through `run_checks/3`. Public for offline tests.
+  @spec check_list(name(), map(), boolean(), boolean()) :: [{atom(), (-> term())}]
+  def check_list(name, params, include_media, include_connections) do
+    base = [
+      isir: fn -> check_isir_detailed(name, params) end,
+      executions: fn -> check_executions_detailed(name, params) end,
+      court_cases: fn -> check_court_cases_detailed(name, params) end
     ]
 
-    connection_task =
-      if include_connections do
-        [{:connections, Task.async(fn -> analyze_entity_connections(name, params) end)}]
-      else
-        []
-      end
+    connections =
+      if include_connections, do: [connections: fn -> analyze_entity_connections(name, params) end], else: []
 
-    media_task =
-      if include_media do
-        [{:media, Task.async(fn -> search_media_mentions(name, params) end)}]
-      else
-        []
-      end
+    media = if include_media, do: [media: fn -> search_media_mentions(name, params) end], else: []
 
-    base_tasks ++ connection_task ++ media_task
+    base ++ connections ++ media
   end
 
-  defp await_tasks(tasks, timeout, name) do
-    tasks
-    |> Enum.map(fn {key, task} ->
-      result =
-        try do
-          Task.await(task, timeout)
-        catch
-          :exit, {:timeout, _} ->
-            Logger.warning("Legal/Economic task #{key} timed out for #{hash_name(name)}")
-            {:error, :timeout}
-        end
+  @doc false
+  # Runs every check concurrently under a `Task.Supervisor` started for this call, unlinked
+  # from the caller (`async_nolink/2`), with one shared `timeout`, and collects one answer per
+  # key (GitLab #2105):
+  # - a check's own answer as is: `{:ok, _}`, `{:partial, source, findings, reason}` or
+  #   `{:error, source, reason}`; `build_profile/3` counts only `{:ok, _}` as checked;
+  # - a check that raises or exits (an adapter crash, not an error tuple) is
+  #   `{:error, key, {:exit, reason}}` for that key alone, never a crash of the analysis;
+  # - a check that has not answered within `timeout` is shut down and is `{:error, :timeout}`.
+  # Public for offline tests.
+  @spec run_checks([{atom(), (-> term())}], timeout(), String.t()) :: %{atom() => term()}
+  def run_checks(checks, timeout, name) do
+    {:ok, supervisor} = Task.Supervisor.start_link()
 
-      {key, result}
-    end)
-    |> Map.new()
+    try do
+      keyed = Enum.map(checks, fn {key, check} -> {key, Task.Supervisor.async_nolink(supervisor, check)} end)
+      answers = keyed |> Enum.map(&elem(&1, 1)) |> Task.yield_many(timeout)
+
+      keyed
+      |> Enum.zip(answers)
+      |> Map.new(fn {{key, task}, {_task, answer}} -> {key, check_answer(key, task, answer, name)} end)
+    after
+      Supervisor.stop(supervisor)
+    end
+  end
+
+  defp check_answer(key, task, nil, name) do
+    case Task.shutdown(task, :brutal_kill) do
+      nil ->
+        Logger.warning("Legal/Economic task #{key} timed out for #{hash_name(name)}")
+        {:error, :timeout}
+
+      answer ->
+        check_answer(key, task, answer, name)
+    end
+  end
+
+  defp check_answer(_key, _task, {:ok, answer}, _name), do: answer
+
+  defp check_answer(key, _task, {:exit, reason}, name) do
+    Logger.warning("Legal/Economic check #{key} crashed for #{hash_name(name)}: #{inspect(reason)}")
+    {:error, key, {:exit, reason}}
   end
 
   # ============================================================================
@@ -400,8 +428,17 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # Private Functions - Execution Detection
   # ============================================================================
 
+  # `Executors.search_debtor/1` is not wrapped here: `run_checks/3` runs this check unlinked,
+  # so an adapter that raises makes `:executions` not checked instead of crashing the
+  # analysis; `execution_findings_from_result/1` rescues only the record-shape errors.
   defp check_executions_detailed(name, _params) do
-    case Executors.search_debtor(name) do
+    name
+    |> Executors.search_debtor()
+    |> execution_findings_from_result()
+  end
+
+  defp execution_findings_from_result(result) do
+    case result do
       {:ok, []} ->
         {:ok, []}
 
@@ -435,7 +472,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         {:error, :executors, reason}
     end
   rescue
-    e ->
+    # `proc.data` raises KeyError on a record without :data, Map.get BadMapError on a
+    # record that is not a map.
+    e in [KeyError, BadMapError] ->
       Logger.warning("Executors check exception: #{inspect(e)}")
       {:error, :executors, e}
   end
@@ -472,7 +511,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     status = Map.get(data, :status) || "unknown"
     amount = format_amount(Map.get(data, :amount_owed))
 
-    "Execution #{case_num} (#{status}) by #{office}#{if amount != "N/A", do: " - #{amount} CZK", else: ""}"
+    "Execution #{case_num} (#{status}) by #{office}#{if amount == "N/A", do: "", else: " - #{amount} CZK"}"
   end
 
   defp format_amount(nil), do: "N/A"
@@ -484,6 +523,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # Private Functions - Court Cases
   # ============================================================================
 
+  # The two halves run linked to this check's own task: if either raises or the 15 s await
+  # exits, this check exits and `run_checks/3` reports `:court_cases` as not checked.
   defp check_court_cases_detailed(name, _params) do
     civil_task = Task.async(fn -> CourtCases.search_civil(name) end)
     criminal_task = Task.async(fn -> CourtCases.search_criminal(name) end)
@@ -491,14 +532,41 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     civil_result = Task.await(civil_task, 15_000)
     criminal_result = Task.await(criminal_task, 15_000)
 
-    civil_findings = extract_detailed_court_findings(civil_result, :civil)
-    criminal_findings = extract_detailed_court_findings(criminal_result, :criminal)
-
-    {:ok, civil_findings ++ criminal_findings}
+    court_cases_result(civil_result, criminal_result)
   rescue
-    e ->
+    # `case_record.data` raises KeyError on a record without :data, Map.get BadMapError on a
+    # record that is not a map.
+    e in [KeyError, BadMapError] ->
       Logger.warning("Court cases check failed: #{inspect(e)}")
       {:error, :court_cases, e}
+  end
+
+  @doc false
+  # Combines the civil and criminal searches (GitLab #2105). An adapter error used to become
+  # `[]`, so `{:ok, []}` reached `determine_sources_checked/1` and court cases read as checked
+  # and clean. Both failing is `{:error, :court_cases, reason}`; one failing keeps the other
+  # half's findings as `{:partial, ...}`, which is still not counted as checked. Public for
+  # offline tests.
+  @spec court_cases_result({:ok, list()} | {:error, term()}, {:ok, list()} | {:error, term()}) ::
+          {:ok, [legal_finding()]}
+          | {:partial, :court_cases, [legal_finding()], term()}
+          | {:error, :court_cases, term()}
+  def court_cases_result({:error, reason}, {:error, _criminal_reason}), do: {:error, :court_cases, reason}
+
+  def court_cases_result({:error, reason}, {:ok, _} = criminal) do
+    findings = extract_detailed_court_findings(criminal, :criminal)
+    {:partial, :court_cases, findings, {:civil, reason}}
+  end
+
+  def court_cases_result({:ok, _} = civil, {:error, reason}) do
+    findings = extract_detailed_court_findings(civil, :civil)
+    {:partial, :court_cases, findings, {:criminal, reason}}
+  end
+
+  def court_cases_result({:ok, _} = civil, {:ok, _} = criminal) do
+    civil_findings = extract_detailed_court_findings(civil, :civil)
+    criminal_findings = extract_detailed_court_findings(criminal, :criminal)
+    {:ok, civil_findings ++ criminal_findings}
   end
 
   defp extract_detailed_court_findings({:ok, []}, _case_type), do: []
@@ -524,8 +592,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       }
     end)
   end
-
-  defp extract_detailed_court_findings({:error, _}, _case_type), do: []
 
   defp classify_court_status(status) do
     case status do
@@ -596,7 +662,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
         risk_indicators = detect_company_risks(company_data)
 
-        if risk_indicators != [] do
+        if risk_indicators == [] do
+          []
+        else
           [
             %{
               entity_name: company_data.company_name,
@@ -606,8 +674,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
               risk_level: determine_connection_risk_level(risk_indicators)
             }
           ]
-        else
-          []
         end
 
       _ ->
@@ -732,7 +798,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       {:error, :media, e}
   end
 
-  defp simulate_media_search(_name) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_media_search(_name) do
     # Placeholder for actual media API integration
     # In production, this would search Czech media sources
     # Returns empty list as baseline
@@ -743,7 +810,12 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # Private Functions - Profile Building
   # ============================================================================
 
-  defp build_profile(name, results, params) do
+  @doc false
+  # Public for offline tests (GitLab #2105): `results` maps each check to its answer, and a
+  # check that did not answer `{:ok, _}` is listed in `sources_not_checked`, not in
+  # `sources_checked`.
+  @spec build_profile(name(), %{atom() => term()}, map()) :: {:ok, risk_profile()}
+  def build_profile(name, results, params) do
     isir_findings = get_result(results, :isir, [])
     execution_findings = get_result(results, :executions, [])
     court_findings = get_result(results, :court_cases, [])
@@ -766,6 +838,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       media_mentions: media_mentions,
       risky_connections: connections,
       sources_checked: determine_sources_checked(results),
+      sources_not_checked: determine_sources_not_checked(results),
       metadata: %{
         birth_date: Map.get(params, :birth_date),
         ico: Map.get(params, :ico),
@@ -784,6 +857,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   defp get_result(results, key, default) do
     case Map.get(results, key) do
       {:ok, data} -> data
+      {:partial, _source, data, _reason} -> data
       _ -> default
     end
   end
@@ -792,6 +866,13 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     results
     |> Enum.filter(fn {_k, v} -> match?({:ok, _}, v) end)
     |> Enum.map(fn {k, _} -> k end)
+  end
+
+  defp determine_sources_not_checked(results) do
+    results
+    |> Enum.reject(fn {_k, v} -> match?({:ok, _}, v) end)
+    |> Enum.map(fn {k, _} -> k end)
+    |> Enum.sort()
   end
 
   # ============================================================================
@@ -874,7 +955,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     screening_findings = []
 
     screening_findings =
-      if insolvency_findings != [] do
+      if insolvency_findings == [] do
+        screening_findings
+      else
         active_count = Enum.count(insolvency_findings, fn f -> f.status == :active end)
         max_severity = get_max_severity(insolvency_findings)
 
@@ -892,12 +975,12 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           }
           | screening_findings
         ]
-      else
-        screening_findings
       end
 
     screening_findings =
-      if court_findings != [] do
+      if court_findings == [] do
+        screening_findings
+      else
         criminal_count = Enum.count(court_findings, fn f -> f.type == :criminal end)
         max_severity = get_max_severity(court_findings)
 
@@ -915,8 +998,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
           }
           | screening_findings
         ]
-      else
-        screening_findings
       end
 
     screening_findings
@@ -958,9 +1039,10 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         data: %{
           total_count: length(connections),
           critical_count: critical_count,
-          entities: Enum.map(connections, fn c ->
-            %{name: c.entity_name, ico: c.entity_ico, reason: c.risk_reason}
-          end)
+          entities:
+            Enum.map(connections, fn c ->
+              %{name: c.entity_name, ico: c.entity_ico, reason: c.risk_reason}
+            end)
         }
       }
     ]
@@ -970,12 +1052,14 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
   defp media_findings_to_screening(mentions) do
     negative_count = Enum.count(mentions, fn m -> m.sentiment == :negative end)
-    severity = cond do
-      negative_count > 5 -> :critical
-      negative_count > 2 -> :warning
-      negative_count > 0 -> :info
-      true -> :info
-    end
+
+    severity =
+      cond do
+        negative_count > 5 -> :critical
+        negative_count > 2 -> :warning
+        negative_count > 0 -> :info
+        true -> :info
+      end
 
     [
       %{

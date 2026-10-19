@@ -1,13 +1,10 @@
 defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
   @moduledoc """
-  Property-based tests for PrismaticOsintSources.Adapters.Czech.CourtCases.
+  Property tests for `PrismaticOsintSources.Adapters.Czech.CourtCases` (GitLab #2105).
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
+  The adapter cannot answer any lookup (Infosoud has no party-name search), so no input may
+  produce a result that reads as "no court cases". The previous properties asserted
+  `result != nil or is_nil(result)`, which no result can fail.
   """
 
   use ExUnit.Case, async: true
@@ -16,62 +13,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
   alias PrismaticOsintSources.Adapters.Czech.CourtCases
 
   @tag :property
-  property "search/2 satisfies properties" do
+  property "search/2 answers :not_implemented for every query and case type" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- StreamData.string(:printable),
+            case_type <- StreamData.member_of([:civil, :criminal, :administrative])
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.search(query, opts)
-      assert result != nil or is_nil(result)
+      assert CourtCases.search(query, case_type: case_type) == {:error, :not_implemented}
     end
   end
 
   @tag :property
-  property "get_details/2 satisfies properties" do
-    check all(
-            source_id <- StreamData.string(:alphanumeric, min_length: 1),
-            opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.get_details(source_id, opts)
-      assert result != nil or is_nil(result)
+  property "the party-name searches never answer {:ok, _}" do
+    check all(name <- StreamData.string(:printable)) do
+      assert CourtCases.search_civil(name) == {:error, :not_implemented}
+      assert CourtCases.search_criminal(name) == {:error, :not_implemented}
+      assert CourtCases.search_administrative(name) == {:error, :not_implemented}
     end
   end
 
   @tag :property
-  property "search_civil/1 satisfies properties" do
-    check all(party_name <- StreamData.string(:alphanumeric, min_length: 1)) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil(party_name)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "search_criminal/1 satisfies properties" do
-    check all(defendant_name <- StreamData.string(:alphanumeric, min_length: 1)) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal(defendant_name)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "search_administrative/1 satisfies properties" do
-    check all(party_name <- StreamData.string(:alphanumeric, min_length: 1)) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative(party_name)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "get_case_details/1 satisfies properties" do
-    check all(case_number <- StreamData.integer()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(case_number)
-      assert result != nil or is_nil(result)
+  property "get_details/2 and get_case_details/1 answer :not_implemented" do
+    check all(case_number <- StreamData.string(:printable)) do
+      assert CourtCases.get_details(case_number) == {:error, :not_implemented}
+      assert CourtCases.get_case_details(case_number) == {:error, :not_implemented}
     end
   end
 end

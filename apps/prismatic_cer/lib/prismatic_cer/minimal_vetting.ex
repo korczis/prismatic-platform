@@ -23,12 +23,19 @@ defmodule PrismaticCer.MinimalVetting do
       # Supplier vetting (Section 18)
       {:ok, result} = MinimalVetting.check_supplier("12345678")
       result.compliant  # => true/false
-  """
 
-  require Logger
+  ## Sources that could not be read (GitLab #2105)
+
+  `PrismaticOsintSources.Adapters.Czech.CourtCases` answers `{:error, :not_implemented}`
+  (Infosoud has no party-name search). A court lookup that errors is `:error`, never
+  `:clean` or `:none`, so the result is `:review_required` with `compliant: false`, and the
+  issues list says which records were not checked.
+  """
 
   alias PrismaticCer.Cache
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CourtCases, Isir}
+
+  require Logger
 
   @type compliance_status :: :compliant | :non_compliant | :review_required
 
@@ -84,7 +91,7 @@ defmodule PrismaticCer.MinimalVetting do
   - `{:error, reason}` - Error
   """
   @spec check_employee(String.t(), Date.t() | nil, keyword()) ::
-    {:ok, employee_result()} | {:error, term()}
+          {:ok, employee_result()} | {:error, term()}
   def check_employee(name, birth_date \\ nil, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     ico = Keyword.get(opts, :ico)
@@ -93,22 +100,22 @@ defmodule PrismaticCer.MinimalVetting do
     # Check cache first
     cache_key = "minimal:employee:#{name}:#{birth_date}"
 
-    cached_result = if not force_refresh do
-      case Cache.get(:cer_screening, cache_key) do
-        {:ok, cached} ->
-          Logger.debug("Minimal vetting cache hit for #{name}")
-          cached
-        :miss ->
-          nil
+    cached_result =
+      if !force_refresh do
+        case Cache.get(:cer_screening, cache_key) do
+          {:ok, cached} ->
+            Logger.debug("Minimal vetting cache hit for #{name}")
+            cached
+
+          :miss ->
+            nil
+        end
       end
-    else
-      nil
-    end
 
     result = cached_result || perform_employee_checks(name, birth_date, ico)
 
     # Cache for 1 hour
-    Cache.put(:cer_screening, cache_key, result, ttl: :timer.hours(1))
+    Cache.put(:cer_screening, cache_key, result, ttl: to_timeout(hour: 1))
 
     duration = System.monotonic_time(:millisecond) - start_time
     Logger.info("Minimal employee vetting completed in #{duration}ms: #{name} => #{result.status}")
@@ -124,14 +131,15 @@ defmodule PrismaticCer.MinimalVetting do
   Batch check multiple employees.
   """
   @spec batch_check_employees([{String.t(), Date.t() | nil}], keyword()) ::
-    {:ok, [employee_result()]}
+          {:ok, [employee_result()]}
   def batch_check_employees(employees, opts \\ []) do
-    results = Enum.map(employees, fn {name, birth_date} ->
-      case check_employee(name, birth_date, opts) do
-        {:ok, result} -> result
-        {:error, _} -> nil
-      end
-    end)
+    results =
+      Enum.map(employees, fn {name, birth_date} ->
+        case check_employee(name, birth_date, opts) do
+          {:ok, result} -> result
+          {:error, _} -> nil
+        end
+      end)
 
     {:ok, Enum.reject(results, &is_nil/1)}
   end
@@ -160,39 +168,41 @@ defmodule PrismaticCer.MinimalVetting do
   - `{:error, reason}` - Error
   """
   @spec check_supplier(String.t(), keyword()) ::
-    {:ok, supplier_result()} | {:error, term()}
+          {:ok, supplier_result()} | {:error, term()}
   def check_supplier(ico, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     force_refresh = Keyword.get(opts, :force_refresh, false)
 
     # Validate ICO
-    with {:ok, sanitized_ico} <- validate_ico(ico) do
-      # Check cache first
-      cache_key = "minimal:supplier:#{sanitized_ico}"
+    case validate_ico(ico) do
+      {:ok, sanitized_ico} ->
+        # Check cache first
+        cache_key = "minimal:supplier:#{sanitized_ico}"
 
-      cached_result = if not force_refresh do
-        case Cache.get(:cer_vetting, cache_key) do
-          {:ok, cached} ->
-            Logger.debug("Minimal supplier cache hit for #{sanitized_ico}")
-            cached
-          :miss ->
-            nil
-        end
-      else
-        nil
-      end
+        cached_result =
+          if !force_refresh do
+            case Cache.get(:cer_vetting, cache_key) do
+              {:ok, cached} ->
+                Logger.debug("Minimal supplier cache hit for #{sanitized_ico}")
+                cached
 
-      result = cached_result || perform_supplier_checks(sanitized_ico)
+              :miss ->
+                nil
+            end
+          end
 
-      # Cache for 6 hours
-      Cache.put(:cer_vetting, cache_key, result, ttl: :timer.hours(6))
+        result = cached_result || perform_supplier_checks(sanitized_ico)
 
-      duration = System.monotonic_time(:millisecond) - start_time
-      Logger.info("Minimal supplier vetting completed in #{duration}ms: #{sanitized_ico} => #{result.status}")
+        # Cache for 6 hours
+        Cache.put(:cer_vetting, cache_key, result, ttl: to_timeout(hour: 6))
 
-      {:ok, result}
-    else
-      {:error, :invalid_ico} = error -> error
+        duration = System.monotonic_time(:millisecond) - start_time
+        Logger.info("Minimal supplier vetting completed in #{duration}ms: #{sanitized_ico} => #{result.status}")
+
+        {:ok, result}
+
+      {:error, :invalid_ico} = error ->
+        error
     end
   rescue
     e ->
@@ -204,14 +214,15 @@ defmodule PrismaticCer.MinimalVetting do
   Batch check multiple suppliers.
   """
   @spec batch_check_suppliers([String.t()], keyword()) ::
-    {:ok, [supplier_result()]}
+          {:ok, [supplier_result()]}
   def batch_check_suppliers(icos, opts \\ []) do
-    results = Enum.map(icos, fn ico ->
-      case check_supplier(ico, opts) do
-        {:ok, result} -> result
-        {:error, _} -> nil
-      end
-    end)
+    results =
+      Enum.map(icos, fn ico ->
+        case check_supplier(ico, opts) do
+          {:ok, result} -> result
+          {:error, _} -> nil
+        end
+      end)
 
     {:ok, Enum.reject(results, &is_nil/1)}
   end
@@ -243,6 +254,7 @@ defmodule PrismaticCer.MinimalVetting do
   end
 
   defp check_identity(_name, nil), do: :unverified
+
   defp check_identity(_name, ico) do
     case Ares.get_by_ico(ico) do
       {:ok, company} ->
@@ -252,15 +264,28 @@ defmodule PrismaticCer.MinimalVetting do
         else
           :unverified
         end
+
       {:error, _} ->
         :error
     end
   end
 
   defp check_criminal_background(name) do
-    case CourtCases.search(name, case_type: :criminal) do
+    name
+    |> CourtCases.search(case_type: :criminal)
+    |> criminal_background_from_result()
+  end
+
+  @doc false
+  # Classifies a criminal court search. An adapter error is `:error` (not checked, review
+  # required), never `:clean` (GitLab #2105). Public for offline tests.
+  @spec criminal_background_from_result({:ok, list()} | {:error, term()}) ::
+          :clean | :found | :error
+  def criminal_background_from_result(result) do
+    case result do
       {:ok, []} ->
         :clean
+
       {:ok, cases} when is_list(cases) ->
         # Only flag if there are actual criminal cases
         if Enum.any?(cases, &criminal_case?/1) do
@@ -268,6 +293,7 @@ defmodule PrismaticCer.MinimalVetting do
         else
           :clean
         end
+
       {:error, _} ->
         :error
     end
@@ -277,6 +303,7 @@ defmodule PrismaticCer.MinimalVetting do
     case Isir.search_by_name(name) do
       {:ok, []} ->
         :clean
+
       {:ok, proceedings} ->
         # Only flag ACTIVE insolvency
         if Enum.any?(proceedings, &active_insolvency?/1) do
@@ -284,6 +311,7 @@ defmodule PrismaticCer.MinimalVetting do
         else
           :clean
         end
+
       {:error, _} ->
         :error
     end
@@ -299,40 +327,55 @@ defmodule PrismaticCer.MinimalVetting do
     String.downcase(to_string(status)) in ["active", "aktivní", "aktivni"]
   end
 
-  defp build_employee_issues(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105): unread criminal records are named as an issue.
+  @spec build_employee_issues(map()) :: [String.t()]
+  def build_employee_issues(checks) do
     issues = []
 
-    issues = if checks.criminal == :found do
-      ["Criminal court proceedings found" | issues]
-    else
-      issues
-    end
+    issues =
+      if checks.criminal == :found do
+        ["Criminal court proceedings found" | issues]
+      else
+        issues
+      end
 
-    issues = if checks.insolvency == :active do
-      ["Active insolvency proceedings" | issues]
-    else
-      issues
-    end
+    issues =
+      if checks.insolvency == :active do
+        ["Active insolvency proceedings" | issues]
+      else
+        issues
+      end
 
-    issues = if checks.identity == :unverified do
-      ["Identity not verified" | issues]
-    else
-      issues
-    end
+    issues =
+      if checks.identity == :unverified do
+        ["Identity not verified" | issues]
+      else
+        issues
+      end
+
+    issues =
+      if checks.criminal == :error do
+        ["Criminal court records not checked: source unavailable" | issues]
+      else
+        issues
+      end
 
     Enum.reverse(issues)
   end
 
-  defp determine_employee_status(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105): unread criminal records or ISIR make the verdict
+  # `:review_required`, so `compliant` (`status == :compliant`) is false.
+  @spec determine_employee_status(map()) :: compliance_status()
+  def determine_employee_status(checks) do
     cond do
       # Major issues = non-compliant
       checks.criminal == :found -> :non_compliant
       checks.insolvency == :active -> :non_compliant
-
       # Errors require manual review
       checks.criminal == :error -> :review_required
       checks.insolvency == :error -> :review_required
-
       # Clean = compliant
       true -> :compliant
     end
@@ -375,6 +418,7 @@ defmodule PrismaticCer.MinimalVetting do
           company_active?(company) -> :active
           true -> :inactive
         end
+
       {:error, _} ->
         :error
     end
@@ -384,12 +428,14 @@ defmodule PrismaticCer.MinimalVetting do
     case Isir.search_by_ico(ico) do
       {:ok, []} ->
         :clean
+
       {:ok, proceedings} ->
         if Enum.any?(proceedings, &active_insolvency?/1) do
           :active
         else
           :clean
         end
+
       {:error, _} ->
         :error
     end
@@ -403,28 +449,38 @@ defmodule PrismaticCer.MinimalVetting do
     company_name = get_company_name(ico)
 
     if company_name do
-      court_cases = case CourtCases.search(company_name) do
-        {:ok, cases} -> length(cases)
-        {:error, _} -> 0
-      end
-
-      # Check for executions would go here if we had the module
-      # For now, base decision on court cases only
-
-      cond do
-        court_cases > 5 -> :major
-        court_cases > 0 -> :minor
-        true -> :none
-      end
+      company_name
+      |> CourtCases.search()
+      |> legal_issues_from_court_result()
     else
       :error
     end
+  end
+
+  @doc false
+  # Classifies a court-cases adapter answer (GitLab #2105). An adapter error is a source that
+  # was not checked, so it is `:error` (review required), never `:none`: the old mapping of an
+  # error to zero cases rendered as `[✓] Legal Issues: NONE`. Public for offline tests.
+  @spec legal_issues_from_court_result({:ok, list()} | {:error, term()}) ::
+          :none | :minor | :major | :error
+  def legal_issues_from_court_result({:ok, cases}) when is_list(cases) do
+    cond do
+      length(cases) > 5 -> :major
+      cases != [] -> :minor
+      true -> :none
+    end
+  end
+
+  def legal_issues_from_court_result({:error, reason}) do
+    Logger.warning("Minimal supplier vetting: court cases not checked: #{inspect(reason)}")
+    :error
   end
 
   defp get_company_name(ico) do
     case Ares.get_by_ico(ico) do
       {:ok, company} ->
         Map.get(company, :name) || Map.get(company, :title)
+
       {:error, _} ->
         nil
     end
@@ -440,49 +496,53 @@ defmodule PrismaticCer.MinimalVetting do
     status = Map.get(company, :status, "") || ""
 
     String.contains?(String.downcase(name), "v likvidaci") or
-    String.contains?(String.downcase(status), "likvidac")
+      String.contains?(String.downcase(status), "likvidac")
   end
 
   defp build_supplier_issues(checks) do
     issues = []
 
-    issues = case checks.registration do
-      :liquidation -> ["Company in liquidation" | issues]
-      :inactive -> ["Company inactive" | issues]
-      _ -> issues
-    end
+    issues =
+      case checks.registration do
+        :liquidation -> ["Company in liquidation" | issues]
+        :inactive -> ["Company inactive" | issues]
+        _ -> issues
+      end
 
-    issues = if checks.insolvency == :active do
-      ["Active insolvency proceedings" | issues]
-    else
-      issues
-    end
+    issues =
+      if checks.insolvency == :active do
+        ["Active insolvency proceedings" | issues]
+      else
+        issues
+      end
 
-    issues = case checks.legal_issues do
-      :major -> ["Major legal issues found" | issues]
-      :minor -> ["Minor legal issues found" | issues]
-      _ -> issues
-    end
+    issues =
+      case checks.legal_issues do
+        :major -> ["Major legal issues found" | issues]
+        :minor -> ["Minor legal issues found" | issues]
+        :error -> ["Court cases not checked: source unavailable" | issues]
+        _ -> issues
+      end
 
     Enum.reverse(issues)
   end
 
-  defp determine_supplier_status(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105).
+  @spec determine_supplier_status(map()) :: compliance_status()
+  def determine_supplier_status(checks) do
     cond do
       # Major issues = non-compliant
       checks.registration == :liquidation -> :non_compliant
       checks.registration == :inactive -> :non_compliant
       checks.insolvency == :active -> :non_compliant
       checks.legal_issues == :major -> :non_compliant
-
       # Minor issues = review required
       checks.legal_issues == :minor -> :review_required
-
       # Errors require manual review
       checks.registration == :error -> :review_required
       checks.insolvency == :error -> :review_required
       checks.legal_issues == :error -> :review_required
-
       # Clean = compliant
       true -> :compliant
     end
@@ -536,25 +596,25 @@ defmodule PrismaticCer.MinimalVetting do
 
   defp format_checks(checks) do
     checks
-    |> Enum.map(fn {check, result} ->
-      icon = case result do
-        :verified -> "[✓]"
-        :clean -> "[✓]"
-        :active -> "[✓]"
-        :none -> "[✓]"
-        :unverified -> "[?]"
-        :minor -> "[!]"
-        :found -> "[✗]"
-        :major -> "[✗]"
-        :inactive -> "[✗]"
-        :liquidation -> "[✗]"
-        :error -> "[E]"
-        _ -> "[ ]"
-      end
+    |> Enum.map_join("\n", fn {check, result} ->
+      icon =
+        case result do
+          :verified -> "[✓]"
+          :clean -> "[✓]"
+          :active -> "[✓]"
+          :none -> "[✓]"
+          :unverified -> "[?]"
+          :minor -> "[!]"
+          :found -> "[✗]"
+          :major -> "[✗]"
+          :inactive -> "[✗]"
+          :liquidation -> "[✗]"
+          :error -> "[E]"
+          _ -> "[ ]"
+        end
 
       "#{icon} #{format_check_name(check)}: #{format_result(result)}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_check_name(check) do
@@ -562,8 +622,7 @@ defmodule PrismaticCer.MinimalVetting do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_result(result) do

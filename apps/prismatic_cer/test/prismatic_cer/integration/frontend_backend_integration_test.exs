@@ -220,9 +220,10 @@ defmodule PrismaticCer.Integration.FrontendBackendIntegrationTest do
         {:ok, vetting} ->
           assert vetting.depth == :comprehensive
 
-          # Comprehensive should have more sources checked
-          assert :financial_statements in vetting.sources_checked or
-                 :subsidiaries in vetting.sources_checked
+          # Subsidiaries and financial statements are never queried, so they are never
+          # listed as checked (GitLab #2105).
+          refute :financial_statements in vetting.sources_checked
+          refute :subsidiaries in vetting.sources_checked
 
         {:error, _} ->
           :ok

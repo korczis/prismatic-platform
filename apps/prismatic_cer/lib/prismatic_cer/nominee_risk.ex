@@ -40,42 +40,44 @@ defmodule PrismaticCer.NomineeRisk do
       assessment.missing_verifications     # => ["Beneficial Owner Register not accessible", ...]
   """
 
-  require Logger
   alias PrismaticCer.Cache
 
+  require Logger
+
   @cache_table :cer_nominee_risk
-  @cache_ttl 86_400  # 24 hours
+  # 24 hours
+  @cache_ttl 86_400
 
   @type risk_level :: :low | :low_medium | :medium | :high | :critical
 
   @type assessment :: %{
-    risk_level: risk_level(),
-    risk_score: float(),
-    evidence_against_nominee: [String.t()],
-    evidence_for_nominee: [String.t()],
-    missing_verifications: [String.t()],
-    recommendations: [String.t()],
-    compliance_impact: String.t(),
-    metadata: map()
-  }
+          risk_level: risk_level(),
+          risk_score: float(),
+          evidence_against_nominee: [String.t()],
+          evidence_for_nominee: [String.t()],
+          missing_verifications: [String.t()],
+          recommendations: [String.t()],
+          compliance_impact: String.t(),
+          metadata: map()
+        }
 
   @type owner_data :: %{
-    required(:name) => String.t(),
-    optional(:ownership_percentage) => float() | nil,
-    optional(:role) => String.t() | nil,
-    optional(:since) => Date.t() | String.t() | nil,
-    optional(any()) => any()
-  }
+          required(:name) => String.t(),
+          optional(:ownership_percentage) => float() | nil,
+          optional(:role) => String.t() | nil,
+          optional(:since) => Date.t() | String.t() | nil,
+          optional(any()) => any()
+        }
 
   @type company_data :: %{
-    required(:ico) => String.t(),
-    required(:name) => String.t(),
-    optional(:founded) => Date.t() | String.t() | nil,
-    optional(:revenue) => Decimal.t() | nil,
-    optional(:employees) => integer() | nil,
-    optional(:business_activities) => [String.t()],
-    optional(any()) => any()
-  }
+          required(:ico) => String.t(),
+          required(:name) => String.t(),
+          optional(:founded) => Date.t() | String.t() | nil,
+          optional(:revenue) => Decimal.t() | nil,
+          optional(:employees) => integer() | nil,
+          optional(:business_activities) => [String.t()],
+          optional(any()) => any()
+        }
 
   # Professional nominee indicators - Czech legal professionals
   @legal_titles ~w(JUDr. Mgr. advokát lawyer právník notář)
@@ -140,14 +142,15 @@ defmodule PrismaticCer.NomineeRisk do
   Returns aggregated risk assessment for all owners.
   """
   @spec assess_multiple([owner_data()], company_data(), keyword()) ::
-    {:ok, %{owners: [assessment()], overall_risk: risk_level()}} | {:error, term()}
+          {:ok, %{owners: [assessment()], overall_risk: risk_level()}} | {:error, term()}
   def assess_multiple(owners, company_data, opts \\ []) when is_list(owners) do
-    results = Enum.map(owners, fn owner ->
-      case assess(owner, company_data, opts) do
-        {:ok, assessment} -> {:ok, Map.put(assessment, :owner_name, owner.name)}
-        error -> error
-      end
-    end)
+    results =
+      Enum.map(owners, fn owner ->
+        case assess(owner, company_data, opts) do
+          {:ok, assessment} -> {:ok, Map.put(assessment, :owner_name, owner.name)}
+          error -> error
+        end
+      end)
 
     successful = Enum.filter(results, &match?({:ok, _}, &1))
 
@@ -157,11 +160,12 @@ defmodule PrismaticCer.NomineeRisk do
       assessments = Enum.map(successful, fn {:ok, a} -> a end)
       overall_risk = calculate_overall_risk(assessments)
 
-      {:ok, %{
-        owners: assessments,
-        overall_risk: overall_risk,
-        high_risk_count: Enum.count(assessments, & &1.risk_level in [:high, :critical])
-      }}
+      {:ok,
+       %{
+         owners: assessments,
+         overall_risk: overall_risk,
+         high_risk_count: Enum.count(assessments, &(&1.risk_level in [:high, :critical]))
+       }}
     end
   end
 
@@ -177,27 +181,30 @@ defmodule PrismaticCer.NomineeRisk do
     evidence = []
 
     # Check for legal titles
-    evidence = if has_legal_title?(name) do
-      ["Has legal professional title (#{extract_legal_title(name)})"] ++ evidence
-    else
-      evidence
-    end
+    evidence =
+      if has_legal_title?(name) do
+        ["Has legal professional title (#{extract_legal_title(name)})"] ++ evidence
+      else
+        evidence
+      end
 
     # Check Czech Bar Association (simulated - would need real API)
     # Note: Currently returns {:not_found, nil} as placeholder
-    evidence = case search_bar_association(normalized) do
-      {:not_found, _} ->
-        evidence
-      # Future: handle {:found, bar_info} when API is implemented
-    end
+    evidence =
+      case search_bar_association(normalized) do
+        {:not_found, _} ->
+          evidence
+          # Future: handle {:found, bar_info} when API is implemented
+      end
 
     # Check for law firm affiliations
     # Note: Currently returns {:not_found, nil} as placeholder
-    evidence = case search_law_firms(normalized) do
-      {:not_found, _} ->
-        evidence
-      # Future: handle {:found, firm_info} when API is implemented
-    end
+    evidence =
+      case search_law_firms(normalized) do
+        {:not_found, _} ->
+          evidence
+          # Future: handle {:found, firm_info} when API is implemented
+      end
 
     is_legal_professional = evidence != []
 
@@ -210,11 +217,11 @@ defmodule PrismaticCer.NomineeRisk do
   Returns evidence of real operating business vs shell company.
   """
   @spec analyze_company_operations(company_data()) ::
-    {:ok, %{is_operating: boolean(), evidence: [String.t()], indicators: map()}}
+          {:ok, %{is_operating: boolean(), evidence: [String.t()], indicators: map()}}
   def analyze_company_operations(company_data) do
     revenue = Map.get(company_data, :revenue)
     employees = Map.get(company_data, :employees)
-    business_activities = Map.get(company_data, :business_activities, [])
+    business_activities = activity_texts(Map.get(company_data, :business_activities))
     founded = Map.get(company_data, :founded)
 
     indicators = %{
@@ -230,11 +237,12 @@ defmodule PrismaticCer.NomineeRisk do
     # Company is considered operating if it has at least 3 positive indicators
     is_operating = Enum.count(indicators, fn {_, v} -> v end) >= 3
 
-    {:ok, %{
-      is_operating: is_operating,
-      evidence: evidence,
-      indicators: indicators
-    }}
+    {:ok,
+     %{
+       is_operating: is_operating,
+       evidence: evidence,
+       indicators: indicators
+     }}
   end
 
   # ============================================================================
@@ -286,11 +294,13 @@ defmodule PrismaticCer.NomineeRisk do
 
     # 1. Real Operating Business Evidence
     {:ok, ops_analysis} = analyze_company_operations(company_data)
-    evidence = if ops_analysis.is_operating do
-      evidence ++ ops_analysis.evidence
-    else
-      evidence
-    end
+
+    evidence =
+      if ops_analysis.is_operating do
+        evidence ++ ops_analysis.evidence
+      else
+        evidence
+      end
 
     # 2. Long-term Involvement Evidence
     evidence = evidence ++ analyze_involvement_duration(owner_data, company_data)
@@ -299,9 +309,11 @@ defmodule PrismaticCer.NomineeRisk do
     case check_legal_professional(owner_data.name) do
       {:ok, false, _} ->
         evidence ++ ["Not found in legal profession registries"]
+
       {:ok, true, _legal_evidence} ->
         # This would be evidence FOR nominee, handled separately
         evidence
+
       _ ->
         evidence
     end
@@ -311,42 +323,51 @@ defmodule PrismaticCer.NomineeRisk do
     evidence = []
 
     # Check if owner is a legal professional
-    evidence = case check_legal_professional(owner_data.name) do
-      {:ok, true, legal_evidence_list} ->
-        evidence ++ legal_evidence_list
-      _ ->
-        evidence
-    end
+    evidence =
+      case check_legal_professional(owner_data.name) do
+        {:ok, true, legal_evidence_list} ->
+          evidence ++ legal_evidence_list
 
-    # Check for multiple company affiliations (if deep_check enabled)
-    evidence = if deep_check do
-      case check_multiple_company_affiliations(owner_data.name) do
-        {:ok, companies} when length(companies) > 5 ->
-          evidence ++ ["Affiliated with #{length(companies)} companies (pattern indicator)"]
         _ ->
           evidence
       end
-    else
-      evidence
-    end
+
+    # Check for multiple company affiliations (if deep_check enabled)
+    evidence =
+      if deep_check do
+        case check_multiple_company_affiliations(owner_data.name) do
+          {:ok, companies} when length(companies) > 5 ->
+            evidence ++ ["Affiliated with #{length(companies)} companies (pattern indicator)"]
+
+          _ ->
+            evidence
+        end
+      else
+        evidence
+      end
 
     # Check for shell company indicators
-    business_activities = Map.get(company_data, :business_activities, [])
-    evidence = if has_shell_indicators?(business_activities) do
-      evidence ++ ["Company has shell/holding company indicators"]
-    else
-      evidence
-    end
+    business_activities = activity_texts(Map.get(company_data, :business_activities))
+
+    evidence =
+      if has_shell_indicators?(business_activities) do
+        evidence ++ ["Company has shell/holding company indicators"]
+      else
+        evidence
+      end
 
     # Check ownership percentage patterns
-    evidence = case Map.get(owner_data, :ownership_percentage) do
-      100.0 ->
-        evidence ++ ["100% ownership (common in nominee arrangements)"]
-      p when is_number(p) and p == 1.0 ->
-        evidence ++ ["Minimal 1% ownership (possible nominee indicator)"]
-      _ ->
-        evidence
-    end
+    evidence =
+      case Map.get(owner_data, :ownership_percentage) do
+        100.0 ->
+          evidence ++ ["100% ownership (common in nominee arrangements)"]
+
+        p when is_number(p) and p == 1.0 ->
+          evidence ++ ["Minimal 1% ownership (possible nominee indicator)"]
+
+        _ ->
+          evidence
+      end
 
     evidence
   end
@@ -366,21 +387,25 @@ defmodule PrismaticCer.NomineeRisk do
     evidence = []
 
     # Check if owner was company founder
-    evidence = if owner_founded_company?(owner_data, company_data) do
-      evidence ++ ["Founded the company (genuine involvement indicator)"]
-    else
-      evidence
-    end
+    evidence =
+      if owner_founded_company?(owner_data, company_data) do
+        evidence ++ ["Founded the company (genuine involvement indicator)"]
+      else
+        evidence
+      end
 
     # Check director tenure
-    evidence = case calculate_tenure_years(Map.get(owner_data, :since)) do
-      years when years >= 5 ->
-        evidence ++ ["#{years} years as director (long-term operational involvement)"]
-      years when years >= 2 ->
-        evidence ++ ["#{years} years as director (established involvement)"]
-      _ ->
-        evidence
-    end
+    evidence =
+      case calculate_tenure_years(Map.get(owner_data, :since)) do
+        years when years >= 5 ->
+          evidence ++ ["#{years} years as director (long-term operational involvement)"]
+
+        years when years >= 2 ->
+          evidence ++ ["#{years} years as director (established involvement)"]
+
+        _ ->
+          evidence
+      end
 
     evidence
   end
@@ -401,19 +426,21 @@ defmodule PrismaticCer.NomineeRisk do
     base_score = 0.3
 
     # Adjust based on evidence (missing verifications no longer penalize)
-    risk_score = base_score - against_weight + for_weight
-    |> max(0.0)
-    |> min(1.0)
-    |> Float.round(2)
+    risk_score =
+      (base_score - against_weight + for_weight)
+      |> max(0.0)
+      |> min(1.0)
+      |> Float.round(2)
 
     # Determine risk level
-    risk_level = cond do
-      risk_score < 0.2 -> :low
-      risk_score < 0.35 -> :low_medium
-      risk_score < 0.5 -> :medium
-      risk_score < 0.7 -> :high
-      true -> :critical
-    end
+    risk_level =
+      cond do
+        risk_score < 0.2 -> :low
+        risk_score < 0.35 -> :low_medium
+        risk_score < 0.5 -> :medium
+        risk_score < 0.7 -> :high
+        true -> :critical
+      end
 
     {risk_score, risk_level}
   end
@@ -421,10 +448,10 @@ defmodule PrismaticCer.NomineeRisk do
   defp calculate_overall_risk(assessments) do
     # If any owner has critical risk, overall is critical
     cond do
-      Enum.any?(assessments, & &1.risk_level == :critical) -> :critical
-      Enum.any?(assessments, & &1.risk_level == :high) -> :high
-      Enum.any?(assessments, & &1.risk_level == :medium) -> :medium
-      Enum.any?(assessments, & &1.risk_level == :low_medium) -> :low_medium
+      Enum.any?(assessments, &(&1.risk_level == :critical)) -> :critical
+      Enum.any?(assessments, &(&1.risk_level == :high)) -> :high
+      Enum.any?(assessments, &(&1.risk_level == :medium)) -> :medium
+      Enum.any?(assessments, &(&1.risk_level == :low_medium)) -> :low_medium
       true -> :low
     end
   end
@@ -483,10 +510,13 @@ defmodule PrismaticCer.NomineeRisk do
       cond do
         String.contains?(verification, "Beneficial Owner Register") ->
           ["Use alternative UBO verification methods (bank confirmation, notarized declaration)"]
+
         String.contains?(verification, "company affiliations") ->
           ["Check international business registries for cross-border holdings"]
+
         String.contains?(verification, "Professional background") ->
           ["Verify professional credentials through industry associations"]
+
         true ->
           []
       end
@@ -498,12 +528,16 @@ defmodule PrismaticCer.NomineeRisk do
     case risk_level do
       :low ->
         "Standard CER compliance requirements met"
+
       :low_medium ->
         "CER compliance met with minor gaps - enhanced monitoring recommended"
+
       :medium ->
         "Enhanced due diligence required for full CER compliance"
+
       :high ->
         "Significant compliance risk - immediate remediation required for CER"
+
       :critical ->
         "CRITICAL: Non-compliant with CER requirements - blocking issue"
     end
@@ -520,6 +554,7 @@ defmodule PrismaticCer.NomineeRisk do
     |> String.replace(~r/\b(ing|bc|mgr|mudr|judr|phdr|rndr|doc|prof)\b\.?/i, "")
     |> String.replace(~r/\s+/, " ")
   end
+
   defp normalize_name(_), do: ""
 
   defp has_legal_title?(name) do
@@ -545,17 +580,37 @@ defmodule PrismaticCer.NomineeRisk do
     {:not_found, nil}
   end
 
+  @doc false
+  # The activity descriptions the text indicators can read (GitLab #2104). ARES now reports
+  # activities as CZ-NACE codes without names (`%{code: "29100", name: nil}`), the commercial
+  # register as text; a missing value is `nil`. Entries without a text are not evaluated, so
+  # bare codes neither count as activities nor crash `String.downcase/1`. Public for offline
+  # tests.
+  @spec activity_texts(term()) :: [String.t()]
+  def activity_texts(activities) when is_list(activities) do
+    Enum.flat_map(activities, fn
+      text when is_binary(text) -> [text]
+      %{name: name} when is_binary(name) -> [name]
+      %{description: text} when is_binary(text) -> [text]
+      %{"name" => name} when is_binary(name) -> [name]
+      _other -> []
+    end)
+  end
+
+  def activity_texts(_activities), do: []
+
   defp has_real_business_activities?(activities) when is_list(activities) do
-    normalized = activities |> Enum.map(&String.downcase/1) |> Enum.join(" ")
+    normalized = activities |> Enum.map_join(" ", &String.downcase/1)
 
     Enum.any?(@real_business_activities, fn activity ->
       String.contains?(normalized, activity)
     end)
   end
+
   defp has_real_business_activities?(_), do: false
 
   defp has_shell_indicators?(activities) when is_list(activities) do
-    normalized = activities |> Enum.map(&String.downcase/1) |> Enum.join(" ")
+    normalized = activities |> Enum.map_join(" ", &String.downcase/1)
 
     # Shell indicated if ONLY has shell activities and nothing else
     has_shell = Enum.any?(@shell_indicators, &String.contains?(normalized, &1))
@@ -563,13 +618,17 @@ defmodule PrismaticCer.NomineeRisk do
 
     has_shell and not has_real
   end
+
   defp has_shell_indicators?(_), do: false
 
   defp has_long_operational_history?(nil), do: false
+
   defp has_long_operational_history?(founded) do
     case Date.from_iso8601(to_string(founded)) do
       {:ok, date} ->
-        Date.diff(Date.utc_today(), date) > (10 * 365)  # More than 10 years
+        # More than 10 years
+        Date.diff(Date.utc_today(), date) > 10 * 365
+
       _ ->
         false
     end
@@ -579,62 +638,72 @@ defmodule PrismaticCer.NomineeRisk do
     # Check if owner's "since" date matches company founding
     with {:ok, owner_since} <- parse_date(Map.get(owner_data, :since)),
          {:ok, founded} <- parse_date(Map.get(company_data, :founded)) do
-      Date.diff(owner_since, founded) < 365  # Within 1 year of founding
+      # Within 1 year of founding
+      Date.diff(owner_since, founded) < 365
     else
       _ -> false
     end
   end
 
   defp calculate_tenure_years(nil), do: 0
+
   defp calculate_tenure_years(since) do
     case parse_date(since) do
       {:ok, date} ->
         div(Date.diff(Date.utc_today(), date), 365)
+
       _ ->
         0
     end
   end
 
   defp parse_date(date) when is_struct(date, Date), do: {:ok, date}
+
   defp parse_date(date) when is_binary(date) do
     Date.from_iso8601(date)
   end
+
   defp parse_date(_), do: {:error, :invalid_date}
 
   defp build_operational_evidence(indicators, company_data) do
     evidence = []
 
-    evidence = if indicators.has_revenue do
-      revenue = Map.get(company_data, :revenue)
-      evidence ++ ["Company achieves significant revenues (#{format_revenue(revenue)})"]
-    else
-      evidence
-    end
+    evidence =
+      if indicators.has_revenue do
+        revenue = Map.get(company_data, :revenue)
+        evidence ++ ["Company achieves significant revenues (#{format_revenue(revenue)})"]
+      else
+        evidence
+      end
 
-    evidence = if indicators.has_employees do
-      count = Map.get(company_data, :employees)
-      evidence ++ ["Has #{count} employees (active business operations)"]
-    else
-      evidence
-    end
+    evidence =
+      if indicators.has_employees do
+        count = Map.get(company_data, :employees)
+        evidence ++ ["Has #{count} employees (active business operations)"]
+      else
+        evidence
+      end
 
-    evidence = if indicators.has_real_activities do
-      evidence ++ ["Multiple legitimate business activities"]
-    else
-      evidence
-    end
+    evidence =
+      if indicators.has_real_activities do
+        evidence ++ ["Multiple legitimate business activities"]
+      else
+        evidence
+      end
 
-    evidence = if indicators.long_history do
-      years = calculate_company_age(Map.get(company_data, :founded))
-      evidence ++ ["#{years} years of operation (established business)"]
-    else
-      evidence
-    end
+    evidence =
+      if indicators.long_history do
+        years = calculate_company_age(Map.get(company_data, :founded))
+        evidence ++ ["#{years} years of operation (established business)"]
+      else
+        evidence
+      end
 
     evidence
   end
 
   defp calculate_company_age(nil), do: 0
+
   defp calculate_company_age(founded) do
     case parse_date(founded) do
       {:ok, date} -> div(Date.diff(Date.utc_today(), date), 365)
@@ -643,8 +712,10 @@ defmodule PrismaticCer.NomineeRisk do
   end
 
   defp format_revenue(nil), do: "unknown"
+
   defp format_revenue(revenue) when is_struct(revenue, Decimal) do
     amount = Decimal.to_float(revenue)
+
     cond do
       amount > 1_000_000_000 -> "#{Float.round(amount / 1_000_000_000, 1)}B CZK"
       amount > 1_000_000 -> "#{Float.round(amount / 1_000_000, 1)}M CZK"
@@ -652,6 +723,7 @@ defmodule PrismaticCer.NomineeRisk do
       true -> "#{amount} CZK"
     end
   end
+
   defp format_revenue(revenue), do: to_string(revenue)
 
   defp check_multiple_company_affiliations(_name) do
