@@ -231,10 +231,13 @@ defmodule PrismaticQualityIntelligenceTest do
     end
 
     test "syncs and updates last_sync/metrics when a token is configured" do
+      # Why: with a token, sync runs the quality gates. Since #2088 they really execute
+      # (`mix compile --force`, `mix test --cover`), so the runner is replaced here.
       state =
         initialized_state(
           config: %{
-            gitlab_config: %{token: "fake-token-for-test", project_id: "x", base_url: "x"}
+            gitlab_config: %{token: "fake-token-for-test", project_id: "x", base_url: "x"},
+            quality_gates_runner: fn -> {:ok, %{gates: []}} end
           }
         )
 
@@ -254,13 +257,15 @@ defmodule PrismaticQualityIntelligenceTest do
 
       assert {:noreply, new_state} = QI.handle_info(:initialize_subsystems, state)
 
-      assert new_state.evolution_engine != nil
-      assert new_state.three_nl_core != nil
-      assert new_state.healing_engine != nil
-      assert new_state.gitlab_sync != nil
-      assert new_state.rule_engine != nil
-      assert new_state.pattern_recognizer != nil
-      assert new_state.predictive_analyzer != nil
+      # is_map/1, not `!= nil`: the type checker knows these fields are always maps, so a nil
+      # comparison is a compile-time warning (fatal under --warnings-as-errors).
+      assert is_map(new_state.evolution_engine)
+      assert is_map(new_state.three_nl_core)
+      assert is_map(new_state.healing_engine)
+      assert is_map(new_state.gitlab_sync)
+      assert is_map(new_state.rule_engine)
+      assert is_map(new_state.pattern_recognizer)
+      assert is_map(new_state.predictive_analyzer)
     end
   end
 

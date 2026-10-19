@@ -42,6 +42,11 @@ config :phoenix, :plug_init_mode, :runtime
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
+# Quality gates never run their built-in `mix` commands in tests (#2088): `mix test --cover`
+# from inside the suite would run the suite again. Gates whose command a test overrides
+# (`:gate_overrides`) still run.
+config :prismatic, Prismatic.Autoevolve.QualityGates, real_commands: false
+
 config :prismatic, Prismatic.Embeddings,
   provider: :openai,
   providers: %{

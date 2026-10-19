@@ -807,12 +807,16 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     min(1.0, base_score)
   end
 
-  defp assess_platform_alignment(issue, context) do
-    current_quality = Map.get(context, :current_quality_score, 95.0)
+  defp high_quality?(score) when is_number(score), do: score > 95.0
+  defp high_quality?(_unmeasured), do: false
 
+  defp assess_platform_alignment(issue, context) do
     # If quality is high, focus on enhancements
     # If quality is low, focus on fixes and improvements
-    if current_quality > 95.0 do
+    # Why: an unmeasured score is nil (AutonomousEngine records none until a gate run yields
+    # a verdict), and `nil > 95.0` is true in Erlang term order. Only a measured number may
+    # count as high quality.
+    if high_quality?(Map.get(context, :current_quality_score)) do
       # High quality - favor enhancements and new features
       if Enum.any?(issue.labels, &(&1 in ["enhancement", "feature", "optimization"])) do
         0.6

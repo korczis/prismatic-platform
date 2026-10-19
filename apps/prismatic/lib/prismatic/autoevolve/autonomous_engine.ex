@@ -35,6 +35,23 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   - **Quality Gates**: Automatic rollback if quality score decreases
   - **Human Override**: Manual intervention when needed
   - **Audit Logging**: Complete trail of all autonomous decisions
+
+  ## Quality gates
+
+  Starting the engine runs no gate. `last_quality_score` is `nil` until a cycle's gate run
+  produces a complete verdict; before #2088 `init/1` ran every gate (`mix compile --force`,
+  `mix test --cover`, ...) on each `start_link/1`, so a test that started engines would have
+  spawned the test suite from inside itself. Gates run only in the `:gate` phase of a cycle,
+  through the `:gate_runner` option (default `&QualityGates.run_quality_gates/0`). A gate run
+  without a verdict (`overall_status: :error`, or `{:error, _}`) fails the cycle fast, logged
+  as inconclusive rather than as a quality failure.
+
+  A cycle runs in a `Task` linked to the engine, never inside the GenServer loop. A gate run
+  can take the sum of the gate deadlines (about ten minutes), and the engine must still
+  answer `emergency_stop/2` and `get_status/1` meanwhile. `emergency_stop/2` kills the
+  in-flight cycle task; `Prismatic.Autoevolve.GateCommand` then kills the gate's OS process
+  tree because its caller died. `stop_evolution/1` lets the in-flight cycle finish and
+  schedules no further one.
   """
 
   use GenServer
@@ -60,8 +77,25 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
           observers: [pid()],
           audit_trail: [map()],
           kill_switch: boolean(),
-          last_quality_score: float()
+          last_quality_score: float() | nil,
+          gate_runner: gate_runner(),
+          issue_scanner: issue_scanner(),
+          agent_lookup: agent_lookup(),
+          writeback: writeback(),
+          cycle_task: Task.t() | nil
         }
+
+  @typedoc "Zero-arity function running the quality gates (QualityGates.run_quality_gates/0)."
+  @type gate_runner :: (-> {:ok, QualityGates.quality_gates_result()} | {:error, term()})
+
+  @typedoc "One-arity function scanning issues (IssueScanner.scan_issues/1)."
+  @type issue_scanner :: (map() -> {:ok, [map()]} | {:error, term()})
+
+  @typedoc "One-arity function resolving an agent by id (Prismatic.Agents.Registry.get_agent/1)."
+  @type agent_lookup :: (String.t() -> {:ok, term()} | {:error, term()})
+
+  @typedoc "Two-arity function publishing a cycle (GitLabWriteback.publish_cycle_results/2)."
+  @type writeback :: (map(), map() -> {:ok, map()} | {:error, {term(), map()}})
 
   @type evolution_config :: %{
           cycle_interval_ms: integer(),
@@ -103,6 +137,17 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   - `:config` - Evolution configuration (see @default_config)
   - `:name` - Process name (default: __MODULE__)
   - `:start_immediately` - Start evolution loop immediately (default: false)
+  - `:gate_runner` - zero-arity function that runs the quality gates in a cycle's `:gate`
+    phase (default: `&QualityGates.run_quality_gates/0`); an injection seam for tests, which
+    must never spawn `mix`
+  - `:issue_scanner` - one-arity function that scans issues for a cycle's `:select` phase
+    (default: `&IssueScanner.scan_issues/1`); an injection seam for tests
+  - `:agent_lookup` - one-arity function resolving the `"orchestrate"` agent for the `:plan`
+    and `:implement` phases (default: `&Prismatic.Agents.Registry.get_agent/1`); an injection
+    seam for tests
+  - `:writeback` - two-arity function publishing the cycle in its `:writeback` phase
+    (default: `&GitLabWriteback.publish_cycle_results/2`); an injection seam for tests, which
+    must never reach GitLab
 
   ## Examples
 
@@ -262,7 +307,16 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       observers: [],
       audit_trail: [],
       kill_switch: false,
-      last_quality_score: get_current_quality_score_safe()
+      # Why: nil, not a gate run. Running the gates here made every start_link spawn
+      # `mix compile --force` and `mix test --cover` (#2088). A score is recorded once a
+      # cycle's gate run yields a complete verdict.
+      last_quality_score: nil,
+      gate_runner: Keyword.get(opts, :gate_runner, &QualityGates.run_quality_gates/0),
+      issue_scanner: Keyword.get(opts, :issue_scanner, &IssueScanner.scan_issues/1),
+      agent_lookup: Keyword.get(opts, :agent_lookup, &Prismatic.Agents.Registry.get_agent/1),
+      writeback: Keyword.get(opts, :writeback, &GitLabWriteback.publish_cycle_results/2),
+      # The in-flight cycle, run off the GenServer loop (see handle_info(:execute_cycle, _)).
+      cycle_task: nil
     }
 
     # Start immediately if requested
@@ -317,7 +371,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       Logger.warning("Aborting current issue processing: #{state.current_issue.title}")
     end
 
-    new_state = %{state | status: :emergency_stopped, kill_switch: true, current_issue: nil}
+    new_state = %{
+      abort_cycle(state)
+      | status: :emergency_stopped,
+        kill_switch: true,
+        current_issue: nil
+    }
 
     audit_entry = create_audit_entry(new_state, :emergency_stop, %{reason: reason})
     new_state = add_to_audit_trail(new_state, audit_entry)
@@ -385,12 +444,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   end
 
   @impl true
-  def handle_info(:execute_cycle, %{status: :running, kill_switch: false} = state) do
-    cycle_start = System.monotonic_time(:millisecond)
-
+  def handle_info(
+        :execute_cycle,
+        %{status: :running, kill_switch: false, cycle_task: nil} = state
+      ) do
     # Generate cycle ID for tracking
     cycle_id = Ecto.UUID.generate()
-    Process.put(:current_cycle_id, cycle_id)
 
     Logger.info("Starting autonomous evolution cycle #{state.current_cycle + 1}",
       cycle_id: cycle_id
@@ -407,37 +466,37 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       notify_observers(new_state, :max_cycles_reached)
       {:noreply, new_state}
     else
-      # Execute evolution cycle with invariant enforcement
-      cycle_result = execute_evolution_cycle_with_invariants(state, cycle_id)
-      cycle_end = System.monotonic_time(:millisecond)
-      cycle_time = cycle_end - cycle_start
+      # Why a Task: the cycle's gate run alone can take the sum of the gate deadlines, and a
+      # cycle run inside this callback blocked emergency_stop/2 (60 s call timeout) and
+      # get_status/1 (5 s) until it ended. The task is linked, so a crashing cycle still
+      # takes the engine down as before, and an engine that dies takes the cycle with it.
+      task =
+        Task.async(fn ->
+          cycle_start = System.monotonic_time(:millisecond)
+          cycle_result = execute_evolution_cycle_with_invariants(state, cycle_id)
+          {cycle_result, System.monotonic_time(:millisecond) - cycle_start}
+        end)
 
-      # Update statistics
-      new_stats = update_cycle_stats(state.cycle_stats, cycle_result, cycle_time)
-
-      new_state = %{
-        state
-        | current_cycle: state.current_cycle + 1,
-          cycle_stats: new_stats,
-          current_issue: nil
-      }
-
-      # Create audit entry
-      audit_entry = create_audit_entry(new_state, :cycle_completed, cycle_result)
-      new_state = add_to_audit_trail(new_state, audit_entry)
-
-      # Notify observers
-      notify_observers(new_state, :cycle_completed, cycle_result)
-
-      # Schedule next cycle based on decision
-      next_cycle_delay = determine_next_cycle_delay(cycle_result, state.config)
-
-      if next_cycle_delay > 0 and new_state.status == :running do
-        Process.send_after(self(), :execute_cycle, next_cycle_delay)
-      end
-
-      {:noreply, new_state}
+      {:noreply, %{state | cycle_task: task}}
     end
+  end
+
+  def handle_info({ref, {cycle_result, cycle_time}}, %{cycle_task: %Task{ref: ref}} = state) do
+    Process.demonitor(ref, [:flush])
+    {:noreply, complete_cycle(%{state | cycle_task: nil}, cycle_result, cycle_time)}
+  end
+
+  # Why stop: a cycle that ended without a result has no outcome to schedule from, and a
+  # status left at :running would claim a loop that no longer runs.
+  def handle_info({:DOWN, ref, :process, _pid, reason}, %{cycle_task: %Task{ref: ref}} = state) do
+    Logger.error("Autonomous evolution cycle ended without a result: #{inspect(reason)}")
+
+    new_state = %{state | cycle_task: nil, status: :stopped, current_issue: nil}
+    audit_entry = create_audit_entry(new_state, :cycle_lost, %{reason: inspect(reason)})
+    new_state = add_to_audit_trail(new_state, audit_entry)
+    notify_observers(new_state, :evolution_stopped, %{reason: :cycle_lost})
+
+    {:noreply, new_state}
   end
 
   @impl true
@@ -459,6 +518,52 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     {:noreply, new_state}
   end
 
+  # Why: GenServer.stop/1 ends the engine with :normal, and a :normal exit signal does not
+  # kill a linked process, so the in-flight cycle (and its gate commands) would outlive it.
+  @impl true
+  def terminate(_reason, state) do
+    abort_cycle(state)
+    :ok
+  end
+
+  defp complete_cycle(state, cycle_result, cycle_time) do
+    # Update statistics
+    new_stats = update_cycle_stats(state.cycle_stats, cycle_result, cycle_time)
+
+    new_state = %{
+      state
+      | current_cycle: state.current_cycle + 1,
+        cycle_stats: new_stats,
+        current_issue: nil,
+        last_quality_score: measured_quality_score(cycle_result, state.last_quality_score)
+    }
+
+    # Create audit entry
+    audit_entry = create_audit_entry(new_state, :cycle_completed, cycle_result)
+    new_state = add_to_audit_trail(new_state, audit_entry)
+
+    # Notify observers
+    notify_observers(new_state, :cycle_completed, cycle_result)
+
+    # Schedule next cycle based on decision
+    next_cycle_delay = determine_next_cycle_delay(cycle_result, state.config)
+
+    if next_cycle_delay > 0 and new_state.status == :running do
+      Process.send_after(self(), :execute_cycle, next_cycle_delay)
+    end
+
+    new_state
+  end
+
+  # Kills the in-flight cycle task, if any. GateCommand kills the OS process tree of a gate
+  # command whose caller died, so no `mix` child outlives the aborted cycle.
+  defp abort_cycle(%{cycle_task: %Task{} = task} = state) do
+    Task.shutdown(task, :brutal_kill)
+    %{state | cycle_task: nil}
+  end
+
+  defp abort_cycle(state), do: state
+
   # ============================================================================
   # AUTONOMOUS EVOLUTION CYCLE IMPLEMENTATION - REALITY BOUND
   # ============================================================================
@@ -471,6 +576,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       cycle_id: cycle_id,
       current_state: :orient,
       decision: nil,
+      # The issue chosen in :select, which :plan plans for.
+      issue: nil,
       evidence: RealityArtifacts.create_evidence([]),
       plan: nil,
       commits: [],
@@ -480,7 +587,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       max_cycles: state.config.max_cycles,
       timebox_ms: state.config.timebox_minutes * 60_000,
       epistemic_debt: [],
-      confidence_cap: nil
+      confidence_cap: nil,
+      quality_score: nil
     }
 
     # Execute state machine with invariant checks
@@ -561,7 +669,13 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
         evidence = RealityArtifacts.create_evidence([artifact])
 
-        new_cycle_state = %{cycle_state | current_state: :plan, evidence: evidence}
+        new_cycle_state = %{
+          cycle_state
+          | current_state: :plan,
+            evidence: evidence,
+            issue: selected_issue
+        }
+
         execute_formal_cycle(new_cycle_state, engine_state)
 
       {:error, :no_suitable_issues} ->
@@ -594,7 +708,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   defp transition_to_gate(cycle_state, engine_state) do
     # Execute implementation
-    implementation_result = execute_implementation_step(cycle_state)
+    implementation_result = execute_implementation(cycle_state.plan, engine_state)
 
     if implementation_result.success do
       commits = Map.get(implementation_result, :commits, [])
@@ -607,26 +721,67 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   defp transition_to_critique_or_fail(cycle_state, engine_state) do
     # Run quality gates (INV_4 & INV_5)
-    {:ok, gates_result} = QualityGates.run_quality_gates()
+    gates_run = engine_state.gate_runner.()
 
-    if gates_result.overall_status == :pass do
-      new_cycle_state = %{
+    case gate_outcome(gates_run) do
+      {:critique, gate_results, score} ->
+        new_cycle_state = %{
+          cycle_state
+          | current_state: :critique,
+            gate_results: gate_results,
+            quality_score: score
+        }
+
+        execute_formal_cycle(new_cycle_state, engine_state)
+
+      {:fail, reason, score} ->
+        # INV_5: FAIL FAST ON GATE FAILURE. No verdict is not a pass either; it is logged as
+        # inconclusive or unavailable, not as a quality failure.
+        Logger.warning("Quality gates did not pass, enforcing fail-fast",
+          cycle_id: cycle_state.cycle_id,
+          reason: inspect(reason),
+          inconclusive_gates: inconclusive_gates_of(gates_run)
+        )
+
         cycle_state
-        | current_state: :critique,
-          gate_results: gates_result.gates
-      }
-
-      execute_formal_cycle(new_cycle_state, engine_state)
-    else
-      # INV_5: FAIL FAST ON GATE FAILURE
-      Logger.warning("Quality gates failed, enforcing fail-fast",
-        cycle_id: cycle_state.cycle_id,
-        failed_gates: Enum.count(gates_result.gates, &(&1.status != :pass))
-      )
-
-      fail_cycle_with_reason(cycle_state, :quality_gates_failed)
+        |> fail_cycle_with_reason(reason)
+        |> Map.put(:quality_score, score)
     end
   end
+
+  @doc false
+  # The gate phase's decision for one gate-runner result. `{:critique, gates, score}` continues
+  # the cycle; `{:fail, reason, score}` fails it fast. `score` is a number only when every
+  # gate produced a verdict: an inconclusive gate carries no penalty, so a partial score would
+  # read better than the tree.
+  @spec gate_outcome({:ok, map()} | {:error, term()}) ::
+          {:critique, [map()], float() | nil} | {:fail, term(), float() | nil}
+  def gate_outcome({:ok, %{overall_status: :pass} = gates_result}),
+    do: {:critique, gates_result.gates, complete_score(gates_result)}
+
+  def gate_outcome({:ok, %{overall_status: :fail} = gates_result}),
+    do: {:fail, :quality_gates_failed, complete_score(gates_result)}
+
+  def gate_outcome({:ok, _no_verdict}), do: {:fail, :quality_gates_inconclusive, nil}
+  def gate_outcome({:error, reason}), do: {:fail, {:quality_gates_unavailable, reason}, nil}
+
+  defp inconclusive_gates_of({:ok, gates_result}),
+    do: Map.get(gates_result, :inconclusive_gates, [])
+
+  defp inconclusive_gates_of(_gates_run), do: []
+
+  # A score is a measurement only when every gate produced a verdict.
+  defp complete_score(%{inconclusive_gates: [], quality_score: score}) when is_float(score),
+    do: score
+
+  defp complete_score(_gates_result), do: nil
+
+  @doc false
+  # The engine's last_quality_score after a cycle: the cycle's score when it measured one,
+  # otherwise the previous value. A failed or inconclusive cycle never resets it to a number.
+  @spec measured_quality_score(map(), float() | nil) :: float() | nil
+  def measured_quality_score(%{quality_score: score}, _previous) when is_float(score), do: score
+  def measured_quality_score(_cycle_result, previous), do: previous
 
   defp transition_to_decide(cycle_state, engine_state) do
     # Self-critique (INV_7)
@@ -692,6 +847,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       evidence: cycle_state.evidence,
       commits: cycle_state.commits,
       quality_score_after: extract_quality_score(cycle_state),
+      quality_score: cycle_state.quality_score,
       cycle_duration_ms: calculate_cycle_duration(cycle_state)
     }
   end
@@ -700,7 +856,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   defp scan_and_select_issue(engine_state) do
     # Delegate to original implementation but add formal structure
-    case IssueScanner.scan_issues(engine_state.config.gitlab_config) do
+    case engine_state.issue_scanner.(engine_state.config.gitlab_config) do
       {:ok, available_issues} ->
         scored_issues =
           ScoringModel.score_issues(available_issues, %{
@@ -717,26 +873,22 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   end
 
   defp create_implementation_plan(cycle_state, engine_state) do
-    # Delegate to original planning logic
-    case plan_implementation(cycle_state.evidence.artifacts |> List.first() || %{}, engine_state) do
+    # Why the selected issue: this used to pass the first evidence artifact, a map with no
+    # :title, :description or :labels, so `issue.title` raised KeyError and no cycle ever got
+    # past :plan to the :gate phase.
+    case plan_implementation(cycle_state.issue, engine_state) do
       {:ok, _plan_result} ->
         # Convert to formal plan structure
         formal_plan = %FormalTypes.Plan{
           goal: "Implement selected issue solution",
           non_goals: ["Refactor unrelated code", "Add unnecessary features"],
+          # Why three steps: FormalTypes.validate_plan/1 requires 3..7, and the single-step
+          # plan built here failed its own contract (:invalid_plan_contract), so no cycle
+          # ever reached the :gate phase.
           steps: [
-            %FormalTypes.Step{
-              id: "implement",
-              intent: "Execute implementation plan",
-              change_scope: %{allow_commits: true},
-              expected_effect: [%{files_modified: true}],
-              gate: %FormalTypes.Gate{
-                name: :quality_gates,
-                command: "mix quality.gates",
-                expected: %{overall_status: :pass},
-                hard_stop: true
-              }
-            }
+            plan_step("understand", "Read the selected issue and the code it names", false),
+            plan_step("implement", "Execute implementation plan", true),
+            plan_step("verify", "Run the quality gates against the change", false)
           ],
           failure_criteria: ["Quality gates fail", "Compilation errors"],
           stop_condition: %FormalTypes.StopCondition{
@@ -756,18 +908,28 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     end
   end
 
-  defp execute_implementation_step(cycle_state) do
-    # Execute the implementation using real orchestrate agent
-    execute_implementation(cycle_state.plan)
+  defp plan_step(id, intent, allow_commits) do
+    %FormalTypes.Step{
+      id: id,
+      intent: intent,
+      change_scope: %{allow_commits: allow_commits},
+      expected_effect: [%{files_modified: allow_commits}],
+      gate: %FormalTypes.Gate{
+        name: :quality_gates,
+        command: "mix quality.gates",
+        expected: %{overall_status: :pass},
+        hard_stop: true
+      }
+    }
   end
 
-  defp execute_implementation(plan) do
+  defp execute_implementation(plan, engine_state) do
     # Real implementation execution via orchestrate agent
     Logger.info("Executing implementation plan: #{inspect(plan)}")
 
     start_time = System.monotonic_time(:millisecond)
 
-    case Prismatic.Agents.Registry.get_agent("orchestrate") do
+    case engine_state.agent_lookup.("orchestrate") do
       {:ok, orchestrate_agent} ->
         # Execute the actual plan
         implementation_result =
@@ -884,10 +1046,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     }
 
     # Perform writeback
-    case GitLabWriteback.publish_cycle_results(
-           writeback_context,
-           engine_state.config.gitlab_config
-         ) do
+    case engine_state.writeback.(writeback_context, engine_state.config.gitlab_config) do
       {:ok, result} -> {:ok, result.artifact}
       {:error, {reason, _result}} -> {:error, reason}
     end
@@ -983,7 +1142,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     """
 
     # Call orchestrate agent to create plan
-    case Prismatic.Agents.Registry.get_agent("orchestrate") do
+    case state.agent_lookup.("orchestrate") do
       {:ok, orchestrate_agent} ->
         plan_result =
           orchestrate_agent.execute(plan_prompt, %{
@@ -997,12 +1156,6 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         Logger.error("Failed to get orchestrate agent: #{reason}")
         {:error, "Planning failed: #{reason}"}
     end
-  end
-
-  defp get_current_quality_score_safe do
-    # Get real quality score with fallback
-    {:ok, score} = QualityGates.get_current_quality_score()
-    score
   end
 
   # ============================================================================

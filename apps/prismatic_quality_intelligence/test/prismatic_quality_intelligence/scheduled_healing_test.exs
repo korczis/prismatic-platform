@@ -431,6 +431,58 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
       # Why: zero violations here means "nothing could be checked", not "clean".
       assert result.gates_inconclusive == 2
       assert result.fixes_generated == 0
+      assert result.gate_verdict == {:no_verdict, :all_gates_inconclusive}
+    end
+
+    # Regression (#2088): a gate run that failed outright used to report
+    # `{violations: [], gates_inconclusive: 0}`, the exact shape of a clean tree.
+    test "a gate run that returns an error has no verdict, not zero violations" do
+      state = ready_state(quality_gates_runner: fn -> {:error, :nested_gate_run} end)
+
+      assert {:reply, {:ok, result}, _new_state} =
+               QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+
+      assert result.violations_found == 0
+      assert result.gate_verdict == {:no_verdict, :nested_gate_run}
+    end
+
+    # Regression (#2088 review): without a loadable QualityGates the default runner fell back
+    # to unbounded `mix compile --force` and `mix format` children that ignored every guard
+    # the gates have (deadline, nested-run marker, `real_commands: false`).
+    test "without a loadable QualityGates module the run has no verdict and spawns nothing" do
+      state =
+        ready_state(
+          quality_gates_runner: nil,
+          quality_gates_module: PrismaticQualityIntelligence.NoSuchQualityGates
+        )
+
+      started = System.monotonic_time(:millisecond)
+
+      assert {:reply, {:ok, result}, _new_state} =
+               QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+
+      assert result.gate_verdict == {:no_verdict, :quality_gates_unavailable}
+      assert result.violations_found == 0
+      # A `mix compile --force` child takes far longer than this.
+      assert System.monotonic_time(:millisecond) - started < 5_000
+    end
+
+    test "a run with some inconclusive gates is :incomplete, a full run is :complete" do
+      partial = [
+        %{name: :format, status: :pass, output: "", metadata: %{}},
+        %{name: :tests, status: :timeout, output: "", metadata: %{}}
+      ]
+
+      full = [%{name: :format, status: :pass, output: "", metadata: %{}}]
+
+      for {gates, verdict} <- [{partial, :incomplete}, {full, :complete}] do
+        state = ready_state(quality_gates_runner: fn -> {:ok, %{gates: gates}} end)
+
+        assert {:reply, {:ok, result}, _new_state} =
+                 QI.handle_call({:heal, [], [dry_run: true]}, from(), state)
+
+        assert result.gate_verdict == verdict
+      end
     end
   end
 end

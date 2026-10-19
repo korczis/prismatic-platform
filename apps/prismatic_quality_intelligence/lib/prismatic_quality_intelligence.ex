@@ -126,7 +126,15 @@ defmodule PrismaticQualityIntelligence do
   A gate that ends in `:error` or `:timeout` did not produce a verdict, so it is treated as
   unknown rather than as a violation (`gate_violation?/1`). Unknown is not clean: such gates
   are counted in the healing result's `:gates_inconclusive` and logged as a warning, so a
-  cycle in which no gate could run does not read as a tree with zero violations.
+  cycle in which no gate could run does not read as a tree with zero violations. The healing
+  result and the GitLab-sync quality state also carry `:gate_verdict`: `:complete`,
+  `:incomplete` (some gates inconclusive) or `{:no_verdict, reason}` (the gate run itself
+  failed, so the empty violation list means nothing).
+
+  `heal/2` and `sync_gitlab/1` run the quality gates inside this GenServer. Since #2088 the
+  gates really execute (up to about ten minutes for the default gate set), so both calls wait
+  up to 15 minutes, and other calls to this process (`get_status/0`)
+  block while a gate run is in progress.
   """
 
   use GenServer
@@ -214,6 +222,10 @@ defmodule PrismaticQualityIntelligence do
   - `:scheduled_gitlab_sync_enabled` - arm the GitLab sync timer (default: false)
   - `:quality_gates_runner` - zero-arity function replacing the quality-gate run
     (returns `{:ok, %{gates: [...]}} | {:error, term()}`); an injection seam for tests
+  - `:quality_gates_module` - module whose `run_quality_gates/1` runs the gates when no
+    runner is given (default: `Prismatic.Autoevolve.QualityGates`). When it is not loadable
+    the gate run has no verdict (`{:no_verdict, :quality_gates_unavailable}`); nothing else
+    is spawned in its place
   - `:formatter` - zero-arity function replacing `mix format` (returns `true` on success);
     an injection seam for tests
 
@@ -282,8 +294,10 @@ defmodule PrismaticQualityIntelligence do
   An explicit call is the only way a code-mutating fix runs. Timer-driven cycles never apply
   one, whatever their options (`fix_permitted?/3`).
   """
-  # Healing timeout - 30 seconds for fix application
-  @healing_timeout 30_000
+  # Why: heal/2 runs the quality gates in this process when no violations are supplied. The
+  # gates really execute since #2088 (compile 60 s + credo 120 s + tests 300 s + coverage
+  # 120 s + format 30 s), so a 30 s call timeout exited the caller while the gate run went on.
+  @healing_timeout :timer.minutes(15)
 
   @spec heal(list(), keyword()) :: {:ok, map()} | {:error, term()}
   def heal(violations \\ [], opts \\ []) do
@@ -299,8 +313,8 @@ defmodule PrismaticQualityIntelligence do
   - Quality comments on MRs
   - Quality labels and tags
   """
-  # GitLab sync timeout - 30 seconds for API operations
-  @gitlab_sync_timeout 30_000
+  # Why: same budget as heal/2; sync runs the quality gates to build the quality state.
+  @gitlab_sync_timeout :timer.minutes(15)
 
   @spec sync_gitlab(keyword()) :: {:ok, map()} | {:error, term()}
   def sync_gitlab(opts \\ []) do
@@ -770,6 +784,8 @@ defmodule PrismaticQualityIntelligence do
       scheduled_healing_enabled: loop_enabled?(opts, :scheduled_healing_enabled, false),
       scheduled_gitlab_sync_enabled: loop_enabled?(opts, :scheduled_gitlab_sync_enabled, false),
       quality_gates_runner: Keyword.get(opts, :quality_gates_runner),
+      quality_gates_module:
+        Keyword.get(opts, :quality_gates_module, Prismatic.Autoevolve.QualityGates),
       formatter: Keyword.get(opts, :formatter)
     }
   end
@@ -969,12 +985,23 @@ defmodule PrismaticQualityIntelligence do
     Logger.info("[QualityIntelligence] Starting #{origin} healing cycle at level: #{level}")
 
     # Detect violations if not provided
-    {violations, gates_inconclusive} =
+    {violations, gates_inconclusive, gate_verdict} =
       if Enum.empty?(violations) do
         detect_gate_report(state)
       else
-        {violations, 0}
+        {violations, 0, :supplied}
       end
+
+    case gate_verdict do
+      {:no_verdict, reason} ->
+        Logger.warning(
+          "[QualityIntelligence] the quality gate run produced no verdict " <>
+            "(#{inspect(reason)}); zero violations below means unknown, not clean"
+        )
+
+      _verdict ->
+        :ok
+    end
 
     # Why: a gate that could not run says nothing about the code. Without this the cycle
     # reports zero violations, which is indistinguishable from a clean tree.
@@ -1019,6 +1046,7 @@ defmodule PrismaticQualityIntelligence do
       origin: origin,
       violations_found: length(violations),
       gates_inconclusive: gates_inconclusive,
+      gate_verdict: gate_verdict,
       fixes_generated: length(fixes),
       fixes_withheld: withheld_count,
       fixes_applied: length(applied_fixes),
@@ -1233,13 +1261,10 @@ defmodule PrismaticQualityIntelligence do
   # Healing Functions
   # ===========================================================================
 
-  defp detect_violations(state) do
-    {violations, _gates_inconclusive} = detect_gate_report(state)
-    violations
-  end
-
-  # Runs the quality gates once and returns the violations together with the number of
-  # gates that produced no verdict.
+  # Runs the quality gates once and returns the violations, the number of gates that
+  # produced no verdict, and the overall verdict: `:complete`, `:incomplete`, or
+  # `{:no_verdict, reason}` when the run itself failed. An empty violation list is clean only
+  # with a `:complete` verdict.
   defp detect_gate_report(state) do
     case run_quality_gates(state) do
       {:ok, result} ->
@@ -1255,10 +1280,20 @@ defmodule PrismaticQualityIntelligence do
             }
           end)
 
-        {violations, Enum.count(result.gates, &gate_inconclusive?/1)}
+        inconclusive = Enum.count(result.gates, &gate_inconclusive?/1)
+        {violations, inconclusive, gate_verdict(result.gates, inconclusive)}
 
-      {:error, _} ->
-        {[], 0}
+      {:error, reason} ->
+        {[], 0, {:no_verdict, reason}}
+    end
+  end
+
+  defp gate_verdict(gates, inconclusive) do
+    cond do
+      gates == [] -> {:no_verdict, :no_gates_ran}
+      inconclusive == length(gates) -> {:no_verdict, :all_gates_inconclusive}
+      inconclusive == 0 -> :complete
+      true -> :incomplete
     end
   end
 
@@ -1336,10 +1371,16 @@ defmodule PrismaticQualityIntelligence do
   # ===========================================================================
 
   defp get_current_quality_state(state) do
+    {violations, gates_inconclusive, gate_verdict} = detect_gate_report(state)
+
+    # Why: a gate run without a verdict used to surface here as `violations: []`, which a
+    # sync writer cannot tell apart from a clean tree.
     %{
       quality_score: state.quality_score,
       generation: state.evolution_generation,
-      violations: detect_violations(state),
+      violations: violations,
+      gates_inconclusive: gates_inconclusive,
+      gate_verdict: gate_verdict,
       predictions: do_predict_degradation(state, 24)
     }
   end
@@ -1360,50 +1401,28 @@ defmodule PrismaticQualityIntelligence do
 
   defp run_quality_gates(state) do
     case Map.get(state.config, :quality_gates_runner) do
-      runner when is_function(runner, 0) -> runner.()
-      _ -> run_quality_gates()
+      runner when is_function(runner, 0) ->
+        runner.()
+
+      _ ->
+        state.config
+        |> Map.get(:quality_gates_module, Prismatic.Autoevolve.QualityGates)
+        |> run_platform_quality_gates()
     end
   end
 
-  defp run_quality_gates do
-    # Try to use the platform's quality gates if available
-    if Code.ensure_loaded?(Prismatic.Autoevolve.QualityGates) do
-      try do
-        apply(Prismatic.Autoevolve.QualityGates, :run_quality_gates, [%{include_dialyzer: false}])
-        # UndefinedFunctionError: Code.ensure_loaded?/1 only checks the module
-        # loads, not that run_quality_gates/1 exists at this arity/version.
-      rescue
-        _e in [UndefinedFunctionError] -> {:error, :quality_gates_unavailable}
-      end
+  # Why no fallback of our own: this app does not depend on :prismatic, so QualityGates is
+  # not loadable when the app runs alone (`mix test` from its directory prunes the code path).
+  # The fallback that ran here spawned `mix compile --force` and `mix format` with no
+  # deadline, no PRISMATIC_QUALITY_GATE_CHILD marker and no `real_commands: false` guard, so
+  # the property test's heal([]) calls compiled the tree from inside the suite. Without
+  # QualityGates there is no verdict.
+  defp run_platform_quality_gates(module) do
+    if Code.ensure_loaded?(module) and function_exported?(module, :run_quality_gates, 1) do
+      module.run_quality_gates(%{include_dialyzer: false})
     else
-      # Fallback: run basic quality checks directly
-      run_basic_quality_checks()
+      {:error, :quality_gates_unavailable}
     end
-  end
-
-  defp run_basic_quality_checks do
-    # Run basic mix commands for quality checking
-    gates = []
-
-    # Check compilation
-    compilation_result =
-      case System.cmd("mix", ["compile", "--force", "--return-errors"], stderr_to_stdout: true) do
-        {_, 0} -> %{name: :compilation, status: :pass, output: "", metadata: %{}}
-        {output, _} -> %{name: :compilation, status: :fail, output: output, metadata: %{}}
-      end
-
-    # Check format
-    format_result =
-      case System.cmd("mix", ["format", "--check-formatted"], stderr_to_stdout: true) do
-        {_, 0} -> %{name: :format, status: :pass, output: "", metadata: %{}}
-        {output, _} -> %{name: :format, status: :fail, output: output, metadata: %{}}
-      end
-
-    {:ok, %{gates: [compilation_result, format_result] ++ gates}}
-    # ErlangError: System.cmd/3 raises (:enoent) when the "mix" executable
-    # isn't found on PATH, e.g. in a compiled release without mix installed.
-  rescue
-    _e in [ErlangError] -> {:error, :quality_checks_failed}
   end
 
   defp check_quality_rules(_state) do
