@@ -221,7 +221,7 @@ defmodule PrismaticCer.NomineeRisk do
   def analyze_company_operations(company_data) do
     revenue = Map.get(company_data, :revenue)
     employees = Map.get(company_data, :employees)
-    business_activities = Map.get(company_data, :business_activities, [])
+    business_activities = activity_texts(Map.get(company_data, :business_activities))
     founded = Map.get(company_data, :founded)
 
     indicators = %{
@@ -347,7 +347,7 @@ defmodule PrismaticCer.NomineeRisk do
       end
 
     # Check for shell company indicators
-    business_activities = Map.get(company_data, :business_activities, [])
+    business_activities = activity_texts(Map.get(company_data, :business_activities))
 
     evidence =
       if has_shell_indicators?(business_activities) do
@@ -579,6 +579,25 @@ defmodule PrismaticCer.NomineeRisk do
     Logger.debug("Searching law firm affiliations for #{normalized_name}")
     {:not_found, nil}
   end
+
+  @doc false
+  # The activity descriptions the text indicators can read (GitLab #2104). ARES now reports
+  # activities as CZ-NACE codes without names (`%{code: "29100", name: nil}`), the commercial
+  # register as text; a missing value is `nil`. Entries without a text are not evaluated, so
+  # bare codes neither count as activities nor crash `String.downcase/1`. Public for offline
+  # tests.
+  @spec activity_texts(term()) :: [String.t()]
+  def activity_texts(activities) when is_list(activities) do
+    Enum.flat_map(activities, fn
+      text when is_binary(text) -> [text]
+      %{name: name} when is_binary(name) -> [name]
+      %{description: text} when is_binary(text) -> [text]
+      %{"name" => name} when is_binary(name) -> [name]
+      _other -> []
+    end)
+  end
+
+  def activity_texts(_activities), do: []
 
   defp has_real_business_activities?(activities) when is_list(activities) do
     normalized = activities |> Enum.map_join(" ", &String.downcase/1)
