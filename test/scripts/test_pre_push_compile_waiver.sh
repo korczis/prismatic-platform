@@ -190,11 +190,11 @@ import sys
 
 src = open(sys.argv[1], encoding='utf-8').read()
 needle = (
-    '                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:" && \\\n'
+    '                   [ "${COMPILE_OTHER_WARNINGS:-0}" -eq 0 ] && \\\n'
     '                   ! grep -qE "$COMPILE_ERROR_RE" "$COMPILE_LOG"; then\n'
 )
 replacement = (
-    '                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:"; then\n'
+    '                   [ "${COMPILE_OTHER_WARNINGS:-0}" -eq 0 ]; then\n'
 )
 if needle not in src:
     sys.stderr.write('mutation needle not found\n')
