@@ -234,6 +234,47 @@ src = src[:start] + old_qg + src[end:]
 open(sys.argv[2], 'w', encoding='utf-8').write(src)
 PY
 
+# Mutation 1b — the quality arm's no-verdict branch keyed on TEXT again
+# (`ERROR (timeout)` on any exit code) instead of on quality.gates_fast's
+# exit 3. That form waived a crashed check printed beside a timed-out one.
+BROKEN_NOVERDICT_TEXT="$SANDBOX/broken-noverdict-text-pre-push"
+python3 - "$HOOK_SRC" "$BROKEN_NOVERDICT_TEXT" <<'PY'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+old = '            elif [ "$QG_EXIT" -eq 3 ]; then\n'
+new = '            elif echo "$QG_OUTPUT" | grep -qE \'ERROR \\(timeout\\)\'; then\n'
+if src.count(old) != 1:
+    sys.exit(1)
+open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(old, new))
+PY
+if [[ $? -ne 0 ]] || ! grep -qF "grep -qE 'ERROR \(timeout\)'; then" "$BROKEN_NOVERDICT_TEXT"; then
+    printf '❌ no-verdict text mutation surgery did not apply — section C2 would prove nothing\n'; exit 1
+fi
+if ! bash -n "$BROKEN_NOVERDICT_TEXT" 2>/dev/null; then
+    printf '❌ no-verdict text mutation fixture does not parse — section C2 would prove nothing\n'; exit 1
+fi
+chmod +x "$BROKEN_NOVERDICT_TEXT"
+
+# Mutation 1c — the crashed-check block removed, so a per-check crash line
+# falls through to the infrastructure waiver again (#2048 follow-up).
+BROKEN_CRASH_WAIVED="$SANDBOX/broken-crash-waived-pre-push"
+python3 - "$HOOK_SRC" "$BROKEN_CRASH_WAIVED" <<'PY'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+start_marker = "            elif grep -E ': ERROR \\(' <<< \"$QG_OUTPUT\""
+end_marker = '            elif echo "$QG_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then'
+if src.count(start_marker) != 1 or src.count(end_marker) != 1:
+    sys.exit(1)
+start = src.index(start_marker)
+end = src.index(end_marker, start)
+open(sys.argv[2], 'w', encoding='utf-8').write(src[:start] + src[end:])
+PY
+if [[ $? -ne 0 ]] || grep -qF 'a critical check crashed' "$BROKEN_CRASH_WAIVED" \
+   || ! bash -n "$BROKEN_CRASH_WAIVED" 2>/dev/null; then
+    printf '❌ crashed-check mutation surgery did not apply — section C4 would prove nothing\n'; exit 1
+fi
+chmod +x "$BROKEN_CRASH_WAIVED"
+
 # Mutation 2 — the watchdog teardown reverted to `kill` alone (no cancel flag, no
 # `pkill -P`, output not silenced), which is what reparents the `sleep`.
 BROKEN_WATCHDOG="$SANDBOX/broken-watchdog-pre-push"
@@ -445,7 +486,7 @@ else
 fi
 
 # ==========================================================================
-printf '\n── B2. a SINGLE violation, grammatically singular, beside a timeout ──\n'
+printf '\n── B2. a SINGLE violation, grammatically singular, beside a waivable sibling ──\n'
 # ==========================================================================
 
 # 🇨🇿 `: [1-9][0-9]* violations` matchuje jen množné číslo. Kontrola hlásící
@@ -453,10 +494,18 @@ printf '\n── B2. a SINGLE violation, grammatically singular, beside a timeou
 # neprošla a spadla by do stejné infrastructure/timeout větve o pár řádků
 # níž — přesně ta tichá výjimka, kterou celý tenhle soubor zavírá, jen pro
 # jediné číslo.
+#
+# The sibling is a boot-time log line carrying an infrastructure signature. It
+# used to be a timeout, but the hook no longer waives on the `ERROR (timeout)`
+# text (only on quality.gates_fast's exit 3), and a per-check `ERROR (check
+# crashed ...)` line now blocks on its own (section C4), so neither reaches a
+# waiver with exit 1. INFRA_ERROR_RE is still text-keyed on the whole output,
+# and it is the waiver a missed singular finding would fall into.
 SINGULAR_QG='⚡ FAST QUALITY GATES CHECK
+[error] Postgrex.Protocol (#PID<0.412.0>) failed to connect: ** (DBConnection.ConnectionError) tcp connect (localhost:5432): connection refused - :econnrefused
 ❌ Memory Safety: 1 violation
-❌ Compilation: ERROR (timeout)
-❌ RESULT: FAILED (2 violations)'
+✅ Compilation: 0 violations
+❌ RESULT: FAILED (1 violations)'
 
 RB2="$SANDBOX/b2_fixed"; build_repo "$RB2" "$FIXED"
 stage "$RB2" "$SINGULAR_QG" qg 1
@@ -471,7 +520,7 @@ RB2M="$SANDBOX/b2_broken"; build_repo "$RB2M" "$BROKEN_SINGULAR"
 stage "$RB2M" "$SINGULAR_QG" qg 1
 OUTB2M="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RB2M/mixscript" "$SANDBOX/attempt_push.sh" "$RB2M" 2>&1)"
 if grep -q 'VERDICT:PUSHED' <<< "$OUTB2M"; then
-    pass "MUTATION: the plural-only regex used to miss it and fall through to the timeout waiver"
+    pass "MUTATION: the plural-only regex used to miss it and fall through to the infrastructure waiver"
 else
     fail "MUTATION: plural-only regex did not reproduce the singular miss: $(snip "$OUTB2M")"
 fi
@@ -480,17 +529,19 @@ fi
 printf '\n── C. a gate that produced no verdict says so, and is audited ──\n'
 # ==========================================================================
 
-# This is the shape the real `mix quality.gates_fast` emits on every run today:
-# all four checks hit their own 15s internal budget, so there is no verdict.
+# The shape `mix quality.gates_fast` emits when no check failed and every check
+# ran out of its budget (30s minus a 2s margin each): exit 3, "NO VERDICT".
+# Before #2048's follow-up the same run exited 1 and printed
+# "RESULT: FAILED (4 violations)", counting each timeout as a violation.
 NOVERDICT_QG='⚡ FAST QUALITY GATES CHECK
 ❌ Memory Safety: ERROR (timeout)
 ❌ Compilation: ERROR (timeout)
 ❌ Regression Prevention: ERROR (timeout)
 ❌ Forbidden Patterns: ERROR (timeout)
-❌ RESULT: FAILED (4 violations)'
+⚠️  RESULT: NO VERDICT (0 violations; 4 of 4 checks did not complete)'
 
 RC="$SANDBOX/c_fixed"; build_repo "$RC" "$FIXED"
-stage "$RC" "$NOVERDICT_QG" qg 1
+stage "$RC" "$NOVERDICT_QG" qg 3
 OUTC="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC/mixscript" "$SANDBOX/attempt_push.sh" "$RC" 2>&1)"
 
 if grep -q 'NOT ENFORCED' <<< "$OUTC"; then
@@ -518,13 +569,62 @@ fi
 
 # MUTATION: the pre-fix chain called this "infrastructure error" and wrote nothing.
 RCM="$SANDBOX/c_broken"; build_repo "$RCM" "$BROKEN_CLASSIFY"
-stage "$RCM" "$NOVERDICT_QG" qg 1
+stage "$RCM" "$NOVERDICT_QG" qg 3
 OUTCM="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RCM/mixscript" "$SANDBOX/attempt_push.sh" "$RCM" 2>&1)"
 if grep -q 'infrastructure error' <<< "$OUTCM" && \
    ! audit_has "$RCM" bypass_attempts.jsonl prepush_gate_not_enforcing; then
     pass "MUTATION: it used to call itself infrastructure and record nothing"
 else
     fail "MUTATION: mislabel not reproduced: $(snip "$OUTCM")"
+fi
+
+# ==========================================================================
+printf '\n── C2. a crashed check beside a timed-out one must still block ──\n'
+# ==========================================================================
+
+# quality.gates_fast exits 1 for any crash. The hook used to key "no verdict" on
+# the text `ERROR (timeout)`, which this output also carries, so the crash was
+# waived along with the timeout and the push went through.
+CRASH_QG='⚡ FAST QUALITY GATES CHECK
+❌ Memory Safety: ERROR (timeout)
+❌ Compilation: ERROR (check crashed: :killed)
+✅ Regression Prevention: 0 violations
+✅ Forbidden Patterns: 0 violations
+❌ RESULT: FAILED (0 violations, 1 check(s) crashed, 1 check(s) timed out)'
+
+RC2="$SANDBOX/c2_fixed"; build_repo "$RC2" "$FIXED"
+stage "$RC2" "$CRASH_QG" qg 1
+OUTC2="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC2/mixscript" "$SANDBOX/attempt_push.sh" "$RC2" 2>&1)"
+if grep -q 'VERDICT:REFUSED' <<< "$OUTC2" && grep -q 'BLOCKED: Quality gates failed' <<< "$OUTC2"; then
+    pass "a crash next to a timeout blocks the push: the exit code decides, not the text"
+else
+    fail "the crash was waived with the timeout: $(snip "$OUTC2")"
+fi
+if ! grep -q 'NOT ENFORCED' <<< "$OUTC2"; then
+    pass "and it is not reported as a gate without a verdict"
+else
+    fail "a crash was reported as NOT ENFORCED: $(snip "$OUTC2")"
+fi
+
+RC2M="$SANDBOX/c2_broken"; build_repo "$RC2M" "$BROKEN_NOVERDICT_TEXT"
+stage "$RC2M" "$CRASH_QG" qg 1
+OUTC2M="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC2M/mixscript" "$SANDBOX/attempt_push.sh" "$RC2M" 2>&1)"
+if grep -q 'VERDICT:PUSHED' <<< "$OUTC2M" && grep -q 'NOT ENFORCED' <<< "$OUTC2M"; then
+    pass "MUTATION: keyed on the ERROR (timeout) text, the crash is waived and the push goes through"
+else
+    fail "MUTATION: the text-keyed branch did not reproduce the waived crash: $(snip "$OUTC2M")"
+fi
+
+# The pre-follow-up output shape (exit 1, a timeout counted as a violation) can
+# no longer be emitted. If it ever is, exit 1 means "failed" and the hook blocks.
+RC3="$SANDBOX/c3_legacy"; build_repo "$RC3" "$FIXED"
+stage "$RC3" '❌ Memory Safety: ERROR (timeout)
+❌ RESULT: FAILED (1 violations)' qg 1
+OUTC3="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC3/mixscript" "$SANDBOX/attempt_push.sh" "$RC3" 2>&1)"
+if grep -q 'VERDICT:REFUSED' <<< "$OUTC3"; then
+    pass "exit 1 with timeout text is a failure, not a missing verdict"
+else
+    fail "exit 1 was waived on its text: $(snip "$OUTC3")"
 fi
 
 # A genuine infrastructure signature must still be waived — the tightening must
@@ -551,6 +651,55 @@ if grep -q 'Quality gates: infrastructure error' <<< "$OUTCE"; then
     pass "the anchored '(EXIT) time out' render is still recognised as infrastructure"
 else
     fail "the anchored exit-reason form stopped matching: $(snip "$OUTCE")"
+fi
+
+# ==========================================================================
+printf '\n── C4. a crashed check is not waived by its own log report ──\n'
+# ==========================================================================
+
+# The checks run unlinked since the #2048 follow-up, so a crash no longer kills
+# the VM: quality.gates_fast prints the per-check ERROR line and exits 1. The
+# crashed task's log report is printed beside it, and for a GenServer.call
+# timeout it carries `(EXIT) time out`, an INFRA_ERROR_RE token.
+REAL_CRASH_QG='⚡ FAST QUALITY GATES CHECK
+✅ Memory Safety: 0 violations
+✅ Compilation: 0 violations
+❌ Regression Prevention: ERROR (check crashed: {:timeout, {GenServer, :call, [PrismaticRepo, :checkout, 5000]}})
+✅ Forbidden Patterns: 0 violations
+❌ RESULT: FAILED (0 violations, 1 check(s) crashed)
+[error] Task #PID<0.123.0> started from #PID<0.100.0> terminating
+** (stop) exited in: GenServer.call(PrismaticRepo, :checkout, 5000)
+    ** (EXIT) time out'
+
+RC4="$SANDBOX/c4_fixed"; build_repo "$RC4" "$FIXED"
+stage "$RC4" "$REAL_CRASH_QG" qg 1
+OUTC4="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC4/mixscript" "$SANDBOX/attempt_push.sh" "$RC4" 2>&1)"
+if grep -q 'VERDICT:REFUSED' <<< "$OUTC4" && grep -q 'a critical check crashed' <<< "$OUTC4" \
+   && ! grep -q 'Quality gates: infrastructure error' <<< "$OUTC4"; then
+    pass "a crash line blocks even when the crash report carries '(EXIT) time out'"
+else
+    fail "the crashed check was waived as infrastructure: $(snip "$OUTC4")"
+fi
+
+RC4M="$SANDBOX/c4_broken"; build_repo "$RC4M" "$BROKEN_CRASH_WAIVED"
+stage "$RC4M" "$REAL_CRASH_QG" qg 1
+OUTC4M="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC4M/mixscript" "$SANDBOX/attempt_push.sh" "$RC4M" 2>&1)"
+if grep -q 'VERDICT:PUSHED' <<< "$OUTC4M" && grep -q 'infrastructure error' <<< "$OUTC4M"; then
+    pass "MUTATION: without the crashed-check block the infrastructure waiver lets it through"
+else
+    fail "MUTATION: removing the crashed-check block did not reproduce the waiver: $(snip "$OUTC4M")"
+fi
+
+COMPILE_ERR_QG='❌ Compilation: ERROR (compile exited 1: error: undefined variable "y")
+❌ Memory Safety: ERROR (timeout)
+❌ RESULT: FAILED (0 violations, 1 check(s) crashed, 1 check(s) timed out)'
+RC4C="$SANDBOX/c4_compile"; build_repo "$RC4C" "$FIXED"
+stage "$RC4C" "$COMPILE_ERR_QG" qg 1
+OUTC4C="$(PATH="$MIX_PATH" MIXSCRIPT_DIR="$RC4C/mixscript" "$SANDBOX/attempt_push.sh" "$RC4C" 2>&1)"
+if grep -q 'VERDICT:REFUSED' <<< "$OUTC4C" && grep -q 'compile exited 1' <<< "$OUTC4C"; then
+    pass "a compile that exited non-zero without warnings blocks and names the error"
+else
+    fail "the failed compile did not block with its reason: $(snip "$OUTC4C")"
 fi
 
 # ==========================================================================

@@ -197,9 +197,52 @@ case "$HOOK_NAME" in
         # ref list and no EOF, so an unguarded `cat` would hang forever.
         if [ -t 0 ]; then
             PUSH_REFS_STDIN=""
+            PUSH_STDIN_SOURCE="terminal (manual invocation)"
             trinity_log "stdin is a terminal — no ref list (manual invocation)"
         else
             PUSH_REFS_STDIN="$(cat 2>/dev/null || true)"
+            PUSH_STDIN_SOURCE="git"
+        fi
+
+        # Zero ref lines means there is nothing this hook can verify, so it
+        # refuses instead of running every gate against nothing (#2092).
+        #
+        # Measured on git 2.55.0: git runs pre-push but writes NO line for a ref
+        # that is already up to date on the remote, or one it has rejected
+        # (non-fast-forward). A re-push of an already-landed sha therefore
+        # arrives here with empty stdin. Before this guard the wrapper went on,
+        # replayed one blank line to both sibling hooks, the marker sentinel
+        # printed "0 commit(s) verified." and AI review "No new commits to
+        # review", and the push was reported as gated.
+        #
+        # Counting only lines with a non-blank character keeps a capture made
+        # of whitespace from passing as a ref list. The terminal branch above
+        # lands here too: it never comes from git, and running the whole mix
+        # gauntlet only for the sub-hooks to refuse at the end helps nobody.
+        #
+        # There is no fallback to origin/main..HEAD: for a URL push or a
+        # refspec push, HEAD is not what is being pushed (the defect class
+        # test_pre_push_stdin_forwarding.sh documents).
+        PUSH_REF_LINE_COUNT="$(printf '%s\n' "$PUSH_REFS_STDIN" | grep -c '[^[:space:]]' || true)"
+        if [ "${PUSH_REF_LINE_COUNT:-0}" -eq 0 ]; then
+            audit_append enforcement-breach.jsonl prepush_empty_ref_list \
+                "remote=$remote_name; stdin=$PUSH_STDIN_SOURCE"
+            trinity_log "BLOCKED: no ref lines on stdin ($PUSH_STDIN_SOURCE) — nothing to verify"
+            echo ""
+            echo "[TRINITY-pre-push] ❌ BLOCKED: no ref lines arrived on stdin, so nothing can be verified."
+            echo "  stdin: $PUSH_STDIN_SOURCE"
+            echo ""
+            echo "  git sends one line per ref it is about to update. It sends none when"
+            echo "  every ref is already up to date on the remote, or when every ref was"
+            echo "  rejected (for example a non-fast-forward). Neither case needs this hook."
+            echo ""
+            echo "  Re-pushing after a push whose client side died? Confirm the remote"
+            echo "  already has the commit instead of pushing again:"
+            echo "      git ls-remote $remote_name <ref>    # compare with: git rev-parse <ref>"
+            echo ""
+            echo "  Recorded in .aiad/audit/enforcement-breach.jsonl"
+            echo ""
+            exit 1
         fi
 
         # Bypass telemetry (pillar TEAM #22) — RECORD, do not block.
@@ -239,17 +282,78 @@ case "$HOOK_NAME" in
         if [[ "${SKIP_MERGE_RESULT_CHECK:-0}" != "1" ]]; then
             MERGE_RESULT_SCRIPT="$PROJECT_ROOT/scripts/ci/quality-merge-result.sh"
             if [[ -x "$MERGE_RESULT_SCRIPT" ]]; then
-                trinity_log "Running merge-result validation..."
-                if ! SKIP_TESTS="${SKIP_MERGE_RESULT_TESTS:-0}" bash "$MERGE_RESULT_SCRIPT" 2>&1; then
-                    trinity_log "BLOCKED: merge-result validation failed"
+                # Validate what is being PUSHED, not this worktree's HEAD
+                # (#2074). The script used to be called bare and validated
+                # HEAD, so `git push origin other:other`, `git push origin
+                # <sha>:main` or a push from a worktree whose HEAD had moved on
+                # all validated the wrong tree, protected-file guard included.
+                #
+                # The commits are collected into arrays FIRST and each run gets
+                # </dev/null: a `while read` loop that ran the script inside its
+                # body would hand the loop's stdin to the script and to every
+                # git/mix child it starts, and the first one that read stdin
+                # would swallow the remaining ref lines, so only the first
+                # commit would ever be validated. PUSH_REFS_STDIN is reused;
+                # stdin itself was drained once at the top of this hook.
+                MR_ZERO_SHA="0000000000000000000000000000000000000000"
+                MR_SHAS=()
+                MR_REFS=()
+                MR_PARSE_ERROR=""
+                while read -r mr_local_ref mr_local_sha mr_remote_ref mr_remote_sha; do
+                    [[ -z "${mr_local_ref:-}" ]] && continue
+                    if [[ -z "${mr_local_sha:-}" || -z "${mr_remote_ref:-}" || -z "${mr_remote_sha:-}" ]]; then
+                        MR_PARSE_ERROR="malformed ref line: '$mr_local_ref ${mr_local_sha:-} ${mr_remote_ref:-}'"
+                        break
+                    fi
+                    # A deletion adds nothing to merge.
+                    [[ "$mr_local_sha" == "$MR_ZERO_SHA" ]] && continue
+                    # Peel tags: an annotated tag's local_sha is the tag object,
+                    # and pushing a branch and its tag together must not gate
+                    # the same commit twice.
+                    if ! mr_commit="$(git rev-parse --verify --quiet "${mr_local_sha}^{commit}")"; then
+                        MR_PARSE_ERROR="$mr_local_ref ($mr_local_sha) does not resolve to a commit"
+                        break
+                    fi
+                    mr_seen=0
+                    for mr_known in ${MR_SHAS[@]+"${MR_SHAS[@]}"}; do
+                        [[ "$mr_known" == "$mr_commit" ]] && mr_seen=1
+                    done
+                    if [[ "$mr_seen" -eq 0 ]]; then
+                        MR_SHAS+=("$mr_commit")
+                        MR_REFS+=("$mr_local_ref")
+                    fi
+                done <<< "$PUSH_REFS_STDIN"
+
+                if [[ -n "$MR_PARSE_ERROR" ]]; then
+                    trinity_log "BLOCKED: merge-result validation cannot read the ref list: $MR_PARSE_ERROR"
                     echo ""
-                    echo "[pre-push] BLOCKED: Merged code failed quality gates."
-                    echo "  Run locally: scripts/ci/quality-merge-result.sh"
-                    echo "  Bypass (WIP only): SKIP_MERGE_RESULT_CHECK=1 git push"
+                    echo "[pre-push] BLOCKED: merge-result validation cannot tell what is being pushed."
+                    echo "  $MR_PARSE_ERROR"
                     echo ""
                     exit 1
                 fi
-                trinity_log "Merge-result validation passed"
+
+                if [[ "${#MR_SHAS[@]}" -eq 0 ]]; then
+                    trinity_log "Merge-result validation: nothing to merge (every pushed ref is a deletion)"
+                fi
+                mr_i=0
+                while [[ "$mr_i" -lt "${#MR_SHAS[@]}" ]]; do
+                    trinity_log "Running merge-result validation for ${MR_REFS[$mr_i]} (${MR_SHAS[$mr_i]})..."
+                    if ! MERGE_RESULT_SHA="${MR_SHAS[$mr_i]}" MERGE_RESULT_REF="${MR_REFS[$mr_i]}" \
+                         SKIP_TESTS="${SKIP_MERGE_RESULT_TESTS:-0}" \
+                         bash "$MERGE_RESULT_SCRIPT" </dev/null 2>&1; then
+                        trinity_log "BLOCKED: merge-result validation failed for ${MR_REFS[$mr_i]} (${MR_SHAS[$mr_i]})"
+                        echo ""
+                        echo "[pre-push] BLOCKED: Merged code failed quality gates."
+                        echo "  Pushed: ${MR_REFS[$mr_i]} (${MR_SHAS[$mr_i]})"
+                        echo "  Run locally: scripts/ci/quality-merge-result.sh --sha ${MR_SHAS[$mr_i]}"
+                        echo "  Bypass (WIP only): SKIP_MERGE_RESULT_CHECK=1 git push"
+                        echo ""
+                        exit 1
+                    fi
+                    mr_i=$((mr_i + 1))
+                done
+                trinity_log "Merge-result validation passed (${#MR_SHAS[@]} commit(s))"
             else
                 # FAIL CLOSED. `scripts/ci/quality-merge-result.sh` is a TRACKED
                 # file of this repository, not an installed artifact, so its
@@ -626,15 +730,15 @@ case "$HOOK_NAME" in
             # A check that reports a non-zero violation count is a code issue,
             # whatever else is in the output.
             #
-            # 🇨🇿 Proč se tohle testuje PRVNÍ: `mix quality.gates_fast` pouští
-            # čtyři kontroly paralelně a tiskne řádek za každou. Když jedna
-            # vypršela a druhá našla reálné porušení, starý řetěz podmínek chytil
-            # `ERROR (timeout)` dřív, než se kdokoli podíval na to porušení, a
-            # celý výstup — včetně nálezu — waivnul jako "infrastructure".
-            # Skutečný nález se tedy dal utopit tím, že vedle něj vypršela jiná
-            # kontrola. Rozpoznávací vzor je ukotvený na tvar `: N violations`,
-            # kde N > 0; souhrnný řádek `RESULT: FAILED (4 violations)` do něj
-            # záměrně nespadá, protože ten počítá i vypršené kontroly.
+            # Why this is tested FIRST: `mix quality.gates_fast` runs four checks
+            # concurrently and prints one line per check. When one timed out
+            # and another found a real violation, the old chain matched
+            # `ERROR (timeout)` before anything looked at the violation and
+            # waived the whole output, finding included, as "infrastructure".
+            # The pattern is anchored to the per-check form `: N violation(s)`
+            # with N > 0. The summary line (`RESULT: FAILED (N violations, ...)`,
+            # `RESULT: NO VERDICT (0 violations; ...)`) deliberately never
+            # matches it: the count there follows a parenthesis.
             QG_REAL_VIOLATIONS=0
             if echo "$QG_OUTPUT" | grep -qE ': [1-9][0-9]* violations?'; then
                 QG_REAL_VIOLATIONS=1
@@ -657,19 +761,42 @@ case "$HOOK_NAME" in
                 trinity_log "Quality gates: NOT ENFORCED - exceeded the 120s budget (exit $QG_EXIT); no verdict was produced"
                 audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
                     "quality.gates_fast exceeded 120s budget (exit $QG_EXIT)"
-            elif echo "$QG_OUTPUT" | grep -qE 'ERROR \(timeout\)'; then
-                # 🇨🇿 Tohle NENÍ infrastruktura a hook to už netvrdí. Změřeno
-                # třemi běhy: všechny čtyři kritické kontroly hlásí
-                # `ERROR (timeout)` po přesně 15004 ms, pokaždé. Vnitřní rozpočet
-                # je `div(@target_time, 2)` = 15 s a kontrola `:compilation`
-                # uvnitř spouští `System.cmd("mix", ["compile", "--force"])`,
-                # tedy potomka, který čeká na build lock drženy rodičem — čekání
-                # na sebe sama. Brána tak nevydá ŽÁDNÝ verdikt a dosud se to
-                # hlásilo jako "infrastructure error". Je to rozbitá brána, ne
-                # výpadek stroje, a jako rozbitá se to teď i zapisuje.
-                trinity_log "Quality gates: NOT ENFORCED - every critical check hit its own 15s internal budget, so the gate produced no verdict (broken gate, not infrastructure)"
+            elif [ "$QG_EXIT" -eq 3 ]; then
+                # Exit 3 is quality.gates_fast's own "no verdict": no check
+                # found a violation, none crashed, and at least one ran out of
+                # its budget (each check gets the 30s budget minus a 2s margin
+                # since 8db11f80fd; the old 15s cap is gone). It is not
+                # infrastructure and not a pass, so it is reported as NOT
+                # ENFORCED and audited (#2048).
+                #
+                # This branch used to match the text `ERROR (timeout)` on any
+                # exit code. A crashed check printed beside a timed-out one
+                # also carried that text, so the crash was waived with the
+                # timeout. quality.gates_fast now exits 1 for any crash, and
+                # only its exit code decides here; a crash reaches the
+                # crashed-check block below.
+                trinity_log "Quality gates: NOT ENFORCED - at least one critical check did not finish within its budget and none failed, so the gate produced no verdict (exit 3)"
                 audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
-                    "quality.gates_fast: checks reported ERROR (timeout); no verdict"
+                    "quality.gates_fast: no verdict (exit 3); checks timed out"
+            elif grep -E ': ERROR \(' <<< "$QG_OUTPUT" | grep -vE ': ERROR \(timeout\)$' >/dev/null; then
+                # A per-check `ERROR (...)` line other than a timeout means
+                # quality.gates_fast ran and one of its checks crashed or could
+                # not be evaluated (a compile that exited non-zero without a
+                # counted warning, an unexpected result). The checks run
+                # unlinked, so the task survives to print this line, and the
+                # crashed task's log report beside it can carry an
+                # infrastructure token such as `(EXIT) time out`. Tested
+                # before the infrastructure waiver so that token cannot waive
+                # a crash: a broken check keeps blocking (#2048). No `grep -q`
+                # in the pipe: an early exit would SIGPIPE the first grep and
+                # pipefail would read the match as a miss.
+                trinity_log "BLOCKED: Quality gates failed - a critical check crashed or could not be evaluated"
+                echo ""
+                echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed - a critical check crashed"
+                echo "  Run: mix quality.gates_fast"
+                echo "$QG_OUTPUT" | grep -E ': ERROR \(' | grep -vE ': ERROR \(timeout\)$' | sed 's/^/  /'
+                echo ""
+                PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             elif echo "$QG_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then
                 trinity_log "Quality gates: infrastructure error (not a code issue) - continuing"
                 audit_append bypass_attempts.jsonl prepush_gate_infra_waived \
@@ -774,9 +901,18 @@ case "$HOOK_NAME" in
             MARKER_EXIT=$?
             set -e
             if [ "$MARKER_EXIT" -ne 0 ]; then
-                trinity_log "BLOCKED: AIAD gate marker missing on one or more commits"
+                # Name what the sentinel actually reported. Every non-zero exit
+                # used to print "gate marker missing", so a sentinel that
+                # received no ref lines was reported as a missing marker.
+                case "$MARKER_EXIT" in
+                    16) MARKER_REASON="gate marker missing on one or more commits" ;;
+                    17) MARKER_REASON="the sentinel received no ref lines and verified nothing" ;;
+                    18) MARKER_REASON="the sentinel received a malformed ref line" ;;
+                    *)  MARKER_REASON="the sentinel failed without a verdict (exit $MARKER_EXIT)" ;;
+                esac
+                trinity_log "BLOCKED: AIAD gate marker sentinel: $MARKER_REASON"
                 echo ""
-                echo "[TRINITY-pre-push] ❌ BLOCKED: gate marker missing"
+                echo "[TRINITY-pre-push] ❌ BLOCKED: $MARKER_REASON"
                 echo "  See sentinel output above. Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5"
                 echo "  There is no env-var bypass."
                 echo ""
@@ -810,10 +946,21 @@ case "$HOOK_NAME" in
             AI_REVIEW_EXIT=$?
             set -e
             if [ "$AI_REVIEW_EXIT" -ne 0 ]; then
-                trinity_log "BLOCKED: AI review failed"
+                # Same as the sentinel: "AI review failed" was printed for every
+                # non-zero exit, including a hook that reviewed nothing.
+                case "$AI_REVIEW_EXIT" in
+                    10) AI_REVIEW_REASON="AI review failed on one or more commits" ;;
+                    11) AI_REVIEW_REASON="AI review received no ref lines and reviewed nothing" ;;
+                    12) AI_REVIEW_REASON="AI review received a malformed ref line" ;;
+                    *)  AI_REVIEW_REASON="AI review failed (exit $AI_REVIEW_EXIT)" ;;
+                esac
+                trinity_log "BLOCKED: $AI_REVIEW_REASON"
                 echo ""
-                echo "[TRINITY-pre-push] ❌ BLOCKED: AI review failed"
-                echo "  Fix the violations and commit again on a topic branch."
+                echo "[TRINITY-pre-push] ❌ BLOCKED: $AI_REVIEW_REASON"
+                echo "  See AI review output above."
+                if [ "$AI_REVIEW_EXIT" -eq 10 ]; then
+                    echo "  Fix the violations and commit again on a topic branch."
+                fi
                 echo "  No env-var bypass exists (legacy bypasses deprecated per contract §5.4)."
                 echo "  Report: .aiad/reports/commit-gate/latest.md"
                 echo ""

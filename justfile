@@ -738,6 +738,87 @@ validate-pre-push-stdin-forwarding:
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_stdin_forwarding.sh
 
+# git runs pre-push with NO ref line when every ref is already up to date or
+# rejected. The wrapper replayed that as one blank line, the marker sentinel said
+# "0 commit(s) verified." and AI review "No new commits to review", and the push
+# passed as gated. All three now refuse an empty ref list. See GitLab #2092.
+[group('doctrine')]
+validate-pre-push-empty-stdin:
+    @echo -e "{{BLUE}}🫙 Pre-push: an empty ref list verifies nothing{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_empty_stdin.sh
+
+# The merge-result gate validated the pushing worktree's HEAD, so a refspec push
+# or a push from a worktree whose HEAD had moved validated the wrong tree,
+# protected-file guard included. It now validates each pushed commit. See #2074.
+[group('doctrine')]
+validate-merge-result-pushed-ref:
+    @echo -e "{{BLUE}}🎯 Merge-result gate validates the pushed commit{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_merge_result_validates_pushed_ref.sh
+
+# Under `set -e` a conflict in `git merge-tree` killed the merge-result gate at
+# an assignment, with no message. Fixed by 7d01dda586 (#2073); the regression
+# test landed with it but no recipe ran it. See GitLab #2108.
+[group('doctrine')]
+validate-merge-result-conflict-path:
+    @echo -e "{{BLUE}}⚔️  Merge-result gate: conflicts reach the scripted block{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_quality_merge_result_conflict_path.sh
+
+# Runs every push-gate suite (pre-push, merge-result, commit gate, pre-receive,
+# bypass scanner) and reports each failure instead of stopping at the first.
+# The validate-* recipes above were each wired to nothing on their own, so a
+# regression showed only when someone ran that one recipe by hand. The guard
+# at the top fails when a recipe in this justfile runs a push-gate suite that
+# is not in PUSH_GATE_RECIPES, so a new suite cannot be wired to nothing again.
+[group('doctrine')]
+validate-push-gate:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    PUSH_GATE_RECIPES=(
+      validate-push-gate-fail-closed
+      validate-pre-push-compile-waiver
+      validate-pre-push-gate-fails-closed
+      validate-pre-push-zola-lock-trust
+      validate-pre-push-marker-scope
+      validate-pre-push-stdin-forwarding
+      validate-pre-push-empty-stdin
+      validate-pre-push-waiver-classification
+      validate-merge-result-fail-closed
+      validate-merge-result-pushed-ref
+      validate-merge-result-conflict-path
+      validate-merge-result-gate
+      validate-merge-result-config-isolation
+      validate-commit-gate-wiring
+      validate-precommit-merge-skip
+      validate-pre-receive-gate
+      validate-bypass-scanner
+      validate-audit-append
+    )
+    suite_re='test/scripts/test_(pre_push|merge_result|quality_merge_result|commit_gate|precommit|pre_receive|bypass|audit_append)[a-z_]*[.]sh'
+    wired=$(awk -v re="$suite_re" '
+      /^[a-z0-9_-]+([ \t][^:]*)?:([^=]|$)/ { name = $1; sub(/:.*/, "", name) }
+      $0 ~ re && name != "validate-push-gate" { print name }
+    ' justfile | sort -u)
+    missing=()
+    for r in $wired; do
+      [[ " ${PUSH_GATE_RECIPES[*]} " == *" $r "* ]] || missing+=("$r")
+    done
+    if (( ${#missing[@]} > 0 )); then
+      echo "validate-push-gate: recipes run a push-gate suite but are not listed here: ${missing[*]}" >&2
+      exit 1
+    fi
+    failed=()
+    for r in "${PUSH_GATE_RECIPES[@]}"; do
+      if just "$r"; then echo "PASS $r"; else echo "FAIL $r"; failed+=("$r"); fi
+    done
+    echo "validate-push-gate: ${#PUSH_GATE_RECIPES[@]} suites, ${#failed[@]} failed"
+    if (( ${#failed[@]} > 0 )); then
+      printf '  failed: %s\n' "${failed[@]}" >&2
+      exit 1
+    fi
+
 # The AIAD commit gate is the only producer of the marker the pre-push gate
 # demands; if its wiring rots, every push blocks and no commit can earn one.
 # Pre-existing test, previously wired to nothing. Observed green before wiring.
@@ -3792,12 +3873,15 @@ doctor:
     just _check_database && echo "✅ Database OK" || { echo "❌ Database issues"; note_fail; }
 
     # CI runners: a required tag with no online runner leaves every pipeline pending
-    # without failing it (#2090). Unknown (offline, no glab auth) is a warning, not a pass.
+    # without failing it (#2090), and so does a tag only protected-refs runners hold
+    # while its jobs run on topic branches (#2106). Unknown (offline, no glab auth) is
+    # a warning, not a pass.
     echo -e "{{CYAN}}CI runners:{{NC}}"
     rc=0; out="$(python3 scripts/ci/check_runner_coverage.py 2>&1)" || rc=$?
     case "$rc" in
         0) echo "✅ Every awaited CI tag has an online runner (or is fail-closed)" ;;
-        1) echo "❌ A CI tag has no online runner:"; grep -E '^UNCOVERED' <<<"$out" | sed 's/^/   /'
+        1) echo "❌ A CI tag has no runner that can take its awaited jobs:"
+           grep -E '^(UNCOVERED|COVERED-PROTECTED)' <<<"$out" | sed 's/^/   /'
            note_fail ;;
         *) echo -e "{{YELLOW}}⚠️  CI runner coverage unknown: $(tail -1 <<<"$out"){{NC}}" ;;
     esac

@@ -149,6 +149,23 @@ def extends_chain(merged: dict, name: str, seen: tuple = ()) -> list[str]:
     return chain
 
 
+def deep_merge(base: dict, override: dict) -> dict:
+    """GitLab's `extends:` merge: hashes merge key by key, recursively; any other
+    value (arrays such as `tags` and `rules` included) is replaced by the child's.
+
+    A shallow update got `inherit:` wrong (#2106): a parent with
+    `inherit: {default: false}` and a child with `inherit: {variables: false}`
+    resolved to the child's hash alone, which inherits `default:` again.
+    """
+    out = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
 def resolve_job(merged: dict, name: str) -> tuple[dict, str | None]:
     """Effective job dict + the chain node that supplied `tags` (None = default:)."""
     resolved: dict = {}
@@ -156,10 +173,44 @@ def resolve_job(merged: dict, name: str) -> tuple[dict, str | None]:
     for node_name in extends_chain(merged, name):
         node = merged.get(node_name)
         if isinstance(node, dict):
-            resolved.update(node)
+            resolved = deep_merge(resolved, node)
             if "tags" in node:
                 tag_source = node_name
     return resolved, tag_source
+
+
+def inherits_default(job: dict, keyword: str) -> bool:
+    """Whether a resolved job takes `keyword` from the `default:` block.
+
+    `inherit: {default: false}` turns every default keyword off, and
+    `inherit: {default: [image, ...]}` keeps only the listed ones. Any other
+    shape GitLab rejects at lint time; it is read as the GitLab default (True).
+    """
+    inherit = job.get("inherit")
+    if not isinstance(inherit, dict) or "default" not in inherit:
+        return True
+    value = inherit["default"]
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, list):
+        return keyword in value
+    return True
+
+
+def effective_tags(job: dict, default_tags: object) -> object:
+    """The tags GitLab applies to a resolved job, before any normalisation.
+
+    A `tags` KEY on the job wins even when its value is empty or null: the job
+    asked for exactly that, and falling back to the default tags would turn an
+    explicitly untagged job into a tagged one. Without the key, the default tags
+    apply only when `inherit:` keeps them. Shared by check_runner_coverage.py so
+    the routing policy and the liveness check cannot drift apart.
+    """
+    if "tags" in job:
+        return job["tags"]
+    if inherits_default(job, "tags"):
+        return default_tags
+    return []
 
 
 def is_disabled_stub(job: dict) -> bool:
@@ -249,7 +300,11 @@ def main(argv: list[str]) -> int:
         if is_disabled_stub(job):
             skipped_stubs.append(name)
             continue
-        tags = job.get("tags", default_tags)
+        tags = effective_tags(job, default_tags)
+        # `tags: null` is an untagged job, as check_runner_coverage.py reads
+        # it; wrapping None would report a literal tag named "None".
+        if tags is None:
+            tags = []
         if not isinstance(tags, list):
             tags = [tags]
         inventory.append((name, job.get("stage", "test"), ",".join(map(str, tags)), tag_source or "default:", origin.get(name)))

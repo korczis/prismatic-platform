@@ -38,6 +38,12 @@
 # had a chance to run.
 #
 # This hook reads the standard pre-push stdin: <local_ref> <local_sha> <remote_ref> <remote_sha>
+#
+# Exit codes (the wrapper .githooks/pre-push names each one):
+#   0   every commit in the push scope verified
+#   16  one or more commits lack a gate marker
+#   17  no ref line on stdin, so nothing was checked (#2092)
+#   18  a line on stdin is not a four-field ref line
 
 set -Eeuo pipefail
 
@@ -707,6 +713,12 @@ checked_count=0
 merge_ok_count=0
 amnesty_count=0
 missing_list=()
+# Ref lines parsed, deletions included (#2092). Zero means git sent nothing
+# this sentinel could check, which is not the same thing as "every commit
+# carries a marker".
+ref_line_count=0
+malformed_count=0
+malformed_list=()
 
 # Exclusion set for the push scope. The question this hook must answer is
 # "which commits does this push ADD to the remote", and the answer is bounded by
@@ -739,7 +751,17 @@ fi
 has_any_remote_ref="$(git for-each-ref --count=1 "$ref_namespace" 2>/dev/null)"
 
 while read -r local_ref local_sha remote_ref remote_sha; do
-  [[ -z "${local_sha:-}" ]] && continue
+  # A blank or whitespace-only line carries no ref. The wrapper replays its
+  # capture with printf '%s\n', so an empty capture arrives as exactly one.
+  [[ -z "${local_ref:-}" ]] && continue
+  # git always writes four fields. Fewer means this is not git's ref list, and
+  # skipping the line would silently check less than was pushed.
+  if [[ -z "${local_sha:-}" || -z "${remote_ref:-}" || -z "${remote_sha:-}" ]]; then
+    malformed_count=$((malformed_count + 1))
+    malformed_list+=("$local_ref ${local_sha:-} ${remote_ref:-} ${remote_sha:-}")
+    continue
+  fi
+  ref_line_count=$((ref_line_count + 1))
   if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
     # deletion
     continue
@@ -837,6 +859,33 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     missing_list+=("$sha")
   done <<< "$commits"
 done
+
+if (( malformed_count > 0 )); then
+  {
+    printf '\n%sPUSH BLOCKED.%s\n' "$RED" "$NC"
+    printf '%sReason: %d malformed ref line(s) on stdin; expected "<local_ref> <local_sha> <remote_ref> <remote_sha>".%s\n' \
+      "$RED" "$malformed_count" "$NC"
+    for line in "${malformed_list[@]}"; do
+      printf '  - %s\n' "$line"
+    done
+    printf '%sA line this sentinel cannot parse is a ref it cannot check.%s\n\n' "$YELLOW" "$NC"
+  } >&2
+  exit 18
+fi
+
+# "0 commit(s) verified." used to be printed here, followed by exit 0, when
+# stdin held no ref line at all (#2092). That reads as a pass and verified
+# nothing. A real ref line whose range is empty (a new branch at an
+# already-pushed sha) still counts as a line and still passes below.
+if (( ref_line_count == 0 )); then
+  {
+    printf '\n%sPUSH BLOCKED.%s\n' "$RED" "$NC"
+    printf '%sReason: no ref lines on stdin, so no commit could be checked for a gate marker.%s\n' "$RED" "$NC"
+    printf '%sgit sends none when every ref is already up to date or rejected; such a push needs no hook.%s\n' "$YELLOW" "$NC"
+    printf '%sContract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5%s\n\n' "$YELLOW" "$NC"
+  } >&2
+  exit 17
+fi
 
 if (( missing_count > 0 )); then
   audit_dir="$PROJECT_ROOT/.aiad/audit"

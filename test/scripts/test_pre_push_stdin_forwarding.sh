@@ -12,9 +12,11 @@
 #   commitů — tiché porušení ENFORCEMENT_CONTRACT.md §4.5 ("MUST inspect every commit
 #   being pushed"). Dvě různé dávky větví tak obě skončily rozborem téhož commitu.
 #
-# The test is static (greps the hook source) on purpose: executing the real hook would
-# run the full mix gauntlet (compile + perf + quality gates + nested AI review), which
-# is far too heavy for a regression guard.
+# This test is static (greps the hook source) and guards the wiring only. The
+# behaviour is exercised by the sandbox suites that run the real hook through a
+# real `git push` with a fake mix and stub sibling hooks
+# (test_pre_push_empty_stdin.sh, test_merge_result_validates_pushed_ref.sh,
+# test_pre_push_gate_fails_closed.sh and siblings).
 
 set -uo pipefail
 
@@ -74,6 +76,29 @@ if grep -qE '^[[:space:]]*"\$AI_REVIEW_HOOK" "\$remote_name"' "$HOOK"; then
   fail "AI review gate is still invoked bare (no stdin) somewhere in the hook"
 else
   pass "no bare AI review invocation remains"
+fi
+
+# 5b. The merge-result gate must be told which commit is pushed (#2074). It was
+#     called bare and validated this worktree's HEAD, so `git push origin
+#     other:other` validated the wrong tree. Behaviour is covered by
+#     test_merge_result_validates_pushed_ref.sh; these guard the wiring.
+if grep -qE 'done <<< "\$PUSH_REFS_STDIN"' "$HOOK" \
+   && grep -qE 'MERGE_RESULT_SHA="\$\{MR_SHAS\[\$mr_i\]\}"' "$HOOK"; then
+  pass "merge-result gate is dispatched per pushed commit from the captured ref list"
+else
+  fail "merge-result gate is not fed the pushed commits from PUSH_REFS_STDIN"
+fi
+
+if grep -qE 'bash "\$MERGE_RESULT_SCRIPT" </dev/null' "$HOOK"; then
+  pass "each merge-result run has stdin closed, so it cannot swallow ref lines"
+else
+  fail "merge-result runs inherit stdin — a child could swallow the remaining ref lines"
+fi
+
+if grep -qE '^[[:space:]]*if ! SKIP_TESTS="\$\{SKIP_MERGE_RESULT_TESTS:-0\}" bash "\$MERGE_RESULT_SCRIPT"' "$HOOK"; then
+  fail "the bare merge-result invocation (validates HEAD, not the pushed ref) is back"
+else
+  pass "no bare merge-result invocation remains"
 fi
 
 # 6. The review hook must scope to the ref being pushed, never to this worktree's

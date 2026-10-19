@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
 # quality-merge-result.sh — Validate actual merge result before push
-# Simulates: git merge origin/main into current branch in isolated worktree
-# then runs quality-full.sh on the merged result.
+# Simulates: merging the validated commit (HEAD, or the pushed commit) with
+# origin/main in an isolated worktree, then runs the merged tree's
+# quality-full.sh on the merged result.
 #
 # This proves: "merged code passes gates", not just "my branch passes gates".
 #
 # Usage:
 #   scripts/ci/quality-merge-result.sh
 #   scripts/ci/quality-merge-result.sh --skip-tests
+#   scripts/ci/quality-merge-result.sh --sha <commit> [--ref <local_ref>]
 #   SKIP_TESTS=1 scripts/ci/quality-merge-result.sh
 #   ALLOW_DIRTY=1 scripts/ci/quality-merge-result.sh   # allow uncommitted changes
+#   MERGE_RESULT_SHA=<commit> MERGE_RESULT_REF=<local_ref> scripts/ci/quality-merge-result.sh
+#
+# The commit under validation defaults to HEAD. The pre-push hook passes the
+# PUSHED commit instead (#2074): `git push origin other:other`, a refspec push
+# of a sha, or a push from a worktree whose HEAD has moved on all push
+# something other than this worktree's HEAD, and validating HEAD validated the
+# wrong tree, protected-file guard included.
 #
 # On failure: temp worktree is preserved for debugging at tmp/ci-local/merge-result-*
 # On success: temp worktree is removed automatically.
@@ -43,12 +52,56 @@ cd "$REPO_ROOT"
 
 SKIP_TESTS="${SKIP_TESTS:-0}"
 ALLOW_DIRTY="${ALLOW_DIRTY:-0}"
-[ "${1:-}" = "--skip-tests" ] && SKIP_TESTS=1
+REQUESTED_SHA="${MERGE_RESULT_SHA:-}"
+REQUESTED_REF="${MERGE_RESULT_REF:-}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --skip-tests) SKIP_TESTS=1 ;;
+    --sha)
+      [ $# -ge 2 ] || { echo "[FAIL] --sha needs a commit argument"; exit 2; }
+      REQUESTED_SHA="$2"; shift ;;
+    --ref)
+      [ $# -ge 2 ] || { echo "[FAIL] --ref needs a ref argument"; exit 2; }
+      REQUESTED_REF="$2"; shift ;;
+    *)
+      # Unknown arguments used to be ignored silently. A typo in --sha would
+      # then have validated HEAD while the caller believed it chose the commit.
+      echo "[FAIL] unknown argument: $1 (expected --skip-tests, --sha <commit>, --ref <ref>)"
+      exit 2 ;;
+  esac
+  shift
+done
 
 TIMESTAMP="$(date +%Y%m%dT%H%M%S)"
 MERGE_WT="$REPO_ROOT/tmp/ci-local/merge-result-$TIMESTAMP"
-CURRENT_BRANCH="$(git branch --show-current)"
-CURRENT_SHA="$(git rev-parse HEAD)"
+HEAD_SHA="$(git rev-parse HEAD)"
+
+# Resolve the commit under validation. `^{commit}` peels an annotated tag to
+# the commit it names, so a tag push validates that commit and nothing else.
+# A value that does not resolve to a commit is refused: falling back to HEAD
+# here would quietly bring back the defect this input exists to fix.
+if ! CURRENT_SHA="$(git rev-parse --verify --quiet "${REQUESTED_SHA:-HEAD}^{commit}")"; then
+  echo ""
+  echo "BLOCKED: '${REQUESTED_SHA}' does not resolve to a commit in this repository."
+  echo "  The merge-result gate cannot validate a commit it cannot find."
+  exit 1
+fi
+
+# A name for the lock file and the messages. local_ref from a push is not
+# always a branch: `git push origin <sha>:main` or `HEAD:main` hand over a sha
+# or HEAD, and a tag push hands over refs/tags/<name>.
+case "$REQUESTED_REF" in
+  refs/heads/*) CURRENT_BRANCH="${REQUESTED_REF#refs/heads/}" ;;
+  ""|HEAD)
+    if [ "$CURRENT_SHA" = "$HEAD_SHA" ]; then
+      CURRENT_BRANCH="$(git branch --show-current)"
+      CURRENT_BRANCH="${CURRENT_BRANCH:-detached at ${CURRENT_SHA:0:12}}"
+    else
+      CURRENT_BRANCH="${REQUESTED_REF:-sha} ${CURRENT_SHA:0:12}"
+    fi
+    ;;
+  *) CURRENT_BRANCH="$REQUESTED_REF (${CURRENT_SHA:0:12})" ;;
+esac
 
 section() { echo ""; echo "=== $* ==="; }
 info()    { echo "[info] $*"; }
@@ -131,7 +184,14 @@ info "Worktree:  $MERGE_WT"
 info "Date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # Guard: refuse dirty working tree unless ALLOW_DIRTY=1
-if [ "$ALLOW_DIRTY" != "1" ]; then
+#
+# Only when the commit under validation is the one checked out here. A pushed
+# commit that is not HEAD has no working tree in this checkout to be dirty;
+# the merge below reads it from the object store, so this checkout's
+# uncommitted files cannot leak into it.
+if [ "$CURRENT_SHA" != "$HEAD_SHA" ]; then
+  info "Validated commit is not this worktree's HEAD ($HEAD_SHA); dirty-tree check does not apply"
+elif [ "$ALLOW_DIRTY" != "1" ]; then
   # Exclude .aiad/audit/*.jsonl append-only audit ledgers from the dirtiness check:
   # the pre-commit gate (aiad-commit-gate.sh) and the bypass detector append
   # their audit lines AFTER staging (commit-gate-passed.jsonl,
@@ -197,11 +257,11 @@ section "protected-file guard"
 # very shape most likely to be wrong. Measured 2026-08-18 — the fixture branch
 # carrying 41 enforcement-file deletions was exactly this: an unrelated history
 # whose first commit was a 50,953-file snapshot of the whole tree.
-if ! git merge-base "$BASE_SHA" HEAD >/dev/null 2>&1; then
+if ! git merge-base "$BASE_SHA" "$CURRENT_SHA" >/dev/null 2>&1; then
   echo ""
   echo "BLOCKED: this branch shares no history with origin/main."
   echo ""
-  echo "  Branch HEAD: $CURRENT_SHA"
+  echo "  Validated commit: $CURRENT_SHA"
   echo "  origin/main: $BASE_SHA"
   echo ""
   echo "Without a merge base nothing can be compared: the gate cannot tell what"
@@ -209,7 +269,7 @@ if ! git merge-base "$BASE_SHA" HEAD >/dev/null 2>&1; then
   echo ""
   echo "This usually means fixture commits were made on a real branch, or the"
   echo "branch was created from an unrelated repository state. Inspect it with:"
-  echo "    git log --oneline -5 HEAD"
+  echo "    git log --oneline -5 $CURRENT_SHA"
   exit 1
 fi
 
@@ -223,7 +283,7 @@ fi
 # fails, so rc=1 (conflicts) killed the whole gate here with no message at
 # all. Capture the status on the same compound command instead.
 MERGE_TREE_RC=0
-MERGE_TREE_OUT="$(git merge-tree --write-tree "$BASE_SHA" HEAD 2>/dev/null)" || MERGE_TREE_RC=$?
+MERGE_TREE_OUT="$(git merge-tree --write-tree "$BASE_SHA" "$CURRENT_SHA" 2>/dev/null)" || MERGE_TREE_RC=$?
 MERGED_TREE="$(printf '%s\n' "$MERGE_TREE_OUT" | head -1)"
 
 if [ "$MERGE_TREE_RC" -ge 128 ] || ! git rev-parse --quiet --verify "${MERGED_TREE:-missing}^{tree}" >/dev/null 2>&1; then
@@ -237,7 +297,7 @@ if [ "$MERGE_TREE_RC" -ge 128 ] || ! git rev-parse --quiet --verify "${MERGED_TR
   echo "keep, and guessing from a diff under-reports precisely in this case."
   echo ""
   echo "Reproduce with:"
-  echo "    git merge-tree --write-tree $BASE_SHA HEAD"
+  echo "    git merge-tree --write-tree $BASE_SHA $CURRENT_SHA"
   exit 1
 fi
 
@@ -272,7 +332,7 @@ if [ -n "$PROTECTED_DELETIONS" ]; then
     echo ""
     echo "If a branch reached this state by accident — fixture commits landing on"
     echo "a real branch is the usual way — inspect it before pushing:"
-    echo "    git diff --name-status $BASE_SHA...HEAD | grep '^D'"
+    echo "    git diff --name-status $BASE_SHA...$CURRENT_SHA | grep '^D'"
     echo ""
     echo "If the removal is deliberate, say so explicitly:"
     echo "    PROTECTION_REMOVAL_ACK=1 git push …"
@@ -295,6 +355,7 @@ cleanup_merge_wt() {
       echo "[cleanup] Merge worktree removed"
     fi
   fi
+  [ -n "${QUALITY_BASELINE_FILE:-}" ] && rm -f "$QUALITY_BASELINE_FILE"
   release_gate_lock
 }
 trap cleanup_merge_wt EXIT
@@ -613,7 +674,23 @@ fi
 
 # Run full quality gates on merged result
 section "run quality-full.sh on merged result"
-CANONICAL_SCRIPT="$REPO_ROOT/scripts/ci/quality-full.sh"
+# Which tree each input comes from (#2074). They used to come from $REPO_ROOT,
+# the pushing worktree, which is a different tree whenever the validated
+# commit is not its HEAD:
+#
+#   quality-full.sh       the MERGED tree: the steps the merged code has to
+#                         pass are the ones that tree defines, which is what CI
+#                         runs after landing. When the validated commit is HEAD
+#                         this differs from the old source only by origin/main's
+#                         own later edits to the script.
+#   main baseline         origin/main (BASE_SHA), read further down: it lists
+#                         main's known failures, and a branch adding rows to its
+#                         own copy must not be able to excuse its regressions.
+#   lib-differential.sh   stays beside this script. It is the gate's comparison
+#                         logic, the same as this file, and the gate runs from
+#                         the pushing worktree by construction (the hook calls
+#                         it from there).
+CANONICAL_SCRIPT="$MERGE_WT/scripts/ci/quality-full.sh"
 
 if [ ! -x "$CANONICAL_SCRIPT" ]; then
   fail_exit "canonical script not found or not executable: $CANONICAL_SCRIPT"
@@ -643,13 +720,21 @@ else
     differential_new_failures "$1" "$2"
   }
 fi
-QUALITY_BASELINE_FILE="$REPO_ROOT/.aiad/baselines/quality-full-main-failures.txt"
+QUALITY_BASELINE_PATH=".aiad/baselines/quality-full-main-failures.txt"
+QUALITY_BASELINE_LABEL="origin/main:$QUALITY_BASELINE_PATH"
+QUALITY_BASELINE_FILE="$(mktemp)"
+# Absent at BASE_SHA = no baseline = absolute mode: the file is removed, so the
+# differential library treats every failure as new (fail closed).
+if ! git show "$BASE_SHA:$QUALITY_BASELINE_PATH" > "$QUALITY_BASELINE_FILE" 2>/dev/null; then
+  rm -f "$QUALITY_BASELINE_FILE"
+  info "No main baseline at $QUALITY_BASELINE_LABEL; absolute mode (every failure blocks)"
+fi
 QUALITY_STATUS_TMP="$(mktemp)"
 
 # Run from within the merge worktree so REPO_ROOT resolves correctly
 if SKIP_TESTS="$SKIP_TESTS" QUALITY_STATUS_FILE="$QUALITY_STATUS_TMP" bash "$CANONICAL_SCRIPT" 2>&1; then
   info "quality-full.sh PASSED on merged result"
-  rm -f "$QUALITY_STATUS_TMP"
+  rm -f "$QUALITY_STATUS_TMP" "$QUALITY_BASELINE_FILE"
 else
   NEW_FAILURES="$(differential_verdict "$QUALITY_BASELINE_FILE" "$QUALITY_STATUS_TMP")"
   rm -f "$QUALITY_STATUS_TMP"
@@ -657,9 +742,10 @@ else
   if [ -z "$NEW_FAILURES" ]; then
     echo ""
     echo "[differential] quality-full FAILED, but every failing step is already in"
-    echo "[differential] the committed main baseline ($QUALITY_BASELINE_FILE):"
+    echo "[differential] the committed main baseline ($QUALITY_BASELINE_LABEL):"
     grep -v '^#' "$QUALITY_BASELINE_FILE" | grep -v '^[[:space:]]*$' | sed 's/^/[differential]   - /'
     echo "[differential] Pre-existing debt tolerated; NO regression introduced — PASS."
+    rm -f "$QUALITY_BASELINE_FILE"
   else
     MERGE_RESULT_FAILED=1
     echo ""
@@ -668,6 +754,7 @@ else
     printf '%s\n' "$NEW_FAILURES" | sed 's/^/    - /'
     echo ""
     echo "  Debugging worktree preserved: $MERGE_WT"
+    rm -f "$QUALITY_BASELINE_FILE"
     echo "  cd $MERGE_WT && scripts/ci/quality-full.sh"
     exit 1
   fi

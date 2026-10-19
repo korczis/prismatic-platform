@@ -82,9 +82,50 @@ expect "stale runner leaves the default tag uncovered (the #2090 case)" 1 "$d" \
 d="$(fixture paused "$BASE_CI" "[$(runner 1 online true false not_protected "$LINUX")]")"
 expect "paused runner does not count" 1 "$d" '^UNCOVERED +prismatic-linux-amd64'
 
+# #2106: a protected-refs-only runner leaves every job on an unprotected ref pending.
+# `build` has no rules, so it runs on MR pipelines too: that must fail, not pass green.
 d="$(fixture protected "$BASE_CI" "[$(runner 1 online false false ref_protected "$LINUX")]")"
-expect "a protected-refs-only runner is named as such, not hidden and not failed" 0 "$d" \
-  '^COVERED-PROTECTED prismatic-linux-amd64'
+expect "a protected-refs-only runner holding awaited jobs that run anywhere fails" 1 "$d" \
+  '^COVERED-PROTECTED prismatic-linux-amd64 .*can run on unprotected refs'
+expect "and the summary names the protected-only tag set" 1 "$d" \
+  'held only by protected-refs runners'
+
+d="$(fixture protected-main 'default:
+  tags: [prismatic-linux-amd64]
+release:
+  script: [make release]
+  rules:
+    - if: '"'"'$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'"'"'
+    - if: '"'"'$CI_COMMIT_REF_PROTECTED == "true"'"'"'
+' "[$(runner 1 online false false ref_protected "$LINUX")]")"
+expect "awaited jobs confined to protected refs by their rules pass on a protected runner" 0 \
+  "$d" '^COVERED-PROTECTED prismatic-linux-amd64 .*runs on protected refs only'
+
+d="$(fixture protected-web 'default:
+  tags: [prismatic-linux-amd64]
+release:
+  script: [make release]
+  rules:
+    - if: '"'"'$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'"'"'
+    - if: '"'"'$CI_PIPELINE_SOURCE == "web"'"'"'
+' "[$(runner 1 online false false ref_protected "$LINUX")]")"
+expect "one rule a topic branch can satisfy (a web pipeline) is enough to fail" 1 "$d" \
+  '^COVERED-PROTECTED prismatic-linux-amd64 .*can run on unprotected refs'
+
+d="$(fixture protected-manual 'default:
+  tags: [prismatic-linux-amd64]
+probe:
+  script: [uname]
+  when: manual
+' "[$(runner 1 online false false ref_protected "$LINUX")]")"
+expect "a protected runner holding only on-request jobs passes" 0 "$d" '^COVERED-PROTECTED'
+
+# The deploy runner LOCAL_RUNNER.md §3d prescribes is protected-refs only by design.
+DEPLOY='["prismatic-local-deploy"]'
+d="$(fixture protected-deploy "$BASE_CI" \
+  "[$LUNDRA, $(runner 9 online false false ref_protected "$DEPLOY")]")"
+expect "the prescribed protected deploy runner holding prismatic-local-deploy passes" 0 "$d" \
+  '^COVERED-PROTECTED prismatic-local-deploy .*by design'
 
 SELF='["prismatic-self-hosted"]'
 d="$(fixture subset "$BASE_CI" "[$(runner 1 online false false not_protected "$SELF")]")"
@@ -182,6 +223,52 @@ d="$(fixture nulltags 'probe:
 ' "[$LUNDRA]")"
 expect "tags: null is untagged, not the literal tag None" 1 "$d" '^UNCOVERED +\(untagged\)'
 
+# #2106: `inherit: default:` decides whether the default tags apply at all.
+d="$(fixture inherit-off 'default:
+  tags: [prismatic-linux-amd64]
+probe:
+  inherit:
+    default: false
+  script: [uname]
+' "[$LUNDRA]")"
+expect "inherit: {default: false} drops the default tags: the job is untagged" 1 "$d" \
+  '^UNCOVERED +\(untagged\)'
+
+d="$(fixture inherit-image 'default:
+  tags: [prismatic-linux-amd64]
+probe:
+  inherit:
+    default: [image]
+  script: [uname]
+' "[$LUNDRA]")"
+expect "inherit: {default: [image]} keeps image only: the job is untagged" 1 "$d" \
+  '^UNCOVERED +\(untagged\)'
+
+d="$(fixture inherit-tags 'default:
+  tags: [prismatic-linux-amd64]
+probe:
+  inherit:
+    default: [tags]
+  script: [uname]
+' "[$LUNDRA]")"
+expect "inherit: {default: [tags]} keeps the default tags" 0 "$d" '^COVERED +prismatic-linux-amd64'
+
+# GitLab deep-merges hashes across extends:, so the parent's default: false survives
+# a child that only adds variables: false. A shallow merge dropped it.
+d="$(fixture inherit-extends 'default:
+  tags: [prismatic-linux-amd64]
+.no-defaults:
+  inherit:
+    default: false
+probe:
+  extends: .no-defaults
+  inherit:
+    variables: false
+  script: [uname]
+' "[$LUNDRA]")"
+expect "inherit: is deep-merged across extends: (parent default: false survives)" 1 "$d" \
+  '^UNCOVERED +\(untagged\)'
+
 d="$(fixture unreadable "$BASE_CI" 'not json')"
 expect "unreadable runner data is unknown (2)" 2 "$d" 'coverage NOT verified'
 
@@ -226,6 +313,29 @@ live "API: non-JSON answer is unknown (2)" 2 'echo "<html>"' 'not JSON'
 live "API: a listing that never ends is unknown (2), not a hang" 2 \
   'python3 -c "import json; print(json.dumps([{\"id\": i} for i in range(100)]))"' \
   'did not end within'
+
+# #2106: one runner the caller may not read must not make the whole answer unknown.
+# The stderr line is glab's rendering of an HTTP 403; FORBIDDEN_RE is pinned to it.
+live "API: a 403 on one runner's detail skips it and names it" 0 'case "$2" in
+  projects/*) echo "[{\"id\": 7}, {\"id\": 8}]" ;;
+  runners/7) printf "{\"id\": 7, \"status\": \"online\", "
+             echo "\"tag_list\": [\"prismatic-linux-amd64\"]}" ;;
+  runners/8) echo "glab: 403 Forbidden (HTTP 403)" >&2; exit 1 ;;
+esac' 'NOTE +runner detail forbidden \(403\), skipped as non-takers: 8$'
+live "API: a 403 on the listing itself stays unknown (2)" 2 \
+  'echo "glab: 403 Forbidden (HTTP 403)" >&2; exit 1' 'coverage NOT verified'
+live "API: the listing asks for project runners only" 0 'case "$2" in
+  projects/*type=project_type*) echo "[{\"id\": 7}]" ;;
+  projects/*) echo "unfiltered listing" >&2; exit 1 ;;
+  runners/7) printf "{\"id\": 7, \"status\": \"online\", "
+             echo "\"tag_list\": [\"prismatic-linux-amd64\"]}" ;;
+esac' 'NOTE +project runners only'
+live "API: more listed runners than MAX_DETAIL is unknown (2), not 201 calls" 2 'case "$2" in
+  *\&page=1|*\&page=2)
+    python3 -c "import json; print(json.dumps([{\"id\": i} for i in range(100)]))" ;;
+  *\&page=3) echo "[{\"id\": 999}]" ;;
+  runners/*) echo "detail call made" >&2; exit 1 ;;
+esac' 'refusing more than 200 detail calls'
 
 echo
 echo "passed: $PASS, failed: $FAIL"
