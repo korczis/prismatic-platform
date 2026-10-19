@@ -4,8 +4,9 @@
 # producing history that .githooks/pre-push-aiad-gate-marker accepts.
 #
 # Why not rebase / `just wt-merge`: the sentinel accepts a commit only with an exact
-# ledger SHA or a gate_passed record within ±30 min of its COMMITTER timestamp. Rebase
-# rewrites both. Merge commits get no marker at all (pre-commit skips on MERGE_HEAD) and
+# ledger SHA or a gate record bound to its tree and parent (#2099; the ±30 min window
+# now applies only to pre-GC-2 rows). Rebase changes the parent and usually the tree,
+# so no record binds. Merge commits get no marker at all (pre-commit skips on MERGE_HEAD) and
 # pass only when `git diff-tree -c --name-only` is EMPTY, i.e. no path changed on both
 # sides. Conflict resolution inside a merge commit therefore blocks the push.
 #

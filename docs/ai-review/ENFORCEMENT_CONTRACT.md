@@ -140,7 +140,24 @@ the server-side layer is not currently a gate-evidence check. Tracked as **GC-5*
 
 - MUST NOT be primary enforcement.
 - MAY emit success telemetry, knowledge sync, etc.
-- If post-commit detects a commit that **should have been blocked** but was created anyway (e.g. missing `AIAD-Gate:` trailer, missing entry in `.aiad/audit/commit-gate-passed.jsonl`), it MUST:
+- MUST promote the commit's staged gate pass (#2099). The pre-commit gate stages its pass in the
+  worktree's untracked `$(git rev-parse --git-path aiad/gate-pending.jsonl)`, because later
+  pre-commit layers and `commit-msg` can still refuse the commit. Post-commit appends to
+  `.aiad/audit/commit-gate-passed.jsonl` the newest staged record whose `tree_sha` equals
+  `HEAD^{tree}` and whose `parent_at_gate_time` binds to `HEAD`'s parent (the parent itself, or,
+  for `commit --amend`, an amended commit whose parent `HEAD` keeps and whose own content is
+  accounted for: a ledger row names it or a record binds to its own tree and parent, it adds no
+  content (one parent, same tree as that parent), or `git rev-list -n 1 <sha> --not --remotes`
+  is empty), with `resulting_commit` set to `HEAD`. It then drops every staged record bound to
+  `HEAD`. A refused attempt therefore never reaches the tracked ledger.
+- MUST sweep staged records older than 7 days on every run, whether or not anything is promoted.
+- A lock timeout or a failed write MUST NOT be recorded as a breach: the record stays staged and
+  pre-push matches it (§4.5).
+- Commits that never run the gate: a message-only amend is covered by the amended commit's ledger
+  record (same tree, same parent); an empty commit (tree equal to its parent's) and a merge commit
+  are not breaches here, and pre-push decides on them structurally; a rebase or cherry-pick pick
+  onto a different base binds to no record and is a breach.
+- If post-commit detects a commit that **should have been blocked** but was created anyway (no staged or ledger record binds to its tree and parent), it MUST:
   - Mark the commit in `.aiad/audit/enforcement-breach.jsonl` with timestamp, commit SHA, user, hostname, and the missing artifact.
   - Print a clearly labelled `[SYSTEM BUG]` banner to stderr.
   - Provide the **rollback** instruction (`git reset --keep HEAD~1`) — not "amend", not "follow-up".
@@ -150,10 +167,22 @@ the server-side layer is not currently a gate-evidence check. Tracked as **GC-5*
 
 - Second line of defence against `--no-verify`-bypassed commits.
 - MUST inspect every commit being pushed (`git log $remote..$local`).
-- For each commit, MUST verify either:
-  - the commit message carries an `AIAD-Gate: passed/<sha>` trailer, **OR**
-  - the commit SHA appears in `.aiad/audit/commit-gate-passed.jsonl` since gate adoption.
-- If any commit lacks both, pre-push MUST block with `EXIT_NO_VERIFY_SUSPECTED` (16).
+- For each commit, MUST verify one of (a commit-message trailer authorises nothing, GC-1):
+  - a `gate_passed` row in `.aiad/audit/commit-gate-passed.jsonl` names the commit in
+    `resulting_commit`; **OR**
+  - a `gate_passed` record has the commit's tree as `tree_sha` and a `parent_at_gate_time` that
+    binds to the commit's parent (§4.4), searched in the tracked ledger (resolved rows, and the
+    `"pending"` rows written before #2099, so commits gated before that change stay pushable)
+    and in the pushing worktree's staged passes younger than 7 days (a push that runs before, or
+    after a failed, post-commit promotion). Merge commits are never matched this way; **OR**
+  - a pre-GC-2 `gate_passed` row, one with no `resulting_commit` field, lies within
+    `AIAD_PUSH_MARKER_WINDOW_S` (default 1800 s) of the commit time. A row that has the field,
+    `"pending"` included, is never matched by time: that let an abandoned attempt authorise an
+    unrelated commit (#2099).
+- A commit that is a clean merge (`git diff-tree -c` empty), an empty commit (one parent, same
+  tree), or covered by a `gate_amnesty` record in `.aiad/audit/overrides.jsonl` is accepted without
+  a gate record.
+- If any commit satisfies none of these, pre-push MUST block with `EXIT_NO_VERIFY_SUSPECTED` (16).
 - Protected-branch overrides at push time are forbidden.
 
 ### 4.6 Verdict Reuse for an Identical Staged Diff
@@ -343,7 +372,8 @@ A local hook chain cannot prevent a determined adversary. It can prevent the **v
 |----------|------|----------|----------|
 | Latest gate report (JSON) | `.aiad/reports/commit-gate/latest.json` | `aiad-commit-gate.sh` | hooks, CI, agents |
 | Latest gate report (human) | `.aiad/reports/commit-gate/latest.md` | `aiad-commit-gate.sh` | humans |
-| Gate-passed audit ledger | `.aiad/audit/commit-gate-passed.jsonl` | post-commit | pre-push, sentinels |
+| Staged gate passes | `$(git rev-parse --git-path aiad/gate-pending.jsonl)` (per worktree, untracked) | `aiad-commit-gate.sh` (pre-commit) | post-commit (promotes, sweeps), pre-push |
+| Gate-passed audit ledger | `.aiad/audit/commit-gate-passed.jsonl` | post-commit (promotion); `aiad-commit-gate.sh` in pre-push mode (HEAD-reviewed pass) | pre-push, sentinels |
 | Override ledger | `.aiad/audit/overrides.jsonl` | override validator | audit, humans |
 | Enforcement-breach ledger | `.aiad/audit/enforcement-breach.jsonl` | post-commit sentinel | humans, CI |
 | `--no-verify` attempts | `.aiad/audit/no_verify_attempts.jsonl` | `git-no-verify-guard.sh` | audit |
