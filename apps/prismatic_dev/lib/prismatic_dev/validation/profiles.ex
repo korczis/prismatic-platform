@@ -58,7 +58,17 @@ defmodule Prismatic.Dev.Validation.Profiles do
         id: :format_check,
         description: "mix format --check-formatted (whole tree)",
         profile: :fast,
-        command: {:mix, ["format", "--check-formatted"]},
+        # The guard first drops mix format's subdirectory cache (absolute
+        # paths, reused without comparing the cwd, #2072). --purge-only: this
+        # node also runs inside the merge-result worktree, which shares the
+        # pushing worktree's build directory by design.
+        command:
+          {:shell,
+           [
+             "bash",
+             "-c",
+             "bash scripts/dev/format-cache-guard.sh --purge-only && mix format --check-formatted"
+           ]},
         class: :blocking,
         fingerprint_inputs: [:tree, :toolchain],
         absorbed_from: [

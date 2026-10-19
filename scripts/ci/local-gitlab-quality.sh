@@ -117,14 +117,17 @@ fi
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "build" ]; then
   # --- Format / Compile ---
-  run_or_skip "quality:format" "mix format --check-formatted"
+  # #2072: drop mix format's subdirectory cache (absolute paths, reused on
+  # mtime alone) and refuse a build dir that belongs to another checkout.
+  run_or_skip "quality:format" "bash scripts/dev/format-cache-guard.sh && mix format --check-formatted"
   run_or_skip "quality:compile" "mix compile --warnings-as-errors"
 fi
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "checks" ]; then
   # --- Doctrine ---
   run_or_skip "doctrine:enforcement" "mix check.doctrines"
-  run_or_skip "quality:precommit" "mix check.precommit"
+  # check.precommit starts with the format check: same guard (#2072).
+  run_or_skip "quality:precommit" "bash scripts/dev/format-cache-guard.sh && mix check.precommit"
 fi
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "rest" ]; then

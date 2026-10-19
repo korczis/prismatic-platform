@@ -342,6 +342,23 @@ else
   info "No enforcement files deleted"
 fi
 
+# #2072: $MERGE_WT inherits the pushing shell's MIX_BUILD_ROOT/MIX_BUILD_PATH,
+# so its `mix format` reads and writes the format cache of the pushing
+# worktree's build directory. That cache holds absolute paths and is reused
+# without comparing the cwd: before the run it would make the merged tree be
+# judged by the pusher's files, and after it the pusher's own format checks
+# would judge $MERGE_WT's (deleted) files. Purge it on both sides. --purge-only:
+# the build directory is the pusher's by design, so ownership is not checked.
+# A failed purge is reported, not fatal: this also runs from the cleanup trap,
+# and the format checks themselves run the guard again before reading the cache.
+purge_shared_format_cache() {
+  if [ -n "${MIX_BUILD_PATH:-}" ] || [ -n "${MIX_BUILD_ROOT:-}" ]; then
+    if ! (cd "$REPO_ROOT" && bash scripts/dev/format-cache-guard.sh --purge-only); then
+      info "format cache purge failed; the guarded format checks purge again (#2072)"
+    fi
+  fi
+}
+
 # Cleanup function — called on success AND failure
 MERGE_WT_CREATED=0
 cleanup_merge_wt() {
@@ -355,6 +372,7 @@ cleanup_merge_wt() {
       echo "[cleanup] Merge worktree removed"
     fi
   fi
+  purge_shared_format_cache
   [ -n "${QUALITY_BASELINE_FILE:-}" ] && rm -f "$QUALITY_BASELINE_FILE"
   release_gate_lock
 }
@@ -730,6 +748,8 @@ if ! git show "$BASE_SHA:$QUALITY_BASELINE_PATH" > "$QUALITY_BASELINE_FILE" 2>/d
   info "No main baseline at $QUALITY_BASELINE_LABEL; absolute mode (every failure blocks)"
 fi
 QUALITY_STATUS_TMP="$(mktemp)"
+
+purge_shared_format_cache
 
 # Run from within the merge worktree so REPO_ROOT resolves correctly
 if SKIP_TESTS="$SKIP_TESTS" QUALITY_STATUS_FILE="$QUALITY_STATUS_TMP" bash "$CANONICAL_SCRIPT" 2>&1; then

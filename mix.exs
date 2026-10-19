@@ -524,8 +524,16 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Quick checks while coding - fast feedback loop (~30s)
       # Usage: mix check.fast
+      # Every format check here first drops mix format's subdirectory cache:
+      # it holds absolute apps/* paths and Mix reuses it without comparing the
+      # cwd, so a build dir shared with or restored from another checkout made
+      # the check judge that checkout's files (#2072). --purge-only, because
+      # the merge-result gate runs these aliases in a temporary worktree that
+      # shares the pushing worktree's build dir by design; the ownership check
+      # runs in the hook, `just` and CI callers instead.
       "check.fast": [
         "compile",
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
         "format --check-formatted"
       ],
 
@@ -536,11 +544,12 @@ defmodule Prismatic.Umbrella.MixProject do
       # Note: truth.validate runs LAST because it regenerates quality-dna JSON files.
       # Running it before check.doctrines causes false-positive format failures on
       # the regenerated JSON during subsequent commit attempts.
-      # Shared by check.precommit and check.ci. These eleven steps were previously
+      # Shared by check.precommit and check.ci. These steps were previously
       # copy-pasted into both, which is how they drifted: the two profiles disagreed
       # on how many doctrine pillars to run while claiming to be the same operation.
       # Profile-specific steps stay in the profile that needs them.
       "check.common": [
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "promo.fix_links --check",
@@ -601,6 +610,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # Stricter check including all environments and dialyzer
       # Usage: mix check.strict
       "check.strict": [
+        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
         "format --check-formatted",
         &compile_all_envs/1,
         "credo --strict",

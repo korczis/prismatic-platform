@@ -21,12 +21,18 @@ defmodule Mix.Tasks.Dev.Cache do
   `--src`/`--dest` must resolve inside the current working directory tree,
   the cache root, or the user's home directory — see `resolve_boundary/1`.
 
+  `restore` removes `<dest>/.mix/cached_dot_formatter` after a successful
+  restore (`Prismatic.Dev.Cache.FormatCache`, #2072): the copy is not
+  relocated, and that cache would point `mix format` at the producer's
+  checkout. The JSON result reports `format_cache: "removed" | "absent"`.
+
   Exit status: 0 on success / hit, 1 on miss, corrupt or failure, 2 on usage error.
   """
 
   use Mix.Task
 
   alias Prismatic.Dev.Cache
+  alias Prismatic.Dev.Cache.FormatCache
   alias Prismatic.Dev.Cache.Layout
   alias Prismatic.Dev.Cache.Manifest
 
@@ -107,7 +113,7 @@ defmodule Mix.Tasks.Dev.Cache do
          {:ok, dest} <- required(opts, :dest),
          :ok <- resolve_boundary(dest) do
       case Cache.restore(kind, key, dest) do
-        {:ok, %{materialize: report}} -> {0, %{result: "restored", materialize: report}}
+        {:ok, %{materialize: report}} -> purge_format_cache(dest, report)
         {:error, reason} -> {1, %{result: "error", reason: inspect(reason)}}
       end
     end
@@ -165,6 +171,18 @@ defmodule Mix.Tasks.Dev.Cache do
 
   defp status_code(:fail), do: 1
   defp status_code(_), do: 0
+
+  # A restored build may carry the producer checkout's `mix format` cache
+  # (absolute paths, reused on mtime alone) — remove it (#2072).
+  defp purge_format_cache(dest, report) do
+    case FormatCache.purge(dest) do
+      {:ok, outcome} ->
+        {0, %{result: "restored", materialize: report, format_cache: Atom.to_string(outcome)}}
+
+      {:error, reason} ->
+        {1, %{result: "error", reason: inspect(reason)}}
+    end
+  end
 
   defp ref(opts) do
     with {:ok, kind} <- required(opts, :kind),

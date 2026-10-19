@@ -543,6 +543,7 @@ default: dx
 [group('canonical')]
 check:
     @echo -e "{{CYAN}}⚡ Quick check (compile + format)...{{NC}}"
+    bash scripts/dev/format-cache-guard.sh
     mix check.fast
     @echo -e "{{CYAN}}🤖 Claude tooling...{{NC}}"
     @"{{justfile_directory()}}/scripts/claude-tooling-lint.sh"
@@ -561,6 +562,7 @@ fast: check
 [group('canonical')]
 precommit:
     @echo -e "{{BLUE}}🔍 Pre-commit checks...{{NC}}"
+    bash scripts/dev/format-cache-guard.sh
     mix check.precommit
     @echo -e "{{GREEN}}✅ All pre-commit checks passed!{{NC}}"
 
@@ -792,6 +794,7 @@ validate-push-gate:
       validate-merge-result-config-isolation
       validate-commit-gate-wiring
       validate-precommit-merge-skip
+      validate-precommit-format-cache-guard
       validate-pre-receive-gate
       validate-bypass-scanner
       validate-audit-append
@@ -861,6 +864,14 @@ validate-precommit-merge-skip:
     @echo -e "{{BLUE}}🔀 Pre-commit merge guard (linked worktrees){{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_precommit_merge_skip.sh
+
+# The pre-commit format check must judge this checkout's files, not those of a
+# checkout that shares the Mix build directory (#2072).
+[group('doctrine')]
+validate-precommit-format-cache-guard:
+    @echo -e "{{BLUE}}🧹 Pre-commit format cache guard{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_precommit_format_cache_guard.sh
 
 # The bypass scanner carries an exemption list, and exemption lists only grow.
 # The question worth testing is not whether the scan passes, but whether it
@@ -1763,6 +1774,7 @@ test-all:
 [group('canonical')]
 format-check:
     @echo -e "{{CYAN}}📋 Checking format (read-only)...{{NC}}"
+    bash scripts/dev/format-cache-guard.sh
     mix format --check-formatted
 
 # Run the submodule integrity guard regression suite (offline, no private repo)
