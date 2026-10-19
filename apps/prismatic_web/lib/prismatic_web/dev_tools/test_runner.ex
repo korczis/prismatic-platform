@@ -46,6 +46,8 @@ defmodule PrismaticWeb.DevTools.TestRunner do
       `:disabled` to refuse every run (default: `mix test` via `GateCommand`)
     * `:watcher_starter` - `(dirs -> {:ok, pid} | {:error, term} | :ignore)`, called in the
       runner process and expected to subscribe it, or `:disabled` (default: `FileSystem`)
+    * `:mix_command` - executable the default runner starts for each app (default: `"mix"`,
+      resolved on `PATH`); a seam so tests can run the default runner against a stub
     * `:root` - umbrella root (default: `Prismatic.MCP.PathGuard.project_root/0`)
     * `:max_concurrency`, `:watch_cooldown_ms`, `:run_timeout_ms`, `:task_supervisor`
 
@@ -68,6 +70,7 @@ defmodule PrismaticWeb.DevTools.TestRunner do
   @default_max_concurrency 3
   @default_watch_cooldown_ms 2_000
   @default_run_timeout_ms to_timeout(minute: 15)
+  @default_mix_command "mix"
   @watched_subdirs ["lib", "test"]
   @source_extensions [".ex", ".exs"]
 
@@ -552,16 +555,17 @@ defmodule PrismaticWeb.DevTools.TestRunner do
 
   defp resolve_runner(:default, opts) do
     timeout_ms = setting(opts, :run_timeout_ms, @default_run_timeout_ms)
-    fn app, options, root -> run_mix_test(app, options, root, timeout_ms) end
+    command = setting(opts, :mix_command, @default_mix_command)
+    fn app, options, root -> run_mix_test(app, options, root, timeout_ms, command) end
   end
 
   defp resolve_runner(runner, _opts) when is_function(runner, 3), do: runner
 
   @doc false
-  @spec run_mix_test(String.t(), map(), Path.t(), pos_integer()) ::
+  @spec run_mix_test(String.t(), map(), Path.t(), pos_integer(), String.t()) ::
           {:ok, [test_result()]} | {:error, term()}
-  def run_mix_test(app, options, root, timeout_ms) do
-    case GateCommand.run(["mix" | mix_test_args(options)],
+  def run_mix_test(app, options, root, timeout_ms, command \\ @default_mix_command) do
+    case GateCommand.run([command | mix_test_args(options)],
            cd: Path.join([root, "apps", app]),
            timeout_ms: timeout_ms
          ) do
@@ -604,7 +608,9 @@ defmodule PrismaticWeb.DevTools.TestRunner do
     [failure_result(app, "test_suite", reason)]
   end
 
-  defp mix_test_args(options) do
+  @doc false
+  @spec mix_test_args(map()) :: [String.t()]
+  def mix_test_args(options) do
     ["test"] ++
       if(Map.get(options, :coverage, false), do: ["--cover"], else: []) ++
       if(pattern = Map.get(options, :pattern), do: ["--only", pattern], else: []) ++

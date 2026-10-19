@@ -475,6 +475,225 @@ defmodule PrismaticWeb.DevTools.TestRunnerTest do
   end
 
   # ---------------------------------------------------------------------------
+  # Production paths (#2087 review): the default runner and the real FileSystem watcher
+  # ---------------------------------------------------------------------------
+
+  describe "mix_test_args/1" do
+    test "builds the exact argv for every option combination" do
+      cases = [
+        {%{}, ["test"]},
+        {%{coverage: true}, ["test", "--cover"]},
+        {%{pattern: "integration"}, ["test", "--only", "integration"]},
+        {%{verbose: true}, ["test", "--trace"]},
+        {%{coverage: true, pattern: "slow", verbose: true}, ["test", "--cover", "--only", "slow", "--trace"]},
+        # Falsy values and unrelated keys add nothing.
+        {%{coverage: false, pattern: nil, verbose: false, apps: ["x"], parallel: false}, ["test"]}
+      ]
+
+      for {options, argv} <- cases do
+        assert TestRunner.mix_test_args(options) == argv, "options: #{inspect(options)}"
+      end
+    end
+  end
+
+  describe "run_mix_test/5 (the default runner's command)" do
+    setup do
+      root = fixture_root(["foo"])
+      %{root: root, record: Path.join(root, "record.txt")}
+    end
+
+    test "runs in root/apps/<app> with the built argv and maps exit 0 to a passed row",
+         %{root: root, record: record} do
+      stub = stub_command(root, ~s(pwd > "#{record}"\nprintf '%s\\n' "$@" >> "#{record}"))
+
+      options = %{coverage: true, pattern: "slow"}
+
+      assert {:ok, [%{app: "foo", test_name: "test_suite", status: :passed}]} =
+               TestRunner.run_mix_test("foo", options, root, 10_000, stub)
+
+      [cwd | argv] = record |> File.read!() |> String.split("\n", trim: true)
+      assert TestRunner.realpath(cwd) == TestRunner.realpath(Path.join([root, "apps", "foo"]))
+      assert argv == ["test", "--cover", "--only", "slow"]
+    end
+
+    test "a non-zero exit is a failed row carrying the output", %{root: root} do
+      stub = stub_command(root, "echo 'boom: 1 failure'\nexit 2")
+
+      assert {:ok, [%{status: :failed, failure_reason: reason}]} =
+               TestRunner.run_mix_test("foo", %{}, root, 10_000, stub)
+
+      assert reason =~ "boom: 1 failure"
+    end
+
+    test "a GateCommand timeout maps to {:error, {:timeout, ms}} and kills the command",
+         %{root: root} do
+      marker = "27.#{System.unique_integer([:positive])}1"
+      stub = stub_command(root, "sleep #{marker}")
+
+      assert {:error, {:timeout, 300}} = TestRunner.run_mix_test("foo", %{}, root, 300, stub)
+      assert eventually(fn -> not sleep_running?(marker) end)
+    end
+
+    test "an app directory that does not exist fails the run instead of falling back to root",
+         %{root: root} do
+      stub = stub_command(root, "exit 0")
+
+      assert {:ok, [%{status: :failed}]} =
+               TestRunner.run_mix_test("ghost", %{}, root, 1_000, stub)
+    end
+
+    test "a GateCommand error maps to {:error, reason}", %{root: root} do
+      missing = Path.join(root, "no-such-mix")
+
+      assert {:error, {:executable_not_found, ^missing}} =
+               TestRunner.run_mix_test("foo", %{}, root, 1_000, missing)
+    end
+  end
+
+  describe "the default runner, through the server" do
+    test "uses :mix_command, runs in the app directory and records the outcome" do
+      root = fixture_root(["foo"])
+      record = Path.join(root, "record.txt")
+      stub = stub_command(root, ~s(pwd > "#{record}"\nexit 0))
+      configure(runner: :default, mix_command: stub, root: root)
+
+      TestRunner.run_tests(%{apps: ["foo"]})
+
+      assert eventually(fn -> TestRunner.get_test_status().status == :idle end)
+      assert [%{status: :passed}] = TestRunner.get_app_results("foo")
+
+      assert TestRunner.realpath(String.trim(File.read!(record))) ==
+               TestRunner.realpath(Path.join([root, "apps", "foo"]))
+    end
+
+    test "a timed-out command is recorded as a failed app and the run completes" do
+      root = fixture_root(["foo"])
+      stub = stub_command(root, "sleep 28.#{System.unique_integer([:positive])}2")
+      configure(runner: :default, mix_command: stub, root: root, run_timeout_ms: 300)
+
+      TestRunner.run_tests(%{apps: ["foo"]})
+
+      assert eventually(fn -> TestRunner.get_test_status().status == :idle end)
+      assert [%{status: :failed, failure_reason: reason}] = TestRunner.get_app_results("foo")
+      assert reason =~ "timeout"
+    end
+
+    test "an unstartable command is recorded as a failed app" do
+      root = fixture_root(["foo"])
+      configure(runner: :default, mix_command: Path.join(root, "nope"), root: root)
+
+      TestRunner.run_tests(%{apps: ["foo"]})
+
+      assert eventually(fn -> TestRunner.get_test_status().status == :idle end)
+      assert [%{status: :failed, failure_reason: reason}] = TestRunner.get_app_results("foo")
+      assert reason =~ "executable_not_found"
+    end
+
+    test "stop_tests/0 kills the OS process of the default runner" do
+      marker = "26.#{System.unique_integer([:positive])}3"
+      root = fixture_root(["foo"])
+      configure(runner: :default, mix_command: stub_command(root, "sleep #{marker}"), root: root)
+
+      TestRunner.run_tests(%{apps: ["foo"]})
+      assert eventually(fn -> sleep_running?(marker) end), "stub never started"
+
+      TestRunner.stop_tests()
+
+      assert eventually(fn -> not sleep_running?(marker) end),
+             "`sleep #{marker}` outlived stop_tests/0"
+    end
+
+    # terminate/2: a supervisor shutdown must stop the in-flight `mix` processes too.
+    test "stopping the runner kills the OS process of an in-flight default run" do
+      marker = "25.#{System.unique_integer([:positive])}4"
+      root = fixture_root(["foo"])
+      configure(runner: :default, mix_command: stub_command(root, "sleep #{marker}"), root: root)
+
+      TestRunner.run_tests(%{apps: ["foo"]})
+      assert eventually(fn -> sleep_running?(marker) end), "stub never started"
+
+      :ok = Supervisor.terminate_child(PrismaticWeb.Supervisor, TestRunner)
+
+      assert eventually(fn -> not sleep_running?(marker) end),
+             "`sleep #{marker}` outlived the runner"
+    end
+  end
+
+  # The real worker needs an OS backend: FSEvents (macOS) or inotifywait (Linux). Without
+  # one, FileSystem.start_link/1 returns :ignore and there is nothing to exercise.
+  @fs_backend_missing if(match?({:unix, :darwin}, :os.type()) or System.find_executable("inotifywait"),
+                        do: false,
+                        else: "no FileSystem backend (FSEvents or inotifywait) on this host"
+                      )
+
+  describe "start_file_system/1 (the real FileSystem worker)" do
+    @describetag skip: @fs_backend_missing
+
+    test "subscribes the caller, delivers a change and leaves the worker unlinked" do
+      root = fixture_root(["foo"])
+      dir = Path.join(TestRunner.realpath(root), "apps/foo/lib")
+
+      assert {:ok, worker} = TestRunner.start_file_system([dir])
+      on_exit(fn -> Process.exit(worker, :kill) end)
+
+      # Unlinked: a worker crash must not take the caller down.
+      {:links, links} = Process.info(self(), :links)
+      refute worker in links
+
+      # Give the backend a moment to arm, then touch a file until the event arrives.
+      file = Path.join(dir, "touched.ex")
+      assert wait_for_file_event(worker, file), "no file event for #{file}"
+
+      ref = Process.monitor(worker)
+      Process.exit(worker, :kill)
+      assert_receive {:DOWN, ^ref, :process, ^worker, :killed}
+      assert Process.alive?(self())
+    end
+
+    test "the watcher on the default starter runs a changed app and stop_watcher kills the worker" do
+      root = fixture_root(["foo"])
+      real_root = TestRunner.realpath(root)
+
+      configure(
+        root: root,
+        runner: blocking_runner(),
+        watcher_starter: :default,
+        watch_cooldown_ms: 50
+      )
+
+      assert {:ok, :started} = TestRunner.start_watcher()
+      worker = :sys.get_state(TestRunner).watcher_pid
+      assert is_pid(worker)
+      ref = Process.monitor(worker)
+
+      file = Path.join(real_root, "apps/foo/lib/foo.ex")
+
+      assert eventually(
+               fn ->
+                 File.write!(file, "# #{System.unique_integer()}\n")
+
+                 receive do
+                   {:ran, "foo", task} ->
+                     send(self(), {:ran_seen, task})
+                     true
+                 after
+                   100 -> false
+                 end
+               end,
+               10_000
+             ),
+             "a real file change never started a run"
+
+      assert_received {:ran_seen, task}
+      send(task, {:release, "foo"})
+      assert eventually(fn -> TestRunner.get_test_status().status == :idle end)
+
+      assert :ok = TestRunner.stop_watcher()
+      assert_receive {:DOWN, ^ref, :process, ^worker, _reason}, 1_000
+    end
+  end
+
+  # ---------------------------------------------------------------------------
   # Helpers
   # ---------------------------------------------------------------------------
 
@@ -547,6 +766,32 @@ defmodule PrismaticWeb.DevTools.TestRunnerTest do
 
     on_exit(fn -> File.rm_rf!(root) end)
     root
+  end
+
+  # Writes an executable shell script and returns its path. GateCommand resolves an absolute
+  # path as-is, so it stands in for `mix` without touching PATH.
+  defp stub_command(root, body) do
+    path = Path.join(root, "stub-#{System.unique_integer([:positive])}.sh")
+    File.write!(path, "#!/bin/sh\n" <> body <> "\n")
+    File.chmod!(path, 0o755)
+    path
+  end
+
+  # Touches `file` repeatedly until the worker reports a change to it.
+  defp wait_for_file_event(worker, file, attempts \\ 50)
+  defp wait_for_file_event(_worker, _file, 0), do: false
+
+  defp wait_for_file_event(worker, file, attempts) do
+    File.write!(file, "# #{System.unique_integer()}\n")
+
+    receive do
+      {:file_event, ^worker, {path, _events}} ->
+        if Path.basename(to_string(path)) == Path.basename(file),
+          do: true,
+          else: wait_for_file_event(worker, file, attempts - 1)
+    after
+      200 -> wait_for_file_event(worker, file, attempts - 1)
+    end
   end
 
   defp watch_dirs(root, apps) do
