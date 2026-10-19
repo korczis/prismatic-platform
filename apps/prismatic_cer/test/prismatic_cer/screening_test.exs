@@ -660,9 +660,11 @@ defmodule PrismaticCer.ScreeningTest do
       case result do
         {:ok, screening} ->
           assert accounted_for?(screening, :isir)
-          assert accounted_for?(screening, :court_cases)
-          assert accounted_for?(screening, :executors)
           assert accounted_for?(screening, :ares)
+          # The court-cases and enforcement adapters answer {:error, :not_implemented}.
+          assert :court_cases in screening.sources_not_checked
+          assert :executors in screening.sources_not_checked
+          refute screening.compliant
 
         {:error, _} ->
           :ok

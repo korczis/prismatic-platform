@@ -4,15 +4,16 @@ defmodule PrismaticCer.MinimalVettingTest do
   alias PrismaticCer.MinimalVetting
 
   describe "check_employee/3 - Minimal CER compliance" do
-    test "returns compliant for clean employee" do
-      # Mock clean responses
+    # This test asserted `criminal: :clean` and `compliant: true`, and passed only because the
+    # court-cases adapter read Infosoud's redirect page as zero cases (GitLab #2105). The
+    # adapter now answers {:error, :not_implemented}: unread criminal records are a review.
+    test "an employee whose criminal records cannot be read is review required" do
       {:ok, result} = MinimalVetting.check_employee("Test Person", ~D[1990-01-01])
 
-      assert result.compliant == true
-      assert result.status == :compliant
-      assert result.checks.criminal == :clean
-      assert result.checks.insolvency == :clean
-      assert Enum.empty?(result.issues)
+      assert result.checks.criminal == :error
+      assert result.status == :review_required
+      assert result.compliant == false
+      assert "Criminal court records not checked: source unavailable" in result.issues
     end
 
     test "returns non_compliant for employee with criminal record" do

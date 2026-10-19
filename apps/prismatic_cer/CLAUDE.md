@@ -169,8 +169,14 @@ The platform integrates with existing Prismatic OSINT infrastructure:
 | **ARES** | Business registry, company info | `PrismaticOsintSources.Adapters.Czech.Ares` |
 | **ISIR** | Insolvency register | `PrismaticOsintSources.Adapters.Czech.Isir` |
 | **OR** | Commercial register | `PrismaticOsintSources.Adapters.Czech.CommercialRegister` |
-| **InfoSoud** | Court cases | `PrismaticOsintSources.Adapters.Czech.CourtCases` |
-| **Exekuce** | Enforcement proceedings | `PrismaticOsintSources.Adapters.Czech.Executors` |
+| **InfoSoud** | Court cases (not implemented, see below) | `PrismaticOsintSources.Adapters.Czech.CourtCases` |
+| **Exekuce** | Enforcement proceedings (not implemented, see below) | `PrismaticOsintSources.Adapters.Czech.Executors` |
+
+The court-cases and enforcement adapters answer `{:error, :not_implemented}` (Infosoud has no
+party-name search; no free enforcement register is wired; GitLab #2105). Vetting, screening,
+minimal vetting and supplier risk report such a source as **not checked**: it is absent from
+`sources_checked`, listed in `sources_not_checked`, and the result is `compliant: false` /
+review required. Reports print NEPROVERENO instead of a zero count.
 
 ## Caching
 

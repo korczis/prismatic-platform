@@ -167,6 +167,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
        results: aggregated,
        total_sources_queried: map_size(rawresults),
        successful_sources: count_successful_sources(rawresults),
+       sources_not_checked: sources_not_checked(rawresults),
        query: query,
        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
@@ -344,7 +345,23 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       |> Task.await_many(timeout)
       |> Enum.into(%{})
 
-    # Build comprehensive profile
+    profile_from_results(ico, results)
+  end
+
+  @doc false
+  # Builds the company profile from each source's answer (GitLab #2105). A source that did not
+  # answer `{:ok, _}` is listed in `:sources_not_checked`; its insolvency, court-case or
+  # execution list is `nil`, never `[]`, and the risk assessment scores nothing for it and
+  # lists it in `:not_checked`. The court-cases and enforcement adapters answer
+  # `{:error, :not_implemented}`, so a profile used to say "0 court cases, 0 executions" for
+  # every IČO. The nil lists and counts are read only in this module: the timeline and risk
+  # code take `|| []` and skip unread sources, and the Meilisearch document stores the nil
+  # count. Nothing outside this file reads a profile (2026-10-19): no lib module references
+  # `PrismaticOsintSources.Domains.CzechLegal` (only docs and its own tests do), and the
+  # `czech_legal` Meilisearch index is written and searched only here (`search_indexed/2`
+  # has no caller). Public for offline tests.
+  @spec profile_from_results(String.t(), %{atom() => term()}) :: map()
+  def profile_from_results(ico, results) do
     %{
       ico: ico,
       basic_info: extract_basic_info(results),
@@ -362,6 +379,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       timeline: build_timeline(results),
       sources_queried: Map.keys(results),
       successful_sources: count_successful_sources(results),
+      sources_not_checked: sources_not_checked(results),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
@@ -413,34 +431,21 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     }
   end
 
-  defp extract_insolvency(results) do
-    isir_data = get_source_data(results, :isir)
+  # `nil` when the source did not answer: not read, never "none found" (GitLab #2105).
+  defp extract_insolvency(results), do: extract_list(results, :isir, :proceedings)
+  defp extract_court_cases(results), do: extract_list(results, :court_cases, :cases)
+  defp extract_executions(results), do: extract_list(results, :executors, :executions)
 
-    if is_list(isir_data) do
-      isir_data
-    else
-      Map.get(isir_data, :proceedings, [])
+  defp extract_list(results, source, key) do
+    case Map.get(results, source) do
+      {:ok, data} when is_list(data) -> data
+      {:ok, data} when is_map(data) -> Map.get(data, key, [])
+      _not_read -> nil
     end
   end
 
-  defp extract_court_cases(results) do
-    cases_data = get_source_data(results, :court_cases)
-
-    if is_list(cases_data) do
-      cases_data
-    else
-      Map.get(cases_data, :cases, [])
-    end
-  end
-
-  defp extract_executions(results) do
-    exec_data = get_source_data(results, :executors)
-
-    if is_list(exec_data) do
-      exec_data
-    else
-      Map.get(exec_data, :executions, [])
-    end
+  defp sources_not_checked(results) do
+    for {source, result} <- Enum.sort(results), not match?({:ok, _}, result), do: source
   end
 
   defp extract_government_contracts(results) do
@@ -486,19 +491,27 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
   defp compute_risk_assessment(profile) do
     compute_risk_assessment_fromresults(%{
-      isir: {:ok, profile.legal_proceedings.insolvency},
-      court_cases: {:ok, profile.legal_proceedings.court_cases},
-      executors: {:ok, profile.legal_proceedings.executions},
+      isir: read_back(profile.legal_proceedings.insolvency),
+      court_cases: read_back(profile.legal_proceedings.court_cases),
+      executors: read_back(profile.legal_proceedings.executions),
       ares: {:ok, profile.basic_info}
     })
   end
+
+  defp read_back(nil), do: {:error, :not_checked}
+  defp read_back(list), do: {:ok, list}
 
   defp compute_risk_assessment_fromresults(results) do
     factors = []
     score = 0.0
 
-    # Insolvency risk
-    insolvency = extract_insolvency(results)
+    not_checked =
+      for source <- [:isir, :court_cases, :executors],
+          is_nil(extract_list(results, source, nil)),
+          do: source
+
+    # Insolvency risk (an unread source scores nothing and is listed in `not_checked`)
+    insolvency = extract_insolvency(results) || []
 
     {score, factors} =
       if Enum.empty?(insolvency) do
@@ -519,7 +532,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       end
 
     # Execution risk
-    executions = extract_executions(results)
+    executions = extract_executions(results) || []
 
     {score, factors} =
       if Enum.empty?(executions) do
@@ -540,7 +553,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       end
 
     # Court cases risk
-    court_cases = extract_court_cases(results)
+    court_cases = extract_court_cases(results) || []
     defendant_cases = Enum.count(court_cases, fn c -> Map.get(c, :role) == :defendant end)
     plaintiff_cases = Enum.count(court_cases, fn c -> Map.get(c, :role) == :plaintiff end)
 
@@ -590,9 +603,11 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       level: risk_level(final_score),
       factors: Enum.reverse(factors),
       breakdown: Enum.reverse(factors),
-      insolvency_count: length(insolvency),
-      execution_count: length(executions),
-      court_case_count: length(court_cases),
+      insolvency_count: unless(:isir in not_checked, do: length(insolvency)),
+      execution_count: unless(:executors in not_checked, do: length(executions)),
+      court_case_count: unless(:court_cases in not_checked, do: length(court_cases)),
+      not_checked: not_checked,
+      review_required: not_checked != [],
       company_status: status,
       data_freshness: :fresh
     }
@@ -631,7 +646,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
     # Insolvency events
     events =
-      extract_insolvency(results)
+      (extract_insolvency(results) || [])
       |> Enum.reduce(events, fn insolvency, acc ->
         if Map.get(insolvency, :date) do
           [
@@ -650,7 +665,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
     # Court case events
     events =
-      extract_court_cases(results)
+      (extract_court_cases(results) || [])
       |> Enum.reduce(events, fn court_case, acc ->
         if Map.get(court_case, :date) do
           [
@@ -698,6 +713,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
       company_count: length(companies),
       roles: extract_person_roles(companies),
       sources_searched: Map.keys(results),
+      sources_not_checked: sources_not_checked(results),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end

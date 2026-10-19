@@ -78,8 +78,10 @@ defmodule PrismaticCer do
   - `PrismaticOsintSources.Adapters.Czech.Ares` - Business registry
   - `PrismaticOsintSources.Adapters.Czech.Isir` - Insolvency register
   - `PrismaticOsintSources.Adapters.Czech.CommercialRegister` - Company details
-  - `PrismaticOsintSources.Adapters.Czech.CourtCases` - Court proceedings
-  - `PrismaticOsintSources.Adapters.Czech.Executors` - Enforcement proceedings
+  - `PrismaticOsintSources.Adapters.Czech.CourtCases` - Court proceedings (not implemented:
+    answers `{:error, :not_implemented}`, reported as not checked)
+  - `PrismaticOsintSources.Adapters.Czech.Executors` - Enforcement proceedings (not
+    implemented: answers `{:error, :not_implemented}`, reported as not checked)
   - `PrismaticCzechCourts.Extraction.EntityExtractor` - Entity extraction
 
   ## Compliance Requirements Coverage
