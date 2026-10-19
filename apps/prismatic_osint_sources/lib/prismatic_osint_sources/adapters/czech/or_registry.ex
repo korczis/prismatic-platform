@@ -77,6 +77,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   - **Risk Indicators**: Automatic risk factor identification
   - **Related Entities**: Suggested related companies and persons
   - **Data Completeness**: Completeness assessment with recommendations
+
+  ## What counts as read (GitLab #2124)
+
+  A search page is read only from the register's own result page:
+  `#SearchResults`, the heading "Počet nalezených subjektů: N" (or "prvních
+  N"), and exactly N `li.result` rows with a name and a `subjektId`.
+  `{:ok, []}` means the register stated zero subjects; a list the register cut
+  off carries `metadata.list_truncated: true`. A page without those markers is
+  `{:error, {:unexpected_page, reason}}` and a page Floki cannot parse is
+  `{:error, {:parse_error, reason}}`; neither is cached. An extract is read only
+  from `.vypis-c` with a readable name or IČO, and the register's "Nenalezeno"
+  page is `{:error, :not_found}`. The pages these markers come from are in
+  `apps/prismatic/test/fixtures/or_justice/`.
   """
 
   use PrismaticOsintCore.Tool
@@ -118,6 +131,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   @detail_endpoint "#{@base_url}/rejstrik-firma.vysledky"
 
   @user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+  # Markers of the register's own pages, from the pages captured on 2026-10-08
+  # (apps/prismatic/test/fixtures/or_justice/README.md). A 200 page without
+  # them was not read, whatever it contains (GitLab #2124).
+  @search_container "#SearchResults"
+  @search_count "#SearchResults .section-h h2 span"
+  @search_row "#SearchResults .search-results li.result"
+  @extract_container ".vypis-c"
 
   # Enhanced caching with ML optimization
   @cache_table :or_enhanced_cache
@@ -743,19 +764,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Build optimized request parameters
     params = build_optimized_params(query, search_type, state)
 
-    # Execute request with intelligent retry
-    case execute_or_request(@search_endpoint, params, state) do
-      {:ok, html} ->
-        # Parse with ML-enhanced extraction
-        parsed_results = parse_with_ml_enhancement(html, query, state)
-
-        # Cache with adaptive TTL
-        cache_with_adaptive_ttl("search:#{query}", parsed_results, state)
-
-        {:ok, parsed_results}
-
+    # A page that could not be read is an error and is not cached: caching it
+    # would serve "no companies" for the cache's lifetime.
+    with {:ok, html} <- execute_or_request(@search_endpoint, params, state),
+         {:ok, parsed_results} <- parse_with_ml_enhancement(html, query, state) do
+      cache_with_adaptive_ttl("search:#{query}", parsed_results, state)
+      {:ok, parsed_results}
+    else
       {:error, reason} = error ->
-        # Learn from failure
         learn_from_failure(:search, query, reason, state)
         error
     end
@@ -874,78 +890,178 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   defp parse_with_ml_enhancement(html, query, state) do
     Logger.debug("🔍 Parsing OR response with ML enhancement")
 
-    # Basic HTML parsing
-    basic_results = parse_basic_or_response(html, query)
-
-    # Enhance with ML
-    enhanced_results =
-      Enum.map(basic_results, fn result ->
-        enhance_single_result(result, state)
-      end)
-
-    enhanced_results
+    with {:ok, basic_results} <- parse_basic_or_response(html, query) do
+      {:ok, Enum.map(basic_results, &enhance_single_result(&1, state))}
+    end
   end
 
-  defp parse_basic_or_response(html, _query) do
+  # A search page is read only when it is the register's result page:
+  # `#SearchResults` with the heading "Počet nalezených subjektů: <span>N</span>"
+  # (or "prvních N" when the register cut the list off), and exactly that many
+  # rows that each carry a name and a subjektId. `{:ok, []}` therefore means the
+  # register stated zero subjects. Anything else is an error (GitLab #2124): the
+  # selectors used here before (`table.company-results tbody tr`,
+  # `.search-results tr` with five cells) matched no row of the real page, so a
+  # company that was found read as "not in the register", and a Floki parse
+  # error was `[]`.
+  defp parse_basic_or_response(html, _query) when is_binary(html) do
+    with {:ok, document} <- parse_or_document(html),
+         {:ok, stated} <- stated_result_count(document),
+         {:ok, companies} <- parse_result_rows(Floki.find(document, @search_row)) do
+      check_result_count(stated, companies)
+    end
+  end
+
+  defp parse_basic_or_response(_body, _query), do: {:error, {:unexpected_page, :non_html_body}}
+
+  defp parse_or_document(html) do
     case Floki.parse_document(html) do
-      {:ok, document} ->
-        document
-        |> Floki.find("table.company-results tbody tr, .search-results tr, tr.company-row")
-        |> Enum.map(&extract_company_from_row/1)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.map(&format_or_search_result/1)
-
-      {:error, _reason} ->
-        []
+      {:ok, document} -> {:ok, document}
+      {:error, reason} -> {:error, {:parse_error, reason}}
     end
   end
 
-  defp extract_company_from_row(row) do
-    cells = Floki.find(row, "td")
+  defp stated_result_count(document) do
+    text = document |> Floki.find(@search_count) |> List.first() |> node_text()
 
-    if length(cells) >= 3 do
-      %{
-        company_id: extract_company_id_from_row(row),
-        company_name: extract_text_from_cell(Enum.at(cells, 0)),
-        ico: extract_text_from_cell(Enum.at(cells, 1)),
-        legal_form: extract_text_from_cell(Enum.at(cells, 2)) || "unknown",
-        registration_court: extract_text_from_cell(Enum.at(cells, 3)),
-        status: extract_text_from_cell(Enum.at(cells, 4)) || "active"
-      }
-    else
-      nil
+    cond do
+      Floki.find(document, @search_container) == [] ->
+        {:error, {:unexpected_page, :no_result_container}}
+
+      is_nil(text) ->
+        {:error, {:unexpected_page, :no_result_count}}
+
+      Regex.match?(~r/^\d+$/, text) ->
+        {:ok, {:exact, String.to_integer(text)}}
+
+      match = Regex.run(~r/^prvních\s+(\d+)$/u, text) ->
+        {:ok, {:first, match |> List.last() |> String.to_integer()}}
+
+      true ->
+        {:error, {:unexpected_page, {:unreadable_result_count, text}}}
     end
   end
 
-  defp extract_company_id_from_row(row) do
-    case Floki.find(row, "a[href*='detail'], a[href*='subjektId']") do
-      [link | _] ->
-        href = Floki.attribute(link, "href") |> List.first()
-        extract_id_from_href(href)
+  defp check_result_count({:exact, count}, companies) when length(companies) == count,
+    do: {:ok, Enum.map(companies, &format_or_search_result/1)}
 
-      [] ->
-        "UNKNOWN_#{:rand.uniform(99999)}"
-    end
+  # The register lists the first N only; each result says the list is cut off.
+  defp check_result_count({:first, count}, companies) when length(companies) == count do
+    {:ok,
+     Enum.map(companies, fn company ->
+       company
+       |> format_or_search_result()
+       |> put_in([:metadata, :list_truncated], true)
+     end)}
   end
 
-  defp extract_id_from_href(href) when is_binary(href) do
-    case Regex.run(~r/subjektId=(\d+)/, href) do
-      [_, id] -> id
-      _ -> "UNKNOWN_#{:rand.uniform(99999)}"
-    end
+  defp check_result_count({_kind, count}, companies) do
+    {:error,
+     {:unexpected_page, {:result_count_mismatch, stated: count, parsed: length(companies)}}}
   end
 
-  defp extract_id_from_href(_), do: "UNKNOWN_#{:rand.uniform(99999)}"
+  defp parse_result_rows(rows) do
+    rows
+    |> Enum.with_index(1)
+    |> Enum.reduce_while({:ok, []}, fn {row, index}, {:ok, acc} ->
+      case company_from_row(row) do
+        {:ok, company} ->
+          {:cont, {:ok, [company | acc]}}
 
-  defp extract_text_from_cell(nil), do: nil
-
-  defp extract_text_from_cell(cell) do
-    cell
-    |> Floki.text()
-    |> String.trim()
+        {:error, reason} ->
+          {:halt, {:error, {:unexpected_page, {:unreadable_result, index, reason}}}}
+      end
+    end)
     |> case do
+      {:ok, companies} -> {:ok, Enum.reverse(companies)}
+      {:error, _reason} = error -> error
+    end
+  end
+
+  # One `li.result`: a `table.result-details` of `<th>label:</th><td>value</td>`
+  # pairs and `ul.result-links` whose links carry the subjektId. The page does
+  # not state a legal form, so none is given.
+  defp company_from_row(row) do
+    fields = row_fields(row)
+    name_cell = Map.get(fields, "Název subjektu")
+    name = name_cell && name_cell |> Floki.find("strong") |> List.first() |> node_text()
+
+    with {:ok, company_id} <- row_subjekt_id(row),
+         {:ok, company_name} <- required(name, :no_subject_name) do
+      subject_state = name_cell |> Floki.find(".subject-state") |> List.first() |> node_text()
+
+      {:ok,
+       %{
+         company_id: company_id,
+         company_name: company_name,
+         ico: fields |> Map.get("IČO") |> node_text() |> digits(),
+         legal_form: nil,
+         registration_court: fields |> Map.get("Spisová značka") |> node_text() |> court_name(),
+         # A row without a state label ("Vymazáno") is a subject the register
+         # lists as currently registered.
+         status: if(subject_state, do: String.downcase(subject_state), else: "active")
+       }}
+    end
+  end
+
+  defp row_fields(row) do
+    row
+    |> Floki.find("table.result-details tr")
+    |> Enum.flat_map(fn {_tag, _attrs, cells} -> pair_cells(Enum.filter(cells, &is_tuple/1)) end)
+    |> Map.new()
+  end
+
+  defp pair_cells([{"th", _, _} = th, {"td", _, _} = td | rest]) do
+    case node_text(th) do
+      nil -> pair_cells(rest)
+      label -> [{String.trim_trailing(label, ":"), td} | pair_cells(rest)]
+    end
+  end
+
+  defp pair_cells([_other | rest]), do: pair_cells(rest)
+  defp pair_cells([]), do: []
+
+  defp row_subjekt_id(row) do
+    row
+    |> Floki.find("ul.result-links a")
+    |> Floki.attribute("href")
+    |> Enum.find_value(fn href ->
+      case Regex.run(~r/[?&]subjektId=(\d+)/, href) do
+        [_, id] -> id
+        nil -> nil
+      end
+    end)
+    |> required(:no_subjekt_id)
+  end
+
+  defp required(nil, reason), do: {:error, reason}
+  defp required(value, _reason), do: {:ok, value}
+
+  defp node_text(nil), do: nil
+
+  defp node_text(node) do
+    case node |> Floki.text() |> String.replace(~r/\s+/u, " ") |> String.trim() do
       "" -> nil
       text -> text
+    end
+  end
+
+  defp digits(nil), do: nil
+
+  defp digits(text) do
+    case String.replace(text, ~r/\D/, "") do
+      "" -> nil
+      digits -> digits
+    end
+  end
+
+  # "H 7 vedená u Městského soudu v Praze" -> "Městského soudu v Praze"
+  defp court_name(nil), do: nil
+
+  defp court_name(file_reference) do
+    case String.split(file_reference, " vedená u ", parts: 2) do
+      [_file_number, court] -> court
+      [_unsplit] -> nil
     end
   end
 
@@ -953,7 +1069,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     %{
       source: :czech_or_enhanced,
       source_id: company.company_id,
-      title: "#{company.company_name} (#{company.legal_form})",
+      title: search_result_title(company),
       url: "#{@detail_endpoint}?subjektId=#{company.company_id}&typ=PLATNY",
       data: %{
         company_id: company.company_id,
@@ -973,6 +1089,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       }
     }
   end
+
+  defp search_result_title(%{legal_form: form} = company) when is_binary(form),
+    do: "#{company.company_name} (#{form})"
+
+  defp search_result_title(company), do: company.company_name
 
   defp calculate_base_confidence(company) do
     base = 0.7
@@ -1214,8 +1335,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     # Calculate TTL based on data characteristics
     base_ttl = @base_cache_ttl
 
+    # Search results are a list, company details one map.
+    records = List.wrap(data)
+
     # Adjust based on data quality
-    quality_scores = Enum.map(data, &Map.get(&1, :quality_score, 0.5))
+    quality_scores = Enum.map(records, &Map.get(&1, :quality_score, 0.5))
 
     avg_quality =
       if !Enum.empty?(quality_scores),
@@ -1226,7 +1350,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     quality_multiplier = 0.5 + avg_quality
 
     # Adjust based on result count (more results = more stable = longer cache)
-    count_multiplier = min(2.0, 1.0 + length(data) * 0.1)
+    count_multiplier = min(2.0, 1.0 + length(records) * 0.1)
 
     final_ttl =
       (base_ttl * quality_multiplier * count_multiplier)
@@ -1260,16 +1384,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       {"typ", "PLATNY"}
     ]
 
-    case execute_or_request(@detail_endpoint, params, state) do
-      {:ok, html} ->
-        # Parse details with ML enhancement
-        parsed_details = parse_enhanced_details(html, company_id, state)
-
-        # Cache with adaptive TTL
-        cache_with_adaptive_ttl("details:#{company_id}", parsed_details, state)
-
-        {:ok, parsed_details}
-
+    # An unreadable extract used to come back as {:ok, {:error, _}} and was
+    # cached as company details (GitLab #2124).
+    with {:ok, html} <- execute_or_request(@detail_endpoint, params, state),
+         {:ok, parsed_details} <- parse_enhanced_details(html, company_id, state) do
+      cache_with_adaptive_ttl("details:#{company_id}", parsed_details, state)
+      {:ok, parsed_details}
+    else
       {:error, reason} = error ->
         learn_from_failure(:details, company_id, reason, state)
         error
@@ -1277,47 +1398,67 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   end
 
   defp parse_enhanced_details(html, company_id, state) do
-    # Parse company details with ML enhancements
-    case parse_basic_or_details(html, company_id) do
-      {:ok, basic_details} ->
-        enhance_single_result(basic_details, state)
-
-      {:error, _} = error ->
-        error
+    with {:ok, basic_details} <- parse_basic_or_details(html, company_id) do
+      {:ok, enhance_single_result(basic_details, state)}
     end
   end
 
-  defp parse_basic_or_details(html, company_id) do
-    # Basic OR detail parsing logic
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        details = %{
-          source: :czech_or_enhanced,
-          source_id: company_id,
-          company_id: company_id,
-          company_name: extract_text(document, "h1.nazev, .company-name, .detail-name"),
-          ico: extract_text(document, ".ico, .company-ico"),
-          dic: extract_text(document, ".dic, .company-dic"),
-          legal_form: extract_text(document, ".legal-form, .company-type") || "unknown",
-          registration_date: parse_date(extract_text(document, ".registration-date, .reg-date")),
-          registration_court: extract_text(document, ".registration-court, .court") || "Unknown",
-          registered_office: extract_text(document, ".registered-office, .address") || "Unknown",
-          business_activities:
-            extract_text(document, ".business-activities, .activities") || "Not specified",
-          share_capital: parse_share_capital(document),
-          statutory_body: extract_statutory_body(document),
-          shareholders: extract_shareholders_enhanced(document, :enhanced),
-          status: extract_text(document, ".status, .company-status") || "active",
-          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          url: "#{@detail_endpoint}?subjektId=#{company_id}&typ=PLATNY",
-          confidence: 0.8
-        }
-
-        {:ok, details}
-
-      {:error, reason} ->
-        {:error, {:parse_error, reason}}
+  # An extract is read only when the page is the register's extract
+  # (`.vypis-c`) and the company's name or IČO could be read from it; the
+  # register's "Nenalezeno" page is `{:error, :not_found}`. Every other 200 page
+  # used to become details with every field nil or defaulted (GitLab #2124).
+  defp parse_basic_or_details(html, company_id) when is_binary(html) do
+    with {:ok, document} <- parse_or_document(html),
+         :ok <- require_extract(document) do
+      document
+      |> basic_or_details(company_id)
+      |> require_readable_details()
     end
+  end
+
+  defp parse_basic_or_details(_body, _company_id),
+    do: {:error, {:unexpected_page, :non_html_body}}
+
+  defp require_extract(document) do
+    cond do
+      Floki.find(document, @extract_container) != [] ->
+        :ok
+
+      document |> Floki.find("#page-c h1") |> List.first() |> node_text() == "Nenalezeno" ->
+        {:error, :not_found}
+
+      true ->
+        {:error, {:unexpected_page, :no_extract_container}}
+    end
+  end
+
+  defp require_readable_details(%{company_name: nil, ico: nil}),
+    do: {:error, {:unexpected_page, :unreadable_extract}}
+
+  defp require_readable_details(details), do: {:ok, details}
+
+  defp basic_or_details(document, company_id) do
+    %{
+      source: :czech_or_enhanced,
+      source_id: company_id,
+      company_id: company_id,
+      company_name: extract_text(document, "h1.nazev, .company-name, .detail-name"),
+      ico: extract_text(document, ".ico, .company-ico"),
+      dic: extract_text(document, ".dic, .company-dic"),
+      legal_form: extract_text(document, ".legal-form, .company-type") || "unknown",
+      registration_date: parse_date(extract_text(document, ".registration-date, .reg-date")),
+      registration_court: extract_text(document, ".registration-court, .court") || "Unknown",
+      registered_office: extract_text(document, ".registered-office, .address") || "Unknown",
+      business_activities:
+        extract_text(document, ".business-activities, .activities") || "Not specified",
+      share_capital: parse_share_capital(document),
+      statutory_body: extract_statutory_body(document),
+      shareholders: extract_shareholders_enhanced(document, :enhanced),
+      status: extract_text(document, ".status, .company-status") || "active",
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      url: "#{@detail_endpoint}?subjektId=#{company_id}&typ=PLATNY",
+      confidence: 0.8
+    }
   end
 
   defp extract_text(document, selectors) do
@@ -2090,7 +2231,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     case Req.get(@search_endpoint, params: params, compressed: true, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200} = response} ->
         with {:ok, %Req.Response{body: html}} <- ContentEncoding.ensure_decoded(response) do
-          {:ok, parse_basic_or_response(html, query)}
+          parse_basic_or_response(html, query)
         end
 
       {:ok, %{status: status}} ->

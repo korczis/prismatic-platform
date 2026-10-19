@@ -21,6 +21,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
       # Get ownership structure
       {:ok, owners} = RejstrikFirem.get_ownership("28433203")
+
+  ## What counts as read (GitLab #2124)
+
+  A `200` page is the company's page only when it states the requested IČO
+  and a name. Anything else (a search page, a cookie wall, a redesign) is
+  `{:error, {:unexpected_page, reason}}`; it used to become a company named
+  after whatever `<h1>` or `<title>` the page had. Ownership and executives are
+  `{:error, {:unexpected_page, _}}` when their section is missing or no entry
+  can be read from it, never `{:ok, []}`, and `search/2` returns the error
+  instead of `{:ok, []}`. A page Floki cannot parse is
+  `{:error, {:parse_error, reason}}`.
   """
 
   use PrismaticOsintCore.Tool
@@ -103,26 +114,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
   @doc """
   Get ownership structure for a company by ICO.
+
+  The company page carries the ownership section, so it is fetched once and
+  read only when it is the page of `ico`.
   """
   @spec get_ownership(String.t()) :: {:ok, [owner()]} | {:error, term()}
   def get_ownership(ico) when is_binary(ico) do
     Logger.info("Fetching ownership from rejstrik-firem.kurzy.cz: #{ico}")
 
-    case get_company(ico) do
-      {:ok, _company} ->
-        # The company page contains ownership info
-        url = build_company_url(ico)
-
-        case fetch_page(url) do
-          {:ok, html} ->
-            parse_ownership_info(html)
-
-          {:error, reason} ->
-            {:error, reason}
-        end
-
-      {:error, reason} ->
-        {:error, reason}
+    with {:ok, html} <- fetch_page(build_company_url(ico)),
+         {:ok, _company} <- parse_company_info(html, ico) do
+      parse_ownership_info(html)
     end
   end
 
@@ -133,14 +135,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   def get_executives(ico) when is_binary(ico) do
     Logger.info("Fetching executives from rejstrik-firem.kurzy.cz: #{ico}")
 
-    url = build_company_url(ico)
-
-    case fetch_page(url) do
-      {:ok, html} ->
-        parse_executives_info(html)
-
-      {:error, reason} ->
-        {:error, reason}
+    with {:ok, html} <- fetch_page(build_company_url(ico)),
+         {:ok, _company} <- parse_company_info(html, ico) do
+      parse_executives_info(html)
     end
   end
 
@@ -197,23 +194,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   end
 
   defp parse_company_info(html, ico) do
-    doc = Floki.parse_document!(html)
-
-    # Extract company name from title or h1
-    name = extract_company_name(doc)
-
-    # Extract basic info from the structured data
-    info = %{
-      ico: ico,
-      name: name,
-      legal_form: extract_legal_form(doc),
-      address: extract_address(doc),
-      founded: extract_founded_date(doc),
-      share_capital: extract_share_capital(doc),
-      status: extract_status(doc)
-    }
-
-    {:ok, info}
+    with {:ok, doc} <- parse_page(html),
+         :ok <- require_ico_on_page(doc, ico),
+         {:ok, name} <- require_name(extract_company_name(doc)) do
+      {:ok,
+       %{
+         ico: ico,
+         name: name,
+         legal_form: extract_legal_form(doc),
+         address: extract_address(doc),
+         founded: extract_founded_date(doc),
+         share_capital: extract_share_capital(doc),
+         status: extract_status(doc)
+       }}
+    end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
       Logger.error("parse_company_info: #{Exception.message(e)}")
@@ -221,17 +215,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   end
 
   defp parse_ownership_info(html) do
-    doc = Floki.parse_document!(html)
-
-    # Look for ownership section - typically contains "Společníci" or "Akcionáři"
-    ownership_section = find_ownership_section(doc)
-
-    if ownership_section do
-      owners = extract_owners_from_section(ownership_section)
-      {:ok, owners}
-    else
-      # No ownership section found
-      {:ok, []}
+    with {:ok, doc} <- parse_page(html) do
+      # Look for ownership section - typically contains "Společníci" or "Akcionáři"
+      doc
+      |> find_ownership_section()
+      |> section_entries(&extract_owners_from_section/1, :ownership)
     end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
@@ -240,21 +228,101 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   end
 
   defp parse_executives_info(html) do
-    doc = Floki.parse_document!(html)
-
-    # Look for executives section - typically "Statutární orgán" or "Jednatelé"
-    executives_section = find_executives_section(doc)
-
-    if executives_section do
-      executives = extract_executives_from_section(executives_section)
-      {:ok, executives}
-    else
-      {:ok, []}
+    with {:ok, doc} <- parse_page(html) do
+      # Look for executives section - typically "Statutární orgán" or "Jednatelé"
+      doc
+      |> find_executives_section()
+      |> section_entries(&extract_executives_from_section/1, :executives)
     end
   rescue
     e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
       Logger.error("parse_executives_info: #{Exception.message(e)}")
       {:error, {:parse_error, e}}
+  end
+
+  defp parse_page(html) when is_binary(html) do
+    case Floki.parse_document(html) do
+      {:ok, doc} -> {:ok, doc}
+      {:error, reason} -> {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_page(_body), do: {:error, {:unexpected_page, :non_html_body}}
+
+  # The company's own page states its IČO (often spaced, "284 33 203") before
+  # any other IČO it lists (related firms, firms at the same address). A 200
+  # page whose first IČO-labelled number is another one, or that has none, is
+  # some other page and says nothing about the company. A "not found" page may
+  # repeat the requested IČO, so it is rejected by its wording first; that
+  # wording is read only in the heading or title and next to the labelled IČO,
+  # so a company page that says "nenalezeno" in a footer or an empty section
+  # is still read. The IČO is eight digits, not the start of a longer number.
+  # No kurzy.cz page is captured as a fixture yet, so a page this cannot place
+  # is an error rather than a company.
+  @not_found_marker ~r/nenalezen|nebyl[ao]? nalezen|neexistuje/iu
+  @labelled_ico ~r/\bIČO?\s*:?\s*((?:\d\s*){7}\d)(?!\d)/u
+  @ico_context_before 60
+  @ico_context_after 120
+
+  defp require_ico_on_page(doc, ico) do
+    text = Floki.text(doc, sep: " ")
+
+    cond do
+      not_found_page?(doc, text) ->
+        {:error, {:unexpected_page, :not_found_page}}
+
+      first_labelled_ico(text) == ico ->
+        :ok
+
+      true ->
+        {:error, {:unexpected_page, :ico_not_on_page}}
+    end
+  end
+
+  defp not_found_page?(doc, text) do
+    heading = doc |> Floki.find("h1, title") |> Floki.text(sep: " ")
+
+    Regex.match?(@not_found_marker, heading) or
+      Regex.match?(@not_found_marker, labelled_ico_context(text))
+  end
+
+  # The text around the first labelled IČO, where a not-found page states
+  # that the firm with that IČO was not found.
+  defp labelled_ico_context(text) do
+    case Regex.run(@labelled_ico, text) do
+      [match | _] ->
+        [before, rest] = String.split(text, match, parts: 2)
+
+        last_before =
+          before |> String.reverse() |> String.slice(0, @ico_context_before) |> String.reverse()
+
+        last_before <> match <> String.slice(rest, 0, @ico_context_after)
+
+      nil ->
+        ""
+    end
+  end
+
+  defp first_labelled_ico(text) do
+    case Regex.run(@labelled_ico, text, capture: :all_but_first) do
+      [digits] -> String.replace(digits, ~r/\s/u, "")
+      nil -> nil
+    end
+  end
+
+  defp require_name(name) when is_binary(name) and name != "", do: {:ok, name}
+  defp require_name(_name), do: {:error, {:unexpected_page, :no_company_name}}
+
+  # A section that is missing, or from which no entry can be read, is not an
+  # empty list: the page did not tell who the owners or executives are.
+  defp section_entries(nil, _extract, kind),
+    do: {:error, {:unexpected_page, {:no_section, kind}}}
+
+  defp section_entries(section, extract, kind) do
+    case extract.(section) do
+      [] -> {:error, {:unexpected_page, {:unreadable_section, kind}}}
+      entries -> {:ok, entries}
+    end
   end
 
   defp extract_company_name(doc) do
@@ -503,8 +571,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
         {:ok, [result] |> Enum.take(limit)}
 
-      {:error, _reason} ->
-        {:ok, []}
+      # A lookup that failed is not "no company" (GitLab #2124).
+      {:error, _reason} = error ->
+        error
     end
   end
 

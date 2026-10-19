@@ -19,6 +19,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.ContentEncodingOfflineTest do
 
   @undecodable_body <<0x8B, 0x00, 0xFF, 0x13, 0x37, 0x00, 0x42>>
 
+  # Captured or.justice.cz pages, kept with the domain-core client that they
+  # were captured for (see that directory's README).
+  @or_justice_fixtures Path.expand("../../../../../prismatic/test/fixtures/or_justice", __DIR__)
+
   # Answers every Req request with `responder.(request)`; no socket is opened.
   defp stub(responder) when is_function(responder, 1) do
     previous = Req.default_options()
@@ -76,19 +80,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ContentEncodingOfflineTest do
   end
 
   describe "OrRegistry (fallback path production uses)" do
-    @or_search_page """
-    <html><body>
-      <table class="company-results"><tbody>
-        <tr>
-          <td><a href="/ias/ui/rejstrik-firma.vysledky?subjektId=354402">CS Com Sys s.r.o.</a></td>
-          <td>28433203</td>
-          <td>s.r.o.</td>
-          <td>Městský soud v Praze</td>
-          <td>active</td>
-        </tr>
-      </tbody></table>
-    </body></html>
-    """
+    # The register's real answer to `rejstrik-$firma?ico=27927822`, captured
+    # 2026-10-08 for the domain-core client. Since GitLab #2124 the adapter
+    # reads only the register's own result markup; the hand-written
+    # `table.company-results` page that stood here never existed on the site.
+    @or_search_page File.read!(Path.join(@or_justice_fixtures, "search_ico_27927822.html"))
 
     setup do
       # search/2 and get_details/2 take basic_search/basic_get_details only while
@@ -107,8 +103,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ContentEncodingOfflineTest do
         gzip_response(@or_search_page)
       end)
 
-      assert {:ok, [result | _]} = OrRegistry.search("CS Com Sys", [])
-      assert result.data.ico == "28433203"
+      assert {:ok, [result]} = OrRegistry.search("27927822", [])
+      assert result.data.ico == "27927822"
 
       assert_received {:accept_encoding, accept_encoding}
       assert accept_encoding != [], "basic_search must ask Req to decompress"
