@@ -6,6 +6,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   rate limiting, and response parsing.
   """
 
+  alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+
   require Logger
 
   @default_timeout 30_000
@@ -174,17 +176,33 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   end
 
   @doc """
-  Rate limit requests to avoid overwhelming Czech government servers.
-  Uses non-blocking delay pattern.
-  """
-  @spec rate_limit(term()) :: term()
-  def rate_limit(delay_ms \\ 1000) do
-    # Use Process.send_after for non-blocking delay
-    ref = make_ref()
-    Process.send_after(self(), {:rate_limit_complete, ref}, delay_ms)
+  Wait for `source`'s next request slot: requests of one source go at least
+  `interval_ms` apart, across every process of the VM.
 
+  The slot comes from `Prismatic.OSINT.CzechLegal.Clients.RateLimiter.reserve/2`,
+  then the caller waits for it here. Returns `:ok` when the request may go, or
+  the limiter's error (`{:error, :rate_limiter_not_started}` when it is not
+  running): the caller must not send the request then.
+
+  GitLab #2094 (item 12): this used to wait `delay_ms` inside the calling
+  process only, so callers running at the same time all sent together and a
+  government server saw a burst, not one request per interval.
+  """
+  @spec rate_limit(term(), non_neg_integer()) ::
+          :ok | {:error, :rate_limiter_not_started | {:rate_limiter_unavailable, term()}}
+  def rate_limit(source, interval_ms) when is_integer(interval_ms) and interval_ms >= 0 do
+    with {:ok, wait_ms} <- RateLimiter.reserve(source, interval_ms) do
+      wait(wait_ms)
+    end
+  end
+
+  defp wait(0), do: :ok
+
+  # Suspends only the calling process; no message is sent or awaited.
+  defp wait(wait_ms) do
     receive do
-      {:rate_limit_complete, ^ref} -> :ok
+    after
+      wait_ms -> :ok
     end
   end
 

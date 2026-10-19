@@ -31,7 +31,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
       config :prismatic, Prismatic.OSINT.CzechLegal.Clients.CommercialRegister,
         rate_limit_ms: 2_000
 
-  `rate_limit_ms` is the pause taken before each request (default 2 s). The
+  `rate_limit_ms` is the least time between two requests to the register
+  (default 2 s), counted across every process of the VM through
+  `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`; without that limiter a
+  lookup is `{:error, :rate_limiter_not_started}` and sends nothing. The
   HTTP layer is `Prismatic.OSINT.CzechLegal.Clients.Base`, which tests point
   at a `Req.Test` stub through `:czech_legal_req_options`.
   """
@@ -84,6 +87,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
           | {:transport_error, term()}
           | {:unexpected_page, term()}
           | {:parse_error, term()}
+          | :rate_limiter_not_started
+          | {:rate_limiter_unavailable, term()}
           | term()
 
   @doc """
@@ -219,18 +224,19 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     end
   end
 
-  # One polite, sequential request. Every non-success is an error; HTTP 404 on
-  # these endpoints means the endpoint is wrong, not that a company is absent.
+  # One polite request, spaced from every other request to the register in
+  # this VM. Every non-success is an error; HTTP 404 on these endpoints means
+  # the endpoint is wrong, not that a company is absent.
   defp fetch(url, params) do
-    Base.rate_limit(rate_limit_ms())
-
-    case Base.get(url, params: params, timeout: @request_timeout) do
-      {:ok, body} when is_binary(body) -> {:ok, body}
-      {:ok, _other} -> {:error, {:unexpected_page, :non_html_body}}
-      {:error, :not_found} -> {:error, {:http_error, 404}}
-      {:error, :rate_limited} -> {:error, {:http_error, 429}}
-      {:error, {:http_error, status, _body}} -> {:error, {:http_error, status}}
-      {:error, reason} -> {:error, reason}
+    with :ok <- Base.rate_limit(__MODULE__, rate_limit_ms()) do
+      case Base.get(url, params: params, timeout: @request_timeout) do
+        {:ok, body} when is_binary(body) -> {:ok, body}
+        {:ok, _other} -> {:error, {:unexpected_page, :non_html_body}}
+        {:error, :not_found} -> {:error, {:http_error, 404}}
+        {:error, :rate_limited} -> {:error, {:http_error, 429}}
+        {:error, {:http_error, status, _body}} -> {:error, {:http_error, status}}
+        {:error, reason} -> {:error, reason}
+      end
     end
   end
 

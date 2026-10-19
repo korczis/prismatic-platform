@@ -39,6 +39,12 @@ defmodule Prismatic.Registries.CuzkClient do
   empty. If a legitimate authenticated/licensed ČÚZK data channel (e.g. the
   paid ISKN/RÚIAN data services) becomes available, this client should be
   pointed at that instead of the bot-protected public web UI.
+
+  `search_by_owner/1` returns that error without sending a request (GitLab
+  #2094): it is the lookup every registry search makes, and asking a host that
+  is known to answer only with the challenge cost up to four attempts of 45 s
+  each for the same answer. The other functions still send their request and
+  report the redirect they get.
   """
 
   require Logger
@@ -50,8 +56,8 @@ defmodule Prismatic.Registries.CuzkClient do
   Search property by address.
 
   NOTE: verified live (2026-07-29) that this hits the same
-  `nahlizenidokn.cuzk.cz` host-level Radware bot-protection challenge as
-  `search_by_owner/1` -- see the moduledoc. Returns
+  `nahlizenidokn.cuzk.cz` host-level Radware bot-protection challenge as the
+  owner search -- see the moduledoc. Returns
   `{:error, :not_publicly_searchable}` rather than a misleading `{:ok, []}`
   when the challenge redirect is detected.
 
@@ -76,43 +82,29 @@ defmodule Prismatic.Registries.CuzkClient do
   end
 
   @doc """
-  Search property by owner name.
+  Search property by owner name: **not publicly searchable**.
 
-  NOTE: ČÚZK does not expose this as a public, unauthenticated search --
-  see the moduledoc. Verified live (2026-07-29): this request is redirected
-  to a Radware Bot Manager challenge page rather than returning real data.
-  This function detects that redirect and returns
-  `{:error, :not_publicly_searchable}` instead of a misleading `{:ok, []}`
-  (which would look identical to "searched and found no properties").
+  Returns `{:error, :not_publicly_searchable}` at once and makes no request.
 
-  ## Example
+  Owner search lives on `nahlizenidokn.cuzk.cz`, whose every request (verified
+  live on 2026-07-29, see the moduledoc) ends at a Radware Bot Manager
+  challenge. The request used to be sent anyway on every
+  `CzechRegistryClient.comprehensive_search/2`, `search_person/1` and
+  `search_property/1`, and on every ČÚZK search in `czech_registries_live.ex`,
+  only to come back as this same error after up to four attempts of 45 s
+  each (GitLab #2094, item 11). The error is a source failure, never "owns no
+  property": callers report ČÚZK as not read. An owner search needs a licensed
+  channel (the paid ČÚZK WSDP / ISKN services), which this client does not
+  have.
 
-  Not written as an `iex>` doctest on purpose: unlike the other examples in
-  this module, this one is now syntactically valid and would otherwise be
-  picked up and executed as a real network call by every default
-  (non-`:live_network`) `mix test` run, via this module's `doctest` call.
-
-      CuzkClient.search_by_owner("Martin Pavlik")
-      #=> {:error, :not_publicly_searchable}
+      iex> Prismatic.Registries.CuzkClient.search_by_owner("Jan Novák")
+      {:error, :not_publicly_searchable}
   """
-  @spec search_by_owner(term()) :: term()
+  @spec search_by_owner(String.t()) :: {:error, :not_publicly_searchable}
   def search_by_owner(owner_name) when is_binary(owner_name) do
-    # An owner is often a natural person (CzechRegistryClient.search_person/1
-    # passes the person's name here): the name is not logged.
-    Logger.debug("Searching ČÚZK by owner")
-
-    params = %{
-      "jmeno" => owner_name,
-      "typVyhledavani" => "vlastnik"
-    }
-
-    case make_request("/StrankaVlastnika/Vlastnici/VlastniciVyhledat", params) do
-      {:ok, html} ->
-        parse_owner_search_results(html)
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # An owner is often a natural person: the name is not logged.
+    Logger.debug("ČÚZK owner search is not publicly available; no request sent")
+    {:error, :not_publicly_searchable}
   end
 
   @doc """
@@ -370,34 +362,6 @@ defmodule Prismatic.Registries.CuzkClient do
     }
   end
 
-  defp parse_owner_search_results(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results = extract_owner_entries(document)
-        {:ok, results}
-
-      {:error, reason} ->
-        {:error, {:parse_error, reason}}
-    end
-  end
-
-  defp extract_owner_entries(document) do
-    document
-    |> Floki.find("div.owner-result, table.owner-table tr")
-    |> Enum.map(&parse_owner_entry/1)
-    |> Enum.reject(&is_nil/1)
-  end
-
-  defp parse_owner_entry(element) do
-    %{
-      name: extract_owner_name(element),
-      birth_number: extract_birth_number(element),
-      address: extract_owner_address(element),
-      properties: extract_owned_properties(element),
-      ownership_type: extract_ownership_type(element)
-    }
-  end
-
   defp parse_property_details(html) do
     case Floki.parse_document(html) do
       {:ok, document} ->
@@ -531,42 +495,6 @@ defmodule Prismatic.Registries.CuzkClient do
   defp extract_property_owner(element) do
     element
     |> Floki.find(".owner, .property-owner")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  # Owner-specific extraction functions
-
-  defp extract_owner_name(element) do
-    element
-    |> Floki.find(".owner-name, td:first-child")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_birth_number(element) do
-    element
-    |> Floki.find(".birth-number, .rc")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_owner_address(element) do
-    element
-    |> Floki.find(".owner-address")
-    |> Floki.text()
-    |> String.trim()
-  end
-
-  defp extract_owned_properties(element) do
-    element
-    |> Floki.find(".owned-properties li, .property-list li")
-    |> Enum.map(&extract_text/1)
-  end
-
-  defp extract_ownership_type(element) do
-    element
-    |> Floki.find(".ownership-type")
     |> Floki.text()
     |> String.trim()
   end

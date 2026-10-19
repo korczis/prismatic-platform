@@ -1,166 +1,115 @@
 # Prismatic M&A Due Diligence Generator
 
-**Status**: ✅ MVP Ready (Kompilováno, připraveno k testování)
+**Status**: partial. A report reads two of its four sources: the public register
+(Commercial Register) and the insolvency register (ISIR). Court cases and enforcement
+proceedings are not checked, and every report says so. A report with an unchecked
+source is rated `incomplete` (or `high` when what was read already justifies it),
+never `low`.
 
-## 🎯 Účel
+## Navigation
 
-Automatický generátor due diligence reportů pro strategic mergers využívající:
-- **Existující Czech OSINT infrastrukturu** (60+ agents)
-- **Real-time data z CZ registrů** (ARES, Justice, ISIR, Executors)
-- **Risk scoring algoritmus**
-- **Professional Markdown/PDF reporty**
+- **Parent**: [prismatic/](../README.md)
+- **Children**:
+  - [reports/](./reports/README.md)
 
-## 📦 Co je implementováno (DNES!)
+## Purpose
 
-### Moduly
+Generates a due-diligence report for a Czech company: it resolves the subject in the
+public register, collects what the Czech registry clients can read, scores the legal
+findings and writes Markdown, JSON and (optionally) PDF output.
 
-| Modul | Soubor | Funkce |
-|-------|--------|--------|
-| **Types** | `types.ex` | Type definitions pro reports |
-| **EntityResolver** | `entity_resolver.ex` | Name → IČO fuzzy matching |
-| **DataCollector** | `data_collector.ex` | Parallel OSINT data collection |
-| **ReportGenerator** | `reports/report_generator.ex` | Markdown report generation |
-| **PDFGenerator** | `reports/pdf_generator.ex` | PDF export (via Pandoc) |
-| **Mix Task** | `../../mix/tasks/prismatic.dd.generate.ex` | CLI interface |
+## Modules
 
-### Funkce
+| Module | File | What it does |
+|--------|------|--------------|
+| **Types** | `types.ex` | Report, subject and source-result types |
+| **EntityResolver** | `entity_resolver.ex` | Name or IČO to one register subject; "not registered" and "register unreadable" stay distinct |
+| **DataCollector** | `data_collector.ex` | Reads every source in its own supervised task; a failed, crashed or timed-out source is `unavailable`, never empty |
+| **ReportGenerator** | `reports/report_generator.ex` | Markdown report, JSON and per-source files |
+| **PDFGenerator** | `reports/pdf_generator.ex` | PDF export through Pandoc (optional) |
+| **Mix task** | `../../mix/tasks/prismatic.dd.generate.ex` | Command-line interface |
 
-✅ **Entity Resolution**: `"ORLEN Česká republika a.s."` → IČO (fuzzy matching)
-✅ **Data Collection**: Paralelní fetch z 4 Czech OSINT sources
-✅ **Risk Scoring**: Legal + Corporate risk calculation
-✅ **Markdown Report**: Professional EEx template
-✅ **PDF Export**: Pandoc integration (optional)
-✅ **Mix Task**: Command-line interface
+## Data sources
 
-## 🚀 Použití
+| Source | Client | Status | What is read |
+|--------|--------|--------|--------------|
+| **Commercial Register** (or.justice.cz) | `Prismatic.OSINT.CzechLegal.Clients.CommercialRegister` | Read. Parser built against captured register pages | Search hit and current extract: name, IČO, legal form, address, statutory bodies, share capital |
+| **ISIR** (insolvency register) | `Prismatic.Registries.JusticeClient.search_insolvency_page/1`, by IČO | Read. ISIR returns at most 50 debtors per request; a list it cut off is recorded as `partial` | Insolvency proceedings of the subject |
+| **Court cases** (InfoSoud) | `Prismatic.OSINT.CzechLegal.Clients.CourtCases` | **Not implemented**: `{:error, :not_implemented}`, no request. InfoSoud has no party-name search | Nothing; the report lists the source as not checked |
+| **Enforcement proceedings** | `Prismatic.OSINT.CzechLegal.Clients.Executors` | **Not implemented**: `{:error, :not_implemented}`, no request. No public debtor search is wired | Nothing; the report lists the source as not checked |
 
-### Basic Usage
+The register client spaces its requests at least 2 s apart across the whole VM
+(`Prismatic.OSINT.CzechLegal.Clients.RateLimiter`, started by the application).
+Concurrent reports therefore queue for the register instead of sending bursts. The
+spacing is set in config (`rate_limit_ms`); there are no environment variables for it.
+
+ISIR requests are **not** spaced. The pipeline reads ISIR through
+`JusticeClient.search_insolvency_page/1`, which does not use the limiter (only
+`Prismatic.OSINT.CzechLegal.Clients.ISIR`, the ISIR agent's client, does), so
+concurrent reports send their ISIR requests together.
+
+## Usage
 
 ```bash
 # By company name (entity resolution)
 mix prismatic.dd.generate --subject "ORLEN Česká republika a.s."
 
 # By IČO (direct lookup)
-mix prismatic.dd.generate --ico 12345678
+mix prismatic.dd.generate --ico 25725882
 
 # Custom output directory
-mix prismatic.dd.generate --subject "Google LLC" --out ./my_reports
+mix prismatic.dd.generate --subject "REDACTED a.s." --out ./my_reports
 
 # With PDF generation (requires pandoc)
-mix prismatic.dd.generate --subject "ORLEN" --pdf
+mix prismatic.dd.generate --ico 25725882 --pdf
 ```
 
-### Output Structure
+The task exits non-zero when the register lists no such subject ("not registered")
+and, separately, when the register could not be read. Sources that fail during
+collection are printed as NOT CHECKED and named in the report.
 
-```
+### Output structure
+
+```text
 reports/YYYY-MM-DD-company-name/
 ├── report.md           # Markdown report
 ├── report.json         # Structured data
-├── report.pdf          # PDF (if --pdf flag)
+├── report.pdf          # PDF (with --pdf and pandoc installed)
 ├── run.log             # Execution log
 └── sources/
     ├── commercial_register.json
     ├── isir.json
-    ├── court_cases.json
-    └── executors.json
+    ├── court_cases.json   # status unavailable: not implemented
+    └── executors.json     # status unavailable: not implemented
 ```
 
-## 📊 Data Sources (Automated)
+## Report sections
 
-| Source | Client | Data Collected |
-|--------|--------|----------------|
-| **Commercial Register** | `Prismatic.OSINT.CzechLegal.Clients.CommercialRegister` | Company info, ownership, officers |
-| **ISIR (Insolvence)** | `Prismatic.OSINT.CzechLegal.Clients.ISIR` | Insolvency proceedings |
-| **Court Cases** | `Prismatic.OSINT.CzechLegal.Clients.CourtCases` | Litigation history |
-| **Executors** | `Prismatic.OSINT.CzechLegal.Clients.Executors` | Enforcement proceedings |
+1. **Executive summary**: risk level, red flags (including every source not checked)
+2. **Corporate overview**: registration, statutory bodies, from the register extract
+3. **Legal and compliance**: insolvencies; court cases and enforcement shown as not checked
+4. **Risk assessment**: legal score only (no corporate score is computed); a lower bound
+   when a legal source was not read
+5. **Data sources**: the status of every source (read, partial, unavailable)
+6. **Conclusion and recommendations**: based on the risk level
 
-## 🧪 Testing
+## Testing
 
 ```bash
-# Compile check
-mix compile
-
-# Test with demo company
-mix prismatic.dd.generate --subject "ABC s.r.o." --ico 12345678
-
-# With real company (ORLEN)
-mix prismatic.dd.generate --subject "ORLEN Česká republika a.s."
+# From apps/prismatic
+mix test test/prismatic/ma
 ```
 
-## 📋 Report Sections
+The register-reading tests (`*_offline_test.exs`, `entity_resolver_test.exs`) serve
+captured register pages through `Req.Test` stubs instead of the network.
 
-1. **Executive Summary** - Risk score, red flags
-2. **Corporate Overview** - Registration, ownership, officers
-3. **Legal & Compliance** - Insolvencies, court cases, enforcement
-4. **Risk Assessment** - Multi-factor risk scoring
-5. **Data Sources** - Source status (success/failed)
-6. **Conclusion & Recommendations** - Based on risk level
-
-## ⚙️ Configuration
-
-### PDF Generation Setup
+## PDF generation
 
 ```bash
 # Install Pandoc (optional, for PDF export)
 brew install pandoc  # macOS
 apt install pandoc   # Ubuntu
-
-# Test PDF generation
-mix prismatic.dd.generate --subject "Test Company" --pdf
 ```
-
-### Environment Variables
-
-```bash
-# Rate limiting (milliseconds between requests)
-export OSINT_RATE_LIMIT=2000
-
-# Timeout for data collection (milliseconds)
-export OSINT_TIMEOUT=60000
-```
-
-## 🎯 Alpine Style Development (TODAY)
-
-**What we built in ~2 hours:**
-
-1. ✅ Module structure (`lib/prismatic/ma/`)
-2. ✅ EntityResolver with fuzzy matching
-3. ✅ DataCollector with parallel Task.async
-4. ✅ Risk scoring (basic legal + corporate)
-5. ✅ Markdown template (comprehensive)
-6. ✅ PDF generator (Pandoc integration)
-7. ✅ Mix task CLI
-8. ✅ Compilation successful
-
-**ZERO database migrations needed** - uses existing Czech OSINT infrastructure!
-
-## 💰 Pricing Model (Reference)
-
-| Tier | Price | Features |
-|------|-------|----------|
-| Basic | €300-800 | Czech registries, basic risk |
-| Advanced | €1,500-3,500 | + Media, network viz, timeline |
-| Premium | €5,000-15,000 | + Multi-jurisdiction, custom analysis |
-
-## 🔜 Next Steps (Phase 2)
-
-- [ ] Playwright PDF generation (better styling)
-- [ ] LiveView UI for report preview
-- [ ] Financial data upload (CSV)
-- [ ] Advanced risk algorithms
-- [ ] Multi-company batch processing
-- [ ] API endpoints for programmatic access
-
-## 📞 Support
-
-Pro dotazy k implementaci:
-- Dokumentace: Tento soubor
-- Type specs: `types.ex`
-- Template: `reports/markdown_template.eex`
-
----
-
-**Built with Alpine Style** - Fast, light, iterative. Ship every day.
 
 ---
 
