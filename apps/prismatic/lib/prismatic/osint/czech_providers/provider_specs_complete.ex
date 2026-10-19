@@ -1,21 +1,20 @@
 defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
   @moduledoc """
-  Complete Implementation of First 100 Critical Czech OSINT Providers.
-
-  This module contains fully implemented, production-ready specifications
-  for the top 100 most critical Czech OSINT providers, organized by priority
-  and reliability for maximum intelligence coverage.
+  Specifications of critical Czech OSINT providers, organized by priority and
+  reliability. The number in each tier is what `validate_all_providers/0`
+  reports; it is not written here because entries are removed when a source
+  dies (InfoSoud, GitLab #2124).
 
   ## Priority Classification
 
-  **Tier 1 (Critical - 20 providers)**: Government sources with highest reliability
-  **Tier 2 (High - 30 providers)**: Major business and legal sources
-  **Tier 3 (Important - 25 providers)**: Specialized domain sources
-  **Tier 4 (Standard - 25 providers)**: Additional coverage sources
+  **Tier 1 (Critical)**: Government sources with highest reliability
+  **Tier 2 (High)**: Major business and legal sources
+  **Tier 3 (Important)**: Specialized domain sources
+  **Tier 4 (Standard)**: Additional coverage sources
 
   ## Implementation Standards
 
-  All 100 providers include:
+  Every provider includes:
   - Complete API/web interface specifications
   - Rate limiting and authentication details
   - Data validation schemas
@@ -48,7 +47,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
   def get_tier(3), do: tier_3_important()
   def get_tier(4), do: tier_4_standard()
 
-  ## Tier 1: Critical Government Sources (20 providers)
+  ## Tier 1: Critical Government Sources
 
   defp tier_1_critical do
     [
@@ -233,23 +232,9 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
         integration_complexity: :medium
       },
 
-      # 10. InfoSoud
-      %{
-        id: "infosoud_justice_cz",
-        name: "InfoSoud",
-        category: :government,
-        subcategory: :court_decisions,
-        base_url: "https://infosoud.justice.cz",
-        capabilities: [:court_decisions, :case_search, :judge_info, :legal_precedents],
-        data_types: [:court_data, :decision_info, :judge_data],
-        quality_score: 0.90,
-        reliability: :high,
-        rate_limit_per_minute: 40,
-        timeout_ms: 15_000,
-        auth_type: :none,
-        freshness_hours: 24,
-        integration_complexity: :medium
-      },
+      # 10. InfoSoud: removed (GitLab #2124). infosoud.justice.cz answers 301
+      # to an Angular application shell with no party search
+      # (apps/prismatic/test/fixtures/infosoud/README.md).
 
       # 11. Nejvyšší soud ČR
       %{
@@ -442,7 +427,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
     ]
   end
 
-  ## Tier 2: High Priority Business & Legal Sources (30 providers)
+  ## Tier 2: High Priority Business & Legal Sources
 
   defp tier_2_high do
     [
@@ -652,7 +637,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
     ]
   end
 
-  ## Tier 3: Important Specialized Sources (25 providers)
+  ## Tier 3: Important Specialized Sources
 
   defp tier_3_important do
     [
@@ -698,7 +683,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
     ]
   end
 
-  ## Tier 4: Standard Coverage Sources (25 providers)
+  ## Tier 4: Standard Coverage Sources
 
   defp tier_4_standard do
     [

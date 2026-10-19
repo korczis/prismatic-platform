@@ -1,3 +1,5 @@
+# TACH:COVERAGE_OK - investigate/2, get_status/1 and get_report/1 run a live crawl
+# through the GenServer; the report sections are covered offline.
 # credo:disable-for-this-file Credo.Check.Refactor.Nesting
 # Why: Czech registry investigation crawler — multi-stage parsing requires nesting.
 defmodule PrismaticCrawler.CzechRegistryCrawler do
@@ -89,15 +91,11 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       rate_limit: 2500,
       priority: :medium
     },
+    # Not implemented (GitLab #2124): see crawl_court_registry/1. The old
+    # infosoud.justice.cz URLs answer 301 to an Angular application shell
+    # (captured 2026-10-18, apps/prismatic/test/fixtures/infosoud/README.md).
     court_registry: %{
       name: "Court Registry System",
-      base_url: "https://infosoud.justice.cz",
-      search_url: "https://infosoud.justice.cz/InfoSoud/seznam.do",
-      endpoints: %{
-        civil: "/seznam-soudcu",
-        family: "/rodinne-soudy",
-        commercial: "/obchodni-soudy"
-      },
       rate_limit: 2000,
       priority: :medium
     },
@@ -161,7 +159,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   # GenServer Implementation
 
   @impl true
-  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting Czech Registry Crawler")
 
@@ -316,7 +315,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       :justice_or -> crawl_justice_registry(search_analysis, registry_config)
       :cuzk -> crawl_property_registry(search_analysis, registry_config)
       :isir -> crawl_insolvency_registry(search_analysis, registry_config)
-      :court_registry -> crawl_court_registry(search_analysis, registry_config)
+      :court_registry -> crawl_court_registry(search_analysis)
       :czso -> crawl_statistical_office(search_analysis, registry_config)
       :professional -> crawl_professional_registries(search_analysis, registry_config)
     end
@@ -713,136 +712,40 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end
   end
 
-  # Court Registry Crawler
-  defp crawl_court_registry(search_analysis, config) do
-    Logger.info("Starting Court Registry crawl")
+  @doc """
+  The court registry entry of an investigation: **not checked**.
 
-    # Search family courts for divorce proceedings
-    family_results = search_family_courts(search_analysis, config)
+  Returns the entry without a request. It used to GET
+  `https://infosoud.justice.cz/InfoSoud/seznam.do` with the name for family and
+  civil courts. That host answers `301` to `https://infosoud.gov.cz/InfoSoud`, an
+  Angular application shell with no `table.court-table` (captured 2026-10-18,
+  `apps/prismatic/test/fixtures/infosoud/README.md`), and a failed request was
+  turned into `[]`, so every investigation reported `total_found: 0` court
+  cases and a `:minimal` legal risk for a source it never read (GitLab #2124).
+  InfoSoud has no search by party name; it looks a proceeding up by court plus
+  case number.
 
-    # Search civil courts for other proceedings
-    civil_results = search_civil_courts(search_analysis, config)
+  `total_found` is `nil` (not counted, not zero) and `status` is
+  `:not_checked`; the legal and family-court analyses of the report say so.
 
-    all_results = family_results ++ civil_results
+      iex> entry = PrismaticCrawler.CzechRegistryCrawler.crawl_court_registry(%{strategies: []})
+      iex> {entry.status, entry.reason, entry.total_found, entry.results}
+      {:not_checked, :not_implemented, nil, []}
+  """
+  @spec crawl_court_registry(map()) :: map()
+  def crawl_court_registry(_search_analysis) do
+    Logger.info("Court Registry System is not implemented; reported as not checked")
 
     %{
       registry: "Court Registry System",
-      total_found: length(all_results),
-      results: all_results,
-      crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      status: :not_checked,
+      reason: :not_implemented,
+      total_found: nil,
+      # Kept a list so the entity extraction can iterate it; `status` is what
+      # says the source was not read.
+      results: [],
+      crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
-  end
-
-  defp search_family_courts(search_analysis, config) do
-    Logger.debug("Searching family courts for divorce proceedings")
-
-    # Execute each search strategy with proper accumulation
-    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
-      search_params = %{
-        "jmeno" => strategy.query,
-        "typ_rizeni" => "RODINNE"
-      }
-
-      strategy_results =
-        case perform_court_search(search_params, config) do
-          {:ok, court_results} ->
-            Enum.map(court_results, fn result ->
-              result
-              |> Map.put(:search_strategy, strategy.type)
-              |> Map.put(:confidence, strategy.relevance)
-              |> Map.put(:court_type, "family")
-            end)
-
-          {:error, reason} ->
-            Logger.warning("Family court search failed: #{inspect(reason)}")
-            []
-        end
-
-      # Non-blocking rate limiting with TokenBucketRateLimiter
-      acquire_rate_limit_token(:court_registry)
-
-      acc_results ++ strategy_results
-    end)
-  end
-
-  defp search_civil_courts(search_analysis, config) do
-    Logger.debug("Searching civil courts")
-
-    # Execute each search strategy with proper accumulation
-    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
-      search_params = %{
-        "jmeno" => strategy.query,
-        "typ_rizeni" => "CIVILNI"
-      }
-
-      strategy_results =
-        case perform_court_search(search_params, config) do
-          {:ok, court_results} ->
-            Enum.map(court_results, fn result ->
-              result
-              |> Map.put(:search_strategy, strategy.type)
-              |> Map.put(:confidence, strategy.relevance)
-              |> Map.put(:court_type, "civil")
-            end)
-
-          {:error, reason} ->
-            Logger.warning("Civil court search failed: #{inspect(reason)}")
-            []
-        end
-
-      # Non-blocking rate limiting with TokenBucketRateLimiter
-      acquire_rate_limit_token(:court_registry)
-
-      acc_results ++ strategy_results
-    end)
-  end
-
-  defp perform_court_search(params, config) do
-    query_string = URI.encode_query(params)
-    url = "#{config.search_url}?#{query_string}"
-
-    case HttpClient.get(url) do
-      {:ok, %{status: 200, body: html_body}} ->
-        {:ok, parse_court_html_results(html_body)}
-
-      {:ok, %{status: status}} ->
-        {:error, {:http_error, status}}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp parse_court_html_results(html) do
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        cases =
-          document
-          |> Floki.find("table.court-table tr")
-          |> Enum.map(&extract_court_case_from_row/1)
-          |> Enum.filter(&(&1 != nil))
-
-        cases
-
-      {:error, _} ->
-        []
-    end
-  end
-
-  defp extract_court_case_from_row(row) do
-    case Floki.find(row, "td") do
-      cells when length(cells) >= 4 ->
-        %{
-          case_number: Floki.text(Enum.at(cells, 0)),
-          court_name: Floki.text(Enum.at(cells, 1)),
-          case_type: Floki.text(Enum.at(cells, 2)),
-          date_filed: Floki.text(Enum.at(cells, 3)),
-          registry_source: "Court Registry"
-        }
-
-      _ ->
-        nil
-    end
   end
 
   # Czech Statistical Office Crawler
@@ -1119,7 +1022,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       address_correlations: address_correlations,
       date_correlations: date_correlations,
       overall_confidence: overall_confidence,
-      total_registries_searched: map_size(all_results),
+      total_registries_searched: count_registries_searched(all_results),
       total_records_found: count_total_records(all_results),
       analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
@@ -1152,9 +1055,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp extract_dates_from_result(result) do
     dates = []
 
-    dates = if Map.get(result, :filed_date), do: [Map.get(result, :filed_date) | dates], else: dates
-    dates = if Map.get(result, :date_filed), do: [Map.get(result, :date_filed) | dates], else: dates
-    dates = if Map.get(result, "datum_zalozeni"), do: [Map.get(result, "datum_zalozeni") | dates], else: dates
+    dates =
+      if Map.get(result, :filed_date), do: [Map.get(result, :filed_date) | dates], else: dates
+
+    dates =
+      if Map.get(result, :date_filed), do: [Map.get(result, :date_filed) | dates], else: dates
+
+    dates =
+      if Map.get(result, "datum_zalozeni"),
+        do: [Map.get(result, "datum_zalozeni") | dates],
+        else: dates
 
     dates
   end
@@ -1172,7 +1082,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         do: [Map.get(result, :registration_number) | identifiers],
         else: identifiers
 
-    identifiers = if Map.get(result, :case_number), do: [Map.get(result, :case_number) | identifiers], else: identifiers
+    identifiers =
+      if Map.get(result, :case_number),
+        do: [Map.get(result, :case_number) | identifiers],
+        else: identifiers
 
     identifiers
   end
@@ -1244,7 +1157,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     normalized1 = normalize_name(name1)
     normalized2 = normalize_name(name2)
 
-    if normalized1 == "" or normalized2 == "", do: 0.0, else: jaro_similarity(normalized1, normalized2)
+    if normalized1 == "" or normalized2 == "",
+      do: 0.0,
+      else: jaro_similarity(normalized1, normalized2)
   end
 
   defp normalize_name(name) do
@@ -1328,9 +1243,11 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     round(weighted_confidence)
   end
 
+  # A registry that was not checked has `total_found: nil` and adds nothing.
   defp count_total_records(all_results) do
-    Enum.reduce(all_results, 0, fn {_key, registry_data}, acc ->
-      acc + registry_data.total_found
+    Enum.reduce(all_results, 0, fn
+      {_key, %{total_found: found}}, acc when is_integer(found) -> acc + found
+      {_key, _not_checked}, acc -> acc
     end)
   end
 
@@ -1344,7 +1261,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         investigation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         search_strategies_used: length(search_analysis.strategies),
         search_confidence: search_analysis.confidence_level,
-        registries_searched: map_size(all_results),
+        registries_searched: count_registries_searched(all_results),
+        registries_not_checked: registries_not_checked(all_results),
         total_records_discovered: count_total_records(all_results)
       },
       executive_summary: generate_executive_summary(target_name, all_results, correlation_analysis),
@@ -1438,7 +1356,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Check for multiple court cases
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+
+    family_cases =
+      Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
 
     critical =
       if length(family_cases) > 1 do
@@ -1452,7 +1372,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     critical =
       if length(business_results) > 5 do
-        ["Extensive business entity involvement (#{length(business_results)} entities)" | critical]
+        [
+          "Extensive business entity involvement (#{length(business_results)} entities)"
+          | critical
+        ]
       else
         critical
       end
@@ -1460,16 +1383,33 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     Enum.reverse(critical)
   end
 
-  defp assess_investigation_completeness(all_results) do
+  @doc """
+  Completeness of an investigation over the registries in `all_results`.
+
+  A registry whose entry has `status: :not_checked` was never read, so it is
+  not counted as searched and lowers the completeness percentage; it is listed
+  under `registries_not_checked`.
+
+      iex> results = %{
+      ...>   ares: %{total_found: 2, results: []},
+      ...>   court_registry: PrismaticCrawler.CzechRegistryCrawler.crawl_court_registry(%{})
+      ...> }
+      iex> c = PrismaticCrawler.CzechRegistryCrawler.assess_investigation_completeness(results)
+      iex> {c.registries_searched, c.registries_not_checked, c.success_percentage}
+      {1, [:court_registry], 100}
+  """
+  @spec assess_investigation_completeness(map()) :: map()
+  def assess_investigation_completeness(all_results) do
     total_registries = map_size(@czech_registries)
-    searched_registries = map_size(all_results)
+    searched_registries = count_registries_searched(all_results)
     registries_with_results = count_registries_with_results(all_results)
 
     completeness_percentage = round(searched_registries / total_registries * 100)
-    success_percentage = round(registries_with_results / searched_registries * 100)
+    success_percentage = percentage(registries_with_results, searched_registries)
 
     %{
       registries_searched: searched_registries,
+      registries_not_checked: registries_not_checked(all_results),
       total_available_registries: total_registries,
       registries_with_findings: registries_with_results,
       completeness_percentage: completeness_percentage,
@@ -1489,8 +1429,24 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp count_registries_with_results(all_results) do
     Enum.count(all_results, fn {_key, registry_data} ->
-      registry_data.total_found > 0
+      is_integer(registry_data.total_found) and registry_data.total_found > 0
     end)
+  end
+
+  # A registry entry with `status: :not_checked` was never read.
+  defp count_registries_searched(all_results) do
+    map_size(all_results) - length(registries_not_checked(all_results))
+  end
+
+  defp registries_not_checked(all_results) do
+    for {key, %{status: :not_checked}} <- all_results, do: key
+  end
+
+  defp percentage(_part, 0), do: 0
+  defp percentage(part, whole), do: round(part / whole * 100)
+
+  defp court_registry_checked?(all_results) do
+    not match?(%{court_registry: %{status: :not_checked}}, all_results)
   end
 
   defp count_business_entities(all_results) do
@@ -1666,9 +1622,40 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     }
   end
 
-  defp analyze_legal_proceedings(all_results) do
+  @doc """
+  The legal proceedings section of an investigation report, from the
+  registry entries of `all_results`.
+
+  When the court registry was not checked (`crawl_court_registry/1`), the
+  section has `status: :incomplete`, `court_proceedings` and the legal risk are
+  not assessed, and only the insolvency part is analysed (GitLab #2124): with
+  no court cases read, `:minimal` legal risk would read as a clean record.
+  """
+  @spec analyze_legal_proceedings(map()) :: map()
+  def analyze_legal_proceedings(all_results) do
     Logger.debug("Analyzing legal proceedings")
 
+    if court_registry_checked?(all_results) do
+      analyze_checked_legal_proceedings(all_results)
+    else
+      insolvency_results = get_in(all_results, [:isir, :results]) || []
+
+      # No court proceedings count and no legal risk level: with the court
+      # registry unread, :minimal would read as a clean record.
+      %{
+        status: :incomplete,
+        not_checked: [:court_registry],
+        court_proceedings: %{status: :not_checked, reason: :not_implemented},
+        insolvency_proceedings: analyze_insolvency_proceedings(insolvency_results),
+        legal_risk_assessment: %{
+          risk_level: :not_assessed,
+          reason: {:not_checked, [:court_registry]}
+        }
+      }
+    end
+  end
+
+  defp analyze_checked_legal_proceedings(all_results) do
     court_results = get_in(all_results, [:court_registry, :results]) || []
     insolvency_results = get_in(all_results, [:isir, :results]) || []
 
@@ -1681,7 +1668,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp analyze_court_proceedings(court_results) do
-    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+    family_cases =
+      Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+
     civil_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "civil" end)
 
     %{
@@ -1758,7 +1747,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         ["History of insolvency proceedings" | factors]
       end
 
-    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+    family_cases =
+      Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
 
     factors =
       if length(family_cases) > 1 do
@@ -1815,7 +1805,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     property_count = count_property_records(all_results)
     insolvency_count = length(get_in(all_results, [:isir, :results]) || [])
 
-    risk_score = calculate_financial_risk_score(business_entities, property_count, insolvency_count)
+    risk_score =
+      calculate_financial_risk_score(business_entities, property_count, insolvency_count)
 
     %{
       risk_score: risk_score,
@@ -1956,11 +1947,23 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end
   end
 
-  defp analyze_family_court_records(all_results) do
+  @doc """
+  The family court section of an investigation report. `status: :not_checked`
+  with `total_family_cases: nil` when the court registry was not checked
+  (GitLab #2124), never a count of zero.
+  """
+  @spec analyze_family_court_records(map()) :: map()
+  def analyze_family_court_records(%{court_registry: %{status: :not_checked}}) do
+    %{status: :not_checked, reason: :not_implemented, total_family_cases: nil}
+  end
+
+  def analyze_family_court_records(all_results) do
     Logger.debug("Analyzing family court records")
 
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+
+    family_cases =
+      Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
 
     %{
       total_family_cases: length(family_cases),
@@ -2340,7 +2343,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Family situation recommendations
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+
+    family_cases =
+      Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
 
     recommendations =
       if length(family_cases) > 1 do
@@ -2361,18 +2366,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp assess_data_quality(all_results, correlation_analysis) do
-    total_registries_searched = map_size(all_results)
+    total_registries_searched = count_registries_searched(all_results)
     registries_with_results = count_registries_with_results(all_results)
     total_records = count_total_records(all_results)
 
-    data_coverage = registries_with_results / total_registries_searched * 100
+    data_coverage = percentage(registries_with_results, total_registries_searched)
 
     %{
       overall_quality: determine_overall_data_quality(data_coverage, correlation_analysis.overall_confidence),
       registry_coverage: %{
         searched: total_registries_searched,
+        not_checked: registries_not_checked(all_results),
         with_results: registries_with_results,
-        coverage_percentage: round(data_coverage)
+        coverage_percentage: data_coverage
       },
       correlation_quality: %{
         confidence_level: correlation_analysis.overall_confidence,
@@ -2536,7 +2542,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   # Utility Functions
 
   defp generate_investigation_id(target_name) do
-    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()
+    timestamp =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix()
+
     name_hash = :crypto.hash(:md5, target_name) |> Base.encode16(case: :lower)
     "czech_registry_#{String.slice(name_hash, 0, 8)}_#{timestamp}"
   end
