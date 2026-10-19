@@ -27,6 +27,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.SharedRateLimitTest do
   # depends on it.
   @interval 250
   @callers 5
+  # Interval of the dead-caller tests; see their describe block.
+  @dead_interval 10_000
 
   setup do
     # OSINTSupervisor runs the limiter in the application tree; outside it the
@@ -81,13 +83,28 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.SharedRateLimitTest do
 
   describe "RateLimiter.reserve/2" do
     test "callers asking at the same time get slots one interval apart", %{source: source} do
-      waits =
-        concurrently(fn ->
-          assert {:ok, wait_ms} = RateLimiter.reserve(source, @interval)
-          wait_ms
-        end)
+      test_pid = self()
 
-      sorted = Enum.sort(waits)
+      # Each caller stays alive until every caller has its slot, as a caller of
+      # Base.rate_limit/2 does while it waits: a caller that dies before its
+      # slot comes gives the slot back (GitLab #2115), so callers that exited
+      # right after reserving would hand their slots on to the next one.
+      callers =
+        for _caller <- 1..@callers do
+          Task.async(fn ->
+            assert {:ok, wait_ms} = RateLimiter.reserve(source, @interval)
+            send(test_pid, {:reserved, self()})
+
+            receive do
+              :release -> wait_ms
+            end
+          end)
+        end
+
+      for %Task{pid: pid} <- callers, do: assert_receive({:reserved, ^pid}, 10_000)
+      for %Task{pid: pid} <- callers, do: send(pid, :release)
+
+      sorted = callers |> Task.await_many(10_000) |> Enum.sort()
       assert hd(sorted) == 0
 
       # Slot k is k intervals after the first; the wait is that, less the few
@@ -107,6 +124,109 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.SharedRateLimitTest do
 
       assert {:ok, 0} = RateLimiter.reserve(other, 1_000)
     end
+  end
+
+  # Regression (GitLab #2115, item 2): a slot reserved by a caller that was
+  # killed while it waited stayed taken, so every later caller of the source
+  # waited one interval longer than it needed to.
+  #
+  # reserve/2 only computes a wait and nothing here sleeps, so the interval can
+  # be long: the bounds below leave half an interval (5 s) for the machine to
+  # be slow between two reservations.
+  describe "RateLimiter.reserve/2 and a caller that dies" do
+    test "a caller killed while it waits does not keep its slot", %{source: source} do
+      assert {:ok, 0} = RateLimiter.reserve(source, @dead_interval)
+      waiter = start_waiter(source, @dead_interval)
+      assert_receive {:reserved, ^waiter, {:ok, waiter_wait}}, 5_000
+      assert waiter_wait > div(@dead_interval, 2)
+
+      kill(waiter)
+
+      # The dead waiter's slot, one interval after the first, goes to the next
+      # caller instead of the slot after it.
+      assert {:ok, wait_ms} = RateLimiter.reserve(source, @dead_interval)
+      assert wait_ms <= @dead_interval
+      assert wait_ms > div(@dead_interval, 2)
+    end
+
+    test "a caller still waiting keeps its slot", %{source: source} do
+      assert {:ok, 0} = RateLimiter.reserve(source, @dead_interval)
+      waiter = start_waiter(source, @dead_interval)
+      on_exit(fn -> Process.exit(waiter, :kill) end)
+      assert_receive {:reserved, ^waiter, {:ok, _waiter_wait}}, 5_000
+
+      assert {:ok, wait_ms} = RateLimiter.reserve(source, @dead_interval)
+      assert wait_ms > div(@dead_interval * 3, 2)
+    end
+
+    test "a caller that dies after its slot came keeps it for one interval", %{source: source} do
+      # Its slot is now, so its request may already have gone out.
+      waiter = start_waiter(source, @dead_interval)
+      assert_receive {:reserved, ^waiter, {:ok, 0}}, 5_000
+
+      kill(waiter)
+
+      assert {:ok, wait_ms} = RateLimiter.reserve(source, @dead_interval)
+      assert wait_ms > div(@dead_interval, 2)
+    end
+
+    test "a freed slot too short for the next interval is not taken", %{source: source} do
+      # Slots at 0, 1 and 2 intervals; the one at 1 is freed. A request that
+      # needs two intervals would overlap the slot at 2, so it goes after it.
+      assert {:ok, 0} = RateLimiter.reserve(source, @dead_interval)
+      freed = start_waiter(source, @dead_interval)
+      assert_receive {:reserved, ^freed, {:ok, _freed_wait}}, 5_000
+      kept = start_waiter(source, @dead_interval)
+      on_exit(fn -> Process.exit(kept, :kill) end)
+      assert_receive {:reserved, ^kept, {:ok, _kept_wait}}, 5_000
+
+      kill(freed)
+
+      assert {:ok, wait_ms} = RateLimiter.reserve(source, @dead_interval * 2)
+      assert wait_ms > div(@dead_interval * 5, 2)
+    end
+
+    test "the refill tick drops the slots of dead callers", %{source: source} do
+      waiter = start_waiter(source, @dead_interval)
+      assert_receive {:reserved, ^waiter, {:ok, 0}}, 5_000
+      later = start_waiter(source, @dead_interval)
+      assert_receive {:reserved, ^later, {:ok, _later_wait}}, 5_000
+
+      kill(later)
+
+      # The tick runs on a copy of the limiter's state, in a task: a
+      # :refill_tokens sent to the shared limiter would leave it a second
+      # refill timer for the rest of the run.
+      state = :sys.get_state(RateLimiter)
+
+      assert {:noreply, %{reservations: reservations}} =
+               Task.await(Task.async(fn -> RateLimiter.handle_info(:refill_tokens, state) end))
+
+      # The slot that has come stays; the dead caller's future slot is gone.
+      assert [{_slot, @dead_interval, ^waiter}] = Map.fetch!(reservations, source)
+    end
+  end
+
+  # Reserves a slot of `source`, reports it to the test and then waits to be
+  # killed, as a caller of Base.rate_limit/2 waits for its slot. Not linked, so
+  # killing it does not take the test down.
+  defp start_waiter(source, interval_ms) do
+    test_pid = self()
+
+    spawn(fn ->
+      send(test_pid, {:reserved, self(), RateLimiter.reserve(source, interval_ms)})
+
+      receive do
+        :never_sent -> :ok
+      end
+    end)
+  end
+
+  # Returns once `pid` is dead, so the reservation that follows sees it dead.
+  defp kill(pid) do
+    ref = Process.monitor(pid)
+    Process.exit(pid, :kill)
+    assert_receive {:DOWN, ^ref, :process, ^pid, :killed}, 5_000
   end
 
   describe "Base.rate_limit/2" do
