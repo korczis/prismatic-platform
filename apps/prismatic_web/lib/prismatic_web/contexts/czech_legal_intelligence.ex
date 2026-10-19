@@ -103,34 +103,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         # Emit sources started
         emit_sources_started(investigation_id, :company, ico, data_sources)
 
-        # Run parallel investigations
-        tasks = [
-          Task.async(fn -> fetch_ares_data(ico) end),
-          Task.async(fn -> fetch_justice_cz_data(:company, ico) end),
-          Task.async(fn -> fetch_rzp_data(ico) end),
-          Task.async(fn -> fetch_isir_data(:company, ico) end)
-        ]
-
-        # Add conditional tasks
-        tasks =
-          if Map.get(opts, :include_properties) == false do
-            tasks
-          else
-            tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
-          end
-
-        tasks =
-          if Map.get(opts, :include_proceedings) == false do
-            tasks
-          else
-            tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
-          end
-
-        # Wait for all results
-        results = Task.await_many(tasks, 30_000)
-
-        # Consolidate results
-        consolidated = consolidate_company_results(ico, results, opts)
+        consolidated = collect_company_sources(ico, opts)
 
         # Update investigation progress
         Osint.complete_investigation(report.analysis_id, consolidated)
@@ -199,29 +172,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         # Emit sources started
         emit_sources_started(investigation_id, :person, identifier, data_sources)
 
-        # Run parallel investigations
-        tasks = [
-          Task.async(fn -> fetch_justice_cz_data(:person, opts) end),
-          Task.async(fn -> fetch_isir_data(:person, opts) end)
-        ]
-
-        tasks =
-          if Map.get(opts, :include_properties) == false do
-            tasks
-          else
-            tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
-          end
-
-        tasks =
-          if Map.get(opts, :include_proceedings) == false do
-            tasks
-          else
-            tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
-          end
-
-        results = Task.await_many(tasks, 30_000)
-
-        consolidated = consolidate_person_results(opts, results)
+        consolidated = collect_person_sources(opts)
 
         Osint.complete_investigation(report.analysis_id, consolidated)
 
@@ -267,26 +218,65 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:property, identifier, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-      {:cuzk, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
+      cuzk_entry = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
 
-      # For each property, get cross-referenced data
-      enriched_properties =
-        Enum.map(properties, fn property ->
-          enrich_property_data(property, opts)
-        end)
+      case property_investigation_result(cuzk_entry, opts) do
+        {:ok, consolidated} ->
+          Osint.complete_investigation(report.analysis_id, consolidated)
+          {:ok, consolidated}
 
-      consolidated = %{
-        search_criteria: opts,
-        properties: enriched_properties,
-        total_count: length(enriched_properties),
-        investigated_at: DateTime.truncate(DateTime.utc_now(), :second)
-      }
-
-      Osint.complete_investigation(report.analysis_id, consolidated)
-
-      {:ok, consolidated}
+        {:error, reason} = error ->
+          # Close the started report as failed, not left running.
+          Osint.fail_investigation(report.analysis_id, reason)
+          error
+      end
     end
   end
+
+  @doc """
+  The result of a property investigation for its ČÚZK source entry.
+
+  A list of properties is consolidated. A failed lookup (`%{error: reason}`,
+  see `source_entry/2`) is `{:error, {:cuzk, reason}}`, never a property list
+  of zero, and so is an answer of any other shape (GitLab #2124).
+
+      iex> {:ok, result} =
+      ...>   PrismaticWeb.Contexts.CzechLegalIntelligence.property_investigation_result(
+      ...>     {:cuzk, [%{lv: "123"}]},
+      ...>     ico: "25725882"
+      ...>   )
+      iex> {result.total_count, result.properties}
+      {1, [%{lv: "123"}]}
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.property_investigation_result(
+      ...>   {:cuzk, %{error: :api_error}},
+      ...>   []
+      ...> )
+      {:error, {:cuzk, :api_error}}
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.property_investigation_result(
+      ...>   {:cuzk, %{lv: "123"}},
+      ...>   []
+      ...> )
+      {:error, {:cuzk, {:unexpected_result, %{lv: "123"}}}}
+  """
+  @spec property_investigation_result({:cuzk, term()}, keyword()) ::
+          {:ok, map()} | {:error, {:cuzk, term()}}
+  def property_investigation_result({:cuzk, properties}, opts) when is_list(properties) do
+    enriched_properties = Enum.map(properties, &enrich_property_data(&1, opts))
+
+    {:ok,
+     %{
+       search_criteria: opts,
+       properties: enriched_properties,
+       total_count: length(enriched_properties),
+       investigated_at: DateTime.truncate(DateTime.utc_now(), :second)
+     }}
+  end
+
+  def property_investigation_result({:cuzk, %{error: reason}}, _opts), do: {:error, {:cuzk, reason}}
+
+  def property_investigation_result({:cuzk, other}, _opts), do: {:error, {:cuzk, {:unexpected_result, other}}}
 
   @doc """
   Comprehensive cross-referenced investigation.
@@ -346,6 +336,76 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     })
   end
 
+  @doc """
+  Whether an optional source is asked for: it is, unless `opts` sets the
+  option to `false`.
+
+  `opts` is the keyword list `investigate_company/2` and `investigate_person/1`
+  take. Both read it with `Map.get/2`, which raises `BadMapError` on a list,
+  so every investigation crashed before its tasks ran (GitLab #2124).
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.include_source?([], :include_proceedings)
+      true
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.include_source?(
+      ...>   [include_proceedings: false],
+      ...>   :include_proceedings
+      ...> )
+      false
+  """
+  @spec include_source?(keyword(), :include_properties | :include_proceedings) :: boolean()
+  def include_source?(opts, option) when is_list(opts) and is_atom(option) do
+    Keyword.get(opts, option) != false
+  end
+
+  @doc """
+  Queries the sources of a company investigation and consolidates them.
+
+  This is the part of `investigate_company/2` after its report is created:
+  the source tasks, chosen by `include_source?/2`, and the consolidated map.
+  Legal proceedings that were not checked are
+  `%{status: :not_checked, error: reason}` (GitLab #2124).
+  """
+  @spec collect_company_sources(String.t(), keyword()) :: map()
+  def collect_company_sources(ico, opts) when is_list(opts) do
+    tasks =
+      [
+        fn -> fetch_ares_data(ico) end,
+        fn -> fetch_justice_cz_data(:company, ico) end,
+        fn -> fetch_rzp_data(ico) end,
+        fn -> fetch_isir_data(:company, ico) end
+      ] ++
+        optional_task(opts, :include_properties, fn -> fetch_cuzk_data(:ico, ico) end) ++
+        optional_task(opts, :include_proceedings, fn -> fetch_infosoud_data(:ico, ico) end)
+
+    results = tasks |> Enum.map(&Task.async/1) |> Task.await_many(30_000)
+    consolidate_company_results(ico, results, opts)
+  end
+
+  @doc """
+  Queries the sources of a person investigation and consolidates them.
+
+  This is the part of `investigate_person/1` after its report is created; see
+  `collect_company_sources/2`.
+  """
+  @spec collect_person_sources(keyword()) :: map()
+  def collect_person_sources(opts) when is_list(opts) do
+    tasks =
+      [
+        fn -> fetch_justice_cz_data(:person, opts) end,
+        fn -> fetch_isir_data(:person, opts) end
+      ] ++
+        optional_task(opts, :include_properties, fn -> fetch_cuzk_data(:person, opts) end) ++
+        optional_task(opts, :include_proceedings, fn -> fetch_infosoud_data(:person, opts) end)
+
+    results = tasks |> Enum.map(&Task.async/1) |> Task.await_many(30_000)
+    consolidate_person_results(opts, results)
+  end
+
+  defp optional_task(opts, option, fun) do
+    if include_source?(opts, option), do: [fun], else: []
+  end
+
   defp determine_data_sources(type, opts) do
     base =
       case type do
@@ -355,8 +415,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         _ -> []
       end
 
-    base = if Keyword.get(opts, :include_properties) == false, do: base, else: base ++ [:cuzk]
-    base = if Keyword.get(opts, :include_proceedings) == false, do: base, else: base ++ [:infosoud]
+    base = if include_source?(opts, :include_properties), do: base ++ [:cuzk], else: base
+    base = if include_source?(opts, :include_proceedings), do: base ++ [:infosoud], else: base
 
     Enum.uniq(base)
   end
@@ -375,66 +435,96 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   # Justice.cz Integration
   defp fetch_justice_cz_data(:company, ico) do
-    {:error, reason} = JusticeCz.search_company_by_ico(ico)
-    Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
-    {:justice_cz, %{error: reason, ico: ico}}
+    source_entry(:justice_cz, JusticeCz.search_company_by_ico(ico))
   end
 
   defp fetch_justice_cz_data(:person, opts) do
     first_name = Keyword.get(opts, :first_name)
     last_name = Keyword.get(opts, :last_name)
-    {:error, reason} = JusticeCz.search_person(first_name, last_name, opts)
-    Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
-    {:justice_cz, %{error: reason}}
+    # The third argument is the birth date; the whole opts list used to go
+    # there and raised ArgumentError when the client interpolated it.
+    source_entry(:justice_cz, JusticeCz.search_person(first_name, last_name, Keyword.get(opts, :dob)))
   end
 
   # ČÚZK Integration
-  defp fetch_cuzk_data(:ico, ico) do
-    # Cuzk.search_by_ico always returns {:ok, data}
-    {:ok, data} = Cuzk.search_by_ico(ico)
-    {:cuzk, data}
-  end
-
-  defp fetch_cuzk_data(:person, opts) do
-    # Cuzk.search_by_person always returns {:ok, data}
-    {:ok, data} = Cuzk.search_by_person(opts)
-    {:cuzk, data}
-  end
+  defp fetch_cuzk_data(:ico, ico), do: source_entry(:cuzk, Cuzk.search_by_ico(ico))
+  defp fetch_cuzk_data(:person, opts), do: source_entry(:cuzk, Cuzk.search_by_person(opts))
 
   # RŽP Integration
-  defp fetch_rzp_data(ico) do
-    # Rzp.get_trade_licenses always returns {:ok, data}
-    {:ok, data} = Rzp.get_trade_licenses(ico)
-    {:rzp, data}
+  defp fetch_rzp_data(ico), do: source_entry(:rzp, Rzp.get_trade_licenses(ico))
+
+  # The source tasks are linked to the investigation. They used bare
+  # `{:ok, data} =` / `{:error, reason} =` matches ("always returns ..."), and
+  # an answer of the other shape (Cuzk's {:error, :api_error}, Justice.cz's
+  # {:ok, company}) raised MatchError in the task and killed the caller. A
+  # failed source is now `%{error: reason}`, which the completeness count
+  # leaves out (GitLab #2124).
+  defp source_entry(source, {:ok, data}), do: {source, data}
+
+  defp source_entry(source, {:error, reason}) do
+    Logger.warning("#{source} fetch failed: #{inspect(reason)}")
+    {source, %{error: reason}}
   end
 
-  # InfoSoud.cz Integration
+  # Any other answer is not data either; a missing clause would raise in the
+  # linked task, the crash this replaces.
+  defp source_entry(source, other) do
+    # The answer may carry personal data; only its presence is logged.
+    Logger.warning("#{source} fetch returned a result of an unexpected shape")
+    {source, %{error: {:unexpected_result, other}}}
+  end
+
+  # InfoSoud.cz Integration. The client answers {:error, :not_implemented}
+  # (GitLab #2124); a `{:ok, data} =` match here would raise in the linked task
+  # and take the investigation down with it.
   defp fetch_infosoud_data(:ico, ico) do
-    # InfoSoud.search_by_ico always returns {:ok, data}
-    {:ok, data} = InfoSoud.search_by_ico(ico)
-    {:infosoud, data}
+    {:infosoud, ico |> InfoSoud.search_by_ico() |> legal_proceedings_entry()}
   end
 
   defp fetch_infosoud_data(:person, opts) do
-    # InfoSoud.search_by_person always returns {:ok, data}
-    {:ok, data} = InfoSoud.search_by_person(opts)
-    {:infosoud, data}
+    {:infosoud, opts |> InfoSoud.search_by_person() |> legal_proceedings_entry()}
   end
+
+  @doc """
+  The `:legal_proceedings` entry of an investigation for an InfoSoud answer.
+
+  A list is what the source returned. A failed lookup is
+  `%{status: :not_checked, error: reason}`, never `[]`: InfoSoud is not
+  implemented (`PrismaticWeb.CzechLegal.Clients.InfoSoud`), and an empty list
+  read as "no court proceedings" for a source that was never read (GitLab
+  #2124). The map carries `:error`, so `data_completeness` and the processed
+  source count leave it out.
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.legal_proceedings_entry(
+      ...>   {:error, :not_implemented}
+      ...> )
+      %{status: :not_checked, error: :not_implemented}
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.legal_proceedings_entry({:ok, []})
+      []
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.legal_proceedings_entry({:ok, %{items: []}})
+      %{status: :not_checked, error: {:unexpected_result, {:ok, %{items: []}}}}
+  """
+  @spec legal_proceedings_entry(term()) ::
+          [map()] | %{status: :not_checked, error: term()}
+  def legal_proceedings_entry({:ok, proceedings}) when is_list(proceedings), do: proceedings
+  def legal_proceedings_entry({:error, reason}), do: %{status: :not_checked, error: reason}
+
+  # Any other answer is not a list of proceedings either.
+  def legal_proceedings_entry(other), do: %{status: :not_checked, error: {:unexpected_result, other}}
 
   # ISIR Integration
-  defp fetch_isir_data(:company, ico) do
-    # Isir.search_by_ico always returns {:ok, data}
-    {:ok, data} = Isir.search_by_ico(ico)
-    {:isir, data}
-  end
-
-  defp fetch_isir_data(:person, opts) do
-    # Isir.search_by_person always returns {:ok, data}
-    {:ok, data} = Isir.search_by_person(opts)
-    {:isir, data}
-  end
+  defp fetch_isir_data(:company, ico), do: source_entry(:isir, Isir.search_by_ico(ico))
+  defp fetch_isir_data(:person, opts), do: source_entry(:isir, Isir.search_by_person(opts))
 
   # Result Consolidation
+
+  # A source that was left out (`include_properties: false`,
+  # `include_proceedings: false`) was not read either; `[]` would read as "no
+  # properties" or "no court proceedings". A source that failed keeps its
+  # `%{error: reason}` (source_entry/2) for the same reason.
+  @source_not_requested %{status: :not_checked, error: :not_requested}
   defp consolidate_company_results(ico, results, _opts) do
     results_map = Map.new(results)
 
@@ -444,8 +534,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       ares_data: results_map |> Map.get(:ares, %{}) |> ensure_map(),
       commercial_register: results_map |> Map.get(:justice_cz, %{}) |> ensure_map(),
       trade_licenses: results_map |> Map.get(:rzp, %{}) |> ensure_map(),
-      properties: results_map |> Map.get(:cuzk, []) |> ensure_list(),
-      legal_proceedings: results_map |> Map.get(:infosoud, []) |> ensure_list(),
+      properties: Map.get(results_map, :cuzk, @source_not_requested),
+      # A list, or %{status: :not_checked, error: _} (legal_proceedings_entry/1).
+      legal_proceedings: Map.get(results_map, :infosoud, @source_not_requested),
       insolvency_status: results_map |> Map.get(:isir, %{}) |> ensure_map(),
       consolidated_at: DateTime.truncate(DateTime.utc_now(), :second),
       data_completeness: calculate_data_completeness(results_map)
@@ -454,9 +545,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp ensure_map(value) when is_map(value), do: value
   defp ensure_map(_), do: %{}
-
-  defp ensure_list(value) when is_list(value), do: value
-  defp ensure_list(_), do: []
 
   defp consolidate_person_results(opts, results) do
     results_map = Map.new(results)
@@ -468,9 +556,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         dob: Keyword.get(opts, :dob)
       },
       investigation_type: :person,
+      # The Justice.cz answer, or %{error: reason} (source_entry/2); before
+      # #2124 this was always %{error: reason}.
       companies: Map.get(results_map, :justice_cz, []),
-      properties: Map.get(results_map, :cuzk, []),
-      legal_proceedings: Map.get(results_map, :infosoud, []),
+      properties: Map.get(results_map, :cuzk, @source_not_requested),
+      legal_proceedings: Map.get(results_map, :infosoud, @source_not_requested),
       insolvency_status: Map.get(results_map, :isir, %{}),
       consolidated_at: DateTime.truncate(DateTime.utc_now(), :second),
       data_completeness: calculate_data_completeness(results_map)
@@ -483,12 +573,27 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     property
   end
 
-  defp calculate_data_completeness(results_map) do
+  @doc """
+  Percentage of the sources in `results_map` that answered.
+
+  A source whose value is a map with `:error` (an unread source, such as
+  `legal_proceedings_entry/1`'s `%{status: :not_checked}`) did not answer. A
+  list is an answer; `Map.has_key?/2` used to raise `BadMapError` on it
+  (GitLab #2124).
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.calculate_data_completeness(%{
+      ...>   cuzk: [],
+      ...>   infosoud: %{status: :not_checked, error: :not_implemented}
+      ...> })
+      50.0
+  """
+  @spec calculate_data_completeness(map()) :: float()
+  def calculate_data_completeness(results_map) do
     total_sources = map_size(results_map)
 
     successful_sources =
       Enum.count(results_map, fn {_k, v} ->
-        not Map.has_key?(v, :error)
+        not (is_map(v) and Map.has_key?(v, :error))
       end)
 
     if total_sources > 0 do
@@ -562,7 +667,31 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
      }}
   end
 
-  defp discover_related_entities(core_data) do
+  @doc """
+  Related entities named by a consolidated company investigation.
+
+  `:properties` is a list of read properties, or a map with `:error` for a
+  ČÚZK lookup that failed or was left out (GitLab #2124). Co-owners come
+  only from read properties; an unread source names nobody.
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.discover_related_entities(%{
+      ...>   properties: [%{co_owners: ["Jan Novák"]}, %{co_owners: ["Jan Novák", "Eva Malá"]}]
+      ...> }).co_owners
+      ["Jan Novák", "Eva Malá"]
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.discover_related_entities(%{
+      ...>   properties: %{error: :api_error},
+      ...>   legal_proceedings: %{status: :not_checked, error: :not_implemented}
+      ...> })
+      %{shareholders: [], directors: [], related_companies: [], co_owners: []}
+  """
+  @spec discover_related_entities(map()) :: %{
+          shareholders: list(),
+          directors: list(),
+          related_companies: list(),
+          co_owners: list()
+        }
+  def discover_related_entities(core_data) do
     # Extract related entities from:
     # - Shareholders/directors from commercial register
     # - Related companies from ARES
@@ -593,17 +722,31 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     |> List.wrap()
   end
 
-  defp extract_co_owners(data) do
-    properties = get_in(data, [:properties, :items]) || []
-
-    properties
-    |> Enum.flat_map(fn prop ->
-      List.wrap(get_in(prop, [:co_owners]))
-    end)
-    |> Enum.uniq()
+  # Read properties are a list (property_investigation_result/2,
+  # consolidate_company_results/3). This read `[:properties, :items]`, which
+  # is nil on a list, so no co-owner was ever reported.
+  defp extract_co_owners(%{properties: properties}) when is_list(properties) do
+    for %{co_owners: co_owners} <- properties, owner <- List.wrap(co_owners), uniq: true, do: owner
   end
 
-  defp assess_company_risk(data) do
+  # A ČÚZK source that failed or was left out (`%{error: _}`) names nobody.
+  defp extract_co_owners(_data), do: []
+
+  @doc """
+  Risk assessment over a consolidated company investigation.
+
+  Legal proceedings that were not checked (`legal_proceedings_entry/1`) are
+  `:not_assessed`, never `:low` (GitLab #2124).
+
+      iex> risk =
+      ...>   PrismaticWeb.Contexts.CzechLegalIntelligence.assess_company_risk(%{
+      ...>     legal_proceedings: %{status: :not_checked, error: :not_implemented}
+      ...>   })
+      iex> risk.legal_risk
+      :not_assessed
+  """
+  @spec assess_company_risk(map()) :: map()
+  def assess_company_risk(data) do
     %{
       insolvency_risk: assess_insolvency_risk(data),
       legal_risk: assess_legal_risk(data),
@@ -622,8 +765,15 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     end
   end
 
-  defp assess_legal_risk(data) do
-    proceedings_count = data |> get_in([:legal_proceedings, :items]) |> List.wrap() |> length()
+  # Proceedings that were not checked score nothing: "low" would read as a
+  # clean record (GitLab #2124).
+  defp assess_legal_risk(%{legal_proceedings: %{status: :not_checked}}), do: :not_assessed
+
+  # The proceedings that were read are a list (legal_proceedings_entry/1).
+  # This read `[:legal_proceedings, :items]`, which is nil on a list, so any
+  # number of proceedings scored :low.
+  defp assess_legal_risk(%{legal_proceedings: proceedings}) when is_list(proceedings) do
+    proceedings_count = length(proceedings)
 
     cond do
       proceedings_count > 10 -> :high
@@ -631,6 +781,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       true -> :low
     end
   end
+
+  # No proceedings entry at all: nothing was read.
+  defp assess_legal_risk(_data), do: :not_assessed
 
   defp assess_financial_risk(data) do
     # Simplified - would analyze financial statements
@@ -720,8 +873,22 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     |> Map.new()
   end
 
-  # Helper to count successfully processed sources
-  defp count_sources_processed(consolidated) do
+  @doc """
+  Number of sources of a consolidated investigation that answered.
+
+  A source whose value is a map with `:error` (a failed lookup, or
+  `%{status: :not_checked}`) is not counted; a list is (GitLab #2124).
+
+      iex> PrismaticWeb.Contexts.CzechLegalIntelligence.count_sources_processed(%{
+      ...>   ares_data: %{ico: "25725882"},
+      ...>   properties: %{error: :api_error},
+      ...>   legal_proceedings: %{status: :not_checked, error: :not_implemented},
+      ...>   insolvency_status: %{proceedings: []}
+      ...> })
+      2
+  """
+  @spec count_sources_processed(map()) :: non_neg_integer()
+  def count_sources_processed(consolidated) do
     consolidated
     |> Map.take([
       :ares_data,
