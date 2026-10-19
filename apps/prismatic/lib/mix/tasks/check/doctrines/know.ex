@@ -15,8 +15,7 @@ defmodule Mix.Tasks.Check.Doctrines.Know do
     # is invariant for the whole run, so it is discovered ONCE — this spawn used
     # to sit inside the Enum.filter closure below, re-running the identical
     # command per candidate file (~6.9k git subprocesses on a full scan; same
-    # N+1 class as the comment_only_changes?/1 amplification, see
-    # helpers_comment_only_test.exs).
+    # N+1 class as the removed per-file comment-only probe, #2055).
     #
     # Membership is an exact path match. It used to be `String.contains?(output,
     # f)`, which false-positives when one path is a substring of another; once the

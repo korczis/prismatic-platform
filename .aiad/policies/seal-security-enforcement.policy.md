@@ -109,7 +109,7 @@ Files automatically exempt from SEAL scanning:
 | `*/migrations/**` | Database migrations (raw SQL expected) |
 | `mix.exs` | Project definition files |
 | `*seal*`, `*enforcement*`, `*security*` | SEAL infrastructure itself |
-| Comment-only changes | Pure documentation improvements |
+| Comment-only changes (Layer 1 Bash hook only) | Pure documentation improvements. Layer 2 (`mix check.doctrines`) has no such skip since #2055: it checks every staged change, including binary and mode-only ones |
 
 ---
 

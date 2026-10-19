@@ -90,29 +90,25 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     if Helpers.exempt?(full_content, file, :zero) do
       []
     else
-      if Helpers.comment_only_changes?(file, opts) do
-        []
-      else
-        # In --changed mode only newly-added lines are scanned, so pre-existing
-        # violations in untouched code are not reported. The line numbers stay
-        # absolute, which is what lets the checks below look at the real
-        # neighbouring line and lets markers resolve against the real file.
-        scan_lines = Helpers.scannable_lines(file, opts)
+      # In --changed mode only newly-added lines are scanned, so pre-existing
+      # violations in untouched code are not reported. The line numbers stay
+      # absolute, which is what lets the checks below look at the real
+      # neighbouring line and lets markers resolve against the real file.
+      scan_lines = Helpers.scannable_lines(file, opts)
 
-        # Same source as the scanned lines: in --changed mode the positions come
-        # from the index, so the clause lookahead and marker scoping must read the
-        # index too or they land on the wrong lines under partial staging.
-        file_lines =
-          if opts[:changed] do
-            file |> Helpers.staged_content() |> String.split("\n")
-          else
-            String.split(full_content, "\n")
-          end
+      # Same source as the scanned lines: in --changed mode the positions come
+      # from the index, so the clause lookahead and marker scoping must read the
+      # index too or they land on the wrong lines under partial staging.
+      file_lines =
+        if opts[:changed] do
+          file |> Helpers.staged_content() |> String.split("\n")
+        else
+          String.split(full_content, "\n")
+        end
 
-        Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          check_pattern(file, file_lines, scan_lines, pattern, check_name, message, marker)
-        end)
-      end
+      Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
+        check_pattern(file, file_lines, scan_lines, pattern, check_name, message, marker)
+      end)
     end
   end
 

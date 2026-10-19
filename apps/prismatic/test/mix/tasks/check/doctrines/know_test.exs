@@ -6,8 +6,10 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
   `Know.check/2` used to spawn `git diff --cached --diff-filter=A --name-only`
   INSIDE its `Enum.filter` closure — the identical, unparameterized command
   re-executed once per candidate file (~6.9k subprocesses on a full scan).
-  Same N+1 process class as the `comment_only_changes?/1` amplification behind
-  the 2026-08-30 CI timeout; see helpers_comment_only_test.exs for that guard.
+  Same N+1 process class as the per-file comment-only probe behind the
+  2026-08-30 CI timeout; that probe is gone (#2055), and
+  helpers_comment_only_test.exs now guards that the pillars that used it spawn
+  no per-file git process in a full scan.
 
   The staged-added list is invariant for a run, so it must be discovered once:
   these tests pin the git subprocess count at exactly 1 regardless of how many
@@ -112,8 +114,10 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
     # of every added `apps/<app>/lib/x.ex`. Substring membership judged the
     # modified root file as new and charged it with a KNOW violation.
     setup do
-      previous = System.get_env("GIT_INDEX_FILE")
-      System.delete_env("GIT_INDEX_FILE")
+      # The code under test runs git with the VM's environment, so a GIT_DIR,
+      # GIT_WORK_TREE or GIT_INDEX_FILE inherited from a hook must not reach it.
+      previous = Map.new(@scratch_git_env, fn {var, _} -> {var, System.get_env(var)} end)
+      Enum.each(previous, fn {var, _} -> System.delete_env(var) end)
 
       repo = Path.join(System.tmp_dir!(), "know_repo_#{:erlang.unique_integer([:positive])}")
       File.mkdir_p!(Path.join(repo, "lib/probe"))
@@ -122,9 +126,10 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
       on_exit(fn ->
         File.rm_rf!(repo)
 
-        if previous,
-          do: System.put_env("GIT_INDEX_FILE", previous),
-          else: System.delete_env("GIT_INDEX_FILE")
+        Enum.each(previous, fn
+          {var, nil} -> System.delete_env(var)
+          {var, value} -> System.put_env(var, value)
+        end)
       end)
 
       {_, 0} = scratch_git(repo, ["init", "-q", "-b", "main"])
