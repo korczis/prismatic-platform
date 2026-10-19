@@ -4,7 +4,7 @@ defmodule PrismaticWeb.DevTools.TestRunnerToolTest do
   # NOTE: `async: false` is intentional. `PrismaticWeb.DevTools.TestRunner` is a
   # GenServer registered under its own module name (a single global name), and this
   # suite repeatedly stops/restarts it to exercise real ETS-backed state. Running
-  # async would let this module's cases race against `test_runner_lifecycle_test.exs` (which
+  # async would let this module's cases race against `test_runner_test.exs` (which
   # manages the same named process).
   use ExUnit.Case, async: false
 
