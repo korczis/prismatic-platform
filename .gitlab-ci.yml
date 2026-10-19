@@ -496,7 +496,9 @@ warmup:build:
 # Lightweight job that validates CI config integrity before any heavy work
 # starts. Runs the static lint script (`scripts/ci/lint_gitlab_ci.sh`) which
 # checks: included files exist, no bare `docker` tag, no normal job uses
-# `local-macos-arm64`, root YAML parses, heavy includes are gated. Token-free.
+# `local-macos-arm64`, root YAML parses, heavy includes are gated, the
+# effective-config routing policy (Check 8), and the offline regression suites
+# of the routing and runner-coverage checks (Check 9). Token-free.
 ci:config:self-check:
   stage: .pre
   image: alpine:3.20

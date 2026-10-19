@@ -153,20 +153,40 @@ runs `scripts/ci/check_ci_routing.py` on the *resolved effective configuration*
 hidden template whose effective tags leave the vocabulary above, or that ends up untagged.
 Exceptions live only in `scripts/ci/ci-routing-allowlist.tsv` (job, tag, mandatory reason).
 
-Regression tests: `scripts/ci/test_check_ci_routing.sh`. Invoked by `ci:config:self-check`
-on every MR / main-branch / web / api / schedule pipeline; run locally with
-`bash scripts/ci/lint_gitlab_ci.sh` before pushing (needs python3 + PyYAML for Check 8).
+`ci:config:self-check` runs `lint_gitlab_ci.sh` on every MR / main-branch / web / api /
+schedule pipeline. Check 9 of the linter runs the offline regression suites of both python
+checks, `scripts/ci/test_check_ci_routing.sh` and `scripts/ci/test_check_runner_coverage.sh`
+(#2106; before that nothing executed them). Run it locally with
+`bash scripts/ci/lint_gitlab_ci.sh` before pushing: Checks 8 and 9 need python3 + PyYAML,
+and Check 9 needs bash, so started as `sh` without bash on PATH it warns and skips them.
 
 **Liveness**: routing says where a job may go; `just ci-runner-coverage`
 (`scripts/ci/check_runner_coverage.py`, also run by `just doctor`) says whether anything is
-there to take it. It resolves the same effective tags, reads the project's runners and fails
-when a tag set that awaited jobs require is held by no online, unpaused runner — the state
-that left every MR pipeline `pending` for three weeks in #2090. A tag set only a
-protected-refs runner holds passes as `COVERED-PROTECTED` and is named, because jobs on the
-default branch and tags run while MR pipelines on other branches would wait. On-request jobs
-never fail it; `prismatic-local-deploy` is reported as fail-closed (§3d); an unreadable
-runner list, an unreadable include or a crash of the check is exit 2, never a pass. Offline
-regression tests: `bash scripts/ci/test_check_runner_coverage.sh`.
+there to take it. It resolves the same effective tags (`inherit: default:` included), reads
+the project's runners and fails when a tag set that awaited jobs require is held by no
+online, unpaused runner — the state that left every MR pipeline `pending` for three weeks in
+#2090. A tag set only protected-refs runners hold is reported as `COVERED-PROTECTED` and
+**fails** when any of its awaited jobs can run on an unprotected ref: those jobs, merge request
+pipelines on topic branches among them, would stay pending. It passes when the rules of every
+awaited job confine it to protected refs (`$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH` or
+`$CI_COMMIT_REF_PROTECTED == "true"`; a tag condition does not count, because only GitLab's
+protected-tag settings make a tag protected), and for `prismatic-local-deploy`, whose runner
+is protected-refs only by design (§3d). On-request jobs never fail it; with no runner,
+`prismatic-local-deploy` is reported as fail-closed; an unreadable runner list, an unreadable
+include or a crash of the check is exit 2, never a pass.
+
+The live path lists project runners only (`type=project_type`; shared runners are disabled
+and the namespace has no group, see §0) and refuses to make more than 200
+per-runner detail calls. A runner whose detail call answers 403 is skipped as a non-taker and
+named in a `NOTE` line; a 403 on the listing itself is exit 2.
+
+**Why there is no scheduled CI run of the coverage check.** The check exists to notice that
+the runner which takes ordinary jobs is gone. A scheduled job would itself need that runner
+(`prismatic-linux-amd64`, lundra), so the one failure it must report is the one that stops it
+from running: it would sit `pending` exactly like every other pipeline did in #2090. Moving it
+to GitLab-hosted runners is not available (hosted runners are disabled for this project, and
+re-enabling them is a cost decision). The check therefore runs where the developer is: in
+`just doctor` and on demand with `just ci-runner-coverage`.
 
 ---
 

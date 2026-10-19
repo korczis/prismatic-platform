@@ -23,6 +23,11 @@
 #      job/tag pair is allowlisted with a reason in ci-routing-allowlist.tsv.
 #      Hard failure where python3+PyYAML exist (the CI job installs both),
 #      soft warning otherwise.
+#   9. The offline regression suites of the two python checks
+#      (test_check_ci_routing.sh, test_check_runner_coverage.sh) pass. They
+#      need bash, so this runs where bash and python3+PyYAML exist (the CI job
+#      installs all three) and is a soft warning otherwise — including when
+#      this linter is started as `sh scripts/ci/lint_gitlab_ci.sh`.
 #
 # Exit codes:
 #   0 — all checks pass
@@ -218,8 +223,7 @@ done
 # -----------------------------------------------------------------------------
 # Checks 4–6 are literal greps; this resolves the config the way GitLab does
 # (include: last-wins + root-wins, extends: chains, default:) and validates
-# every runnable job's EFFECTIVE tags. Regression tests:
-# scripts/ci/test_check_ci_routing.sh.
+# every runnable job's EFFECTIVE tags. Its regression tests run in Check 9.
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
   if python3 "$SCRIPT_DIR/check_ci_routing.py"; then
@@ -229,6 +233,31 @@ if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&
   fi
 else
   warn "python3 + PyYAML unavailable: effective-config routing policy (Check 8) skipped"
+fi
+
+# -----------------------------------------------------------------------------
+# Check 9: the python checks' own regression suites
+# -----------------------------------------------------------------------------
+# Check 8 and `just doctor` trust check_ci_routing.py and check_runner_coverage.py.
+# Their offline suites existed but no runner executed them (#2106), so a
+# regression in either check could land unseen. Both are offline: the routing
+# suite builds fixture configs, the coverage suite reads runners from JSON files
+# and a stub glab, so neither needs a token or the network.
+# In CI the skip branches cannot pass silently: ci:config:self-check installs
+# bash, python3 and py3-yaml (`apk add` in its before_script), and any warning
+# makes this script exit 2, which fails that job.
+if ! command -v bash >/dev/null 2>&1; then
+  warn "bash unavailable: python-check regression suites (Check 9) skipped"
+elif command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
+  for suite in test_check_ci_routing.sh test_check_runner_coverage.sh; do
+    if bash "$SCRIPT_DIR/$suite"; then
+      ok "regression suite $suite passed"
+    else
+      fail "regression suite $suite failed — see its output above"
+    fi
+  done
+else
+  warn "python3 + PyYAML unavailable: python-check regression suites (Check 9) skipped"
 fi
 
 # -----------------------------------------------------------------------------

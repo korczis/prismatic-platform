@@ -233,6 +233,78 @@ job:
 EOF
 expect 0 "$d" "!reference tags parse without error"
 
+# 15b. `inherit: {default: false}` drops the default tags (#2106): the job is
+#      untagged, which the policy forbids. Before, the default tags were applied
+#      regardless and the job looked routed to lundra.
+d="$(fixture inherit_off)"
+cat > "$d/.gitlab-ci.yml" <<'EOF'
+default:
+  tags: [prismatic-linux-amd64]
+job:
+  inherit:
+    default: false
+  script: [echo hi]
+EOF
+expect 1 "$d" "inherit: {default: false} leaves the job untagged and is rejected"
+
+d="$(fixture inherit_tags)"
+cat > "$d/.gitlab-ci.yml" <<'EOF'
+default:
+  tags: [prismatic-linux-amd64]
+job:
+  inherit:
+    default: [tags, image]
+  script: [echo hi]
+EOF
+expect 0 "$d" "inherit: {default: [tags, ...]} keeps the lundra default"
+
+# 15c. GitLab deep-merges hashes across extends:, so the parent's
+#      `default: false` survives a child that only adds `variables: false`.
+d="$(fixture inherit_extends)"
+cat > "$d/.gitlab-ci.yml" <<'EOF'
+default:
+  tags: [prismatic-linux-amd64]
+.bare:
+  inherit:
+    default: false
+job:
+  extends: .bare
+  inherit:
+    variables: false
+  script: [echo hi]
+EOF
+expect 1 "$d" "inherit: deep-merged across extends: still drops the default tags"
+
+# 15d. An explicit empty `tags:` key is an untagged job, never a fallback to the
+#      default tags: key presence decides, not truthiness.
+d="$(fixture explicit_empty_tags)"
+cat > "$d/.gitlab-ci.yml" <<'EOF'
+default:
+  tags: [prismatic-linux-amd64]
+job:
+  tags: []
+  script: [echo hi]
+EOF
+expect 1 "$d" "an explicit tags: [] is untagged and rejected"
+
+# 15e. `tags: null` is untagged too, and is reported as such, not as a tag
+#      literally named "None".
+d="$(fixture explicit_null_tags)"
+cat > "$d/.gitlab-ci.yml" <<'EOF'
+default:
+  tags: [prismatic-linux-amd64]
+job:
+  tags:
+  script: [echo hi]
+EOF
+expect 1 "$d" "an explicit tags: null is untagged and rejected"
+if grep -q 'has NO effective tags' "$d/out.txt" && ! grep -q 'None' "$d/out.txt"; then
+  pass "tags: null is reported as untagged, not as a tag named None"
+else
+  fail "tags: null was not reported as untagged"
+  sed 's/^/       /' "$d/out.txt" | head -8
+fi
+
 # 16. Missing root file → usage error (2), not a silent pass.
 d="$(fixture missing_root)"
 expect 2 "$d" "missing .gitlab-ci.yml exits 2"

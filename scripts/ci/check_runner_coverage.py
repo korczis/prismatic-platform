@@ -12,8 +12,11 @@ which of them can take each distinct tag set right now.
 
 A runner can take a job when it is online, not paused and holds every tag the job
 requires; an untagged job also needs `run_untagged`. A tag set no such runner holds is
-UNCOVERED. A tag set only protected-refs runners hold is COVERED-PROTECTED: jobs on the
-default branch and tags run, merge request pipelines on other branches would wait.
+UNCOVERED. A tag set only protected-refs runners hold is COVERED-PROTECTED: jobs on
+protected refs run, jobs on any other ref (merge request pipelines on topic branches)
+wait forever. It FAILS when an awaited job of that set can run on an unprotected ref
+(#2106); it passes when every awaited job is restricted to protected refs by its rules,
+and for a FAIL_CLOSED tag, whose runner is protected-refs only by design.
 Trigger (bridge) jobs need no runner and are not counted; a tag that is a CI variable
 cannot be resolved offline and is reported, not judged. Jobs that only ever run on request
 (`when: manual` on the job, or every rule `manual`/`never`) are reported but never
@@ -34,15 +37,22 @@ Usage:
                   (id, description, status or online, paused, run_untagged,
                   access_level, tag_list)
 
+The live path reads project runners only (`type=project_type`): this project has no
+group and shared runners are disabled (docs/ci/LOCAL_RUNNER.md). A runner whose detail
+call answers 403 is skipped as a non-taker and named in a NOTE; more than MAX_DETAIL
+listed runners is unknown rather than thousands of API calls.
+
 Exit codes: 0 every awaited tag set is covered or fail-closed · 1 an awaited tag set is
-            uncovered · 2 the configuration or the runners could not be read, or the
-            check itself failed (unknown, never healthy)
+            uncovered, or held only by protected-refs runners while one of its awaited
+            jobs can run on an unprotected ref · 2 the configuration or the runners
+            could not be read, or the check itself failed (unknown, never healthy)
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -53,7 +63,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     import yaml
-    from check_ci_routing import RESERVED_KEYS, is_disabled_stub, merge_config, resolve_job
+    from check_ci_routing import (
+        RESERVED_KEYS,
+        effective_tags,
+        is_disabled_stub,
+        merge_config,
+        resolve_job,
+    )
 except ImportError as exc:  # pragma: no cover - PyYAML missing is a usage error
     print(f"check_runner_coverage: cannot import the routing resolver: {exc}", file=sys.stderr)
     sys.exit(2)
@@ -62,6 +78,9 @@ DEFAULT_PROJECT = "korczis/prismatic-platform"
 API_TIMEOUT_S = 20
 PAGE_SIZE = 100
 MAX_PAGES = 50
+# Upper bound on per-runner detail calls. The listing carries no tags, so every listed
+# runner costs one call; past this many the answer is unknown, not a slow crawl.
+MAX_DETAIL = 200
 
 # Tags that are uncovered on purpose. A job carrying one waits until the runner it names
 # is registered, and that wait is the control, not a failure (docs/ci/LOCAL_RUNNER.md §3).
@@ -73,6 +92,60 @@ FAIL_CLOSED = {
 
 class Unknown(Exception):
     """The answer cannot be known: report it as exit 2, never as a verdict."""
+
+
+class Forbidden(Unknown):
+    """The API answered 403 for this path: the caller may not read that object."""
+
+
+# glab renders an HTTP error as "glab: 403 Forbidden (HTTP 403)"; either half is enough.
+FORBIDDEN_RE = re.compile(r"\bHTTP 403\b|\b403 Forbidden\b")
+
+# An `if:` disjunct holding one of these can only be true on a protected ref. The default
+# branch counts; tags do not, because a tag is protected only when a protected-tag rule
+# says so, and nothing offline can see those rules.
+PROTECTED_REF_PREDICATES = (
+    re.compile(r"\$CI_COMMIT_(?:BRANCH|REF_NAME)\s*==\s*\$CI_DEFAULT_BRANCH\b"),
+    re.compile(r"\$CI_DEFAULT_BRANCH\s*==\s*\$CI_COMMIT_(?:BRANCH|REF_NAME)\b"),
+    re.compile(r"\$CI_COMMIT_REF_PROTECTED\s*==\s*[\"']true[\"']"),
+)
+DEFAULT_BRANCH_NAMES = {"main", "master"}
+
+
+def if_requires_protected_ref(expr: object) -> bool:
+    """True when every `||` branch of an `if:` expression requires a protected ref.
+
+    Conservative: parentheses or a negation make the structure unreadable here, and an
+    unreadable expression is treated as able to run anywhere.
+    """
+    if not isinstance(expr, str) or "(" in expr or "!" in expr.replace("!=", ""):
+        return False
+    return all(
+        any(p.search(disjunct) for p in PROTECTED_REF_PREDICATES)
+        for disjunct in expr.split("||")
+    )
+
+
+def may_run_on_unprotected_ref(job: dict) -> bool:
+    """False only when the job's rules (or legacy `only:`) confine it to protected refs.
+
+    GitLab takes the first matching rule, so a job is confined when every rule that can
+    start it carries an `if:` that requires a protected ref. A rule without `if:` matches
+    everywhere. Workflow rules and `when: never` exclusions in front of an unconditional
+    rule are not modelled: such a job is reported as able to run anywhere, which errs
+    toward a failing check, never toward a silent pass.
+    """
+    rules = job.get("rules")
+    if isinstance(rules, list) and rules:
+        starters = [r for r in rules if not (isinstance(r, dict) and r.get("when") == "never")]
+        return not starters or not all(
+            isinstance(r, dict) and if_requires_protected_ref(r.get("if")) for r in starters
+        )
+    only = job.get("only")
+    refs = only.get("refs") if isinstance(only, dict) else only
+    if isinstance(refs, list) and refs:
+        return not all(str(ref) in DEFAULT_BRANCH_NAMES for ref in refs)
+    return True
 
 
 def is_on_request_only(job: dict) -> bool:
@@ -94,10 +167,14 @@ def job_tag_sets(root_dir: Path) -> tuple[dict[frozenset, dict[str, list[str]]],
     sets: dict[frozenset, dict[str, list[str]]] = {}
     variable_jobs: list[str] = []
 
-    def add(tags: list, name: str, on_request: bool) -> None:
+    def add(tags: list, name: str, on_request: bool, exposed: bool = True) -> None:
         key = frozenset(str(t) for t in tags)
-        bucket = sets.setdefault(key, {"awaited": [], "manual": []})
+        bucket = sets.setdefault(key, {"awaited": [], "manual": [], "exposed": []})
         bucket["manual" if on_request else "awaited"].append(name)
+        # Awaited jobs that can run on an unprotected ref: the ones a protected-refs
+        # runner would leave pending.
+        if exposed and not on_request:
+            bucket["exposed"].append(name)
 
     for name, node in merged.items():
         if name in RESERVED_KEYS or name.startswith(".") or not isinstance(node, dict):
@@ -108,14 +185,14 @@ def job_tag_sets(root_dir: Path) -> tuple[dict[frozenset, dict[str, list[str]]],
             continue
         if is_disabled_stub(job):
             continue
-        tags = job.get("tags", default_tags)
+        tags = effective_tags(job, default_tags)
         if tags is None:
             tags = []
         tags = tags if isinstance(tags, list) else [tags]
         if any("$" in str(t) for t in tags):
             variable_jobs.append(name)
             continue
-        add(tags, name, is_on_request_only(job))
+        add(tags, name, is_on_request_only(job), may_run_on_unprotected_ref(job))
 
     notes: list[str] = []
     if variable_jobs:
@@ -138,20 +215,27 @@ def glab_json(path: str) -> object:
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise Unknown(f"glab api {path}: {exc}") from exc
     if out.returncode != 0:
-        raise Unknown(f"glab api {path}: {out.stderr.strip() or out.stdout.strip()}")
+        detail = out.stderr.strip() or out.stdout.strip()
+        if FORBIDDEN_RE.search(detail):
+            raise Forbidden(f"glab api {path}: {detail}")
+        raise Unknown(f"glab api {path}: {detail}")
     try:
         return json.loads(out.stdout)
     except ValueError as exc:
         raise Unknown(f"glab api {path}: not JSON") from exc
 
 
-def fetch_runners(project: str) -> list[dict]:
-    """The project's runners with their tags; the list endpoint carries no tags."""
+def fetch_runners(project: str) -> tuple[list[dict], list[str]]:
+    """The project's runners with their tags, plus notes; the list carries no tags.
+
+    A 403 on the listing itself stays Unknown (exit 2): without the listing nothing is
+    known. A 403 on one runner's detail skips that runner as a non-taker and names it.
+    """
     listing: list = []
     page = 1
     while page <= MAX_PAGES:
         chunk = glab_json(f"projects/{quote(project, safe='')}/runners"
-                          f"?per_page={PAGE_SIZE}&page={page}")
+                          f"?type=project_type&per_page={PAGE_SIZE}&page={page}")
         if not isinstance(chunk, list):
             raise Unknown("the runner listing is not a list")
         listing.extend(chunk)
@@ -161,8 +245,29 @@ def fetch_runners(project: str) -> list[dict]:
     else:
         raise Unknown(f"the runner listing did not end within {MAX_PAGES} pages")
     ids = [r.get("id") for r in listing if isinstance(r, dict)]
+    if len(ids) > MAX_DETAIL:
+        raise Unknown(f"{len(ids)} runners listed; refusing more than {MAX_DETAIL} "
+                      "detail calls")
+
+    def detail(rid: object) -> dict | None:
+        # Caught inside the pool callable: pool.map re-raises the first exception while
+        # results are iterated, so a try/except around the map would abort every runner.
+        try:
+            return glab_json(f"runners/{rid}")
+        except Forbidden:
+            return None
+
     with ThreadPoolExecutor(max_workers=8) as pool:
-        return list(pool.map(lambda rid: glab_json(f"runners/{rid}"), ids))
+        details = list(pool.map(detail, ids))
+    runners = [d for d in details if d is not None]
+    skipped = [str(rid) for rid, d in zip(ids, details) if d is None]
+    notes = []
+    if skipped:
+        notes.append("runner detail forbidden (403), skipped as non-takers: "
+                     + ", ".join(skipped))
+    notes.append("project runners only (type=project_type); group and instance runners "
+                 "are not read")
+    return runners, notes
 
 
 def validate_runners(runners: object) -> list[dict]:
@@ -197,6 +302,7 @@ def can_take(runner: dict, tags: frozenset) -> bool:
 
 def report(sets: dict, notes: list[str], runners: list[dict]) -> int:
     uncovered = 0
+    protected_only = 0
     for tags in sorted(sets, key=lambda s: sorted(s)):
         jobs = sets[tags]
         takers = [r for r in runners if can_take(r, tags)]
@@ -206,9 +312,21 @@ def report(sets: dict, notes: list[str], runners: list[dict]) -> int:
         if any(not is_protected_only(r) for r in takers):
             print(f"COVERED    {label} — {counts} — {names}")
         elif takers:
-            # Jobs on protected refs run; merge request pipelines on other branches wait.
-            print(f"COVERED-PROTECTED {label} — {counts} — {names}; protected refs only, "
-                  "MR pipelines on unprotected branches would stay pending")
+            # Jobs on protected refs run; jobs on any other ref wait. That is only harmless
+            # when nothing awaited runs anywhere else (#2106).
+            exposed = jobs.get("exposed", [])
+            if tags & FAIL_CLOSED.keys():
+                print(f"COVERED-PROTECTED {label} — {counts} — {names}; protected refs only, "
+                      "by design for the deploy boundary")
+            elif exposed:
+                protected_only += 1
+                print(f"COVERED-PROTECTED {label} — {counts} — {names}; protected refs only, "
+                      "and awaited jobs can run on unprotected refs: their MR pipelines "
+                      "stay pending")
+                print(f"           e.g. {', '.join(sorted(exposed)[:5])}")
+            else:
+                print(f"COVERED-PROTECTED {label} — {counts} — {names}; protected refs only, "
+                      "and every awaited job runs on protected refs only")
         elif tags & FAIL_CLOSED.keys():
             reason = "; ".join(FAIL_CLOSED[t] for t in sorted(tags & FAIL_CLOSED.keys()))
             print(f"FAIL-CLOSED {label} — {counts}; {reason}")
@@ -224,6 +342,10 @@ def report(sets: dict, notes: list[str], runners: list[dict]) -> int:
     if uncovered:
         print(f"check_runner_coverage: {uncovered} awaited tag set(s) have no runner; "
               "pipelines needing them stay pending (see docs/ci/LOCAL_RUNNER.md)")
+    if protected_only:
+        print(f"check_runner_coverage: {protected_only} awaited tag set(s) are held only by "
+              "protected-refs runners; MR pipelines on unprotected branches stay pending")
+    if uncovered or protected_only:
         return 1
     print(f"check_runner_coverage: every awaited tag set has an online runner or is fail-closed "
           f"({len(runners)} runner(s) read)")
@@ -247,7 +369,8 @@ def main(argv: list[str]) -> int:
             except (OSError, ValueError) as exc:
                 raise Unknown(f"cannot read {args.runners_json}: {exc}") from exc
         else:
-            raw = fetch_runners(args.project)
+            raw, fetch_notes = fetch_runners(args.project)
+            notes = notes + fetch_notes
         return report(sets, notes, validate_runners(raw))
     except (FileNotFoundError, yaml.YAMLError) as exc:
         print(f"check_runner_coverage: cannot read the CI configuration: {exc}", file=sys.stderr)
