@@ -24,6 +24,8 @@ defmodule Prismatic.Reports.Builder do
 
   ## Options
 
+  A keyword list or a map:
+
     - `:format` - Output format (:pdf, :html, :json), default: :pdf
     - `:template` - Custom template path
     - `:output_dir` - Custom output directory
@@ -84,7 +86,9 @@ defmodule Prismatic.Reports.Builder do
   """
   @spec render_html(term(), term(), term()) :: term()
   def render_html(%Investigation{template: template} = investigation, data, opts) do
-    template_path = Map.get(opts, :template) || get_default_template(template)
+    # Map.new/1: the documented and default options are keyword lists, and
+    # Map.get/2 on a list raised BadMapError on every call, generate/1's included.
+    template_path = Map.get(Map.new(opts), :template) || get_default_template(template)
 
     assigns = %{
       investigation: investigation,
@@ -107,6 +111,7 @@ defmodule Prismatic.Reports.Builder do
   """
   @spec save_report(term(), term(), term()) :: term()
   def save_report(%Investigation{} = investigation, html, opts) do
+    opts = Map.new(opts)
     format = Map.get(opts, :format, :pdf)
     output_dir = Map.get(opts, :output_dir) || get_output_dir(investigation)
     filename = generate_filename(investigation, format)
@@ -148,13 +153,18 @@ defmodule Prismatic.Reports.Builder do
     source_names = section_config["data_sources"] || []
 
     # Fetch data from specified sources
-    source_data =
-      source_names
-      |> Enum.map(fn source_name ->
-        results = DataSourceResult.by_connector(investigation.id, source_name)
-        {source_name, extract_processed_data(results)}
+    source_results =
+      Map.new(source_names, fn source_name ->
+        {source_name, DataSourceResult.by_connector(investigation.id, source_name)}
       end)
-      |> Enum.into(%{})
+
+    source_data =
+      Map.new(source_results, fn {name, results} -> {name, extract_processed_data(results)} end)
+
+    # A source whose fetch failed has no processed data; without its error a section
+    # cannot tell "checked, nothing found" from "could not check".
+    source_failures =
+      Map.new(source_results, fn {name, results} -> {name, extract_failures(results)} end)
 
     # Extract findings for this section from metadata
     # Findings are stored in investigation.metadata under the "findings" key
@@ -168,6 +178,7 @@ defmodule Prismatic.Reports.Builder do
       title: section_config["title"],
       order: section_config["order"],
       source_data: source_data,
+      source_failures: source_failures,
       findings: findings,
       template: section_config["template"],
       config: section_config["config"] || %{}
@@ -181,6 +192,11 @@ defmodule Prismatic.Reports.Builder do
     |> Enum.filter(&(&1.status == "completed"))
     |> Enum.map(& &1.processed_data)
     |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_failures(results) do
+    for %{status: "failed"} = result <- results,
+        do: result.error_message || "failed without an error message"
   end
 
   defp get_default_template(%Template{metadata: metadata}) do
@@ -322,23 +338,140 @@ defmodule Prismatic.Reports.Builder do
     end
   end
 
+  # "No media coverage found" is a finding only when the media search ran and read
+  # its sources. A fetch that never ran, failed, or read only some sources says so,
+  # and a sentiment nobody measured is "not measured", never a neutral 0.0.
   defp render_reputation(section) do
-    source_data = section.source_data["czech_media"] || []
+    fetches = section.source_data["czech_media"] || []
+    failures = section |> Map.get(:source_failures, %{}) |> Map.get("czech_media", [])
 
-    case source_data do
-      [] ->
-        "<p>No media coverage found.</p>"
+    case {fetches, failures} do
+      {[], []} ->
+        "<p>Media coverage was not checked.</p>"
 
-      [_ | _] ->
+      {[], [_ | _]} ->
+        """
+        <p class='warning'><strong>Media coverage could not be checked.</strong>
+        The media search failed; the absence of mentions is not evidence of a clean
+        record.</p>
+        <ul>
+          #{Enum.map_join(failures, "\n", &"<li>#{escape_html(&1)}</li>")}
+        </ul>
+        """
+
+      {[_ | _], _} ->
+        mentions = fetches |> Enum.map(&mention_count/1) |> Enum.sum()
+
         """
         <h3>Media Analysis</h3>
-        <p>Found #{length(source_data)} media mentions</p>
+        <p>Found #{mentions} media mentions</p>
+        <p>Average sentiment: #{fetches |> average_sentiment() |> format_sentiment()}</p>
+        #{render_media_coverage(fetches)}
+        #{render_failed_fetches(failures)}
         <ul>
-          #{Enum.map(source_data, &"<li>#{inspect(&1)}</li>") |> Enum.join("\n")}
+          #{Enum.map_join(fetches, "\n", &"<li>#{escape_html(inspect(&1))}</li>")}
         </ul>
         """
     end
   end
+
+  # Weighted by the mentions each fetch actually scored. A fetch without
+  # :scored_mentions predates that field: its 0.0 average was reported even when
+  # nothing was scored, so it is not counted as a measurement.
+  defp average_sentiment(fetches) do
+    readings =
+      for fetch <- fetches,
+          metrics = field(fetch, :metrics),
+          avg = field(metrics, :avg_sentiment),
+          scored = field(metrics, :scored_mentions),
+          is_number(avg) and is_integer(scored) and scored > 0,
+          do: {avg, scored}
+
+    case readings do
+      [] ->
+        nil
+
+      _ ->
+        total = readings |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+        Enum.reduce(readings, 0.0, fn {avg, scored}, acc -> acc + avg * scored end) / total
+    end
+  end
+
+  defp format_sentiment(nil), do: "not measured"
+  defp format_sentiment(avg), do: avg |> Float.round(2) |> Float.to_string()
+
+  defp render_media_coverage(fetches) do
+    gaps =
+      Enum.flat_map(fetches, fn fetch ->
+        Enum.map(field(fetch, :sources_failed) || [], &"#{source_gap(&1)}: not read") ++
+          Enum.map(field(fetch, :sources_degraded) || [], &"#{source_gap(&1)}: partly read")
+      end)
+
+    case gaps do
+      [] ->
+        ""
+
+      _ ->
+        """
+        <p class='warning'><strong>Partial coverage.</strong> Mentions in these sources
+        are not reflected above:</p>
+        <ul>
+          #{Enum.map_join(gaps, "\n", &"<li>#{escape_html(&1)}</li>")}
+        </ul>
+        """
+    end
+  end
+
+  # Fetches that failed next to ones that completed: a retry or a second target.
+  # Their mentions are missing from the counts above.
+  defp render_failed_fetches([]), do: ""
+
+  defp render_failed_fetches(failures) do
+    """
+    <p class='warning'><strong>#{length(failures)} media search(es) failed.</strong>
+    Their mentions are not reflected above:</p>
+    <ul>
+      #{Enum.map_join(failures, "\n", &"<li>#{escape_html(&1)}</li>")}
+    </ul>
+    """
+  end
+
+  defp source_gap(status) do
+    detail = field(status, :detail) || field(status, :status)
+    reason = if detail, do: "#{field(status, :reason)}, #{detail}", else: field(status, :reason)
+    "#{field(status, :source)} (#{reason})"
+  end
+
+  # Processed data comes back from jsonb with string keys; built in memory it has atoms.
+  defp field(map, key) when is_map(map) do
+    case Map.fetch(map, key) do
+      {:ok, value} -> value
+      :error -> Map.get(map, Atom.to_string(key))
+    end
+  end
+
+  defp field(_other, _key), do: nil
+
+  # A stored count that is missing or not a non-negative integer (jsonb written by an
+  # older or foreign producer) adds nothing rather than raising in Enum.sum/1 and
+  # failing the whole report.
+  defp mention_count(fetch) do
+    case field(fetch, :total_mentions) do
+      count when is_integer(count) and count >= 0 -> count
+      _missing_or_malformed -> 0
+    end
+  end
+
+  defp escape_html(text) when is_binary(text) do
+    text
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&#39;")
+  end
+
+  defp escape_html(other), do: other |> inspect() |> escape_html()
 
   defp render_red_flags(section) do
     findings = section.findings || []

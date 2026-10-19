@@ -1,14 +1,21 @@
 defmodule Prismatic.DataSources.Connectors.CzechMediaTest do
   @moduledoc """
-  Comprehensive tests for Czech media sentiment analysis.
+  Tests for Czech media sentiment analysis, through the connector's own scoring path.
 
-  Tests Czech language sentiment detection including:
-  - Positive/negative keyword recognition
+  Every reading here comes from `CzechMedia.add_sentiment_analysis/1`, which is what
+  `fetch/2` applies to each scraped article. This suite used to score a copy of the
+  scoring function pasted into the test file, so it stayed green whatever the
+  connector did (#2078). The lexicon itself is tested in
+  `PrismaticCore.Lang.Sentiment.CzechTest`.
+
+  Covers:
+  - Positive/negative keyword recognition, including declined forms
   - Diacritic handling (č, ř, ž, ů, etc.)
-  - Negation detection
+  - Negation detection on word boundaries
   - Intensifier handling
   - Confidence scoring
   - Telemetry emission
+  - Metric aggregation over scored articles
   """
 
   use ExUnit.Case, async: true
@@ -17,23 +24,22 @@ defmodule Prismatic.DataSources.Connectors.CzechMediaTest do
 
   @moduletag :capture_log
 
+  doctest Prismatic.DataSources.Connectors.CzechMedia
+
   describe "Czech sentiment analysis - positive sentiment" do
     test "detects positive sentiment from Czech keywords" do
-      text = "Společnost dosáhla vynikajícího úspěchu s rekordním ziskem."
-
-      # Call private function indirectly through fetch
-      config = %{"sentiment_analysis" => true, "sources" => []}
-
-      target = %{"company_name" => "TestCompany"}
-
-      {:ok, _result} = CzechMedia.fetch(target, config)
-
-      # Test specific positive keywords
-      positive_text = "úspěch výborný skvělý perfektní"
-      result = test_sentiment(positive_text)
+      result = test_sentiment("úspěch výborný skvělý perfektní")
 
       assert result.label in ["positive", "slightly_positive"]
       assert result.score > 0
+    end
+
+    test "reads declined forms in a real sentence" do
+      # "vynikajícího úspěchu s rekordním ziskem": every term is declined.
+      result = test_sentiment("Společnost dosáhla vynikajícího úspěchu s rekordním ziskem.")
+
+      assert result.details.positive_keywords == 3
+      assert result.label == "positive"
     end
 
     test "handles positive keywords with Czech diacritics" do
@@ -223,12 +229,13 @@ defmodule Prismatic.DataSources.Connectors.CzechMediaTest do
 
   describe "Czech sentiment analysis - intensifier handling" do
     test "amplifies sentiment with intensifiers" do
-      # Base sentiment
-      base = test_sentiment("dobrý výsledek")
+      # Base sentiment must be below the 1.0 clamp, or amplification cannot show:
+      # 2 positive and 1 negative term give 0.333.
+      base = test_sentiment("dobrý a skvělý výsledek, ale problém")
 
       # With intensifier
-      intensified = test_sentiment("velmi dobrý výsledek")
-      intensified2 = test_sentiment("extrémně dobrý výsledek")
+      intensified = test_sentiment("velmi dobrý a skvělý výsledek, ale problém")
+      intensified2 = test_sentiment("extrémně dobrý a skvělý výsledek, ale problém")
 
       # Intensifiers should increase magnitude
       assert abs(intensified.score) > abs(base.score)
@@ -403,149 +410,569 @@ defmodule Prismatic.DataSources.Connectors.CzechMediaTest do
 
   describe "telemetry emission" do
     test "emits telemetry events for sentiment analysis" do
-      :telemetry.attach(
-        "test-sentiment",
-        [:prismatic, :czech_media, :sentiment_analysis],
-        fn event_name, measurements, metadata, _config ->
-          send(self(), {:telemetry, event_name, measurements, metadata})
-        end,
-        nil
-      )
+      test_pid = self()
+      event = [:prismatic, :czech_media, :sentiment_analysis]
+      handler_id = "czech-media-sentiment-#{System.unique_integer([:positive])}"
+
+      :ok =
+        :telemetry.attach(
+          handler_id,
+          event,
+          fn event_name, measurements, metadata, _config ->
+            send(test_pid, {:telemetry, event_name, measurements, metadata})
+          end,
+          nil
+        )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
 
       _result = test_sentiment("vynikající úspěch")
 
-      receive do
-        {:telemetry, [:prismatic, :czech_media, :sentiment_analysis], measurements, metadata} ->
-          assert is_float(measurements.score)
-          assert is_float(measurements.confidence)
-          assert is_binary(metadata.label)
-          assert is_integer(metadata.positive_count)
-          assert is_integer(metadata.negative_count)
-      after
-        1000 -> flunk("Expected telemetry event")
-      end
+      assert_receive {:telemetry, ^event, measurements, metadata}, 1000
 
-      :telemetry.detach("test-sentiment")
+      assert is_float(measurements.score)
+      assert is_float(measurements.confidence)
+      assert metadata.label == "positive"
+      assert metadata.support == :ok
+      assert metadata.positive_count == 2
+      assert metadata.negative_count == 0
     end
   end
 
-  # Helper function to test sentiment (simulates private function call)
+  describe "add_sentiment_analysis/1" do
+    test "scores title and excerpt together and merges the reading" do
+      article = %{title: "Skandál ve firmě", excerpt: "hrozba bankrotu", url: "https://x.cz"}
+
+      scored = CzechMedia.add_sentiment_analysis(article)
+
+      assert scored.url == "https://x.cz"
+      assert scored.sentiment.details.negative_keywords == 3
+      assert scored.sentiment_score == scored.sentiment.score
+      assert scored.sentiment_label == scored.sentiment.label
+      assert scored.sentiment_label == "negative"
+    end
+
+    test "carries the support reading through to the article" do
+      scored = CzechMedia.add_sentiment_analysis(%{title: "Praha Brno", excerpt: ""})
+
+      assert scored.sentiment.support == :none
+      assert scored.sentiment_label == "neutral"
+    end
+  end
+
+  describe "regression #2078: substring matching inverted Czech sentiment" do
+    test "a weak negative headline is not flipped positive by 'ne' inside a word" do
+      # 2 positive, 3 negative terms: -0.2. Substring matching found the negations "ne"
+      # and "bez" inside "nebezpečný" and flipped the reading to +0.2.
+      result = test_sentiment("Zisk a růst, ale krize, pokles a nebezpečný dluh")
+
+      assert result.details.negations == 0
+      assert result.score < 0
+      assert result.label == "slightly_negative"
+    end
+
+    test "'kvalitní' is not counted inside 'nekvalitní'" do
+      result = test_sentiment("Nekvalitní a nebezpečný výrobek")
+
+      assert result.details.positive_keywords == 0
+      assert result.details.negative_keywords == 2
+      assert result.details.negations == 0
+      assert result.label == "negative"
+    end
+
+    test "declined negative forms are read" do
+      # "krize" and "ztráta" are not substrings of "krizi" and "ztráty"; the old
+      # lexicon missed both and scored this headline neutral.
+      result = test_sentiment("Firma se ocitla v krizi, hlásí ztráty")
+
+      assert result.details.negative_keywords == 2
+      assert result.label == "negative"
+    end
+  end
+
+  describe "calculate_metrics/1" do
+    test "aggregates labels and scores of scored articles" do
+      earlier = ~U[2026-01-01 10:00:00Z]
+      later = ~U[2026-02-01 10:00:00Z]
+
+      articles = [
+        %{title: "Skandál a korupce", excerpt: "", published_at: earlier},
+        %{title: "Rekordní zisk a růst", excerpt: "", published_at: later}
+      ]
+
+      results = Enum.map(articles, &CzechMedia.add_sentiment_analysis/1)
+
+      metrics = CzechMedia.calculate_metrics(results)
+
+      assert metrics.total_mentions == 2
+      assert metrics.avg_sentiment == 0.0
+      assert metrics.positive_ratio == 0.5
+      assert metrics.negative_ratio == 0.5
+      assert metrics.neutral_ratio == 0.0
+      assert metrics.date_range == %{earliest: earlier, latest: later}
+    end
+
+    test "reports nothing measured for an empty result list" do
+      metrics = CzechMedia.calculate_metrics([])
+
+      assert metrics.total_mentions == 0
+      assert metrics.scored_mentions == 0
+      assert metrics.avg_sentiment == nil
+      assert metrics.neutral_ratio == nil
+    end
+
+    test "articles the lexicon did not reach are not averaged in as neutral" do
+      # One negative headline and nine with no sentiment term. Averaging the nine
+      # 0.0 "neutral" readings in gave avg_sentiment -0.1 and neutral_ratio 0.9.
+      at = ~U[2026-01-01 10:00:00Z]
+      unreached = for i <- 1..9, do: %{title: "Zpráva číslo #{i}", excerpt: "", published_at: at}
+      articles = [%{title: "Skandál ve firmě", excerpt: "", published_at: at} | unreached]
+
+      metrics =
+        articles
+        |> Enum.map(&CzechMedia.add_sentiment_analysis/1)
+        |> CzechMedia.calculate_metrics()
+
+      assert metrics.total_mentions == 10
+      assert metrics.scored_mentions == 1
+      assert metrics.unscored_mentions == 9
+      assert metrics.avg_sentiment == -1.0
+      assert metrics.negative_ratio == 1.0
+      assert metrics.neutral_ratio == 0.0
+      assert metrics.date_range == %{earliest: at, latest: at}
+    end
+
+    test "unscored articles do not raise" do
+      # fetch/2 skips scoring when "sentiment_analysis" is off; reading
+      # :sentiment_score from such an article raised KeyError.
+      article = %{title: "Skandál", excerpt: "", published_at: ~U[2026-01-01 10:00:00Z]}
+
+      metrics = CzechMedia.calculate_metrics([article])
+
+      assert metrics.total_mentions == 1
+      assert metrics.scored_mentions == 0
+      assert metrics.avg_sentiment == nil
+    end
+  end
+
+  # Scores text through the connector's real path, as fetch/2 does for each article.
   defp test_sentiment(text) do
-    # Create a mock article structure
-    article = %{
-      title: text,
-      excerpt: "",
-      sentiment_score: 0,
-      sentiment_label: "neutral"
-    }
+    CzechMedia.add_sentiment_analysis(%{title: text, excerpt: ""}).sentiment
+  end
+end
 
-    # Call the connector with sentiment analysis enabled
-    # This indirectly tests calculate_czech_sentiment
-    config = %{
-      "sentiment_analysis" => true,
-      # Empty to avoid network calls
-      "sources" => [],
-      "max_results" => 0
-    }
+defmodule Prismatic.DataSources.Connectors.CzechMediaFetchTest.RejectingParser do
+  @moduledoc false
+  # An HTML parser that rejects every document, as Floki's html5ever and fast_html
+  # parsers do for input they cannot read. The default Mochiweb parser never returns
+  # an error, so this is the only offline way into the connector's regex fallback.
+  @behaviour Floki.HTMLParser
 
-    target = %{"company_name" => "Test"}
+  @impl true
+  def parse_document(_html, _args), do: {:error, "rejected by test parser"}
 
-    # Execute fetch (will return empty results but process sentiment)
-    {:ok, _result} = CzechMedia.fetch(target, config)
+  @impl true
+  def parse_fragment(_html, _args), do: {:error, "rejected by test parser"}
 
-    # For testing, we'll call the sentiment logic directly
-    # by recreating the private function behavior
+  @impl true
+  def parse_document_with_attributes_as_maps(_html, _args),
+    do: {:error, "rejected by test parser"}
 
-    calculate_czech_sentiment_test(text)
+  @impl true
+  def parse_fragment_with_attributes_as_maps(_html, _args),
+    do: {:error, "rejected by test parser"}
+end
+
+defmodule Prismatic.DataSources.Connectors.CzechMediaFetchTest.TupleRejectingParser do
+  @moduledoc false
+  # Rejects every document with a non-string reason, which the Floki spec does not
+  # promise against for third-party parsers.
+  @behaviour Floki.HTMLParser
+
+  @impl true
+  def parse_document(_html, _args), do: {:error, {:bad_input, 1}}
+
+  @impl true
+  def parse_fragment(_html, _args), do: {:error, {:bad_input, 1}}
+
+  @impl true
+  def parse_document_with_attributes_as_maps(_html, _args), do: {:error, {:bad_input, 1}}
+
+  @impl true
+  def parse_fragment_with_attributes_as_maps(_html, _args), do: {:error, {:bad_input, 1}}
+end
+
+defmodule Prismatic.DataSources.Connectors.CzechMediaFetchTest do
+  @moduledoc """
+  `CzechMedia.fetch/2` against `Req.Test` stubs: no socket is opened.
+
+  A source that could not be read used to come back as `[]`, so a fetch in which
+  every source was rate-limited returned `{:ok, %{total_mentions: 0}}` with all of
+  them listed in `:sources_searched`, which reads as "no adverse media".
+
+  Not async: the stub, the per-source timeout and (in the parse-failure tests) the
+  Floki parser are installed through the application environment.
+  """
+
+  use ExUnit.Case, async: false
+
+  alias Prismatic.DataSources.Connectors.CzechMedia
+  alias Prismatic.DataSources.Connectors.CzechMediaFetchTest.RejectingParser
+
+  @moduletag :capture_log
+
+  @target %{"company_name" => "Firma X"}
+
+  @results_page """
+  <html><body><div id="search"><div id="rso">
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/a1&amp;sa=U"><h3>Skandál ve firmě X</h3></a>
+      <span class="LEwnzc">15. května 2024</span>
+      <div class="VwiC3b">Podezření z podvodu</div>
+    </div>
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/a2&amp;sa=U"><h3>Firma X otevřela pobočku</h3></a>
+      <span class="LEwnzc">31. dubna 2024</span>
+      <div class="VwiC3b">Praha</div>
+    </div>
+  </div></div></body></html>
+  """
+
+  @no_results_page """
+  <html><body><div id="search"><div id="topstuff">
+    <p>Zadaným výrazům neodpovídají žádné dokumenty.</p>
+  </div></div></body></html>
+  """
+
+  @consent_page """
+  <html><body><form action="https://consent.google.com/save">
+    <button>Přijmout vše</button>
+  </form></body></html>
+  """
+
+  @non_ascii_digit_page """
+  <html><body><div id="search"><div id="rso">
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/f1&amp;sa=U"><h3>Firma X a soud</h3></a>
+      <span class="LEwnzc">１５. května ２０２４</span>
+      <div class="VwiC3b">Fullwidth digits</div>
+    </div>
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/f2&amp;sa=U"><h3>Firma X a úřad</h3></a>
+      <span class="LEwnzc">١٥. května ٢٠٢٤</span>
+      <div class="VwiC3b">Arabic-Indic digits</div>
+    </div>
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/f3&amp;sa=U"><h3>Firma X a banka</h3></a>
+      <span class="LEwnzc">před ３ dny</span>
+      <div class="VwiC3b">Fullwidth relative date</div>
+    </div>
+    <div class="g">
+      <a href="/url?q=https://www.idnes.cz/zpravy/f4&amp;sa=U"><h3>Firma X a archiv</h3></a>
+      <span class="LEwnzc">před 99999999999 dny</span>
+      <div class="VwiC3b">A relative date out of the calendar's range</div>
+    </div>
+  </div></div></body></html>
+  """
+
+  setup do
+    # The connector's source tasks run under this supervisor, not linked to the test.
+    supervisor = start_supervised!(Task.Supervisor)
+    put_env(:prismatic, :czech_media_task_supervisor, supervisor)
+    put_env(:prismatic, :czech_media_req_options, plug: {Req.Test, CzechMedia}, retry: false)
+    # Short enough that the timeout test does not wait 35 s, long enough for a stub.
+    put_env(:prismatic, :czech_media_source_timeout_ms, 1_000)
+    :ok
   end
 
-  # Test implementation of Czech sentiment (mirrors private function)
-  defp calculate_czech_sentiment_test(text) do
-    text_lower = String.downcase(text)
+  # Sets an application environment key for one test and restores it afterwards.
+  defp put_env(app, key, value) do
+    previous = Application.fetch_env(app, key)
+    Application.put_env(app, key, value)
 
-    positive_keywords = ~w(
-      úspěch úspěšný vynikající skvělý výborný dobrý perfektní
-      zisk růst zvýšení pozitivní optimistický nadějný příznivý
-      pokrok vylepšení zlepšení kvalitní efektivní výhodný
-      spolehlivý důvěryhodný inovativní moderní profesionální
-      ocenění cena vítězství triumf победа vítěz
-      prosperita boom expanze rozvoj silný stabilní
-    )
-
-    negative_keywords = ~w(
-      problém potíže krize skandál korupce podvod
-      ztráta pokles pád snížení negativní pesimistický
-      špatný nekvalitní závažný kritický nebezpečný
-      riziko hrozba varování nebezpečí katastrofa
-      selhání neúspěch chyba omyl porušení
-      škoda škodlivý toxický nezákonný ilegální
-      bankrot úpadek krach kolaps devastace
-    )
-
-    intensifiers = ~w(
-      velmi velice extrémně mimořádně silně značně
-      obrovský masivní dramatický zásadní kritický
-    )
-
-    negations = ~w(
-      ne není nejsou nikdy nic žádný ani bez
-    )
-
-    positive_count = count_keywords_test(text_lower, positive_keywords)
-    negative_count = count_keywords_test(text_lower, negative_keywords)
-    intensifier_count = count_keywords_test(text_lower, intensifiers)
-    negation_count = count_keywords_test(text_lower, negations)
-
-    base_score = (positive_count - negative_count) / max(positive_count + negative_count, 1)
-    intensifier_multiplier = 1.0 + intensifier_count * 0.2
-
-    negation_penalty =
-      if negation_count > 0 do
-        case base_score do
-          score when abs(score) < 0.3 -> -score
-          score -> score * (1.0 - negation_count * 0.1)
-        end
-      else
-        base_score
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(app, key, value)
+        :error -> Application.delete_env(app, key)
       end
-
-    raw_score = negation_penalty * intensifier_multiplier
-    score = max(-1.0, min(1.0, raw_score))
-
-    label =
-      cond do
-        score > 0.4 -> "positive"
-        score > 0.1 -> "slightly_positive"
-        score < -0.4 -> "negative"
-        score < -0.1 -> "slightly_negative"
-        true -> "neutral"
-      end
-
-    total_words = length(String.split(text_lower))
-    keyword_density = (positive_count + negative_count) / max(total_words, 1)
-    confidence = min(1.0, keyword_density * 10)
-
-    :telemetry.execute(
-      [:prismatic, :czech_media, :sentiment_analysis],
-      %{score: score, confidence: confidence},
-      %{label: label, positive_count: positive_count, negative_count: negative_count}
-    )
-
-    %{
-      score: Float.round(score, 3),
-      label: label,
-      confidence: Float.round(confidence, 2),
-      details: %{
-        positive_keywords: positive_count,
-        negative_keywords: negative_count,
-        intensifiers: intensifier_count,
-        negations: negation_count
-      }
-    }
+    end)
   end
 
-  defp count_keywords_test(text, keywords) do
-    keywords
-    |> Enum.count(&String.contains?(text, &1))
+  # Routes each Google query by the site: it names.
+  defp stub(responses) do
+    Req.Test.stub(CzechMedia, fn conn ->
+      query = URI.decode_query(conn.query_string)["q"]
+      [_, host] = Regex.run(~r/site:(\S+)/, query)
+
+      case Map.fetch!(responses, host) do
+        {:html, body} -> Req.Test.html(conn, body)
+        {:transport_error, reason} -> Req.Test.transport_error(conn, reason)
+        :never_answer -> Process.sleep(:infinity)
+        {:raise, message} -> raise ArgumentError, message
+        status when is_integer(status) -> Plug.Conn.send_resp(conn, status, "")
+      end
+    end)
+  end
+
+  test "every source rate-limited is an error, not zero mentions" do
+    stub(%{"www.idnes.cz" => 429, "www.novinky.cz" => 429})
+
+    assert {:error, {:all_sources_failed, failures}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes", "novinky"]})
+
+    assert Enum.sort_by(failures, & &1.source) == [
+             %{source: "idnes", reason: :http_error, status: 429},
+             %{source: "novinky", reason: :http_error, status: 429}
+           ]
+  end
+
+  test "a consent interstitial is a failed source, not an empty one" do
+    stub(%{"www.idnes.cz" => {:html, @consent_page}})
+
+    assert {:error, {:all_sources_failed, [failure]}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+    assert failure == %{source: "idnes", reason: :unrecognized_results_page}
+  end
+
+  test "a results page with no matches is a clean zero" do
+    stub(%{"www.idnes.cz" => {:html, @no_results_page}})
+
+    assert {:ok, result} = CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+    assert result.total_mentions == 0
+    assert result.sources_searched == ["idnes"]
+    assert result.sources_failed == []
+    assert result.sources_degraded == []
+    assert result.complete
+  end
+
+  test "a partial fetch names the sources it could not read" do
+    stub(%{"www.idnes.cz" => {:html, @results_page}, "www.novinky.cz" => 503})
+
+    assert {:ok, result} =
+             CzechMedia.fetch(@target, %{
+               "sources" => ["idnes", "novinky", "nonexistent"],
+               "sentiment_analysis" => true
+             })
+
+    assert result.sources_searched == ["idnes"]
+
+    assert Enum.sort_by(result.sources_failed, & &1.source) == [
+             %{source: "nonexistent", reason: :unknown_source},
+             %{source: "novinky", reason: :http_error, status: 503}
+           ]
+
+    refute result.complete
+    assert result.total_mentions == 2
+    assert result.metrics.scored_mentions == 1
+    assert result.metrics.unscored_mentions == 1
+    assert result.metrics.avg_sentiment == -1.0
+  end
+
+  test "an article whose date cannot be read is undated, not dated today" do
+    # "31. dubna" (April has 30 days) raised MatchError, a bare rescue turned it into
+    # nil and the article was stamped with the current time. "15. května" never
+    # parsed: \w without the u flag does not match "ě".
+    stub(%{"www.idnes.cz" => {:html, @results_page}})
+
+    assert {:ok, result} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes"], "sentiment_analysis" => true})
+
+    dates = Map.new(result.results, &{&1.url, &1.published_at})
+    assert dates["https://www.idnes.cz/zpravy/a1"] == ~U[2024-05-15 12:00:00Z]
+    assert dates["https://www.idnes.cz/zpravy/a2"] == nil
+
+    assert result.metrics.date_range == %{
+             earliest: ~U[2024-05-15 12:00:00Z],
+             latest: ~U[2024-05-15 12:00:00Z]
+           }
+  end
+
+  test "a date in non-ASCII digits leaves the article undated instead of raising" do
+    # With the u flag \d matched "１５" and "١٥", and String.to_integer/1 raised
+    # ArgumentError inside the source's task. "před 99999999999 dny" took
+    # DateTime.add/3 out of range.
+    stub(%{"www.idnes.cz" => {:html, @non_ascii_digit_page}})
+
+    assert {:ok, result} = CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+    assert result.sources_searched == ["idnes"]
+    assert result.sources_failed == []
+    assert result.total_mentions == 4
+    assert Enum.all?(result.results, &is_nil(&1.published_at))
+    assert result.metrics.date_range == nil
+  end
+
+  test "a source whose search raises fails alone and the fetch survives" do
+    stub(%{
+      "www.idnes.cz" => {:html, @results_page},
+      "www.novinky.cz" => {:raise, "extractor blew up"}
+    })
+
+    assert {:ok, result} = CzechMedia.fetch(@target, %{"sources" => ["idnes", "novinky"]})
+
+    assert result.sources_searched == ["idnes"]
+    assert result.total_mentions == 2
+
+    assert result.sources_failed == [
+             %{
+               source: "novinky",
+               reason: :task_exit,
+               detail: "** (ArgumentError) extractor blew up"
+             }
+           ]
+
+    refute result.complete
+    assert {:ok, _json} = Jason.encode(result)
+  end
+
+  test "by default the source tasks run under the application's Prismatic.TaskSupervisor" do
+    # Started unconditionally by Prismatic.Supervisors.RuntimeSupervisor; without the
+    # override the connector must find it rather than report it unavailable.
+    previous = Application.fetch_env(:prismatic, :czech_media_task_supervisor)
+    Application.delete_env(:prismatic, :czech_media_task_supervisor)
+
+    on_exit(fn ->
+      with {:ok, value} <- previous,
+           do: Application.put_env(:prismatic, :czech_media_task_supervisor, value)
+    end)
+
+    assert is_pid(Process.whereis(Prismatic.TaskSupervisor))
+    stub(%{"www.idnes.cz" => {:html, @no_results_page}})
+
+    assert {:ok, %{sources_searched: ["idnes"]}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+  end
+
+  test "without a running task supervisor the fetch is an error, not a crash" do
+    put_env(:prismatic, :czech_media_task_supervisor, __MODULE__.NoSuchSupervisor)
+    stub(%{"www.idnes.cz" => {:html, @results_page}})
+
+    assert {:error, {:task_supervisor_unavailable, __MODULE__.NoSuchSupervisor}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+  end
+
+  test "without sentiment analysis the fetch does not raise" do
+    stub(%{"www.idnes.cz" => {:html, @results_page}})
+
+    assert {:ok, result} = CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+    assert result.total_mentions == 2
+    assert result.metrics.scored_mentions == 0
+    assert result.metrics.avg_sentiment == nil
+  end
+
+  test "an empty source list is an error" do
+    assert {:error, :no_sources} = CzechMedia.fetch(@target, %{"sources" => []})
+  end
+
+  test "a source that never answers is killed and fails with :timeout" do
+    stub(%{"www.idnes.cz" => :never_answer, "www.novinky.cz" => {:html, @no_results_page}})
+
+    {elapsed_us, outcome} =
+      :timer.tc(fn -> CzechMedia.fetch(@target, %{"sources" => ["idnes", "novinky"]}) end)
+
+    assert {:ok, result} = outcome
+    assert result.sources_searched == ["novinky"]
+    assert result.sources_failed == [%{source: "idnes", reason: :timeout}]
+    refute result.complete
+    # Bounded by the 1 s per-source timeout, not by the stub.
+    assert elapsed_us < 5_000_000
+  end
+
+  test "a transport error fails the source with the error's message" do
+    stub(%{
+      "www.idnes.cz" => {:transport_error, :econnrefused},
+      "www.novinky.cz" => {:transport_error, :timeout}
+    })
+
+    assert {:error, {:all_sources_failed, failures}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes", "novinky"]})
+
+    assert Enum.sort_by(failures, & &1.source) == [
+             %{source: "idnes", reason: :request_failed, detail: "connection refused"},
+             %{source: "novinky", reason: :request_failed, detail: "timeout"}
+           ]
+  end
+
+  test "a partial result with every kind of failure encodes to JSON" do
+    # DataCollector persists the result into a jsonb column. Tuples and exception
+    # structs in :sources_failed made Jason raise there for any partial fetch.
+    stub(%{
+      "www.idnes.cz" => {:html, @results_page},
+      "www.novinky.cz" => 503,
+      "www.aktualne.cz" => {:transport_error, :econnrefused},
+      "www.ihned.cz" => :never_answer
+    })
+
+    assert {:ok, result} =
+             CzechMedia.fetch(@target, %{
+               "sources" => ["idnes", "novinky", "aktualne", "ihned", "nonexistent"],
+               "sentiment_analysis" => true
+             })
+
+    assert length(result.sources_failed) == 4
+    assert {:ok, json} = Jason.encode(result)
+
+    assert json |> Jason.decode!() |> Map.fetch!("sources_failed") |> Enum.sort_by(& &1["source"]) ==
+             [
+               %{
+                 "source" => "aktualne",
+                 "reason" => "request_failed",
+                 "detail" => "connection refused"
+               },
+               %{"source" => "ihned", "reason" => "timeout"},
+               %{"source" => "nonexistent", "reason" => "unknown_source"},
+               %{"source" => "novinky", "reason" => "http_error", "status" => 503}
+             ]
+  end
+
+  test "a parser error that is not a string is still a JSON-safe failure" do
+    put_env(:floki, :html_parser, __MODULE__.TupleRejectingParser)
+    stub(%{"www.idnes.cz" => {:html, @consent_page}})
+
+    assert {:error, {:all_sources_failed, [failure]}} =
+             CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+    assert failure == %{source: "idnes", reason: :parse_failed, detail: "{:bad_input, 1}"}
+    assert {:ok, _json} = Jason.encode(failure)
+  end
+
+  describe "a page the HTML parser rejects" do
+    setup do
+      put_env(:floki, :html_parser, RejectingParser)
+      :ok
+    end
+
+    test "is read by the regex fallback but reported as degraded, not clean" do
+      stub(%{"www.idnes.cz" => {:html, @results_page}, "www.novinky.cz" => 503})
+
+      assert {:ok, result} = CzechMedia.fetch(@target, %{"sources" => ["idnes", "novinky"]})
+
+      assert result.total_mentions == 2
+      assert Enum.all?(result.results, &(&1.excerpt == "Extracted via regex fallback"))
+      assert result.sources_searched == ["idnes"]
+
+      assert result.sources_degraded == [
+               %{source: "idnes", reason: :parse_failed, detail: "rejected by test parser"}
+             ]
+
+      refute result.complete
+      assert {:ok, _json} = Jason.encode(result)
+    end
+
+    test "with nothing the fallback can extract is a failed source, not zero mentions" do
+      stub(%{"www.idnes.cz" => {:html, @consent_page}})
+
+      assert {:error, {:all_sources_failed, [failure]}} =
+               CzechMedia.fetch(@target, %{"sources" => ["idnes"]})
+
+      assert failure == %{
+               source: "idnes",
+               reason: :parse_failed,
+               detail: "rejected by test parser"
+             }
+    end
   end
 end
