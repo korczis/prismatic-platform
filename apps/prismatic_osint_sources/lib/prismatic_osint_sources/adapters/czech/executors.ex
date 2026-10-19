@@ -31,6 +31,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
       `sources_checked`, list it in `sources_not_checked` and set `compliant: false` /
       review required.
     * `PrismaticCer.OSINT.LegalEconomicRisk` leaves `:executions` out of `sources_checked`.
+    * `PrismaticOsintCzechLegal.Domain.get_company_profile/1` returns the profile of the other
+      sources with `:executors` in `sources_not_checked`; its risk assessment scores no
+      execution factor.
     * `PrismaticOsintSources.Domains.CzechLegal` gives `nil` executions and a `nil` count,
       with `:executors` in `sources_not_checked` and the risk assessment's `not_checked`.
     * `PrismaticDd.Investigation` records the adapter in its failed sources.

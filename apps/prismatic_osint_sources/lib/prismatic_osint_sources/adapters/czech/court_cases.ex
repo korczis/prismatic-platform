@@ -35,6 +35,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       lists `:court_cases` in the profile's `sources_not_checked`; `PrismaticCer.Screening`
       then reports its supplier-risk sources as not checked.
     * `PrismaticCer.OSINT.LegalEconomicRisk` leaves `:court_cases` out of `sources_checked`.
+    * `PrismaticOsintCzechLegal.Domain.get_company_profile/1` returns the profile of the other
+      sources with `:court_cases` in `sources_not_checked`; its risk assessment scores no
+      court factor.
     * `PrismaticOsintSources.Domains.CzechLegal` gives `nil` court cases and a `nil` count,
       with `:court_cases` in `sources_not_checked` and the risk assessment's `not_checked`.
     * `PrismaticDd.Investigation` records the adapter in its failed sources.
