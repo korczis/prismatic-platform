@@ -41,6 +41,26 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   Uses ETS table for O(1) token lookups with atomic operations.
   Background GenServer refills tokens periodically based on configured rates.
 
+  ## Token accounting
+
+  Callers spend tokens from their own processes while the limiter refills the
+  same rows, so neither side writes a row computed from a copy it read earlier
+  (GitLab #2115):
+
+  - A spend is one `:ets.select_replace/2` that takes a token only from a row
+    holding at least one, so two callers can never take the same token.
+  - A source's row is created on its first request with `:ets.insert_new/2`,
+    so callers racing on that first request never overwrite a row another
+    caller has already created and spent from.
+  - The refill updates each bucket by compare-and-swap: it writes the refilled
+    row only if the row still holds exactly what it read, and otherwise reads
+    it again. It used to rewrite every row from one `:ets.tab2list/1` snapshot,
+    which gave back each token spent between the snapshot and the write.
+  - A bucket that loses every attempt in a tick keeps its row and is refilled
+    for the whole elapsed time on a later tick. Each tick emits the telemetry
+    event `[:prismatic_osint_core, :rate_limiter, :refill]` with measurements
+    `%{buckets: n, contended: n}` and metadata `%{contended_sources: [name]}`.
+
   ## Ownership
 
   One process owns the named table `:osint_rate_limits`. In the umbrella it runs
@@ -72,6 +92,12 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   @table_name :osint_rate_limits
   # Refill every 1 second
   @refill_interval 1_000
+  # Compare-and-swap attempts per bucket and refill tick. A bucket that loses
+  # them all to spends keeps its row and its last_refill, so the next tick adds
+  # the whole elapsed time: the refill is late, never lost or doubled.
+  @refill_attempts 16
+  # Emitted once per refill tick: %{buckets, contended}, %{contended_sources}.
+  @refill_event [:prismatic_osint_core, :rate_limiter, :refill]
 
   # Rate limit configurations per source (requests per second)
   @source_limits %{
@@ -133,22 +159,42 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   """
   @spec check_rate_limit(String.t()) :: :ok | {:error, :rate_limited}
   def check_rate_limit(source_name) do
-    case :ets.lookup(@table_name, source_name) do
-      [] ->
-        # First request for this source - initialize
-        initialize_source(source_name)
+    case spend_token(source_name) do
+      1 ->
         :ok
 
-      [{^source_name, current_tokens, _max_tokens, _refill_rate, _last_refill}] ->
-        if current_tokens >= 1.0 do
-          # Consume 1 token
-          new_tokens = current_tokens - 1.0
-          :ets.update_element(@table_name, source_name, {2, new_tokens})
-          :ok
-        else
-          {:error, :rate_limited}
-        end
+      0 ->
+        first_request(source_name)
     end
+  end
+
+  # The spend found no token: either the bucket is empty or the source has no
+  # row yet. The row is created only if it is still missing (insert_new/2), and
+  # that first request is let through as before. A caller that loses the race to
+  # create it spends from the row the winner created instead of overwriting it,
+  # which would give back every token spent from it in between (GitLab #2115).
+  @spec first_request(String.t()) :: :ok | {:error, :rate_limited}
+  defp first_request(source_name) do
+    if :ets.insert_new(@table_name, new_bucket(source_name)) do
+      :ok
+    else
+      case spend_token(source_name) do
+        1 -> :ok
+        0 -> {:error, :rate_limited}
+      end
+    end
+  end
+
+  # Takes one token in a single ETS operation: the row is rewritten only while
+  # it holds at least one token, so a token read by two callers at once goes to
+  # one of them. Returns the number of rows changed (0 or 1). The key is bound
+  # in the match head, so ETS looks up the one row instead of scanning.
+  @spec spend_token(String.t()) :: non_neg_integer()
+  defp spend_token(source_name) do
+    :ets.select_replace(@table_name, [
+      {{source_name, :"$1", :"$2", :"$3", :"$4"}, [{:>=, :"$1", 1.0}],
+       [{{{:const, source_name}, {:-, :"$1", 1.0}, :"$2", :"$3", :"$4"}}]}
+    ])
   end
 
   @doc """
@@ -351,41 +397,81 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
   ## Private Functions
 
   defp initialize_source(source_name, config \\ nil) do
-    config = config || Map.get(@source_limits, source_name, @source_limits["default"])
-
-    :ets.insert(@table_name, {
-      source_name,
-      config.max_tokens,
-      config.max_tokens,
-      config.refill_rate,
-      System.monotonic_time(:millisecond)
-    })
+    :ets.insert(@table_name, new_bucket(source_name, config))
   end
 
+  # A full bucket for the source, from its configured limits or the default.
+  defp new_bucket(source_name, config \\ nil) do
+    config = config || Map.get(@source_limits, source_name, @source_limits["default"])
+
+    {source_name, config.max_tokens, config.max_tokens, config.refill_rate,
+     System.monotonic_time(:millisecond)}
+  end
+
+  # Only the keys are read up front; every bucket is refilled from the row as
+  # it is when the refill reaches it (GitLab #2115). Each tick reports how many
+  # buckets it visited and which ones lost every compare-and-swap attempt, so a
+  # source whose refill keeps arriving late is visible.
   defp refill_all_sources do
     current_time = System.monotonic_time(:millisecond)
+    sources = :ets.select(@table_name, [{{:"$1", :_, :_, :_, :_}, [], [:"$1"]}])
 
-    :ets.tab2list(@table_name)
-    |> Enum.each(fn {source_name, current_tokens, max_tokens, refill_rate, last_refill} ->
-      # Calculate time elapsed since last refill
-      elapsed_ms = current_time - last_refill
-      elapsed_seconds = elapsed_ms / 1000.0
+    contended =
+      Enum.filter(sources, &(refill_source(&1, current_time, @refill_attempts) == :contended))
 
-      # Calculate tokens to add (refill_rate per second)
-      tokens_to_add = refill_rate * elapsed_seconds
+    :telemetry.execute(
+      @refill_event,
+      %{buckets: length(sources), contended: length(contended)},
+      %{contended_sources: contended}
+    )
+  end
 
-      # Add tokens but cap at max_tokens
-      new_tokens = min(current_tokens + tokens_to_add, max_tokens)
+  @spec refill_source(String.t(), integer(), non_neg_integer()) :: :ok | :not_found | :contended
+  defp refill_source(_source_name, _current_time, 0), do: :contended
 
-      # Update ETS
-      :ets.insert(@table_name, {
-        source_name,
-        new_tokens,
-        max_tokens,
-        refill_rate,
-        current_time
-      })
-    end)
+  defp refill_source(source_name, current_time, attempts_left) do
+    case :ets.lookup(@table_name, source_name) do
+      # Gone between the key listing and this lookup.
+      [] ->
+        :not_found
+
+      [{^source_name, current_tokens, max_tokens, refill_rate, last_refill} = row] ->
+        # A reset or a first request may have stamped the row after
+        # current_time was taken; never move last_refill back or add a
+        # negative amount.
+        elapsed_seconds = max(current_time - last_refill, 0) / 1000.0
+
+        # Add refill_rate tokens per second, capped at max_tokens
+        new_tokens = min(current_tokens + refill_rate * elapsed_seconds, max_tokens)
+
+        refilled =
+          {source_name, new_tokens, max_tokens, refill_rate, max(current_time, last_refill)}
+
+        case :ets.select_replace(@table_name, compare_and_swap(row, refilled)) do
+          1 -> :ok
+          # A spend (or a reset) changed the row after the lookup: start over
+          # from what it holds now instead of writing back the stale count.
+          0 -> refill_source(source_name, current_time, attempts_left - 1)
+        end
+    end
+  end
+
+  # Replaces `expected` with `replacement` only while the row still equals
+  # `expected` field by field (=:=, so 1 and 1.0 differ). The key is bound in
+  # the head, so ETS checks the one row instead of scanning the table.
+  defp compare_and_swap(
+         {source_name, tokens, max_tokens, refill_rate, last_refill},
+         replacement
+       ) do
+    [
+      {{source_name, :"$1", :"$2", :"$3", :"$4"},
+       [
+         {:"=:=", :"$1", {:const, tokens}},
+         {:"=:=", :"$2", {:const, max_tokens}},
+         {:"=:=", :"$3", {:const, refill_rate}},
+         {:"=:=", :"$4", {:const, last_refill}}
+       ], [{:const, replacement}]}
+    ]
   end
 
   defp schedule_refill do
