@@ -140,10 +140,14 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
 
       case result do
         {:ok, profile} ->
-          assert :ares in profile.sources_checked
-          assert :commercial_register in profile.sources_checked
-          assert :isir in profile.sources_checked
-          assert :court_cases in profile.sources_checked
+          # Each discovery search is accounted for. Without deep analysis no company lookup
+          # ran, so ISIR and court cases are never listed as checked (GitLab #2105).
+          for source <- [:ares, :commercial_register] do
+            assert source in profile.sources_checked or source in profile.sources_not_checked
+          end
+
+          refute :isir in profile.sources_checked
+          refute :court_cases in profile.sources_checked
 
         {:error, _} ->
           :ok

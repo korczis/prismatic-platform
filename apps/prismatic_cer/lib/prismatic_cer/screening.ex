@@ -79,7 +79,11 @@ defmodule PrismaticCer.Screening do
       # => :minimal or :low or :high or :critical
 
       result.sources_checked
-      # => [:isir, :court_cases, :executors, :ares]
+      # => [:isir] while the court and enforcement sources cannot be read
+      result.sources_not_checked
+      # => [:court_cases, :executors, :ares] (no employer IČO given, so ARES is not queried)
+      result.compliant
+      # => false (review_required: true)
 
       # Detailed mode - Full OSINT analysis
       {:ok, result} = Screening.screen_employee(%{
@@ -94,10 +98,26 @@ defmodule PrismaticCer.Screening do
       # => 42 (0-100 scale)
 
       result.sources_checked
-      # => [:isir, :court_cases, :executors, :ares, :osint_legal, :osint_economic,
-      #     :osint_connections, :osint_media, :osint_breach, :osint_dark_web,
-      #     :osint_email, :osint_social, :osint_password, :osint_account_correlation,
-      #     :osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
+      # => [:isir, :court_cases, :executors, :osint_legal, :osint_economic, :osint_connections,
+      #     :osint_breach, :osint_dark_web, :osint_email, :osint_social, :osint_password,
+      #     :osint_account_correlation, :osint_supplier_risk, :osint_company_affiliation,
+      #     :osint_outsourcing_risk], minus every source whose check failed
+
+      result.sources_not_checked
+      # => [:ares, :osint_media] here: no employer IČO was given, and no media source is
+      #    wired; plus every source whose check failed
+
+  ## Sources that could not be read (GitLab #2105)
+
+  A check that answers `{:error, source, reason}` is a source that was **not checked**: it
+  is absent from `sources_checked` and listed in `sources_not_checked` (also in
+  `metadata.sources_not_checked`). The court-cases and enforcement adapters answer
+  `{:error, :not_implemented}` (Infosoud has no party-name search; no free enforcement
+  register is wired), and an unreadable ISIR, court or enforcement source makes the result
+  `compliant: false` with `review_required: true` whatever the score. Minimal mode lists only
+  the registry sources it queries. A source that is listed but never queried (ARES
+  connections without an employer IČO, the media search that has no source) is not checked
+  either.
   """
 
   alias PrismaticCer.{Cache, Telemetry}
@@ -108,6 +128,27 @@ defmodule PrismaticCer.Screening do
   alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
 
   require Logger
+
+  # Registry sources every screening queries (minimal and detailed).
+  @registry_sources [:isir, :court_cases, :executors, :ares]
+
+  # The result sources each check stands for: a failed check removes all of them from
+  # `sources_checked`.
+  @source_groups %{
+    osint_legal_economic: [:osint_legal, :osint_economic, :osint_connections, :osint_media],
+    osint_digital: [:osint_breach, :osint_dark_web, :osint_email, :osint_social],
+    osint_technical_security: [:osint_password, :osint_account_correlation],
+    osint_supplier_risk: [
+      :osint_supplier_risk,
+      :osint_company_affiliation,
+      :osint_outsourcing_risk
+    ]
+  }
+
+  # A court or enforcement source that could not be read makes the screening
+  # `compliant: false` with `review_required: true` (owner decision on GitLab #2105). ISIR is
+  # the other register every screening must read, so an unread ISIR does the same.
+  @verdict_sources [:isir, :court_cases, :executors]
 
   # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
   @type screening_params :: %{
@@ -127,6 +168,8 @@ defmodule PrismaticCer.Screening do
           data: map()
         }
 
+  @typep adapter_answer :: {:ok, list()} | {:error, term()}
+
   @type result :: %{
           id: String.t(),
           name: String.t(),
@@ -134,8 +177,10 @@ defmodule PrismaticCer.Screening do
           risk_score: float(),
           risk_level: atom(),
           compliant: boolean(),
+          review_required: boolean(),
           findings: [finding()],
           sources_checked: [atom()],
+          sources_not_checked: [atom()],
           metadata: map(),
           # v2.0 Epistemic Intelligence fields
           epistemic_score: integer() | nil,
@@ -171,9 +216,10 @@ defmodule PrismaticCer.Screening do
     Telemetry.emit_screening_start(%{screening_id: screening_id, name: Map.get(params, :name)})
 
     with {:ok, name} <- validate_name(params),
-         {:ok, findings} <- gather_findings(name, params),
+         {:ok, findings, failed_sources} <- gather_findings(name, params),
          {:ok, risk_assessment} <- calculate_risk(findings, params) do
-      result = build_result(screening_id, name, findings, risk_assessment, params)
+      result =
+        build_result(screening_id, name, findings, risk_assessment, params, failed_sources)
 
       # Cache result by name and by ID for retrieval
       cache_key = build_cache_key(name, Map.get(params, :birth_date))
@@ -349,18 +395,8 @@ defmodule PrismaticCer.Screening do
     # Shorter timeout
     registry_results = Task.await_many(registry_tasks, 15_000)
 
-    findings =
-      registry_results
-      |> Enum.flat_map(fn
-        {:ok, findings} ->
-          findings
-
-        {:error, source, reason} ->
-          Logger.warning("Minimal check #{source} failed: #{inspect(reason)}")
-          []
-      end)
-
-    {:ok, findings}
+    {findings, failed_sources} = collect_results(registry_results)
+    {:ok, findings, failed_sources}
     # ZERO:BARE_RESCUE_OK - Task.async links crash the caller before this fires; last-resort guard
   rescue
     e ->
@@ -425,23 +461,33 @@ defmodule PrismaticCer.Screening do
         legal_economic_results ++
         supplier_risk_results
 
-    findings =
-      all_results
-      |> Enum.flat_map(fn
-        {:ok, findings} ->
-          findings
-
-        {:error, source, reason} ->
-          Logger.warning("Source #{source} check failed: #{inspect(reason)}")
-          []
-      end)
-
-    {:ok, findings}
+    {findings, failed_sources} = collect_results(all_results)
+    {:ok, findings, failed_sources}
     # ZERO:BARE_RESCUE_OK - Task.async links crash the caller before this fires; last-resort guard
   rescue
     e ->
       Logger.error("Error gathering findings: #{inspect(e)}")
       {:error, :gathering_failed}
+  end
+
+  @doc false
+  # Splits the check results into findings and the sources that could not be read, keyed by
+  # source with the reason (GitLab #2105). A failed source used to be logged and dropped, so
+  # an unread register read as a clean one. Public for offline tests.
+  @spec collect_results([term()]) :: {[finding()], %{atom() => term()}}
+  def collect_results(results) do
+    Enum.reduce(results, {[], %{}}, fn
+      {:ok, findings}, {acc, failed} ->
+        {acc ++ findings, failed}
+
+      {:partial, source, findings, reason}, {acc, failed} ->
+        Logger.warning("Screening source #{source} only partly checked: #{inspect(reason)}")
+        {acc ++ findings, Map.put(failed, source, reason)}
+
+      {:error, source, reason}, {acc, failed} ->
+        Logger.warning("Screening source #{source} not checked: #{inspect(reason)}")
+        {acc, Map.put(failed, source, reason)}
+    end)
   end
 
   defp check_isir(name, _params) do
@@ -481,24 +527,48 @@ defmodule PrismaticCer.Screening do
     civil_result = Task.await(civil_task, 15_000)
     criminal_result = Task.await(criminal_task, 15_000)
 
-    findings =
-      [
-        extract_court_findings(civil_result, :civil),
-        extract_court_findings(criminal_result, :criminal)
-      ]
-      |> List.flatten()
-
-    {:ok, findings}
+    court_cases_result(civil_result, criminal_result)
   rescue
     e in [KeyError] ->
       Logger.warning("Court cases check failed: #{inspect(e)}")
       {:error, :court_cases, e}
   end
 
+  @doc false
+  # Combines the civil and criminal searches (GitLab #2105). Both failing is a source that was
+  # not checked; one failing is a partial check whose findings are kept but whose source is
+  # still reported as not checked. Public for offline tests.
+  @spec court_cases_result(adapter_answer(), adapter_answer()) ::
+          {:ok, [finding()]}
+          | {:partial, :court_cases, [finding()], term()}
+          | {:error, :court_cases, term()}
+  def court_cases_result({:error, reason}, {:error, _criminal_reason}), do: {:error, :court_cases, reason}
+
+  def court_cases_result({:error, reason}, {:ok, _} = criminal),
+    do: {:partial, :court_cases, extract_court_findings(criminal, :criminal), {:civil, reason}}
+
+  def court_cases_result({:ok, _} = civil, {:error, reason}),
+    do: {:partial, :court_cases, extract_court_findings(civil, :civil), {:criminal, reason}}
+
+  def court_cases_result({:ok, _} = civil, {:ok, _} = criminal) do
+    {:ok, extract_court_findings(civil, :civil) ++ extract_court_findings(criminal, :criminal)}
+  end
+
   # Minimal mode: Check only criminal court cases (Law 266/2025 requirement)
   defp check_court_cases_criminal_only(name, _params) do
     # Only criminal cases for minimal compliance
-    case CourtCases.search_criminal(name) do
+    name
+    |> CourtCases.search_criminal()
+    |> criminal_court_findings()
+  end
+
+  @doc false
+  # An adapter error is a source that was not checked (GitLab #2105). Public for offline
+  # tests.
+  @spec criminal_court_findings(adapter_answer()) ::
+          {:ok, [finding()]} | {:error, :court_cases, term()}
+  def criminal_court_findings(result) do
+    case result do
       {:ok, cases} ->
         findings = extract_court_findings({:ok, cases}, :criminal)
         {:ok, findings}
@@ -533,8 +603,6 @@ defmodule PrismaticCer.Screening do
     end)
   end
 
-  defp extract_court_findings({:error, _reason}, _case_type), do: []
-
   defp determine_court_case_severity(:criminal, data) do
     case Map.get(data, :status) do
       status when status in ["active", "pending", "probíhá"] -> :critical
@@ -560,7 +628,17 @@ defmodule PrismaticCer.Screening do
 
   defp check_executors(name, _params) do
     # Check for enforcement proceedings (exekuce)
-    case Executors.search_debtor(name) do
+    name
+    |> Executors.search_debtor()
+    |> executor_findings()
+  end
+
+  @doc false
+  # An adapter error is a source that was not checked (GitLab #2105). Public for offline
+  # tests.
+  @spec executor_findings(adapter_answer()) :: {:ok, [finding()]} | {:error, :executors, term()}
+  def executor_findings(result) do
+    case result do
       {:ok, []} ->
         {:ok, []}
 
@@ -689,8 +767,7 @@ defmodule PrismaticCer.Screening do
            include_connections: true
          }) do
       {:ok, risk_profile} ->
-        findings = LegalEconomicRisk.to_findings(risk_profile)
-        {:ok, findings}
+        legal_economic_result(risk_profile)
 
       {:error, reason} ->
         Logger.warning("Legal/economic risk check failed: #{inspect(reason)}")
@@ -731,8 +808,7 @@ defmodule PrismaticCer.Screening do
            include_deep_analysis: true
          }) do
       {:ok, supplier_profile} ->
-        findings = SupplierRisk.to_findings(supplier_profile)
-        {:ok, findings}
+        supplier_risk_result(supplier_profile)
 
       {:error, reason} ->
         Logger.warning("Supplier risk check failed: #{inspect(reason)}")
@@ -744,6 +820,36 @@ defmodule PrismaticCer.Screening do
     e ->
       Logger.warning("Supplier risk check exception: #{inspect(e)}")
       {:error, :osint_supplier_risk, e}
+  end
+
+  @doc false
+  # A legal/economic profile that could not read some of its sources (court cases,
+  # executions, ...) is a partial check: its findings are kept and its sources are reported
+  # as not checked (GitLab #2105). Public for offline tests.
+  @spec legal_economic_result(map()) ::
+          {:ok, [finding()]} | {:partial, :osint_legal_economic, [finding()], term()}
+  def legal_economic_result(risk_profile) do
+    findings = LegalEconomicRisk.to_findings(risk_profile)
+
+    case Map.get(risk_profile, :sources_not_checked, []) do
+      [] -> {:ok, findings}
+      unread -> {:partial, :osint_legal_economic, findings, {:not_checked, unread}}
+    end
+  end
+
+  @doc false
+  # A supplier-risk profile whose searches or company lookups were not all read is a partial
+  # check: its findings are kept and the supplier-risk sources are reported as not checked,
+  # never as checked (GitLab #2105). Public for offline tests.
+  @spec supplier_risk_result(map()) ::
+          {:ok, [finding()]} | {:partial, :osint_supplier_risk, [finding()], term()}
+  def supplier_risk_result(supplier_profile) do
+    findings = SupplierRisk.to_findings(supplier_profile)
+
+    case Map.get(supplier_profile, :sources_not_checked, []) do
+      [] -> {:ok, findings}
+      unread -> {:partial, :osint_supplier_risk, findings, {:not_checked, unread}}
+    end
   end
 
   defp determine_insolvency_severity(data) do
@@ -922,39 +1028,26 @@ defmodule PrismaticCer.Screening do
   # Private Functions - Result Building
   # ============================================================================
 
-  defp build_result(screening_id, name, findings, risk_assessment, params) do
-    # Determine which sources were checked based on params
-    base_sources = [:isir, :court_cases, :executors, :ares]
-
-    # OSINT legal/economic risk sources (always checked for comprehensive screening)
-    legal_economic_sources = [:osint_legal, :osint_economic, :osint_connections, :osint_media]
-
-    # OSINT digital profile sources (if email provided)
+  @doc false
+  # Public for offline tests (GitLab #2105). `failed_sources` (from `collect_results/1`)
+  # removes every source a check could not read from `sources_checked`; an unreadable court
+  # or enforcement source also makes the result `compliant: false` and `review_required`.
+  @spec build_result(String.t(), String.t(), [finding()], map(), map(), %{atom() => term()}) ::
+          result()
+  def build_result(screening_id, name, findings, risk_assessment, params, failed_sources) do
     params_email = Map.get(params, :email)
+    sources_run = sources_run(Map.get(params, :mode, :detailed), params_email)
+    failed_sources = Map.merge(not_queried(params), failed_sources)
 
-    digital_profile_sources =
-      if params_email do
-        [:osint_breach, :osint_dark_web, :osint_email, :osint_social]
-      else
-        []
-      end
+    unread =
+      failed_sources
+      |> Map.keys()
+      |> Enum.flat_map(&Map.get(@source_groups, &1, [&1]))
 
-    # OSINT technical security sources (if email provided)
-    technical_security_sources =
-      if params_email do
-        [:osint_password, :osint_account_correlation]
-      else
-        []
-      end
+    sources_not_checked = Enum.filter(sources_run, &(&1 in unread))
 
-    # OSINT supplier risk sources (always checked for comprehensive screening) [NEW v2.0]
-    supplier_risk_sources = [:osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
-
-    sources_checked =
-      base_sources ++
-        legal_economic_sources ++
-        digital_profile_sources ++
-        technical_security_sources ++ supplier_risk_sources
+    sources_checked = sources_run -- sources_not_checked
+    review_required = Enum.any?(@verdict_sources, &Map.has_key?(failed_sources, &1))
 
     # Extract epistemic data if available [NEW v2.0]
     {epistemic_score, confidence_level, epistemic_assessment} =
@@ -974,9 +1067,11 @@ defmodule PrismaticCer.Screening do
       screened_at: DateTime.utc_now(),
       risk_score: Float.round(risk_assessment.score / 1, 3),
       risk_level: risk_assessment.level,
-      compliant: risk_assessment.compliant,
+      compliant: risk_assessment.compliant and not review_required,
+      review_required: review_required,
       findings: findings,
       sources_checked: sources_checked,
+      sources_not_checked: sources_not_checked,
       # v2.0 Epistemic Intelligence fields
       epistemic_score: epistemic_score,
       confidence_level: confidence_level,
@@ -1001,9 +1096,39 @@ defmodule PrismaticCer.Screening do
         technical_security_checked: not is_nil(params_email) and Map.get(params, :mode, :detailed) == :detailed,
         supplier_risk_checked: Map.get(params, :mode, :detailed) == :detailed,
         epistemic_intelligence_enabled: not is_nil(epistemic_assessment),
+        sources_not_checked: sources_not_checked,
         screening_version: "2.1.0"
       }
     }
+  end
+
+  # Sources this screening lists but never queries, with the reason: they are not checked,
+  # never counted as checked. ARES connections need an employer IČO; no media source is
+  # wired (`LegalEconomicRisk.search_media_mentions/2` is a placeholder that always answers
+  # `[]`).
+  defp not_queried(params) do
+    no_ico = if Map.get(params, :ico), do: %{}, else: %{ares: :no_ico}
+
+    case Map.get(params, :mode, :detailed) do
+      :minimal -> no_ico
+      _detailed -> Map.put(no_ico, :osint_media, :not_implemented)
+    end
+  end
+
+  # The sources a screening of this mode queries. Minimal mode runs only the registry checks;
+  # the e-mail based checks run only with an e-mail address.
+  defp sources_run(:minimal, _email), do: @registry_sources
+
+  defp sources_run(_detailed, email) do
+    email_sources =
+      if email do
+        @source_groups.osint_digital ++ @source_groups.osint_technical_security
+      else
+        []
+      end
+
+    @registry_sources ++
+      @source_groups.osint_legal_economic ++ email_sources ++ @source_groups.osint_supplier_risk
   end
 
   # ============================================================================

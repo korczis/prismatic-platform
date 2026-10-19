@@ -120,7 +120,7 @@ defmodule PrismaticCer.ScreeningTest do
           assert screening.metadata.email_checked == true
           assert screening.metadata.technical_security_checked == true
           # Should include OSINT sources when email provided
-          assert :osint_breach in screening.sources_checked
+          assert accounted_for?(screening, :osint_breach)
 
         {:error, _} ->
           :ok
@@ -235,9 +235,9 @@ defmodule PrismaticCer.ScreeningTest do
 
       case result do
         {:ok, screening} ->
-          assert :osint_supplier_risk in screening.sources_checked
-          assert :osint_company_affiliation in screening.sources_checked
-          assert :osint_outsourcing_risk in screening.sources_checked
+          assert accounted_for?(screening, :osint_supplier_risk)
+          assert accounted_for?(screening, :osint_company_affiliation)
+          assert accounted_for?(screening, :osint_outsourcing_risk)
 
         {:error, _} ->
           :ok
@@ -645,6 +645,13 @@ defmodule PrismaticCer.ScreeningTest do
     end
   end
 
+  # Every queried source is accounted for: in `sources_checked` when its check answered, in
+  # `sources_not_checked` when it did not (GitLab #2105). These tests used to require each
+  # source in `sources_checked` whatever its check returned.
+  defp accounted_for?(screening, source) do
+    source in screening.sources_checked or source in screening.sources_not_checked
+  end
+
   describe "sources_checked coverage" do
     @tag :integration
     test "includes base Czech registry sources" do
@@ -652,10 +659,10 @@ defmodule PrismaticCer.ScreeningTest do
 
       case result do
         {:ok, screening} ->
-          assert :isir in screening.sources_checked
-          assert :court_cases in screening.sources_checked
-          assert :executors in screening.sources_checked
-          assert :ares in screening.sources_checked
+          assert accounted_for?(screening, :isir)
+          assert accounted_for?(screening, :court_cases)
+          assert accounted_for?(screening, :executors)
+          assert accounted_for?(screening, :ares)
 
         {:error, _} ->
           :ok
@@ -668,10 +675,10 @@ defmodule PrismaticCer.ScreeningTest do
 
       case result do
         {:ok, screening} ->
-          assert :osint_legal in screening.sources_checked
-          assert :osint_economic in screening.sources_checked
-          assert :osint_connections in screening.sources_checked
-          assert :osint_media in screening.sources_checked
+          assert accounted_for?(screening, :osint_legal)
+          assert accounted_for?(screening, :osint_economic)
+          assert accounted_for?(screening, :osint_connections)
+          assert accounted_for?(screening, :osint_media)
 
         {:error, _} ->
           :ok
@@ -688,12 +695,12 @@ defmodule PrismaticCer.ScreeningTest do
 
       case result do
         {:ok, screening} ->
-          assert :osint_breach in screening.sources_checked
-          assert :osint_dark_web in screening.sources_checked
-          assert :osint_email in screening.sources_checked
-          assert :osint_social in screening.sources_checked
-          assert :osint_password in screening.sources_checked
-          assert :osint_account_correlation in screening.sources_checked
+          assert accounted_for?(screening, :osint_breach)
+          assert accounted_for?(screening, :osint_dark_web)
+          assert accounted_for?(screening, :osint_email)
+          assert accounted_for?(screening, :osint_social)
+          assert accounted_for?(screening, :osint_password)
+          assert accounted_for?(screening, :osint_account_correlation)
 
         {:error, _} ->
           :ok
