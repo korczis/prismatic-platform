@@ -49,7 +49,10 @@ WOS, so `deps_path` resolves from each app's `mix.exs:10` (`"../../deps"`) again
 
 Two consequences:
 - Mix treats `MIX_BUILD_PATH` as a terminal path, not a root, so `dev` and `test`
-  artifacts compile into the same directory.
+  artifacts compile into the same directory. **Resolved by #2077:** worktrees export
+  `MIX_BUILD_ROOT` (Mix appends the env), the launcher and `worktree-env.sh` unset an
+  inherited `MIX_BUILD_PATH`, and the fingerprint algorithm version moved to 2 so seeds
+  copied out of the shared tree are never restored again.
 - Build artifacts under the main tree reference dependency sources under the worktree.
 
 ### 4. Five independent build-path mechanisms, none gitignored

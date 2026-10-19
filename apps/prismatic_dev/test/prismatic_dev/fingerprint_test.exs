@@ -194,6 +194,29 @@ defmodule Prismatic.Dev.FingerprintTest do
     end
   end
 
+  describe "algorithm_version/0" do
+    # #2077: version-1 seeds were published from worktree builds where dev and
+    # test shared one lib/ tree. Keys must move so they can never be selected
+    # for the per-env layout.
+    test "is past the shared-tree layout (version 1)" do
+      assert Fingerprint.algorithm_version() >= 2
+    end
+
+    test "is part of build_seed_key" do
+      fp = Fingerprint.from_components(%{mix_env: :dev, project: "x"})
+      v1_input = %{mix_env: :dev, project: "x", algorithm_version: 1}
+      v1 = v1_input |> Fingerprint.canonical() |> Fingerprint.sha256()
+
+      # Positive control: the same construction reproduces today's key, so the
+      # refute below compares like with like.
+      current_input = %{v1_input | algorithm_version: Fingerprint.algorithm_version()}
+      current = current_input |> Fingerprint.canonical() |> Fingerprint.sha256()
+      assert Fingerprint.build_seed_key(fp) == current
+
+      refute Fingerprint.build_seed_key(fp) == v1
+    end
+  end
+
   describe "compute/2, diff/2, build_seed_key/1" do
     @tag :tmp_dir
     test "is deterministic and carries the algorithm version", %{tmp_dir: tmp} do

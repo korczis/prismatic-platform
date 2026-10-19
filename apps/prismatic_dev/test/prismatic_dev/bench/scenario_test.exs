@@ -124,7 +124,8 @@ defmodule Prismatic.Dev.Bench.ScenarioTest do
       assert_received {:runner_call, "mix", ["compile", "--warnings-as-errors", "--verbose"],
                        ^root, env, 1_234}
 
-      assert env["MIX_BUILD_PATH"] == Path.join(root, "tmp/_build")
+      assert env["MIX_BUILD_ROOT"] == Path.join(root, "tmp/_build")
+      assert Map.fetch(env, "MIX_BUILD_PATH") == {:ok, nil}
       assert env["MIX_ENV"] == "dev"
     end
 

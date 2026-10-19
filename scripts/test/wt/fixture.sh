@@ -7,8 +7,9 @@
 # Source it, then call `wt_fixture_setup <tmp_root> <orig_repo>`. Exports:
 #   TMP_REPO, TMP_WT_PARENT, WT (the mirrored CLI), WT_PARENT_ROOT, WT_ASSUME_YES,
 #   and leaves the shell chdir'd INTO $TMP_REPO (wt resolves the registry from cwd),
-#   MIX_BUILD_PATH (a warm, test-only build dir shared across runs so the
-#   substrate is not compiled cold for every test; override WT_TEST_BUILD_PATH).
+#   MIX_BUILD_ROOT (a warm, test-only build root shared across runs so the
+#   substrate is not compiled cold for every test; override WT_TEST_BUILD_ROOT).
+#   MIX_BUILD_PATH is unset: it would merge every Mix env into one tree (#2077).
 #
 # The fixture repo gets: scripts/wt/*, scripts/dev/prismatic-dev,
 # scripts/worktree-env.sh, apps/prismatic_dev (sources only), a minimal
@@ -59,12 +60,14 @@ wt_fixture_setup() {
   export WT_PARENT_ROOT="$TMP_WT_PARENT"
   export WT_ASSUME_YES=1
 
-  # Warm, test-only build dir: the launcher honours an inherited MIX_BUILD_PATH
-  # as the place to compile the substrate (the env it REPORTS stays derived).
+  # Warm, test-only build root: the launcher honours an inherited
+  # MIX_BUILD_ROOT as the place to compile the substrate (the env it REPORTS
+  # stays derived) and drops any MIX_BUILD_PATH (#2077).
   local orig_main
   orig_main="$(_wt_fixture_main_root "$orig")"
-  export MIX_BUILD_PATH="${WT_TEST_BUILD_PATH:-$orig_main/tmp/wt-test-build}"
-  mkdir -p "$MIX_BUILD_PATH"
+  unset MIX_BUILD_PATH
+  export MIX_BUILD_ROOT="${WT_TEST_BUILD_ROOT:-$orig_main/tmp/wt-test-build-root}"
+  mkdir -p "$MIX_BUILD_ROOT"
 
   # Never let a caller's override leak into the fixture.
   unset PRISMATIC_DEV_LAUNCHER GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE

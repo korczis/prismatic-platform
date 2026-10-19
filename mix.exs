@@ -32,7 +32,12 @@ defmodule Prismatic.Umbrella.MixProject do
       # `apps/prismatic/lib/mix/tasks/` is the canonical home. The regression
       # test `apps/prismatic/test/mix/tasks/ci_referenced_tasks_test.exs`
       # asserts that every task referenced by CI/justfile actually resolves.
-      listeners: [Phoenix.CodeReloader],
+      #
+      # The code reloader listens to compiles only where code reloading
+      # exists: dev (#2077). A test build has no use for it, and keeping it
+      # out of :test means a test run never depends on dev-only tooling.
+      # Guarded by apps/prismatic_dev/test/prismatic_dev/umbrella_listeners_test.exs.
+      listeners: if(Mix.env() == :dev, do: [Phoenix.CodeReloader], else: []),
       releases: releases(),
 
       # ✨ NEW: Compiler options for maximum strictness and developer experience

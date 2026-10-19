@@ -15,6 +15,11 @@ defmodule Prismatic.Dev.Seed.Select do
        Among several, ancestors-by-distance first, then key order.
     4. `:miss`.
 
+  Every tier first requires the seed's recorded fingerprint algorithm
+  version (`seed.fingerprint_version`, absent = 1) to equal the current one,
+  so a seed from an older build layout is never chosen, not even as
+  `:deps_only` (#2077).
+
   A seed from a commit that is **not** an ancestor of `HEAD` is never chosen
   at tier 2, however recent it is; a seed without a `seed` section (published
   by the generic `mix dev.cache publish`) is never chosen at all.
@@ -187,6 +192,21 @@ defmodule Prismatic.Dev.Seed.Select do
     distance = if ancestor?, do: Provenance.distance(env.repo_root, base, env.head_sha)
 
     cond do
+      # Before every tier: the deps-only tier compares unversioned digests
+      # (toolchain, mix.lock) and would otherwise accept a version-1 seed, one
+      # copied out of the flat pre-#2077 tree where dev and test shared lib/.
+      was.fingerprint_version != now.fingerprint_version ->
+        %{
+          candidate(
+            key,
+            :rejected,
+            "fingerprint algorithm version #{was.fingerprint_version || "1"}, " <>
+              "current #{now.fingerprint_version}: published from an older build layout",
+            manifest
+          )
+          | diff: diff
+        }
+
       key == now.key ->
         %{
           candidate(key, :exact, "exact fingerprint key", manifest)

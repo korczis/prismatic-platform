@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Dev.Seed do
   `--format json` for machine-readable output. The worktree is the one
   containing the current directory (`git rev-parse --show-toplevel`); build
   and destination directories come from `Prismatic.Dev.Env`, never from
-  inherited `MIX_BUILD_PATH`, unless overridden explicitly.
+  inherited `MIX_BUILD_PATH`/`MIX_BUILD_ROOT`, unless overridden explicitly.
 
   Exit status: 0 on success / hit, 1 on miss or failure, 2 on usage error.
   """

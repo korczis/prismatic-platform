@@ -85,9 +85,11 @@ FP_JSON="$(cd "$WT_PATH" && PRISMATIC_CACHE_ROOT="$CACHE_ROOT" "$ORIG_REPO/scrip
 SEED_KEY="$(printf '%s' "$FP_JSON" | jq -r '.build_seed_key')"
 check "build_seed_key is a non-empty hex string" bash -c '[[ "$1" =~ ^[0-9a-f]{16,}$ ]]' _ "$SEED_KEY"
 
+# A seed is one env's build directory (`lib/...`, Provenance.build_dir/1);
+# `wt new` restores it into <build root>/<env> (#2077).
 SEED_SRC="$TMPDIR_ROOT/seed-src"
-mkdir -p "$SEED_SRC/dev/lib/fixture_app/ebin"
-echo "fixture-beam-payload" > "$SEED_SRC/dev/lib/fixture_app/ebin/Elixir.Fixture.beam"
+mkdir -p "$SEED_SRC/lib/fixture_app/ebin"
+echo "fixture-beam-payload" > "$SEED_SRC/lib/fixture_app/ebin/Elixir.Fixture.beam"
 PUBLISH_OUT="$(cd "$WT_PATH" && PRISMATIC_CACHE_ROOT="$CACHE_ROOT" "$ORIG_REPO/scripts/dev/prismatic-dev" dev.cache publish \
   --kind beam-build-seed --key "$SEED_KEY" --src "$SEED_SRC" --level LOCAL_VALIDATED --format json 2>/dev/null | grep -E '^\{')"
 check "seed publish succeeds" bash -c 'printf "%s" "$1" | jq -e ".result" >/dev/null' _ "$PUBLISH_OUT"
@@ -110,6 +112,8 @@ check "readiness: build.ready == true on a cache hit" \
   [ "$(jq -r '.build.ready' "$SEED_READINESS")" == "true" ]
 check "restored build payload is actually on disk (materialize really ran)" \
   [ -f "$TMP_REPO/tmp/worktrees/$SEED_WT_ID/_build/dev/lib/fixture_app/ebin/Elixir.Fixture.beam" ]
+check "seed restored into <root>/dev, never into the flat <root>/lib (#2077)" \
+  [ ! -e "$TMP_REPO/tmp/worktrees/$SEED_WT_ID/_build/lib" ]
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── wt env delegates to dev.env (a) ──"
@@ -125,7 +129,7 @@ EXPECTED="$(printf '%s' "$ENV_JSON" | jq -r '
   "PRISMATIC_CACHE_DIR=\(.cache_dir)",
   "PRISMATIC_TEST_DB_SUFFIX=\(.test_db_suffix)",
   "MIX_TEST_PARTITION=\(.test_db_suffix)",
-  "MIX_BUILD_PATH=\(.build_path)",
+  "MIX_BUILD_ROOT=\(.build_path)",
   "PORT=\(.phx_port)",
   "PHX_PORT=\(.phx_port)",
   "LIVE_RELOAD_PORT=\(.live_reload_port)"')"
@@ -140,8 +144,10 @@ ACTUAL_EXPORT="$(cd "$WT_PATH" && "$WT" env --export 2>/dev/null)"
 check "wt env --export == same lines prefixed with 'export '" \
   [ "$ACTUAL_EXPORT" == "$(printf '%s\n' "$EXPECTED" | sed 's/^/export /')" ]
 check "wt env values match the registry (id)" [ "$(printf '%s\n' "$ACTUAL" | sed -n 's/^PRISMATIC_WORKTREE_ID=//p')" == "$WT_ID" ]
-check "wt env MIX_BUILD_PATH is the private build path" \
-  [ "$(printf '%s\n' "$ACTUAL" | sed -n 's/^MIX_BUILD_PATH=//p')" == "$TMP_REPO/tmp/worktrees/$WT_ID/_build" ]
+check "wt env MIX_BUILD_ROOT is the private build root" \
+  [ "$(printf '%s\n' "$ACTUAL" | sed -n 's/^MIX_BUILD_ROOT=//p')" == "$TMP_REPO/tmp/worktrees/$WT_ID/_build" ]
+check "wt env never emits MIX_BUILD_PATH (it merges dev and test, #2077)" \
+  bash -c '! printf "%s\n" "$1" | grep -q "^MIX_BUILD_PATH="' _ "$ACTUAL"
 check "wt env output carries no Mix compile chatter" \
   bash -c '! printf "%s\n" "$1" | grep -qvE "^[A-Z_][A-Z0-9_]*="' _ "$ACTUAL"
 
@@ -204,8 +210,8 @@ FALLBACK_WT_ENV_OUT="$(cd "$FALLBACK_WT" && "$WT" env 2>"$STUB_ERR")"
 fallback_env_rc=$?
 check "wt env succeeds from a worktree with no own launcher copy (rc=$fallback_env_rc)" \
   [ "$fallback_env_rc" -eq 0 ]
-check "wt env output via the fallback launcher carries MIX_BUILD_PATH" \
-  bash -c 'printf "%s\n" "$1" | grep -q "^MIX_BUILD_PATH="' _ "$FALLBACK_WT_ENV_OUT"
+check "wt env output via the fallback launcher carries MIX_BUILD_ROOT" \
+  bash -c 'printf "%s\n" "$1" | grep -q "^MIX_BUILD_ROOT="' _ "$FALLBACK_WT_ENV_OUT"
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── wt status (b, c) ──"
@@ -347,6 +353,14 @@ check "doctor names the stray dir" grep -q "stray build dir beside the private b
 check "doctor did not delete the stray dir" [ -d "$WT_PATH/_build" ]
 rmdir "$WT_PATH/_build"
 
+LEGACY_LIB="$TMP_REPO/tmp/worktrees/$WT_ID/_build/lib"
+mkdir -p "$LEGACY_LIB"
+( cd "$WT_PATH" && "$WT" doctor >/dev/null 2>"$DOCTOR_ERR" ); rc=$?
+check "legacy flat <root>/lib is information only: doctor stays clean (rc=$rc)" [ "$rc" -eq 0 ]
+check "doctor names the legacy flat tree" grep -q "legacy flat build tree: $LEGACY_LIB" "$DOCTOR_ERR"
+check "doctor did not delete the legacy tree" [ -d "$LEGACY_LIB" ]
+rmdir "$LEGACY_LIB"
+
 ( cd "$WT_PATH" && PRISMATIC_DEV_LAUNCHER="$STUB" "$WT" doctor >/dev/null 2>"$DOCTOR_ERR" ); rc=$?
 check "failing launcher ⇒ doctor errors (rc=$rc)" [ "$rc" -eq 2 ]
 check "doctor reports the substrate failure" grep -q 'substrate does not answer dev.env' "$DOCTOR_ERR"
@@ -356,9 +370,11 @@ check "doctor --no-substrate skips the mix-backed checks (rc=$rc)" bash -c '[[ "
 
 # ──────────────────────────────────────────────────────────────────────────
 echo "── worktree-env.sh facade (f) ──"
-FACADE_OUT="$(cd "$WT_PATH" && bash -c 'source scripts/worktree-env.sh >/dev/null 2>&1 && printf "%s|%s|%s" "$PRISMATIC_WORKTREE_ID" "$MIX_BUILD_PATH" "$PHX_PORT"')"
+# The shell still carries MIX_BUILD_PATH from an older facade: it must go.
+FACADE_OUT="$(cd "$WT_PATH" && MIX_BUILD_PATH=/stale/flat/_build bash -c 'source scripts/worktree-env.sh >/dev/null 2>&1 && printf "%s|%s|%s|%s" "$PRISMATIC_WORKTREE_ID" "$MIX_BUILD_ROOT" "$PHX_PORT" "${MIX_BUILD_PATH-<unset>}"')"
 check "facade exports PRISMATIC_WORKTREE_ID" [ "${FACADE_OUT%%|*}" == "$WT_ID" ]
-check "facade exports MIX_BUILD_PATH (private build path)" [ "$(printf '%s' "$FACADE_OUT" | cut -d'|' -f2)" == "$TMP_REPO/tmp/worktrees/$WT_ID/_build" ]
+check "facade exports MIX_BUILD_ROOT (private build root)" [ "$(printf '%s' "$FACADE_OUT" | cut -d'|' -f2)" == "$TMP_REPO/tmp/worktrees/$WT_ID/_build" ]
+check "facade unsets an inherited MIX_BUILD_PATH (#2077)" [ "$(printf '%s' "$FACADE_OUT" | cut -d'|' -f4)" == "<unset>" ]
 check "facade exports PHX_PORT from the substrate" [ "$(printf '%s' "$FACADE_OUT" | cut -d'|' -f3)" == "$(printf '%s' "$ENV_JSON" | jq -r '.phx_port')" ]
 ( cd "$WT_PATH" && bash -c 'PRISMATIC_DEV_LAUNCHER="$1" source scripts/worktree-env.sh' _ "$STUB" >/dev/null 2>&1 )
 check "facade fails when the substrate fails (no fallback through the facade either)" [ $? -ne 0 ]

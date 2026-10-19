@@ -62,7 +62,8 @@ bash. It derives everything from **git + the worktree registry**
 variables — the defect being closed is a commit made from a shell that had not sourced
 `worktree-env.sh` getting a second cold `_build`. The bash `wt env` becomes a facade.
 
-Reproduced bit-for-bit: `MIX_BUILD_PATH=<main_root>/tmp/worktrees/<id>/_build`, the
+Reproduced bit-for-bit: `MIX_BUILD_ROOT=<main_root>/tmp/worktrees/<id>/_build` (a root:
+Mix builds into `<root>/dev` and `<root>/test`; `MIX_BUILD_PATH` is never exported, #2077), the
 FNV-1a port hashing (`wt_port_phx`/`wt_port_live_reload`, verified against the bash
 implementation: `some-id` → 4701/5701), and the `PRISMATIC_TEST_DB_SUFFIX` rule.
 
@@ -132,7 +133,7 @@ strategy never affects correctness. Details: [`lib/prismatic_dev/cache/README.md
 `Prismatic.Dev.Bench` measures turnaround transitions as **semantic** scenarios: each
 run edits one fixture file with a no-op comment (unique marker, reverted by content
 restore so dirty trees are safe), runs `mix compile --warnings-as-errors --verbose` at
-the repo root through `PortRunner` with `MIX_BUILD_PATH` from `Prismatic.Dev.Env`, and
+the repo root through `PortRunner` with `MIX_BUILD_ROOT` from `Prismatic.Dev.Env`, and
 asserts on the number of modules Mix compiled (`Observer.modules_compiled/1`). Wall
 time is recorded, never judged. Records (`prismatic.dev.bench-run/1`) land in
 `<repo>/tmp/bench/<iso-ts>-<scenario>.json` and carry repo/base sha, toolchain, machine

@@ -37,7 +37,8 @@ defmodule Mix.Tasks.DevEnvAndFingerprintTest do
 
       exported = capture_io(fn -> Mix.Tasks.Dev.Env.run(["--cwd", wt, "--export"]) end)
       assert String.starts_with?(exported, "export PRISMATIC_WORKTREE_ID=#{id}\n")
-      assert exported =~ "\nexport MIX_BUILD_PATH=#{env.build_path}\n"
+      assert exported =~ "\nexport MIX_BUILD_ROOT=#{env.build_path}\n"
+      refute exported =~ "MIX_BUILD_PATH="
     end
 
     @tag :tmp_dir

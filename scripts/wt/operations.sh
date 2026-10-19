@@ -51,8 +51,9 @@ _wt_substrate() {
     return 1
   fi
   err="$(mktemp)"
-  # Inherited MIX_BUILD_PATH is honoured by the launcher only as the place to
-  # compile the substrate itself; the env it REPORTS is always derived.
+  # An inherited MIX_BUILD_ROOT is honoured by the launcher only as the place
+  # to compile the substrate itself (an inherited MIX_BUILD_PATH is dropped,
+  # #2077); the env it REPORTS is always derived.
   # WT_SUBSTRATE_TIMEOUT=<seconds> bounds the call when coreutils `timeout`
   # exists (doctor uses 5 s); without `timeout` the call runs unbounded.
   local -a cmd=("$launcher" "$@")
@@ -84,9 +85,11 @@ _wt_substrate() {
 }
 
 _wt_private_build_path() {
-  # Private build path for a worktree id — the same rule the launcher and
-  # Prismatic.Dev.Env use: <main repo>/tmp/worktrees/<id>/_build. Used where
-  # mix must not run (fresh worktree without deps, sub-second `wt status`).
+  # Private build ROOT for a worktree id — the same rule the launcher and
+  # Prismatic.Dev.Env use: <main repo>/tmp/worktrees/<id>/_build, exported as
+  # MIX_BUILD_ROOT, so Mix compiles into <root>/dev and <root>/test (#2077).
+  # Used where mix must not run (fresh worktree without deps, sub-second
+  # `wt status`).
   local id="$1"
   printf '%s/tmp/worktrees/%s/_build' "$(wt_repo_root)" "$id"
 }
@@ -197,9 +200,9 @@ EOF
 
   local cache_status="miss" cache_artifact="null" cache_reason="no seed key computed"
   local cache_materialization="none" cache_materialization_ms=0 build_ready=false
-  local fp_json restore_json restore_rc seed_key materialize_start materialize_ms
+  local fp_json restore_json restore_rc seed_key seed_env materialize_start materialize_ms
 
-  # The launcher resolves `apps/prismatic_dev` and MIX_BUILD_PATH from the
+  # The launcher resolves `apps/prismatic_dev` and MIX_BUILD_ROOT from the
   # repo it is invoked FROM (`git rev-parse --show-toplevel` at launcher
   # start) — `dev.fingerprint --cwd` only steers what Fingerprint.compute
   # reads, not which repo the launcher itself runs in. Must `cd "$path"`
@@ -207,6 +210,11 @@ EOF
   if fp_json="$(cd "$path" && _wt_substrate dev.fingerprint --format json 2>/dev/null)" \
      && seed_key="$(printf '%s' "$fp_json" | jq -r '.build_seed_key // empty' 2>/dev/null)" \
      && [[ -n "$seed_key" ]]; then
+    # A seed holds one env's tree (`lib/...`, Provenance.build_dir/1); restore
+    # it into that env's directory under the build root, where Mix reads it
+    # with MIX_BUILD_ROOT. Restoring into the root itself left `<root>/lib`,
+    # the old flat layout that merged dev and test (#2077).
+    seed_env="$(printf '%s' "$fp_json" | jq -r '.components.mix_env // "dev"' 2>/dev/null || printf 'dev')"
     # Second-resolution, not millisecond: `date +%s%3N` is GNU-only — BSD/macOS
     # date silently emits a literal "N" suffix instead of milliseconds, which
     # then fails bash arithmetic. Materialization is typically sub-second to a
@@ -214,7 +222,7 @@ EOF
     # avoids adding a python3/gdate dependency just for a timing field.
     materialize_start="$(date +%s 2>/dev/null || printf '0')"
     if restore_json="$(cd "$path" && _wt_substrate dev.cache restore \
-        --kind beam-build-seed --key "$seed_key" --dest "$build_path" \
+        --kind beam-build-seed --key "$seed_key" --dest "$build_path/$seed_env" \
         --format json 2>/dev/null)"; then
       restore_rc=0
     else
@@ -709,7 +717,9 @@ Health check across all registered worktrees:
     registered build path == `dev.env` build_path (current worktree),
     no stray `<worktree>/_build` or `apps/prismatic_dev/_build` beside the
     private build path (symptom of a hook that did not derive its env;
-    reported, never deleted)
+    reported, never deleted); a legacy flat `<private build root>/lib` left
+    from before per-env builds is named as information only (#2077; it does
+    not change the exit code and is never deleted)
 
 Exit codes:
   0 = clean
@@ -844,7 +854,9 @@ EOF
 
   # Stray build dirs: a `_build` inside a linked worktree (or inside
   # apps/prismatic_dev) means some process ran mix there WITHOUT the derived
-  # MIX_BUILD_PATH — a second cold build beside the private one. Report only.
+  # MIX_BUILD_ROOT — a second cold build beside the private one. Report only.
+  # A `lib/` directly under the private root is the pre-#2077 flat layout,
+  # where dev and test shared one tree; Mix no longer reads it.
   for f in "$active_dir"/*.json; do
     local sid spath sstatus stray
     sid="$(jq -r '.id' "$f")"
@@ -857,6 +869,14 @@ EOF
         warnings=$((warnings + 1))
       fi
     done
+    # Informational, not a warning: every worktree that built before #2077
+    # has one, so counting it would turn doctor non-zero machine-wide (and
+    # stop `just wt-doctor && just wt-test fast`) until someone deleted them.
+    local legacy
+    legacy="$(_wt_private_build_path "$sid")/lib"
+    if [[ -d "$legacy" ]]; then
+      wt_info "[$sid] legacy flat build tree: $legacy (dev and test merged, unused since #2077; builds now go to <root>/dev and <root>/test) — remove it by hand to reclaim the space"
+    fi
   done
 
   printf '\n%sdoctor summary:%s errors=%d warnings=%d\n' "$WT_CYAN" "$WT_NC" "$errors" "$warnings" >&2

@@ -16,7 +16,7 @@ defmodule Mix.Tasks.Dev.Bench do
 
   Run it from `apps/prismatic_dev`. Scenarios edit one fixture file with a
   no-op comment, run `mix compile --verbose` at the repo root through
-  `Prismatic.Dev.Validation.PortRunner` with `MIX_BUILD_PATH` from
+  `Prismatic.Dev.Validation.PortRunner` with `MIX_BUILD_ROOT` from
   `Prismatic.Dev.Env`, and restore the fixture bytes afterwards. Exit 0 when
   every assertion passed, 1 otherwise, 2 on usage. Timing is never an exit
   criterion.

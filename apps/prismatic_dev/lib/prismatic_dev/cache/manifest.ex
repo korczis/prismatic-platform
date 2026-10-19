@@ -41,6 +41,7 @@ defmodule Prismatic.Dev.Cache.Manifest do
           build_root: String.t() | nil,
           seed:
             %{
+              optional(:fingerprint_version) => String.t(),
               build_dir: String.t(),
               build_seed_key: String.t(),
               project_fingerprint: String.t()
@@ -82,6 +83,10 @@ defmodule Prismatic.Dev.Cache.Manifest do
   @producer_keys [:context, :validation_level, :host, :pid, :created_at]
   @payload_keys [:checksum, :logical_bytes, :file_count]
   @seed_keys [:build_dir, :build_seed_key, :project_fingerprint]
+  # `fingerprint_version` (`Prismatic.Dev.Fingerprint.algorithm_version/0` as
+  # a string) is optional so manifests written before it existed still decode;
+  # `Prismatic.Dev.Seed.Select` reads its absence as version 1 (#2077).
+  @seed_optional_keys [:fingerprint_version]
 
   @known_keys ([
                  :schema,
@@ -95,7 +100,8 @@ defmodule Prismatic.Dev.Cache.Manifest do
                  :seed
                ] ++
                  @source_keys ++
-                 @environment_keys ++ @producer_keys ++ @payload_keys ++ @seed_keys)
+                 @environment_keys ++
+                 @producer_keys ++ @payload_keys ++ @seed_keys ++ @seed_optional_keys)
               |> Enum.uniq()
               |> Map.new(&{Atom.to_string(&1), &1})
 
@@ -121,7 +127,7 @@ defmodule Prismatic.Dev.Cache.Manifest do
         |> fill_producer(),
       payload: section(fields, :payload, @payload_keys, defaults.payload),
       build_root: Map.get(fields, :build_root),
-      seed: optional_section(fields, :seed, @seed_keys)
+      seed: optional_section(fields, :seed, @seed_keys ++ @seed_optional_keys)
     }
   end
 
@@ -197,7 +203,13 @@ defmodule Prismatic.Dev.Cache.Manifest do
   defp optional_string(value, name), do: {:error, {:invalid_string, name, value}}
 
   defp optional_seed(nil), do: :ok
-  defp optional_seed(seed) when is_map(seed), do: strings_present(seed, @seed_keys, :seed)
+
+  defp optional_seed(seed) when is_map(seed) do
+    with :ok <- strings_present(seed, @seed_keys, :seed) do
+      optional_string(Map.get(seed, :fingerprint_version), :fingerprint_version)
+    end
+  end
+
   defp optional_seed(other), do: {:error, {:invalid_seed, other}}
 
   defp strings_present(map, keys, section) do
