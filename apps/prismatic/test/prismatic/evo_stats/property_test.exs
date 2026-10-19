@@ -3,11 +3,10 @@ defmodule Prismatic.EvoStats.PropertyTest do
   Property-based tests for EvoStats mathematical correctness
 
   Uses StreamData for property-based testing to verify:
-  - Fitness landscape mathematical properties
-  - Bayesian genetics distribution invariants
-  - Convergence detection correctness
-  - Pareto optimality properties
-  - AIAD recommendation consistency
+  - Fitness landscape cache keys
+  - Bayesian genetics distribution invariants and closed-form KL divergence
+  - Convergence detection correctness and adaptive control
+  - Pareto front hypervolume
 
   Authority: COSMIC CLEARANCE | Classification: PROPERTY-BASED TESTS
   """
@@ -15,97 +14,47 @@ defmodule Prismatic.EvoStats.PropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  # SKIPPED, and deliberately not "fixed" into passing — see #2046.
+  # #2046: this module never compiled, so none of its properties ran. When they first
+  # ran, 13 of 16 failed. Seven called functions that do not exist, three used the
+  # wrong API shape, and three exposed real defects (effective sample size,
+  # Gelman-Rubin, KL divergence), fixed in the modules and pinned by
+  # convergence_test.exs and bayesian_genetics_test.exs.
   #
-  # This module never compiled (StreamData's map/2 was called as map/1, and
-  # positive_integer/0 with options), so none of its 16 properties had ever run.
-  # Correcting the API misuse makes them run for the first time: 16 properties,
-  # 13 failures. Those are real assertion failures against Prismatic.EvoStats, and
-  # deciding whether each is a defect in the statistics or a wrong expectation
-  # needs domain judgement — moving the thresholds until they go green would
-  # manufacture the exact false signal this file already gave for its whole life.
+  # Properties against functions that do not exist were rewritten against the real
+  # API where one exists, and deleted where none does, rather than inventing public
+  # functions to satisfy them:
   #
-  # Skipped rather than left red so the shared suite stays usable. Removing this
-  # tag is the acceptance criterion for #2046.
-  #
-  # The KL divergence properties already assert the closed-form contract of
-  # BayesianGenetics.kl_divergence/2 ({:ok, float | :infinity} or a typed error);
-  # run them with `mix test --include skip` and their line numbers.
-  @moduletag :skip
+  # - FitnessLandscape.evaluate/2: retargeted to cache_key/1, the pure half of caching.
+  # - FitnessLandscape.compute_pareto_front/1, assign_pareto_ranks/1,
+  #   calculate_crowding_distances/1: deleted. The only Pareto front is the
+  #   application-global FitnessLandscape GenServer and its named ETS tables; driving
+  #   it from an async property would clear state other suites rely on.
+  # - FitnessLandscape.calculate_hypervolume/2: retargeted to EvoStats.hypervolume/2,
+  #   which replaced a "sum of objective products" that grew with dominated points.
+  # - Convergence.detect_stagnation/2: retargeted to the stagnation count kept by
+  #   Convergence.add_generation/2.
 
+  alias Prismatic.EvoStats
   alias Prismatic.EvoStats.{BayesianGenetics, Convergence, FitnessLandscape}
 
   @moduletag :property
 
   describe "Fitness Landscape Properties" do
-    property "cached fitness evaluations are deterministic" do
+    property "cache keys are deterministic" do
+      check all(params <- parameter_map()) do
+        assert FitnessLandscape.cache_key(params) == FitnessLandscape.cache_key(params)
+        assert FitnessLandscape.cache_key(params) == FitnessLandscape.cache_key(Map.new(params))
+      end
+    end
+
+    property "different parameters get different cache keys" do
       check all(
               params <- parameter_map(),
-              objective <- objective_type()
+              bump <- integer(1..5)
             ) do
-        # First evaluation
-        {:ok, fitness1} = FitnessLandscape.evaluate(params, objective)
+        changed = Map.update!(params, :search_depth, &(&1 + bump))
 
-        # Second evaluation should return cached result
-        {:ok, fitness2} = FitnessLandscape.evaluate(params, objective)
-
-        assert fitness1 == fitness2
-      end
-    end
-
-    property "Pareto front contains only non-dominated solutions" do
-      check all(solutions <- list_of(pareto_solution(), min_length: 5, max_length: 20)) do
-        pareto_front = FitnessLandscape.compute_pareto_front(solutions)
-
-        # Property: No solution in Pareto front should dominate another
-        for i <- 0..(length(pareto_front) - 1) do
-          for j <- 0..(length(pareto_front) - 1) do
-            if i != j do
-              sol_i = Enum.at(pareto_front, i)
-              sol_j = Enum.at(pareto_front, j)
-
-              refute dominates?(sol_i.objectives, sol_j.objectives),
-                     "Solution #{i} dominates solution #{j} in Pareto front"
-            end
-          end
-        end
-      end
-    end
-
-    property "hypervolume is monotonic with Pareto front size" do
-      check all(
-              base_solutions <- list_of(pareto_solution(), min_length: 3, max_length: 10),
-              additional_solution <- pareto_solution()
-            ) do
-        base_front = FitnessLandscape.compute_pareto_front(base_solutions)
-
-        extended_front =
-          FitnessLandscape.compute_pareto_front(base_solutions ++ [additional_solution])
-
-        reference_point = %{obj1: 0, obj2: 0}
-
-        hv_base = FitnessLandscape.calculate_hypervolume(base_front, reference_point)
-        hv_extended = FitnessLandscape.calculate_hypervolume(extended_front, reference_point)
-
-        # Hypervolume should not decrease when adding solutions
-        assert hv_extended >= hv_base
-      end
-    end
-
-    property "crowding distance maintains diversity ordering" do
-      check all(solutions <- list_of(pareto_solution(), min_length: 10, max_length: 50)) do
-        solutions_with_distance = FitnessLandscape.calculate_crowding_distances(solutions)
-
-        # Sort by crowding distance
-        sorted_solutions = Enum.sort_by(solutions_with_distance, & &1.crowding_distance, :desc)
-
-        # Property: Higher crowding distance should mean more isolated solutions
-        # (This is a simplified check - real crowding distance is more complex)
-        extreme_solutions = Enum.take(sorted_solutions, 2)
-
-        Enum.each(extreme_solutions, fn sol ->
-          assert sol.crowding_distance >= 0
-        end)
+        refute FitnessLandscape.cache_key(params) == FitnessLandscape.cache_key(changed)
       end
     end
   end
@@ -172,21 +121,20 @@ defmodule Prismatic.EvoStats.PropertyTest do
               parent2 <- individual_with_distributions(),
               crossover_type <- crossover_type()
             ) do
-        offspring = BayesianGenetics.crossover(parent1, parent2, crossover_type)
+        {child1, child2} = BayesianGenetics.crossover(parent1, parent2, crossover_type)
 
-        # All parameters in offspring should be valid distributions
-        Enum.each(offspring, fn {_param_name, distribution} ->
-          assert valid_distribution?(distribution)
-        end)
+        for child <- [child1, child2] do
+          Enum.each(child.param_distributions, fn {_param_name, distribution} ->
+            assert valid_distribution?(distribution),
+                   "invalid #{inspect(distribution)} after #{crossover_type} crossover"
+          end)
 
-        # Offspring should have same parameter names as parents
-        parent1_keys = MapSet.new(Map.keys(parent1))
-        parent2_keys = MapSet.new(Map.keys(parent2))
-        offspring_keys = MapSet.new(Map.keys(offspring))
+          assert child.generation == max(parent1.generation, parent2.generation) + 1
+        end
 
-        # Should have intersection of parent parameters
-        expected_keys = MapSet.intersection(parent1_keys, parent2_keys)
-        assert MapSet.subset?(expected_keys, offspring_keys)
+        # Each child carries the parameters of the parent it is built from
+        assert Map.keys(child1.param_distributions) == Map.keys(parent1.param_distributions)
+        assert Map.keys(child2.param_distributions) == Map.keys(parent2.param_distributions)
       end
     end
 
@@ -195,25 +143,22 @@ defmodule Prismatic.EvoStats.PropertyTest do
               individual <- individual_with_distributions(),
               mutation_type <- mutation_type()
             ) do
-        mutated = BayesianGenetics.mutate(individual, mutation_type, intensity: 0.1)
+        # A rate of 1.0 forces the mutation; :rand.uniform/0 is always below 1.0.
+        mutated = BayesianGenetics.mutate(individual, mutation_type, 1.0)
 
-        # Same parameter names
-        assert Map.keys(mutated) == Map.keys(individual)
+        assert Map.keys(mutated.param_distributions) == Map.keys(individual.param_distributions)
 
-        # Same distribution types
-        Enum.each(individual, fn {param_name, {dist_type, _params}} ->
-          {mutated_type, _mutated_params} = Map.get(mutated, param_name)
+        Enum.each(individual.param_distributions, fn {param_name, {dist_type, _params}} ->
+          {mutated_type, _mutated_params} = Map.fetch!(mutated.param_distributions, param_name)
 
-          case mutation_type do
-            # Type can change
-            :type_change -> :ok
-            _ -> assert mutated_type == dist_type
+          if mutation_type != :type_change do
+            assert mutated_type == dist_type
           end
         end)
 
-        # All distributions remain valid
-        Enum.each(mutated, fn {_param_name, distribution} ->
-          assert valid_distribution?(distribution)
+        Enum.each(mutated.param_distributions, fn {_param_name, distribution} ->
+          assert valid_distribution?(distribution),
+                 "invalid #{inspect(distribution)} after #{mutation_type}"
         end)
       end
     end
@@ -291,30 +236,24 @@ defmodule Prismatic.EvoStats.PropertyTest do
   end
 
   describe "Convergence Detection Properties" do
-    property "stagnation detection is monotonic" do
+    property "repeating the final fitness only ever adds stagnant generations" do
       check all(
               base_sequence <- convergent_sequence(),
               # StreamData.positive_integer/0 takes no options; a bounded positive
               # integer is integer/1 over a range.
               additional_steps <- integer(1..10)
             ) do
-        # Extend sequence with same final value
         final_value = List.last(base_sequence)
         extended_sequence = base_sequence ++ List.duplicate(final_value, additional_steps)
 
-        base_stagnation =
-          Convergence.detect_stagnation(base_sequence, window_size: 5, threshold: 0.01)
+        base = feed_generations(Convergence.new(), base_sequence)
+        extended = feed_generations(Convergence.new(), extended_sequence)
 
-        extended_stagnation =
-          Convergence.detect_stagnation(extended_sequence, window_size: 5, threshold: 0.01)
-
-        # Stagnation count should not decrease
-        assert extended_stagnation.stagnant_generations >= base_stagnation.stagnant_generations
-
-        # If base was stagnant, extended should also be stagnant
-        if base_stagnation.detected do
-          assert extended_stagnation.detected
-        end
+        # A repeated value is never an improvement, so each one adds exactly one
+        # stagnant generation and leaves the last improvement where it was.
+        assert extended.stagnation_count == base.stagnation_count + additional_steps
+        assert extended.last_improvement == base.last_improvement
+        assert extended.total_generations == base.total_generations + additional_steps
       end
     end
 
@@ -345,119 +284,103 @@ defmodule Prismatic.EvoStats.PropertyTest do
         # ESS should be positive and not exceed chain length
         assert ess > 0
         assert ess <= length(chain)
-
-        # For independent samples, ESS should equal chain length
-        independent_chain = Enum.map(1..100, fn _ -> :rand.normal() end)
-        independent_ess = Convergence.effective_sample_size(independent_chain)
-
-        # Should be close to chain length for independent samples
-        # Allow some estimation error
-        assert independent_ess >= 80
       end
+    end
+
+    test "effective sample size of an independent chain is close to its length" do
+      # Built once, seeded and long: regenerating a 100-draw chain inside every check
+      # run would put rho_1 above 0.125 in about 9 % of runs and fail on noise alone.
+      :rand.seed(:exsss, {2046, 1, 1})
+      independent_chain = Enum.map(1..1000, fn _ -> :rand.normal() end)
+
+      assert Convergence.effective_sample_size(independent_chain) >= 800
     end
 
     property "Gelman-Rubin statistic properties" do
       check all(chains <- list_of(markov_chain(), min_length: 2, max_length: 5)) do
         result = Convergence.gelman_rubin_test(chains)
+        draws = length(chains) * (chains |> Enum.map(&length/1) |> Enum.min())
 
         assert is_number(result.r_hat)
         assert result.r_hat > 0
+        assert result.effective_size >= 0
+        assert result.effective_size <= draws
 
-        # R̂ should be 1 for identical chains
+        # R-hat is 1 for identical chains, and the effective size stays capped at
+        # m * n even when the between-chain variance is zero or a rounding residue
         identical_chain = hd(chains)
         identical_chains = List.duplicate(identical_chain, length(chains))
         identical_result = Convergence.gelman_rubin_test(identical_chains)
 
         assert_in_delta identical_result.r_hat, 1.0, 0.1
+        assert identical_result.effective_size == length(chains) * length(identical_chain)
       end
     end
 
-    property "adaptive recommendations are reasonable" do
-      check all(convergence_state <- convergence_state_gen()) do
-        recommendations = Convergence.adaptive_control(convergence_state)
+    property "adaptive recommendations follow the detector state" do
+      check all(history <- generation_history()) do
+        state = Enum.reduce(history, Convergence.new(), &Convergence.add_generation(&2, &1))
+        recommendations = Convergence.adaptive_control(state)
 
-        # Basic sanity checks
-        assert recommendations.mutation_rate >= 0 and recommendations.mutation_rate <= 1
-        assert recommendations.population_size >= 10 and recommendations.population_size <= 1000
-        assert recommendations.mc_iterations >= 100 and recommendations.mc_iterations <= 10_000
+        assert recommendations.mutation_rate >= 0.1 and recommendations.mutation_rate <= 0.5
+        assert recommendations.population_size in [50, 100]
+        assert recommendations.mc_iterations in [1000, 1500]
         assert is_boolean(recommendations.diversity_injection)
 
-        # Logical relationships
-        if convergence_state.fitness_stagnation do
-          # Should recommend higher mutation rate or diversity injection
-          assert recommendations.mutation_rate > 0.01 or recommendations.diversity_injection
+        # Long stagnation raises the mutation rate
+        if state.stagnation_count >= 10 do
+          assert recommendations.mutation_rate >= 0.2
         end
 
-        if convergence_state.diversity_low do
-          # Should recommend diversity injection or larger population
-          assert recommendations.diversity_injection or recommendations.population_size > 50
+        # Collapsed diversity asks for injection and a larger population
+        if hd(state.diversity_history) < state.config.diversity_threshold do
+          assert recommendations.diversity_injection
+          assert recommendations.population_size == 100
+        else
+          refute recommendations.diversity_injection
         end
       end
     end
   end
 
   describe "Multi-Objective Optimization Properties" do
-    property "Pareto ranking is transitive" do
-      check all(solutions <- list_of(pareto_solution(), min_length: 10, max_length: 30)) do
-        ranked_solutions = FitnessLandscape.assign_pareto_ranks(solutions)
+    property "hypervolume does not change when a dominated solution is added" do
+      check all(
+              front <- list_of(pareto_solution(), min_length: 1, max_length: 15),
+              shrink <- float(min: 0.0, max: 1.0)
+            ) do
+        objectives = [:obj1, :obj2]
+        # Scaling an existing point down yields a point that it dominates (or equals)
+        %{objectives: %{obj1: x, obj2: y}} = hd(front)
+        dominated = %{params: %{}, objectives: %{obj1: x * shrink, obj2: y * shrink}}
 
-        # Group by rank
-        rank_groups = Enum.group_by(ranked_solutions, & &1.dominance_rank)
-
-        # Within each rank, no solution should dominate another
-        Enum.each(rank_groups, fn {_rank, group} ->
-          for i <- 0..(length(group) - 1) do
-            for j <- (i + 1)..(length(group) - 1) do
-              sol_i = Enum.at(group, i)
-              sol_j = Enum.at(group, j)
-
-              # Neither should dominate the other
-              refute dominates?(sol_i.objectives, sol_j.objectives)
-              refute dominates?(sol_j.objectives, sol_i.objectives)
-            end
-          end
-        end)
-
-        # Solutions in lower ranks should not dominate solutions in higher ranks
-        rank_pairs = Enum.sort(Map.keys(rank_groups))
-
-        for i <- 0..(length(rank_pairs) - 1) do
-          for j <- (i + 1)..(length(rank_pairs) - 1) do
-            lower_rank = Enum.at(rank_pairs, i)
-            higher_rank = Enum.at(rank_pairs, j)
-
-            lower_solutions = Map.get(rank_groups, lower_rank)
-            higher_solutions = Map.get(rank_groups, higher_rank)
-
-            # No solution in higher rank should dominate solution in lower rank
-            Enum.each(higher_solutions, fn higher_sol ->
-              Enum.each(lower_solutions, fn lower_sol ->
-                refute dominates?(higher_sol.objectives, lower_sol.objectives)
-              end)
-            end)
-          end
-        end
+        assert_in_delta EvoStats.hypervolume(front ++ [dominated], objectives),
+                        EvoStats.hypervolume(front, objectives),
+                        1.0e-9
       end
     end
 
-    property "hypervolume is Pareto-monotonic" do
+    property "hypervolume never decreases when a solution is added" do
       check all(
-              pareto_front <- list_of(pareto_solution(), min_length: 3, max_length: 15),
-              dominated_solution <- dominated_solution()
+              front <- list_of(pareto_solution(), min_length: 1, max_length: 15),
+              extra <- pareto_solution()
             ) do
-        reference_point = %{obj1: 0, obj2: 0}
+        objectives = [:obj1, :obj2]
 
-        hv_without = FitnessLandscape.calculate_hypervolume(pareto_front, reference_point)
+        assert EvoStats.hypervolume(front ++ [extra], objectives) >=
+                 EvoStats.hypervolume(front, objectives) - 1.0e-9
+      end
+    end
 
-        hv_with_dominated =
-          FitnessLandscape.calculate_hypervolume(
-            pareto_front ++ [dominated_solution],
-            reference_point
-          )
+    property "hypervolume is bounded by the box of the per-objective maxima" do
+      check all(front <- list_of(pareto_solution(), min_length: 1, max_length: 15)) do
+        max1 = front |> Enum.map(& &1.objectives.obj1) |> Enum.max()
+        max2 = front |> Enum.map(& &1.objectives.obj2) |> Enum.max()
 
-        # Adding a dominated solution should not increase hypervolume
-        # Allow small numerical error
-        assert hv_with_dominated <= hv_without + 0.001
+        volume = EvoStats.hypervolume(front, [:obj1, :obj2])
+
+        assert volume >= 0.0
+        assert volume <= max1 * max2 + 1.0e-9
       end
     end
   end
@@ -472,10 +395,6 @@ defmodule Prismatic.EvoStats.PropertyTest do
     })
   end
 
-  defp objective_type do
-    one_of([:osint_quality, :performance, :risk_optimization, :multi_objective])
-  end
-
   defp pareto_solution do
     fixed_map(%{
       params: parameter_map(),
@@ -485,19 +404,6 @@ defmodule Prismatic.EvoStats.PropertyTest do
           obj2: float(min: 0.0, max: 1.0)
         })
     })
-  end
-
-  defp dominated_solution do
-    # Generate a solution that is likely to be dominated
-    gen all(
-          obj1 <- float(min: 0.8, max: 1.0),
-          obj2 <- float(min: 0.8, max: 1.0)
-        ) do
-      %{
-        params: %{},
-        objectives: %{obj1: obj1, obj2: obj2}
-      }
-    end
   end
 
   defp distribution_with_bounds do
@@ -593,20 +499,50 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
   end
 
+  # Distributions for the genetic operators. Beta shapes stay at or below 2: the
+  # module samples Beta by rejection, which needs ~630 tries per draw at (5, 5) and
+  # the operators draw 1000 samples per parameter.
+  defp genetics_distribution do
+    one_of([
+      {constant(:uniform), fixed_map(%{min: integer(0..5), max: integer(6..10)})},
+      {constant(:normal),
+       fixed_map(%{mean: float(min: -5.0, max: 5.0), std: float(min: 0.1, max: 2.0)})},
+      {constant(:exponential), fixed_map(%{rate: float(min: 0.1, max: 2.0)})},
+      {constant(:beta),
+       fixed_map(%{alpha: float(min: 1.0, max: 2.0), beta: float(min: 1.0, max: 2.0)})}
+    ])
+  end
+
+  # Individuals in the shape BayesianGenetics.crossover/3 and mutate/3 take.
   defp individual_with_distributions do
-    fixed_map(%{
-      param1: well_defined_distribution(),
-      param2: well_defined_distribution(),
-      param3: well_defined_distribution()
-    })
+    gen all(
+          distributions <-
+            fixed_map(%{
+              param1: genetics_distribution(),
+              param2: genetics_distribution(),
+              param3: genetics_distribution()
+            }),
+          generation <- integer(0..50),
+          confidence <- float(min: 0.0, max: 1.0),
+          uncertainty <- float(min: 0.0, max: 1.0)
+        ) do
+      %{
+        id: "individual-#{generation}",
+        param_distributions: distributions,
+        fitness_distribution: {0.0, 0.0, []},
+        generation: generation,
+        confidence: confidence,
+        uncertainty: uncertainty
+      }
+    end
   end
 
   defp crossover_type do
-    one_of([:mixture, :interpolation, :sampling])
+    member_of([:mixture, :interpolation, :sampling])
   end
 
   defp mutation_type do
-    one_of([:parameter_shift, :spread_change, :type_change])
+    member_of([:parameter_shift, :spread_change, :type_change])
   end
 
   defp convergent_sequence do
@@ -638,37 +574,45 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
   end
 
-  defp convergence_state_gen do
-    fixed_map(%{
-      fitness_stagnation: boolean(),
-      diversity_low: boolean(),
-      geweke_converged: boolean(),
-      gelman_rubin_converged: boolean(),
-      generation: integer(1..100)
-    })
+  # Generation records as Convergence.add_generation/2 takes them. Fitness drawn from
+  # a small integer range repeats often enough to produce long stagnation, and
+  # diversity straddles the default collapse threshold of 0.01.
+  defp generation_history do
+    gen all(
+          steps <-
+            list_of(
+              tuple({integer(0..5), float(min: 0.0, max: 0.05)}),
+              min_length: 1,
+              max_length: 60
+            )
+        ) do
+      steps
+      |> Enum.with_index(1)
+      |> Enum.map(fn {{fitness, diversity}, generation} ->
+        generation_record(generation, fitness * 1.0, diversity)
+      end)
+    end
   end
 
   ## Helper Functions
 
-  defp dominates?(objectives_a, objectives_b) do
-    keys = Map.keys(objectives_a) |> Enum.filter(&Map.has_key?(objectives_b, &1))
+  defp feed_generations(state, fitness_sequence) do
+    fitness_sequence
+    |> Enum.with_index(1)
+    |> Enum.reduce(state, fn {fitness, generation}, acc ->
+      Convergence.add_generation(acc, generation_record(generation, fitness, 0.5))
+    end)
+  end
 
-    all_better_or_equal =
-      Enum.all?(keys, fn key ->
-        val_a = Map.get(objectives_a, key)
-        val_b = Map.get(objectives_b, key)
-        # Assuming minimization
-        val_a <= val_b
-      end)
-
-    at_least_one_strictly_better =
-      Enum.any?(keys, fn key ->
-        val_a = Map.get(objectives_a, key)
-        val_b = Map.get(objectives_b, key)
-        val_a < val_b
-      end)
-
-    all_better_or_equal and at_least_one_strictly_better and keys != []
+  defp generation_record(generation, fitness, diversity) do
+    %{
+      generation: generation,
+      best_fitness: fitness,
+      avg_fitness: fitness,
+      diversity: diversity,
+      evaluation_count: 1,
+      timestamp: ~U[2026-01-01 00:00:00Z]
+    }
   end
 
   defp valid_distribution?({dist_type, params}) when is_atom(dist_type) and is_map(params) do
@@ -697,10 +641,11 @@ defmodule Prismatic.EvoStats.PropertyTest do
       :exponential ->
         Map.has_key?(params, :rate) and is_number(params.rate) and params.rate > 0
 
+      # BayesianGenetics parameterises gamma by shape and scale, not rate
       :gamma ->
-        Map.has_key?(params, :shape) and Map.has_key?(params, :rate) and
-          is_number(params.shape) and is_number(params.rate) and
-          params.shape > 0 and params.rate > 0
+        Map.has_key?(params, :shape) and Map.has_key?(params, :scale) and
+          is_number(params.shape) and is_number(params.scale) and
+          params.shape > 0 and params.scale > 0
 
       :log_normal ->
         Map.has_key?(params, :mu) and Map.has_key?(params, :sigma) and

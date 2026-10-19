@@ -14,8 +14,19 @@ defmodule Prismatic.EvoStatsTest do
   Authority: COSMIC CLEARANCE | Classification: EVOLUTIONARY OPTIMIZATION TESTS
   """
 
-  use ExUnit.Case, async: true
+  # Not async: these tests drive the application-global Coordinator and
+  # FitnessLandscape, clear the Pareto front, and kill the Coordinator to test its
+  # restart. Running them beside other suites would disturb those suites' state.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureIO
+
   alias Prismatic.EvoStats
+  alias Prismatic.EvoStats.AIADEvolution
+  alias Prismatic.EvoStats.Convergence
+  alias Prismatic.EvoStats.FitnessLandscape
+
+  doctest Prismatic.EvoStats, only: [hypervolume: 2]
 
   # Mock data for testing
   @test_config %{
@@ -33,70 +44,181 @@ defmodule Prismatic.EvoStatsTest do
     }
   }
 
+  # Every optimiser takes a simulation function `(params, opts) -> number` (a map of
+  # objective values for pareto_optimize/4). The tests used to pass an atom such as
+  # :performance there, which raised BadFunctionError, and used result keys none of
+  # the functions return. They are kept small: these run synchronously in the
+  # Coordinator.
+  @small_run [generations: 3, population_size: 6, mc_iterations: 5]
+
   describe "EvoStats Context (Main API)" do
     test "evolve_and_validate/3 executes full evolution cycle" do
-      assert {:ok, result} = EvoStats.evolve_and_validate(:osint_quality, @test_config, [])
+      assert {:ok, result} =
+               EvoStats.evolve_and_validate(&peak_at_one/2, %{x: 0.5, y: 0.5}, @small_run)
 
-      assert is_map(result)
-      assert Map.has_key?(result, :best_individual)
-      assert Map.has_key?(result, :fitness_history)
-      assert Map.has_key?(result, :convergence_stats)
-      assert Map.has_key?(result, :generation_count)
+      assert %{x: x, y: y} = result.best_params
+      assert is_float(x) and is_float(y)
+      assert is_float(result.best_fitness)
+      assert result.generations == 3
+      assert length(result.history) == 3
+      assert Enum.map(result.history, & &1.generation) == [1, 2, 3]
+      # Breeding used the Coordinator's default population of 50 after the first
+      # generation.
+      assert result.final_population_size == 6
     end
 
     test "bayesian_optimize/3 uses distribution-valued parameters" do
-      bayesian_config = %{
-        parameters: %{
-          search_depth: {:truncated_normal, %{mean: 5, std: 2, bounds: {1, 10}}},
-          confidence: {:beta, %{alpha: 2, beta: 1}}
-        },
-        uncertainty_quantification: true,
-        confidence_level: 0.95
+      # bayesian_optimize/3 samples keyword-style distributions.
+      distributions = %{
+        x: {:truncated_normal, [mean: 0.5, std: 0.2, bounds: {0.0, 1.0}]},
+        y: {:uniform, [min: 0.0, max: 1.0]}
       }
-
-      assert {:ok, result} = EvoStats.bayesian_optimize(:performance, bayesian_config, [])
-
-      assert Map.has_key?(result, :uncertainty_metrics)
-      assert Map.has_key?(result, :confidence_intervals)
-      assert result.uncertainty_quantification == true
-    end
-
-    test "find_robust_params/3 returns low variance solutions" do
-      robust_config = Map.put(@test_config, :objective, :robust_performance)
-
-      assert {:ok, result} = EvoStats.find_robust_params(:performance, robust_config, [])
-
-      assert Map.has_key?(result, :robustness_metrics)
-      assert result.variance_threshold != nil
-      assert result.robust_solutions != []
-    end
-
-    test "pareto_optimize/3 handles multi-objective optimization" do
-      pareto_config = %{
-        @test_config
-        | objective: :multi_objective,
-          objectives: [
-            %{name: :accuracy, weight: 0.6, minimize: false},
-            %{name: :latency, weight: 0.4, minimize: true}
-          ]
-      }
-
-      assert {:ok, result} = EvoStats.pareto_optimize(:multi_objective, pareto_config, [])
-
-      assert Map.has_key?(result, :pareto_front)
-      assert Map.has_key?(result, :hypervolume)
-      assert result.pareto_front != []
-    end
-
-    test "distributed_evolve/4 coordinates across network" do
-      network_config = Map.put(@test_config, :distributed, true)
 
       assert {:ok, result} =
-               EvoStats.distributed_evolve(:performance, network_config, [], node_count: 2)
+               EvoStats.bayesian_optimize(&peak_at_one/2, distributions,
+                 generations: 2,
+                 population_size: 4,
+                 samples_per_eval: 5,
+                 mc_iterations: 40
+               )
 
-      assert Map.has_key?(result, :node_contributions)
-      assert Map.has_key?(result, :consensus_metrics)
-      assert result.distributed == true
+      # The distributions are sampled once into the initial population, so the
+      # result carries point values drawn from them, not refined distributions.
+      assert %{x: x, y: y} = result.best_distribution
+      assert x >= 0.0 and x <= 1.0
+      assert y >= 0.0 and y <= 1.0
+      assert is_float(result.best_expected_fitness)
+      {lower, upper} = result.confidence_interval
+      assert lower <= upper
+      assert length(result.samples) == 40
+      assert length(result.history) == 2
+    end
+
+    test "find_robust_params/3 penalises variance" do
+      noisy = fn params, _opts -> peak_at_one(params, []) + :rand.normal() * 0.1 end
+
+      assert {:ok, result} =
+               EvoStats.find_robust_params(noisy, %{x: 0.5, y: 0.5},
+                 generations: 2,
+                 min_samples: 20,
+                 variance_penalty: 0.5
+               )
+
+      assert %{x: _, y: _} = result.robust_params
+      assert result.fitness_std > 0.0
+
+      assert_in_delta result.robustness_score,
+                      result.mean_fitness - 0.5 * result.fitness_std,
+                      1.0e-9
+    end
+
+    test "pareto_optimize/4 reports the hypervolume of the front it returns" do
+      # The front is application-global; start it empty so earlier points cannot
+      # dominate this run's points.
+      :ok = FitnessLandscape.clear()
+      on_exit(fn -> FitnessLandscape.clear() end)
+
+      objectives = [:accuracy, :speed]
+
+      simulation = fn params, _opts ->
+        %{accuracy: abs(params.x) + 0.1, speed: abs(params.y) + 0.1}
+      end
+
+      assert {:ok, result} =
+               EvoStats.pareto_optimize(simulation, %{x: 0.5, y: 0.5}, objectives,
+                 generations: 2,
+                 population_size: 6
+               )
+
+      assert result.pareto_front != []
+      assert result.generations == 2
+      assert result.hypervolume > 0.0
+      assert result.hypervolume == EvoStats.hypervolume(result.pareto_front, objectives)
+    end
+
+    test "distributed_evolve/4 without nodes falls back to local evolution" do
+      assert {:ok, result} =
+               EvoStats.distributed_evolve(&peak_at_one/2, %{x: 0.5, y: 0.5}, [], @small_run)
+
+      assert result.generations == 3
+      assert result.final_population_size == 6
+    end
+
+    test "distributed_evolve/4 sizes the population to a multiple of the node count" do
+      # Distribution across nodes is not implemented: the run is local, with
+      # div(population_size, nodes) individuals per node.
+      opts = Keyword.put(@small_run, :population_size, 7)
+      nodes = [:"a@127.0.0.1", :"b@127.0.0.1"]
+
+      assert {:ok, result} =
+               EvoStats.distributed_evolve(&peak_at_one/2, %{x: 0.5, y: 0.5}, nodes, opts)
+
+      assert result.final_population_size == 6
+    end
+
+    test "get_fitness_landscape/2 reports the front's hypervolume, not its size" do
+      :ok = FitnessLandscape.clear()
+      on_exit(fn -> FitnessLandscape.clear() end)
+
+      assert :ok = FitnessLandscape.add_to_pareto(%{p: 1}, %{a: 2.0, b: 1.0})
+      assert :ok = FitnessLandscape.add_to_pareto(%{p: 2}, %{a: 1.0, b: 2.0})
+
+      session_id = start_test_evolution()
+      assert {:ok, landscape} = EvoStats.get_fitness_landscape(session_id)
+
+      # Two unit-overlapping boxes: 2 + 2 - 1. The field used to carry the count, 2.
+      assert landscape.hypervolume == 3.0
+      assert length(landscape.pareto_front) == 2
+      assert landscape.objectives == [:a, :b]
+    end
+  end
+
+  # EvoStats.pareto_optimize/4 reported a "hypervolume" that was the sum of objective
+  # products, which grows when a dominated point is added (#2046).
+  describe "EvoStats.hypervolume/2" do
+    test "two points overlapping in one unit square" do
+      front = [%{objectives: %{a: 2.0, b: 1.0}}, %{objectives: %{a: 1.0, b: 2.0}}]
+
+      # Union of a 2x1 and a 1x2 box. The sum of objective products said 4.0.
+      assert EvoStats.hypervolume(front, [:a, :b]) == 3.0
+    end
+
+    test "a dominated point adds nothing" do
+      front = [%{objectives: %{a: 1.0, b: 1.0}}]
+      dominated = %{objectives: %{a: 0.5, b: 0.5}}
+
+      assert EvoStats.hypervolume(front, [:a, :b]) == 1.0
+      assert EvoStats.hypervolume(front ++ [dominated], [:a, :b]) == 1.0
+    end
+
+    test "a three-point front in two objectives" do
+      front = [
+        %{objectives: %{obj1: 0.8, obj2: 0.2}},
+        %{objectives: %{obj1: 0.6, obj2: 0.4}},
+        %{objectives: %{obj1: 0.4, obj2: 0.7}}
+      ]
+
+      # 0.2 * 0.2 + 0.2 * 0.4 + 0.4 * 0.7
+      assert_in_delta EvoStats.hypervolume(front, [:obj1, :obj2]), 0.40, 1.0e-12
+    end
+
+    test "three objectives" do
+      front = [
+        %{objectives: %{a: 1.0, b: 1.0, c: 1.0}},
+        %{objectives: %{a: 2.0, b: 0.5, c: 0.5}}
+      ]
+
+      # Unit cube plus the 1 x 0.5 x 0.5 slab beyond it.
+      assert_in_delta EvoStats.hypervolume(front, [:a, :b, :c]), 1.25, 1.0e-12
+    end
+
+    test "non-positive and missing objectives contribute nothing" do
+      assert EvoStats.hypervolume([%{objectives: %{a: -1.0, b: 5.0}}], [:a, :b]) == 0.0
+      assert EvoStats.hypervolume([%{objectives: %{a: 3.0}}], [:a, :b]) == 0.0
+      assert EvoStats.hypervolume([%{objectives: %{a: 3.0}}], []) == 0.0
+      assert EvoStats.hypervolume([%{params: %{x: 1}}], [:a]) == 0.0
+      # An :objectives value that is not a map is malformed, not a crash.
+      assert EvoStats.hypervolume([%{objectives: nil}, %{objectives: [a: 2.0]}], [:a]) == 0.0
     end
   end
 
@@ -147,85 +269,48 @@ defmodule Prismatic.EvoStatsTest do
       assert is_number(status.best_fitness)
     end
 
-    test "handles stigmergy trails" do
-      session_id = start_test_evolution()
+    test "exposes stigmergy trails as trail records" do
+      # There is no get_stigmergy_trails/1 or per-session trail; the Coordinator
+      # keeps one trail map, reinforced by elite parameters from peers.
+      trails = EvoStats.get_pheromone_trails()
 
-      # Allow some evolution cycles
-      Process.sleep(500)
+      assert is_map(trails)
 
-      assert {:ok, trails} = EvoStats.get_stigmergy_trails(session_id)
-      assert is_list(trails.pheromone_levels)
-      assert is_number(trails.decay_rate)
-      assert trails.reinforcement_count >= 0
+      for {key, trail} <- trails do
+        assert is_binary(key)
+        assert trail.strength > 0.01
+        assert is_list(trail.contributors)
+      end
     end
 
-    test "manages distributed crossover" do
-      session_id = start_test_evolution(distributed: true)
-
-      assert {:ok, crossover_stats} = EvoStats.get_crossover_stats(session_id)
-      assert Map.has_key?(crossover_stats, :local_crossovers)
-      assert Map.has_key?(crossover_stats, :foreign_genetic_material)
-      assert crossover_stats.diversity_improvement >= 0
-    end
+    # "manages distributed crossover" was removed: it called get_crossover_stats/1,
+    # which does not exist, and no crossover statistics are kept per session.
   end
 
   describe "Fitness Landscape" do
+    # FitnessLandscape has no evaluate/2 or store_evaluation/2 (#2046); caching is
+    # cache_key/1 plus store/4 and lookup/1. A Pareto-front test was removed rather
+    # than rewritten: the front is application-global state shared with other suites.
     test "caches fitness evaluations" do
-      params = %{search_depth: 5, timeout_ms: 3000}
+      params = %{search_depth: 5, timeout_ms: 3000, run: System.unique_integer([:positive])}
+      key = EvoStats.FitnessLandscape.cache_key(params)
 
-      # First evaluation
-      start_time = System.monotonic_time(:microsecond)
-      {:ok, fitness1} = EvoStats.FitnessLandscape.evaluate(params, :osint_quality)
-      first_duration = System.monotonic_time(:microsecond) - start_time
-
-      # Second evaluation (should be cached)
-      start_time = System.monotonic_time(:microsecond)
-      {:ok, fitness2} = EvoStats.FitnessLandscape.evaluate(params, :osint_quality)
-      second_duration = System.monotonic_time(:microsecond) - start_time
-
-      assert fitness1 == fitness2
-      # Cache should be much faster
-      assert second_duration < first_duration / 2
-    end
-
-    test "maintains Pareto frontier" do
-      # Add multiple solutions
-      solutions = [
-        %{params: %{a: 1, b: 2}, objectives: %{accuracy: 0.8, latency: 100}},
-        %{params: %{a: 2, b: 1}, objectives: %{accuracy: 0.9, latency: 120}},
-        %{params: %{a: 3, b: 0}, objectives: %{accuracy: 0.7, latency: 80}}
-      ]
-
-      Enum.each(solutions, fn sol ->
-        EvoStats.FitnessLandscape.store_evaluation(sol.params, sol.objectives)
-      end)
-
-      {:ok, pareto_front} = EvoStats.FitnessLandscape.get_pareto_front()
-
-      assert length(pareto_front) >= 2
-
-      assert Enum.all?(pareto_front, fn point ->
-               Map.has_key?(point, :dominance_rank) and
-                 Map.has_key?(point, :crowding_distance)
-             end)
+      assert EvoStats.FitnessLandscape.lookup(key) == :miss
+      assert :ok = EvoStats.FitnessLandscape.store(key, 0.75, params)
+      assert EvoStats.FitnessLandscape.lookup(key) == {:ok, 0.75}
+      assert EvoStats.FitnessLandscape.cache_key(params) == key
     end
 
     test "calculates hypervolume indicator" do
-      # Test multi-objective hypervolume calculation
       pareto_points = [
         %{objectives: %{obj1: 0.8, obj2: 0.2}},
         %{objectives: %{obj1: 0.6, obj2: 0.4}},
         %{objectives: %{obj1: 0.4, obj2: 0.7}}
       ]
 
-      hypervolume =
-        EvoStats.FitnessLandscape.calculate_hypervolume(
-          pareto_points,
-          reference_point: %{obj1: 0, obj2: 0}
-        )
-
-      assert is_number(hypervolume)
-      assert hypervolume > 0
+      # Union of the three boxes from the origin: 0.2 * 0.2 + 0.2 * 0.4 + 0.4 * 0.7.
+      # The former "sum of objective products" gave 0.68.
+      assert_in_delta EvoStats.hypervolume(pareto_points, [:obj1, :obj2]), 0.40, 1.0e-12
     end
   end
 
@@ -236,7 +321,7 @@ defmodule Prismatic.EvoStatsTest do
         {:uniform, %{min: 0, max: 10}},
         {:log_normal, %{mu: 1.5, sigma: 0.5}},
         {:beta, %{alpha: 2, beta: 5}},
-        {:gamma, %{shape: 2, rate: 0.5}},
+        {:gamma, %{shape: 2, scale: 2.0}},
         {:exponential, %{rate: 0.2}}
       ]
 
@@ -277,43 +362,51 @@ defmodule Prismatic.EvoStatsTest do
     end
 
     test "performs distribution-aware crossover" do
-      parent1 = %{
-        param1: {:normal, %{mean: 5, std: 1}},
-        param2: {:uniform, %{min: 0, max: 10}}
-      }
+      parent1 =
+        dist_individual(%{
+          param1: {:normal, %{mean: 5, std: 1}},
+          param2: {:uniform, %{min: 0, max: 10}}
+        })
 
-      parent2 = %{
-        param1: {:normal, %{mean: 8, std: 1.5}},
-        param2: {:uniform, %{min: 2, max: 12}}
-      }
+      parent2 =
+        dist_individual(%{
+          param1: {:normal, %{mean: 8, std: 1.5}},
+          param2: {:uniform, %{min: 2, max: 12}}
+        })
 
-      offspring = EvoStats.BayesianGenetics.crossover(parent1, parent2, :mixture)
+      # crossover/3 takes individuals and returns both children
+      {child1, child2} = EvoStats.BayesianGenetics.crossover(parent1, parent2, :mixture)
 
-      assert Map.has_key?(offspring, :param1)
-      assert Map.has_key?(offspring, :param2)
+      for child <- [child1, child2] do
+        assert {:normal, %{mean: mean, std: std}} = child.param_distributions.param1
+        assert {:uniform, %{min: min, max: max}} = child.param_distributions.param2
 
-      # Offspring should be valid distributions
-      assert {:normal, _} = offspring.param1
-      assert {:uniform, _} = offspring.param2
+        # A 70/30 blend stays between the parents
+        assert mean >= 5 and mean <= 8
+        assert std >= 1 and std <= 1.5
+        assert min >= 0 and min <= 2
+        assert max >= 10 and max <= 12
+      end
     end
 
     test "performs distribution-aware mutation" do
-      individual = %{
-        param1: {:normal, %{mean: 5, std: 1}},
-        param2: {:beta, %{alpha: 2, beta: 3}}
-      }
+      individual =
+        dist_individual(%{
+          param1: {:normal, %{mean: 5, std: 1}},
+          param2: {:beta, %{alpha: 2, beta: 3}}
+        })
 
-      mutated = EvoStats.BayesianGenetics.mutate(individual, :parameter_shift, intensity: 0.1)
-
-      assert Map.has_key?(mutated, :param1)
-      assert Map.has_key?(mutated, :param2)
+      # The third argument is the mutation rate; 1.0 forces the mutation.
+      mutated = EvoStats.BayesianGenetics.mutate(individual, :parameter_shift, 1.0)
 
       # Parameters should still be valid distributions of same type
-      assert {:normal, mutated_normal} = mutated.param1
-      assert {:beta, mutated_beta} = mutated.param2
+      assert {:normal, mutated_normal} = mutated.param_distributions.param1
+      assert {:beta, mutated_beta} = mutated.param_distributions.param2
 
       assert is_number(mutated_normal.mean)
+      assert mutated_normal.std > 0
       assert is_number(mutated_beta.alpha)
+      assert mutated.uncertainty > individual.uncertainty
     end
 
     test "calculates KL divergence between distributions" do
@@ -331,17 +424,15 @@ defmodule Prismatic.EvoStatsTest do
 
   describe "Convergence Detection" do
     test "detects fitness stagnation" do
+      # Convergence has no detect_stagnation/2 (#2046); the detector counts stagnant
+      # generations as they are added.
       fitness_history = [100, 105, 106, 106.1, 106.1, 106.1, 106.1, 106.1]
 
-      stagnation =
-        EvoStats.Convergence.detect_stagnation(
-          fitness_history,
-          window_size: 5,
-          threshold: 0.01
-        )
+      state = feed_fitness(EvoStats.Convergence.new(), fitness_history)
 
-      assert stagnation.detected == true
-      assert stagnation.stagnant_generations >= 5
+      # 106.1 first arrives as an improvement; its four repeats are stagnant
+      assert state.stagnation_count == 4
+      assert state.last_improvement == 4
     end
 
     test "performs Geweke convergence test" do
@@ -379,149 +470,134 @@ defmodule Prismatic.EvoStatsTest do
     end
 
     test "provides adaptive control recommendations" do
-      convergence_state = %{
-        fitness_stagnation: true,
-        diversity_low: true,
-        geweke_converged: false,
-        gelman_rubin_converged: false,
-        generation: 25
-      }
+      # adaptive_control/1 reads the detector state built by new/1 and
+      # add_generation/2: 25 generations with no improvement after the first, and
+      # diversity below the default collapse threshold of 0.01.
+      state = feed_fitness(EvoStats.Convergence.new(), List.duplicate(50.0, 25), 0.005)
 
-      recommendations = EvoStats.Convergence.adaptive_control(convergence_state)
+      recommendations = EvoStats.Convergence.adaptive_control(state)
 
-      assert is_number(recommendations.mutation_rate)
-      assert is_integer(recommendations.population_size)
-      assert is_integer(recommendations.mc_iterations)
-      assert is_boolean(recommendations.diversity_injection)
+      assert state.stagnation_count == 24
+      assert_in_delta recommendations.mutation_rate, 0.3, 1.0e-12
+      assert recommendations.population_size == 100
+      assert recommendations.mc_iterations == 1500
+      assert recommendations.diversity_injection
     end
   end
 
   describe "AIAD Evolution" do
     test "creates AIAD guide with multiple agents" do
-      guide_config = [
-        agents: [:population_reviewer, :crossover_suggester, :stagnation_diagnostician],
-        performance_tracking: true,
-        learning_enabled: true
-      ]
+      agents = [:population_reviewer, :crossover_suggester, :stagnation_diagnostician]
 
-      guide = EvoStats.AIADEvolution.new(guide_config)
+      guide = AIADEvolution.new(agents: agents)
 
-      assert Map.has_key?(guide, :agents)
-      assert Map.has_key?(guide, :performance_history)
-      assert length(Map.keys(guide.agents)) == 3
+      # agents is a list of agent configs, not a map; there is no
+      # :performance_history, the per-agent record is :performance_metrics.
+      assert Enum.map(guide.agents, & &1.type) == agents
+      assert guide.performance_metrics |> Map.keys() |> Enum.sort() == Enum.sort(agents)
+      assert guide.invocation_history == []
     end
 
     test "provides guided evolution recommendations" do
-      guide = EvoStats.AIADEvolution.new([])
-
-      evolution_state = %{
-        generation: 15,
-        best_fitness: 85.5,
-        avg_fitness: 72.1,
-        diversity: 0.4,
-        stagnation_count: 3
-      }
+      # exploration_rate 1.0 activates every agent. A flat fitness history with one
+      # individual is stagnation with no diversity problem, which the diagnostician
+      # reads as insufficient selection pressure.
+      guide =
+        AIADEvolution.new(agents: [:stagnation_diagnostician], config: %{exploration_rate: 1.0})
 
       {recommendations, updated_guide} =
-        EvoStats.AIADEvolution.get_recommendations(
-          guide,
-          evolution_state
-        )
+        AIADEvolution.get_recommendations(guide, stagnant_state(15))
 
-      assert is_list(recommendations)
-      assert recommendations != []
-      assert Map.has_key?(updated_guide, :performance_history)
+      assert [recommendation] = recommendations
+      assert recommendation.agent == :stagnation_diagnostician
+      assert recommendation.recommendation_type == :increase_selection
+      assert recommendation.generation == 15
+      assert recommendation.confidence == 0.75
+      assert is_binary(recommendation.reasoning)
 
-      Enum.each(recommendations, fn rec ->
-        assert Map.has_key?(rec, :agent)
-        assert Map.has_key?(rec, :suggestion)
-        assert Map.has_key?(rec, :confidence)
-      end)
+      assert [invocation] = updated_guide.invocation_history
+      assert invocation.outcome == :success
     end
 
     test "tracks agent performance over time" do
-      guide = EvoStats.AIADEvolution.new(performance_tracking: true)
+      guide = AIADEvolution.new(agents: [:stagnation_diagnostician])
+      recommendation = %{agent: :stagnation_diagnostician}
 
-      # Simulate multiple recommendation cycles
-      evolution_states =
-        Enum.map(1..5, fn gen ->
-          %{generation: gen, best_fitness: 80 + gen * 2, avg_fitness: 70 + gen}
-        end)
+      improved = AIADEvolution.update_performance(guide, [recommendation], 0.5)
+      metrics = improved.performance_metrics.stagnation_diagnostician
 
-      final_guide =
-        Enum.reduce(evolution_states, guide, fn state, acc_guide ->
-          {_recommendations, updated_guide} =
-            EvoStats.AIADEvolution.get_recommendations(
-              acc_guide,
-              state
-            )
+      # Exponential moving average with learning rate 0.1 from 0.5 / 0.0.
+      assert_in_delta metrics.success_rate, 0.55, 1.0e-12
+      assert_in_delta metrics.avg_improvement, 0.05, 1.0e-12
 
-          updated_guide
-        end)
+      worsened = AIADEvolution.update_performance(improved, [recommendation], -0.5)
+      metrics = worsened.performance_metrics.stagnation_diagnostician
 
-      assert length(final_guide.performance_history) == 5
-
-      assert Enum.all?(final_guide.performance_history, fn entry ->
-               Map.has_key?(entry, :generation) and Map.has_key?(entry, :fitness_improvement)
-             end)
+      assert_in_delta metrics.success_rate, 0.495, 1.0e-12
+      assert_in_delta metrics.avg_improvement, -0.005, 1.0e-12
     end
   end
 
   describe "Telemetry Integration" do
     test "emits telemetry events during evolution" do
-      # Set up telemetry capture
-      events = []
+      # The events are [:evo_stats, :generation, :complete] and
+      # [:evo_stats, :evolution, :complete]; the test listened for :completed, and
+      # start_evolution/1 only registers a session, it runs no generations.
       test_pid = self()
+      handler_id = "evo-stats-test-#{System.unique_integer([:positive])}"
 
-      :telemetry.attach_many(
-        "evo_stats_test",
-        [
-          [:evo_stats, :generation, :completed],
-          [:evo_stats, :fitness, :improved],
-          [:evo_stats, :convergence, :detected]
-        ],
-        fn event, measurements, metadata, _ ->
-          send(test_pid, {:telemetry_event, event, measurements, metadata})
-        end,
-        nil
-      )
+      :ok =
+        :telemetry.attach_many(
+          handler_id,
+          [[:evo_stats, :generation, :complete], [:evo_stats, :evolution, :complete]],
+          fn event, measurements, _metadata, _config ->
+            send(test_pid, {:telemetry_event, event, measurements})
+          end,
+          nil
+        )
 
-      # Start evolution that will emit events
-      session_id = start_test_evolution()
+      on_exit(fn -> :telemetry.detach(handler_id) end)
 
-      # Allow some evolution and collect events
-      Process.sleep(1000)
+      assert {:ok, _result} =
+               EvoStats.evolve_and_validate(&peak_at_one/2, %{x: 0.5, y: 0.5}, @small_run)
 
-      events = collect_telemetry_events([])
-
-      assert events != []
-
-      assert Enum.any?(events, fn {event, _, _} ->
-               event == [:evo_stats, :generation, :completed]
-             end)
-
-      :telemetry.detach("evo_stats_test")
+      assert_receive {:telemetry_event, [:evo_stats, :generation, :complete], _}, 1_000
+      assert_receive {:telemetry_event, [:evo_stats, :evolution, :complete], _}, 1_000
     end
   end
 
   describe "Mix Tasks" do
-    test "evo_stats.evolve task executes" do
-      # Test the mix task by capturing output
-      {output, exit_code} =
-        System.cmd("mix", ["evo_stats.evolve", "--generations", "5", "--dry-run"])
+    # Run in-process: spawning `mix` from inside `mix test` starts a second VM that
+    # recompiles the umbrella (the nested-mix class of #2069).
+    test "evo_stats.evolve runs the demo" do
+      output =
+        capture_io(fn ->
+          Mix.Tasks.EvoStats.Evolve.run(
+            ~w(--demo --generations 2 --population 6 --mc-iterations 5)
+          )
+        end)
 
-      assert exit_code == 0
-      assert String.contains?(output, "Evolution configuration:")
-      assert String.contains?(output, "generations: 5")
+      assert output =~ "Generations: 2"
+      assert output =~ "EVOLUTION COMPLETE"
+      assert output =~ "Best Fitness:"
+    end
+
+    test "evo_stats.evolve refuses to run without --demo" do
+      stderr =
+        capture_io(:stderr, fn ->
+          assert catch_exit(Mix.Tasks.EvoStats.Evolve.run([])) == {:shutdown, 1}
+        end)
+
+      assert stderr =~ "--demo flag required"
     end
 
     test "evo_stats.status task shows system status" do
-      {output, exit_code} = System.cmd("mix", ["evo_stats.status"])
+      output = capture_io(fn -> Mix.Tasks.EvoStats.Status.run([]) end)
 
-      assert exit_code == 0
-      assert String.contains?(output, "EvoStats System Status")
-      assert String.contains?(output, "Coordinator")
-      assert String.contains?(output, "Fitness Landscape")
+      assert output =~ "EVOSTATS SYSTEM STATUS"
+      assert output =~ "Component Health:"
+      assert output =~ "coordinator: healthy"
+      assert output =~ "fitness_landscape: healthy"
     end
   end
 
@@ -570,10 +646,53 @@ defmodule Prismatic.EvoStatsTest do
 
   ## Test Helpers
 
+  # Deterministic objective with its maximum, 0.0, at x = y = 1.0.
+  defp peak_at_one(params, _opts) do
+    -(:math.pow(params.x - 1.0, 2) + :math.pow(params.y - 1.0, 2))
+  end
+
+  defp stagnant_state(generation) do
+    %{
+      generation: generation,
+      population: %{individuals: [%{fitness: 50.0}]},
+      fitness_history: List.duplicate(50.0, 12),
+      diversity_history: [],
+      operator_performance: %{},
+      convergence_state: Convergence.new(),
+      recommendations_history: []
+    }
+  end
+
   defp start_test_evolution(opts \\ []) do
     config = Enum.into(opts, @test_config)
     {:ok, session_id} = EvoStats.start_evolution(config)
     session_id
+  end
+
+  defp dist_individual(param_distributions) do
+    %{
+      id: "test-individual",
+      param_distributions: param_distributions,
+      fitness_distribution: {0.0, 0.0, []},
+      generation: 0,
+      confidence: 0.5,
+      uncertainty: 0.2
+    }
+  end
+
+  defp feed_fitness(state, fitness_history, diversity \\ 0.5) do
+    fitness_history
+    |> Enum.with_index(1)
+    |> Enum.reduce(state, fn {fitness, generation}, acc ->
+      EvoStats.Convergence.add_generation(acc, %{
+        generation: generation,
+        best_fitness: fitness,
+        avg_fitness: fitness,
+        diversity: diversity,
+        evaluation_count: 1,
+        timestamp: ~U[2026-01-01 00:00:00Z]
+      })
+    end)
   end
 
   defp generate_convergent_chain(length) do
@@ -593,15 +712,6 @@ defmodule Prismatic.EvoStatsTest do
     Enum.scan(1..length, 0.0, fn _, acc ->
       0.8 * acc + 0.2 * :rand.normal()
     end)
-  end
-
-  defp collect_telemetry_events(events) do
-    receive do
-      {:telemetry_event, event, measurements, metadata} ->
-        collect_telemetry_events([{event, measurements, metadata} | events])
-    after
-      100 -> Enum.reverse(events)
-    end
   end
 
   defp collect_fitness_history(session_id, generations) do

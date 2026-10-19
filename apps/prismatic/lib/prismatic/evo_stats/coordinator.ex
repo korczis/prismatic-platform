@@ -101,6 +101,8 @@ defmodule Prismatic.EvoStats.Coordinator do
     * `:generations` - Number of generations (default: 50)
     * `:mc_iterations` - MC iterations per fitness evaluation (default: 10_000)
     * `:population_size` - Population size (default: 50)
+    * `:mutation_rate`, `:crossover_rate`, `:elitism_count`, `:tournament_size` -
+      breeding settings for this run (default: the Coordinator's configuration)
 
   ## Returns
 
@@ -373,6 +375,18 @@ defmodule Prismatic.EvoStats.Coordinator do
     population_size = Keyword.get(opts, :population_size, state.config.population_size)
     mc_iterations = Keyword.get(opts, :mc_iterations, state.config.mc_iterations)
 
+    # The run's own genetic settings. Breeding used to read state.config, so every
+    # generation after the first had the Coordinator's default population size (50)
+    # and rates, whatever the caller asked for.
+    run_config =
+      Map.merge(
+        state.config,
+        opts
+        |> Keyword.take([:mutation_rate, :crossover_rate, :elitism_count, :tournament_size])
+        |> Map.new()
+      )
+      |> Map.put(:population_size, population_size)
+
     # Initialize population
     population = initialize_population(initial_params, population_size)
 
@@ -405,7 +419,7 @@ defmodule Prismatic.EvoStats.Coordinator do
         TelemetryBridge.emit_generation_complete(gen_record)
 
         # Create next generation
-        next_pop = create_next_generation(sorted, state.config)
+        next_pop = create_next_generation(sorted, run_config)
 
         {next_pop, [gen_record | hist]}
       end)
