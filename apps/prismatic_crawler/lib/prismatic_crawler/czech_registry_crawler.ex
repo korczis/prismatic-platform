@@ -25,9 +25,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCrawler.{HttpClient, SearchStrategy, StateManager, TokenBucketRateLimiter}
+
+  require Logger
 
   defstruct [
     :target_name,
@@ -168,7 +169,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry_results: %{},
       correlation_data: %{},
       confidence_scores: %{},
-      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, state}
@@ -184,11 +185,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     Logger.info("Investigation ID: #{investigation_id}")
 
     # Update state with new investigation
-    new_state = %{state |
-      target_name: target_name,
-      investigation_id: investigation_id,
-      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-      last_update: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    new_state = %{
+      state
+      | target_name: target_name,
+        investigation_id: investigation_id,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Start asynchronous registry crawling
@@ -212,6 +214,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         # Generate comprehensive correlation analysis
         enhanced_report = enhance_report_with_correlation(report)
         {:reply, {:ok, enhanced_report}, state}
+
       error ->
         {:reply, error, state}
     end
@@ -248,10 +251,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     high_priority_results =
       registry_priorities
       |> Enum.filter(fn {_registry, priority} -> priority == :high end)
-      |> Enum.map(fn {registry_key, _} ->
+      |> Map.new(fn {registry_key, _} ->
         {registry_key, crawl_registry(registry_key, search_analysis, investigation_id)}
       end)
-      |> Enum.into(%{})
 
     # Update with preliminary high-priority results
     StateManager.update_investigation_status(investigation_id, %{
@@ -264,10 +266,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     remaining_results =
       registry_priorities
       |> Enum.filter(fn {_registry, priority} -> priority != :high end)
-      |> Enum.map(fn {registry_key, _} ->
+      |> Map.new(fn {registry_key, _} ->
         {registry_key, crawl_registry(registry_key, search_analysis, investigation_id)}
       end)
-      |> Enum.into(%{})
 
     # Combine all results
     all_results = Map.merge(high_priority_results, remaining_results)
@@ -276,12 +277,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     correlation_analysis = perform_correlation_analysis(all_results, target_name)
 
     # Generate comprehensive intelligence report
-    intelligence_report = generate_intelligence_report(
-      target_name,
-      all_results,
-      correlation_analysis,
-      search_analysis
-    )
+    intelligence_report =
+      generate_intelligence_report(
+        target_name,
+        all_results,
+        correlation_analysis,
+        search_analysis
+      )
 
     # Save final results
     StateManager.save_investigation_report(investigation_id, intelligence_report)
@@ -289,7 +291,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     StateManager.update_investigation_status(investigation_id, %{
       status: :completed,
       current_phase: :intelligence_report_ready,
-      completion_time: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      completion_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       total_records_found: count_total_records(all_results),
       correlation_strength: correlation_analysis.overall_confidence
     })
@@ -335,26 +337,28 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "razeni" => "RELEVANCE"
       }
 
-      strategy_results = case perform_ares_search(search_params, config) do
-        {:ok, search_results} ->
-          # For each result, fetch detailed information
-          Enum.map(search_results, fn result ->
-            case fetch_ares_detail(result["ico"], config) do
-              {:ok, detail} ->
-                Map.merge(result, detail)
-                |> Map.put(:search_strategy, strategy.type)
-                |> Map.put(:confidence, strategy.relevance)
-              {:error, _} ->
-                result
-                |> Map.put(:search_strategy, strategy.type)
-                |> Map.put(:confidence, strategy.relevance)
-            end
-          end)
+      strategy_results =
+        case perform_ares_search(search_params, config) do
+          {:ok, search_results} ->
+            # For each result, fetch detailed information
+            Enum.map(search_results, fn result ->
+              case fetch_ares_detail(result["ico"], config) do
+                {:ok, detail} ->
+                  Map.merge(result, detail)
+                  |> Map.put(:search_strategy, strategy.type)
+                  |> Map.put(:confidence, strategy.relevance)
 
-        {:error, reason} ->
-          Logger.warning("ARES search failed for #{strategy.query}: #{inspect(reason)}")
-          []
-      end
+                {:error, _} ->
+                  result
+                  |> Map.put(:search_strategy, strategy.type)
+                  |> Map.put(:confidence, strategy.relevance)
+              end
+            end)
+
+          {:error, reason} ->
+            Logger.warning("ARES search failed for #{strategy.query}: #{inspect(reason)}")
+            []
+        end
 
       # Rate limiting handled by ExRated at HTTP client level (see HttpClient module)
 
@@ -365,7 +369,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "ARES Business Registry",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -386,11 +390,14 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
             # Extract results from ARES response structure
             subjects = get_in(data, ["ekonomickeSubjekty"]) || []
             {:ok, subjects}
+
           {:error, _} ->
             {:error, :invalid_json}
         end
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -409,8 +416,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           {:ok, data} -> {:ok, data}
           {:error, _} -> {:error, :invalid_json}
         end
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -432,18 +441,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "pocet" => 50
       }
 
-      strategy_results = case perform_justice_search(search_data, config) do
-        {:ok, search_results} ->
-          Enum.map(search_results, fn result ->
-            result
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-          end)
+      strategy_results =
+        case perform_justice_search(search_data, config) do
+          {:ok, search_results} ->
+            Enum.map(search_results, fn result ->
+              result
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Justice Registry search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Justice Registry search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:justice_or)
@@ -455,7 +465,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Commercial Register",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -474,8 +484,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       {:ok, %{status: 200, body: html_body}} ->
         # Parse HTML response to extract company information
         {:ok, parse_justice_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -493,6 +505,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         companies
+
       {:error, _} ->
         []
     end
@@ -507,7 +520,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           address: Floki.text(Enum.at(cells, 2)),
           registry_source: "Commercial Register"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -525,18 +540,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typVyhledavani" => "OSOBA"
       }
 
-      strategy_results = case perform_property_search(search_params, config) do
-        {:ok, properties} ->
-          Enum.map(properties, fn property ->
-            property
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-          end)
+      strategy_results =
+        case perform_property_search(search_params, config) do
+          {:ok, properties} ->
+            Enum.map(properties, fn property ->
+              property
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Property Registry search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Property Registry search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:cuzk)
@@ -548,7 +564,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Property Registry (ČÚZK)",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -565,8 +581,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     case HttpClient.get(url, headers) do
       {:ok, %{status: 200, body: html_body}} ->
         {:ok, parse_property_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -582,6 +600,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         properties
+
       {:error, _} ->
         []
     end
@@ -597,7 +616,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           ownership_share: Floki.text(Enum.at(cells, 3)),
           registry_source: "Property Registry"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -614,18 +635,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typ" => "UPADCE"
       }
 
-      strategy_results = case perform_insolvency_search(search_params, config) do
-        {:ok, proceedings} ->
-          Enum.map(proceedings, fn proceeding ->
-            proceeding
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-          end)
+      strategy_results =
+        case perform_insolvency_search(search_params, config) do
+          {:ok, proceedings} ->
+            Enum.map(proceedings, fn proceeding ->
+              proceeding
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Insolvency Registry search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Insolvency Registry search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:isir)
@@ -637,7 +659,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Insolvency Registry",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -649,8 +671,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     case HttpClient.get(url) do
       {:ok, %{status: 200, body: html_body}} ->
         {:ok, parse_insolvency_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -666,6 +690,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         proceedings
+
       {:error, _} ->
         []
     end
@@ -682,7 +707,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           filed_date: Floki.text(Enum.at(cells, 4)),
           registry_source: "Insolvency Registry"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -702,7 +729,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry: "Court Registry System",
       total_found: length(all_results),
       results: all_results,
-      crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -716,19 +743,20 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typ_rizeni" => "RODINNE"
       }
 
-      strategy_results = case perform_court_search(search_params, config) do
-        {:ok, court_results} ->
-          Enum.map(court_results, fn result ->
-            result
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-            |> Map.put(:court_type, "family")
-          end)
+      strategy_results =
+        case perform_court_search(search_params, config) do
+          {:ok, court_results} ->
+            Enum.map(court_results, fn result ->
+              result
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+              |> Map.put(:court_type, "family")
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Family court search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Family court search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:court_registry)
@@ -747,19 +775,20 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typ_rizeni" => "CIVILNI"
       }
 
-      strategy_results = case perform_court_search(search_params, config) do
-        {:ok, court_results} ->
-          Enum.map(court_results, fn result ->
-            result
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-            |> Map.put(:court_type, "civil")
-          end)
+      strategy_results =
+        case perform_court_search(search_params, config) do
+          {:ok, court_results} ->
+            Enum.map(court_results, fn result ->
+              result
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+              |> Map.put(:court_type, "civil")
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Civil court search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Civil court search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:court_registry)
@@ -775,8 +804,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     case HttpClient.get(url) do
       {:ok, %{status: 200, body: html_body}} ->
         {:ok, parse_court_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -792,6 +823,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         cases
+
       {:error, _} ->
         []
     end
@@ -807,7 +839,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           date_filed: Floki.text(Enum.at(cells, 3)),
           registry_source: "Court Registry"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -822,18 +856,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "oblast" => "EKONOMICKE_SUBJEKTY"
       }
 
-      strategy_results = case perform_statistical_search(search_params, config) do
-        {:ok, statistical_data} ->
-          Enum.map(statistical_data, fn data ->
-            data
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-          end)
+      strategy_results =
+        case perform_statistical_search(search_params, config) do
+          {:ok, statistical_data} ->
+            Enum.map(statistical_data, fn data ->
+              data
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Statistical Office search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Statistical Office search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:czso)
@@ -845,7 +880,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Czech Statistical Office",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -857,8 +892,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     case HttpClient.get(url) do
       {:ok, %{status: 200, body: html_body}} ->
         {:ok, parse_statistical_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -874,6 +911,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         data
+
       {:error, _} ->
         []
     end
@@ -888,7 +926,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           statistical_data: Floki.text(Enum.at(cells, 2)),
           registry_source: "Czech Statistical Office"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -907,7 +947,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry: "Professional Registries",
       total_found: length(all_results),
       results: all_results,
-      crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -919,19 +959,20 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "komora" => "ARCHITEKTI"
       }
 
-      strategy_results = case perform_professional_search(search_params, config) do
-        {:ok, professional_data} ->
-          Enum.map(professional_data, fn data ->
-            data
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-            |> Map.put(:professional_type, "architect")
-          end)
+      strategy_results =
+        case perform_professional_search(search_params, config) do
+          {:ok, professional_data} ->
+            Enum.map(professional_data, fn data ->
+              data
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+              |> Map.put(:professional_type, "architect")
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Architect chamber search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Architect chamber search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:professional)
@@ -948,19 +989,20 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "komora" => "INZENYR"
       }
 
-      strategy_results = case perform_professional_search(search_params, config) do
-        {:ok, professional_data} ->
-          Enum.map(professional_data, fn data ->
-            data
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-            |> Map.put(:professional_type, "engineer")
-          end)
+      strategy_results =
+        case perform_professional_search(search_params, config) do
+          {:ok, professional_data} ->
+            Enum.map(professional_data, fn data ->
+              data
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+              |> Map.put(:professional_type, "engineer")
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Engineer chamber search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Engineer chamber search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:professional)
@@ -977,19 +1019,20 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "komora" => "PRAVNICI"
       }
 
-      strategy_results = case perform_professional_search(search_params, config) do
-        {:ok, professional_data} ->
-          Enum.map(professional_data, fn data ->
-            data
-            |> Map.put(:search_strategy, strategy.type)
-            |> Map.put(:confidence, strategy.relevance)
-            |> Map.put(:professional_type, "lawyer")
-          end)
+      strategy_results =
+        case perform_professional_search(search_params, config) do
+          {:ok, professional_data} ->
+            Enum.map(professional_data, fn data ->
+              data
+              |> Map.put(:search_strategy, strategy.type)
+              |> Map.put(:confidence, strategy.relevance)
+              |> Map.put(:professional_type, "lawyer")
+            end)
 
-        {:error, reason} ->
-          Logger.warning("Lawyer chamber search failed: #{inspect(reason)}")
-          []
-      end
+          {:error, reason} ->
+            Logger.warning("Lawyer chamber search failed: #{inspect(reason)}")
+            []
+        end
 
       # Non-blocking rate limiting with TokenBucketRateLimiter
       acquire_rate_limit_token(:professional)
@@ -1005,8 +1048,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     case HttpClient.get(url) do
       {:ok, %{status: 200, body: html_body}} ->
         {:ok, parse_professional_html_results(html_body)}
+
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -1022,6 +1067,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           |> Enum.filter(&(&1 != nil))
 
         professionals
+
       {:error, _} ->
         []
     end
@@ -1037,7 +1083,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           chamber: Floki.text(Enum.at(cells, 3)),
           registry_source: "Professional Registry"
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -1058,11 +1106,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     date_correlations = correlate_by_dates(all_entities)
 
     # Calculate overall confidence
-    overall_confidence = calculate_correlation_confidence(
-      name_correlations,
-      address_correlations,
-      date_correlations
-    )
+    overall_confidence =
+      calculate_correlation_confidence(
+        name_correlations,
+        address_correlations,
+        date_correlations
+      )
 
     %{
       target_name: target_name,
@@ -1072,7 +1121,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       overall_confidence: overall_confidence,
       total_registries_searched: map_size(all_results),
       total_records_found: count_total_records(all_results),
-      analysis_timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -1093,7 +1142,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp extract_name_from_result(result) do
     Map.get(result, :name) || Map.get(result, :debtor_name) || Map.get(result, :subject_name) ||
-    Map.get(result, "nazev") || Map.get(result, "jmeno") || ""
+      Map.get(result, "nazev") || Map.get(result, "jmeno") || ""
   end
 
   defp extract_address_from_result(result) do
@@ -1113,8 +1162,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp extract_identifiers_from_result(result) do
     identifiers = []
 
-    identifiers = if Map.get(result, :ico) || Map.get(result, "ico"), do: [Map.get(result, :ico) || Map.get(result, "ico") | identifiers], else: identifiers
-    identifiers = if Map.get(result, :registration_number), do: [Map.get(result, :registration_number) | identifiers], else: identifiers
+    identifiers =
+      if Map.get(result, :ico) || Map.get(result, "ico"),
+        do: [Map.get(result, :ico) || Map.get(result, "ico") | identifiers],
+        else: identifiers
+
+    identifiers =
+      if Map.get(result, :registration_number),
+        do: [Map.get(result, :registration_number) | identifiers],
+        else: identifiers
+
     identifiers = if Map.get(result, :case_number), do: [Map.get(result, :case_number) | identifiers], else: identifiers
 
     identifiers
@@ -1124,20 +1181,22 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     Logger.debug("Correlating entities by name similarity")
 
     # Calculate name similarity scores
-    name_scores = Enum.map(entities, fn entity ->
-      similarity_score = calculate_name_similarity(entity.name, target_name)
+    name_scores =
+      Enum.map(entities, fn entity ->
+        similarity_score = calculate_name_similarity(entity.name, target_name)
 
-      %{
-        entity: entity,
-        similarity_score: similarity_score,
-        name_match_type: determine_name_match_type(similarity_score)
-      }
-    end)
+        %{
+          entity: entity,
+          similarity_score: similarity_score,
+          name_match_type: determine_name_match_type(similarity_score)
+        }
+      end)
 
     # Filter for significant matches
-    significant_matches = Enum.filter(name_scores, fn score ->
-      score.similarity_score >= 0.6
-    end)
+    significant_matches =
+      Enum.filter(name_scores, fn score ->
+        score.similarity_score >= 0.6
+      end)
 
     %{
       total_entities: length(entities),
@@ -1245,23 +1304,26 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     address_weight = 0.3
     date_weight = 0.2
 
-    name_confidence = if name_correlations.significant_matches > 0 do
-      avg_similarity = name_correlations.matches
-                      |> Enum.map(& &1.similarity_score)
-                      |> Enum.sum()
-                      |> Kernel./(length(name_correlations.matches))
-      avg_similarity * 100
-    else
-      0
-    end
+    name_confidence =
+      if name_correlations.significant_matches > 0 do
+        avg_similarity =
+          name_correlations.matches
+          |> Enum.map(& &1.similarity_score)
+          |> Enum.sum()
+          |> Kernel./(length(name_correlations.matches))
+
+        avg_similarity * 100
+      else
+        0
+      end
 
     address_confidence = if address_correlations.shared_addresses > 0, do: 75, else: 0
     date_confidence = if date_correlations.recurring_dates > 0, do: 60, else: 0
 
     weighted_confidence =
-      (name_confidence * name_weight) +
-      (address_confidence * address_weight) +
-      (date_confidence * date_weight)
+      name_confidence * name_weight +
+        address_confidence * address_weight +
+        date_confidence * date_weight
 
     round(weighted_confidence)
   end
@@ -1279,7 +1341,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     %{
       investigation_metadata: %{
         target_name: target_name,
-        investigation_timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        investigation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         search_strategies_used: length(search_analysis.strategies),
         search_confidence: search_analysis.confidence_level,
         registries_searched: map_size(all_results),
@@ -1303,6 +1365,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp generate_executive_summary(target_name, all_results, correlation_analysis) do
     total_records = count_total_records(all_results)
+
     high_confidence_matches =
       correlation_analysis.name_correlations.matches
       |> Enum.count(fn match -> match.similarity_score >= 0.8 end)
@@ -1329,29 +1392,33 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     assessment = []
 
-    assessment = if business_entities > 0 do
-      ["Multiple business entities identified (#{business_entities})" | assessment]
-    else
-      assessment
-    end
+    assessment =
+      if business_entities > 0 do
+        ["Multiple business entities identified (#{business_entities})" | assessment]
+      else
+        assessment
+      end
 
-    assessment = if property_records > 0 do
-      ["Property ownership records found (#{property_records})" | assessment]
-    else
-      assessment
-    end
+    assessment =
+      if property_records > 0 do
+        ["Property ownership records found (#{property_records})" | assessment]
+      else
+        assessment
+      end
 
-    assessment = if legal_proceedings > 0 do
-      ["Legal proceedings identified (#{legal_proceedings})" | assessment]
-    else
-      assessment
-    end
+    assessment =
+      if legal_proceedings > 0 do
+        ["Legal proceedings identified (#{legal_proceedings})" | assessment]
+      else
+        assessment
+      end
 
-    assessment = if correlation_analysis.overall_confidence >= 75 do
-      ["High correlation confidence across registries" | assessment]
-    else
-      assessment
-    end
+    assessment =
+      if correlation_analysis.overall_confidence >= 75 do
+        ["High correlation confidence across registries" | assessment]
+      else
+        assessment
+      end
 
     Enum.reverse(assessment)
   end
@@ -1361,28 +1428,34 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Check for insolvency proceedings
     insolvency_results = get_in(all_results, [:isir, :results]) || []
-    critical = if insolvency_results != [] do
-      ["Insolvency proceedings identified" | critical]
-    else
-      critical
-    end
+
+    critical =
+      if insolvency_results == [] do
+        critical
+      else
+        ["Insolvency proceedings identified" | critical]
+      end
 
     # Check for multiple court cases
     court_results = get_in(all_results, [:court_registry, :results]) || []
     family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
-    critical = if length(family_cases) > 1 do
-      ["Multiple family court proceedings (potential multiple divorces)" | critical]
-    else
-      critical
-    end
+
+    critical =
+      if length(family_cases) > 1 do
+        ["Multiple family court proceedings (potential multiple divorces)" | critical]
+      else
+        critical
+      end
 
     # Check for extensive business network
     business_results = get_in(all_results, [:ares, :results]) || []
-    critical = if length(business_results) > 5 do
-      ["Extensive business entity involvement (#{length(business_results)} entities)" | critical]
-    else
-      critical
-    end
+
+    critical =
+      if length(business_results) > 5 do
+        ["Extensive business entity involvement (#{length(business_results)} entities)" | critical]
+      else
+        critical
+      end
 
     Enum.reverse(critical)
   end
@@ -1392,8 +1465,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     searched_registries = map_size(all_results)
     registries_with_results = count_registries_with_results(all_results)
 
-    completeness_percentage = round((searched_registries / total_registries) * 100)
-    success_percentage = round((registries_with_results / searched_registries) * 100)
+    completeness_percentage = round(searched_registries / total_registries * 100)
+    success_percentage = round(registries_with_results / searched_registries * 100)
 
     %{
       registries_searched: searched_registries,
@@ -1498,6 +1571,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp extract_city_from_address(address) do
     # Simple city extraction - in production use more sophisticated parsing
     parts = String.split(address, ",")
+
     if length(parts) >= 2 do
       String.trim(Enum.at(parts, -2))
     else
@@ -1556,7 +1630,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     %{
       full_ownership: Enum.count(shares, &(&1 == 1.0)),
       partial_ownership: Enum.count(shares, &(&1 < 1.0)),
-      average_share: (if shares != [], do: Enum.sum(shares) / length(shares), else: 0)
+      average_share: if(shares == [], do: 0, else: Enum.sum(shares) / length(shares))
     }
   end
 
@@ -1567,7 +1641,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           {{num, _}, {den, _}} when den > 0 -> num / den
           _ -> nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -1622,13 +1698,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp analyze_insolvency_proceedings(insolvency_results) do
-    proceeding_types = Enum.frequencies(Enum.map(insolvency_results, fn proc ->
-      Map.get(proc, :proceeding_type) || "Unknown"
-    end))
+    proceeding_types =
+      Enum.frequencies(
+        Enum.map(insolvency_results, fn proc ->
+          Map.get(proc, :proceeding_type) || "Unknown"
+        end)
+      )
 
-    statuses = Enum.frequencies(Enum.map(insolvency_results, fn proc ->
-      Map.get(proc, :status) || "Unknown"
-    end))
+    statuses =
+      Enum.frequencies(
+        Enum.map(insolvency_results, fn proc ->
+          Map.get(proc, :status) || "Unknown"
+        end)
+      )
 
     %{
       total_insolvency_cases: length(insolvency_results),
@@ -1651,12 +1733,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp assess_legal_risk(court_results, insolvency_results) do
     total_cases = length(court_results) + length(insolvency_results)
 
-    risk_level = cond do
-      insolvency_results != [] -> :high
-      total_cases > 3 -> :medium
-      total_cases > 0 -> :low
-      true -> :minimal
-    end
+    risk_level =
+      cond do
+        insolvency_results != [] -> :high
+        total_cases > 3 -> :medium
+        total_cases > 0 -> :low
+        true -> :minimal
+      end
 
     %{
       risk_level: risk_level,
@@ -1668,48 +1751,60 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp identify_legal_risk_factors(court_results, insolvency_results) do
     factors = []
 
-    factors = if insolvency_results != [] do
-      ["History of insolvency proceedings" | factors]
-    else
-      factors
-    end
+    factors =
+      if insolvency_results == [] do
+        factors
+      else
+        ["History of insolvency proceedings" | factors]
+      end
 
     family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
-    factors = if length(family_cases) > 1 do
-      ["Multiple family court proceedings" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if length(family_cases) > 1 do
+        ["Multiple family court proceedings" | factors]
+      else
+        factors
+      end
 
     civil_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "civil" end)
-    factors = if length(civil_cases) > 2 do
-      ["Frequent civil litigation" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if length(civil_cases) > 2 do
+        ["Frequent civil litigation" | factors]
+      else
+        factors
+      end
 
     Enum.reverse(factors)
   end
 
   defp generate_legal_risk_recommendations(risk_level, _total_cases) do
     case risk_level do
-      :high -> [
-        "Conduct detailed insolvency proceeding analysis",
-        "Verify current financial standing",
-        "Consider enhanced due diligence measures"
-      ]
-      :medium -> [
-        "Monitor ongoing legal proceedings",
-        "Assess impact of litigation history",
-        "Consider legal background in decision making"
-      ]
-      :low -> [
-        "Note limited legal proceeding history",
-        "Standard due diligence procedures sufficient"
-      ]
-      :minimal -> [
-        "No significant legal risk indicators identified"
-      ]
+      :high ->
+        [
+          "Conduct detailed insolvency proceeding analysis",
+          "Verify current financial standing",
+          "Consider enhanced due diligence measures"
+        ]
+
+      :medium ->
+        [
+          "Monitor ongoing legal proceedings",
+          "Assess impact of litigation history",
+          "Consider legal background in decision making"
+        ]
+
+      :low ->
+        [
+          "Note limited legal proceeding history",
+          "Standard due diligence procedures sufficient"
+        ]
+
+      :minimal ->
+        [
+          "No significant legal risk indicators identified"
+        ]
     end
   end
 
@@ -1761,19 +1856,23 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     factors = []
 
     insolvency_results = get_in(all_results, [:isir, :results]) || []
-    factors = if insolvency_results != [] do
-      ["Historical insolvency proceedings" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if insolvency_results == [] do
+        factors
+      else
+        ["Historical insolvency proceedings" | factors]
+      end
 
     business_results = get_in(all_results, [:ares, :results]) || []
     inactive_businesses = count_inactive_entities(business_results)
-    factors = if inactive_businesses > 2 do
-      ["Multiple inactive business entities" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if inactive_businesses > 2 do
+        ["Multiple inactive business entities" | factors]
+      else
+        factors
+      end
 
     Enum.reverse(factors)
   end
@@ -1784,12 +1883,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     total_assets = property_count + business_count
 
-    diversification_score = cond do
-      total_assets > 10 -> :highly_diversified
-      total_assets > 5 -> :moderately_diversified
-      total_assets > 2 -> :limited_diversification
-      true -> :concentrated_assets
-    end
+    diversification_score =
+      cond do
+        total_assets > 10 -> :highly_diversified
+        total_assets > 5 -> :moderately_diversified
+        total_assets > 2 -> :limited_diversification
+        true -> :concentrated_assets
+      end
 
     %{
       score: diversification_score,
@@ -1803,11 +1903,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     business_results = get_in(all_results, [:ares, :results]) || []
     sectors = analyze_business_sectors(business_results)
 
-    concentration_level = if map_size(sectors) > 3 do
-      :diversified
-    else
-      :concentrated
-    end
+    concentration_level =
+      if map_size(sectors) > 3 do
+        :diversified
+      else
+        :concentrated
+      end
 
     %{
       concentration_level: concentration_level,
@@ -1825,26 +1926,33 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp generate_financial_risk_recommendations(risk_score) do
     case determine_financial_risk_level(risk_score) do
-      :low_risk -> [
-        "Standard financial due diligence procedures recommended",
-        "Monitor for changes in asset portfolio"
-      ]
-      :medium_risk -> [
-        "Enhanced financial verification recommended",
-        "Verify current business entity status",
-        "Consider additional asset verification"
-      ]
-      :elevated_risk -> [
-        "Comprehensive financial background check required",
-        "Verify all asset valuations independently",
-        "Monitor ongoing legal and business developments"
-      ]
-      :high_risk -> [
-        "Extensive due diligence required before engagement",
-        "Independent asset verification mandatory",
-        "Consider specialized risk assessment",
-        "Monitor all related entities continuously"
-      ]
+      :low_risk ->
+        [
+          "Standard financial due diligence procedures recommended",
+          "Monitor for changes in asset portfolio"
+        ]
+
+      :medium_risk ->
+        [
+          "Enhanced financial verification recommended",
+          "Verify current business entity status",
+          "Consider additional asset verification"
+        ]
+
+      :elevated_risk ->
+        [
+          "Comprehensive financial background check required",
+          "Verify all asset valuations independently",
+          "Monitor ongoing legal and business developments"
+        ]
+
+      :high_risk ->
+        [
+          "Extensive due diligence required before engagement",
+          "Independent asset verification mandatory",
+          "Consider specialized risk assessment",
+          "Monitor all related entities continuously"
+        ]
     end
   end
 
@@ -1880,37 +1988,40 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp analyze_family_case_patterns(family_cases) do
-    divorce_cases = Enum.filter(family_cases, fn case ->
-      case_type = String.downcase(Map.get(case, :case_type) || "")
-      String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
-    end)
+    divorce_cases =
+      Enum.filter(family_cases, fn case ->
+        case_type = String.downcase(Map.get(case, :case_type) || "")
+        String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
+      end)
 
     %{
       total_divorce_cases: length(divorce_cases),
       multiple_divorces: length(divorce_cases) > 1,
-      divorce_frequency: (if length(divorce_cases) > 1, do: :multiple, else: :single),
+      divorce_frequency: if(length(divorce_cases) > 1, do: :multiple, else: :single),
       pattern_assessment: assess_divorce_pattern(divorce_cases)
     }
   end
 
   defp analyze_divorce_patterns(family_cases) do
-    divorce_cases = Enum.filter(family_cases, fn case ->
-      case_type = String.downcase(Map.get(case, :case_type) || "")
-      String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
-    end)
+    divorce_cases =
+      Enum.filter(family_cases, fn case ->
+        case_type = String.downcase(Map.get(case, :case_type) || "")
+        String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
+      end)
 
-    if divorce_cases != [] do
-      %{
-        confirmed_divorces: length(divorce_cases),
-        divorce_years: Enum.map(divorce_cases, fn case ->
-          extract_year_from_date(Map.get(case, :date_filed) || "")
-        end),
-        assessment: "Multiple divorce proceedings identified - consistent with investigation context"
-      }
-    else
+    if divorce_cases == [] do
       %{
         confirmed_divorces: 0,
         assessment: "No divorce proceedings found in family court records"
+      }
+    else
+      %{
+        confirmed_divorces: length(divorce_cases),
+        divorce_years:
+          Enum.map(divorce_cases, fn case ->
+            extract_year_from_date(Map.get(case, :date_filed) || "")
+          end),
+        assessment: "Multiple divorce proceedings identified - consistent with investigation context"
       }
     end
   end
@@ -1957,17 +2068,17 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp assess_professional_standing(professional_results) do
-    if professional_results != [] do
-      %{
-        standing: :professional_credentials_identified,
-        credential_count: length(professional_results),
-        assessment: "Professional registrations found"
-      }
-    else
+    if professional_results == [] do
       %{
         standing: :no_professional_credentials,
         credential_count: 0,
         assessment: "No professional credentials identified in searched registries"
+      }
+    else
+      %{
+        standing: :professional_credentials_identified,
+        credential_count: length(professional_results),
+        assessment: "Professional registrations found"
       }
     end
   end
@@ -1989,11 +2100,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     active_businesses = count_active_entities(business_results)
     total_businesses = length(business_results)
 
-    compliance_rate = if total_businesses > 0 do
-      (active_businesses / total_businesses) * 100
-    else
-      0
-    end
+    compliance_rate =
+      if total_businesses > 0 do
+        active_businesses / total_businesses * 100
+      else
+        0
+      end
 
     %{
       total_businesses: total_businesses,
@@ -2015,11 +2127,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_statistical_compliance(statistical_results) do
     %{
       statistical_records: length(statistical_results),
-      assessment: if statistical_results != [] do
-        "Statistical office records found"
-      else
-        "No statistical office records identified"
-      end
+      assessment:
+        if statistical_results == [] do
+          "No statistical office records identified"
+        else
+          "Statistical office records found"
+        end
     }
   end
 
@@ -2058,8 +2171,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         confidence: :high,
         relevance: :high
       }
-    else
-      nil
     end
   end
 
@@ -2075,8 +2186,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         confidence: :medium,
         relevance: :high
       }
-    else
-      nil
     end
   end
 
@@ -2091,8 +2200,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         confidence: :high,
         relevance: :critical
       }
-    else
-      nil
     end
   end
 
@@ -2111,8 +2218,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         confidence: :medium,
         relevance: :medium
       }
-    else
-      nil
     end
   end
 
@@ -2121,12 +2226,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     business_years = analyze_business_timeline(business_results)
 
-    recent_activity = Enum.count(business_years, fn {year, _count} ->
-      case Integer.parse(year) do
-        {year_int, _} -> year_int >= 2018
-        _ -> false
-      end
-    end)
+    recent_activity =
+      Enum.count(business_years, fn {year, _count} ->
+        case Integer.parse(year) do
+          {year_int, _} -> year_int >= 2018
+          _ -> false
+        end
+      end)
 
     if recent_activity > 0 do
       %{
@@ -2136,8 +2242,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         confidence: :medium,
         relevance: :medium
       }
-    else
-      nil
     end
   end
 
@@ -2165,69 +2269,93 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     recommendations = []
 
     # Data quality recommendations
-    recommendations = if correlation_analysis.overall_confidence < 75 do
-      [%{
-        category: :data_verification,
-        priority: :high,
-        recommendation: "Conduct additional verification of target identity",
-        rationale: "Moderate correlation confidence requires enhanced verification"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if correlation_analysis.overall_confidence < 75 do
+        [
+          %{
+            category: :data_verification,
+            priority: :high,
+            recommendation: "Conduct additional verification of target identity",
+            rationale: "Moderate correlation confidence requires enhanced verification"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Legal risk recommendations
     legal_proceedings = count_legal_proceedings(all_results)
-    recommendations = if legal_proceedings > 2 do
-      [%{
-        category: :legal_risk_management,
-        priority: :high,
-        recommendation: "Conduct detailed legal background analysis",
-        rationale: "Multiple legal proceedings identified require thorough assessment"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if legal_proceedings > 2 do
+        [
+          %{
+            category: :legal_risk_management,
+            priority: :high,
+            recommendation: "Conduct detailed legal background analysis",
+            rationale: "Multiple legal proceedings identified require thorough assessment"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Business network recommendations
     business_count = count_business_entities(all_results)
-    recommendations = if business_count > 5 do
-      [%{
-        category: :business_network_analysis,
-        priority: :medium,
-        recommendation: "Map complete business network and relationships",
-        rationale: "Extensive business involvement warrants network analysis"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if business_count > 5 do
+        [
+          %{
+            category: :business_network_analysis,
+            priority: :medium,
+            recommendation: "Map complete business network and relationships",
+            rationale: "Extensive business involvement warrants network analysis"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Financial verification recommendations
     property_count = count_property_records(all_results)
-    recommendations = if property_count > 0 do
-      [%{
-        category: :asset_verification,
-        priority: :medium,
-        recommendation: "Verify current property ownership and valuations",
-        rationale: "Property assets identified require current status verification"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if property_count > 0 do
+        [
+          %{
+            category: :asset_verification,
+            priority: :medium,
+            recommendation: "Verify current property ownership and valuations",
+            rationale: "Property assets identified require current status verification"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Family situation recommendations
     court_results = get_in(all_results, [:court_registry, :results]) || []
     family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
-    recommendations = if length(family_cases) > 1 do
-      [%{
-        category: :family_situation_analysis,
-        priority: :low,
-        recommendation: "Review family court proceedings for custody and support arrangements",
-        rationale: "Multiple family proceedings may impact financial obligations"
-      } | recommendations]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if length(family_cases) > 1 do
+        [
+          %{
+            category: :family_situation_analysis,
+            priority: :low,
+            recommendation: "Review family court proceedings for custody and support arrangements",
+            rationale: "Multiple family proceedings may impact financial obligations"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     Enum.reverse(recommendations)
   end
@@ -2237,7 +2365,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     registries_with_results = count_registries_with_results(all_results)
     total_records = count_total_records(all_results)
 
-    data_coverage = (registries_with_results / total_registries_searched) * 100
+    data_coverage = registries_with_results / total_registries_searched * 100
 
     %{
       overall_quality: determine_overall_data_quality(data_coverage, correlation_analysis.overall_confidence),
@@ -2298,23 +2426,26 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp generate_data_quality_recommendations(coverage, confidence, total_records) do
     recommendations = []
 
-    recommendations = if coverage < 70 do
-      ["Expand registry search to additional data sources" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if coverage < 70 do
+        ["Expand registry search to additional data sources" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if confidence < 70 do
-      ["Implement additional target verification methods" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if confidence < 70 do
+        ["Implement additional target verification methods" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if total_records < 10 do
-      ["Consider alternative search strategies or data sources" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if total_records < 10 do
+        ["Consider alternative search strategies or data sources" | recommendations]
+      else
+        recommendations
+      end
 
     Enum.reverse(recommendations)
   end
@@ -2367,23 +2498,26 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     name_correlations = Map.get(correlation_data, :name_correlations, %{})
     address_correlations = Map.get(correlation_data, :address_correlations, %{})
 
-    factors = if Map.get(name_correlations, :significant_matches, 0) > 0 do
-      ["Strong name correlation across registries" | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(name_correlations, :significant_matches, 0) > 0 do
+        ["Strong name correlation across registries" | factors]
+      else
+        factors
+      end
 
-    factors = if Map.get(address_correlations, :shared_addresses, 0) > 0 do
-      ["Address correlation identified" | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(address_correlations, :shared_addresses, 0) > 0 do
+        ["Address correlation identified" | factors]
+      else
+        factors
+      end
 
-    factors = if Map.get(correlation_data, :total_records_found) > 20 do
-      ["Comprehensive data collection achieved" | factors]
-    else
-      factors
-    end
+    factors =
+      if Map.get(correlation_data, :total_records_found) > 20 do
+        ["Comprehensive data collection achieved" | factors]
+      else
+        factors
+      end
 
     Enum.reverse(factors)
   end
@@ -2414,9 +2548,11 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       {:ok, _pid} ->
         Logger.debug("Rate limiter started for #{registry_key}")
         :ok
+
       {:error, {:already_started, _pid}} ->
         Logger.debug("Rate limiter already running for #{registry_key}")
         :ok
+
       error ->
         Logger.warning("Failed to start rate limiter for #{registry_key}: #{inspect(error)}")
         error
@@ -2429,22 +2565,31 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       :ok ->
         # Acquire token with non-blocking approach
         case TokenBucketRateLimiter.acquire_token(registry_key) do
-          :ok -> :ok
+          :ok ->
+            :ok
+
           {:error, :rate_limited} ->
             # Use timeout-based token acquisition for non-blocking operation
             case TokenBucketRateLimiter.acquire_token_with_timeout(registry_key, 5000) do
-              :ok -> :ok
+              :ok ->
+                :ok
+
               {:error, :timeout} ->
                 Logger.warning("Rate limit timeout for registry #{registry_key}")
-                :ok  # Continue anyway to avoid blocking indefinitely
+                # Continue anyway to avoid blocking indefinitely
+                :ok
             end
+
           error ->
             Logger.warning("Rate limiter error for #{registry_key}: #{inspect(error)}")
-            :ok  # Fall back to continuing without rate limiting
+            # Fall back to continuing without rate limiting
+            :ok
         end
+
       error ->
         Logger.warning("Rate limiter startup failed for #{registry_key}: #{inspect(error)}")
-        :ok  # Fall back to continuing without rate limiting
+        # Fall back to continuing without rate limiting
+        :ok
     end
   end
 end

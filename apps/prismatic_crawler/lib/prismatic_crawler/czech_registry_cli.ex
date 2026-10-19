@@ -15,6 +15,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   """
 
   alias PrismaticCrawler.{CzechRegistryCrawler, StateManager}
+
   require Logger
 
   @doc """
@@ -407,7 +408,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     total_records =
       Enum.reduce(findings, 0, fn {_key, registry_data}, acc ->
-        acc + (Map.get(registry_data, :total_found, 0))
+        acc + Map.get(registry_data, :total_found, 0)
       end)
 
     IO.puts("Total Records Across All Registries: #{total_records}")
