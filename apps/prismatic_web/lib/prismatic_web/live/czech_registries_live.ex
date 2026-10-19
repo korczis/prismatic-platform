@@ -15,7 +15,6 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   alias Phoenix.LiveView.Socket
   alias Prismatic.Registries.AresClient
-  alias Prismatic.Registries.CuzkClient
   alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.JusticeClient
 
@@ -121,13 +120,8 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   def handle_info({:perform_search, "cuzk", query}, socket) do
     Logger.info("Searching ČÚZK for: #{query}")
 
+    # search_cuzk/1 only answers why ČÚZK was not searched.
     case search_cuzk(query) do
-      {:ok, results} ->
-        {:noreply,
-         socket
-         |> assign(:results, results)
-         |> assign(:loading, false)}
-
       {:error, reason} ->
         {:noreply,
          socket
@@ -186,20 +180,59 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     end
   end
 
-  # ČÚZK has no public owner search: CuzkClient.search_by_owner/1 answers
-  # {:error, :not_publicly_searchable} without a request (GitLab #2094), so
-  # the tab asks the address search only.
-  @spec search_cuzk(String.t()) :: {:ok, list(map())} | {:error, term()}
-  defp search_cuzk(query) do
-    parts = String.split(query, [",", " "], trim: true)
+  @doc """
+  The ČÚZK tab's search. It sends no request.
 
-    case parts do
-      [street | rest] ->
-        city = Enum.find(rest, fn part -> String.length(part) > 2 end) || "Brno"
-        CuzkClient.search_by_address(street, city)
+  `nahlizenidokn.cuzk.cz` answers every request, the address search included,
+  with a bot-protection challenge (see `Prismatic.Registries.CuzkClient`), and
+  `CuzkClient.search_by_owner/1` already answers `:not_publicly_searchable`
+  without asking (GitLab #2094). `CuzkClient.search_by_address/2` still asks
+  and reads any 200 page with selectors that were never verified against a
+  real result page, so a page it cannot read came back as `{:ok, []}`, "0
+  found" (GitLab #2124). The tab therefore reports ČÚZK as not searched, and
+  asks for an address first so the message is about the registry, not the
+  input.
 
-      _ ->
-        {:ok, []}
+      iex> PrismaticWeb.CzechRegistriesLive.search_cuzk("Katlářská 123, Brno")
+      {:error, :not_publicly_searchable}
+
+      iex> PrismaticWeb.CzechRegistriesLive.search_cuzk("Jan Novák")
+      {:error, :address_required}
+  """
+  @spec search_cuzk(String.t()) :: {:error, :not_publicly_searchable | :address_required}
+  def search_cuzk(query) do
+    with {:ok, _address} <- cuzk_address(query) do
+      {:error, :not_publicly_searchable}
+    end
+  end
+
+  @doc """
+  Reads a ČÚZK tab query as an address, `"street, city"`.
+
+  Returns `{:error, :address_required}` for anything else, and no request is
+  sent for it (GitLab #2124). The tab used to split the query on spaces and
+  commas, take the first word as the street and the first longer word as the
+  city, or `"Brno"` when there was none: an owner name such as `"Jan Novák"`
+  became street `"Jan"` in city `"Novák"`, and a query of separators only
+  answered `{:ok, []}`, "no property" for a search never sent.
+
+      iex> PrismaticWeb.CzechRegistriesLive.cuzk_address("Katlářská 123, Brno")
+      {:ok, {"Katlářská 123", "Brno"}}
+
+      iex> PrismaticWeb.CzechRegistriesLive.cuzk_address("Jan Novák")
+      {:error, :address_required}
+
+      iex> PrismaticWeb.CzechRegistriesLive.cuzk_address(" , ")
+      {:error, :address_required}
+  """
+  @spec cuzk_address(String.t()) :: {:ok, {String.t(), String.t()}} | {:error, :address_required}
+  def cuzk_address(query) when is_binary(query) do
+    query
+    |> String.split(",", parts: 2)
+    |> Enum.map(&String.trim/1)
+    |> case do
+      [street, city] when street != "" and city != "" -> {:ok, {street, city}}
+      _other -> {:error, :address_required}
     end
   end
 
@@ -208,12 +241,36 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     CzechRegistryClient.comprehensive_search(query)
   end
 
+  @doc """
+  The message shown for a search that did not answer.
+
+  A registry that was not read says so; it never reads as "no results". ČÚZK's
+  `:not_publicly_searchable` used to fall through to "An unexpected error
+  occurred" (GitLab #2124).
+
+      iex> PrismaticWeb.CzechRegistriesLive.format_error({:api_error, 503})
+      "Registry API error (HTTP 503)"
+  """
   @spec format_error(term()) :: String.t()
-  defp format_error(:not_found), do: "No results found"
-  defp format_error({:api_error, status}), do: "Registry API error (HTTP #{status})"
-  defp format_error({:request_failed, _reason}), do: "Registry request failed - please try again"
-  defp format_error({:parse_error, _reason}), do: "Failed to parse registry response"
-  defp format_error(_), do: "An unexpected error occurred"
+  def format_error(:not_found), do: "No results found"
+
+  def format_error(:not_publicly_searchable),
+    do:
+      "ČÚZK was not searched: nahlizenidokn.cuzk.cz answers every request with a " <>
+        "bot-protection challenge, so the property registry has no public search. " <>
+        "This says nothing about who owns what."
+
+  def format_error(:address_required),
+    do:
+      "Enter an address as \"street, city\" (e.g. Katlářská 123, Brno). ČÚZK has no " <>
+        "public search by owner name, so no search was sent."
+
+  def format_error(:not_implemented), do: "This lookup is not implemented, so the registry was not checked."
+
+  def format_error({:api_error, status}), do: "Registry API error (HTTP #{status})"
+  def format_error({:request_failed, _reason}), do: "Registry request failed - please try again"
+  def format_error({:parse_error, _reason}), do: "Failed to parse registry response"
+  def format_error(_), do: "An unexpected error occurred"
 
   # Template helper functions
 

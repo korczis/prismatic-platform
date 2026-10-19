@@ -114,7 +114,7 @@
               <% "justice" -> %>
                 Search Commercial Register by Name or IČO
               <% "cuzk" -> %>
-                Search Property Registry by Owner Name or Address
+                Search Property Registry by Address (street, city)
               <% "unified" -> %>
                 Comprehensive Search Across All Registries
             <% end %>
@@ -129,7 +129,7 @@
                 case @active_tab do
                   "ares" -> "e.g., Padeliky Brno or 26168685"
                   "justice" -> "e.g., Company Name or 26168685"
-                  "cuzk" -> "e.g., Martin Pavlik or Katlářská, Brno"
+                  "cuzk" -> "e.g., Katlářská 123, Brno"
                   "unified" -> "e.g., Martin Pavlik"
                 end
               }
