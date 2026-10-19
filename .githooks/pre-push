@@ -516,8 +516,15 @@ case "$HOOK_NAME" in
                 #   ** (            — CompileError/SyntaxError/TokenMissingError
                 #   Compilation error — the umbrella summary line
                 COMPILE_ERROR_RE='error:|\*\* \(|Compilation error'
+                # Counted, not `grep -q`: under pipefail a `grep -q` that
+                # matches early makes the `grep -v` feeding it die of SIGPIPE,
+                # the pipeline returns 141, and `!` turned that into "no other
+                # warning" — a large log with a real warning near the top was
+                # waived (#2130). `grep -c` reads its whole input.
+                COMPILE_OTHER_WARNINGS="$(grep -v "redefining module" "$COMPILE_LOG" \
+                    | grep -c "warning:" || true)"
                 if grep -q "redefining module" "$COMPILE_LOG" && \
-                   ! grep -v "redefining module" "$COMPILE_LOG" | grep -q "warning:" && \
+                   [ "${COMPILE_OTHER_WARNINGS:-0}" -eq 0 ] && \
                    ! grep -qE "$COMPILE_ERROR_RE" "$COMPILE_LOG"; then
                     trinity_log "Only 'redefining module' warnings detected (umbrella false positive) - allowing push"
                 else
@@ -651,8 +658,15 @@ case "$HOOK_NAME" in
                 # output shape, not a hypothetical one). Checked ahead of
                 # INFRA_ERROR_RE so a genuine failure is never waived just
                 # because its own error text happens to match the pattern.
+                #
+                # Every classifying grep below reads a here-string, never
+                # `echo "$PERF_OUTPUT" | grep -q`: under pipefail an early
+                # match kills `echo` with SIGPIPE, the pipeline returns 141,
+                # and the `if` read the match as a miss — a real violation
+                # fell through to the infrastructure waiver, and a real infra
+                # error fell through to the block (#2130).
                 PERF_REAL_VIOLATIONS=0
-                if echo "$PERF_OUTPUT" | grep -qE '"pass":[[:space:]]*false'; then
+                if grep -qE '"pass":[[:space:]]*false' <<< "$PERF_OUTPUT"; then
                     PERF_REAL_VIOLATIONS=1
                 fi
 
@@ -681,16 +695,22 @@ case "$HOOK_NAME" in
                     trinity_log "Page load performance: NOT ENFORCED - the check exceeded its 60s budget (it measures 4-6 min); this gate is not currently protecting anything"
                     audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
                         "performance.check exceeded 60s budget (exit $PERF_EXIT)"
-                elif echo "$PERF_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then
+                elif grep -qE "$INFRA_ERROR_RE" <<< "$PERF_OUTPUT"; then
                     trinity_log "Page load performance: infrastructure error (not a code issue) - continuing"
                     audit_append bypass_attempts.jsonl prepush_gate_infra_waived \
                         "performance.check waived on infrastructure signature"
                 else
-                    trinity_log "BLOCKED: Page load performance violations detected"
+                    # No `"pass": false`, no infrastructure signature: the
+                    # check failed in a way this hook cannot classify. It
+                    # blocks, and says so instead of claiming a budget
+                    # violation that the output never reported.
+                    trinity_log "BLOCKED: performance.check failed (exit $PERF_EXIT) without a budget verdict or an infrastructure signature"
                     echo ""
-                    echo "[TRINITY-pre-push] ❌ BLOCKED: Page load performance violations"
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: performance.check failed (exit $PERF_EXIT)"
+                    echo "  Its output reported no \"pass\": false and no infrastructure error."
+                    echo "  Last lines of its output:"
+                    tail -n 15 <<< "$PERF_OUTPUT" | sed 's/^/    /'
                     echo "  Run: mix performance.check --verbose"
-                    echo "  Fix routes exceeding 250ms budget."
                     echo "  Bypass (build lock contention only): SKIP_PERFORMANCE_CHECK=1 git push"
                     echo ""
                     PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
@@ -739,10 +759,22 @@ case "$HOOK_NAME" in
             # with N > 0. The summary line (`RESULT: FAILED (N violations, ...)`,
             # `RESULT: NO VERDICT (0 violations; ...)`) deliberately never
             # matches it: the count there follows a parenthesis.
+            #
+            # Here-strings, not `echo "$QG_OUTPUT" | grep -q`: under pipefail
+            # an early match kills `echo` with SIGPIPE and the `if` reads the
+            # match as a miss (#2130).
             QG_REAL_VIOLATIONS=0
-            if echo "$QG_OUTPUT" | grep -qE ': [1-9][0-9]* violations?'; then
+            if grep -qE ': [1-9][0-9]* violations?' <<< "$QG_OUTPUT"; then
                 QG_REAL_VIOLATIONS=1
             fi
+
+            # Per-check `ERROR (...)` lines other than a timeout (a crashed or
+            # unevaluable check), collected once and tested for emptiness. The
+            # last grep writes into this capture, not to /dev/null: GNU grep
+            # stops at the first match when its output is /dev/null, exactly
+            # as `-q` does, and the first grep would then die of SIGPIPE.
+            QG_CRASH_LINES="$(grep -E ': ERROR \(' <<< "$QG_OUTPUT" \
+                | grep -vE ': ERROR \(timeout\)$' || true)"
 
             if [ "$QG_EXIT" -eq 0 ]; then
                 # Timeouts no longer fall through to this branch — they're
@@ -754,7 +786,7 @@ case "$HOOK_NAME" in
                 echo ""
                 echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates reported violations"
                 echo "  Run: mix quality.gates_fast"
-                echo "$QG_OUTPUT" | grep -E ': [1-9][0-9]* violations?' | sed 's/^/  /'
+                grep -E ': [1-9][0-9]* violations?' <<< "$QG_OUTPUT" | sed 's/^/  /'
                 echo ""
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             elif [ "$QG_EXIT" -eq 124 ] || [ "$QG_EXIT" -eq 137 ]; then
@@ -778,7 +810,7 @@ case "$HOOK_NAME" in
                 trinity_log "Quality gates: NOT ENFORCED - at least one critical check did not finish within its budget and none failed, so the gate produced no verdict (exit 3)"
                 audit_append bypass_attempts.jsonl prepush_gate_not_enforcing \
                     "quality.gates_fast: no verdict (exit 3); checks timed out"
-            elif grep -E ': ERROR \(' <<< "$QG_OUTPUT" | grep -vE ': ERROR \(timeout\)$' >/dev/null; then
+            elif [ -n "$QG_CRASH_LINES" ]; then
                 # A per-check `ERROR (...)` line other than a timeout means
                 # quality.gates_fast ran and one of its checks crashed or could
                 # not be evaluated (a compile that exited non-zero without a
@@ -787,26 +819,28 @@ case "$HOOK_NAME" in
                 # crashed task's log report beside it can carry an
                 # infrastructure token such as `(EXIT) time out`. Tested
                 # before the infrastructure waiver so that token cannot waive
-                # a crash: a broken check keeps blocking (#2048). No `grep -q`
-                # in the pipe: an early exit would SIGPIPE the first grep and
-                # pipefail would read the match as a miss.
+                # a crash: a broken check keeps blocking (#2048).
                 trinity_log "BLOCKED: Quality gates failed - a critical check crashed or could not be evaluated"
                 echo ""
                 echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed - a critical check crashed"
                 echo "  Run: mix quality.gates_fast"
-                echo "$QG_OUTPUT" | grep -E ': ERROR \(' | grep -vE ': ERROR \(timeout\)$' | sed 's/^/  /'
+                printf '%s\n' "$QG_CRASH_LINES" | sed 's/^/  /'
                 echo ""
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
-            elif echo "$QG_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then
+            elif grep -qE "$INFRA_ERROR_RE" <<< "$QG_OUTPUT"; then
                 trinity_log "Quality gates: infrastructure error (not a code issue) - continuing"
                 audit_append bypass_attempts.jsonl prepush_gate_infra_waived \
                     "quality.gates_fast waived on infrastructure signature"
             else
-                trinity_log "BLOCKED: Quality gates failed"
+                # No violation count, no crash line, no exit 3, no
+                # infrastructure signature: blocked, with the exit code and the
+                # tail of the output rather than a generic "fix violations".
+                trinity_log "BLOCKED: Quality gates failed (exit $QG_EXIT) without a violation count, a crash line or an infrastructure signature"
                 echo ""
-                echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed"
+                echo "[TRINITY-pre-push] ❌ BLOCKED: Quality gates failed (exit $QG_EXIT)"
+                echo "  Last lines of its output:"
+                tail -n 15 <<< "$QG_OUTPUT" | sed 's/^/    /'
                 echo "  Run: mix quality.gates_fast"
-                echo "  Fix violations before pushing."
                 echo ""
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi

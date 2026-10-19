@@ -785,6 +785,7 @@ validate-push-gate:
       validate-pre-push-stdin-forwarding
       validate-pre-push-empty-stdin
       validate-pre-push-waiver-classification
+      validate-pre-push-grep-sigpipe
       validate-merge-result-fail-closed
       validate-merge-result-pushed-ref
       validate-merge-result-conflict-path
@@ -836,6 +837,15 @@ validate-pre-push-waiver-classification:
     @echo -e "{{BLUE}}🚦 Pre-push gate: waiver classification{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_gate_waiver_classification.sh
+
+# Under `set -euo pipefail`, `echo "$OUT" | grep -q` reads an early match in a
+# large output as a miss (SIGPIPE, status 141), so the perf, quality and
+# compilation arms classified by output size instead of content (#2130).
+[group('doctrine')]
+validate-pre-push-grep-sigpipe:
+    @echo -e "{{BLUE}}🪈 Pre-push gate: large output read by content{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_pre_push_grep_sigpipe.sh
 
 # `_check_database` is a CHECK. It used to be `mix ecto.reset` — drop + reseed —
 # behind `>/dev/null 2>&1`, so `just serve`, `just doctor` and `just emergency`

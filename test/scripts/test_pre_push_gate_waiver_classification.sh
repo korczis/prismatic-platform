@@ -223,7 +223,7 @@ src = src[:start] + old_perf + src[end:]
 
 # --- quality arm ---
 start = src.index('            QG_REAL_VIOLATIONS=0')
-end = src.index('            else\n                trinity_log "BLOCKED: Quality gates failed"', start)
+end = src.index('            else\n                # No violation count, no crash line', start)
 old_qg = (
     '            if [ "$QG_EXIT" -eq 0 ] || [ "$QG_EXIT" -eq 124 ]; then\n'
     '                trinity_log "Quality gates: passed (or timed out)"\n'
@@ -261,8 +261,8 @@ BROKEN_CRASH_WAIVED="$SANDBOX/broken-crash-waived-pre-push"
 python3 - "$HOOK_SRC" "$BROKEN_CRASH_WAIVED" <<'PY'
 import sys
 src = open(sys.argv[1], encoding='utf-8').read()
-start_marker = "            elif grep -E ': ERROR \\(' <<< \"$QG_OUTPUT\""
-end_marker = '            elif echo "$QG_OUTPUT" | grep -qE "$INFRA_ERROR_RE"; then'
+start_marker = '            elif [ -n "$QG_CRASH_LINES" ]; then'
+end_marker = '            elif grep -qE "$INFRA_ERROR_RE" <<< "$QG_OUTPUT"; then'
 if src.count(start_marker) != 1 or src.count(end_marker) != 1:
     sys.exit(1)
 start = src.index(start_marker)
@@ -436,7 +436,7 @@ fi
 # reproduces exactly the P1 an AI review caught: this exact payload sails
 # through as an infrastructure waiver.
 BROKEN_PERF_GUARD="$SANDBOX/broken-perf-guard-pre-push"
-sed "s/if echo \"\$PERF_OUTPUT\" | grep -qE '\"pass\":\[\[:space:\]\]\*false'; then/if false; then/" \
+sed "s/if grep -qE '\"pass\":\[\[:space:\]\]\*false' <<< \"\$PERF_OUTPUT\"; then/if false; then/" \
     "$HOOK_SRC" > "$BROKEN_PERF_GUARD"
 if grep -q '^                if false; then$' "$BROKEN_PERF_GUARD"; then
     :
