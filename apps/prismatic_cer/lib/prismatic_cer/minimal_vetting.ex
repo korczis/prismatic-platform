@@ -23,6 +23,13 @@ defmodule PrismaticCer.MinimalVetting do
       # Supplier vetting (Section 18)
       {:ok, result} = MinimalVetting.check_supplier("12345678")
       result.compliant  # => true/false
+
+  ## Sources that could not be read (GitLab #2105)
+
+  `PrismaticOsintSources.Adapters.Czech.CourtCases` answers `{:error, :not_implemented}`
+  (Infosoud has no party-name search). A court lookup that errors is `:error`, never
+  `:clean` or `:none`, so the result is `:review_required` with `compliant: false`, and the
+  issues list says which records were not checked.
   """
 
   alias PrismaticCer.Cache
@@ -264,7 +271,18 @@ defmodule PrismaticCer.MinimalVetting do
   end
 
   defp check_criminal_background(name) do
-    case CourtCases.search(name, case_type: :criminal) do
+    name
+    |> CourtCases.search(case_type: :criminal)
+    |> criminal_background_from_result()
+  end
+
+  @doc false
+  # Classifies a criminal court search. An adapter error is `:error` (not checked, review
+  # required), never `:clean` (GitLab #2105). Public for offline tests.
+  @spec criminal_background_from_result({:ok, list()} | {:error, term()}) ::
+          :clean | :found | :error
+  def criminal_background_from_result(result) do
+    case result do
       {:ok, []} ->
         :clean
 
@@ -309,7 +327,10 @@ defmodule PrismaticCer.MinimalVetting do
     String.downcase(to_string(status)) in ["active", "aktivní", "aktivni"]
   end
 
-  defp build_employee_issues(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105): unread criminal records are named as an issue.
+  @spec build_employee_issues(map()) :: [String.t()]
+  def build_employee_issues(checks) do
     issues = []
 
     issues =
@@ -333,10 +354,21 @@ defmodule PrismaticCer.MinimalVetting do
         issues
       end
 
+    issues =
+      if checks.criminal == :error do
+        ["Criminal court records not checked: source unavailable" | issues]
+      else
+        issues
+      end
+
     Enum.reverse(issues)
   end
 
-  defp determine_employee_status(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105): unread criminal records or ISIR make the verdict
+  # `:review_required`, so `compliant` (`status == :compliant`) is false.
+  @spec determine_employee_status(map()) :: compliance_status()
+  def determine_employee_status(checks) do
     cond do
       # Major issues = non-compliant
       checks.criminal == :found -> :non_compliant
@@ -417,23 +449,31 @@ defmodule PrismaticCer.MinimalVetting do
     company_name = get_company_name(ico)
 
     if company_name do
-      court_cases =
-        case CourtCases.search(company_name) do
-          {:ok, cases} -> length(cases)
-          {:error, _} -> 0
-        end
-
-      # Check for executions would go here if we had the module
-      # For now, base decision on court cases only
-
-      cond do
-        court_cases > 5 -> :major
-        court_cases > 0 -> :minor
-        true -> :none
-      end
+      company_name
+      |> CourtCases.search()
+      |> legal_issues_from_court_result()
     else
       :error
     end
+  end
+
+  @doc false
+  # Classifies a court-cases adapter answer (GitLab #2105). An adapter error is a source that
+  # was not checked, so it is `:error` (review required), never `:none`: the old mapping of an
+  # error to zero cases rendered as `[✓] Legal Issues: NONE`. Public for offline tests.
+  @spec legal_issues_from_court_result({:ok, list()} | {:error, term()}) ::
+          :none | :minor | :major | :error
+  def legal_issues_from_court_result({:ok, cases}) when is_list(cases) do
+    cond do
+      length(cases) > 5 -> :major
+      cases != [] -> :minor
+      true -> :none
+    end
+  end
+
+  def legal_issues_from_court_result({:error, reason}) do
+    Logger.warning("Minimal supplier vetting: court cases not checked: #{inspect(reason)}")
+    :error
   end
 
   defp get_company_name(ico) do
@@ -480,13 +520,17 @@ defmodule PrismaticCer.MinimalVetting do
       case checks.legal_issues do
         :major -> ["Major legal issues found" | issues]
         :minor -> ["Minor legal issues found" | issues]
+        :error -> ["Court cases not checked: source unavailable" | issues]
         _ -> issues
       end
 
     Enum.reverse(issues)
   end
 
-  defp determine_supplier_status(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2105).
+  @spec determine_supplier_status(map()) :: compliance_status()
+  def determine_supplier_status(checks) do
     cond do
       # Major issues = non-compliant
       checks.registration == :liquidation -> :non_compliant
