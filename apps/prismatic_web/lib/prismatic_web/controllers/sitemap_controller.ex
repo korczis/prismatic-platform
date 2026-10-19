@@ -27,13 +27,11 @@ defmodule PrismaticWeb.SitemapController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
   alias PrismaticWeb.Contexts.GlossaryContext
   alias PrismaticWeb.SEO.ContentCache
 
   require Logger
-
-  @compile {:no_warn_undefined, [ToolRegistry]}
 
   @base_url "https://prismatic-platform.com"
   # 30 minutes cache
@@ -107,15 +105,6 @@ defmodule PrismaticWeb.SitemapController do
 
   ## Private Functions
 
-  # PrismaticOsintCore is optionally auto-started (see
-  # PrismaticOsintCore.Application) and stays dormant unless
-  # START_PRISMATIC_OSINT_CORE=true / :prismatic_osint_core, :auto_start.
-  # Sitemap generation must degrade to platform-only URLs rather than 500
-  # when ToolRegistry isn't running.
-  defp tool_registry_available? do
-    Process.whereis(ToolRegistry) != nil
-  end
-
   # Serves the cached complete sitemap, or builds one and caches it only when it
   # is complete: a running registry that lists at least one tool. Without a
   # running ContentCache (it is a child of every startup mode, so only a partial
@@ -139,29 +128,17 @@ defmodule PrismaticWeb.SitemapController do
     end
   end
 
-  # Queries the registry, or returns {:error, reason} when it is not running.
-  # Process.whereis/1 and the GenServer.call are not atomic: a registry that
-  # stops in between makes the call exit, which is a degradation too, not a 500.
-  @spec query_registry((-> {:ok, term()})) :: {:ok, term()} | {:error, term()}
-  defp query_registry(fun) do
-    if tool_registry_available?() do
-      try do
-        fun.()
-      catch
-        # ZERO:CATCH_EXIT_OK - a registry that stops between whereis/1 and the call
-        # degrades the sitemap to platform-only URLs instead of answering 500.
-        :exit, reason -> {:error, {:tool_registry_exited, reason}}
-      end
-    else
-      {:error, :tool_registry_not_running}
-    end
-  end
+  # PrismaticOsintCore is optionally auto-started (see PrismaticOsintCore.Application)
+  # and stays dormant unless :prismatic_osint_core, :auto_start is set. Every registry
+  # read goes through ToolRegistryGuard, which returns {:error, reason} when the
+  # registry is not running or exits mid-call (the whereis/1 check and the
+  # GenServer.call are not atomic), so a sitemap degrades to platform-only URLs
+  # instead of answering 500.
+  @spec fetch_categories() :: ToolRegistryGuard.result([atom()])
+  defp fetch_categories, do: ToolRegistryGuard.get_categories()
 
-  @spec fetch_categories() :: {:ok, [atom()]} | {:error, term()}
-  defp fetch_categories, do: query_registry(&ToolRegistry.get_categories/0)
-
-  @spec fetch_tools(map()) :: {:ok, [{module(), map()}]} | {:error, term()}
-  defp fetch_tools(opts \\ %{}), do: query_registry(fn -> ToolRegistry.list_tools(opts) end)
+  @spec fetch_tools(map()) :: ToolRegistryGuard.result([{module(), map()}])
+  defp fetch_tools(opts \\ %{}), do: ToolRegistryGuard.list_tools(opts)
 
   # Unwraps a registry answer for one sitemap, logging why it is degraded.
   @spec registry_items({:ok, list()} | {:error, term()}, String.t()) ::
