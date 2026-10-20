@@ -48,6 +48,12 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   is the caller. Before GitLab #2094 (item 12) the pause was taken in the
   calling process alone, so concurrent callers sent their requests together.
 
+  A caller that dies before its slot comes never sends its request, so its
+  slot is not held for it: the next reservation of that source may take it
+  (GitLab #2115). A slot whose time has come stays held until one interval
+  after it even if its caller dies then, because the request may be on the
+  wire.
+
   ## Adaptive Learning
 
   When a 429 response is received, the rate limit is reduced by 20% to prevent
@@ -202,6 +208,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   the limiter process the answer is `{:error, :rate_limiter_not_started}`,
   never an unspaced request.
 
+  The slot belongs to the calling process. If that process dies before the
+  slot comes, the slot is free again for the next caller of `source`.
+
   ## Example
 
       alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
@@ -324,8 +333,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
     Logger.info("Rate limiter started with table #{@table_name}")
 
-    # next_slot: source => monotonic ms at which its next request may go.
-    {:ok, %{next_slot: %{}}}
+    # reservations: source => [{slot_ms, interval_ms, caller}], the slots of
+    # that source that still space a request (see live_reservations/2).
+    {:ok, %{reservations: %{}}}
   end
 
   @impl true
@@ -339,12 +349,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   end
 
   @impl true
-  def handle_call({:reserve, source, interval_ms}, _from, state) do
+  def handle_call({:reserve, source, interval_ms}, {caller, _tag}, state) do
     now = System.monotonic_time(:millisecond)
-    slot = max(now, Map.get(state.next_slot, source, now))
+    held = state.reservations |> Map.get(source, []) |> live_reservations(now)
+    slot = first_free_slot(held, now, interval_ms)
 
-    {:reply, {:ok, slot - now},
-     %{state | next_slot: Map.put(state.next_slot, source, slot + interval_ms)}}
+    reservations = Map.put(state.reservations, source, [{slot, interval_ms, caller} | held])
+    {:reply, {:ok, slot - now}, %{state | reservations: reservations}}
   end
 
   @impl true
@@ -406,16 +417,62 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     # Schedule next refill
     schedule_refill()
 
-    {:noreply, %{state | next_slot: drop_past_slots(state.next_slot)}}
+    {:noreply, %{state | reservations: prune_reservations(state.reservations)}}
   end
 
   # Private Functions
 
-  # A slot already in the past spaces nothing: the next reservation of that
-  # source starts from "now" whether or not it is still in the map.
-  defp drop_past_slots(next_slot) do
+  @typep reservation :: {slot :: integer(), interval_ms :: non_neg_integer(), caller :: pid()}
+
+  # Drops the reservations that no longer space anything, so a source left
+  # alone does not keep its callers' pids.
+  @spec prune_reservations(%{optional(term()) => [reservation()]}) ::
+          %{optional(term()) => [reservation()]}
+  defp prune_reservations(reservations) do
     now = System.monotonic_time(:millisecond)
-    Map.reject(next_slot, fn {_source, slot} -> slot <= now end)
+
+    reservations
+    |> Map.new(fn {source, held} -> {source, live_reservations(held, now)} end)
+    |> Map.reject(fn {_source, held} -> held == [] end)
+  end
+
+  # A reservation spaces requests until one interval after its slot. Before its
+  # slot it is kept only while its caller lives (GitLab #2115): a caller killed
+  # while it waits never sends, and holding its slot made every later caller of
+  # the source wait one interval longer. Once the slot has come the request
+  # may have gone out, so it is kept whatever happens to the caller.
+  @spec live_reservations([reservation()], integer()) :: [reservation()]
+  defp live_reservations(held, now) do
+    Enum.filter(held, fn {slot, interval_ms, caller} ->
+      slot + interval_ms > now and (slot <= now or caller_alive?(caller))
+    end)
+  end
+
+  # Process.alive?/1 only answers for local pids; a caller on another node is
+  # assumed alive, which keeps its slot as before.
+  defp caller_alive?(pid) when node(pid) == node(), do: Process.alive?(pid)
+  defp caller_alive?(_remote_pid), do: true
+
+  # The earliest time from `now` on that is at least one interval after every
+  # held slot before it and leaves one interval before every held slot after
+  # it. With no freed slot that is one interval after the last one, as before;
+  # a slot freed by a dead caller is taken by the next caller that fits in it.
+  #
+  # One pass over the held slots in start order (O(n log n) per reserve): the
+  # candidate is pushed past each held slot it would overlap and taken at the
+  # first gap long enough for `interval_ms`, or after the last held slot.
+  @spec first_free_slot([reservation()], integer(), non_neg_integer()) :: integer()
+  defp first_free_slot(held, now, interval_ms) do
+    held
+    |> Enum.map(fn {slot, held_interval, _caller} -> {slot, slot + held_interval} end)
+    |> Enum.sort()
+    |> Enum.reduce_while(now, fn {start, stop}, candidate ->
+      if candidate + interval_ms <= start do
+        {:halt, candidate}
+      else
+        {:cont, max(candidate, stop)}
+      end
+    end)
   end
 
   # The table belongs to the limiter process and disappears with it; without
