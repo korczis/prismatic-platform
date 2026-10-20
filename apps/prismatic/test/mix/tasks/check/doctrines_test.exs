@@ -19,6 +19,11 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
   alias Mix.Tasks.Check.Doctrines.Tach
   alias Mix.Tasks.Check.Doctrines.Zero
 
+  # apps/prismatic, resolved from this file rather than from the cwd. `mix test`
+  # runs with the app directory as cwd, the umbrella root runs it from the root,
+  # and a cwd-relative "apps/prismatic" exists only in the second (#2118).
+  @app_dir Path.expand("../../../..", __DIR__)
+
   # ============================================================
   # Helpers Tests
   # ============================================================
@@ -113,9 +118,14 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
     end
 
     test "discover_modules finds defmodule names" do
-      modules = Helpers.discover_modules("apps/prismatic")
-      assert is_list(modules)
-      assert Enum.any?(modules, &String.starts_with?(&1, "Prismatic"))
+      # The path used to be the cwd-relative "apps/prismatic", which under
+      # app-level `mix test` globbed apps/prismatic/apps/prismatic/lib and found
+      # nothing. Both assertions name modules that live in this app's lib tree.
+      assert File.regular?(Path.join(@app_dir, "mix.exs"))
+
+      modules = Helpers.discover_modules(@app_dir)
+      assert "Mix.Tasks.Check.Doctrines.Helpers" in modules
+      assert "Prismatic.NCLB.Inventory.Pillars" in modules
     end
   end
 
@@ -384,24 +394,43 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
   # RDME Pillar Tests
   # ============================================================
 
+  # Helpers.app_dirs/0 globs apps/*/mix.exs from the cwd, which finds nothing
+  # under app-level `mix test`; check_presence([]) == [] then passed whatever
+  # the code did. The app directories are resolved from @app_dir instead.
+  defp umbrella_app_dirs do
+    [Path.dirname(@app_dir), "*", "mix.exs"]
+    |> Path.join()
+    |> Path.wildcard()
+    |> Enum.map(&Path.dirname/1)
+    |> Enum.sort()
+  end
+
   describe "Rdme pillar" do
     test "check_presence finds apps with README" do
-      dirs = Helpers.app_dirs() |> Enum.take(5)
+      dirs = Enum.take(umbrella_app_dirs(), 5)
+      assert length(dirs) == 5
       violations = Rdme.check_presence(dirs)
       # All existing apps should have READMEs (100% coverage)
       assert violations == []
     end
 
+    test "check_presence reports an app directory without README" do
+      dir = Path.join(System.tmp_dir!(), "rdme_probe_#{:erlang.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+
+      assert [%{check: "MISSING_README"}] = Rdme.check_presence([dir])
+    end
+
     test "check_content_quality validates structure" do
-      dirs = Helpers.app_dirs() |> Enum.take(5)
+      dirs = Enum.take(umbrella_app_dirs(), 5)
       violations = Rdme.check_content_quality(dirs)
       # Existing READMEs should be well-structured
       assert is_list(violations)
     end
 
     test "check_freshness detects module drift" do
-      dirs = ["apps/prismatic"]
-      violations = Rdme.check_freshness(dirs)
+      violations = Rdme.check_freshness([@app_dir])
       assert is_list(violations)
     end
   end
@@ -431,9 +460,33 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
       assert result == :ok or match?({:violations, _list}, result)
     end
 
-    test "NLLB pillar runs" do
-      assert result = Nllb.check([], [])
-      assert result == :ok
+    test "NLLB finds no broken link in this app's top-level docs" do
+      # `Nllb.check([], [])` globs relative to the cwd, so it judged this app's
+      # docs under app-level `mix test` and the whole repository from the root.
+      # It went red on two real broken links in apps/prismatic/AGENTS.md (#2118).
+      # Naming the files makes the result the same from either directory.
+      docs =
+        ~w(AGENTS.md CLAUDE.md README.md)
+        |> Enum.map(&Path.join(@app_dir, &1))
+        |> Enum.filter(&File.regular?/1)
+
+      assert Path.join(@app_dir, "AGENTS.md") in docs
+      assert Enum.flat_map(docs, &Nllb.check_file/1) == []
+    end
+
+    test "NLLB check_file/1 reports a broken link" do
+      # Control for the test above: the same entry point does report a link that
+      # resolves to nothing, so an empty result there is a real pass.
+      dir = Path.join(System.tmp_dir!(), "nllb_control_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      md = Path.join(dir, "AGENTS.md")
+      File.write!(md, "# Probe\n\nSee [gone](../../.claude/agents/registry.md).\n")
+
+      try do
+        assert [%{check: "BROKEN_LINK", line: 3, file: ^md}] = Nllb.check_file(md)
+      after
+        File.rm_rf!(dir)
+      end
     end
 
     test "GITL pillar runs" do

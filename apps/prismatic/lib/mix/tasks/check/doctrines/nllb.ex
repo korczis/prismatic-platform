@@ -234,9 +234,18 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
     end
   end
 
-  # --- Private ---
+  @doc """
+  Checks the links of one markdown file, resolved against that file's own
+  directory, and returns one `BROKEN_LINK` violation per link that resolves to
+  nothing. A file carrying `# NLLB:EXEMPT` yields no violations.
 
-  defp check_file(file) do
+  `check/2` chooses its files relative to the working directory, so a full scan
+  from an app directory and one from the umbrella root read different trees.
+  This entry point judges a named file the same way from either, which is what a
+  test pinning one document's links needs.
+  """
+  @spec check_file(String.t()) :: [Helpers.violation()]
+  def check_file(file) do
     content = Helpers.read_file(file)
 
     if Helpers.exempt?(content, file, :nllb) do
@@ -265,6 +274,8 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
       end)
     end
   end
+
+  # --- Private ---
 
   defp in_excluded_dir?(path) do
     Enum.any?(@excluded_dirs, &String.starts_with?(path, &1))

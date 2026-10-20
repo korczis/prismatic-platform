@@ -704,7 +704,9 @@ end
 
 ### Agent Specifications
 
-**Location**: [../../.claude/agents/registry.md](../../.claude/agents/registry.md)
+**Location**: one file per specialist in `.claude/agents/`, indexed by the
+[root AGENTS.md](../../AGENTS.md). The former single-file `registry.md` was
+retired when the catalog was curated (a5d0cfa424).
 
 **Detailed Specifications**:
 - Agent capabilities and expertise
@@ -799,7 +801,7 @@ Before deploying agents for a feature, ensure:
 - [Prismatic Core README](./README.md) - Application overview
 - [Prismatic CLAUDE.md](./CLAUDE.md) - Technical deep-dive
 - [Platform Agent Registry](../../.claude/AGENT_REGISTRY.md) - Complete agent catalog
-- [Agent Specifications](../../.claude/agents/registry.md) - Detailed agent specs
+- [Agent Specifications](../../AGENTS.md) - Index of the specialist definitions in `.claude/agents/`
 - [Coordinators](../../.claude/coordinators/) - Coordination agents
 
 ---
