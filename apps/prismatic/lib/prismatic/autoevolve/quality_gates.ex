@@ -12,6 +12,10 @@ defmodule Prismatic.Autoevolve.QualityGates do
   3. **Test Gate** - `mix test --cover`
   4. **Dialyzer Gate** - `mix dialyzer` (optional, long-running)
   5. **Format Gate** - `mix format --check-formatted`
+  6. **Coverage Enforcement Gate** - `mix coverage.enforce --check-only` (opt-in with
+     `include_coverage_enforcement: true`). Its task is not compiled into any application,
+     so the gate reports `:error` with `{:gate_unavailable, :coverage_enforcement}` instead
+     of running a command that can only fail.
 
   ## Gate Results
 
@@ -31,15 +35,45 @@ defmodule Prismatic.Autoevolve.QualityGates do
   - Dialyzer errors (weight: 0.20)
 
   Score = 100 - (weighted_penalty_sum)
+
+  ## Verdicts, deadlines and recursion
+
+  Every gate command runs through `Prismatic.Autoevolve.GateCommand`, which enforces a real
+  deadline and kills the command's whole OS process tree when it passes or when the caller
+  dies. The deadline is `min(gate timeout, config.timeout_ms)`.
+
+  A gate that ends in `:timeout` or `:error` produced **no verdict**: it is listed in
+  `:inconclusive_gates`, carries no penalty, and never turns the overall status into
+  `:fail`. The overall status is `:fail` when any gate failed, otherwise `:error` when any
+  gate was inconclusive, otherwise `:pass`. When no gate produced a verdict the result's
+  `:quality_score` is `nil`, and `get_current_quality_score/0` returns
+  `{:error, :no_verdict}` (or `{:error, {:incomplete, gates}}` when only some gates ran)
+  instead of a number that would read as a measurement.
+
+  Gate children run with `PRISMATIC_QUALITY_GATE_CHILD=1`. `run_quality_gates/1` refuses
+  with `{:error, :nested_gate_run}` inside such a child, so the `mix test` gate can never
+  recurse into a test that runs the gates again.
+
+  The `:gate_overrides` config key replaces a gate's `:command` or `:timeout_ms` (for
+  example `%{format: %{command: ["sh", "-c", "exit 0"]}}`); tests use it so they never spawn
+  `mix`.
+
+  `config :prismatic, Prismatic.Autoevolve.QualityGates, real_commands: false` (set in
+  `config/test.exs`) makes every gate that still has its built-in `mix` command end in
+  `:error` without spawning anything. Any caller reached from a test (the PQI singleton's
+  `heal/2`, an `AutonomousEngine` without an injected runner) therefore cannot start
+  `mix compile --force` or `mix test --cover` from inside the suite.
   """
 
   require Logger
+  alias Prismatic.Autoevolve.GateCommand
   alias Prismatic.Autoevolve.RealityArtifacts
 
   @type gate_name ::
           :compilation
           | :credo
           | :tests
+          | :coverage_enforcement
           | :dialyzer
           | :format
 
@@ -57,25 +91,36 @@ defmodule Prismatic.Autoevolve.QualityGates do
   @type quality_gates_result :: %{
           overall_status: gate_status(),
           gates: [gate_result()],
-          quality_score: float(),
+          inconclusive_gates: [gate_name()],
+          quality_score: float() | nil,
           evidence: RealityArtifacts.evidence_collection(),
           duration_ms: non_neg_integer()
         }
 
   @type gate_config :: %{
-          timeout_ms: pos_integer(),
-          include_dialyzer: boolean(),
-          strict_mode: boolean(),
-          working_dir: String.t()
+          optional(:timeout_ms) => pos_integer(),
+          optional(:include_dialyzer) => boolean(),
+          optional(:include_coverage_enforcement) => boolean(),
+          optional(:strict_mode) => boolean(),
+          optional(:working_dir) => String.t() | nil,
+          optional(:gate_overrides) => %{optional(gate_name()) => map()}
         }
 
+  @type score_error ::
+          :no_verdict | :nested_gate_run | {:incomplete, [gate_name()]} | term()
+
+  # A gate in one of these states ran no check, so it says nothing about the code.
+  @inconclusive_statuses [:error, :timeout]
+
   @default_config %{
-    # 5 minutes default
+    # 5 minutes default; also the cap on every gate's own timeout
     timeout_ms: 300_000,
     # Dialyzer is slow, disabled by default
     include_dialyzer: false,
     strict_mode: true,
-    working_dir: File.cwd!()
+    # Resolved at run time (File.cwd!/0) when nil; a compile-time cwd would be wrong
+    working_dir: nil,
+    gate_overrides: %{}
   }
 
   # Gate definitions with commands and timeouts
@@ -93,7 +138,9 @@ defmodule Prismatic.Autoevolve.QualityGates do
       weight: 0.20
     },
     tests: %{
-      command: ["mix", "test", "--cover", "--formatter", "json"],
+      # Why no `--formatter json`: Mix resolves the value with Module.concat/1, and
+      # `Elixir.json` is no module, so the gate crashed and failed on every tree.
+      command: ["mix", "test", "--cover"],
       # 5 minutes
       timeout_ms: 300_000,
       weight: 0.25
@@ -103,7 +150,11 @@ defmodule Prismatic.Autoevolve.QualityGates do
       # 2 minutes
       timeout_ms: 120_000,
       # ARCHER SUPREME: Coverage enforcement as quality gate
-      weight: 0.20
+      weight: 0.20,
+      # Why: Mix.Tasks.Coverage.Enforce lives in the umbrella-root lib/mix/tasks/, which no
+      # application compiles (root mix.exs). Running it ends in "task could not be found",
+      # a :fail that says nothing about the code, so the gate reports :error instead.
+      unavailable: {:gate_unavailable, "mix coverage.enforce is not compiled into any app"}
     },
     dialyzer: %{
       command: ["mix", "dialyzer", "--format", "short"],
@@ -125,17 +176,26 @@ defmodule Prismatic.Autoevolve.QualityGates do
   ## Examples
 
       {:ok, result} = run_quality_gates()
-      result.overall_status  # :pass | :fail
-      result.quality_score   # 85.6
+      result.overall_status  # :pass | :fail | :error (no verdict)
+      result.quality_score   # 85.6, or nil when no gate produced a verdict
       result.gates          # [%{name: :compilation, status: :pass, ...}, ...]
 
       # With custom config
       config = %{include_dialyzer: true, timeout_ms: 600_000}
       {:ok, result} = run_quality_gates(config)
   """
-  @spec run_quality_gates(gate_config()) :: {:ok, quality_gates_result()} | {:error, term()}
+  @spec run_quality_gates(gate_config()) ::
+          {:ok, quality_gates_result()} | {:error, :nested_gate_run}
   def run_quality_gates(config \\ %{}) do
-    config = Map.merge(@default_config, config)
+    if GateCommand.nested?() do
+      Logger.warning("Refusing to run quality gates inside a gate child process")
+      {:error, :nested_gate_run}
+    else
+      do_run_quality_gates(Map.merge(@default_config, config))
+    end
+  end
+
+  defp do_run_quality_gates(config) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("Starting quality gates execution", config: config)
@@ -150,13 +210,15 @@ defmodule Prismatic.Autoevolve.QualityGates do
     end_time = System.monotonic_time(:millisecond)
     total_duration = end_time - start_time
 
-    overall_status = determine_overall_status(gate_results)
-    quality_score = calculate_quality_score(gate_results)
+    overall_status = overall_status(gate_results)
+    inconclusive = inconclusive_gates(gate_results)
+    quality_score = score_or_nil(gate_results, inconclusive)
     evidence = create_evidence_from_gates(gate_results)
 
     result = %{
       overall_status: overall_status,
       gates: gate_results,
+      inconclusive_gates: inconclusive,
       quality_score: quality_score,
       evidence: evidence,
       duration_ms: total_duration
@@ -165,6 +227,7 @@ defmodule Prismatic.Autoevolve.QualityGates do
     Logger.info("Quality gates completed",
       overall_status: overall_status,
       quality_score: quality_score,
+      inconclusive_gates: inconclusive,
       gates_count: length(gate_results),
       duration_ms: total_duration
     )
@@ -174,22 +237,36 @@ defmodule Prismatic.Autoevolve.QualityGates do
 
   @doc """
   Runs a single quality gate.
+
+  The gate's deadline is `min(gate timeout, config.timeout_ms)`. A command that outlives it
+  is killed together with its child processes and the gate reports `:timeout`.
   """
   @spec run_single_gate(gate_name(), gate_config()) :: gate_result()
   def run_single_gate(gate_name, config \\ %{}) do
     config = Map.merge(@default_config, config)
-    gate_def = Map.fetch!(@gate_definitions, gate_name)
+    gate_def = gate_definition(gate_name, config)
+    timeout_ms = min(gate_def.timeout_ms, config.timeout_ms)
 
-    Logger.debug("Running gate", gate: gate_name)
+    Logger.debug("Running gate", gate: gate_name, timeout_ms: timeout_ms)
 
     start_time = System.monotonic_time(:millisecond)
 
     {status, output, metadata} =
-      execute_gate_command(
-        gate_def.command,
-        gate_def.timeout_ms,
-        config.working_dir
-      )
+      cond do
+        overridden?(gate_name, config) ->
+          execute_gate_command(gate_def.command, timeout_ms, working_dir(config))
+
+        Map.has_key?(gate_def, :unavailable) ->
+          {reason, message} = gate_def.unavailable
+          {:error, message, %{reason: {reason, gate_name}}}
+
+        real_commands_allowed?() ->
+          execute_gate_command(gate_def.command, timeout_ms, working_dir(config))
+
+        true ->
+          {:error, "built-in gate commands are disabled in this environment",
+           %{reason: :real_gate_commands_disabled}}
+      end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -228,6 +305,10 @@ defmodule Prismatic.Autoevolve.QualityGates do
 
   @doc """
   Calculates real quality score from gate results.
+
+  Only gates that produced a verdict contribute; an inconclusive gate (`:error` or
+  `:timeout`) carries no penalty. Callers must check `inconclusive_gates/1` before reading
+  the score as a measurement of the whole tree.
   """
   @spec calculate_quality_score([gate_result()]) :: float()
   def calculate_quality_score(gate_results) do
@@ -245,53 +326,112 @@ defmodule Prismatic.Autoevolve.QualityGates do
   end
 
   @doc """
-  Gets current quality score by running gates.
-  Replaces the simulation in autonomous_engine.ex:631
+  Combines gate statuses into one: `:fail` when any gate failed, otherwise `:error` when any
+  gate produced no verdict, otherwise `:pass`.
   """
-  @spec get_current_quality_score() :: {:ok, float()} | {:error, term()}
-  def get_current_quality_score do
-    {:ok, result} = run_quality_gates(%{include_dialyzer: false, timeout_ms: 180_000})
-    {:ok, result.quality_score}
+  @spec overall_status([gate_result()]) :: gate_status()
+  def overall_status(gate_results) do
+    cond do
+      Enum.any?(gate_results, &(&1.status == :fail)) -> :fail
+      Enum.any?(gate_results, &(&1.status in @inconclusive_statuses)) -> :error
+      true -> :pass
+    end
   end
+
+  @doc """
+  Returns the names of the gates that produced no verdict (`:error` or `:timeout`).
+  """
+  @spec inconclusive_gates([gate_result()]) :: [gate_name()]
+  def inconclusive_gates(gate_results) do
+    for %{status: status, name: name} <- gate_results, status in @inconclusive_statuses, do: name
+  end
+
+  @doc """
+  Gets current quality score by running gates.
+
+  Returns `{:ok, score}` only when every gate produced a verdict. When none did the result
+  is `{:error, :no_verdict}`, and when only some did it is `{:error, {:incomplete, gates}}`:
+  an unmeasured gate carries no penalty, so a partial score would read better than the tree.
+  """
+  @spec get_current_quality_score() :: {:ok, float()} | {:error, score_error()}
+  def get_current_quality_score do
+    case run_quality_gates(%{include_dialyzer: false, timeout_ms: 180_000}) do
+      {:ok, %{quality_score: nil}} -> {:error, :no_verdict}
+      {:ok, %{inconclusive_gates: [], quality_score: score}} -> {:ok, score}
+      {:ok, %{inconclusive_gates: gates}} -> {:error, {:incomplete, gates}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @doc """
+  Returns the gates `run_quality_gates/1` runs for `config`, in order.
+
+  `:coverage_enforcement` runs only with `include_coverage_enforcement: true` and
+  `:dialyzer` only with `include_dialyzer: true`.
+  """
+  @spec gates_to_run(gate_config()) :: [gate_name()]
+  def gates_to_run(config \\ %{}), do: determine_gates_to_run(Map.merge(@default_config, config))
+
+  @doc """
+  Returns the built-in command (argv) of a gate, before any `:gate_overrides`.
+  """
+  @spec gate_command(gate_name()) :: [String.t()]
+  def gate_command(gate_name), do: Map.fetch!(@gate_definitions, gate_name).command
 
   # Private functions
 
-  defp determine_gates_to_run(%{include_dialyzer: true, include_coverage_enforcement: false}) do
-    [:compilation, :credo, :tests, :format, :dialyzer]
+  defp gate_definition(gate_name, config) do
+    base = Map.fetch!(@gate_definitions, gate_name)
+    override = config |> Map.get(:gate_overrides, %{}) |> Map.get(gate_name, %{})
+    Map.merge(base, Map.take(override, [:command, :timeout_ms]))
   end
 
-  defp determine_gates_to_run(%{include_dialyzer: true, include_coverage_enforcement: true}) do
-    [:compilation, :credo, :tests, :coverage_enforcement, :format, :dialyzer]
+  defp overridden?(gate_name, config) do
+    config |> Map.get(:gate_overrides, %{}) |> Map.get(gate_name, %{}) |> Map.has_key?(:command)
   end
 
-  defp determine_gates_to_run(%{include_coverage_enforcement: false}) do
-    [:compilation, :credo, :tests, :format]
+  defp real_commands_allowed? do
+    :prismatic |> Application.get_env(__MODULE__, []) |> Keyword.get(:real_commands, true)
   end
 
-  defp determine_gates_to_run(_config) do
-    # ARCHER SUPREME: Include coverage enforcement by default
-    [:compilation, :credo, :tests, :coverage_enforcement, :format]
+  defp working_dir(%{working_dir: dir}) when is_binary(dir), do: dir
+  defp working_dir(_config), do: File.cwd!()
+
+  # DECISION:LOCAL_OK gate-run quality score, nil when no gate measured — #2088 — 2026-10-19
+  defp score_or_nil(gate_results, inconclusive) do
+    if length(inconclusive) == length(gate_results) do
+      nil
+    else
+      calculate_quality_score(gate_results)
+    end
+  end
+
+  # Why coverage enforcement is opt-in: its task is not compiled into any application (see
+  # @gate_definitions), so a default run that included it could never pass.
+  defp determine_gates_to_run(config) do
+    [:compilation, :credo, :tests] ++
+      if(Map.get(config, :include_coverage_enforcement) == true,
+        do: [:coverage_enforcement],
+        else: []
+      ) ++
+      [:format] ++
+      if Map.get(config, :include_dialyzer) == true, do: [:dialyzer], else: []
   end
 
   defp execute_gate_command(command, timeout_ms, working_dir) do
-    case System.cmd(List.first(command), Enum.drop(command, 1),
-           cd: working_dir,
-           stderr_to_stdout: true,
-           into: "",
-           timeout: timeout_ms
-         ) do
-      {output, 0} ->
+    case GateCommand.run(command, timeout_ms: timeout_ms, cd: working_dir) do
+      {:ok, output, 0} ->
         {:pass, output, parse_command_output(command, output)}
 
-      {output, exit_code} ->
+      {:ok, output, exit_code} ->
         {:fail, output, %{exit_code: exit_code}}
-    end
-  catch
-    :exit, {:timeout, _} ->
-      {:timeout, "", %{timeout_ms: timeout_ms}}
 
-    kind, reason ->
-      {:error, "#{kind}: #{inspect(reason)}", %{kind: kind, reason: reason}}
+      {:timeout, output} ->
+        {:timeout, output, %{timeout_ms: timeout_ms}}
+
+      {:error, reason} ->
+        {:error, inspect(reason), %{reason: reason}}
+    end
   end
 
   defp parse_command_output(["mix", "compile" | _], output) do
@@ -318,10 +458,11 @@ defmodule Prismatic.Autoevolve.QualityGates do
     # Parse coverage from output
     coverage_regex = ~r/(\d+\.\d+)%\s+\|\s+Total/
 
+    # nil when the output carries no total: an unread coverage figure is not 0 %.
     coverage =
       case Regex.run(coverage_regex, output) do
         [_, percentage] -> String.to_float(percentage)
-        _ -> 0.0
+        _ -> nil
       end
 
     # Count test failures
@@ -382,13 +523,16 @@ defmodule Prismatic.Autoevolve.QualityGates do
 
   defp parse_command_output(_command, _output), do: %{}
 
+  # An inconclusive gate ran no check, so it carries no penalty for any gate.
+  defp calculate_gate_penalty(%{status: status}) when status in @inconclusive_statuses, do: 0.0
+
   defp calculate_gate_penalty(%{name: :compilation, status: :pass, metadata: metadata}) do
     # Penalty based on warnings (max 20 points)
     warnings = Map.get(metadata, :warnings_count, 0)
     min(20.0, warnings * 2.0)
   end
 
-  defp calculate_gate_penalty(%{name: :compilation, status: status}) when status != :pass do
+  defp calculate_gate_penalty(%{name: :compilation, status: :fail}) do
     # Compilation failure is serious
     50.0
   end
@@ -399,24 +543,24 @@ defmodule Prismatic.Autoevolve.QualityGates do
     min(15.0, issues * 1.0)
   end
 
-  defp calculate_gate_penalty(%{name: :credo, status: status}) when status != :pass do
+  defp calculate_gate_penalty(%{name: :credo, status: :fail}) do
     # Credo failure
     25.0
   end
 
   defp calculate_gate_penalty(%{name: :tests, status: :pass, metadata: metadata}) do
     # Penalty based on coverage and failures
-    coverage = Map.get(metadata, :coverage_percentage, 0.0)
+    coverage = Map.get(metadata, :coverage_percentage)
     failures = Map.get(metadata, :test_failures, 0)
 
-    # Expect 95%+ coverage
-    coverage_penalty = max(0.0, (95.0 - coverage) * 0.5)
+    # Expect 95%+ coverage; an unmeasured coverage figure carries no penalty.
+    coverage_penalty = if is_number(coverage), do: max(0.0, (95.0 - coverage) * 0.5), else: 0.0
     failure_penalty = failures * 10.0
 
     min(30.0, coverage_penalty + failure_penalty)
   end
 
-  defp calculate_gate_penalty(%{name: :tests, status: status}) when status != :pass do
+  defp calculate_gate_penalty(%{name: :tests, status: :fail}) do
     # Test failure is critical
     60.0
   end
@@ -427,7 +571,7 @@ defmodule Prismatic.Autoevolve.QualityGates do
     min(25.0, errors * 2.0)
   end
 
-  defp calculate_gate_penalty(%{name: :dialyzer, status: status}) when status != :pass do
+  defp calculate_gate_penalty(%{name: :dialyzer, status: :fail}) do
     30.0
   end
 
@@ -461,39 +605,16 @@ defmodule Prismatic.Autoevolve.QualityGates do
     end
   end
 
-  defp calculate_gate_penalty(%{name: :coverage_enforcement, status: status})
-       when status != :pass do
+  defp calculate_gate_penalty(%{name: :coverage_enforcement, status: :fail}) do
     # Coverage enforcement failure is critical
     50.0
   end
 
-  defp calculate_gate_penalty(%{name: :format, status: status}) when status != :pass do
+  defp calculate_gate_penalty(%{name: :format, status: :fail}) do
     5.0
   end
 
   defp calculate_gate_penalty(_), do: 0.0
-
-  defp determine_overall_status(gate_results) do
-    critical_gates = [:compilation, :tests]
-
-    # If any critical gate fails, overall status is fail
-    critical_failed =
-      Enum.any?(gate_results, fn result ->
-        result.name in critical_gates and result.status != :pass
-      end)
-
-    if critical_failed do
-      :fail
-    else
-      # Check if any gate failed
-      any_failed =
-        Enum.any?(gate_results, fn result ->
-          result.status != :pass
-        end)
-
-      if any_failed, do: :fail, else: :pass
-    end
-  end
 
   defp create_evidence_from_gates(gate_results) do
     artifacts = Enum.map(gate_results, & &1.artifact)

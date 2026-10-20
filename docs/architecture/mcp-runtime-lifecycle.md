@@ -20,7 +20,7 @@ MCP client (Claude Code)             Prismatic platform
   mix mcp.stdio                      Prismatic.MCP.Application
         |                                   |
         v                                   v
-  Prismatic.MCP.Application          AutoBootOrchestrator (active)
+  Prismatic.MCP.Application          AutoBootOrchestrator (opt-in)
         |                                   |
         +-- AutoBootOrchestrator            v
         |   (dormant: stdio mode)     ServerManager  <- the spawn boundary
@@ -32,7 +32,9 @@ MCP client (Claude Code)             Prismatic platform
 ```
 
 **Platform mode** (`mix phx.server`, `iex -S mix phx.server`, `mix mcp.autoboot`): the
-platform may manage the external MCP servers listed in `.claude/mcp-servers.json`.
+platform may manage the external MCP servers listed in `.claude/mcp-servers.json`, but only
+when auto-boot is enabled (#2089, see "Dormancy"). By default the orchestrator in a platform
+node is dormant too.
 
 **Stdio mode** (`mix mcp.stdio`): the BEAM serves exactly one MCP client over stdin/stdout
 and manages nothing. `Mix.Tasks.Mcp.Stdio.run/1`
@@ -81,10 +83,22 @@ Consolidating those readers behind one policy owner is outstanding work.
   (`apps/prismatic_mcp/lib/prismatic/mcp/auto_boot_orchestrator.ex`) never spawns. It
   requests starts through `ServerManager.start_server/1` from three places: the priority
   phase (priorities 1 to 5, sequential), the external phase (priorities 6 to 20, parallel),
-  and health-check recovery. The phases run only after `start_all_servers/0` is called
+  and health-check recovery. The phases run only after a boot begins: `start_all_servers/0`
   (callers: `mix mcp.autoboot`, `PrismaticWeb.McpInfrastructureLive`,
-  `PrismaticWeb.McpApiController`). The health-check timer, by contrast, is armed in
-  `init/1` and runs in every non-dormant orchestrator whether or not the phases ever ran.
+  `PrismaticWeb.McpApiController`), or `init/1` itself when the `:prismatic_mcp, :autoboot`
+  application env is `true`. The health-check timer is armed when the boot begins, and
+  `stop_all_servers/0` cancels it together with any pending boot step, so a stop is never
+  followed by a late phase that starts servers again. Recovery restarts only names in the
+  orchestrator's `:started` set: the servers a boot phase asked `ServerManager` to start.
+  Before #2089 the timer was armed in `init/1`, ran in every non-dormant orchestrator, and
+  turned never-started entries into `:failed` ones that recovery then started.
+- **Configuration root.** The orchestrator and `ServerManager` both read
+  `.claude/mcp-servers.json` from `Prismatic.MCP.PathGuard.project_root/0` (the umbrella
+  root), and `ServerManager` spawns stdio servers in that directory. The root is the nearest
+  ancestor of the Mix project (or, in a release, of the working directory) holding both
+  `mix.exs` and `apps/`. It is not derived from `Mix.Project.build_path/0`, which returns
+  `MIX_BUILD_PATH` verbatim; the worktree env sets that outside the checkout. Before #2089 the
+  orchestrator used `File.cwd!/0` and `ServerManager` used `PWD`.
 - **`Prismatic.MCP.HealthAggregator`**
   (`apps/prismatic_mcp/lib/prismatic/mcp/health_aggregator.ex`) only observes. It has its
   own periodic timer, asks the orchestrator for its status and `ServerManager` for its
@@ -138,9 +152,22 @@ contract test fails any registry change that makes a self-spawning entry autoloa
 |---|---|
 | `{:mcp_disabled, message}` | `PRISMATIC_MCP_DISABLED` is `"1"` or `"true"`. |
 | `{:stdio_mode, message}` | `MCP_STDIO_MODE` is `"1"`: this BEAM is a `mix mcp.stdio` server. |
+| `{:not_enabled, message}` | Auto-boot is opt-in (#2089) and is not enabled. |
 | `nil` | Active. |
 
-A dormant orchestrator holds an empty server map, schedules no health check in `init/1`,
+The causes are checked in that order. Auto-boot is enabled by `init/1` option
+`autoboot: true` or by `config :prismatic_mcp, autoboot: true`. The application env also
+boots the fleet as soon as the orchestrator initialises; the `init/1` option only enables
+it (tests drive the phases by hand). Root `config/config.exs` sets the key to `false`;
+`config/runtime.exs` sets it from `PRISMATIC_MCP_AUTOBOOT` (`1` or `true`) at boot, outside
+the test env, so a release honours the variable of the environment it runs in;
+`config/test.exs` pins it to `false`; and `mix mcp.autoboot start` sets it for its own run.
+`dormant_reason/1` takes the `start_link/1` options; `dormant_reason/0` reads only the
+environment and the application env. `HealthAggregator` reports a dormant orchestrator as
+`:inactive`, and every server tier with it, which raises no alarm and no recommendation.
+`stop_all_servers/0` leaves a dormant orchestrator dormant.
+
+A dormant orchestrator holds an empty server map, schedules no health check,
 ignores a `:health_check` message if one arrives, and answers `start_all_servers/0` with
 `{:error, reason}`. With no health check there is no failed-server detection and so no
 recovery: dormancy closes all three request paths at once.
@@ -318,6 +345,9 @@ itself; MCP tools keep working.
 
 It is a local, uncommitted edit of the root checkout, not part of the fix, and it is
 redundant once the fix is in effect, because `MCP_STDIO_MODE=1` already produces dormancy.
+Once #2089 is on the code the root checkout runs, every orchestrator is also dormant unless
+auto-boot is enabled, so the stopgap then guards nothing that the default does not. Note that `apps/prismatic/lib/prismatic/health.ex`
+also reads `PRISMATIC_MCP_DISABLED` (it skips the Blackboard health check).
 
 Remove it when all of the following hold:
 

@@ -2563,13 +2563,12 @@ serve port="4000":
     echo -e "{{GREEN}}🚀 Starting Phoenix server on port {{port}}{{NC}}"
     echo -e "{{CYAN}}   → http://localhost:{{port}}{{NC}}"
 
-    # MCP auto-boot enabled by default. Workaround that defaulted
-    # PRISMATIC_MCP_DISABLED=true (previously needed because Port.open env
-    # tuples passed binaries instead of charlists) is no longer required —
-    # commit c6ce663665 fixed the root cause via to_charlist + ${VAR}
-    # expansion in apps/prismatic_mcp/lib/prismatic/mcp/server_manager.ex.
-    # Verified: 21/21 stdio servers boot, 0 invalid_option errors.
-    # Override with `PRISMATIC_MCP_DISABLED=true just serve` to skip MCP.
+    # MCP auto-boot is opt-in (#2089): by default the AutoBootOrchestrator stays
+    # dormant and starts no MCP server. Enable the fleet for this run with
+    # `PRISMATIC_MCP_AUTOBOOT=1 just serve` (read by config/runtime.exs; the orchestrator
+    # boots the fleet when it initialises). `mix mcp.autoboot start` boots a fleet in its
+    # own short-lived BEAM, not in this server. See
+    # docs/architecture/mcp-runtime-lifecycle.md ("Dormancy").
     PORT={{port}} mix phx.server
 
 # 🌟 Development server with IEx console

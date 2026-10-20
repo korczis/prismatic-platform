@@ -126,7 +126,44 @@ defmodule PrismaticQualityIntelligence do
   A gate that ends in `:error` or `:timeout` did not produce a verdict, so it is treated as
   unknown rather than as a violation (`gate_violation?/1`). Unknown is not clean: such gates
   are counted in the healing result's `:gates_inconclusive` and logged as a warning, so a
-  cycle in which no gate could run does not read as a tree with zero violations.
+  cycle in which no gate could run does not read as a tree with zero violations. The healing
+  result and the GitLab-sync quality state also carry `:gate_verdict`: `:complete`,
+  `:incomplete` (some gates inconclusive) or `{:no_verdict, reason}` (the gate run itself
+  failed, so the empty violation list means nothing).
+
+  ## Gate runs happen off this process
+
+  Since #2088 the quality gates really execute, which takes up to about ten minutes for the
+  default gate set. A heal (explicit or scheduled) and a GitLab sync that needs the gates
+  therefore run in a task under `PrismaticQualityIntelligence.TaskSupervisor`
+  (`Task.Supervisor.async_nolink/2`), never inside this GenServer (#2126):
+
+  - The GenServer keeps only the run's task ref in `:gate_run` and stays free, so
+    `get_status/0` and every other call answer while a run is in flight. `get_status/0`
+    reports the run in `:gate_run_in_progress` and `:gate_run`, and the outcome of the last
+    finished run in `:last_gate_run`.
+  - `heal/2` and `sync_gitlab/1` keep their synchronous contract: the caller waits, and the
+    GenServer answers it with `GenServer.reply/2` when the task's result arrives.
+  - **One gate run at a time.** A `heal/2` or `sync_gitlab/1` that would start a second run
+    gets `{:error, :already_running}` at once; the caller decides whether to retry. Requests
+    are not coalesced, because the waiting caller's options (`dry_run`, `apply_fixes`,
+    `level`) may differ from those of the run in flight. A timer that fires during a run
+    skips its cycle and stays armed for the next interval. `sync_gitlab/1` without a GitLab
+    token runs no gates, so it answers `{:ok, %{skipped: true, reason: :no_token}}` at once.
+  - **A failed run never reads as clean.** A task that crashes replies
+    `{:error, {:gate_run_crashed, reason}}`; a run still going after `:gate_run_timeout`
+    (default 14 minutes, inside the 15-minute call timeout) is terminated and replies
+    `{:error, :gate_run_timeout}`. In both cases `:last_gate_run` records
+    `gate_verdict: {:no_verdict, reason}`, and the GenServer survives.
+  - Terminating the task kills its gate children: `Prismatic.Autoevolve.GateCommand`
+    watches the process that runs a gate and kills the command's OS process tree when it
+    dies.
+  - **No orphaned run survives a restart.** The task is not linked to this process.
+    `terminate/2` terminates a run still in flight, but it is not called on a `:kill` or on
+    a supervisor shutdown without `trap_exit`. So the task supervisor is dedicated to one
+    instance: when the subsystems initialize, before any run of this incarnation can start,
+    every task still under it is an orphan of a previous incarnation and is terminated
+    (`reap_orphaned_gate_runs/1`). A restarted GenServer therefore never runs beside one.
   """
 
   use GenServer
@@ -149,6 +186,13 @@ defmodule PrismaticQualityIntelligence do
   @quality_floor 95
   @evolution_threshold 0.85
 
+  # Why: a gate run is bounded by the sum of the gate deadlines (about ten minutes). This
+  # backstop stays inside the 15-minute heal/sync call timeout, so a waiting caller gets
+  # {:error, :gate_run_timeout} instead of an exit, and a hung run cannot hold the single
+  # gate-run slot for ever.
+  @default_gate_run_timeout :timer.minutes(14)
+  @default_task_supervisor PrismaticQualityIntelligence.TaskSupervisor
+
   defstruct [
     :three_nl_core,
     :evolution_engine,
@@ -164,7 +208,12 @@ defmodule PrismaticQualityIntelligence do
     :last_sync,
     :metrics,
     :config,
-    timers: %{}
+    timers: %{},
+    # Why: the only in-flight gate run (a task under the app's Task.Supervisor). Its pid
+    # lives in the supervisor too, so terminate/2 can stop it; see "Gate runs happen off
+    # this process" in the moduledoc.
+    gate_run: nil,
+    last_gate_run: nil
   ]
 
   # Why: one table drives init, rescheduling and schedule_plan/2, so a loop cannot be armed
@@ -214,8 +263,18 @@ defmodule PrismaticQualityIntelligence do
   - `:scheduled_gitlab_sync_enabled` - arm the GitLab sync timer (default: false)
   - `:quality_gates_runner` - zero-arity function replacing the quality-gate run
     (returns `{:ok, %{gates: [...]}} | {:error, term()}`); an injection seam for tests
+  - `:quality_gates_module` - module whose `run_quality_gates/1` runs the gates when no
+    runner is given (default: `Prismatic.Autoevolve.QualityGates`). When it is not loadable
+    the gate run has no verdict (`{:no_verdict, :quality_gates_unavailable}`); nothing else
+    is spawned in its place
   - `:formatter` - zero-arity function replacing `mix format` (returns `true` on success);
     an injection seam for tests
+  - `:task_supervisor` - the `Task.Supervisor` that runs heal and GitLab-sync gate runs
+    (default: `PrismaticQualityIntelligence.TaskSupervisor`, started by the application).
+    It belongs to one instance: at start-up the instance terminates every task under it as
+    an orphan, so a second instance must be given a supervisor of its own
+  - `:gate_run_timeout` - milliseconds after which a gate run still in flight is terminated
+    and answered with `{:error, :gate_run_timeout}` (default: 14 minutes)
 
   The three `:scheduled_*_enabled` flags fall back to the `:prismatic_quality_intelligence`
   application environment. No timer is armed when `dormant_reason/0` is non-nil.
@@ -281,9 +340,21 @@ defmodule PrismaticQualityIntelligence do
 
   An explicit call is the only way a code-mutating fix runs. Timer-driven cycles never apply
   one, whatever their options (`fix_permitted?/3`).
+
+  The heal runs in a task, not in the GenServer (see the moduledoc). Besides the healing
+  result it can return `{:error, :already_running}` (another heal or GitLab sync is in
+  flight), `{:error, {:gate_run_crashed, reason}}` or `{:error, :gate_run_timeout}`. An
+  exception raised during the heal, such as `ErlangError` when `mix` is not on the PATH,
+  arrives as `{:error, {:gate_run_crashed, {exception, stacktrace}}}`.
+
+  A heal with supplied violations runs no gates but still takes the single gate-run slot,
+  because applying its fixes can run `mix format`, which must not rewrite the tree while
+  the gates are reading it.
   """
-  # Healing timeout - 30 seconds for fix application
-  @healing_timeout 30_000
+  # Why: when no violations are supplied the heal runs the quality gates, which really
+  # execute since #2088 (compile 60 s + credo 120 s + tests 300 s + format 30 s). The caller
+  # waits for the task's result; the GenServer itself stays free meanwhile.
+  @healing_timeout :timer.minutes(15)
 
   @spec heal(list(), keyword()) :: {:ok, map()} | {:error, term()}
   def heal(violations \\ [], opts \\ []) do
@@ -298,9 +369,13 @@ defmodule PrismaticQualityIntelligence do
   - Quality metrics in milestones
   - Quality comments on MRs
   - Quality labels and tags
+
+  With a GitLab token configured the sync runs the quality gates in a task, like `heal/2`,
+  and shares its single gate-run slot and its error replies. Without a token it runs no
+  gates and answers `{:ok, %{skipped: true, reason: :no_token}}` at once.
   """
-  # GitLab sync timeout - 30 seconds for API operations
-  @gitlab_sync_timeout 30_000
+  # Why: same budget as heal/2; sync runs the quality gates to build the quality state.
+  @gitlab_sync_timeout :timer.minutes(15)
 
   @spec sync_gitlab(keyword()) :: {:ok, map()} | {:error, term()}
   def sync_gitlab(opts \\ []) do
@@ -309,6 +384,11 @@ defmodule PrismaticQualityIntelligence do
 
   @doc """
   Gets current quality intelligence status.
+
+  Answers while a gate run is in flight. `:gate_run_in_progress` says whether one is,
+  `:gate_run` describes it (`kind`, `origin`, `started_at`, `running_ms`) or is `nil`, and
+  `:last_gate_run` holds the outcome of the last finished run (`outcome`, `gate_verdict`,
+  `finished_at`, `duration_ms`) or is `nil`.
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
@@ -514,6 +594,11 @@ defmodule PrismaticQualityIntelligence do
     Logger.info("[QualityIntelligence] All subsystems initialized")
     emit_telemetry(:initialized, %{generation: new_state.evolution_generation})
 
+    # Why: this is the first message of every incarnation (init/1 sends it before anything
+    # else can arrive), so no run of ours exists yet and any task under the supervisor is
+    # an orphan that terminate/2 never got to stop.
+    reap_orphaned_gate_runs(state.config)
+
     {:noreply, new_state}
   end
 
@@ -552,53 +637,87 @@ defmodule PrismaticQualityIntelligence do
     {:noreply, reschedule(state, :scheduled_healing)}
   end
 
+  def handle_info(:scheduled_healing, %__MODULE__{gate_run: %{} = run} = state) do
+    Logger.debug(
+      "[QualityIntelligence] Scheduled healing skipped - a #{run.kind} gate run is in flight"
+    )
+
+    {:noreply, reschedule(state, :scheduled_healing)}
+  end
+
   def handle_info(:scheduled_healing, state) do
-    Logger.debug("[QualityIntelligence] Running scheduled healing cycle (detection only)...")
+    Logger.debug("[QualityIntelligence] Starting scheduled healing cycle (detection only)...")
 
-    result =
-      try do
-        # Why: 2026-10-06 incident - this timer path used to reach `mix format` and rewrite
-        # the working tree every 15 minutes under every mcp.stdio node. The :scheduled
-        # origin makes fix_permitted?/3 withhold every code-mutating fix.
-        do_heal(state, [], [level: :predictive], :scheduled)
-        # ErlangError: the detection step shells out via System.cmd("mix", ...), which
-        # raises ErlangError (:enoent) if mix isn't on PATH.
-      rescue
-        e in [ErlangError] -> {:error, Exception.message(e)}
-      end
+    # Why: 2026-10-06 incident - this timer path used to reach `mix format` and rewrite the
+    # working tree every 15 minutes under every mcp.stdio node. The :scheduled origin makes
+    # fix_permitted?/3 withhold every code-mutating fix. The run happens in a task (#2126),
+    # so the timer re-arms now and a long gate run cannot stall this process.
+    snapshot = state
 
-    case result do
-      {:ok, _healing_result, new_state} ->
-        {:noreply, reschedule(new_state, :scheduled_healing)}
+    state =
+      start_gate_run(state, :heal, :scheduled, nil, fn ->
+        do_heal(snapshot, [], [level: :predictive], :scheduled)
+      end)
 
-      {:error, reason} ->
-        Logger.warning("[QualityIntelligence] Healing cycle warning: #{inspect(reason)}")
-        {:noreply, reschedule(state, :scheduled_healing)}
-    end
+    {:noreply, reschedule(state, :scheduled_healing)}
   end
 
   @impl true
   def handle_info(:scheduled_gitlab_sync, state) do
-    Logger.debug("[QualityIntelligence] Running scheduled GitLab sync...")
+    state =
+      case gitlab_sync_skip_reason(state) do
+        nil ->
+          Logger.debug("[QualityIntelligence] Starting scheduled GitLab sync...")
+          snapshot = state
 
-    result =
-      try do
-        do_sync_gitlab(state, [])
-        # ZERO:BARE_RESCUE_OK - callees (run_quality_gates, sync_quality_issues,
-        # sync_mr_quality_comments) already self-guard; no evidenced raise path.
-      rescue
-        e -> {:error, Exception.message(e)}
+          start_gate_run(state, :sync_gitlab, :scheduled, nil, fn ->
+            do_sync_gitlab(snapshot, [])
+          end)
+
+        reason ->
+          Logger.debug("[QualityIntelligence] Scheduled GitLab sync skipped (#{reason})")
+          state
       end
 
-    case result do
-      {:ok, _sync_result, new_state} ->
-        {:noreply, reschedule(new_state, :scheduled_gitlab_sync)}
-
-      {:error, reason} ->
-        Logger.warning("[QualityIntelligence] GitLab sync warning: #{inspect(reason)}")
-        {:noreply, reschedule(state, :scheduled_gitlab_sync)}
-    end
+    {:noreply, reschedule(state, :scheduled_gitlab_sync)}
   end
+
+  # The task's result. Process.demonitor/2 with :flush drops the :DOWN that follows it.
+  def handle_info({ref, result}, %__MODULE__{gate_run: %{ref: ref} = run} = state)
+      when is_reference(ref) do
+    Process.demonitor(ref, [:flush])
+    {:noreply, finish_gate_run(state, run, result)}
+  end
+
+  # Why: a task that crashed (or was killed) never sent a result. Its run has no verdict,
+  # and that must not read as a clean tree.
+  def handle_info(
+        {:DOWN, ref, :process, _pid, reason},
+        %__MODULE__{gate_run: %{ref: ref} = run} = state
+      ) do
+    {:noreply, finish_gate_run(state, run, {:error, {:gate_run_crashed, reason}})}
+  end
+
+  def handle_info({:gate_run_deadline, ref}, %__MODULE__{gate_run: %{ref: ref} = run} = state) do
+    Logger.error(
+      "[QualityIntelligence] #{run.kind} gate run exceeded #{state.config.gate_run_timeout} ms; " <>
+        "terminating it"
+    )
+
+    # Why: GateCommand's watcher kills a gate's OS process tree when the process running it
+    # dies, so terminating the task also stops its `mix` children.
+    _ = Task.Supervisor.terminate_child(state.config.task_supervisor, run.pid)
+    Process.demonitor(ref, [:flush])
+    {:noreply, finish_gate_run(state, run, {:error, :gate_run_timeout})}
+  end
+
+  # A deadline, result or :DOWN for a run that has already been finished: the deadline
+  # timer was cancelled too late, or a result was already queued when the run timed out.
+  def handle_info({:gate_run_deadline, _stale_ref}, state), do: {:noreply, state}
+
+  def handle_info({ref, _stale_result}, state) when is_reference(ref), do: {:noreply, state}
+
+  def handle_info({:DOWN, _ref, :process, _pid, _reason}, state), do: {:noreply, state}
 
   @impl true
   def handle_call({:analyze, context, opts}, _from, state) do
@@ -649,53 +768,43 @@ defmodule PrismaticQualityIntelligence do
     end
   end
 
+  # Why (#2126): heal and sync run the gates in a task; the caller is answered from the
+  # task's result message with GenServer.reply/2, so this process never waits on a gate.
+  # One run at a time: a request that would start a second one is refused, not queued.
   @impl true
-  def handle_call({:heal, violations, opts}, _from, state) do
-    start_time = System.monotonic_time(:millisecond)
+  def handle_call({:heal, _violations, _opts}, _from, %__MODULE__{gate_run: %{}} = state) do
+    {:reply, {:error, :already_running}, state}
+  end
 
-    result =
-      try do
-        do_heal(state, violations, opts, :explicit)
-        # ErlangError: apply_fixes/2 shells out via System.cmd("mix", ["format"], ...)
-        # for :run_formatter fixes; raises ErlangError (:enoent) if mix isn't on PATH.
-      rescue
-        e in [ErlangError] -> {:error, Exception.message(e)}
-      end
+  def handle_call({:heal, violations, opts}, from, state) do
+    snapshot = state
 
-    case result do
-      {:ok, heal_result, new_state} ->
-        duration = System.monotonic_time(:millisecond) - start_time
-
-        emit_telemetry(:heal, %{
-          duration_ms: duration,
-          healed_count: heal_result.healed_count,
-          level: Keyword.get(opts, :level, :reactive)
-        })
-
-        {:reply, {:ok, heal_result}, new_state}
-
-      {:error, _reason} = error ->
-        {:reply, error, state}
-    end
+    {:noreply,
+     start_gate_run(state, :heal, :explicit, from, fn ->
+       do_heal(snapshot, violations, opts, :explicit)
+     end)}
   end
 
   @impl true
-  def handle_call({:sync_gitlab, opts}, _from, state) do
-    result =
-      try do
-        do_sync_gitlab(state, opts)
-        # ZERO:BARE_RESCUE_OK - callees (run_quality_gates, sync_quality_issues,
-        # sync_mr_quality_comments) already self-guard; no evidenced raise path.
-      rescue
-        e -> {:error, Exception.message(e)}
-      end
+  def handle_call({:sync_gitlab, opts}, from, state) do
+    case gitlab_sync_skip_reason(state) do
+      nil ->
+        snapshot = state
 
-    case result do
-      {:ok, sync_result, new_state} ->
-        {:reply, {:ok, sync_result}, new_state}
+        {:noreply,
+         start_gate_run(state, :sync_gitlab, :explicit, from, fn ->
+           do_sync_gitlab(snapshot, opts)
+         end)}
 
-      {:error, _reason} = error ->
-        {:reply, error, state}
+      :no_token ->
+        Logger.warning(
+          "[QualityIntelligence] GitLab sync skipped - GitLab access is not configured"
+        )
+
+        {:reply, {:ok, %{skipped: true, reason: :no_token}}, state}
+
+      :gate_run_in_flight ->
+        {:reply, {:error, :already_running}, state}
     end
   end
 
@@ -730,7 +839,10 @@ defmodule PrismaticQualityIntelligence do
         rule_engine: state.rule_engine != nil,
         pattern_recognizer: state.pattern_recognizer != nil,
         predictive_analyzer: state.predictive_analyzer != nil
-      }
+      },
+      gate_run_in_progress: state.gate_run != nil,
+      gate_run: gate_run_status(state.gate_run),
+      last_gate_run: state.last_gate_run
     }
 
     {:reply, {:ok, status}, state}
@@ -748,6 +860,167 @@ defmodule PrismaticQualityIntelligence do
     history = get_evolution_history_data(state, limit)
     {:reply, {:ok, history}, state}
   end
+
+  # Why: the gate-run task is not linked to this process, so it would outlive a crash here.
+  # A restarted GenServer starts with no :gate_run and would then admit a second run beside
+  # the orphan; terminating it keeps "one gate run at a time" true across restarts.
+  @impl true
+  def terminate(_reason, %__MODULE__{gate_run: %{pid: pid}, config: config}) do
+    _ = Task.Supervisor.terminate_child(config.task_supervisor, pid)
+    :ok
+  end
+
+  def terminate(_reason, _state), do: :ok
+
+  # ===========================================================================
+  # Gate runs (off this process, one at a time)
+  # ===========================================================================
+
+  defp reap_orphaned_gate_runs(%{task_supervisor: supervisor}) when not is_nil(supervisor) do
+    case GenServer.whereis(supervisor) do
+      nil ->
+        :ok
+
+      pid ->
+        orphans = Task.Supervisor.children(pid)
+
+        if orphans != [] do
+          Logger.warning(
+            "[QualityIntelligence] terminating #{length(orphans)} orphaned gate run(s) " <>
+              "left by a previous incarnation"
+          )
+        end
+
+        Enum.each(orphans, &Task.Supervisor.terminate_child(pid, &1))
+    end
+  end
+
+  defp reap_orphaned_gate_runs(_config), do: :ok
+
+  defp start_gate_run(state, kind, origin, from, fun) do
+    task = Task.Supervisor.async_nolink(state.config.task_supervisor, fun)
+
+    deadline =
+      Process.send_after(self(), {:gate_run_deadline, task.ref}, state.config.gate_run_timeout)
+
+    run = %{
+      ref: task.ref,
+      pid: task.pid,
+      kind: kind,
+      origin: origin,
+      from: from,
+      deadline_timer: deadline,
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_ms: System.monotonic_time(:millisecond)
+    }
+
+    %{state | gate_run: run}
+  end
+
+  defp finish_gate_run(state, run, result) do
+    _ = Process.cancel_timer(run.deadline_timer)
+    duration = System.monotonic_time(:millisecond) - run.started_ms
+    reply = gate_run_reply(result)
+
+    # Logged before the reply, so the failure is on record by the time the caller has it.
+    case reply do
+      {:ok, _result} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "[QualityIntelligence] #{run.origin} #{run.kind} gate run failed: #{inspect(reason)}"
+        )
+    end
+
+    if run.from, do: GenServer.reply(run.from, reply)
+
+    summary = %{
+      kind: run.kind,
+      origin: run.origin,
+      outcome: elem(reply, 0),
+      gate_verdict: reported_gate_outcome(reply),
+      started_at: run.started_at,
+      finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      duration_ms: duration
+    }
+
+    state = record_gate_run(state, run, reply, duration)
+    %{state | gate_run: nil, last_gate_run: summary}
+  end
+
+  # Anything but {:ok, map} from the task is a failure; it is never passed on as a result.
+  defp gate_run_reply({:ok, result}) when is_map(result), do: {:ok, result}
+  defp gate_run_reply({:error, _reason} = error), do: error
+  defp gate_run_reply(other), do: {:error, {:unexpected_gate_run_result, other}}
+
+  # Reads back the verdict the run itself reported; it decides nothing. A run that reported
+  # none, was skipped, or failed carries {:no_verdict, reason}, never a clean value.
+  defp reported_gate_outcome(reply) do
+    case reply do
+      {:ok, %{gate_verdict: reported}} -> reported
+      {:ok, %{skipped: true, reason: reason}} -> {:no_verdict, reason}
+      {:ok, _result} -> {:no_verdict, :not_reported}
+      {:error, reason} -> {:no_verdict, reason}
+    end
+  end
+
+  # Why: the task ran against a snapshot of this state, so it returns a result rather than
+  # a new state; only the bookkeeping it implies is applied to the current state.
+  defp record_gate_run(state, %{kind: :heal} = run, {:ok, result}, duration) do
+    if run.origin == :explicit do
+      emit_telemetry(:heal, %{
+        duration_ms: duration,
+        healed_count: result.healed_count,
+        level: result.level
+      })
+    end
+
+    %{
+      state
+      | last_healing: DateTime.utc_now() |> DateTime.truncate(:second),
+        metrics:
+          state.metrics
+          |> update_metrics_count(:healings_count)
+          |> Map.update!(:total_violations_healed, &(&1 + result.healed_count))
+    }
+  end
+
+  defp record_gate_run(state, %{kind: :sync_gitlab}, {:ok, %{skipped: true}}, _duration),
+    do: state
+
+  defp record_gate_run(state, %{kind: :sync_gitlab}, {:ok, _result}, _duration) do
+    %{
+      state
+      | last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
+        metrics: update_metrics_count(state.metrics, :syncs_count)
+    }
+  end
+
+  defp record_gate_run(state, _run, {:error, _reason}, _duration), do: state
+
+  defp gate_run_status(nil), do: nil
+
+  defp gate_run_status(run) do
+    %{
+      kind: run.kind,
+      origin: run.origin,
+      started_at: run.started_at,
+      running_ms: System.monotonic_time(:millisecond) - run.started_ms
+    }
+  end
+
+  # A sync without a token runs no gates, so it neither needs nor takes the gate-run slot.
+  defp gitlab_sync_skip_reason(state) do
+    cond do
+      not gitlab_token?(state.config.gitlab_config) -> :no_token
+      state.gate_run != nil -> :gate_run_in_flight
+      true -> nil
+    end
+  end
+
+  defp gitlab_token?(%{token: token}) when is_binary(token) and token != "", do: true
+  defp gitlab_token?(_config), do: false
 
   # ===========================================================================
   # Private Implementation
@@ -770,7 +1043,11 @@ defmodule PrismaticQualityIntelligence do
       scheduled_healing_enabled: loop_enabled?(opts, :scheduled_healing_enabled, false),
       scheduled_gitlab_sync_enabled: loop_enabled?(opts, :scheduled_gitlab_sync_enabled, false),
       quality_gates_runner: Keyword.get(opts, :quality_gates_runner),
-      formatter: Keyword.get(opts, :formatter)
+      quality_gates_module:
+        Keyword.get(opts, :quality_gates_module, Prismatic.Autoevolve.QualityGates),
+      formatter: Keyword.get(opts, :formatter),
+      task_supervisor: Keyword.get(opts, :task_supervisor, @default_task_supervisor),
+      gate_run_timeout: Keyword.get(opts, :gate_run_timeout, @default_gate_run_timeout)
     }
   end
 
@@ -969,12 +1246,23 @@ defmodule PrismaticQualityIntelligence do
     Logger.info("[QualityIntelligence] Starting #{origin} healing cycle at level: #{level}")
 
     # Detect violations if not provided
-    {violations, gates_inconclusive} =
+    {violations, gates_inconclusive, gate_verdict} =
       if Enum.empty?(violations) do
         detect_gate_report(state)
       else
-        {violations, 0}
+        {violations, 0, :supplied}
       end
+
+    case gate_verdict do
+      {:no_verdict, reason} ->
+        Logger.warning(
+          "[QualityIntelligence] the quality gate run produced no verdict " <>
+            "(#{inspect(reason)}); zero violations below means unknown, not clean"
+        )
+
+      _verdict ->
+        :ok
+    end
 
     # Why: a gate that could not run says nothing about the code. Without this the cycle
     # reports zero violations, which is indistinguishable from a clean tree.
@@ -1019,6 +1307,7 @@ defmodule PrismaticQualityIntelligence do
       origin: origin,
       violations_found: length(violations),
       gates_inconclusive: gates_inconclusive,
+      gate_verdict: gate_verdict,
       fixes_generated: length(fixes),
       fixes_withheld: withheld_count,
       fixes_applied: length(applied_fixes),
@@ -1028,28 +1317,18 @@ defmodule PrismaticQualityIntelligence do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    new_state = %{
-      state
-      | last_healing: DateTime.utc_now() |> DateTime.truncate(:second),
-        metrics:
-          state.metrics
-          |> update_metrics_count(:healings_count)
-          |> Map.update!(:total_violations_healed, &(&1 + verification.healed_count))
-    }
-
-    {:ok, result, new_state}
+    # Runs in a gate-run task; record_gate_run/4 applies the bookkeeping to the GenServer.
+    {:ok, result}
   end
 
+  # Runs in a gate-run task. Callers check for a token first (gitlab_sync_skip_reason/1);
+  # the check here keeps a direct call from ever running the gates without one.
   defp do_sync_gitlab(state, _opts) do
     Logger.info("[QualityIntelligence] Syncing with GitLab...")
 
     config = state.config.gitlab_config
 
-    # Skip if no token configured
-    if is_nil(config.token) or config.token == "" do
-      Logger.warning("[QualityIntelligence] GitLab sync skipped - no token configured")
-      {:ok, %{skipped: true, reason: :no_token}, state}
-    else
+    if gitlab_token?(config) do
       # Get current quality state
       quality_state = get_current_quality_state(state)
 
@@ -1059,20 +1338,19 @@ defmodule PrismaticQualityIntelligence do
       # Sync MR comments
       mr_result = sync_mr_quality_comments(quality_state, config)
 
-      result = %{
-        issues_created: issues_result.created,
-        issues_updated: issues_result.updated,
-        mr_comments: mr_result.comments_added,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-
-      new_state = %{
-        state
-        | last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
-          metrics: update_metrics_count(state.metrics, :syncs_count)
-      }
-
-      {:ok, result, new_state}
+      # Why: without the verdict a sync whose gate run produced none reports zero issues,
+      # the same shape as a clean tree.
+      {:ok,
+       %{
+         issues_created: issues_result.created,
+         issues_updated: issues_result.updated,
+         mr_comments: mr_result.comments_added,
+         gate_verdict: quality_state.gate_verdict,
+         gates_inconclusive: quality_state.gates_inconclusive,
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
+    else
+      {:ok, %{skipped: true, reason: :no_token}}
     end
   end
 
@@ -1233,13 +1511,10 @@ defmodule PrismaticQualityIntelligence do
   # Healing Functions
   # ===========================================================================
 
-  defp detect_violations(state) do
-    {violations, _gates_inconclusive} = detect_gate_report(state)
-    violations
-  end
-
-  # Runs the quality gates once and returns the violations together with the number of
-  # gates that produced no verdict.
+  # Runs the quality gates once and returns the violations, the number of gates that
+  # produced no verdict, and the overall verdict: `:complete`, `:incomplete`, or
+  # `{:no_verdict, reason}` when the run itself failed. An empty violation list is clean only
+  # with a `:complete` verdict.
   defp detect_gate_report(state) do
     case run_quality_gates(state) do
       {:ok, result} ->
@@ -1255,10 +1530,21 @@ defmodule PrismaticQualityIntelligence do
             }
           end)
 
-        {violations, Enum.count(result.gates, &gate_inconclusive?/1)}
+        inconclusive = Enum.count(result.gates, &gate_inconclusive?/1)
+        {violations, inconclusive, gate_verdict(result.gates, inconclusive)}
 
-      {:error, _} ->
-        {[], 0}
+      {:error, reason} ->
+        {[], 0, {:no_verdict, reason}}
+    end
+  end
+
+  # DECISION:LOCAL_OK completeness of a gate run, not a business verdict — #2088 — 2026-10-19
+  defp gate_verdict(gates, inconclusive) do
+    cond do
+      gates == [] -> {:no_verdict, :no_gates_ran}
+      inconclusive == length(gates) -> {:no_verdict, :all_gates_inconclusive}
+      inconclusive == 0 -> :complete
+      true -> :incomplete
     end
   end
 
@@ -1336,10 +1622,16 @@ defmodule PrismaticQualityIntelligence do
   # ===========================================================================
 
   defp get_current_quality_state(state) do
+    {violations, gates_inconclusive, gate_verdict} = detect_gate_report(state)
+
+    # Why: a gate run without a verdict used to surface here as `violations: []`, which a
+    # sync writer cannot tell apart from a clean tree.
     %{
       quality_score: state.quality_score,
       generation: state.evolution_generation,
-      violations: detect_violations(state),
+      violations: violations,
+      gates_inconclusive: gates_inconclusive,
+      gate_verdict: gate_verdict,
       predictions: do_predict_degradation(state, 24)
     }
   end
@@ -1360,50 +1652,28 @@ defmodule PrismaticQualityIntelligence do
 
   defp run_quality_gates(state) do
     case Map.get(state.config, :quality_gates_runner) do
-      runner when is_function(runner, 0) -> runner.()
-      _ -> run_quality_gates()
+      runner when is_function(runner, 0) ->
+        runner.()
+
+      _ ->
+        state.config
+        |> Map.get(:quality_gates_module, Prismatic.Autoevolve.QualityGates)
+        |> run_platform_quality_gates()
     end
   end
 
-  defp run_quality_gates do
-    # Try to use the platform's quality gates if available
-    if Code.ensure_loaded?(Prismatic.Autoevolve.QualityGates) do
-      try do
-        apply(Prismatic.Autoevolve.QualityGates, :run_quality_gates, [%{include_dialyzer: false}])
-        # UndefinedFunctionError: Code.ensure_loaded?/1 only checks the module
-        # loads, not that run_quality_gates/1 exists at this arity/version.
-      rescue
-        _e in [UndefinedFunctionError] -> {:error, :quality_gates_unavailable}
-      end
+  # Why no fallback of our own: this app does not depend on :prismatic, so QualityGates is
+  # not loadable when the app runs alone (`mix test` from its directory prunes the code path).
+  # The fallback that ran here spawned `mix compile --force` and `mix format` with no
+  # deadline, no PRISMATIC_QUALITY_GATE_CHILD marker and no `real_commands: false` guard, so
+  # the property test's heal([]) calls compiled the tree from inside the suite. Without
+  # QualityGates there is no verdict.
+  defp run_platform_quality_gates(module) do
+    if Code.ensure_loaded?(module) and function_exported?(module, :run_quality_gates, 1) do
+      module.run_quality_gates(%{include_dialyzer: false})
     else
-      # Fallback: run basic quality checks directly
-      run_basic_quality_checks()
+      {:error, :quality_gates_unavailable}
     end
-  end
-
-  defp run_basic_quality_checks do
-    # Run basic mix commands for quality checking
-    gates = []
-
-    # Check compilation
-    compilation_result =
-      case System.cmd("mix", ["compile", "--force", "--return-errors"], stderr_to_stdout: true) do
-        {_, 0} -> %{name: :compilation, status: :pass, output: "", metadata: %{}}
-        {output, _} -> %{name: :compilation, status: :fail, output: output, metadata: %{}}
-      end
-
-    # Check format
-    format_result =
-      case System.cmd("mix", ["format", "--check-formatted"], stderr_to_stdout: true) do
-        {_, 0} -> %{name: :format, status: :pass, output: "", metadata: %{}}
-        {output, _} -> %{name: :format, status: :fail, output: output, metadata: %{}}
-      end
-
-    {:ok, %{gates: [compilation_result, format_result] ++ gates}}
-    # ErlangError: System.cmd/3 raises (:enoent) when the "mix" executable
-    # isn't found on PATH, e.g. in a compiled release without mix installed.
-  rescue
-    _e in [ErlangError] -> {:error, :quality_checks_failed}
   end
 
   defp check_quality_rules(_state) do

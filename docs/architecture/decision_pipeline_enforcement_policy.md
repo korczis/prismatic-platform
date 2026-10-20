@@ -188,6 +188,10 @@ defp legacy_score(...) do
 end
 ```
 
+A marker covers its own line and, as a comment line, the line directly below it: place it
+immediately above the `def` it covers (that is where `mix format` moves a trailing comment),
+one marker per clause. A marker separated from the `def` by any other line covers nothing.
+
 Markers are scanned by `mix prismatic.decision_pipeline.audit`. They do NOT bypass the underlying problem — they make it auditable and trackable to a deadline.
 
 ---

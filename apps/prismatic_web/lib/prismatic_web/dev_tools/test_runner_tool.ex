@@ -180,14 +180,21 @@ defmodule PrismaticWeb.DevTools.TestRunnerTool do
 
   @impl true
   def handle_shortcut(:toggle_watcher) do
-    # Simple toggle - in production, track watcher state
-    TestRunner.start_watcher()
-    {:ok, %{action: :watcher_started}}
-  rescue
-    # ZERO:RESCUE_OK - shortcut dispatch must survive arbitrary file-watcher process failures
-    # without crashing the devtool session
-    error ->
-      {:error, {:watcher_toggle_failed, inspect(error)}}
+    # Why a real toggle: this shortcut used to only ever start, stacking watchers.
+    if TestRunner.watcher_status().running do
+      :ok = TestRunner.stop_watcher()
+      {:ok, %{action: :watcher_stopped}}
+    else
+      case TestRunner.start_watcher() do
+        {:ok, _started_or_running} -> {:ok, %{action: :watcher_started}}
+        {:error, reason} -> {:error, {:watcher_unavailable, reason}}
+      end
+    end
+  catch
+    # The TestRunner calls are GenServer calls: an absent or stuck runner surfaces as an exit,
+    # which must not crash the devtool session.
+    :exit, reason ->
+      {:error, {:watcher_toggle_failed, inspect(reason)}}
   end
 
   @impl true

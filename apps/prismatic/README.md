@@ -1176,6 +1176,7 @@ Cross-cutting platform documentation and registries:
 - `Prismatic.Autoevolve.CoverageEnforcement`
 - `Prismatic.Autoevolve.CrossDomainEvolver`
 - `Prismatic.Autoevolve.FormalTypes`
+- `Prismatic.Autoevolve.GateCommand`
 - `Prismatic.Autoevolve.GitLabWriteback`
 - `Prismatic.Autoevolve.InvariantEnforcer`
 - `Prismatic.Autoevolve.IssueScanner`

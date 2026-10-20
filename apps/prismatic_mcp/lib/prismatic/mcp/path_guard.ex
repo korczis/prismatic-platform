@@ -220,7 +220,9 @@ defmodule Prismatic.MCP.PathGuard do
   @doc """
   Gets the current project root directory.
 
-  Returns the umbrella root directory computed at compile time.
+  Returns the umbrella root: the nearest ancestor of the Mix project (or of the working
+  directory) holding both `mix.exs` and `apps/`, unless `:path_guard` config sets
+  `:project_root`.
 
   ## Examples
 
@@ -276,15 +278,34 @@ defmodule Prismatic.MCP.PathGuard do
     Map.merge(default_with_root, app_config)
   end
 
+  # Why not Mix.Project.build_path/0: it returns MIX_BUILD_PATH verbatim when that is set,
+  # and the worktree env (`scripts/worktree-env.sh`, `wt env --export`) exports
+  # `<primary>/tmp/worktrees/<id>/_build`, whose grandparent is no checkout. The umbrella
+  # root is the nearest ancestor of the Mix project (or, in a release, of the working
+  # directory) that holds both `mix.exs` and `apps/`.
   defp umbrella_root do
-    # Compute umbrella root at runtime when Mix is loaded; fall back to cwd in
-    # release mode where Mix.Project is not available.
-    if Code.ensure_loaded?(Mix.Project) and function_exported?(Mix.Project, :build_path, 0) do
-      build_path = Mix.Project.build_path()
-      # build_path is like /path/to/umbrella/_build/dev
-      Path.dirname(Path.dirname(build_path))
-    else
-      File.cwd!()
+    [mix_project_dir(), File.cwd!()]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.find_value(&find_umbrella_root/1)
+    |> Kernel.||(File.cwd!())
+  end
+
+  defp mix_project_dir do
+    if Code.ensure_loaded?(Mix.Project) and function_exported?(Mix.Project, :project_file, 0) do
+      case Mix.Project.project_file() do
+        file when is_binary(file) -> Path.dirname(file)
+        _no_project -> nil
+      end
+    end
+  end
+
+  defp find_umbrella_root(dir) do
+    parent = Path.dirname(dir)
+
+    cond do
+      File.regular?(Path.join(dir, "mix.exs")) and File.dir?(Path.join(dir, "apps")) -> dir
+      parent == dir -> nil
+      true -> find_umbrella_root(parent)
     end
   end
 

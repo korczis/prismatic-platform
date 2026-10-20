@@ -597,6 +597,15 @@ config :prismatic_kernel,
     storage_dir: "docs/adrs"
   ]
 
+# MCP auto-boot (Prismatic.MCP.AutoBootOrchestrator) is opt-in (#2089). With autoboot off the
+# orchestrator stays dormant: it starts, health-checks and recovers no MCP server. With it on,
+# the orchestrator boots the fleet when it initialises. Enable it for an explicit server
+# deployment with PRISMATIC_MCP_AUTOBOOT=1 (or `true`), which config/runtime.exs reads at boot
+# (this file is evaluated at build time for a release), or per run with
+# `mix mcp.autoboot start`. config/test.exs pins it off and runtime.exs leaves test alone.
+# apps/prismatic_mcp/config is never loaded: the app's mix.exs points config_path here.
+config :prismatic_mcp, autoboot: false
+
 # PrismaticOllama - Local AI Integration
 config :prismatic_ollama,
   base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),

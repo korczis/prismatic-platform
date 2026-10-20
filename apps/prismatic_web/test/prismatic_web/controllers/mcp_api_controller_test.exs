@@ -56,6 +56,18 @@ defmodule PrismaticWeb.McpApiControllerTest do
     end
   end
 
+  # Regression (#2089 review): MCP auto-boot is opt-in, so the test node's orchestrator is
+  # dormant (config/test.exs). Its refusal must not read as a 500 with an inspected atom.
+  describe "start_infrastructure/2 on a dormant node" do
+    test "answers 409 with a message naming the opt-in" do
+      conn = McpApiController.start_infrastructure(Phoenix.ConnTest.build_conn(), %{})
+
+      assert conn.status == 409
+      assert %{"status" => "error", "message" => message} = Jason.decode!(conn.resp_body)
+      assert message =~ "PRISMATIC_MCP_AUTOBOOT=1"
+    end
+  end
+
   describe "controller behavior" do
     test "module follows controller pattern" do
       assert function_exported?(McpApiController, :__info__, 1)

@@ -210,6 +210,30 @@ defmodule Prismatic.Autoevolve.ScoringModelTest do
       assert low_scored.context_score >= 0.0
     end
 
+    # Regression (#2088): AutonomousEngine now reports last_quality_score: nil until a gate run
+    # produces a verdict. `nil > 95.0` is true in term order, so an unmeasured score used to
+    # score like a high-quality tree.
+    test "treats an unmeasured (nil) quality score as not high quality" do
+      issue = %{
+        id: 2088,
+        title: "Add feature",
+        description: "",
+        labels: ["enhancement"],
+        complexity: :simple,
+        priority: :normal,
+        estimated_effort: :small,
+        context: %{}
+      }
+
+      unmeasured = ScoringModel.score_single_issue(issue, %{current_quality_score: nil})
+      low = ScoringModel.score_single_issue(issue, %{current_quality_score: 80.0})
+      high = ScoringModel.score_single_issue(issue, %{current_quality_score: 98.0})
+
+      # Positive control: the alignment branch does move the context score.
+      assert high.context_score > low.context_score
+      assert unmeasured.context_score == low.context_score
+    end
+
     test "uses previous cycles in scoring" do
       issue = %{
         title: "Test",

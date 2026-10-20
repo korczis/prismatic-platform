@@ -9,6 +9,8 @@ defmodule Prismatic.MCP.ServerManager do
   use GenServer
   require Logger
 
+  alias Prismatic.MCP.PathGuard
+
   # Server timeout constants
   @startup_timeout 30_000
   @health_check_timeout 5_000
@@ -337,8 +339,10 @@ defmodule Prismatic.MCP.ServerManager do
   # Private Functions
 
   defp load_server_configurations do
-    # Load from .claude/mcp-servers.json
-    config_path = Path.join([System.get_env("PWD", "."), ".claude", "mcp-servers.json"])
+    # Load from .claude/mcp-servers.json under the umbrella root. Why not PWD: the
+    # AutoBootOrchestrator reads the same file from PathGuard.project_root/0, and the shell's
+    # PWD can differ from the BEAM's root, so the two loaded different configurations (#2089).
+    config_path = Path.join([PathGuard.project_root(), ".claude", "mcp-servers.json"])
 
     case File.read(config_path) do
       {:ok, content} ->
@@ -470,7 +474,7 @@ defmodule Prismatic.MCP.ServerManager do
                     {to_charlist(expand_env_placeholders(k)),
                      to_charlist(expand_env_placeholders(v))}
                   end),
-                cd: to_charlist(System.get_env("PWD", "."))
+                cd: to_charlist(PathGuard.project_root())
               ]
             )
 

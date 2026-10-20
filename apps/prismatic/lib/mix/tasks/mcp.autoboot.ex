@@ -61,6 +61,16 @@ defmodule Mix.Tasks.Mcp.Autoboot do
       mix mcp.autoboot info --server context7
       mix mcp.autoboot recover --server context7
 
+  ## Opt-in auto-boot
+
+  The orchestrator is dormant unless auto-boot is enabled (#2089; see `config/runtime.exs`,
+  `PRISMATIC_MCP_AUTOBOOT`). `start` enables it for this run, which boots the fleet when the
+  orchestrator initialises, so running it is an explicit server deployment. Every other
+  subcommand leaves it dormant: `restart --server` goes to `ServerManager` directly, and
+  `recover` only ever recovers servers that this BEAM's orchestrator started, so on its own
+  it is refused (`{:error, :not_enabled}`) and exits 1 instead of reporting a recovery that
+  could not run.
+
   ## Exit Codes
 
   - 0: Success
@@ -84,6 +94,10 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   @shortdoc "Orchestrate MCP auto-boot infrastructure"
 
   @startup_timeout 120_000
+
+  # Commands that make this BEAM an explicit MCP server deployment (#2089). Enabling auto-boot
+  # boots the fleet in AutoBootOrchestrator.init/1, so only `start` may do it.
+  @autoboot_commands ~w(start)
 
   @impl Mix.Task
   def run(args) do
@@ -119,6 +133,8 @@ defmodule Mix.Tasks.Mcp.Autoboot do
       exit({:shutdown, 0})
     end
 
+    enable_autoboot(args)
+
     # Ensure the MCP application is started
     ensure_mcp_application_started()
 
@@ -149,6 +165,32 @@ defmodule Mix.Tasks.Mcp.Autoboot do
     end
   end
 
+  @doc """
+  Returns `true` for the subcommands that enable MCP auto-boot for this run, which is only
+  `start`. Every other subcommand leaves the orchestrator dormant.
+  """
+  @spec autoboot_command?([String.t()]) :: boolean()
+  def autoboot_command?([command | _rest]), do: command in @autoboot_commands
+  def autoboot_command?(_args), do: false
+
+  @doc """
+  Loads the runtime configuration, then enables MCP auto-boot when `args` is an
+  `autoboot_command?/1`. Must run before the MCP application starts.
+
+  Why in this order: the supervised orchestrator reads the setting in `init/1`, and
+  ensure_orchestrator_started/0 never restarts an already-running one. `app.config` applies
+  config/runtime.exs, which sets `autoboot` from PRISMATIC_MCP_AUTOBOOT; run after this
+  call it would overwrite the `true`. Mix runs a task once per invocation, so loading it
+  here first means no later `app.config` or `app.start` can apply it again. `load_config`
+  replaces the `app.config` run (a test seam).
+  """
+  @spec enable_autoboot([String.t()], (-> term())) :: :ok
+  def enable_autoboot(args, load_config \\ fn -> Mix.Task.run("app.config") end) do
+    load_config.()
+    if autoboot_command?(args), do: Application.put_env(:prismatic_mcp, :autoboot, true)
+    :ok
+  end
+
   # =============================================================================
   # Command Handlers
   # =============================================================================
@@ -172,6 +214,11 @@ defmodule Mix.Tasks.Mcp.Autoboot do
     case AutoBootOrchestrator.start_all_servers() do
       :ok ->
         output_info("Server startup initiated...", output_config)
+        wait_for_startup_completion(timeout, output_config)
+
+      # The orchestrator booted on init because this task enabled auto-boot (#2089).
+      {:error, {:already_starting, phase}} ->
+        output_info("Server startup already in progress (#{phase})...", output_config)
         wait_for_startup_completion(timeout, output_config)
 
       {:error, reason} ->
@@ -378,7 +425,11 @@ defmodule Mix.Tasks.Mcp.Autoboot do
         end
 
       {:error, reason} ->
-        output_error("Recovery failed: #{inspect(reason)}", output_config)
+        output_error(
+          "Recovery failed: #{AutoBootOrchestrator.refusal_message(reason)}",
+          output_config
+        )
+
         exit({:shutdown, 1})
     end
   end

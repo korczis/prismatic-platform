@@ -288,6 +288,11 @@ defmodule PrismaticWeb.McpApiController do
 
         render_success(conn, data, "Startup already in progress")
 
+      # Why 409: a dormant node (#2089 opt-in, or MCP disabled) refuses by configuration,
+      # which is no server fault; the message names the remedy.
+      {:error, reason} when reason in [:not_enabled, :mcp_disabled, :stdio_mode] ->
+        render_error(conn, AutoBootOrchestrator.refusal_message(reason), 409)
+
       {:error, reason} ->
         render_error(conn, "Failed to start infrastructure: #{inspect(reason)}", 500)
     end

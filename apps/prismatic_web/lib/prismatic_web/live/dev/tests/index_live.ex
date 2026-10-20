@@ -42,7 +42,9 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
       |> assign(:filter_status, "all")
       |> assign(:search_query, "")
       |> assign(:show_coverage, false)
-      |> assign(:watcher_enabled, false)
+      # Why from the runner: a watcher started in another tab or by the keyboard shortcut is
+      # still running after a reload; a hard-coded false showed it as off.
+      |> assign(:watcher_enabled, watcher_running?())
       |> assign(:parallel_enabled, true)
       |> assign(:verbose_enabled, false)
       # dashboard, results, history
@@ -139,22 +141,32 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
   def handle_event("toggle_watcher", _params, socket) do
     updated_socket =
       if socket.assigns.watcher_enabled do
-        TestRunner.stop_watcher()
+        case stop_watcher() do
+          :ok ->
+            socket
+            |> assign(:watcher_enabled, false)
+            |> put_flash(:info, "File watcher stopped")
 
-        socket
-        |> assign(:watcher_enabled, false)
-        |> put_flash(:info, "File watcher stopped")
+          {:error, reason} ->
+            put_flash(socket, :error, "File watcher could not be stopped: #{inspect(reason)}")
+        end
       else
         options = %{
           coverage: socket.assigns.show_coverage,
           parallel: socket.assigns.parallel_enabled
         }
 
-        TestRunner.start_watcher(options)
+        case TestRunner.start_watcher(options) do
+          {:ok, _started_or_running} ->
+            socket
+            |> assign(:watcher_enabled, true)
+            |> put_flash(:info, "File watcher started")
 
-        socket
-        |> assign(:watcher_enabled, true)
-        |> put_flash(:info, "File watcher started")
+          {:error, reason} ->
+            socket
+            |> assign(:watcher_enabled, false)
+            |> put_flash(:error, "File watcher unavailable: #{inspect(reason)}")
+        end
       end
 
     {:noreply, updated_socket}
@@ -196,6 +208,12 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
   def handle_info({:test_runner_status, data}, socket) do
     socket = assign(socket, :status, data)
     {:noreply, socket}
+  end
+
+  # The watcher can start or stop outside this page: another tab, the keyboard shortcut, or
+  # the FileSystem worker exiting.
+  def handle_info({:test_runner_watcher, %{running: running}}, socket) do
+    {:noreply, assign(socket, :watcher_enabled, running)}
   end
 
   @impl true
@@ -708,4 +726,18 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
   defp status_color_class(:failed), do: "bg-red-600"
   defp status_color_class(:skipped), do: "bg-yellow-600"
   defp status_color_class(_), do: "bg-gray-600"
+
+  # Why catch the exit: TestRunner calls are GenServer calls, and a runner that is down or
+  # busy surfaces as an exit, which must not crash the page.
+  defp watcher_running? do
+    TestRunner.watcher_status().running
+  catch
+    :exit, _reason -> false
+  end
+
+  defp stop_watcher do
+    TestRunner.stop_watcher()
+  catch
+    :exit, reason -> {:error, {:test_runner_unavailable, reason}}
+  end
 end

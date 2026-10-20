@@ -182,20 +182,28 @@ defmodule Prismatic.MCP.OrchestratorRecoveryBoundsTest do
     end
   end
 
-  # Builds an active orchestrator state through the real init/1, then swaps in the given
-  # servers. init/1 sets trap_exit on the calling (test) process and schedules a health
-  # check to it; both are undone here so nothing leaks into the test body.
+  # Builds an active orchestrator state through the real init/1 (auto-boot opted in, as
+  # config/test.exs pins it off), then swaps in the given servers and records them all as
+  # started by a boot phase: since #2089 recovery manages only started servers. init/1 sets
+  # trap_exit on the calling (test) process; that is undone here so nothing leaks into the
+  # test body. init/1 arms no health-check timer.
   defp active_state(servers) do
     previous_trap_exit = Process.flag(:trap_exit, false)
 
-    {:ok, state} = AutoBootOrchestrator.init([])
+    {:ok, state} = AutoBootOrchestrator.init(autoboot: true)
 
     Process.flag(:trap_exit, previous_trap_exit)
-    Process.cancel_timer(state.health_check_ref)
 
     config = %{"mcpServers" => Map.new(servers, fn {name, entry} -> {name, entry.config} end)}
 
-    %{state | phase: :idle, config: config, servers: servers, health_check_ref: nil}
+    %{
+      state
+      | phase: :idle,
+        config: config,
+        servers: servers,
+        health_check_ref: nil,
+        started: MapSet.new(Map.keys(servers))
+    }
   end
 
   # One health-check tick. The read-only call first waits out any periodic check the

@@ -2,6 +2,23 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Autoevolve.AutonomousEngine
+  alias Prismatic.Autoevolve.RealityArtifacts
+
+  # Stands in for the "orchestrate" agent in the :plan and :implement phases: it plans and
+  # implements nothing, so a cycle reaches the :gate phase without any commit.
+  defmodule FakeOrchestrator do
+    @moduledoc false
+    def execute(_plan_or_prompt, _opts), do: {:ok, %{files_modified: [], commits: []}}
+  end
+
+  # Why: the real gate runner spawns `mix compile --force` and `mix test --cover`. A test that
+  # reached it would run this suite from inside itself (#2088, the #2069 self-spawn class), so
+  # every engine in this file gets a runner that refuses.
+  defp start_engine(opts) do
+    AutonomousEngine.start_link(Keyword.put_new(opts, :gate_runner, &refuse_gate_run/0))
+  end
+
+  defp refuse_gate_run, do: {:error, :gate_runs_are_stubbed_in_tests}
 
   setup do
     # Start engine with test configuration
@@ -20,8 +37,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       emergency_contacts: ["test@example.com"]
     }
 
-    {:ok, pid} =
-      AutonomousEngine.start_link(config: config, name: :"engine_#{:erlang.unique_integer()}")
+    {:ok, pid} = start_engine(config: config, name: :"engine_#{:erlang.unique_integer()}")
 
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid, :normal)
@@ -32,14 +48,41 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
   describe "start_link/1" do
     test "starts with default configuration" do
-      {:ok, pid} =
-        AutonomousEngine.start_link(name: :"default_engine_#{:erlang.unique_integer()}")
+      {:ok, pid} = start_engine(name: :"default_engine_#{:erlang.unique_integer()}")
 
       assert Process.alive?(pid)
 
       status = AutonomousEngine.get_status(pid)
       assert status.engine_status == :stopped
       assert status.current_cycle == 0
+
+      GenServer.stop(pid)
+    end
+
+    # Regression (#2088): init/1 used to run every quality gate on each start_link.
+    test "runs no quality gate on start and reports no score yet" do
+      test_pid = self()
+
+      runner = fn ->
+        send(test_pid, :gate_run)
+        {:error, :must_not_run_on_start}
+      end
+
+      {:ok, pid} =
+        start_engine(
+          name: :"no_gate_on_start_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test"},
+            cycle_interval_ms: 1000,
+            timebox_minutes: 1
+          },
+          gate_runner: runner
+        )
+
+      status = AutonomousEngine.get_status(pid)
+
+      assert status.last_quality_score == nil
+      refute_received :gate_run
 
       GenServer.stop(pid)
     end
@@ -54,7 +97,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
     test "starts immediately if requested" do
       {:ok, pid} =
-        AutonomousEngine.start_link(
+        start_engine(
           name: :"immediate_engine_#{:erlang.unique_integer()}",
           config: %{
             gitlab_config: %{token: "test", project_id: "test"},
@@ -75,7 +118,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     test "fails with invalid configuration" do
       # Missing GitLab token
       result =
-        AutonomousEngine.start_link(
+        start_engine(
           name: :"invalid_engine_#{:erlang.unique_integer()}",
           config: %{
             gitlab_config: %{token: nil, project_id: "test"},
@@ -329,10 +372,258 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     end
   end
 
+  # Regression (#2088 review): the gate-phase decision as the function the phase calls; the
+  # "a cycle that reaches the :gate phase" tests below drive it through a real cycle.
+  describe "gate_outcome/1" do
+    test "a pass with a complete verdict continues with its score" do
+      gates = [%{name: :format, status: :pass}]
+
+      assert {:critique, ^gates, 91.0} =
+               AutonomousEngine.gate_outcome(
+                 {:ok,
+                  %{
+                    overall_status: :pass,
+                    gates: gates,
+                    inconclusive_gates: [],
+                    quality_score: 91.0
+                  }}
+               )
+    end
+
+    test "a failure fails fast, scored only when every gate produced a verdict" do
+      complete = %{overall_status: :fail, gates: [], inconclusive_gates: [], quality_score: 70.0}
+      partial = %{complete | inconclusive_gates: [:tests]}
+
+      assert {:fail, :quality_gates_failed, 70.0} = AutonomousEngine.gate_outcome({:ok, complete})
+      assert {:fail, :quality_gates_failed, nil} = AutonomousEngine.gate_outcome({:ok, partial})
+    end
+
+    test "a run without a verdict fails fast as inconclusive, never as a pass" do
+      no_verdict = %{
+        overall_status: :error,
+        gates: [],
+        inconclusive_gates: [:tests],
+        quality_score: nil
+      }
+
+      assert {:fail, :quality_gates_inconclusive, nil} =
+               AutonomousEngine.gate_outcome({:ok, no_verdict})
+    end
+
+    test "a runner error fails fast as unavailable" do
+      assert {:fail, {:quality_gates_unavailable, :nested_gate_run}, nil} =
+               AutonomousEngine.gate_outcome({:error, :nested_gate_run})
+    end
+
+    test "only a measured score replaces last_quality_score" do
+      assert AutonomousEngine.measured_quality_score(%{quality_score: 80.0}, nil) == 80.0
+      assert AutonomousEngine.measured_quality_score(%{quality_score: nil}, 75.0) == 75.0
+      assert AutonomousEngine.measured_quality_score(%{status: :failed}, nil) == nil
+    end
+  end
+
+  # Regression (#2088 review): a cycle used to run inside handle_info. Once the gates really
+  # execute, a gate run holds a cycle for minutes, and the kill switch (emergency_stop/2,
+  # 60 s call timeout) could not be served until it ended.
+  describe "a cycle runs off the engine loop" do
+    setup do
+      test_pid = self()
+
+      blocking_scanner = fn _gitlab_config ->
+        send(test_pid, {:scanning, self()})
+        Process.sleep(:infinity)
+      end
+
+      {:ok, pid} =
+        start_engine(
+          name: :"blocked_cycle_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test"},
+            cycle_interval_ms: 100,
+            timebox_minutes: 1
+          },
+          issue_scanner: blocking_scanner
+        )
+
+      :ok = AutonomousEngine.start_evolution(pid)
+      assert_receive {:scanning, cycle_pid}, 5_000
+
+      {:ok, pid: pid, cycle_pid: cycle_pid}
+    end
+
+    test "emergency_stop answers at once and kills the blocked cycle", %{
+      pid: pid,
+      cycle_pid: cycle_pid
+    } do
+      cycle_ref = Process.monitor(cycle_pid)
+
+      assert %{engine_status: :running} = AutonomousEngine.get_status(pid)
+
+      caller = Task.async(fn -> AutonomousEngine.emergency_stop(pid, "blocked cycle") end)
+      assert {:ok, :ok} = Task.yield(caller, 2_000)
+
+      assert_receive {:DOWN, ^cycle_ref, :process, ^cycle_pid, _reason}, 2_000
+      assert %{engine_status: :emergency_stopped} = AutonomousEngine.get_status(pid)
+
+      GenServer.stop(pid)
+    end
+
+    test "a cycle that ends without a result stops the loop", %{pid: pid, cycle_pid: cycle_pid} do
+      %{cycle_task: %Task{ref: ref}} = :sys.get_state(pid)
+      send(pid, {:DOWN, ref, :process, cycle_pid, :lost})
+
+      assert %{engine_status: :stopped} = AutonomousEngine.get_status(pid)
+      assert Enum.any?(AutonomousEngine.get_audit_trail(pid), &(&1.event_type == :cycle_lost))
+
+      # The engine no longer tracks the (still blocked) task, so stop it after the engine.
+      GenServer.stop(pid)
+      Process.exit(cycle_pid, :kill)
+    end
+
+    test "stopping the engine kills the in-flight cycle", %{pid: pid, cycle_pid: cycle_pid} do
+      cycle_ref = Process.monitor(cycle_pid)
+
+      GenServer.stop(pid)
+
+      assert_receive {:DOWN, ^cycle_ref, :process, ^cycle_pid, _reason}, 2_000
+    end
+  end
+
+  # Regression (#2088 review): the cycle result clause (handle_info({ref, {result, time}})),
+  # complete_cycle/3 and the :gate phase wiring through :gate_runner had no end-to-end test.
+  # These drive a whole cycle through the engine; only the issue source, the orchestrate agent,
+  # the gate run and the GitLab writeback are injected.
+  describe "a cycle that reaches the :gate phase" do
+    test "a passing gate run completes the cycle and records its measured score" do
+      gates_run =
+        {:ok,
+         %{
+           overall_status: :pass,
+           gates: [passing_gate(:tests), passing_gate(:format)],
+           inconclusive_gates: [],
+           quality_score: 87.5
+         }}
+
+      pid = run_one_cycle(gates_run)
+
+      assert_receive {:gate_run, gate_caller}, 5_000
+      refute gate_caller == pid, "the gate run must happen off the engine loop"
+      assert_receive {:writeback, :terminate}, 5_000
+
+      assert_receive {AutonomousEngine, :cycle_completed,
+                      %{status: :success, decision: :terminate, quality_score: 87.5}},
+                     5_000
+
+      status = AutonomousEngine.get_status(pid)
+      assert status.current_cycle == 1
+      assert status.last_quality_score == 87.5
+
+      assert %{total_cycles: 1, successful_cycles: 1, failed_cycles: 0, issues_processed: 1} =
+               status.cycle_stats
+
+      assert %{cycle_task: nil} = :sys.get_state(pid)
+
+      completed =
+        Enum.find(AutonomousEngine.get_audit_trail(pid), &(&1.event_type == :cycle_completed))
+
+      assert %{cycle: 1, quality_score: 87.5, event_data: %{cycle_id: cycle_id}} = completed
+      assert is_binary(cycle_id)
+
+      # A :terminate decision schedules no further cycle (determine_next_cycle_delay/2 is 0),
+      # so no second gate run follows within several cycle intervals.
+      refute_receive {:gate_run, _caller}, 500
+
+      GenServer.stop(pid)
+    end
+
+    test "a gate run without a verdict fails the cycle and leaves the score unmeasured" do
+      gates_run =
+        {:ok,
+         %{
+           overall_status: :error,
+           gates: [passing_gate(:format)],
+           inconclusive_gates: [:tests],
+           quality_score: nil
+         }}
+
+      pid = run_one_cycle(gates_run)
+
+      assert_receive {:gate_run, _gate_caller}, 5_000
+
+      assert_receive {AutonomousEngine, :cycle_completed,
+                      %{status: :failed, decision: :fail, error: :quality_gates_inconclusive}},
+                     5_000
+
+      # INV_5 fails fast: no writeback, no further cycle.
+      refute_received {:writeback, _decision}
+
+      status = AutonomousEngine.get_status(pid)
+      assert status.current_cycle == 1
+      assert status.last_quality_score == nil
+      assert %{total_cycles: 1, successful_cycles: 0, failed_cycles: 1} = status.cycle_stats
+
+      refute_receive {:gate_run, _caller}, 500
+
+      GenServer.stop(pid)
+    end
+  end
+
+  defp run_one_cycle(gates_run) do
+    test_pid = self()
+
+    # Keyword-rich enough that ScoringModel scores it above the 0.7 selection threshold.
+    issue = %{
+      id: 42,
+      iid: 42,
+      title: "Improve test coverage and documentation of the quality helper module",
+      description:
+        "Refactor the utility component to a standard pattern and template; optimize " <>
+          "performance, speed, memory, cache, latency and query efficiency; clean error " <>
+          "handling and validation for readability and maintainability; add a guide, " <>
+          "tutorial and example following best practice and convention",
+      labels: ["tests", "documentation", "performance", "code-quality"],
+      complexity: :simple,
+      priority: :urgent,
+      estimated_effort: :xsmall,
+      context: %{}
+    }
+
+    writeback = fn context, _gitlab_config ->
+      send(test_pid, {:writeback, context.decision})
+      {:ok, artifact} = RealityArtifacts.create_artifact(:gitlab_write, "test#cycle", :ok, %{})
+      {:ok, %{artifact: artifact}}
+    end
+
+    {:ok, pid} =
+      start_engine(
+        name: :"gate_cycle_#{:erlang.unique_integer()}",
+        config: %{
+          gitlab_config: %{token: "test", project_id: "test/project"},
+          cycle_interval_ms: 50,
+          timebox_minutes: 1,
+          max_cycles: 3
+        },
+        issue_scanner: fn _gitlab_config -> {:ok, [issue]} end,
+        agent_lookup: fn "orchestrate" -> {:ok, FakeOrchestrator} end,
+        gate_runner: fn ->
+          send(test_pid, {:gate_run, self()})
+          gates_run
+        end,
+        writeback: writeback
+      )
+
+    :ok = AutonomousEngine.subscribe(pid, test_pid)
+    :ok = AutonomousEngine.start_evolution(pid)
+    pid
+  end
+
+  defp passing_gate(name),
+    do: %{name: name, status: :pass, hard_stop: true, metadata: %{warnings_count: 0}}
+
   describe "configuration validation" do
     test "requires GitLab config" do
       {:error, {:config_error, reason}} =
-        AutonomousEngine.start_link(
+        start_engine(
           name: :"no_gitlab_#{:erlang.unique_integer()}",
           config: %{
             cycle_interval_ms: 1000,
@@ -353,7 +644,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
     test "requires cycle_interval_ms" do
       {:error, {:config_error, reason}} =
-        AutonomousEngine.start_link(
+        start_engine(
           name: :"no_interval_#{:erlang.unique_integer()}",
           config: %{
             gitlab_config: %{token: "test", project_id: "test"},
@@ -366,7 +657,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
     test "requires timebox_minutes" do
       {:error, {:config_error, reason}} =
-        AutonomousEngine.start_link(
+        start_engine(
           name: :"no_timebox_#{:erlang.unique_integer()}",
           config: %{
             gitlab_config: %{token: "test", project_id: "test"},
@@ -446,7 +737,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       disabled_config = Map.put(config, :observer_enabled, false)
 
       {:ok, pid} =
-        AutonomousEngine.start_link(
+        start_engine(
           config: disabled_config,
           name: :"no_observer_#{:erlang.unique_integer()}"
         )
@@ -520,12 +811,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       assert stats.quality_improvements == 0
     end
 
-    test "tracks quality score", %{pid: pid} do
+    test "reports no quality score before any gate run produced a verdict", %{pid: pid} do
       status = AutonomousEngine.get_status(pid)
 
-      assert is_float(status.last_quality_score)
-      assert status.last_quality_score >= 0.0
-      assert status.last_quality_score <= 100.0
+      # nil, not a number: no gate has run, and a fabricated score would read as measured.
+      assert status.last_quality_score == nil
     end
   end
 
@@ -533,7 +823,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     test "handles concurrent subscribe requests", %{pid: pid} do
       # Spawn multiple observers
       observers =
-        for i <- 1..10 do
+        for _i <- 1..10 do
           {:ok, observer} =
             Task.start(fn ->
               receive do

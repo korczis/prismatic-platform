@@ -36,8 +36,11 @@ defmodule Prismatic.MCP.StdioSelfSpawnRegressionTest do
   end
 
   describe "AutoBootOrchestrator.dormant_reason/0" do
-    test "is nil outside stdio mode with MCP enabled" do
-      assert AutoBootOrchestrator.dormant_reason() == nil
+    # Since #2089 auto-boot is opt-in and config/test.exs pins it off, so the bare check
+    # reports :not_enabled; an explicit `autoboot: true` is what clears every reason.
+    test "is nil outside stdio mode with MCP enabled and auto-boot opted in" do
+      assert AutoBootOrchestrator.dormant_reason(autoboot: true) == nil
+      assert {:not_enabled, _} = AutoBootOrchestrator.dormant_reason()
     end
 
     test "is :stdio_mode inside a mix mcp.stdio server" do
@@ -87,11 +90,20 @@ defmodule Prismatic.MCP.StdioSelfSpawnRegressionTest do
       assert {:noreply, ^state} = AutoBootOrchestrator.handle_info(:health_check, state)
     end
 
-    test "positive control: outside stdio mode init is active and schedules health checks" do
-      assert {:ok, state} = AutoBootOrchestrator.init([])
+    test "stdio mode wins over an explicit autoboot opt-in" do
+      System.put_env("MCP_STDIO_MODE", "1")
+
+      assert {:ok, state} = AutoBootOrchestrator.init(autoboot: true)
+      assert state.phase == :dormant
+      assert [{:stdio_mode, _}] = state.errors
+    end
+
+    # Since #2089 init/1 arms no health check even when active; start_all_servers/0 does.
+    test "positive control: outside stdio mode an opted-in init is active, timer unarmed" do
+      assert {:ok, state} = AutoBootOrchestrator.init(autoboot: true)
       assert state.phase == :idle
-      assert is_reference(state.health_check_ref)
-      Process.cancel_timer(state.health_check_ref)
+      assert state.health_check_ref == nil
+      refute_received :health_check
     end
   end
 
@@ -117,8 +129,7 @@ defmodule Prismatic.MCP.StdioSelfSpawnRegressionTest do
         }
       }
 
-      {:ok, state} = AutoBootOrchestrator.init([])
-      Process.cancel_timer(state.health_check_ref)
+      {:ok, state} = AutoBootOrchestrator.init(autoboot: true)
 
       servers =
         Map.new(config["mcpServers"], fn {name, server_config} ->
@@ -134,11 +145,13 @@ defmodule Prismatic.MCP.StdioSelfSpawnRegressionTest do
            }}
         end)
 
+      # Both entries count as started by a boot phase (#2089): recovery manages only those.
       assert {:noreply, after_tick} =
                AutoBootOrchestrator.handle_info(:health_check, %{
                  state
                  | config: config,
-                   servers: servers
+                   servers: servers,
+                   started: MapSet.new([essential, opted_out])
                })
 
       Process.cancel_timer(after_tick.health_check_ref)

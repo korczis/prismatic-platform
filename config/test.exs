@@ -42,6 +42,11 @@ config :phoenix, :plug_init_mode, :runtime
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
+# Quality gates never run their built-in `mix` commands in tests (#2088): `mix test --cover`
+# from inside the suite would run the suite again. Gates whose command a test overrides
+# (`:gate_overrides`) still run.
+config :prismatic, Prismatic.Autoevolve.QualityGates, real_commands: false
+
 config :prismatic, Prismatic.Embeddings,
   provider: :openai,
   providers: %{
@@ -269,6 +274,10 @@ config :prismatic_ir_pvm, :env, :test
 # tests. Off in test; prod default keeps full self-healing kernel.
 config :prismatic_kernel, :health_monitor_enabled, false
 
+# MCP auto-boot stays dormant in tests whatever PRISMATIC_MCP_AUTOBOOT says (#2089). Tests
+# that exercise the orchestrator pass `autoboot: true` to init/1 explicitly.
+config :prismatic_mcp, autoboot: false
+
 # PrismaticOllama - Use mock HTTP client in tests
 config :prismatic_ollama,
   http_client: PrismaticOllama.HttpClient.Mock,
@@ -330,6 +339,13 @@ config :prismatic_visitor_intelligence, :epistemic_assertions,
 config :prismatic_visitor_intelligence,
        :gdpr_token_secret,
        "test_only_gdpr_token_secret_deterministic_fixture_do_not_reuse_0000000"
+
+# The DevTools TestRunner never shells out to `mix test` and never watches the working tree
+# in tests (#2087). The application starts it as a singleton in the test env; tests that
+# exercise runs or the watcher inject fakes through this same application env.
+config :prismatic_web, PrismaticWeb.DevTools.TestRunner,
+  runner: :disabled,
+  watcher_starter: :disabled
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

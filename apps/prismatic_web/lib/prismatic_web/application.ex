@@ -231,6 +231,12 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.DevTools.PerformanceMonitor,
       PrismaticWeb.DevTools.Coverage.DataLoader,
       PrismaticWeb.DevTools.DocBrowser,
+      # Must start before TestRunner: TestRunner runs each app's suite as a task under it
+      # and terminates those tasks itself on stop and shutdown (#2087).
+      Supervisor.child_spec(
+        {Task.Supervisor, name: PrismaticWeb.DevTools.TestRunnerTaskSupervisor},
+        id: PrismaticWeb.DevTools.TestRunnerTaskSupervisor
+      ),
       PrismaticWeb.DevTools.TestRunner,
       PrismaticWeb.DevTools.BenchmarkRunner,
 
