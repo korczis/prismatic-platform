@@ -73,11 +73,17 @@ RECENT_7D=$(git log --since="7 days ago" --oneline 2>/dev/null | wc -l | tr -d '
 # Health score (if available)
 HEALTH_SCORE=$(mix health.score 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 || echo "N/A")
 
-# Compilation status (single compile, capture output once)
+# Compilation status (single compile, capture output once).
+# The exit status is kept: `$(mix compile || true)` discarded it, so a compile
+# error without a "warning:" line was reported as CLEAN. `grep -c` prints 0
+# itself when nothing matches; `|| echo 0` appended a second 0.
 COMPILE_STATUS="unknown"
-COMPILE_OUTPUT=$(mix compile 2>&1 || true)
-COMPILE_WARNINGS=$(echo "$COMPILE_OUTPUT" | grep -c "warning:" || echo 0)
-if [[ "$COMPILE_WARNINGS" -gt 0 ]]; then
+COMPILE_EXIT=0
+COMPILE_OUTPUT=$(mix compile 2>&1) || COMPILE_EXIT=$?
+COMPILE_WARNINGS=$(printf '%s\n' "$COMPILE_OUTPUT" | grep -c "warning:" || true)
+if [[ "$COMPILE_EXIT" -ne 0 ]]; then
+  COMPILE_STATUS="FAILED (exit $COMPILE_EXIT)"
+elif [[ "$COMPILE_WARNINGS" -gt 0 ]]; then
   COMPILE_STATUS="$COMPILE_WARNINGS warnings"
 else
   COMPILE_STATUS="CLEAN"
@@ -192,7 +198,11 @@ ARCHIVE_PATH="$OUTPUT_DIR/$ARCHIVE_NAME"
 bash "$SCRIPT_DIR/pack-sources.sh" --profile chatgpt --allow-dirty --output-dir "$OUTPUT_DIR" --quiet 2>/dev/null || true
 
 # Find the generated archive
-PACK_ARCHIVE=$(ls -t "$OUTPUT_DIR"/prismatic-platform-chatgpt-*.zip 2>/dev/null | awk 'NR<=1')
+# ls exits non-zero when pack-sources.sh produced no zip; under `set -e` +
+# pipefail a bare assignment aborted the script here, so the minimal-archive
+# fallback below was unreachable (GitLab #2109).
+PACK_ARCHIVE=$(ls -t "$OUTPUT_DIR"/prismatic-platform-chatgpt-*.zip 2>/dev/null | awk 'NR<=1') \
+  || PACK_ARCHIVE=""
 
 if [[ -z "$PACK_ARCHIVE" ]]; then
   echo "Warning: pack-sources.sh didn't produce a zip, creating minimal archive..."
@@ -209,6 +219,13 @@ fi
 
 # Add PROJECT_STATUS.md into the existing archive
 zip -qj "$PACK_ARCHIVE" "$STATUS_FILE" 2>/dev/null || true
+
+# Both zip calls tolerate failure, so the archive may not exist (zip missing,
+# OUTPUT_DIR not writable). Do not report a pack that was never written.
+if [[ ! -f "$PACK_ARCHIVE" ]]; then
+  echo "Error: no archive was written at $PACK_ARCHIVE" >&2
+  exit 1
+fi
 
 ARCHIVE_SIZE=$(stat -f%z "$PACK_ARCHIVE" 2>/dev/null || stat -c%s "$PACK_ARCHIVE" 2>/dev/null || echo 0)
 ARCHIVE_SIZE_MB=$((ARCHIVE_SIZE / 1024 / 1024))

@@ -5,7 +5,9 @@ set -euo pipefail
 
 set -Eeuo pipefail
 
-MODULE_FILE=$1
+# `${1:-}`: under `set -u` a bare `$1` aborted with "unbound variable" when no
+# argument was given, so the usage text below was unreachable (#2109).
+MODULE_FILE=${1:-}
 
 if [ -z "$MODULE_FILE" ]; then
   echo "Usage: $0 <module_file>"
@@ -19,9 +21,11 @@ if [ ! -f "$MODULE_FILE" ]; then
 fi
 
 # Extract module name
-MODULE_NAME=$(grep -m 1 "defmodule" "$MODULE_FILE" | sed 's/defmodule //' | sed 's/ do$//' | tr -d '\r')
-
-if [ -z "$MODULE_NAME" ]; then
+# grep exits 1 on a file without `defmodule`; under `set -e` + pipefail a bare
+# assignment aborted here silently and the error below was unreachable (#2109).
+if ! MODULE_NAME=$(grep -m 1 "defmodule" "$MODULE_FILE" \
+    | sed 's/defmodule //' | sed 's/ do$//' | tr -d '\r') \
+  || [ -z "$MODULE_NAME" ]; then
   echo "Error: Could not extract module name from $MODULE_FILE"
   exit 1
 fi
@@ -44,8 +48,11 @@ IS_GENSERVER=$(grep -c "use GenServer" "$MODULE_FILE" || true)
 IS_SUPERVISOR=$(grep -c "use Supervisor" "$MODULE_FILE" || true)
 IS_SCHEMA=$(grep -c "use Ecto.Schema" "$MODULE_FILE" || true)
 
-# Extract public functions (simplified - looks for 'def ' lines)
-PUBLIC_FUNCTIONS=$(grep -E "^\s*def " "$MODULE_FILE" | grep -v "defp " | sed 's/def //' | sed 's/(.*$//' | tr '\n' ' ')
+# Extract public functions (simplified - looks for 'def ' lines).
+# A module with no `def` line (only macros or structs) made grep exit 1, which
+# under pipefail aborted the script before any skeleton was written (#2109).
+PUBLIC_FUNCTIONS=$({ grep -E "^\s*def " "$MODULE_FILE" || true; } | { grep -v "defp " || true; } \
+  | sed 's/def //' | sed 's/(.*$//' | tr '\n' ' ')
 
 # Generate test skeleton
 cat > "$TEST_FILE" << EOF
