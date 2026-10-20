@@ -42,8 +42,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       # Get company by IČO (circuit breaker protected)
       {:ok, company} = Ares.get_by_ico("21893641")
 
-      # Search by statutory representative
-      {:ok, companies} = Ares.search_by_person("Jan Novák")
+      # ARES has no person-name search: answered without a request
+      {:error, :not_publicly_searchable} = Ares.search_by_person("Jan Novák")
 
       # Get VAT information
       {:ok, vat_info} = Ares.get_vat_info("CZ21893641")
@@ -83,6 +83,24 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   `datumZanikuCinnosti`, `ekonomickeAktivity`/`cinnosti`, `pravniForma` as a map), so every
   company was a non-payer with no activities, and most legal forms were
   "Unknown legal form".
+
+  ## Search pages and person search (GitLab #2122)
+
+  `search_by_name/2` reads one page of at most `:limit` subjects; ARES states in
+  `pocetCelkem` how many matched. More matches than the page holds are
+  `{:partial, page, total}`, never `{:ok, page}`. `search/2` keeps its Source contract
+  (`{:ok, results}` bounded by the caller's `:limit`) and puts `matches_total` and
+  `truncated: true` into each result's `metadata`. Captured example:
+  `test/support/fixtures/ares/vyhledat_skoda_121_pocet2.json` (`pocetCelkem` 12, two
+  subjects returned).
+
+  `search_by_person/2` is `{:error, :not_publicly_searchable}` without a request. ARES v3
+  has no filter for an engaged person's name: `EkonomickeSubjektyKomplexFiltr` takes `ico`,
+  `obchodniJmeno`, `sidlo`, `pravniForma`, `financniUrad`, `pravniFormaRos` and `czNace`
+  (`v3/api-docs`, checked 2026-10-20), and `AngazovanaOsobaFiltr` is referenced by no
+  search. The `jmeno` key this function used to send is ignored, so every request was
+  answered `400 CHYBA_VSTUPU / VSTUP_PRAZDNY` (captured:
+  `test/support/fixtures/ares/vyhledat_jmeno_400.json`).
 
   ## Integration with Source Behaviour
 
@@ -191,16 +209,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
     with_circuit_breaker(
       fn ->
-        with :ok <- RateLimiter.check_rate_limit(@source_name),
-             {:ok, results} <- search_by_name(query, limit: limit) do
-          formatted_results =
-            results
-            |> Enum.take(limit)
-            |> Enum.map(&format_as_search_result/1)
+        with :ok <- RateLimiter.check_rate_limit(@source_name) do
+          case search_by_name(query, limit: limit) do
+            {:ok, results} ->
+              {:ok, results |> Enum.take(limit) |> Enum.map(&format_as_search_result/1)}
 
-          {:ok, formatted_results}
-        else
-          {:error, reason} -> {:error, reason}
+            # The caller's `:limit` bounds the answer; how many ARES matched stays on each
+            # result, so the page is not read as every match (GitLab #2122).
+            {:partial, results, total} ->
+              {:ok,
+               results
+               |> Enum.take(limit)
+               |> Enum.map(&(&1 |> format_as_search_result() |> mark_truncated(total)))}
+
+            {:error, reason} ->
+              {:error, reason}
+          end
         end
       end,
       fallback: fn -> {:error, :service_unavailable} end
@@ -287,7 +311,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       {:ok, []}
   """
   @spec search_by_name(String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, Source.error_reason()}
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, Source.error_reason()}
   def search_by_name(name, opts \\ []) when is_binary(name) do
     Logger.info("Searching ARES for business name: #{name}")
 
@@ -307,15 +331,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   @doc false
   # Classifies an answer of `POST /ekonomicke-subjekty/vyhledat` (GitLab #2104). Only
   # `pocetCelkem: 0` is "nothing matched"; a body that is not a search result is an error,
-  # never `{:ok, []}`. Public for offline tests.
-  @spec search_result({:ok, term()} | {:error, term()}) :: {:ok, [map()]} | {:error, term()}
+  # never `{:ok, []}`. A page holding fewer subjects than `pocetCelkem` is
+  # `{:partial, page, total}`, and a list without `pocetCelkem` cannot say whether it is
+  # complete, so it is an error (GitLab #2122). Public for offline tests.
+  @spec search_result({:ok, term()} | {:error, term()}) ::
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, term()}
   def search_result(response) do
     case response do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
-      {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
-        {:ok, Enum.map(subjects, &format_business_entity/1)}
+      # An empty page under a positive total contradicts itself: an error, not "0 of N".
+      {:ok, %{"ekonomickeSubjekty" => [_ | _] = subjects, "pocetCelkem" => total}}
+      when is_integer(total) and total > 0 ->
+        subjects |> Enum.map(&format_business_entity/1) |> search_page(total)
 
       {:ok, other} ->
         {:error, {:unexpected_response, bounded(other)}}
@@ -348,24 +377,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   end
 
   @doc """
-  Search for businesses by person name (statutory representatives).
+  Search for businesses by a person's name (statutory representatives).
+
+  ARES v3 offers no such search, so this answers `{:error, :not_publicly_searchable}`
+  without a request; see "Search pages and person search" in the moduledoc. A caller must
+  report the source as not checked, never as "no affiliations". Statutory bodies of a
+  known IČO are read by `get_registry_relations/2`.
   """
-  @spec search_by_person(String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, Source.error_reason()}
-  def search_by_person(name, opts \\ []) when is_binary(name) do
-    Logger.info("Searching ARES for person: #{name}")
-
-    limit = Keyword.get(opts, :limit, 50)
-
-    body = %{
-      "jmeno" => name,
-      "start" => 0,
-      "pocet" => limit
-    }
-
-    "/ekonomicke-subjekty/vyhledat"
-    |> make_post_request(body)
-    |> search_result()
+  @spec search_by_person(String.t(), keyword()) :: {:error, :not_publicly_searchable}
+  def search_by_person(name, _opts \\ []) when is_binary(name) do
+    {:error, :not_publicly_searchable}
   end
 
   @doc """
@@ -460,7 +481,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       retry: false
     ]
 
-    case Req.get(options) do
+    case options |> with_test_options() |> Req.get() do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 
@@ -511,7 +532,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       retry: false
     ]
 
-    case Req.post(options) do
+    case options |> with_test_options() |> Req.post() do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 
@@ -545,6 +566,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
         Logger.debug("ARES unexpected error: #{inspect(reason)}")
         {:error, {:unexpected_error, reason}}
     end
+  end
+
+  # Extra `Req` options from the application environment, merged over the request's own. Only
+  # the offline tests set them (an `:adapter` that answers with a captured body, GitLab #2122);
+  # unset everywhere else, so production requests are unchanged.
+  defp with_test_options(options) do
+    Keyword.merge(options, Application.get_env(:prismatic_osint_sources, :ares_req_options, []))
   end
 
   ## Private Functions - Caching
@@ -588,6 +616,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   end
 
   ## Private Functions - Formatting
+
+  # `pocetCelkem` of the search the result came from, when ARES matched more subjects
+  # than it returned.
+  defp mark_truncated(result, total) do
+    Map.update!(result, :metadata, &Map.merge(&1, %{matches_total: total, truncated: true}))
+  end
+
+  defp search_page(entities, total) when total > length(entities),
+    do: {:partial, entities, total}
+
+  defp search_page(entities, _total), do: {:ok, entities}
 
   defp format_as_search_result(entity) do
     %{

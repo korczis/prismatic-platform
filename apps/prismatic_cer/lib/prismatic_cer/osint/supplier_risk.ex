@@ -221,14 +221,21 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     results =
       run_lookups(
         [
-          fn -> search_ares_affiliations(name, params) end,
+          fn -> ares_affiliations(name) end,
           fn -> search_commercial_register(name, params) end
         ],
         timeout
       )
 
-    [ares_result, register_result] = results
+    discovery_result(results)
+  end
 
+  @doc false
+  # Combines the two discovery searches, `[ares_result, register_result]`, into the
+  # affiliations found and the sources that were not checked. Public for offline tests.
+  @spec discovery_result([{:ok, [map()]} | {:error, term()}]) ::
+          {:ok, [map()], [:ares | :commercial_register]}
+  def discovery_result([ares_result, register_result] = results) do
     # A failed search is a source that was not checked, not "no affiliations" (GitLab #2105).
     not_checked =
       for {source, {:error, _reason}} <- [ares: ares_result, commercial_register: register_result],
@@ -245,28 +252,16 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     {:ok, affiliations, not_checked}
   end
 
-  defp search_ares_affiliations(name, _params) do
-    case Ares.search_by_person(name) do
-      {:ok, results} ->
-        affiliations =
-          results
-          |> Enum.map(&parse_ares_affiliation/1)
-          |> Enum.reject(&is_nil/1)
-
-        {:ok, affiliations}
-
-      {:error, reason} ->
-        Logger.debug("ARES person search failed: #{inspect(reason)}")
-        {:error, reason}
-    end
-
-    # A raise while reading the answer is a search that was not read, never {:ok, []}.
-    # These are the shape errors a malformed answer raises, kept as a readable reason; any
-    # other raise is caught by `run_lookups/2` as `{:error, {:exit, reason}}`, also not checked.
-  rescue
-    e in [KeyError, ArgumentError, MatchError, FunctionClauseError, BadMapError, CaseClauseError] ->
-      Logger.warning("ARES person search unreadable: #{inspect(e)}")
-      {:error, {:unreadable_response, e}}
+  @doc false
+  # ARES v3 has no search by an engaged person's name: `Ares.search_by_person/2` answers
+  # `{:error, :not_publicly_searchable}` without a request (GitLab #2122), so ARES is a
+  # source that was not checked, never "no affiliations". Statutory bodies of a known IČO
+  # come from `CommercialRegister` below. Public for offline tests.
+  @spec ares_affiliations(String.t()) :: {:error, term()}
+  def ares_affiliations(name) do
+    {:error, reason} = Ares.search_by_person(name)
+    Logger.debug("ARES person search not available: #{inspect(reason)}")
+    {:error, reason}
   end
 
   defp search_commercial_register(name, _params) do
@@ -288,28 +283,6 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     # which raise ArgumentError on malformed registry data: a page that was not read.
   rescue
     e in [ArgumentError] -> {:error, {:malformed_register_data, e}}
-  end
-
-  defp parse_ares_affiliation(result) do
-    data = result.data || %{}
-
-    %{
-      company_name: Map.get(data, :company_name) || Map.get(data, :nazev) || "Unknown",
-      ico: Map.get(data, :ico) || "",
-      role: Map.get(data, :role) || Map.get(data, :funkce) || "associated",
-      role_type: classify_role(Map.get(data, :role) || Map.get(data, :funkce)),
-      company_status: :unknown,
-      company_risk_level: :unknown,
-      risk_factors: [],
-      verification_status: :pending,
-      start_date: parse_date(Map.get(data, :start_date) || Map.get(data, :datum_od)),
-      end_date: parse_date(Map.get(data, :end_date) || Map.get(data, :datum_do)),
-      source: :ares
-    }
-
-    # result.data field access raises KeyError when an ARES search result lacks :data
-  rescue
-    _e in [KeyError] -> nil
   end
 
   defp parse_or_affiliation(result) do

@@ -131,16 +131,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
     search_type = Keyword.get(opts, :type) || detect_search_type(query)
     limit = Keyword.get(opts, :limit, 100)
 
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, results} <- perform_search(query, search_type, opts) do
-      formatted_results =
-        results
-        |> Enum.take(limit)
-        |> Enum.map(&format_as_search_result/1)
+    with :ok <- RateLimiter.check_rate_limit(@source_name) do
+      case perform_search(query, search_type, opts) do
+        {:ok, results} ->
+          {:ok, results |> Enum.take(limit) |> Enum.map(&format_as_search_result/1)}
 
-      {:ok, formatted_results}
-    else
-      {:error, reason} -> {:error, reason}
+        # A name or person search ARES cut off: each result says how many ARES matched
+        # (GitLab #2122), so the page is not read as every match.
+        {:partial, results, total} ->
+          {:ok,
+           results
+           |> Enum.take(limit)
+           |> Enum.map(&(&1 |> format_as_search_result() |> mark_truncated(total)))}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
     end
   end
 
@@ -219,9 +225,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
 
       iex> Rzp.search_by_name("Navigara")
       {:ok, [%{ico: "...", name: "Navigara AI s.r.o.", ...}]}
+
+  The name resolves through the ARES name search: when ARES matched more subjects than it
+  returned, the answer is `{:partial, page, total}` (GitLab #2122).
   """
   @spec search_by_name(String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, Source.error_reason()}
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, Source.error_reason()}
   def search_by_name(name, opts \\ []) when is_binary(name) do
     Logger.info("Searching RŽP by name: #{name}")
     perform_search(name, :name, opts)
@@ -234,9 +243,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
 
       iex> Rzp.search_by_person("Novák Jan")
       {:ok, [%{person_name: "Novák Jan", businesses: [...]}]}
+
+  Like `search_by_name/2`, `{:partial, page, total}` when ARES matched more subjects than
+  it returned.
   """
   @spec search_by_person(String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, Source.error_reason()}
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, Source.error_reason()}
   def search_by_person(name, opts \\ []) when is_binary(name) do
     Logger.info("Searching RŽP by person: #{name}")
     perform_search(name, :person, opts)
@@ -359,16 +371,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   # accounting for it against the shared bucket, and would block for the full
   # request timeout during an outage rather than failing fast. That is the same
   # defect this module fixed on the IČO path, so it is fixed the same way.
+  #
+  # ARES answers one page of at most `:limit` subjects; `{:partial, page, total}` says it
+  # matched more (GitLab #2122). The page crosses the breaker as an `{:ok, _}` value, since
+  # the breaker would wrap the bare tuple as `{:ok, tuple}`, and comes out unchanged.
   defp guarded_name_search(name, opts) do
     fn ->
       case AresCommon.check_rate_limit() do
-        :ok -> Ares.search_by_name(name, opts) |> wrap_business_outcome()
+        :ok -> name |> Ares.search_by_name(opts) |> into_breaker() |> wrap_business_outcome()
         {:error, :rate_limited} -> {:ok, {:no_register_record, :rate_limited}}
       end
     end
     |> with_circuit_breaker(fallback: fn -> {:error, :service_unavailable} end)
     |> unwrap_business_outcome()
+    |> out_of_breaker()
   end
+
+  defp into_breaker({:partial, entities, total}), do: {:ok, {:ares_page, entities, total}}
+  defp into_breaker(result), do: result
+
+  defp out_of_breaker({:ok, {:ares_page, entities, total}}), do: {:partial, entities, total}
+  defp out_of_breaker(result), do: result
 
   # Flattens an AresRzp extract into the shape this adapter's callers and its
   # `format_as_search_result/1` already expect.
@@ -439,6 +462,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   end
 
   ## Private Functions - Formatting
+
+  defp mark_truncated(result, total) do
+    Map.update!(result, :metadata, &Map.merge(&1, %{matches_total: total, truncated: true}))
+  end
 
   defp format_as_search_result(entity) do
     ico = Map.get(entity, :ico)

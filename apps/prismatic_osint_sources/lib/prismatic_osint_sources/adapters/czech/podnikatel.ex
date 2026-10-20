@@ -138,14 +138,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
     )
 
     result =
-      with :ok <- safe_check_rate_limit(),
-           {:ok, results} <- do_search(query, limit, include_ratings, timeout) do
-        formatted_results =
-          results
-          |> Enum.take(limit)
-          |> Enum.map(&format_as_search_result/1)
+      with :ok <- safe_check_rate_limit() do
+        case do_search(query, limit, include_ratings, timeout) do
+          {:ok, results} ->
+            {:ok, format_page(results, limit, nil)}
 
-        {:ok, formatted_results}
+          # The caller's `:limit` bounds the answer; how many subjects ARES matched stays
+          # on each result, so the page is not read as every match (GitLab #2122).
+          {:partial, results, total} ->
+            {:ok, format_page(results, limit, total)}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
       end
 
     # Emit telemetry stop event
@@ -493,7 +498,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
     # Use ARES API for searching (Podnikatel.cz search uses JavaScript rendering)
     # ARES returns ICO numbers which we can then use to fetch details from Podnikatel.cz
     case search_via_ares(name, max_results, timeout) do
-      {:ok, results} ->
+      {:ok, {results, total}} when total > length(results) ->
+        {:partial, results, total}
+
+      {:ok, {results, _total}} ->
         {:ok, results}
 
       {:error, reason} ->
@@ -502,9 +510,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
     end
   end
 
+  # The page size is `pocet`; ARES does not read `maxPocet`, which this search used to
+  # send, so the caller's limit was ignored (GitLab #2122).
   defp search_via_ares(name, max_results, timeout) do
-    # ARES search API endpoint (POST request)
-    body = Jason.encode!(%{obchodniJmeno: name, maxPocet: max_results})
+    body = Jason.encode!(%{obchodniJmeno: name, pocet: max_results})
 
     options = [
       url: @ares_search_url,
@@ -520,40 +529,61 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       max_retries: 2
     ]
 
+    # The page and ARES's total travel as one `{:ok, _}` value: the circuit breaker
+    # passes `{:ok, _}` and `{:error, _}` through and would wrap any other shape.
     with_circuit_breaker(
-      fn ->
-        case Req.post(options) do
-          {:ok, %{status: 200, body: %{"ekonomickeSubjekty" => subjects}}}
-          when is_list(subjects) ->
-            results = Enum.map(subjects, &parse_ares_subject/1)
-            {:ok, results}
-
-          {:ok, %{status: 200, body: body}} when is_binary(body) ->
-            # Response wasn't parsed as JSON - try to decode
-            case Jason.decode(body) do
-              {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
-                results = Enum.map(subjects, &parse_ares_subject/1)
-                {:ok, results}
-
-              _ ->
-                {:error, :ares_parse_failed}
-            end
-
-          {:ok, %{status: 200, body: _}} ->
-            # No results
-            {:ok, []}
-
-          {:ok, %{status: status}} ->
-            Logger.warning("ARES search API error: status=#{status}")
-            {:error, {:ares_error, status}}
-
-          {:error, reason} ->
-            Logger.warning("ARES search request failed: #{inspect(reason)}")
-            {:error, {:ares_request_failed, reason}}
-        end
-      end,
+      fn -> options |> with_test_options() |> Req.post() |> ares_search_answer() end,
       fallback: fn -> {:error, :circuit_open} end
     )
+  end
+
+  @doc false
+  # Classifies ARES's answer to the name search (GitLab #2122) as `{:ok, {page, total}}`,
+  # `total` being ARES's `pocetCelkem`. Only `pocetCelkem: 0` is "nothing matched": a body
+  # that is not a search result, or a list without `pocetCelkem` (which cannot say whether
+  # it is complete), is an error, never `{:ok, {[], _}}`. Public for offline tests.
+  @spec ares_search_answer({:ok, map()} | {:error, term()}) ::
+          {:ok, {[map()], non_neg_integer()}} | {:error, term()}
+  def ares_search_answer({:ok, %{status: 200, body: body}}) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, decoded} -> ares_search_answer({:ok, %{status: 200, body: decoded}})
+      {:error, _} -> {:error, :ares_parse_failed}
+    end
+  end
+
+  def ares_search_answer({:ok, %{status: 200, body: %{"pocetCelkem" => 0}}}), do: {:ok, {[], 0}}
+
+  # An empty page under a positive total contradicts itself and falls through to the error.
+  def ares_search_answer(
+        {:ok,
+         %{
+           status: 200,
+           body: %{"ekonomickeSubjekty" => [_ | _] = subjects, "pocetCelkem" => total}
+         }}
+      )
+      when is_integer(total) and total > 0 do
+    {:ok, {Enum.map(subjects, &parse_ares_subject/1), total}}
+  end
+
+  def ares_search_answer({:ok, %{status: 200, body: other}}) do
+    {:error, {:unexpected_response, other |> inspect() |> String.slice(0, 200)}}
+  end
+
+  def ares_search_answer({:ok, %{status: status}}) do
+    Logger.warning("ARES search API error: status=#{status}")
+    {:error, {:ares_error, status}}
+  end
+
+  def ares_search_answer({:error, reason}) do
+    Logger.warning("ARES search request failed: #{inspect(reason)}")
+    {:error, {:ares_request_failed, reason}}
+  end
+
+  # Extra `Req` options for the ARES search from the application environment, merged over
+  # the request's own: the `:ares_req_options` seam the `Ares` adapter reads. Only the
+  # offline tests set it (an `:adapter` answering with a captured body); unset elsewhere.
+  defp with_test_options(options) do
+    Keyword.merge(options, Application.get_env(:prismatic_osint_sources, :ares_req_options, []))
   end
 
   defp parse_ares_subject(subject) do
@@ -1189,6 +1219,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   end
 
   ## Private Functions - Formatting
+
+  defp format_page(results, limit, total) do
+    results
+    |> Enum.take(limit)
+    |> Enum.map(&(&1 |> format_as_search_result() |> mark_truncated(total)))
+  end
+
+  # `pocetCelkem` of the ARES search a result came from, when ARES matched more subjects
+  # than it returned.
+  defp mark_truncated(result, nil), do: result
+
+  defp mark_truncated(result, total) do
+    Map.update!(result, :metadata, &Map.merge(&1, %{matches_total: total, truncated: true}))
+  end
 
   defp format_as_search_result(entity) do
     %{

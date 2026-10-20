@@ -125,7 +125,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresV3RecordTest do
 
   # `search_by_person/2` mapped any 200 body that was not a search result to `{:ok, []}`, so
   # a changed or error body read as "this person has no ARES companies".
-  describe "search_result/1 (search_by_name/2 and search_by_person/2)" do
+  # (`search_by_person/2` sends no request since GitLab #2122; see ares_search_pages_test.exs.)
+  describe "search_result/1 (search_by_name/2)" do
     test "a body that is not a search result is an error, never {:ok, []}" do
       assert {:error, {:unexpected_response, _}} =
                Ares.search_result({:ok, %{"kod" => "CHYBA_VSTUPU", "popis" => "neplatný dotaz"}})

@@ -742,6 +742,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresVrLiveTest do
         # ARES narrowed its index; the assertion still holds if it now answers.
         assert is_list(results)
 
+      # A first page with ARES's total is also an answer (GitLab #2122).
+      {:partial, results, total} ->
+        assert length(results) < total
+
       {:error, reason} ->
         flunk("expected :too_many_results or a result list, got #{inspect(reason)}")
     end
