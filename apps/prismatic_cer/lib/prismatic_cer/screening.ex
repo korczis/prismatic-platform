@@ -1104,8 +1104,8 @@ defmodule PrismaticCer.Screening do
 
   # Sources this screening lists but never queries, with the reason: they are not checked,
   # never counted as checked. ARES connections need an employer IČO; no media source is
-  # wired (`LegalEconomicRisk.search_media_mentions/2` is a placeholder that always answers
-  # `[]`).
+  # wired (`LegalEconomicRisk.search_media_mentions/2` answers
+  # `{:error, :media, :not_implemented}`).
   defp not_queried(params) do
     no_ico = if Map.get(params, :ico), do: %{}, else: %{ares: :no_ico}
 

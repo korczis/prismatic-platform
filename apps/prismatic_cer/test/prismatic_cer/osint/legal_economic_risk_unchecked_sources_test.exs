@@ -156,4 +156,85 @@ defmodule PrismaticCer.OSINT.LegalEconomicRiskUncheckedSourcesTest do
       assert profile.sources_not_checked == []
     end
   end
+
+  # #2120: the media check answered `{:ok, []}` from a placeholder, so `:media` was listed as
+  # checked with no adverse mention although no media source is wired.
+  describe "media check (#2120)" do
+    test "the media search is not performed, never an empty answer" do
+      assert LegalEconomicRisk.search_media_mentions("Jan Novák", %{}) ==
+               {:error, :media, :not_implemented}
+    end
+
+    test "the media check from check_list/4 lands in sources_not_checked" do
+      [media: media_check] =
+        "Jan Novák"
+        |> LegalEconomicRisk.check_list(%{}, true, false)
+        |> Keyword.take([:media])
+
+      results =
+        LegalEconomicRisk.run_checks(
+          [isir: fn -> {:ok, []} end, media: media_check],
+          5_000,
+          "Jan Novák"
+        )
+
+      assert {:ok, profile} = LegalEconomicRisk.build_profile("Jan Novák", results, %{})
+      assert profile.sources_not_checked == [:media]
+      refute :media in profile.sources_checked
+      assert profile.media_mentions == []
+    end
+
+    test "positive control: without media monitoring the check is not listed at all" do
+      refute Keyword.has_key?(LegalEconomicRisk.check_list("Jan Novák", %{}, false, false), :media)
+    end
+  end
+
+  # #2120: both connection lookups mapped an error (and the ARES one any raise) to `[]`, so the
+  # check always answered `{:ok, connections}` and `:connections` was listed as checked while
+  # neither the Commercial Register nor ARES had answered.
+  describe "connections check (#2120)" do
+    @risky %{entity_name: "Likvidace s.r.o.", connection_type: :statutory, risk_level: :high}
+
+    test "neither register answering is an error for the check, never an empty list" do
+      assert LegalEconomicRisk.connections_result({:error, :timeout}, {:error, :rate_limited}) ==
+               {:error, :connections, {:timeout, :rate_limited}}
+
+      assert LegalEconomicRisk.connections_result(:not_queried, {:error, :rate_limited}) ==
+               {:error, :connections, :rate_limited}
+    end
+
+    test "one register failing is partial, keeping what the other answered" do
+      assert LegalEconomicRisk.connections_result({:error, :timeout}, {:ok, [@risky]}) ==
+               {:partial, :connections, [@risky], :timeout}
+
+      assert LegalEconomicRisk.connections_result({:ok, [@risky]}, {:error, :rate_limited}) ==
+               {:partial, :connections, [@risky], :rate_limited}
+    end
+
+    test "an unread or partial connections check lands in sources_not_checked" do
+      for answer <- [
+            LegalEconomicRisk.connections_result({:error, :timeout}, {:error, :rate_limited}),
+            LegalEconomicRisk.connections_result({:error, :timeout}, {:ok, [@risky]})
+          ] do
+        results = %{isir: {:ok, []}, connections: answer}
+
+        assert {:ok, profile} = LegalEconomicRisk.build_profile("Jan Novák", results, %{})
+        assert profile.sources_not_checked == [:connections]
+        refute :connections in profile.sources_checked
+      end
+    end
+
+    test "positive control: both registers answering is checked, with every connection" do
+      answer = LegalEconomicRisk.connections_result({:ok, []}, {:ok, [@risky]})
+      assert answer == {:ok, [@risky]}
+
+      assert LegalEconomicRisk.connections_result(:not_queried, {:ok, []}) == {:ok, []}
+
+      assert {:ok, profile} =
+               LegalEconomicRisk.build_profile("Jan Novák", %{connections: answer}, %{})
+
+      assert profile.sources_checked == [:connections]
+      assert profile.risky_connections == [@risky]
+    end
+  end
 end
