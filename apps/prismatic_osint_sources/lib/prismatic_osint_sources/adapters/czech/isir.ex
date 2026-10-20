@@ -476,13 +476,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isir do
   defp do_parse_search_results(html, search_type, search_term) do
     Logger.debug("Parsing ISIR search results with Floki (#{search_type}): #{search_term}")
 
+    # A page that cannot be parsed is a failed search, never `{:ok, []}`: callers read an empty
+    # list as "ISIR has no proceeding for this debtor" (GitLab #2123).
     with {:ok, document} <- Floki.parse_document(html),
-         proceedings <- extract_isir_search_proceedings(document, search_type, search_term) do
+         {:ok, proceedings} <- extract_isir_search_proceedings(document, search_type, search_term) do
       {:ok, proceedings}
     else
+      {:error, {:unparsed_rows, _count} = reason} = error ->
+        Logger.warning("ISIR page lists debtors but no row parsed: #{inspect(reason)}")
+        error
+
       {:error, reason} ->
         Logger.warning("Failed to parse ISIR HTML: #{inspect(reason)}")
-        {:ok, []}
+        {:error, {:parse_failed, reason}}
     end
   end
 
@@ -498,14 +504,25 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isir do
       |> Floki.find("td.underLined")
       |> Enum.map(&extract_isir_proceeding_from_lustrace_row(&1, search_type, search_term))
       |> Enum.reject(&is_nil/1)
+      |> counted_rows(debtor_count)
     else
       # Fallback to legacy selectors for index.do endpoint
-      document
-      |> Floki.find("tr.result, table.isir-table tbody tr, .proceeding-row")
-      |> Enum.map(&extract_isir_proceeding_from_row(&1, search_type, search_term))
-      |> Enum.reject(&is_nil/1)
+      proceedings =
+        document
+        |> Floki.find("tr.result, table.isir-table tbody tr, .proceeding-row")
+        |> Enum.map(&extract_isir_proceeding_from_row(&1, search_type, search_term))
+        |> Enum.reject(&is_nil/1)
+
+      {:ok, proceedings}
     end
   end
+
+  # ISIR states how many debtors it found. When fewer rows parsed, the markup changed:
+  # answering with the rows that parsed would report a listed debtor as having no proceeding.
+  defp counted_rows(proceedings, debtor_count) when length(proceedings) < debtor_count,
+    do: {:error, {:unparsed_rows, debtor_count - length(proceedings)}}
+
+  defp counted_rows(proceedings, _debtor_count), do: {:ok, proceedings}
 
   # Extract debtor count from "POČET NALEZENÝCH DLUŽNÍKŮ" field
   defp do_extract_debtor_count(document) do
