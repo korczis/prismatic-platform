@@ -4,7 +4,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
   PERF doctrine AST pattern detection.
 
   Detects performance anti-patterns using AST analysis:
-  - Enum.empty?(list) or not Enum.empty?(list) (O(n) instead of O(1))
+  - length(list) == 0 or length(list) > 0 (O(n) instead of O(1))
   - Repo.all without limit (unbounded queries)
   - N+1 queries (Repo calls inside Enum.map/each)
   """
@@ -14,10 +14,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
 
   ## Examples
 
-      iex> ast = quote do: Enum.empty?([1, 2])
+      iex> ast = quote do: length([1, 2]) == 0
       iex> violations = Mix.Tasks.Check.Doctrines.Ast.PerfChecker.check_node(ast, %{file: "test.ex"})
-      iex> is_list(violations)
-      true
+      iex> Enum.map(violations, & &1.violation_type)
+      [:length_comparison]
   """
   @spec check_node(Macro.t(), map()) :: [map()]
   def check_node(node, context) do
@@ -28,7 +28,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
     ])
   end
 
-  # Enum.empty?(x) or not Enum.empty?(x)
+  # length(x) == 0 or length(x) > 0
   @spec check_length_comparison(Macro.t(), map()) :: [map()]
   defp check_length_comparison({op, meta, [{:length, _, [_]}, 0]}, context)
        when op in [:==, :>] do
@@ -116,14 +116,18 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
     found
   end
 
-  # Check if AST contains Repo.get/one/all call
+  # Check if AST contains Repo.get/one/all call.
+  #
+  # A same-named call on another module (`Map.get/2`) keeps the accumulator as it
+  # is. It used to reset it to false, so a Repo call followed by any `Map.get`
+  # in the same body was forgotten and a real N+1 reported clean.
   @spec contains_repo_call?(Macro.t()) :: boolean()
   defp contains_repo_call?(ast) do
     {_, found} =
       Macro.prewalk(ast, false, fn
-        {{:., _, [{:__aliases__, _, repo_parts}, fn_name]}, _, _} = node, _acc
+        {{:., _, [{:__aliases__, _, repo_parts}, fn_name]}, _, _} = node, acc
         when fn_name in [:get, :get!, :one, :one!, :all] ->
-          if List.last(repo_parts) == :Repo, do: {node, true}, else: {node, false}
+          if List.last(repo_parts) == :Repo, do: {node, true}, else: {node, acc}
 
         node, acc ->
           {node, acc}

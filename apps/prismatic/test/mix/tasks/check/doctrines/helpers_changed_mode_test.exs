@@ -33,9 +33,18 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersChangedModeTest do
   # pass without exercising the index at all.
   defp from_repo_root(fun), do: File.cd!(@repo_root, fun)
 
+  # A GIT_DIR or GIT_WORK_TREE inherited from a hook would make `git -C <scratch>`
+  # and the helper's own git calls act on the real repository: the scratch
+  # `commit` would land on the developer's branch and the scratch `config` would
+  # be written into the real repository's config. Every scratch git call clears
+  # them, and the setup below clears them in the VM for the helper's calls.
+  @scratch_git_env [{"GIT_INDEX_FILE", nil}, {"GIT_DIR", nil}, {"GIT_WORK_TREE", nil}]
+
   setup do
     tmp_index = Path.join(System.tmp_dir!(), "zero_idx_#{:erlang.unique_integer([:positive])}")
-    previous = System.get_env("GIT_INDEX_FILE")
+    previous = Map.new(@scratch_git_env, fn {var, _} -> {var, System.get_env(var)} end)
+    System.delete_env("GIT_DIR")
+    System.delete_env("GIT_WORK_TREE")
 
     File.mkdir_p!(@probe_dir)
 
@@ -43,9 +52,10 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersChangedModeTest do
       File.rm(tmp_index)
       File.rm_rf!(@probe_dir)
 
-      if previous,
-        do: System.put_env("GIT_INDEX_FILE", previous),
-        else: System.delete_env("GIT_INDEX_FILE")
+      Enum.each(previous, fn
+        {var, nil} -> System.delete_env(var)
+        {var, value} -> System.put_env(var, value)
+      end)
     end)
 
     {:ok, tmp_index: tmp_index}
@@ -73,7 +83,12 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersChangedModeTest do
     File.mkdir_p!(repo)
     on_exit(fn -> File.rm_rf!(repo) end)
 
-    {_, 0} = System.cmd("git", ["init", "-q", "-b", "main", repo], stderr_to_stdout: true)
+    {_, 0} =
+      System.cmd("git", ["init", "-q", "-b", "main", repo],
+        stderr_to_stdout: true,
+        env: @scratch_git_env
+      )
+
     repo
   end
 
@@ -94,7 +109,7 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersChangedModeTest do
       "core.hooksPath=/dev/null"
     ]
 
-    System.cmd("git", config ++ args, stderr_to_stdout: true, env: [{"GIT_INDEX_FILE", nil}])
+    System.cmd("git", config ++ args, stderr_to_stdout: true, env: @scratch_git_env)
   end
 
   describe "scannable_lines/2 in changed mode" do
@@ -322,6 +337,60 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersChangedModeTest do
         end)
 
       assert kept == violations
+    end
+  end
+
+  describe "changed_line_numbers/1 under a colouring git config (#2118)" do
+    setup do
+      System.delete_env("GIT_INDEX_FILE")
+      :ok
+    end
+
+    test "still finds the hunks when color.diff=always is configured" do
+      repo = scratch_repo()
+      rel = "colour.ex"
+      path = Path.join(repo, rel)
+
+      File.write!(path, "line1\nline2\nline3\n")
+      {_, 0} = git_in(repo, ["add", "--", rel])
+      {_, 0} = git_in(repo, ["commit", "-m", "base"])
+
+      File.write!(path, "line1\nline2 edited\nline3\n")
+      {_, 0} = git_in(repo, ["add", "--", rel])
+
+      # Repository-local, so the helper's own git call reads it exactly as it would
+      # read a developer's global setting.
+      {_, 0} = git_in(repo, ["config", "color.diff", "always"])
+
+      # Control: the setting really colours this repository's diff, so the
+      # assertion below exercises the escape-coded case.
+      {coloured, 0} = git_in(repo, ["diff", "--cached", "-U0", "--", rel])
+      assert coloured =~ "\e["
+
+      # Without --no-color no `@@` header is recognised and the result is nil,
+      # which callers read as "no staged diff" and scan the whole file.
+      assert File.cd!(repo, fn -> Helpers.changed_line_numbers(rel) end) == MapSet.new([2])
+    end
+
+    test "scratch git calls never reach a repository named by an inherited GIT_DIR" do
+      # Stands in for the developer's repository when a hook leaks GIT_DIR.
+      decoy = scratch_repo()
+      decoy_git_dir = Path.join(decoy, ".git")
+      System.put_env("GIT_DIR", decoy_git_dir)
+
+      repo = scratch_repo()
+      File.write!(Path.join(repo, "a.ex"), "a\n")
+      {_, 0} = git_in(repo, ["add", "--", "a.ex"])
+      {_, 0} = git_in(repo, ["commit", "-q", "-m", "base"])
+      {_, 0} = git_in(repo, ["config", "color.diff", "always"])
+
+      System.delete_env("GIT_DIR")
+
+      # The commit and the config landed in the scratch repository only.
+      assert {_, 0} = git_in(repo, ["rev-parse", "--verify", "HEAD"])
+      assert {_, status} = git_in(decoy, ["rev-parse", "--verify", "HEAD"])
+      assert status != 0
+      assert {_, 1} = git_in(decoy, ["config", "--local", "color.diff"])
     end
   end
 end

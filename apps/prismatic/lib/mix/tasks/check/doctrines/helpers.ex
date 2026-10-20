@@ -240,7 +240,13 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   """
   @spec changed_line_numbers(String.t()) :: MapSet.t(pos_integer()) | nil
   def changed_line_numbers(file) do
-    case System.cmd("git", ["diff", "--cached", "-U0", file], stderr_to_stdout: true) do
+    # `--no-color`: with `color.diff=always` in the user's config every hunk header
+    # arrives wrapped in escape codes, no `@@` line is recognised, and the result
+    # silently depended on that config (#2118). `--` keeps a path that starts with
+    # a dash from being read as an option.
+    case System.cmd("git", ["diff", "--cached", "--no-color", "-U0", "--", file],
+           stderr_to_stdout: true
+         ) do
       {output, 0} -> parse_added_line_numbers(output)
       _ -> nil
     end

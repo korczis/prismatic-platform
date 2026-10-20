@@ -166,10 +166,15 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
   end
 
   describe "check_file/1 - PERF doctrine" do
-    test "detects Enum.empty?(list)" do
+    # The fixtures in this file deliberately contain `length(list) == 0` and
+    # `length(list) > 0`: those are the patterns PerfChecker detects. A regex
+    # sweep (fefa8e980b, Credo ExpensiveEmptyEnumCheck) rewrote them inside
+    # these source strings to `Enum.empty?/1`, which the checker correctly does
+    # not flag. Every PERF assertion below then failed. Keep them as written.
+    test "detects length(list) == 0" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: Enum.empty?(list)
+        def bad(list), do: length(list) == 0
       end
       """
 
@@ -184,10 +189,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       File.rm!(file)
     end
 
-    test "detects not Enum.empty?(list)" do
+    test "detects length(list) > 0" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: not Enum.empty?(list)
+        def bad(list), do: length(list) > 0
       end
       """
 
@@ -201,7 +206,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
     test "does NOT flag direct emptiness pattern check (list == [])" do
       # Per CLAUDE.md doctrine: `list == []` is the GOOD O(1) pattern;
-      # `Enum.empty?(list)` is the O(n) anti-pattern.
+      # `length(list) == 0` is the O(n) anti-pattern.
       source = ~S"""
       defmodule TestMod do
         def good(list) do
@@ -216,7 +221,39 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       assert length_violations == []
       File.rm!(file)
     end
+
+    test "detects a Repo call inside Enum.map" do
+      assert n_plus_one_count(~S"""
+             defmodule TestMod do
+               def names(ids), do: Enum.map(ids, fn id -> Repo.get(User, id) end)
+             end
+             """) == 1
+    end
+
+    test "a later same-named call on another module does not hide the Repo call" do
+      # The walk used to reset its result on every non-Repo get/one/all call, so
+      # the trailing Map.get erased the Repo.get it had already seen.
+      assert n_plus_one_count(~S"""
+             defmodule TestMod do
+               def names(ids) do
+                 Enum.map(ids, fn id -> Repo.get(User, id) |> Map.get(:name) end)
+               end
+             end
+             """) == 1
+    end
+
+    test "does not flag Enum.map whose body has no Repo call" do
+      assert n_plus_one_count(~S"""
+             defmodule TestMod do
+               def names(ids, users), do: Enum.map(ids, fn id -> Map.get(users, id) end)
+             end
+             """) == 0
+    end
   end
+
+  # The checker's doc example pins the detected pattern; without this line the
+  # example is never executed and can drift (see the fefa8e980b note above).
+  doctest Mix.Tasks.Check.Doctrines.Ast.PerfChecker
 
   describe "check_file/1 - SEAL doctrine" do
     test "detects Code.eval_string with dynamic arg" do
@@ -371,7 +408,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = """
       # PERF:EXEMPT
       defmodule TestMod do
-        def bad(list), do: list == []
+        def bad(list), do: length(list) == 0
       end
       """
 
@@ -414,7 +451,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       # ZERO:EXEMPT
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: Enum.empty?(list)
+        def bad_perf(list), do: length(list) == 0
       end
       """
 
@@ -432,23 +469,32 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
   end
 
   describe "documented marker aliases" do
+    # These two fixtures use an explicit `try`, which is the case their names
+    # describe: the marker sits on the line above `try do`, and the checker
+    # reports a `try` at the `try` line, so the marker covers it. The 2026-05-07
+    # PreferImplicitTry sweep (1e3e0d77e7) rewrote the fixture text into an
+    # implicit-try body. There the violation is reported on the `def` line, ABOVE
+    # the marker, so the tests could not pass. Each also runs the same source
+    # with the marker replaced by a plain comment: without that control, an
+    # empty result would pass whether the marker suppressed anything or not.
     test "ZERO:RESCUE_OK suppresses bare_rescue on the next line" do
       source = """
       defmodule TestMod do
         def boundary do
           # ZERO:RESCUE_OK
-          something()
-        rescue
-          _ -> :error
+          try do
+            something()
+          rescue
+            _ -> :error
+          end
         end
       end
       """
 
-      file = write_tmp(source)
-      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
-      bare = Enum.filter(violations, &(&1.violation_type == :bare_rescue))
-      assert bare == []
-      File.rm!(file)
+      assert bare_rescues(source) == []
+
+      unmarked = String.replace(source, "# ZERO:RESCUE_OK", "# plain comment")
+      assert [%{line: 4}] = bare_rescues(unmarked)
     end
 
     test "ZERO:BARE_RESCUE_OK suppresses bare_rescue when placed before try" do
@@ -456,18 +502,19 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule TestMod do
         def boundary do
           # ZERO:BARE_RESCUE_OK
-          something()
-        rescue
-          _ -> :error
+          try do
+            something()
+          rescue
+            _ -> :error
+          end
         end
       end
       """
 
-      file = write_tmp(source)
-      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
-      bare = Enum.filter(violations, &(&1.violation_type == :bare_rescue))
-      assert bare == []
-      File.rm!(file)
+      assert bare_rescues(source) == []
+
+      unmarked = String.replace(source, "# ZERO:BARE_RESCUE_OK", "# plain comment")
+      assert [%{line: 4}] = bare_rescues(unmarked)
     end
 
     test "ZERO:TO_ATOM_OK suppresses string_to_atom" do
@@ -519,13 +566,13 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
     end
 
     test "PERF:LENGTH_OK suppresses length_comparison" do
-      # The actual violation is `Enum.empty?(list)` (O(n) anti-pattern);
+      # The actual violation is `length(list) == 0` (O(n) anti-pattern);
       # `list == []` is the doctrine-approved O(1) check, so using it here
       # would make the test pass vacuously.
       source = """
       defmodule TestMod do
         # PERF:LENGTH_OK
-        def empty?(list), do: Enum.empty?(list)
+        def empty?(list), do: length(list) == 0
       end
       """
 
@@ -588,7 +635,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
       source2 = ~S"""
       defmodule Mod2 do
-        def bad(list), do: Enum.empty?(list)
+        def bad(list), do: length(list) == 0
       end
       """
 
@@ -638,7 +685,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: list == []
+        def bad_perf(list), do: length(list) == 0
       end
       """
 
@@ -659,7 +706,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: list == []
+        def bad_perf(list), do: length(list) == 0
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -681,7 +728,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: Enum.empty?(list)
+        def bad_perf(list), do: length(list) == 0
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -704,7 +751,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule BadModule do
         def atom_bad(x), do: String.to_atom(x)
         def sleep_bad, do: Process.sleep(100)
-        def length_bad(list), do: Enum.empty?(list)
+        def length_bad(list), do: length(list) == 0
         def eval_bad(code), do: Code.eval_string(code)
       end
       """
@@ -720,6 +767,20 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
       File.rm!(file)
     end
+  end
+
+  defp bare_rescues(source) do
+    file = write_tmp(source)
+    {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+    File.rm!(file)
+    Enum.filter(violations, &(&1.violation_type == :bare_rescue))
+  end
+
+  defp n_plus_one_count(source) do
+    file = write_tmp(source)
+    {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:perf])
+    File.rm!(file)
+    Enum.count(violations, &(&1.violation_type == :n_plus_one))
   end
 
   defp write_tmp(content) do

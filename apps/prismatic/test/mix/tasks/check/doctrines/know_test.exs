@@ -15,11 +15,17 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
   these tests pin the git subprocess count at exactly 1 regardless of how many
   files the pillar is asked to judge.
 
+  The pillar also used to be unable to fail (#2135). A failed `git diff` read as
+  "nothing added", and a full scan consulted the staged diff too, which is empty
+  outside a commit, so it judged nothing. The tests below pin both: changed mode
+  raises when git cannot answer, and a full scan judges every module it is given.
+
   Why `async: false`: the spawn counter works by prepending a PATH wrapper for
   the whole VM; a concurrently running test would see (and pollute) it too.
   """
   use ExUnit.Case, async: false
 
+  alias Mix.Tasks.Check.Doctrines.Helpers.GitCommandError
   alias Mix.Tasks.Check.Doctrines.Know
 
   @moduletag :unit
@@ -75,7 +81,7 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
 
   describe "check/2 subprocess bound" do
     test "spawns exactly one git subprocess regardless of file count" do
-      {result, spawns} = count_git_spawns(fn -> Know.check(probe_files(500), []) end)
+      {result, spawns} = count_git_spawns(fn -> Know.check(probe_files(500), changed: true) end)
 
       assert result == :ok
       assert length(know_spawns(spawns)) == 1
@@ -84,7 +90,7 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
     test "subprocess count is identical for 1, 100, and 1000 files" do
       counts =
         for n <- [1, 100, 1000] do
-          {_, spawns} = count_git_spawns(fn -> Know.check(probe_files(n), []) end)
+          {_, spawns} = count_git_spawns(fn -> Know.check(probe_files(n), changed: true) end)
           length(know_spawns(spawns))
         end
 
@@ -109,32 +115,37 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
     System.cmd("git", config ++ args, stderr_to_stdout: true, env: @scratch_git_env)
   end
 
+  # The code under test runs git with the VM's environment, so a GIT_DIR,
+  # GIT_WORK_TREE or GIT_INDEX_FILE inherited from a hook must not reach it.
+  defp setup_scratch_repo(_context) do
+    previous = Map.new(@scratch_git_env, fn {var, _} -> {var, System.get_env(var)} end)
+    Enum.each(previous, fn {var, _} -> System.delete_env(var) end)
+
+    repo = Path.join(System.tmp_dir!(), "know_repo_#{:erlang.unique_integer([:positive])}")
+    File.mkdir_p!(Path.join(repo, "lib/probe"))
+    File.mkdir_p!(Path.join(repo, "apps/probe_app/lib/probe"))
+
+    on_exit(fn ->
+      File.rm_rf!(repo)
+      restore_env(previous)
+    end)
+
+    {_, 0} = scratch_git(repo, ["init", "-q", "-b", "main"])
+    {:ok, repo: repo}
+  end
+
+  defp restore_env(previous) do
+    Enum.each(previous, fn
+      {var, nil} -> System.delete_env(var)
+      {var, value} -> System.put_env(var, value)
+    end)
+  end
+
   describe "added-file membership (#2050)" do
     # Once the pillars see umbrella-root files, a root `lib/x.ex` is a substring
     # of every added `apps/<app>/lib/x.ex`. Substring membership judged the
     # modified root file as new and charged it with a KNOW violation.
-    setup do
-      # The code under test runs git with the VM's environment, so a GIT_DIR,
-      # GIT_WORK_TREE or GIT_INDEX_FILE inherited from a hook must not reach it.
-      previous = Map.new(@scratch_git_env, fn {var, _} -> {var, System.get_env(var)} end)
-      Enum.each(previous, fn {var, _} -> System.delete_env(var) end)
-
-      repo = Path.join(System.tmp_dir!(), "know_repo_#{:erlang.unique_integer([:positive])}")
-      File.mkdir_p!(Path.join(repo, "lib/probe"))
-      File.mkdir_p!(Path.join(repo, "apps/probe_app/lib/probe"))
-
-      on_exit(fn ->
-        File.rm_rf!(repo)
-
-        Enum.each(previous, fn
-          {var, nil} -> System.delete_env(var)
-          {var, value} -> System.put_env(var, value)
-        end)
-      end)
-
-      {_, 0} = scratch_git(repo, ["init", "-q", "-b", "main"])
-      {:ok, repo: repo}
-    end
+    setup :setup_scratch_repo
 
     test "a modified root file is not new when an app file shares its suffix", %{repo: repo} do
       root_rel = "lib/probe/widget.ex"
@@ -154,7 +165,7 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
       File.write!(Path.join(repo, app_rel), app_source)
       {_, 0} = scratch_git(repo, ["add", "--", app_rel])
 
-      assert File.cd!(repo, fn -> Know.check([root_rel, app_rel], []) end) == :ok
+      assert File.cd!(repo, fn -> Know.check([root_rel, app_rel], changed: true) end) == :ok
     end
 
     test "a genuinely added root module is still judged", %{repo: repo} do
@@ -164,7 +175,184 @@ defmodule Mix.Tasks.Check.Doctrines.KnowTest do
       {_, 0} = scratch_git(repo, ["add", "--", root_rel])
 
       assert {:violations, [%{file: ^root_rel, check: "MISSING_GLOSSARY"}]} =
-               File.cd!(repo, fn -> Know.check([root_rel], []) end)
+               File.cd!(repo, fn -> Know.check([root_rel], changed: true) end)
+    end
+
+    test "an added module opted out with KNOW:INTERNAL is not judged", %{repo: repo} do
+      root_rel = "lib/probe/internal.ex"
+
+      File.write!(
+        Path.join(repo, root_rel),
+        "# KNOW:INTERNAL\ndefmodule Knowprobe.Qzxv do\nend\n"
+      )
+
+      {_, 0} = scratch_git(repo, ["add", "--", root_rel])
+
+      assert File.cd!(repo, fn -> Know.check([root_rel], changed: true) end) == :ok
+    end
+
+    test "an added module in a glossary-covered domain passes", %{repo: repo} do
+      root_rel = "lib/probe/covered.ex"
+      File.write!(Path.join(repo, root_rel), "defmodule Knowprobe.Covzz do\nend\n")
+      {_, 0} = scratch_git(repo, ["add", "--", root_rel])
+      gloss = Path.join(repo, "apps/prismatic_web/lib/probe/glossary_terms.ex")
+      File.mkdir_p!(Path.dirname(gloss))
+      File.write!(gloss, "# Covzz: a covered probe domain\n")
+
+      assert File.cd!(repo, fn -> Know.check([root_rel], changed: true) end) == :ok
+    end
+  end
+
+  describe "changed mode cannot read the staged diff (#2135)" do
+    test "raises GitCommandError instead of reporting nothing added" do
+      # A GIT_DIR that names no repository is the leaked-hook failure class: every
+      # git call fails. The old code read that as "no file was added" and passed.
+      missing =
+        Path.join(System.tmp_dir!(), "know_no_repo_#{:erlang.unique_integer([:positive])}")
+
+      previous = %{"GIT_DIR" => System.get_env("GIT_DIR")}
+      System.put_env("GIT_DIR", missing)
+
+      try do
+        error =
+          assert_raise GitCommandError, fn ->
+            Know.check(["apps/know_probe_app/lib/know_probe.ex"], changed: true)
+          end
+
+        assert error.exit_status != 0
+        assert error.command =~ "--diff-filter=A"
+      after
+        restore_env(previous)
+      end
+    end
+  end
+
+  defp write_module(repo, rel, source) do
+    path = Path.join(repo, rel)
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, source)
+    rel
+  end
+
+  describe "full scan (#2135)" do
+    setup :setup_scratch_repo
+
+    test "judges every module it is given, one violation per uncovered domain", %{repo: repo} do
+      # Nothing is staged in the scratch repo. The old full scan asked the staged
+      # diff which files were new, got none, and passed without reading a file.
+      first = write_module(repo, "lib/probe/a.ex", "defmodule Knowprobe.Qzxv.A do\nend\n")
+      second = write_module(repo, "lib/probe/b.ex", "defmodule Knowprobe.Qzxv.B do\nend\n")
+
+      exempt =
+        write_module(repo, "lib/probe/c.ex", "# KNOW:EXEMPT\ndefmodule Knowprobe.Wvut do\nend\n")
+
+      covered = write_module(repo, "lib/probe/d.ex", "defmodule Knowprobe.Covzz do\nend\n")
+
+      write_module(
+        repo,
+        "apps/prismatic_web/lib/probe/glossary_terms.ex",
+        "# Covzz: a covered probe domain\n"
+      )
+
+      {result, spawns} =
+        count_git_spawns(fn ->
+          File.cd!(repo, fn -> Know.check([second, first, exempt, covered], []) end)
+        end)
+
+      assert {:violations, [violation]} = result
+      assert violation.file == first
+      assert violation.check == "MISSING_GLOSSARY"
+      assert violation.message =~ "'qzxv'"
+      assert violation.message =~ "2 module file(s)"
+
+      # A full scan has no staged diff to consult.
+      assert know_spawns(spawns) == []
+    end
+
+    test "passes when every domain is covered", %{repo: repo} do
+      covered = write_module(repo, "lib/probe/d.ex", "defmodule Knowprobe.Covzz do\nend\n")
+      write_module(repo, "apps/prismatic_web/lib/probe/glossary_terms.ex", "covzz\n")
+
+      assert File.cd!(repo, fn -> Know.check([covered], []) end) == :ok
+    end
+
+    test "honours the policy's KNOW:INTERNAL and KNOW:GLOSSARY_OK opt-outs", %{repo: repo} do
+      internal =
+        write_module(
+          repo,
+          "lib/probe/e.ex",
+          "# KNOW:INTERNAL\ndefmodule Knowprobe.Qzxv do\nend\n"
+        )
+
+      waived =
+        write_module(
+          repo,
+          "lib/probe/f.ex",
+          "# KNOW:GLOSSARY_OK no user-facing concept\ndefmodule Knowprobe.Wvut do\nend\n"
+        )
+
+      # Control: the same domain without a marker is reported, so the :ok above
+      # comes from the markers and not from an empty glossary lookup.
+      plain = write_module(repo, "lib/probe/g.ex", "defmodule Knowprobe.Qzxv do\nend\n")
+
+      assert File.cd!(repo, fn -> Know.check([internal, waived], []) end) == :ok
+
+      assert {:violations, [%{file: ^plain}]} =
+               File.cd!(repo, fn -> Know.check([internal, waived, plain], []) end)
+    end
+
+    test "a domain must appear as a whole word, not inside another word", %{repo: repo} do
+      ai = write_module(repo, "lib/probe/h.ex", "defmodule Knowprobe.Ai do\nend\n")
+      gloss = "apps/prismatic_web/lib/probe/glossary_terms.ex"
+
+      # "maintain" contains "ai"; substring coverage used to accept it.
+      write_module(repo, gloss, "# maintain the build\n")
+
+      assert {:violations, [%{file: ^ai} = violation]} =
+               File.cd!(repo, fn -> Know.check([ai], []) end)
+
+      assert violation.message =~ "'ai'"
+
+      write_module(repo, gloss, "# AI: artificial intelligence\n")
+      assert File.cd!(repo, fn -> Know.check([ai], []) end) == :ok
+    end
+
+    test "a CamelCase domain is covered by its words written together or apart", %{repo: repo} do
+      # `Knowprobe.QzxvWvut` has the domain "qzxvwvut". A glossary documents a
+      # two-word concept as "Qzxv Wvut" or "qzxv_wvut" at least as often as
+      # "QzxvWvut"; single-token matching reported all of those as uncovered.
+      camel = write_module(repo, "lib/probe/j.ex", "defmodule Knowprobe.QzxvWvut do\nend\n")
+      gloss = "apps/prismatic_web/lib/probe/glossary_terms.ex"
+
+      for text <- ["# Qzxv Wvut: a probe\n", "%{qzxv_wvut: 1}\n", "QzxvWvutGlossary\n"] do
+        write_module(repo, gloss, text)
+        assert File.cd!(repo, fn -> Know.check([camel], []) end) == :ok, text
+      end
+
+      # Control: one of the two words alone does not cover the domain.
+      write_module(repo, gloss, "# Qzxv only\n")
+
+      assert {:violations, [%{file: ^camel}]} =
+               File.cd!(repo, fn -> Know.check([camel], []) end)
+    end
+
+    test "says so when no glossary source was found", %{repo: repo} do
+      # The glob is relative to the cwd; a run outside the umbrella root finds no
+      # source and reports every domain. The message names the cause.
+      plain = write_module(repo, "lib/probe/k.ex", "defmodule Knowprobe.Qzxv do\nend\n")
+
+      assert {:violations, [violation]} = File.cd!(repo, fn -> Know.check([plain], []) end)
+      assert violation.message =~ "No glossary source matched"
+
+      write_module(repo, "apps/prismatic_web/lib/probe/glossary_terms.ex", "# unrelated\n")
+      assert {:violations, [violation]} = File.cd!(repo, fn -> Know.check([plain], []) end)
+      refute violation.message =~ "No glossary source matched"
+    end
+
+    test "a single-segment module has no domain to judge", %{repo: repo} do
+      root_only = write_module(repo, "lib/probe/i.ex", "defmodule Knowprobe do\nend\n")
+
+      assert File.cd!(repo, fn -> Know.check([root_only], []) end) == :ok
     end
   end
 end
