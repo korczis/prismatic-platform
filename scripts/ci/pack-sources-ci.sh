@@ -97,7 +97,10 @@ cmd_validate() {
   log "Validating archive..."
 
   local archive
-  archive=$(ls -t "$OUTPUT_DIR"/*.zip 2>/dev/null | head -1)
+  # ls exits non-zero when the glob matches nothing; under `set -e` + pipefail
+  # a bare assignment aborted `pack-sources-ci.sh validate` silently, so the
+  # "No archive found" branch below was unreachable (GitLab #2109).
+  archive=$(ls -t "$OUTPUT_DIR"/*.zip 2>/dev/null | head -1) || archive=""
 
   if [[ -z "$archive" ]]; then
     log_error "No archive found in $OUTPUT_DIR"

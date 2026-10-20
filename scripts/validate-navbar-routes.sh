@@ -69,12 +69,36 @@ echo "📁 Navigation File: $NAVIGATION_FILE"
 echo "📁 Router File: $ROUTER_FILE"
 echo ""
 
-# Extract all navigate="/path" patterns from navigation.ex
+# Extract the literal paths of navigation.ex links, in both the plain-string
+# form navigate="/path" and the verified-route form navigate={~p"/path"}.
+# Links built from a variable (navigate={item.href}) cannot be read statically.
 echo -e "${BLUE}🔍 Extracting navigation links...${NC}"
-NAVBAR_LINKS=$(grep -o 'navigate="[^"]*"' "$NAVIGATION_FILE" | sed 's/navigate="//g' | sed 's/"//g' | sort -u)
+# grep exits 1 when navigation.ex has no such link; under `set -e` + pipefail
+# a bare assignment aborted here with exit 1, so the "no links" branch below
+# was unreachable (GitLab #2109).
+RAW_LINKS=$({ grep -oE 'navigate=("[^"]*"|\{~p"[^"]*"\})' "$NAVIGATION_FILE" || true; } \
+    | sed -E 's/^navigate=(\{~p)?"//; s/"\}?$//' | sort -u)
+# A path with an interpolation (~p"/cases/#{@id}") names a parameterised route
+# and cannot be compared literally, so it is skipped and counted. A query
+# string or fragment is not part of the route and is dropped.
+INTERPOLATED_LINKS=$(awk 'index($0, "#{") > 0' <<< "$RAW_LINKS")
+NAVBAR_LINKS=$(awk 'index($0, "#{") == 0 { sub(/[?#].*$/, ""); if ($0 != "") print }' \
+    <<< "$RAW_LINKS" | sort -u)
+if [[ -n "$INTERPOLATED_LINKS" ]]; then
+    echo -e "${YELLOW}Skipped $(wc -l <<< "$INTERPOLATED_LINKS" | tr -d ' ') interpolated link(s):${NC}"
+    while IFS= read -r link; do
+        echo "  • $link"
+    done <<< "$INTERPOLATED_LINKS"
+fi
 
 if [[ -z "$NAVBAR_LINKS" ]]; then
     echo -e "${YELLOW}⚠️  WARNING: No navigation links found in navigation.ex${NC}"
+    # Zero extracted links means nothing was validated. Strict mode is a gate,
+    # so it must not pass on an extractor that read nothing.
+    if [[ "$STRICT_MODE" == "true" ]]; then
+        echo -e "${RED}❌ FAILURE: strict mode validated 0 links${NC}"
+        exit 1
+    fi
     exit 0
 fi
 
@@ -114,8 +138,13 @@ MANUAL_ROUTES=$(cat << 'EOF'
 EOF
 )
 
-# Also extract actual routes from router file as backup
-ROUTER_ROUTES=$(grep -o 'live "[^"]*"' "$ROUTER_FILE" | sed 's/live "//g' | sed 's/"//g' | sort -u)
+# Also extract actual routes from router file as backup. Both call forms are
+# read: `live "/path"` and the parenthesised `live("/path"` the router uses.
+# `|| true` inside the group: grep exits 1 on a router without live routes,
+# which under pipefail + `set -e` aborted the script here (#2109).
+# The leading class keeps `live` a whole word (not the tail of `alive (`).
+ROUTER_ROUTES=$({ grep -oE '(^|[^[:alnum:]_.])live[ (]"[^"]*"' "$ROUTER_FILE" || true; } \
+    | sed -E 's/^.*live[ (]"//; s/"$//' | sort -u)
 
 # Extract scoped routes (e.g. scope "/hub" -> live "/dashboard" = /hub/dashboard)
 SCOPED_ROUTES=""
@@ -127,7 +156,8 @@ while IFS= read -r line; do
         CURRENT_SCOPE="$scope_match"
     fi
     # Detect live routes within a scope
-    live_match=$(echo "$line" | grep -o 'live "[^"]*"' | head -1 | sed 's/live "//g' | sed 's/"//g' || true)
+    live_match=$(echo "$line" | grep -oE '(^|[^[:alnum:]_.])live[ (]"[^"]*"' | head -1 \
+        | sed -E 's/^.*live[ (]"//; s/"$//' || true)
     if [[ -n "$live_match" && -n "$CURRENT_SCOPE" ]]; then
         SCOPED_ROUTES="$SCOPED_ROUTES
 ${CURRENT_SCOPE}${live_match}"
@@ -170,7 +200,10 @@ while IFS= read -r navbar_link; do
         VIOLATIONS=$((VIOLATIONS + 1))
 
         # Try to find similar routes for suggestions
-        SIMILAR=$(echo "$LIVE_ROUTES" | grep -i "$(basename "$navbar_link")" | head -3)
+        # grep exits 1 when nothing is similar; under pipefail + `set -e` that
+        # aborted the script at the first such violation, before the summary
+        # that reports the violations (#2109).
+        SIMILAR=$(echo "$LIVE_ROUTES" | { grep -i "$(basename "$navbar_link")" || true; } | head -3)
         if [[ -n "$SIMILAR" ]]; then
             echo -e "${YELLOW}   💡 Similar routes found:${NC}"
             while IFS= read -r similar_route; do

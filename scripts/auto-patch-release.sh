@@ -18,8 +18,12 @@ set -euo pipefail
 set -euo pipefail
 
 # ─── Read current version ────────────────────────────────────────────────────
-CURRENT=$(grep -m1 'version:' mix.exs | grep -oP '"\K[0-9]+\.[0-9]+\.[0-9]+')
-if [ -z "$CURRENT" ]; then
+# grep exits 1 when mix.exs has no version line; under `set -e` + pipefail a
+# bare `CURRENT=$(...)` aborted here without a message, so the error branch
+# below was unreachable (GitLab #2109). The failed read and the empty read
+# share that branch.
+if ! CURRENT=$(grep -m1 'version:' mix.exs | grep -oP '"\K[0-9]+\.[0-9]+\.[0-9]+') \
+  || [ -z "$CURRENT" ]; then
   echo "ERROR: Could not read version from mix.exs"
   exit 1
 fi

@@ -420,9 +420,13 @@ steroid_cached_run() {
     return 0
   fi
 
+  # This library turns on `set -e` in every script that sources it, and a bare
+  # `result=$("$@")` aborted the caller at the assignment when the command
+  # failed: its output was never echoed and the exit code never returned
+  # (GitLab #2109).
   local result
-  result=$("$@")
-  local exit_code=$?
+  local exit_code=0
+  result=$("$@") || exit_code=$?
 
   if [[ $exit_code -eq 0 ]]; then
     steroid_cache_set "$key" "$result"
@@ -553,12 +557,15 @@ steroid_retry() {
   local cmd=("$@")
 
   local attempt=1
+  local exit_code
   while (( attempt <= max_attempts )); do
-    if "${cmd[@]}"; then
+    # `if cmd; then ...; fi` left `$?` at 0 after a failed command, so an
+    # exhausted retry returned 0 and a failure read as success (#2109).
+    exit_code=0
+    "${cmd[@]}" || exit_code=$?
+    if (( exit_code == 0 )); then
       return 0
     fi
-
-    local exit_code=$?
 
     if (( attempt == max_attempts )); then
       steroid_result "fail" "Command failed after $max_attempts attempts"

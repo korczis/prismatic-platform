@@ -119,7 +119,12 @@ check_flyctl
 check_authentication
 
 echo "Fetching secrets list from Fly.io..."
-SECRETS_LIST=$(get_secrets_list)
+# A failing `flyctl secrets list` fails the pipeline under pipefail, and a bare
+# `SECRETS_LIST=$(...)` then aborted the script under `set -e`, so the warning
+# written for exactly that case never printed and no secret was reported
+# missing (GitLab #2109). A failed fetch is treated as an empty list: every
+# required secret is then reported missing and the script exits 1.
+SECRETS_LIST=$(get_secrets_list) || SECRETS_LIST=""
 
 if [ -z "$SECRETS_LIST" ]; then
   echo -e "${YELLOW}WARNING: No secrets found or unable to fetch secrets list${NC}"
@@ -130,6 +135,8 @@ fi
 MISSING_REQUIRED=()
 MISSING_RECOMMENDED=()
 MISSING_OPTIONAL=()
+# Incremented with VAR=$((VAR + 1)): `((VERIFIED_COUNT++))` on the zero counter
+# returns 1 and aborted the script under `set -e` at the first secret found.
 VERIFIED_COUNT=0
 
 # =============================================================================
@@ -142,7 +149,7 @@ echo ""
 for secret in "${REQUIRED_SECRETS[@]}"; do
   if check_secret "$secret" "$SECRETS_LIST"; then
     echo -e "  ${GREEN}[OK]${NC} $secret"
-    ((VERIFIED_COUNT++))
+    VERIFIED_COUNT=$((VERIFIED_COUNT + 1))
   else
     echo -e "  ${RED}[MISSING]${NC} $secret ${RED}(REQUIRED)${NC}"
     MISSING_REQUIRED+=("$secret")
@@ -159,7 +166,7 @@ echo ""
 for secret in "${RECOMMENDED_SECRETS[@]}"; do
   if check_secret "$secret" "$SECRETS_LIST"; then
     echo -e "  ${GREEN}[OK]${NC} $secret"
-    ((VERIFIED_COUNT++))
+    VERIFIED_COUNT=$((VERIFIED_COUNT + 1))
   else
     echo -e "  ${YELLOW}[MISSING]${NC} $secret (recommended)"
     MISSING_RECOMMENDED+=("$secret")
@@ -176,7 +183,7 @@ echo ""
 for secret in "${OPTIONAL_SECRETS[@]}"; do
   if check_secret "$secret" "$SECRETS_LIST"; then
     echo -e "  ${GREEN}[OK]${NC} $secret"
-    ((VERIFIED_COUNT++))
+    VERIFIED_COUNT=$((VERIFIED_COUNT + 1))
   else
     echo -e "  ${YELLOW}[SKIP]${NC} $secret (optional)"
     MISSING_OPTIONAL+=("$secret")

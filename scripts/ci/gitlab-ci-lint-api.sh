@@ -203,8 +203,11 @@ validate_config() {
     # SSH (git@host:ns/proj.git) and HTTPS (https://host/ns/proj.git) remotes,
     # strip the .git suffix, then URL-encode the slash separators.
     local remote_url ns_path
-    remote_url=$(git -C "$REPO_ROOT" config --get remote.origin.url 2>/dev/null)
-    if [ -z "$remote_url" ]; then
+    # `git config --get` exits 1 when the key is unset; under `set -e` a bare
+    # assignment aborted with exit 1 and no message, so this branch (exit 2
+    # with a remedy) was unreachable (GitLab #2109).
+    if ! remote_url=$(git -C "$REPO_ROOT" config --get remote.origin.url 2>/dev/null) \
+      || [ -z "$remote_url" ]; then
       log_error "Could not read git remote origin URL"
       log_info "Set manually: export GITLAB_PROJECT_ID=12345 (or namespace%2Fpath)"
       exit 2
