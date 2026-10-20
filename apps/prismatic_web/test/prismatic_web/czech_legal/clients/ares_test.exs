@@ -20,6 +20,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
     @fixtures |> Path.join("ekonomicke_subjekty_#{ico}.json") |> File.read!() |> Jason.decode!()
   end
 
+  defp raw(name), do: @fixtures |> Path.join(name) |> File.read!()
+
   describe "positive control: the captured records have the v3 shape" do
     test "pravniForma is a code string and there is no platceDph" do
       skoda = record("00177041")
@@ -99,6 +101,39 @@ defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
       assert Ares.parse_search_response(%{"pocetCelkem" => 0}) == {:ok, []}
     end
 
+    # GitLab #2122: `pocetCelkem` was never read, so the first page of a longer list read as
+    # every match. The captured page states 12 matches and returns two.
+    test "a captured page shorter than its pocetCelkem is {:partial, page, total}" do
+      assert {:partial, [skoda_auto, skoda], 12} =
+               Ares.parse_search_response(raw("vyhledat_skoda_121_pocet2.json"))
+
+      assert skoda_auto.company_name == "Škoda Auto a.s."
+      assert skoda.ico == "00213101"
+    end
+
+    test "positive control: a captured page that holds every match is {:ok, subjects}" do
+      assert {:ok, [%{ico: "00177041"}]} =
+               Ares.parse_search_response(raw("vyhledat_skoda_auto_121.json"))
+    end
+
+    test "a list without pocetCelkem cannot say it is complete and is an error" do
+      body = %{"ekonomickeSubjekty" => [record("00177041")]}
+
+      assert {:error, {:unexpected_response, _}} = Ares.parse_search_response(body)
+    end
+
+    test "a page with an entry that is not a record is an error, not a shorter page" do
+      body = %{"pocetCelkem" => 2, "ekonomickeSubjekty" => [record("00177041"), "00213101"]}
+
+      assert {:error, {:unexpected_response, _}} = Ares.parse_search_response(body)
+    end
+
+    test "an empty page under a positive pocetCelkem is an error" do
+      body = %{"pocetCelkem" => 12, "ekonomickeSubjekty" => []}
+
+      assert {:error, {:unexpected_response, _}} = Ares.parse_search_response(body)
+    end
+
     test "a body that is not a search answer is an error, not an empty result" do
       assert {:error, {:unexpected_response, _}} = Ares.parse_search_response("<html>")
       assert {:error, {:unexpected_response, _}} = Ares.parse_search_response(%{"kod" => "CHYBA"})
@@ -118,6 +153,36 @@ defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
     test "positive control: a captured record is a result" do
       assert {:ok, %{ico: "00177041", company_name: "Škoda Auto a.s."}} =
                Ares.subject_result(record("00177041"), "00177041")
+    end
+  end
+
+  # `search_by_name/1` answers `{:partial, page, total}` for a cut-off page (GitLab #2122).
+  # No lib module calls it, so no caller has to handle that shape; a new caller fails this
+  # test until it handles the partial page and is listed here.
+  describe "callers of search_by_name/1" do
+    @apps_dir Path.expand("../../../../..", __DIR__)
+    @handled []
+
+    test "are only those that handle a partial page" do
+      callers =
+        for path <- Path.wildcard(Path.join(@apps_dir, "*/lib/**/*.{ex,exs}")),
+            relative <- [Path.relative_to(path, @apps_dir)],
+            relative != "prismatic_web/lib/prismatic_web/czech_legal/clients/ares.ex",
+            source <- [File.read!(path)],
+            source =~ "CzechLegal.Clients.Ares",
+            source =~ ~r/Ares(\.|, :)search_by_name\b/,
+            do: relative
+
+      assert Enum.sort(callers) == @handled
+    end
+
+    test "positive control: the scan sees the module's users" do
+      users =
+        for path <- Path.wildcard(Path.join(@apps_dir, "*/lib/**/*.{ex,exs}")),
+            File.read!(path) =~ "alias PrismaticWeb.CzechLegal.Clients.Ares\n",
+            do: Path.relative_to(path, @apps_dir)
+
+      assert "prismatic_web/lib/prismatic_web/contexts/czech_legal_intelligence.ex" in users
     end
   end
 
