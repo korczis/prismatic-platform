@@ -4,6 +4,11 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStreamDormantRegistryTest do
   `{:ok, sources} = ToolRegistry.list_tools()`, so a dormant registry (the default
   in dev and test) crashed the stream on start. It now starts degraded, says why,
   and picks the sources up once the registry answers.
+
+  GitLab #2133: a registry that answers `{:ok, []}` (it has not discovered its tools
+  yet) was taken as an available catalogue and never read again, so `trigger_scan/2`
+  answered `{:ok, scan_id}` for a scan with no sources. It is now `:empty`, refused,
+  and read again on every refresh tick.
   """
 
   # The stream is a named singleton and the tests register stand-ins under the
@@ -103,6 +108,38 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStreamDormantRegistryTest do
     # Czech priority sources come first.
     assert %IntelligenceStream{active_sources: ["czech-ares", "stream-test-tool"]} =
              :sys.get_state(pid)
+  end
+
+  test "a registry that lists no tools gives an empty catalogue and refused scans" do
+    register_registry(registry_listing([]))
+    start_stream()
+
+    assert {:ok, status} = IntelligenceStream.get_status()
+    assert status.source_catalogue == :empty
+    assert status.active_sources == 0
+
+    for scope <- [:standard, :comprehensive, :czech_focused, :threat_focused] do
+      assert IntelligenceStream.trigger_scan("example.cz", scope: scope) ==
+               {:error, :source_catalogue_empty},
+             inspect(scope)
+    end
+  end
+
+  test "a refresh tick reads an empty catalogue again and picks up discovered tools" do
+    empty_registry = registry_listing([])
+    register_registry(empty_registry)
+    pid = start_stream()
+    assert {:ok, %{source_catalogue: :empty}} = IntelligenceStream.get_status()
+
+    # Discovery finished: the registry now lists tools.
+    Process.unregister(ToolRegistry)
+    Process.exit(empty_registry, :kill)
+    register_registry(registry_listing([@czech_tool]))
+    send(pid, :refresh_sources)
+
+    assert {:ok, status} = IntelligenceStream.get_status()
+    assert status.source_catalogue == :available
+    assert status.active_sources == 1
   end
 
   test "a running ToolRegistry gives an available catalogue from the start" do

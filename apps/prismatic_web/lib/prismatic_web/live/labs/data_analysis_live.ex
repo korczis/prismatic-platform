@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
       |> assign_osint_tools()
       |> assign(:visualization_type, "table")
       |> assign(:chart_config, default_chart_config())
-      |> assign(:performance_stats, %{render_time: 0, memory_mb: 0, rows_rendered: 0})
+      |> assign(:performance_stats, performance_stats([], [], nil))
 
     {:ok, socket}
   end
@@ -478,13 +478,31 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     end_time = System.monotonic_time(:millisecond)
     generation_time = end_time - start_time
 
-    stats = %{
+    {data, performance_stats(data, data, generation_time)}
+  end
+
+  # The one shape of the :performance_stats assign. The template reads :rows_rendered,
+  # :render_time and :memory_mb, and handle_async/3's flash reads :generation_time.
+  # generate_sample_data/2 built a map without :rows_rendered and :render_time, so
+  # every handle_params/3 (it loads sample data) failed the next render with KeyError
+  # :rows_rendered (GitLab #2133). Nothing measures render time: it is nil and the
+  # template says so, instead of the random number update_performance_stats/1 showed.
+  # :rows_rendered counts the rows shown (after a search), :row_count all loaded rows.
+  @spec performance_stats([map()], [map()], non_neg_integer() | nil) :: %{
+          rows_rendered: non_neg_integer(),
+          row_count: non_neg_integer(),
+          generation_time: non_neg_integer() | nil,
+          render_time: nil,
+          memory_mb: float()
+        }
+  defp performance_stats(rendered_rows, all_rows, generation_time) do
+    %{
+      rows_rendered: length(rendered_rows),
+      row_count: length(all_rows),
       generation_time: generation_time,
-      row_count: length(data),
+      render_time: nil,
       memory_mb: Float.round(:erlang.memory(:total) / (1024 * 1024), 2)
     }
-
-    {data, stats}
   end
 
   defp generate_osint_sample_data(count) do
@@ -657,14 +675,8 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   end
 
   defp update_performance_stats(socket) do
-    stats = %{
-      # Simulated
-      render_time: :rand.uniform(50),
-      memory_mb: Float.round(:erlang.memory(:total) / (1024 * 1024), 2),
-      rows_rendered: length(socket.assigns.filtered_data)
-    }
-
-    assign(socket, :performance_stats, stats)
+    %{filtered_data: shown, table_data: loaded, performance_stats: stats} = socket.assigns
+    assign(socket, :performance_stats, performance_stats(shown, loaded, stats.generation_time))
   end
 
   @valid_table_setting_keys ~w(
