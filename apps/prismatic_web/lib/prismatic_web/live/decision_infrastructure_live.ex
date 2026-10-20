@@ -17,7 +17,10 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
   The OSINT source count comes from `PrismaticOsintCore.ToolRegistry`, read through
   `PrismaticOsintCore.ToolRegistry.Guard`. A registry that is dormant or exits
   mid-call is shown as "OSINT tool catalogue unavailable", never as 0 sources, and
-  the count reads as loading until the first read (GitLab #2114).
+  the count reads as loading until the first read (GitLab #2114). The count's
+  `#decision-infra-osint-sources` element carries `data-tool-catalogue`
+  ("loading", "available" or "unavailable"), the attribute the other catalogue pages'
+  notice carries, so tests select the state rather than match its wording (GitLab #2133).
   """
 
   use PrismaticWeb, :live_view
@@ -121,7 +124,13 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-white tracking-tight">Decision Infrastructure</h1>
         <p class="text-sm text-gray-500 mt-1">
-          7-layer pipeline &middot; <span id="decision-infra-osint-sources">{osint_sources_label(@osint_tool_count)}</span>
+          7-layer pipeline &middot;
+          <span
+            id="decision-infra-osint-sources"
+            data-tool-catalogue={tool_catalogue_state(@osint_tool_count)}
+          >
+            {osint_sources_label(@osint_tool_count)}
+          </span>
           &middot;
           <span id="decision-infra-graph-size">
             {graph_size_label(@graph_node_count, @graph_edge_count, @graph_sample?)}
@@ -865,6 +874,11 @@ defmodule PrismaticWeb.DecisionInfrastructureLive do
   defp osint_sources_label(count) when is_integer(count), do: "#{count} OSINT sources"
   defp osint_sources_label(:loading), do: "OSINT sources loading"
   defp osint_sources_label({:unavailable, _reason}), do: "OSINT tool catalogue unavailable"
+
+  @spec tool_catalogue_state(non_neg_integer() | :loading | {:unavailable, term()}) :: String.t()
+  defp tool_catalogue_state(count) when is_integer(count), do: "available"
+  defp tool_catalogue_state(:loading), do: "loading"
+  defp tool_catalogue_state({:unavailable, _reason}), do: "unavailable"
 
   @spec graph_size_label(non_neg_integer() | String.t(), non_neg_integer() | String.t(), boolean()) ::
           String.t()

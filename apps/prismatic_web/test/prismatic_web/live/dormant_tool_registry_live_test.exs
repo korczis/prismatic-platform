@@ -17,8 +17,13 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
   runs both the static and the connected mount. InvestigationLive and DataAnalysisLive
   define `handle_params/3`, which `live_isolated/3` refuses, so their callbacks are
   run directly: `mount/3` on a disconnected and a connected socket, `handle_params/3`,
-  events, then `render/1` (DataAnalysisLive stops after `mount/3`, see
-  `mount_callbacks/2`). A guard missing from either mount path fails the test.
+  events, then `render/1`. A guard missing from either mount path fails the test.
+
+  Every `refute` on `[data-tool-catalogue=unavailable]` has a positive control: the
+  same page's unavailable test asserts that selector matches (GitLab #2133). Without
+  it a renamed attribute, or a page that never renders it, would let the refutes pass
+  whatever the page shows. DecisionInfrastructureLive does not render the notice; its
+  OSINT count carries `data-tool-catalogue` ("loading", "available", "unavailable").
 
   DecisionInfrastructureLive also read `PrismaticPowerGraph.get_statistics/0`'s
   `{:ok, map}` answer as a bare map, so every `:load_data` raised BadMapError whatever
@@ -50,6 +55,8 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
 
         assert html =~ "OSINT tool catalogue unavailable"
         assert view |> element("#fusion-tool-catalogue-unavailable") |> render() =~ "not running"
+        # Positive control for the refutes of @unavailable below.
+        assert has_element?(view, "#fusion-tool-catalogue-unavailable" <> @unavailable)
       end)
     end
 
@@ -109,20 +116,13 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
   # live_isolated/3 cannot drive, and the only route of the first needs a logged-in
   # user (a database). Both are driven through their callbacks instead: mount/3 on a
   # disconnected and on a connected socket, handle_params/3, events, then render/1.
-  #
-  # DataAnalysisLive is not routed, and its handle_params/3 replaces :performance_stats
-  # with a map the template cannot render (KeyError :rows_rendered, unrelated to the
-  # registry), so its tests stop after mount/3 (handle_params: false).
-  defp mount_callbacks(module, opts \\ []) do
+  # (DataAnalysisLive's handle_params/3 broke the next render with KeyError
+  # :rows_rendered until GitLab #2133; its tests used to stop after mount/3.)
+  defp mount_callbacks(module) do
     {:ok, _static} = module.mount(%{}, %{}, new_socket(nil))
     {:ok, socket} = module.mount(%{}, %{}, new_socket(self()))
-
-    if Keyword.get(opts, :handle_params, true) do
-      {:noreply, socket} = module.handle_params(%{}, "http://localhost/", socket)
-      socket
-    else
-      socket
-    end
+    {:noreply, socket} = module.handle_params(%{}, "http://localhost/", socket)
+    socket
   end
 
   defp new_socket(transport_pid) do
@@ -208,6 +208,8 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
 
         assert socket.assigns.tool_catalogue_error == :tool_registry_not_running
         assert text_of(html, "#investigation-tool-catalogue-unavailable") =~ "not running"
+        # Positive control for the refutes of @unavailable below.
+        assert [_notice] = Floki.find(html, "#investigation-tool-catalogue-unavailable" <> @unavailable)
       end)
     end
 
@@ -311,6 +313,7 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
 
         # Before the first read the count is loading, not zero.
         assert html =~ "OSINT sources loading"
+        assert html =~ ~s(data-tool-catalogue="loading")
 
         # render/1 runs after the deferred :load_data message.
         html = render(view)
@@ -318,6 +321,8 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
         assert view |> element("#decision-infra-osint-sources") |> render() =~
                  "OSINT tool catalogue unavailable"
 
+        # Positive control for the refutes of @unavailable below.
+        assert has_element?(view, "#decision-infra-osint-sources" <> @unavailable)
         assert html =~ "catalogue unavailable: The OSINT tool registry is not running."
         refute html =~ "0 OSINT sources"
       end)
@@ -337,6 +342,7 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
         html = render(view)
 
         assert view |> element("#decision-infra-osint-sources") |> render() =~ "2 OSINT sources"
+        assert has_element?(view, "#decision-infra-osint-sources[data-tool-catalogue=available]")
         assert html =~ "2 adapters"
         refute has_element?(view, @unavailable)
       end)
@@ -429,10 +435,12 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
   describe "Labs.DataAnalysisLive" do
     test "mounts with no ToolRegistry and shows the catalogue as unavailable" do
       ToolRegistryStub.without_registry(fn ->
-        socket = mount_callbacks(DataAnalysisLive, handle_params: false)
+        socket = mount_callbacks(DataAnalysisLive)
         html = render_html(DataAnalysisLive, socket)
 
         assert text_of(html, "#data-analysis-tool-catalogue-unavailable") =~ "not running"
+        # Positive control for the refute of @unavailable below.
+        assert [_notice] = Floki.find(html, "#data-analysis-tool-catalogue-unavailable" <> @unavailable)
         assert Floki.find(html, "#data-analysis-osint-tools") == []
         refute Floki.text(html) =~ "Direct integration with 0 OSINT tools"
       end)
@@ -440,7 +448,7 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
 
     test "mounts when the ToolRegistry exits mid-call" do
       ToolRegistryStub.with_exiting_registry(fn ->
-        socket = mount_callbacks(DataAnalysisLive, handle_params: false)
+        socket = mount_callbacks(DataAnalysisLive)
         html = render_html(DataAnalysisLive, socket)
 
         assert text_of(html, "#data-analysis-tool-catalogue-unavailable") =~
@@ -450,7 +458,7 @@ defmodule PrismaticWeb.DormantToolRegistryLiveTest do
 
     test "lists the tools of a running ToolRegistry" do
       ToolRegistryStub.with_registry_listing([@tool], fn ->
-        socket = mount_callbacks(DataAnalysisLive, handle_params: false)
+        socket = mount_callbacks(DataAnalysisLive)
         html = render_html(DataAnalysisLive, socket)
 
         assert text_of(
