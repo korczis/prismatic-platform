@@ -23,6 +23,12 @@ defmodule PrismaticWeb.SitemapController do
   may not be running. Every sitemap then degrades to its platform-only URLs and
   answers 200. A degraded OSINT sitemap is not cached, so the full one is served
   as soon as the registry runs.
+
+  **Cache-Control (GitLab #2133):** a sitemap built from a registry answer that
+  lists something is sent with `public, max-age=1800`. A degraded one (registry not
+  running, exited mid-call, or listing no tools or categories yet) is sent with
+  `no-store`: with `public, max-age=1800` a CDN or crawler kept the tool-less
+  sitemap for 30 minutes after the registry came up.
   """
 
   use PrismaticWeb, :controller
@@ -41,11 +47,11 @@ defmodule PrismaticWeb.SitemapController do
 
   # Main sitemap index
   def index(conn, _params) do
-    sitemap_content = build_main_sitemap()
+    {completeness, sitemap_content} = build_main_sitemap()
 
     conn
     |> put_resp_content_type("application/xml")
-    |> put_resp_header("cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+    |> put_cache_control(completeness)
     |> send_resp(200, sitemap_content)
   end
 
@@ -56,11 +62,12 @@ defmodule PrismaticWeb.SitemapController do
   # ArgumentError and answered 500 before the registry guard was ever reached.
   # The cache now lives in PrismaticWeb.SEO.ContentCache, a supervised owner.
   def osint(conn, _params) do
-    {conn, body} = maybe_compress_response(conn, cached_osint_sitemap())
+    {completeness, content} = cached_osint_sitemap()
+    {conn, body} = maybe_compress_response(conn, content)
 
     conn
     |> put_resp_content_type("application/xml")
-    |> put_resp_header("cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+    |> put_cache_control(completeness)
     |> put_resp_header("vary", "accept-encoding")
     |> send_resp(200, body)
   end
@@ -68,11 +75,11 @@ defmodule PrismaticWeb.SitemapController do
   # Category-specific sitemaps
   def category(conn, %{"category" => category_str}) do
     category = String.to_existing_atom(category_str)
-    sitemap_content = build_category_sitemap(category)
+    {completeness, sitemap_content} = build_category_sitemap(category)
 
     conn
     |> put_resp_content_type("application/xml")
-    |> put_resp_header("cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+    |> put_cache_control(completeness)
     |> send_resp(200, sitemap_content)
   rescue
     ArgumentError ->
@@ -99,23 +106,32 @@ defmodule PrismaticWeb.SitemapController do
 
     conn
     |> put_resp_content_type("application/xml")
-    |> put_resp_header("cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+    |> put_cache_control(:complete)
     |> send_resp(200, content)
   end
 
   ## Private Functions
 
+  # Only a complete sitemap may be kept by shared caches; a degraded one must be
+  # fetched again, so the tool URLs appear as soon as the registry answers.
+  @spec put_cache_control(Plug.Conn.t(), :complete | :degraded) :: Plug.Conn.t()
+  defp put_cache_control(conn, :complete),
+    do: put_resp_header(conn, "cache-control", "public, max-age=#{div(@cache_ttl, 1000)}")
+
+  defp put_cache_control(conn, :degraded), do: put_resp_header(conn, "cache-control", "no-store")
+
   # Serves the cached complete sitemap, or builds one and caches it only when it
   # is complete: a running registry that lists at least one tool. Without a
   # running ContentCache (it is a child of every startup mode, so only a partial
   # boot lacks it) the sitemap is built uncached.
-  @spec cached_osint_sitemap() :: String.t()
+  # Only complete sitemaps are cached, so a cache hit is complete.
+  @spec cached_osint_sitemap() :: {:complete | :degraded, String.t()}
   defp cached_osint_sitemap do
     cache_running? = Process.whereis(ContentCache) != nil
 
     case cache_running? && ContentCache.get(@osint_cache_key) do
       {:ok, content} ->
-        content
+        {:complete, content}
 
       _miss ->
         {completeness, content} = build_osint_sitemap()
@@ -124,7 +140,7 @@ defmodule PrismaticWeb.SitemapController do
           ContentCache.put(@osint_cache_key, content, div(@cache_ttl, 1000))
         end
 
-        content
+        {completeness, content}
     end
   end
 
@@ -150,8 +166,10 @@ defmodule PrismaticWeb.SitemapController do
     {:degraded, []}
   end
 
+  # Degraded when the categories could not be read or the registry lists none yet.
+  @spec build_main_sitemap() :: {:complete | :degraded, String.t()}
   defp build_main_sitemap do
-    {_completeness, categories} = registry_items(fetch_categories(), "main")
+    {categories_completeness, categories} = registry_items(fetch_categories(), "main")
 
     urls =
       List.flatten([
@@ -162,10 +180,7 @@ defmodule PrismaticWeb.SitemapController do
         end)
       ])
 
-    # Main platform pages
-
-    # Category pages
-    build_xml_sitemap(urls)
+    {listed_completeness(categories_completeness, categories), build_xml_sitemap(urls)}
   end
 
   @spec build_osint_sitemap() :: {:complete | :degraded, String.t()}
@@ -224,8 +239,16 @@ defmodule PrismaticWeb.SitemapController do
 
   defp osint_completeness(_tools, _categories, _items), do: :degraded
 
+  # A read that answered but listed nothing is degraded as well: the registry may not
+  # have discovered its tools yet.
+  @spec listed_completeness(:complete | :degraded, list()) :: :complete | :degraded
+  defp listed_completeness(:complete, [_ | _]), do: :complete
+  defp listed_completeness(_completeness, _items), do: :degraded
+
+  # Degraded when the category's tools could not be read or the registry lists none.
+  @spec build_category_sitemap(atom()) :: {:complete | :degraded, String.t()}
   defp build_category_sitemap(category) do
-    {_completeness, tools} = registry_items(fetch_tools(%{category: category}), "category")
+    {tools_completeness, tools} = registry_items(fetch_tools(%{category: category}), "category")
 
     # Category main page
     category_url = [
@@ -252,7 +275,7 @@ defmodule PrismaticWeb.SitemapController do
       end)
 
     all_urls = category_url ++ tool_urls
-    build_xml_sitemap(all_urls)
+    {listed_completeness(tools_completeness, tools), build_xml_sitemap(all_urls)}
   end
 
   defp calculate_tool_priority(config) do

@@ -70,6 +70,12 @@ defmodule PrismaticWeb.SitemapControllerTest do
     do: Enum.filter(tools, fn {_module, config} -> config.category == category end)
 
   @sample_tool {__MODULE__, %{category: :czech, slug: "sitemap-test-tool", name: "Sitemap test tool"}}
+
+  # GitLab #2133: every sitemap was sent with `public, max-age=1800`, including a
+  # degraded one, so shared caches kept the tool-less sitemap for 30 minutes after the
+  # registry came up. Only a complete sitemap may be cached now.
+  @cacheable ["public, max-age=1800"]
+  @not_cacheable ["no-store"]
   @other_tool {__MODULE__, %{category: :social, slug: "sitemap-other-tool", name: "Sitemap other tool"}}
 
   describe "GET /sitemap.xml" do
@@ -108,6 +114,23 @@ defmodule PrismaticWeb.SitemapControllerTest do
         assert conn.status == 200
         assert conn.resp_body =~ "/osint/tools</loc>"
         refute conn.resp_body =~ "/osint/tools/"
+      end)
+    end
+
+    test "a degraded sitemap is not cacheable, a complete one is", %{conn: conn} do
+      without_tool_registry(fn ->
+        assert get_resp_header(get(conn, "/sitemap.xml"), "cache-control") == @not_cacheable
+      end)
+
+      with_tool_registry(registry_listing([]), fn ->
+        assert get_resp_header(get(build_conn(), "/sitemap.xml"), "cache-control") ==
+                 @not_cacheable
+      end)
+
+      with_tool_registry(registry_listing([@sample_tool]), fn ->
+        complete = get(build_conn(), "/sitemap.xml")
+        assert complete.resp_body =~ "/osint/tools/czech</loc>"
+        assert get_resp_header(complete, "cache-control") == @cacheable
       end)
     end
   end
@@ -173,6 +196,38 @@ defmodule PrismaticWeb.SitemapControllerTest do
       assert ContentCache.get(@osint_cache_key) == {:error, :not_found}
     end
 
+    test "a degraded sitemap is not cacheable by shared caches", %{conn: conn} do
+      without_tool_registry(fn ->
+        assert get_resp_header(get(conn, "/osint-sitemap.xml"), "cache-control") ==
+                 @not_cacheable
+      end)
+
+      with_tool_registry(registry_that_stops_mid_call(), fn ->
+        assert get_resp_header(get(build_conn(), "/osint-sitemap.xml"), "cache-control") ==
+                 @not_cacheable
+      end)
+
+      with_tool_registry(registry_listing([]), fn ->
+        assert get_resp_header(get(build_conn(), "/osint-sitemap.xml"), "cache-control") ==
+                 @not_cacheable
+      end)
+    end
+
+    test "a complete sitemap is cacheable, built or served from the cache", %{conn: conn} do
+      with_tool_registry(registry_listing([@sample_tool]), fn ->
+        built = get(conn, "/osint-sitemap.xml")
+        assert built.resp_body =~ "/osint/tools/czech/sitemap-test-tool</loc>"
+        assert get_resp_header(built, "cache-control") == @cacheable
+      end)
+
+      # The registry is gone again; the answer comes from ContentCache and is complete.
+      without_tool_registry(fn ->
+        cached = get(build_conn(), "/osint-sitemap.xml")
+        assert cached.resp_body =~ "/osint/tools/czech/sitemap-test-tool</loc>"
+        assert get_resp_header(cached, "cache-control") == @cacheable
+      end)
+    end
+
     test "gzips the body when the client accepts gzip", %{conn: conn} do
       without_tool_registry(fn ->
         conn =
@@ -230,6 +285,24 @@ defmodule PrismaticWeb.SitemapControllerTest do
       assert_received {:list_tools_opts, %{category: :czech}}
     end
 
+    test "a degraded category sitemap is not cacheable, a complete one is", %{conn: conn} do
+      without_tool_registry(fn ->
+        assert get_resp_header(get(conn, "/sitemap/category/czech"), "cache-control") ==
+                 @not_cacheable
+      end)
+
+      # The registry answers, but lists no tool in this category (yet).
+      with_tool_registry(registry_listing([@other_tool]), fn ->
+        assert get_resp_header(get(build_conn(), "/sitemap/category/czech"), "cache-control") ==
+                 @not_cacheable
+      end)
+
+      with_tool_registry(registry_listing([@sample_tool]), fn ->
+        assert get_resp_header(get(build_conn(), "/sitemap/category/czech"), "cache-control") ==
+                 @cacheable
+      end)
+    end
+
     test "answers 404 for a category that does not exist", %{conn: conn} do
       conn = get(conn, "/sitemap/category/no_such_category_#{System.unique_integer([:positive])}")
       assert conn.status == 404
@@ -243,6 +316,7 @@ defmodule PrismaticWeb.SitemapControllerTest do
       assert conn.status == 200
       assert conn.resp_body =~ "urlset"
       assert conn.resp_body =~ "/glossary"
+      assert get_resp_header(conn, "cache-control") == @cacheable
     end
   end
 end
