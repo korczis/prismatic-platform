@@ -10,9 +10,9 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
   ```
   ProviderRegistry (GenServer)
       |
-      +-- :czech_provider_registry (ETS - provider data)
-      |       Key: provider_id
-      |       Value: {provider, metadata, status, metrics}
+      +-- :czech_provider_registry (ETS - provider data and query cache)
+      |       Provider row: {provider_id, provider, registered_at, status}
+      |       Cache row:    {{:cache, cache_key}, result, cached_at}
       |
       +-- :czech_provider_categories (ETS - category index)
       |       Key: category
@@ -75,8 +75,6 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
     ProviderSpecs,
     QualityScorer
   }
-
-  alias PrismaticCore.Utils.EtsInfo
 
   # ETS table names
   @registry_table :czech_provider_registry
@@ -274,20 +272,30 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
 
   @doc """
   Gets all registered providers.
+
+  The registry table holds two row shapes: provider rows
+  `{provider_id, provider, registered_at, status}` written by
+  `register_provider/1`, and query-cache rows
+  `{{:cache, cache_key}, result, cached_at}` written by `cache_query_result/2`.
+  Only provider rows are returned (GitLab #2139: this used to match a 5-tuple
+  that no writer produces, so it raised `FunctionClauseError` for any
+  registered provider).
   """
   @spec get_all_providers() :: [provider()]
   def get_all_providers do
-    :ets.tab2list(@registry_table)
-    |> Enum.map(fn {_provider_id, provider, _metadata, _status, _metrics} -> provider end)
+    :ets.select(@registry_table, [{{:_, :"$1", :_, :_}, [], [:"$1"]}])
   end
 
   @doc """
   Gets a specific provider by ID.
+
+  Matches the provider row shape `register_provider/1` writes,
+  `{provider_id, provider, registered_at, status}` (GitLab #2139).
   """
   @spec get_provider(provider_id()) :: {:ok, provider()} | {:error, :not_found}
   def get_provider(provider_id) do
     case :ets.lookup(@registry_table, provider_id) do
-      [{^provider_id, provider, _metadata, _status, _metrics}] -> {:ok, provider}
+      [{^provider_id, provider, _registered_at, _status}] -> {:ok, provider}
       [] -> {:error, :not_found}
     end
   end
@@ -299,10 +307,23 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
   the count was not measured, so it is neither `0` nor `:undefined`. The one
   lib caller, `DeploymentManager`'s registry health map, reports the value and
   does no arithmetic on it.
+
+  Only provider rows are counted. The table size is not the provider count:
+  every distinct successful query adds a query-cache row to the same table.
   """
   @spec get_provider_count() :: non_neg_integer() | nil
   def get_provider_count do
-    EtsInfo.size_or(@registry_table, nil)
+    count_provider_rows()
+  rescue
+    # The table does not exist: the registry is not running, or it stopped
+    # between a caller's check and this read. Either way nothing was measured.
+    ArgumentError -> nil
+  end
+
+  # Provider rows are 4-tuples; query-cache rows are 3-tuples (GitLab #2139).
+  @spec count_provider_rows() :: non_neg_integer()
+  defp count_provider_rows do
+    :ets.select_count(@registry_table, [{{:_, :_, :_, :_}, [], [true]}])
   end
 
   @doc """
@@ -444,7 +465,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
   @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
-      provider_count: :ets.info(@registry_table, :size),
+      provider_count: count_provider_rows(),
       category_count: :ets.info(@categories_table, :size),
       capability_count: :ets.info(@capabilities_table, :size),
       metrics_entries: :ets.info(@metrics_table, :size),
