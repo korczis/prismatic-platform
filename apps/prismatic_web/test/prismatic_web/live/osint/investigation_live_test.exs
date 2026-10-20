@@ -1,16 +1,28 @@
-defmodule PrismaticWeb.Live.Osint.InvestigationLiveTest do
+defmodule PrismaticWeb.Osint.InvestigationLiveTest do
   @moduledoc """
-  Smoke tests for PrismaticWeb.Live.Osint.InvestigationLive.
+  Smoke test for `PrismaticWeb.Osint.InvestigationLive`, the LiveView behind
+  `/hub/osint/investigations`.
 
-  This LiveView module was hardened in B5 — mount/3 now uses
-  connected?(socket) gate to defer heavy I/O until after WebSocket
-  upgrade.
+  It checked `PrismaticWeb.Live.Osint.InvestigationLive`, a module that does not exist,
+  so `Code.ensure_loaded?/1` was false and the test could never pass (GitLab #2133).
+  Mount, catalogue and analyze_text behaviour against a dormant, exiting or answering
+  ToolRegistry is covered by `PrismaticWeb.DormantToolRegistryLiveTest`.
   """
 
   use ExUnit.Case, async: true
 
-  test "LiveView module loads and exposes mount/3 callback" do
-    assert Code.ensure_loaded?(PrismaticWeb.Live.Osint.InvestigationLive)
-    assert function_exported?(PrismaticWeb.Live.Osint.InvestigationLive, :mount, 3)
+  alias PrismaticWeb.Osint.InvestigationLive
+
+  test "the LiveView module loads and exports the LiveView callbacks" do
+    assert Code.ensure_loaded?(InvestigationLive)
+
+    for {callback, arity} <- [mount: 3, handle_params: 3, handle_event: 3, handle_info: 2, render: 1] do
+      assert function_exported?(InvestigationLive, callback, arity), "#{callback}/#{arity}"
+    end
+  end
+
+  test "the router serves it at /hub/osint/investigations" do
+    assert %{phoenix_live_view: {InvestigationLive, :index, _opts, _live_session}} =
+             Phoenix.Router.route_info(PrismaticWeb.Router, "GET", "/hub/osint/investigations", "")
   end
 end
