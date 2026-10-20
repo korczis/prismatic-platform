@@ -29,6 +29,10 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
 
   @loop_messages [:scheduled_evolution, :scheduled_healing, :scheduled_gitlab_sync]
 
+  # init/1 asks for this continue (#2126); the tests below drive init/1 directly and never
+  # run it, so they reap no task supervisor.
+  @reap_orphans {:continue, :reap_orphaned_gate_runs}
+
   setup do
     previous_mode = System.get_env("MCP_STDIO_MODE")
 
@@ -90,7 +94,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
         extra_opts
       )
 
-    {:ok, state} = QI.init(opts)
+    {:ok, state, @reap_orphans} = QI.init(opts)
     assert_received :initialize_subsystems
     {:noreply, state} = QI.handle_info(:initialize_subsystems, state)
     state
@@ -281,7 +285,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "arms no timer at all under MCP_STDIO_MODE=1, even with every loop enabled" do
       System.put_env("MCP_STDIO_MODE", "1")
 
-      assert {:ok, state} = QI.init(@fast_enabled)
+      assert {:ok, state, @reap_orphans} = QI.init(@fast_enabled)
       assert_received :initialize_subsystems
 
       assert state.timers == %{}
@@ -292,7 +296,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     end
 
     test "positive control: the same options arm all three timers outside stdio mode" do
-      assert {:ok, state} = QI.init(@fast_enabled)
+      assert {:ok, state, @reap_orphans} = QI.init(@fast_enabled)
       assert_received :initialize_subsystems
 
       assert Enum.sort(Map.keys(state.timers)) == Enum.sort(@loop_messages)
@@ -306,7 +310,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "by default only the in-memory evolution loop is armed" do
       Enum.each(@loop_flags, &Application.delete_env(:prismatic_quality_intelligence, &1))
 
-      assert {:ok, state} = QI.init([])
+      assert {:ok, state, @reap_orphans} = QI.init([])
       assert_received :initialize_subsystems
       cancel_timers(state)
 
@@ -318,12 +322,12 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "the application environment enables a loop and a start option overrides it" do
       Application.put_env(:prismatic_quality_intelligence, :scheduled_healing_enabled, true)
 
-      assert {:ok, from_env} = QI.init(scheduled_evolution_enabled: false)
+      assert {:ok, from_env, @reap_orphans} = QI.init(scheduled_evolution_enabled: false)
       assert_received :initialize_subsystems
       cancel_timers(from_env)
       assert Map.keys(from_env.timers) == [:scheduled_healing]
 
-      assert {:ok, overridden} =
+      assert {:ok, overridden, @reap_orphans} =
                QI.init(scheduled_evolution_enabled: false, scheduled_healing_enabled: false)
 
       assert_received :initialize_subsystems
@@ -382,7 +386,7 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
     test "skips the cycle entirely before the subsystems are initialized" do
       test_pid = self()
 
-      {:ok, state} =
+      {:ok, state, @reap_orphans} =
         QI.init(
           scheduled_evolution_enabled: false,
           scheduled_healing_enabled: false,

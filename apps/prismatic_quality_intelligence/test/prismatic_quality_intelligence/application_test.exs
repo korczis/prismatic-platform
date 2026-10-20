@@ -29,7 +29,10 @@ defmodule PrismaticQualityIntelligence.ApplicationTest do
   end
 
   test "the orchestrator uses the supervisor the application starts" do
-    {:ok, state} = PrismaticQualityIntelligence.init(scheduled_evolution_enabled: false)
+    # The reap continue is not run here, so the application's supervisor is not touched.
+    {:ok, state, {:continue, :reap_orphaned_gate_runs}} =
+      PrismaticQualityIntelligence.init(scheduled_evolution_enabled: false)
+
     assert_received :initialize_subsystems
 
     assert state.config.task_supervisor == PrismaticQualityIntelligence.TaskSupervisor

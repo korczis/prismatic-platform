@@ -161,9 +161,11 @@ defmodule PrismaticQualityIntelligence do
   - **No orphaned run survives a restart.** The task is not linked to this process.
     `terminate/2` terminates a run still in flight, but it is not called on a `:kill` or on
     a supervisor shutdown without `trap_exit`. So the task supervisor is dedicated to one
-    instance: when the subsystems initialize, before any run of this incarnation can start,
-    every task still under it is an orphan of a previous incarnation and is terminated
-    (`reap_orphaned_gate_runs/1`). A restarted GenServer therefore never runs beside one.
+    instance: in `handle_continue/2`, which runs right after `init/1` and before this
+    incarnation handles any message, every task still under it is an orphan of a previous
+    incarnation and is terminated (`reap_orphaned_gate_runs/1`). A restarted GenServer
+    therefore never runs beside one, and a `heal/2` queued while `init/1` ran (the name is
+    registered before it) starts its run only after the reap, so the reap cannot end it.
   """
 
   use GenServer
@@ -529,7 +531,7 @@ defmodule PrismaticQualityIntelligence do
   # ===========================================================================
 
   @impl true
-  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @spec init(list()) :: {:ok, term(), {:continue, :reap_orphaned_gate_runs}}
   def init(opts) do
     Logger.info("[QualityIntelligence] Initializing self-evolving quality system...")
 
@@ -572,7 +574,19 @@ defmodule PrismaticQualityIntelligence do
         {message, Process.send_after(self(), message, interval)}
       end)
 
-    {:ok, %{state | timers: timers}}
+    {:ok, %{state | timers: timers}, {:continue, :reap_orphaned_gate_runs}}
+  end
+
+  # Why a continue and not :initialize_subsystems (#2126 review): the name is registered
+  # before init/1 runs, so a heal/2 or sync_gitlab/1 can be queued ahead of the message
+  # init/1 sends itself. Reaping there terminated the run such a call had just started, and
+  # its caller got {:error, {:gate_run_crashed, :shutdown}}. A continue runs before any
+  # message, when no run of this incarnation can exist yet.
+  @impl true
+  @spec handle_continue(:reap_orphaned_gate_runs, term()) :: {:noreply, term()}
+  def handle_continue(:reap_orphaned_gate_runs, state) do
+    reap_orphaned_gate_runs(state.config)
+    {:noreply, state}
   end
 
   @impl true
@@ -593,11 +607,6 @@ defmodule PrismaticQualityIntelligence do
 
     Logger.info("[QualityIntelligence] All subsystems initialized")
     emit_telemetry(:initialized, %{generation: new_state.evolution_generation})
-
-    # Why: this is the first message of every incarnation (init/1 sends it before anything
-    # else can arrive), so no run of ours exists yet and any task under the supervisor is
-    # an orphan that terminate/2 never got to stop.
-    reap_orphaned_gate_runs(state.config)
 
     {:noreply, new_state}
   end
