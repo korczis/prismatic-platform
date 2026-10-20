@@ -11,17 +11,17 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
   alias Mix.Tasks.Check.Doctrines.{DoctestAnalyzer, Helpers}
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
-  def check(files, opts) do
+  def check(files, _opts) do
     files
     |> Helpers.lib_files_only()
-    |> Enum.flat_map(&check_file(&1, opts))
+    |> Enum.flat_map(&check_file/1)
     |> Helpers.to_result()
   end
 
-  defp check_file(file, opts) do
+  defp check_file(file) do
     content = Helpers.read_file(file)
 
-    if Helpers.exempt?(content, file, :docs) or Helpers.comment_only_changes?(file, opts) do
+    if Helpers.exempt?(content, file, :docs) do
       []
     else
       List.flatten([

@@ -25,26 +25,23 @@ defmodule Mix.Tasks.Check.Doctrines.Nmsc do
   alias Mix.Tasks.Check.Doctrines.Helpers
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
-  def check(files, opts) do
+  def check(files, _opts) do
     lib_files = Helpers.lib_files_only(files)
 
     if lib_files == [] do
       :ok
     else
       lib_files
-      |> Enum.flat_map(&check_file(&1, opts))
+      |> Enum.flat_map(&check_file/1)
       |> Helpers.to_result()
     end
   end
 
-  defp check_file(file, opts) do
+  defp check_file(file) do
     content = Helpers.read_file(file)
 
     cond do
       Helpers.exempt?(content, file, :nmsc) ->
-        []
-
-      Helpers.comment_only_changes?(file, opts) ->
         []
 
       not mix_task?(file) and genserver_module?(content) ->
