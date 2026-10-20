@@ -16,13 +16,10 @@ defmodule PrismaticOsintCzechLegal do
 
   ## Examples
 
-      iex> PrismaticOsintCzechLegal.lookup_ico("27074358")
-      {:ok, %{
-        ico: "27074358",
-        name: "Google Czech Republic s.r.o.",
-        legal_form: "Společnost s ručením omezeným",
-        address: "..."
-      }}
+  `lookup_ico/1` asks ARES over the network, so its examples are not doctests:
+
+      PrismaticOsintCzechLegal.lookup_ico("27074358")
+      #=> {:ok, %{ico: "27074358", name: "Google Czech Republic s.r.o.", ...}}
   """
 
   alias PrismaticOsintCzechLegal.AresClient
@@ -44,11 +41,13 @@ defmodule PrismaticOsintCzechLegal do
 
   ## Examples
 
-      iex> PrismaticOsintCzechLegal.lookup_ico("27074358")
-      {:ok, %{ico: "27074358", name: "...", ...}}
+  These ask ARES over the network, so they are not doctests:
 
-      iex> PrismaticOsintCzechLegal.lookup_ico("00000000")
-      {:error, :not_found}
+      PrismaticOsintCzechLegal.lookup_ico("27074358")
+      #=> {:ok, %{ico: "27074358", name: "Google Czech Republic s.r.o.", ...}}
+
+      PrismaticOsintCzechLegal.lookup_ico("00000000")
+      #=> {:error, :not_found}
   """
   @spec lookup_ico(String.t()) :: {:ok, map()} | {:error, atom() | String.t()}
   def lookup_ico(ico) when is_binary(ico) do
@@ -59,6 +58,11 @@ defmodule PrismaticOsintCzechLegal do
   Get all available Czech data source URLs for an ICO.
 
   Returns URLs for ARES, Justice.cz, Podnikatel.cz, and other sources.
+
+  ## Examples
+
+      iex> PrismaticOsintCzechLegal.source_urls("27074358").ares
+      "https://ares.gov.cz/ekonomicky-subjekt/27074358"
   """
   @spec source_urls(String.t()) :: %{atom() => String.t()}
   def source_urls(ico) when is_binary(ico) do

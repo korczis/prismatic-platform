@@ -10,7 +10,7 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
 
   Returns deduplicated list of person entities with merged data.
   """
-  @spec resolve_person_entities(list()) :: term()
+  @spec resolve_person_entities(map()) :: {:ok, [map()]}
   def resolve_person_entities(results) when is_map(results) do
     # Group by normalized name
     resolved =
@@ -29,15 +29,22 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
   # ===== PRIVATE FUNCTIONS =====
 
   defp extract_person_key({_source, record}) when is_map(record) do
+    # A record without `:data` used to raise `KeyError` on `record.data` (GitLab #2123).
     name =
-      Map.get(record, :name) || Map.get(record, :debtor_name) ||
-        Map.get(record.data || %{}, :debtor_name)
+      Map.get(record, :name) || Map.get(record, :debtor_name) || data_field(record, :debtor_name)
 
     if name do
       normalize_name(name)
     else
       # Generate unique key if no name
       :erlang.phash2(record)
+    end
+  end
+
+  defp data_field(record, key) do
+    case Map.get(record, :data) do
+      data when is_map(data) -> Map.get(data, key)
+      _none -> nil
     end
   end
 
@@ -65,7 +72,7 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
     role_counts =
       records
       |> Enum.map(fn {_source, record} ->
-        Map.get(record, :role) || Map.get(record.data || %{}, :role) || "unknown"
+        Map.get(record, :role) || data_field(record, :role) || "unknown"
       end)
       |> Enum.frequencies()
 

@@ -28,6 +28,8 @@ defmodule PrismaticOsintCzechLegal.CorrelationTest do
   end
 
   describe "correlate_all/1" do
+    # GitLab #2123: records without `:data` (the court and executor ones here) raised KeyError
+    # on `record.data`.
     test "performs comprehensive correlation" do
       results = %{
         commercial_register: [%{ico: "12345678", company_name: "ACME"}],
@@ -36,7 +38,11 @@ defmodule PrismaticOsintCzechLegal.CorrelationTest do
       }
 
       {:ok, correlated} = Correlation.correlate_all(results)
-      assert is_list(correlated)
+
+      assert [company, person] = correlated
+      assert %{ico: "12345678", entity_type: :company} = company
+      assert %{name: "jan novák", entity_type: :person} = person
+      assert Map.keys(person.sources) |> Enum.sort() == [:court_cases, :executors]
     end
   end
 end
