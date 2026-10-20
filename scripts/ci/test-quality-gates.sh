@@ -62,10 +62,11 @@ echo ""
 # 1. Dependency Setup
 run_check "Dependencies" "mix deps.get && mix deps.compile" false
 
-# 2. Compilation Checks
-run_check "Compile (dev)" "MIX_ENV=dev mix compile --warnings-as-errors --force" false
-run_check "Compile (test)" "MIX_ENV=test mix compile --warnings-as-errors --force" false
-run_check "Compile (prod)" "MIX_ENV=prod mix compile --warnings-as-errors --force" false
+# 2. Compilation Checks. compile.strict, because a root
+# `mix compile --warnings-as-errors` exits 0 while a child app warns (#2070).
+run_check "Compile (dev)" "MIX_ENV=dev mix compile.strict --force" false
+run_check "Compile (test)" "MIX_ENV=test mix compile.strict --force" false
+run_check "Compile (prod)" "MIX_ENV=prod mix compile.strict --force" false
 
 # 3. Code Quality Checks
 run_check "Credo (strict)" "mix credo --strict" true

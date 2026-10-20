@@ -81,7 +81,7 @@ scripted() {
     exit 0
 }
 case "$task" in
-    compile)            scripted compile ;;
+    compile.strict)     scripted compile ;;
     performance.check)  scripted perf ;;
     quality.gates_fast) scripted qg ;;
     *) echo "fake mix $*"; exit 0 ;;
@@ -308,6 +308,18 @@ probe_blocks "syntax-error" 'warning: redefining module Prismatic.Foo
   lib/prismatic/foo.ex:1
 
 ** (SyntaxError) lib/prismatic/quux.ex:3:1: unexpected token'
+
+# compile.strict's two "nothing was read" outcomes (#2070). Neither is a
+# warning, so a redefining-module notice printed by the compile before them must
+# not turn an unread result into a waived push. The task renders both on an
+# `error:` line; apps/prismatic/test/mix/tasks/compile.strict_test.exs pins that.
+probe_blocks "compile-strict-no-app-results" 'warning: redefining module Prismatic.Foo
+  lib/prismatic/foo.ex:1
+compile.strict: error: no umbrella app result was read. Run it from the umbrella root or from an app directory; an empty result is not a clean compile.'
+
+probe_blocks "compile-strict-unread-apps" 'warning: redefining module Prismatic.Foo
+  lib/prismatic/foo.ex:1
+compile.strict: error: the Elixir compiler did not run for 2 umbrella app(s), so their warnings were not read. Rerun the task in a fresh `mix` process.'
 
 # ==========================================================================
 printf '\n── C. the legitimate waiver still works ──\n'

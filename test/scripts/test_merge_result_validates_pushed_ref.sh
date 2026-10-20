@@ -68,7 +68,7 @@ CLEAN_PATH="$GIT_BIN_DIR:/usr/bin:/bin:/usr/sbin:/sbin"
 cat > "$SANDBOX/bin/mix" <<'EOM'
 #!/usr/bin/env bash
 case "${1:-}" in
-    compile)            echo "Compiling 1 file (.ex)" ;;
+    compile.strict)     echo "Compiling 1 file (.ex)" ;;
     performance.check)  echo "All routes within budget." ;;
     quality.gates_fast) echo "✅ ALL CRITICAL CHECKS PASSED" ;;
 esac

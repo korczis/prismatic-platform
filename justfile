@@ -622,7 +622,7 @@ enforce-quality:
     just validate-fllm
     just validate-m5m
     just validate-nclb
-    mix compile --warnings-as-errors
+    mix compile.strict
     mix credo --strict
     mix test --cover
     @echo -e "{{GREEN}}✅ COMPLETE QUALITY + DOCTRINE ENFORCEMENT PASSED{{NC}}"
@@ -788,6 +788,7 @@ validate-push-gate:
       validate-pre-push-empty-stdin
       validate-pre-push-waiver-classification
       validate-pre-push-grep-sigpipe
+      validate-compile-gate-wiring
       validate-merge-result-fail-closed
       validate-merge-result-pushed-ref
       validate-merge-result-conflict-path
@@ -870,6 +871,16 @@ validate-pre-push-grep-sigpipe:
     @echo -e "{{BLUE}}🪈 Pre-push gate: large output read by content{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_grep_sigpipe.sh
+
+# A root `mix compile --warnings-as-errors` exits 0 while a child app prints a
+# warning, so every compile gate calls `mix compile.strict` instead (#2070). The
+# suite fails when a gate calls the root compile again or stops calling the
+# strict one; mix check.ci runs it too.
+[group('doctrine')]
+validate-compile-gate-wiring:
+    @echo -e "{{BLUE}}🧱 Compile gates: compile.strict is wired{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_compile_gate_wiring.sh
 
 # `_check_database` is a CHECK. It used to be `mix ecto.reset` — drop + reseed —
 # behind `>/dev/null 2>&1`, so `just serve`, `just doctor` and `just emergency`
@@ -1980,7 +1991,7 @@ health:
         echo "  ❌ Dependencies: Issues detected (run just dx-fix)"
     fi
 
-    if mix compile --warnings-as-errors >/dev/null 2>&1; then
+    if mix compile.strict >/dev/null 2>&1; then
         echo "  ✅ Compilation: Clean"
     else
         echo "  ⚠️  Compilation: Warnings detected"
@@ -2485,8 +2496,10 @@ compile env="dev":
         exit 1
     fi
 
-    # Full compilation with warnings
-    if ! mix compile --warnings-as-errors --force; then
+    # Full compilation with warnings. compile.strict, because a root
+    # `mix compile --warnings-as-errors --force` exits 0 while a child app
+    # prints a warning (#2070).
+    if ! mix compile.strict --force; then
         echo -e "{{YELLOW}}⚠️  Compilation warnings detected.{{NC}}"
         echo -e "{{CYAN}}💡 Run 'just fix-warnings' to resolve automatically.{{NC}}"
         # `exit`, not `return`: this is a script body, not a function. `return`

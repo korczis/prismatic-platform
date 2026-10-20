@@ -15,9 +15,11 @@ defmodule Prismatic.Dev.Validation.Profiles do
 
     * **D1 — forced compile relocation**: `check.precommit` forced a full
       umbrella recompile (`--force`, measured ≈ 231 s floor per commit) on
-      every commit. Canonically, incremental `compile --warnings-as-errors`
-      runs from FAST, and the forced variant is a FULL-profile node
-      (`:compile_forced`) that *supersedes* the incremental one.
+      every commit. Canonically, incremental `compile.strict` runs from
+      FAST, and the forced variant (`compile.strict --force`) is a
+      FULL-profile node (`:compile_forced`) that *supersedes* the incremental
+      one. Both use `compile.strict` because a root
+      `compile --warnings-as-errors` exits 0 on a child app's warning (#2070).
     * **D2 — content-scoped promo/dd gates**: `promo.*` link checks and
       `dd.cases.validate` run only when content/cases paths changed — link
       graphs cannot change when no content file changed.
@@ -80,10 +82,13 @@ defmodule Prismatic.Dev.Validation.Profiles do
       },
       %Node{
         id: :compile_affected,
-        description: "mix compile --warnings-as-errors (incremental)",
+        # Not `mix compile --warnings-as-errors`: at the umbrella root it exits 0
+        # while a child app prints a warning (#2070). compile.strict fails on
+        # every warning the compiler recorded for an apps/ project.
+        description: "mix compile.strict (incremental; replays recorded warnings)",
         profile: :fast,
         requires: [:format_check],
-        command: {:mix, ["compile", "--warnings-as-errors"]},
+        command: {:mix, ["compile.strict"]},
         class: :blocking,
         timeout_ms: 3_600_000,
         fingerprint_inputs: [:tree, :toolchain, :lockfile],
@@ -289,11 +294,11 @@ defmodule Prismatic.Dev.Validation.Profiles do
       # ── FULL ──────────────────────────────────────────────────────────────
       %Node{
         id: :compile_forced,
-        description: "mix compile --warnings-as-errors --force (full recompile — decision D1)",
+        description: "mix compile.strict --force (full recompile of apps/ — decision D1)",
         profile: :full,
         requires: [:format_check],
         supersedes: [:compile_affected],
-        command: {:mix, ["compile", "--warnings-as-errors", "--force"]},
+        command: {:mix, ["compile.strict", "--force"]},
         class: :blocking,
         timeout_ms: 3_600_000,
         fingerprint_inputs: [:tree, :toolchain, :lockfile],

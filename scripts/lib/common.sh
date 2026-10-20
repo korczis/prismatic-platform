@@ -360,10 +360,12 @@ run_mix() {
   MIX_ENV="$env" mix "$@"
 }
 
-# Run mix compile with zero warnings
+# Run mix compile with zero warnings. `mix compile.strict`, because a root
+# `mix compile --warnings-as-errors --force` exits 0 while a child app prints a
+# warning (#2070).
 mix_compile_strict() {
-  log "Compiling with --warnings-as-errors..."
-  if mix compile --warnings-as-errors --force; then
+  log "Compiling with mix compile.strict..."
+  if mix compile.strict --force; then
     log_success "Compilation passed"
     return 0
   else

@@ -54,6 +54,21 @@ defmodule Prismatic.Dev.Validation.ProfilesTest do
       assert {:env_absent, "PRISMATIC_DEV_IN_MERGE_RESULT"} = by_id[:merge_result].applicability
     end
 
+    # #2070: at the umbrella root `mix compile --warnings-as-errors` exits 0 while
+    # a child app prints a warning, so a blocking node judged by that exit status
+    # passed a tree with warnings and Reuse replayed the pass.
+    test "the compile nodes run compile.strict, never a root compile --warnings-as-errors" do
+      by_id = Map.new(Profiles.nodes(), &{&1.id, &1})
+
+      assert by_id[:compile_affected].command == {:mix, ["compile.strict"]}
+      assert by_id[:compile_forced].command == {:mix, ["compile.strict", "--force"]}
+
+      for %Node{command: {:mix, ["compile" | args]}} = node <- Profiles.nodes() do
+        refute "--warnings-as-errors" in args,
+               "#{node.id} judges a root compile by its exit status (#2070)"
+      end
+    end
+
     test "advisory ratchets stay advisory (Phase promotion is an explicit decision)" do
       by_id = Map.new(Profiles.nodes(), &{&1.id, &1})
       assert by_id[:ratchet_decision_pipeline].class == :advisory

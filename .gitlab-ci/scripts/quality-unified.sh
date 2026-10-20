@@ -107,7 +107,10 @@ case "$MODE" in
             mix format --check-formatted
 
             echo_info "Compilation check..."
-            mix compile --warnings-as-errors
+            # Explicit exit: `set -e` is ignored inside the left side of the
+            # `{ ...; } || { ...; }` below, so a failing step does not stop the
+            # block on its own (#2070).
+            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
 
             echo_info "Credo analysis..."
             mix credo --strict
@@ -127,7 +130,9 @@ case "$MODE" in
         echo_info "Running comprehensive quality checks..."
         {
             echo_info "Full compilation..."
-            mix compile --warnings-as-errors
+            # Explicit exit: `set -e` is ignored inside the left side of the
+            # `{ ...; } || { ...; }` below (#2070).
+            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
 
             echo_info "Format and style..."
             mix format --check-formatted
@@ -158,7 +163,9 @@ case "$MODE" in
         echo_info "Running full release quality validation..."
         {
             echo_info "Complete build verification..."
-            mix compile --warnings-as-errors
+            # Explicit exit: `set -e` is ignored inside the left side of the
+            # `{ ...; } || { ...; }` below (#2070).
+            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
             mix format --check-formatted
             mix credo --strict
 

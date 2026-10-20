@@ -151,7 +151,12 @@ defmodule Mix.Tasks.Hawkeye.Demo do
 
     case get_or_create_demo_user() do
       {:ok, user} ->
-        assign_admin_role(user)
+        # A demo account without the admin role is not ready: stop here
+        # instead of printing its credentials as if it were. Re-running is
+        # still idempotent: assign_role/2 on a user who already has the role
+        # updates the same value and returns :ok.
+        if assign_admin_role(user) != :ok, do: System.halt(1)
+
         Mix.shell().info("✅ Demo account ready!")
         Mix.shell().info("   📧 Email: #{@demo_email}")
         Mix.shell().info("   🔑 Password: #{@demo_password}")
@@ -194,31 +199,28 @@ defmodule Mix.Tasks.Hawkeye.Demo do
     end
   end
 
-  defp assign_admin_role(user) do
-    # Ensure admin role exists
-    admin_role =
-      case Accounts.get_role_by_name("admin") do
-        nil ->
-          {:ok, role} =
-            Accounts.create_role(%{
-              name: "admin",
-              description: "Administrator role with full HAWKEYE access"
-            })
+  @doc """
+  Gives the demo user the predefined "admin" role through `accounts`.
 
-          role
-
-        existing_role ->
-          existing_role
-      end
-
-    # Assign admin role to demo user
-    case Accounts.assign_role(user, admin_role) do
-      {:ok, _role_binding} ->
+  `PrismaticWeb.Accounts` keeps roles predefined: `assign_role/2` takes the
+  role name and returns `:ok` or `{:error, reason}`, and `create_role/1` always
+  returns `{:error, :roles_are_predefined}`. This used to look the role up,
+  "create" it when missing with a `{:ok, role} =` match that could never
+  succeed, pass the role map where a name is expected and match a `{:ok, _}`
+  result that `assign_role/2` never returns. The compiler's type check flags
+  the impossible match once `PrismaticWeb.Accounts` is on the code path, which
+  `mix compile.strict` turns into a failure (#2070).
+  """
+  @spec assign_admin_role(struct(), module()) :: :ok | {:error, term()}
+  def assign_admin_role(user, accounts \\ Accounts) do
+    case accounts.assign_role(user, "admin") do
+      :ok ->
         Mix.shell().info("   👑 Admin role assigned")
+        :ok
 
-      {:error, _changeset} ->
-        # Role binding might already exist
-        Mix.shell().info("   👑 Admin role already assigned")
+      {:error, reason} = error ->
+        Mix.shell().error("   Admin role not assigned: #{inspect(reason)}")
+        error
     end
   end
 

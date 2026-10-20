@@ -57,8 +57,11 @@ not get mixed with yours. Full agent pre-flight checklist and the `wt-*` enum: s
 `core.hooksPath` = `.githooks`. The entry point `.githooks/pre-commit` actually blocks on:
 
 1. inline ZERO and SEAL grep scans,
-2. `mix check.precommit` — `mix format --check-formatted`, `mix compile --warnings-as-errors`,
-   `mix check.doctrines --changed`, validation scripts in `scripts/`, `mix truth.validate`,
+2. `mix check.precommit` — `mix format --check-formatted`, `mix compile.strict`,
+   `mix check.doctrines --changed`, validation scripts in `scripts/`, `mix truth.validate`.
+   `mix compile.strict` fails on any warning recorded for an `apps/*` project; a root
+   `mix compile --warnings-as-errors` exits 0 while a child app prints one, so its exit
+   status is not evidence of a warning-free tree (#2070),
 3. the AI review gate (`.githooks/pre-commit.d/03-ai-review-gate`) —
    contract: [`docs/ai-review/ENFORCEMENT_CONTRACT.md`](docs/ai-review/ENFORCEMENT_CONTRACT.md),
 4. the BURL and CDUP hooks (`47-burl-base-url-hygiene`, `48-cdup-component-duplication`),

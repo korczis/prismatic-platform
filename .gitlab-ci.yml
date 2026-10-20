@@ -462,7 +462,9 @@ warmup:build:
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
     - mix deps.get
-    - mix compile --warnings-as-errors
+    # Not `mix compile --warnings-as-errors`: at the umbrella root it exits 0
+    # while a child app prints a warning (#2070).
+    - mix compile.strict
   artifacts:
     # Only small evidence leaves the runner. Compiled state stays in cache.
     expire_in: 1 day

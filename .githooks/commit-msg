@@ -109,33 +109,10 @@ trinity_coordination() {
 
 # Hook-Specific Behavior
 case "$HOOK_NAME" in
-    "pre-commit")
-        trinity_log "PRE-COMMIT: Quality gates enforcement"
-
-        # Quality gates must pass
-        if command -v mix >/dev/null 2>&1; then
-            cd "$PROJECT_ROOT"
-
-            # Compilation check - ZERO WARNINGS ABSOLUTE ENFORCEMENT
-            mix compile --warnings-as-errors --force || {
-                trinity_log "BLOCKED: Compilation warnings/errors detected (--warnings-as-errors --force)"
-                exit 1
-            }
-
-            # Credo check
-            mix credo --strict || {
-                trinity_log "BLOCKED: Credo violations detected"
-                exit 1
-            }
-
-            # Quality gates
-            mix quality.gates.check || {
-                trinity_log "BLOCKED: Quality gates failed"
-                exit 1
-            }
-        fi
-        ;;
-
+    # No "pre-commit" arm. HOOK_NAME is `basename "$0"`, which is always
+    # "commit-msg" for this file, so the arm that compiled with
+    # `--warnings-as-errors --force` here never ran; the live pre-commit gate is
+    # .githooks/pre-commit -> `mix check.precommit` (#2070).
     "post-commit")
         trinity_log "POST-COMMIT: Integration cascade"
 

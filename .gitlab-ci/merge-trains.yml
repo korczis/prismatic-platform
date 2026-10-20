@@ -36,8 +36,9 @@ merge_train:fast_check:
     - 'echo "Source: ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"'
     - 'echo "Target: ${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"'
     - echo ""
-    # Fast compilation check
-    - mix compile --warnings-as-errors
+    # Fast compilation check. compile.strict, because a root
+    # `mix compile --warnings-as-errors` exits 0 on a child warning (#2070).
+    - mix compile.strict
     # Fast format check. The guard drops mix format's subdirectory cache, which
     # holds absolute paths and may come from a cache written in another
     # checkout directory (#2072).

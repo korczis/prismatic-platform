@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Archer.Validate do
+  @shortdoc "Validates all quality gates"
+
   @moduledoc """
   Comprehensive quality gate validation suite for ARCHER SUPREME.
 
@@ -27,7 +29,7 @@ defmodule Mix.Tasks.Archer.Validate do
 
   ## Quality Gates
 
-  1. **Compilation (dev)** - Must compile with --warnings-as-errors
+  1. **Compilation (dev)** - Must pass `mix compile.strict --force` (#2070)
   2. **Compilation (test)** - Must compile in test environment
   3. **Compilation (prod)** - Must compile in production environment
   4. **Test Suite** - All tests must pass
@@ -58,9 +60,10 @@ defmodule Mix.Tasks.Archer.Validate do
 
   use Mix.Task
 
-  @shortdoc "Validates all quality gates"
-
   @output_file ".archer/validation-report.json"
+
+  @typedoc "Runs a command the way `System.cmd/3` does."
+  @type cmd_fun :: (String.t(), [String.t()], keyword() -> {String.t(), non_neg_integer()})
 
   @impl Mix.Task
   def run(args) do
@@ -130,11 +133,21 @@ defmodule Mix.Tasks.Archer.Validate do
     end
   end
 
-  defp validate_compilation(env) do
+  @doc """
+  Runs the compilation gate for `env` and returns its verdict.
+
+  The gate is `mix compile.strict --force`. It used to be a root compile with
+  `--warnings-as-errors`, which exits 0 while a child app prints a warning, so
+  its exit status passed a tree with warnings (#2070). `cmd` defaults to
+  `System.cmd/3` and is injectable for tests.
+  """
+  @spec validate_compilation(String.t(), cmd_fun()) ::
+          {:passed, String.t()} | {:failed, String.t(), map()}
+  def validate_compilation(env, cmd \\ &System.cmd/3) do
     Mix.shell().info("Validating compilation (#{env})...")
 
     {output, exit_code} =
-      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
+      cmd.("mix", ["compile.strict", "--force"],
         stderr_to_stdout: true,
         env: [{"MIX_ENV", env}]
       )
@@ -205,25 +218,28 @@ defmodule Mix.Tasks.Archer.Validate do
 
     cond do
       difference > threshold ->
-        {:failed, "Warning count increased", %{
-          baseline: baseline,
-          current: current,
-          increase: difference,
-          threshold: threshold
-        }}
+        {:failed, "Warning count increased",
+         %{
+           baseline: baseline,
+           current: current,
+           increase: difference,
+           threshold: threshold
+         }}
 
       difference < 0 ->
-        {:passed, "Warnings reduced", %{
-          baseline: baseline,
-          current: current,
-          reduction: abs(difference)
-        }}
+        {:passed, "Warnings reduced",
+         %{
+           baseline: baseline,
+           current: current,
+           reduction: abs(difference)
+         }}
 
       true ->
-        {:passed, "Warning count unchanged", %{
-          baseline: baseline,
-          current: current
-        }}
+        {:passed, "Warning count unchanged",
+         %{
+           baseline: baseline,
+           current: current
+         }}
     end
   end
 
