@@ -370,8 +370,10 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
 
         {:reply, :ok, new_state}
 
+      # Why inspect: the engine's config errors are typed terms (#2125), and interpolating a
+      # tuple such as {:missing_config_fields, [...]} raised Protocol.UndefinedError here.
       {:error, reason} = error ->
-        Logger.error("Failed to update engine config: #{reason}")
+        Logger.error("Failed to update engine config: #{inspect(reason)}")
         {:reply, error, state}
     end
   end
@@ -462,16 +464,20 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
     end
   end
 
+  # Why is_number and Map.get: a completed cycle's event carried no :cycle key, so the dot
+  # access raised KeyError and crashed the observer (and its kill-switch path) on the first
+  # dashboard build after a successful cycle; and an unmeasured score is nil (#2125), which
+  # is not a point on a quality trend.
   defp build_quality_trends(status_history) do
     status_history
-    |> Enum.filter(&Map.has_key?(&1.event_data, :quality_score_after))
+    |> Enum.filter(&is_number(Map.get(&1.event_data, :quality_score_after)))
     # Last 20 quality measurements
     |> Enum.take(20)
     |> Enum.map(fn entry ->
       %{
         timestamp: entry.timestamp,
         quality_score: entry.event_data.quality_score_after,
-        cycle: entry.event_data.cycle || 0
+        cycle: Map.get(entry.event_data, :cycle)
       }
     end)
     # Chronological order

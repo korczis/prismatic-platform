@@ -48,6 +48,16 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   Range: 0.0 - 1.0 (higher is better for autonomous processing)
   Threshold: 0.7 (minimum score for autonomous processing)
   ```
+
+  ## Issue shape
+
+  `IssueScanner` enriches every issue with `:title`, `:description`, `:labels`,
+  `:complexity`, `:priority`, `:estimated_effort` and `:context`, but `score_single_issue/2`
+  accepts any map. A missing or nil title or description scores as empty text, missing
+  labels as no labels and a missing context as an empty one. A missing or unknown
+  `:complexity`, `:estimated_effort` or `:priority` scores as the least favourable known value
+  (`:critical`, `:xlarge`, `:low`), so missing data never ranks an issue higher. The scored
+  issue reports these fields as given (`nil` when absent), never as the substituted values.
   """
 
   require Logger
@@ -61,14 +71,14 @@ defmodule Prismatic.Autoevolve.ScoringModel do
         }
 
   @type scored_issue :: %{
-          # Original issue data
-          id: integer(),
-          title: String.t(),
-          description: String.t(),
-          labels: [String.t()],
-          complexity: atom(),
-          priority: atom(),
-          estimated_effort: atom(),
+          # Original issue data, as given (nil when the issue lacks the field)
+          id: integer() | nil,
+          title: String.t() | nil,
+          description: String.t() | nil,
+          labels: [String.t()] | nil,
+          complexity: atom() | nil,
+          priority: atom() | nil,
+          estimated_effort: atom() | nil,
 
           # Scoring results
           score: float(),
@@ -142,7 +152,9 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   Scores a single issue with detailed analysis.
   """
   @spec score_single_issue(map(), scoring_context()) :: scored_issue()
-  def score_single_issue(issue, context \\ %{}) do
+  def score_single_issue(given_issue, context \\ %{}) do
+    issue = scorable_issue(given_issue)
+
     # Calculate individual factor scores
     impact_score = calculate_impact_score(issue, context)
     leverage_score = calculate_leverage_score(issue, context)
@@ -177,14 +189,14 @@ defmodule Prismatic.Autoevolve.ScoringModel do
 
     # Build scored issue
     %{
-      # Original issue data
-      id: issue.id,
-      title: issue.title,
-      description: issue.description,
-      labels: issue.labels,
-      complexity: issue.complexity,
-      priority: issue.priority,
-      estimated_effort: issue.estimated_effort,
+      # Original issue data, as given: a substituted default must not read as issue data.
+      id: Map.get(given_issue, :id),
+      title: Map.get(given_issue, :title),
+      description: Map.get(given_issue, :description),
+      labels: Map.get(given_issue, :labels),
+      complexity: Map.get(given_issue, :complexity),
+      priority: Map.get(given_issue, :priority),
+      estimated_effort: Map.get(given_issue, :estimated_effort),
 
       # Scoring results
       score: round_score(final_score),
@@ -551,6 +563,8 @@ defmodule Prismatic.Autoevolve.ScoringModel do
         :moderate -> 0.3
         :complex -> 0.7
         :critical -> 1.0
+        # Unknown complexity carries the risk of the riskiest known one.
+        _unknown -> 1.0
       end
 
     # Additional risk from risky keywords
@@ -693,6 +707,8 @@ defmodule Prismatic.Autoevolve.ScoringModel do
       :large -> 0.7
       # > 3 days
       :xlarge -> 1.0
+      # Unknown effort costs as much as the largest known estimate.
+      _unknown -> 1.0
     end
   end
 
@@ -869,6 +885,8 @@ defmodule Prismatic.Autoevolve.ScoringModel do
       :high -> 0.7
       :normal -> 0.5
       :low -> 0.3
+      # Unknown priority weighs no more than :low.
+      _unknown -> 0.3
     end
   end
 
@@ -916,7 +934,7 @@ defmodule Prismatic.Autoevolve.ScoringModel do
 
     # Age appropriateness
     age_quality =
-      if Map.get(issue.context || %{}, :has_recent_activity, false), do: 0.1, else: 0.05
+      if Map.get(issue.context, :has_recent_activity, false), do: 0.1, else: 0.05
 
     confidence_factors = [age_quality | confidence_factors]
 
@@ -977,6 +995,30 @@ defmodule Prismatic.Autoevolve.ScoringModel do
 
     Enum.join(Enum.reverse(rationale_parts), ". ") <> "."
   end
+
+  # Why: every factor reads `issue.field`, so an issue without one of these keys raised
+  # KeyError (#2125), while IssueScanner's issues carry them all. The substitutes match no
+  # keyword or label, and unknown enum values are handled where they are scored.
+  defp scorable_issue(issue) do
+    Map.merge(issue, %{
+      title: text_or_empty(Map.get(issue, :title)),
+      description: text_or_empty(Map.get(issue, :description)),
+      labels: list_or_empty(Map.get(issue, :labels)),
+      context: map_or_empty(Map.get(issue, :context)),
+      complexity: Map.get(issue, :complexity),
+      priority: Map.get(issue, :priority),
+      estimated_effort: Map.get(issue, :estimated_effort)
+    })
+  end
+
+  defp text_or_empty(text) when is_binary(text), do: text
+  defp text_or_empty(_absent), do: ""
+
+  defp list_or_empty(list) when is_list(list), do: list
+  defp list_or_empty(_absent), do: []
+
+  defp map_or_empty(map) when is_map(map), do: map
+  defp map_or_empty(_absent), do: %{}
 
   defp round_score(score) when is_float(score) do
     Float.round(score, 3)

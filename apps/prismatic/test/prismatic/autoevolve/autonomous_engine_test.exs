@@ -13,12 +13,28 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
   # Why: the real gate runner spawns `mix compile --force` and `mix test --cover`. A test that
   # reached it would run this suite from inside itself (#2088, the #2069 self-spawn class), so
-  # every engine in this file gets a runner that refuses.
+  # every engine in this file gets a runner that refuses. The real issue scanner and writeback
+  # reach GitLab over HTTP (and the scanner needs Prismatic.Finch, #2068), so an engine whose
+  # test injects neither gets ones that refuse too.
   defp start_engine(opts) do
-    AutonomousEngine.start_link(Keyword.put_new(opts, :gate_runner, &refuse_gate_run/0))
+    opts
+    |> Keyword.put_new(:gate_runner, &refuse_gate_run/0)
+    |> Keyword.put_new(:issue_scanner, &refuse_issue_scan/1)
+    |> Keyword.put_new(:writeback, &refuse_writeback/2)
+    |> AutonomousEngine.start_link()
   end
 
   defp refuse_gate_run, do: {:error, :gate_runs_are_stubbed_in_tests}
+  defp refuse_issue_scan(_gitlab_config), do: {:error, :issue_scans_are_stubbed_in_tests}
+  defp refuse_writeback(_context, _gitlab_config), do: {:error, {:writebacks_are_stubbed, %{}}}
+
+  # Why trap exits: init/1 returning {:stop, reason} exits the engine with that reason. Whether
+  # that exit signal still reaches the linked caller depends on the OTP release's proc_lib, so
+  # the test process traps exits rather than risk being taken down before the assertion.
+  defp start_rejected_engine(config) do
+    Process.flag(:trap_exit, true)
+    start_engine(name: :"rejected_engine_#{:erlang.unique_integer()}", config: config)
+  end
 
   setup do
     # Start engine with test configuration
@@ -47,10 +63,21 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
   end
 
   describe "start_link/1" do
+    # Only the GitLab token is given: the default token comes from GITLAB_TOKEN, which a test
+    # must not depend on. Every other field takes its default.
     test "starts with default configuration" do
-      {:ok, pid} = start_engine(name: :"default_engine_#{:erlang.unique_integer()}")
+      {:ok, pid} =
+        start_engine(
+          name: :"default_engine_#{:erlang.unique_integer()}",
+          config: %{gitlab_config: %{token: "test", project_id: "test/project"}}
+        )
 
       assert Process.alive?(pid)
+
+      assert %{config: %{max_cycles: 10, timebox_minutes: 120, cycle_interval_ms: interval}} =
+               :sys.get_state(pid)
+
+      assert interval == :timer.minutes(30)
 
       status = AutonomousEngine.get_status(pid)
       assert status.engine_status == :stopped
@@ -115,19 +142,17 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       GenServer.stop(pid)
     end
 
+    # Regression (#2125): init/1 computed this verdict and discarded it, so the engine started.
     test "fails with invalid configuration" do
-      # Missing GitLab token
+      # An explicit nil token: the environment is not consulted when the key is present.
       result =
-        start_engine(
-          name: :"invalid_engine_#{:erlang.unique_integer()}",
-          config: %{
-            gitlab_config: %{token: nil, project_id: "test"},
-            cycle_interval_ms: 1000,
-            timebox_minutes: 1
-          }
-        )
+        start_rejected_engine(%{
+          gitlab_config: %{token: nil, project_id: "test"},
+          cycle_interval_ms: 1000,
+          timebox_minutes: 1
+        })
 
-      assert {:error, {:config_error, _reason}} = result
+      assert {:error, {:config_error, :gitlab_token_required}} = result
     end
   end
 
@@ -323,7 +348,23 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
         gitlab_config: %{token: nil, project_id: "test"}
       }
 
-      assert {:error, _reason} = AutonomousEngine.update_config(pid, invalid_config)
+      assert {:error, :gitlab_token_required} =
+               AutonomousEngine.update_config(pid, invalid_config)
+    end
+
+    # Regression (#2125 review): update_config/2 accepted a nil or binary max_cycles, which
+    # turned the cycle cap off, and a binary timebox that crashed the next cycle.
+    test "rejects an update that would disable the cycle cap or break a cycle", %{pid: pid} do
+      assert {:error, {:missing_config_fields, [:max_cycles]}} =
+               AutonomousEngine.update_config(pid, %{max_cycles: nil})
+
+      assert {:error, {:invalid_config_field, :max_cycles}} =
+               AutonomousEngine.update_config(pid, %{max_cycles: "5"})
+
+      assert {:error, {:invalid_config_field, :timebox_minutes}} =
+               AutonomousEngine.update_config(pid, %{timebox_minutes: "60"})
+
+      assert %{config: %{max_cycles: 3, timebox_minutes: 1}} = :sys.get_state(pid)
     end
 
     test "preserves existing config for partial updates", %{pid: pid} do
@@ -344,22 +385,112 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       {:ok, pid: pid, observer: observer_pid}
     end
 
-    test "stops after max_cycles reached", %{pid: pid} do
-      # Start evolution (max_cycles is 3 in test config)
+    # Why max_cycles: 0: a cycle that ends :terminate or :fail schedules no further cycle, and
+    # :continue waits 5 s per cycle, so only an exhausted budget reaches the max_cycles branch
+    # deterministically. This used to start the setup engine against the real issue scanner,
+    # which crashed the engine with a CaseClauseError on the scan error (#2125), and then fell
+    # back to accepting :running after a 10 s wait.
+    test "stops after max_cycles reached without running another cycle" do
+      test_pid = self()
+
+      {:ok, pid} =
+        start_engine(
+          name: :"max_cycles_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test/project"},
+            cycle_interval_ms: 50,
+            timebox_minutes: 1,
+            max_cycles: 0
+          },
+          issue_scanner: fn _gitlab_config ->
+            send(test_pid, :scanned)
+            {:ok, []}
+          end
+        )
+
+      :ok = AutonomousEngine.subscribe(pid, test_pid)
       assert :ok = AutonomousEngine.start_evolution(pid)
 
-      # Wait for max cycles notification (may take time)
-      # Note: This test may timeout if cycles are slow
-      receive do
-        {AutonomousEngine, :max_cycles_reached, _data} ->
-          status = AutonomousEngine.get_status(pid)
-          assert status.engine_status == :max_cycles_reached
-      after
-        10_000 ->
-          # If cycles are too slow, just verify it's running
-          status = AutonomousEngine.get_status(pid)
-          assert status.engine_status in [:running, :max_cycles_reached]
-      end
+      assert_receive {AutonomousEngine, :max_cycles_reached, _data}, 5_000
+
+      assert %{engine_status: :max_cycles_reached, current_cycle: 0} =
+               AutonomousEngine.get_status(pid)
+
+      refute_received :scanned
+
+      GenServer.stop(pid)
+    end
+
+    # Regression (#2125): the :select phase had no clause for a failed scan, so the
+    # CaseClauseError crashed the cycle task and, through its link, the engine.
+    test "a failed issue scan fails the cycle and the engine keeps running" do
+      test_pid = self()
+
+      {:ok, pid} =
+        start_engine(
+          name: :"scan_error_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test/project"},
+            cycle_interval_ms: 50,
+            timebox_minutes: 1,
+            max_cycles: 3
+          },
+          issue_scanner: fn _gitlab_config -> {:error, :gitlab_unreachable} end
+        )
+
+      :ok = AutonomousEngine.subscribe(pid, test_pid)
+      assert :ok = AutonomousEngine.start_evolution(pid)
+
+      assert_receive {AutonomousEngine, :cycle_completed,
+                      %{
+                        status: :failed,
+                        decision: :fail,
+                        error: {:issue_scan_failed, :gitlab_unreachable}
+                      }},
+                     5_000
+
+      assert Process.alive?(pid)
+      status = AutonomousEngine.get_status(pid)
+      assert status.current_cycle == 1
+      assert %{total_cycles: 1, failed_cycles: 1, successful_cycles: 0} = status.cycle_stats
+
+      GenServer.stop(pid)
+    end
+
+    # Regression (#2125 review): a :fail decision schedules no next cycle, but the engine kept
+    # reporting :running, so start_evolution/1 answered {:error, :already_running} and the loop
+    # stayed halted with nothing reporting it.
+    test "a cycle that schedules no successor stops the loop and can be restarted" do
+      test_pid = self()
+
+      {:ok, pid} =
+        start_engine(
+          name: :"loop_end_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test/project"},
+            cycle_interval_ms: 50,
+            timebox_minutes: 1,
+            max_cycles: 3
+          },
+          issue_scanner: fn _gitlab_config ->
+            send(test_pid, :scanned)
+            {:error, :gitlab_unreachable}
+          end
+        )
+
+      :ok = AutonomousEngine.subscribe(pid, test_pid)
+      assert :ok = AutonomousEngine.start_evolution(pid)
+
+      assert_receive {AutonomousEngine, :evolution_stopped, %{reason: {:cycle_decision, :fail}}},
+                     5_000
+
+      assert %{engine_status: :stopped, current_cycle: 1} = AutonomousEngine.get_status(pid)
+
+      assert :ok = AutonomousEngine.start_evolution(pid)
+      assert_receive :scanned, 5_000
+      assert_receive :scanned, 5_000
+
+      GenServer.stop(pid)
     end
 
     test "respects kill switch", %{pid: pid} do
@@ -510,13 +641,24 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       refute gate_caller == pid, "the gate run must happen off the engine loop"
       assert_receive {:writeback, :terminate}, 5_000
 
+      # Regression (#2125 review): both used to fall back to a hard-coded 90.0. Before is nil
+      # because no earlier cycle measured a score; after is the gate run's measured score.
+      assert_receive {:writeback_quality, nil, 87.5}, 5_000
+
       assert_receive {AutonomousEngine, :cycle_completed,
-                      %{status: :success, decision: :terminate, quality_score: 87.5}},
+                      %{
+                        status: :success,
+                        decision: :terminate,
+                        quality_score: 87.5,
+                        quality_score_after: 87.5,
+                        cycle: 1
+                      }},
                      5_000
 
       status = AutonomousEngine.get_status(pid)
       assert status.current_cycle == 1
       assert status.last_quality_score == 87.5
+      assert status.engine_status == :stopped
 
       assert %{total_cycles: 1, successful_cycles: 1, failed_cycles: 0, issues_processed: 1} =
                status.cycle_stats
@@ -566,6 +708,40 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
 
       GenServer.stop(pid)
     end
+
+    # Regression (#2125 review): with no suitable issue the cycle terminates without any gate
+    # run, and the writeback still published quality 90.0 -> 90.0 to GitLab.
+    test "a cycle without a gate run publishes no quality score" do
+      test_pid = self()
+
+      {:ok, pid} =
+        start_engine(
+          name: :"no_issue_cycle_#{:erlang.unique_integer()}",
+          config: %{
+            gitlab_config: %{token: "test", project_id: "test/project"},
+            cycle_interval_ms: 50,
+            timebox_minutes: 1,
+            max_cycles: 3
+          },
+          issue_scanner: fn _gitlab_config -> {:ok, []} end,
+          writeback: recording_writeback(test_pid)
+        )
+
+      :ok = AutonomousEngine.subscribe(pid, test_pid)
+      :ok = AutonomousEngine.start_evolution(pid)
+
+      assert_receive {:writeback, :terminate}, 5_000
+      assert_receive {:writeback_quality, nil, nil}, 5_000
+
+      assert_receive {AutonomousEngine, :cycle_completed,
+                      %{status: :success, decision: :terminate, quality_score_after: nil}},
+                     5_000
+
+      assert %{engine_status: :stopped, last_quality_score: nil} =
+               AutonomousEngine.get_status(pid)
+
+      GenServer.stop(pid)
+    end
   end
 
   defp run_one_cycle(gates_run) do
@@ -588,12 +764,6 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       context: %{}
     }
 
-    writeback = fn context, _gitlab_config ->
-      send(test_pid, {:writeback, context.decision})
-      {:ok, artifact} = RealityArtifacts.create_artifact(:gitlab_write, "test#cycle", :ok, %{})
-      {:ok, %{artifact: artifact}}
-    end
-
     {:ok, pid} =
       start_engine(
         name: :"gate_cycle_#{:erlang.unique_integer()}",
@@ -609,7 +779,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
           send(test_pid, {:gate_run, self()})
           gates_run
         end,
-        writeback: writeback
+        writeback: recording_writeback(test_pid)
       )
 
     :ok = AutonomousEngine.subscribe(pid, test_pid)
@@ -617,55 +787,121 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
     pid
   end
 
+  # Reports the decision and the quality fields the engine would publish to GitLab.
+  defp recording_writeback(test_pid) do
+    fn context, _gitlab_config ->
+      send(test_pid, {:writeback, context.decision})
+      send(test_pid, {:writeback_quality, context.quality_before, context.quality_after})
+      {:ok, artifact} = RealityArtifacts.create_artifact(:gitlab_write, "test#cycle", :ok, %{})
+      {:ok, %{artifact: artifact}}
+    end
+  end
+
   defp passing_gate(name),
     do: %{name: name, status: :pass, hard_stop: true, metadata: %{warnings_count: 0}}
 
+  # Regression (#2125): init/1 discarded validate_config/1's verdict, so every config below
+  # started an engine. The config is merged over the defaults, so an omitted field takes its
+  # default value; a required field is missing only when the config sets it to nil (these
+  # tests used to omit the field and expect a rejection the defaults never allowed).
   describe "configuration validation" do
     test "requires GitLab config" do
-      {:error, {:config_error, reason}} =
-        start_engine(
-          name: :"no_gitlab_#{:erlang.unique_integer()}",
-          config: %{
-            cycle_interval_ms: 1000,
-            timebox_minutes: 1
-          }
-        )
-
-      assert reason =~ "gitlab_config"
+      assert {:error, {:config_error, {:missing_config_fields, [:gitlab_config]}}} =
+               start_rejected_engine(%{
+                 gitlab_config: nil,
+                 cycle_interval_ms: 1000,
+                 timebox_minutes: 1
+               })
     end
 
-    @tag :skip
-    test "requires GitLab token" do
-      # Skip this test since GitLab token is now provided via environment variable
-      # in production deployments. The validation still works but doesn't fail
-      # when environment token is available.
-      :skipped
+    test "requires a map GitLab config" do
+      assert {:error, {:config_error, {:invalid_config_field, :gitlab_config}}} =
+               start_rejected_engine(%{
+                 gitlab_config: "test/project",
+                 cycle_interval_ms: 1000,
+                 timebox_minutes: 1
+               })
+    end
+
+    # The given :token key wins over GITLAB_TOKEN, so this does not depend on the environment.
+    test "requires a non-empty GitLab token" do
+      assert {:error, {:config_error, :gitlab_token_required}} =
+               start_rejected_engine(%{
+                 gitlab_config: %{token: "", project_id: "test"},
+                 cycle_interval_ms: 1000,
+                 timebox_minutes: 1
+               })
     end
 
     test "requires cycle_interval_ms" do
-      {:error, {:config_error, reason}} =
-        start_engine(
-          name: :"no_interval_#{:erlang.unique_integer()}",
-          config: %{
-            gitlab_config: %{token: "test", project_id: "test"},
-            timebox_minutes: 1
-          }
-        )
-
-      assert reason =~ "cycle_interval_ms"
+      assert {:error, {:config_error, {:missing_config_fields, [:cycle_interval_ms]}}} =
+               start_rejected_engine(%{
+                 gitlab_config: %{token: "test", project_id: "test"},
+                 cycle_interval_ms: nil,
+                 timebox_minutes: 1
+               })
     end
 
     test "requires timebox_minutes" do
-      {:error, {:config_error, reason}} =
-        start_engine(
-          name: :"no_timebox_#{:erlang.unique_integer()}",
-          config: %{
-            gitlab_config: %{token: "test", project_id: "test"},
-            cycle_interval_ms: 1000
-          }
-        )
+      assert {:error, {:config_error, {:missing_config_fields, [:timebox_minutes]}}} =
+               start_rejected_engine(%{
+                 gitlab_config: %{token: "test", project_id: "test"},
+                 cycle_interval_ms: 1000,
+                 timebox_minutes: nil
+               })
+    end
 
-      assert reason =~ "timebox_minutes"
+    test "requires a GitLab token that can authenticate" do
+      for token <- ["   ", 12_345, :token] do
+        assert {:error, {:config_error, :gitlab_token_required}} =
+                 start_rejected_engine(%{
+                   gitlab_config: %{token: token, project_id: "test"},
+                   cycle_interval_ms: 1000,
+                   timebox_minutes: 1
+                 }),
+               "token #{inspect(token)} was accepted"
+      end
+    end
+
+    test "requires max_cycles" do
+      assert {:error, {:config_error, {:missing_config_fields, [:max_cycles]}}} =
+               start_rejected_engine(%{
+                 gitlab_config: %{token: "test", project_id: "test"},
+                 cycle_interval_ms: 1000,
+                 timebox_minutes: 1,
+                 max_cycles: nil
+               })
+    end
+
+    # Regression (#2125 review): only nil was rejected. A binary max_cycles disabled the cycle
+    # cap (a number sorts below a binary), and a non-integer timebox or interval raised
+    # ArithmeticError in the first cycle of an engine whose config had been accepted.
+    test "rejects a field of the wrong type" do
+      valid = %{
+        gitlab_config: %{token: "test", project_id: "test"},
+        cycle_interval_ms: 1000,
+        timebox_minutes: 1,
+        max_cycles: 3
+      }
+
+      for {field, value} <- [
+            max_cycles: "5",
+            max_cycles: -1,
+            timebox_minutes: "60",
+            timebox_minutes: 0,
+            cycle_interval_ms: 1.5,
+            cycle_interval_ms: "1000"
+          ] do
+        assert {:error, {:config_error, {:invalid_config_field, ^field}}} =
+                 start_rejected_engine(Map.put(valid, field, value)),
+               "#{field}: #{inspect(value)} was accepted"
+      end
+    end
+
+    test "reports every missing field at once" do
+      assert {:error,
+              {:config_error, {:missing_config_fields, [:gitlab_config, :timebox_minutes]}}} =
+               start_rejected_engine(%{gitlab_config: nil, timebox_minutes: nil})
     end
   end
 
