@@ -317,7 +317,7 @@ defmodule PrismaticCer.Vetting do
               result = VettingResult.to_result(record)
 
               # Optionally re-cache for future lookups (6 hour TTL)
-              Cache.put(:cer_vetting, "id:#{id}", result, ttl: to_timeout(hour: 6))
+              Cache.put(:cer_vetting, "id:#{id}", result, ttl: 6 * 60 * 60)
 
               {:ok, result}
           end

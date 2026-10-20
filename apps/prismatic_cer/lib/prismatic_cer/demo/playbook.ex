@@ -38,9 +38,9 @@ defmodule PrismaticCer.Demo.Playbook do
   identified in the CER commercialization strategy.
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Reporting, Screening, Vetting}
+
+  require Logger
 
   @demo_entities_path "priv/demo/demo_entities.json"
 
@@ -128,13 +128,14 @@ defmodule PrismaticCer.Demo.Playbook do
         print_precalculated_result(scenario, entity_id, precalc)
       end
 
-      {:ok, %{
-        scenario: scenario,
-        mode: :fast,
-        entity_id: entity_id,
-        precalculated: precalc,
-        playback_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }}
+      {:ok,
+       %{
+         scenario: scenario,
+         mode: :fast,
+         entity_id: entity_id,
+         precalculated: precalc,
+         playback_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     end
   end
 
@@ -174,7 +175,7 @@ defmodule PrismaticCer.Demo.Playbook do
             IO.puts(String.duplicate("=", 60) <> "\n")
           end
 
-          case run(scenario, Keyword.merge(opts, mode: mode)) do
+          case run(scenario, Keyword.put(opts, :mode, mode)) do
             {:ok, result} -> {:ok, scenario, result}
             {:error, reason} -> {:error, scenario, reason}
           end
@@ -221,15 +222,19 @@ defmodule PrismaticCer.Demo.Playbook do
   def get_entities do
     with {:ok, data} <- load_demo_entities() do
       entities = %{
-        companies: [
-          Map.get(data, "demo_companies", %{}) |> Map.get("clean"),
-          Map.get(data, "demo_companies", %{}) |> Map.get("medium_risk"),
-          Map.get(data, "demo_companies", %{}) |> Map.get("high_risk")
-        ] |> Enum.filter(& &1),
-        persons: [
-          Map.get(data, "demo_persons", %{}) |> Map.get("clean"),
-          Map.get(data, "demo_persons", %{}) |> Map.get("risk")
-        ] |> Enum.filter(& &1)
+        companies:
+          [
+            Map.get(data, "demo_companies", %{}) |> Map.get("clean"),
+            Map.get(data, "demo_companies", %{}) |> Map.get("medium_risk"),
+            Map.get(data, "demo_companies", %{}) |> Map.get("high_risk")
+          ]
+          |> Enum.filter(& &1),
+        persons:
+          [
+            Map.get(data, "demo_persons", %{}) |> Map.get("clean"),
+            Map.get(data, "demo_persons", %{}) |> Map.get("risk")
+          ]
+          |> Enum.filter(& &1)
       }
 
       {:ok, entities}
@@ -331,88 +336,89 @@ defmodule PrismaticCer.Demo.Playbook do
   """
   @spec get_comparison_data(demo_scenario()) :: {:ok, map()} | {:error, term()}
   def get_comparison_data(scenario) do
-    comparison = case scenario do
-      :osint_deep_dossier ->
-        %{
-          manual_research: %{
-            time_hours: 8,
-            cost_czk: 4000,
-            sources_accessible: 5,
-            accuracy_estimate: "60-70%",
-            audit_trail: false,
-            reproducible: false
-          },
-          prismatic: %{
-            time_minutes: 15,
-            cost_czk: 500,
-            sources_checked: 17,
-            accuracy_estimate: "95%+",
-            audit_trail: true,
-            reproducible: true
-          },
-          savings: %{
-            time_saved_hours: 7.75,
-            cost_saved_czk: 3500,
-            additional_sources: 12,
-            accuracy_improvement: "25-35%"
+    comparison =
+      case scenario do
+        :osint_deep_dossier ->
+          %{
+            manual_research: %{
+              time_hours: 8,
+              cost_czk: 4000,
+              sources_accessible: 5,
+              accuracy_estimate: "60-70%",
+              audit_trail: false,
+              reproducible: false
+            },
+            prismatic: %{
+              time_minutes: 15,
+              cost_czk: 500,
+              sources_checked: 17,
+              accuracy_estimate: "95%+",
+              audit_trail: true,
+              reproducible: true
+            },
+            savings: %{
+              time_saved_hours: 7.75,
+              cost_saved_czk: 3500,
+              additional_sources: 12,
+              accuracy_improvement: "25-35%"
+            }
           }
-        }
 
-      :corporate_dd ->
-        %{
-          manual_research: %{
-            time_hours: 4,
-            cost_czk: 2000,
-            sources_accessible: 3,
-            accuracy_estimate: "70-80%",
-            audit_trail: false,
-            reproducible: false
-          },
-          prismatic: %{
-            time_minutes: 10,
-            cost_czk: 300,
-            sources_checked: 11,
-            accuracy_estimate: "95%+",
-            audit_trail: true,
-            reproducible: true
-          },
-          savings: %{
-            time_saved_hours: 3.83,
-            cost_saved_czk: 1700,
-            additional_sources: 8,
-            accuracy_improvement: "15-25%"
+        :corporate_dd ->
+          %{
+            manual_research: %{
+              time_hours: 4,
+              cost_czk: 2000,
+              sources_accessible: 3,
+              accuracy_estimate: "70-80%",
+              audit_trail: false,
+              reproducible: false
+            },
+            prismatic: %{
+              time_minutes: 10,
+              cost_czk: 300,
+              sources_checked: 11,
+              accuracy_estimate: "95%+",
+              audit_trail: true,
+              reproducible: true
+            },
+            savings: %{
+              time_saved_hours: 3.83,
+              cost_saved_czk: 1700,
+              additional_sources: 8,
+              accuracy_improvement: "15-25%"
+            }
           }
-        }
 
-      :hr_screening ->
-        %{
-          manual_research: %{
-            time_hours: 2,
-            cost_czk: 1000,
-            sources_accessible: 2,
-            accuracy_estimate: "50-60%",
-            audit_trail: false,
-            reproducible: false
-          },
-          prismatic: %{
-            time_minutes: 5,
-            cost_czk: 100,
-            sources_checked: 17,
-            accuracy_estimate: "95%+",
-            audit_trail: true,
-            reproducible: true
-          },
-          savings: %{
-            time_saved_hours: 1.92,
-            cost_saved_czk: 900,
-            additional_sources: 15,
-            accuracy_improvement: "35-45%"
+        :hr_screening ->
+          %{
+            manual_research: %{
+              time_hours: 2,
+              cost_czk: 1000,
+              sources_accessible: 2,
+              accuracy_estimate: "50-60%",
+              audit_trail: false,
+              reproducible: false
+            },
+            prismatic: %{
+              time_minutes: 5,
+              cost_czk: 100,
+              sources_checked: 17,
+              accuracy_estimate: "95%+",
+              audit_trail: true,
+              reproducible: true
+            },
+            savings: %{
+              time_saved_hours: 1.92,
+              cost_saved_czk: 900,
+              additional_sources: 15,
+              accuracy_improvement: "35-45%"
+            }
           }
-        }
 
-      _ ->
-        %{error: "Unknown scenario"}
-    end
+        _ ->
+          %{error: "Unknown scenario"}
+      end
 
     {:ok, comparison}
   end
@@ -523,6 +529,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_registry_lookup(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       sources_checked: ["isir", "court_cases", "executors", "ares"],
       findings: Map.get(demo_data, "findings", []),
@@ -553,6 +560,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_digital_analysis(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       digital_profile: Map.get(demo_data, "digital_profile", %{}),
       mode: :fast
@@ -580,6 +588,7 @@ defmodule PrismaticCer.Demo.Playbook do
   defp execute_breach_scan(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
     digital = Map.get(demo_data, "digital_profile", %{})
+
     %{
       breach_exposure: Map.get(digital, "breach_exposure", 0),
       dark_web_mentions: Map.get(digital, "dark_web_mentions", 0),
@@ -638,6 +647,7 @@ defmodule PrismaticCer.Demo.Playbook do
   # Corporate DD steps
   defp execute_ares_lookup(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       company_info: Map.get(demo_data, "company_info", %{}),
       mode: :fast
@@ -665,6 +675,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_ubo_verification(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       beneficial_owners: Map.get(demo_data, "beneficial_owners", []),
       verified: true,
@@ -679,6 +690,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_sanctions_screening(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       sanctions: Map.get(demo_data, "sanctions_screening", %{has_sanctions_hit: false}),
       mode: :fast
@@ -691,6 +703,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_tax_compliance(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       tax_compliance: Map.get(demo_data, "tax_compliance", %{is_unreliable_payer: false}),
       mode: :fast
@@ -703,6 +716,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp execute_legal_status_check(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
+
     %{
       legal_issues: Map.get(demo_data, "legal_issues", []),
       mode: :fast
@@ -749,6 +763,7 @@ defmodule PrismaticCer.Demo.Playbook do
   defp execute_quick_screen(entity, :fast) do
     demo_data = Map.get(entity, "demo_data", %{})
     legal = Map.get(demo_data, "legal_status", %{})
+
     %{
       insolvency: Map.get(legal, "insolvency", false),
       court_cases: Map.get(legal, "court_cases", 0),
@@ -789,16 +804,21 @@ defmodule PrismaticCer.Demo.Playbook do
     compliant = Map.get(entity, "expected_compliance", true)
     risk_level = Map.get(entity, "expected_risk_level", "low")
 
-    recommendation = cond do
-      compliant and risk_level in ["low", "minimal"] ->
-        %{decision: :hire, confidence: :high, notes: "Clean background, approved for position"}
+    recommendation =
+      cond do
+        compliant and risk_level in ["low", "minimal"] ->
+          %{decision: :hire, confidence: :high, notes: "Clean background, approved for position"}
 
-      compliant and risk_level == "medium" ->
-        %{decision: :hire_with_conditions, confidence: :medium, notes: "Minor concerns, recommend enhanced monitoring"}
+        compliant and risk_level == "medium" ->
+          %{
+            decision: :hire_with_conditions,
+            confidence: :medium,
+            notes: "Minor concerns, recommend enhanced monitoring"
+          }
 
-      true ->
-        %{decision: :no_hire, confidence: :high, notes: "Risk level exceeds position requirements"}
-    end
+        true ->
+          %{decision: :no_hire, confidence: :high, notes: "Risk level exceeds position requirements"}
+      end
 
     recommendation
   end
@@ -840,7 +860,7 @@ defmodule PrismaticCer.Demo.Playbook do
             case Jason.decode(content) do
               {:ok, data} ->
                 # Cache for future use
-                Cache.put(:cer_cache, :demo_entities, data, ttl: :timer.hours(24))
+                Cache.put(:cer_cache, :demo_entities, data, ttl: 24 * 60 * 60)
                 {:ok, data}
 
               {:error, _} = error ->
@@ -899,17 +919,20 @@ defmodule PrismaticCer.Demo.Playbook do
   defp find_entity_by_id(entities, entity_id) do
     # Search in companies
     companies = Map.get(entities, "demo_companies", %{})
-    company = Enum.find_value(companies, fn {_key, entity} ->
-      if Map.get(entity, "id") == entity_id, do: entity, else: nil
-    end)
+
+    company =
+      Enum.find_value(companies, fn {_key, entity} ->
+        if Map.get(entity, "id") == entity_id, do: entity
+      end)
 
     if company do
       company
     else
       # Search in persons
       persons = Map.get(entities, "demo_persons", %{})
+
       Enum.find_value(persons, fn {_key, entity} ->
-        if Map.get(entity, "id") == entity_id, do: entity, else: nil
+        if Map.get(entity, "id") == entity_id, do: entity
       end)
     end
   end

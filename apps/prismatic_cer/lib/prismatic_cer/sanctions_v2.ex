@@ -116,8 +116,8 @@ defmodule PrismaticCer.SanctionsV2 do
           metadata: map()
         }
 
-  # Cache TTL for screening results (6 hours)
-  @cache_ttl to_timeout(hour: 6)
+  # Cache TTL for screening results, in seconds (`Cache.put/4` takes seconds): 6 hours
+  @cache_ttl 6 * 60 * 60
 
   # Cache key namespace. Bumped when the meaning of a cached field changes, so
   # stale entries are never served under the new contract: "graded" marks the

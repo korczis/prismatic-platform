@@ -37,14 +37,13 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
       # => [:paste_site_exposure, :credential_dump]
   """
 
-  require Logger
-
-  alias PrismaticCer.{Cache, Telemetry}
-
-  # Leverage existing OSINT infrastructure
   alias Prismatic.Agents.Osint.EmailIntelligence
   alias Prismatic.OSINT.Sources.EmailIntelligenceAdapter
+  alias PrismaticCer.{Cache, Telemetry}
 
+  require Logger
+
+  # Leverage existing OSINT infrastructure
   @type email :: String.t()
 
   @type breach_info :: %{
@@ -114,10 +113,10 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
 
   def gather(email, opts) when is_binary(email) do
     # Early validation before any processing
-    unless String.contains?(email, "@") do
-      {:error, :invalid_email_format}
-    else
+    if String.contains?(email, "@") do
       do_gather(email, opts)
+    else
+      {:error, :invalid_email_format}
     end
   end
 
@@ -139,7 +138,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
         with {:ok, normalized} <- normalize_email(email),
              {:ok, profile} <- gather_profile(normalized, timeout, opts) do
           # Cache the result
-          Cache.put(:cer_osint, cache_key, profile, ttl: :timer.hours(6))
+          Cache.put(:cer_osint, cache_key, profile, ttl: 6 * 60 * 60)
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -228,7 +227,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
     # Await all tasks with timeout
     results =
       tasks
-      |> Enum.map(fn {key, task} ->
+      |> Map.new(fn {key, task} ->
         result =
           try do
             Task.await(task, timeout)
@@ -240,7 +239,6 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
 
         {key, result}
       end)
-      |> Map.new()
 
     # Build profile from results
     build_profile(email, results)
@@ -438,7 +436,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
       is_disposable: Map.get(intel_validation, :disposable, false),
       is_role_account: Map.get(intel_validation, :role_account, false),
       mx_records: Map.get(adapter_validation, :mx_records, []),
-      smtp_check: Map.get(intel_validation, :smtp_valid, nil)
+      smtp_check: Map.get(intel_validation, :smtp_valid)
     }
   end
 
@@ -527,8 +525,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
   defp collect_errors(results) do
     results
     |> Enum.filter(fn {_k, v} -> match?({:error, _}, v) end)
-    |> Enum.map(fn {k, {:error, reason}} -> {k, reason} end)
-    |> Map.new()
+    |> Map.new(fn {k, {:error, reason}} -> {k, reason} end)
   end
 
   # ============================================================================

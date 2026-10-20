@@ -164,7 +164,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
       # Cache result
       cache_key = build_cache_key(normalized_name, Map.get(params, :birth_date))
-      Cache.put(:cer_supplier_risk, cache_key, profile, ttl: to_timeout(hour: 4))
+      Cache.put(:cer_supplier_risk, cache_key, profile, ttl: 4 * 60 * 60)
 
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_osint_stop(duration, %{source: :supplier_risk, risk_level: profile.risk_level})
