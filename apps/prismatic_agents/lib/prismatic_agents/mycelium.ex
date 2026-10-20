@@ -55,6 +55,8 @@ defmodule PrismaticAgents.Mycelium do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @type agent_id :: String.t() | atom()
@@ -169,20 +171,22 @@ defmodule PrismaticAgents.Mycelium do
   @impl GenServer
   def init(_opts) do
     # Initialize ETS tables for agent registry
-    agents_table = :ets.new(:mycelium_agents, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    agents_table =
+      :ets.new(:mycelium_agents, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    capabilities_table = :ets.new(:mycelium_capabilities, [
-      :bag,
-      :public,
-      :named_table,
-      read_concurrency: true
-    ])
+    capabilities_table =
+      :ets.new(:mycelium_capabilities, [
+        :bag,
+        :public,
+        :named_table,
+        read_concurrency: true
+      ])
 
     state = %{
       agents: agents_table,
@@ -248,8 +252,7 @@ defmodule PrismaticAgents.Mycelium do
       capabilities
       |> Enum.map(fn capability ->
         :ets.lookup(:mycelium_capabilities, capability)
-        |> Enum.map(fn {_cap, agent_id} -> agent_id end)
-        |> MapSet.new()
+        |> MapSet.new(fn {_cap, agent_id} -> agent_id end)
       end)
       |> case do
         [] ->
@@ -265,13 +268,15 @@ defmodule PrismaticAgents.Mycelium do
 
   @impl GenServer
   def handle_call(:network_stats, _from, state) do
-    total_agents = :ets.info(:mycelium_agents, :size) || 0
+    # This process created :mycelium_agents in init/1, so a missing table is a broken
+    # invariant: raise a typed error instead of reporting :undefined as the count.
+    total_agents = EtsInfo.size!(:mycelium_agents)
 
     stats = %{
       total_agents: total_agents,
       active_connections: map_size(state.connections),
       message_count: state.message_count,
-      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
+      uptime_seconds: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at),
       last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -405,10 +410,12 @@ defmodule PrismaticAgents.Mycelium do
         {:error, :agent_not_running} ->
           # Agent registered but not running - try to start it and retry
           Logger.info("Agent #{agent_id} not running, attempting to start")
+
           case attempt_agent_startup(agent_id) do
             :ok ->
               # Retry execution after startup
               safe_execute_task(agent_id, %{type: step_name, data: params})
+
             {:error, reason} ->
               Logger.error("Failed to start agent #{agent_id}: #{inspect(reason)}")
               {:error, {:agent_startup_failed, reason}}
@@ -435,7 +442,7 @@ defmodule PrismaticAgents.Mycelium do
   # Attempt to start an agent that's registered but not running
   defp attempt_agent_startup(agent_id) do
     if Code.ensure_loaded?(PrismaticAgents) and
-       function_exported?(PrismaticAgents, :start_agent, 1) do
+         function_exported?(PrismaticAgents, :start_agent, 1) do
       # Get agent spec from registry
       case PrismaticAgents.Registry.get_agent(agent_id) do
         {:ok, agent_spec} ->
@@ -443,6 +450,7 @@ defmodule PrismaticAgents.Mycelium do
             {:ok, _pid} -> :ok
             {:error, reason} -> {:error, reason}
           end
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -518,7 +526,7 @@ defmodule PrismaticAgents.Mycelium do
   # Resolve :previous references in params
   @spec resolve_workflow_params(map(), list()) :: map()
   defp resolve_workflow_params(params, previous_results) when is_map(params) do
-    Enum.into(params, %{}, fn
+    Map.new(params, fn
       {key, :previous} ->
         # Get output from most recent completed step
         previous_output =
