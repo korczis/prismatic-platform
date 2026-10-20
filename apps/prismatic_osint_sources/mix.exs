@@ -43,6 +43,12 @@ defmodule PrismaticOsintSources.MixProject do
       # Core OSINT dependencies
       {:prismatic_osint_core, in_umbrella: true},
 
+      # PrismaticCore.Utils.EtsInfo (typed :ets.info/2 reads, GitLab #2140).
+      # Already reached transitively through prismatic_osint_core and
+      # prismatic_safety; declared because this app now calls it directly.
+      # prismatic_core has no umbrella dependencies, so no cycle is possible.
+      {:prismatic_core, in_umbrella: true},
+
       # Blackboard integration
       {:prismatic_blackboard, in_umbrella: true},
 

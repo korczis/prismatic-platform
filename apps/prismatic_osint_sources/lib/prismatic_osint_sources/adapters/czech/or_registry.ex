@@ -121,6 +121,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   require Logger
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   alias PrismaticOsintSources.Http.ContentEncoding
 
@@ -1948,17 +1949,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     }
   end
 
+  # A missing cache table is reported as unmeasured (`nil`), never as an empty
+  # cache. `:ets.info/2` answers `:undefined` for it, which `|| 0` kept and the
+  # MB conversion then raised on, taking the GenServer down (GitLab #2140).
   defp compile_cache_metrics(state) do
-    cache_size = :ets.info(state.cache_table, :size) || 0
-    cache_memory = :ets.info(state.cache_table, :memory) || 0
+    cache_size = EtsInfo.size_or(state.cache_table, nil)
+    cache_memory = EtsInfo.memory_or(state.cache_table, nil)
 
     %{
       cache_size: cache_size,
       cache_memory_words: cache_memory,
-      # Rough conversion
-      cache_memory_mb: Float.round(cache_memory * 8 / 1_000_000, 2),
+      cache_memory_mb: words_to_mb(cache_memory),
       adaptive_caching_enabled: state.adaptive_cache.adaptive_ttl
     }
+  end
+
+  @spec words_to_mb(non_neg_integer() | nil) :: float() | nil
+  defp words_to_mb(nil), do: nil
+
+  defp words_to_mb(words) when is_integer(words) do
+    Float.round(words * :erlang.system_info(:wordsize) / 1_000_000, 2)
   end
 
   defp compile_quality_metrics(state) do
@@ -2056,12 +2066,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
     }
   end
 
+  # Returns `nil` when the cache table does not exist: the rate is unmeasured.
+  # `:ets.info/2` answers `:undefined` for a missing table; `== 0` was false
+  # for it and the division below raised ArithmeticError (GitLab #2140).
   defp calculate_cache_hit_rate(state) do
     # Calculate actual cache hit rate based on cache table contents
-    cache_entries = :ets.info(state.cache_table, :size)
+    cache_entries = EtsInfo.size_or(state.cache_table, nil)
     total_requests = state.request_stats.total_requests
 
     cond do
+      # Checked first: with no table the rate is unmeasured even before any
+      # request, and a 0.0 here would propose TTL tuning for a missing cache.
+      is_nil(cache_entries) ->
+        nil
+
       total_requests == 0 ->
         # No requests yet, return baseline
         0.0
@@ -2131,9 +2149,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   defp generate_or_optimization_candidates(performance) do
     candidates = []
 
-    # Generate cache optimization candidates
+    # Generate cache optimization candidates. An unmeasured (nil) hit rate
+    # proposes nothing; it is checked explicitly because `nil < 0.8` is false
+    # only by Erlang term order, not by intent.
     candidates =
-      if performance.cache_hit_rate < 0.8 do
+      if is_number(performance.cache_hit_rate) and performance.cache_hit_rate < 0.8 do
         [%{type: :cache_ttl, adjustment: :increase, factor: 1.2} | candidates]
       else
         candidates

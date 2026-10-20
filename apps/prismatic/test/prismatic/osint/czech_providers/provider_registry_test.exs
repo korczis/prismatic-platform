@@ -7,6 +7,9 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
   A registry that is not running has no table, `:ets.info/2` answers
   `:undefined`, and `||` keeps it, so the "count" was the atom `:undefined`.
 
+  REGRESSION (#2139): `get_provider/1` and `get_all_providers/0` matched a row
+  shape the registry never stores and raised for every registered provider.
+
   No supervisor starts `ProviderRegistry`; it owns fixed, named tables, so this
   module is synchronous and starts the registry itself where a test needs one.
   """
@@ -75,6 +78,50 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
 
       assert {:ok, %{total_requests: 1, success_count: 1}} =
                ProviderRegistry.get_provider_metrics(id)
+    end
+
+    # REGRESSION (#2139): both readers matched a 5-tuple
+    # `{id, provider, metadata, status, metrics}`, but `register_provider/1`
+    # stores `{id, provider, registered_at, status}`. get_provider/1 raised
+    # CaseClauseError and get_all_providers/0 FunctionClauseError for any
+    # registered provider.
+    test "get_provider/1 returns a registered provider", %{id: id, provider: provider} do
+      :ok = ProviderRegistry.register(provider)
+
+      assert {:ok, %{id: ^id, category: :b17_test_category}} = ProviderRegistry.get_provider(id)
+      assert {:error, :not_found} = ProviderRegistry.get_provider("no-such-provider")
+    end
+
+    test "get_all_providers/0 includes a registered provider and skips query-cache rows", %{
+      id: id,
+      provider: provider
+    } do
+      :ok = ProviderRegistry.register(provider)
+
+      # The same table holds query-cache rows of another shape (see
+      # cache_query_result/2); they are not providers.
+      cache_row = {{:cache, "b24-#{id}"}, :b24_cached_result, DateTime.utc_now()}
+      true = :ets.insert(:czech_provider_registry, cache_row)
+
+      providers = ProviderRegistry.get_all_providers()
+
+      assert Enum.any?(providers, &match?(%{id: ^id}, &1))
+      refute :b24_cached_result in providers
+      assert Enum.all?(providers, &(is_map(&1) and Map.has_key?(&1, :id)))
+    end
+
+    # REGRESSION (#2139): the provider count was the table size, so every
+    # query-cache row written by a successful query counted as a provider.
+    test "query-cache rows do not count as providers", %{provider: provider} do
+      :ok = ProviderRegistry.register(provider)
+      count = ProviderRegistry.get_provider_count()
+      assert %{provider_count: ^count} = ProviderRegistry.get_stats()
+
+      cache_row = {{:cache, "b24-count"}, :b24_cached_result, DateTime.utc_now()}
+      true = :ets.insert(:czech_provider_registry, cache_row)
+
+      assert ProviderRegistry.get_provider_count() == count
+      assert %{provider_count: ^count} = ProviderRegistry.get_stats()
     end
 
     test "an unknown provider has no metrics and a closed circuit" do
