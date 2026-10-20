@@ -351,7 +351,9 @@ defmodule PrismaticSystem.PersistentStore do
         new_stats =
           state.stats
           |> increment_stat(:events_stored)
-          |> Map.put(:storage_size, get_storage_size(state) + 1)
+          # The event is already in the table, so the size read now includes it
+          # (the former `+ 1` counted it twice, and crashed on an unmeasured size).
+          |> Map.put(:storage_size, get_storage_size(state))
 
         %{state | stats: new_stats}
 
@@ -414,9 +416,27 @@ defmodule PrismaticSystem.PersistentStore do
     end)
   end
 
+  # Retention reads the size from the ETS table. The :mnesia and :external
+  # backends have no such table (get_storage_size/1 answers nil), so nothing can
+  # be evicted there: say so, and leave last_cleanup alone instead of stamping a
+  # cleanup that did not run. (`nil > n` is true in term order, and the former
+  # `:undefined - max_events` crashed the store.)
   defp do_cleanup(state) do
-    current_size = get_storage_size(state)
+    case get_storage_size(state) do
+      nil ->
+        Logger.warning(
+          "PersistentStore cleanup skipped: storage size of backend=#{state.backend} " <>
+            "is not measurable, retention (max_events=#{state.max_events}) not enforced"
+        )
 
+        state
+
+      current_size ->
+        do_cleanup(state, current_size)
+    end
+  end
+
+  defp do_cleanup(state, current_size) do
     if current_size > state.max_events do
       # Remove oldest events
       events_to_remove = current_size - state.max_events
@@ -448,9 +468,22 @@ defmodule PrismaticSystem.PersistentStore do
     end
   end
 
-  defp get_storage_size(state) do
-    :ets.info(state.ets_table, :size) || 0
+  # Number of stored events, or nil where it cannot be read from an ETS table:
+  # the :mnesia and :external backends keep events elsewhere (state.ets_table is
+  # then :mnesia_events or {:external_pool, pool}). The former `|| 0` size
+  # fallback returned :undefined for :mnesia_events — truthy, so `||` never
+  # fell back — and raised ArgumentError for the pool tuple.
+  # (prismatic_system does not depend on prismatic_core, so its EtsInfo helper
+  # is not available here.)
+  @spec get_storage_size(map()) :: non_neg_integer() | nil
+  defp get_storage_size(%{ets_table: table}) when is_atom(table) or is_reference(table) do
+    case :ets.info(table, :size) do
+      :undefined -> nil
+      size -> size
+    end
   end
+
+  defp get_storage_size(_state), do: nil
 
   defp format_pid_for_storage(nil), do: nil
   defp format_pid_for_storage(pid) when is_pid(pid), do: inspect(pid)
@@ -555,9 +588,11 @@ defmodule PrismaticSystem.PersistentStore do
   end
 
   # Backend-specific storage functions
+  # ETS backend. initialize_backend(:ets) creates a :named_table, and :ets.new/2
+  # returns the table *name* for a named table, so ets_table is @ets_table here;
+  # a guard on is_reference/1 alone sent every event to :unsupported_backend.
   defp store_in_backend(storage_key, stored_event, %{ets_table: ets_table})
-       when is_reference(ets_table) do
-    # ETS backend
+       when is_reference(ets_table) or ets_table == @ets_table do
     :ets.insert(ets_table, {storage_key, stored_event})
     :ok
   end
