@@ -78,6 +78,7 @@ alias PrismaticOsintCzechLegal.Domain
 
 # Check risk level
 case profile.risk_assessment.level do
+  :unassessed -> "Not assessed: #{inspect(profile.sources_not_checked)} not read"
   :minimal -> "Company is low risk"
   :low -> "Minor concerns"
   :medium -> "Moderate risk - review required"
@@ -85,8 +86,8 @@ case profile.risk_assessment.level do
   :critical -> "Critical risk - avoid business"
 end
 
-# Search person across all sources
-{:ok, results} = Domain.search_person("Jan Novák")
+# Search person across all sources; a source that did not answer is named, never dropped
+{:ok, %{matches: matches, sources_not_checked: unread}} = Domain.search_person("Jan Novák")
 ```text
 
 ## Architecture
@@ -109,6 +110,7 @@ prismatic_osint_czech_legal/
 | **Medium** | 0.3-0.5 | Active legal proceedings |
 | **High** | 0.5-0.7 | Insolvency/executions |
 | **Critical** | 0.7-1.0 | Multiple critical issues |
+| **Unassessed** | `nil` | A source was not read; `score_floor`/`level_floor` hold what the read sources reach |
 
 ## Configuration
 

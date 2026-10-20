@@ -22,9 +22,9 @@ defmodule PrismaticOsintCzechLegal.Correlation do
   @doc """
   Correlate results from multiple sources by IČO.
 
-  Returns map with correlated entities grouped by IČO.
+  Returns the correlated entities, one per IČO found in the records.
   """
-  @spec correlate_results(list()) :: term()
+  @spec correlate_results(map()) :: {:ok, [map()]}
   def correlate_results(results) when is_map(results) do
     Logger.debug("Correlating results across #{map_size(results)} sources")
 
@@ -42,7 +42,7 @@ defmodule PrismaticOsintCzechLegal.Correlation do
 
   Combines IČO-based and name-based correlation.
   """
-  @spec correlate_all(list()) :: term()
+  @spec correlate_all(map()) :: {:ok, [map()]}
   def correlate_all(results) when is_map(results) do
     Logger.debug("Performing comprehensive correlation")
 
@@ -109,12 +109,15 @@ defmodule PrismaticOsintCzechLegal.Correlation do
     end
   end
 
+  # A record without `:data` used to raise `KeyError` on `record.data` (GitLab #2123).
   defp ico_matches?(record, ico) when is_map(record) do
+    data = Map.get(record, :data)
+
     cond do
       Map.get(record, :ico) == ico -> true
       Map.get(record, :debtor_ico) == ico -> true
-      is_map(record.data) && Map.get(record.data, :ico) == ico -> true
-      is_map(record.data) && Map.get(record.data, :debtor_ico) == ico -> true
+      is_map(data) && Map.get(data, :ico) == ico -> true
+      is_map(data) && Map.get(data, :debtor_ico) == ico -> true
       true -> false
     end
   end
@@ -150,11 +153,13 @@ defmodule PrismaticOsintCzechLegal.Correlation do
   end
 
   defp has_ico?(record) when is_map(record) do
+    data = Map.get(record, :data)
+
     cond do
       is_binary(Map.get(record, :ico)) -> true
       is_binary(Map.get(record, :debtor_ico)) -> true
-      is_map(record.data) && is_binary(Map.get(record.data, :ico)) -> true
-      is_map(record.data) && is_binary(Map.get(record.data, :debtor_ico)) -> true
+      is_map(data) && is_binary(Map.get(data, :ico)) -> true
+      is_map(data) && is_binary(Map.get(data, :debtor_ico)) -> true
       true -> false
     end
   end
@@ -166,7 +171,7 @@ defmodule PrismaticOsintCzechLegal.Correlation do
       is_binary(Map.get(record, :company_name)) -> Map.get(record, :company_name)
       is_binary(Map.get(record, :debtor_name)) -> Map.get(record, :debtor_name)
       is_binary(Map.get(record, :name)) -> Map.get(record, :name)
-      is_map(record.data) -> extract_name(record.data)
+      is_map(Map.get(record, :data)) -> extract_name(Map.get(record, :data))
       true -> nil
     end
   end

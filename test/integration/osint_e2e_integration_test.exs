@@ -240,9 +240,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "EU organization profile includes compliance-relevant data" do
-      result = PrismaticOsintEuInstitutions.get_organization_profile(
-        vat_number: "EU123456789"
-      )
+      result = PrismaticOsintEuInstitutions.get_organization_profile(vat_number: "EU123456789")
 
       case result do
         {:ok, profile} ->
@@ -283,6 +281,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
 
       for {source, limit_info} <- status do
         assert is_atom(source)
+
         assert is_map(limit_info) or is_struct(limit_info),
                "Rate limit info for #{source} should be map/struct"
       end
@@ -312,9 +311,17 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
             {:ok, risk} ->
               assert is_map(risk)
               assert Map.has_key?(risk, :score)
-              assert risk.score >= 0.0 and risk.score <= 1.0
               assert Map.has_key?(risk, :level)
-              assert risk.level in [:minimal, :low, :medium, :high, :critical]
+              # While a source is unread the score is nil and the level :unassessed (#2123).
+              assert risk.score_floor >= 0.0 and risk.score_floor <= 1.0
+
+              if risk.level == :unassessed do
+                assert risk.score == nil
+                assert risk.not_checked != []
+              else
+                assert risk.score >= 0.0 and risk.score <= 1.0
+                assert risk.level in [:minimal, :low, :medium, :high, :critical]
+              end
 
             {:error, _} ->
               # External sources may be unavailable
@@ -333,10 +340,11 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       czech_result = PrismaticOsintCzechLegal.Domain.search_all(company_name)
 
       # Search UK sources
-      uk_result = PrismaticOsintBusinessFinancial.search_company(
-        company_name,
-        jurisdiction: :uk
-      )
+      uk_result =
+        PrismaticOsintBusinessFinancial.search_company(
+          company_name,
+          jurisdiction: :uk
+        )
 
       # Both should return valid responses (success or error)
       assert match?({:ok, _}, czech_result) or match?({:error, _}, czech_result),
@@ -377,11 +385,12 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "ownership chain analysis follows company hierarchy" do
-      result = PrismaticOsintBusinessFinancial.get_ownership_chain(
-        company_number: @test_uk_company.company_number,
-        jurisdiction: :uk,
-        depth: 2
-      )
+      result =
+        PrismaticOsintBusinessFinancial.get_ownership_chain(
+          company_number: @test_uk_company.company_number,
+          jurisdiction: :uk,
+          depth: 2
+        )
 
       assert match?({:ok, _}, result) or match?({:error, _}, result),
              "Ownership chain should return valid result"
@@ -405,14 +414,15 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       alias PrismaticOsintCore.Schemas.Finding
 
       # Create a finding with all required fields
-      finding = Finding.new(
-        title: "Integration Test Finding",
-        category: :legal,
-        risk_level: :low,
-        confidence: 0.95,
-        source_type: :registry,
-        source_ref: "integration-test"
-      )
+      finding =
+        Finding.new(
+          title: "Integration Test Finding",
+          category: :legal,
+          risk_level: :low,
+          confidence: 0.95,
+          source_type: :registry,
+          source_ref: "integration-test"
+        )
 
       assert finding.title == "Integration Test Finding"
       assert finding.category == :legal
@@ -427,12 +437,13 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       # Start rate limiter for test source
       source_name = "integration_test_source_#{System.unique_integer([:positive])}"
 
-      result = RateLimiter.start_link(
-        source: source_name,
-        limit: 10,
-        period: 60_000,
-        burst: 5
-      )
+      result =
+        RateLimiter.start_link(
+          source: source_name,
+          limit: 10,
+          period: 60_000,
+          burst: 5
+        )
 
       case result do
         {:ok, pid} ->
@@ -582,9 +593,10 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       alias PrismaticOsintBusinessFinancial.SanctionsScreener
 
       # Screen individual
-      result = SanctionsScreener.screen_individual("John Doe Test Integration",
-        nationality: "US"
-      )
+      result =
+        SanctionsScreener.screen_individual("John Doe Test Integration",
+          nationality: "US"
+        )
 
       assert match?({:ok, _}, result) or match?({:error, _}, result)
 
@@ -598,16 +610,18 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       end
 
       # Screen company
-      result2 = SanctionsScreener.screen_company("Clean Integration Test Corp",
-        country: "US"
-      )
+      result2 =
+        SanctionsScreener.screen_company("Clean Integration Test Corp",
+          country: "US"
+        )
 
       assert match?({:ok, _}, result2) or match?({:error, _}, result2)
     end
 
     test "partial source failures do not block entire investigation" do
       # Even if some sources fail, the system should return partial results
-      ico = "00000001"  # Likely non-existent IČO
+      # Likely non-existent IČO
+      ico = "00000001"
 
       result = PrismaticOsintCzechLegal.Domain.search_all(ico)
 
@@ -703,7 +717,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       # Aggregate into platform health report
       platform_health =
         results
-        |> Enum.into(%{}, fn {domain, data} -> {domain, data} end)
+        |> Map.new(fn {domain, data} -> {domain, data} end)
 
       assert map_size(platform_health) == 4
       Logger.info("Platform health check completed in #{elapsed}ms")
@@ -775,10 +789,11 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       # === STEP 3: Sanctions Screening ===
       Logger.info("[Investigation] Step 3: Sanctions screening")
 
-      step3_result = PrismaticOsintBusinessFinancial.screen_entity(%{
-        name: company_name,
-        country: "CZ"
-      })
+      step3_result =
+        PrismaticOsintBusinessFinancial.screen_entity(%{
+          name: company_name,
+          country: "CZ"
+        })
 
       step3 = %{
         name: :sanctions_screening,
@@ -838,9 +853,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       failed_count =
         Enum.count(final_report.steps, fn step -> step.status == :failed end)
 
-      Logger.info(
-        "[Investigation] Completed: #{success_count}/5 steps succeeded, #{failed_count}/5 failed"
-      )
+      Logger.info("[Investigation] Completed: #{success_count}/5 steps succeeded, #{failed_count}/5 failed")
 
       # At least the pipeline should complete without crashes
       assert success_count + failed_count == 5
@@ -850,22 +863,25 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       company_number = @test_uk_company.company_number
 
       # Step 1: Get company profile
-      profile_result = PrismaticOsintBusinessFinancial.get_company_profile(
-        company_number: company_number,
-        jurisdiction: :uk
-      )
+      profile_result =
+        PrismaticOsintBusinessFinancial.get_company_profile(
+          company_number: company_number,
+          jurisdiction: :uk
+        )
 
       # Step 2: Calculate risk
-      risk_result = PrismaticOsintBusinessFinancial.calculate_risk(
-        company_number: company_number,
-        jurisdiction: :uk
-      )
+      risk_result =
+        PrismaticOsintBusinessFinancial.calculate_risk(
+          company_number: company_number,
+          jurisdiction: :uk
+        )
 
       # Step 3: Screen for sanctions
-      screening_result = PrismaticOsintBusinessFinancial.screen_entity(%{
-        name: @test_uk_company.name,
-        country: "GB"
-      })
+      screening_result =
+        PrismaticOsintBusinessFinancial.screen_entity(%{
+          name: @test_uk_company.name,
+          country: "GB"
+        })
 
       # All steps should complete (success or error)
       assert match?({:ok, _}, profile_result) or match?({:error, _}, profile_result)
@@ -926,8 +942,8 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "sanctions adapters return consistent screening result format" do
-      alias PrismaticOsintSources.Adapters.Sanctions.UNSanctions
       alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn}
+      alias PrismaticOsintSources.Adapters.Sanctions.UNSanctions
 
       sanctions_adapters = [
         {OfacSdn, "OFAC"},
@@ -1054,11 +1070,12 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       alias PrismaticOsintCore.RateLimiter.CircuitBreaker
 
       # Create circuit breaker
-      cb = CircuitBreaker.new(%{
-        failure_threshold: 3,
-        timeout: 1_000,
-        recovery_threshold: 2
-      })
+      cb =
+        CircuitBreaker.new(%{
+          failure_threshold: 3,
+          timeout: 1_000,
+          recovery_threshold: 2
+        })
 
       # Initially should allow requests
       assert CircuitBreaker.allow_request?(cb)

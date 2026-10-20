@@ -330,6 +330,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirTest do
       assert proceedings == []
     end
 
+    # GitLab #2123: rows that no longer match the markup were dropped and the page answered
+    # `{:ok, []}`, which callers read as "no proceeding" for a debtor ISIR had counted.
+    test "a page that counts debtors but yields no parsed row is an error, never empty" do
+      html = String.replace(@lustrace_html, ~r/<span class="vysledekLustrace">[^<]*<\/span>/, "")
+
+      assert {:error, {:unparsed_rows, 1}} = Isir.parse_search_results(html, :ico, "28536495")
+    end
+
+    test "a page that counts more debtors than rows parsed is an error" do
+      html = String.replace(@lustrace_html, "DLUŽNÍKŮ 1", "DLUŽNÍKŮ 2")
+
+      assert {:error, {:unparsed_rows, 1}} = Isir.parse_search_results(html, :ico, "28536495")
+    end
+
+    test "the lustrace status is passed through as ISIR wrote it" do
+      {:ok, [proceeding]} = Isir.parse_search_results(@lustrace_html, :ico, "28536495")
+
+      assert proceeding.status == "Před rozhodnutím o úpadku"
+    end
+
     test "parses multiple debtors correctly" do
       {:ok, proceedings} = Isir.parse_search_results(@multiple_debtors_html, :ico, "12345678")
 

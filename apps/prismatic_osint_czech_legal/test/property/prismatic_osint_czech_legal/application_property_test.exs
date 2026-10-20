@@ -2,30 +2,26 @@ defmodule PrismaticOsintCzechLegal.ApplicationPropertyTest do
   @moduledoc """
   Property-based tests for PrismaticOsintCzechLegal.Application.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
+  The application is started by the test run, so its supervisor is registered. The old
+  property used the underscored variables `_type`/`_args` and an unused alias; their warnings
+  aborted `mix test --warnings-as-errors` after a green run (GitLab #2123), and its assertion
+  `result != nil or is_nil(result)` could not fail.
   """
 
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticOsintCzechLegal.Application
-
-  # Generator helpers
-
   @tag :property
-  property "start/2 satisfies properties" do
+  property "start/2 answers with the running supervisor for any type and args" do
+    supervisor = Process.whereis(PrismaticOsintCzechLegal.Supervisor)
+    assert is_pid(supervisor)
+
     check all(
-            _type <- StreamData.term(),
-            _args <- StreamData.term()
+            type <- StreamData.member_of([:normal, :temporary, {:takeover, node()}]),
+            args <- StreamData.list_of(StreamData.term(), max_length: 3)
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintCzechLegal.Application.start(_type, _args)
-      assert result != nil or is_nil(result)
+      assert {:error, {:already_started, ^supervisor}} =
+               PrismaticOsintCzechLegal.Application.start(type, args)
     end
   end
 end

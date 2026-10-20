@@ -49,6 +49,17 @@ defmodule PrismaticOsintCzechLegal.DomainUncheckedSourcesTest do
     assert profile.risk_assessment.not_checked == [:court_cases, :executors]
   end
 
+  # GitLab #2123: the level still scored the unread sources as 0, so a consumer that reads only
+  # the level saw `:minimal` for a profile whose court and enforcement sources were never read.
+  test "with court sources unread the score is unknown and the level is :unassessed" do
+    assert {:ok, profile} = Domain.build_profile("12345678", @commercial, [])
+
+    assert profile.risk_assessment.score == nil
+    assert profile.risk_assessment.level == :unassessed
+    assert profile.risk_assessment.score_floor == 0.0
+    assert profile.risk_assessment.level_floor == :minimal
+  end
+
   # The risk verdict used to score the unread sources as clean: `{:court_cases, 0.0}` and
   # `{:no_executions, 0.0}`, with `:not_checked` only appended beside them.
   test "the risk assessment scores no factor for an unread source and requires review" do
@@ -91,6 +102,8 @@ defmodule PrismaticOsintCzechLegal.DomainUncheckedSourcesTest do
     assert {:court_cases, 0.1} in profile.risk_assessment.factors
     refute :no_executions in Enum.map(profile.risk_assessment.factors, &elem(&1, 0))
     assert profile.risk_assessment.not_checked == [:executors]
+    assert profile.risk_assessment.level == :unassessed
+    assert profile.risk_assessment.score_floor == 0.1
   end
 
   describe "search_results/1 (search_all/1)" do
@@ -109,6 +122,7 @@ defmodule PrismaticOsintCzechLegal.DomainUncheckedSourcesTest do
       assert results.court_cases == nil
       assert results.executors == []
       assert results.sources_not_checked == [:court_cases, :isir]
+      assert results.source_errors == %{court_cases: :not_implemented, isir: :timeout}
       assert is_list(results.correlated)
     end
 
@@ -124,12 +138,16 @@ defmodule PrismaticOsintCzechLegal.DomainUncheckedSourcesTest do
     end
   end
 
+  # The active proceeding is scored into the floor; the level stays :unassessed because the
+  # court and enforcement sources could still raise it (GitLab #2123).
   test "an active ISIR proceeding is scored even while court sources are unread" do
     isir = [%{source: :isir, data: %{status: "active"}}]
 
     assert {:ok, profile} = Domain.build_profile("12345678", @commercial, isir)
 
     assert {:active_insolvency, 0.4} in profile.risk_assessment.factors
-    assert profile.risk_assessment.level == :medium
+    assert profile.risk_assessment.score_floor == 0.4
+    assert profile.risk_assessment.level_floor == :medium
+    assert profile.risk_assessment.level == :unassessed
   end
 end
