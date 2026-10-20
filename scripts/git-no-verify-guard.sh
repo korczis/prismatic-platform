@@ -96,27 +96,36 @@ for arg in "$@"; do
     esac
 done
 
-# Also check for environment variable that might bypass
-if [ -n "$GIT_SKIP_HOOKS" ]; then
+# Also check for environment variable that might bypass.
+# `${VAR:-}`: under `set -u` a bare "$GIT_SKIP_HOOKS" aborted the wrapper
+# whenever the variable was unset, so no git command ever got past this point.
+if [ -n "${GIT_SKIP_HOOKS:-}" ]; then
     log_audit "git_skip_hooks_env" "$FULL_COMMAND"
     block_operation "GIT_SKIP_HOOKS environment variable detected" "$FULL_COMMAND"
 fi
 
 # Check for HUSKY_SKIP_HOOKS (common in Node.js projects)
-if [ -n "$HUSKY_SKIP_HOOKS" ]; then
+if [ -n "${HUSKY_SKIP_HOOKS:-}" ]; then
     log_audit "husky_skip_hooks_env" "$FULL_COMMAND"
     block_operation "HUSKY_SKIP_HOOKS environment variable detected" "$FULL_COMMAND"
 fi
 
 # Check for PRE_COMMIT_ALLOW_NO_CONFIG
-if [ -n "$PRE_COMMIT_ALLOW_NO_CONFIG" ]; then
+if [ -n "${PRE_COMMIT_ALLOW_NO_CONFIG:-}" ]; then
     log_audit "pre_commit_allow_no_config_env" "$FULL_COMMAND"
     block_operation "PRE_COMMIT_ALLOW_NO_CONFIG environment variable detected" "$FULL_COMMAND"
 fi
 
 # If we get here, the command is safe - execute real git
 # Find the real git binary (not this wrapper)
-REAL_GIT=$(which -a git | grep -v "$(dirname "$0")" | head -1)
+# When every `git` on PATH is this wrapper, `grep -v` selects nothing and exits
+# 1; under `set -e` + pipefail that aborted the wrapper silently, so the
+# /usr/bin/git fallback below was unreachable (GitLab #2109). awk selects the
+# first git outside this directory (a literal match, not a regex) and does not
+# fail on zero matches; a failing `which` leaves REAL_GIT empty.
+REAL_GIT=$(which -a git 2>/dev/null \
+    | awk -v self_dir="$(dirname "$0")" 'index($0, self_dir) == 0 && !found { print; found = 1 }') \
+    || REAL_GIT=""
 
 if [ -z "$REAL_GIT" ]; then
     REAL_GIT="/usr/bin/git"
