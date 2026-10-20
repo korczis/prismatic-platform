@@ -98,7 +98,7 @@ defmodule PrismaticCer.TestHelpers do
   Generates a random valid ICO (8 digits).
   """
   def generate_ico do
-    :rand.uniform(89_999_999) + 10_000_000
+    (:rand.uniform(89_999_999) + 10_000_000)
     |> to_string()
     |> String.pad_leading(8, "0")
   end
@@ -118,7 +118,7 @@ defmodule PrismaticCer.TestHelpers do
   """
   def mock_screening_result(opts \\ []) do
     %Screening.Result{
-      id: Keyword.get(opts, :id, "SCR-#{:rand.uniform(999999)}"),
+      id: Keyword.get(opts, :id, "SCR-#{:rand.uniform(999_999)}"),
       name: Keyword.get(opts, :name, generate_czech_name()),
       risk_level: Keyword.get(opts, :risk_level, Enum.random([:minimal, :low, :medium])),
       compliant: Keyword.get(opts, :compliant, true),
@@ -146,11 +146,12 @@ defmodule PrismaticCer.TestHelpers do
       legal_form: Keyword.get(opts, :legal_form, "s.r.o."),
       status: Keyword.get(opts, :status, "active"),
       founded: Keyword.get(opts, :founded, ~D[2010-01-01]),
-      address: Keyword.get(opts, :address, %{
-        street: "Václavské náměstí 1",
-        city: "Praha",
-        postal_code: "110 00"
-      }),
+      address:
+        Keyword.get(opts, :address, %{
+          street: "Václavské náměstí 1",
+          city: "Praha",
+          postal_code: "110 00"
+        }),
       beneficial_owners: Keyword.get(opts, :beneficial_owners, []),
       legal_issues: Keyword.get(opts, :legal_issues, []),
       financial_health: Keyword.get(opts, :financial_health, %{status: :good}),
@@ -166,24 +167,26 @@ defmodule PrismaticCer.TestHelpers do
   def mock_risk_assessment(opts \\ []) do
     score = Keyword.get(opts, :score, :rand.uniform())
 
-    level = case score do
-      s when s <= 0.1 -> :minimal
-      s when s <= 0.3 -> :low
-      s when s <= 0.5 -> :medium
-      s when s <= 0.7 -> :high
-      _ -> :critical
-    end
+    level =
+      case score do
+        s when s <= 0.1 -> :minimal
+        s when s <= 0.3 -> :low
+        s when s <= 0.5 -> :medium
+        s when s <= 0.7 -> :high
+        _ -> :critical
+      end
 
     %Risk.Assessment{
       score: score,
       level: Keyword.get(opts, :level, level),
       compliant: Keyword.get(opts, :compliant, score <= 0.5),
-      factors: Keyword.get(opts, :factors, [
-        %{name: :legal, score: :rand.uniform(), weight: 0.3},
-        %{name: :financial, score: :rand.uniform(), weight: 0.3},
-        %{name: :operational, score: :rand.uniform(), weight: 0.2},
-        %{name: :compliance, score: :rand.uniform(), weight: 0.2}
-      ]),
+      factors:
+        Keyword.get(opts, :factors, [
+          %{name: :legal, score: :rand.uniform(), weight: 0.3},
+          %{name: :financial, score: :rand.uniform(), weight: 0.3},
+          %{name: :operational, score: :rand.uniform(), weight: 0.2},
+          %{name: :compliance, score: :rand.uniform(), weight: 0.2}
+        ]),
       recommendations: Keyword.get(opts, :recommendations, generate_recommendations(level)),
       assessed_at: Keyword.get(opts, :assessed_at, DateTime.utc_now())
     }
@@ -218,13 +221,14 @@ defmodule PrismaticCer.TestHelpers do
     remaining_share = 100.0
 
     for i <- 1..count do
-      share = if i == count do
-        remaining_share
-      else
-        max_share = remaining_share / (count - i + 1)
-        share = :rand.uniform() * max_share * 1.5
-        min(share, remaining_share)
-      end
+      share =
+        if i == count do
+          remaining_share
+        else
+          max_share = remaining_share / (count - i + 1)
+          share = :rand.uniform() * max_share * 1.5
+          min(share, remaining_share)
+        end
 
       remaining_share = remaining_share - share
 
@@ -244,7 +248,7 @@ defmodule PrismaticCer.TestHelpers do
   """
   def assert_valid_risk_level(level) do
     assert level in [:minimal, :low, :medium, :high, :critical],
-      "Invalid risk level: #{inspect(level)}"
+           "Invalid risk level: #{inspect(level)}"
   end
 
   @doc """
@@ -252,8 +256,9 @@ defmodule PrismaticCer.TestHelpers do
   """
   def assert_valid_risk_score(score) do
     assert is_number(score), "Risk score must be a number"
+
     assert score >= 0.0 and score <= 1.0,
-      "Risk score must be between 0.0 and 1.0, got: #{score}"
+           "Risk score must be between 0.0 and 1.0, got: #{score}"
   end
 
   @doc """
@@ -261,8 +266,9 @@ defmodule PrismaticCer.TestHelpers do
   """
   def assert_valid_ico(ico) do
     assert is_binary(ico), "ICO must be a string"
+
     assert String.match?(ico, ~r/^\d{8}$/),
-      "ICO must be exactly 8 digits, got: #{ico}"
+           "ICO must be exactly 8 digits, got: #{ico}"
   end
 
   @doc """
@@ -270,8 +276,9 @@ defmodule PrismaticCer.TestHelpers do
   """
   def assert_compliance_matches_risk(compliant, risk_level) do
     expected_compliant = risk_level in [:minimal, :low, :medium]
+
     assert compliant == expected_compliant,
-      "Compliance #{compliant} doesn't match risk level #{risk_level}"
+           "Compliance #{compliant} doesn't match risk level #{risk_level}"
   end
 
   @doc """
@@ -284,7 +291,7 @@ defmodule PrismaticCer.TestHelpers do
     diff = DateTime.diff(now, datetime)
 
     assert diff >= 0 and diff <= tolerance_seconds,
-      "DateTime #{datetime} is not within #{tolerance_seconds} seconds of now"
+           "DateTime #{datetime} is not within #{tolerance_seconds} seconds of now"
   end
 
   # Performance Testing Helpers
@@ -303,10 +310,11 @@ defmodule PrismaticCer.TestHelpers do
   Runs operation multiple times and returns latency statistics.
   """
   def benchmark(fun, iterations \\ 10) do
-    latencies = for _i <- 1..iterations do
-      {_result, duration} = measure_latency(fun)
-      duration
-    end
+    latencies =
+      for _i <- 1..iterations do
+        {_result, duration} = measure_latency(fun)
+        duration
+      end
 
     %{
       min: Enum.min(latencies),
@@ -321,44 +329,25 @@ defmodule PrismaticCer.TestHelpers do
   # Mock API Responses
 
   @doc """
-  Returns mock ARES API response for testing.
-  """
-  def mock_ares_response(ico) do
-    %{
-      ico: ico,
-      name: "Mock Company #{ico} s.r.o.",
-      legal_form: "Společnost s ručením omezeným",
-      address: %{
-        street: "Testovací 123",
-        city: "Praha",
-        postal_code: "110 00",
-        country: "CZ"
-      },
-      status: "Aktivní",
-      founded: "2010-01-01",
-      capital: 200_000
-    }
-  end
-
-  @doc """
   Returns mock ISIR API response for testing.
   """
   def mock_isir_response(name) do
     %{
       found: :rand.uniform() > 0.8,
-      records: if :rand.uniform() > 0.8 do
-        [
-          %{
-            type: "insolvency",
-            case_number: "INS #{:rand.uniform(9999)}/2025",
-            court: "Městský soud v Praze",
-            date_filed: Date.add(Date.utc_today(), -:rand.uniform(365)),
-            status: "active"
-          }
-        ]
-      else
-        []
-      end
+      records:
+        if :rand.uniform() > 0.8 do
+          [
+            %{
+              type: "insolvency",
+              case_number: "INS #{:rand.uniform(9999)}/2025",
+              court: "Městský soud v Praze",
+              date_filed: Date.add(Date.utc_today(), -:rand.uniform(365)),
+              status: "active"
+            }
+          ]
+        else
+          []
+        end
     }
   end
 
