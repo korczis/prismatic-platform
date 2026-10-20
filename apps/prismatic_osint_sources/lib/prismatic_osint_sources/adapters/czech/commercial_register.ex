@@ -42,6 +42,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
       # Health check
       :ok = CommercialRegister.health_check()
+
+  ## A page without the company (GitLab #2120)
+
+  The register answers an unknown or expired `subjektId` with HTTP 200 and a "Nenalezeno"
+  page. `get_details/2` answers such a page `{:error, :company_not_found}`; it used to fill
+  every field with a default (`"Unknown Company"`, status `"active"`) and answer `{:ok, _}`,
+  so a page without the company read as a found, active company. A page is the company's
+  extract only when it names the company (`div.vypis-h h2`, or the legacy detail selectors) or
+  carries extract entries (`div.vypis-c .aunp-content`); nothing is cached for any other page.
   """
 
   use PrismaticOsintCore.Tool
@@ -123,9 +132,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
+  # `opts`: `:req_options`, extra `Req` options for the detail page request (default `[]`), a
+  # seam for offline tests. A page that is not the company's extract (the register's
+  # "Nenalezeno" page) answers `{:error, :company_not_found}` and is not cached (GitLab #2120).
   @impl true
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  def get_details(source_id, _opts \\ []) do
+  def get_details(source_id, opts \\ []) do
+    req_options = Keyword.get(opts, :req_options, [])
+
     case String.trim(source_id) do
       "" ->
         {:error, :invalid_source_id}
@@ -146,11 +160,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
               {:ok, cached_details}
             else
               :ets.delete(@cache_table, cache_key)
-              fetch_and_cache_details(resolved_id, cache_key)
+              fetch_and_cache_details(resolved_id, cache_key, req_options)
             end
 
           [] ->
-            fetch_and_cache_details(resolved_id, cache_key)
+            fetch_and_cache_details(resolved_id, cache_key, req_options)
         end
     end
   end
@@ -397,10 +411,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     |> String.slice(0, 100)
   end
 
-  defp fetch_and_cache_details(company_id, cache_key) do
+  defp fetch_and_cache_details(company_id, cache_key, req_options) do
     with :ok <- check_circuit_breaker(),
          :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, details} <- do_get_details(company_id) do
+         {:ok, details} <- do_get_details(company_id, req_options) do
       # Cache the result
       timestamp = System.monotonic_time(:millisecond)
       :ets.insert(@cache_table, {cache_key, details, timestamp})
@@ -416,6 +430,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         Logger.warning("Commercial Register circuit breaker is open")
         error
 
+      # The register answered: the subject is not there. Not a source failure, not cached.
+      {:error, :company_not_found} = error ->
+        error
+
       {:error, reason} = error ->
         record_failure()
         Logger.error("Commercial Register detail fetch failed: #{inspect(reason)}")
@@ -423,12 +441,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp do_get_details(company_id) do
+  defp do_get_details(company_id, req_options) do
     # Use the query parameter format: rejstrik-firma.vysledky?subjektId=X&typ=PLATNY
     detail_url = "#{@base_url}/rejstrik-firma.vysledky"
     params = [{"subjektId", company_id}, {"typ", "PLATNY"}]
 
-    case Req.get(detail_url, params: params, receive_timeout: 30_000) do
+    case Req.get(
+           detail_url,
+           Keyword.merge([params: params, receive_timeout: 30_000], req_options)
+         ) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
         parse_company_details(html_body, company_id)
@@ -788,40 +809,35 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp parse_company_details(html, company_id) when is_binary(html) do
+  @doc false
+  # Parses a detail (extract) page (GitLab #2120). `status` is what the page states: a legacy
+  # status selector, or from the live extract "VYMAZAN" (struck off), "V LIKVIDACI" or
+  # "AKTIVNI", or nil when the page states none; `legal_form` is the stated legal form or nil.
+  # Neither defaults any more ("active" / "unknown" used to stand in for an unparsed value).
+  # Callers in lib/ (git grep): PrismaticCer.Vetting reads status through
+  # check_legal_status/1, which takes "AKTIVNI" as active, "v likvidaci" as liquidation and
+  # "VYMAZAN" or nil as not active; PrismaticCer.UboIntelligence reads a nil legal_form as
+  # "unknown"; PrismaticCer.Monitoring.RegistryPoller copies both into its snapshot.
+  # The register's "Nenalezeno" page (an unknown or expired subjektId) is
+  # `{:error, :company_not_found}`; any other page that neither names the company nor carries
+  # extract entries is `{:error, :unrecognized_page}` (the register was not read); neither is
+  # ever a record filled with defaults. Public for offline tests.
+  @spec parse_company_details(String.t(), String.t()) ::
+          {:ok, map()}
+          | {:error, :company_not_found | :unrecognized_page | {:parse_error, term()}}
+  def parse_company_details(html, company_id) when is_binary(html) do
     Logger.debug("CommercialRegister parsing company details for: #{company_id}")
 
+    with {:ok, document} <- parse_detail_document(html, company_id),
+         {:ok, company_name} <- company_on_page(document, company_id) do
+      build_company_details(document, company_id, company_name)
+    end
+  end
+
+  defp parse_detail_document(html, company_id) do
     case Floki.parse_document(html) do
       {:ok, document} ->
-        details = %{
-          company_id: company_id,
-          company_name:
-            extract_text(document, ".company-name, .detail-name, h1.name") || "Unknown Company",
-          ico: extract_text(document, ".ico, .company-ico, td.ico"),
-          dic: extract_text(document, ".dic, .company-dic, td.dic"),
-          legal_form: extract_text(document, ".legal-form, .company-type, td.type") || "unknown",
-          registration_date:
-            parse_date(extract_text(document, ".registration-date, .reg-date, td.registration")),
-          registration_court:
-            extract_text(document, ".registration-court, .court, td.court") ||
-              "Unknown Court",
-          registered_office:
-            extract_text(document, ".registered-office, .address, td.address") ||
-              "Unknown Address",
-          business_activities:
-            extract_text(document, ".business-activities, .activities, .przedmet") ||
-              "Not specified",
-          share_capital: parse_share_capital(document),
-          statutory_body: extract_statutory_body(document),
-          shareholders: extract_shareholders(document),
-          other_facts: extract_other_facts(document),
-          status: extract_text(document, ".status, .company-status, td.status") || "active",
-          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          source_url: "#{@base_url}/rejstrik-firma.vysledky?subjektId=#{company_id}&typ=PLATNY"
-        }
-
-        Logger.info("CommercialRegister successfully parsed details for: #{company_id}")
-        {:ok, details}
+        {:ok, document}
 
       {:error, reason} ->
         Logger.error(
@@ -830,6 +846,129 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
         {:error, {:parse_error, reason}}
     end
+  end
+
+  # The company's name as the page states it (`nil` when the page is an extract whose name is
+  # not parsed). A page that is not the company's extract is `{:error, :company_not_found}`
+  # only when it is the register's own "Nenalezeno" answer (`div.vypis-h h1`); any other page
+  # (a maintenance or captcha page, changed markup) is `{:error, :unrecognized_page}`: the
+  # register was not read, which is not an answer that the company does not exist.
+  defp company_on_page(document, company_id) do
+    company_name =
+      extract_text(document, ".company-name, .detail-name, h1.name") ||
+        extract_text(document, "div.vypis-h h2 span")
+
+    extract_entries? = Floki.find(document, "div.vypis-c .aunp-content") != []
+    ico = extract_text(document, ".ico, .company-ico, td.ico")
+
+    cond do
+      company_name || ico || extract_entries? ->
+        {:ok, company_name}
+
+      not_found_page?(document) ->
+        Logger.info("CommercialRegister has no subject #{company_id} (Nenalezeno)")
+        {:error, :company_not_found}
+
+      true ->
+        Logger.warning("CommercialRegister page for #{company_id} is not an extract")
+        {:error, :unrecognized_page}
+    end
+  end
+
+  defp not_found_page?(document) do
+    document
+    |> extract_text("div.vypis-h h1")
+    |> Kernel.==("Nenalezeno")
+  end
+
+  defp build_company_details(document, company_id, company_name) do
+    details = %{
+      company_id: company_id,
+      company_name: company_name || "Unknown Company",
+      ico: extract_text(document, ".ico, .company-ico, td.ico"),
+      dic: extract_text(document, ".dic, .company-dic, td.dic"),
+      legal_form:
+        extract_text(document, ".legal-form, .company-type, td.type") ||
+          extract_row_value(document, "Právní forma"),
+      registration_date:
+        parse_date(extract_text(document, ".registration-date, .reg-date, td.registration")),
+      registration_court:
+        extract_text(document, ".registration-court, .court, td.court") ||
+          "Unknown Court",
+      registered_office:
+        extract_text(document, ".registered-office, .address, td.address") ||
+          "Unknown Address",
+      business_activities:
+        extract_text(document, ".business-activities, .activities, .przedmet") ||
+          "Not specified",
+      share_capital: parse_share_capital(document),
+      statutory_body: extract_statutory_body(document),
+      shareholders: extract_shareholders(document),
+      other_facts: extract_other_facts(document),
+      status:
+        extract_text(document, ".status, .company-status, td.status") ||
+          extract_status(document),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      source_url: "#{@base_url}/rejstrik-firma.vysledky?subjektId=#{company_id}&typ=PLATNY"
+    }
+
+    Logger.info("CommercialRegister successfully parsed details for: #{company_id}")
+    {:ok, details}
+  end
+
+  # The value of the extract row (`div.vypis-c div.div-row`) whose label starts with `label`,
+  # e.g. "Právní forma:" -> "Společnost s ručením omezeným", or nil when the extract has no
+  # such row (GitLab #2120: never a default standing in for a value the page does not state).
+  defp extract_row_value(document, label) do
+    document
+    |> Floki.find("div.vypis-c div.div-row")
+    |> Enum.find_value(&row_value(&1, label))
+  end
+
+  defp row_value(row, label) do
+    case Floki.find(row, "div.div-cell") do
+      [label_cell, value_cell | _] ->
+        if label_cell |> Floki.text() |> String.trim() |> String.starts_with?(label) do
+          value_cell
+          |> extract_text_from_element()
+          |> collapse_whitespace()
+        end
+
+      _cells ->
+        nil
+    end
+  end
+
+  defp collapse_whitespace(nil), do: nil
+  defp collapse_whitespace(text), do: String.replace(text, ~r/\s+/u, " ")
+
+  # The registration status an extract states, read like ARES reads its own (no termination
+  # date is an active subject): a "Datum výmazu" row is struck off, a "Likvidace" row is in
+  # liquidation, a "Datum vzniku" row without either is active. An extract with none of
+  # these rows states no status: nil, never a default "active" (GitLab #2120).
+  defp extract_status(document) do
+    cond do
+      has_row?(document, "Datum výmazu") -> "VYMAZAN"
+      has_row?(document, "Likvidace") -> "V LIKVIDACI"
+      has_row?(document, "Datum vzniku") -> "AKTIVNI"
+      true -> nil
+    end
+  end
+
+  # Whether the extract has a row labelled `label`, whatever its value cell holds: a struck-off
+  # row with an unparsed date is still a struck-off row.
+  defp has_row?(document, label) do
+    document
+    |> Floki.find("div.vypis-c div.div-row")
+    |> Enum.any?(fn row ->
+      case Floki.find(row, "div.div-cell") do
+        [label_cell | _] ->
+          label_cell |> Floki.text() |> String.trim() |> String.starts_with?(label)
+
+        [] ->
+          false
+      end
+    end)
   end
 
   defp extract_text(document, selectors) when is_binary(selectors) do
