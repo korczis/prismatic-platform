@@ -24,11 +24,15 @@
           <!-- Performance Stats -->
           <div class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2">
             <div class="flex items-center space-x-4 text-sm">
-              <div class="text-green-400">
+              <div id="data-analysis-rows-rendered" class="text-green-400">
                 <span class="font-medium">{@performance_stats.rows_rendered}</span> rows
               </div>
-              <div class="text-blue-400">
-                <span class="font-medium"><%= @performance_stats.render_time %></span>ms render
+              <div id="data-analysis-render-time" class="text-blue-400">
+                <%= if is_integer(@performance_stats.render_time) do %>
+                  <span class="font-medium">{@performance_stats.render_time}</span>ms render
+                <% else %>
+                  render time not measured
+                <% end %>
               </div>
               <div class="text-purple-400">
                 <span class="font-medium"><%= @performance_stats.memory_mb %></span>MB memory
