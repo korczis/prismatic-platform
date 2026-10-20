@@ -3,20 +3,36 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   Intelligence Fusion MVP - Unified workflow orchestration dashboard.
 
   Coordinates intelligence gathering across three integrated systems:
-  1. OSINT Toolbox - 127 intelligence tools execution
+  1. OSINT Toolbox - tools listed by the OSINT tool catalogue
   2. DD Pipeline - Entity loading and enrichment
   3. Academy - Case generation from findings
 
   Features real-time workflow orchestration with cross-system session management,
   evidence chain visualization, and unified progress tracking.
 
-  Route: /intelligence/fusion
+  Route: /hub/intelligence/fusion (live_session :hub, behind
+  :secure_authenticated_browser, so a request needs a logged-in user). /intelligence/fusion
+  reaches only the router's catch-all route and answers 404 (GitLab #2133).
 
   The OSINT tool list comes from `PrismaticOsintCore.ToolRegistry`, which is dormant
   unless `prismatic_osint_core` auto-starts it. It is read through
   `PrismaticOsintCore.ToolRegistry.Guard`: when the registry is not running or exits
   mid-call, the page shows "OSINT tool catalogue unavailable" and refuses to start a
   workflow, instead of answering 500 or running one with no tools (GitLab #2114).
+  A catalogue that lists no tool for the selected entity type (for example one the
+  registry has not discovered yet) also refuses the workflow, with the reason in
+  `#fusion-error`, instead of leaving it waiting at the OSINT stage (GitLab #2133).
+
+  A submit is accepted only on the input stage: a started workflow must be reset first.
+  The `:fusion_tool_runner` application env may name a 3-arity function that launches
+  one tool (tool, entity form, session id); unset, the simulated execution runs. Tests
+  set it so they can send every execution event themselves.
+
+  A workflow lists every tool it launched as queued, and DD enrichment starts once,
+  when every launched tool has completed or failed. If every tool failed, DD
+  enrichment is not started and the page says so. A DD or Academy event that arrives
+  while that stage is not running (after a reset, a skipped DD stage or a finished
+  stage) is dropped. Reset moves the PubSub subscriptions to the new session's topics.
   """
 
   use PrismaticWeb, :live_view
@@ -29,6 +45,13 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   @refresh_interval_ms 2_000
   @max_concurrent_tools 10
 
+  @dd_events [:dd_pipeline_started, :dd_pipeline_progress, :dd_pipeline_complete]
+  @academy_events [
+    :academy_generation_started,
+    :academy_generation_progress,
+    :academy_generation_complete
+  ]
+
   @entity_types [
     %{key: :company, label: "Company", icon: "hero-building-office", fields: [:name, :domain, :registration_id]},
     %{key: :person, label: "Person", icon: "hero-user", fields: [:name, :email, :phone]},
@@ -39,7 +62,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   @workflow_stages [
     %{key: :input, label: "Entity Input", description: "Define target entity and scope"},
-    %{key: :osint, label: "OSINT Execution", description: "Intelligence gathering across 157 tools"},
+    %{key: :osint, label: "OSINT Execution", description: "Intelligence gathering across the OSINT tool catalogue"},
     %{key: :enrichment, label: "DD Enrichment", description: "Entity loading and data normalization"},
     %{key: :analysis, label: "Academy Analysis", description: "Case generation and learning creation"},
     %{key: :synthesis, label: "Evidence Synthesis", description: "Cross-system findings integration"}
@@ -50,12 +73,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     session_id = generate_session_id()
 
     if connected?(socket) do
-      # Subscribe to all cross-system PubSub topics
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "intelligence:fusion:#{session_id}")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:execution:#{session_id}")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline:#{session_id}")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:generation:#{session_id}")
-
+      subscribe_session(session_id)
       :timer.send_interval(@refresh_interval_ms, :refresh_status)
     end
 
@@ -96,35 +114,48 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   @impl true
-  # The catalogue is read at mount; while it is unavailable, a submit reads it again
-  # first, so a registry that has started since then is used without a reload.
-  def handle_event("start_workflow", params, %{assigns: %{tool_catalogue_error: reason}} = socket)
-      when not is_nil(reason) do
-    socket = load_initial_data(socket)
+  # The catalogue is read at mount; while it is unavailable or lists nothing, a submit
+  # reads it again first, so a registry that has started or discovered its tools since
+  # then is used without a reload.
+  def handle_event("start_workflow", _params, %{assigns: %{current_stage: stage}} = socket) when stage != :input do
+    {:noreply, report_error(socket, "A workflow has already been started; reset it to start another")}
+  end
 
-    case socket.assigns.tool_catalogue_error do
-      nil ->
-        handle_event("start_workflow", params, socket)
-
-      reason ->
-        message = "OSINT tool catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
-        {:noreply, put_flash(socket, :error, message)}
-    end
+  def handle_event("start_workflow", params, socket) when not is_map_key(params, "entity") do
+    handle_event("start_workflow", Map.put(params, "entity", %{}), socket)
   end
 
   def handle_event("start_workflow", %{"entity" => entity_params}, socket) do
-    if validate_entity_form(entity_params, socket.assigns.selected_entity_type) do
-      socket =
-        socket
-        |> assign(:entity_form, entity_params)
-        |> assign(:workflow_active, true)
-        |> assign(:current_stage, :osint)
-        |> assign(:error_message, nil)
-        |> start_osint_execution()
+    socket = if socket.assigns.osint_tools == [], do: load_initial_data(socket), else: socket
+    entity_type = socket.assigns.selected_entity_type
 
-      {:noreply, socket}
-    else
-      {:noreply, put_flash(socket, :error, "Please fill in all required fields")}
+    tools =
+      socket.assigns.osint_tools
+      |> select_tools_for_entity(entity_type)
+      |> Enum.take(@max_concurrent_tools)
+
+    cond do
+      reason = socket.assigns.tool_catalogue_error ->
+        message = "OSINT tool catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
+        {:noreply, report_error(socket, message)}
+
+      not validate_entity_form(entity_params, entity_type) ->
+        {:noreply, report_error(socket, "Please fill in all required fields")}
+
+      tools == [] ->
+        message = no_tools_message(socket.assigns.osint_tools, entity_type)
+        {:noreply, report_error(socket, message)}
+
+      true ->
+        socket =
+          socket
+          |> assign(:entity_form, entity_params)
+          |> assign(:workflow_active, true)
+          |> assign(:current_stage, :osint)
+          |> assign(:error_message, nil)
+          |> start_osint_execution(tools)
+
+        {:noreply, socket}
     end
   end
 
@@ -143,6 +174,13 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   @impl true
   def handle_event("reset_workflow", _params, socket) do
     new_session_id = generate_session_id()
+
+    # The subscriptions follow the session: without this, every broadcast of a
+    # workflow started after a reset went to topics this LiveView never heard.
+    if connected?(socket) do
+      unsubscribe_session(socket.assigns.session_id)
+      subscribe_session(new_session_id)
+    end
 
     socket =
       socket
@@ -222,11 +260,32 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     {:noreply, update_progress_metrics(socket)}
   end
 
+  # While a workflow runs, an execution event for a tool it did not launch (one queued
+  # from a session abandoned by a reset) is dropped: it would add a tool to the settle
+  # check and the (x/N) count.
   @impl true
+  def handle_info({event, tool_slug, _payload}, %{assigns: %{current_stage: :osint}} = socket)
+      when event in [
+             :osint_execution_started,
+             :osint_execution_progress,
+             :osint_execution_complete,
+             :osint_execution_failed
+           ] and not is_map_key(socket.assigns.osint_executions, tool_slug) do
+    {:noreply, socket}
+  end
+
+  # A tool's outcome is final: a redelivered or late :complete/:failed for a tool that
+  # has already settled changes neither its status nor the evidence chain.
+  def handle_info({event, tool_slug, _payload}, %{assigns: %{osint_executions: executions}} = socket)
+      when event in [:osint_execution_complete, :osint_execution_failed] and is_map_key(executions, tool_slug) and
+             :erlang.map_get(:status, :erlang.map_get(tool_slug, executions)) in [:completed, :failed] do
+    {:noreply, socket}
+  end
+
   def handle_info({:osint_execution_started, tool_slug, run_id}, socket) do
     socket =
       socket
-      |> put_in([:assigns, :osint_executions, tool_slug], %{
+      |> update_execution(tool_slug, %{
         run_id: run_id,
         status: :running,
         started_at: DateTime.utc_now(),
@@ -239,7 +298,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
 
   @impl true
   def handle_info({:osint_execution_progress, tool_slug, progress}, socket) do
-    socket = put_in(socket, [:assigns, :osint_executions, tool_slug, :progress], progress)
+    socket = update_execution(socket, tool_slug, %{progress: progress})
     {:noreply, update_osint_progress(socket)}
   end
 
@@ -247,10 +306,10 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   def handle_info({:osint_execution_complete, tool_slug, results}, socket) do
     socket =
       socket
-      |> put_in([:assigns, :osint_executions, tool_slug, :status], :completed)
-      |> put_in([:assigns, :osint_results, tool_slug], results)
-      |> update(:osint_completed, &(&1 + 1))
+      |> update_execution(tool_slug, %{status: :completed})
+      |> update(:osint_results, &Map.put(&1, tool_slug, results))
       |> update_evidence_chain(:osint_completed, tool_slug)
+      |> update_osint_progress()
       |> maybe_start_dd_enrichment()
 
     {:noreply, socket}
@@ -260,16 +319,18 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   def handle_info({:osint_execution_failed, tool_slug, error}, socket) do
     socket =
       socket
-      |> put_in([:assigns, :osint_executions, tool_slug, :status], :failed)
-      |> put_in([:assigns, :osint_executions, tool_slug, :error], error)
-      |> update(:osint_failed, &(&1 + 1))
+      |> update_execution(tool_slug, %{status: :failed, error: describe_execution_error(error)})
       |> update_evidence_chain(:osint_failed, tool_slug)
+      |> update_osint_progress()
+      |> maybe_start_dd_enrichment()
 
     {:noreply, socket}
   end
 
   @impl true
-  def handle_info({:dd_pipeline_started, entity_data}, socket) do
+  # DD and Academy events count only while this LiveView runs that stage: an event
+  # from a run abandoned by a reset can still be queued after the topics moved.
+  def handle_info({:dd_pipeline_started, entity_data}, %{assigns: %{dd_status: :running}} = socket) do
     socket =
       socket
       |> assign(:dd_status, :running)
@@ -280,12 +341,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   @impl true
-  def handle_info({:dd_pipeline_progress, progress}, socket) do
+  def handle_info({:dd_pipeline_progress, progress}, %{assigns: %{dd_status: :running}} = socket) do
     {:noreply, assign(socket, :dd_progress, progress)}
   end
 
   @impl true
-  def handle_info({:dd_pipeline_complete, entities}, socket) do
+  def handle_info({:dd_pipeline_complete, entities}, %{assigns: %{dd_status: :running}} = socket) do
     socket =
       socket
       |> assign(:dd_status, :completed)
@@ -298,7 +359,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   @impl true
-  def handle_info({:academy_generation_started, case_template}, socket) do
+  def handle_info({:academy_generation_started, case_template}, %{assigns: %{academy_status: :running}} = socket) do
     socket =
       socket
       |> assign(:academy_status, :running)
@@ -308,12 +369,12 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
   end
 
   @impl true
-  def handle_info({:academy_generation_progress, progress}, socket) do
+  def handle_info({:academy_generation_progress, progress}, %{assigns: %{academy_status: :running}} = socket) do
     {:noreply, assign(socket, :academy_progress, progress)}
   end
 
   @impl true
-  def handle_info({:academy_generation_complete, cases}, socket) do
+  def handle_info({:academy_generation_complete, cases}, %{assigns: %{academy_status: :running}} = socket) do
     socket =
       socket
       |> assign(:academy_status, :completed)
@@ -325,12 +386,103 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     {:noreply, socket}
   end
 
+  # A DD or Academy event that arrives while that stage is not running (:idle after a
+  # reset, :skipped after an all-failed run, or :completed) belongs to a run this
+  # LiveView no longer tracks. It is dropped here, explicitly, so the stage clauses
+  # above can match on :running without a stale event ever reaching a missing clause.
+  def handle_info({event, _payload}, socket) when event in @dd_events or event in @academy_events do
+    Logger.debug(fn ->
+      "[FusionLive] dropped stale #{event}: dd_status=#{socket.assigns.dd_status} " <>
+        "academy_status=#{socket.assigns.academy_status}"
+    end)
+
+    {:noreply, socket}
+  end
+
   @impl true
   def handle_info(_msg, socket) do
     {:noreply, socket}
   end
 
   # Private functions
+
+  @session_topics ~w(intelligence:fusion osint:execution dd:pipeline academy:generation)
+
+  defp subscribe_session(session_id) do
+    Enum.each(@session_topics, &Phoenix.PubSub.subscribe(Prismatic.PubSub, "#{&1}:#{session_id}"))
+  end
+
+  defp unsubscribe_session(session_id) do
+    Enum.each(@session_topics, &Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "#{&1}:#{session_id}"))
+  end
+
+  # Phoenix.LiveView.Socket is a struct without the Access behaviour, so the former
+  # put_in(socket, [:assigns, :osint_executions, slug, ...]) raised UndefinedFunctionError
+  # on the first OSINT execution message and killed the LiveView: a workflow that
+  # started any tool crashed the page (GitLab #2133). An event for a tool whose start
+  # was not seen opens its entry with the fields the event carries.
+  @spec update_execution(Phoenix.LiveView.Socket.t(), String.t(), map()) ::
+          Phoenix.LiveView.Socket.t()
+  defp update_execution(socket, tool_slug, changes) do
+    socket
+    |> update(:osint_executions, fn executions ->
+      Map.update(
+        executions,
+        tool_slug,
+        Map.merge(%{status: :running, progress: 0}, changes),
+        &Map.merge(&1, changes)
+      )
+    end)
+    |> count_settled_executions()
+  end
+
+  # The success and failure counts are read from each tool's status, not incremented
+  # per event, so a repeated or redelivered event cannot push the settle check in
+  # maybe_start_dd_enrichment/1 past the number of tools.
+  defp count_settled_executions(socket) do
+    statuses = socket.assigns.osint_executions |> Map.values() |> Enum.map(& &1.status)
+
+    socket
+    |> assign(:osint_completed, Enum.count(statuses, &(&1 == :completed)))
+    |> assign(:osint_failed, Enum.count(statuses, &(&1 == :failed)))
+  end
+
+  # The template renders the error as text; a non-binary reason would raise
+  # Protocol.UndefinedError for Phoenix.HTML.Safe.
+  defp describe_execution_error(error) when is_binary(error), do: error
+  defp describe_execution_error(error), do: inspect(error)
+
+  # Hub pages render the flash only in the static root layout, so a flash put after
+  # mount never reaches the page. The message is also shown in the page's own error
+  # panel (#fusion-error), and cleared when a workflow starts or is reset.
+  defp report_error(socket, message) do
+    socket
+    |> assign(:error_message, message)
+    |> put_flash(:error, message)
+  end
+
+  # Form and summary labels: "Registration ID", not String.capitalize/1's
+  # "Registration_id".
+  @field_labels %{
+    "name" => "Name",
+    "domain" => "Domain",
+    "registration_id" => "Registration ID",
+    "email" => "Email",
+    "phone" => "Phone",
+    "subdomain" => "Subdomain",
+    "ip_address" => "IP Address",
+    "cidr" => "CIDR",
+    "email_address" => "Email Address"
+  }
+
+  @spec field_label(atom() | String.t()) :: String.t()
+  defp field_label(field) when is_atom(field), do: field |> Atom.to_string() |> field_label()
+
+  defp field_label(field) when is_binary(field) do
+    Map.get_lazy(@field_labels, field, fn ->
+      field |> String.replace("_", " ") |> String.capitalize()
+    end)
+  end
 
   # A registry that is not running, or exits mid-call, leaves :tool_catalogue_error
   # set: the page shows the catalogue as unavailable rather than as empty.
@@ -390,19 +542,24 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     entity_config.fields
   end
 
-  defp start_osint_execution(socket) do
-    # Select top priority tools for the entity type
-    selected_tools = select_tools_for_entity(socket.assigns.osint_tools, socket.assigns.selected_entity_type)
+  # Every launched tool is listed as queued before its task starts, so the settle
+  # check in maybe_start_dd_enrichment/1 counts launched tools, not the tools whose
+  # start message happened to arrive first.
+  defp start_osint_execution(socket, tools_to_execute) do
+    queued = Map.new(tools_to_execute, &{&1.slug, %{status: :queued, progress: 0}})
 
-    # Limit concurrent executions
-    tools_to_execute = Enum.take(selected_tools, @max_concurrent_tools)
+    # The runner is the simulated execution below unless the :fusion_tool_runner env
+    # names another 3-arity function (tests use one that runs nothing, so they send the
+    # execution events themselves, in an order they choose).
+    runner = Application.get_env(:prismatic_web, :fusion_tool_runner, &start_tool_execution/3)
 
-    # Start OSINT tool executions
     Enum.each(tools_to_execute, fn tool ->
-      start_tool_execution(tool, socket.assigns.entity_form, socket.assigns.session_id)
+      runner.(tool, socket.assigns.entity_form, socket.assigns.session_id)
     end)
 
     socket
+    |> assign(:osint_executions, queued)
+    |> assign(:osint_results, %{})
     |> assign(:osint_progress, 0)
     |> assign(:osint_completed, 0)
     |> assign(:osint_failed, 0)
@@ -411,6 +568,15 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       entity_data: socket.assigns.entity_form,
       tools_count: length(tools_to_execute)
     })
+  end
+
+  defp no_tools_message([], _entity_type) do
+    "No OSINT tools discovered yet; the workflow was not started"
+  end
+
+  defp no_tools_message(_tools, entity_type) do
+    label = Enum.find(@entity_types, &(&1.key == entity_type)).label
+    "No OSINT tool in the catalogue supports #{label} entities; the workflow was not started"
   end
 
   defp select_tools_for_entity(tools, entity_type) do
@@ -500,54 +666,72 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     }
   end
 
-  defp maybe_start_dd_enrichment(socket) do
-    total_tools = map_size(socket.assigns.osint_executions)
-    completed = socket.assigns.osint_completed + socket.assigns.osint_failed
+  # DD enrichment starts once per workflow: only from the OSINT stage, only while DD is
+  # idle, and only when every launched tool has settled. When none succeeded, there is
+  # nothing to enrich and the page says so.
+  defp maybe_start_dd_enrichment(%{assigns: %{current_stage: :osint, dd_status: :idle}} = socket) do
+    %{osint_executions: executions, osint_completed: completed, osint_failed: failed} =
+      socket.assigns
 
-    if completed >= total_tools and completed > 0 do
-      # All OSINT tools completed, start DD enrichment
-      entity_data = build_dd_entity_data(socket.assigns.osint_results, socket.assigns.entity_form)
+    cond do
+      completed + failed < map_size(executions) ->
+        socket
 
-      Task.start(fn ->
-        Phoenix.PubSub.broadcast(
-          Prismatic.PubSub,
-          "dd:pipeline:#{socket.assigns.session_id}",
-          {:dd_pipeline_started, entity_data}
-        )
+      completed == 0 ->
+        socket
+        |> assign(:workflow_active, false)
+        |> assign(:dd_status, :skipped)
+        |> report_error("Every OSINT tool failed; DD enrichment was not started")
 
-        # Broadcast DD pipeline progress (simulation, non-blocking)
-        for progress <- [20, 40, 60, 80, 100] do
-          Phoenix.PubSub.broadcast(
-            Prismatic.PubSub,
-            "dd:pipeline:#{socket.assigns.session_id}",
-            {:dd_pipeline_progress, progress}
-          )
-        end
-
-        # Generate enriched entities
-        enriched_entities = [
-          %{
-            id: generate_entity_id(),
-            type: socket.assigns.selected_entity_type,
-            primary_data: socket.assigns.entity_form,
-            enriched_data: aggregate_osint_findings(socket.assigns.osint_results),
-            confidence_score: calculate_confidence_score(socket.assigns.osint_results),
-            created_at: DateTime.utc_now()
-          }
-        ]
-
-        Phoenix.PubSub.broadcast(
-          Prismatic.PubSub,
-          "dd:pipeline:#{socket.assigns.session_id}",
-          {:dd_pipeline_complete, enriched_entities}
-        )
-      end)
-
-      socket
-    else
-      socket
+      true ->
+        launch_dd_enrichment(socket)
     end
   end
+
+  defp maybe_start_dd_enrichment(socket), do: socket
+
+  defp launch_dd_enrichment(socket) do
+    entity_data = build_dd_entity_data(socket.assigns.osint_results, socket.assigns.entity_form)
+
+    Task.start(fn ->
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "dd:pipeline:#{socket.assigns.session_id}",
+        {:dd_pipeline_started, entity_data}
+      )
+
+      # Broadcast DD pipeline progress (simulation, non-blocking)
+      for progress <- [20, 40, 60, 80, 100] do
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "dd:pipeline:#{socket.assigns.session_id}",
+          {:dd_pipeline_progress, progress}
+        )
+      end
+
+      # Generate enriched entities
+      enriched_entities = [
+        %{
+          id: generate_entity_id(),
+          type: socket.assigns.selected_entity_type,
+          primary_data: socket.assigns.entity_form,
+          enriched_data: aggregate_osint_findings(socket.assigns.osint_results),
+          confidence_score: calculate_confidence_score(socket.assigns.osint_results),
+          created_at: DateTime.utc_now()
+        }
+      ]
+
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "dd:pipeline:#{socket.assigns.session_id}",
+        {:dd_pipeline_complete, enriched_entities}
+      )
+    end)
+
+    assign(socket, :dd_status, :running)
+  end
+
+  defp start_academy_generation(%{assigns: %{academy_status: status}} = socket) when status != :idle, do: socket
 
   defp start_academy_generation(socket) do
     Task.start(fn ->
@@ -597,7 +781,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       )
     end)
 
-    socket
+    assign(socket, :academy_status, :running)
   end
 
   defp finalize_workflow(socket) do
@@ -998,7 +1182,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   <%= for field <- get_required_fields(@selected_entity_type) do %>
                     <div class="mb-4">
                       <label class="block text-sm font-medium text-gray-300 mb-2">
-                        {String.capitalize(to_string(field))}
+                        {field_label(field)}
                       </label>
                       <input
                         type="text"
@@ -1051,7 +1235,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   </div>
                   <%= for {field, value} <- @entity_form do %>
                     <div class="flex justify-between py-1">
-                      <span class="text-sm text-gray-400">{String.capitalize(field)}:</span>
+                      <span class="text-sm text-gray-400">{field_label(field)}:</span>
                       <span class="text-sm text-white">{value}</span>
                     </div>
                   <% end %>
@@ -1100,7 +1284,11 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     <!-- Tool Execution Status -->
                 <div class="space-y-3 max-h-64 overflow-y-auto">
                   <%= for {tool_slug, execution} <- @osint_executions do %>
-                    <div class="bg-gray-800 rounded-lg p-3">
+                    <div
+                      class="bg-gray-800 rounded-lg p-3"
+                      data-osint-tool={tool_slug}
+                      data-osint-status={execution.status}
+                    >
                       <div class="flex justify-between items-start mb-2">
                         <span class="text-sm font-medium text-white">{tool_slug}</span>
                         <span class={"px-2 py-1 rounded-full text-xs font-medium #{tool_status_class(execution.status)}"}>
@@ -1158,7 +1346,11 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="flex justify-between items-center mb-2">
                   <span class="text-sm font-medium text-white">DD Pipeline</span>
-                  <span class={"px-2 py-1 rounded-full text-xs font-medium #{tool_status_class(@dd_status)}"}>
+                  <span
+                    id="fusion-dd-status"
+                    data-stage-status={@dd_status}
+                    class={"px-2 py-1 rounded-full text-xs font-medium #{tool_status_class(@dd_status)}"}
+                  >
                     {String.upcase(to_string(@dd_status))}
                   </span>
                 </div>
@@ -1182,7 +1374,11 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="flex justify-between items-center mb-2">
                   <span class="text-sm font-medium text-white">Academy Cases</span>
-                  <span class={"px-2 py-1 rounded-full text-xs font-medium #{tool_status_class(@academy_status)}"}>
+                  <span
+                    id="fusion-academy-status"
+                    data-stage-status={@academy_status}
+                    class={"px-2 py-1 rounded-full text-xs font-medium #{tool_status_class(@academy_status)}"}
+                  >
                     {String.upcase(to_string(@academy_status))}
                   </span>
                 </div>
@@ -1236,7 +1432,10 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             <div class="p-6">
               <div class="space-y-3 max-h-64 overflow-y-auto">
                 <%= for evidence <- Enum.reverse(@evidence_chain) do %>
-                  <div class="flex items-start space-x-3 bg-gray-800 rounded-lg p-3">
+                  <div
+                    class="flex items-start space-x-3 bg-gray-800 rounded-lg p-3"
+                    data-evidence-event={evidence.event_type}
+                  >
                     <div class="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
                     <div class="flex-1 min-w-0">
                       <div class="text-sm font-medium text-white">
@@ -1258,7 +1457,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
         
     <!-- Error Display -->
         <%= if @error_message do %>
-          <div class="mt-4 bg-red-900 border border-red-800 rounded-lg p-4">
+          <div id="fusion-error" role="alert" class="mt-4 bg-red-900 border border-red-800 rounded-lg p-4">
             <div class="flex">
               <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
