@@ -25,12 +25,24 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
       # Trigger manual intelligence scan
       IntelligenceStream.trigger_scan(target, scope: :comprehensive)
+
+  ## Dormant OSINT tool registry
+
+  The OSINT sources come from `PrismaticOsintCore.ToolRegistry`, which runs only when
+  `prismatic_osint_core` auto-starts it. They are read through
+  `PrismaticOsintCore.ToolRegistry.Guard`. When the registry is not running or exits
+  mid-call, the stream still starts, in a degraded state: `get_status/0` reports
+  `source_catalogue: {:unavailable, reason}` and no active sources, `trigger_scan/2`
+  refuses with `{:error, {:source_catalogue_unavailable, reason}}`, source refreshes
+  are skipped, and every refresh tick retries the catalogue until it can be read
+  (GitLab #2114). `active_sources: 0` comes with `source_catalogue: {:unavailable, _}`,
+  so a caller can tell an unread catalogue from an empty one.
   """
 
   use GenServer
 
   alias PrismaticCrisisIntelligence.CrisisPredictor
-  alias PrismaticOsintCore.ToolRegistry
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
 
   require Logger
 
@@ -68,6 +80,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   defstruct [
     :stream_id,
     :active_sources,
+    :source_catalogue,
     :feed_patterns,
     :last_correlation,
     :threat_indicators,
@@ -78,9 +91,13 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
     :scan_queue
   ]
 
+  @typedoc "Whether the OSINT source list could be read from the ToolRegistry."
+  @type source_catalogue :: :available | {:unavailable, ToolRegistryGuard.reason()}
+
   @type t :: %__MODULE__{
           stream_id: String.t(),
           active_sources: [String.t()],
+          source_catalogue: source_catalogue(),
           feed_patterns: map(),
           last_correlation: DateTime.t(),
           threat_indicators: map(),
@@ -115,6 +132,9 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   @doc """
   Trigger manual intelligence scan for specific target.
+
+  Returns `{:error, {:source_catalogue_unavailable, reason}}` while the OSINT tool
+  registry cannot be read.
   """
   @spec trigger_scan(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def trigger_scan(target, opts \\ []) do
@@ -123,6 +143,10 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   @doc """
   Get current intelligence stream status.
+
+  `:source_catalogue` is `:available`, or `{:unavailable, reason}` while the OSINT
+  tool registry cannot be read; `:active_sources` is then 0 because nothing was read,
+  not because no source exists.
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
@@ -141,16 +165,14 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   @impl true
   def init(stream_id: stream_id) do
-    # Load available OSINT sources
-    {:ok, available_sources} = ToolRegistry.list_tools()
-    source_slugs = extract_source_slugs(available_sources)
-
-    # Prioritize sources
-    active_sources = prioritize_intelligence_sources(source_slugs)
+    # Load and prioritise the available OSINT sources. A dormant registry starts the
+    # stream degraded instead of crashing init/1 (GitLab #2114).
+    {source_catalogue, active_sources} = load_active_sources()
 
     state = %__MODULE__{
       stream_id: stream_id,
       active_sources: active_sources,
+      source_catalogue: source_catalogue,
       feed_patterns: %{},
       last_correlation: DateTime.utc_now(),
       threat_indicators: %{},
@@ -165,15 +187,21 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
     schedule_source_refresh()
     subscribe_to_osint_feeds()
     initialize_source_health_monitoring(active_sources)
-
-    Logger.info(
-      "Intelligence stream started: #{stream_id} with #{length(active_sources)} sources"
-    )
+    log_stream_start(stream_id, source_catalogue, active_sources)
 
     {:ok, state}
   end
 
   @impl true
+  def handle_call(
+        {:trigger_scan, _target, _opts},
+        _from,
+        %__MODULE__{source_catalogue: {:unavailable, reason}} = state
+      ) do
+    # Degraded: no source list was read, so a scan would run against guessed sources.
+    {:reply, {:error, {:source_catalogue_unavailable, reason}}, state}
+  end
+
   def handle_call({:trigger_scan, target, opts}, _from, state) do
     scan_id = generate_scan_id()
     scope = Keyword.get(opts, :scope, :standard)
@@ -213,6 +241,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
     status = %{
       stream_id: state.stream_id,
       active_sources: length(state.active_sources),
+      source_catalogue: state.source_catalogue,
       pattern_buffer_size: :queue.len(state.pattern_buffer),
       last_correlation: state.last_correlation,
       threat_level: calculate_current_threat_level(state.threat_indicators),
@@ -229,6 +258,12 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   end
 
   @impl true
+  def handle_info(:refresh_sources, %__MODULE__{source_catalogue: {:unavailable, _}} = state) do
+    # Degraded: retry the source catalogue; sources are refreshed from the next tick.
+    schedule_source_refresh()
+    {:noreply, reload_source_catalogue(state)}
+  end
+
   def handle_info(:refresh_sources, state) do
     # Refresh high-priority sources more frequently
     high_priority_due = check_high_priority_refresh_due(state.last_correlation)
@@ -305,6 +340,50 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   defp generate_scan_id do
     "scan_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
+  end
+
+  # Reads the OSINT sources from the ToolRegistry and prioritises them, or reports
+  # why the catalogue could not be read. An unavailable catalogue has no sources.
+  @spec load_active_sources() :: {source_catalogue(), [String.t()]}
+  defp load_active_sources do
+    case ToolRegistryGuard.list_tools() do
+      {:ok, tools} ->
+        {:available, tools |> extract_source_slugs() |> prioritize_intelligence_sources()}
+
+      {:error, reason} ->
+        {{:unavailable, reason}, []}
+    end
+  end
+
+  @spec reload_source_catalogue(t()) :: t()
+  defp reload_source_catalogue(state) do
+    case load_active_sources() do
+      {:available, active_sources} ->
+        initialize_source_health_monitoring(active_sources)
+
+        Logger.info(
+          "Intelligence stream #{state.stream_id}: OSINT source catalogue available, " <>
+            "#{length(active_sources)} sources"
+        )
+
+        %{state | source_catalogue: :available, active_sources: active_sources}
+
+      {unavailable, []} ->
+        %{state | source_catalogue: unavailable}
+    end
+  end
+
+  defp log_stream_start(stream_id, :available, active_sources) do
+    Logger.info(
+      "Intelligence stream started: #{stream_id} with #{length(active_sources)} sources"
+    )
+  end
+
+  defp log_stream_start(stream_id, {:unavailable, reason}, _active_sources) do
+    Logger.warning(
+      "Intelligence stream started degraded: #{stream_id}: OSINT source catalogue " <>
+        "unavailable (#{inspect(reason)}); retrying every #{div(@stream_refresh_interval, 1000)} s"
+    )
   end
 
   defp extract_source_slugs(sources) do
