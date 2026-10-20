@@ -52,6 +52,32 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   in-flight cycle task; `Prismatic.Autoevolve.GateCommand` then kills the gate's OS process
   tree because its caller died. `stop_evolution/1` lets the in-flight cycle finish and
   schedules no further one.
+
+  ## Configuration
+
+  The `:config` option is merged over the built-in defaults, which are read when the engine
+  starts, so `GITLAB_TOKEN` is never baked into the compiled module. The merged config must
+  carry a map `:gitlab_config`, positive integer `:cycle_interval_ms` and `:timebox_minutes`,
+  a non-negative integer `:max_cycles`, and a non-blank string GitLab token: the config's own
+  `:token`, or `GITLAB_TOKEN` when `:gitlab_config` has no `:token` key. An invalid config
+  stops the engine in `init/1`, so `start_link/1` returns `{:error, {:config_error, reason}}`
+  with a `t:config_error/0` reason. The engine exits with that reason, so a linked caller
+  that does not trap exits may receive the exit signal; start it under a supervisor or trap
+  exits to read the error. `update_config/2` returns `{:error, reason}` and keeps the old
+  config. Before #2125 `init/1` computed this verdict and discarded it, so an engine with
+  no token started anyway.
+
+  A cycle whose issue scan returns `{:error, reason}` fails with
+  `{:issue_scan_failed, reason}`; it no longer crashes the cycle task (and, through the
+  link, the engine) with a `CaseClauseError`.
+
+  A cycle that schedules no successor (decision `:terminate` or `:fail`) ends the loop: the
+  engine reports `:stopped` and notifies `:evolution_stopped` with
+  `%{reason: {:cycle_decision, decision}}`, so `start_evolution/1` can start it again.
+
+  A cycle reports `quality_score_after`, and the GitLab writeback `quality_before` and
+  `quality_after`, only as measured: `nil` when no gate run produced a score, never a
+  stand-in number.
   """
 
   use GenServer
@@ -106,24 +132,41 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
           observer_enabled: boolean()
         }
 
-  # Default configuration
-  @default_config %{
-    # 30 minutes between cycles
-    cycle_interval_ms: :timer.minutes(30),
-    # Maximum cycles before manual intervention
-    max_cycles: 10,
-    # 2 hours maximum per cycle
-    timebox_minutes: 120,
-    # 95% quality threshold
-    quality_threshold: 0.95,
-    gitlab_config: %{
-      token: System.get_env("GITLAB_TOKEN"),
-      project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
-    },
-    observer_enabled: true,
-    audit_enabled: true,
-    emergency_contacts: ["human@prismatic.dev"]
-  }
+  @typedoc """
+  Why a configuration was rejected: required fields that are absent or nil, a field of the
+  wrong type (`:gitlab_config` not a map, `:cycle_interval_ms` or `:timebox_minutes` not a
+  positive integer, `:max_cycles` not a non-negative integer), or no usable GitLab token.
+  """
+  @type config_error ::
+          {:missing_config_fields, [atom()]}
+          | {:invalid_config_field, :gitlab_config | :cycle_interval_ms | :timebox_minutes}
+          | {:invalid_config_field, :max_cycles}
+          | :gitlab_token_required
+
+  @required_config_fields [:gitlab_config, :cycle_interval_ms, :timebox_minutes, :max_cycles]
+
+  # Why a function, not a module attribute: an attribute is evaluated at compile time, so
+  # it froze GITLAB_TOKEN from the build environment into the .beam and ignored the token
+  # of the environment the engine actually runs in (#2125).
+  defp default_config do
+    %{
+      # 30 minutes between cycles
+      cycle_interval_ms: :timer.minutes(30),
+      # Maximum cycles before manual intervention
+      max_cycles: 10,
+      # 2 hours maximum per cycle
+      timebox_minutes: 120,
+      # 95% quality threshold
+      quality_threshold: 0.95,
+      gitlab_config: %{
+        token: System.get_env("GITLAB_TOKEN"),
+        project_id: System.get_env("GITLAB_PROJECT_ID") || "korczis/prismatic-platform"
+      },
+      observer_enabled: true,
+      audit_enabled: true,
+      emergency_contacts: ["human@prismatic.dev"]
+    }
+  end
 
   # ============================================================================
   # PUBLIC API
@@ -134,7 +177,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   ## Options
 
-  - `:config` - Evolution configuration (see @default_config)
+  - `:config` - Evolution configuration, merged over the built-in defaults; an invalid result
+    makes this function return `{:error, {:config_error, reason}}` (see `t:config_error/0`)
   - `:name` - Process name (default: __MODULE__)
   - `:start_immediately` - Start evolution loop immediately (default: false)
   - `:gate_runner` - zero-arity function that runs the quality gates in a cycle's `:gate`
@@ -264,8 +308,11 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   @doc """
   Updates autonomous engine configuration.
+
+  The updates are merged over the current config and validated like the `:config` of
+  `start_link/1`; an invalid result returns `{:error, reason}` and keeps the current config.
   """
-  @spec update_config(pid(), map()) :: :ok
+  @spec update_config(pid(), map()) :: :ok | {:error, config_error()}
   def update_config(pid \\ __MODULE__, config_updates) do
     GenServer.call(pid, {:update_config, config_updates}, 10_000)
   end
@@ -276,20 +323,28 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
   @impl true
   def init(opts) do
-    config_override = Keyword.get(opts, :config, %{})
-    config = Map.merge(@default_config, config_override)
+    config = Map.merge(default_config(), Keyword.get(opts, :config, %{}))
 
-    # Validate required config
+    # Why the case is the return value: init/1 used to evaluate this case, discard its
+    # {:stop, _} and start the engine anyway, so an engine without a GitLab token ran (#2125).
     case validate_config(config) do
       :ok ->
-        :ok
+        # Start immediately if requested
+        if Keyword.get(opts, :start_immediately, false) do
+          send(self(), :start_evolution_cycles)
+        end
+
+        Logger.info("Autonomous Evolution Engine initialized")
+        {:ok, initial_state(config, opts)}
 
       {:error, reason} ->
-        Logger.error("Autonomous Engine config validation failed: #{reason}")
+        Logger.error("Autonomous Engine config validation failed: #{inspect(reason)}")
         {:stop, {:config_error, reason}}
     end
+  end
 
-    state = %{
+  defp initial_state(config, opts) do
+    %{
       status: :stopped,
       current_cycle: 0,
       current_issue: nil,
@@ -318,14 +373,6 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       # The in-flight cycle, run off the GenServer loop (see handle_info(:execute_cycle, _)).
       cycle_task: nil
     }
-
-    # Start immediately if requested
-    if Keyword.get(opts, :start_immediately, false) do
-      send(self(), :start_evolution_cycles)
-    end
-
-    Logger.info("Autonomous Evolution Engine initialized")
-    {:ok, state}
   end
 
   @impl true
@@ -432,7 +479,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         {:reply, :ok, new_state}
 
       {:error, reason} ->
-        Logger.error("Config update validation failed: #{reason}")
+        Logger.error("Config update validation failed: #{inspect(reason)}")
         {:reply, {:error, reason}, state}
     end
   end
@@ -548,10 +595,28 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     # Schedule next cycle based on decision
     next_cycle_delay = determine_next_cycle_delay(cycle_result, state.config)
 
-    if next_cycle_delay > 0 and new_state.status == :running do
-      Process.send_after(self(), :execute_cycle, next_cycle_delay)
-    end
+    cond do
+      new_state.status != :running ->
+        new_state
 
+      next_cycle_delay > 0 ->
+        Process.send_after(self(), :execute_cycle, next_cycle_delay)
+        new_state
+
+      true ->
+        end_loop(new_state, Map.get(cycle_result, :decision))
+    end
+  end
+
+  # Why: a :terminate or :fail decision schedules no next cycle, and a status left at :running
+  # claimed a loop that no longer ran: start_evolution/1 answered {:error, :already_running}
+  # and the observer offered no :start_evolution control, so the engine sat wedged until
+  # someone called stop_evolution/1 first (#2125 routed every failed issue scan here).
+  defp end_loop(state, decision) do
+    Logger.info("Autonomous evolution loop ended after a #{inspect(decision)} decision")
+
+    new_state = %{state | status: :stopped}
+    notify_observers(new_state, :evolution_stopped, %{reason: {:cycle_decision, decision}})
     new_state
   end
 
@@ -682,6 +747,12 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         # No justifiable evolution - enforce INV_1 (STOP IS DEFAULT)
         new_cycle_state = %{cycle_state | current_state: :writeback, decision: :terminate}
         execute_formal_cycle(new_cycle_state, engine_state)
+
+      # Why: a scan that failed (GitLab unreachable, or no HTTP pool, #2068) matched no clause
+      # here, and the CaseClauseError crashed the cycle task and, through its link, the
+      # engine (#2125). A failed scan is not "no suitable issues" either: it fails the cycle.
+      {:error, reason} ->
+        fail_cycle_with_reason(cycle_state, {:issue_scan_failed, reason})
     end
   end
 
@@ -850,6 +921,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       decision: cycle_state.decision,
       evidence: cycle_state.evidence,
       commits: cycle_state.commits,
+      cycle: cycle_state.cycle_count,
       quality_score_after: extract_quality_score(cycle_state),
       quality_score: cycle_state.quality_score,
       cycle_duration_ms: calculate_cycle_duration(cycle_state)
@@ -1044,8 +1116,9 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         |> then(&:crypto.hash(:sha256, &1))
         |> Base.encode16(case: :lower)
         |> String.slice(0, 16),
-      # Would be calculated from previous cycle
-      quality_before: 90.0,
+      # Why measured values only: both used to fall back to a hard-coded 90.0, which the
+      # writeback published to GitLab as if a gate run had measured it. nil means unmeasured.
+      quality_before: engine_state.last_quality_score,
       quality_after: extract_quality_score(cycle_state)
     }
 
@@ -1085,14 +1158,15 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     }
   end
 
+  # The tests gate's coverage when it reported one, else the gate run's measured score, which
+  # is nil when no gate run produced a complete verdict (the :terminate path runs no gate).
+  @spec extract_quality_score(map()) :: number() | nil
   defp extract_quality_score(cycle_state) do
-    # Extract quality score from gate results
     quality_gate = Enum.find(cycle_state.gate_results, &(&1.name == :tests))
 
     case quality_gate do
-      %{metadata: %{coverage_percentage: coverage}} -> coverage
-      # Fallback
-      _ -> 90.0
+      %{metadata: %{coverage_percentage: coverage}} when is_number(coverage) -> coverage
+      _ -> cycle_state.quality_score
     end
   end
 
@@ -1243,32 +1317,43 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
   # CONFIGURATION VALIDATION
   # ============================================================================
 
+  @spec validate_config(map()) :: :ok | {:error, config_error()}
   defp validate_config(config) do
-    required_fields = [:gitlab_config, :cycle_interval_ms, :timebox_minutes]
+    missing_fields = Enum.filter(@required_config_fields, &is_nil(Map.get(config, &1)))
 
-    missing_fields =
-      Enum.filter(required_fields, fn field ->
-        not Map.has_key?(config, field) or is_nil(Map.get(config, field))
-      end)
+    invalid_field =
+      Enum.find(@required_config_fields, &(not valid_config_field?(&1, Map.get(config, &1))))
 
-    if missing_fields != [] do
-      {:error, "Missing required config fields: #{inspect(missing_fields)}"}
-    else
-      # Validate GitLab config
-      gitlab_config = config.gitlab_config
-      # Only check environment variable if no token is explicitly provided in config
-      token =
-        if Map.has_key?(gitlab_config, :token) do
-          gitlab_config.token
-        else
-          System.get_env("GITLAB_TOKEN")
-        end
+    cond do
+      missing_fields != [] ->
+        {:error, {:missing_config_fields, missing_fields}}
 
-      if is_nil(token) or token == "" do
-        {:error, "GitLab token required"}
-      else
+      invalid_field != nil ->
+        {:error, {:invalid_config_field, invalid_field}}
+
+      not usable_token?(gitlab_token(config.gitlab_config)) ->
+        {:error, :gitlab_token_required}
+
+      true ->
         :ok
-      end
     end
   end
+
+  # Why types, not just presence: the token lookup on a non-map :gitlab_config raised
+  # BadMapError in init/1; a non-integer :timebox_minutes or :cycle_interval_ms passed and then
+  # raised ArithmeticError in the first cycle (or in Process.send_after/3 inside the engine);
+  # and a nil or binary :max_cycles disabled the cycle cap, because a number sorts below both
+  # in Erlang term order, so `current_cycle >= max_cycles` was never true.
+  defp valid_config_field?(:gitlab_config, value), do: is_map(value)
+  defp valid_config_field?(:max_cycles, value), do: is_integer(value) and value >= 0
+  defp valid_config_field?(_interval_or_timebox, value), do: is_integer(value) and value > 0
+
+  # The config's own token wins, even when nil; the environment is consulted only when the
+  # gitlab_config carries no :token key at all.
+  defp gitlab_token(%{token: token}), do: token
+  defp gitlab_token(_gitlab_config), do: System.get_env("GITLAB_TOKEN")
+
+  # A token is sent as an HTTP header, so only a non-blank string can authenticate; an integer,
+  # an atom or whitespace passed the old nil/"" check and failed later in every scan.
+  defp usable_token?(token), do: is_binary(token) and String.trim(token) != ""
 end

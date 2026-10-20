@@ -66,8 +66,8 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
           commits: [String.t()],
           pipeline_url: String.t() | nil,
           evidence_hash: String.t(),
-          quality_before: float(),
-          quality_after: float()
+          quality_before: number() | nil,
+          quality_after: number() | nil
         }
 
   @type writeback_result :: %{
@@ -264,15 +264,13 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     end
   end
 
-  # Private functions
-
-  defp build_comment_body(context) do
-    quality_delta = context.quality_after - context.quality_before
-
-    quality_indicator =
-      if quality_delta > 0,
-        do: "(+#{:erlang.float_to_binary(quality_delta, decimals: 1)})",
-        else: ""
+  @doc false
+  # Public for the test of the quality line; publish_cycle_results/2 is its only caller.
+  @spec build_comment_body(writeback_context()) :: {:ok, String.t()}
+  def build_comment_body(context) do
+    quality_indicator = quality_indicator(context.quality_before, context.quality_after)
+    quality_before = format_quality(context.quality_before)
+    quality_after = format_quality(context.quality_after)
 
     commits_text =
       if Enum.empty?(context.commits) do
@@ -299,7 +297,7 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
     ## Cycle Summary
 
     - Selected issue: #{context.issue.title} (##{context.issue.id})
-    - Quality score: #{context.quality_before} → #{context.quality_after} #{quality_indicator}
+    - Quality score: #{quality_before} → #{quality_after}#{quality_indicator}
 
     #{format_decision_details(context)}
 
@@ -308,6 +306,21 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
 
     {:ok, String.trim(body)}
   end
+
+  # Private functions
+
+  # Why nil-aware: the engine sends nil for an unmeasured score instead of a fabricated 90.0
+  # (#2125). The delta used to be computed unconditionally, so a nil raised ArithmeticError,
+  # and an integer delta raised ArgumentError in :erlang.float_to_binary/2.
+  defp quality_indicator(before, after_score)
+       when is_number(before) and is_number(after_score) and after_score > before do
+    " (+#{:erlang.float_to_binary((after_score - before) / 1, decimals: 1)})"
+  end
+
+  defp quality_indicator(_before, _after_score), do: ""
+
+  defp format_quality(nil), do: "not measured"
+  defp format_quality(score), do: to_string(score)
 
   defp format_decision_details(%{decision: :terminate}) do
     """
