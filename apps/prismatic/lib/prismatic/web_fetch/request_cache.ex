@@ -380,6 +380,8 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @type cache_key :: String.t()
@@ -686,7 +688,10 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    current_size = :ets.info(state.ets_table, :size) || 0
+    # The table is :protected and owned by this process, so it exists for as long
+    # as this callback can run; a missing table is a broken invariant and raises
+    # a typed error instead of reporting size: :undefined.
+    current_size = EtsInfo.size!(state.ets_table)
 
     stats =
       Map.merge(state.stats, %{
@@ -695,7 +700,7 @@ defmodule Prismatic.WebFetch.RequestCache do
         ttl: state.ttl,
         enabled: state.enabled,
         hit_rate: calculate_hit_rate(state.stats),
-        memory_usage_words: :ets.info(state.ets_table, :memory) || 0
+        memory_usage_words: EtsInfo.memory!(state.ets_table)
       })
 
     {:reply, stats, state}
@@ -703,7 +708,7 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   @impl true
   def handle_call(:reset_stats, _from, state) do
-    current_size = :ets.info(state.ets_table, :size) || 0
+    current_size = EtsInfo.size!(state.ets_table)
 
     new_state = %{
       state
@@ -721,34 +726,16 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   @impl true
   def handle_call(:health_check, _from, state) do
-    issues = []
-
-    # Check ETS table existence and integrity
+    # A missing table is the one finding a health check exists to report. The
+    # previous `|| 0` memory fallback passed :undefined on to the arithmetic
+    # below, so this callback crashed instead of answering [:ets_table_undefined].
     issues =
-      case :ets.info(state.ets_table) do
-        :undefined -> [:ets_table_undefined | issues]
-        _ -> issues
-      end
+      case {EtsInfo.memory(state.ets_table), EtsInfo.size(state.ets_table)} do
+        {{:ok, memory_words}, {:ok, current_size}} ->
+          capacity_issues(memory_words, current_size, state.max_size)
 
-    # Check memory usage (warn if > 100MB)
-    memory_words = :ets.info(state.ets_table, :memory) || 0
-    memory_mb = memory_words * :erlang.system_info(:wordsize) / (1024 * 1024)
-
-    issues =
-      if memory_mb > 100 do
-        [:high_memory_usage | issues]
-      else
-        issues
-      end
-
-    # Check size against configured maximum
-    current_size = :ets.info(state.ets_table, :size) || 0
-    # Allow 10% overflow
-    issues =
-      if current_size > state.max_size * 1.1 do
-        [:size_exceeded | issues]
-      else
-        issues
+        _missing ->
+          [:ets_table_undefined]
       end
 
     result = if Enum.empty?(issues), do: :ok, else: {:error, issues}
@@ -795,9 +782,18 @@ defmodule Prismatic.WebFetch.RequestCache do
     end
   end
 
+  # Warn above 100MB, and above the configured maximum plus 10% overflow.
+  @spec capacity_issues(non_neg_integer(), non_neg_integer(), pos_integer()) :: [atom()]
+  defp capacity_issues(memory_words, current_size, max_size) do
+    memory_mb = memory_words * :erlang.system_info(:wordsize) / (1024 * 1024)
+
+    memory_issues = if memory_mb > 100, do: [:high_memory_usage], else: []
+    if current_size > max_size * 1.1, do: [:size_exceeded | memory_issues], else: memory_issues
+  end
+
   @spec maybe_evict_lru(%__MODULE__{}) :: %__MODULE__{}
   defp maybe_evict_lru(state) do
-    current_size = :ets.info(state.ets_table, :size) || 0
+    current_size = EtsInfo.size!(state.ets_table)
 
     if current_size >= state.max_size do
       # Find and remove oldest entries (simplified LRU)

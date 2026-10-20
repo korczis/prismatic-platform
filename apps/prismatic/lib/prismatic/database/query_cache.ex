@@ -69,6 +69,9 @@ defmodule Prismatic.Database.QueryCache do
   """
 
   use GenServer
+
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @type cache_key :: String.t()
@@ -267,7 +270,10 @@ defmodule Prismatic.Database.QueryCache do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    size = :ets.info(state.ets_table, :size) || 0
+    # ets_table is created by this process in init/1 and lives as long as it does;
+    # a missing table is a broken invariant, raised as a typed error rather than
+    # reported as size: :undefined.
+    size = EtsInfo.size!(state.ets_table)
     total_requests = state.stats.hits + state.stats.misses
     hit_rate = if total_requests > 0, do: state.stats.hits / total_requests, else: 0.0
 

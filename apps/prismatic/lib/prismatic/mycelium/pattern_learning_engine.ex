@@ -51,6 +51,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   # ETS table for storing pattern outcomes and learning data
@@ -607,7 +609,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   @spec count_tracked_patterns() :: non_neg_integer()
   defp count_tracked_patterns do
-    :ets.info(@weight_table, :size) || 0
+    # @weight_table is created in init/1 and read here from handle_call/3.
+    EtsInfo.size!(@weight_table)
   end
 
   @spec reset_domain_data(atom()) :: :ok

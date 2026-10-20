@@ -14,6 +14,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   use GenServer
   require Logger
 
+  alias PrismaticCore.Utils.EtsInfo
+
   # NOTE: These aliases commented out until modules are available
   # alias Prismatic.Storage.Core.EmbeddingEngine
   # alias Prismatic.Storage.Ecto.Adapter, as: EctoAdapter
@@ -296,8 +298,9 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
     key = generate_exact_key(request)
     timestamp = System.system_time(:second)
 
-    # Implement LRU eviction if at capacity
-    if :ets.info(@ets_table_l1, :size) >= @l1_max_size do
+    # Implement LRU eviction if at capacity. A missing L1 table raises a typed error;
+    # :undefined compared greater than the limit and went down the eviction path.
+    if EtsInfo.size!(@ets_table_l1) >= @l1_max_size do
       evict_lru_l1()
     end
 

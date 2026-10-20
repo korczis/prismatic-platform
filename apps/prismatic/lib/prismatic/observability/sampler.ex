@@ -37,6 +37,7 @@ defmodule Prismatic.Observability.Sampler do
   use GenServer
 
   alias Prismatic.Observability.LogEvent
+  alias PrismaticCore.Utils.EtsInfo
 
   @table :prismatic_observability_sampler
   @default_window_ms 60_000
@@ -94,12 +95,23 @@ defmodule Prismatic.Observability.Sampler do
 
   def should_persist?(_), do: true
 
-  @doc "Stats for monitoring — count of tracked fingerprints, total drops/evictions."
+  @doc """
+  Stats for monitoring — count of tracked fingerprints, total drops/evictions.
+
+  `tracked_fingerprints` is `nil` when the tracking table does not exist (the
+  sampler is disabled, or not running): nothing was counted, so no count is
+  reported. When the sampler is not running, `dropped_total` and `evicted_total`
+  are `nil` for the same reason (they live in its state). Before #2110 these
+  cases answered a fabricated `0` (or `:undefined` on a race). Only tests call
+  this function; a consumer must match `nil` before comparing (`nil >= n` is
+  true in term order).
+  """
   @spec stats() :: map()
   def stats do
     case :erlang.whereis(__MODULE__) do
       :undefined ->
-        %{tracked_fingerprints: 0, dropped_total: 0, evicted_total: 0, alive: false}
+        # Not running: nothing was counted, so no count (and no totals) is reported.
+        %{tracked_fingerprints: nil, dropped_total: nil, evicted_total: nil, alive: false}
 
       _pid ->
         GenServer.call(__MODULE__, :stats, 5_000)
@@ -140,11 +152,10 @@ defmodule Prismatic.Observability.Sampler do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    tracked =
-      case :ets.whereis(@table) do
-        :undefined -> 0
-        _ -> :ets.info(@table, :size) || 0
-      end
+    # A disabled sampler never creates the table. That used to read as 0 tracked
+    # fingerprints (and a table vanishing mid-call as :undefined); both are
+    # "not measured", which is nil.
+    tracked = EtsInfo.size_or(@table, nil)
 
     {:reply,
      %{
@@ -228,7 +239,9 @@ defmodule Prismatic.Observability.Sampler do
   end
 
   defp evict_overflow(max_tracked) do
-    size = :ets.info(@table, :size) || 0
+    # No table means nothing to evict. :undefined compared greater than any limit
+    # and went on to `size - max_tracked`.
+    size = EtsInfo.size_or(@table, 0)
 
     if size > max_tracked do
       excess = size - max_tracked

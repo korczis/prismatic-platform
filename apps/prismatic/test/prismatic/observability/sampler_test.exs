@@ -74,6 +74,8 @@ defmodule Prismatic.Observability.SamplerTest do
       Enum.each(1..5, fn i -> Sampler.should_persist?(event(:warning, "fp-#{i}")) end)
       stats = Sampler.stats()
       assert stats.alive
+      # `nil >= 5` is true in term order, so pin the type before the bound (#2110).
+      assert is_integer(stats.tracked_fingerprints)
       assert stats.tracked_fingerprints >= 5
     end
 

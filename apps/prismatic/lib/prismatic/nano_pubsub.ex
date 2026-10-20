@@ -37,6 +37,8 @@ defmodule Prismatic.NanoPubSub do
   use GenServer
   require Logger
 
+  alias PrismaticCore.Utils.EtsInfo
+
   @vsn "1.0.0"
 
   @type agent_id :: atom()
@@ -176,18 +178,25 @@ defmodule Prismatic.NanoPubSub do
   @doc """
   Get current queue depths for monitoring.
 
+  A depth is `nil` when its queue table does not exist (the bus is not
+  running), so an unmeasured queue is never reported as empty or as
+  `:undefined`. The non-integer case is not new: before #2110 the same
+  situation returned the atom `:undefined` despite the integer spec. No lib
+  code in the umbrella calls this function; a consumer that does arithmetic
+  on a depth must match `nil` first (`nil > 0` is true in term order).
+
   ## Examples
 
       NanoPubSub.queue_depths()
       # => %{critical: 0, high: 2, normal: 15, low: 8}
   """
-  @spec queue_depths() :: %{priority() => non_neg_integer()}
+  @spec queue_depths() :: %{priority() => non_neg_integer() | nil}
   def queue_depths do
     %{
-      critical: :ets.info(@critical_queue, :size) || 0,
-      high: :ets.info(@high_queue, :size) || 0,
-      normal: :ets.info(@normal_queue, :size) || 0,
-      low: :ets.info(@low_queue, :size) || 0
+      critical: EtsInfo.size_or(@critical_queue, nil),
+      high: EtsInfo.size_or(@high_queue, nil),
+      normal: EtsInfo.size_or(@normal_queue, nil),
+      low: EtsInfo.size_or(@low_queue, nil)
     }
   end
 
@@ -312,7 +321,9 @@ defmodule Prismatic.NanoPubSub do
     evicted =
       [@critical_queue, @high_queue, @normal_queue, @low_queue]
       |> Enum.map(fn queue ->
-        size = :ets.info(queue, :size) || 0
+        # The queues are created in init/1 and this runs in this process's own
+        # handle_info/2, so a missing queue is a broken invariant (typed raise).
+        size = EtsInfo.size!(queue)
 
         if size > @max_queue_size do
           # Evict oldest 10%
