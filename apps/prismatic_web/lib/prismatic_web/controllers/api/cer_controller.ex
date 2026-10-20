@@ -59,9 +59,19 @@ defmodule PrismaticWeb.API.CerController do
              risk_score: %Schema{type: :number},
              risk_level: %Schema{type: :string},
              compliant: %Schema{type: :boolean},
+             review_required: %Schema{
+               type: :boolean,
+               nullable: true,
+               description: "A source the verdict depends on was not read; null when not recorded"
+             },
              confidence_level: %Schema{type: :number},
              findings: %Schema{type: :array, items: %Schema{type: :object}},
              sources_checked: %Schema{type: :array, items: %Schema{type: :string}},
+             sources_not_checked: %Schema{
+               type: :array,
+               items: %Schema{type: :string},
+               description: "Sources that could not be read: NOT CHECKED, never clean"
+             },
              screened_at: %Schema{type: :string, format: :"date-time"}
            }
          }},
@@ -95,10 +105,12 @@ defmodule PrismaticWeb.API.CerController do
         "risk_score": 25,
         "risk_level": "low",
         "compliant": true,
+        "review_required": false,
         "confidence_level": 0.87,
         "epistemic_score": 25,
         "findings": [...],
         "sources_checked": [...],
+        "sources_not_checked": [],
         "screened_at": "2025-01-15T10:30:00Z"
       }
   """
@@ -238,9 +250,20 @@ defmodule PrismaticWeb.API.CerController do
              risk_score: %Schema{type: :number},
              risk_level: %Schema{type: :string},
              compliant: %Schema{type: :boolean},
+             review_required: %Schema{
+               type: :boolean,
+               nullable: true,
+               description: "A source the verdict depends on was not read; null when not recorded"
+             },
              beneficial_owners: %Schema{type: :array, items: %Schema{type: :object}},
              legal_issues: %Schema{type: :array, items: %Schema{type: :object}},
              financial_health: %Schema{type: :object},
+             sources_checked: %Schema{type: :array, items: %Schema{type: :string}},
+             sources_not_checked: %Schema{
+               type: :array,
+               items: %Schema{type: :string},
+               description: "Sources that could not be read: NOT CHECKED, never clean"
+             },
              vetted_at: %Schema{type: :string, format: :"date-time"}
            }
          }},
@@ -270,9 +293,12 @@ defmodule PrismaticWeb.API.CerController do
         "risk_score": 0.25,
         "risk_level": "low",
         "compliant": true,
+        "review_required": false,
         "beneficial_owners": [...],
         "legal_issues": [...],
         "financial_health": {...},
+        "sources_checked": [...],
+        "sources_not_checked": [],
         "vetted_at": "2025-01-15T10:30:00Z"
       }
   """
@@ -781,7 +807,13 @@ defmodule PrismaticWeb.API.CerController do
     opts
   end
 
-  defp format_screening_result(result) do
+  @doc false
+  # The JSON body of a screening result. `review_required` and `sources_not_checked` are part
+  # of the verdict (GitLab #2120): without them a client reads `compliant` and
+  # `sources_checked` alone and cannot tell a clean screening from one whose sources were not
+  # read. Public for offline tests.
+  @spec format_screening_result(map()) :: map()
+  def format_screening_result(result) do
     %{
       id: result.id,
       name: result.name,
@@ -789,21 +821,29 @@ defmodule PrismaticWeb.API.CerController do
       epistemic_score: Map.get(result, :epistemic_score),
       risk_level: result.risk_level,
       compliant: result.compliant,
+      review_required: review_required(result),
       confidence_level: Map.get(result, :confidence_level),
       findings: format_findings(result.findings),
       sources_checked: result.sources_checked,
+      sources_not_checked: sources_not_checked(result),
       metadata: result.metadata,
       screened_at: format_datetime(result.screened_at)
     }
   end
 
-  defp format_vetting_result(result) do
+  @doc false
+  # The JSON body of a vetting result, with `review_required` and `sources_not_checked`
+  # (GitLab #2120). Public for offline tests.
+  @spec format_vetting_result(map()) :: map()
+  def format_vetting_result(result) do
     %{
       ico: result.ico,
       company_name: result.company_name,
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
+      review_required: review_required(result),
+      sources_not_checked: sources_not_checked(result),
       legal_form: Map.get(result, :legal_form),
       status: Map.get(result, :status),
       founded: Map.get(result, :founded),
@@ -815,6 +855,33 @@ defmodule PrismaticWeb.API.CerController do
       recommendations: Map.get(result, :recommendations),
       vetted_at: format_datetime(result.vetted_at)
     }
+  end
+
+  # A fresh result carries `sources_not_checked`; one read back from the database carries it
+  # in its metadata, with string keys and values. A result that recorded none is `[]`.
+  defp sources_not_checked(result) do
+    metadata = if is_map(Map.get(result, :metadata)), do: result.metadata, else: %{}
+
+    (Map.get(result, :sources_not_checked) || Map.get(metadata, :sources_not_checked) ||
+       Map.get(metadata, "sources_not_checked") || [])
+    |> List.wrap()
+    |> Enum.map(&source_name/1)
+  end
+
+  # Stored metadata is the least controlled input: a source that is not an atom or a string
+  # is rendered with `inspect/1`, never a Protocol.UndefinedError (a 500 on a read endpoint).
+  defp source_name(source) when is_binary(source), do: source
+  defp source_name(source) when is_atom(source), do: Atom.to_string(source)
+  defp source_name(source), do: inspect(source)
+
+  # The result's own `review_required`. A result that does not record it (one read back from
+  # the database) is `true` when it lists an unread source - a client reading `null` as falsy
+  # must not take it as clean - and `null` otherwise, never `false`.
+  defp review_required(result) do
+    case Map.get(result, :review_required) do
+      nil -> if sources_not_checked(result) != [], do: true
+      recorded -> recorded
+    end
   end
 
   defp format_risk_assessment(assessment) do

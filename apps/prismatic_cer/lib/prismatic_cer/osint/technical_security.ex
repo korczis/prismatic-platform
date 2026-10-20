@@ -46,13 +46,12 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
       # => [%{type: :historical_compromise, breach_count: 5, ...}]
   """
 
-  require Logger
-
+  alias Prismatic.Agents.Osint.EmailIntelligence
   alias PrismaticCer.{Cache, Telemetry}
 
-  # Email Intelligence for breach data
-  alias Prismatic.Agents.Osint.EmailIntelligence
+  require Logger
 
+  # Email Intelligence for breach data
   @type email :: String.t()
 
   @type analysis_params :: %{
@@ -180,7 +179,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
           {:ok, profile} = gather_security_profile(normalized, params, timeout, include_password, include_correlation)
 
           # Cache the result
-          Cache.put(:cer_osint, cache_key, profile, ttl: :timer.hours(6))
+          Cache.put(:cer_osint, cache_key, profile, ttl: 6 * 60 * 60)
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -342,7 +341,8 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
             %{
               type: :password_exposed_in_breach,
               severity: severity,
-              description: "Password data exposed in #{breach_count} breach(es), #{critical_count} with plaintext passwords",
+              description:
+                "Password data exposed in #{breach_count} breach(es), #{critical_count} with plaintext passwords",
               breach_name: get_most_severe_breach_name(password_breaches),
               breach_date: get_most_recent_breach_date(password_breaches),
               data_classes: get_all_password_classes(password_breaches),
@@ -362,6 +362,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
 
     # Check for password reuse indicators (multiple breaches with passwords)
     pwd_breach_count = length(password_breaches)
+
     findings =
       if pwd_breach_count > 2 do
         [
@@ -402,6 +403,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
     case weak_password_breaches do
       [first | _] = non_empty ->
         weak_count = length(non_empty)
+
         [
           %{
             type: :weak_password_detected,
@@ -462,7 +464,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
     Enum.count(breaches, fn breach ->
       case get_breach_date(breach) do
         nil -> false
-        date -> Date.compare(date, cutoff) == :gt
+        date -> Date.after?(date, cutoff)
       end
     end)
   end
@@ -579,6 +581,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
       case sensitive_breaches do
         [_ | _] ->
           sensitive_count = length(sensitive_breaches)
+
           exposed_types =
             sensitive_breaches
             |> Enum.flat_map(&get_data_classes/1)
@@ -645,8 +648,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
     |> Enum.map(&get_breach_date/1)
     |> Enum.filter(&(&1 != nil))
     |> Enum.group_by(fn date -> date.year end)
-    |> Enum.map(fn {year, dates} -> {year, length(dates)} end)
-    |> Map.new()
+    |> Map.new(fn {year, dates} -> {year, length(dates)} end)
   end
 
   # ============================================================================

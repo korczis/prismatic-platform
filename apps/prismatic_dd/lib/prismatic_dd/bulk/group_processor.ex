@@ -36,8 +36,27 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   5. **Set checkpoint to `:loaded`**
   6. **Run OSINT** (unless `skip_osint`) - `PrismaticDd.investigate_entity/3`
   7. **Set checkpoint to `:investigated`**
-  8. **Sanctions screening** (unless `skip_sanctions`) - EU/OFAC/UN
-  9. **Set checkpoint to `:scored`**
+  8. **Sanctions screening** (unless `skip_sanctions`) - EU/OFAC/UN, stored on the
+     DD entity as its `"sanctions_screening"` analysis
+  9. **Set checkpoint to `:scored`** - only once that analysis is stored
+
+  ## Sanctions that could not be screened (GitLab #2120)
+
+  A screening in which no list answered (an error, a raise or an exit) is stored as
+  `"complete" => false`, `"risk_level" => "not_assessed"` with the error, never as
+  `:minimal`, and the entity is reported as failed (`{:sanctions_not_screened, reason}`):
+  its checkpoint is not set to `:scored`, so the run counts it under `failed` and a
+  resumed run does not skip it as already processed. A partly failed screen
+  (`complete: false`) is stored too - as `"not_assessed"` when the answering lists
+  measured only `:minimal`, with its level when they measured more - and the entity is
+  reported as failed (`{:sanctions_incomplete, failed_sources}`) for the same reason: the
+  lists that did not answer must be screened again. When storing the analysis fails, the
+  entity is reported as failed (`{:sanctions_store_failed, reason}`) and its checkpoint is
+  not set to `:scored` either.
+
+  A resumed run starts such an entity from the beginning of the pipeline, so it creates a
+  new DD entity for it (the checkpoint does not record the entity id); the earlier one
+  stays in the case with its `"not_assessed"` analysis.
 
   ## Options
 
@@ -48,12 +67,16 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   - `:limit` - process only first N entities
   - `:resume` - resume from checkpoint (default false)
   - `:progress_callback` - `fn(processed, total, entity) -> :ok end`
+  - `:sanctions_screen` - `fn(type, name, screening_opts) -> {:ok, map()} | {:error, term()} end`
+    used for the sanctions stage (default: `PrismaticOsintSources.Domains.Sanctions`
+    `screen_individual/2` for `:person`, `screen_entity/2` for `:company`); a seam for
+    offline tests
   """
-
-  require Logger
 
   alias PrismaticDd.Bulk.CheckpointStore
   alias PrismaticOsintSources.Domains.Sanctions
+
+  require Logger
 
   @type seed_entity :: %{
           required(:name) => String.t(),
@@ -181,8 +204,9 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
          :ok <- set_checkpoint(group, entity_key, :loaded),
          {:ok, osint_result} <- maybe_run_osint(dd_entity, skip_osint),
          :ok <- set_checkpoint_if_investigated(group, entity_key, skip_osint),
-         {:ok, sanctions_result} <- maybe_run_sanctions(seed_entity, skip_sanctions),
+         {:ok, sanctions_result} <- maybe_run_sanctions(seed_entity, skip_sanctions, opts),
          :ok <- store_sanctions_on_entity(dd_entity.id, sanctions_result, skip_sanctions),
+         :ok <- require_screened(sanctions_result),
          :ok <- set_checkpoint_if_scored(group, entity_key, skip_sanctions) do
       {:ok,
        %{
@@ -235,16 +259,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
           keyword(),
           integer()
         ) :: {:ok, process_result()} | {:error, term()}
-  defp execute_group_processing(
-         group,
-         entities,
-         case_name,
-         max_concurrency,
-         total,
-         progress_callback,
-         opts,
-         start_time
-       ) do
+  defp execute_group_processing(group, entities, case_name, max_concurrency, total, progress_callback, opts, start_time) do
     case PrismaticDd.create_case(case_name, %{
            tags: ["bulk-dd", Atom.to_string(group)],
            metadata: %{
@@ -349,9 +364,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
     :exit, reason ->
       name = seed_entity |> Map.get(:name, "unknown") |> ensure_printable()
 
-      Logger.warning(
-        "[GroupProcessor] Process exit for #{name} in group #{group}: #{inspect(reason, limit: 200)}"
-      )
+      Logger.warning("[GroupProcessor] Process exit for #{name} in group #{group}: #{inspect(reason, limit: 200)}")
 
       %{name: name, entity_id: nil, status: :error, error: {:exit, inspect(reason, limit: 200)}}
   end
@@ -477,17 +490,13 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         :ok
 
       {:error, reason} ->
-        Logger.warning(
-          "Failed to set checkpoint #{status} for #{entity_key} in #{group}: #{inspect(reason)}"
-        )
+        Logger.warning("Failed to set checkpoint #{status} for #{entity_key} in #{group}: #{inspect(reason)}")
 
         :ok
     end
   catch
     :exit, reason ->
-      Logger.warning(
-        "[GroupProcessor] CheckpointStore unavailable for #{entity_key}: #{inspect(reason)}"
-      )
+      Logger.warning("[GroupProcessor] CheckpointStore unavailable for #{entity_key}: #{inspect(reason)}")
 
       :ok
   end
@@ -522,34 +531,29 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         {:ok, result}
 
       {:error, reason} ->
-        Logger.warning(
-          "OSINT investigation failed for #{dd_entity.name} (#{dd_entity.id}): #{inspect(reason)}"
-        )
+        Logger.warning("OSINT investigation failed for #{dd_entity.name} (#{dd_entity.id}): #{inspect(reason)}")
 
         {:ok, %{status: :failed, error: reason, findings: []}}
     end
   rescue
     e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, UndefinedFunctionError, ErlangError] ->
-      Logger.warning(
-        "[GroupProcessor] OSINT exception for #{dd_entity.name}: #{Exception.message(e)}"
-      )
+      Logger.warning("[GroupProcessor] OSINT exception for #{dd_entity.name}: #{Exception.message(e)}")
 
       {:ok, %{status: :error, error: Exception.message(e), findings: []}}
   catch
     :exit, reason ->
-      Logger.warning(
-        "[GroupProcessor] OSINT exit for #{dd_entity.name}: #{inspect(reason)}"
-      )
+      Logger.warning("[GroupProcessor] OSINT exit for #{dd_entity.name}: #{inspect(reason)}")
 
       {:ok, %{status: :error, error: reason, findings: []}}
   end
 
-  @spec maybe_run_sanctions(map(), boolean()) :: {:ok, map() | nil} | {:error, term()}
-  defp maybe_run_sanctions(_seed_entity, true), do: {:ok, nil}
+  @spec maybe_run_sanctions(map(), boolean(), keyword()) :: {:ok, map() | nil} | {:error, term()}
+  defp maybe_run_sanctions(_seed_entity, true, _opts), do: {:ok, nil}
 
-  defp maybe_run_sanctions(seed_entity, false) do
+  defp maybe_run_sanctions(seed_entity, false, opts) do
     name = Map.fetch!(seed_entity, :name)
     type = Map.fetch!(seed_entity, :type)
+    screen = Keyword.get(opts, :sanctions_screen, &screen_sanctions/3)
 
     screening_opts =
       case Map.get(seed_entity, :ico) do
@@ -557,30 +561,73 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         ico -> [registration_id: to_string(ico)]
       end
 
-    result =
-      case type do
-        :person -> Sanctions.screen_individual(name, screening_opts)
-        :company -> Sanctions.screen_entity(name, screening_opts)
-      end
-
-    case result do
+    case screen.(type, name, screening_opts) do
       {:ok, screening_result} ->
         {:ok, screening_result}
 
       {:error, reason} ->
         Logger.warning("Sanctions screening failed for #{name}: #{inspect(reason)}")
-        {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
+        {:ok, unscreened_sanctions_result(reason)}
     end
   rescue
     e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, UndefinedFunctionError, ErlangError] ->
       name = Map.get(seed_entity, :name, "unknown")
       Logger.warning("[GroupProcessor] Sanctions exception for #{name}: #{Exception.message(e)}")
-      {:ok, %{hit: false, error: Exception.message(e), risk_level: :minimal, matches: []}}
+      {:ok, unscreened_sanctions_result(Exception.message(e))}
   catch
     :exit, reason ->
       name = Map.get(seed_entity, :name, "unknown")
       Logger.warning("[GroupProcessor] Sanctions exit for #{name}: #{inspect(reason)}")
-      {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
+      {:ok, unscreened_sanctions_result(reason)}
+  end
+
+  # A screening that produced no answer, or that not every list answered, is recorded
+  # (`store_sanctions_on_entity/3` ran first) but is not a processed entity (GitLab #2120):
+  # the entity is reported as failed and its checkpoint is not set to `:scored`, so a resumed
+  # run screens it again. A skipped stage (`nil`) and a complete screen pass.
+  @doc false
+  @spec require_screened(map() | nil) ::
+          :ok | {:error, {:sanctions_not_screened, term()} | {:sanctions_incomplete, [atom()]}}
+  def require_screened(%{screened: false, error: reason}), do: {:error, {:sanctions_not_screened, reason}}
+  def require_screened(nil), do: :ok
+  def require_screened(%{complete: true}), do: :ok
+
+  def require_screened(%{} = incomplete),
+    do: {:error, {:sanctions_incomplete, Map.get(incomplete, :failed_sources, [])}}
+
+  defp screen_sanctions(:person, name, screening_opts), do: Sanctions.screen_individual(name, screening_opts)
+
+  defp screen_sanctions(:company, name, screening_opts), do: Sanctions.screen_entity(name, screening_opts)
+
+  # The lists `PrismaticOsintSources.Domains.Sanctions` screens by default.
+  @sanctions_lists [:eu, :ofac, :un]
+
+  @doc """
+  The sanctions result recorded for an entity whose screening produced no answer
+  (the domain returned an error, raised or exited), with `reason` as its `:error`.
+
+  Nothing was screened, so nothing is graded (GitLab #2120): `risk_level` is
+  `:not_assessed` (never `:minimal`), `complete` is false, every default list is in
+  `failed_sources`, and `screened: false` makes `process_single_entity/4` report the
+  entity as failed after storing this result.
+
+  ## Examples
+
+      iex> result = PrismaticDd.Bulk.GroupProcessor.unscreened_sanctions_result(:all_sources_failed)
+      iex> {result.hit, result.complete, result.risk_level, result.failed_sources}
+      {false, false, :not_assessed, [:eu, :ofac, :un]}
+  """
+  @spec unscreened_sanctions_result(term()) :: map()
+  def unscreened_sanctions_result(reason) do
+    %{
+      hit: false,
+      screened: false,
+      complete: false,
+      failed_sources: @sanctions_lists,
+      error: reason,
+      risk_level: :not_assessed,
+      matches: []
+    }
   end
 
   @doc """
@@ -593,6 +640,9 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   and a screen where any list failed is stored with `"complete" => false`.
   `"complete"` defaults to `false` when the result does not carry it (the
   error-shaped maps), so an unscreened entity is never recorded as complete.
+  `"risk_level"` is `"not_assessed"` when the result has no level, or when an
+  incomplete screen measured only `:minimal` (the lists that did not answer could
+  hold the hit; GitLab #2120); a level above `:minimal` is kept.
   When the result carries an `:error` (screening failed as a whole), its
   reason is stored under `"error"` so the cause survives in the record.
 
@@ -614,8 +664,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
     |> put_sanctions_error(Map.fetch(sanctions_result, :error))
   end
 
-  defp put_sanctions_error(data, {:ok, reason}) when is_binary(reason),
-    do: Map.put(data, "error", reason)
+  defp put_sanctions_error(data, {:ok, reason}) when is_binary(reason), do: Map.put(data, "error", reason)
 
   defp put_sanctions_error(data, {:ok, reason}), do: Map.put(data, "error", inspect(reason))
   defp put_sanctions_error(data, :error), do: data
@@ -625,29 +674,58 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
       "hit" => Map.get(sanctions_result, :hit, false),
       "review_required" => Map.get(sanctions_result, :review_required, false),
       "complete" => Map.get(sanctions_result, :complete, false),
-      "failed_sources" =>
-        sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&to_string/1),
-      "risk_level" => sanctions_result |> Map.get(:risk_level, :minimal) |> to_string(),
-      "sources_matched" =>
-        sanctions_result |> Map.get(:sources_matched, []) |> Enum.map(&to_string/1),
+      "failed_sources" => sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&to_string/1),
+      "risk_level" => sanctions_result |> stored_risk_level() |> to_string(),
+      "sources_matched" => sanctions_result |> Map.get(:sources_matched, []) |> Enum.map(&to_string/1),
       "match_count" => length(matches),
       "candidate_count" => Map.get(sanctions_result, :candidates, length(matches)),
       "screened_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 
-  @spec store_sanctions_on_entity(String.t(), map() | nil, boolean()) :: :ok
+  # A screen that did not hear from every list cannot vouch for a :minimal reading,
+  # and a result without a level was never graded (GitLab #2120).
+  # DECISION:LOCAL_OK stores the adapter's level; unread is not_assessed — #2120 — 2026-10-20
+  defp stored_risk_level(sanctions_result) do
+    complete = Map.get(sanctions_result, :complete, false) == true
+
+    case Map.get(sanctions_result, :risk_level) do
+      nil -> :not_assessed
+      :minimal when not complete -> :not_assessed
+      level -> level
+    end
+  end
+
+  @spec store_sanctions_on_entity(String.t(), map() | nil, boolean()) ::
+          :ok | {:error, {:sanctions_store_failed, term()}}
   defp store_sanctions_on_entity(_entity_id, _result, true), do: :ok
   defp store_sanctions_on_entity(_entity_id, nil, _skip), do: :ok
 
   defp store_sanctions_on_entity(entity_id, sanctions_result, false) do
+    store_sanctions_result(entity_id, sanctions_result)
+  end
+
+  @doc """
+  Stores `sanctions_result` on the DD entity `entity_id` as its
+  `"sanctions_screening"` analysis (`sanctions_analysis_data/1`).
+
+  A failed store is an error, `{:error, {:sanctions_store_failed, reason}}`, never
+  `:ok` (GitLab #2120): `process_single_entity/4` then stops before the `:scored`
+  checkpoint, so an entity whose screening was not recorded is neither reported as
+  processed nor skipped by a resumed run.
+  """
+  @spec store_sanctions_result(String.t(), map()) ::
+          :ok | {:error, {:sanctions_store_failed, term()}}
+  def store_sanctions_result(entity_id, sanctions_result) when is_map(sanctions_result) do
     analysis_data = sanctions_analysis_data(sanctions_result)
 
     case PrismaticDd.add_analysis(entity_id, "sanctions_screening", analysis_data) do
-      {:ok, _entity} -> :ok
+      {:ok, _entity} ->
+        :ok
+
       {:error, reason} ->
         Logger.warning("Failed to store sanctions result for #{entity_id}: #{inspect(reason)}")
-        :ok
+        {:error, {:sanctions_store_failed, reason}}
     end
   end
 
@@ -762,8 +840,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
     |> Atom.to_string()
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   @spec count_results([entity_result()]) ::
@@ -843,6 +920,9 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   defp stringify_value(%{__struct__: _} = struct), do: inspect(struct)
   defp stringify_value(value) when is_map(value), do: stringify_keys(value)
   defp stringify_value(value) when is_list(value), do: Enum.map(value, &stringify_value/1)
-  defp stringify_value(value) when is_atom(value) and not is_nil(value) and not is_boolean(value), do: Atom.to_string(value)
+
+  defp stringify_value(value) when is_atom(value) and not is_nil(value) and not is_boolean(value),
+    do: Atom.to_string(value)
+
   defp stringify_value(value), do: value
 end

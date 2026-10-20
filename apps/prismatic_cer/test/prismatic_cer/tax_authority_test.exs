@@ -5,13 +5,47 @@ defmodule PrismaticCer.TaxAuthorityTest do
   ARCHER SUPREME Enhancement: Czech Tax Authority unreliable payer integration for ICO vetting.
   """
 
-  use ExUnit.Case, async: true
+  # `async: false`: the unreliable-payer list lives in the shared `:cer_cache` table, and
+  # the tests below prime it or force a download that must not race another test.
+  use ExUnit.Case, async: false
 
-  alias PrismaticCer.TaxAuthority
+  alias PrismaticCer.{Cache, TaxAuthority}
+
+  @list_key "unreliable_payer_list"
+  @listed_ico "27074358"
+  @clean_ico "12345678"
+  @tested_icos [@listed_ico, @clean_ico, "87654321"]
+
+  # The register as read, primed in the cache the check reads before any download, so the
+  # success-shape tests run offline. A download that fails is driven by a Req adapter.
+  setup do
+    previous_list = Cache.get(:cer_cache, @list_key)
+    per_ico_keys = Enum.map(@tested_icos, &"unreliable_payer:#{&1}")
+    Enum.each(per_ico_keys, &Cache.delete(:cer_cache, &1))
+
+    Cache.put(:cer_cache, @list_key, [
+      %{ico: @listed_ico, listing_date: ~D[2024-01-02], reason_code: "R1"}
+    ])
+
+    on_exit(fn ->
+      Enum.each(per_ico_keys, &Cache.delete(:cer_cache, &1))
+
+      case previous_list do
+        {:ok, list} -> Cache.put(:cer_cache, @list_key, list)
+        :miss -> Cache.delete(:cer_cache, @list_key)
+      end
+    end)
+  end
+
+  # A Req adapter answering every request with `status` and `body`, no network.
+  defp register_answer(status, body) do
+    adapter = fn request -> {request, Req.Response.new(status: status, body: body)} end
+    [adapter: adapter, retry: false]
+  end
 
   describe "check_unreliable_payer/2" do
     test "returns a properly structured result" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
+      {:ok, result} = TaxAuthority.check_unreliable_payer(@clean_ico)
 
       assert Map.has_key?(result, :ico)
       assert Map.has_key?(result, :is_unreliable)
@@ -29,26 +63,27 @@ defmodule PrismaticCer.TaxAuthorityTest do
       assert result.ico == "87654321"
     end
 
-    test "is_unreliable is a boolean" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
+    test "a listed IČO is :listed with its entry; an unlisted one is :not_listed" do
+      assert {:ok, listed} = TaxAuthority.check_unreliable_payer(@listed_ico)
+      assert listed.status == :listed
+      assert listed.is_unreliable == true
+      assert listed.listing_date == ~D[2024-01-02]
 
-      assert is_boolean(result.is_unreliable)
-    end
-
-    test "status is one of the expected values" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
-
-      assert result.status in [:listed, :not_listed, :unknown]
+      assert {:ok, clean} = TaxAuthority.check_unreliable_payer(@clean_ico)
+      assert clean.status == :not_listed
+      assert clean.is_unreliable == false
+      assert clean.listing_date == nil
+      assert clean.reason_code == nil
     end
 
     test "checked_at is a DateTime" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
+      {:ok, result} = TaxAuthority.check_unreliable_payer(@clean_ico)
 
       assert %DateTime{} = result.checked_at
     end
 
     test "source is financnisprava.cz" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
+      {:ok, result} = TaxAuthority.check_unreliable_payer(@clean_ico)
 
       assert result.source == "financnisprava.cz"
     end
@@ -67,16 +102,155 @@ defmodule PrismaticCer.TaxAuthorityTest do
     end
   end
 
-  describe "unreliable_payer?/1" do
-    test "returns false for valid non-listed company" do
-      # A generic ICO unlikely to be in the unreliable list
-      refute TaxAuthority.unreliable_payer?("12345678")
+  # #2120: a failed download or an unparseable body fell back to an empty list, which was
+  # cached for six hours, so every IČO read :not_listed (checked, clean) while nothing had
+  # been read.
+  describe "a register that could not be read (#2120)" do
+    test "a failed download is an error, never :not_listed" do
+      answer =
+        TaxAuthority.check_unreliable_payer(@clean_ico,
+          force_refresh: true,
+          req_options: register_answer(503, "")
+        )
+
+      assert {:error, {:unreliable_payer_list_unavailable, {:http_error, 503}}} = answer
     end
 
-    test "returns a boolean" do
-      result = TaxAuthority.unreliable_payer?("12345678")
+    test "a body with no entry (an error page) is an error, never an empty register" do
+      answer =
+        TaxAuthority.check_unreliable_payer(@clean_ico,
+          force_refresh: true,
+          req_options: register_answer(200, "<html><body>Stránka nenalezena</body></html>")
+        )
 
-      assert is_boolean(result)
+      assert {:error, {:unreliable_payer_list_unavailable, :no_entries_parsed}} = answer
+    end
+
+    test "a failed read is not cached, neither the list nor the per-IČO answer" do
+      Cache.delete(:cer_cache, @list_key)
+
+      assert {:error, _} =
+               TaxAuthority.check_unreliable_payer(@clean_ico,
+                 req_options: register_answer(404, "")
+               )
+
+      assert Cache.get(:cer_cache, @list_key) == :miss
+      assert Cache.get(:cer_cache, "unreliable_payer:#{@clean_ico}") == :miss
+    end
+
+    test "unreliable_payer/2 answers the error, never false, for an unread register" do
+      assert {:error, {:unreliable_payer_list_unavailable, {:http_error, 404}}} =
+               TaxAuthority.unreliable_payer(@clean_ico,
+                 force_refresh: true,
+                 req_options: register_answer(404, "")
+               )
+    end
+
+    test "get_list_stats/1 and refresh_unreliable_payer_list/1 report the failure" do
+      Cache.delete(:cer_cache, @list_key)
+
+      assert {:error, {:unreliable_payer_list_unavailable, {:http_error, 404}}} =
+               TaxAuthority.get_list_stats(req_options: register_answer(404, ""))
+
+      assert {:error, {:unreliable_payer_list_unavailable, {:http_error, 404}}} =
+               TaxAuthority.refresh_unreliable_payer_list(req_options: register_answer(404, ""))
+    end
+
+    test "positive control: a downloaded register with entries is read" do
+      body = """
+      <seznam>
+        <platce><ico>#{@listed_ico}</ico><datum_zverejneni>2024-01-02</datum_zverejneni></platce>
+      </seznam>
+      """
+
+      assert {:ok, %{status: :not_listed}} =
+               TaxAuthority.check_unreliable_payer(@clean_ico,
+                 force_refresh: true,
+                 req_options: register_answer(200, body)
+               )
+
+      assert {:ok, [%{ico: @listed_ico}]} = Cache.get(:cer_cache, @list_key)
+    end
+  end
+
+  # #2120: `Cache.put/4` takes seconds, and the module passed `to_timeout(hour: 6)` (ms), so the
+  # register and every per-IČO answer stayed cached for ~250 days; each cache hit also put the
+  # answer again, pushing its expiry further out.
+  describe "cache expiry (#2120)" do
+    @six_hours 6 * 60 * 60
+
+    defp remaining_seconds(key) do
+      [{^key, _value, expires_at}] = :ets.lookup(:cer_cache, key)
+      expires_at - System.monotonic_time(:second)
+    end
+
+    test "a downloaded register and its per-IČO answer expire within 6 hours" do
+      body = "<seznam><platce><ico>#{@listed_ico}</ico></platce></seznam>"
+
+      assert {:ok, _} =
+               TaxAuthority.check_unreliable_payer(@clean_ico,
+                 force_refresh: true,
+                 req_options: register_answer(200, body)
+               )
+
+      assert remaining_seconds(@list_key) <= @six_hours
+      assert remaining_seconds("unreliable_payer:#{@clean_ico}") <= @six_hours
+      assert remaining_seconds("unreliable_payer:#{@clean_ico}") > @six_hours - 60
+    end
+
+    test "a cache hit answers from the cache and keeps the entry's expiry" do
+      key = "unreliable_payer:#{@clean_ico}"
+      assert {:ok, first} = TaxAuthority.check_unreliable_payer(@clean_ico)
+
+      # Age the entry: one hour left.
+      [{^key, value, _expires_at}] = :ets.lookup(:cer_cache, key)
+      :ets.insert(:cer_cache, {key, value, System.monotonic_time(:second) + 3_600})
+
+      assert {:ok, ^first} = TaxAuthority.check_unreliable_payer(@clean_ico)
+      assert remaining_seconds(key) <= 3_600
+    end
+  end
+
+  describe "a cached empty register (#2120)" do
+    test "is not served as a read register; the register is fetched again" do
+      Cache.put(:cer_cache, @list_key, [])
+
+      assert {:error, {:unreliable_payer_list_unavailable, {:http_error, 503}}} =
+               TaxAuthority.check_unreliable_payer(@clean_ico, req_options: register_answer(503, ""))
+    end
+  end
+
+  describe "a download that raises (#2120)" do
+    test "a corrupt body (ErlangError) is an unread register, not a crash" do
+      raising = [adapter: fn _request -> :erlang.error(:data_error) end, retry: false]
+
+      assert {:error, {:unreliable_payer_list_unavailable, :fetch_failed}} =
+               TaxAuthority.check_unreliable_payer(@clean_ico, force_refresh: true, req_options: raising)
+    end
+  end
+
+  describe "parse_unreliable_payer_list/1 (#2120)" do
+    test "a body without entries is :no_entries_parsed" do
+      assert TaxAuthority.parse_unreliable_payer_list("") == {:error, :no_entries_parsed}
+
+      assert TaxAuthority.parse_unreliable_payer_list("<seznam></seznam>") ==
+               {:error, :no_entries_parsed}
+    end
+
+    test "positive control: entries are parsed with their date and reason" do
+      body =
+        "<seznam><platce><ico>27074358</ico><datum_zverejneni>2024-01-02</datum_zverejneni>" <>
+          "<duvod>R1</duvod></platce></seznam>"
+
+      assert {:ok, [%{ico: "27074358", listing_date: ~D[2024-01-02], reason_code: "R1"}]} =
+               TaxAuthority.parse_unreliable_payer_list(body)
+    end
+  end
+
+  describe "unreliable_payer/1" do
+    test "answers from a read register: false for unlisted, true for listed" do
+      assert TaxAuthority.unreliable_payer(@clean_ico) == {:ok, false}
+      assert TaxAuthority.unreliable_payer(@listed_ico) == {:ok, true}
     end
   end
 
@@ -84,30 +258,8 @@ defmodule PrismaticCer.TaxAuthorityTest do
     test "returns stats about the unreliable payer list" do
       {:ok, stats} = TaxAuthority.get_list_stats()
 
-      assert Map.has_key?(stats, :total_entries)
-      assert Map.has_key?(stats, :source_url)
-      assert is_integer(stats.total_entries)
+      assert stats.total_entries == 1
       assert is_binary(stats.source_url)
-    end
-  end
-
-  describe "result consistency" do
-    test "not_listed status has is_unreliable false" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
-
-      if result.status == :not_listed do
-        assert result.is_unreliable == false
-        assert result.listing_date == nil
-        assert result.reason_code == nil
-      end
-    end
-
-    test "listed status has is_unreliable true" do
-      {:ok, result} = TaxAuthority.check_unreliable_payer("12345678")
-
-      if result.status == :listed do
-        assert result.is_unreliable == true
-      end
     end
   end
 
@@ -148,7 +300,8 @@ defmodule PrismaticCer.TaxAuthorityTest do
         assert Map.has_key?(owner, :nationality)
         assert Map.has_key?(owner, :pep)
         assert owner.source == :tax_authority
-        assert owner.verified == true  # Tax Authority data is government-verified
+        # Tax Authority data is government-verified
+        assert owner.verified == true
       end)
     end
 
@@ -175,6 +328,7 @@ defmodule PrismaticCer.TaxAuthorityTest do
       {:ok, result} = TaxAuthority.get_beneficial_owners_from_vat_registry("12345678")
 
       assert is_list(result.data_sources)
+
       Enum.each(result.data_sources, fn source ->
         assert is_atom(source)
         assert source in [:ownership_registry, :vat_registry, :aml_registry]

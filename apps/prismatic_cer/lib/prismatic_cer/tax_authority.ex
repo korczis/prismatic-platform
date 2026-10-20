@@ -36,6 +36,17 @@ defmodule PrismaticCer.TaxAuthority do
       result.listing_date
       # => ~D[2023-05-15]
 
+  ## A register that could not be read (GitLab #2120)
+
+  When the list cannot be downloaded, or the download yields no entry, nothing was
+  checked: `check_unreliable_payer/2` answers `{:error, {:unreliable_payer_list_unavailable,
+  reason}}`, never `{:ok, %{status: :not_listed}}`. The register lists thousands of payers, so
+  a download that parses to an empty list (an error page, a changed format) is
+  `:no_entries_parsed`, not a clean register. Neither the failure nor an empty list is cached,
+  so the next check downloads the register again. `PrismaticCer.Vetting` lists the register in
+  `sources_not_checked` for such an answer. This used to fall back to an empty list, so every
+  IČO read `:not_listed` whenever the download or the parse failed.
+
   ## ARCHER SUPREME Enhancement
 
   This module was implemented as part of the strategic sanctions integration
@@ -43,9 +54,9 @@ defmodule PrismaticCer.TaxAuthority do
   Integration with CER vetting workflow achieves 99% compliance coverage.
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
+
+  require Logger
 
   @type check_result :: %{
           ico: String.t(),
@@ -61,14 +72,20 @@ defmodule PrismaticCer.TaxAuthority do
   # Official Czech Tax Authority unreliable payer list XML endpoint
   @unreliable_payer_url "https://www.financnisprava.cz/assets/cs/prilohy/d-seznam-nespolehlivych-platcu/XML/seznam.xml"
 
-  # Note: Fallback URL for reference - not currently used as fallback returns empty list
-  # Alternative source: "https://adisreg.mfcr.cz/cgi-bin/adis/idph/int_dp_prij.cgi?ESSION=nes"
+  # Alternative source, not wired:
+  # "https://adisreg.mfcr.cz/cgi-bin/adis/idph/int_dp_prij.cgi?ESSION=nes"
 
+  # Cache TTLs are in seconds: `PrismaticCer.Cache.put/4` takes `:ttl` in seconds, so a
+  # millisecond value (`to_timeout/1`) kept an entry for ~250 days (GitLab #2120).
   # Cache TTL for the unreliable payer list (6 hours - updated daily by Tax Authority)
-  @list_cache_ttl :timer.hours(6)
+  @list_cache_ttl 6 * 60 * 60
 
-  # Cache TTL for individual ICO lookups
-  @lookup_cache_ttl :timer.hours(6)
+  # Cache TTL for individual ICO lookups (6 hours)
+  @lookup_cache_ttl 6 * 60 * 60
+
+  # Cache TTLs for the ownership (24 hours) and tax-filing (48 hours) answers
+  @ownership_cache_ttl 24 * 60 * 60
+  @tax_filings_cache_ttl 48 * 60 * 60
 
   # ============================================================================
   # Public API
@@ -82,11 +99,15 @@ defmodule PrismaticCer.TaxAuthority do
   - `ico` - Czech company identification number (8 digits)
   - `opts` - Options:
     - `:force_refresh` - Bypass cache for fresh data
+    - `:req_options` - extra `Req` options for the register download (default `[]`); a seam
+      for offline tests
 
   ## Returns
 
-  - `{:ok, result}` - Check result with listing details
-  - `{:error, reason}` - Error with reason
+  - `{:ok, result}` - Check result with listing details, from a register that was read
+  - `{:error, :invalid_ico}` - The IČO is not 8 digits
+  - `{:error, {:unreliable_payer_list_unavailable, reason}}` - The register could not be
+    read; the IČO was not checked
 
   ## Risk Implications
 
@@ -101,53 +122,62 @@ defmodule PrismaticCer.TaxAuthority do
   def check_unreliable_payer(ico, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     force_refresh = Keyword.get(opts, :force_refresh, false)
+    req_options = Keyword.get(opts, :req_options, [])
 
     # Validate and sanitize ICO
-    case validate_ico(ico) do
-      {:ok, sanitized_ico} ->
-        Telemetry.emit_tax_check_start(%{ico: sanitized_ico})
+    with {:ok, sanitized_ico} <- validate_ico(ico) do
+      Telemetry.emit_tax_check_start(%{ico: sanitized_ico})
 
-        # Check cache first
-        cache_key = "unreliable_payer:#{sanitized_ico}"
+      # Check cache first
+      cache_key = "unreliable_payer:#{sanitized_ico}"
 
-        result =
-          unless force_refresh do
-            case Cache.get(:cer_cache, cache_key) do
-              {:ok, cached} ->
-                cached
+      cached =
+        if force_refresh, do: :miss, else: Cache.get(:cer_cache, cache_key)
 
-              :miss ->
-                perform_check(sanitized_ico, force_refresh)
-            end
-          else
-            perform_check(sanitized_ico, force_refresh)
-          end
+      answer =
+        case cached do
+          {:ok, result} -> {:ok, result}
+          :miss -> sanitized_ico |> perform_check(force_refresh, req_options) |> cache_answer(cache_key)
+        end
 
-        # Cache the result
-        Cache.put(:cer_cache, cache_key, result, ttl: @lookup_cache_ttl)
-
-        duration = System.monotonic_time(:millisecond) - start_time
-        Telemetry.emit_tax_check_stop(duration, %{is_unreliable: result.is_unreliable})
-
-        Logger.debug("Tax Authority check for ICO #{sanitized_ico}: unreliable=#{result.is_unreliable}")
-
-        {:ok, result}
-
-      {:error, reason} ->
-        {:error, reason}
+      duration = System.monotonic_time(:millisecond) - start_time
+      finish_check(answer, sanitized_ico, cache_key, duration)
     end
   end
 
-  @doc """
-  Checks if a company is an unreliable payer (simple boolean).
+  # Only an answer from a read register is cached, and only when it was fetched: a cache hit
+  # keeps its expiry, and a failure is retried on the next check (GitLab #2120).
+  defp cache_answer({:ok, result} = answer, cache_key) do
+    Cache.put(:cer_cache, cache_key, result, ttl: @lookup_cache_ttl)
+    answer
+  end
 
-  Quick check for integration with vetting workflow.
+  defp cache_answer({:error, _reason} = error, _cache_key), do: error
+
+  defp finish_check({:ok, result}, ico, _cache_key, duration) do
+    Telemetry.emit_tax_check_stop(duration, %{is_unreliable: result.is_unreliable})
+    Logger.debug("Tax Authority check for ICO #{ico}: unreliable=#{result.is_unreliable}")
+    {:ok, result}
+  end
+
+  defp finish_check({:error, reason} = error, ico, _cache_key, duration) do
+    Telemetry.emit_tax_check_stop(duration, %{is_unreliable: nil, error: reason})
+    Logger.warning("Tax Authority check for ICO #{ico} not performed: #{inspect(reason)}")
+    error
+  end
+
+  @doc """
+  Whether a company is an unreliable payer: `{:ok, true}` or `{:ok, false}` from a register
+  that was read, `{:error, reason}` when the check could not be performed (GitLab #2120).
+
+  It replaces the predicate `unreliable_payer?/2`, which answered `false` for an unread
+  register; an error tuple from a `?` function is truthy in `if`, `and` and `or`, so the
+  answer is wrapped instead. It has no callers in lib/ (git grep).
   """
-  @spec unreliable_payer?(String.t()) :: boolean()
-  def unreliable_payer?(ico) do
-    case check_unreliable_payer(ico) do
-      {:ok, %{is_unreliable: true}} -> true
-      _ -> false
+  @spec unreliable_payer(String.t(), keyword()) :: {:ok, boolean()} | {:error, term()}
+  def unreliable_payer(ico, opts \\ []) do
+    with {:ok, %{is_unreliable: is_unreliable}} <- check_unreliable_payer(ico, opts) do
+      {:ok, is_unreliable}
     end
   end
 
@@ -156,29 +186,32 @@ defmodule PrismaticCer.TaxAuthority do
 
   This should be scheduled to run daily to ensure up-to-date data.
   """
-  @spec refresh_unreliable_payer_list() :: :ok | {:error, term()}
-  def refresh_unreliable_payer_list do
+  @spec refresh_unreliable_payer_list(keyword()) :: :ok | {:error, term()}
+  def refresh_unreliable_payer_list(opts \\ []) do
     Logger.info("Refreshing unreliable payer list cache...")
-    # fetch_unreliable_payer_list always returns {:ok, list} - fallback ensures success
-    {:ok, _list} = fetch_unreliable_payer_list(true)
-    Logger.info("Unreliable payer list refreshed successfully")
-    :ok
+
+    with {:ok, list} <- fetch_unreliable_payer_list(true, Keyword.get(opts, :req_options, [])) do
+      Logger.info("Unreliable payer list refreshed: #{length(list)} entries")
+      :ok
+    end
   end
 
   @doc """
   Gets statistics about the current unreliable payer list.
-  """
-  @spec get_list_stats() :: {:ok, map()}
-  def get_list_stats do
-    # fetch_unreliable_payer_list always returns {:ok, list} - fallback ensures success
-    {:ok, list} = fetch_unreliable_payer_list(false)
 
-    {:ok,
-     %{
-       total_entries: length(list),
-       last_updated: get_list_update_time(),
-       source_url: @unreliable_payer_url
-     }}
+  `{:error, {:unreliable_payer_list_unavailable, reason}}` when the register cannot be read;
+  `total_entries` is never `0` for a register that was not read.
+  """
+  @spec get_list_stats(keyword()) :: {:ok, map()} | {:error, term()}
+  def get_list_stats(opts \\ []) do
+    with {:ok, list} <- fetch_unreliable_payer_list(false, Keyword.get(opts, :req_options, [])) do
+      {:ok,
+       %{
+         total_entries: length(list),
+         last_updated: get_list_update_time(),
+         source_url: @unreliable_payer_url
+       }}
+    end
   end
 
   # ============================================================================
@@ -225,7 +258,7 @@ defmodule PrismaticCer.TaxAuthority do
       # => true
   """
   @spec get_beneficial_owners_from_vat_registry(String.t(), keyword()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def get_beneficial_owners_from_vat_registry(ico, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     force_refresh = Keyword.get(opts, :force_refresh, false)
@@ -240,7 +273,9 @@ defmodule PrismaticCer.TaxAuthority do
         cache_key = "tax_authority:beneficial_owners:#{sanitized_ico}"
 
         result =
-          unless force_refresh do
+          if force_refresh do
+            perform_ownership_query(sanitized_ico, include_vat_data)
+          else
             case Cache.get(:cer_cache, cache_key) do
               {:ok, cached} ->
                 cached
@@ -248,14 +283,13 @@ defmodule PrismaticCer.TaxAuthority do
               :miss ->
                 perform_ownership_query(sanitized_ico, include_vat_data)
             end
-          else
-            perform_ownership_query(sanitized_ico, include_vat_data)
           end
 
         # Cache the result (24 hours for ownership data)
-        Cache.put(:cer_cache, cache_key, result, ttl: :timer.hours(24))
+        Cache.put(:cer_cache, cache_key, result, ttl: @ownership_cache_ttl)
 
         duration = System.monotonic_time(:millisecond) - start_time
+
         Telemetry.emit_tax_check_stop(duration, %{
           type: :beneficial_ownership,
           has_data: result.has_ownership_data
@@ -263,7 +297,7 @@ defmodule PrismaticCer.TaxAuthority do
 
         Logger.debug(
           "Tax Authority ownership query for ICO #{sanitized_ico}: " <>
-          "has_data=#{result.has_ownership_data}, owners_count=#{length(result.beneficial_owners)}"
+            "has_data=#{result.has_ownership_data}, owners_count=#{length(result.beneficial_owners)}"
         )
 
         {:ok, result}
@@ -301,9 +335,10 @@ defmodule PrismaticCer.TaxAuthority do
   - Public disclosure requirements
   """
   @spec get_ownership_from_tax_filings(String.t(), integer(), keyword()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def get_ownership_from_tax_filings(ico, year \\ nil, opts \\ []) do
-    year = year || (Date.utc_today().year - 1)  # Default to previous tax year
+    # Default to previous tax year
+    year = year || Date.utc_today().year - 1
 
     case validate_ico(ico) do
       {:ok, sanitized_ico} ->
@@ -315,7 +350,7 @@ defmodule PrismaticCer.TaxAuthority do
 
           :miss ->
             result = query_tax_filings(sanitized_ico, year, opts)
-            Cache.put(:cer_cache, cache_key, result, ttl: :timer.hours(48))
+            Cache.put(:cer_cache, cache_key, result, ttl: @tax_filings_cache_ttl)
             {:ok, result}
         end
 
@@ -339,7 +374,7 @@ defmodule PrismaticCer.TaxAuthority do
   - `:unknown` - Cannot determine status
   """
   @spec check_beneficial_owner_reporting_compliance(String.t()) ::
-    {:ok, atom()} | {:error, term()}
+          {:ok, atom()} | {:error, term()}
   def check_beneficial_owner_reporting_compliance(ico) do
     case validate_ico(ico) do
       {:ok, sanitized_ico} ->
@@ -347,7 +382,6 @@ defmodule PrismaticCer.TaxAuthority do
         with {:ok, vat_status} <- check_vat_registration_status(sanitized_ico),
              {:ok, aml_status} <- check_aml_compliance_status(sanitized_ico),
              {:ok, threshold_status} <- check_reporting_thresholds(sanitized_ico) do
-
           compliance_level = determine_compliance_level(vat_status, aml_status, threshold_status)
           {:ok, compliance_level}
         else
@@ -377,10 +411,13 @@ defmodule PrismaticCer.TaxAuthority do
 
   defp validate_ico(_), do: {:error, :invalid_ico}
 
-  defp perform_check(ico, force_refresh) do
-    # fetch_unreliable_payer_list always returns {:ok, list} - fallback ensures success
-    {:ok, list} = fetch_unreliable_payer_list(force_refresh)
+  defp perform_check(ico, force_refresh, req_options) do
+    with {:ok, list} <- fetch_unreliable_payer_list(force_refresh, req_options) do
+      {:ok, check_result(list, ico)}
+    end
+  end
 
+  defp check_result(list, ico) do
     case find_in_list(list, ico) do
       {:found, entry} ->
         %{
@@ -410,42 +447,41 @@ defmodule PrismaticCer.TaxAuthority do
     end
   end
 
-  defp fetch_unreliable_payer_list(force_refresh) do
+  defp fetch_unreliable_payer_list(force_refresh, req_options) do
     cache_key = "unreliable_payer_list"
 
-    unless force_refresh do
-      case Cache.get(:cer_cache, cache_key) do
-        {:ok, list} ->
-          {:ok, list}
+    cached = if force_refresh, do: :miss, else: Cache.get(:cer_cache, cache_key)
 
-        :miss ->
-          fetch_and_cache_list(cache_key)
-      end
-    else
-      fetch_and_cache_list(cache_key)
+    # A cached empty list (cached before GitLab #2120) is not a read register.
+    case cached do
+      {:ok, [_ | _] = list} -> {:ok, list}
+      _miss_or_empty -> fetch_and_cache_list(cache_key, req_options)
     end
   end
 
-  defp fetch_and_cache_list(cache_key) do
-    case fetch_list_from_url(@unreliable_payer_url) do
+  # Only a list that was read and parsed is cached. A failed download or an unparseable body
+  # is an error, never an empty list (GitLab #2120): an empty list answers `:not_listed` for
+  # every IČO.
+  defp fetch_and_cache_list(cache_key, req_options) do
+    case fetch_list_from_url(@unreliable_payer_url, req_options) do
       {:ok, list} ->
         Cache.put(:cer_cache, cache_key, list, ttl: @list_cache_ttl)
         Cache.put(:cer_cache, "#{cache_key}_updated", DateTime.utc_now(), ttl: @list_cache_ttl)
         {:ok, list}
 
-      {:error, _reason} ->
-        # Try fallback - returns {:ok, []} as fallback always succeeds with empty list
-        {:ok, fallback_list} = fetch_list_from_fallback()
-        Cache.put(:cer_cache, cache_key, fallback_list, ttl: @list_cache_ttl)
-        Cache.put(:cer_cache, "#{cache_key}_updated", DateTime.utc_now(), ttl: @list_cache_ttl)
-        {:ok, fallback_list}
+      {:error, reason} ->
+        Logger.error("Unreliable payer list not read: #{inspect(reason)}")
+        {:error, {:unreliable_payer_list_unavailable, reason}}
     end
   end
 
-  defp fetch_list_from_url(url) do
-    case Req.get(url, receive_timeout: 30_000, connect_options: [timeout: 10_000]) do
+  defp fetch_list_from_url(url, req_options) do
+    request_options =
+      Keyword.merge([receive_timeout: 30_000, connect_options: [timeout: 10_000]], req_options)
+
+    case Req.get(url, request_options) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        parse_unreliable_payer_xml(body)
+        parse_unreliable_payer_list(body)
 
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
@@ -454,40 +490,42 @@ defmodule PrismaticCer.TaxAuthority do
         {:error, reason}
     end
   rescue
-    e ->
-      Logger.error("Exception fetching unreliable payer list: #{inspect(e)}")
+    # Req raises ArgumentError for a malformed URL or option, ErlangError for a corrupt
+    # compressed body (:zlib) and RuntimeError for a failed body decode; transport failures are
+    # returned. Each is an unread register, never a crash of the check.
+    e in [ArgumentError, ErlangError, RuntimeError] ->
+      Logger.error("Exception fetching unreliable payer list: #{Exception.message(e)}")
       {:error, :fetch_failed}
   end
 
-  defp fetch_list_from_fallback do
-    # Fallback implementation - could use ARES data or cached backup
-    Logger.warning("Using fallback for unreliable payer list")
-    {:ok, []}
-  end
-
-  defp parse_unreliable_payer_xml(xml_body) do
-    # Parse XML and extract unreliable payer entries
-    # The XML format from financnisprava.cz:
-    # <seznam>
-    #   <platce>
-    #     <ico>12345678</ico>
-    #     <datum_zverejneni>2023-05-15</datum_zverejneni>
-    #     <duvod>...</duvod>
-    #   </platce>
-    # </seznam>
-
-    entries = extract_unreliable_entries(xml_body)
-    {:ok, entries}
-  rescue
-    e ->
-      Logger.error("Failed to parse unreliable payer XML: #{inspect(e)}")
-      {:ok, []}
+  @doc false
+  # Parses a downloaded register body (GitLab #2120). The expected XML format from
+  # financnisprava.cz:
+  #
+  #     <seznam>
+  #       <platce>
+  #         <ico>12345678</ico>
+  #         <datum_zverejneni>2023-05-15</datum_zverejneni>
+  #         <duvod>...</duvod>
+  #       </platce>
+  #     </seznam>
+  #
+  # A body with no entry (an error page, a changed format) is `{:error, :no_entries_parsed}`:
+  # the register lists thousands of payers, so an empty parse is a failed read, not a clean
+  # register. Public for offline tests.
+  @spec parse_unreliable_payer_list(String.t()) :: {:ok, [map()]} | {:error, :no_entries_parsed}
+  def parse_unreliable_payer_list(body) when is_binary(body) do
+    case extract_unreliable_entries(body) do
+      [] -> {:error, :no_entries_parsed}
+      entries -> {:ok, entries}
+    end
   end
 
   defp extract_unreliable_entries(xml_body) do
     # Pattern to extract unreliable payer entries
     # Handles variations in the XML format
-    ico_pattern = ~r/<(?:platce|zaznam|entry)>.*?<ico>([0-9]{8})<\/ico>.*?(?:<datum[^>]*>([^<]*)<\/datum[^>]*>)?.*?(?:<duvod>([^<]*)<\/duvod>)?.*?<\/(?:platce|zaznam|entry)>/is
+    ico_pattern =
+      ~r/<(?:platce|zaznam|entry)>.*?<ico>([0-9]{8})<\/ico>.*?(?:<datum[^>]*>([^<]*)<\/datum[^>]*>)?.*?(?:<duvod>([^<]*)<\/duvod>)?.*?<\/(?:platce|zaznam|entry)>/is
 
     Regex.scan(ico_pattern, xml_body)
     |> Enum.map(fn
@@ -594,6 +632,7 @@ defmodule PrismaticCer.TaxAuthority do
     case fetch_from_ownership_registry(ico) do
       {:ok, data} ->
         data
+
       {:error, _reason} ->
         %{}
     end
@@ -658,13 +697,14 @@ defmodule PrismaticCer.TaxAuthority do
     # Pattern for typical Czech government XML format
     owner_pattern = ~r{<majitel>.*?<jmeno>([^<]*)</jmeno>.*?<podil>([^<]*)</podil>.*?</majitel>}is
 
-    owners = Regex.scan(owner_pattern, xml_body)
-    |> Enum.map(fn [_, name, share] ->
-      %{
-        "name" => String.trim(name),
-        "share" => parse_share_percentage(share)
-      }
-    end)
+    owners =
+      Regex.scan(owner_pattern, xml_body)
+      |> Enum.map(fn [_, name, share] ->
+        %{
+          "name" => String.trim(name),
+          "share" => parse_share_percentage(share)
+        }
+      end)
 
     %{
       owners: owners,
@@ -700,16 +740,20 @@ defmodule PrismaticCer.TaxAuthority do
   defp detect_turnover_category(body) do
     cond do
       String.contains?(body, "LARGE") || String.contains?(body, "VELKA") ->
-        :large  # >2M EUR annual turnover
+        # >2M EUR annual turnover
+        :large
 
       String.contains?(body, "MEDIUM") || String.contains?(body, "STREDNI") ->
-        :medium  # 250K-2M EUR
+        # 250K-2M EUR
+        :medium
 
       String.contains?(body, "SMALL") || String.contains?(body, "MALA") ->
-        :small  # 25K-250K EUR
+        # 25K-250K EUR
+        :small
 
       true ->
-        :micro  # <25K EUR
+        # <25K EUR
+        :micro
     end
   end
 
@@ -750,7 +794,8 @@ defmodule PrismaticCer.TaxAuthority do
   defp aml_reporting_required?(ico) do
     # AML reporting required for companies with >25K EUR turnover
     # or specific business activities
-    String.first(ico) not in ["9"]  # ICOs starting with 9 are typically small sole traders
+    # ICOs starting with 9 are typically small sole traders
+    String.first(ico) not in ["9"]
   end
 
   defp has_ownership_data?(ownership_data) do
@@ -764,7 +809,8 @@ defmodule PrismaticCer.TaxAuthority do
       %{
         name: normalize_owner_name(Map.get(owner, "name") || Map.get(owner, :name)),
         percentage: parse_share_percentage(Map.get(owner, "share") || Map.get(owner, :share)),
-        verified: true,  # Tax Authority data is government-verified
+        # Tax Authority data is government-verified
+        verified: true,
         source: :tax_authority,
         nationality: Map.get(owner, "nationality") || "CZ",
         pep: check_pep_status(Map.get(owner, "name") || Map.get(owner, :name)),
@@ -818,7 +864,8 @@ defmodule PrismaticCer.TaxAuthority do
     %{
       ico: ico,
       tax_year: year,
-      filing_available: false,  # Most tax filings are not public
+      # Most tax filings are not public
+      filing_available: false,
       ownership_disclosed: false,
       shareholders: [],
       parent_company: nil,
@@ -835,11 +882,12 @@ defmodule PrismaticCer.TaxAuthority do
     # Check if company is VAT registered
     case query_vat_registry(ico) do
       %{registered: true} = vat_data ->
-        {:ok, %{
-          registered: true,
-          category: Map.get(vat_data, :turnover_category),
-          date: Map.get(vat_data, :registration_date)
-        }}
+        {:ok,
+         %{
+           registered: true,
+           category: Map.get(vat_data, :turnover_category),
+           date: Map.get(vat_data, :registration_date)
+         }}
 
       _ ->
         {:ok, %{registered: false}}
@@ -849,24 +897,27 @@ defmodule PrismaticCer.TaxAuthority do
   defp check_aml_compliance_status(ico) do
     aml_data = query_aml_registry(ico)
 
-    {:ok, %{
-      compliant: Map.get(aml_data, :compliant),
-      reporting_required: Map.get(aml_data, :reporting_required),
-      last_report: Map.get(aml_data, :last_report_date)
-    }}
+    {:ok,
+     %{
+       compliant: Map.get(aml_data, :compliant),
+       reporting_required: Map.get(aml_data, :reporting_required),
+       last_report: Map.get(aml_data, :last_report_date)
+     }}
   end
 
   defp check_reporting_thresholds(ico) do
     # Check if company meets UBO reporting thresholds
     vat_data = query_vat_registry(ico)
 
-    meets_threshold = case Map.get(vat_data, :turnover_category) do
-      :large -> true
-      :medium -> true
-      :small -> true  # Small companies with >25K EUR must report
-      :micro -> false
-      _ -> false
-    end
+    meets_threshold =
+      case Map.get(vat_data, :turnover_category) do
+        :large -> true
+        :medium -> true
+        # Small companies with >25K EUR must report
+        :small -> true
+        :micro -> false
+        _ -> false
+      end
 
     {:ok, %{meets_threshold: meets_threshold, category: Map.get(vat_data, :turnover_category)}}
   end

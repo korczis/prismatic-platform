@@ -26,7 +26,13 @@ defmodule PrismaticCer.VettingUncheckedSourcesTest do
         executions: Vetting.executions_from_result({:ok, []}),
         commercial_register: {:ok, %{}},
         sanctions: %{has_sanctions_hit: false, confidence: :none, requires_review: false, errors: []},
-        tax_compliance: %{is_unreliable_payer: false, status: :not_listed}
+        tax_compliance: %{is_unreliable_payer: false, status: :not_listed},
+        # The score-only lookups answered too (#2120: an absent one is not checked).
+        beneficial_owners: %{verified: true, owners: []},
+        financial_health: %{capital_adequate: true},
+        subsidiaries: %{subsidiaries: [], total: 0},
+        # An s.r.o.: UboIntelligence answers without consulting Hlídač státu (#2120).
+        ubo_intelligence: {:ok, %{intelligence_available: false, hlidac_statu_consulted: false}}
       },
       overrides
     )
@@ -165,7 +171,12 @@ defmodule PrismaticCer.VettingUncheckedSourcesTest do
                :eu_sanctions,
                :ofac_sanctions,
                :un_sanctions,
-               :tax_authority_unreliable_payer
+               :tax_authority_unreliable_payer,
+               :hlidac_statu,
+               :legal_status,
+               :beneficial_owners,
+               :financial_health,
+               :subsidiaries
              ]
     end
   end

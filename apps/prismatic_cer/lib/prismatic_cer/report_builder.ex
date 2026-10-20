@@ -1438,7 +1438,11 @@ defmodule PrismaticCer.ReportBuilder do
     :ofac_sanctions,
     :un_sanctions,
     :tax_authority_unreliable_payer,
-    :hlidac_statu
+    :hlidac_statu,
+    :legal_status,
+    :beneficial_owners,
+    :financial_health,
+    :subsidiaries
   ]
   @source_atoms_by_name Map.new(@labelled_sources, &{Atom.to_string(&1), &1})
 
@@ -1955,6 +1959,9 @@ defmodule PrismaticCer.ReportBuilder do
   defp source_name_cs(:executors), do: "Exekutori"
   defp source_name_cs(:executions), do: "Exekuce"
   defp source_name_cs(:hlidac_statu), do: "Hlidac statu"
+  defp source_name_cs(:legal_status), do: "Pravni status"
+  defp source_name_cs(:beneficial_owners), do: "Skutecni majitele"
+  defp source_name_cs(:financial_health), do: "Financni zdravi"
   defp source_name_cs(:financial_statements), do: "Ucetni zaverky"
   defp source_name_cs(:subsidiaries), do: "Dceriny spolecnosti"
   defp source_name_cs(:eu_sanctions), do: "EU sankce"

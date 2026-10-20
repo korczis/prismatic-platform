@@ -29,9 +29,9 @@ defmodule PrismaticCer.Reporting do
       )
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Risk, Screening, Telemetry, Vetting}
+
+  require Logger
 
   @type entity_id :: String.t()
   @type report_type ::
@@ -91,7 +91,8 @@ defmodule PrismaticCer.Reporting do
       stored_content =
         case format do
           :json -> data
-          :pdf -> nil  # PDF binary stored in file only
+          # PDF binary stored in file only
+          :pdf -> nil
           :html -> content
         end
 
@@ -108,7 +109,7 @@ defmodule PrismaticCer.Reporting do
           language: language,
           include_evidence: include_evidence,
           generator_version: "2.0.0",
-          pdf_size_bytes: if(format == :pdf and is_binary(content), do: byte_size(content), else: nil)
+          pdf_size_bytes: if(format == :pdf and is_binary(content), do: byte_size(content))
         }
       }
 
@@ -275,12 +276,10 @@ defmodule PrismaticCer.Reporting do
 
   defp convert_to_json_safe(data) when is_map(data) do
     data
-    |> Enum.map(fn {k, v} -> {k, convert_to_json_safe(v)} end)
-    |> Map.new()
+    |> Map.new(fn {k, v} -> {k, convert_to_json_safe(v)} end)
   end
 
-  defp convert_to_json_safe({start_date, end_date})
-       when is_struct(start_date, Date) and is_struct(end_date, Date) do
+  defp convert_to_json_safe({start_date, end_date}) when is_struct(start_date, Date) and is_struct(end_date, Date) do
     %{start_date: Date.to_iso8601(start_date), end_date: Date.to_iso8601(end_date)}
   end
 
@@ -415,7 +414,7 @@ defmodule PrismaticCer.Reporting do
             #{String.upcase(to_string(data.compliance_summary.risk_level))}
           </span>
         </p>
-        <p><strong>Skore rizika:</strong> #{Float.round((data.compliance_summary.risk_score * 100) / 1, 1)}%</p>
+        <p><strong>Skore rizika:</strong> #{Float.round(data.compliance_summary.risk_score * 100 / 1, 1)}%</p>
       </div>
 
       <div class="section">
@@ -501,7 +500,7 @@ defmodule PrismaticCer.Reporting do
   defp render_beneficial_owners_html(owners) do
     rows =
       owners
-      |> Enum.map(fn owner ->
+      |> Enum.map_join(fn owner ->
         """
         <tr>
           <td>#{owner.name}</td>
@@ -511,7 +510,6 @@ defmodule PrismaticCer.Reporting do
         </tr>
         """
       end)
-      |> Enum.join()
 
     """
     <table>
@@ -528,7 +526,7 @@ defmodule PrismaticCer.Reporting do
   defp render_legal_issues_html(issues) do
     rows =
       issues
-      |> Enum.map(fn issue ->
+      |> Enum.map_join(fn issue ->
         """
         <tr>
           <td>#{issue.type}</td>
@@ -538,7 +536,6 @@ defmodule PrismaticCer.Reporting do
         </tr>
         """
       end)
-      |> Enum.join()
 
     """
     <table>
@@ -646,7 +643,7 @@ defmodule PrismaticCer.Reporting do
         case find_report_file(report_id) do
           {:ok, report} ->
             # Cache for future requests
-            Cache.put(:cer_cache, "report:#{report_id}", report, ttl: :timer.hours(6))
+            Cache.put(:cer_cache, "report:#{report_id}", report, ttl: 6 * 60 * 60)
             {:ok, report}
 
           :not_found ->
@@ -671,7 +668,9 @@ defmodule PrismaticCer.Reporting do
 
       # Remove files
       case report.path do
-        nil -> :ok
+        nil ->
+          :ok
+
         path when is_binary(path) ->
           File.rm(path)
           :ok
@@ -708,6 +707,7 @@ defmodule PrismaticCer.Reporting do
               estimated_completion: nil,
               error: nil
             }
+
             {:ok, status}
 
           {:error, :not_found} ->
@@ -757,11 +757,13 @@ defmodule PrismaticCer.Reporting do
   end
 
   defp filter_by_ico(reports, nil), do: reports
+
   defp filter_by_ico(reports, ico) do
     Enum.filter(reports, &(&1.entity_id == ico))
   end
 
   defp filter_by_type(reports, nil), do: reports
+
   defp filter_by_type(reports, type) do
     Enum.filter(reports, &(&1.type == type))
   end
@@ -790,9 +792,10 @@ defmodule PrismaticCer.Reporting do
     {:ok, files} = PrismaticCore.GitTrees.list_files(reports_base)
 
     # Filter for files matching report_id
-    matching_file = Enum.find(files, fn file ->
-      String.contains?(file, report_id)
-    end)
+    matching_file =
+      Enum.find(files, fn file ->
+        String.contains?(file, report_id)
+      end)
 
     case matching_file do
       nil ->
@@ -812,6 +815,7 @@ defmodule PrismaticCer.Reporting do
           content: nil,
           metadata: %{}
         }
+
         {:ok, report}
     end
   end
@@ -830,9 +834,10 @@ defmodule PrismaticCer.Reporting do
     {:ok, files} = PrismaticCore.GitTrees.list_files(reports_base, extension: extension)
 
     # Filter for files matching report_id
-    matching_file = Enum.find(files, fn file ->
-      String.contains?(file, report_id)
-    end)
+    matching_file =
+      Enum.find(files, fn file ->
+        String.contains?(file, report_id)
+      end)
 
     case matching_file do
       nil -> :not_found
@@ -873,6 +878,7 @@ defmodule PrismaticCer.Reporting do
     case File.stat(file_path) do
       {:ok, %{mtime: mtime}} ->
         mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
+
       _ ->
         DateTime.utc_now()
     end
@@ -894,7 +900,7 @@ defmodule PrismaticCer.Reporting do
     case Cache.get(:cer_cache, cache_key) do
       {:ok, reports} when is_list(reports) ->
         updated_reports = Enum.reject(reports, &(&1.id == deleted_report.id))
-        Cache.put(:cer_cache, cache_key, updated_reports, ttl: :timer.hours(6))
+        Cache.put(:cer_cache, cache_key, updated_reports, ttl: 6 * 60 * 60)
 
       _ ->
         :ok

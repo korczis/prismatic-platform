@@ -8,6 +8,23 @@ defmodule PrismaticCer.SanctionsV2Test do
 
   @moduletag :unit
 
+  # These screens call the live lists. A clean name is clean only when every list answered;
+  # when one did not (the EU list without a token, a rate limit), the result is not assessed,
+  # never `:minimal` (#2120).
+  defp assert_clean_or_not_assessed(result) do
+    if result.complete do
+      assert result.compliant == true
+      assert result.risk_level == :minimal
+      assert result.risk_score == 0.0
+      assert result.requires_review == false
+    else
+      assert result.compliant == false
+      assert result.risk_level == :not_assessed
+      assert result.requires_review == true
+      assert result.failed_sources != []
+    end
+  end
+
   describe "screen_entity/3 - company screening" do
     test "screens clean company successfully" do
       {:ok, result} =
@@ -19,13 +36,10 @@ defmodule PrismaticCer.SanctionsV2Test do
       assert result.entity_id == "12345678"
       assert result.entity_type == :company
       assert result.hit == false
-      assert result.compliant == true
-      assert result.risk_level == :minimal
-      assert result.risk_score == 0.0
+      assert_clean_or_not_assessed(result)
       assert result.confidence == :none
       assert result.matches == []
       assert result.sources_matched == []
-      assert result.requires_review == false
       assert %DateTime{} = result.screening_date
       assert result.cache_status in [:hit, :miss]
       assert is_map(result.metadata)
@@ -86,8 +100,7 @@ defmodule PrismaticCer.SanctionsV2Test do
       assert result.entity_id == "person_123"
       assert result.entity_type == :person
       assert result.hit == false
-      assert result.compliant == true
-      assert result.risk_level == :minimal
+      assert_clean_or_not_assessed(result)
       assert result.confidence == :none
     end
 
@@ -146,7 +159,7 @@ defmodule PrismaticCer.SanctionsV2Test do
       # Check CER assessment structure
       assessment = profile.cer_assessment
       assert is_boolean(assessment.compliant)
-      assert assessment.risk_level in [:critical, :high, :medium, :low, :minimal]
+      assert assessment.risk_level in [:critical, :high, :medium, :low, :minimal, :not_assessed]
       assert is_boolean(assessment.requires_review)
       assert is_binary(assessment.recommendation)
     end
@@ -179,9 +192,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "has_sanctions_hit?/3" do
     test "returns false for clean entity" do
       result =
-        SanctionsV2.has_sanctions_hit?("12345678", :company,
-          name: "Clean Corp"
-        )
+        SanctionsV2.has_sanctions_hit?("12345678", :company, name: "Clean Corp")
 
       assert result == false
     end
@@ -236,9 +247,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "compliance assessment" do
     test "low risk is compliant" do
       {:ok, result} =
-        SanctionsV2.screen_entity("test_low", :company,
-          name: "Low Risk Corp"
-        )
+        SanctionsV2.screen_entity("test_low", :company, name: "Low Risk Corp")
 
       # Compliance also needs a complete screen with no review flag (#1993):
       # a review-band candidate is capped in the :low band.
@@ -254,9 +263,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "manual review logic" do
     test "manual review is boolean" do
       {:ok, result} =
-        SanctionsV2.screen_entity("test_review", :company,
-          name: "Review Corp"
-        )
+        SanctionsV2.screen_entity("test_review", :company, name: "Review Corp")
 
       assert is_boolean(result.requires_review)
     end
@@ -266,15 +273,11 @@ defmodule PrismaticCer.SanctionsV2Test do
     test "uses cache on subsequent calls" do
       # First call
       {:ok, result1} =
-        SanctionsV2.screen_entity("cache_test", :company,
-          name: "Cache Test Corp"
-        )
+        SanctionsV2.screen_entity("cache_test", :company, name: "Cache Test Corp")
 
       # Second call (should hit cache)
       {:ok, result2} =
-        SanctionsV2.screen_entity("cache_test", :company,
-          name: "Cache Test Corp"
-        )
+        SanctionsV2.screen_entity("cache_test", :company, name: "Cache Test Corp")
 
       # Both should have valid cache_status
       assert result1.cache_status in [:hit, :miss]
@@ -295,9 +298,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "match formatting" do
     test "formatted matches have required fields" do
       {:ok, result} =
-        SanctionsV2.screen_entity("match_test", :company,
-          name: "Match Test"
-        )
+        SanctionsV2.screen_entity("match_test", :company, name: "Match Test")
 
       Enum.each(result.matches, fn match ->
         assert match.source in [:eu_consolidated, :ofac_sdn, :un_sanctions]
@@ -313,9 +314,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "source name formatting" do
     test "source names are properly formatted" do
       {:ok, result} =
-        SanctionsV2.screen_entity("source_test", :company,
-          name: "Source Test"
-        )
+        SanctionsV2.screen_entity("source_test", :company, name: "Source Test")
 
       # All source names should follow the format
       Enum.each(result.sources_matched, fn source ->
@@ -328,9 +327,7 @@ defmodule PrismaticCer.SanctionsV2Test do
     test "handles screening errors gracefully" do
       # Even with invalid data, should not crash
       {:ok, result} =
-        SanctionsV2.screen_entity("error_test", :company,
-          name: ""
-        )
+        SanctionsV2.screen_entity("error_test", :company, name: "")
 
       assert is_map(result)
       assert result.entity_id == "error_test"
@@ -341,9 +338,7 @@ defmodule PrismaticCer.SanctionsV2Test do
     test "screening emits telemetry events" do
       # Just verify it doesn't crash
       {:ok, _result} =
-        SanctionsV2.screen_entity("telemetry_test", :company,
-          name: "Telemetry Test"
-        )
+        SanctionsV2.screen_entity("telemetry_test", :company, name: "Telemetry Test")
 
       # Telemetry events are fire-and-forget
       assert true
@@ -353,9 +348,7 @@ defmodule PrismaticCer.SanctionsV2Test do
   describe "screening duration" do
     test "includes screening duration in metadata" do
       {:ok, result} =
-        SanctionsV2.screen_entity("duration_test", :company,
-          name: "Duration Test"
-        )
+        SanctionsV2.screen_entity("duration_test", :company, name: "Duration Test")
 
       assert is_integer(result.metadata.screening_duration_ms)
       assert result.metadata.screening_duration_ms >= 0
@@ -511,6 +504,105 @@ defmodule PrismaticCer.SanctionsV2Test do
       assert cer.risk_score < 0.50
       assert cer.compliant == false
       assert cer.requires_review == true
+    end
+  end
+
+  # #2120: an unread list is not a clean one. Before this, a screen in which every
+  # list failed came back risk_level: :minimal, risk_score: 0.0, and a partly failed
+  # screen kept the :minimal reading of the lists that did answer.
+  describe "lists that did not answer (#2120)" do
+    test "every list failed: not assessed, no score, not compliant, review required" do
+      result = SanctionsV2.unscreened_result(:all_sources_failed, "12345678", :company, 0)
+
+      assert result.risk_level == :not_assessed
+      assert result.risk_score == nil
+      refute result.risk_level == :minimal
+      assert result.compliant == false
+      assert result.requires_review == true
+      assert result.complete == false
+      assert result.failed_sources == [:eu_consolidated, :ofac_sdn, :un_sanctions]
+      assert result.metadata.error == :all_sources_failed
+      refute SanctionsV2.cacheable?(result)
+    end
+
+    test "a partly failed screen with no candidate is not assessed, not :minimal" do
+      results = %{
+        eu: {:error, :timeout},
+        ofac: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        un: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}}
+      }
+
+      {:ok, domain_result} = Sanctions.aggregate(results, :entity, %{name: "Firma s.r.o."})
+      assert domain_result.risk_level == :minimal
+
+      cer = SanctionsV2.to_cer_result(domain_result, "12345678", :company, 0)
+
+      assert cer.risk_level == :not_assessed
+      assert cer.compliant == false
+      assert cer.requires_review == true
+      assert cer.failed_sources == [:eu_consolidated]
+    end
+
+    test "an unmeasured score (nil) is never compliant and never a borderline review" do
+      status = %{
+        hit: false,
+        complete: true,
+        review_required: false,
+        risk_level: :minimal,
+        risk_score: nil,
+        confidence: :none
+      }
+
+      assessment = SanctionsV2.cer_assessment(status)
+      assert assessment.compliant == false
+      assert assessment.requires_review == false
+
+      # The unscreened result itself carries no score and reads review required.
+      result = SanctionsV2.unscreened_result(:all_sources_failed, "12345678", :company, 0)
+      assert SanctionsV2.cer_assessment(Map.put(result, :complete, false)).requires_review == true
+    end
+
+    test "cer_assessment of an incomplete :minimal status is not assessed" do
+      status = %{
+        hit: false,
+        review_required: false,
+        complete: false,
+        risk_level: :minimal,
+        risk_score: 0.0,
+        confidence: :none
+      }
+
+      assert SanctionsV2.cer_assessment(status).risk_level == :not_assessed
+    end
+
+    test "a partly failed screen keeps a level measured above :minimal" do
+      status = %{
+        hit: true,
+        review_required: false,
+        complete: false,
+        risk_level: :high,
+        risk_score: 0.8,
+        confidence: :high
+      }
+
+      assessment = SanctionsV2.cer_assessment(status)
+
+      assert assessment.risk_level == :high
+      assert assessment.compliant == false
+    end
+
+    test "positive control: a complete clean screen stays :minimal" do
+      results = %{
+        eu: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        ofac: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}},
+        un: {:ok, %{match: false, review_required: false, candidates: 0, matches: []}}
+      }
+
+      {:ok, domain_result} = Sanctions.aggregate(results, :entity, %{name: "Firma s.r.o."})
+      cer = SanctionsV2.to_cer_result(domain_result, "12345678", :company, 0)
+
+      assert cer.risk_level == :minimal
+      assert cer.compliant == true
     end
   end
 end

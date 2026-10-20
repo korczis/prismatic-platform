@@ -50,12 +50,32 @@ defmodule PrismaticCer.SanctionsV2 do
   | `:medium` | Conditional | Enhanced monitoring required |
   | `:low` | Acceptable | Standard monitoring |
   | `:minimal` | Acceptable | No additional action |
+  | `:not_assessed` | NOT CHECKED | Repeat screening before relying on it |
 
   The level alone does not make a result compliant. `compliant` is true only
   for a complete screen (`complete: true`) with no hit and no
   `review_required` flag; a review-band candidate or a list that did not
   answer sets `requires_review: true` whatever the level. Incomplete results
   are not cached.
+
+  ## Lists that did not answer (GitLab #2120)
+
+  An unread list is not a clean one. When every list fails, nothing was
+  screened: the result is `risk_level: :not_assessed` with `risk_score: nil`
+  (never `:minimal` / `0.0`), `compliant: false` and `requires_review: true`.
+  When only some lists fail, a level the answering lists measured above
+  `:minimal` is kept (a finding is a finding), but a `:minimal` reading is
+  reported as `:not_assessed`: the lists that did not answer could hold the
+  hit. This extends the #2105 rule (unread means NOT CHECKED, never clean)
+  to sanctions screening.
+
+  A score is compared only when it is a number (`nil` sorts above every
+  number in Erlang term order). Nothing in lib/ outside this module calls
+  it (git grep `SanctionsV2`: only the app README names it): the DD bulk
+  pipeline screens through `PrismaticOsintSources.Domains.Sanctions`, and
+  CER vetting and the CER API through `PrismaticCer.Sanctions` and
+  `PrismaticCer.Screening`, so the widened `risk_score` and `risk_level`
+  reach no other consumer.
 
   ## Performance
 
@@ -69,13 +89,13 @@ defmodule PrismaticCer.SanctionsV2 do
   sanctions-specific enhancements for compliance workflows.
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticOsintSources.Domains.Sanctions
 
+  require Logger
+
   @type entity_type :: :company | :person
-  @type cer_risk_level :: :critical | :high | :medium | :low | :minimal
+  @type cer_risk_level :: :critical | :high | :medium | :low | :minimal | :not_assessed
 
   @type cer_screening_result :: %{
           entity_id: String.t(),
@@ -86,7 +106,7 @@ defmodule PrismaticCer.SanctionsV2 do
           failed_sources: [atom()],
           compliant: boolean(),
           risk_level: cer_risk_level(),
-          risk_score: float(),
+          risk_score: float() | nil,
           confidence: atom(),
           matches: [map()],
           sources_matched: [atom()],
@@ -96,8 +116,8 @@ defmodule PrismaticCer.SanctionsV2 do
           metadata: map()
         }
 
-  # Cache TTL for screening results (6 hours)
-  @cache_ttl :timer.hours(6)
+  # Cache TTL for screening results, in seconds (`Cache.put/4` takes seconds): 6 hours
+  @cache_ttl 6 * 60 * 60
 
   # Cache key namespace. Bumped when the meaning of a cached field changes, so
   # stale entries are never served under the new contract: "graded" marks the
@@ -162,13 +182,13 @@ defmodule PrismaticCer.SanctionsV2 do
     })
 
     # Validate name is provided
-    unless name do
+    if !name do
       Logger.warning("Sanctions screening without name: entity_id=#{entity_id}")
     end
 
     # Check cache first
     cached_result =
-      unless force_refresh do
+      if !force_refresh do
         case get_cached_result(entity_id, entity_type) do
           {:ok, cached} -> cached
           :miss -> nil
@@ -216,40 +236,39 @@ defmodule PrismaticCer.SanctionsV2 do
     name = Keyword.get(opts, :name)
     entity_type = Keyword.get(opts, :entity_type, :company)
 
-    unless name do
-      {:error, :name_required}
-    else
+    if name do
+      # Determine screening type
+      screen_opts =
+        case entity_type do
+          :person ->
+            [
+              entity_type: :individual,
+              nationality: Keyword.get(opts, :nationality),
+              dob: Keyword.get(opts, :dob)
+            ]
 
-    # Determine screening type
-    screen_opts =
-      case entity_type do
-        :person ->
-          [
-            entity_type: :individual,
-            nationality: Keyword.get(opts, :nationality),
-            dob: Keyword.get(opts, :dob)
-          ]
+          :company ->
+            [
+              entity_type: :entity,
+              country: Keyword.get(opts, :country),
+              address: Keyword.get(opts, :address)
+            ]
+        end
 
-        :company ->
-          [
-            entity_type: :entity,
-            country: Keyword.get(opts, :country),
-            address: Keyword.get(opts, :address)
-          ]
+      with {:ok, profile} <- Sanctions.get_sanctions_profile(name, screen_opts) do
+        # Enhance with CER-specific assessment
+        cer_profile = %{
+          entity_id: entity_id,
+          entity_type: entity_type,
+          sanctions_intelligence: profile,
+          cer_assessment: cer_assessment(profile.sanctions_status),
+          retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
+        {:ok, cer_profile}
       end
-
-    with {:ok, profile} <- Sanctions.get_sanctions_profile(name, screen_opts) do
-      # Enhance with CER-specific assessment
-      cer_profile = %{
-        entity_id: entity_id,
-        entity_type: entity_type,
-        sanctions_intelligence: profile,
-        cer_assessment: cer_assessment(profile.sanctions_status),
-        retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-
-      {:ok, cer_profile}
-    end
+    else
+      {:error, :name_required}
     end
   end
 
@@ -284,7 +303,7 @@ defmodule PrismaticCer.SanctionsV2 do
 
     %{
       compliant: assess_compliance(sanctions_status),
-      risk_level: map_risk_level(sanctions_status.risk_level),
+      risk_level: cer_risk_level(sanctions_status),
       requires_review: requires_manual_review?(sanctions_status),
       recommendation: generate_recommendation(sanctions_status)
     }
@@ -367,34 +386,53 @@ defmodule PrismaticCer.SanctionsV2 do
 
       {:error, reason} ->
         Logger.error("Sanctions screening failed: #{inspect(reason)}")
-
-        # Every source failed, so nothing was screened: the entity is not
-        # compliant and needs review. NOTE: risk_level/risk_score still read
-        # :minimal/0.0 for this unmeasured result (follow-up); compliant and
-        # requires_review no longer report it as clean.
-        %{
-          entity_id: entity_id,
-          entity_type: entity_type,
-          hit: false,
-          review_required: false,
-          complete: false,
-          # perform_screening/5 queries the domain's default sources, all failed
-          failed_sources: Enum.map([:eu, :ofac, :un], &format_source_name/1),
-          compliant: false,
-          risk_level: :minimal,
-          risk_score: 0.0,
-          confidence: :none,
-          matches: [],
-          sources_matched: [],
-          requires_review: true,
-          screening_date: DateTime.utc_now() |> DateTime.truncate(:second),
-          cache_status: :miss,
-          metadata: %{
-            error: reason,
-            screening_duration_ms: System.monotonic_time(:millisecond) - start_time
-          }
-        }
+        unscreened_result(reason, entity_id, entity_type, start_time)
     end
+  end
+
+  @doc """
+  The CER result for a screen in which no sanctions list answered (the domain
+  returned `{:error, reason}`, e.g. `:all_sources_failed`). Pure apart from the
+  duration measured against `start_time` (a `System.monotonic_time(:millisecond)`
+  value).
+
+  Nothing was screened, so nothing is graded (GitLab #2120): `risk_level` is
+  `:not_assessed` and `risk_score` is `nil`, never `:minimal` / `0.0`;
+  `compliant` is false, `requires_review` is true, `complete` is false and every
+  list the screen queries is in `failed_sources`. The result is never cached
+  (`cacheable?/1`).
+
+  ## Examples
+
+      iex> result =
+      ...>   PrismaticCer.SanctionsV2.unscreened_result(:all_sources_failed, "1", :company, 0)
+      iex> {result.risk_level, result.risk_score, result.compliant, result.requires_review}
+      {:not_assessed, nil, false, true}
+  """
+  @spec unscreened_result(term(), String.t(), entity_type(), integer()) :: cer_screening_result()
+  def unscreened_result(reason, entity_id, entity_type, start_time) do
+    %{
+      entity_id: entity_id,
+      entity_type: entity_type,
+      hit: false,
+      review_required: false,
+      complete: false,
+      # perform_screening/5 queries the domain's default sources, all failed
+      failed_sources: Enum.map([:eu, :ofac, :un], &format_source_name/1),
+      compliant: false,
+      risk_level: :not_assessed,
+      risk_score: nil,
+      confidence: :none,
+      matches: [],
+      sources_matched: [],
+      requires_review: true,
+      screening_date: DateTime.utc_now() |> DateTime.truncate(:second),
+      cache_status: :miss,
+      metadata: %{
+        error: reason,
+        screening_duration_ms: System.monotonic_time(:millisecond) - start_time
+      }
+    }
   end
 
   @doc """
@@ -407,7 +445,9 @@ defmodule PrismaticCer.SanctionsV2 do
   unchanged, so a review-band candidate or a partly failed screen reaches the
   CER report instead of reading as clean. `compliant` is true only for a
   complete screen with no hit, no review flag and a risk score under the CER
-  threshold; `requires_review` is true for any incomplete screen. The result is a
+  threshold; `requires_review` is true for any incomplete screen, and an
+  incomplete screen that measured only `:minimal` reads `:not_assessed`
+  (GitLab #2120). The result is a
   `t:cer_screening_result/0` without `:cache_status`, which `screen_entity/3`
   adds.
   """
@@ -417,8 +457,8 @@ defmodule PrismaticCer.SanctionsV2 do
   end
 
   defp transform_to_cer_format(sanctions_result, entity_id, entity_type, start_time) do
-    # Map risk level to CER scale
-    cer_risk_level = map_risk_level(sanctions_result.risk_level)
+    # Map risk level to CER scale; an incomplete :minimal reading is not assessed
+    cer_risk_level = cer_risk_level(sanctions_result)
 
     # Determine CER compliance
     compliant = compliant?(sanctions_result)
@@ -445,8 +485,7 @@ defmodule PrismaticCer.SanctionsV2 do
       hit: sanctions_result.hit,
       review_required: Map.get(sanctions_result, :review_required, false),
       complete: Map.get(sanctions_result, :complete, false),
-      failed_sources:
-        sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&format_source_name/1),
+      failed_sources: sanctions_result |> Map.get(:failed_sources, []) |> Enum.map(&format_source_name/1),
       compliant: compliant,
       risk_level: cer_risk_level,
       risk_score: sanctions_result.risk_score,
@@ -467,11 +506,24 @@ defmodule PrismaticCer.SanctionsV2 do
   # Private - Risk Assessment
   # ============================================================================
 
+  # A screen that did not hear from every list cannot vouch for a :minimal
+  # reading: the missing list could hold the hit (GitLab #2120). A level the
+  # answering lists measured above :minimal is a finding and is kept.
+  # DECISION:LOCAL_OK relays the adapters' level; unread is not_assessed — #2120 — 2026-10-20
+  defp cer_risk_level(result) do
+    case {map_risk_level(result.risk_level), Map.get(result, :complete, false)} do
+      {:minimal, complete} when complete != true -> :not_assessed
+      {level, _complete} -> level
+    end
+  end
+
   defp map_risk_level(:critical), do: :critical
   defp map_risk_level(:high), do: :high
   defp map_risk_level(:medium), do: :medium
   defp map_risk_level(:low), do: :low
   defp map_risk_level(:minimal), do: :minimal
+  # DECISION:LOCAL_OK an unread screen stays not assessed, never graded — #2120 — 2026-10-20
+  defp map_risk_level(:not_assessed), do: :not_assessed
 
   defp assess_compliance(sanctions_status), do: compliant?(sanctions_status)
 
@@ -483,18 +535,25 @@ defmodule PrismaticCer.SanctionsV2 do
     Map.get(result, :complete, false) == true and
       Map.get(result, :hit) != true and
       Map.get(result, :review_required) != true and
-      Map.get(result, :risk_score, 1.0) < @compliance_risk_threshold
+      measured_score_below?(Map.get(result, :risk_score), @compliance_risk_threshold)
   end
+
+  # A score that was not measured (nil, an unscreened result; GitLab #2120) is never under a
+  # threshold: in Erlang term order `nil` sorts above every number, so `nil < 0.30` is false by
+  # accident and `nil >= 0.40` true. Comparisons on the score go through these guards instead.
+  defp measured_score_below?(score, threshold) when is_number(score), do: score < threshold
+  defp measured_score_below?(_unmeasured, _threshold), do: false
+
+  defp borderline_score?(score) when is_number(score), do: score >= 0.40 and score < 0.60
+  defp borderline_score?(_unmeasured), do: false
 
   defp requires_manual_review?(result) when is_map(result) do
     # The domain's review flag (a candidate no adapter graded :match), an
     # incomplete screen, medium confidence, or a borderline score.
-    score = Map.get(result, :risk_score, 0.0)
-
     Map.get(result, :review_required) == true or
       Map.get(result, :complete, false) != true or
       Map.get(result, :confidence) == :medium or
-      (score >= 0.40 and score < 0.60)
+      borderline_score?(Map.get(result, :risk_score))
   end
 
   defp generate_recommendation(%{hit: false, review_required: true}) do

@@ -45,6 +45,11 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   `{:error, :not_implemented}`, so `:court_cases` and `:executions` are not checked and add
   no findings, rather than reading as checked with nothing found.
 
+  No media source is wired either: the media check answers `{:error, :media,
+  :not_implemented}`, so `:media` is in `sources_not_checked` whenever `include_media` is
+  set (GitLab #2120). It used to answer `{:ok, []}` from a placeholder, which listed media
+  as checked with no adverse mention.
+
   ## Example
 
       {:ok, risk_profile} = LegalEconomicRisk.analyze("Jan Novak", %{
@@ -58,8 +63,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       risk_profile.legal_findings
       # => [%{type: :insolvency, status: :active, ...}]
 
-      risk_profile.media_mentions
-      # => [%{source: "idnes.cz", sentiment: :negative, ...}]
+      risk_profile.sources_not_checked
+      # => [:court_cases, :executions, :media] while those sources are not wired
   """
 
   alias PrismaticCer.{Cache, Telemetry}
@@ -132,21 +137,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   @connection_weight 0.2
   @media_weight 0.2
 
-  # Czech media sources for monitoring (used in simulate_media_search)
-  # These will be used when real media API integration is added
-  @czech_media_sources [
-    "idnes.cz",
-    "novinky.cz",
-    "seznam.cz",
-    "aktualne.cz",
-    "ihned.cz",
-    "e15.cz",
-    "tyden.cz",
-    "respekt.cz",
-    "echo24.cz",
-    "denik.cz"
-  ]
-  _ = @czech_media_sources
+  # Cache TTL for a risk profile, in seconds (`PrismaticCer.Cache.put/4` takes seconds): 4 hours
+  @cache_ttl_seconds 4 * 60 * 60
 
   # Risky entity indicators
   @risky_status_keywords [
@@ -208,7 +200,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         with {:ok, normalized} <- normalize_name(name),
              {:ok, profile} <- gather_risk_profile(normalized, params, timeout, include_media, include_connections) do
           # Cache the result
-          Cache.put(:cer_osint, cache_key, profile, ttl: to_timeout(hour: 4))
+          # `Cache.put/4` takes seconds.
+          Cache.put(:cer_osint, cache_key, profile, ttl: @cache_ttl_seconds)
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -631,31 +624,46 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # Private Functions - Entity Connections Analysis
   # ============================================================================
 
+  # A crash in either lookup is caught by `run_checks/3` (the check runs unlinked) and lands
+  # as `{:error, :connections, {:exit, reason}}`.
   defp analyze_entity_connections(name, params) do
-    ico = Map.get(params, :ico)
-
-    connections = []
-
-    # If ICO provided, check company connections
-    connections =
-      if ico do
-        connections ++ check_company_connections(ico, name)
-      else
-        connections
+    company_answer =
+      case Map.get(params, :ico) do
+        nil -> :not_queried
+        ico -> check_company_connections(ico, name)
       end
 
-    # Search for person in commercial register
-    connections = connections ++ search_person_connections(name)
-
-    {:ok, connections}
-  rescue
-    e ->
-      Logger.warning("Entity connections analysis failed: #{inspect(e)}")
-      {:error, :connections, e}
+    connections_result(company_answer, search_person_connections(name))
   end
+
+  @doc false
+  # The connections check's answer from its two lookups (GitLab #2120): the employer company
+  # in the Commercial Register (`:not_queried` without an IČO) and the person's companies in
+  # ARES. Both read is `{:ok, connections}`; one failed is
+  # `{:partial, :connections, connections, reason}`; nothing read is
+  # `{:error, :connections, reason}`. `build_profile/3` lists the check in
+  # `sources_not_checked` unless it answered `{:ok, _}`. Each lookup used to map its error to
+  # `[]`, so an outage of both registers read as "no risky connections". Public for offline
+  # tests.
+  @spec connections_result(
+          {:ok, [map()]} | {:error, term()} | :not_queried,
+          {:ok, [map()]} | {:error, term()}
+        ) ::
+          {:ok, [map()]} | {:partial, :connections, [map()], term()} | {:error, :connections, term()}
+  def connections_result(:not_queried, {:ok, person}), do: {:ok, person}
+  def connections_result(:not_queried, {:error, reason}), do: {:error, :connections, reason}
+  def connections_result({:ok, company}, {:ok, person}), do: {:ok, company ++ person}
+  def connections_result({:ok, company}, {:error, reason}), do: {:partial, :connections, company, reason}
+  def connections_result({:error, reason}, {:ok, person}), do: {:partial, :connections, person, reason}
+
+  def connections_result({:error, company_reason}, {:error, person_reason}),
+    do: {:error, :connections, {company_reason, person_reason}}
 
   defp check_company_connections(ico, _name) do
     case CommercialRegister.search_by_ico(ico) do
+      {:ok, []} ->
+        {:ok, []}
+
       {:ok, [company | _]} ->
         # Check if the company has any risk indicators
         company_data = company.data
@@ -663,44 +671,46 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         risk_indicators = detect_company_risks(company_data)
 
         if risk_indicators == [] do
-          []
+          {:ok, []}
         else
-          [
-            %{
-              entity_name: company_data.company_name,
-              entity_ico: company_data.ico,
-              connection_type: :employer,
-              risk_reason: Enum.join(risk_indicators, ", "),
-              risk_level: determine_connection_risk_level(risk_indicators)
-            }
-          ]
+          {:ok,
+           [
+             %{
+               entity_name: company_data.company_name,
+               entity_ico: company_data.ico,
+               connection_type: :employer,
+               risk_reason: Enum.join(risk_indicators, ", "),
+               risk_level: determine_connection_risk_level(risk_indicators)
+             }
+           ]}
         end
 
-      _ ->
-        []
+      {:error, reason} ->
+        Logger.warning("Commercial Register connections lookup failed: #{inspect(reason)}")
+        {:error, {:commercial_register, reason}}
     end
   end
 
   defp search_person_connections(name) do
     case Ares.search(name, limit: 5) do
       {:ok, companies} ->
-        companies
-        |> Enum.filter(&has_risk_indicators?/1)
-        |> Enum.map(fn company ->
-          %{
-            entity_name: Map.get(company.data, :company_name) || company.name,
-            entity_ico: Map.get(company.data, :ico) || company.id,
-            connection_type: detect_connection_type(company),
-            risk_reason: detect_risk_reason(company),
-            risk_level: determine_company_risk_level(company)
-          }
-        end)
+        {:ok,
+         companies
+         |> Enum.filter(&has_risk_indicators?/1)
+         |> Enum.map(fn company ->
+           %{
+             entity_name: Map.get(company.data, :company_name) || company.name,
+             entity_ico: Map.get(company.data, :ico) || company.id,
+             connection_type: detect_connection_type(company),
+             risk_reason: detect_risk_reason(company),
+             risk_level: determine_company_risk_level(company)
+           }
+         end)}
 
-      _ ->
-        []
+      {:error, reason} ->
+        Logger.warning("ARES connections lookup failed: #{inspect(reason)}")
+        {:error, {:ares, reason}}
     end
-  rescue
-    _ -> []
   end
 
   defp detect_company_risks(company_data) do
@@ -788,23 +798,13 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # Private Functions - Media Mentions
   # ============================================================================
 
-  defp search_media_mentions(name, _params) do
-    # Simulate media search - in production this would use real media APIs
-    # For now, return empty as we don't have actual media API integration
-    {:ok, simulate_media_search(name)}
-  rescue
-    e ->
-      Logger.warning("Media search failed: #{inspect(e)}")
-      {:error, :media, e}
-  end
-
-  # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_media_search(_name) do
-    # Placeholder for actual media API integration
-    # In production, this would search Czech media sources
-    # Returns empty list as baseline
-    []
-  end
+  @doc false
+  # No media source is wired, so the media check is not performed: it answers
+  # `{:error, :media, :not_implemented}` and `build_profile/3` lists `:media` in
+  # `sources_not_checked` (GitLab #2120). It used to answer `{:ok, []}` from a placeholder,
+  # which counted media as checked with no adverse mention. Public for offline tests.
+  @spec search_media_mentions(name(), map()) :: {:error, :media, :not_implemented}
+  def search_media_mentions(_name, _params), do: {:error, :media, :not_implemented}
 
   # ============================================================================
   # Private Functions - Profile Building

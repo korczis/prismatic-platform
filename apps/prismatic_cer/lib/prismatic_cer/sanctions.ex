@@ -27,6 +27,17 @@ defmodule PrismaticCer.Sanctions do
       # Screen with company name for more accurate matching
       {:ok, result} = Sanctions.screen_entity("12345678", :company, name: "ACME Corp s.r.o.")
 
+  ## Lists that could not be read (GitLab #2120)
+
+  A list that could not be downloaded (an HTTP error, a transport error) or whose body parses
+  to no entry is an error for that list, never an empty list: it is recorded in
+  `metadata.errors` as `{list, reason}` and is screened against nothing. An empty list
+  answers "no match" for every name, so it used to read as a clean screen although nothing
+  was read. A list that does not answer in time is recorded as `{list, :timeout}`, and one
+  whose download crashes as `{list, {:exit, reason}}`: every list is screened unlinked under a
+  `Task.Supervisor` started for the call, so a crash never takes the caller down. Neither a
+  failed list nor a result with errors is cached, and a cached empty list is never served.
+
   ## Screening Algorithm
 
   Uses multi-source verification with fuzzy name matching:
@@ -41,9 +52,9 @@ defmodule PrismaticCer.Sanctions do
   initiative to raise ICO vetting coverage from 97% to 99% CER compliance.
   """
 
-  require Logger
-
   alias PrismaticCer.{Cache, Telemetry}
+
+  require Logger
 
   @type entity_type :: :company | :person
   @type sanctions_source :: :eu_consolidated | :ofac_sdn | :un_sanctions
@@ -85,8 +96,16 @@ defmodule PrismaticCer.Sanctions do
   @medium_confidence_threshold 0.80
   @manual_review_threshold 0.70
 
+  # `PrismaticCer.Cache.put/4` takes `:ttl` in seconds.
   # Cache TTL for sanctions lists (24 hours - lists don't change frequently)
-  @cache_ttl :timer.hours(24)
+  @list_cache_ttl_seconds 24 * 60 * 60
+
+  # Cache TTL for a screening result (6 hours)
+  @result_cache_ttl_seconds 6 * 60 * 60
+
+  # How long one list may take to download and screen, in milliseconds. The download's own
+  # receive timeout (25 s) is shorter, so a slow list ends as an HTTP error first.
+  @list_timeout 30_000
 
   # ============================================================================
   # Public API
@@ -105,18 +124,24 @@ defmodule PrismaticCer.Sanctions do
     - `:nationality` - For person screening
     - `:sources` - Specific sources to check (default: all)
     - `:force_refresh` - Bypass cache for sanctions lists
+    - `:req_options` - extra `Req` options for the list downloads (default `[]`); a seam for
+      offline tests
+    - `:list_timeout` - how long one list may take, in milliseconds (default 30 000)
 
   ## Returns
 
   - `{:ok, result}` - Screening result with match details
   - `{:error, reason}` - Error with reason
   """
-  @spec screen_entity(String.t(), entity_type(), keyword()) :: {:ok, screening_result()} | {:error, term()}
+  @spec screen_entity(String.t(), entity_type(), keyword()) ::
+          {:ok, screening_result()} | {:error, term()}
   def screen_entity(entity_id, entity_type, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     name = Keyword.get(opts, :name)
     sources = Keyword.get(opts, :sources, [:eu_consolidated, :ofac_sdn, :un_sanctions])
     force_refresh = Keyword.get(opts, :force_refresh, false)
+    req_options = Keyword.get(opts, :req_options, [])
+    list_timeout = Keyword.get(opts, :list_timeout, @list_timeout)
 
     Telemetry.emit_sanctions_start(%{entity_id: entity_id, entity_type: entity_type})
 
@@ -129,21 +154,10 @@ defmodule PrismaticCer.Sanctions do
       nationality: Keyword.get(opts, :nationality)
     }
 
-    # Screen against each source
+    # Screen against each source.
     results =
-      sources
-      |> Task.async_stream(
-        fn source ->
-          {source, screen_against_source(source, search_params, force_refresh)}
-        end,
-        max_concurrency: 3,
-        timeout: 30_000
-      )
-      |> Enum.map(fn
-        {:ok, result} -> result
-        {:exit, reason} ->
-          Logger.warning("Sanctions source timeout: #{inspect(reason)}")
-          {:unknown, {:error, :timeout}}
+      screen_sources(sources, list_timeout, fn source ->
+        screen_against_source(source, search_params, force_refresh, req_options)
       end)
 
     # Aggregate results
@@ -168,9 +182,11 @@ defmodule PrismaticCer.Sanctions do
       }
     }
 
-    # Cache result
-    cache_key = "sanctions:#{entity_type}:#{entity_id}"
-    Cache.put(:cer_cache, cache_key, result, ttl: :timer.hours(6))
+    # Cache only a screen that read every list (GitLab #2120).
+    if errors == [] do
+      cache_key = "sanctions:#{entity_type}:#{entity_id}"
+      Cache.put(:cer_cache, cache_key, result, ttl: @result_cache_ttl_seconds)
+    end
 
     duration = System.monotonic_time(:millisecond) - start_time
     Telemetry.emit_sanctions_stop(duration, %{hit: hit, confidence: confidence})
@@ -202,17 +218,12 @@ defmodule PrismaticCer.Sanctions do
   def refresh_sanctions_lists do
     Logger.info("Refreshing sanctions lists cache...")
 
-    results =
-      [:eu_consolidated, :ofac_sdn, :un_sanctions]
-      |> Task.async_stream(&fetch_sanctions_list(&1, true), timeout: 120_000)
-      |> Enum.to_list()
-
+    # Unlinked (`screen_sources/3`): a list that crashes or times out is an error, never a
+    # crash of the caller.
     errors =
-      results
-      |> Enum.filter(fn
-        {:ok, {:ok, _}} -> false
-        _ -> true
-      end)
+      [:eu_consolidated, :ofac_sdn, :un_sanctions]
+      |> screen_sources(120_000, &fetch_sanctions_list(&1, true, []))
+      |> Enum.reject(&match?({_list, {:ok, _}}, &1))
 
     if Enum.empty?(errors) do
       Logger.info("Sanctions lists refreshed successfully")
@@ -227,41 +238,72 @@ defmodule PrismaticCer.Sanctions do
   # Private - Source Screening
   # ============================================================================
 
-  defp screen_against_source(source, search_params, force_refresh) do
-    with {:ok, sanctions_list} <- fetch_sanctions_list(source, force_refresh) do
+  # Screens every list concurrently, unlinked from the caller under a `Task.Supervisor`
+  # started for this call, and answers `{list, answer}` per list. The stream is ordered, so
+  # a list that does not answer is named by its position: `{list, {:error, :timeout}}` when
+  # it ran out of time, `{list, {:error, {:exit, reason}}}` when it crashed (GitLab #2120).
+  # Under the linked `Task.async_stream/3` it replaced, a timeout or a crash exited the caller.
+  defp screen_sources(sources, list_timeout, screen) do
+    {:ok, supervisor} = Task.Supervisor.start_link()
+
+    try do
+      supervisor
+      |> Task.Supervisor.async_stream_nolink(sources, screen,
+        max_concurrency: 3,
+        timeout: list_timeout,
+        on_timeout: :kill_task
+      )
+      |> Enum.zip(sources)
+      |> Enum.map(&source_answer/1)
+    after
+      Supervisor.stop(supervisor)
+    end
+  end
+
+  defp source_answer({{:ok, answer}, source}), do: {source, answer}
+
+  defp source_answer({{:exit, :timeout}, source}) do
+    Logger.warning("Sanctions source #{source} did not answer in time")
+    {source, {:error, :timeout}}
+  end
+
+  defp source_answer({{:exit, reason}, source}) do
+    Logger.warning("Sanctions source #{source} crashed: #{inspect(reason)}")
+    {source, {:error, {:exit, reason}}}
+  end
+
+  defp screen_against_source(source, search_params, force_refresh, req_options) do
+    with {:ok, sanctions_list} <- fetch_sanctions_list(source, force_refresh, req_options) do
       matches = find_matches(sanctions_list, search_params, source)
       {:ok, matches}
     end
   end
 
-  defp fetch_sanctions_list(source, force_refresh) do
+  defp fetch_sanctions_list(source, force_refresh, req_options) do
     cache_key = "sanctions_list:#{source}"
+    cached = if force_refresh, do: :miss, else: Cache.get(:cer_cache, cache_key)
 
-    unless force_refresh do
-      case Cache.get(:cer_cache, cache_key) do
-        {:ok, list} ->
-          {:ok, list}
-
-        :miss ->
-          fetch_and_cache_list(source, cache_key)
-      end
-    else
-      fetch_and_cache_list(source, cache_key)
+    # A cached empty list (cached before GitLab #2120) is not a read list.
+    case cached do
+      {:ok, [_ | _] = list} -> {:ok, list}
+      _miss_or_empty -> fetch_and_cache_list(source, cache_key, req_options)
     end
   end
 
-  defp fetch_and_cache_list(source, cache_key) do
+  # Only a list that was read and parsed is cached. A failed download or a body with no entry
+  # is an error for this list, never an empty list (GitLab #2120): an empty list matches no
+  # name, so it answered "no hit" for every entity although nothing was read.
+  defp fetch_and_cache_list(source, cache_key, req_options) do
     url = get_source_url(source)
 
-    case fetch_list_from_url(url) do
+    case fetch_list_from_url(url, req_options) do
       {:ok, list} ->
-        Cache.put(:cer_cache, cache_key, list, ttl: @cache_ttl)
+        Cache.put(:cer_cache, cache_key, list, ttl: @list_cache_ttl_seconds)
         {:ok, list}
 
-      {:error, reason} ->
+      {:error, reason} = error ->
         Logger.warning("Failed to fetch #{source} sanctions list: #{inspect(reason)}")
-        # Return empty list to allow screening to continue
-        {:ok, []}
+        error
     end
   end
 
@@ -269,10 +311,16 @@ defmodule PrismaticCer.Sanctions do
   defp get_source_url(:ofac_sdn), do: @ofac_sdn_url
   defp get_source_url(:un_sanctions), do: @un_sanctions_url
 
-  defp fetch_list_from_url(url) do
-    case Req.get(url, receive_timeout: 60_000, connect_options: [timeout: 10_000]) do
+  defp fetch_list_from_url(url, req_options) do
+    request_options =
+      Keyword.merge([receive_timeout: 25_000, connect_options: [timeout: 10_000]], req_options)
+
+    case Req.get(url, request_options) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
         parse_sanctions_xml(body)
+
+      {:ok, %{status: 200}} ->
+        {:error, :unexpected_body}
 
       {:ok, %{status: status}} ->
         {:error, {:http_error, status}}
@@ -281,20 +329,24 @@ defmodule PrismaticCer.Sanctions do
         {:error, reason}
     end
   rescue
-    e ->
-      Logger.error("Exception fetching sanctions list: #{inspect(e)}")
+    # An invalid URL or option, a corrupt compressed body (:zlib raises ErlangError) or a
+    # failed body decode; anything else crashes this list's task alone (`screen_sources/3`).
+    e in [ArgumentError, ErlangError, RuntimeError] ->
+      Logger.error("Exception fetching sanctions list: #{Exception.message(e)}")
       {:error, :fetch_failed}
   end
 
-  defp parse_sanctions_xml(xml_body) do
-    # Parse XML and extract entity entries
-    # This is a simplified parser - production should use proper XML parsing
-    entries = extract_sanctions_entries(xml_body)
-    {:ok, entries}
-  rescue
-    e ->
-      Logger.error("Failed to parse sanctions XML: #{inspect(e)}")
-      {:ok, []}
+  @doc false
+  # Parses a downloaded sanctions list (a simplified regex parser; production should use a
+  # proper XML parser). Every list holds hundreds of entries, so a body that parses to none
+  # (an HTML error page, a changed format) is `{:error, :no_entries_parsed}`, never an empty
+  # list (GitLab #2120). Public for offline tests.
+  @spec parse_sanctions_xml(String.t()) :: {:ok, [map()]} | {:error, :no_entries_parsed}
+  def parse_sanctions_xml(xml_body) do
+    case extract_sanctions_entries(xml_body) do
+      [] -> {:error, :no_entries_parsed}
+      entries -> {:ok, entries}
+    end
   end
 
   defp extract_sanctions_entries(xml_body) do
@@ -302,16 +354,20 @@ defmodule PrismaticCer.Sanctions do
     # Supports multiple XML formats (EU, OFAC, UN)
 
     # EU format: <ENTITY><NAME>...</NAME></ENTITY>
-    eu_pattern = ~r{<(?:ENTITY|INDIVIDUAL)[^>]*>.*?<(?:NAME|WHOLE_NAME)>([^<]+)</(?:NAME|WHOLE_NAME)>.*?</(?:ENTITY|INDIVIDUAL)>}is
+    eu_pattern =
+      ~r{<(?:ENTITY|INDIVIDUAL)[^>]*>.*?<(?:NAME|WHOLE_NAME)>([^<]+)</(?:NAME|WHOLE_NAME)>.*?</(?:ENTITY|INDIVIDUAL)>}is
 
     # OFAC format: <sdnEntry><lastName>...</lastName><firstName>...</firstName></sdnEntry>
-    ofac_pattern = ~r{<sdnEntry>.*?<lastName>([^<]*)</lastName>.*?(?:<firstName>([^<]*)</firstName>)?.*?</sdnEntry>}is
+    ofac_pattern =
+      ~r{<sdnEntry>.*?<lastName>([^<]*)</lastName>.*?(?:<firstName>([^<]*)</firstName>)?.*?</sdnEntry>}is
 
     # UN format: <INDIVIDUAL><FIRST_NAME>...</FIRST_NAME><SECOND_NAME>...</SECOND_NAME></INDIVIDUAL>
-    un_pattern = ~r{<(?:INDIVIDUAL|ENTITY)>.*?<(?:FIRST_NAME|NAME)>([^<]*)</(?:FIRST_NAME|NAME)>.*?</(?:INDIVIDUAL|ENTITY)>}is
+    un_pattern =
+      ~r{<(?:INDIVIDUAL|ENTITY)>.*?<(?:FIRST_NAME|NAME)>([^<]*)</(?:FIRST_NAME|NAME)>.*?</(?:INDIVIDUAL|ENTITY)>}is
 
     # Try each pattern and combine results
-    eu_matches = Regex.scan(eu_pattern, xml_body) |> Enum.map(&List.last/1) |> Enum.map(&String.trim/1)
+    eu_matches =
+      Regex.scan(eu_pattern, xml_body) |> Enum.map(&List.last/1) |> Enum.map(&String.trim/1)
 
     ofac_matches =
       Regex.scan(ofac_pattern, xml_body)
@@ -320,7 +376,8 @@ defmodule PrismaticCer.Sanctions do
         [_, last | _] -> String.trim(last)
       end)
 
-    un_matches = Regex.scan(un_pattern, xml_body) |> Enum.map(&List.last/1) |> Enum.map(&String.trim/1)
+    un_matches =
+      Regex.scan(un_pattern, xml_body) |> Enum.map(&List.last/1) |> Enum.map(&String.trim/1)
 
     (eu_matches ++ ofac_matches ++ un_matches)
     |> Enum.uniq()
@@ -357,8 +414,6 @@ defmodule PrismaticCer.Sanctions do
             listing_date: nil,
             reason: nil
           }
-        else
-          nil
         end
       end)
       |> Enum.reject(&is_nil/1)

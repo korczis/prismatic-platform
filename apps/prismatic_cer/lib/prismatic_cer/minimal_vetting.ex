@@ -30,6 +30,11 @@ defmodule PrismaticCer.MinimalVetting do
   (Infosoud has no party-name search). A court lookup that errors is `:error`, never
   `:clean` or `:none`, so the result is `:review_required` with `compliant: false`, and the
   issues list says which records were not checked.
+
+  The same holds for ISIR and the ARES registration lookup (GitLab #2120): an unread source is
+  named in the issues and rendered `[E] ...: NOT CHECKED` by `generate_report/1`. Active
+  insolvency proceedings are a finding and are rendered `[✗] Insolvency: ACTIVE`, never `[✓]`
+  (`:active` is a clean reading only for a company's registration).
   """
 
   alias PrismaticCer.Cache
@@ -70,6 +75,24 @@ defmodule PrismaticCer.MinimalVetting do
   # ============================================================================
   # Public API - Employee Vetting (Law 266/2025 Sb. Section 15)
   # ============================================================================
+
+  # Cache TTLs in seconds (`PrismaticCer.Cache.put/4` takes seconds; GitLab #2120)
+  @employee_cache_ttl_seconds 60 * 60
+  @supplier_cache_ttl_seconds 6 * 60 * 60
+  # A result with an unread source is kept only briefly: long enough for a repeated request,
+  # short enough that a recovered source is read again (GitLab #2120).
+  @unread_cache_ttl_seconds 60
+
+  @doc false
+  # The cache TTL, in seconds, of a fresh result: `full_ttl` when every check read its source,
+  # `@unread_cache_ttl_seconds` when one did not (`:error`), so a transient outage is not
+  # served as NOT CHECKED for hours. Public for offline tests.
+  @spec cache_ttl_seconds(map(), pos_integer()) :: pos_integer()
+  def cache_ttl_seconds(%{checks: checks}, full_ttl) when is_map(checks) do
+    if Enum.any?(Map.values(checks), &(&1 == :error)), do: @unread_cache_ttl_seconds, else: full_ttl
+  end
+
+  def cache_ttl_seconds(_result, _full_ttl), do: @unread_cache_ttl_seconds
 
   @doc """
   Performs minimal CER-compliant employee vetting.
@@ -114,8 +137,11 @@ defmodule PrismaticCer.MinimalVetting do
 
     result = cached_result || perform_employee_checks(name, birth_date, ico)
 
-    # Cache for 1 hour
-    Cache.put(:cer_screening, cache_key, result, ttl: to_timeout(hour: 1))
+    # Cache a fresh result for 1 hour (1 minute with an unread source); a cache hit keeps its
+    # expiry (GitLab #2120).
+    if is_nil(cached_result) do
+      Cache.put(:cer_screening, cache_key, result, ttl: cache_ttl_seconds(result, @employee_cache_ttl_seconds))
+    end
 
     duration = System.monotonic_time(:millisecond) - start_time
     Logger.info("Minimal employee vetting completed in #{duration}ms: #{name} => #{result.status}")
@@ -193,8 +219,11 @@ defmodule PrismaticCer.MinimalVetting do
 
         result = cached_result || perform_supplier_checks(sanitized_ico)
 
-        # Cache for 6 hours
-        Cache.put(:cer_vetting, cache_key, result, ttl: to_timeout(hour: 6))
+        # Cache a fresh result for 6 hours (1 minute with an unread source); a cache hit
+        # keeps its expiry (GitLab #2120).
+        if is_nil(cached_result) do
+          Cache.put(:cer_vetting, cache_key, result, ttl: cache_ttl_seconds(result, @supplier_cache_ttl_seconds))
+        end
 
         duration = System.monotonic_time(:millisecond) - start_time
         Logger.info("Minimal supplier vetting completed in #{duration}ms: #{sanitized_ico} => #{result.status}")
@@ -348,15 +377,24 @@ defmodule PrismaticCer.MinimalVetting do
       end
 
     issues =
-      if checks.identity == :unverified do
-        ["Identity not verified" | issues]
-      else
-        issues
+      case checks.identity do
+        :unverified -> ["Identity not verified" | issues]
+        # ARES did not answer: the employer was not checked (GitLab #2120). Whether that gates
+        # compliance is an open owner decision; the report names it either way.
+        :error -> ["Employer identity (ARES) not checked: source unavailable" | issues]
+        _verified -> issues
       end
 
     issues =
       if checks.criminal == :error do
         ["Criminal court records not checked: source unavailable" | issues]
+      else
+        issues
+      end
+
+    issues =
+      if checks.insolvency == :error do
+        ["Insolvency register (ISIR) not checked: source unavailable" | issues]
       else
         issues
       end
@@ -499,21 +537,26 @@ defmodule PrismaticCer.MinimalVetting do
       String.contains?(String.downcase(status), "likvidac")
   end
 
-  defp build_supplier_issues(checks) do
+  @doc false
+  # Public for offline tests (GitLab #2120): every unread source is named as an issue, so a
+  # `:review_required` verdict never comes with "ISSUES FOUND: None".
+  @spec build_supplier_issues(map()) :: [String.t()]
+  def build_supplier_issues(checks) do
     issues = []
 
     issues =
       case checks.registration do
         :liquidation -> ["Company in liquidation" | issues]
         :inactive -> ["Company inactive" | issues]
+        :error -> ["Company registration (ARES) not checked: source unavailable" | issues]
         _ -> issues
       end
 
     issues =
-      if checks.insolvency == :active do
-        ["Active insolvency proceedings" | issues]
-      else
-        issues
+      case checks.insolvency do
+        :active -> ["Active insolvency proceedings" | issues]
+        :error -> ["Insolvency register (ISIR) not checked: source unavailable" | issues]
+        _ -> issues
       end
 
     issues =
@@ -568,7 +611,7 @@ defmodule PrismaticCer.MinimalVetting do
   Generates a simple compliance report.
   """
   @spec generate_report(employee_result() | supplier_result()) :: String.t()
-  def generate_report(%{_compliant: _compliant} = result) do
+  def generate_report(%{compliant: _compliant} = result) do
     type = if Map.has_key?(result, :ico), do: "SUPPLIER", else: "EMPLOYEE"
 
     """
@@ -595,27 +638,20 @@ defmodule PrismaticCer.MinimalVetting do
   end
 
   defp format_checks(checks) do
-    checks
-    |> Enum.map_join("\n", fn {check, result} ->
-      icon =
-        case result do
-          :verified -> "[✓]"
-          :clean -> "[✓]"
-          :active -> "[✓]"
-          :none -> "[✓]"
-          :unverified -> "[?]"
-          :minor -> "[!]"
-          :found -> "[✗]"
-          :major -> "[✗]"
-          :inactive -> "[✗]"
-          :liquidation -> "[✗]"
-          :error -> "[E]"
-          _ -> "[ ]"
-        end
-
-      "#{icon} #{format_check_name(check)}: #{format_result(result)}"
+    Enum.map_join(checks, "\n", fn {check, result} ->
+      "#{check_icon(check, result)} #{format_check_name(check)}: #{format_result(result)}"
     end)
   end
+
+  # The icon depends on the check as well as the value: `:active` is a clean registration
+  # but active insolvency proceedings, a finding (GitLab #2120).
+  defp check_icon(:insolvency, :active), do: "[✗]"
+  defp check_icon(_check, result) when result in [:verified, :clean, :active, :none], do: "[✓]"
+  defp check_icon(_check, :unverified), do: "[?]"
+  defp check_icon(_check, :minor), do: "[!]"
+  defp check_icon(_check, result) when result in [:found, :major, :inactive, :liquidation], do: "[✗]"
+  defp check_icon(_check, :error), do: "[E]"
+  defp check_icon(_check, _result), do: "[ ]"
 
   defp format_check_name(check) do
     check
@@ -624,6 +660,9 @@ defmodule PrismaticCer.MinimalVetting do
     |> String.split()
     |> Enum.map_join(" ", &String.capitalize/1)
   end
+
+  # An unread source says so in words, not as "ERROR" next to a clean-looking line.
+  defp format_result(:error), do: "NOT CHECKED"
 
   defp format_result(result) do
     result

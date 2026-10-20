@@ -485,6 +485,212 @@ defmodule PrismaticDd.Bulk.GroupProcessorTest do
     end
   end
 
+  # #2120: a sanctions screening that produced no answer was stored as
+  # risk_level "minimal", and an entity whose sanctions record failed to store was
+  # still checkpointed :scored, so a resumed run skipped it for good.
+  defp new_case do
+    {:ok, dd_case} = PrismaticDd.create_case("Bulk DD #2120 test", %{})
+    dd_case.id
+  end
+
+  defp find_entity(name) do
+    Enum.find(PrismaticDd.list_entities(), &(&1.name == name))
+  end
+
+  describe "sanctions that could not be screened (#2120)" do
+    test "unscreened_sanctions_result/1 is not assessed, never :minimal" do
+      result = GroupProcessor.unscreened_sanctions_result(:all_sources_failed)
+
+      assert result.risk_level == :not_assessed
+      assert result.complete == false
+      assert result.failed_sources == [:eu, :ofac, :un]
+
+      data = GroupProcessor.sanctions_analysis_data(result)
+      assert data["risk_level"] == "not_assessed"
+      assert data["complete"] == false
+      assert data["failed_sources"] == ["eu", "ofac", "un"]
+      assert data["error"] == ":all_sources_failed"
+    end
+
+    test "an incomplete :minimal reading is stored as not_assessed" do
+      data =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: false,
+          error: :all_sources_failed,
+          risk_level: :minimal,
+          matches: []
+        })
+
+      assert data["risk_level"] == "not_assessed"
+
+      partial =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: false,
+          complete: false,
+          failed_sources: [:eu],
+          risk_level: :minimal,
+          matches: []
+        })
+
+      assert partial["risk_level"] == "not_assessed"
+    end
+
+    test "positive control: a complete :minimal screen and a measured level are kept" do
+      clean =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: false,
+          complete: true,
+          risk_level: :minimal,
+          matches: []
+        })
+
+      partial_high =
+        GroupProcessor.sanctions_analysis_data(%{
+          hit: true,
+          complete: false,
+          risk_level: :high,
+          matches: [%{}]
+        })
+
+      assert clean["risk_level"] == "minimal"
+      assert partial_high["risk_level"] == "high"
+    end
+
+    test "a screening error is stored as not_assessed and the entity is reported as failed" do
+      name = "Sanctions Error Person"
+      screen = fn :person, ^name, _opts -> {:error, :all_sources_failed} end
+
+      assert {:error, {:sanctions_not_screened, :all_sources_failed}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: screen
+               )
+
+      stored = find_entity(name).analysis["sanctions_screening"].results
+      assert stored["risk_level"] == "not_assessed"
+      assert stored["complete"] == false
+
+      refute {:ok, :scored} ==
+               PrismaticDd.Bulk.CheckpointStore.get_status(:forbes, "person:sanctions_error_person")
+    end
+
+    test "a screening that raises is stored as not_assessed, not :minimal, and is not processed" do
+      name = "Sanctions Raise Person"
+      screen = fn _type, _name, _opts -> raise ArgumentError, "unparseable list" end
+
+      assert {:error, {:sanctions_not_screened, "unparseable list"}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: screen
+               )
+
+      stored = find_entity(name).analysis["sanctions_screening"].results
+      assert stored["risk_level"] == "not_assessed"
+      assert stored["error"] == "unparseable list"
+    end
+
+    test "a partly failed screen is stored and the entity is reported as incomplete, not :scored" do
+      name = "Sanctions Partial Person"
+
+      screen = fn :person, ^name, _opts ->
+        {:ok, %{hit: false, complete: false, failed_sources: [:eu], risk_level: :minimal, matches: []}}
+      end
+
+      assert {:error, {:sanctions_incomplete, [:eu]}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: screen
+               )
+
+      stored = find_entity(name).analysis["sanctions_screening"].results
+      assert stored["risk_level"] == "not_assessed"
+      assert stored["failed_sources"] == ["eu"]
+
+      refute {:ok, :scored} ==
+               PrismaticDd.Bulk.CheckpointStore.get_status(:forbes, "person:sanctions_partial_person")
+    end
+
+    test "require_screened/1: only a complete screen or a skipped stage passes" do
+      assert GroupProcessor.require_screened(nil) == :ok
+      assert GroupProcessor.require_screened(%{complete: true, risk_level: :minimal}) == :ok
+
+      assert GroupProcessor.require_screened(%{complete: false, failed_sources: [:un], risk_level: :high}) ==
+               {:error, {:sanctions_incomplete, [:un]}}
+
+      assert GroupProcessor.require_screened(GroupProcessor.unscreened_sanctions_result(:timeout)) ==
+               {:error, {:sanctions_not_screened, :timeout}}
+    end
+
+    test "a resumed run screens an unscreened entity again instead of skipping it" do
+      name = "Sanctions Resume Person"
+      key = "person:sanctions_resume_person"
+      failing = fn :person, ^name, _opts -> {:error, :all_sources_failed} end
+
+      answering = fn :person, ^name, _opts ->
+        {:ok, %{hit: false, complete: true, risk_level: :minimal, matches: []}}
+      end
+
+      assert {:error, {:sanctions_not_screened, _}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: failing
+               )
+
+      assert {:ok, %{sanctions_result: %{risk_level: :minimal}}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 resume: true,
+                 sanctions_screen: answering
+               )
+
+      assert {:ok, :scored} == PrismaticDd.Bulk.CheckpointStore.get_status(:forbes, key)
+    end
+
+    test "store_sanctions_result/2 reports a failed store as an error, not :ok" do
+      assert {:error, {:sanctions_store_failed, :not_found}} =
+               GroupProcessor.store_sanctions_result("no-such-entity", %{hit: false, matches: []})
+    end
+
+    test "an entity whose sanctions record failed to store is not checkpointed :scored" do
+      name = "Store Fail Person"
+
+      # The DD entity is created before screening; deleting it inside the screen makes
+      # the following add_analysis/3 fail exactly as a lost store would.
+      screen = fn :person, ^name, _opts ->
+        :ok = PrismaticDd.delete_entity(find_entity(name).id)
+        {:ok, %{hit: false, complete: true, risk_level: :minimal, matches: []}}
+      end
+
+      assert {:error, {:sanctions_store_failed, :not_found}} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: screen
+               )
+
+      refute {:ok, :scored} ==
+               PrismaticDd.Bulk.CheckpointStore.get_status(:forbes, "person:store_fail_person")
+    end
+
+    test "positive control: a stored screening is checkpointed :scored" do
+      name = "Stored Person"
+
+      screen = fn :person, ^name, _opts ->
+        {:ok, %{hit: false, complete: true, risk_level: :minimal, matches: []}}
+      end
+
+      assert {:ok, _result} =
+               GroupProcessor.process_single_entity(:forbes, seed_person(name), new_case(),
+                 skip_osint: true,
+                 sanctions_screen: screen
+               )
+
+      assert {:ok, :scored} ==
+               PrismaticDd.Bulk.CheckpointStore.get_status(:forbes, "person:stored_person")
+
+      assert find_entity(name).analysis["sanctions_screening"].results["risk_level"] == "minimal"
+    end
+  end
+
   describe "build_dd_entity_attrs/2" do
     test "returns map with attributes, identifiers, and metadata keys" do
       seed = seed_person("Test Person")
