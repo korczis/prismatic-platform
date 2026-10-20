@@ -435,6 +435,10 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       say("ISIR's list is incomplete; the total counts only the debtors it returned.")
     end
 
+    if match?(%{status: :success, truncated: true}, results[:ares]) do
+      say("ARES's list is incomplete; the total counts only the subjects it returned.")
+    end
+
     say("No risk level is computed; a registry that was not read says nothing about the subject.")
     say("")
 
@@ -462,7 +466,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     case data do
       %{status: :success, data: registry_results} ->
         count = Enum.count(registry_results)
-        say("#{registry_name}: #{count} results#{truncation_note(data)}")
+        say("#{registry_name}: #{count} results#{truncation_note(short_name(registry), data)}")
 
         if count > 0 and count <= 3 do
           Enum.each(registry_results, fn result ->
@@ -522,7 +526,14 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   # Result of a business search by name: what each register returned.
   defp output_business_matches(results) do
     say("🏢 BUSINESS SEARCH RESULTS")
-    say("ARES matches: #{length(results.ares_matches)}")
+
+    ares_note =
+      truncation_note("ARES", %{
+        truncated: Map.get(results, :ares_truncated),
+        stated_count: Map.get(results, :ares_stated_count)
+      })
+
+    say("ARES matches: #{length(results.ares_matches)}#{ares_note}")
 
     results.ares_matches
     |> Enum.take(10)
@@ -539,7 +550,13 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     say("👤 PERSON SEARCH RESULTS")
 
     if results.business_connections != [] do
-      say("Business connections: #{Enum.count(results.business_connections)}")
+      note =
+        truncation_note("ARES", %{
+          truncated: Map.get(results, :business_connections_truncated),
+          stated_count: Map.get(results, :business_connections_stated_count)
+        })
+
+      say("Business connections: #{Enum.count(results.business_connections)}#{note}")
 
       Enum.take(results.business_connections, 3)
       |> Enum.each(fn business ->
@@ -555,7 +572,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       count = Enum.count(results.insolvency_records)
 
       note =
-        truncation_note(%{
+        truncation_note("ISIR", %{
           truncated: Map.get(results, :insolvency_truncated),
           stated_count: Map.get(results, :insolvency_stated_count)
         })
@@ -581,15 +598,19 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   defp unread_source_note(reason), do: "NOT READ (#{inspect(reason)})"
 
-  # ISIR lists at most 50 debtors per request; a list it cut off is not
-  # printed as if it were complete.
-  defp truncation_note(%{truncated: true, stated_count: stated}) when is_integer(stated),
-    do: " (ISIR stated #{stated}; only the first ones were returned, the list is incomplete)"
+  # ISIR lists at most 50 debtors per request and ARES 100 subjects (GitLab
+  # #2122); a list either of them cut off is not printed as if it were complete.
+  defp truncation_note(source, %{truncated: true, stated_count: stated})
+       when is_integer(stated) do
+    " (#{source} stated #{stated}; only the first ones were returned, the list is incomplete)"
+  end
 
-  defp truncation_note(%{truncated: true}),
-    do: " (ISIR cut the list off; it is incomplete)"
+  defp truncation_note(source, %{truncated: true}),
+    do: " (#{source} cut the list off; it is incomplete)"
 
-  defp truncation_note(_data), do: ""
+  defp truncation_note(_source, _data), do: ""
+
+  defp short_name(registry), do: registry |> to_string() |> String.upcase()
 
   defp registry_list([]), do: "none"
   defp registry_list(registries), do: Enum.map_join(registries, ", ", &registry_display_name/1)

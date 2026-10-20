@@ -255,7 +255,8 @@ alias Prismatic.Registries.CzechRegistryClient
 
 IO.inspect(results, label: "Due Diligence Results")
 
-# Search specific registry
+# Search specific registry. ARES returns at most 100 subjects; when it matched more, the
+# answer is {:partial, first_100, total} with the total ARES stated (pocetCelkem).
 {:ok, ares_data} = Prismatic.Registries.AresClient.search_by_name("ACME s.r.o.")
 {:ok, register} = Prismatic.Registries.JusticeClient.search_commercial_register("ACME s.r.o.")
 {:error, :not_publicly_searchable} = Prismatic.Registries.CuzkClient.search_by_owner("Jan Novák")

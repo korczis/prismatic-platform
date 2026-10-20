@@ -3,12 +3,15 @@ defmodule Prismatic.Registries.AresClientOfflineTest do
   Offline regression coverage for the ARES v3 client (no socket is opened; see
   `Prismatic.Registries.OfflineCase`).
 
-  Pins two fixes:
+  Pins three fixes:
 
     * 2026-07-29: `/ekonomicke-subjekty/vyhledat` accepts only a POST with a
       JSON `EkonomickeSubjektyKomplexFiltr` body, and the free-text filter is
       `obchodniJmeno`. The previous GET with `nazev` / `jmeno` query params was
       rejected with 400 CHYBA_VSTUPU on every call.
+    * GitLab #2122: a search page holding fewer subjects than its `pocetCelkem`
+      is `{:partial, subjects, total}`; `test/fixtures/ares/vyhledat_*.json`
+      are captured search answers (2026-10-20).
     * GitLab #2094: the field mapping reads what an ARES v3 base record really
       carries. Every subject below is served from an unmodified record in
       `test/fixtures/ares/` (fetched 2026-10-18, see its README.md). Where a
@@ -120,6 +123,46 @@ defmodule Prismatic.Registries.AresClientOfflineTest do
                AresClient.search_by_name("Škoda Auto")
     end
 
+    # GitLab #2122: the client asked for 100 subjects and never read
+    # `pocetCelkem`, so the first page of a longer list read as all matches.
+    test "a captured page shorter than its pocetCelkem is {:partial, page, total}" do
+      stub(fn conn -> send_json(conn, raw_fixture("vyhledat_skoda_121_pocet2.json")) end)
+
+      assert {:partial, [skoda_auto, skoda], 12} = AresClient.search_by_name("Škoda")
+      assert skoda_auto.ico == @skoda
+      assert skoda_auto.name == "Škoda Auto a.s."
+      assert skoda.ico == "00213101"
+      assert skoda.name == "ŠKODA a.s."
+    end
+
+    test "positive control: a captured page that holds every match is {:ok, subjects}" do
+      stub(fn conn -> send_json(conn, raw_fixture("vyhledat_skoda_auto_121.json")) end)
+
+      assert {:ok, [%{ico: @skoda, name: "Škoda Auto a.s."}]} =
+               AresClient.search_by_name("Škoda Auto")
+    end
+
+    test "derived from the captured page: a list without pocetCelkem is an error" do
+      body =
+        "vyhledat_skoda_121_pocet2.json"
+        |> raw_fixture()
+        |> Jason.decode!()
+        |> Map.delete("pocetCelkem")
+
+      stub(fn conn -> Req.Test.json(conn, body) end)
+
+      assert {:error, {:unexpected_response, %{"ekonomickeSubjekty" => [_, _]}}} =
+               AresClient.search_by_name("Škoda")
+    end
+
+    test "an empty page under a positive pocetCelkem is an error, not 0 shown of N" do
+      stub(fn conn ->
+        Req.Test.json(conn, %{"pocetCelkem" => 12, "ekonomickeSubjekty" => []})
+      end)
+
+      assert {:error, {:unexpected_response, _body}} = AresClient.search_by_name("Škoda")
+    end
+
     test "a search result whose subjects are not records is an error" do
       stub(fn conn ->
         Req.Test.json(conn, %{"pocetCelkem" => 1, "ekonomickeSubjekty" => ["00177041"]})
@@ -144,6 +187,13 @@ defmodule Prismatic.Registries.AresClientOfflineTest do
       assert body["obchodniJmeno"] == "Komerční banka"
       assert body["pocet"] == 50
       refute Map.has_key?(body, "jmeno")
+    end
+
+    test "a captured page shorter than pocetCelkem is {:partial, page, total} (GitLab #2122)" do
+      stub(fn conn -> send_json(conn, raw_fixture("vyhledat_skoda_121_pocet2.json")) end)
+
+      assert {:partial, [%{ico: @skoda}, %{ico: "00213101"}], 12} =
+               AresClient.search_by_person("Škoda")
     end
   end
 

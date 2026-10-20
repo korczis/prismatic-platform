@@ -51,6 +51,21 @@ defmodule PrismaticWeb.CzechRegistriesLiveUnifiedResultsTest do
     assert html =~ ~r/data-role="registries-answered">\s*0\s*</
   end
 
+  test "a registry that returned only the first page of its matches is named as incomplete" do
+    page = [%{ico: "00177041"}, %{ico: "00213101"}]
+
+    results =
+      results([:ares, :isir], [])
+      |> Map.put(:ares, %{status: :success, data: page, truncated: true, stated_count: 12})
+      |> Map.put(:isir, %{status: :success, data: [%{}], truncated: true, stated_count: nil})
+
+    html = render_component(&CzechRegistriesLive.unified_results/1, results: results)
+
+    assert html =~ ~s(data-role="registries-incomplete")
+    assert html =~ "ARES (Business Registry): 2 returned of 12 matched"
+    assert html =~ "ISIR (Insolvency Registry): 1 returned of an unstated number matched"
+  end
+
   test "with every registry answering, no not-read notice is shown" do
     html =
       render_component(&CzechRegistriesLive.unified_results/1,
@@ -58,6 +73,7 @@ defmodule PrismaticWeb.CzechRegistriesLiveUnifiedResultsTest do
       )
 
     refute html =~ "registries-not-read"
+    refute html =~ "registries-incomplete"
     assert html =~ ~r/data-role="registries-answered">\s*3\s*</
   end
 end

@@ -208,7 +208,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 mb-12">
       <%= case @active_tab do %>
         <% "ares" -> %>
-          <.ares_results results={@results} />
+          <.ares_results results={@results} stated_total={@results_total} />
         <% "justice" -> %>
           <.justice_results results={@results} />
         <% "cuzk" -> %>

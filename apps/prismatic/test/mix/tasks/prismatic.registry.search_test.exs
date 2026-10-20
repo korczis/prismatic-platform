@@ -22,6 +22,10 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
     * item 12: the public register client needs the Czech legal rate limiter,
       which the task (running without the application) has to start.
 
+  And for GitLab #2122: an ARES search page that holds fewer subjects than
+  its `pocetCelkem` is printed as incomplete, with the number ARES stated, in
+  the business, comprehensive and person outputs.
+
   No socket is opened: ARES and the public register are `Req.Test` stubs
   serving captured answers (`Prismatic.OrJusticeFixtures`).
   """
@@ -38,6 +42,16 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
     Mix.shell(Mix.Shell.Process)
     on_exit(fn -> Mix.shell(previous_shell) end)
     :ok
+  end
+
+  # The captured ARES search page that states 12 matches and returns two
+  # (`test/fixtures/ares/README.md`), byte for byte.
+  @ares_truncated_page Path.expand("../../fixtures/ares/vyhledat_skoda_121_pocet2.json", __DIR__)
+
+  defp ares_truncated_page(conn) do
+    conn
+    |> Plug.Conn.put_resp_content_type("application/json")
+    |> Plug.Conn.send_resp(200, File.read!(@ares_truncated_page))
   end
 
   defp printed do
@@ -337,6 +351,23 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
                "• REDACTED HOLDING, SE (IČO: 27927822) - Court: Městský soud v Praze - Status: registered"
     end
 
+    test "a business name search cut off by ARES is printed as incomplete" do
+      stub(fn
+        %Plug.Conn{host: "ares.gov.cz"} = conn -> ares_truncated_page(conn)
+        conn -> Fixtures.route(conn)
+      end)
+
+      assert :ok = Search.run(["Škoda", "--type", "business"])
+
+      output = Enum.join(printed(), "\n")
+
+      assert output =~
+               "ARES matches: 2 (ARES stated 12; only the first ones were returned, " <>
+                 "the list is incomplete)"
+
+      assert output =~ "• Škoda Auto a.s. (IČO: 00177041)"
+    end
+
     test "--type property raises before any request is sent" do
       stub(recording(&Fixtures.route/1))
 
@@ -505,6 +536,37 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
       assert output =~ "Insolvency records found (50 returned of 60 stated; incomplete)"
     end
 
+    test "an ARES list cut off by pocetCelkem is printed as incomplete" do
+      stub(fn
+        %Plug.Conn{host: "ares.gov.cz"} = conn -> ares_truncated_page(conn)
+        conn -> comprehensive(conn)
+      end)
+
+      assert :ok = Search.run(["Škoda", "--registries", "ares"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~
+               "ARES (Business Registry): 2 results (ARES stated 12; only the first ones " <>
+                 "were returned, the list is incomplete)"
+
+      assert output =~
+               "ARES's list is incomplete; the total counts only the subjects it returned."
+
+      assert output =~
+               "Business registrations found in ARES (2 returned of 12 stated; incomplete)"
+    end
+
+    test "positive control: a complete ARES list carries no incompleteness note" do
+      stub(&comprehensive/1)
+
+      assert :ok = Search.run(["REDACTED HOLDING", "--registries", "ares"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~ "ARES (Business Registry): 1 results\n"
+      refute output =~ "ARES's list is incomplete"
+      refute output =~ "ARES stated"
+    end
+
     test "--format json encodes the comprehensive result, error tuples included" do
       stub(&comprehensive/1)
 
@@ -599,6 +661,20 @@ defmodule Mix.Tasks.Prismatic.Registry.SearchTest do
 
       assert output =~
                "Insolvency records: 50 (ISIR stated 60; only the first ones were returned, " <>
+                 "the list is incomplete)"
+    end
+
+    test "business connections cut off by ARES are printed as incomplete" do
+      stub(fn
+        %Plug.Conn{host: "ares.gov.cz"} = conn -> ares_truncated_page(conn)
+        conn -> Plug.Conn.send_resp(conn, 404, "")
+      end)
+
+      assert :ok = Search.run(["Škoda", "--type", "person"])
+      output = Enum.join(printed(), "\n")
+
+      assert output =~
+               "Business connections: 2 (ARES stated 12; only the first ones were returned, " <>
                  "the list is incomplete)"
     end
   end
