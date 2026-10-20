@@ -84,6 +84,7 @@ defmodule Prismatic.Mycelium.Node do
   alias Prismatic.Mycelium.MCPStorage
   alias Prismatic.Mycelium.PatternEncoder
   alias Prismatic.Mycelium.Transport
+  alias PrismaticCore.Utils.EtsInfo
 
   @vsn "1.0.0"
 
@@ -542,12 +543,16 @@ defmodule Prismatic.Mycelium.Node do
   def handle_call(:health_check, _from, state) do
     issues = []
 
-    # Check ETS table health
+    # Check ETS table health. The size is read once and reused by the freshness
+    # check below, which used to call :ets.foldl/3 on a missing table (raising
+    # instead of reporting :patterns_table_unavailable) and then compare a second
+    # :ets.info/2 read against 10.
+    patterns_size = EtsInfo.size(state.patterns_table)
+
     issues =
-      if :ets.info(state.patterns_table, :size) == :undefined do
-        [:patterns_table_unavailable | issues]
-      else
-        issues
+      case patterns_size do
+        {:error, :no_table} -> [:patterns_table_unavailable | issues]
+        {:ok, _size} -> issues
       end
 
     # Check memory usage
@@ -560,27 +565,19 @@ defmodule Prismatic.Mycelium.Node do
         issues
       end
 
-    # Check pattern freshness (patterns created in last hour)
-    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
-
-    recent_patterns =
-      :ets.foldl(
-        fn {_id, pattern}, acc ->
-          if DateTime.compare(pattern.created_at, one_hour_ago) == :gt do
-            acc + 1
-          else
-            acc
-          end
-        end,
-        0,
-        state.patterns_table
-      )
-
+    # Check pattern freshness (patterns created in last hour) — only measurable
+    # when the patterns table exists; a missing table is already reported above.
     issues =
-      if recent_patterns == 0 and :ets.info(state.patterns_table, :size) > 10 do
-        [:no_recent_activity | issues]
-      else
-        issues
+      case patterns_size do
+        {:ok, size} when size > 10 ->
+          if count_recent_patterns(state.patterns_table) == 0 do
+            [:no_recent_activity | issues]
+          else
+            issues
+          end
+
+        _not_applicable ->
+          issues
       end
 
     health_status =
@@ -664,6 +661,24 @@ defmodule Prismatic.Mycelium.Node do
   end
 
   ## Private Functions
+
+  # Patterns created within the last hour.
+  @spec count_recent_patterns(:ets.table()) :: non_neg_integer()
+  defp count_recent_patterns(patterns_table) do
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
+
+    :ets.foldl(
+      fn {_id, pattern}, acc ->
+        if DateTime.compare(pattern.created_at, one_hour_ago) == :gt do
+          acc + 1
+        else
+          acc
+        end
+      end,
+      0,
+      patterns_table
+    )
+  end
 
   defp generate_pattern_id(pattern_data) do
     # Generate deterministic UUID based on pattern content

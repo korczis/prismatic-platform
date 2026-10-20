@@ -60,6 +60,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
   require Logger
 
   alias Prismatic.AutoCrawler.ML.{PageClassifier, RelevanceScorer, TemplateClustering}
+  alias PrismaticCore.Utils.EtsInfo
 
   @typedoc "Model identifier"
   @type model_id ::
@@ -423,8 +424,9 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
         model_state.params != nil and model_state.version != nil
       end)
 
-    # Check embedding cache is accessible
-    cache_healthy = :ets.info(state.embedding_cache, :size) >= 0
+    # Check embedding cache is accessible. `:ets.info(t, :size) >= 0` was true for a
+    # missing table too (:undefined is an atom, and atoms sort above numbers).
+    cache_healthy = match?({:ok, _size}, EtsInfo.size(state.embedding_cache))
 
     if models_healthy and cache_healthy do
       {:reply, :ok, state}

@@ -24,6 +24,8 @@ defmodule Prismatic.MCP.State do
       {:ok, %{system: %{status: :healthy, uptime_seconds: 1234}}}
   """
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @doc """
@@ -349,26 +351,17 @@ defmodule Prismatic.MCP.State do
     end
   end
 
+  # The kernel Blackboard creates its table lazily on the first write, so no
+  # table (or no Blackboard module at all) genuinely means no message is stored:
+  # 0 is the measured answer there, not a stand-in. One read replaces whereis/1
+  # followed by a `|| 0` size fallback, which leaked :undefined for a table that
+  # vanished between the two calls. :ets.info/2 on an atom name never raises, so
+  # the former catch-all rescue had nothing legitimate to catch.
   defp count_blackboard_messages do
-    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
-      true ->
-        try do
-          # Count total entries in Blackboard ETS table
-          table_name = :prismatic_kernel_blackboard
-
-          case :ets.whereis(table_name) do
-            :undefined ->
-              0
-
-            table ->
-              :ets.info(table, :size) || 0
-          end
-        rescue
-          _ -> 0
-        end
-
-      false ->
-        0
+    if Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
+      EtsInfo.size_or(:prismatic_kernel_blackboard, 0)
+    else
+      0
     end
   end
 

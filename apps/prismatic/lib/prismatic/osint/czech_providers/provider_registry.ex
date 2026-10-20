@@ -76,6 +76,8 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
     QualityScorer
   }
 
+  alias PrismaticCore.Utils.EtsInfo
+
   # ETS table names
   @registry_table :czech_provider_registry
   @categories_table :czech_provider_categories
@@ -292,10 +294,15 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
 
   @doc """
   Gets the total count of registered providers.
+
+  Returns `nil` when the registry is not running (its table does not exist):
+  the count was not measured, so it is neither `0` nor `:undefined`. The one
+  lib caller, `DeploymentManager`'s registry health map, reports the value and
+  does no arithmetic on it.
   """
-  @spec get_provider_count() :: non_neg_integer()
+  @spec get_provider_count() :: non_neg_integer() | nil
   def get_provider_count do
-    :ets.info(@registry_table, :size) || 0
+    EtsInfo.size_or(@registry_table, nil)
   end
 
   @doc """

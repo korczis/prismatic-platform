@@ -22,6 +22,8 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
   use GenServer
   require Logger
 
+  alias PrismaticCore.Utils.EtsInfo
+
   @behaviour Prismatic.Transcendence.SafetyModule
 
   @total_restoration_time_guarantee 100
@@ -346,12 +348,12 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     :ok
   end
 
+  # Checkpoints live only in this table, so a missing table means no recovery
+  # point exists (0 → :emergency / :unhealthy). One read replaces the former
+  # `in :ets.all()` check followed by a `|| 0` size fallback, which leaked
+  # :undefined if the table vanished between the two calls.
   defp count_active_checkpoints do
-    if :emergency_checkpoints in :ets.all() do
-      :ets.info(:emergency_checkpoints, :size) || 0
-    else
-      0
-    end
+    EtsInfo.size_or(:emergency_checkpoints, 0)
   end
 
   defp auto_restoration_armed? do
@@ -361,6 +363,9 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
     end
   end
 
+  # nil when there is no checkpoint store or it holds no checkpoint. Status is a
+  # monitoring read: the former bare tab2list/1 raised ArgumentError for a
+  # missing store and took get_emergency_status/0 down with it.
   defp get_last_checkpoint_info do
     case :ets.tab2list(:emergency_checkpoints) do
       [] ->
@@ -370,14 +375,13 @@ defmodule Prismatic.Transcendence.EmergencyRollback do
         {_id, latest} = Enum.max_by(checkpoints, fn {_id, cp} -> cp.timestamp end)
         %{id: latest.id, timestamp: latest.timestamp}
     end
+  rescue
+    ArgumentError -> nil
   end
 
+  # Memory in words; nil when the cache table does not exist (not measured).
   defp get_restoration_cache_size do
-    if :restoration_cache in :ets.all() do
-      :ets.info(:restoration_cache, :memory) || 0
-    else
-      0
-    end
+    EtsInfo.memory_or(:restoration_cache, nil)
   end
 
   defp restoration_performance_optimized? do

@@ -367,15 +367,35 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
     end
 
     test "reflects current protection state" do
-      # Register additional resource and verify it's reflected in status
-      IntegrityPreservation.register_sacred_resource(:test_resource, %{data: "test"})
-      Process.sleep(10)
+      # REGRESSION (#2110): the count was read from an ETS table nothing creates,
+      # so it was :undefined — and `:undefined >= 1` is true, so the old
+      # assertion here could not fail. Registering a new resource must move it.
+      before_count = IntegrityPreservation.get_protection_status().protected_resources
+      assert is_integer(before_count)
+
+      resource_id = :"test_resource_#{System.unique_integer([:positive])}"
+      IntegrityPreservation.register_sacred_resource(resource_id, %{data: "test"})
 
       status = IntegrityPreservation.get_protection_status()
-      assert status.protected_resources >= 1
+      assert status.protected_resources >= before_count + 1
 
       # Change tracking should show activity
       assert is_map(status.change_tracking)
+    end
+
+    test "a stopped monitor reports the count as unavailable, and health as degraded" do
+      # REGRESSION (#2110): with no monitor the status carried :undefined, and
+      # health_check/1 compared it with `> 0` — true for any atom — so it
+      # answered :healthy.
+      # The setup start_link'ed the monitor through initialize_protection/0; no
+      # supervisor owns it, so nothing restarts it after this stop.
+      GenServer.stop(Process.whereis(IntegrityPreservation))
+      assert Process.whereis(IntegrityPreservation) == nil
+
+      assert IntegrityPreservation.get_protection_status().protected_resources == nil
+
+      assert {:degraded, reason} = IntegrityPreservation.health_check(%{})
+      assert reason =~ "unavailable"
     end
   end
 
