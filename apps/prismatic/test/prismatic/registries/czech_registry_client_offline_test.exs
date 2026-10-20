@@ -10,6 +10,11 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
   records". The four sources run in unlinked supervised tasks; `Req.Test`
   stubs follow the `$callers` chain, so one stub routed by host serves all of
   them.
+
+  GitLab #2124: InfoSoud (`:justice`) has no party-name search and is asked no
+  more. It used to answer through a 301 with an application shell that parsed
+  into `court_records: []`, "no court records" for a source never read; it is
+  now an error of every person search, like ČÚZK.
   """
 
   use Prismatic.Registries.OfflineCase, async: false
@@ -30,9 +35,6 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
           ]
         })
 
-      "infosoud.justice.cz" ->
-        Req.Test.html(conn, "<html><body></body></html>")
-
       "isir.justice.cz" ->
         Plug.Conn.send_resp(conn, 500, "")
 
@@ -52,7 +54,7 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
       assert consolidated.insolvency_records == []
       assert consolidated.property_ownership == []
 
-      assert Enum.sort(consolidated.sources_failed) == [:cuzk, :isir]
+      assert Enum.sort(consolidated.sources_failed) == [:cuzk, :isir, :justice]
 
       assert %{source: :isir, reason: {:api_error, 500}} =
                Enum.find(consolidated.errors, &(&1.source == :isir))
@@ -63,10 +65,11 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
       assert consolidated.search_term == "Martin Pavlík"
     end
 
-    # GitLab #2094 item 11: ČÚZK has no public owner search and is asked no
-    # more, so even with every other source answering it is the one source
-    # reported as not read, never an empty property list.
-    test "with every readable source answering, only ČÚZK is reported as not read" do
+    # GitLab #2094 item 11 and #2124: ČÚZK has no public owner search and
+    # InfoSoud no party-name search. Neither is asked, so even with every
+    # other source answering they are the two sources reported as not read,
+    # never an empty property or court list.
+    test "with every readable source answering, only ČÚZK and InfoSoud are not read" do
       test_pid = self()
 
       stub(fn conn ->
@@ -91,12 +94,19 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
       end)
 
       assert {:ok, consolidated} = CzechRegistryClient.search_person("Nikdo Neznámý")
-      assert consolidated.errors == [%{source: :cuzk, reason: :not_publicly_searchable}]
-      assert consolidated.sources_failed == [:cuzk]
+
+      assert consolidated.errors == [
+               %{source: :justice, reason: :not_implemented},
+               %{source: :cuzk, reason: :not_publicly_searchable}
+             ]
+
+      assert consolidated.sources_failed == [:justice, :cuzk]
       assert consolidated.business_connections == []
+      assert consolidated.court_records == []
       assert consolidated.property_ownership == []
       assert_received {:request_to, "ares.gov.cz"}
       refute_received {:request_to, "nahlizenidokn.cuzk.cz"}
+      refute_received {:request_to, "infosoud.justice.cz"}
     end
 
     # GitLab #2094: the sources ran in linked Task.async tasks under
@@ -116,7 +126,7 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
                Enum.find(consolidated.errors, &(&1.source == :isir))
 
       assert [%{name: "Martin Pavlík", ico: "11111111"}] = consolidated.business_connections
-      assert Enum.sort(consolidated.sources_failed) == [:cuzk, :isir]
+      assert Enum.sort(consolidated.sources_failed) == [:cuzk, :isir, :justice]
       assert consolidated.insolvency_stated_count == nil
     end
 
@@ -166,5 +176,13 @@ defmodule Prismatic.Registries.CzechRegistryClientOfflineTest do
       assert [%{name: "Martin Pavlík", ico: "11111111"}] = consolidated.business_connections
       assert :isir in consolidated.sources_failed
     end
+  end
+
+  # GitLab #2124: it sent a ČÚZK address request that the host answers only
+  # with its bot-protection challenge, then always failed on the owner search
+  # (`:not_publicly_searchable`). Nothing called it.
+  test "search_property/1 is gone" do
+    Code.ensure_loaded!(CzechRegistryClient)
+    refute function_exported?(CzechRegistryClient, :search_property, 1)
   end
 end

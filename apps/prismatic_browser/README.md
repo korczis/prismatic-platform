@@ -171,20 +171,13 @@ config :prismatic_browser,
 # Returns a list of companies where the person is listed as an executive or shareholder.
 ```text
 
-#### Search Legal Proceedings (InfoSoud.cz)
+#### Search Legal Proceedings (InfoSoud): not implemented
 
-```elixir
-{:ok, proceedings} = PrismaticBrowser.search_legal_proceedings(
-  first_name: "Ondřej",
-  last_name: "Žáruba",
-  dob: "1986-04-30"
-)
-
-# Or search by company IČO
-{:ok, proceedings} = PrismaticBrowser.search_legal_proceedings(
-  ico: "06853919"
-)
-```text
+`PrismaticBrowser.search_legal_proceedings/1` returns `{:error, :not_implemented}`
+and opens no page. InfoSoud (`infosoud.justice.cz`, which redirects to
+`infosoud.gov.cz/InfoSoud`) looks a proceeding up by court plus case number and
+has no search by person or company (GitLab #2124). Report court proceedings as
+not checked.
 
 #### Search Properties (ČÚZK)
 

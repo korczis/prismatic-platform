@@ -403,18 +403,10 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecs do
         rate_limit_per_minute: 60,
         timeout_ms: 12_000
       },
-      %{
-        id: "infosoud_justice_cz",
-        name: "InfoSoud",
-        category: :legal,
-        subcategory: :court_decisions,
-        base_url: "https://infosoud.justice.cz",
-        capabilities: [:court_decisions, :case_search, :judge_info],
-        data_types: [:court_data, :decision_info],
-        quality_score: 0.90,
-        reliability: :high,
-        timeout_ms: 15_000
-      },
+      # InfoSoud (infosoud_justice_cz) is not listed (GitLab #2124): the host
+      # answers 301 to an Angular application shell with no party search
+      # (apps/prismatic/test/fixtures/infosoud/README.md), so the registry
+      # would route :court_decisions queries to a page it cannot read.
       %{
         id: "nsoud_cz",
         name: "Nejvyšší soud ČR",

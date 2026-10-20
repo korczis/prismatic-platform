@@ -366,7 +366,7 @@ PrismaticCrawler.CzechRegistryCrawler.resume(session_id)
 | **Justice.cz (OR)** | Obchodní rejstřík (Commercial Register), containing data on corporations, board members, and legal entities. | All corporations | Daily |
 | **ČÚZK** | Český úřad zeměměřický a katastrální (Czech Office for Surveying, Mapping and Cadastre), providing land and building ownership data. | All properties in CR | Real-time |
 | **ISIR** | Insolvenční rejstřík (Insolvency Register), tracking bankruptcy and restructuring proceedings. | All insolvency cases | Daily |
-| **Court System** | Judicial records from civil, commercial, and family courts (via InfoSoud.cz). | Wide range of court cases | Weekly |
+| **Court System** | Not implemented: reported as not checked. InfoSoud has no search by party name (GitLab #2124). | None | Never |
 | **RŽP** | Registr živnostenského podnikání (Trade Register), for sole proprietorships and trade licenses. | All sole proprietors | Real-time |
 
 ### 5.2 Business Directories

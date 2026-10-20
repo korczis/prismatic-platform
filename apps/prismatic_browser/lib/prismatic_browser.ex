@@ -1,10 +1,12 @@
+# TACH:COVERAGE_OK - the facade's other functions drive a pooled Playwright browser
+# against live registries; search_legal_proceedings/1 is covered offline.
 defmodule PrismaticBrowser do
   @moduledoc """
   Browser automation for Czech OSINT sources using Playwright.
 
   Provides high-level API for automated data extraction from:
   - Justice.cz (Commercial Register)
-  - InfoSoud.cz (Legal proceedings)
+  - InfoSoud (Legal proceedings): not implemented, see `search_legal_proceedings/1`
   - ČÚZK (Property cadastre)
   - RŽP (Trade Register)
 
@@ -12,13 +14,6 @@ defmodule PrismaticBrowser do
 
       # Search for company in Commercial Register
       {:ok, company_data} = PrismaticBrowser.search_company("Finsider.cz, s.r.o.")
-
-      # Search for person's legal proceedings
-      {:ok, proceedings} = PrismaticBrowser.search_legal_proceedings(
-        first_name: "Ondřej",
-        last_name: "Žáruba",
-        dob: "1986-04-30"
-      )
 
       # Search property cadastre
       {:ok, properties} = PrismaticBrowser.search_properties(
@@ -77,24 +72,20 @@ defmodule PrismaticBrowser do
   end
 
   @doc """
-  Search for legal proceedings (InfoSoud.cz).
+  Legal proceedings of a person or company (InfoSoud): **not implemented**.
 
-  Returns all court cases involving the specified person or company.
+  Returns `{:error, :not_implemented}` without taking a browser session. It
+  used to answer `{:ok, {:ok, []}}` through the pool from a stub that opened no
+  page, which read as "no court proceedings" (GitLab #2124). InfoSoud looks a
+  proceeding up by court plus case number only; see
+  `PrismaticBrowser.Sources.InfoSoudCz`.
 
-  ## Options
-
-  - `:ico` - Company IČO (alternative to name search)
-  - `:dob` - Person date of birth for disambiguation
-  - `:court_level` - Filter by court level (:district, :regional, :high, :supreme)
-  - `:case_type` - Filter by case type
+      iex> PrismaticBrowser.search_legal_proceedings(ico: "06853919")
+      {:error, :not_implemented}
   """
-  @spec search_legal_proceedings(keyword()) ::
-          {:ok, list(map())} | {:error, term()}
-  @spec search_legal_proceedings(term()) :: term()
-  def search_legal_proceedings(opts) do
-    BrowserPool.execute(fn session ->
-      InfoSoudCz.search_proceedings(session, opts)
-    end)
+  @spec search_legal_proceedings(keyword()) :: {:error, :not_implemented}
+  def search_legal_proceedings(opts) when is_list(opts) do
+    InfoSoudCz.search_proceedings(nil, opts)
   end
 
   @doc """

@@ -570,9 +570,16 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     # An empty section above means "none found" only for a source that is
     # not listed here.
     Enum.each(Map.get(results, :errors, []), fn %{source: source, reason: reason} ->
-      say("#{person_source_name(source)}: NOT READ (#{inspect(reason)})")
+      say("#{person_source_name(source)}: #{unread_source_note(reason)}")
     end)
   end
+
+  # A source this client cannot query at all (InfoSoud has no party-name
+  # search, GitLab #2124) was not checked; one whose lookup failed was not read.
+  defp unread_source_note(:not_implemented),
+    do: "NOT CHECKED (this lookup is not implemented; the source says nothing about the person)"
+
+  defp unread_source_note(reason), do: "NOT READ (#{inspect(reason)})"
 
   # ISIR lists at most 50 debtors per request; a list it cut off is not
   # printed as if it were complete.
@@ -726,7 +733,8 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   defp registry_display_name(registry), do: String.upcase(to_string(registry))
 
   # In a person search, :justice is JusticeClient.search_court_decisions/1,
-  # which asks InfoSoud for court decisions, not the public register.
+  # the InfoSoud court-decision lookup, not the public register. It is not
+  # implemented (GitLab #2124), so it is always printed as NOT CHECKED.
   defp person_source_name(:justice), do: "Justice.cz (Court Decisions, InfoSoud)"
   defp person_source_name(source), do: registry_display_name(source)
 

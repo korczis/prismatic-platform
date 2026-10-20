@@ -1,130 +1,32 @@
 defmodule PrismaticBrowser.Sources.InfoSoudCz do
   @moduledoc """
-  InfoSoud.cz (Legal proceedings database) automation.
+  InfoSoud (Czech court proceedings) browser automation: **not implemented**.
 
-  Provides automated extraction of court proceedings for persons and companies.
+  `search_proceedings/2` returns `{:error, :not_implemented}` and opens no page.
 
-  ## URL
+  It used to be a stub that returned `{:ok, []}` for every query, "no court
+  proceedings" from a source it never opened (GitLab #2124), and it named
+  `https://infosoud.justice.cz`, which answers `301` to
+  `https://infosoud.gov.cz/InfoSoud` (captured 2026-10-18,
+  `apps/prismatic/test/fixtures/infosoud/README.md`). That host is an Angular
+  application that looks a proceeding up by **court plus case number**
+  (spisová značka); it has no search by person or company, which is what the
+  options of this function ask for.
 
-  - https://infosoud.justice.cz/
+  `{:error, :not_implemented}` is a source failure, not a clean result: callers
+  must report court proceedings as not checked.
   """
-
-  require Logger
-
-  alias PrismaticBrowser.Telemetry
-
-  @base_url "https://infosoud.justice.cz"
-  _ = @base_url  # Used in implementation comments
 
   @doc """
-  Search for legal proceedings.
+  Legal proceedings of a person or company. Not implemented.
 
-  Returns all court cases matching the search criteria.
-
-  ## Options
-
-  - `:first_name` - Person first name
-  - `:last_name` - Person last name
-  - `:ico` - Company IČO
-  - `:company_name` - Company name
-  - `:dob` - Person date of birth
-  - `:court_level` - Filter by court level
-  - `:case_type` - Filter by case type
-  - `:date_from` - Filter cases from date
-  - `:date_to` - Filter cases to date
-
-  ## Examples
-
-      InfoSoudCz.search_proceedings(session,
-        first_name: "Ondřej",
-        last_name: "Žáruba",
-        dob: "1986-04-30"
-      )
-
-      InfoSoudCz.search_proceedings(session,
-        ico: "06853919"
-      )
+      iex> PrismaticBrowser.Sources.InfoSoudCz.search_proceedings(nil, ico: "06853919")
+      {:error, :not_implemented}
   """
-  @spec search_proceedings(term(), term()) :: term()
-  def search_proceedings(session, opts) do
-    start_time = System.monotonic_time(:millisecond)
-
-    query_desc = build_query_description(opts)
-
-    Telemetry.execute(
-      [:source, :search, :start],
-      %{},
-      %{source: "info_soud_cz", type: "proceedings", query: query_desc}
-    )
-
-    try do
-      result = do_search_proceedings(session, opts)
-
-      end_time = System.monotonic_time(:millisecond)
-      duration = end_time - start_time
-
-      results_count =
-        case result do
-          {:ok, data} when is_list(data) -> length(data)
-          _ -> 0
-        end
-
-      Telemetry.execute(
-        [:source, :search, :stop],
-        %{duration: duration},
-        %{source: "info_soud_cz", type: "proceedings", results_count: results_count}
-      )
-
-      result
-    rescue
-      error ->
-        Telemetry.execute(
-          [:source, :search, :exception],
-          %{},
-          %{source: "info_soud_cz", type: "proceedings", error: inspect(error)}
-        )
-
-        {:error, error}
-    end
-  end
-
-  # Private Implementation
-
-  defp do_search_proceedings(_session, opts) do
-    Logger.info("Searching legal proceedings: #{inspect(opts)}")
-
-    # Playwright implementation:
-    # 1. Navigate to #{@base_url}
-    # 2. Fill search form based on opts
-    # 3. Click search button
-    # 4. Wait for results
-    # 5. Parse list of court cases
-    # 6. For each case, extract:
-    #    - Case number (spisová značka)
-    #    - Court name
-    #    - Court level
-    #    - Case type
-    #    - Parties involved
-    #    - Filing date
-    #    - Case status
-    #    - Next hearing date
-    # 7. Optionally capture screenshot
-
-    # Returns array of court case records extracted from InfoSoud (Czech Court Information System)
-    {:ok, []}
-  end
-
-  defp build_query_description(opts) do
-    ico = Keyword.get(opts, :ico)
-    company_name = Keyword.get(opts, :company_name)
-    first_name = Keyword.get(opts, :first_name)
-    last_name = Keyword.get(opts, :last_name)
-
-    cond do
-      ico -> "IČO: #{ico}"
-      company_name -> "Company: #{company_name}"
-      first_name && last_name -> "#{first_name} #{last_name}"
-      true -> "unknown"
-    end
+  @spec search_proceedings(term(), keyword()) :: {:error, :not_implemented}
+  def search_proceedings(_session, opts) when is_list(opts) do
+    # Nothing is logged: the options often carry a person's name and date of
+    # birth, and the answer itself says the source was not checked.
+    {:error, :not_implemented}
   end
 end

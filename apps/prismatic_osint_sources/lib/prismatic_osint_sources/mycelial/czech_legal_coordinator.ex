@@ -70,11 +70,20 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
       data_type: :commercial_register,
       group: :justice_ministry
     },
+    # infosoud.justice.cz answers 301 to this host (captured 2026-10-18,
+    # apps/prismatic/test/fixtures/infosoud/README.md). The URL is a label for
+    # the health report. CourtCases still searches the dead host and parses
+    # the app shell it is redirected to, so its results are unread
+    # (GitLab #2105): the health check reports that and does not call
+    # CourtCases.health_check/0, whose 200 from the shell would read as healthy.
     court_cases: %{
       module: PrismaticOsintSources.Adapters.Czech.CourtCases,
-      source_url: "https://infosoud.justice.cz",
+      source_url: "https://infosoud.gov.cz/InfoSoud",
       data_type: :litigation,
-      group: :justice_ministry
+      group: :justice_ministry,
+      results_unread:
+        "searches infosoud.justice.cz, which redirects to an app shell with no " <>
+          "search results; results are not read (GitLab #2105)"
     },
     executors: %{
       module: PrismaticOsintSources.Adapters.Czech.Executors,
@@ -472,7 +481,32 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
     %{state | adapter_states: new_adapter_states, health_timeline: new_timeline}
   end
 
-  defp check_adapter_health(adapter_id, config) do
+  @doc """
+  Health of one adapter from its `config` entry.
+
+  An entry with `results_unread` is `:unhealthy` with that reason as its issue,
+  and the adapter's own `health_check/0` is not called: a host that answers
+  does not mean the adapter reads its answers.
+
+      iex> config = %{module: :no_such_adapter, results_unread: "parses an app shell"}
+      iex> health = PrismaticOsintSources.Mycelial.CzechLegalCoordinator.check_adapter_health(:x, config)
+      iex> {health.health, health.issues}
+      {:unhealthy, ["parses an app shell"]}
+  """
+  @spec check_adapter_health(atom(), map()) :: map()
+  def check_adapter_health(_adapter_id, %{results_unread: reason}) when is_binary(reason) do
+    metrics = %{response_time_ms: 0, success_rate: 0.0}
+
+    %{
+      health: :unhealthy,
+      health_score: calculate_health_score(:unhealthy, metrics),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+      issues: [reason],
+      metrics: metrics
+    }
+  end
+
+  def check_adapter_health(adapter_id, config) do
     module = config.module
     start_time = System.monotonic_time(:millisecond)
 

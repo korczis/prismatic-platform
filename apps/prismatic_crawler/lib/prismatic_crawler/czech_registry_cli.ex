@@ -1,3 +1,5 @@
+# TACH:COVERAGE_OK - main/1 and investigate_target/2 start a live crawl, the status
+# listings query the crawler GenServer; the report display is covered offline.
 # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
 # Why: CLI tool — stdout output to terminal is intentional.
 defmodule PrismaticCrawler.CzechRegistryCli do
@@ -15,6 +17,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   """
 
   alias PrismaticCrawler.{CzechRegistryCrawler, StateManager}
+
   require Logger
 
   @doc """
@@ -260,19 +263,46 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ]
 
     Enum.each(registries, fn {name, key, icon} ->
-      progress_status = get_registry_progress_status(status, key)
+      progress_status = registry_progress_status(status, key)
       IO.puts("#{icon} #{String.pad_trailing(name, 25)} #{progress_status}")
     end)
   end
 
-  defp get_registry_progress_status(status, registry_key) do
+  @doc """
+  The progress line of one registry in the investigation status view.
+
+  A registry entry with `status: :not_checked` was never read (the court
+  registry, GitLab #2124): it is not "Completed (0 records)".
+
+      iex> PrismaticCrawler.CzechRegistryCli.registry_progress_status(
+      ...>   %{preliminary_results: %{court_registry: %{status: :not_checked, results: []}}},
+      ...>   :court_registry
+      ...> )
+      "✗ NOT CHECKED (lookup not implemented)"
+
+      iex> PrismaticCrawler.CzechRegistryCli.registry_progress_status(
+      ...>   %{preliminary_results: %{isir: %{total_found: 0, results: []}}},
+      ...>   :isir
+      ...> )
+      "✓ Completed (0 records)"
+
+      iex> PrismaticCrawler.CzechRegistryCli.registry_progress_status(%{}, :isir)
+      "⏳ Pending"
+  """
+  @spec registry_progress_status(map(), atom()) :: String.t()
+  def registry_progress_status(status, registry_key) do
+    preliminary = Map.get(status, :preliminary_results) || %{}
+    current = Map.get(status, :current_registry)
+
     cond do
-      Map.get(status, :preliminary_results) && Map.has_key?(Map.get(status, :preliminary_results), registry_key) ->
-        record_count = length(get_in(status, [:preliminary_results, registry_key, :results]) || [])
+      match?(%{status: :not_checked}, Map.get(preliminary, registry_key)) ->
+        "✗ NOT CHECKED (lookup not implemented)"
+
+      Map.has_key?(preliminary, registry_key) ->
+        record_count = length(get_in(preliminary, [registry_key, :results]) || [])
         "✓ Completed (#{record_count} records)"
 
-      Map.get(status, :current_registry) &&
-          String.downcase(Map.get(status, :current_registry)) =~ Atom.to_string(registry_key) ->
+      current && String.downcase(current) =~ Atom.to_string(registry_key) ->
         "🔄 In Progress"
 
       true ->
@@ -368,7 +398,8 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       IO.puts("• Correlation Confidence: #{Map.get(findings, :correlation_confidence)}%")
     end
 
-    if Map.get(summary, :summary_assessment) && not Enum.empty?(Map.get(summary, :summary_assessment)) do
+    if Map.get(summary, :summary_assessment) &&
+         not Enum.empty?(Map.get(summary, :summary_assessment)) do
       IO.puts("")
       IO.puts("Assessment:")
 
@@ -377,7 +408,8 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       end)
     end
 
-    if Map.get(summary, :critical_findings) && not Enum.empty?(Map.get(summary, :critical_findings)) do
+    if Map.get(summary, :critical_findings) &&
+         not Enum.empty?(Map.get(summary, :critical_findings)) do
       IO.puts("")
       IO.puts("🚨 Critical Findings:")
 
@@ -392,6 +424,14 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       IO.puts("Investigation Completeness: #{Map.get(completeness, :completeness_percentage)}%")
       IO.puts("Success Rate: #{Map.get(completeness, :success_percentage)}%")
       IO.puts("Assessment: #{Map.get(completeness, :assessment)}")
+
+      case Map.get(completeness, :registries_not_checked) do
+        [_ | _] = not_checked ->
+          IO.puts("Registries Not Checked: #{Enum.join(not_checked, ", ")}")
+
+        _none ->
+          :ok
+      end
     end
   end
 
@@ -405,17 +445,29 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ══════════════════════════════════════════════════════════════
     """)
 
+    # A registry that was not checked has `total_found: nil`: it adds nothing
+    # to the total and is named as not checked, never as zero records.
     total_records =
       Enum.reduce(findings, 0, fn {_key, registry_data}, acc ->
-        acc + (Map.get(registry_data, :total_found, 0))
+        case Map.get(registry_data, :total_found) do
+          found when is_integer(found) -> acc + found
+          _not_counted -> acc
+        end
       end)
 
     IO.puts("Total Records Across All Registries: #{total_records}")
     IO.puts("")
 
     Enum.each(findings, fn {_key, registry_data} ->
-      if Map.get(registry_data, :total_found) > 0 do
-        IO.puts("#{Map.get(registry_data, :registry)}: #{Map.get(registry_data, :total_found)} records")
+      case registry_data do
+        %{status: :not_checked} ->
+          IO.puts("#{Map.get(registry_data, :registry)}: NOT CHECKED")
+
+        %{total_found: found} when is_integer(found) and found > 0 ->
+          IO.puts("#{Map.get(registry_data, :registry)}: #{found} records")
+
+        _no_records ->
+          :ok
       end
     end)
   end
@@ -506,19 +558,35 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ══════════════════════════════════════════════════════════════
     """)
 
-    IO.puts("Total Legal Proceedings: #{Map.get(analysis, :total_proceedings)}")
+    case analysis do
+      # GitLab #2124: with the court registry not checked there is no total;
+      # a blank or a 0 would read as "no proceedings".
+      %{status: :incomplete} ->
+        IO.puts("Total Legal Proceedings: NOT COUNTED (the court registry was not checked)")
 
-    if Map.get(analysis, :court_proceedings) do
-      court = Map.get(analysis, :court_proceedings)
-      IO.puts("Court Cases: #{Map.get(court, :total_court_cases)}")
+      _complete ->
+        IO.puts("Total Legal Proceedings: #{Map.get(analysis, :total_proceedings)}")
+    end
 
-      if Map.get(court, :family_cases) do
-        IO.puts("• Family Cases: #{get_in(court, [:family_cases, :count])}")
-      end
+    case Map.get(analysis, :court_proceedings) do
+      # GitLab #2124: the court registry (InfoSoud) is not implemented; its
+      # cases are not "0".
+      %{status: :not_checked} ->
+        IO.puts("Court Cases: NOT CHECKED (the court registry lookup is not implemented)")
 
-      if Map.get(court, :civil_cases) do
-        IO.puts("• Civil Cases: #{get_in(court, [:civil_cases, :count])}")
-      end
+      %{} = court ->
+        IO.puts("Court Cases: #{Map.get(court, :total_court_cases)}")
+
+        if Map.get(court, :family_cases) do
+          IO.puts("• Family Cases: #{get_in(court, [:family_cases, :count])}")
+        end
+
+        if Map.get(court, :civil_cases) do
+          IO.puts("• Civil Cases: #{get_in(court, [:civil_cases, :count])}")
+        end
+
+      _none ->
+        :ok
     end
 
     if Map.get(analysis, :insolvency_proceedings) do
@@ -552,7 +620,13 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ══════════════════════════════════════════════════════════════
     """)
 
-    IO.puts("Total Family Cases: #{Map.get(analysis, :total_family_cases)}")
+    case analysis do
+      %{status: :not_checked} ->
+        IO.puts("Total Family Cases: NOT CHECKED (the court registry lookup is not implemented)")
+
+      _checked ->
+        IO.puts("Total Family Cases: #{Map.get(analysis, :total_family_cases)}")
+    end
 
     if Map.get(analysis, :divorce_analysis) do
       divorce = Map.get(analysis, :divorce_analysis)
@@ -783,6 +857,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       :medium -> "🟡 MEDIUM RISK"
       :low -> "🟢 LOW RISK"
       :minimal -> "⚪ MINIMAL RISK"
+      :not_assessed -> "NOT ASSESSED (a registry was not checked)"
       _ -> "❓ UNKNOWN"
     end
   end

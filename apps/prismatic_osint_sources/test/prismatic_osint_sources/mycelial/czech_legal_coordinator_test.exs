@@ -227,4 +227,44 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
       assert result.successful + result.failed > 0
     end
   end
+
+  describe "adapter source URLs (GitLab #2124)" do
+    # infosoud.justice.cz answers 301 to infosoud.gov.cz/InfoSoud (captured
+    # 2026-10-18); the health report named the dead host.
+    test "the court-cases adapter names the host InfoSoud answers from" do
+      name = :"test_coordinator_urls_#{System.unique_integer([:positive])}"
+      {:ok, pid} = GenServer.start_link(CzechLegalCoordinator, [], name: name)
+      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+
+      assert {:ok, %{config: config}} = GenServer.call(name, {:get_adapter_status, :court_cases})
+      assert config.source_url == "https://infosoud.gov.cz/InfoSoud"
+    end
+
+    # CourtCases.health_check/0 got a 200 from the app shell the dead host
+    # redirects to, so the domain health report graded an adapter that reads
+    # nothing as :healthy with score 1.0.
+    test "the court-cases adapter is reported unhealthy because its results are unread" do
+      name = :"test_coordinator_health_#{System.unique_integer([:positive])}"
+      {:ok, pid} = GenServer.start_link(CzechLegalCoordinator, [], name: name)
+      on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+
+      assert {:ok, %{config: config}} = GenServer.call(name, {:get_adapter_status, :court_cases})
+      health = CzechLegalCoordinator.check_adapter_health(:court_cases, config)
+
+      assert health.health == :unhealthy
+      assert [issue] = health.issues
+      assert issue =~ "results are not read"
+      assert health.health_score < 1.0
+    end
+
+    # Positive control: the general path still runs for an entry without
+    # `results_unread` (an unloadable module, so nothing is requested).
+    test "an adapter without results_unread goes through the general check" do
+      health = CzechLegalCoordinator.check_adapter_health(:x, %{module: :no_such_adapter})
+
+      assert health.issues == ["module not loaded"]
+    end
+  end
+
+  doctest CzechLegalCoordinator, only: [check_adapter_health: 2]
 end
