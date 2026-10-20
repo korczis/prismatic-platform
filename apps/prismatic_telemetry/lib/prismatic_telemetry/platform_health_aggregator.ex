@@ -978,13 +978,19 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
     _ -> 0
   end
 
+  # nil when there is no :phoenix_live_view_sessions table to count — the metric
+  # is unmeasured, not zero. The former `|| 0` size fallback never fired: a
+  # missing table answers :undefined, which is truthy, so active_sessions was
+  # :undefined. The former ArgumentError rescue could not fire either:
+  # :ets.info/2 raises only for a malformed reference, never for an atom name.
+  # (prismatic_telemetry has no umbrella dependencies, so PrismaticCore's
+  # EtsInfo helper is not available here.)
+  @spec count_liveview_sessions() :: non_neg_integer() | nil
   defp count_liveview_sessions do
-    :ets.info(:phoenix_live_view_sessions, :size) || 0
-    # :ets.info/2 raises ArgumentError for a malformed table reference (verified
-    # empirically), matching this module's own get_snapshot/get_history/get_alerts
-    # ArgumentError handling for ETS table access.
-  rescue
-    _ in [ArgumentError] -> 0
+    case :ets.info(:phoenix_live_view_sessions, :size) do
+      :undefined -> nil
+      size -> size
+    end
   end
 
   defp all_apps do

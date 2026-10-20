@@ -25,6 +25,8 @@ defmodule PrismaticWeb.Auth.TokenBlacklist do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @table_name :token_blacklist
@@ -98,12 +100,18 @@ defmodule PrismaticWeb.Auth.TokenBlacklist do
   ## Returns
 
   - Integer count of currently blacklisted tokens
+  - `nil` when the blacklist is not running (its table does not exist): the
+    count was not read, so it is neither `0` nor `:undefined`. Before #2110 the
+    same case returned the atom `:undefined` despite the integer spec. No lib
+    code calls this function; a consumer must match `nil` before comparing
+    (`nil > 0` is true in term order).
   """
-  @spec count() :: non_neg_integer()
+  @spec count() :: non_neg_integer() | nil
   def count do
-    :ets.info(@table_name, :size) || 0
-  rescue
-    ArgumentError -> 0
+    # The former `|| 0` size fallback returned :undefined for a missing table
+    # (truthy, so `||` never fell back), and :ets.info/2 on an atom name never
+    # raises, so the former ArgumentError rescue could not fire.
+    EtsInfo.size_or(@table_name, nil)
   end
 
   @doc """

@@ -62,6 +62,7 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   require Logger
 
   alias Prismatic.MycelialHub.Events
+  alias PrismaticCore.Utils.EtsInfo
 
   @ets_table :mycelial_cycle_detector
   @cleanup_interval_ms 30_000
@@ -209,7 +210,8 @@ defmodule Prismatic.MycelialHub.CycleDetector do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    tracked_count = :ets.info(@ets_table, :size) || 0
+    # @ets_table is created in init/1 and deleted only in terminate/2.
+    tracked_count = EtsInfo.size!(@ets_table)
 
     avg_path_length =
       if state.stats.total_events_checked > 0 do
@@ -368,8 +370,9 @@ defmodule Prismatic.MycelialHub.CycleDetector do
       created_at: event.created_at
     }
 
-    # Check table size before inserting
-    if :ets.info(@ets_table, :size) < @max_tracked_events do
+    # Check table size before inserting. A missing table raises a typed error here;
+    # :undefined compared as "not below the limit" and sent it down the cleanup path.
+    if EtsInfo.size!(@ets_table) < @max_tracked_events do
       :ets.insert(@ets_table, {content_hash, metadata})
     else
       # Table full - cleanup old entries

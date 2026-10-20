@@ -20,6 +20,8 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
 
   use PrismaticWeb, :controller
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @tracker_path "assets/js/visitor-intelligence-tracker.js"
@@ -782,9 +784,13 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
     events_table = ensure_ets_table(:visitor_events)
     fingerprints_table = ensure_ets_table(:visitor_fingerprints)
 
-    active_sessions = :ets.info(sessions_table, :size) || 0
-    total_events = :ets.info(events_table, :size) || 0
-    unique_fingerprints = :ets.info(fingerprints_table, :size) || 0
+    # nil if a table vanished after ensure_ets_table/1 (its owner exited): the
+    # count was not read. `|| 0` size fallback returned :undefined there,
+    # because a missing table's :undefined is truthy and `||` keeps it. The
+    # only consumer is the stats action, which renders the map as JSON (null).
+    active_sessions = EtsInfo.size_or(sessions_table, nil)
+    total_events = EtsInfo.size_or(events_table, nil)
+    unique_fingerprints = EtsInfo.size_or(fingerprints_table, nil)
 
     %{
       active_sessions: active_sessions,

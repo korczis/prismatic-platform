@@ -45,6 +45,22 @@ defmodule Prismatic.WebFetch.HttpClientTest do
         assert value >= 0, "#{inspect(key)} is negative: #{inspect(value)}"
       end
     end
+
+    # REGRESSION (#2110): the two tests above pass on a counter that is
+    # permanently 0 — the exact symptom of #2042, where the metrics table was
+    # never created and get_counter/1 read 0 forever. A request must move them.
+    # POST to a closed loopback port fails at connect without leaving the host,
+    # and Req does not retry a POST; max_retries: 1 disables this client's retry.
+    test "a failed request increments total_requests and failed_requests" do
+      before = HttpClient.get_metrics()
+      url = "http://127.0.0.1:1/http-client-metrics-#{System.unique_integer([:positive])}"
+
+      assert {:error, _reason} = HttpClient.post(url, "", max_retries: 1, circuit_breaker: false)
+
+      after_request = HttpClient.get_metrics()
+      assert after_request.total_requests >= before.total_requests + 1
+      assert after_request.failed_requests >= before.failed_requests + 1
+    end
   end
 
   describe "circuit breaker state" do

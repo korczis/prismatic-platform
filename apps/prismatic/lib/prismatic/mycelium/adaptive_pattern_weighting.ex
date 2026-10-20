@@ -37,6 +37,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
   require Logger
 
   alias Prismatic.Mycelium.PatternLearningEngine
+  alias PrismaticCore.Utils.EtsInfo
 
   # Cache table for frequently accessed weights
   @weight_cache_table :adaptive_weight_cache
@@ -208,13 +209,14 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
   """
   @spec get_weight_stats() :: map()
   def get_weight_stats do
-    case :ets.whereis(@weight_cache_table) do
-      :undefined ->
+    # One read decides both "does the cache exist" and its size, so a table
+    # deleted between a whereis/1 check and the size read cannot surface as
+    # cached_weights: :undefined.
+    case EtsInfo.size(@weight_cache_table) do
+      {:error, :no_table} ->
         %{error: "Weight cache not initialized"}
 
-      _ ->
-        cache_size = :ets.info(@weight_cache_table, :size) || 0
-
+      {:ok, cache_size} ->
         weight_entries =
           :ets.foldl(
             fn
@@ -476,9 +478,11 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
     # Group requests by domain for efficient batch fetching
     domain_groups = Enum.group_by(weight_requests, & &1.domain)
 
-    # Fetch weights for each domain
+    # Fetch weights for each domain. This used to call
+    # fetch_weight_from_learning_engine/3, which answers one float, and then
+    # Map.get/3 on that float raised BadMapError: every bulk call failed.
     Enum.reduce(domain_groups, %{}, fn {domain, requests}, acc ->
-      domain_weights = fetch_weight_from_learning_engine("", domain, fallback_weight)
+      domain_weights = fetch_domain_weights(domain)
 
       # Create cache entries for each request in this domain
       domain_cache =
@@ -490,6 +494,20 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
       Map.merge(acc, domain_cache)
     end)
+  end
+
+  # All learned weights of a domain, or %{} when the learning engine is not
+  # running (every pattern then takes the fallback weight).
+  @spec fetch_domain_weights(atom()) :: map()
+  defp fetch_domain_weights(domain) do
+    PatternLearningEngine.get_pattern_weights(domain)
+  catch
+    :exit, _reason ->
+      Logger.warning(
+        "[AdaptivePatternWeighting] Learning engine not available, using fallback weights"
+      )
+
+      %{}
   end
 
   @spec apply_cached_weight(map(), map(), map(), keyword()) :: map()

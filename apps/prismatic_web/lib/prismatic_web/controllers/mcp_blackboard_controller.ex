@@ -69,6 +69,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
   import PrismaticWeb.MCP.Validation
 
   alias Prismatic.MCP.Blackboard
+  alias PrismaticCore.Utils.EtsInfo
 
   require Logger
 
@@ -315,93 +316,87 @@ defmodule PrismaticWeb.MCPBlackboardController do
         },
         "memory_kb": 256
       }
+
+  A table that does not exist is reported as `{"status": "missing", "size": null}`,
+  its count in `stats` is `null`, `memory_kb` is `null` (a partial sum would
+  understate it) and the overall status is `"degraded"`.
   """
   @spec health(term(), term()) :: term()
   def health(conn, _params) do
+    # The table readers below answer for a missing table instead of raising, so
+    # there is no failure left for a catch-all rescue to turn into a 500.
     with_telemetry(:blackboard_health, %{}, fn ->
-      try do
-        # Get ETS table status
-        tables_status = %{
-          frames: get_table_status(:blackboard_frames),
-          history: get_table_status(:blackboard_history),
-          metadata: get_table_status(:blackboard_metadata),
-          dependencies: get_table_status(:blackboard_dependencies),
-          messages: get_table_status(:blackboard_messages),
-          topics: get_table_status(:blackboard_topics)
-        }
+      # Get ETS table status
+      tables_status = %{
+        frames: get_table_status(:blackboard_frames),
+        history: get_table_status(:blackboard_history),
+        metadata: get_table_status(:blackboard_metadata),
+        dependencies: get_table_status(:blackboard_dependencies),
+        messages: get_table_status(:blackboard_messages),
+        topics: get_table_status(:blackboard_topics)
+      }
 
-        # Calculate stats
-        stats = %{
-          frame_count: table_size(:blackboard_frames),
-          message_count: table_size(:blackboard_messages),
-          topic_count: table_size(:blackboard_topics),
-          history_count: table_size(:blackboard_history)
-        }
+      # Calculate stats
+      stats = %{
+        frame_count: table_size(:blackboard_frames),
+        message_count: table_size(:blackboard_messages),
+        topic_count: table_size(:blackboard_topics),
+        history_count: table_size(:blackboard_history)
+      }
 
-        # Calculate memory usage (approximate)
-        memory_kb =
-          [
-            :blackboard_frames,
-            :blackboard_history,
-            :blackboard_metadata,
-            :blackboard_dependencies,
-            :blackboard_messages,
-            :blackboard_topics
-          ]
-          |> Enum.map(&table_memory/1)
-          |> Enum.sum()
-          |> div(1024)
+      memory_kb =
+        tables_memory_kb([
+          :blackboard_frames,
+          :blackboard_history,
+          :blackboard_metadata,
+          :blackboard_dependencies,
+          :blackboard_messages,
+          :blackboard_topics
+        ])
 
-        # Determine overall health
-        status =
-          if Enum.all?(tables_status, fn {_, v} -> v.status == "active" end) do
-            "healthy"
-          else
-            "degraded"
-          end
+      # Determine overall health
+      status =
+        if Enum.all?(tables_status, fn {_, v} -> v.status == "active" end) do
+          "healthy"
+        else
+          "degraded"
+        end
 
-        response = %{
-          status: status,
-          tables: tables_status,
-          stats: stats,
-          memory_kb: memory_kb,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-        }
+      response = %{
+        status: status,
+        tables: tables_status,
+        stats: stats,
+        memory_kb: memory_kb,
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      }
 
-        json(conn, response)
-      rescue
-        error ->
-          Logger.error("Blackboard health check failed: #{inspect(error)}")
-
-          conn
-          |> put_status(:internal_server_error)
-          |> json(%{
-            status: "unhealthy",
-            error: "Health check failed",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-          })
-      end
+      json(conn, response)
     end)
   end
 
   # Private helpers
 
+  # :ets.info/2 answers :undefined for a missing table; it does not raise. The
+  # former rescue-based "missing" branch therefore never ran: every table read
+  # as "active" with size :undefined, `|| 0` kept :undefined as well, and the
+  # memory sum raised — so this endpoint answered 500 "unhealthy" whenever a
+  # table was absent instead of reporting which one.
   defp get_table_status(table) do
-    size = :ets.info(table, :size)
-    %{status: "active", size: size}
-  rescue
-    _ -> %{status: "missing", size: 0}
+    case EtsInfo.size(table) do
+      {:ok, size} -> %{status: "active", size: size}
+      {:error, :no_table} -> %{status: "missing", size: nil}
+    end
   end
 
-  defp table_size(table) do
-    :ets.info(table, :size) || 0
-  rescue
-    _ -> 0
-  end
+  defp table_size(table), do: EtsInfo.size_or(table, nil)
 
-  defp table_memory(table) do
-    :ets.info(table, :memory) || 0
-  rescue
-    _ -> 0
+  # :ets.info/2 reports memory in words; converted to KiB here. nil when any
+  # table is missing.
+  defp tables_memory_kb(tables) do
+    words = Enum.map(tables, &EtsInfo.memory_or(&1, nil))
+
+    if !Enum.any?(words, &is_nil/1) do
+      div(Enum.sum(words) * :erlang.system_info(:wordsize), 1024)
+    end
   end
 end

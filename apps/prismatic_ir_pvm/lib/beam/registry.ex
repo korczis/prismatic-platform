@@ -41,6 +41,7 @@ defmodule Prismatic.IR.BEAM.Registry do
   use GenServer
 
   alias Prismatic.IR.BEAM.Capability
+  alias PrismaticCore.Utils.EtsInfo
 
   require Logger
 
@@ -51,10 +52,10 @@ defmodule Prismatic.IR.BEAM.Registry do
   Registry options.
   """
   @type start_opts :: [
-    name: GenServer.name(),
-    telemetry: boolean(),
-    auto_index: boolean()
-  ]
+          name: GenServer.name(),
+          telemetry: boolean(),
+          auto_index: boolean()
+        ]
 
   # Public API
 
@@ -171,10 +172,14 @@ defmodule Prismatic.IR.BEAM.Registry do
 
   @doc """
   Returns the count of registered capabilities.
+
+  Raises `PrismaticCore.Utils.EtsInfo.NoTableError` when the registry is not
+  running (its table does not exist), the same way `all/0` and `lookup/1` fail
+  for a missing table. It never reports `:undefined` as the count.
   """
   @spec count() :: non_neg_integer()
   def count do
-    :ets.info(@table_name, :size) || 0
+    EtsInfo.size!(@table_name)
   end
 
   @doc """
@@ -189,7 +194,7 @@ defmodule Prismatic.IR.BEAM.Registry do
       by_domain: group_by(capabilities, :domain),
       by_category: group_by(capabilities, :category),
       by_performance_class: group_by(capabilities, :performance_class),
-      memory_usage_words: :ets.info(@table_name, :memory) || 0
+      memory_usage_words: EtsInfo.memory!(@table_name)
     }
   end
 
@@ -273,27 +278,28 @@ defmodule Prismatic.IR.BEAM.Registry do
     start_time = System.monotonic_time(:millisecond)
 
     # Register all capabilities
-    results = Enum.map(capabilities, fn capability ->
-      mfa = {capability.module, capability.function, capability.arity}
+    results =
+      Enum.map(capabilities, fn capability ->
+        mfa = {capability.module, capability.function, capability.arity}
 
-      # Store capability
-      :ets.insert(@table_name, {mfa, capability})
+        # Store capability
+        :ets.insert(@table_name, {mfa, capability})
 
-      # Create indexes
-      if capability.domain do
-        :ets.insert(@index_table, {{:domain, capability.domain}, mfa})
-      end
+        # Create indexes
+        if capability.domain do
+          :ets.insert(@index_table, {{:domain, capability.domain}, mfa})
+        end
 
-      if capability.category do
-        :ets.insert(@index_table, {{:category, capability.category}, mfa})
-      end
+        if capability.category do
+          :ets.insert(@index_table, {{:category, capability.category}, mfa})
+        end
 
-      if capability.performance_class do
-        :ets.insert(@index_table, {{:performance_class, capability.performance_class}, mfa})
-      end
+        if capability.performance_class do
+          :ets.insert(@index_table, {{:performance_class, capability.performance_class}, mfa})
+        end
 
-      :ok
-    end)
+        :ok
+      end)
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -312,7 +318,7 @@ defmodule Prismatic.IR.BEAM.Registry do
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:clear, _from, %{telemetry_enabled: telemetry_enabled} = state) do
-    count_before = :ets.info(@table_name, :size) || 0
+    count_before = EtsInfo.size!(@table_name)
 
     :ets.delete_all_objects(@table_name)
     :ets.delete_all_objects(@index_table)
@@ -348,7 +354,6 @@ defmodule Prismatic.IR.BEAM.Registry do
   defp group_by(capabilities, field) do
     capabilities
     |> Enum.group_by(&Map.get(&1, field))
-    |> Enum.map(fn {key, values} -> {key, length(values)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {key, values} -> {key, length(values)} end)
   end
 end

@@ -97,4 +97,16 @@ defmodule Prismatic.PromptLibrary.Cache.TTLStoreTest do
 
     assert_receive {:telemetry, %{count: 1}, %{layer: :test_layer, key_type: :thing}}
   end
+
+  test "stats/1 reports size as nil, not :undefined, when the entry table is gone",
+       %{ctx: ctx} do
+    # REGRESSION (#2110): size was `:ets.info(table, :size) || 0`, which keeps the
+    # atom :undefined for a missing table.
+    TTLStore.put(ctx, "k1", "v1", 60_000, :thing)
+    assert %{size: 1, writes: 1} = TTLStore.stats(ctx)
+
+    :ets.delete(ctx.table)
+
+    assert %{size: nil, writes: 1} = TTLStore.stats(ctx)
+  end
 end

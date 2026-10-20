@@ -22,6 +22,8 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
+
   require Logger
 
   @table_name :intelligence_sessions
@@ -243,7 +245,9 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    active_sessions = :ets.info(@table_name, :size) || 0
+    # @table_name is created by this process in init/1; its absence is a broken
+    # invariant, reported as a typed error rather than as active_sessions: :undefined.
+    active_sessions = EtsInfo.size!(@table_name)
 
     # Collect detailed statistics
     sessions = :ets.tab2list(@table_name)

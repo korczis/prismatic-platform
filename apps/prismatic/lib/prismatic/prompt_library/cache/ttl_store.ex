@@ -32,6 +32,8 @@ defmodule Prismatic.PromptLibrary.Cache.TTLStore do
   `:ets.update_counter/4` (lock-free, no GenServer bottleneck).
   """
 
+  alias PrismaticCore.Utils.EtsInfo
+
   @typedoc "Runtime context describing one cache layer's tables + limits."
   @type ctx :: %{
           table: atom(),
@@ -115,15 +117,27 @@ defmodule Prismatic.PromptLibrary.Cache.TTLStore do
     :ok
   end
 
-  @doc "Returns the hit/miss/write/eviction counters plus current size."
-  @spec stats(ctx()) :: map()
+  @doc """
+  Returns the hit/miss/write/eviction counters plus current size.
+
+  `size` is `nil` when the layer's entry table does not exist (the layer is
+  down or restarting): the size was not measured. It used to be the atom
+  `:undefined`, because `:ets.info/2 || 0` never falls back for a missing table.
+  """
+  @spec stats(ctx()) :: %{
+          hits: non_neg_integer(),
+          misses: non_neg_integer(),
+          writes: non_neg_integer(),
+          evictions: non_neg_integer(),
+          size: non_neg_integer() | nil
+        }
   def stats(%{table: table, stats_table: stats_table}) do
     %{
       hits: counter(stats_table, :hits),
       misses: counter(stats_table, :misses),
       writes: counter(stats_table, :writes),
       evictions: counter(stats_table, :evictions),
-      size: :ets.info(table, :size) || 0
+      size: EtsInfo.size_or(table, nil)
     }
   end
 
@@ -139,7 +153,9 @@ defmodule Prismatic.PromptLibrary.Cache.TTLStore do
   # recency is acceptable and cheaper.
   @spec evict_if_needed(ctx(), atom()) :: :ok
   defp evict_if_needed(%{table: table, max_entries: max} = ctx, key_type) do
-    size = :ets.info(table, :size) || 0
+    # put/5 has just inserted into `table`, so it exists here; if it vanished in
+    # between, raise the typed error rather than compare :undefined > max (true).
+    size = EtsInfo.size!(table)
 
     if size > max do
       to_drop = size - max

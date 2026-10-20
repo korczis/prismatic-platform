@@ -7,6 +7,7 @@ Essential helper modules shared across all platform applications.
 | Module | Purpose |
 |--------|---------|
 | `config.ex` | Configuration management -- environment-specific config loading, validation, and defaults |
+| `ets_info.ex` | `:ets.info/2` readers that report a missing table as `{:error, :no_table}`, a typed raise or an explicit fallback instead of leaking `:undefined` |
 | `logging.ex` | Structured logging with context propagation, performance measurement, and metadata |
 | `telemetry.ex` | Telemetry event emission helpers -- standardized event naming and measurement |
 | `uuid.ex` | Deterministic UUID generation via SHA-256 hashing -- ensures consistency across runs |

@@ -310,6 +310,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
   @doc """
   Get integrity protection status and metrics.
+
+  `protected_resources` is the number of resources registered with the running
+  monitor, or `nil` when the monitor is not running.
   """
   @spec get_protection_status() :: map()
   def get_protection_status do
@@ -600,12 +603,24 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   defp initialize_corruption_detector, do: %{enabled: true}
   defp capture_baseline_state, do: %{captured_at: DateTime.utc_now()}
 
+  # Protected resources live in the monitor's state (register_sacred_resource/3
+  # and the defaults registered at start-up). The previous reader asked an
+  # :integrity_protected_resources ETS table that nothing creates: :ets.info/2
+  # answered :undefined, which is truthy, so `|| 5` never fired and the status
+  # carried :undefined (and the rescue's 5 was a made-up number). nil when the
+  # monitor is not running or does not answer the call (it stopped between the
+  # whereis and the call, or is busy past the timeout in a verification pass):
+  # the count was not measured, and a health check must not exit its caller.
+  # No callback of this module reaches get_protection_status/0 or health_check/1;
+  # a self-call would be a bug, so :calling_self is not caught and fails loudly.
+  @spec count_protected_resources() :: non_neg_integer() | nil
   defp count_protected_resources do
-    # Count actual protected resources from ETS table if available
-    :ets.info(:integrity_protected_resources, :size) || 5
-  rescue
-    # Default if table doesn't exist
-    _ -> 5
+    case Process.whereis(__MODULE__) do
+      nil -> nil
+      pid -> GenServer.call(pid, :count_protected_resources, 5_000)
+    end
+  catch
+    :exit, {reason, {GenServer, :call, _args}} when reason != :calling_self -> nil
   end
 
   defp get_protection_level_distribution, do: %{sacred: 2, protected: 2, monitored: 1}
@@ -634,6 +649,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
     updated_resources = Map.put(state.protected_resources, resource.id, resource)
     updated_state = %{state | protected_resources: updated_resources}
     {:reply, :ok, updated_state}
+  end
+
+  def handle_call(:count_protected_resources, _from, state) do
+    {:reply, map_size(state.protected_resources), state}
   end
 
   @impl true
@@ -707,16 +726,18 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
     case status.integrity_status do
       :intact ->
         # Check critical subsystem health
-        resource_protection =
-          if status.protected_resources > 0 do
+        # `status.protected_resources > 0` alone would also be true for nil (and
+        # was for the :undefined it used to carry): atoms sort above numbers.
+        case status.protected_resources do
+          count when is_integer(count) and count > 0 ->
             :healthy
-          else
-            :degraded
-          end
 
-        case resource_protection do
-          :healthy -> :healthy
-          :degraded -> {:degraded, "No protected resources configured"}
+          0 ->
+            {:degraded, "No protected resources configured"}
+
+          nil ->
+            {:degraded,
+             "Protected resource count unavailable: monitor not running or not answering"}
         end
 
       other_status ->

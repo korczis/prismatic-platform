@@ -1,7 +1,18 @@
 defmodule Prismatic.ML.CzechEvolutionEngineTest do
-  use ExUnit.Case, async: true
+  # The engine is a named singleton with named ETS tables. Nothing starts it in
+  # the test environment, so each test starts it under the test supervisor.
+  use ExUnit.Case, async: false
 
   alias Prismatic.ML.CzechEvolutionEngine
+
+  setup do
+    case Process.whereis(CzechEvolutionEngine) do
+      nil -> start_supervised!(CzechEvolutionEngine)
+      _running -> :ok
+    end
+
+    :ok
+  end
 
   describe "get_performance_insights/0" do
     test "returns performance insights successfully" do
@@ -175,6 +186,27 @@ defmodule Prismatic.ML.CzechEvolutionEngineTest do
       # Check evolution status
       {:ok, status} = CzechEvolutionEngine.get_evolution_status()
       assert status.generation > 0
+    end
+  end
+
+  describe "pattern learning and prediction" do
+    test "learn_pattern/3 accepts a pattern submission" do
+      assert :ok = CzechEvolutionEngine.learn_pattern(:ico_extraction, %{regex: "\\d{8}"}, 0.9)
+      # The submission is a cast; a call afterwards proves the engine is still up.
+      assert {:ok, _status} = CzechEvolutionEngine.get_evolution_status()
+    end
+
+    test "get_optimal_patterns/2 answers patterns for an unseen registry" do
+      patterns = CzechEvolutionEngine.get_optimal_patterns(:unseen_registry, :unseen_type)
+
+      assert is_list(patterns)
+      assert patterns != []
+      assert Enum.all?(patterns, &is_map/1)
+    end
+
+    test "predict_optimal_source/1 names a source" do
+      assert {:ok, source} = CzechEvolutionEngine.predict_optimal_source([0.1, 0.2, 0.3])
+      assert is_atom(source)
     end
   end
 end

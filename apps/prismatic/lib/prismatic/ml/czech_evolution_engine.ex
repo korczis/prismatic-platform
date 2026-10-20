@@ -71,6 +71,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   # Real genetic algorithm implementation
   alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
+  alias PrismaticCore.Utils.EtsInfo
 
   # Evolution every 8 hours
   @evolution_cycle_interval :timer.hours(8)
@@ -846,12 +847,16 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     ])
   end
 
+  # Both tables are created in init/1 and only read from this GenServer's own
+  # callbacks. A missing table used to come back as :undefined, which compares
+  # greater than any number, so should_evolve?/1 and the :check_retrain threshold
+  # read it as "enough samples". It now raises a typed error instead.
   defp get_performance_sample_count do
-    :ets.info(@performance_history_table, :size) || 0
+    EtsInfo.size!(@performance_history_table)
   end
 
   defp get_learning_sample_count do
-    :ets.info(@learning_data_table, :size) || 0
+    EtsInfo.size!(@learning_data_table)
   end
 
   defp analyze_current_performance do

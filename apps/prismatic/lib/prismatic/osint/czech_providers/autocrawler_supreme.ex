@@ -85,6 +85,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   use GenServer
   require Logger
 
+  alias PrismaticCore.Utils.EtsInfo
+
   alias PrismaticOsintSources.Adapters.Czech.{
     CommercialRegister,
     Justice
@@ -1205,8 +1207,10 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp count_learned_patterns(state) do
-    # Count patterns in ETS table
-    :ets.info(state.ets_tables.patterns, :size) || 0
+    # The patterns table is created by this GenServer in init/1; a missing table
+    # raises a typed error instead of reporting :undefined patterns (which also
+    # crashed the patterns_per_crawl division in calculate_learning_velocity/1).
+    EtsInfo.size!(state.ets_tables.patterns)
   end
 
   defp calculate_knowledge_base_size(state) do

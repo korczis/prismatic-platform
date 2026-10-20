@@ -54,6 +54,8 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
   use GenServer
   require Logger
 
+  alias PrismaticCore.Utils.EtsInfo
+
   @behaviour Prismatic.Transcendence.SafetyModule
 
   # Performance guarantees (milliseconds)
@@ -751,8 +753,14 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
 
   defp initialize_restoration_cache, do: %{initialized: true}
 
+  # Checkpoints live only in this table, so a missing table means no recovery
+  # point exists: 0, which assess_safety/2 and health_check/1 treat as
+  # :emergency / :unhealthy. The previous `|| 0` size fallback returned
+  # :undefined here (truthy, so `||` never fired); `:undefined == 0` is false
+  # and `:undefined < 3` is false, so a node with no checkpoint store at all
+  # was assessed :safe.
   defp count_active_checkpoints do
-    :ets.info(:emergency_checkpoints, :size) || 0
+    EtsInfo.size_or(:emergency_checkpoints, 0)
   end
 
   # Placeholder
@@ -765,6 +773,10 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
     end
   end
 
+  # nil when there is no checkpoint store or it holds no checkpoint. Status is a
+  # monitoring read: the former bare tab2list/1 raised ArgumentError for a
+  # missing store and took get_emergency_status/0 down with it. Rescuing the
+  # read (not a whereis/1 check first) also covers a store deleted mid-read.
   defp get_last_checkpoint_info do
     case :ets.tab2list(:emergency_checkpoints) do
       [] ->
@@ -774,10 +786,13 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
         {_id, latest} = Enum.max_by(checkpoints, fn {_id, cp} -> cp.timestamp end)
         %{id: latest.id, timestamp: latest.timestamp}
     end
+  rescue
+    ArgumentError -> nil
   end
 
+  # Memory in words; nil when the cache table does not exist (not measured).
   defp get_restoration_cache_size do
-    :ets.info(:restoration_cache, :memory) || 0
+    EtsInfo.memory_or(:restoration_cache, nil)
   end
 
   # Placeholder

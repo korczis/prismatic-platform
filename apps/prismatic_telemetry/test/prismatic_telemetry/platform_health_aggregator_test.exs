@@ -347,6 +347,27 @@ defmodule PrismaticTelemetry.PlatformHealthAggregatorTest do
     end
   end
 
+  describe "business metrics: active_sessions" do
+    # REGRESSION (#2110): active_sessions was
+    # `:ets.info(:phoenix_live_view_sessions, :size) || 0`. Nothing creates that
+    # table, :ets.info/2 answers :undefined for it, and `||` keeps a truthy
+    # :undefined — so the published metric was always the atom :undefined.
+    test "is nil when there is no sessions table to count, and never :undefined" do
+      assert :ok = PlatformHealthAggregator.subscribe()
+      assert :ok = PlatformHealthAggregator.trigger_refresh()
+
+      assert_receive {:platform_health_updated, snapshot}, 1_000
+      sessions = snapshot.domains.business.metrics.active_sessions
+
+      refute sessions == :undefined
+
+      case :ets.whereis(:phoenix_live_view_sessions) do
+        :undefined -> assert sessions == nil
+        _table -> assert is_integer(sessions)
+      end
+    end
+  end
+
   # ============================================================================
   # Private test helpers that mirror the GenServer's pure logic
   # These are tested here without spawning the GenServer, ensuring correctness

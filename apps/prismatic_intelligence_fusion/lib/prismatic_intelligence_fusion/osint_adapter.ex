@@ -26,6 +26,7 @@ defmodule PrismaticIntelligenceFusion.OsintAdapter do
 
   use GenServer
 
+  alias PrismaticCore.Utils.EtsInfo
   alias PrismaticIntelligenceFusion.SessionRegistry
   alias PrismaticOsintCore.ToolExecutor
   alias PrismaticOsintCore.ToolRegistry
@@ -185,7 +186,9 @@ defmodule PrismaticIntelligenceFusion.OsintAdapter do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    run_map_size = :ets.info(@table_name, :size) || 0
+    # @table_name is created by this process in init/1; its absence is a broken
+    # invariant, reported as a typed error rather than as active_runs: :undefined.
+    run_map_size = EtsInfo.size!(@table_name)
     uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
 
     stats = %{

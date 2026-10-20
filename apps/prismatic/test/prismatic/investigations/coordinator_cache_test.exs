@@ -10,7 +10,10 @@ defmodule Prismatic.Investigations.CoordinatorCacheTest do
   describe "cache initialization" do
     test "init/0 creates global ETS table" do
       assert :ok = CoordinatorCache.init()
-      assert :investigations_coordinator_cache != :ets.whereis(:investigations_coordinator_cache)
+      # :ets.whereis/1 returns a table identifier or :undefined — never the name
+      # atom — so the former `name != :ets.whereis(name)` held whether or not the
+      # table existed (#2110). Compare against :undefined.
+      assert :ets.whereis(:investigations_coordinator_cache) != :undefined
     end
 
     test "init_cache/1 creates run-specific cache entries" do
