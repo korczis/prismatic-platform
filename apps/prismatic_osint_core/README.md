@@ -129,7 +129,26 @@ case RateLimiter.check_rate_limit("czech_ares") do
   :ok -> make_api_call()
   {:error, :rate_limited} -> handle_rate_limit()
 end
-```text
+```
+
+#### Reading the tool catalogue from another app
+
+`ToolRegistry` runs only when `:prismatic_osint_core, :auto_start` is enabled, so it is
+dormant in dev and test. Its read functions are plain `GenServer.call`s that exit when it
+is not running. A caller that must survive a dormant registry (a LiveView, a GenServer
+`init/1`) reads through `PrismaticOsintCore.ToolRegistry.Guard`, which returns the
+registry's `{:ok, value}` or `{:error, reason}` (`:tool_registry_not_running`,
+`{:tool_registry_exited, reason}`, `{:unexpected_reply, reply}`). Show or report an error
+as "tool catalogue unavailable", never as an empty list or a zero count (GitLab #2114).
+
+```elixir
+alias PrismaticOsintCore.ToolRegistry.Guard
+
+case Guard.list_tools() do
+  {:ok, tools} -> render_tools(tools)
+  {:error, reason} -> render_unavailable(Guard.describe(reason))
+end
+```
 
 ## 4. Configuration
 

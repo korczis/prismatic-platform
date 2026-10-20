@@ -36,7 +36,9 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   - Keyboard navigation and shortcuts
 
   ### Data Integration
-  - Direct OSINT toolbox result loading
+  - Direct OSINT toolbox result loading (the tool list is read through
+    `PrismaticOsintCore.ToolRegistry.Guard`; a dormant or exiting registry is shown
+    as "OSINT tool catalogue unavailable", not as an empty list - GitLab #2114)
   - Livebook session data import
   - Academy experiment result analysis
   - Real-time collaboration via Phoenix PubSub
@@ -51,6 +53,9 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
   """
 
   use PrismaticWeb, :live_view
+
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
+  alias PrismaticWeb.Components.ToolCatalogueUnavailable
 
   require Logger
 
@@ -119,7 +124,7 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
       |> assign(:collaboration_users, [])
       |> assign(:export_status, nil)
       |> assign(:livebook_sessions, [])
-      |> assign(:osint_tools, list_osint_tools())
+      |> assign_osint_tools()
       |> assign(:visualization_type, "table")
       |> assign(:chart_config, default_chart_config())
       |> assign(:performance_stats, %{render_time: 0, memory_mb: 0, rows_rendered: 0})
@@ -694,17 +699,30 @@ defmodule PrismaticWeb.Labs.DataAnalysisLive do
     assign(socket, :chart_config, updated_config)
   end
 
-  defp list_osint_tools do
-    Enum.map(PrismaticOsintCore.ToolRegistry.list_tools(), fn tool ->
-      %{
-        slug: tool.slug,
-        name: tool.name,
-        category: tool.category,
-        description: tool.description
-      }
-    end)
-  rescue
-    _ -> []
+  # ToolRegistry.list_tools/0 answers {:ok, [{module, config}]}. Mapping over that
+  # tuple raised Protocol.UndefinedError, which a bare rescue turned into an empty
+  # tool list on every mount; a dormant registry made the call exit (GitLab #2114).
+  defp assign_osint_tools(socket) do
+    case ToolRegistryGuard.list_tools() do
+      {:ok, tools} ->
+        assign(socket,
+          osint_tools: Enum.map(tools, &osint_tool_option/1),
+          tool_catalogue_error: nil
+        )
+
+      {:error, reason} ->
+        Logger.info("[Labs.DataAnalysisLive] OSINT tool catalogue unavailable: #{inspect(reason)}")
+        assign(socket, osint_tools: [], tool_catalogue_error: reason)
+    end
+  end
+
+  defp osint_tool_option({_module, config}) do
+    %{
+      slug: config.slug,
+      name: Map.get(config, :name, config.slug),
+      category: Map.get(config, :category),
+      description: Map.get(config, :description, "")
+    }
   end
 
   defp load_dataset(socket, dataset_id) do
