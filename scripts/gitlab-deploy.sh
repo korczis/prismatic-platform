@@ -29,21 +29,25 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Logging functions
+# Logging functions.
+# They write to stderr: trigger_pipeline and get_latest_pipeline are called as
+# `id=$(fn ...)`, and log lines on stdout were captured into the id (so a
+# pipeline id read "[INFO] Triggering ...\n[SUCCESS] ...\n123") and an error
+# message never reached the terminal (GitLab #2109).
 log_info() {
-    echo -e "${BLUE}[INFO]${NC} $1"
+    echo -e "${BLUE}[INFO]${NC} $1" >&2
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $1"
+    echo -e "${GREEN}[SUCCESS]${NC} $1" >&2
 }
 
 log_warning() {
-    echo -e "${YELLOW}[WARNING]${NC} $1"
+    echo -e "${YELLOW}[WARNING]${NC} $1" >&2
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $1"
+    echo -e "${RED}[ERROR]${NC} $1" >&2
 }
 
 # Validate configuration
@@ -101,7 +105,36 @@ get_latest_pipeline() {
     local response
     response=$(api_request GET "/projects/${GITLAB_PROJECT_ID}/pipelines?ref=${branch}&per_page=1")
 
-    echo "$response" | python3 -c "import sys, json; data = json.load(sys.stdin); print(data[0]['id'] if data else '')"
+    # curl -s exits 0 on a 4xx, so an error body such as {"message": "401
+    # Unauthorized"} arrives here. It is reported and fails the function;
+    # only a list is read as "latest pipeline, or none".
+    echo "$response" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+if not isinstance(data, list):
+    sys.stderr.write('GitLab API error: %s\\n' % json.dumps(data))
+    sys.exit(1)
+print(data[0]['id'] if data else '')
+"
+}
+
+# Print the id of the latest pipeline for a branch. Fails, with the reason
+# logged, when the API call fails or the branch has no pipeline. Callers use
+# `if ! id=$(latest_pipeline_or_fail ...)`: under `set -e` a bare assignment
+# aborted before the "No pipeline found" branch could run (#2109).
+latest_pipeline_or_fail() {
+    local branch="$1"
+    local pipeline_id
+
+    if ! pipeline_id=$(get_latest_pipeline "$branch"); then
+        log_error "Could not read the latest pipeline for branch: $branch"
+        return 1
+    fi
+    if [ -z "$pipeline_id" ]; then
+        log_warning "No pipeline found for branch: $branch"
+        return 1
+    fi
+    echo "$pipeline_id"
 }
 
 # Get pipeline status
@@ -138,7 +171,7 @@ EOF
 
     if [ -z "$pipeline_id" ]; then
         log_error "Failed to trigger pipeline"
-        echo "$response" | python3 -m json.tool
+        echo "$response" | python3 -m json.tool >&2 2>/dev/null || echo "$response" >&2
         return 1
     fi
 
@@ -287,10 +320,10 @@ deploy() {
 
     # Trigger pipeline with environment variable
     local variables='[{"key":"DEPLOY_ENV","value":"'$env'"}]'
+    # Under `set -e` a failing `pipeline_id=$(...)` aborted the script at the
+    # assignment, so the `$?` check that followed was unreachable (#2109).
     local pipeline_id
-    pipeline_id=$(trigger_pipeline "$branch" "$variables")
-
-    if [ $? -ne 0 ]; then
+    if ! pipeline_id=$(trigger_pipeline "$branch" "$variables"); then
         log_error "Failed to trigger deployment pipeline"
         return 1
     fi
@@ -324,10 +357,7 @@ show_status() {
     log_info "Checking status for branch: $branch"
 
     local pipeline_id
-    pipeline_id=$(get_latest_pipeline "$branch")
-
-    if [ -z "$pipeline_id" ]; then
-        log_warning "No pipeline found for branch: $branch"
+    if ! pipeline_id=$(latest_pipeline_or_fail "$branch"); then
         return 1
     fi
 
@@ -367,21 +397,21 @@ main() {
         "monitor")
             local pipeline_id="${3:-}"
             if [ -z "$pipeline_id" ]; then
-                pipeline_id=$(get_latest_pipeline "${ENVIRONMENT}")
+                pipeline_id=$(latest_pipeline_or_fail "${ENVIRONMENT}") || exit 1
             fi
             monitor_pipeline "$pipeline_id"
             ;;
         "retry")
             local pipeline_id="${3:-}"
             if [ -z "$pipeline_id" ]; then
-                pipeline_id=$(get_latest_pipeline "${ENVIRONMENT}")
+                pipeline_id=$(latest_pipeline_or_fail "${ENVIRONMENT}") || exit 1
             fi
             retry_pipeline "$pipeline_id"
             ;;
         "cancel")
             local pipeline_id="${3:-}"
             if [ -z "$pipeline_id" ]; then
-                pipeline_id=$(get_latest_pipeline "${ENVIRONMENT}")
+                pipeline_id=$(latest_pipeline_or_fail "${ENVIRONMENT}") || exit 1
             fi
             cancel_pipeline "$pipeline_id"
             ;;
