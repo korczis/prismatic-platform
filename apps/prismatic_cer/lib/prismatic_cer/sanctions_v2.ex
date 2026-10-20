@@ -509,6 +509,7 @@ defmodule PrismaticCer.SanctionsV2 do
   # A screen that did not hear from every list cannot vouch for a :minimal
   # reading: the missing list could hold the hit (GitLab #2120). A level the
   # answering lists measured above :minimal is a finding and is kept.
+  # DECISION:LOCAL_OK relays the adapters' level; unread is not_assessed — #2120 — 2026-10-20
   defp cer_risk_level(result) do
     case {map_risk_level(result.risk_level), Map.get(result, :complete, false)} do
       {:minimal, complete} when complete != true -> :not_assessed
@@ -521,6 +522,7 @@ defmodule PrismaticCer.SanctionsV2 do
   defp map_risk_level(:medium), do: :medium
   defp map_risk_level(:low), do: :low
   defp map_risk_level(:minimal), do: :minimal
+  # DECISION:LOCAL_OK an unread screen stays not assessed, never graded — #2120 — 2026-10-20
   defp map_risk_level(:not_assessed), do: :not_assessed
 
   defp assess_compliance(sanctions_status), do: compliant?(sanctions_status)
