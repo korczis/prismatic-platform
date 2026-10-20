@@ -21,8 +21,12 @@ defmodule Prismatic.MCP.PathGuardRootTest do
     saved_build_path = System.get_env("MIX_BUILD_PATH")
     saved_config = Application.fetch_env(:prismatic_mcp, :path_guard)
     Application.delete_env(:prismatic_mcp, :path_guard)
+    # The root is cached per VM (#2126); resolve it afresh under this test's environment.
+    PathGuard.reset_project_root()
 
     on_exit(fn ->
+      PathGuard.reset_project_root()
+
       if saved_build_path,
         do: System.put_env("MIX_BUILD_PATH", saved_build_path),
         else: System.delete_env("MIX_BUILD_PATH")

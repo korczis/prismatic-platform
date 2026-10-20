@@ -57,6 +57,8 @@ defmodule Prismatic.MCP.PathGuard do
 
   @type path_validation_result :: {:ok, String.t()} | {:error, String.t()}
 
+  @root_cache_key {__MODULE__, :umbrella_root}
+
   # Default security configuration
   @default_config %{
     # Will be computed from umbrella root
@@ -224,6 +226,10 @@ defmodule Prismatic.MCP.PathGuard do
   directory) holding both `mix.exs` and `apps/`, unless `:path_guard` config sets
   `:project_root`.
 
+  The umbrella root is resolved from the filesystem once per VM and then read from
+  `:persistent_term`, so this call and every path check touch no file after the first
+  resolution. `reset_project_root/0` forgets it.
+
   ## Examples
 
       iex> PathGuard.project_root()
@@ -233,6 +239,18 @@ defmodule Prismatic.MCP.PathGuard do
   @spec project_root() :: String.t()
   def project_root do
     get_config().project_root
+  end
+
+  @doc """
+  Forgets the resolved umbrella root, so the next `project_root/0` resolves it again.
+
+  Only needed when what the resolution starts from changed: the Mix project, or, in a
+  release, the working directory. A configured `:project_root` is never cached.
+  """
+  @spec reset_project_root() :: :ok
+  def reset_project_root do
+    _ = :persistent_term.erase(@root_cache_key)
+    :ok
   end
 
   @doc """
@@ -267,15 +285,30 @@ defmodule Prismatic.MCP.PathGuard do
   # Private helper functions
   # ===========================================================================
 
+  # Why Map.new/1 and the explicit root: config files write the :path_guard entry as a
+  # keyword list (Map.merge/2 raises on one), and `project_root: nil` there means "compute
+  # it"; merging that nil over the computed root would join every path onto nil.
   defp get_config do
-    app_config = Application.get_env(:prismatic_mcp, :path_guard, %{})
+    app_config = Map.new(Application.get_env(:prismatic_mcp, :path_guard, %{}))
+    root = app_config[:project_root] || cached_umbrella_root()
 
-    default_with_root = %{
-      @default_config
-      | project_root: app_config[:project_root] || umbrella_root()
-    }
+    @default_config
+    |> Map.merge(app_config)
+    |> Map.put(:project_root, root)
+  end
 
-    Map.merge(default_with_root, app_config)
+  # Why a cache (#2126): the walk below ran on every project_root/0 call and on every path
+  # check. Nothing it starts from changes while the VM runs, so it runs once.
+  defp cached_umbrella_root do
+    case :persistent_term.get(@root_cache_key, nil) do
+      nil ->
+        root = umbrella_root()
+        :persistent_term.put(@root_cache_key, root)
+        root
+
+      root ->
+        root
+    end
   end
 
   # Why not Mix.Project.build_path/0: it returns MIX_BUILD_PATH verbatim when that is set,
@@ -357,31 +390,126 @@ defmodule Prismatic.MCP.PathGuard do
     end
   end
 
+  # Why a pure pattern match (#2126): this used to run Path.wildcard/2 for every pattern
+  # against the VM's working directory (apps/**/*, _build/**/*: whole trees) on every check,
+  # and a pattern counted only when that walk found something. The verdict therefore depended
+  # on where the VM was started: under `mix test` in an app directory no apps/ exists, so
+  # every apps/** path was refused. The glob's regex alone decides, and touches no file.
   defp pattern_matches_any?(path, patterns) when is_list(patterns) do
-    Enum.any?(patterns, fn pattern ->
-      Path.wildcard(pattern, match_dot: true)
-      |> Enum.any?(fn matched ->
-        # Use Path.wildcard result or direct pattern match
-        matched == path or String.match?(path, glob_to_regex(pattern))
-      end)
-    end)
+    Enum.any?(patterns, &String.match?(path, glob_to_regex(&1)))
   end
 
+  # Translates a Path.wildcard/2 glob into an anchored regex, token by token. Why a full
+  # translation and not Regex.escape/1 plus placeholders: the regex alone now decides, so it
+  # must honour every construct Path.wildcard/2 does. An escaped `{pem,key}` or `[a-z]` would
+  # never match, and a deny pattern written that way would stop denying.
+  #
+  # - `**` as a whole path segment matches zero or more directories: `**/` is `(?:.*/)?`, so
+  #   `config/**/*` matches `config/config.exs`, and a final `**` is `.*`. Anywhere else `**`
+  #   is a plain `*`.
+  # - `*` is `[^/]*` and `?` is `[^/]`: neither crosses a directory.
+  # - `{a,b}` is `(?:a|b)`; its alternatives may hold wildcards and nested braces.
+  # - `[a-z]` and `[a,b]` are character classes (commas separate characters).
+  # - A `{` or `[` with no closing partner, and every other byte, is literal.
+  # - Limit: the regex works on bytes, so `?` and a class match one byte, not one character.
+  #   A multi-byte name needs `*` (no configured pattern uses `?` or a class today).
+  #
+  # Why `\A`, `\z` and dotall: `$` also matches before a trailing newline, and `.` stops at
+  # one, so `mix.exs\n` would pass an allow pattern for `mix.exs`, and a directory name
+  # holding a newline would slip past a `secret/**/*` deny pattern.
   defp glob_to_regex(glob_pattern) do
-    # Convert glob pattern to regex for matching
-    escaped = Regex.escape(glob_pattern)
+    source = glob_source(glob_pattern, %{braces: [], segment_start?: true}, [])
 
-    pattern_with_wildcards =
-      escaped
-      |> String.replace("\\*\\*", "DOUBLE_STAR_PLACEHOLDER")
-      |> String.replace("\\*", "[^/]*")
-      |> String.replace("DOUBLE_STAR_PLACEHOLDER", ".*")
-      |> String.replace("\\?", ".")
-
-    case Regex.compile("^#{pattern_with_wildcards}$") do
+    case Regex.compile("\\A" <> source <> "\\z", "s") do
       {:ok, regex} -> regex
-      # Never matches anything
+      # Unreachable for any input: every token above translates to valid regex syntax.
       {:error, _} -> ~r/(?!)/
     end
+  end
+
+  # `braces` holds, for each open brace group, whether it opened at a segment start (so each
+  # alternative starts in that state); `,` and `}` are syntax only inside a group.
+  defp glob_source("", _state, acc), do: acc |> Enum.reverse() |> IO.iodata_to_binary()
+
+  defp glob_source("**/" <> rest, %{segment_start?: true} = state, acc),
+    do: glob_source(rest, state, ["(?:.*/)?" | acc])
+
+  defp glob_source("**" <> rest, %{segment_start?: true} = state, acc) do
+    if segment_ends?(rest, state),
+      do: glob_source(rest, %{state | segment_start?: false}, [".*" | acc]),
+      else: glob_source(rest, %{state | segment_start?: false}, ["[^/]*" | acc])
+  end
+
+  defp glob_source("**" <> rest, state, acc), do: emit(rest, state, "[^/]*", acc)
+  defp glob_source("*" <> rest, state, acc), do: emit(rest, state, "[^/]*", acc)
+  defp glob_source("?" <> rest, state, acc), do: emit(rest, state, "[^/]", acc)
+  defp glob_source("/" <> rest, state, acc), do: glob_source(rest, at_segment(state), ["/" | acc])
+
+  defp glob_source("{" <> rest, state, acc) do
+    if closes_brace?(rest, 0) do
+      braces = [state.segment_start? | state.braces]
+      glob_source(rest, %{state | braces: braces}, ["(?:" | acc])
+    else
+      emit(rest, state, "\\{", acc)
+    end
+  end
+
+  defp glob_source("," <> rest, %{braces: [opened_at_start? | _]} = state, acc),
+    do: glob_source(rest, %{state | segment_start?: opened_at_start?}, ["|" | acc])
+
+  defp glob_source("}" <> rest, %{braces: [_ | outer]} = state, acc),
+    do: emit(rest, %{state | braces: outer}, ")", acc)
+
+  defp glob_source("[" <> rest, state, acc) do
+    case String.split(rest, "]", parts: 2) do
+      [class, after_class] when class != "" ->
+        emit(after_class, state, "[" <> class_source(class) <> "]", acc)
+
+      _unclosed_or_empty ->
+        emit(rest, state, "\\[", acc)
+    end
+  end
+
+  # Byte by byte: a multi-byte character's bytes are not regex syntax, so escaping each
+  # byte keeps the character intact, and a non-UTF-8 pattern still translates.
+  defp glob_source(<<byte, rest::binary>>, state, acc),
+    do: emit(rest, state, Regex.escape(<<byte>>), acc)
+
+  defp emit(rest, state, regex, acc),
+    do: glob_source(rest, %{state | segment_start?: false}, [regex | acc])
+
+  defp at_segment(state), do: %{state | segment_start?: true}
+
+  # A whole-segment `**` is followed by the end of the pattern, or of a brace alternative.
+  defp segment_ends?("", _state), do: true
+  defp segment_ends?("," <> _rest, %{braces: [_ | _]}), do: true
+  defp segment_ends?("}" <> _rest, %{braces: [_ | _]}), do: true
+  defp segment_ends?(_rest, _state), do: false
+
+  # Skips character classes, so a `}` inside `[...]` closes nothing.
+  defp closes_brace?("", _open), do: false
+  defp closes_brace?("}" <> _rest, 0), do: true
+  defp closes_brace?("}" <> rest, open), do: closes_brace?(rest, open - 1)
+  defp closes_brace?("{" <> rest, open), do: closes_brace?(rest, open + 1)
+
+  defp closes_brace?("[" <> rest, open) do
+    case String.split(rest, "]", parts: 2) do
+      [class, after_class] when class != "" -> closes_brace?(after_class, open)
+      _unclosed_or_empty -> closes_brace?(rest, open)
+    end
+  end
+
+  defp closes_brace?(<<_byte, rest::binary>>, open), do: closes_brace?(rest, open)
+
+  # Commas separate the listed characters; `-` keeps its range meaning; anything else is
+  # escaped, so `^` or a backslash in a class stays a literal character.
+  defp class_source(class) do
+    class
+    |> String.graphemes()
+    |> Enum.reject(&(&1 == ","))
+    |> Enum.map_join(fn
+      "-" -> "-"
+      char -> Regex.escape(char)
+    end)
   end
 end

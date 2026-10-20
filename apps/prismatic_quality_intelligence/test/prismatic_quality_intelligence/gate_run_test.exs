@@ -43,22 +43,24 @@ defmodule PrismaticQualityIntelligence.GateRunTest do
     end
   end
 
-  defp start_qi(context, extra_opts) do
-    opts =
-      Keyword.merge(
-        [
-          name: nil,
-          task_supervisor: context.task_supervisor,
-          scheduled_evolution_enabled: false,
-          scheduled_healing_enabled: false,
-          scheduled_gitlab_sync_enabled: false,
-          gitlab_config: %{token: nil, project_id: "x", base_url: "x"},
-          quality_gates_runner: blocking_runner(self()),
-          formatter: fn -> flunk("no test here may run the formatter") end
-        ],
-        extra_opts
-      )
+  defp qi_opts(context, extra_opts) do
+    Keyword.merge(
+      [
+        name: nil,
+        task_supervisor: context.task_supervisor,
+        scheduled_evolution_enabled: false,
+        scheduled_healing_enabled: false,
+        scheduled_gitlab_sync_enabled: false,
+        gitlab_config: %{token: nil, project_id: "x", base_url: "x"},
+        quality_gates_runner: blocking_runner(self()),
+        formatter: fn -> flunk("no test here may run the formatter") end
+      ],
+      extra_opts
+    )
+  end
 
+  defp start_qi(context, extra_opts) do
+    opts = qi_opts(context, extra_opts)
     start_supervised!(%{id: make_ref(), start: {QI, :start_link, [opts]}, restart: :temporary})
   end
 
@@ -242,34 +244,88 @@ defmodule PrismaticQualityIntelligence.GateRunTest do
       assert log =~ "1 orphaned gate run"
       assert Task.Supervisor.children(context.task_supervisor) == []
     end
+
+    # Regression (#2126, review of d47f773af7): the reap ran when :initialize_subsystems
+    # arrived. The name is registered before init/1 runs, so a heal can be queued ahead of
+    # that message; its run was then reaped as an "orphan", and the waiting caller got
+    # {:error, {:gate_run_crashed, :shutdown}}. The callbacks run here in the order the
+    # GenServer runs them for that mailbox: continue, the queued heal, then the message.
+    test "a heal queued ahead of :initialize_subsystems keeps its run", context do
+      orphan =
+        Task.Supervisor.async_nolink(context.task_supervisor, fn ->
+          receive do
+            :release -> :ok
+          end
+        end)
+
+      log =
+        capture_log(fn ->
+          assert {:ok, state, {:continue, continue}} =
+                   QI.init(qi_opts(context, gate_run_timeout: 60_000))
+
+          # The reap runs before any message, and it is synchronous.
+          assert {:noreply, state} = QI.handle_continue(continue, state)
+          refute Process.alive?(orphan.pid)
+
+          from = {self(), make_ref()}
+
+          assert {:noreply, state} = QI.handle_call({:heal, [], [dry_run: true]}, from, state)
+
+          assert_receive {:gates_started, gate_pid}, 2_000
+
+          assert_received :initialize_subsystems
+          assert {:noreply, state} = QI.handle_info(:initialize_subsystems, state)
+
+          assert Process.alive?(gate_pid)
+          assert Task.Supervisor.children(context.task_supervisor) == [gate_pid]
+          assert %{kind: :heal, origin: :explicit, pid: ^gate_pid} = state.gate_run
+          assert is_map(state.healing_engine)
+        end)
+
+      assert log =~ "1 orphaned gate run"
+    end
   end
 
   describe "timer-driven runs" do
+    # Ticks are sent by hand (#2126 review): the interval is a minute, so no real timer
+    # fires during the test, and nothing here waits for time to pass. A call from this
+    # process is queued behind the ticks it sent before it, so once it answers, every one of
+    # those ticks has been handled.
     test "a scheduled healing run does not block calls and is not run twice", context do
-      pid = start_qi(context, scheduled_healing_enabled: true, healing_interval: 50)
+      pid = start_qi(context, scheduled_healing_enabled: true, healing_interval: 60_000)
 
+      send(pid, :scheduled_healing)
       assert_receive {:gates_started, gate_pid}, 2_000
 
       status = status(pid)
       assert status.gate_run_in_progress
       assert %{kind: :heal, origin: :scheduled} = status.gate_run
 
-      # Several 50 ms ticks pass while the run is in flight; each skips its cycle.
-      refute_receive {:gates_started, _second}, 300
+      # Three ticks during the run each skip their cycle: still one run, the same task.
+      for _tick <- 1..3, do: send(pid, :scheduled_healing)
       assert status(pid).gate_run_in_progress
+      assert Task.Supervisor.children(context.task_supervisor) == [gate_pid]
+      refute_received {:gates_started, _second}
+
+      # A skipped tick re-arms the timer instead of dropping the loop.
+      assert %{timers: %{scheduled_healing: timer}} = :sys.get_state(pid)
+      assert is_integer(Process.read_timer(timer))
 
       # An explicit request during the scheduled run gets the documented answer.
       assert {:error, :already_running} =
                GenServer.call(pid, {:heal, [], []}, @status_timeout)
 
       send(gate_pid, :release)
-
-      # The timer stayed armed: the next tick starts the next run.
-      assert_receive {:gates_started, next_gate_pid}, 2_000
-      refute next_gate_pid == gate_pid
+      wait_until_idle(pid)
 
       assert %{origin: :scheduled, outcome: :ok, gate_verdict: :complete} =
                status(pid).last_gate_run
+
+      # The next tick starts the next run.
+      send(pid, :scheduled_healing)
+      assert_receive {:gates_started, next_gate_pid}, 2_000
+      refute next_gate_pid == gate_pid
+      send(next_gate_pid, :release)
     end
 
     test "a scheduled GitLab sync runs off the process, once at a time", context do
