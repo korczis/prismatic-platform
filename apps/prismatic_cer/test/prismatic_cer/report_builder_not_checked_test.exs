@@ -310,10 +310,15 @@ defmodule PrismaticCer.ReportBuilderNotCheckedTest do
           executions: Vetting.executions_from_result({:ok, []}),
           commercial_register: {:ok, %{}},
           sanctions: %{has_sanctions_hit: false, confidence: :none, requires_review: false, errors: []},
-          tax_compliance: %{is_unreliable_payer: false, status: :not_listed}
+          tax_compliance: %{is_unreliable_payer: false, status: :not_listed},
+          ubo_intelligence: {:ok, %{intelligence_available: false, hlidac_statu_consulted: false}},
+          beneficial_owners: %{verified: true, owners: []},
+          financial_health: %{capital_adequate: true},
+          subsidiaries: %{subsidiaries: [], total: 0}
         }
 
         assert {:ok, risk} = Vetting.calculate_risk(vetting_data, @depth)
+        assert risk.sources_not_checked == [:court_cases]
 
         data =
           vetting_result(%{
@@ -451,7 +456,12 @@ defmodule PrismaticCer.ReportBuilderNotCheckedTest do
           requires_review: false,
           errors: [{:eu_consolidated, {:http_error, 503}}]
         },
-        tax_compliance: Vetting.tax_compliance_from_result({:error, :timeout})
+        tax_compliance: Vetting.tax_compliance_from_result({:error, :timeout}),
+        # An s.r.o.: Hlídač státu is not consulted, and the score-only lookups answered (#2120).
+        ubo_intelligence: {:ok, %{intelligence_available: false, hlidac_statu_consulted: false}},
+        beneficial_owners: %{verified: true, owners: []},
+        financial_health: %{capital_adequate: true},
+        subsidiaries: %{subsidiaries: [], total: 0}
       }
 
       assert {:ok, risk} = Vetting.calculate_risk(vetting_data, :comprehensive)

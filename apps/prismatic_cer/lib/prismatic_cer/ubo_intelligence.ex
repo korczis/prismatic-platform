@@ -11,6 +11,21 @@ defmodule PrismaticCer.UboIntelligence do
   - Justice.cz (board members, statutory representatives)
   - Cross-ownership patterns
   - Contract signatory analysis
+
+  ## Whether Hlídač státu was consulted (GitLab #2120)
+
+  Every answer carries `hlidac_statu_consulted`: `true` for an akciová společnost, whose
+  analysis queries Hlídač státu (`hlidac_statu_intelligence.available` then says whether it
+  answered), `false` for every other legal form, whose answer is built without querying it.
+  `PrismaticCer.Vetting` reads the flag: not consulted is left out of `sources_checked`,
+  consulted without an answer is listed in `sources_not_checked`.
+
+  `HlidacStatu.get_company_profile/1` answers a company that `/firmy/<ico>` does not know
+  (HTTP 404) with a stand-in profile (`company: nil`) whose `criminal_records` say "no
+  records" although the criminal-records dataset was never searched. For such a profile the
+  dataset is searched here (`hlidac_intelligence/2`); when that search fails, Hlídač státu
+  did not answer (`available: false`), so the "criminal conviction" condition is never read
+  from a search that did not run (GitLab #2120).
   """
 
   alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
@@ -37,6 +52,7 @@ defmodule PrismaticCer.UboIntelligence do
         {:ok,
          %{
            intelligence_available: false,
+           hlidac_statu_consulted: false,
            legal_form: legal_form,
            requires_intelligence: false,
            recommendation: "Standard UBO verification sufficient"
@@ -70,29 +86,23 @@ defmodule PrismaticCer.UboIntelligence do
 
     # Get Hlídač státu intelligence
     hlidac_intel =
-      case HlidacStatu.get_company_profile(ico) do
-        {:ok, profile} ->
-          criminal_records = Map.get(profile, :criminal_records, %{has_records: false, records: []})
+      ico
+      |> HlidacStatu.get_company_profile()
+      |> hlidac_intelligence(fn -> HlidacStatu.get_criminal_records(ico) end)
 
-          %{
-            available: true,
-            contracts_count: Map.get(profile.contracts, :total, 0),
-            subsidies_count: Map.get(profile.subsidies, :total, 0),
-            political_connections: length(Map.get(profile, :political_connections, [])),
-            criminal_records: criminal_records,
-            risk_assessment: Map.get(profile, :risk_assessment, %{}),
-            top_contract_partners: extract_top_partners(profile.contracts)
-          }
+    case hlidac_intel do
+      %{available: false, error: reason} ->
+        Logger.warning("Hlídač státu data unavailable for #{ico}: #{inspect(reason)}")
 
-        {:error, reason} ->
-          Logger.warning("Hlídač státu data unavailable for #{ico}: #{inspect(reason)}")
-          %{available: false, error: reason, criminal_records: %{has_records: false, records: []}}
-      end
+      _available ->
+        :ok
+    end
 
     # Build intelligence report
     {:ok,
      %{
        intelligence_available: true,
+       hlidac_statu_consulted: true,
        legal_form: "akciová společnost",
        requires_recursive_vetting: true,
        limitation: "Direct UBO identification not possible for joint-stock companies",
@@ -107,6 +117,50 @@ defmodule PrismaticCer.UboIntelligence do
          "Analyze contract signatories for controlling persons"
        ]
      }}
+  end
+
+  @doc false
+  # The Hlídač státu intelligence for a `HlidacStatu.get_company_profile/1` answer. A stand-in
+  # profile (`company: nil`, the company is unknown to `/firmy/`) was built without searching
+  # the criminal-records dataset, so `criminal_records_fun` searches it: its records make the
+  # intelligence available, its error makes it unavailable (GitLab #2120). Public for offline
+  # tests.
+  @spec hlidac_intelligence({:ok, map()} | {:error, term()}, (-> {:ok, map()} | {:error, term()})) ::
+          map()
+  def hlidac_intelligence({:ok, %{company: nil} = profile}, criminal_records_fun) do
+    case criminal_records_fun.() do
+      {:ok, records} when is_map(records) ->
+        profile |> Map.put(:criminal_records, records) |> available_intelligence()
+
+      {:error, reason} ->
+        unavailable_intelligence({:criminal_records_unavailable, reason})
+
+      other ->
+        unavailable_intelligence({:criminal_records_unavailable, {:unexpected_answer, other}})
+    end
+  end
+
+  def hlidac_intelligence({:ok, profile}, _criminal_records_fun) when is_map(profile),
+    do: available_intelligence(profile)
+
+  def hlidac_intelligence({:error, reason}, _criminal_records_fun), do: unavailable_intelligence(reason)
+
+  defp available_intelligence(profile) do
+    contracts = Map.get(profile, :contracts, %{})
+
+    %{
+      available: true,
+      contracts_count: Map.get(contracts, :total, 0),
+      subsidies_count: profile |> Map.get(:subsidies, %{}) |> Map.get(:total, 0),
+      political_connections: length(Map.get(profile, :political_connections, [])),
+      criminal_records: Map.get(profile, :criminal_records, %{has_records: false, records: []}),
+      risk_assessment: Map.get(profile, :risk_assessment, %{}),
+      top_contract_partners: extract_top_partners(contracts)
+    }
+  end
+
+  defp unavailable_intelligence(reason) do
+    %{available: false, error: reason, criminal_records: %{has_records: false, records: []}}
   end
 
   defp extract_top_partners(contracts) when is_map(contracts) do

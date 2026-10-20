@@ -89,6 +89,16 @@ defmodule PrismaticCer.UboIntelligenceTest do
       assert result.intelligence_available == false
       assert result.legal_form == "unknown"
     end
+
+    # #2120: Vetting judges Hlídač státu by this flag; an answer built without querying it
+    # must say so, or it reads as consulted.
+    test "says Hlídač státu was not consulted" do
+      for company_info <- [%{legal_form: %{name: "společnost s ručením omezeným"}}, %{}] do
+        {:ok, result} = UboIntelligence.analyze_ubo_intelligence("12345678", company_info)
+
+        assert result.hlidac_statu_consulted == false
+      end
+    end
   end
 
   # Regression: legal_form arrives as a bare string, not only as a map.
@@ -227,6 +237,63 @@ defmodule PrismaticCer.UboIntelligenceTest do
       {:ok, result} = UboIntelligence.analyze_ubo_intelligence("00014915", company_info)
 
       assert Map.has_key?(result, :criminal_records)
+    end
+  end
+
+  # #2120: `HlidacStatu.get_company_profile/1` answers a company `/firmy/` does not know with a
+  # stand-in profile (`company: nil`) whose criminal records say "none" without searching the
+  # dataset; it used to be copied through as `available: true`.
+  describe "hlidac_intelligence/2 (#2120)" do
+    @stand_in {:ok,
+               %{
+                 company: nil,
+                 contracts: %{total: 0, results: []},
+                 subsidies: %{total: 0, results: []},
+                 political_connections: [],
+                 criminal_records: %{has_records: false, records: [], total: 0},
+                 risk_assessment: %{level: :minimal, reasons: ["No data in Hlídač státu"]}
+               }}
+
+    test "a stand-in profile whose criminal-records search fails is not available" do
+      intel = UboIntelligence.hlidac_intelligence(@stand_in, fn -> {:error, {:http_status, 503}} end)
+
+      assert intel.available == false
+      assert intel.error == {:criminal_records_unavailable, {:http_status, 503}}
+    end
+
+    test "a stand-in profile whose search answers an unexpected shape is not available" do
+      intel = UboIntelligence.hlidac_intelligence(@stand_in, fn -> {:ok, nil} end)
+
+      assert intel.available == false
+      assert intel.error == {:criminal_records_unavailable, {:unexpected_answer, {:ok, nil}}}
+    end
+
+    test "a stand-in profile takes its criminal records from the dataset search" do
+      records = %{has_records: true, records: [%{id: "00014915-20220621"}], total: 1}
+      intel = UboIntelligence.hlidac_intelligence(@stand_in, fn -> {:ok, records} end)
+
+      assert intel.available == true
+      assert intel.criminal_records == records
+    end
+
+    test "positive control: a profile of a known company is used as is, without a second search" do
+      profile =
+        @stand_in
+        |> elem(1)
+        |> Map.merge(%{company: %{"ico" => "00014915"}, contracts: %{total: 12, results: []}})
+
+      intel =
+        UboIntelligence.hlidac_intelligence({:ok, profile}, fn -> flunk("searched again") end)
+
+      assert intel.available == true
+      assert intel.contracts_count == 12
+      assert intel.criminal_records == %{has_records: false, records: [], total: 0}
+    end
+
+    test "a profile error is not available" do
+      intel = UboIntelligence.hlidac_intelligence({:error, :timeout}, fn -> flunk("searched") end)
+
+      assert %{available: false, error: :timeout} = intel
     end
   end
 end

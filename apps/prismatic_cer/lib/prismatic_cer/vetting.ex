@@ -34,10 +34,27 @@ defmodule PrismaticCer.Vetting do
   there is listed in `sources_not_checked`, not counted as a clean answer.
   `sources_checked` names only sources a vetting queries.
 
-  Not yet judged: Hlídač státu (`:hlidac_statu`), read by the UBO intelligence lookup, stays
-  in `sources_checked` even when that lookup fails, and `UboIntelligence` answers `{:ok, _}`
-  without consulting it for companies other than an akciová společnost. Judging it needs a
-  "not consulted" state and an owner decision on whether it flips compliance (#2105).
+  ## Hlídač státu and lookups that crash (GitLab #2120)
+
+  Hlídač státu (`:hlidac_statu`) is read by the UBO intelligence lookup, and only for an
+  akciová společnost (`UboIntelligence` marks the answer `hlidac_statu_consulted`). When it is
+  consulted and does not answer, or the lookup itself fails or never answers, it is in
+  `sources_not_checked` and the result is `compliant: false` with `review_required: true`,
+  like every other unread source: its criminal-records check is what the "criminal conviction"
+  condition reads. When it is not consulted (any other legal form) it is neither checked nor
+  unread: it is left out of `sources_checked` and listed in `metadata.sources_not_consulted`,
+  and it does not change compliance. Whether an unconsulted Hlídač státu should flip
+  compliance is an open owner decision (#2120).
+
+  Every lookup runs unlinked under a `Task.Supervisor` started for the vetting
+  (`run_lookups/2`), so a lookup that raises or exits is left out of the vetting data, listed
+  as not checked, and never takes the vetting (or its caller) down; it used to run under a
+  linked `Task.async/1`. A lookup that reads no source of its own but feeds the score
+  (`:legal_status`, `:beneficial_owners`, `:financial_health`, `:subsidiaries`) is listed in
+  `sources_not_checked` under its own name when it did not answer, so a crashed UBO analysis
+  is never scored as a clean ownership structure. A legal status without a registration
+  status (`status: nil`) is listed as `:legal_status` too. `vet_supplier/2` runs the vetting itself the same way and answers
+  `{:error, {:vetting_crashed, reason}}` when it crashes.
 
   ## Example
 
@@ -124,29 +141,47 @@ defmodule PrismaticCer.Vetting do
     _ignored_depth = Keyword.get(opts, :depth, :comprehensive)
     timeout = Keyword.get(opts, :timeout, 30_000)
 
-    # Run vetting in a task with timeout protection
-    task =
-      Task.async(fn ->
-        do_vet_supplier_internal(ico, opts)
-      end)
+    run_vetting(fn -> do_vet_supplier_internal(ico, opts) end, ico, timeout)
+  end
 
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} ->
-        result
+  @doc false
+  # Runs one vetting (`vetting`, a zero-arity function) with timeout protection, unlinked from
+  # the caller under a `Task.Supervisor` started for this call (GitLab #2120): its answer as is,
+  # `{:error, {:vetting_crashed, reason}}` when it raises or exits, and on a timeout the cached
+  # result marked `partial: true` or `{:error, {:timeout, message}}`. The task is shut down
+  # before the answer, so no late reply or `:DOWN` reaches the caller's mailbox. It used to run
+  # under a linked `Task.async/1`, so a crash took the caller down. Public for offline tests.
+  @spec run_vetting((-> term()), String.t(), timeout()) :: term()
+  def run_vetting(vetting, ico, timeout) do
+    {:ok, supervisor} = Task.Supervisor.start_link()
 
-      nil ->
-        Logger.error("Vetting timeout for ICO #{ico} after #{timeout}ms")
+    try do
+      task = Task.Supervisor.async_nolink(supervisor, vetting)
+      vetting_answer(Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill), ico, timeout)
+    after
+      Supervisor.stop(supervisor)
+    end
+  end
 
-        # Try to return partial cached result if available
-        case get_cached_result(ico, :comprehensive) do
-          {:ok, cached} ->
-            Logger.info("Returning cached result due to timeout for ICO #{ico}")
-            {:ok, Map.put(cached, :partial, true)}
+  defp vetting_answer({:ok, result}, _ico, _timeout), do: result
 
-          :miss ->
-            {:error,
-             {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
-        end
+  defp vetting_answer({:exit, reason}, ico, _timeout) do
+    Logger.error("Vetting crashed for ICO #{ico}: #{Exception.format_exit(reason)}")
+    {:error, {:vetting_crashed, Exception.format_exit(reason)}}
+  end
+
+  defp vetting_answer(nil, ico, timeout) do
+    Logger.error("Vetting timeout for ICO #{ico} after #{timeout}ms")
+
+    # Try to return partial cached result if available
+    case get_cached_result(ico, :comprehensive) do
+      {:ok, cached} ->
+        Logger.info("Returning cached result due to timeout for ICO #{ico}")
+        {:ok, Map.put(cached, :partial, true)}
+
+      :miss ->
+        {:error,
+         {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
     end
   end
 
@@ -419,8 +454,18 @@ defmodule PrismaticCer.Vetting do
     :ofac_sanctions,
     :un_sanctions,
     :tax_authority_unreliable_payer,
-    :hlidac_statu
+    :hlidac_statu,
+    # Lookups that read no source of their own; listed only when they did not answer.
+    :legal_status,
+    :beneficial_owners,
+    :financial_health,
+    :subsidiaries
   ]
+
+  # The lookups that feed the score without a source of their own (`@lookup_sources` lists
+  # none for them). `sources_for_depth/1` never names them, so they are never in
+  # `sources_checked`; one that did not answer is in `sources_not_checked` (GitLab #2120).
+  @score_only_lookups [:legal_status, :beneficial_owners, :financial_health, :subsidiaries]
 
   @doc false
   # The lookups a vetting of `depth` runs. TACTICAL: every depth runs every lookup
@@ -430,28 +475,41 @@ defmodule PrismaticCer.Vetting do
   @spec lookups_for_depth(atom()) :: [atom()]
   def lookups_for_depth(_depth), do: Keyword.keys(@lookup_sources)
 
+  # One shared timeout for every lookup of a vetting.
+  @lookup_timeout 15_000
+
   defp gather_vetting_data(ico, company_info, depth) do
-    all_tasks =
+    data =
       depth
       |> lookups_for_depth()
-      |> Enum.map(fn lookup ->
-        Task.async(fn -> {lookup, run_lookup(lookup, ico, company_info)} end)
-      end)
-
-    # Use comprehensive timeout (15 seconds per task)
-    timeout_per_task = 15_000
-
-    data =
-      all_tasks
-      |> Task.yield_many(timeout_per_task)
-      |> answered_tasks()
+      |> Enum.map(fn lookup -> {lookup, fn -> run_lookup(lookup, ico, company_info) end} end)
+      |> run_lookups(@lookup_timeout)
       |> Map.put(:company_info, company_info)
 
     {:ok, data}
-  rescue
-    e ->
-      Logger.error("Error gathering vetting data: #{inspect(e)}")
-      {:error, :data_gathering_failed}
+  end
+
+  @doc false
+  # Runs the vetting lookups concurrently under a `Task.Supervisor` started for this call,
+  # unlinked from the caller (`async_nolink/2`), with one shared `timeout`, and answers the
+  # lookups that answered, keyed by lookup (`answered_tasks/1`). A lookup that raises, exits
+  # or does not answer in time is left out, so `sources_not_checked/2` lists its sources
+  # (GitLab #2120). Under the linked `Task.async/1` it replaced, one raising adapter took the
+  # whole vetting down. Public for offline tests.
+  @spec run_lookups([{atom(), (-> term())}], timeout()) :: map()
+  def run_lookups(lookups, timeout) do
+    {:ok, supervisor} = Task.Supervisor.start_link()
+
+    try do
+      lookups
+      |> Enum.map(fn {lookup, fun} ->
+        Task.Supervisor.async_nolink(supervisor, fn -> {lookup, fun.()} end)
+      end)
+      |> Task.yield_many(timeout)
+      |> answered_tasks()
+    after
+      Supervisor.stop(supervisor)
+    end
   end
 
   defp run_lookup(:insolvency, ico, _company_info), do: check_insolvency(ico)
@@ -484,8 +542,7 @@ defmodule PrismaticCer.Vetting do
       {_task, {:ok, {key, value}}} ->
         [{key, value}]
 
-      # Only when the caller traps exits: `Task.async/1` links each lookup, so a lookup that
-      # raises takes the vetting down with it instead of degrading to "not checked".
+      # A lookup that raised or exited (`run_lookups/2` runs them unlinked): not checked.
       {_task, {:exit, reason}} ->
         Logger.warning("Vetting lookup exited: #{inspect(reason)}")
         []
@@ -1056,6 +1113,7 @@ defmodule PrismaticCer.Vetting do
        compliant: compliant,
        review_required: review_required,
        sources_not_checked: sources_not_checked,
+       sources_not_consulted: sources_not_consulted(vetting_data, depth),
        legal_issues: legal_issues,
        factors: %{
          insolvency: insolvency_risk,
@@ -1402,11 +1460,14 @@ defmodule PrismaticCer.Vetting do
       financial_health: Map.get(vetting_data, :financial_health, %{}),
       legal_issues: risk_assessment.legal_issues,
       review_required: risk_assessment.review_required,
-      sources_checked: sources_for_depth(depth) -- risk_assessment.sources_not_checked,
+      sources_checked:
+        sources_for_depth(depth) --
+          (risk_assessment.sources_not_checked ++ risk_assessment.sources_not_consulted),
       sources_not_checked: risk_assessment.sources_not_checked,
       metadata: %{
         risk_factors: risk_assessment.factors,
         sources_not_checked: risk_assessment.sources_not_checked,
+        sources_not_consulted: risk_assessment.sources_not_consulted,
         analysis: %{
           # Store full beneficial ownership data for tests
           beneficial_owners: ownership_data
@@ -1457,8 +1518,48 @@ defmodule PrismaticCer.Vetting do
   defp lookup_unread(:executions, executions), do: checked_flag_unread(executions, :executors)
   defp lookup_unread(:sanctions, sanctions), do: sanctions_unread(sanctions)
   defp lookup_unread(:tax_compliance, tax), do: tax_unread(tax)
-  # Lookups that only feed the score (or, for UBO intelligence, are not yet judged).
+  defp lookup_unread(:ubo_intelligence, ubo), do: hlidac_unread(ubo)
+
+  # A legal status with no registration status was not established: `check_legal_status/1`
+  # reads it as inactive, which is not a finding either (GitLab #2120).
+  defp lookup_unread(:legal_status, %{status: status}) when status in [nil, ""], do: [:legal_status]
+
+  # A lookup that only feeds the score and did not answer (raised, exited or timed out, so
+  # its key is absent): the score would read the missing answer as clean (GitLab #2120).
+  defp lookup_unread(lookup, nil) when lookup in @score_only_lookups, do: [lookup]
   defp lookup_unread(_lookup, _value), do: []
+
+  # Hlídač státu is read only when `UboIntelligence` consulted it and it answered
+  # (`hlidac_statu_intelligence.available`). Not consulted (a legal form other than akciová
+  # společnost) is not unread (`sources_not_consulted/2`); consulted without an answer, a
+  # failed lookup, or one that never answered (absent key) is (GitLab #2120).
+  defp hlidac_unread({:ok, %{} = ubo}), do: hlidac_unread(ubo)
+
+  defp hlidac_unread(%{} = ubo) do
+    cond do
+      Map.get(ubo, :hlidac_statu_consulted) == false -> []
+      get_in(ubo, [:hlidac_statu_intelligence, :available]) == true -> []
+      true -> [:hlidac_statu]
+    end
+  end
+
+  defp hlidac_unread(_error_or_absent), do: [:hlidac_statu]
+
+  @doc false
+  # The sources a vetting of `depth` consults only for some companies and did not consult for
+  # this one (GitLab #2120): Hlídač státu when `UboIntelligence` answered without consulting it
+  # (`hlidac_statu_consulted: false`). Such a source is neither checked nor unread: it is left
+  # out of `sources_checked` and does not change compliance. Public for offline tests.
+  @spec sources_not_consulted(map(), atom()) :: [atom()]
+  def sources_not_consulted(vetting_data, depth) do
+    consulted_ubo? = :ubo_intelligence in lookups_for_depth(depth)
+
+    case Map.get(vetting_data, :ubo_intelligence) do
+      {:ok, %{hlidac_statu_consulted: false}} when consulted_ubo? -> [:hlidac_statu]
+      %{hlidac_statu_consulted: false} when consulted_ubo? -> [:hlidac_statu]
+      _consulted_or_unread -> []
+    end
+  end
 
   defp isir_unread(%{has_insolvency: _} = insolvency) do
     if Map.get(insolvency, :error), do: [:isir], else: []
@@ -1482,8 +1583,8 @@ defmodule PrismaticCer.Vetting do
   }
 
   # `Sanctions.screen_entity/3` lists every requested list in its own `sources_checked` even
-  # when one failed; the failures are in `errors` as `{list, reason}` (`:unknown` when a list
-  # timed out, so it is not known which).
+  # when one failed; the failures are in `errors` as `{list, reason}`: a failed download, a
+  # body with no entry, or a list that did not answer in time (GitLab #2120).
   defp sanctions_unread(%{has_sanctions_hit: _} = sanctions) do
     all = Map.values(@sanctions_sources)
 
