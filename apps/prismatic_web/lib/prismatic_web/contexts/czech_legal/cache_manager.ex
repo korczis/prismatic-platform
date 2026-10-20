@@ -43,6 +43,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   import Ecto.Query
 
   alias Prismatic.Repo
+  alias PrismaticCore.Utils.EtsInfo
   alias PrismaticWeb.CzechLegal.Schema.CachedEntity
 
   require Logger
@@ -104,7 +105,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   @spec put(String.t(), atom(), map(), keyword()) :: :ok
   def put(entity_id, entity_type, data, opts \\ []) do
     cache_key = build_cache_key(entity_id, entity_type)
-    priority = Map.get(opts, :priority) || calculate_priority(cache_key, data)
+    priority = Keyword.get(opts, :priority) || calculate_priority(cache_key, data)
 
     case priority do
       :hot ->
@@ -267,8 +268,11 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   defp put_l1(cache_key, data) do
     expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(@l1_ttl, :millisecond)
 
-    # Enforce size limit
-    if :ets.info(@l1_table, :size) >= @l1_max_size do
+    # Enforce size limit. A missing L1 table raises EtsInfo.NoTableError here
+    # (GitLab #2140): `:ets.info/2` answered `:undefined`, which compares
+    # greater than any number, so the old check took the eviction path and
+    # failed inside :ets.foldl/3 with an ArgumentError that named nothing.
+    if EtsInfo.size!(@l1_table) >= @l1_max_size do
       evict_lru_l1()
     end
 
