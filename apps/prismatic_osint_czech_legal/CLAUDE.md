@@ -70,8 +70,8 @@ lib/prismatic_osint_czech_legal/
 # Search company by IČO
 {:ok, profile} = Domain.search_company_by_ico("12345678")
 
-# Search person by name
-{:ok, results} = Domain.search_person("Jan Novák")
+# Search person by name: the matches and the sources that did not answer
+{:ok, %{matches: matches, sources_not_checked: unread}} = Domain.search_person("Jan Novák")
 
 # Get comprehensive profile
 {:ok, profile} = Domain.get_company_profile("12345678")
@@ -85,6 +85,17 @@ lib/prismatic_osint_czech_legal/
 # Health check
 health = Domain.health_check()
 ```
+
+**Sources that do not answer** (GitLab #2105, #2123): no search drops a failed source. Each
+answer lists it in `:sources_not_checked` with its reason in `:source_errors`, and its data is
+`nil`, never `[]` (which reads as "searched, nothing found"). When no source answers,
+`search_company_by_ico/2` and `search_person/2` return
+`{:error, {:no_source_answered, source_errors}}`; `search_all/2` still returns `{:ok, _}` with
+every source in `:sources_not_checked`. `get_company_profile/2` requires the Commercial Register
+and ISIR and fails with `{:error, {:source_failed, source, reason}}` when either does not
+answer, and with `{:error, {:not_in_register, ico}}` when the register has no record for the
+IČO. Every search takes `sources: %{source => module}` to replace an adapter;
+the offline tests use it.
 
 ### 2. Correlation
 
@@ -115,12 +126,16 @@ health = Domain.health_check()
 **Purpose**: Calculate legal risk scores
 
 **Risk Factors**:
-- Active insolvency: +0.4
+- Active insolvency: +0.4 (ISIR states such as "Prohlášený konkurs", "Před rozhodnutím o
+  úpadku", "Povolené oddlužení" count as active)
+- ISIR proceeding in a state that is not recognised: +0.4, `review_required` (never "no
+  insolvency")
 - Past insolvency: +0.2
 - Court cases: +0.1 per case (max 0.2)
 - Active executions: +0.3
 - Past executions: +0.1
-- Inactive status: +0.2
+- Inactive status: +0.2; an empty register answer (`:not_in_register`) or a status other than
+  "active"/"inactive" (`:unknown_status`) adds 0 but sets `review_required`
 
 **Risk Levels**:
 - 0.0-0.1: Minimal
@@ -128,6 +143,9 @@ health = Domain.health_check()
 - 0.3-0.5: Medium
 - 0.5-0.7: High
 - 0.7-1.0: Critical
+- Unassessed: a source was not read (listed in `:not_checked`, or its key absent or `nil`).
+  `:score` is `nil`; `:score_floor` and `:level_floor` are what the sources that were read
+  reach, and an unread source can only raise them.
 
 ### 5. Profile Builder
 
@@ -145,10 +163,16 @@ health = Domain.health_check()
     executions: [...]                 # From Executors
   },
   risk_assessment: %{
-    score: 0.35,
-    level: :medium,
-    factors: [...]
+    score: 0.35,                      # nil while a source is unread
+    level: :medium,                   # :unassessed while a source is unread
+    score_floor: 0.35,
+    level_floor: :medium,
+    factors: [...],
+    not_checked: [],
+    review_required: false
   },
+  sources_not_checked: [],            # sources that were not read; their proceedings are nil
+  source_errors: %{},                 # the reason each of them was not read
   timeline: [...],                    # Chronological events
   last_updated: ~U[2025-11-16 12:00:00Z]
 }
@@ -164,6 +188,7 @@ health = Domain.health_check()
 
 # Check risk level
 case profile.risk_assessment.level do
+  :unassessed -> "Not assessed: #{inspect(profile.sources_not_checked)} not read"
   :minimal -> "Company is low risk"
   :low -> "Minor concerns"
   :medium -> "Moderate risk - review required"
@@ -174,27 +199,32 @@ end
 # Review timeline for red flags
 recent_events = Enum.take(profile.timeline, 10)
 
-# Check for active proceedings
+# Check for active proceedings (nil: the source was not read)
 has_active_issues? =
-  !Enum.empty?(profile.legal_proceedings.insolvency) or
-  !Enum.empty?(profile.legal_proceedings.executions)
+  Enum.any?([profile.legal_proceedings.insolvency, profile.legal_proceedings.executions],
+    &(is_list(&1) and &1 != []))
 ```
 
 ### Example 2: Person Background Check
 
 ```elixir
 # Search person across all sources
-{:ok, results} = PrismaticOsintCzechLegal.Domain.search_person("Jan Novák")
+{:ok, %{matches: matches, sources_not_checked: unread}} =
+  PrismaticOsintCzechLegal.Domain.search_person("Jan Novák")
 
-# Filter high-confidence matches
-high_confidence = Enum.filter(results, &(&1.confidence > 0.7))
+# Filter high-confidence matches; `unread` names the sources that were not searched
+high_confidence = Enum.filter(matches, &(&1.confidence > 0.7))
 
-# Check for legal issues
+# Check for legal issues. An unread source is unknown, not clean: report it, never treat it
+# as "no issues".
 legal_issues =
   Enum.flat_map(high_confidence, fn person ->
-    Map.get(person.sources, :court_cases, []) ++
-    Map.get(person.sources, :executors, [])
+    for source <- [:court_cases, :executors], source not in unread,
+        record <- Map.get(person.sources, source) || [],
+        do: record
   end)
+
+unknown = Enum.filter([:court_cases, :executors], &(&1 in unread))
 ```
 
 ### Example 3: Multi-Company Analysis
@@ -209,12 +239,13 @@ profiles =
   |> Enum.filter(&match?({:ok, _}, &1))
   |> Enum.map(&elem(&1, 1))
 
-# Calculate average risk
-avg_risk =
+# Calculate average risk of the fully assessed profiles (score is nil while a source is unread)
+scores =
   profiles
   |> Enum.map(&get_in(&1, [:risk_assessment, :score]))
-  |> Enum.sum()
-  |> Kernel./(length(profiles))
+  |> Enum.reject(&is_nil/1)
+
+avg_risk = if scores == [], do: nil, else: Enum.sum(scores) / length(scores)
 
 # Find high-risk companies
 high_risk =
@@ -244,8 +275,6 @@ mix test test/prismatic_osint_czech_legal/domain_test.exs
 - **Entity Resolver**: Deduplication tests
 - **Risk Assessment**: Scoring algorithm tests
 - **Profile Builder**: Profile construction tests
-
-**Total Tests**: 20+ comprehensive tests
 
 ## Performance Characteristics
 
@@ -333,10 +362,11 @@ end
 ```elixir
 # Domain handles source failures gracefully
 {:ok, profile} = Domain.get_company_profile("12345678")
-# Even if some sources fail, profile is built from available data
+# Even if an optional source fails, the profile is built from the sources that answered
 
-# Check which sources succeeded
-available_sources = Map.keys(profile.legal_proceedings)
+# Check which sources were not read: their `:legal_proceedings` entry is nil, never []
+unread = profile.sources_not_checked
+reasons = profile.source_errors
 ```
 
 ### Circuit Breakers

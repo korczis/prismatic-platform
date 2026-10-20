@@ -122,6 +122,7 @@ defmodule PrismaticOsintCzechLegal.DomainUncheckedSourcesTest do
       assert results.court_cases == nil
       assert results.executors == []
       assert results.sources_not_checked == [:court_cases, :isir]
+      assert results.source_errors == %{court_cases: :not_implemented, isir: :timeout}
       assert is_list(results.correlated)
     end
 
