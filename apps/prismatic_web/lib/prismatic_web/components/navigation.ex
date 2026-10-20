@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Components.Navigation do
   alias Phoenix.LiveView.Rendered
   alias Prismatic.DocsPortal
   alias Prismatic.MCP.Blackboard
+  alias PrismaticCore.Utils.EtsInfo
   alias PrismaticWeb.RoutingContext
 
   # ---------------------------------------------------------------------------
@@ -811,20 +812,35 @@ defmodule PrismaticWeb.Components.Navigation do
           d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
         />
       </svg>
-      <%= if @instance_count > 0 || @agent_count > 0 || @alert_count > 0 do %>
+      <%= if mcp_activity?(@instance_count, @agent_count, @alert_count) do %>
         <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border border-gray-950"></span>
       <% end %>
     </.smart_link>
     """
   end
 
+  # nil when there is no :mcp_instances table: no instance count was read. One
+  # read replaces the whereis/1 check followed by a `|| 0` size fallback,
+  # which leaked :undefined if the table vanished in between. :ets.info/2 on an
+  # atom name does not raise, so no rescue is needed.
   defp count_mcp_instances do
-    case :ets.whereis(:mcp_instances) do
-      :undefined -> 0
-      _ref -> :ets.info(:mcp_instances, :size) || 0
-    end
-  rescue
-    _e in [RuntimeError, ArgumentError, ErlangError] -> 0
+    EtsInfo.size_or(:mcp_instances, nil)
+  end
+
+  @doc """
+  Whether the MCP status indicator shows its activity dot: any known, positive
+  instance, agent or alert count. A count that was not read is `nil`, and
+  `nil > 0` is true in Erlang term order, so each count must be an integer.
+
+      iex> PrismaticWeb.Components.Navigation.mcp_activity?(nil, 0, 0)
+      false
+
+      iex> PrismaticWeb.Components.Navigation.mcp_activity?(2, 0, 0)
+      true
+  """
+  @spec mcp_activity?(integer() | nil, integer() | nil, integer() | nil) :: boolean()
+  def mcp_activity?(instance_count, agent_count, alert_count) do
+    Enum.any?([instance_count, agent_count, alert_count], &(is_integer(&1) and &1 > 0))
   end
 
   defp count_active_agents do
@@ -1329,7 +1345,7 @@ defmodule PrismaticWeb.Components.Navigation do
         @class
       ]}
     >
-      {@inner_block}
+      {render_slot(@inner_block)}
     </button>
     """
   end

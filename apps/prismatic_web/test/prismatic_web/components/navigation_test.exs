@@ -10,9 +10,12 @@ defmodule PrismaticWeb.Components.NavigationTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.Navigation
+
+  doctest PrismaticWeb.Components.Navigation, only: [mcp_activity?: 3]
 
   describe "main_navbar/1" do
     test "renders brand with Prismatic name" do
@@ -263,6 +266,79 @@ defmodule PrismaticWeb.Components.NavigationTest do
 
     test "handles single-character username" do
       assert Navigation.get_user_initials(%{email: "z@test.com"}) == "ZT"
+    end
+  end
+
+  describe "mcp_status_indicator/1 without an instance table" do
+    test "renders and never prints a raw count" do
+      # #2110: the instance count is nil when no :mcp_instances table exists
+      # (nothing in the umbrella creates it); the badge must not treat it as > 0
+      # or print it.
+      html = render_component(&Navigation.mcp_status_indicator/1, %{})
+
+      assert html =~ "MCP Status"
+      refute html =~ "undefined"
+    end
+
+    test "mcp_activity?/3 ignores counts that were not read" do
+      # `nil > 0` is true in Erlang term order; an unread (nil) instance count
+      # must not light the activity dot (#2110).
+      refute Navigation.mcp_activity?(nil, 0, 0)
+      refute Navigation.mcp_activity?(nil, nil, nil)
+      assert Navigation.mcp_activity?(nil, 1, 0)
+      assert Navigation.mcp_activity?(3, 0, 0)
+      assert Navigation.mcp_activity?(0, 0, 2)
+    end
+  end
+
+  describe "drawer_button/1, tab_panel/1 and locale_switcher/1" do
+    test "drawer_button/1 targets its drawer for the chosen action" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <Navigation.drawer_button target_id="filters-drawer" action={:show}>
+          Open
+        </Navigation.drawer_button>
+        """)
+
+      assert html =~ ~s(data-drawer-show="filters-drawer")
+      assert html =~ ~s(aria-controls="filters-drawer")
+      assert html =~ "Open"
+    end
+
+    test "tab_panel/1 is visible only for the active tab" do
+      assigns = %{}
+
+      active =
+        rendered_to_string(~H"""
+        <Navigation.tab_panel id="t" tab_key="a" active_tab="a">Body</Navigation.tab_panel>
+        """)
+
+      hidden =
+        rendered_to_string(~H"""
+        <Navigation.tab_panel id="t" tab_key="b" active_tab="a">Body</Navigation.tab_panel>
+        """)
+
+      assert active =~ ~s(id="t-panel-a")
+      assert active =~ "block"
+      assert hidden =~ "hidden"
+    end
+
+    test "locale_switcher/1 offers the other locale" do
+      html = render_component(&Navigation.locale_switcher/1, %{locale: "cs"})
+
+      assert html =~ "/locale/switch"
+      assert html =~ ~s(value="en")
+    end
+  end
+
+  describe "topbar_link_classes/3" do
+    test "answers a class string for an inactive link" do
+      classes = Navigation.topbar_link_classes(%{}, "/hub/never-active", [])
+
+      assert is_binary(classes)
+      assert classes != ""
     end
   end
 end
