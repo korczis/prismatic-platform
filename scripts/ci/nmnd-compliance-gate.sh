@@ -39,7 +39,9 @@ echo ""
 # ─────────────────────────────────────────────────
 echo "--- Phase 1: Zero-Warning Compilation ---"
 COMPILE_STATUS="pass"
-if ! MIX_ENV=prod mix compile --warnings-as-errors --force 2>&1; then
+# compile.strict, not a root `compile` with --warnings-as-errors: the root
+# compile exits 0 while a child app prints a warning (#2070).
+if ! MIX_ENV=prod mix compile.strict --force 2>&1; then
   echo "COMPILATION FAILED: Warnings or errors detected"
   COMPILE_STATUS="fail"
 fi

@@ -216,7 +216,8 @@ version:release:
       if command -v mix &> /dev/null; then
         export MIX_ENV=prod
         mix deps.get --only prod
-        mix compile --warnings-as-errors
+        # A root `mix compile --warnings-as-errors` exits 0 on a child warning (#2070).
+        mix compile.strict
         mix release prismatic
 
         # Create documentation

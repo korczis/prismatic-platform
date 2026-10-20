@@ -81,7 +81,7 @@ scripted() {
     exit 0
 }
 case "$task" in
-    compile)            scripted compile ;;
+    compile.strict)     scripted compile ;;
     performance.check)  scripted perf ;;
     quality.gates_fast) scripted qg ;;
     *) echo "fake mix $*"; exit 0 ;;

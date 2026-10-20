@@ -145,33 +145,10 @@ trinity_coordination() {
 
 # Hook-Specific Behavior
 case "$HOOK_NAME" in
-    "pre-commit")
-        trinity_log "PRE-COMMIT: Quality gates enforcement"
-
-        # Quality gates must pass
-        if command -v mix >/dev/null 2>&1; then
-            cd "$PROJECT_ROOT"
-
-            # Compilation check - ZERO WARNINGS ABSOLUTE ENFORCEMENT
-            mix compile --warnings-as-errors --force || {
-                trinity_log "BLOCKED: Compilation warnings/errors detected (--warnings-as-errors --force)"
-                exit 1
-            }
-
-            # Credo check
-            mix credo --strict || {
-                trinity_log "BLOCKED: Credo violations detected"
-                exit 1
-            }
-
-            # Quality gates
-            mix quality.gates.check || {
-                trinity_log "BLOCKED: Quality gates failed"
-                exit 1
-            }
-        fi
-        ;;
-
+    # No "pre-commit" arm. HOOK_NAME is `basename "$0"`, which is always
+    # "pre-push" for this file, so the arm that compiled with
+    # `--warnings-as-errors --force` here never ran; the live pre-commit gate is
+    # .githooks/pre-commit -> `mix check.precommit` (#2070).
     "post-commit")
         trinity_log "POST-COMMIT: Integration cascade"
         # Execute all integrations
@@ -484,7 +461,17 @@ case "$HOOK_NAME" in
             # ZERO WARNINGS ENFORCEMENT - Absolute compilation check before push
             # Handles known umbrella "redefining module" false positive by capturing
             # output and checking if it's the only warning present.
-            trinity_log "Running compilation with --warnings-as-errors..."
+            #
+            # `mix compile.strict`, not `mix compile --warnings-as-errors`: at the
+            # umbrella root the latter exits 0 while a child app prints a warning
+            # (every child is compiled as a dependency, with
+            # --no-warnings-as-errors, before the flag can apply), so the
+            # classification below only ever saw a warning that came with a hard
+            # error (#2070). compile.strict exits 1 on any warning the compiler
+            # recorded for an apps/ project, also on a warm build, prints each one
+            # as a `warning:` line, and prints no `** (` banner for a warning-only
+            # failure, so the waiver below keeps its meaning.
+            trinity_log "Running compilation with --warnings-as-errors via mix compile.strict..."
             # Per-process log path. The fixed name /tmp/pre-push-compile.log was
             # shared by every worktree on the machine, and the WOS doctrine makes
             # concurrent pushes from several worktrees the normal case: a second
@@ -493,7 +480,7 @@ case "$HOOK_NAME" in
             # "redefining module" false-positive pass, or vice versa.
             COMPILE_LOG="${TMPDIR:-/tmp}/pre-push-compile-$$.log"
             set +e  # Temporarily disable errexit for compilation check
-            mix compile --warnings-as-errors 2>&1 | tee "$COMPILE_LOG"
+            mix compile.strict 2>&1 | tee "$COMPILE_LOG"
             COMPILE_EXIT=${PIPESTATUS[0]}
             set -e  # Re-enable errexit
             if [ "$COMPILE_EXIT" -ne 0 ]; then
@@ -539,7 +526,7 @@ case "$HOOK_NAME" in
                     trinity_log "BLOCKED: Compilation $COMPILE_FAILURE_KIND detected"
                     echo ""
                     echo "[TRINITY-pre-push] ❌ BLOCKED: Compilation $COMPILE_FAILURE_KIND detected"
-                    echo "  Run: mix compile --warnings-as-errors"
+                    echo "  Run: mix compile.strict"
                     echo "  Fix ALL compilation $COMPILE_FAILURE_KIND before pushing."
                     echo ""
                     PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))

@@ -30,7 +30,8 @@ warmup:build:
     # default.retry (only runner/stuck/api failures). HEX_HTTP_TIMEOUT is also
     # raised globally in .gitlab-ci.yml.
     - mix deps.get || (echo "deps.get failed, retrying in 5s..." && sleep 5 && mix deps.get)
-    - mix compile --force --warnings-as-errors
+    # Root `mix compile --warnings-as-errors` exits 0 on a child warning (#2070).
+    - mix compile.strict --force
   artifacts:
     paths:
       - deps/

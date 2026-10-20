@@ -22,7 +22,8 @@
     - mix local.rebar --force
     - mix deps.get --only dev
     - mix deps.compile
-    - mix compile --warnings-as-errors
+    # A root `mix compile --warnings-as-errors` exits 0 on a child warning (#2070).
+    - mix compile.strict
   artifacts:
     name: "benchee-results-${CI_COMMIT_REF_SLUG}"
     paths:

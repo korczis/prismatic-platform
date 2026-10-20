@@ -1105,7 +1105,7 @@ wt_test() {
 Usage: wt test [layer]
 
 Run quality gate at given layer:
-  fast      mix format --check-formatted + mix compile --warnings-as-errors
+  fast      mix format --check-formatted + mix compile.strict
   standard  fast + targeted tests on changed apps (default)
   strict    standard + mix credo --strict
   full      strict + mix test (whole umbrella)

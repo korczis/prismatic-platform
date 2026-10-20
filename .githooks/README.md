@@ -61,7 +61,7 @@ Git hooks enforce **15-Pillar Doctrine Quality** (3NL+NMND+NWB+FLLM+M5M+NCLB+TAC
 
 | Check | Blocking? | Description |
 |-------|-----------|-------------|
-| Clean compilation | YES | Zero warnings (`--warnings-as-errors`) |
+| Clean compilation | YES | Zero warnings in any `apps/*` project (`mix compile.strict`) |
 | Test suite | YES | All tests must pass |
 | Credo strict | WARNING | Style and consistency issues |
 | Quality gates | YES | mix quality.gates must pass |
@@ -138,7 +138,8 @@ git add somefile.ex
 ### pre-push (v7.0)
 
 **Phases**:
-1. **Clean compilation**: `mix compile --warnings-as-errors --force`
+1. **Clean compilation**: `mix compile.strict` (a root `mix compile --warnings-as-errors`
+   exits 0 while a child app prints a warning, #2070)
 2. **Test suite**: `mix test`
 3. **Credo strict**: `mix credo --strict`
 4. **Quality gates**: `mix quality.gates`
@@ -175,7 +176,7 @@ chmod +x .githooks/*
 ./.githooks/pre-commit
 
 # Check specific phase
-mix compile --warnings-as-errors
+mix compile.strict
 mix test
 mix credo --strict
 mix quality.gates
@@ -199,8 +200,8 @@ git push
 # Full quality check
 mix quality.gates
 
-# Compilation warnings
-mix compile --warnings-as-errors --force
+# Compilation warnings (every warning recorded for an apps/* project, also on a warm build)
+mix compile.strict
 
 # Credo analysis
 mix credo --strict

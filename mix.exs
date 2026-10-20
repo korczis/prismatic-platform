@@ -551,7 +551,12 @@ defmodule Prismatic.Umbrella.MixProject do
       "check.common": [
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
         "format --check-formatted",
-        "compile --warnings-as-errors --force",
+        # Not `compile --warnings-as-errors --force`: at the umbrella root that
+        # exits 0 while a child app prints a warning, and --force is inert there
+        # too, because deps.loadpaths compiles every child as a dependency with
+        # --no-warnings-as-errors first (#2070). compile.strict fails on every
+        # warning the compiler recorded for an apps/ project.
+        "compile.strict",
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
         "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/validate-promo-broken-refs.sh check\"",
@@ -593,6 +598,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-backup.sh\"",
         # Majordomus hook wiring: advisory doctor, fail-open finish on push (ADR-0114).
         "do --app prismatic cmd bash -c \"cd ../.. && sh scripts/test-majordomus-hooks.sh\"",
+        # Every compile gate calls compile.strict, never a root
+        # `compile --warnings-as-errors` (#2070).
+        "do --app prismatic cmd bash -c \"cd ../.. && bash test/scripts/test_compile_gate_wiring.sh\"",
         "truth.validate --strict",
         "prismatic.stats.validate",
         "check.consistency",
@@ -781,7 +789,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Session-end protocol - MANDATORY before ending any session
       "session.end.verify": [
-        "compile --warnings-as-errors",
+        "compile.strict",
         "credo --strict",
         "test.routes.comprehensive",
         "route.testing.supreme.session_report"
@@ -795,18 +803,37 @@ defmodule Prismatic.Umbrella.MixProject do
     ]
   end
 
-  # Helper function to compile in all environments
+  # Runs `mix compile.strict --force` in dev, test and prod, each in its own
+  # `mix` process, and fails when any of them fails. --force keeps the full
+  # recompile the old `compile --warnings-as-errors --force` calls asked for.
+  #
+  # It used to call `System.cmd` for test and prod and discard both results, so
+  # check.strict passed whatever those compiles reported (#2070). Every env runs
+  # to completion before the verdict, so one failure does not hide another.
+  # MIX_BUILD_PATH is unset because it names a single env's build directory and
+  # would point the test and prod compiles at the dev build; MIX_BUILD_ROOT
+  # (#2077) keeps working per env.
   defp compile_all_envs(_) do
-    Mix.shell().info("Compiling in dev environment...")
-    Mix.Task.run("compile", ["--warnings-as-errors", "--force"])
+    failed = Enum.reject(~w(dev test prod), &compile_strict_passes?/1)
 
-    Mix.shell().info("Compiling in test environment...")
-    System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], env: [{"MIX_ENV", "test"}])
-
-    Mix.shell().info("Compiling in prod environment...")
-    System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], env: [{"MIX_ENV", "prod"}])
+    if failed != [] do
+      Mix.raise("compile.strict failed in MIX_ENV=#{Enum.join(failed, ", ")} (#2070)")
+    end
 
     :ok
+  end
+
+  defp compile_strict_passes?(env) do
+    Mix.shell().info("compile.strict in MIX_ENV=#{env}...")
+
+    {_output, status} =
+      System.cmd("mix", ["compile.strict", "--force"],
+        env: [{"MIX_ENV", env}, {"MIX_BUILD_PATH", nil}],
+        into: IO.stream(:stdio, :line),
+        stderr_to_stdout: true
+      )
+
+    status == 0
   end
 
   # Release configuration for production deployment

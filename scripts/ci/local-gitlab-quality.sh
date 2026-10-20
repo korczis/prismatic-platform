@@ -120,7 +120,9 @@ if [ "$STAGE" = "all" ] || [ "$STAGE" = "build" ]; then
   # #2072: drop mix format's subdirectory cache (absolute paths, reused on
   # mtime alone) and refuse a build dir that belongs to another checkout.
   run_or_skip "quality:format" "bash scripts/dev/format-cache-guard.sh && mix format --check-formatted"
-  run_or_skip "quality:compile" "mix compile --warnings-as-errors"
+  # compile.strict: a root `mix compile --warnings-as-errors` exits 0 while a
+  # child app prints a warning (#2070).
+  run_or_skip "quality:compile" "mix compile.strict"
 fi
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "checks" ]; then
