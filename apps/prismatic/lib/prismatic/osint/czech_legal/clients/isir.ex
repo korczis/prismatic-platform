@@ -57,15 +57,18 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   `test/prismatic/osint/czech_legal/czech_api_integration_test.exs` was updated
   to the new shape.
 
-  ## Configuration
+  ## Request spacing
 
-      config :prismatic, Prismatic.OSINT.CzechLegal.Clients.ISIR,
-        rate_limit_ms: 2_000
-
-  `rate_limit_ms` is the least time between two ISIR requests of this client
-  (default 2 s), counted across every process of the VM through
-  `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`; without that limiter a
-  lookup is `{:error, :rate_limiter_not_started}` and sends nothing.
+  Every ISIR request of this client waits for a slot of the one ISIR source
+  that `Prismatic.Registries.JusticeClient` keeps in
+  `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`: the searches inside
+  JusticeClient, one slot per request sent, and `get_proceeding_details/1` and
+  `health_check/0` through `JusticeClient.await_isir_slot/0`. So this client's
+  requests are spaced with every other ISIR request of the VM, not only with
+  each other (GitLab #2115). The interval is JusticeClient's
+  `isir_rate_limit_ms` (default 2 s); this module's own `rate_limit_ms` setting
+  is gone. Without the limiter a lookup is `{:error, :rate_limiter_not_started}`
+  and sends nothing.
   """
 
   alias Prismatic.OSINT.CzechLegal.Clients.Base
@@ -75,7 +78,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
 
   @base_url "https://isir.justice.cz"
   @lustrace_url "#{@base_url}/isir/ueu/vysledek_lustrace.do"
-  @default_rate_limit_ms 2_000
 
   @typedoc "One debtor's proceeding as the ISIR result list shows it."
   @type proceeding :: %{
@@ -153,21 +155,22 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
     end
   end
 
+  # JusticeClient waits for an ISIR slot before each request it sends, so the
+  # search takes none here: a second one would make every search wait one
+  # interval more (a person's name can take several requests).
   defp search(fetch_page) do
-    with :ok <- Base.rate_limit(__MODULE__, rate_limit_ms()) do
-      case fetch_page.() do
-        {:ok, %{entries: entries, stated_count: stated, truncated: truncated}} ->
-          {:ok,
-           %{
-             proceedings: Enum.map(entries, &proceeding/1),
-             stated_count: stated,
-             truncated: truncated
-           }}
+    case fetch_page.() do
+      {:ok, %{entries: entries, stated_count: stated, truncated: truncated}} ->
+        {:ok,
+         %{
+           proceedings: Enum.map(entries, &proceeding/1),
+           stated_count: stated,
+           truncated: truncated
+         }}
 
-        {:error, reason} ->
-          Logger.error("ISIR search failed: #{inspect(reason)}")
-          {:error, search_error(reason)}
-      end
+      {:error, reason} ->
+        Logger.error("ISIR search failed: #{inspect(reason)}")
+        {:error, search_error(reason)}
     end
   end
 
@@ -214,12 +217,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
 
   defp ended_wording?(_status), do: false
 
-  defp rate_limit_ms do
-    :prismatic
-    |> Application.get_env(__MODULE__, [])
-    |> Keyword.get(:rate_limit_ms, @default_rate_limit_ms)
-  end
-
   @doc """
   Get detailed insolvency proceeding information.
   """
@@ -231,7 +228,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
       {"vec", case_number}
     ]
 
-    with :ok <- Base.rate_limit(__MODULE__, rate_limit_ms()) do
+    with :ok <- JusticeClient.await_isir_slot() do
       case Base.get(@lustrace_url, params: params, timeout: 30_000) do
         {:ok, html_body} ->
           parse_proceeding_details(html_body, case_number)
@@ -525,9 +522,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   """
   @spec health_check() :: term()
   def health_check do
-    case Base.get(@base_url, timeout: 10_000) do
-      {:ok, _} -> {:ok, :healthy}
-      {:error, reason} -> {:error, reason}
+    with :ok <- JusticeClient.await_isir_slot() do
+      case Base.get(@base_url, timeout: 10_000) do
+        {:ok, _} -> {:ok, :healthy}
+        {:error, reason} -> {:error, reason}
+      end
     end
   end
 end

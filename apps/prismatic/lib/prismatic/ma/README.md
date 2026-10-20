@@ -43,10 +43,13 @@ The register client spaces its requests at least 2 s apart across the whole VM
 Concurrent reports therefore queue for the register instead of sending bursts. The
 spacing is set in config (`rate_limit_ms`); there are no environment variables for it.
 
-ISIR requests are **not** spaced. The pipeline reads ISIR through
-`JusticeClient.search_insolvency_page/1`, which does not use the limiter (only
-`Prismatic.OSINT.CzechLegal.Clients.ISIR`, the ISIR agent's client, does), so
-concurrent reports send their ISIR requests together.
+ISIR requests are spaced the same way. The pipeline reads ISIR through
+`JusticeClient.search_insolvency_page/1`, and every ISIR request of
+`JusticeClient`, retries included, waits for a slot of one shared ISIR source in
+that limiter, the same one `Prismatic.OSINT.CzechLegal.Clients.ISIR` (the ISIR
+agent's client) uses (GitLab #2115). The interval is `JusticeClient`'s
+`isir_rate_limit_ms` (default 2 s). Before that, concurrent reports sent their
+ISIR requests together.
 
 ## Usage
 

@@ -14,8 +14,11 @@ defmodule Prismatic.Registries.OfflineCase do
   which `JusticeClient` delegates to) sends its requests through
   `Prismatic.OSINT.CzechLegal.Clients.Base`; that seam
   (`:czech_legal_req_options`) is pointed at the same stub, and the client's
-  two-second pause between requests is set to zero, as is the pause of
-  `Prismatic.OSINT.CzechLegal.Clients.ISIR` (which delegates to `JusticeClient`).
+  two-second pause between requests is set to zero, as is the pause between
+  ISIR requests (`JusticeClient`'s `isir_rate_limit_ms`, which
+  `Prismatic.OSINT.CzechLegal.Clients.ISIR` goes through too). The requests
+  still take their slots in `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`,
+  so that limiter must be running, as it is under the application.
 
   The application environment is global, so modules using this template run
   with `async: false`. A module that needs another case template (for example
@@ -29,7 +32,7 @@ defmodule Prismatic.Registries.OfflineCase do
   @env_key :registries_req_options
   @czech_legal_env_key :czech_legal_req_options
   @commercial_register Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
-  @isir_client Prismatic.OSINT.CzechLegal.Clients.ISIR
+  @justice_client Prismatic.Registries.JusticeClient
   @stub_name Prismatic.Registries
 
   using do
@@ -54,7 +57,13 @@ defmodule Prismatic.Registries.OfflineCase do
             {@env_key, overrides},
             {@czech_legal_env_key, overrides},
             {@commercial_register, [rate_limit_ms: 0]},
-            {@isir_client, [rate_limit_ms: 0]}
+            # Merged: the rest of JusticeClient's configuration stays as it is.
+            {@justice_client,
+             Keyword.put(
+               Application.get_env(:prismatic, @justice_client, []),
+               :isir_rate_limit_ms,
+               0
+             )}
           ] do
         previous = Application.fetch_env(:prismatic, key)
         Application.put_env(:prismatic, key, value)

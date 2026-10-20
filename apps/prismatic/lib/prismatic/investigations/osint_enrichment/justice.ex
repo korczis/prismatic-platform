@@ -71,7 +71,10 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
 
   ## Options
     - `:max_results` - Limit number of results processed (default: 20)
-    - `:include_details` - Fetch detailed case information (default: true)
+    - `:include_details` - Fetch detailed case information (default: true).
+      Each detail fetch waits for an ISIR slot (one per 2 s across the VM)
+      within `:timeout`; an entry whose fetch runs out of time is returned
+      without its details, never dropped.
     - `:skip_indexing` - Skip Meilisearch indexing (default: false)
     - `:validation_strict` - Enable strict validation (default: false)
     - `:timeout` - Request timeout in milliseconds (default: 30_000)
@@ -491,13 +494,21 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
       timeout: timeout,
       on_timeout: :kill_task
     )
-    |> Enum.map(fn
-      {:ok, result} -> result
-      # Empty map for timeouts
-      {:exit, _reason} -> %{}
+    |> Enum.zip_with(results, fn
+      {:ok, detailed}, _found ->
+        detailed
+
+      # A detail fetch that ran out of time keeps the entry ISIR found, as a
+      # failed one does: dropping it would report a proceeding as absent. The
+      # time includes the wait for an ISIR slot (JusticeClient spaces every
+      # ISIR request in the VM), so a busy queue alone can end it (#2115).
+      {:exit, reason}, found ->
+        Logger.warning("ISIR detail fetch ended without details, entry kept",
+          reason: inspect(reason)
+        )
+
+        found
     end)
-    # Remove empty maps
-    |> Enum.reject(&(&1 == %{}))
   end
 
   @spec fetch_detail_from_url(String.t(), integer()) :: {:ok, map()} | {:error, term()}

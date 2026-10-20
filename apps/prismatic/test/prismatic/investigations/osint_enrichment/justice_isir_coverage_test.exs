@@ -72,6 +72,35 @@ defmodule Prismatic.Investigations.OsintEnrichment.JusticeIsirCoverageTest do
              Justice.search_isir(%{query: "25083325", type: :vat, case_id: case_id}, @opts)
   end
 
+  # Adversarial review of #2115: every detail fetch now waits for an ISIR slot
+  # first, so it runs out of time more often, and a timed-out fetch removed
+  # the entry ISIR had found. With every fetch timed out the search answered
+  # {:error, {:no_results, _}}, the same as "no debtor".
+  test "an entry whose detail fetch times out is kept, not dropped", %{case_id: case_id} do
+    test_pid = self()
+
+    stub(fn conn ->
+      case conn.request_path do
+        "/isir/ueu/evidence_upadcu_detail.do" ->
+          send(test_pid, :detail_requested)
+          # Never answers; the fetch task is killed at :timeout.
+          receive do
+            :never_sent -> conn
+          end
+
+        _search ->
+          Req.Test.html(conn, Fixtures.isir_page(2, 2))
+      end
+    end)
+
+    opts = [include_details: true, timeout: 200, skip_indexing: true, skip_raw_storage: true]
+
+    assert {:ok, %{entities: entities, search_metadata: metadata}} = search(case_id, opts)
+    assert_received :detail_requested
+    assert length(entities) == 2
+    assert %{stated_count: 2, truncated: false} = metadata
+  end
+
   test "an unreadable ISIR page is an error, not an empty result", %{case_id: case_id} do
     stub(fn conn -> Req.Test.html(conn, "<html><body>údržba</body></html>") end)
 

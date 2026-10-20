@@ -35,18 +35,40 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   Each client has a bucket with a maximum capacity of tokens. Operations consume tokens.
   Tokens are refilled at a constant rate. If the bucket is empty, requests are denied.
 
+  ## Token accounting
+
+  `check_rate/2` spends tokens in the calling processes while this GenServer
+  refills and adjusts the same rows, so no writer puts back a token count it
+  read earlier (GitLab #2115, as `PrismaticOsintCore.Infrastructure.RateLimiter`
+  since !131):
+
+  - A spend is one `:ets.select_replace/2` that takes a token only from a row
+    holding one, so two callers can never take the same token. It used to be
+    a lookup followed by `:ets.update_element/3`, and two callers that read the
+    same count both got through.
+  - A client's row is created on its first check with `:ets.insert_new/2`, so
+    callers racing on that first check never overwrite a row another of them
+    has already created and spent from.
+  - The refill rewrites every row with one `:ets.select_replace/2` that adds
+    the row's refill rate to the tokens it holds at that moment, capped at its
+    maximum; ETS replaces each row atomically. The refill used to write back
+    `tokens + refill_rate` computed from the row it had read, which gave back
+    a token spent in between.
+  - A 429 (`handle_rate_limit_hit/1`) rewrites only the maximum and the refill
+    rate, never the token count.
+
   ## Request spacing
 
   `reserve/2` spaces the requests of one source `interval_ms` apart across
-  every process of the VM. The sources are the clients that call
-  `Base.rate_limit/2`: `CommercialRegister` (the public register) and `ISIR`.
-  ISIR requests sent through `Prismatic.Registries.JusticeClient` (the due
-  diligence pipeline, `CzechRegistryClient`) do not pass through here and are
-  not spaced, against each other or against `ISIR`. The reservations are
-  made one at a time inside this GenServer, so N callers that ask at once get
-  waits of 0, d, 2d, ... `Prismatic.OSINT.CzechLegal.Clients.Base.rate_limit/2`
-  is the caller. Before GitLab #2094 (item 12) the pause was taken in the
-  calling process alone, so concurrent callers sent their requests together.
+  every process of the VM. The sources are `CommercialRegister` (the public
+  register, through `Base.rate_limit/2`) and ISIR: every ISIR request of
+  `Prismatic.Registries.JusticeClient` (`JusticeClient.await_isir_slot/0`),
+  which `Prismatic.OSINT.CzechLegal.Clients.ISIR`, `CzechRegistryClient` and
+  the due diligence pipeline all read ISIR through, shares one source (GitLab
+  #2115). The reservations are made one at a time inside this GenServer, so N
+  callers that ask at once get waits of 0, d, 2d, ... Before GitLab #2094
+  (item 12) the pause was taken in the calling process alone, so concurrent
+  callers sent their requests together.
 
   A caller that dies before its slot comes never sends its request, so its
   slot is not held for it: the next reservation of that source may take it
@@ -137,11 +159,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     end
   rescue
     # The table dies with its owner: a limiter that stops between table_ready?/0 and the
-    # lookup makes :ets raise ArgumentError, which is the same refusal, not a crash.
+    # spend makes :ets raise ArgumentError, which is the same refusal, not a crash.
     ArgumentError -> {:error, :rate_limiter_not_started}
   end
 
-  defp check_rate_in_table(client_module, {requests, unit}) do
+  defp check_rate_in_table(client_module, rate) do
     client_key = client_to_key(client_module)
     # Each operation costs 1 token
     cost = 1
@@ -149,20 +171,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     start_time = System.monotonic_time(:microsecond)
 
     result =
-      case :ets.lookup(@table_name, client_key) do
-        [{^client_key, tokens, _max_tokens, _refill_rate}] when tokens >= cost ->
-          # Consume token
-          :ets.update_element(@table_name, client_key, {2, tokens - cost})
-          :ok
-
-        [{^client_key, _tokens, _max_tokens, _refill_rate}] ->
-          # Not enough tokens
-          {:error, :rate_limited}
-
-        [] ->
-          # First request for this client - initialize bucket
-          initialize_client(client_module, {requests, unit})
-          :ok
+      case spend_token(client_key, cost) do
+        1 -> :ok
+        0 -> first_check(client_key, rate, cost)
       end
 
     duration = System.monotonic_time(:microsecond) - start_time
@@ -197,6 +208,38 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     end
 
     result
+  end
+
+  # The spend found no token: either the bucket is empty or the client has no
+  # row yet. The row is created only if it is still missing (insert_new/2), and
+  # that first check is let through without spending, as before. A caller that
+  # loses the race to create it spends from the row the winner created instead
+  # of overwriting it, which gave back every token spent from it in between
+  # (GitLab #2115).
+  @spec first_check(atom(), {pos_integer(), :second | :minute}, pos_integer()) ::
+          :ok | {:error, :rate_limited}
+  defp first_check(client_key, rate, cost) do
+    if :ets.insert_new(@table_name, new_bucket(client_key, rate, @default_bucket_size)) do
+      Logger.debug("Initialized rate limiter for #{inspect(client_key)} on its first check")
+      :ok
+    else
+      case spend_token(client_key, cost) do
+        1 -> :ok
+        0 -> {:error, :rate_limited}
+      end
+    end
+  end
+
+  # Takes `cost` tokens in one ETS operation: the row is rewritten only while it
+  # holds at least `cost`, so a token read by two callers at once goes to one of
+  # them. Returns the number of rows changed (0 or 1). The key is bound in the
+  # match head, so ETS looks up the one row instead of scanning the table.
+  @spec spend_token(atom(), pos_integer()) :: non_neg_integer()
+  defp spend_token(client_key, cost) do
+    :ets.select_replace(@table_name, [
+      {{client_key, :"$1", :"$2", :"$3"}, [{:>=, :"$1", cost}],
+       [{{{:const, client_key}, {:-, :"$1", cost}, :"$2", :"$3"}}]}
+    ])
   end
 
   @doc """
@@ -379,12 +422,17 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     client_key = client_to_key(client_module)
 
     case :ets.lookup(@table_name, client_key) do
-      [{^client_key, tokens, max_tokens, refill_rate}] ->
+      [{^client_key, _tokens, max_tokens, refill_rate}] ->
         # Reduce rate by 20%
         new_refill_rate = max(1, trunc(refill_rate * @adaptive_reduction_factor))
         new_max_tokens = max(1, trunc(max_tokens * @adaptive_reduction_factor))
 
-        :ets.insert(@table_name, {client_key, tokens, new_max_tokens, new_refill_rate})
+        # Only the maximum and the rate: this process alone writes them, while
+        # callers spend from the token count at any moment. Writing the whole
+        # row back from the lookup above gave back every token spent since it
+        # (GitLab #2115). A count above the new maximum is capped by the next
+        # refill.
+        :ets.update_element(@table_name, client_key, [{3, new_max_tokens}, {4, new_refill_rate}])
 
         Logger.warning(
           "Rate limit hit for #{client_module} - reducing rate from #{refill_rate}/s to #{new_refill_rate}/s, " <>
@@ -483,43 +531,51 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     client_module
   end
 
-  defp initialize_client(client_module, {requests, unit}, bucket_size \\ @default_bucket_size) do
-    # Convert rate to tokens per second
+  # configure/2: replaces the client's row with a full bucket on purpose.
+  defp initialize_client(client_module, rate, bucket_size) do
+    {client_key, _tokens, _max_tokens, refill_rate} =
+      bucket = new_bucket(client_to_key(client_module), rate, bucket_size)
+
+    :ets.insert(@table_name, bucket)
+
+    Logger.debug(
+      "Initialized rate limiter for #{client_key}: " <>
+        "#{bucket_size} tokens, refill #{refill_rate}/second"
+    )
+  end
+
+  # A full bucket; the rate is converted to tokens per second.
+  @spec new_bucket(atom(), {non_neg_integer(), :second | :minute}, pos_integer()) ::
+          {atom(), pos_integer(), pos_integer(), non_neg_integer()}
+  defp new_bucket(client_key, {requests, unit}, bucket_size) do
     refill_rate =
       case unit do
         :second -> requests
         :minute -> div(requests, 60)
       end
 
-    client_key = client_to_key(client_module)
-
-    # Initialize with full bucket
-    :ets.insert(@table_name, {client_key, bucket_size, bucket_size, refill_rate})
-
-    Logger.debug(
-      "Initialized rate limiter for #{client_module}: " <>
-        "#{bucket_size} tokens, refill #{refill_rate}/second"
-    )
+    {client_key, bucket_size, bucket_size, refill_rate}
   end
 
   defp schedule_refill do
     Process.send_after(self(), :refill_tokens, @refill_interval)
   end
 
+  # Adds each row's refill rate to the tokens the row holds when ETS rewrites
+  # it, capped at the row's maximum. :ets.select_replace/2 replaces each row
+  # atomically, so a spend lands either before the refill of its row or after
+  # it, never in between. The fold this replaces wrote back
+  # min(max_tokens, tokens + refill_rate) computed from the row it had read,
+  # which gave back a token spent between that read and its write (GitLab
+  # #2115). A row deleted meanwhile is simply not matched.
+  @spec refill_all_tokens() :: non_neg_integer()
   defp refill_all_tokens do
-    # Iterate through all clients and refill tokens
-    :ets.foldl(
-      fn {client_key, tokens, max_tokens, refill_rate}, acc ->
-        new_tokens = min(max_tokens, tokens + refill_rate)
-
-        if new_tokens != tokens do
-          :ets.update_element(@table_name, client_key, {2, new_tokens})
-        end
-
-        acc
-      end,
-      nil,
-      @table_name
-    )
+    :ets.select_replace(@table_name, [
+      # Full, or one refill from full: the maximum (also caps a count above a
+      # maximum that a 429 lowered).
+      {{:"$1", :"$2", :"$3", :"$4"}, [{:>=, {:+, :"$2", :"$4"}, :"$3"}],
+       [{{:"$1", :"$3", :"$3", :"$4"}}]},
+      {{:"$1", :"$2", :"$3", :"$4"}, [], [{{:"$1", {:+, :"$2", :"$4"}, :"$3", :"$4"}}]}
+    ])
   end
 end

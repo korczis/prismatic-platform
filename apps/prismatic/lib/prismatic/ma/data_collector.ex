@@ -36,13 +36,13 @@ defmodule Prismatic.MA.DataCollector do
   `@collection_timeout` is 120 s. The slowest sources are the commercial
   register (a search and an extract, each up to 30 s, spaced at least 2 s
   apart: 62 s when nothing else is reading the register) and ISIR through
-  `JusticeClient` (30 s per attempt, up to three attempts with backoff: about
-  95 s). The 2 s spacing is shared by every process of the VM
-  (`Prismatic.OSINT.CzechLegal.Clients.RateLimiter`, GitLab #2094), so
-  concurrent collections queue for the register and one may run into the
-  timeout; it then reports the register as unavailable rather than send
-  requests faster. ISIR requests through `JusticeClient` are not spaced:
-  concurrent collections send them together.
+  `JusticeClient` (30 s per attempt, up to three attempts, each in its own
+  slot at least 2 s after the one before: about 95 s). Both spacings are
+  shared by every process of the VM
+  (`Prismatic.OSINT.CzechLegal.Clients.RateLimiter`; the register since GitLab
+  #2094, ISIR since #2115), so concurrent collections queue for each source
+  and one may run into the timeout; it then reports the source as unavailable
+  rather than send requests faster.
 
   Each source runs in its own unlinked task under `Prismatic.TaskSupervisor`,
   so one source raising does not take the collection down with it.
