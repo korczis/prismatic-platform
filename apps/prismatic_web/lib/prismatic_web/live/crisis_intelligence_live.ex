@@ -41,6 +41,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
   alias PrismaticCrisisIntelligence.IntelligenceStream
   alias PrismaticCrisisIntelligence.ResponseOrchestrator
   alias PrismaticCrisisIntelligence.ScenarioGenerator
+  alias PrismaticOsintCore.ToolRegistry.Guard, as: ToolRegistryGuard
 
   require Logger
 
@@ -328,6 +329,25 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
     |> push_event("dashboard_updated", %{timestamp: DateTime.utc_now()})
   end
 
+  @doc """
+  Text of the Intelligence Stream tile for `status`, the map `IntelligenceStream.get_status/0`
+  answers (or the error map that replaces it).
+
+  The tile rendered `status[:active_sources] || 0` and ignored `:source_catalogue`, so a
+  stream whose OSINT source catalogue could not be read, or listed no tools yet, showed
+  "0 Active Sources" as if it had measured zero (GitLab #2133).
+  """
+  @spec intelligence_sources_label(term()) :: String.t()
+  def intelligence_sources_label(%{source_catalogue: :available, active_sources: count})
+      when is_integer(count) and count >= 0, do: "#{count} Active Sources"
+
+  def intelligence_sources_label(%{source_catalogue: :empty}), do: "No OSINT sources discovered yet"
+
+  def intelligence_sources_label(%{source_catalogue: {:unavailable, reason}}),
+    do: "OSINT source catalogue unavailable: " <> ToolRegistryGuard.describe(reason)
+
+  def intelligence_sources_label(_status), do: "Intelligence stream unavailable"
+
   # Data retrieval functions
   defp get_intelligence_status do
     case IntelligenceStream.get_status() do
@@ -591,7 +611,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   <div class="ml-3">
                     <dt class="text-sm font-medium text-gray-400">Intelligence Stream</dt>
                     <dd class="text-lg font-semibold text-white">
-                      {@intelligence_status[:active_sources] || 0} Active Sources
+                      <span id="crisis-intelligence-sources">{intelligence_sources_label(@intelligence_status)}</span>
                     </dd>
                   </div>
                 </div>
