@@ -35,15 +35,51 @@ defmodule Prismatic.Registries.JusticeClient do
   `:ico`), `prismatic/osint/real_intelligence_sources.ex` (`[:basic_info, :name]`),
   `CzechRegistryClient` (`:ico`) and `mix prismatic.registry.search`; all are
   pinned in `test/prismatic/registries/consumer_contract_test.exs`.
+
+  ## ISIR request spacing
+
+  Every ISIR request this module sends, retries included, first takes a slot
+  of one shared source in `Prismatic.OSINT.CzechLegal.Clients.RateLimiter`
+  (`await_isir_slot/0`), so ISIR requests go at least `isir_rate_limit_ms`
+  apart across every process of the VM: the due diligence pipeline
+  (`Prismatic.MA.DataCollector`), `CzechRegistryClient`,
+  `Prismatic.OSINT.CzechLegal.Clients.ISIR` (whose searches go through this
+  module and whose detail request takes its slot here too) and everything else
+  that calls the `search_*insolvency*` functions or `get_insolvency_details/1`.
+  Before GitLab #2115 only `Clients.ISIR` spaced its requests, and only
+  against each other; the rest were sent together.
+
+      config :prismatic, Prismatic.Registries.JusticeClient,
+        isir_rate_limit_ms: 2_000
+
+  The default is 2 s. Without the limiter process an ISIR function returns
+  `{:error, :rate_limiter_not_started}` (or
+  `{:error, {:rate_limiter_unavailable, reason}}`) and sends nothing: an
+  unspaced request is never the fallback. A transient
+  failure (what Req's `retry: :transient` retried: 408, 429, 500, 502, 503,
+  504, a timeout, a refused or closed connection) is retried at most twice by
+  this module, not by Req, so that each retry waits for a slot of its own
+  (after the server's `Retry-After`, if a 429 or 503 carries one). When the
+  limiter refuses a retry its slot, the failure in hand is the answer.
+  `[:prismatic, :osint, :justice, :request]` is emitted once per ISIR request
+  sent, with the attempt number in its metadata (`:attempt`, from 1).
   """
 
   require Logger
   alias Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
+  alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
   alias Prismatic.Registries.ReqOptions
 
   @insolvency_url "https://isir.justice.cz"
   @isir_rows_at_once 50
   @isir_rows Integer.to_string(@isir_rows_at_once)
+  # The one limiter source every ISIR request of this module reserves from.
+  @isir_source {__MODULE__, :isir}
+  @default_isir_rate_limit_ms 2_000
+  @isir_max_retries 2
+
+  @typedoc "Why an ISIR request was not sent: the limiter could not give it a slot."
+  @type isir_slot_error :: :rate_limiter_not_started | {:rate_limiter_unavailable, term()}
 
   @doc """
   Search the public register (or.justice.cz) by subject name.
@@ -353,6 +389,39 @@ defmodule Prismatic.Registries.JusticeClient do
   end
 
   @doc """
+  Waits for the next ISIR request slot; see "ISIR request spacing" above.
+
+  Every ISIR request of this module calls it first.
+  `Prismatic.OSINT.CzechLegal.Clients.ISIR` calls it before the one ISIR
+  request it sends itself, so that request is spaced with the rest. Returns
+  `:ok` when the request may go; on an error the caller must not send it.
+
+  The slot comes from `Prismatic.OSINT.CzechLegal.Clients.RateLimiter.reserve/2`.
+  Tests replace that function with the `:isir_reserve` key of this module's
+  configuration, a function of `(source, interval_ms)` with the same results.
+  """
+  @spec await_isir_slot() :: :ok | {:error, isir_slot_error()}
+  def await_isir_slot do
+    config = Application.get_env(:prismatic, __MODULE__, [])
+    reserve = Keyword.get(config, :isir_reserve, &RateLimiter.reserve/2)
+    interval_ms = Keyword.get(config, :isir_rate_limit_ms, @default_isir_rate_limit_ms)
+
+    with {:ok, wait_ms} <- reserve.(@isir_source, interval_ms) do
+      wait(wait_ms)
+    end
+  end
+
+  defp wait(0), do: :ok
+
+  # Suspends only the calling process; no message is sent or awaited.
+  defp wait(wait_ms) when is_integer(wait_ms) and wait_ms > 0 do
+    receive do
+    after
+      wait_ms -> :ok
+    end
+  end
+
+  @doc """
   Court proceedings (InfoSoud) by person or company name: **not implemented**.
 
   Returns `{:error, :not_implemented}` at once and makes no request.
@@ -528,26 +597,48 @@ defmodule Prismatic.Registries.JusticeClient do
     end
   end
 
+  # Every attempt, the first and each retry, waits for an ISIR slot of its own
+  # (GitLab #2115), so this module retries itself instead of leaving it to
+  # Req, whose retries would go out without one. The retry policy is the one
+  # Req's `retry: :transient` applied before (see transient?/1), with at most
+  # @isir_max_retries retries; `retry: false` from ReqOptions (the tests) still
+  # turns retries off.
   defp make_insolvency_request(endpoint, params) do
-    start_time = System.monotonic_time(:millisecond)
     url = @insolvency_url <> endpoint
 
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research)"},
-        {"Accept-Language", "cs,en;q=0.9"}
-      ],
-      receive_timeout: 30_000,
-      retry: :transient,
-      retry_log_level: :debug,
-      max_retries: 2
-    ]
+    options =
+      ReqOptions.merge(
+        url: url,
+        params: params,
+        headers: [
+          {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
+          {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research)"},
+          {"Accept-Language", "cs,en;q=0.9"}
+        ],
+        receive_timeout: 30_000,
+        retry: :transient,
+        max_retries: @isir_max_retries
+      )
+
+    retries =
+      if Keyword.get(options, :retry) == false,
+        do: 0,
+        else: Keyword.get(options, :max_retries, @isir_max_retries)
+
+    with :ok <- await_isir_slot() do
+      send_insolvency_request(endpoint, Keyword.put(options, :retry, false), 1, retries)
+    end
+  end
+
+  # One attempt, in the slot the caller has just waited for. A transient
+  # failure is retried in the next slot; when the limiter refuses that slot the
+  # failure in hand is the answer, as it is once the retries are used up.
+  defp send_insolvency_request(endpoint, options, attempt, retries_left) do
+    start_time = System.monotonic_time(:millisecond)
+    response = Req.get(options)
 
     result =
-      case Req.get(ReqOptions.merge(options)) do
+      case response do
         {:ok, %{status: 200, body: body}} ->
           {:ok, body}
 
@@ -560,7 +651,7 @@ defmodule Prismatic.Registries.JusticeClient do
           {:error, {:request_failed, reason}}
       end
 
-    # Emit telemetry event
+    # One event per request sent, retries included.
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
     :telemetry.execute(
@@ -571,12 +662,51 @@ defmodule Prismatic.Registries.JusticeClient do
         endpoint: endpoint,
         query_type: :insolvency,
         status: extract_status(result),
-        success: match?({:ok, _}, result)
+        success: match?({:ok, _}, result),
+        attempt: attempt
       }
     )
 
-    result
+    with true <- retries_left > 0 and transient?(response),
+         :ok <- wait(retry_after_ms(response)),
+         :ok <- await_retry_slot() do
+      send_insolvency_request(endpoint, options, attempt + 1, retries_left - 1)
+    else
+      _no_retry -> result
+    end
   end
+
+  # A Retry-After on a 429 or 503 is waited out before the retry asks for its
+  # slot, as Req's retry did.
+  defp retry_after_ms({:ok, %Req.Response{status: status} = response}) when status in [429, 503],
+    do: Req.Response.get_retry_after(response) || 0
+
+  defp retry_after_ms(_response), do: 0
+
+  defp await_retry_slot do
+    case await_isir_slot() do
+      :ok ->
+        :ok
+
+      {:error, reason} = refused ->
+        Logger.warning("ISIR retry not sent, no request slot: #{inspect(reason)}")
+        refused
+    end
+  end
+
+  # What Req's `retry: :transient` retries (Req 0.6, mix.lock): the same statuses and
+  # transport errors.
+  defp transient?({:ok, %Req.Response{status: status}}),
+    do: status in [408, 429, 500, 502, 503, 504]
+
+  defp transient?({:error, %Req.TransportError{reason: reason}}),
+    do: reason in [:timeout, :econnrefused, :closed]
+
+  defp transient?({:error, %Req.HTTPError{protocol: :http2, reason: reason}})
+       when reason in [:unprocessed, :pool_not_available],
+       do: true
+
+  defp transient?({:error, _exception}), do: false
 
   # Real ISIR "lustrace" search-result markup (verified live 2026-07-29) is
   # nothing like the `table.result tr` / plain `<td>` cells this parser used
