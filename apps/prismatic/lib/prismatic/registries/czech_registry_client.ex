@@ -259,9 +259,9 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   def search_business(business_name) when is_binary(business_name) do
     Logger.info("Searching for business: #{business_name}")
 
-    with {:ok, ares_results} <- AresClient.search_by_name(business_name),
+    with {:ok, ares_page} <- business_name |> AresClient.search_by_name() |> ares_page(),
          {:ok, justice_results} <- JusticeClient.search_commercial_register(business_name) do
-      consolidated = consolidate_business_results(ares_results, justice_results, business_name)
+      consolidated = consolidate_business_results(ares_page, justice_results, business_name)
       {:ok, consolidated}
     else
       {:error, reason} ->
@@ -307,12 +307,33 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   # Private functions for individual registry searches
 
+  # ARES answers one page of at most 100 subjects; `truncated` says when it
+  # matched more (`stated_count` of them), as for ISIR (GitLab #2122).
   defp search_ares(query) do
-    case AresClient.search_by_name(query) do
-      {:ok, results} -> %{status: :success, data: results, source: :ares}
-      {:error, reason} -> %{status: :error, reason: reason, source: :ares}
+    case query |> AresClient.search_by_name() |> ares_page() do
+      {:ok, page} ->
+        %{
+          status: :success,
+          data: page.entries,
+          stated_count: page.stated_count,
+          truncated: page.truncated,
+          source: :ares
+        }
+
+      {:error, reason} ->
+        %{status: :error, reason: reason, source: :ares}
     end
   end
+
+  # An ARES search answer in the page form of an ISIR search: `{:partial,
+  # entities, total}` is the first page of `total` matches, never the whole list.
+  defp ares_page({:ok, entities}),
+    do: {:ok, %{entries: entities, stated_count: length(entities), truncated: false}}
+
+  defp ares_page({:partial, entities, total}),
+    do: {:ok, %{entries: entities, stated_count: total, truncated: true}}
+
+  defp ares_page({:error, reason}), do: {:error, reason}
 
   defp search_justice(query) do
     case JusticeClient.search_commercial_register(query) do
@@ -375,8 +396,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   # apart from "the underlying registry call failed" -- see the `errors` /
   # `sources_failed` fields on the consolidated result.
   defp search_person_ares(name) do
-    case AresClient.search_by_person(name) do
-      {:ok, results} -> {:ok, results}
+    case name |> AresClient.search_by_person() |> ares_page() do
+      {:ok, page} -> {:ok, page}
       {:error, reason} -> {:error, :ares, reason}
     end
   end
@@ -406,12 +427,16 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   # Consolidation and reporting functions
 
-  defp consolidate_business_results(ares_results, justice_results, business_name) do
+  defp consolidate_business_results(ares_page, justice_results, business_name) do
     %{
       search_term: business_name,
-      ares_matches: ares_results,
+      ares_matches: ares_page.entries,
+      # How many subjects ARES matched and whether `ares_matches` is only the
+      # first page of them (GitLab #2122).
+      ares_stated_count: ares_page.stated_count,
+      ares_truncated: ares_page.truncated,
       justice_matches: justice_results,
-      consolidated_entities: merge_business_entities(ares_results, justice_results),
+      consolidated_entities: merge_business_entities(ares_page.entries, justice_results),
       search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
@@ -419,16 +444,21 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp consolidate_person_results(results, person_name) do
     [ares, justice, isir, cuzk] = results
 
-    {business_connections, ares_error} = unwrap_person_search_result(ares)
+    {ares_page, ares_error} = unwrap_page(ares)
     {court_records, justice_error} = unwrap_person_search_result(justice)
-    {isir_page, isir_error} = unwrap_isir_page(isir)
+    {isir_page, isir_error} = unwrap_page(isir)
     {property_ownership, cuzk_error} = unwrap_person_search_result(cuzk)
 
     errors = Enum.reject([ares_error, justice_error, isir_error, cuzk_error], &is_nil/1)
 
     %{
       search_term: person_name,
-      business_connections: business_connections,
+      business_connections: ares_page.entries,
+      # How many subjects ARES matched and whether `business_connections`
+      # holds only the first page of them; both nil when ARES could not be
+      # read (GitLab #2122).
+      business_connections_stated_count: ares_page.stated_count,
+      business_connections_truncated: ares_page.truncated,
       court_records: court_records,
       insolvency_records: isir_page.entries,
       # How many debtors ISIR stated and whether `insolvency_records` holds
@@ -453,9 +483,9 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     {[], %{source: source, reason: reason}}
   end
 
-  defp unwrap_isir_page({:ok, page}), do: {page, nil}
+  defp unwrap_page({:ok, page}), do: {page, nil}
 
-  defp unwrap_isir_page({:error, source, reason}) do
+  defp unwrap_page({:error, source, reason}) do
     {%{entries: [], stated_count: nil, truncated: nil}, %{source: source, reason: reason}}
   end
 
@@ -517,8 +547,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     end
   end
 
-  # ISIR cuts its list at 50 debtors; the finding says so instead of reading
-  # as a complete count.
+  # ISIR cuts its list at 50 debtors and ARES at 100 subjects; the finding
+  # says so instead of reading as a complete count.
   defp finding_count(%{truncated: true, stated_count: stated}, returned) when is_integer(stated),
     do: "#{returned} returned of #{stated} stated; incomplete"
 

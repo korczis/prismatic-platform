@@ -114,6 +114,29 @@ defmodule Prismatic.Registries.ConsumerContractTest do
     end
   end
 
+  describe "callers of AresClient.search_by_name/1 and search_by_person/1" do
+    # Both searches answer `{:partial, page, total}` for a page ARES cut off
+    # (GitLab #2122). Each caller below handles that shape; a new caller fails
+    # this test until it is added here after handling it too.
+    @apps_dir Path.expand("../../../..", __DIR__)
+    @handled [
+      "prismatic/lib/prismatic/osint/real_intelligence_sources.ex",
+      "prismatic/lib/prismatic/registries/czech_registry_client.ex",
+      "prismatic_web/lib/prismatic_web/live/czech_registries_live.ex"
+    ]
+
+    test "every lib module calling them is one that handles a partial page" do
+      callers =
+        for path <- Path.wildcard(Path.join(@apps_dir, "*/lib/**/*.{ex,exs}")),
+            relative <- [Path.relative_to(path, @apps_dir)],
+            relative != "prismatic/lib/prismatic/registries/ares_client.ex",
+            File.read!(path) =~ ~r/AresClient(\.|, :)search_by_(name|person)\b/,
+            do: relative
+
+      assert Enum.sort(callers) == @handled
+    end
+  end
+
   describe "apps/prismatic/lib/prismatic/investigations/person_investigation.ex" do
     test "execute_person_search/4 (lines 251-256) takes the search_person/1 result as a whole" do
       stub(&route/1)
@@ -125,6 +148,8 @@ defmodule Prismatic.Registries.ConsumerContractTest do
       # (removed) was never read there or anywhere else.
       assert Enum.sort(Map.keys(result)) == [
                :business_connections,
+               :business_connections_stated_count,
+               :business_connections_truncated,
                :court_records,
                :errors,
                :insolvency_records,
@@ -137,6 +162,9 @@ defmodule Prismatic.Registries.ConsumerContractTest do
              ]
 
       assert [%{name: "REDACTED a.s.", ico: "25725882"}] = result.business_connections
+      # ARES stated one subject and returned it: the page is the whole list.
+      assert result.business_connections_stated_count == 1
+      assert result.business_connections_truncated == false
       assert is_list(result.errors)
     end
   end

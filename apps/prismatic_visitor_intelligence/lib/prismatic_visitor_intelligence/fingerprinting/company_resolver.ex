@@ -49,16 +49,18 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   **NMND Compliance**: L3 - Maximum Confidence Required
   """
 
+  alias PrismaticOsintSources.Adapters.Czech.Ares
+
   require Logger
 
-  alias PrismaticOsintSources.Adapters.Czech.Ares
   # Aliases for future integration
   # alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
   # alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
 
   # Cache configuration
   @cache_table :company_resolution_cache
-  @cache_ttl 7200 # 2 hours
+  # 2 hours
+  @cache_ttl 7200
 
   # NMND confidence thresholds
   @confidence_threshold_high 0.85
@@ -363,7 +365,8 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
       name: extract_company_from_whois(domain),
       domain: domain,
       source: :whois,
-      confidence: 0.60, # WHOIS data has medium confidence
+      # WHOIS data has medium confidence
+      confidence: 0.60,
       registration_data: %{
         registrar: "Example Registrar",
         creation_date: ~D[2020-01-15]
@@ -386,37 +389,46 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
         # Try to find company in ARES by name
         company_hint = List.first(company_hints)
 
-        case Ares.search_by_name(company_hint, limit: 5) do
-          {:ok, []} ->
-            {:error, :not_found_in_ares}
-
-          {:ok, companies} ->
-            # Find best match by domain
-            best_match = find_best_domain_match(companies, domain)
-
-            case best_match do
-              nil ->
-                {:error, :no_domain_match}
-
-              company ->
-                formatted_company = format_ares_company(company, domain)
-                {:ok, formatted_company}
-            end
-
-          {:error, reason} ->
-            Logger.error("ARES search failed", %{domain: domain, reason: reason})
-            {:error, :ares_search_failed}
-        end
+        company_hint
+        |> Ares.search_by_name(limit: 5)
+        |> ares_resolution(domain)
 
       {:error, reason} ->
         {:error, reason}
     end
   end
 
-  defp resolve_from_companies_house(domain) do
-    Logger.debug("Resolving company from UK Companies House", %{domain: domain})
+  @doc false
+  # The resolution an `Ares.search_by_name/2` answer gives for `domain`. Public for offline
+  # tests (GitLab #2122).
+  @spec ares_resolution(
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, term()},
+          String.t()
+        ) :: {:ok, map()} | {:error, term()}
+  def ares_resolution({:ok, []}, _domain), do: {:error, :not_found_in_ares}
+  def ares_resolution({:ok, companies}, domain), do: match_domain(companies, domain)
 
+  # Only the five best-ranked candidates are asked for; ARES matching more than five
+  # still leaves those five to match against the domain. The answer used to be
+  # `{:ok, page}` only, and the `{:partial, ...}` tuple raised CaseClauseError here.
+  def ares_resolution({:partial, companies, _total}, domain), do: match_domain(companies, domain)
+
+  def ares_resolution({:error, reason}, domain) do
+    Logger.error("ARES search failed", %{domain: domain, reason: reason})
+    {:error, :ares_search_failed}
+  end
+
+  defp match_domain(companies, domain) do
+    case find_best_domain_match(companies, domain) do
+      nil -> {:error, :no_domain_match}
+      company -> {:ok, format_ares_company(company, domain)}
+    end
+  end
+
+  defp resolve_from_companies_house(domain) do
     alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
+
+    Logger.debug("Resolving company from UK Companies House", %{domain: domain})
 
     # Extract company search term from domain
     search_term = domain_to_search_term(domain)
@@ -461,9 +473,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   end
 
   defp resolve_from_opencorporates(domain) do
-    Logger.debug("Resolving company from OpenCorporates", %{domain: domain})
-
     alias PrismaticOsintSources.Adapters.Global.OpenCorporates
+
+    Logger.debug("Resolving company from OpenCorporates", %{domain: domain})
 
     search_term = domain_to_search_term(domain)
 
@@ -535,7 +547,8 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
         name: Map.get(company_hints, :registrant_organization),
         source: :email_intelligence,
         source_id: domain,
-        confidence: @confidence_threshold_low, # WHOIS data often incomplete
+        # WHOIS data often incomplete
+        confidence: @confidence_threshold_low,
         registration: %{
           domain: domain,
           registrar: Map.get(company_hints, :registrar),
@@ -599,10 +612,13 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     search_term = domain_to_search_term(domain) |> String.downcase()
 
     companies
-    |> Enum.max_by(fn company ->
-      name = (Map.get(company, "name") || "") |> String.downcase()
-      String.jaro_distance(name, search_term)
-    end, fn -> %{} end)
+    |> Enum.max_by(
+      fn company ->
+        name = (Map.get(company, "name") || "") |> String.downcase()
+        String.jaro_distance(name, search_term)
+      end,
+      fn -> %{} end
+    )
   end
 
   defp calculate_domain_match_confidence(company, domain) do
@@ -722,7 +738,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
 
   defp merge_location_data(acc, source) do
     case Map.get(source, :location) do
-      nil -> acc
+      nil ->
+        acc
+
       source_location ->
         acc_location = Map.get(acc, :location, %{})
         merged_location = Map.merge(acc_location, source_location)
@@ -732,7 +750,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
 
   defp merge_registration_data(acc, source) do
     case Map.get(source, :registration) do
-      nil -> acc
+      nil ->
+        acc
+
       source_registration ->
         acc_registration = Map.get(acc, :registration, %{})
         merged_registration = Map.merge(acc_registration, source_registration)
@@ -743,19 +763,25 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   defp calculate_fused_confidence(source_results) do
     # Calculate weighted average confidence based on source reliability
     source_weights = %{
-      czech_ares: 0.95,     # Official government registry
-      companies_house: 0.90, # Official UK registry
-      whois: 0.60,          # Domain registration data
-      opencorporates: 0.75,  # Curated business data
-      linkedin: 0.70,       # Social/professional data
-      email_intelligence: 0.65 # Email validation data
+      # Official government registry
+      czech_ares: 0.95,
+      # Official UK registry
+      companies_house: 0.90,
+      # Domain registration data
+      whois: 0.60,
+      # Curated business data
+      opencorporates: 0.75,
+      # Social/professional data
+      linkedin: 0.70,
+      # Email validation data
+      email_intelligence: 0.65
     }
 
     total_weighted_confidence =
       source_results
       |> Enum.reduce(0.0, fn result, acc ->
         weight = Map.get(source_weights, result.source, 0.50)
-        acc + (result.confidence * weight)
+        acc + result.confidence * weight
       end)
 
     total_weight =
@@ -781,8 +807,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     |> List.first()
     |> String.replace(~r/[-_]/, " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp extract_company_hints_from_domain(domain) do
@@ -829,7 +854,8 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
       name: Map.get(ares_company, :name),
       domain: domain,
       source: :czech_ares,
-      confidence: 0.85, # ARES has high confidence
+      # ARES has high confidence
+      confidence: 0.85,
       industry: extract_industry_from_ares(ares_company),
       location: format_ares_location(ares_company),
       registration: %{
@@ -852,7 +878,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
 
   defp format_ares_location(company) do
     case Map.get(company, :address) do
-      nil -> %{}
+      nil ->
+        %{}
+
       address ->
         %{
           country: "CZ",
@@ -870,6 +898,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
       :undefined ->
         :ets.new(@cache_table, [:set, :public, :named_table, read_concurrency: true])
         :ok
+
       _ref ->
         :ok
     end

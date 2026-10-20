@@ -22,20 +22,26 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   - Base URL: https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/
   - Documentation: https://ares.gov.cz/dokumentace-rest-api
 
-  ## Pipeline Integration
+  ## ARES v3 requests (GitLab #2122)
 
-  ✅ Client (Tesla)
-  ✅ OpenApiSpex (auto-discovery via register_tool)
-  ⏳ LiveView UI (ToolDetailLive)
-  ⏳ Tests
-  ⏳ Commit + Push + Deploy
+  - Search: `POST /ekonomicke-subjekty/vyhledat` with a JSON `EkonomickeSubjektyKomplexFiltr`
+    body: `{"ico": [ico]}` for an eight-digit IČO, `{"obchodniJmeno": name}` otherwise.
+  - Detail: `GET /ekonomicke-subjekty/{ico}`, which answers the base record itself.
 
-  ## NM/ND Compliance
+  Until #2122 the search sent `GET /ekonomicke-subjekty-vyhledavani?dotaz=...`, a path ARES
+  does not have, the detail expected the record wrapped in `ekonomickeSubjekty`, and both
+  read a `nazev` key the v3 record never carries (its name is `obchodniJmeno`). The adapter
+  could not return a single company.
 
-  - Zero stubs, mocks, or placeholders
-  - Complete error handling with structured responses
-  - 100% test coverage requirement
-  - Production-ready from first commit
+  A record is mapped from what the base record carries (captured records in
+  `test/support/fixtures/ares/`): `pravniForma` is a three-digit code (named from
+  `PrismaticOsintSources.Adapters.Czech.Ares.legal_form_names/0`), the registered office is
+  `sidlo`, the registration date `datumVzniku`. The base record has no subject state, so
+  `:state` is `nil`.
+
+  A search page holding fewer subjects than its `pocetCelkem` is cut off: each result says
+  so in its metadata (`matches_total`, `truncated: true`), and `execute_tool/2` reports
+  `total_count` as the number ARES stated.
   """
 
   # Self-registration for UI + API exposure
@@ -88,6 +94,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintSources.Adapters.Czech.Ares
 
   @source_name "czech_ares_tesla"
   @cache_table :ares_tesla_cache
@@ -101,20 +108,38 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   def execute_tool(query, opts) do
     limit = Keyword.get(opts, :limit, 10) |> parse_integer(10)
 
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, results} <- search(query, limit: limit) do
-      {:ok,
-       %{
-         query: query,
-         limit: limit,
-         results: results,
-         total_count: length(results),
-         source: @source_name,
-         cached: false,
-         execution_time_ms: 0,
-         api_version: "v1"
-       }}
+    # Like search/2: a refused query is answered first, and the request goes through the
+    # circuit breaker, so an ARES outage is not retried on every tool call.
+    with :ok <- check_query(query) do
+      with_circuit_breaker(
+        fn ->
+          with :ok <- RateLimiter.check_rate_limit(@source_name),
+               {:ok, companies, total} <- search_page(query, limit) do
+            {:ok, tool_result(query, limit, companies, total)}
+          end
+        end,
+        fallback: fn -> {:error, :service_unavailable} end
+      )
     end
+  end
+
+  @doc false
+  # The tool answer for one search page; `total` is ARES's `pocetCelkem` (GitLab #2122).
+  # Public for offline tests.
+  @spec tool_result(String.t(), pos_integer(), [map()], non_neg_integer()) :: map()
+  def tool_result(query, limit, companies, total) do
+    %{
+      query: query,
+      limit: limit,
+      results: format_results(companies, total),
+      # How many subjects ARES matched, not how many were returned.
+      total_count: total,
+      truncated: total > length(companies),
+      source: @source_name,
+      cached: false,
+      execution_time_ms: 0,
+      api_version: "v3"
+    }
   end
 
   ## Source Behaviour Implementation (backward compatibility)
@@ -125,20 +150,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   def search(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
-    with_circuit_breaker(
-      fn ->
-        with :ok <- RateLimiter.check_rate_limit(@source_name),
-             {:ok, results} <- search_by_name(query, limit) do
-          formatted_results =
-            results
-            |> Enum.take(limit)
-            |> Enum.map(&format_as_search_result/1)
-
-          {:ok, formatted_results}
-        end
-      end,
-      fallback: fn -> {:error, :service_unavailable} end
-    )
+    # A query refused without a request is not a failure of ARES: it is answered before the
+    # circuit breaker, so repeated bad input cannot open it for valid searches.
+    with :ok <- check_query(query) do
+      with_circuit_breaker(
+        fn ->
+          with :ok <- RateLimiter.check_rate_limit(@source_name),
+               {:ok, companies, total} <- search_page(query, limit) do
+            {:ok, format_results(companies, total)}
+          end
+        end,
+        fallback: fn -> {:error, :service_unavailable} end
+      )
+    end
   end
 
   @impl Source
@@ -179,15 +203,75 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
     }
   end
 
+  ## Request and response mapping (public for offline tests, GitLab #2122)
+
+  @doc false
+  # The `EkonomickeSubjektyKomplexFiltr` body of a search: an eight-digit IČO filters `ico`,
+  # anything else `obchodniJmeno` (ARES's only free-text filter).
+  @spec search_body(String.t(), pos_integer()) :: map()
+  def search_body(query, limit) do
+    query = String.trim(query)
+
+    filter =
+      if Regex.match?(~r/\A\d{8}\z/, query),
+        do: %{"ico" => [query]},
+        else: %{"obchodniJmeno" => query}
+
+    Map.merge(filter, %{"start" => 0, "pocet" => limit |> max(1) |> min(1000)})
+  end
+
+  @doc false
+  # Maps a `POST /ekonomicke-subjekty/vyhledat` answer to `{:ok, companies, total}`, where
+  # `total` is ARES's `pocetCelkem`. A body that is not a search answer, or one that does not
+  # say how many subjects matched, is an error, never an empty result.
+  @spec parse_search_response(term()) ::
+          {:ok, [map()], non_neg_integer()} | {:error, :invalid_response}
+  def parse_search_response(%{"pocetCelkem" => 0}), do: {:ok, [], 0}
+
+  def parse_search_response(%{"ekonomickeSubjekty" => subjects, "pocetCelkem" => total})
+      when is_list(subjects) and is_integer(total) and total > 0 do
+    companies = Enum.map(subjects, &parse_company_data/1)
+
+    if Enum.any?(companies, &is_nil/1),
+      do: {:error, :invalid_response},
+      else: {:ok, companies, total}
+  end
+
+  def parse_search_response(_body), do: {:error, :invalid_response}
+
+  @doc false
+  # Maps the answer of `GET /ekonomicke-subjekty/{ico}`, which is the base record itself. A
+  # record of another subject is not this company.
+  @spec parse_detail_response(term(), String.t()) :: {:ok, map()} | {:error, :invalid_response}
+  def parse_detail_response(%{"ico" => ico} = record, ico) do
+    case parse_company_data(record) do
+      nil -> {:error, :invalid_response}
+      company -> {:ok, company}
+    end
+  end
+
+  def parse_detail_response(_body, _ico), do: {:error, :invalid_response}
+
   ## Private Functions - Tesla HTTP Implementation
 
-  defp search_by_name(query, limit) do
+  # An empty name would be answered 400 VSTUP_PRAZDNY; it is refused without a request.
+  defp check_query(query) when is_binary(query) do
+    if String.trim(query) == "", do: {:error, :empty_query}, else: :ok
+  end
+
+  defp check_query(_query), do: {:error, :invalid_query}
+
+  defp search_page(query, limit) do
+    with :ok <- check_query(query), do: cached_search(query, limit)
+  end
+
+  defp cached_search(query, limit) do
     cache_key = {:search, query, limit}
 
     case get_cached(cache_key) do
-      {:ok, cached_result} ->
+      {:ok, {companies, total}} ->
         Logger.debug("ARES Tesla cache hit: #{query}")
-        {:ok, cached_result}
+        {:ok, companies, total}
 
       :miss ->
         Logger.debug("ARES Tesla cache miss: #{query}")
@@ -196,18 +280,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
   end
 
   defp perform_search_request(query, limit, cache_key) do
-    params = [
-      dotaz: query,
-      pocet: min(limit, 1000),
-      format: "json"
-    ]
-
-    case http_get("/ekonomicke-subjekty-vyhledavani", query: params) do
+    case http_post("/ekonomicke-subjekty/vyhledat", search_body(query, limit)) do
       {:ok, response} ->
         with {:ok, json_body} <- extract_json(response),
-             {:ok, companies} <- parse_search_response(json_body) do
-          put_cache(cache_key, companies)
-          {:ok, companies}
+             {:ok, companies, total} <- parse_search_response(json_body) do
+          put_cache(cache_key, {companies, total})
+          {:ok, companies, total}
         end
 
       {:error, reason} ->
@@ -232,7 +310,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
     case http_get("/ekonomicke-subjekty/#{ico}") do
       {:ok, response} ->
         with {:ok, json_body} <- extract_json(response),
-             {:ok, company} <- parse_detail_response(json_body) do
+             {:ok, company} <- parse_detail_response(json_body, ico) do
           put_cache(cache_key, company)
           {:ok, company}
         end
@@ -245,34 +323,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
   ## Private Functions - Response Parsing
 
-  defp parse_search_response(%{"ekonomickeSubjekty" => subjects}) when is_list(subjects) do
-    companies =
-      subjects
-      |> Enum.map(&parse_company_data/1)
-      |> Enum.filter(& &1)
+  defp parse_company_data(%{"ico" => ico, "obchodniJmeno" => name} = data)
+       when is_binary(ico) and is_binary(name) do
+    legal_form = data["pravniForma"]
 
-    {:ok, companies}
-  end
-
-  defp parse_search_response(_), do: {:error, :invalid_response}
-
-  defp parse_detail_response(%{"ekonomickeSubjekty" => [company]}) do
-    case parse_company_data(company) do
-      nil -> {:error, :invalid_response}
-      parsed -> {:ok, parsed}
-    end
-  end
-
-  defp parse_detail_response(_), do: {:error, :invalid_response}
-
-  defp parse_company_data(%{"ico" => ico, "nazev" => name} = data) do
     %{
       ico: ico,
       name: name,
-      legal_form: get_in(data, ["pravniForma", "nazev"]),
-      state: get_in(data, ["stavEkonomickehoSubjektu", "nazev"]),
-      address: parse_address(data["adresaDorucovaci"]),
-      registration_date: parse_date(data["datumZapisu"]),
+      legal_form: legal_form,
+      legal_form_name: legal_form && Map.get(Ares.legal_form_names(), legal_form),
+      # The base record carries no subject state (`stavSubjektu` is a VR field).
+      state: nil,
+      address: parse_address(data["sidlo"]),
+      registration_date: parse_date(data["datumVzniku"]),
+      termination_date: parse_date(data["datumZaniku"]),
       source: @source_name,
       source_id: ico,
       confidence: 0.95
@@ -281,12 +345,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
   defp parse_company_data(_), do: nil
 
-  defp parse_address(%{} = address_data) do
+  defp parse_address(%{} = address) do
     %{
-      street: address_data["ulice"],
-      city: address_data["obec"],
-      postal_code: address_data["psc"],
-      country: "CZ"
+      full_address: address["textovaAdresa"],
+      street: address["nazevUlice"],
+      city: address["nazevObce"],
+      postal_code: address["psc"] && to_string(address["psc"]),
+      country: address["kodStatu"]
     }
   end
 
@@ -301,16 +366,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTesla do
 
   defp parse_date(_), do: nil
 
-  defp format_as_search_result(%{ico: ico, name: name} = company) do
+  # A page holding fewer subjects than ARES matched says so on every result.
+  @doc false
+  # Source results for one search page: each carries `matches_total` and `truncated: true`
+  # when ARES matched more subjects than the page holds (GitLab #2122). Public for tests.
+  @spec format_results([map()], non_neg_integer()) :: [map()]
+  def format_results(companies, total) do
+    marks =
+      if total > length(companies), do: %{matches_total: total, truncated: true}, else: %{}
+
+    Enum.map(companies, &format_as_search_result(&1, marks))
+  end
+
+  defp format_as_search_result(%{ico: ico, name: name} = company, marks) do
     %{
       source: :czech_ares,
       source_id: ico,
       title: name,
       url: "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/#{ico}",
-      data: Map.take(company, [:legal_form, :state, :address]),
+      data: Map.take(company, [:legal_form, :legal_form_name, :state, :address]),
       confidence: Map.get(company, :confidence, 0.95),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      metadata: %{snippet: "Czech company #{ico}: #{name}", source_name: @source_name}
+      metadata:
+        Map.merge(%{snippet: "Czech company #{ico}: #{name}", source_name: @source_name}, marks)
     }
   end
 

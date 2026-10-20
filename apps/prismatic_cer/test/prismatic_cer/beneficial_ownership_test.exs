@@ -45,7 +45,7 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       assert :ares in result.verification_sources
 
       # Verify beneficial owners
-      assert !Enum.empty?(result.beneficial_owners)
+      refute Enum.empty?(result.beneficial_owners)
       owner = List.first(result.beneficial_owners)
       assert owner.name =~ "Jan"
       assert owner.verified == true
@@ -62,11 +62,12 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
 
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
 
-      assert result.verified == true  # Still verified with 2 sources
+      # Still verified with 2 sources
+      assert result.verified == true
       assert result.confidence in [:high, :medium]
       assert :justice in result.verification_sources
       assert :commercial_register in result.verification_sources
-      assert :ares not in result.verification_sources
+      refute :ares in result.verification_sources
     end
 
     @tag :integration
@@ -78,7 +79,8 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
 
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
 
-      assert result.verified == true  # Justice.cz alone is considered verified
+      # Justice.cz alone is considered verified
+      assert result.verified == true
       assert result.confidence == :medium
       assert result.verification_sources == [:justice]
     end
@@ -92,7 +94,8 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
 
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
 
-      assert result.verified == false  # Single non-Justice source not verified
+      # Single non-Justice source not verified
+      assert result.verified == false
       assert result.confidence == :low
       assert result.verification_sources == [:commercial_register]
     end
@@ -117,7 +120,7 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
 
       # Should still succeed with 2 sources
       assert result.verified == true
-      assert :justice not in result.verification_sources
+      refute :justice in result.verification_sources
       assert result.metadata.source_results.justice == :timeout
     end
 
@@ -150,13 +153,14 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       mock_justice_response()
       mock_commercial_register_response()
 
-      assert {:ok, result} = BeneficialOwnership.verify(@test_ico,
-        sources: [:justice, :commercial_register]
-      )
+      assert {:ok, result} =
+               BeneficialOwnership.verify(@test_ico,
+                 sources: [:justice, :commercial_register]
+               )
 
       assert :justice in result.verification_sources
       assert :commercial_register in result.verification_sources
-      assert :ares not in result.verification_sources
+      refute :ares in result.verification_sources
     end
   end
 
@@ -168,9 +172,10 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
 
       # Should merge "Jan Novák" and "Ing. Jan NOVÁK" into one
-      jan_owners = Enum.filter(result.beneficial_owners, fn owner ->
-        String.downcase(owner.name) =~ "jan"
-      end)
+      jan_owners =
+        Enum.filter(result.beneficial_owners, fn owner ->
+          String.downcase(owner.name) =~ "jan"
+        end)
 
       assert length(jan_owners) == 1
       jan = List.first(jan_owners)
@@ -200,9 +205,10 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
 
       # Should merge "Jiří Dvořák" and "Jiri Dvorak" into one
-      owners = Enum.filter(result.beneficial_owners, fn owner ->
-        BeneficialOwnership.normalize_name(owner.name) =~ "dvorak"
-      end)
+      owners =
+        Enum.filter(result.beneficial_owners, fn owner ->
+          BeneficialOwnership.normalize_name(owner.name) =~ "dvorak"
+        end)
 
       assert length(owners) == 1
       owner = List.first(owners)
@@ -254,7 +260,7 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
 
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico)
       assert result.confidence == :medium
-      assert :justice not in result.verification_sources
+      refute :justice in result.verification_sources
     end
 
     @tag :integration
@@ -309,7 +315,8 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       assert {:ok, result} = BeneficialOwnership.verify(@test_ico, timeout: 5000)
       duration = System.monotonic_time(:millisecond) - start_time
 
-      assert duration < 6000  # Should complete within timeout + buffer
+      # Should complete within timeout + buffer
+      assert duration < 6000
       assert result.metadata.query_duration_ms < 6000
     end
 
@@ -323,7 +330,8 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
       duration = System.monotonic_time(:millisecond) - start_time
 
       # Should be faster than sequential (would be 3x delay)
-      assert duration < 1500  # Parallel should complete in ~500ms not 1500ms
+      # Parallel should complete in ~500ms not 1500ms
+      assert duration < 1500
     end
   end
 
@@ -332,87 +340,94 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
   # ============================================================================
 
   defp mock_justice_response do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
-        {:ok, [
-          %{
-            name: "Jan Novák",
-            share: 75.0,
-            role: "jednatel",
-            address: "Praha 1"
-          },
-          %{
-            name: "Marie Svobodová",
-            share: 25.0,
-            role: "společník"
-          }
-        ]}
+        {:ok,
+         [
+           %{
+             name: "Jan Novák",
+             share: 75.0,
+             role: "jednatel",
+             address: "Praha 1"
+           },
+           %{
+             name: "Marie Svobodová",
+             share: 25.0,
+             role: "společník"
+           }
+         ]}
       end
-    ])
+    )
   end
 
   defp mock_commercial_register_response do
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
-        {:ok, [
-          %{
-            name: "Ing. Jan Novák",
-            shares: 75.0,
-            role: "jednatel",
-            since: "2020-01-01"
-          },
-          %{
-            name: "Marie Svobodová",
-            shares: 25.0,
-            role: "společník"
-          }
-        ]}
+        {:ok,
+         [
+           %{
+             name: "Ing. Jan Novák",
+             shares: 75.0,
+             role: "jednatel",
+             since: "2020-01-01"
+           },
+           %{
+             name: "Marie Svobodová",
+             shares: 25.0,
+             role: "společník"
+           }
+         ]}
       end
-    ])
+    )
   end
 
+  # What `Ares.get_by_ico/1` answers since GitLab #2104: the ARES v3 base record mapped by
+  # `Ares.format_record/1` (here the captured Škoda Auto record). The base record carries
+  # no statutory body and no share capital (both are in the VR source), so the pre-v3
+  # `statutory_body` / `share_capital` keys this mock used to invent are not in it
+  # (GitLab #2122). `mock_module/2` installs nothing; the tests using it are `:integration`.
+  @ares_record Path.expand(
+                 "../../../prismatic_osint_sources/test/support/fixtures/ares/" <>
+                   "ekonomicke_subjekty_00177041.json",
+                 __DIR__
+               )
+
   defp mock_ares_response do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Ares, [
-      get_by_ico: fn _ico ->
-        {:ok, %{
-          statutory_body: [
-            %{
-              name: "Jan Novák",
-              function: "jednatel",
-              from_date: "2020-01-01"
-            }
-          ],
-          share_capital: "200000"
-        }}
-      end
-    ])
+    mock_module(PrismaticOsintSources.Adapters.Czech.Ares,
+      get_by_ico: fn _ico -> {:ok, ares_record()} end
+    )
+  end
+
+  defp ares_record do
+    record = @ares_record |> File.read!() |> Jason.decode!()
+    PrismaticOsintSources.Adapters.Czech.Ares.format_record(record)
   end
 
   defp mock_justice_error do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico -> {:error, :not_found} end
-    ])
+    )
   end
 
   defp mock_commercial_register_error do
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico -> {:error, :api_error} end
-    ])
+    )
   end
 
   defp mock_ares_error do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Ares, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Ares,
       get_by_ico: fn _ico -> {:error, :rate_limited} end
-    ])
+    )
   end
 
   defp mock_justice_timeout do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
         Process.sleep(2000)
         {:ok, []}
       end
-    ])
+    )
   end
 
   defp mock_all_success do
@@ -422,106 +437,114 @@ defmodule PrismaticCer.BeneficialOwnershipTest do
   end
 
   defp mock_conflicting_data do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
-        {:ok, [
-          %{name: "Jan Novák", share: 75.0, role: "jednatel"}
-        ]}
+        {:ok,
+         [
+           %{name: "Jan Novák", share: 75.0, role: "jednatel"}
+         ]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
-        {:ok, [
-          %{name: "Ing. Jan NOVÁK", shares: 75.0, role: "jednatel"}
-        ]}
+        {:ok,
+         [
+           %{name: "Ing. Jan NOVÁK", shares: 75.0, role: "jednatel"}
+         ]}
       end
-    ])
+    )
 
     mock_ares_response()
   end
 
   defp mock_conflicting_percentages do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
-        {:ok, [
-          %{name: "Jan Novák", share: 75.0}
-        ]}
+        {:ok,
+         [
+           %{name: "Jan Novák", share: 75.0}
+         ]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
-        {:ok, [
-          %{name: "Jan Novák", shares: 51.0}
-        ]}
+        {:ok,
+         [
+           %{name: "Jan Novák", shares: 51.0}
+         ]}
       end
-    ])
+    )
 
     mock_ares_response()
   end
 
   defp mock_czech_names do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
-        {:ok, [
-          %{name: "Jiří Dvořák", share: 100.0}
-        ]}
+        {:ok,
+         [
+           %{name: "Jiří Dvořák", share: 100.0}
+         ]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
-        {:ok, [
-          %{name: "Jiri Dvorak", shares: 100.0}
-        ]}
+        {:ok,
+         [
+           %{name: "Jiri Dvorak", shares: 100.0}
+         ]}
       end
-    ])
+    )
 
     mock_ares_response()
   end
 
   defp mock_priority_test_data do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
-        {:ok, [
-          %{name: "PRIMARY Owner", share: 90.0}
-        ]}
+        {:ok,
+         [
+           %{name: "PRIMARY Owner", share: 90.0}
+         ]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
-        {:ok, [
-          %{name: "Secondary Owner", shares: 80.0}
-        ]}
+        {:ok,
+         [
+           %{name: "Secondary Owner", shares: 80.0}
+         ]}
       end
-    ])
+    )
 
     mock_ares_response()
   end
 
   defp mock_slow_sources do
-    mock_module(PrismaticOsintSources.Adapters.Czech.Justice, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Justice,
       get_ownership_structure: fn _ico ->
         Process.sleep(500)
         {:ok, [%{name: "Owner 1", share: 50.0}]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       get_beneficial_owners: fn _ico ->
         Process.sleep(500)
         {:ok, [%{name: "Owner 2", shares: 50.0}]}
       end
-    ])
+    )
 
-    mock_module(PrismaticOsintSources.Adapters.Czech.Ares, [
+    mock_module(PrismaticOsintSources.Adapters.Czech.Ares,
       get_by_ico: fn _ico ->
         Process.sleep(500)
-        {:ok, %{statutory_body: []}}
+        {:ok, ares_record()}
       end
-    ])
+    )
   end
 
   # Simple mock helper for testing

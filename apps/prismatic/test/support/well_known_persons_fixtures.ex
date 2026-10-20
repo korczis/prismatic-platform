@@ -215,30 +215,4 @@ defmodule Prismatic.Test.WellKnownPersonsFixtures do
 
     {:ok, companies}
   end
-
-  @doc """
-  Build mock ARES response for an ICO.
-  """
-  def mock_ares_response(ico) do
-    case Enum.find(sample_icos(), fn {i, _name} -> i == ico end) do
-      {^ico, name} ->
-        {:ok,
-         %{
-           "obchodniJmeno" => name,
-           "ico" => ico,
-           "stavSubjektu" => "Aktivní",
-           "pravniForma" => "Akciová společnost",
-           "datumVzniku" => "1992-01-01",
-           "sidlo" => %{
-             "ulice" => "Testovací",
-             "cisloDomovni" => "123",
-             "obec" => "Praha",
-             "psc" => "11000"
-           }
-         }}
-
-      nil ->
-        {:error, :not_found}
-    end
-  end
 end

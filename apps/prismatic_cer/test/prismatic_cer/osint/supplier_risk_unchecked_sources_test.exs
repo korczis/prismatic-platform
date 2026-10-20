@@ -102,6 +102,26 @@ defmodule PrismaticCer.OSINT.SupplierRiskUncheckedSourcesTest do
     end
   end
 
+  # GitLab #2122: ARES has no search by a person's name; the adapter answers
+  # {:error, :not_publicly_searchable} without a request. The ARES discovery search must then
+  # be a source that was not checked, never "no affiliations".
+  describe "the ARES discovery search" do
+    test "is not publicly searchable and sends no request" do
+      assert SupplierRisk.ares_affiliations("Jan Novák") == {:error, :not_publicly_searchable}
+    end
+
+    test "is listed as not checked, and the register's affiliations are kept" do
+      ares = SupplierRisk.ares_affiliations("Jan Novák")
+
+      assert {:ok, [%{ico: "12345678"}], [:ares]} =
+               SupplierRisk.discovery_result([ares, {:ok, [affiliation()]}])
+    end
+
+    test "positive control: two answered searches leave nothing unchecked" do
+      assert {:ok, [_], []} = SupplierRisk.discovery_result([{:ok, []}, {:ok, [affiliation()]}])
+    end
+  end
+
   describe "source_accounting/2" do
     test "no affiliations: only the discovery searches were run" do
       assert SupplierRisk.source_accounting([], []) == {[:ares, :commercial_register], []}

@@ -646,7 +646,13 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
       |> Enum.reject(fn {source, _} -> source in skip_sources end)
 
     results = await_tasks(tasks, timeout)
-    business_connections = get_result(results, :czech_business)
+    sources_failed = failed_sources(results)
+
+    business =
+      case Keyword.get(results, :czech_business) do
+        {:ok, page} -> page
+        _skipped_or_failed -> %{entries: [], stated_count: nil, truncated: nil}
+      end
 
     {:ok,
      %{
@@ -654,25 +660,49 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
        identifier_type: :person,
        gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
        sources_queried: extract_successful_sources(results),
+       # An ARES search that failed is listed here; `business_connections` is
+       # then empty because nothing is known, not because nothing was found.
+       sources_failed: sources_failed,
        intelligence: %{
          person: %{
            name: name,
-           business_connections: business_connections
+           business_connections: business.entries,
+           # How many subjects ARES matched and whether `business_connections`
+           # is only the first page of them; nil when ARES was not read
+           # (GitLab #2122).
+           business_connections_stated_count: business.stated_count,
+           business_connections_truncated: business.truncated
          },
-         risk: %{score: 0.0, level: :unknown, factors: []}
+         risk:
+           %{score: 0.0, level: :unknown, factors: []}
+           |> flag_unchecked_sources(sources_failed)
+           |> flag_truncated_connections(business)
        },
        confidence: calculate_confidence(results),
        metadata: %{real_data: true}
      }}
   end
 
+  # ARES answers at most 50 subjects: a `{:partial, ...}` answer keeps the
+  # number it stated, so a cut-off list is not read as all of the person's
+  # connections. A failed search is an error, never `{:ok, []}` "no
+  # connections" (GitLab #2122).
   defp search_person_in_business(name) do
     case AresClient.search_by_person(name) do
-      {:ok, results} -> {:ok, results}
-      {:error, _} -> {:ok, []}
+      {:ok, results} ->
+        {:ok, %{entries: results, stated_count: length(results), truncated: false}}
+
+      {:partial, results, total} ->
+        {:ok, %{entries: results, stated_count: total, truncated: true}}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
-    _ in [FunctionClauseError, CaseClauseError] -> {:ok, []}
+    # A name the client does not accept, or an answer it could not match, is a lookup
+    # that was not read: a failed source, never {:ok, []} and never a crashed task.
+    e in [FunctionClauseError, CaseClauseError] ->
+      {:error, {:unreadable, Exception.message(e)}}
   end
 
   # ============================================================================
@@ -844,6 +874,19 @@ defmodule Prismatic.OSINT.RealIntelligenceSources do
     |> Map.put(:complete, false)
     |> Map.update!(:factors, &["Not checked (source unavailable): #{names}" | &1])
   end
+
+  # A first page of ARES subjects is not all of the person's connections; the
+  # assessment is then incomplete like one with a source unread (GitLab #2122).
+  defp flag_truncated_connections(risk, %{truncated: true, stated_count: stated, entries: page}) do
+    risk
+    |> Map.put(:complete, false)
+    |> Map.update!(
+      :factors,
+      &(&1 ++ ["Incomplete: ARES returned #{length(page)} of #{stated} matching subjects"])
+    )
+  end
+
+  defp flag_truncated_connections(risk, _business), do: risk
 
   defp extract_successful_sources(results) do
     results

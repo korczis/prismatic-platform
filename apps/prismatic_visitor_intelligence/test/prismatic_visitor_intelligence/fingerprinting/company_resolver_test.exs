@@ -6,6 +6,10 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolverTest do
   and `[main | _]`, so a `nil` raised CaseClauseError inside the resolution task, and a code
   without a name gave `industry: nil` through `Map.get(main, :name, "Unknown")`.
 
+  GitLab #2122: `Ares.search_by_name/2` answers `{:partial, page, total}` when ARES matched
+  more subjects than it returned; the resolution matched only `{:ok, _}` and `{:error, _}`,
+  so the tuple raised CaseClauseError inside the resolution task.
+
   The records are captured ARES v3 responses run through the real adapter mapping.
   """
   use ExUnit.Case, async: true
@@ -40,6 +44,37 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolverTest do
     assert [%{code: _code, name: nil} | _] = company.business_activities
 
     assert CompanyResolver.format_ares_company(company, "skoda-auto.cz").industry == nil
+  end
+
+  defp search_answer(name) do
+    body = @fixtures |> Path.join(name) |> File.read!() |> Jason.decode!()
+    Ares.search_result({:ok, body})
+  end
+
+  describe "ares_resolution/2" do
+    test "a cut-off search page still matches its candidates against the domain" do
+      assert {:partial, [_, _], 12} = answer = search_answer("vyhledat_skoda_121_pocet2.json")
+
+      assert {:ok, resolution} = CompanyResolver.ares_resolution(answer, "auto.cz")
+      assert resolution.name == "Škoda Auto a.s."
+      assert resolution.registration.registration_number == "00177041"
+    end
+
+    test "positive control: a complete page resolves the same way" do
+      assert {:ok, [_]} = answer = search_answer("vyhledat_skoda_auto_121.json")
+
+      assert {:ok, %{name: "Škoda Auto a.s."}} =
+               CompanyResolver.ares_resolution(answer, "auto.cz")
+    end
+
+    @tag :capture_log
+    test "no match and a failed search stay distinct" do
+      assert CompanyResolver.ares_resolution({:ok, []}, "auto.cz") ==
+               {:error, :not_found_in_ares}
+
+      assert CompanyResolver.ares_resolution({:error, :timeout}, "auto.cz") ==
+               {:error, :ares_search_failed}
+    end
   end
 
   test "positive control: a named main activity is the industry" do

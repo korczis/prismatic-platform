@@ -118,6 +118,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.E2ECzechRegistriesTest do
             end
           end
 
+        # More than five matches: the first page, with ARES's total (GitLab #2122).
+        {:partial, results, total} ->
+          assert length(results) < total
+
         {:error, reason} ->
           IO.puts("ARES search skipped: #{inspect(reason)}")
       end

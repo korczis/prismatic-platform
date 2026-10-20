@@ -26,6 +26,22 @@ visible only as `seznamRegistraci.stavZdrojeDph` / `stavZdrojeSkDph`, the termin
 `datumZaniku`, and activities are CZ-NACE codes (`czNace`) without names. There is no
 `platceDph`, `datumZanikuCinnosti`, `cinnosti` or `ekonomickeAktivity`.
 
+## Search answers (GitLab #2122)
+
+Unmodified bodies of `POST ekonomicke-subjekty/vyhledat`, fetched 2026-10-20 02:53–02:54 UTC.
+The two pages are byte-for-byte copies of the canonical files in
+`apps/prismatic/test/fixtures/ares/` (their README records the requests); the 400 answer exists
+only here.
+
+| File | Request body | What it shows | Bytes | md5 |
+|---|---|---|---|---|
+| `vyhledat_skoda_121_pocet2.json` | `{"obchodniJmeno":"Škoda","pravniForma":["121"],"start":0,"pocet":2}` | a truncated page: `pocetCelkem` 12, two subjects returned | 8,001 | `41276edfb40fe3fa1e0aa6b0bce646c9` |
+| `vyhledat_skoda_auto_121.json` | `{"obchodniJmeno":"Škoda Auto","pravniForma":["121"],"start":0,"pocet":10}` | a complete page: `pocetCelkem` 1, one subject returned | 5,863 | `440ce56b901b4f67bcf9c11434e510c0` |
+| `vyhledat_jmeno_400.json` | `{"jmeno":"Novák","start":0,"pocet":1}` | HTTP 400 `CHYBA_VSTUPU` / `VSTUP_PRAZDNY`: ARES ignores `jmeno` and sees an empty filter | 156 | `0e9806cefd4fad6ec25d2a8bda1924db` |
+
+The pages are filtered to legal form `121` (akciová společnost), so no sole trader, whose business
+name is a natural person's name, appears in them. The 400 answer names no subject.
+
 ## Per-register records of 26185610
 
 `res_26185610.json`, `ros_26185610.json`, `rzp_26185610.json` and `vr_26185610.json` belong to

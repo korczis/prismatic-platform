@@ -148,7 +148,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
   describe "search_by_name/2" do
     test "searches by company name" do
       result = Ares.search_by_name("Škoda", limit: 5)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+
+      # More than five matches answer {:partial, page, total} (GitLab #2122).
+      assert match?({:ok, _}, result) or match?({:partial, _, _}, result) or
+               match?({:error, _}, result)
     end
   end
 

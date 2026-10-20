@@ -32,7 +32,13 @@ defmodule Prismatic.Registries.AresClienttest do
   describe "search_by_name/1 (regression: was GET+querystring, now POST+JSON)" do
     @tag :live_network
     test "returns real matches instead of the old 400 CHYBA_VSTUPU validation error" do
-      assert {:ok, results} = AresClient.search_by_name(@real_company_name_fragment)
+      # More than 100 matches answer {:partial, page, total} (GitLab #2122).
+      results =
+        case AresClient.search_by_name(@real_company_name_fragment) do
+          {:ok, results} -> results
+          {:partial, results, total} when total > length(results) -> results
+        end
+
       assert is_list(results)
       assert results != []
 
@@ -59,7 +65,13 @@ defmodule Prismatic.Registries.AresClienttest do
       # `obchodniJmeno` field as search_by_name/1. That still finds real
       # matches for self-employed sole traders, who are registered under
       # their own name.
-      assert {:ok, results} = AresClient.search_by_person("Jan Novák")
+      # More than 50 matches answer {:partial, page, total} (GitLab #2122).
+      results =
+        case AresClient.search_by_person("Jan Novák") do
+          {:ok, results} -> results
+          {:partial, results, total} when total > length(results) -> results
+        end
+
       assert is_list(results)
       assert results != []
     end

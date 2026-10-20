@@ -28,6 +28,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
      |> assign(:active_tab, "ares")
      |> assign(:search_query, "")
      |> assign(:results, nil)
+     |> assign(:results_total, nil)
      |> assign(:loading, false)
      |> assign(:error, nil)
      |> assign(:page_title, "Czech Registry Search")}
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
      socket
      |> assign(:active_tab, tab)
      |> assign(:results, nil)
+     |> assign(:results_total, nil)
      |> assign(:error, nil)
      |> push_patch(to: ~p"/czech-registries/#{tab}")}
   end
@@ -84,19 +86,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   def handle_info({:perform_search, "ares", query}, socket) do
     Logger.info("Searching ARES for: #{query}")
 
-    case search_ares(query) do
-      {:ok, results} ->
-        {:noreply,
-         socket
-         |> assign(:results, results)
-         |> assign(:loading, false)}
-
-      {:error, reason} ->
-        {:noreply,
-         socket
-         |> assign(:error, format_error(reason))
-         |> assign(:loading, false)}
-    end
+    {:noreply, apply_ares_result(socket, search_ares(query))}
   end
 
   def handle_info({:perform_search, "justice", query}, socket) do
@@ -148,9 +138,44 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     end
   end
 
+  @doc """
+  Assigns the answer of an ARES tab search (GitLab #2122).
+
+  A page ARES cut off (`{:partial, page, total}`) is shown with the number
+  ARES stated, never as the whole list. An error clears the previous results
+  and their stated total, so an earlier page is not shown under the new query
+  as if it were its answer.
+  """
+  @spec apply_ares_result(
+          Socket.t(),
+          {:ok, list(map())} | {:partial, list(map()), pos_integer()} | {:error, term()}
+        ) :: Socket.t()
+  def apply_ares_result(socket, {:ok, results}) do
+    socket
+    |> assign(:results, results)
+    |> assign(:results_total, nil)
+    |> assign(:loading, false)
+  end
+
+  def apply_ares_result(socket, {:partial, results, total}) do
+    socket
+    |> assign(:results, results)
+    |> assign(:results_total, total)
+    |> assign(:loading, false)
+  end
+
+  def apply_ares_result(socket, {:error, reason}) do
+    socket
+    |> assign(:error, format_error(reason))
+    |> assign(:results, nil)
+    |> assign(:results_total, nil)
+    |> assign(:loading, false)
+  end
+
   # Private helper functions
 
-  @spec search_ares(String.t()) :: {:ok, list(map())} | {:error, term()}
+  @spec search_ares(String.t()) ::
+          {:ok, list(map())} | {:partial, list(map()), pos_integer()} | {:error, term()}
   defp search_ares(query) do
     # Check if query is IČO (8 digits) or company name
     if Regex.match?(~r/^\d{8}$/, query) do
@@ -290,6 +315,10 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  attr :stated_total, :integer,
+    default: nil,
+    doc: "ARES's `pocetCelkem` when it matched more subjects than it returned"
+
   @spec ares_results(term()) :: term()
   def ares_results(assigns) do
     assigns = assign(assigns, :normalized, normalize_results(assigns.results))
@@ -297,8 +326,16 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     ~H"""
     <div class="space-y-4">
       <h2 class="text-xl font-semibold text-white mb-4">
-        ARES Results ({length(@normalized)} found)
+        <%= if @stated_total do %>
+          ARES Results ({length(@normalized)} shown of {@stated_total} found)
+        <% else %>
+          ARES Results ({length(@normalized)} found)
+        <% end %>
       </h2>
+      <p :if={@stated_total} data-role="ares-list-incomplete" class="text-sm text-amber-300">
+        ARES returned only the first {length(@normalized)} of {@stated_total} matching subjects;
+        the list is incomplete. Narrow the search to see the rest.
+      </p>
       <%= for company <- @normalized do %>
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-start justify-between">
@@ -416,6 +453,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       |> assign(:summary, summary)
       |> assign(:answered, summary && length(summary_field(summary, :registries_answered, [])))
       |> assign(:not_read, summary && unread_registries(assigns.results, summary))
+      |> assign(:incomplete, incomplete_registries(assigns.results))
 
     ~H"""
     <div class="space-y-6">
@@ -447,6 +485,22 @@ defmodule PrismaticWeb.CzechRegistriesLive do
               </dd>
             </div>
           </dl>
+          <%= if @incomplete != [] do %>
+            <div
+              class="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-4"
+              data-role="registries-incomplete"
+            >
+              <p class="text-sm font-medium text-amber-200">
+                Incomplete: these registries returned only the first page of their matches,
+                and the count above includes only that page.
+              </p>
+              <ul class="mt-2 list-disc pl-5 text-sm text-amber-100">
+                <%= for {name, returned, stated} <- @incomplete do %>
+                  <li>{name}: {returned} returned of {stated || "an unstated number"} matched</li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
           <%= if @not_read != [] do %>
             <div
               class="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-4"
@@ -484,6 +538,17 @@ defmodule PrismaticWeb.CzechRegistriesLive do
         end
 
       {unified_registry_name(registry), reason}
+    end
+  end
+
+  # Registries whose answer is the first page of a longer list (GitLab #2122):
+  # `CzechRegistryClient.comprehensive_search/2` marks them `truncated: true`
+  # with the count the registry stated. `total_matches` counts only the page.
+  defp incomplete_registries(results) do
+    for registry <- [:ares, :justice, :isir, :cuzk],
+        %{truncated: true} = entry <- [Map.get(results, registry)] do
+      returned = entry |> Map.get(:data) |> List.wrap() |> length()
+      {unified_registry_name(registry), returned, Map.get(entry, :stated_count)}
     end
   end
 

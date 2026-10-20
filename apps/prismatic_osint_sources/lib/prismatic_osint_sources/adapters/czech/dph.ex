@@ -20,6 +20,32 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   - Website: https://adisreg.mfcr.cz/
   - No authentication required
 
+  ## Status: unverified (GitLab #2122)
+
+  No answer of the endpoints this adapter calls has ever been captured, and the JSON keys it
+  reads (`platceDph`, `nespolehlivyPlatce`, `nespolehlivy`, `nespolehlivyOd`,
+  `datumRegistrace`, `datumZruseni`, `bankovniUcty`/`ucty`) are not checked against any. A
+  probe on 2026-10-20 (03:13 UTC) found no JSON service there:
+  `GET https://adisreg.mfcr.cz/adistc/DphReg/DphSub?dic=CZ00177041` (and `DphNes`,
+  `DphZuc`) answers `302` to `adisspr.mfcr.cz/adistc/DphReg/...`, which redirects to
+  `adisspr.mfcr.cz/dpr/DphReg?dic=...`, which answers `500 Internal Server Error` (HTML). So
+  every lookup currently ends in `{:error, {:api_error, 500, _}}`.
+
+  Until an answer is captured and the mapping checked against it, nothing this adapter
+  returns may be read as a VAT status. Unreliable-payer checks belong to
+  `PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce`. An answer the adapter cannot
+  read, including a 404, is an error, never `{:ok, []}` ("no VAT registration").
+
+  The mapping never turns a key it did not find into a negative: `vat_registered` and
+  `unreliable_payer` are `nil` unless the answer states the boolean, `check_unreliable/1`
+  is an error for an answer stating neither `nespolehlivy` nor `nespolehlivyPlatce`, and
+  `get_bank_accounts/1` is an error for an answer without an account list. A failed
+  bank-account lookup leaves `bank_accounts: nil` in `get_details/2` (with the reason in
+  `bank_accounts_error`) and the entity is not cached; accounts not asked for
+  (`include_bank_accounts: false`) are `nil` too, and that entity is cached apart from one
+  read with its accounts. `status` is `"unknown"` unless a flag or a cancellation date
+  says otherwise.
+
   ## Use Cases
 
   - Due diligence: Check if supplier is unreliable payer
@@ -135,7 +161,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
     else
       include_bank_accounts = Keyword.get(opts, :include_bank_accounts, true)
 
-      case get_from_cache(dic) do
+      # Keyed by whether accounts were asked for: an entity read without them must not
+      # answer a lookup that wants them.
+      case get_from_cache({dic, include_bank_accounts}) do
         {:ok, cached_data} ->
           {:ok, cached_data}
 
@@ -195,11 +223,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
       url = "#{@base_url}/DphNes?dic=#{dic}"
 
       case make_request(url) do
-        {:ok, body} ->
-          {:ok, parse_unreliable_response(body, dic)}
-
-        {:error, reason} ->
-          {:error, reason}
+        {:ok, body} -> parse_unreliable_response(body, dic)
+        {:error, reason} -> {:error, reason}
       end
     end
   end
@@ -215,11 +240,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
       url = "#{@base_url}/DphZuc?dic=#{dic}"
 
       case make_request(url) do
-        {:ok, body} ->
-          {:ok, parse_bank_accounts(body)}
-
-        {:error, reason} ->
-          {:error, reason}
+        {:ok, body} -> parse_bank_accounts(body)
+        {:error, reason} -> {:error, reason}
       end
     end
   end
@@ -250,16 +272,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   defp search_by_dic(dic) do
     url = "#{@base_url}/DphSub?dic=#{dic}"
 
+    # An unverified endpoint's 404 or non-object body says nothing about the DIČ: an error,
+    # never {:ok, []} "not a VAT payer" (GitLab #2122).
     case make_request(url) do
       {:ok, body} when is_map(body) ->
         result = format_as_search_result(body, dic)
         {:ok, [result]}
 
-      {:ok, _} ->
-        {:ok, []}
-
-      {:error, :not_found} ->
-        {:ok, []}
+      {:ok, other} ->
+        {:error, unexpected_response(other)}
 
       {:error, reason} ->
         {:error, reason}
@@ -281,7 +302,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
           max_retries: 3
         ]
 
-        case Req.get(options) do
+        case options |> Keyword.merge(test_options()) |> Req.get() do
           {:ok, %{status: 200, body: body}} when is_map(body) ->
             {:ok, body}
 
@@ -307,6 +328,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
     )
   end
 
+  # Extra `Req` options from the application environment; only the offline tests set them
+  # (an `:adapter` answering without a socket). Unset everywhere else.
+  defp test_options, do: Application.get_env(:prismatic_osint_sources, :dph_req_options, [])
+
   defp format_as_search_result(body, dic) do
     %{
       source: :czech_dph,
@@ -316,8 +341,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
       data: %{
         dic: dic,
         name: body["nazev"] || body["name"],
-        vat_registered: body["platceDph"] == true,
-        unreliable_payer: body["nespolehlivyPlatce"] == true,
+        vat_registered: stated_flag(body, "platceDph"),
+        unreliable_payer: stated_flag(body, "nespolehlivyPlatce"),
         registration_date: body["datumRegistrace"],
         cancellation_date: body["datumZruseni"],
         status: determine_status(body)
@@ -336,8 +361,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
     %{
       dic: dic,
       name: body["nazev"] || body["name"],
-      vat_registered: body["platceDph"] == true,
-      unreliable_payer: body["nespolehlivyPlatce"] == true,
+      vat_registered: stated_flag(body, "platceDph"),
+      unreliable_payer: stated_flag(body, "nespolehlivyPlatce"),
       unreliable_since: body["nespolehlivyOd"],
       registration_date: body["datumRegistrace"],
       cancellation_date: body["datumZruseni"],
@@ -359,36 +384,63 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
     end
   end
 
-  defp parse_unreliable_response(body, dic) do
+  # A boolean the answer states, or nil: a key the unverified mapping did not find is not a
+  # "no" (GitLab #2122).
+  defp stated_flag(body, key) do
+    case Map.fetch(body, key) do
+      {:ok, value} when is_boolean(value) -> value
+      _absent_or_not_boolean -> nil
+    end
+  end
+
+  defp parse_unreliable_response(body, dic) when is_map(body) do
+    case {stated_flag(body, "nespolehlivy"), stated_flag(body, "nespolehlivyPlatce")} do
+      {nil, nil} ->
+        {:error, unexpected_response(body)}
+
+      {unreliable, unreliable_payer} ->
+        {:ok,
+         %{
+           dic: dic,
+           unreliable: unreliable == true or unreliable_payer == true,
+           unreliable_since: body["nespolehlivyOd"],
+           checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
+    end
+  end
+
+  defp parse_unreliable_response(body, _dic), do: {:error, unexpected_response(body)}
+
+  defp parse_bank_accounts(%{"bankovniUcty" => accounts}) when is_list(accounts),
+    do: {:ok, Enum.map(accounts, &parse_bank_account/1)}
+
+  defp parse_bank_accounts(%{"ucty" => accounts}) when is_list(accounts),
+    do: {:ok, Enum.map(accounts, &parse_bank_account/1)}
+
+  defp parse_bank_accounts(body), do: {:error, unexpected_response(body)}
+
+  defp parse_bank_account(acc) when is_map(acc) do
     %{
-      dic: dic,
-      unreliable: body["nespolehlivy"] == true || body["nespolehlivyPlatce"] == true,
-      unreliable_since: body["nespolehlivyOd"],
-      checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      account_number: acc["cisloUctu"],
+      bank_code: acc["kodBanky"],
+      iban: acc["iban"],
+      registered_since: acc["platnostOd"],
+      valid_until: acc["platnostDo"]
     }
   end
 
-  defp parse_bank_accounts(body) do
-    accounts = body["bankovniUcty"] || body["ucty"] || []
+  defp parse_bank_account(other), do: %{unparsed: other}
 
-    Enum.map(accounts, fn acc ->
-      %{
-        account_number: acc["cisloUctu"],
-        bank_code: acc["kodBanky"],
-        iban: acc["iban"],
-        registered_since: acc["platnostOd"],
-        valid_until: acc["platnostDo"]
-      }
-    end)
-  end
+  defp unexpected_response(body),
+    do: {:unexpected_response, body |> inspect() |> String.slice(0, 200)}
 
   ## Caching
 
-  defp get_from_cache(dic) do
+  defp get_from_cache(key) do
     ensure_cache_table()
 
-    case :ets.lookup(@cache_table, dic) do
-      [{^dic, data, cached_at}] ->
+    case :ets.lookup(@cache_table, key) do
+      [{^key, data, cached_at}] ->
         if cache_valid?(cached_at), do: {:ok, data}, else: :miss
 
       [] ->
@@ -396,9 +448,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
     end
   end
 
-  defp put_in_cache(dic, data) do
+  defp put_in_cache(key, data) do
     ensure_cache_table()
-    :ets.insert(@cache_table, {dic, data, DateTime.utc_now() |> DateTime.truncate(:second)})
+    :ets.insert(@cache_table, {key, data, DateTime.utc_now() |> DateTime.truncate(:second)})
     :ok
   end
 
@@ -411,19 +463,32 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
 
     case make_request(url) do
       {:ok, body} when is_map(body) ->
-        bank_accounts =
+        # Accounts not asked for, or a lookup that failed, are unknown (nil), never []
+        # "no registered accounts". A failed lookup names its reason in
+        # `bank_accounts_error` and the entity is not cached, so the next call asks again
+        # (GitLab #2122).
+        {bank_accounts, bank_accounts_error} =
           if include_bank_accounts do
             case get_bank_accounts(dic) do
-              {:ok, accounts} -> accounts
-              _ -> []
+              {:ok, accounts} -> {accounts, nil}
+              {:error, reason} -> {nil, reason}
             end
           else
-            []
+            {nil, nil}
           end
 
-        formatted = format_detailed_entity(body, dic, bank_accounts)
-        put_in_cache(dic, formatted)
+        formatted =
+          body
+          |> format_detailed_entity(dic, bank_accounts)
+          |> Map.put(:bank_accounts_error, bank_accounts_error)
+
+        if bank_accounts_error == nil,
+          do: put_in_cache({dic, include_bank_accounts}, formatted)
+
         {:ok, formatted}
+
+      {:ok, other} ->
+        {:error, unexpected_response(other)}
 
       {:error, reason} ->
         {:error, reason}

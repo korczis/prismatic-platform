@@ -287,8 +287,10 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   `:property_ownership`) plus `:sources_failed`. The records are flattened into
   `:registry_results` and the confidence is computed over them; the sources
   that failed are carried along so a partial lookup is not read as a clean one,
-  and `:sources_truncated` lists `:isir` when ISIR found more debtors than it
-  returned (`:insolvency_truncated`), so a cut-off list is not read as whole.
+  and `:sources_truncated` lists `:ares` when ARES matched more subjects than it
+  returned (`:business_connections_truncated`, GitLab #2122) and `:isir` when
+  ISIR found more debtors than it returned (`:insolvency_truncated`), so a
+  cut-off list is not read as whole.
 
   ## Returns
 
@@ -313,8 +315,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
          birth_year: birth_year,
          registry_results: records,
          sources_failed: sources_failed,
-         sources_truncated:
-           if(Map.get(results, :insolvency_truncated) == true, do: [:isir], else: []),
+         sources_truncated: truncated_sources(results),
          confidence: calculate_person_confidence(records, name, birth_year)
        }}
     end
@@ -322,6 +323,14 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
   def person_data_from_search({:error, reason}, _name, _birth_year) do
     {:error, {:person_search_failed, reason}}
+  end
+
+  # Only `true` marks a list as cut off; nil (source not read) is reported
+  # through `:sources_failed` instead.
+  defp truncated_sources(results) do
+    for {source, key} <- [ares: :business_connections_truncated, isir: :insolvency_truncated],
+        Map.get(results, key) == true,
+        do: source
   end
 
   # Private Functions

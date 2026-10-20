@@ -39,9 +39,16 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   endpoint that does not exist, and answered a transport exception with an invented company
   record.
 
+  ## Search pages (GitLab #2122)
+
+  A name search reads one page of at most 100 subjects; `pocetCelkem` says how many matched.
+  More matches than the page holds are `{:partial, page, total}`, never `{:ok, page}`.
+
   ## Errors
 
-  An HTTP error or transport failure is `{:error, reason}`; there is no fallback data.
+  An HTTP error or transport failure is `{:error, reason}`; there is no fallback data. A
+  search answer without an integer `pocetCelkem` cannot say whether it is complete and is
+  an error too.
 
   ## Rate Limiting
   - No official rate limit
@@ -108,12 +115,15 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   Search for companies by registered business name (`obchodniJmeno`).
 
   Returns list of matching companies; `{:ok, []}` means ARES answered and nothing matched.
+  When ARES matched more than the 100 subjects it returns, the answer is
+  `{:partial, first_100, total}` with the `pocetCelkem` ARES stated.
 
   ## Examples
 
       {:ok, results} = Ares.search_by_name("Navigara")
   """
-  @spec search_by_name(String.t()) :: {:ok, list(map())} | {:error, term()}
+  @spec search_by_name(String.t()) ::
+          {:ok, list(map())} | {:partial, list(map()), pos_integer()} | {:error, term()}
   def search_by_name(name) do
     {:post, url, body} = search_request(name)
 
@@ -209,20 +219,34 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
 
   @doc false
   # Maps an ARES v3 search answer (`ekonomickeSubjekty`) to this client's results. A body that
-  # is not a search answer is an error, not an empty result. Public for offline tests.
-  @spec parse_search_response(map() | String.t()) :: {:ok, [map()]} | {:error, term()}
+  # is not a search answer is an error, not an empty result. A page holding fewer subjects
+  # than `pocetCelkem` is `{:partial, page, total}` (GitLab #2122). Public for offline tests.
+  @spec parse_search_response(map() | String.t()) ::
+          {:ok, [map()]} | {:partial, [map()], pos_integer()} | {:error, term()}
   def parse_search_response(body) do
     case decode(body) do
       %{"pocetCelkem" => 0} ->
         {:ok, []}
 
-      %{"ekonomickeSubjekty" => subjects} when is_list(subjects) ->
-        {:ok, for(%{} = subject <- subjects, do: subject |> map_subject() |> search_fields())}
+      # Every subject must be a record: a dropped entry would make a complete page read as
+      # cut off, and an empty page under a positive total contradicts itself.
+      %{"ekonomickeSubjekty" => [_ | _] = subjects, "pocetCelkem" => total}
+      when is_integer(total) and total > 0 ->
+        if Enum.all?(subjects, &is_map/1) do
+          subjects
+          |> Enum.map(&(&1 |> map_subject() |> search_fields()))
+          |> search_page(total)
+        else
+          {:error, {:unexpected_response, bounded(body)}}
+        end
 
       _other ->
         {:error, {:unexpected_response, bounded(body)}}
     end
   end
+
+  defp search_page(results, total) when total > length(results), do: {:partial, results, total}
+  defp search_page(results, _total), do: {:ok, results}
 
   defp search_fields(subject) do
     Map.take(subject, [:ico, :company_name, :legal_form, :legal_form_text, :address, :status])

@@ -64,11 +64,30 @@ defmodule Prismatic.Registries.AresClient do
   `:statutory_representatives`, `:authorized_persons` or `:business_premises` from this
   client; those come from `JusticeClient`.
 
+  ## Search pages (GitLab #2122)
+
+  A search answers one page: `ekonomickeSubjekty` holds at most `pocet`
+  subjects and `pocetCelkem` says how many matched in total. When ARES matched
+  more subjects than it returned, the search is `{:partial, entities, total}`
+  with `total` taken from `pocetCelkem`, never `{:ok, entities}`: the first
+  page of a longer list is not the list. Captured example:
+  `vyhledat_skoda_121_pocet2.json` (`pocetCelkem` 12, two subjects returned).
+
+  The callers of `search_by_name/1` and `search_by_person/1` are
+  `CzechRegistryClient`, `Prismatic.OSINT.RealIntelligenceSources` (person
+  intelligence) and `PrismaticWeb.CzechRegistriesLive` (ARES tab); each
+  handles the partial answer. Other users of this module call
+  `get_by_ico/1` or `legal_form_names/0` only. The ARES adapters in
+  `prismatic_osint_sources` and `PrismaticWeb.CzechLegal.Clients.Ares` are
+  separate clients with their own search, not callers of this one.
+
   ## Errors
 
   An HTTP error, a transport failure, an undecodable body or a body that is
-  not an ARES record or search result is `{:error, reason}`. `{:ok, []}` from
-  a search means ARES answered and nothing matched.
+  not an ARES record or search result is `{:error, reason}`. A search answer
+  without an integer `pocetCelkem` cannot say whether it is complete and is
+  an error too. `{:ok, []}` from a search means ARES answered and nothing
+  matched.
   """
 
   require Logger
@@ -78,6 +97,13 @@ defmodule Prismatic.Registries.AresClient do
 
   @typedoc "A business entity built from an ARES v3 base record."
   @type entity :: %{required(atom()) => term()}
+
+  @typedoc """
+  The answer of a name search: every match, the first page of a longer list
+  with the number of matches ARES stated (`pocetCelkem`), or an error.
+  """
+  @type search_result ::
+          {:ok, [entity()]} | {:partial, [entity()], pos_integer()} | {:error, term()}
 
   # Current names (validity open-ended) from the ARES PravniForma code list,
   # zdroj `res`, captured 2026-10-18 (fixtures/ares/ciselnik_pravni_forma_res.json).
@@ -121,15 +147,22 @@ defmodule Prismatic.Registries.AresClient do
   endpoint — confirmed against the live OpenAPI schema at
   `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/v3/api-docs`.
 
+  At most 100 subjects are read. More matches than that are
+  `{:partial, first_100, total}` (see "Search pages" in the moduledoc).
+
   ## Examples
 
       iex> AresClient.search_by_name("Padeliky Brno")
       {:ok, [%{ico: "12345678", name: "Padeliky Brno s.r.o.", ...}]}
 
+      # 100 subjects returned of the `pocetCelkem` ARES stated
+      iex> AresClient.search_by_name("Novák")
+      {:partial, [%{ico: _, name: _, ...} | _], total}
+
       iex> AresClient.search_by_name("Nonexistent Company")
       {:ok, []}
   """
-  @spec search_by_name(String.t()) :: {:ok, [entity()]} | {:error, term()}
+  @spec search_by_name(String.t()) :: search_result()
   def search_by_name(name) when is_binary(name) do
     Logger.info("Searching ARES for business name: #{name}")
 
@@ -184,8 +217,11 @@ defmodule Prismatic.Registries.AresClient do
   **not** find companies where the person is merely a director/statutory
   representative/shareholder but the company trades under a different
   name — ARES's public API has no way to search for that linkage.
+
+  At most 50 subjects are read; more matches than that are
+  `{:partial, first_50, total}`.
   """
-  @spec search_by_person(String.t()) :: {:ok, [entity()]} | {:error, term()}
+  @spec search_by_person(String.t()) :: search_result()
   def search_by_person(name) when is_binary(name) do
     Logger.info("Searching ARES for person (business-name match only): #{name}")
 
@@ -273,10 +309,16 @@ defmodule Prismatic.Registries.AresClient do
 
   defp format_search_result({:ok, %{"pocetCelkem" => 0}}), do: {:ok, []}
 
-  defp format_search_result({:ok, %{"ekonomickeSubjekty" => subjects} = body})
-       when is_list(subjects) do
+  # `pocetCelkem` is how many subjects matched, `ekonomickeSubjekty` the page of
+  # them that was returned (at most `pocet`). Without the total nothing says
+  # whether the page is the whole list (GitLab #2122). An empty page under a
+  # positive total contradicts itself and falls through to the error clause.
+  defp format_search_result(
+         {:ok, %{"ekonomickeSubjekty" => [_ | _] = subjects, "pocetCelkem" => total} = body}
+       )
+       when is_integer(total) and total > 0 do
     if Enum.all?(subjects, &is_map/1) do
-      {:ok, Enum.map(subjects, &format_business_entity/1)}
+      subjects |> Enum.map(&format_business_entity/1) |> search_page(total)
     else
       {:error, {:unexpected_response, bounded(body)}}
     end
@@ -290,6 +332,11 @@ defmodule Prismatic.Registries.AresClient do
   end
 
   defp format_search_result({:error, reason}), do: {:error, reason}
+
+  defp search_page(entities, total) when total > length(entities),
+    do: {:partial, entities, total}
+
+  defp search_page(entities, _total), do: {:ok, entities}
 
   defp make_request(endpoint, params \\ %{}) do
     url = @public_api_url <> endpoint

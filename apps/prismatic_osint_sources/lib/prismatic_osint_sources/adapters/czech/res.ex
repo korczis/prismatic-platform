@@ -270,11 +270,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   # RES is keyed by IČO: the sub-register accepts a lookup or a batch of IČOs
   # and has no name index. Names resolve through the ARES identity search, which
   # is the same upstream service and does index them.
+  #
+  # ARES answers one page of at most `limit` subjects. When it matched more, each result
+  # carries `matches_total` and `truncated: true` in its metadata, so the page is not read
+  # as every match (GitLab #2122). The page crosses the circuit breaker as an `{:ok, _}`
+  # value: the breaker would wrap the bare `{:partial, _, _}` tuple as `{:ok, tuple}`.
   defp search_by_name(name, limit) do
-    case guarded_external(fn -> Ares.search_by_name(name, limit: limit) end) do
-      {:ok, entities} -> {:ok, Enum.map(entities, &identity_as_search_result/1)}
-      {:error, reason} -> {:error, reason}
+    case guarded_external(fn -> name |> Ares.search_by_name(limit: limit) |> as_page() end) do
+      {:ok, {:ares_page, entities, total}} ->
+        {:ok, Enum.map(entities, &(&1 |> identity_as_search_result() |> mark_truncated(total)))}
+
+      {:ok, entities} ->
+        {:ok, Enum.map(entities, &identity_as_search_result/1)}
+
+      {:error, reason} ->
+        {:error, reason}
     end
+  end
+
+  defp as_page({:partial, entities, total}), do: {:ok, {:ares_page, entities, total}}
+  defp as_page(result), do: result
+
+  defp mark_truncated(result, total) do
+    Map.update!(result, :metadata, &Map.merge(&1, %{matches_total: total, truncated: true}))
   end
 
   # Every register read runs under this module's circuit breaker. Business

@@ -100,11 +100,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
     test "accepts company name and options" do
       result = Ares.search_by_name("Test Company", limit: 10)
 
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      # More matches than the limit answer {:partial, page, total} (GitLab #2122).
+      assert match?({:ok, _}, result) or match?({:partial, _, _}, result) or
+               match?({:error, _}, result)
     end
 
     test "returns list of results" do
       case Ares.search_by_name("s.r.o.", limit: 5) do
+        # A cut-off page is still a page of records (GitLab #2122).
+        {:partial, results, _total} ->
+          assert is_list(results)
+
         {:ok, results} ->
           assert is_list(results)
 

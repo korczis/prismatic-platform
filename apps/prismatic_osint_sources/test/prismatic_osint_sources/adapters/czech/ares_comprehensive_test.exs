@@ -279,7 +279,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresComprehensiveTest do
       assert function_exported?(Ares, :search_by_name, 2)
 
       result = Ares.search_by_name("Test Company", limit: 1)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+
+      # More matches than the limit answer {:partial, page, total} (GitLab #2122).
+      assert match?({:ok, _}, result) or match?({:partial, _, _}, result) or
+               match?({:error, _}, result)
     end
 
     test "get_by_ico/1 exists and is callable" do

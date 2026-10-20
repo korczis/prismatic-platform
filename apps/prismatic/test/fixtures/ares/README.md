@@ -13,6 +13,8 @@ them names a natural person.
 | `ekonomicke_subjekty_25083325.json` | `GET ekonomicke-subjekty/25083325` | 2026-10-18 05:13 | Sberbank CZ, a.s. v likvidaci | insolvency (`stavZdrojeIr` = `AKTIVNI`) |
 | `ekonomicke_subjekty_45317054.json` | `GET ekonomicke-subjekty/45317054` | 2026-10-18 05:18 | Komerční banka, a.s. | VAT payer through a VAT group only: `dic` is null, `dicSkDph` = `CZ699001182`, `stavZdrojeDph` = `NEEXISTUJICI`, `stavZdrojeSkDph` = `AKTIVNI` |
 | `ciselnik_pravni_forma_res.json` | `POST ciselniky-nazevniky/vyhledat` `{"kodCiselniku":"PravniForma","zdrojCiselniku":"res"}` | 2026-10-18 05:18 | code list | names behind the `pravniForma` code |
+| `vyhledat_skoda_121_pocet2.json` | `POST ekonomicke-subjekty/vyhledat` `{"obchodniJmeno":"Škoda","pravniForma":["121"],"start":0,"pocet":2}` | 2026-10-20 02:54 | Škoda Auto a.s., ŠKODA a.s. | a truncated search page: `pocetCelkem` 12, two subjects returned (#2122) |
+| `vyhledat_skoda_auto_121.json` | `POST ekonomicke-subjekty/vyhledat` `{"obchodniJmeno":"Škoda Auto","pravniForma":["121"],"start":0,"pocet":10}` | 2026-10-20 02:54 | Škoda Auto a.s. | a complete search page: `pocetCelkem` 1, one subject returned (#2122) |
 | `ciselnik_stav_zdroje_com.json` | `POST ciselniky-nazevniky/vyhledat` `{"kodCiselniku":"StavZdroje","zdrojCiselniku":"com"}` | 2026-10-18 05:19 | code list | the values a `seznamRegistraci.stavZdroje*` field can take |
 
 ## What the base record does and does not carry
@@ -37,3 +39,11 @@ To settle where those fields live, the VR records of Škoda Auto a.s. (00177041,
 together with ČEZ's base record. They list many natural persons with birth dates and home addresses
 and are deliberately **not** stored here; `Prismatic.Registries.AresClient` does not read the VR
 source (see its moduledoc).
+
+## Search pages (GitLab #2122)
+
+`POST ekonomicke-subjekty/vyhledat` answers an `EkonomickeSubjektySeznam`: `pocetCelkem` is how
+many subjects matched, `ekonomickeSubjekty` at most `pocet` of them. The two search captures are
+filtered to legal form `121` (akciová společnost) so that no sole trader, whose business name is a
+natural person's name, can appear in them. Each subject in them is a full base record; the Škoda
+Auto subject is identical to `ekonomicke_subjekty_00177041.json`.
