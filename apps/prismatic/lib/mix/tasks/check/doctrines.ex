@@ -2,8 +2,15 @@
 # DOCS:NO_DOC_OK - Mix.Task run/1 is standard OTP callback
 # DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Check.Doctrines do
+  # Canonical list lives in Prismatic.NCLB.Inventory.Pillars, a plain library
+  # module, so runtime consumers do not depend on a Mix task being loaded. It is
+  # bound before the docs because the pillar count and list in @moduledoc and
+  # @shortdoc are derived from it: hand-written, they said 17 while 20 ran.
+  @all_pillars Prismatic.NCLB.Inventory.Pillars.wired()
+
   @moduledoc """
-  Canonical doctrine enforcement — single source of truth for all 17 implemented pillars.
+  Canonical doctrine enforcement — single source of truth for all
+  #{length(@all_pillars)} implemented pillars.
 
   Used by pre-commit hooks, CI pipeline, and `just validate-all-doctrines`.
   Replaces bash-based grep enforcement with AST-aware Elixir analysis.
@@ -20,8 +27,7 @@ defmodule Mix.Tasks.Check.Doctrines do
 
   ## Pillars
 
-  ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME,
-  TACH, NMND, NWB, FLLM, M5M, NCLB, NLLB, HYGIENE
+  #{Enum.map_join(@all_pillars, ", ", &String.upcase(Atom.to_string(&1)))}
 
   ## Exit Codes
 
@@ -31,7 +37,7 @@ defmodule Mix.Tasks.Check.Doctrines do
 
   use Mix.Task
 
-  @shortdoc "Enforce all 17 doctrine pillars (canonical source of truth)"
+  @shortdoc "Enforce all #{length(@all_pillars)} doctrine pillars (canonical source of truth)"
 
   alias Mix.Tasks.Check.Doctrines.{
     Deps,
@@ -46,10 +52,6 @@ defmodule Mix.Tasks.Check.Doctrines do
     Tach,
     Zero
   }
-
-  # Canonical list lives in Prismatic.NCLB.Inventory.Pillars, a plain library
-  # module, so runtime consumers do not depend on a Mix task being loaded.
-  @all_pillars Prismatic.NCLB.Inventory.Pillars.wired()
 
   @doc """
   Returns the canonical list of all implemented doctrine pillars.
@@ -66,8 +68,8 @@ defmodule Mix.Tasks.Check.Doctrines do
   ## Examples
 
       iex> pillars = Mix.Tasks.Check.Doctrines.all_pillars()
-      iex> length(pillars)
-      20
+      iex> pillars == Prismatic.NCLB.Inventory.Pillars.wired()
+      true
       iex> :zero in pillars
       true
       iex> :nmsc in pillars
@@ -123,8 +125,9 @@ defmodule Mix.Tasks.Check.Doctrines do
     # that ten pillars consulted never matched a real comment edit; the only
     # changes it ever skipped were binary and mode-only ones, so it was removed
     # together with its per-run staged-diff precompute.
-    files = collect_files(opts)
+    # Pillars first: an unknown name fails before any file is collected.
     pillars = parse_pillars(opts)
+    files = collect_files(opts)
 
     if opts[:verbose] do
       Mix.shell().info("Checking #{length(pillars)} pillar(s) across #{length(files)} file(s)")
@@ -158,18 +161,40 @@ defmodule Mix.Tasks.Check.Doctrines do
     end
   end
 
+  # Unknown names used to be dropped silently. `--pillar mloc` (documented, never
+  # wired) or a typo then left an empty set, and the run printed "All 0 doctrine
+  # pillars passed." and exited 0 without checking anything.
+  @spec parse_pillars(keyword()) :: [atom()]
   defp parse_pillars(opts) do
     case opts[:pillar] do
       nil ->
         @all_pillars
 
       pillar_str ->
-        pillar_str
-        |> String.split(",", trim: true)
-        |> Enum.map(&String.to_existing_atom(String.trim(&1)))
-        |> Enum.filter(&(&1 in @all_pillars))
+        known = Map.new(@all_pillars, &{Atom.to_string(&1), &1})
+
+        requested =
+          pillar_str
+          |> String.split(",")
+          |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
+          |> Enum.reject(&(&1 == ""))
+
+        case Enum.reject(requested, &Map.has_key?(known, &1)) do
+          [] when requested == [] ->
+            Mix.raise("--pillar names no pillar. Known pillars: #{known_list()}")
+
+          [] ->
+            requested |> Enum.map(&Map.fetch!(known, &1)) |> Enum.uniq()
+
+          unknown ->
+            Mix.raise(
+              "Unknown pillar(s): #{Enum.join(unknown, ", ")}. Known pillars: #{known_list()}"
+            )
+        end
     end
   end
+
+  defp known_list, do: Enum.map_join(@all_pillars, ",", &Atom.to_string/1)
 
   defp output_text(passed, failed, opts) do
     for {pillar, :ok} <- passed do
