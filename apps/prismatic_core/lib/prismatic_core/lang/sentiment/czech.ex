@@ -240,6 +240,7 @@ defmodule PrismaticCore.Lang.Sentiment.Czech do
         details: %{positive_keywords: 0, negative_keywords: 0, intensifiers: 0, negations: 0}}
   """
   @spec score(String.t()) :: reading()
+  # DECISION:LOCAL_OK lexicon sentiment measurement of text, not a verdict — #2135 — 2026-10-20
   def score(text) when is_binary(text) do
     matchers = matchers()
     positive = TermMatcher.count_terms(text, matchers.positive)
