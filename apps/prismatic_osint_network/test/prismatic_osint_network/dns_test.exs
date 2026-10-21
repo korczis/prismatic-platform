@@ -80,11 +80,17 @@ defmodule PrismaticOsintNetwork.DNSTest do
       end
     end
 
+    # Resolves example.com through the live resolver: a resolver failure is an
+    # error, so the test needs the network.
+    @tag :requires_network
     test "includes subdomains when requested" do
       {:ok, analysis} = DNS.analyze("example.com", include_subdomains: true, max_results: 5)
       assert is_list(analysis.subdomains)
     end
 
+    # Resolves example.com through the live resolver: a resolver failure is an
+    # error, so the test needs the network.
+    @tag :requires_network
     test "skips subdomains when not requested" do
       {:ok, analysis} = DNS.analyze("example.com", include_subdomains: false)
       assert analysis.subdomains == []
@@ -115,6 +121,9 @@ defmodule PrismaticOsintNetwork.DNSTest do
       end
     end
 
+    # Resolves example.com through the live resolver: a resolver failure is an
+    # error, so the test needs the network.
+    @tag :requires_network
     test "respects max_results" do
       {:ok, subdomains} = DNS.discover_subdomains("example.com", max_results: 2)
       assert length(subdomains) <= 2
