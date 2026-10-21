@@ -361,11 +361,19 @@ defmodule Prismatic.MCP.PathGuard do
   defp validate_project_boundary(normalized_path, project_root) do
     expanded_root = Path.expand(project_root)
 
-    if String.starts_with?(normalized_path, expanded_root) do
+    if within_root?(normalized_path, expanded_root) do
       :ok
     else
       {:error, "Path outside project boundary: #{normalized_path}"}
     end
+  end
+
+  # Why a separator (#2169): a bare String.starts_with?/2 let a sibling whose name merely
+  # begins with the root's name pass, so /root-evil/x was inside a /root boundary. A path
+  # is inside only when it is the root itself or continues it with a "/". Both sides come
+  # from Path.expand/1, which leaves no trailing separator except on "/" itself.
+  defp within_root?(path, root) do
+    path == root or String.starts_with?(path, String.trim_trailing(root, "/") <> "/")
   end
 
   defp validate_security_patterns(path, config, operation) do

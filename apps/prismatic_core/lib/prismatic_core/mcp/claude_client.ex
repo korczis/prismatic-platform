@@ -49,6 +49,8 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   use GenServer
   require Logger
 
+  alias PrismaticCore.MCP.NestedMixTestGuard
+
   @production_module Prismatic.MCP.ClaudeClient
 
   # Client API
@@ -367,9 +369,47 @@ defmodule PrismaticCore.MCP.ClaudeClient do
       }}
   end
 
+  # Why (#2111): this fallback spawned `mix test <pattern>` with no nested guard and with
+  # the :integration tests included, which call claude.test_check again. It now shares the
+  # guard of the production client: it refuses inside a guarded child, marks its own child,
+  # and excludes :integration.
   defp execute_test_check(pattern, timestamp) do
-    case System.cmd("mix", ["test", pattern], stderr_to_stdout: true) do
-      {output, 0} ->
+    case NestedMixTestGuard.run("claude.test_check", [pattern], stderr_to_stdout: true) do
+      {:ok, result} -> test_check_result(result, pattern, timestamp)
+      {:error, {:recursive_mix_test, details}} -> recursive_test_check_error(pattern, details)
+    end
+  rescue
+    # System.cmd/3 raises ErlangError (:enoent) when `mix` is not on PATH and
+    # ArgumentError for an argument it cannot pass to the OS.
+    e in [ErlangError, ArgumentError] ->
+      {:error,
+       %{
+         "success" => false,
+         "error" => %{
+           "code" => "EXECUTION_ERROR",
+           "message" => "Failed to execute test check: #{Exception.message(e)}"
+         }
+       }}
+  end
+
+  defp recursive_test_check_error(pattern, %{guard: guard}) do
+    {:error,
+     %{
+       "success" => false,
+       "error" => %{
+         "code" => "RECURSIVE_TEST_CHECK",
+         "message" =>
+           "claude.test_check refused: already running inside a guarded mix test child",
+         "details" => %{"pattern" => pattern, "guard" => guard}
+       }
+     }}
+  end
+
+  # The child excludes :integration, and ExUnit exits 0 when every selected test was
+  # excluded, so exit status 0 is a success only when a test actually ran.
+  defp test_check_result({output, _status} = result, pattern, timestamp) do
+    case NestedMixTestGuard.outcome(result) do
+      :passed ->
         {:ok, %{
           "success" => true,
           "data" => %{
@@ -380,7 +420,21 @@ defmodule PrismaticCore.MCP.ClaudeClient do
           "metadata" => %{"timestamp" => timestamp, "tool" => "test_check"}
         }}
 
-      {output, _exit_code} ->
+      inconclusive when inconclusive in [:no_tests_executed, :no_summary] ->
+        {:error,
+         %{
+           "success" => false,
+           "error" => %{
+             "code" => "NO_TESTS_EXECUTED",
+             "message" => "mix test exited 0 but executed no test (#{inconclusive})",
+             "details" => %{
+               "pattern" => pattern,
+               "output" => String.slice(output, -2000, 2000)
+             }
+           }
+         }}
+
+      :failed ->
         {:error, %{
           "success" => false,
           "error" => %{
@@ -393,15 +447,6 @@ defmodule PrismaticCore.MCP.ClaudeClient do
           }
         }}
     end
-  rescue
-    e ->
-      {:error, %{
-        "success" => false,
-        "error" => %{
-          "code" => "EXECUTION_ERROR",
-          "message" => "Failed to execute test check: #{Exception.message(e)}"
-        }
-      }}
   end
 
   defp execute_health_check(timestamp) do

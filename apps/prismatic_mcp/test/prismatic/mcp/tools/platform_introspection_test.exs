@@ -290,6 +290,9 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospectionTest do
   end
 
   describe "execute_tool/2 - test_run" do
+    # Spawns a real child `mix test` (#2111): excluded from the default run by
+    # test_helper.exs, like every other test that starts a nested suite.
+    @tag :integration
     @tag timeout: 120_000
     test "returns structured test result" do
       {:ok, result} =

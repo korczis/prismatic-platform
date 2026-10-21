@@ -193,24 +193,49 @@ defmodule Prismatic.MCP.Executor do
   # Registry — single source of truth
   # ---------------------------------------------------------------------------
 
+  # ObserveTools served over stdio (#1414). Only observe.processes, the supervision-tree
+  # tool: observe.logs, observe.network and observe.dependencies still fill parts of their
+  # output with placeholder data, and listing them here would present that as live state.
+  @served_observe_tools ["observe.processes"]
+
+  # Tools that run `mix compile`, `mix test`, `mix credo`, `mix quality.gates` or
+  # `mix format` through System.cmd: they write _build and execute project code, so they
+  # are not read-only (#1414), whatever their provider's default says. Same correction as
+  # Pack below. Every other tool of these providers keeps the provider's default.
+  @mutating_legacy_tools %{
+    Prismatic.MCP.Tools.PlatformIntrospection => ["compile_check", "credo_analysis", "test_run"],
+    Prismatic.MCP.ClaudeClient => [
+      "claude.compile_check",
+      "claude.test_check",
+      "claude.coverage_report",
+      "claude.quality_gates",
+      "claude.format_check"
+    ]
+  }
+
   # The registry is built at call time by collecting tools from all providers.
   # This is cheap (no ETS lookup, just module function calls cached by the VM)
   # and guarantees the registry is always up-to-date with loaded modules.
   @spec registry() :: %{String.t() => ToolSpec.t()}
   defp registry do
-    # Foundation 12 tools are always present
+    # Foundation tools are always present
     foundation_tools = Prismatic.MCP.Foundation.tool_specs()
+
+    observe_tools = Map.take(Prismatic.MCP.ObserveTools.tool_specs(), @served_observe_tools)
 
     # Collect from existing tool modules (backward-compat bridge)
     legacy_tools = collect_legacy_tools()
 
-    # Merge: foundation takes precedence over legacy for same-named tools
-    Map.merge(legacy_tools, foundation_tools)
+    # Merge: foundation takes precedence over observe and legacy for same-named tools
+    legacy_tools
+    |> Map.merge(observe_tools)
+    |> Map.merge(foundation_tools)
   end
 
   # Bridge existing tool modules into the unified registry.
   # Each module that exports `list_tools/0` or `tool_definitions/0` is
-  # adapted into ToolSpec structs with read_only?: true defaults.
+  # adapted into ToolSpec structs with its provider's read_only default,
+  # narrowed per tool by @mutating_legacy_tools.
   defp collect_legacy_tools do
     providers = [
       {Prismatic.MCP.Tools.Blackboard, :tool_definitions, :session, false},
@@ -243,14 +268,15 @@ defmodule Prismatic.MCP.Executor do
       name = tool_def["name"] || tool_def[:name] || ""
       summary = tool_def["description"] || tool_def[:description] || ""
       input_schema = tool_def["inputSchema"] || tool_def[:inputSchema] || %{}
+      tool_read_only = read_only and name not in Map.get(@mutating_legacy_tools, mod, [])
 
       spec =
         ToolSpec.new(name, summary, {mod, :execute_tool},
           category: category,
-          read_only?: read_only,
+          read_only?: tool_read_only,
           input_schema: input_schema,
-          auth_scope: if(read_only, do: "mcp:read", else: "mcp:exec"),
-          audit_class: if(read_only, do: :log, else: :persist)
+          auth_scope: if(tool_read_only, do: "mcp:read", else: "mcp:exec"),
+          audit_class: if(tool_read_only, do: :log, else: :persist)
         )
 
       {name, spec}

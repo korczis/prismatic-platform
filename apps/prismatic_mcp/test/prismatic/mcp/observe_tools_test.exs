@@ -202,6 +202,56 @@ defmodule Prismatic.MCP.ObserveToolsTest do
       assert is_map(data.supervision_trees)
     end
 
+    # #1414: the tree was a hard-coded prismatic_mcp entry with children: 6. It now reads
+    # each started application's top supervisor from the VM.
+    test "the supervision tree is read from the running VM" do
+      {:ok, data} = ObserveTools.observe_processes(%{"include_tree" => true})
+      trees = data.supervision_trees
+
+      kernel = Enum.find(trees.applications, &(&1.name == :kernel))
+      assert kernel, "kernel is missing from #{inspect(Enum.map(trees.applications, & &1.name))}"
+
+      {:ok, kernel_sup} = :application.get_supervisor(:kernel)
+      assert kernel.pid == inspect(kernel_sup)
+      assert kernel.supervisor == ":kernel_sup"
+      assert kernel.counts.specs == Supervisor.count_children(kernel_sup).specs
+      assert length(kernel.children) == min(kernel.counts.specs, 50)
+      assert Enum.all?(kernel.children, &(&1.type in [:worker, :supervisor]))
+
+      # :stdlib is started but has no supervisor: listed as a library, not as an empty tree.
+      assert :stdlib in trees.library_applications
+      refute Enum.any?(trees.applications, &(&1.name == :stdlib))
+      assert trees.unreadable == []
+    end
+
+    test "the application parameter narrows the supervision trees" do
+      {:ok, data} =
+        ObserveTools.observe_processes(%{"include_tree" => true, "application" => "kernel"})
+
+      assert Enum.map(data.supervision_trees.applications, & &1.name) == [:kernel]
+      assert data.supervision_trees.library_applications == []
+    end
+
+    test "the supervisors filter finds real supervisors" do
+      {:ok, data} = ObserveTools.observe_processes(%{"filter" => "supervisors", "limit" => 500})
+      {:ok, kernel_sup} = :application.get_supervisor(:kernel)
+
+      refute data.processes == []
+      assert Enum.any?(data.processes, &(&1.pid == inspect(kernel_sup)))
+      assert Enum.all?(data.processes, &is_map/1)
+    end
+
+    test "the workers filter returns supervised processes that are not supervisors" do
+      {:ok, workers} = ObserveTools.observe_processes(%{"filter" => "workers", "limit" => 500})
+      {:ok, sups} = ObserveTools.observe_processes(%{"filter" => "supervisors", "limit" => 500})
+
+      refute workers.processes == []
+      worker_pids = MapSet.new(workers.processes, & &1.pid)
+      assert MapSet.disjoint?(worker_pids, MapSet.new(sups.processes, & &1.pid))
+      # :file_server_2 is a gen_server under kernel_sup.
+      assert Enum.any?(workers.processes, &(&1.name == :file_server_2))
+    end
+
     test "excludes supervision tree by default" do
       result = ObserveTools.observe_processes(%{})
 
@@ -210,11 +260,49 @@ defmodule Prismatic.MCP.ObserveToolsTest do
     end
 
     test "supports application filtering" do
-      result = ObserveTools.observe_processes(%{"application" => "prismatic_mcp"})
+      result = ObserveTools.observe_processes(%{"application" => "kernel"})
 
       assert {:ok, data} = result
-      # Mock implementation may return empty list for specific app filtering
       assert is_list(data.processes)
+    end
+
+    test "the applications filter returns only the named application's processes" do
+      {:ok, data} =
+        ObserveTools.observe_processes(%{
+          "filter" => "applications",
+          "application" => "kernel",
+          "limit" => 500
+        })
+
+      refute data.processes == []
+      {:ok, kernel_sup} = :application.get_supervisor(:kernel)
+      assert Enum.any?(data.processes, &(&1.pid == inspect(kernel_sup)))
+    end
+
+    # An unknown name is an error, not an empty result that reads as "runs nothing".
+    test "an unknown application name is an error and creates no atom" do
+      name = "no_such_application_#{System.unique_integer([:positive])}"
+
+      for params <- [
+            %{"filter" => "applications", "application" => name},
+            %{"include_tree" => true, "application" => name}
+          ] do
+        assert {:error, message} = ObserveTools.observe_processes(params)
+        assert message == "Unknown or not started application: #{name}"
+      end
+
+      assert_raise ArgumentError, fn -> String.to_existing_atom(name) end
+    end
+
+    test "a DynamicSupervisor is classified as a supervisor, not a worker" do
+      pid = start_supervised!({DynamicSupervisor, strategy: :one_for_one})
+      limit = :erlang.system_info(:process_count) + 100
+
+      {:ok, sups} = ObserveTools.observe_processes(%{"filter" => "supervisors", "limit" => limit})
+      {:ok, workers} = ObserveTools.observe_processes(%{"filter" => "workers", "limit" => limit})
+
+      assert Enum.any?(sups.processes, &(&1.pid == inspect(pid)))
+      refute Enum.any?(workers.processes, &(&1.pid == inspect(pid)))
     end
   end
 

@@ -92,6 +92,7 @@ defmodule Prismatic.MCP.ClaudeClient do
   require Logger
 
   alias Prismatic.MCP.Blackboard
+  alias PrismaticCore.MCP.NestedMixTestGuard
 
   @vsn "1.0.0"
 
@@ -101,11 +102,12 @@ defmodule Prismatic.MCP.ClaudeClient do
   @error_quality_gates_failed "QUALITY_GATES_FAILED"
   @error_unknown_tool "UNKNOWN_TOOL"
   @error_recursive_test_check "RECURSIVE_TEST_CHECK"
+  @error_no_tests_executed "NO_TESTS_EXECUTED"
 
-  # Set in the environment of every `mix test` child that `claude.test_check` spawns.
-  # A nested `test_check` (a test suite that itself calls this tool) sees it and
-  # refuses, so one tool call can never fan out into an unbounded tree of BEAMs.
-  @nested_guard_env "PRISMATIC_MCP_TEST_CHECK_NESTED"
+  # Every `mix test` child this module spawns (`claude.test_check`, `claude.coverage_report`)
+  # goes through PrismaticCore.MCP.NestedMixTestGuard: the child carries the guard variable
+  # and excludes :integration, and a nested call (a test suite that itself calls one of these
+  # tools) refuses, so one tool call can never fan out into an unbounded tree of BEAMs.
 
   # Timeout configuration (milliseconds)
   # 2 minutes
@@ -335,15 +337,17 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   defp handle_test_check(%{"pattern" => pattern}) do
-    if nested_test_check?() do
-      {:error,
-       error_response(
-         @error_recursive_test_check,
-         "claude.test_check refused: already running inside a test_check child",
-         %{pattern: pattern, guard: @nested_guard_env}
-       )}
-    else
-      run_test_check(pattern)
+    case NestedMixTestGuard.check("claude.test_check") do
+      :ok ->
+        run_test_check(pattern)
+
+      {:error, {:recursive_mix_test, %{guard: guard}}} ->
+        {:error,
+         error_response(
+           @error_recursive_test_check,
+           "claude.test_check refused: already running inside a guarded mix test child",
+           %{pattern: pattern, guard: guard}
+         )}
     end
   end
 
@@ -354,28 +358,30 @@ defmodule Prismatic.MCP.ClaudeClient do
 
   @doc false
   @spec nested_test_check?() :: boolean()
-  def nested_test_check?, do: System.get_env(@nested_guard_env) == "1"
+  def nested_test_check?, do: NestedMixTestGuard.nested?()
 
   @doc false
   @spec nested_guard_env() :: String.t()
-  def nested_guard_env, do: @nested_guard_env
-
-  # The child always excludes :integration. The integration tests in this app's own
-  # suite call test_check/quality_gates themselves; running them from inside a
-  # test_check child is exactly the recursion the guard above exists to stop.
-  @spec test_check_args(String.t()) :: [String.t()]
-  defp test_check_args(test_path), do: ["test", test_path, "--exclude", "integration"]
+  def nested_guard_env, do: NestedMixTestGuard.env_var()
 
   defp run_test_check(pattern) do
     task =
       Task.async(fn ->
         test_path = if pattern == "", do: "test/", else: pattern
 
-        case System.cmd("mix", test_check_args(test_path),
-               stderr_to_stdout: true,
-               env: [{@nested_guard_env, "1"}]
-             ) do
-          {output, 0} ->
+        # The child excludes :integration: the integration tests in this app's own suite
+        # call test_check/quality_gates themselves, which is the recursion the guard stops.
+        result =
+          System.cmd(
+            "mix",
+            NestedMixTestGuard.test_args([test_path]),
+            NestedMixTestGuard.cmd_opts(stderr_to_stdout: true)
+          )
+
+        # Exit status 0 is a success only when a test actually ran: ExUnit exits 0 when
+        # every selected test was excluded.
+        case {NestedMixTestGuard.outcome(result), result} do
+          {:passed, {output, 0}} ->
             stats = parse_test_output(output)
 
             {:ok,
@@ -389,7 +395,19 @@ defmodule Prismatic.MCP.ClaudeClient do
                "output" => String.slice(output, -1000, 1000)
              }}
 
-          {output, _exit_code} ->
+          {inconclusive, {output, 0}} ->
+            stats = parse_test_output(output)
+
+            {:no_tests,
+             %{
+               "status" => Atom.to_string(inconclusive),
+               "tests_run" => stats.tests_run,
+               "excluded" => stats.excluded,
+               "pattern" => pattern,
+               "output" => String.slice(output, -2000, 2000)
+             }}
+
+          {:failed, {output, _exit_code}} ->
             stats = parse_test_output(output)
             failures = parse_test_failures(output)
 
@@ -413,6 +431,14 @@ defmodule Prismatic.MCP.ClaudeClient do
 
       {:ok, {:error, error_data}} ->
         {:error, error_response(@error_tests_failed, "Tests failed", error_data)}
+
+      {:ok, {:no_tests, data}} ->
+        {:error,
+         error_response(
+           @error_no_tests_executed,
+           "mix test exited 0 but executed no test: every selected test was excluded",
+           data
+         )}
 
       nil ->
         {:error,
@@ -631,30 +657,55 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   defp handle_coverage_report(_params) do
-    # Run coverage analysis
-    case System.cmd("mix", ["test", "--cover"], stderr_to_stdout: true) do
-      {output, 0} ->
-        coverage_data = parse_coverage_output(output)
-
-        {:ok,
-         success_response(
-           %{
-             "status" => "success",
-             "overall_coverage" => coverage_data.overall,
-             "by_module" => coverage_data.by_module,
-             "uncovered_lines" => coverage_data.uncovered_lines
-           },
-           %{tool: "coverage_report"}
-         )}
-
-      {output, _code} ->
+    # Why (#2111): `mix test --cover` runs this app's suite, whose integration tests call
+    # coverage_report again. Unguarded, each level forked another BEAM.
+    case NestedMixTestGuard.run("claude.coverage_report", ["--cover"], stderr_to_stdout: true) do
+      {:error, {:recursive_mix_test, %{guard: guard}}} ->
         {:error,
          error_response(
-           "COVERAGE_FAILED",
-           "Coverage analysis failed",
-           %{output: String.slice(output, -1000, 1000)}
+           @error_recursive_test_check,
+           "claude.coverage_report refused: already running inside a guarded mix test child",
+           %{guard: guard}
          )}
+
+      {:ok, result} ->
+        coverage_result(NestedMixTestGuard.outcome(result), result)
     end
+  end
+
+  # A coverage figure from a run that executed no test measures nothing.
+  defp coverage_result(inconclusive, {output, 0})
+       when inconclusive in [:no_tests_executed, :no_summary] do
+    {:error,
+     error_response(
+       @error_no_tests_executed,
+       "mix test --cover exited 0 but executed no test (#{inconclusive})",
+       %{output: String.slice(output, -1000, 1000)}
+     )}
+  end
+
+  defp coverage_result(:passed, {output, 0}) do
+    coverage_data = parse_coverage_output(output)
+
+    {:ok,
+     success_response(
+       %{
+         "status" => "success",
+         "overall_coverage" => coverage_data.overall,
+         "by_module" => coverage_data.by_module,
+         "uncovered_lines" => coverage_data.uncovered_lines
+       },
+       %{tool: "coverage_report"}
+     )}
+  end
+
+  defp coverage_result(:failed, {output, _code}) do
+    {:error,
+     error_response(
+       "COVERAGE_FAILED",
+       "Coverage analysis failed",
+       %{output: String.slice(output, -1000, 1000)}
+     )}
   end
 
   defp handle_performance_metrics(_params) do
@@ -1097,17 +1148,12 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   defp parse_test_output(output) do
-    # Extract test statistics from ExUnit output
-    tests_run =
-      case Regex.run(~r/(\d+) tests?, \d+ failures?/, output) do
-        [_, count] -> String.to_integer(count)
-        _ -> 0
-      end
-
-    excluded =
-      case Regex.run(~r/(\d+) excluded/, output) do
-        [_, count] -> String.to_integer(count)
-        _ -> 0
+    # tests_run is what executed, never a count that includes excluded tests; nil when
+    # the output has no ExUnit summary line, so an unread count never reads as zero.
+    {tests_run, excluded} =
+      case NestedMixTestGuard.summary(output) do
+        {:ok, summary} -> {summary.executed, summary.excluded}
+        :error -> {nil, nil}
       end
 
     execution_time =
