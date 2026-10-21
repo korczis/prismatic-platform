@@ -45,11 +45,12 @@ defmodule PrismaticKernel.Health.Monitor do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticKernel.Health.Diagnostics
   alias PrismaticKernel.Operations.Manager
   alias PrismaticKernel.Schemas.DiagnosticResult
+
+  require Logger
 
   @type health_status :: :healthy | :warning | :critical | :error
   @type check_type :: :build | :test | :dependencies | :performance | :quality | :security
@@ -197,6 +198,16 @@ defmodule PrismaticKernel.Health.Monitor do
     {:noreply, %{state | enabled_checks: checks}}
   end
 
+  # Catch-all: any cast other than the two above would raise
+  # FunctionClauseError and restart the monitor, dropping its check history.
+  @impl true
+  def handle_cast(request, state) do
+    summary = inspect(request, limit: 10, printable_limit: 200)
+    Logger.warning("[Kernel.Health.Monitor] Unexpected cast ignored: #{summary}")
+
+    {:noreply, state}
+  end
+
   @impl true
   def handle_info(:health_check, state) do
     Logger.debug("Running scheduled health check")
@@ -211,6 +222,18 @@ defmodule PrismaticKernel.Health.Monitor do
         scheduled_state = schedule_next_check(state)
         {:noreply, scheduled_state}
     end
+  end
+
+  # Catch-all: the server is registered by name, so any process can send it a
+  # message. Without this clause anything other than :health_check (a stray
+  # monitor :DOWN, a message from a misconfigured caller) raises
+  # FunctionClauseError and restarts the monitor, dropping its check history.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[Kernel.Health.Monitor] Unexpected message ignored: #{summary}")
+
+    {:noreply, state}
   end
 
   ## Private Functions
@@ -268,9 +291,7 @@ defmodule PrismaticKernel.Health.Monitor do
         %{status: overall_status, checks_count: length(check_results)}
       )
 
-      Logger.debug(
-        "Health check completed: #{overall_status} (score: #{overall_score}) in #{duration_ms}ms"
-      )
+      Logger.debug("Health check completed: #{overall_status} (score: #{overall_score}) in #{duration_ms}ms")
 
       {:ok, result, new_state}
     rescue
@@ -306,12 +327,19 @@ defmodule PrismaticKernel.Health.Monitor do
           :exit, {:timeout, _} ->
             Logger.warning("Health check #{inspect(check_type)} timed out after #{@per_check_timeout}ms")
             create_error_result(check_type, "Check timed out after #{@per_check_timeout}ms", @per_check_timeout)
+
           type, reason ->
             Logger.error("Health check #{inspect(check_type)} failed: #{inspect({type, reason})}")
-            create_error_result(check_type, "Check failed: #{inspect({type, reason})}", System.monotonic_time(:millisecond) - start_time)
+
+            create_error_result(
+              check_type,
+              "Check failed: #{inspect({type, reason})}",
+              System.monotonic_time(:millisecond) - start_time
+            )
         end
 
       duration = Map.get(result, :duration_ms, System.monotonic_time(:millisecond) - start_time)
+
       if duration > @slow_check_threshold do
         Logger.warning("Health check #{inspect(check_type)} is slow (#{duration}ms)")
       end

@@ -74,4 +74,61 @@ defmodule PrismaticKernel.Health.MonitorTest do
       assert :ok = Monitor.set_enabled_checks([:build, :test, :dependencies])
     end
   end
+
+  # Regression for GitLab #1934: the monitor had no catch-all handle_info/2 or
+  # handle_cast/2, so any unexpected message or cast raised FunctionClauseError
+  # and crashed it.
+  describe "stray message resilience" do
+    setup do
+      pid =
+        case Process.whereis(Monitor) do
+          nil ->
+            # config/test.exs sets :health_monitor_enabled false, so the
+            # application does not start the monitor. Start one with no checks
+            # and no scheduled run, so it never spawns mix subprocesses.
+            started = start_supervised!({Monitor, enabled_checks: []})
+            :ok = Monitor.set_auto_check(false)
+            started
+
+          existing ->
+            existing
+        end
+
+      %{pid: pid}
+    end
+
+    test "ignores and logs a stray message", %{pid: pid} do
+      log = deliver_and_sync(pid, fn -> send(pid, {:stray_message, make_ref()}) end)
+
+      assert log =~ "[Kernel.Health.Monitor] Unexpected message ignored"
+    end
+
+    test "ignores and logs a stray cast", %{pid: pid} do
+      log = deliver_and_sync(pid, fn -> GenServer.cast(Monitor, {:stray_cast, :payload}) end)
+
+      assert log =~ "[Kernel.Health.Monitor] Unexpected cast ignored"
+    end
+  end
+
+  # Delivers a stray message, waits until the server has handled it and
+  # returns the captured log. Fails if the server died while handling it or
+  # if handling it changed the state (check history, settings, timer).
+  defp deliver_and_sync(pid, deliver) do
+    monitor_ref = Process.monitor(pid)
+    state_before = :sys.get_state(pid)
+
+    {state_after, log} =
+      ExUnit.CaptureLog.with_log(fn ->
+        deliver.()
+        # Answered only after the stray message was handled; exits if the
+        # stray message crashed the server.
+        :sys.get_state(pid)
+      end)
+
+    refute_received {:DOWN, ^monitor_ref, :process, ^pid, _reason}
+    assert Process.alive?(pid)
+    assert state_after == state_before
+    Process.demonitor(monitor_ref, [:flush])
+    log
+  end
 end
