@@ -14,17 +14,18 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :rate_limiter_buckets
-  @cleanup_interval :timer.minutes(5)
-  @default_ttl :timer.hours(1)
+  @cleanup_interval to_timeout(minute: 5)
+  @default_ttl to_timeout(hour: 1)
 
   @type bucket :: %{
-    tokens: float(),
-    last_refill: integer(),
-    requests_count: integer()
-  }
+          tokens: float(),
+          last_refill: integer(),
+          requests_count: integer()
+        }
 
   # --- Public API ---
 
@@ -51,7 +52,8 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
   def check(key, limit, burst \\ 10) do
     bucket_key = hash_key(key)
     now = System.monotonic_time(:millisecond)
-    refill_rate = limit / 60_000  # Convert to per-millisecond rate
+    # Convert to per-millisecond rate
+    refill_rate = limit / 60_000
     max_tokens = limit + burst
 
     case :ets.lookup(@table_name, bucket_key) do
@@ -62,6 +64,7 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
           last_refill: now,
           requests_count: 1
         }
+
         :ets.insert(@table_name, {bucket_key, bucket, System.system_time(:second)})
         :telemetry.execute([:prismatic_perimeter, :rate_limit, :allowed], %{count: 1}, %{new_bucket: true})
         :ok
@@ -79,8 +82,15 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
             last_refill: now,
             requests_count: bucket.requests_count + 1
           }
+
           :ets.insert(@table_name, {bucket_key, new_bucket, System.system_time(:second)})
-          :telemetry.execute([:prismatic_perimeter, :rate_limit, :allowed], %{tokens_remaining: current_tokens - 1}, %{})
+
+          :telemetry.execute(
+            [:prismatic_perimeter, :rate_limit, :allowed],
+            %{tokens_remaining: current_tokens - 1},
+            %{}
+          )
+
           :ok
         else
           # Rate limited
@@ -100,11 +110,13 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
 
     case :ets.lookup(@table_name, bucket_key) do
       [{^bucket_key, bucket, timestamp}] ->
-        {:ok, %{
-          tokens_remaining: bucket.tokens,
-          requests_count: bucket.requests_count,
-          last_request: timestamp
-        }}
+        {:ok,
+         %{
+           tokens_remaining: bucket.tokens,
+           requests_count: bucket.requests_count,
+           last_request: timestamp
+         }}
+
       [] ->
         {:error, :not_found}
     end
@@ -134,7 +146,7 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
   @impl true
   def init(_opts) do
     # Create ETS table for buckets - only if it doesn't exist
-    unless :ets.whereis(@table_name) != :undefined do
+    if :ets.whereis(@table_name) == :undefined do
       :ets.new(@table_name, [
         :set,
         :named_table,
@@ -172,6 +184,25 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
     {:noreply, state}
   end
 
+  # Catch-all: this is the limiter PrismaticPerimeterWeb.Application starts.
+  # When init/1 created the bucket table this process owns it. Without this
+  # clause any message other than :cleanup raises FunctionClauseError, the
+  # table dies with the process, and every key's bucket starts full again.
+  # The guardrail event is emitted for telemetry handlers to count.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[PerimeterWeb RateLimiter] Unexpected message ignored: #{summary}")
+
+    :telemetry.execute(
+      [:prismatic, :guardrail, :unexpected_message],
+      %{count: 1},
+      %{module: __MODULE__}
+    )
+
+    {:noreply, state}
+  end
+
   # --- Private Functions ---
 
   defp hash_key(key) do
@@ -184,15 +215,16 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
   end
 
   defp cleanup_expired_buckets do
-    cutoff = System.system_time(:second) - (@default_ttl / 1000)
+    cutoff = System.system_time(:second) - @default_ttl / 1000
 
-    deleted = :ets.select_delete(@table_name, [
-      {
-        {:"$1", :"$2", :"$3"},
-        [{:<, :"$3", cutoff}],
-        [true]
-      }
-    ])
+    deleted =
+      :ets.select_delete(@table_name, [
+        {
+          {:"$1", :"$2", :"$3"},
+          [{:<, :"$3", cutoff}],
+          [true]
+        }
+      ])
 
     if deleted > 0 do
       Logger.debug("Cleaned up #{deleted} expired rate limiter buckets")

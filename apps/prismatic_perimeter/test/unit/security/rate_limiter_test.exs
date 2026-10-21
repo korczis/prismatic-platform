@@ -20,9 +20,13 @@ defmodule PrismaticPerimeter.Security.RateLimiterTest do
   @table_name :prismatic_perimeter_rate_limiter_buckets
 
   setup do
+    # function_exported?/3 does not load the module. Load it here so the
+    # module-contract tests do not depend on which test happens to run first.
+    Code.ensure_loaded!(RateLimiter)
+
     # Ensure the ETS table exists for check/status/reset which access it directly
     # (not through GenServer.call). Create it if it doesn't already exist.
-    unless :ets.whereis(@table_name) != :undefined do
+    if :ets.whereis(@table_name) == :undefined do
       :ets.new(@table_name, [
         :set,
         :named_table,

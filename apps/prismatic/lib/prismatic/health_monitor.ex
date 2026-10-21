@@ -336,6 +336,17 @@ defmodule Prismatic.HealthMonitor do
     {:noreply, %{state | timer_ref: timer_ref}}
   end
 
+  # Catch-all: the only cast this server understands is :trigger_health_check.
+  # Any other cast would raise FunctionClauseError and restart the monitor,
+  # dropping its schedule and statistics.
+  @impl true
+  def handle_cast(request, state) do
+    summary = inspect(request, limit: 10, printable_limit: 200)
+    Logger.warning("[HealthMonitor] Unexpected cast ignored: #{summary}")
+
+    {:noreply, state}
+  end
+
   @impl true
   def handle_info(:perform_health_check, state) do
     # Run health checks
@@ -345,6 +356,18 @@ defmodule Prismatic.HealthMonitor do
     timer_ref = schedule_health_check(state.check_interval)
 
     {:noreply, %{new_state | timer_ref: timer_ref}}
+  end
+
+  # Catch-all: this process traps exits (init/1), so it can receive
+  # {:EXIT, pid, reason} from a linked process, as well as a stray monitor
+  # :DOWN or a message from a misconfigured caller. Without this clause any
+  # such message raises FunctionClauseError and restarts the monitor.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[HealthMonitor] Unexpected message ignored: #{summary}")
+
+    {:noreply, state}
   end
 
   @impl true

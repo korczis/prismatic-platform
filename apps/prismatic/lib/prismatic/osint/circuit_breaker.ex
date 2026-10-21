@@ -273,6 +273,24 @@ defmodule Prismatic.OSINT.CircuitBreaker do
     {:noreply, state}
   end
 
+  # Catch-all: this process owns the named ETS table that holds every source's
+  # circuit state. Without this clause any message other than :check_circuits
+  # raises FunctionClauseError, the table dies with the process, and every open
+  # circuit comes back closed, re-admitting calls to failing sources.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("OSINT circuit breaker ignored an unexpected message: #{summary}")
+
+    :telemetry.execute(
+      [:prismatic, :guardrail, :unexpected_message],
+      %{count: 1},
+      %{module: __MODULE__}
+    )
+
+    {:noreply, state}
+  end
+
   ## Private Functions
 
   defp execute_with_tracking(source_name, fun) do
