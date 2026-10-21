@@ -122,6 +122,28 @@ echo "Layer 1 passed (grep-based ZERO/SEAL)"
 if [ "$SKIP_PRECOMMIT_LAYER2" = "1" ]; then
   echo "Layer 2 skipped (SKIP_PRECOMMIT_LAYER2=1)"
 elif command -v mix &>/dev/null && [ -f "mix.exs" ]; then
+  # #2131 / #2077: a shell that sourced the pre-#2077 worktree-env.sh still
+  # exports MIX_BUILD_PATH=<main>/tmp/worktrees/<id>/_build. Mix uses that as
+  # the final build directory, without the env segment, and ignores
+  # MIX_BUILD_ROOT while it is set, so Layer 2 (dev) and Layer 3 (test) would
+  # build into one tree. That legacy value is exactly the build ROOT the
+  # current facade exports, so it becomes MIX_BUILD_ROOT unless one is already
+  # set (scripts/dev/prismatic-dev drops it the same way). Any other value is
+  # an env-specific build dir (e.g. <checkout>/_build/dev): as a root it would
+  # nest <env> under it and cold-compile, so it is only dropped. The guard
+  # below then checks who owns the root.
+  if [ -n "${MIX_BUILD_PATH:-}" ]; then
+    echo "pre-commit: inherited MIX_BUILD_PATH=$MIX_BUILD_PATH merges the dev and test builds (#2077);" >&2
+    if [ -n "${MIX_BUILD_ROOT:-}" ]; then
+      echo "pre-commit: dropping it and keeping MIX_BUILD_ROOT=$MIX_BUILD_ROOT." >&2
+    elif [[ "${MIX_BUILD_PATH%/}" == */tmp/worktrees/*/_build ]]; then
+      export MIX_BUILD_ROOT="${MIX_BUILD_PATH%/}"
+      echo "pre-commit: using it as MIX_BUILD_ROOT instead. Re-source scripts/worktree-env.sh to fix the shell." >&2
+    else
+      echo "pre-commit: dropping it; it is not a legacy worktree build root (<main>/tmp/worktrees/<id>/_build)." >&2
+    fi
+    unset MIX_BUILD_PATH
+  fi
   # #2072: `mix format` reuses <build>/.mix/cached_dot_formatter (absolute
   # paths) without checking the cwd, so a build dir shared with another
   # checkout made the format check below judge that checkout's files. The

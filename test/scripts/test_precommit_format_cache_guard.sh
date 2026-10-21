@@ -147,6 +147,61 @@ check "--purge-only outside any checkout still purges MIX_BUILD_PATH (rc=$rc)" \
 guard "$WT" --bogus >/dev/null 2>&1; rc=$?
 check "unknown argument ⇒ usage error 64 (rc=$rc)" [ "$rc" -eq 64 ]
 
+echo "── an inherited MIX_BUILD_PATH (#2131) ──"
+# The pre-#2077 facade exported MIX_BUILD_PATH=<main>/tmp/worktrees/<id>/_build.
+# It passes the ownership check (the owner id matches), yet Mix builds every env
+# into it, so dev (Layer 2) and test (Layer 3) shared one tree with no warning.
+guard "$WT" MIX_BUILD_PATH="$OWN_ROOT" >/dev/null 2>"$SANDBOX/err"; rc=$?
+check "own MIX_BUILD_PATH ⇒ exit 0, nothing foreign (rc=$rc)" [ "$rc" -eq 0 ]
+check "the guard warns that MIX_BUILD_PATH builds dev and test into one directory" \
+  grep -q "warning: MIX_BUILD_PATH=$OWN_ROOT is set: Mix builds dev and test into that one directory" "$SANDBOX/err"
+guard "$WT" MIX_BUILD_ROOT="$OWN_ROOT" >/dev/null 2>"$SANDBOX/err"
+check "MIX_BUILD_ROOT alone draws no warning" bash -c '! grep -q warning "$1"' _ "$SANDBOX/err"
+guard "$WT" MIX_BUILD_PATH="$OWN_ROOT" --purge-only >/dev/null 2>"$SANDBOX/err"
+check "--purge-only does not warn (the merge-result worktree inherits by design)" \
+  bash -c '! grep -q warning "$1"' _ "$SANDBOX/err"
+
+# The real .githooks/pre-commit, run in the linked worktree with a `mix` stub
+# that records the build variables each mix call sees. Only Layer 1 and Layer 2
+# can run there: the pre-commit.d layers are absent from the sandbox checkout.
+FAKEBIN="$SANDBOX/fakebin"
+mkdir -p "$FAKEBIN" "$WT/scripts/dev"
+cat > "$FAKEBIN/mix" <<'EOF'
+#!/usr/bin/env bash
+printf '%s|%s|%s\n' "$*" "${MIX_BUILD_PATH-<unset>}" "${MIX_BUILD_ROOT-<unset>}" >> "$MIX_RECORD"
+exit 0
+EOF
+chmod +x "$FAKEBIN/mix"
+cp "$GUARD" "$WT/scripts/dev/format-cache-guard.sh"
+printf 'defmodule Fixture.MixProject do\nend\n' > "$WT/mix.exs"
+printf 'probe\n' > "$WT/probe.txt"
+git -C "$WT" add mix.exs probe.txt scripts/dev/format-cache-guard.sh
+run_hook() { # [VAR=value ...]; mix calls in $SANDBOX/mix.calls, stderr in $SANDBOX/err
+  : > "$SANDBOX/mix.calls"
+  (cd "$WT" && env "$@" PATH="$FAKEBIN:$PATH" MIX_RECORD="$SANDBOX/mix.calls" \
+    bash "$PROJECT_ROOT/.githooks/pre-commit") >/dev/null 2>"$SANDBOX/err"
+}
+precommit_call() { grep '^check.precommit|' "$SANDBOX/mix.calls" | head -1; }
+run_hook MIX_BUILD_PATH="$OWN_ROOT"; rc=$?
+check "pre-commit with an inherited own MIX_BUILD_PATH ⇒ exit 0 (rc=$rc)" [ "$rc" -eq 0 ]
+check "mix check.precommit ran without MIX_BUILD_PATH, with it as MIX_BUILD_ROOT ($(precommit_call))" \
+  [ "$(precommit_call)" == "check.precommit|<unset>|$OWN_ROOT" ]
+check "pre-commit names the inherited MIX_BUILD_PATH on stderr" \
+  grep -q "inherited MIX_BUILD_PATH=$OWN_ROOT merges the dev and test builds" "$SANDBOX/err"
+run_hook MIX_BUILD_PATH=/stale/flat/_build MIX_BUILD_ROOT="$OWN_ROOT"; rc=$?
+check "an inherited MIX_BUILD_ROOT wins; MIX_BUILD_PATH is dropped ($(precommit_call))" \
+  [ "$rc" -eq 0 -a "$(precommit_call)" == "check.precommit|<unset>|$OWN_ROOT" ]
+# An env-specific MIX_BUILD_PATH is not a build root: as MIX_BUILD_ROOT it
+# would nest <env> under it and cold-compile there, so it is only dropped.
+run_hook MIX_BUILD_PATH="$WT/_build/dev"; rc=$?
+check "a non-legacy MIX_BUILD_PATH is dropped, not made a root ($(precommit_call))" \
+  [ "$rc" -eq 0 -a "$(precommit_call)" == "check.precommit|<unset>|<unset>" ]
+check "pre-commit says why it dropped the non-legacy MIX_BUILD_PATH" \
+  grep -q "it is not a legacy worktree build root" "$SANDBOX/err"
+run_hook; rc=$?
+check "no build variable inherited ⇒ none invented ($(precommit_call))" \
+  [ "$rc" -eq 0 -a "$(precommit_call)" == "check.precommit|<unset>|<unset>" ]
+
 echo "── callers run the guard before the format check ──"
 # Line of the first match of $2 in $1 (0 when absent).
 line_of() { grep -n -m1 -F -- "$2" "$1" | cut -d: -f1 || true; }
@@ -190,12 +245,28 @@ check "merge-result purge uses --purge-only" grep -q 'format-cache-guard.sh --pu
 check "mix dev.validate format_check node runs the guard first" \
   grep -q '"bash scripts/dev/format-cache-guard.sh --purge-only && mix format --check-formatted"' \
   "$PROJECT_ROOT/apps/prismatic_dev/lib/prismatic_dev/validation/profiles.ex"
-# mix aliases: inside each check.* list, a guard step precedes the format step.
+# mix aliases: each check.* list formats only through check.format, whose
+# function purges before the check and again in `after`, so the cache is also
+# dropped when the check fails and raises (#2072, #2131). The failing path
+# itself is exercised by apps/prismatic_dev/test/prismatic_dev/
+# umbrella_format_guard_alias_test.exs.
+MIX_EXS="$PROJECT_ROOT/mix.exs"
 for alias in check.fast check.common check.strict; do
-  body="$(awk -v a="\"$alias\": [" 'index($0, a) {on=1; next} on && /^ *\],?$/ {exit} on' "$PROJECT_ROOT/mix.exs")"
-  check "mix $alias purges the format cache before format --check-formatted" \
-    bash -c 'printf "%s\n" "$1" | grep -e format-cache-guard -e "\"format --check-formatted\"" | head -1 | grep -q format-cache-guard' _ "$body"
+  body="$(awk -v a="\"$alias\": [" 'index($0, a) {on=1; next} on && /^ *\],?$/ {exit} on' "$MIX_EXS")"
+  check "mix $alias formats through check.format" \
+    bash -c 'printf "%s\n" "$1" | grep -qE "^ *\"check\.format\",?$"' _ "$body"
+  check "mix $alias runs no bare format step" \
+    bash -c '! printf "%s\n" "$1" | grep -q "^ *\"format"' _ "$body"
 done
+CF="$(awk 'index($0, "\"check.format\": [") {on=1; next} on && /^ *\],?$/ {exit} on' "$MIX_EXS")"
+check "check.format is the single format_check_purged/1 step" \
+  bash -c '[[ "$(printf "%s\n" "$1" | grep -v "^ *#")" =~ ^\ *\&format_check_purged/1$ ]]' _ "$CF"
+FN="$(awk '/^  defp format_check_purged\(/ {on=1} on {print} on && /^  end$/ {exit}' "$MIX_EXS")"
+check "format_check_purged/1 purges, then checks, then purges in after" \
+  bash -c 'printf "%s\n" "$1" | grep -v "^ *#" | tr -s " \n" " " |
+    grep -q "purge_format_cache!() try do Mix.Task.run(\"format\", \[\"--check-formatted\" | args\]) after purge_format_cache!() end"' _ "$FN"
+check "the purge runs the guard with --purge-only" \
+  grep -q 'System.cmd("bash", \["scripts/dev/format-cache-guard.sh", "--purge-only"\],' "$MIX_EXS"
 
 printf '\nformat cache guard: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]

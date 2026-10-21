@@ -17,7 +17,8 @@
 #                progress, nothing staged; asserted below to still exist there),
 #                then runs the REAL scripts/hooks/aiad-commit-gate.sh against a
 #                stub reviewer, then an optional refusing "later layer";
-#   commit-msg   refuses a subject over 72 characters, like .githooks/commit-msg;
+#   commit-msg   refuses a subject over 72 characters, like .githooks/commit-msg
+#                (the real hook is run at the 72/73 boundary to keep them equal);
 #   post-commit  runs the REAL .githooks/post-commit-ai-review.
 # The push side runs the REAL .githooks/pre-push-aiad-gate-marker.
 #
@@ -210,6 +211,69 @@ record_line() {
 }
 
 LONG_SUBJECT="feat(gate): this subject line is deliberately longer than seventy-two characters"
+
+# --------------------------------------------------------------------------
+# The commit-msg stub stands in for .githooks/commit-msg in scenarios 1-2. It
+# must still refuse exactly what the real hook refuses on length, or those
+# scenarios test a rule the repository no longer has (#2132). Both hooks judge
+# a conventional subject of 72 and of 73 characters; the real one runs from its
+# own directory (it calls pre-commit.d/46-team-no-bypass-check beside itself)
+# against a scratch repository, so nothing it logs lands in this checkout.
+# --------------------------------------------------------------------------
+printf '\n== fixture: the commit-msg stub agrees with .githooks/commit-msg on subject length ==\n'
+REAL_COMMIT_MSG="$PROJECT_ROOT/.githooks/commit-msg"
+SUBJECT_72="feat(gate): $(printf 'x%.0s' $(seq 1 60))"
+SUBJECT_73="${SUBJECT_72}y"
+MSG_REPO="$(new_repo commit-msg-drift)"
+# commit_msg_verdict <hook> <subject>: "accept" or "refuse", from the hook's exit.
+commit_msg_verdict() {
+  local hook="$1" subject="$2" msg="$SANDBOX/drift-msg.txt"
+  printf '%s\n\nRefs: #2132\n' "$subject" > "$msg"
+  if (cd "$MSG_REPO" && "$hook" "$msg") > "$SANDBOX/drift.log" 2>&1; then
+    echo accept
+  else
+    echo refuse
+  fi
+}
+# stub_agrees <real hook>: 0 when the stub and <real hook> give the same verdict
+# on both subjects, and the 73-character one is refused for its length.
+stub_agrees() {
+  local real="$1" s r
+  for s in "$SUBJECT_72" "$SUBJECT_73"; do
+    r="$(commit_msg_verdict "$real" "$s")"
+    cp "$SANDBOX/drift.log" "$SANDBOX/drift-real.log"
+    if [[ "$s" == "$SUBJECT_73" ]]; then
+      grep -q 'COMMIT MESSAGE TOO LONG' "$SANDBOX/drift-real.log" || return 1
+    fi
+    [[ "$r" == "$(commit_msg_verdict "$HOOKS/commit-msg" "$s")" ]] || return 1
+  done
+}
+if [[ "${#SUBJECT_72}" == "72" && "${#SUBJECT_73}" == "73" ]] \
+  && [[ "$(commit_msg_verdict "$HOOKS/commit-msg" "$SUBJECT_72")" == "accept" ]] \
+  && [[ "$(commit_msg_verdict "$HOOKS/commit-msg" "$SUBJECT_73")" == "refuse" ]]; then
+  pass "the stub accepts a 72-character subject and refuses a 73-character one"
+else
+  fail "the stub's own boundary moved; it no longer refuses only subjects over 72 characters"
+fi
+if stub_agrees "$REAL_COMMIT_MSG"; then
+  pass "the real commit-msg gives the same verdicts at 72 and 73 characters"
+else
+  fail "the real commit-msg disagrees with the stub at the 72/73 boundary: $(tail -5 "$SANDBOX/drift-real.log")"
+fi
+# Positive control: a real hook whose limit moved to 80 must be caught.
+DRIFTED="$SANDBOX/drifted-hooks"
+mkdir -p "$DRIFTED/pre-commit.d"
+cp "$PROJECT_ROOT/.githooks/pre-commit.d/46-team-no-bypass-check" "$DRIFTED/pre-commit.d/"
+sed 's/if \[ "\$FIRST_LINE_LEN" -gt 72 \]; then/if [ "$FIRST_LINE_LEN" -gt 80 ]; then/' \
+  "$REAL_COMMIT_MSG" > "$DRIFTED/commit-msg"
+chmod +x "$DRIFTED/commit-msg" "$DRIFTED/pre-commit.d/46-team-no-bypass-check"
+if cmp -s "$REAL_COMMIT_MSG" "$DRIFTED/commit-msg"; then
+  fail "positive control: the length check of .githooks/commit-msg has a shape this surgery no longer finds"
+elif stub_agrees "$DRIFTED/commit-msg"; then
+  fail "positive control: a commit-msg that allows 80 characters was not told apart from the stub"
+else
+  pass "positive control: a commit-msg whose limit drifted to 80 is caught"
+fi
 
 # --------------------------------------------------------------------------
 printf '\n== 1. commit-msg refuses after the gate passed: nothing reaches the ledger ==\n'
@@ -427,6 +491,73 @@ if push_check "$R7" "$x7"; then
 else
   fail "the deferred commit is unpushable: $(cat "$SANDBOX/push.log")"
 fi
+
+# --------------------------------------------------------------------------
+printf '\n== 7b. the next post-commit retries a promotion the lock deferred ==\n'
+# Before #2132 a deferred record stayed staged until the TTL sweep dropped it,
+# and from then on the commit was unpushable: the tracked ledger never got it.
+tree7="$(git -C "$R7" rev-parse "${x7}^{tree}")"
+printf 'seven b\n' >> "$R7/a.txt"; git -C "$R7" add a.txt
+if do_commit "$R7" -m "feat: the commit after a deferred promotion"; then
+  pass "the next commit succeeded"
+else
+  fail "the next commit failed: $(tail -5 "$SANDBOX/commit.log")"
+fi
+y7="$(git -C "$R7" rev-parse HEAD)"
+row7="$(grep -F "\"resulting_commit\":\"$x7\"" "$(ledger "$R7")" 2>/dev/null || true)"
+[[ -n "$row7" && "$row7" == *"\"tree_sha\":\"$tree7\""* ]] \
+  && pass "the deferred commit was promoted, bound to its own tree" \
+  || fail "the deferred commit $x7 is still missing from the ledger"
+grep -qF "\"resulting_commit\":\"$y7\"" "$(ledger "$R7")" 2>/dev/null \
+  && pass "the new commit was promoted as usual" || fail "the new commit was not promoted"
+[[ "$(count_gate_passed "$(ledger "$R7")")" == "2" ]] \
+  && pass "exactly two ledger rows, one per commit" \
+  || fail "expected 2 ledger rows, found $(count_gate_passed "$(ledger "$R7")")"
+[[ "$(count_gate_passed "$(pending "$R7")")" == "0" ]] \
+  && pass "no staged record is left for either commit" \
+  || fail "$(count_gate_passed "$(pending "$R7")") staged record(s) left behind"
+[[ "$(count_lines "$(breaches "$R7")")" == "0" ]] \
+  && pass "no breach recorded" || fail "a breach was recorded: $(cat "$(breaches "$R7")")"
+grep -q "promoted the deferred record of $x7" "$SANDBOX/commit.log" \
+  && pass "post-commit names the retried promotion" \
+  || fail "no retry message: $(cat "$SANDBOX/commit.log")"
+
+# --------------------------------------------------------------------------
+printf '\n== 7c. a deferred commit that reaches the branch as a merge parent ==\n'
+# `git merge` runs no post-commit, and the deferred commit is the merge's second
+# parent: a first-parent-only retry never reached it, so its record expired.
+R7C="$(new_repo r7c)"
+git -C "$R7C" checkout -q -b topic
+printf 'topic\n' > "$R7C/t.txt"; git -C "$R7C" add t.txt
+lock7c="$(pending "$R7C").lock"
+mkdir -p "$lock7c"
+do_commit "$R7C" -m "feat: topic commit while the lock is held" \
+  || fail "fixture topic commit failed: $(tail -5 "$SANDBOX/commit.log")"
+rmdir "$lock7c"
+x7c="$(git -C "$R7C" rev-parse HEAD)"
+tree7c="$(git -C "$R7C" rev-parse "${x7c}^{tree}")"
+[[ "$(count_gate_passed "$(ledger "$R7C")")" == "0" ]] \
+  || fail "fixture: the topic commit was promoted under a held lock"
+git -C "$R7C" checkout -q main
+git -C "$R7C" merge -q --no-ff -m "Merge branch topic" topic > /dev/null 2>&1 \
+  || fail "fixture: merging topic failed"
+[[ "$(git -C "$R7C" rev-parse "HEAD^2" 2>/dev/null)" == "$x7c" ]] \
+  || fail "fixture: the deferred commit is not the merge's second parent"
+printf 'main after merge\n' > "$R7C/m.txt"; git -C "$R7C" add m.txt
+if do_commit "$R7C" -m "feat: commit on main after the merge"; then
+  pass "the commit after the merge succeeded"
+else
+  fail "the commit after the merge failed: $(tail -5 "$SANDBOX/commit.log")"
+fi
+row7c="$(grep -F "\"resulting_commit\":\"$x7c\"" "$(ledger "$R7C")" 2>/dev/null || true)"
+[[ -n "$row7c" && "$row7c" == *"\"tree_sha\":\"$tree7c\""* ]] \
+  && pass "the deferred second-parent commit was promoted, bound to its own tree" \
+  || fail "the deferred second-parent commit $x7c is still missing from the ledger"
+grep -q "promoted the deferred record of $x7c" "$SANDBOX/commit.log" \
+  && pass "post-commit names the retried second-parent promotion" \
+  || fail "no retry message for $x7c: $(cat "$SANDBOX/commit.log")"
+[[ "$(count_lines "$(breaches "$R7C")")" == "0" ]] \
+  && pass "no breach recorded" || fail "a breach was recorded: $(cat "$(breaches "$R7C")")"
 
 # --------------------------------------------------------------------------
 printf '\n== 8. the TTL sweep runs on every post-commit, match or not ==\n'
