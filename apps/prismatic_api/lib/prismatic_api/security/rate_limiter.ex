@@ -199,6 +199,24 @@ defmodule PrismaticApi.Security.RateLimiter do
     {:noreply, state}
   end
 
+  # Catch-all: without it any message other than :cleanup raises
+  # FunctionClauseError and restarts the limiter, which loses the ETS counters
+  # it owns and so resets every client's window. The guardrail event is for
+  # telemetry handlers to count.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[API RateLimiter] Unexpected message ignored: #{summary}")
+
+    :telemetry.execute(
+      [:prismatic, :guardrail, :unexpected_message],
+      %{count: 1},
+      %{module: __MODULE__}
+    )
+
+    {:noreply, state}
+  end
+
   # Core Rate Limiting Logic
 
   @doc """
