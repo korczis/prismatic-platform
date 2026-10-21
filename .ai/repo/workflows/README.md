@@ -23,5 +23,6 @@ and the workflows show when to apply them.
 | [`task-lifecycle.md`](task-lifecycle.md) | every session: start, orient, checkpoint, check, hand over or finish |
 | [`plan.md`](plan.md) | the repository has a plan under `../project/` and work is taken from it |
 | [`continuity.md`](continuity.md) | resuming after a session ended, or leaving work for one that has not begun |
+| [`mesh-coordination.md`](mesh-coordination.md) | after every completed step: consult, coordinate and answer peers on the mesh |
 | [`peer-overlap.md`](peer-overlap.md) | another session touches the tracked paths you are about to write, or already wrote |
 | [`large-task.md`](large-task.md) | the work outlives one session or one worker: a milestone, a cross-app refactor, a multi-wave investigation |
