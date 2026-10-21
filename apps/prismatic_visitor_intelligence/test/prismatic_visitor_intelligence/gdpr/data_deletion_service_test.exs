@@ -5,7 +5,10 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionServiceTest do
   Tests the cascade deletion flow across all data stores with audit trail generation.
   """
 
-  use ExUnit.Case, async: true
+  # Synchronous: every test starts the named SuppressionList process (see
+  # setup). Two async modules sharing that one name would stop it under each
+  # other when the owning test exits.
+  use ExUnit.Case, async: false
 
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
@@ -15,6 +18,16 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionServiceTest do
   @test_fingerprint "test_visitor_#{:rand.uniform(100_000)}"
 
   setup do
+    # export_all/3 and execute_erasure/2 read and delete visitor rows in
+    # Postgres. An explicit checkout gives this test its own connection,
+    # whatever sandbox mode another app's test_helper has set.
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+
+    # execute_erasure/2 adds the subject to SuppressionList, which this app's
+    # supervision tree does not start (pre-existing gap, see
+    # token_forgery_test.exs). Started per test so it never outlives the test.
+    start_supervised!(SuppressionList)
+
     # Ensure clean state before each test
     cleanup_test_data(@test_fingerprint)
 

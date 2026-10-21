@@ -159,35 +159,54 @@ defmodule PrismaticVisitorIntelligence.GDPR.PropertyTest do
   # === Data Export Properties ===
 
   describe "DataExportService property tests" do
-    property "export formats are valid" do
-      check all(format <- StreamData.member_of([:json, :csv, :xml])) do
-        assert format in [:json, :csv, :xml]
+    setup do
+      # export_all/3 reads visitor rows in Postgres; see DataExportServiceTest.
+      :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+    end
+
+    property "every supported export format yields a package in that format" do
+      check all(
+              fingerprint <- fingerprint_generator(),
+              format <- StreamData.member_of([:json, :csv, :pdf])
+            ) do
+        {:ok, _} =
+          ConsentManager.record_consent(%{
+            fingerprint: fingerprint,
+            consent_timestamp: DateTime.utc_now()
+          })
+
+        assert {:ok, package} = DataExportService.export_all(fingerprint, format)
+        assert package.format == format
+
+        if format == :json,
+          do: assert(is_map(package.data)),
+          else: assert(is_binary(package.data))
+
+        ConsentManager.revoke_consent(fingerprint)
       end
     end
 
     property "export package includes required GDPR fields" do
       check all(fingerprint <- fingerprint_generator()) do
         # Setup consent
-        {:ok, _} = ConsentManager.record_consent(%{
-          fingerprint: fingerprint,
-          categories: ["essential"],
-          created_at: DateTime.utc_now(),
-          version: "1.0"
-        })
+        {:ok, _} =
+          ConsentManager.record_consent(%{
+            fingerprint: fingerprint,
+            categories: ["essential"],
+            created_at: DateTime.utc_now(),
+            version: "1.0"
+          })
 
-        # Export - using correct function name: export_all/2
-        case DataExportService.export_all(fingerprint, :json) do
-          {:ok, package} ->
-            # GDPR Article 15/20 required fields
-            assert package.visitor_id == fingerprint
-            assert package.format == :json
-            assert is_map(package.data)
-            assert package.exported_at != nil
+        # The recorded consent is personal data held for the subject, so the
+        # export must succeed; :no_data_found here would be a false negative.
+        assert {:ok, package} = DataExportService.export_all(fingerprint, :json)
 
-          {:error, :no_data_found} ->
-            # Valid case when no session data exists
-            :ok
-        end
+        # GDPR Article 15/20 required fields
+        assert package.visitor_id == fingerprint
+        assert package.format == :json
+        assert is_map(package.data)
+        assert package.exported_at != nil
+        assert [%{source: "consent_manager"}] = package.data.consent_history
 
         # Cleanup
         ConsentManager.revoke_consent(fingerprint)

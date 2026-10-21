@@ -2,12 +2,56 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   @moduledoc """
   Handles complete data erasure for GDPR Article 17 compliance.
 
-  Performs cascading deletion across all data stores and adds
-  visitor to suppression list to prevent future re-collection.
+  Deletes the visitor's data from every store that holds it and adds the
+  visitor to the suppression list to prevent future re-collection.
+
+  ## Stores
+
+    * Postgres: `visitor_sessions` and the rows that reference them by
+      `session_id`: `visitor_events`, `visitor_inferences` and
+      `visitor_candidates`. The subject is resolved to session ids by
+      `PrismaticVisitorIntelligence.GDPR.SubjectSessions`, and all four deletes
+      run in one transaction, so a failure leaves no partial erasure behind.
+    * The `Cache` ETS tables. `:visitor_rate_limits`,
+      `:visitor_enrichment_cache` and `:visitor_company_profiles` are purged
+      under the subject identifier. `:visitor_sessions` is purged under the
+      subject identifier, under every resolved session id in both key shapes
+      producers write (the bare session id from `Cache.update_session/2`, and
+      `"session:<id>"` from `Context`), and for every entry the pipeline
+      cached under the subject's fingerprint
+      (`SubjectSessions.cached_session_keys/1`). The last covers sessions the
+      pipeline has cached but never written to Postgres. Those entries are
+      purged even though the fingerprint is shared by everyone behind the
+      same IP address with the same browser build: the suppression list
+      blocks all of that traffic from now on anyway, and nothing is
+      disclosed.
+    * `ConsentManager`, which keeps consent in ETS only. There is no consent,
+      enrichment, feature or score table in the database.
+
+  ## Counts and failure
+
+  `deleted_records` reports what was actually removed: rows deleted, and cache
+  or consent entries that were present. A database failure returns
+  `{:error, {:database_error, %{operation: :erase, ...}}}`. The visitor is then
+  not added to the suppression list and no confirmation token is issued.
+
+  Deleting the data is the Art. 17 obligation; the suppression entry only
+  blocks re-collection. `PrismaticVisitorIntelligence.Application` does not
+  start `GDPR.SuppressionList`, and `add_permanent/1` exits with `:noproc`
+  without it, which used to crash every erasure after the delete. When the
+  process is not running, erasure still deletes, purges and confirms, logs an
+  error, and reports `suppression_added: false` so the caller can see that the
+  subject is not suppressed. Supervising `SuppressionList` (its persistence
+  file and the pipeline's fail-open suppression check come with it) is
+  separate work.
   """
 
+  import Ecto.Query
+
+  alias Prismatic.Repo
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
+  alias PrismaticVisitorIntelligence.GDPR.SubjectSessions
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList
   alias PrismaticVisitorIntelligence.GDPR.TokenSecret
 
@@ -27,52 +71,83 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   # Self-service authorization links expire after 24h.
   @deletion_token_max_age_seconds 86_400
 
-  @type erasure_result :: {:ok, deletion_summary()} | {:error, term()}
+  @default_timeout 30_000
+
+  # Cache tables purged under the visitor identifier. All four are created by
+  # PrismaticVisitorIntelligence.Cache.init/1. :visitor_sessions is also
+  # purged per session id, see purge_session_cache_entries/1.
+  @session_cache_tables [:visitor_sessions, :visitor_rate_limits]
+  @enrichment_cache_tables [:visitor_enrichment_cache, :visitor_company_profiles]
+
+  @type erasure_error :: {:invalid_option, :timeout} | SubjectSessions.database_error()
+  @type erasure_result :: {:ok, deletion_summary()} | {:error, erasure_error()}
   @type deletion_summary :: %{
           deleted_at: DateTime.t(),
           deleted_records: %{
             consent_records: non_neg_integer(),
             cache_entries: non_neg_integer(),
             sessions: non_neg_integer(),
+            events: non_neg_integer(),
+            inferences: non_neg_integer(),
+            candidates: non_neg_integer(),
             enrichments: non_neg_integer()
           },
           suppression_added: boolean(),
           confirmation_token: String.t()
         }
 
+  @typep database_counts :: %{
+           sessions: non_neg_integer(),
+           events: non_neg_integer(),
+           inferences: non_neg_integer(),
+           candidates: non_neg_integer()
+         }
+
   @doc """
   Execute complete data erasure for a visitor.
 
   Order of operations:
   1. Revoke consent (prevents new data collection during deletion)
-  2. Delete from all data stores
+  2. Delete the database rows in one transaction
   3. Clear all caches
   4. Add to permanent suppression list
   5. Generate audit log entry
   6. Return confirmation token
+
+  Options:
+
+    * `:timeout` - database transaction timeout in milliseconds
+      (default #{@default_timeout})
   """
-  @spec execute_erasure(String.t()) :: erasure_result()
-  def execute_erasure(visitor_fingerprint) do
+  @spec execute_erasure(String.t(), keyword()) :: erasure_result()
+  def execute_erasure(visitor_fingerprint, opts \\ []) do
     started_at = DateTime.utc_now()
 
     Logger.info("Starting GDPR erasure for #{visitor_fingerprint}")
 
-    with :ok <- ConsentManager.revoke_consent(visitor_fingerprint),
-         {:ok, consent_count} <- delete_consent_records(visitor_fingerprint),
-         {:ok, cache_count} <- purge_all_caches(visitor_fingerprint),
-         {:ok, session_count} <- delete_session_data(visitor_fingerprint),
-         {:ok, enrichment_count} <- delete_enrichment_data(visitor_fingerprint),
-         :ok <- SuppressionList.add_permanent(visitor_fingerprint),
+    with {:ok, timeout} <- validate_timeout(Keyword.get(opts, :timeout, @default_timeout)),
+         {:ok, consent_count} <- revoke_consent(visitor_fingerprint),
+         {:ok, %{counts: db_counts, session_ids: session_ids}} <-
+           erase_database_records(visitor_fingerprint, timeout),
+         {:ok, cache_count} <- purge_cache_entries(visitor_fingerprint, @session_cache_tables),
+         {:ok, session_cache_count} <-
+           purge_session_cache_entries(visitor_fingerprint, session_ids),
+         {:ok, enrichment_count} <-
+           purge_cache_entries(visitor_fingerprint, @enrichment_cache_tables),
+         suppression_added = add_to_suppression_list(visitor_fingerprint),
          {:ok, token} <- generate_confirmation_token(visitor_fingerprint, started_at) do
       summary = %{
         deleted_at: DateTime.utc_now(),
         deleted_records: %{
           consent_records: consent_count,
-          cache_entries: cache_count,
-          sessions: session_count,
+          cache_entries: cache_count + session_cache_count,
+          sessions: db_counts.sessions,
+          events: db_counts.events,
+          inferences: db_counts.inferences,
+          candidates: db_counts.candidates,
           enrichments: enrichment_count
         },
-        suppression_added: true,
+        suppression_added: suppression_added,
         confirmation_token: token
       }
 
@@ -139,141 +214,115 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   # Private Functions
 
-  @spec delete_consent_records(String.t()) :: {:ok, non_neg_integer()}
-  defp delete_consent_records(_fingerprint) do
-    # ConsentManager.revoke_consent already called, just count
-    {:ok, 1}
+  @spec validate_timeout(term()) :: {:ok, pos_integer()} | {:error, {:invalid_option, :timeout}}
+  defp validate_timeout(timeout) when is_integer(timeout) and timeout > 0, do: {:ok, timeout}
+  defp validate_timeout(_timeout), do: {:error, {:invalid_option, :timeout}}
+
+  # The application does not supervise SuppressionList, so add_permanent/1
+  # would exit with :noproc after the irreversible delete. The erasure itself
+  # stands; the missing suppression is reported, not hidden. See "Counts and
+  # failure" in the moduledoc.
+  @spec add_to_suppression_list(String.t()) :: boolean()
+  defp add_to_suppression_list(fingerprint) do
+    if Process.whereis(SuppressionList) do
+      :ok = SuppressionList.add_permanent(fingerprint)
+      true
+    else
+      Logger.error("[DataDeletionService] SuppressionList is not running; #{fingerprint} was erased but not suppressed")
+      false
+    end
   end
 
-  @spec purge_all_caches(String.t()) :: {:ok, non_neg_integer()}
-  defp purge_all_caches(fingerprint) do
-    cache_tables = [
-      :visitor_sessions,
-      :visitor_company_profiles,
-      :visitor_enrichment_cache,
-      :visitor_rate_limits
-    ]
+  # Counts the consent record only when one existed before the revocation.
+  @spec revoke_consent(String.t()) :: {:ok, 0 | 1}
+  defp revoke_consent(fingerprint) do
+    had_consent = ConsentManager.has_consent?(fingerprint)
+    :ok = ConsentManager.revoke_consent(fingerprint)
+    {:ok, if(had_consent, do: 1, else: 0)}
+  end
 
-    # Cache.delete always returns :ok (ETS delete is idempotent)
+  # Counts only the entries that were present; Cache.delete/2 itself is
+  # idempotent and returns :ok either way.
+  @spec purge_cache_entries(String.t(), [atom()]) :: {:ok, non_neg_integer()}
+  defp purge_cache_entries(fingerprint, tables) do
     count =
-      Enum.reduce(cache_tables, 0, fn table, _acc ->
-        Cache.delete(table, fingerprint)
-        1
+      Enum.count(tables, fn table ->
+        present = match?({:ok, _value}, Cache.get(table, fingerprint))
+        :ok = Cache.delete(table, fingerprint)
+        present
       end)
 
     {:ok, count}
   end
 
-  @spec delete_session_data(String.t()) :: {:ok, non_neg_integer()}
-  defp delete_session_data(fingerprint) do
-    # Delete from both database and cache for complete GDPR compliance
-    db_count = delete_session_data_from_database(fingerprint)
+  # The pipeline caches a session's IP address, user agent and visited pages
+  # in :visitor_sessions under the bare session id (Cache.update_session/2),
+  # and Context caches the session under "session:<id>". Neither is keyed by
+  # the subject identifier, so they are purged by the session ids that the
+  # database erasure resolved, plus every entry cached under the subject's
+  # fingerprint, including sessions that never reached Postgres.
+  @spec purge_session_cache_entries(String.t(), [Ecto.UUID.t()]) :: {:ok, non_neg_integer()}
+  defp purge_session_cache_entries(fingerprint, session_ids) do
+    attributed = Enum.flat_map(session_ids, fn session_id -> [session_id, "session:#{session_id}"] end)
 
-    # Always delete from cache (ETS delete is idempotent)
-    Cache.delete(:visitor_sessions, fingerprint)
+    count =
+      (attributed ++ SubjectSessions.cached_session_keys(fingerprint))
+      |> Enum.uniq()
+      |> Enum.count(fn key ->
+        present = match?({:ok, _value}, Cache.get(:visitor_sessions, key))
+        :ok = Cache.delete(:visitor_sessions, key)
+        present
+      end)
 
-    {:ok, max(db_count, 1)}
+    {:ok, count}
   end
 
-  # Delete session data from all database tables
-  defp delete_session_data_from_database(fingerprint) do
-    import Ecto.Query
+  # visitor_events, visitor_inferences and visitor_candidates reference
+  # visitor_sessions(session_id) ON DELETE CASCADE. They are deleted
+  # explicitly first so the summary reports what was removed, then the
+  # sessions themselves. One transaction: all or nothing.
+  @spec erase_database_records(String.t(), pos_integer()) ::
+          {:ok, %{counts: database_counts(), session_ids: [Ecto.UUID.t()]}}
+          | {:error, SubjectSessions.database_error()}
+  defp erase_database_records(fingerprint, timeout) do
+    Repo.transact(
+      fn ->
+        with {:ok, session_ids} <-
+               SubjectSessions.resolve_session_ids(fingerprint, timeout: timeout) do
+          counts = delete_by_session_ids(session_ids, timeout)
 
-    alias Prismatic.Repo
+          Logger.info("[DataDeletionService] Deleted database records for #{fingerprint}: #{inspect(counts)}")
 
-    # Delete from visitor_sessions
-    {sessions_deleted, _} =
-      from(vs in "visitor_sessions",
-        where: vs.session_id == ^fingerprint or vs.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    # Delete from visitor_events
-    {events_deleted, _} =
-      from(ve in "visitor_events",
-        where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    # Delete from visitor_features
-    {features_deleted, _} =
-      from(vf in "visitor_features",
-        where: vf.session_id == ^fingerprint or vf.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    # Delete from candidate_scores
-    {scores_deleted, _} =
-      from(cs in "candidate_scores",
-        where: cs.session_id == ^fingerprint or cs.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    Logger.info(
-      "[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}"
+          {:ok, %{counts: counts, session_ids: session_ids}}
+        end
+      end,
+      timeout: timeout
     )
-
-    sessions_deleted + events_deleted + features_deleted + scores_deleted
   rescue
-    error ->
-      Logger.warning("[DataDeletionService] Database deletion failed: #{inspect(error)}")
-      0
+    exception in [DBConnection.ConnectionError, DBConnection.OwnershipError, Postgrex.Error] ->
+      Logger.error("[DataDeletionService] Database erasure failed: #{Exception.message(exception)}")
+      {:error, SubjectSessions.database_error(:erase, exception)}
   end
 
-  @spec delete_enrichment_data(String.t()) :: {:ok, non_neg_integer()}
-  defp delete_enrichment_data(fingerprint) do
-    # Delete from both database and cache for complete GDPR compliance
-    db_count = delete_enrichment_data_from_database(fingerprint)
+  @spec delete_by_session_ids([Ecto.UUID.t()], pos_integer()) :: database_counts()
+  defp delete_by_session_ids([], _timeout), do: %{sessions: 0, events: 0, inferences: 0, candidates: 0}
 
-    # Delete from cache tables
-    enrichment_tables = [
-      :visitor_enrichment_cache,
-      :visitor_company_profiles
-    ]
+  defp delete_by_session_ids(session_ids, timeout) do
+    events = delete_session_rows("visitor_events", session_ids, timeout)
+    inferences = delete_session_rows("visitor_inferences", session_ids, timeout)
+    candidates = delete_session_rows("visitor_candidates", session_ids, timeout)
+    sessions = delete_session_rows("visitor_sessions", session_ids, timeout)
 
-    Enum.each(enrichment_tables, fn table ->
-      Cache.delete(table, fingerprint)
-    end)
-
-    {:ok, max(db_count, length(enrichment_tables))}
+    %{sessions: sessions, events: events, inferences: inferences, candidates: candidates}
   end
 
-  # Delete enrichment data from database tables
-  defp delete_enrichment_data_from_database(fingerprint) do
-    import Ecto.Query
+  @spec delete_session_rows(String.t(), [Ecto.UUID.t()], pos_integer()) :: non_neg_integer()
+  defp delete_session_rows(table, session_ids, timeout) do
+    {count, _returned} =
+      from(row in table, where: row.session_id in type(^session_ids, {:array, Ecto.UUID}))
+      |> Repo.delete_all(timeout: timeout)
 
-    alias Prismatic.Repo
-
-    # Delete from visitor_enrichments
-    {enrichments_deleted, _} =
-      from(ve in "visitor_enrichments",
-        where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    # Delete from visitor_consents
-    {consents_deleted, _} =
-      from(vc in "visitor_consents",
-        where: vc.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    # Delete from visitor_inferences
-    {inferences_deleted, _} =
-      from(vi in "visitor_inferences",
-        where: vi.visitor_id == ^fingerprint
-      )
-      |> Repo.delete_all()
-
-    Logger.info(
-      "[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}"
-    )
-
-    enrichments_deleted + consents_deleted + inferences_deleted
-  rescue
-    error ->
-      Logger.warning("[DataDeletionService] Database enrichment deletion failed: #{inspect(error)}")
-      0
+    count
   end
 
   @spec generate_confirmation_token(String.t(), DateTime.t()) :: {:ok, String.t()}
