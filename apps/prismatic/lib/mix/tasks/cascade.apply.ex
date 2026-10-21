@@ -66,6 +66,9 @@ defmodule Mix.Tasks.Cascade.Apply do
   """
 
   use Mix.Task
+
+  alias PrismaticCore.Utils.CompileStrict
+
   require Logger
 
   @shortdoc "Apply CASCADE methodology patterns for quality improvement"
@@ -507,14 +510,20 @@ defmodule Mix.Tasks.Cascade.Apply do
     Mix.shell().info("\nPhase 5: AUDIT - Verifying changes...")
     verify_quality()
 
-    # Phase 6: Deploy (compile check)
+    # Phase 6: Deploy (compile check). `mix compile.strict` (#2141): the root
+    # `mix compile --warnings-as-errors` this replaced exited 0 with an
+    # umbrella app's warning (#2070), so a fix that introduced one passed.
     Mix.shell().info("\nPhase 6: DEPLOY - Compilation check...")
-    {output, exit_code} = System.cmd("mix", ["compile", "--warnings-as-errors"])
 
-    if exit_code != 0 do
-      Mix.shell().error("Compilation failed - reverting changes")
-      Mix.shell().error(output)
-      exit({:shutdown, 1})
+    case deploy_compile_check() do
+      :ok ->
+        :ok
+
+      {:error, lines} ->
+        shell = Mix.shell()
+        shell.error("Compilation failed - stopping; the applied fixes are not reverted")
+        Enum.each(lines, &shell.error/1)
+        exit({:shutdown, 1})
     end
 
     # Phase 7: Evaluate
@@ -523,6 +532,27 @@ defmodule Mix.Tasks.Cascade.Apply do
 
     Mix.shell().info("\nCASCADE Cycle Complete")
   end
+
+  @doc """
+  Phase 6 of the full cycle: `:ok` only when `mix compile.strict` reports a
+  clean umbrella (#2141), otherwise `{:error, lines}` with the verdict and
+  any listed diagnostics, which the cycle prints before it stops.
+
+  The root `mix compile --warnings-as-errors` this replaced exited 0 with an
+  umbrella app's warning (#2070), so a fix that introduced one passed.
+  `run_opts` go to `PrismaticCore.Utils.CompileStrict.run/1` (tests inject
+  `:runner`).
+  """
+  @spec deploy_compile_check(keyword()) :: :ok | {:error, [String.t()]}
+  def deploy_compile_check(run_opts \\ []) do
+    case CompileStrict.run(run_opts) do
+      {:clean, _apps} -> :ok
+      verdict -> {:error, [CompileStrict.describe(verdict) | compile_lines(verdict)]}
+    end
+  end
+
+  defp compile_lines({:violations, %{lines: lines}}), do: lines
+  defp compile_lines(_unread), do: []
 
   defp return_quality_score do
     case Mix.Task.run("quality.gates", []) do

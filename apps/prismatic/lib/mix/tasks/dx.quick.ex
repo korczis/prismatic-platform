@@ -13,7 +13,9 @@ defmodule Mix.Tasks.Dx.Quick do
 
   ## Checks Performed
 
-  1. Compilation status (warnings count)
+  1. Compilation status (warnings count), from `mix compile.strict` (#2141).
+     It compiles the umbrella in a child process, so it has its own 300 s
+     budget instead of the 5 s of the other checks.
   2. Credo critical issues
   3. Git status (uncommitted changes)
   4. Application boot check
@@ -28,6 +30,8 @@ defmodule Mix.Tasks.Dx.Quick do
   """
 
   use Mix.Task
+
+  alias PrismaticCore.Utils.CompileStrict
 
   @shortdoc "Ultra-fast 5-second platform health check"
 
@@ -51,9 +55,14 @@ defmodule Mix.Tasks.Dx.Quick do
     output_results(results, duration_ms, opts)
   end
 
+  # The compilation check runs a full `mix compile.strict` in a child process
+  # (#2141); on a warm umbrella that alone takes longer than the 5 s budget of
+  # the other checks, so it gets its own.
+  @compilation_budget_ms 300_000
+
   defp run_quick_checks(opts) do
     checks = [
-      {:compilation, &check_compilation/1},
+      {:compilation, &check_compilation/1, @compilation_budget_ms},
       {:credo_critical, &check_credo_critical/1},
       {:git_status, &check_git_status/1},
       {:deps_compiled, &check_deps_compiled/1},
@@ -61,39 +70,73 @@ defmodule Mix.Tasks.Dx.Quick do
       {:beam_files, &check_beam_files/1}
     ]
 
-    checks
-    |> Task.async_stream(
-      fn {name, check_fn} ->
-        {name, check_fn.(opts)}
-      end,
-      timeout: 5_000,
-      max_concurrency: 6
-    )
-    |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, :timeout} -> {:timeout, {:error, :timeout}}
-    end)
-    |> Map.new()
+    run_checks(checks, opts, 5_000)
   end
 
-  defp check_compilation(_opts) do
-    case System.cmd("mix", ["compile", "--force", "--warnings-as-errors"],
-           stderr_to_stdout: true,
-           env: [{"MIX_QUIET", "1"}]
-         ) do
-      {_output, 0} ->
+  @typedoc "A named check, optionally with its own budget in ms."
+  @type check ::
+          {atom(), (keyword() -> term())} | {atom(), (keyword() -> term()), pos_integer()}
+
+  @doc """
+  Runs `checks` concurrently and returns a map of check name to result.
+
+  Each check has `default_timeout` ms unless it names its own budget as a third
+  element, counted from the moment all checks start. A check still running at
+  its deadline is killed and reported under its own name as
+  `{:error, %{reason: :timeout}}`; the task reports instead of crashing. Before
+  this, one `Task.async_stream/3` budget with the default `on_timeout: :exit`
+  exited the caller on the first timeout, and the `{:exit, :timeout}` clause
+  could never match. Killing a check that runs `System.cmd/3` does not stop
+  the OS process it started.
+  """
+  @spec run_checks([check()], keyword(), pos_integer()) :: %{atom() => term()}
+  def run_checks(checks, opts, default_timeout) do
+    started = System.monotonic_time(:millisecond)
+
+    checks
+    |> Enum.map(fn check ->
+      {name, check_fn, budget} = with_budget(check, default_timeout)
+      {name, started + budget, Task.async(fn -> check_fn.(opts) end)}
+    end)
+    |> Map.new(fn {name, deadline, task} ->
+      remaining = max(deadline - System.monotonic_time(:millisecond), 0)
+
+      case Task.yield(task, remaining) || Task.shutdown(task, :brutal_kill) do
+        {:ok, result} -> {name, result}
+        _timed_out -> {name, {:error, %{reason: :timeout}}}
+      end
+    end)
+  end
+
+  defp with_budget({name, check_fn}, default), do: {name, check_fn, default}
+  defp with_budget({_name, _check_fn, _budget} = check, _default), do: check
+
+  defp check_compilation(_opts), do: compilation_check()
+
+  @doc """
+  The compilation check, read from `mix compile.strict` (#2141).
+
+  The root `mix compile --force --warnings-as-errors` this replaced exited 0
+  with an umbrella app's warning (#2070), so the check reported `:clean`.
+  Warnings are `:warn`, compile errors and unread runs are `:error`; an unread
+  run is never clean. `run_opts` go to `PrismaticCore.Utils.CompileStrict.run/1`
+  (tests inject `:runner`).
+  """
+  @spec compilation_check(keyword()) :: {:ok | :warn | :error, map()}
+  def compilation_check(run_opts \\ []) do
+    case CompileStrict.run(run_opts) do
+      {:clean, _apps} ->
         {:ok, %{warnings: 0, status: :clean}}
 
-      {output, _code} ->
-        warning_count =
-          output
-          |> String.split("\n")
-          |> Enum.count(&String.contains?(&1, "warning:"))
+      {:violations, %{errors: 0, warnings: warnings}} ->
+        {:warn, %{warnings: warnings, status: :warnings}}
 
-        {:warn, %{warnings: warning_count, status: :warnings}}
+      {:violations, %{errors: errors, warnings: warnings}} ->
+        {:error, %{reason: :compilation_failed, errors: errors, warnings: warnings}}
+
+      {:unread, detail} ->
+        {:error, %{reason: :compilation_unread, detail: detail}}
     end
-  rescue
-    _ -> {:error, %{reason: :compilation_failed}}
   end
 
   defp check_credo_critical(_opts) do

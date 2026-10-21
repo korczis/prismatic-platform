@@ -34,7 +34,8 @@ defmodule Mix.Tasks.Archer.Validate do
   3. **Compilation (prod)** - Must compile in production environment
   4. **Test Suite** - All tests must pass
   5. **Credo** - No new violations in strict mode
-  6. **Warning Count** - Must not increase from baseline
+  6. **Warning Count** - Must not increase from baseline; counted by
+     `mix compile.strict` (#2141), and a count that cannot be read fails
 
   ## Exit Codes
 
@@ -60,10 +61,16 @@ defmodule Mix.Tasks.Archer.Validate do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @output_file ".archer/validation-report.json"
+  @baseline_file ".archer/warnings.json"
 
   @typedoc "Runs a command the way `System.cmd/3` does."
   @type cmd_fun :: (String.t(), [String.t()], keyword() -> {String.t(), non_neg_integer()})
+
+  @typedoc "A warning count, or why it could not be read."
+  @type count_result :: {:ok, non_neg_integer()} | {:error, String.t()}
 
   @impl Mix.Task
   def run(args) do
@@ -84,8 +91,10 @@ defmodule Mix.Tasks.Archer.Validate do
     output_dir = Path.dirname(output_file)
     File.mkdir_p!(output_dir)
 
-    # Get baseline warning count
-    baseline_warnings = load_baseline_warnings()
+    # Count the warnings once; the baseline falls back to this count when no
+    # baseline file exists.
+    current_warnings = current_warning_count()
+    baseline_warnings = load_baseline_warnings(current_warnings)
 
     # Run validation gates
     results = %{
@@ -94,7 +103,7 @@ defmodule Mix.Tasks.Archer.Validate do
       compilation_prod: if(quick, do: {:skipped, "Quick mode"}, else: validate_compilation("prod")),
       tests: if(quick, do: {:skipped, "Quick mode"}, else: validate_tests()),
       credo: if(quick, do: {:skipped, "Quick mode"}, else: validate_credo()),
-      warnings: validate_warning_count(baseline_warnings, threshold)
+      warnings: validate_warning_count(baseline_warnings, threshold, current_warnings)
     }
 
     # Determine overall status
@@ -107,7 +116,7 @@ defmodule Mix.Tasks.Archer.Validate do
       quick_mode: quick,
       gates: format_gate_results(results),
       details: results,
-      baseline_warnings: baseline_warnings,
+      baseline_warnings: count_or_nil(baseline_warnings),
       metadata: %{
         validator_version: "1.0.0",
         platform: "Prismatic Platform"
@@ -210,10 +219,30 @@ defmodule Mix.Tasks.Archer.Validate do
     end
   end
 
-  defp validate_warning_count(baseline, threshold) do
+  @doc """
+  Judges the current warning count against the baseline.
+
+  Either count may be `{:error, reason}`: a count that could not be read fails
+  the gate instead of reading as 0 warnings (#2141).
+  """
+  @spec validate_warning_count(count_result(), integer(), count_result()) ::
+          {:passed, String.t(), map()} | {:failed, String.t(), map()}
+  def validate_warning_count(baseline, threshold, current) do
     Mix.shell().info("Checking warning count...")
 
-    current = count_current_warnings()
+    case {baseline, current} do
+      {_baseline, {:error, reason}} ->
+        {:failed, "Warning count could not be read", %{reason: reason}}
+
+      {{:error, reason}, _current} ->
+        {:failed, "Baseline warning count could not be read", %{reason: reason}}
+
+      {{:ok, baseline_count}, {:ok, current_count}} ->
+        compare_warning_counts(baseline_count, current_count, threshold)
+    end
+  end
+
+  defp compare_warning_counts(baseline, current, threshold) do
     difference = current - baseline
 
     cond do
@@ -243,30 +272,58 @@ defmodule Mix.Tasks.Archer.Validate do
     end
   end
 
-  defp load_baseline_warnings do
-    # Try to load from .archer/warnings.json
-    baseline_file = ".archer/warnings.json"
+  defp load_baseline_warnings(current), do: read_baseline(@baseline_file, current)
 
-    if File.exists?(baseline_file) do
-      data = File.read!(baseline_file) |> Jason.decode!()
-      data["total_warnings"] || 0
+  @doc """
+  The baseline recorded in the JSON file at `path`, or `current` when no
+  baseline file exists.
+
+  A file that cannot be read or is not valid JSON is `{:error, reason}`, like
+  a file without `total_warnings` (`baseline_from_json/1`): the gate then
+  fails with the reason instead of the task raising.
+  """
+  @spec read_baseline(Path.t(), count_result()) :: count_result()
+  def read_baseline(path, current) do
+    with true <- File.exists?(path),
+         {:ok, text} <- File.read(path),
+         {:ok, data} <- Jason.decode(text) do
+      baseline_from_json(data)
     else
-      # Fallback to current count
-      count_current_warnings()
+      false -> current
+      {:error, %Jason.DecodeError{} = error} -> {:error, "#{path}: #{Exception.message(error)}"}
+      {:error, reason} -> {:error, "#{path}: #{:file.format_error(reason)}"}
     end
   end
 
-  defp count_current_warnings do
-    {output, _} =
-      System.cmd("mix", ["compile", "--force"],
-        stderr_to_stdout: true,
-        env: [{"MIX_ENV", "dev"}]
-      )
+  @doc """
+  Reads the baseline warning count from the decoded `.archer/warnings.json`.
 
-    output
-    |> String.split("\n")
-    |> Enum.count(&String.contains?(&1, "warning:"))
+  A file without a non-negative integer `total_warnings` is an error. It used
+  to read as a baseline of 0, which made every existing warning look new.
+  """
+  @spec baseline_from_json(term()) :: count_result()
+  def baseline_from_json(%{"total_warnings" => count}) when is_integer(count) and count >= 0, do: {:ok, count}
+
+  def baseline_from_json(_data), do: {:error, "#{@baseline_file} has no non-negative integer total_warnings"}
+
+  @doc """
+  Counts the warnings `mix compile.strict` reports for the dev environment.
+
+  This used to count `warning:` lines in a root `mix compile --force`. At the
+  umbrella root that compile reaches no app compiler on a warm build (#2070),
+  so it printed nothing and the count was 0 for a tree with warnings; its exit
+  status was ignored, so code that did not compile counted 0 as well (#2141).
+  A compile error or a run whose verdict could not be read is now
+  `{:error, reason}`. `cmd` defaults to `System.cmd/3` and is injectable for
+  tests.
+  """
+  @spec current_warning_count(cmd_fun()) :: count_result()
+  def current_warning_count(cmd \\ &System.cmd/3) do
+    CompileStrict.warning_count(CompileStrict.run(env: "dev", runner: cmd))
   end
+
+  defp count_or_nil({:ok, count}), do: count
+  defp count_or_nil({:error, _reason}), do: nil
 
   defp extract_test_count(output) do
     case Regex.run(~r/(\d+) tests?, (\d+) failures?/, output) do
