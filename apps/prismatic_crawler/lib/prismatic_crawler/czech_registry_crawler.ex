@@ -322,97 +322,225 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   # ARES Business Registry Crawler
-  defp crawl_ares_registry(search_analysis, config) do
+  @doc """
+  The ARES Business Registry entry of an investigation.
+
+  Each search strategy is one ARES v3 search: `POST <search_url>/vyhledat` with
+  `%{"obchodniJmeno" => query, "start" => 0, "pocet" => 100}`, the contract of
+  `Prismatic.Registries.AresClient.search_by_name/1`. The crawler used to send a
+  `GET` with a `dotaz` query string that ARES v3 does not have, and turned every
+  failed search, and every `200` body without `ekonomickeSubjekty`, into `[]`;
+  an investigation reported `total_found: 0` business records for a registry it
+  never read (GitLab #2143).
+
+  A search answer follows the same contract as that client (GitLab #2122):
+  `pocetCelkem` says how many subjects matched. Only `pocetCelkem: 0` is
+  "nothing matched"; a page holding fewer subjects than `pocetCelkem` was cut
+  off; a list without an integer `pocetCelkem`, or an empty page under a
+  positive total, is a failed search.
+
+  The entry says what was read:
+
+    * every strategy answered in full: `total_found` is the integer count of
+      `results`;
+    * no strategy answered: `status: :not_checked`,
+      `reason: {:search_failed, reasons}` (one reason per strategy, in order),
+      `total_found: nil` and `results: []`, the shape of the court registry
+      entry (`crawl_court_registry/1`);
+    * some failed, or some answered with a cut-off page: `status: :incomplete`,
+      `failed_strategies` (`%{query, type, reason}` each),
+      `truncated_strategies` (`%{query, type, read, total}` each),
+      `total_found: nil`, and the records that were read under `results`;
+    * no strategy at all: `status: :not_checked`, `reason: :no_search_strategies`.
+
+  `config` defaults to the `:ares` registry configuration of this module. The
+  HTTP module is `PrismaticCrawler.HttpClient` unless
+  `config :prismatic_crawler, :czech_registry_http_client` names another one
+  (a test stub).
+
+      iex> entry = PrismaticCrawler.CzechRegistryCrawler.crawl_ares_registry(%{strategies: []})
+      iex> {entry.status, entry.reason, entry.total_found, entry.results}
+      {:not_checked, :no_search_strategies, nil, []}
+  """
+  @spec crawl_ares_registry(map(), map()) :: map()
+  def crawl_ares_registry(search_analysis, config \\ Map.fetch!(@czech_registries, :ares)) do
     Logger.info("Starting ARES Business Registry crawl")
 
-    # Execute each search strategy with proper accumulation
-    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
-      Logger.debug("ARES search with strategy: #{strategy.query} (#{strategy.type})")
+    http = ares_http_client()
 
-      search_params = %{
-        "dotaz" => strategy.query,
-        "start" => 0,
-        "pocet" => 100,
-        "razeni" => "RELEVANCE"
-      }
-
-      strategy_results =
-        case perform_ares_search(search_params, config) do
-          {:ok, search_results} ->
-            # For each result, fetch detailed information
-            Enum.map(search_results, fn result ->
-              case fetch_ares_detail(result["ico"], config) do
-                {:ok, detail} ->
-                  Map.merge(result, detail)
-                  |> Map.put(:search_strategy, strategy.type)
-                  |> Map.put(:confidence, strategy.relevance)
-
-                {:error, _} ->
-                  result
-                  |> Map.put(:search_strategy, strategy.type)
-                  |> Map.put(:confidence, strategy.relevance)
-              end
-            end)
-
-          {:error, reason} ->
-            Logger.warning("ARES search failed for #{strategy.query}: #{inspect(reason)}")
-            []
-        end
-
-      # Rate limiting handled by ExRated at HTTP client level (see HttpClient module)
-
-      acc_results ++ strategy_results
-    end)
-    |> then(fn results ->
-      %{
-        registry: "ARES Business Registry",
-        total_found: length(results),
-        results: results,
-        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
-      }
-    end)
+    search_analysis
+    |> Map.get(:strategies, [])
+    |> Enum.map(&search_ares_strategy(&1, config, http))
+    |> ares_entry()
   end
 
-  defp perform_ares_search(params, config) do
-    query_string = URI.encode_query(params)
-    url = "#{config.search_url}?#{query_string}"
+  defp search_ares_strategy(strategy, config, http) do
+    Logger.debug("ARES search with strategy: #{strategy.query} (#{strategy.type})")
+
+    # Rate limiting handled by ExRated at HTTP client level (see HttpClient module)
+    case perform_ares_search(strategy.query, config, http) do
+      {:ok, subjects} ->
+        {:ok, Enum.map(subjects, &enrich_ares_subject(&1, strategy, config, http))}
+
+      {:partial, subjects, total} ->
+        read = length(subjects)
+        Logger.warning("ARES search for #{strategy.query} read #{read} of #{total} matches")
+
+        records = Enum.map(subjects, &enrich_ares_subject(&1, strategy, config, http))
+        page = %{query: strategy.query, type: strategy.type, read: read, total: total}
+        {:partial, records, page}
+
+      {:error, reason} ->
+        Logger.warning("ARES search failed for #{strategy.query}: #{inspect(reason)}")
+        {:error, %{query: strategy.query, type: strategy.type, reason: reason}}
+    end
+  end
+
+  # A subject whose detail cannot be fetched keeps its search record.
+  defp enrich_ares_subject(subject, strategy, config, http) do
+    record =
+      case fetch_ares_detail(subject["ico"], config, http) do
+        {:ok, detail} -> Map.merge(subject, detail)
+        {:error, _detail_unavailable} -> subject
+      end
+
+    record
+    |> Map.put(:search_strategy, strategy.type)
+    |> Map.put(:confidence, strategy.relevance)
+  end
+
+  # GitLab #2143: a failed search is never counted as zero records, and a cut-off
+  # page is never counted as the whole match list. A subject found by several
+  # strategies is one record, kept from the first strategy that found it.
+  defp ares_entry(outcomes) do
+    results =
+      outcomes
+      |> Enum.flat_map(&ares_outcome_records/1)
+      |> Enum.uniq_by(&ares_record_key/1)
+
+    failures = for {:error, failure} <- outcomes, do: failure
+    truncated = for {:partial, _records, page} <- outcomes, do: page
+
+    entry = %{
+      registry: "ARES Business Registry",
+      results: results,
+      crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    cond do
+      outcomes == [] ->
+        Map.merge(entry, %{status: :not_checked, reason: :no_search_strategies, total_found: nil})
+
+      failures == [] and truncated == [] ->
+        Map.put(entry, :total_found, length(results))
+
+      length(failures) == length(outcomes) ->
+        Map.merge(entry, %{
+          status: :not_checked,
+          reason: {:search_failed, Enum.map(failures, & &1.reason)},
+          failed_strategies: failures,
+          total_found: nil
+        })
+
+      true ->
+        Map.merge(entry, %{
+          status: :incomplete,
+          failed_strategies: failures,
+          truncated_strategies: truncated,
+          total_found: nil
+        })
+    end
+  end
+
+  defp ares_outcome_records({:ok, records}), do: records
+  defp ares_outcome_records({:partial, records, _page}), do: records
+  defp ares_outcome_records({:error, _failure}), do: []
+
+  defp ares_record_key(%{"ico" => ico}) when is_binary(ico) and ico != "", do: {:ico, ico}
+  defp ares_record_key(record), do: {:record, record}
+
+  defp perform_ares_search(query, config, http) do
+    url = "#{config.search_url}/vyhledat"
 
     headers = [
       {"Accept", "application/json"},
       {"Content-Type", "application/json"}
     ]
 
-    case HttpClient.get(url, headers) do
-      {:ok, %{status: 200, body: body}} ->
-        case Jason.decode(body) do
-          {:ok, data} ->
-            # Extract results from ARES response structure
-            subjects = get_in(data, ["ekonomickeSubjekty"]) || []
-            {:ok, subjects}
-
-          {:error, _} ->
-            {:error, :invalid_json}
-        end
-
-      {:ok, %{status: status}} ->
-        {:error, {:http_error, status}}
-
-      {:error, reason} ->
-        {:error, reason}
+    with {:ok, body} <- encode_ares_search(query) do
+      case http.post(url, body, headers) do
+        {:ok, %{status: 200, body: response_body}} -> decode_ares_search(response_body)
+        {:ok, %{status: status}} -> {:error, {:http_error, status}}
+        {:error, reason} -> {:error, reason}
+      end
     end
   end
 
-  defp fetch_ares_detail(ico, config) do
+  defp encode_ares_search(query) do
+    case Jason.encode(%{"obchodniJmeno" => query, "start" => 0, "pocet" => 100}) do
+      {:ok, body} -> {:ok, body}
+      {:error, error} -> {:error, {:invalid_query, Exception.message(error)}}
+    end
+  end
+
+  # Any 200 body that is not a search answer is an unread search, not an empty one.
+  defp decode_ares_search(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, %{} = data} -> ares_search_answer(data)
+      {:ok, data} -> {:error, {:unexpected_response, {:not_an_object, inspect(data, limit: 5)}}}
+      {:error, %Jason.DecodeError{}} -> {:error, :invalid_json}
+    end
+  end
+
+  defp decode_ares_search(body) do
+    {:error, {:unexpected_response, {:not_a_body, inspect(body, limit: 5)}}}
+  end
+
+  # The search answer contract of `Prismatic.Registries.AresClient` (GitLab
+  # #2122): `pocetCelkem` is how many subjects matched, `ekonomickeSubjekty` the
+  # page of them returned. Only `pocetCelkem: 0` is "nothing matched"; a page
+  # shorter than `pocetCelkem` is `{:partial, page, total}`; a list without an
+  # integer `pocetCelkem`, or an empty page under a positive total, cannot say
+  # what matched and is an error.
+  defp ares_search_answer(%{"pocetCelkem" => 0}), do: {:ok, []}
+
+  defp ares_search_answer(%{"ekonomickeSubjekty" => [_ | _] = subjects, "pocetCelkem" => total})
+       when is_integer(total) and total > 0 do
+    cond do
+      not Enum.all?(subjects, &is_map/1) -> {:error, {:unexpected_response, :not_a_subject}}
+      total > length(subjects) -> {:partial, subjects, total}
+      true -> {:ok, subjects}
+    end
+  end
+
+  defp ares_search_answer(data) do
+    {:error, {:unexpected_response, {:keys, Enum.sort(Map.keys(data))}}}
+  end
+
+  # The IČO comes from the search answer: only an eight-digit one goes into the
+  # detail URL path.
+  defp fetch_ares_detail(ico, config, http) when is_binary(ico) do
+    if Regex.match?(~r/\A\d{8}\z/, ico) do
+      fetch_valid_ares_detail(ico, config, http)
+    else
+      {:error, :invalid_ico}
+    end
+  end
+
+  defp fetch_ares_detail(_ico, _config, _http), do: {:error, :invalid_ico}
+
+  defp fetch_valid_ares_detail(ico, config, http) do
     url = "#{config.search_url}/#{ico}"
 
     headers = [
       {"Accept", "application/json"}
     ]
 
-    case HttpClient.get(url, headers) do
+    case http.get(url, headers) do
       {:ok, %{status: 200, body: body}} ->
         case Jason.decode(body) do
-          {:ok, data} -> {:ok, data}
+          {:ok, %{} = data} -> {:ok, data}
+          {:ok, _not_an_object} -> {:error, :unexpected_response}
           {:error, _} -> {:error, :invalid_json}
         end
 
@@ -422,6 +550,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       {:error, reason} ->
         {:error, reason}
     end
+  end
+
+  # Test seam (GitLab #2143): the ARES functions only; `HttpClient` itself is
+  # unchanged.
+  defp ares_http_client do
+    Application.get_env(:prismatic_crawler, :czech_registry_http_client, HttpClient)
   end
 
   # Commercial Register Crawler
@@ -1128,6 +1262,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       |> Enum.filter(fn {address, group} ->
         String.length(address) > 5 && length(group) > 1
       end)
+      # `Enum.filter/2` returns a list; `map_size/1` below raised BadMapError on
+      # every report (found while testing GitLab #2143).
+      |> Map.new()
 
     %{
       shared_addresses: map_size(address_groups),
@@ -1252,6 +1389,22 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   # Intelligence Report Generation
+
+  @doc """
+  The intelligence report of an investigation of `target_name` over the
+  registry entries in `all_results`, with the cross-registry correlation of
+  those entries; `search_analysis` carries `strategies` and `confidence_level`.
+
+  The investigation builds the same report from the same parts. A registry
+  entry with `total_found: nil` (`status: :not_checked` or `:incomplete`) is
+  reported as unread, never as zero records (GitLab #2143).
+  """
+  @spec build_intelligence_report(String.t(), map(), map()) :: map()
+  def build_intelligence_report(target_name, all_results, search_analysis) do
+    correlation_analysis = perform_correlation_analysis(all_results, target_name)
+    generate_intelligence_report(target_name, all_results, correlation_analysis, search_analysis)
+  end
+
   defp generate_intelligence_report(target_name, all_results, correlation_analysis, search_analysis) do
     Logger.info("Generating comprehensive intelligence report")
 
@@ -1263,6 +1416,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         search_confidence: search_analysis.confidence_level,
         registries_searched: count_registries_searched(all_results),
         registries_not_checked: registries_not_checked(all_results),
+        registries_incomplete: registries_incomplete(all_results),
         total_records_discovered: count_total_records(all_results)
       },
       executive_summary: generate_executive_summary(target_name, all_results, correlation_analysis),
@@ -1388,7 +1542,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   A registry whose entry has `status: :not_checked` was never read, so it is
   not counted as searched and lowers the completeness percentage; it is listed
-  under `registries_not_checked`.
+  under `registries_not_checked`. A registry whose entry has
+  `status: :incomplete` was only partly read (`crawl_ares_registry/2`): it is
+  not counted as searched either, and is listed under `registries_incomplete`.
 
       iex> results = %{
       ...>   ares: %{total_found: 2, results: []},
@@ -1410,6 +1566,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     %{
       registries_searched: searched_registries,
       registries_not_checked: registries_not_checked(all_results),
+      registries_incomplete: registries_incomplete(all_results),
       total_available_registries: total_registries,
       registries_with_findings: registries_with_results,
       completeness_percentage: completeness_percentage,
@@ -1433,13 +1590,28 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end)
   end
 
-  # A registry entry with `status: :not_checked` was never read.
+  # A registry entry with `status: :not_checked` was never read, and one with
+  # `status: :incomplete` was only partly read; neither counts as searched.
   defp count_registries_searched(all_results) do
-    map_size(all_results) - length(registries_not_checked(all_results))
+    map_size(all_results) - length(registries_not_checked(all_results)) -
+      length(registries_incomplete(all_results))
   end
 
   defp registries_not_checked(all_results) do
     for {key, %{status: :not_checked}} <- all_results, do: key
+  end
+
+  defp registries_incomplete(all_results) do
+    for {key, %{status: :incomplete}} <- all_results, do: key
+  end
+
+  # ARES and the Commercial Register hold the business entities of a report. A
+  # business registry that was not read in full leaves the business count
+  # unknown (GitLab #2143).
+  defp business_registries_not_read(all_results) do
+    for key <- [:ares, :justice_or],
+        match?(%{status: status} when status in [:not_checked, :incomplete], all_results[key]),
+        do: key
   end
 
   defp percentage(_part, 0), do: 0
@@ -1798,9 +1970,42 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end
   end
 
-  defp assess_financial_risk(all_results, _correlation_analysis) do
+  @doc """
+  The financial risk section of an investigation report.
+
+  The score rises with each business entity read from ARES and the Commercial
+  Register. When either of them was not read in full (`status: :not_checked`
+  or `:incomplete`), the business count is unknown, so the section has
+  `status: :incomplete`, `risk_score: nil` and `risk_level: :not_assessed`,
+  and the asset diversification and business concentration are left out
+  (GitLab #2143): an unread ARES would score as no business involvement.
+
+      iex> results = %{ares: %{status: :not_checked, total_found: nil, results: []}}
+      iex> risk = PrismaticCrawler.CzechRegistryCrawler.assess_financial_risk(results, %{})
+      iex> {risk.status, risk.risk_score, risk.risk_level, risk.reason}
+      {:incomplete, nil, :not_assessed, {:not_read, [:ares]}}
+  """
+  @spec assess_financial_risk(map(), map()) :: map()
+  def assess_financial_risk(all_results, _correlation_analysis) do
     Logger.debug("Assessing financial risk")
 
+    case business_registries_not_read(all_results) do
+      [] ->
+        assess_read_financial_risk(all_results)
+
+      not_read ->
+        %{
+          status: :incomplete,
+          not_read: not_read,
+          risk_score: nil,
+          risk_level: :not_assessed,
+          reason: {:not_read, not_read},
+          risk_factors: identify_financial_risk_factors(all_results)
+        }
+    end
+  end
+
+  defp assess_read_financial_risk(all_results) do
     business_entities = count_business_entities(all_results)
     property_count = count_property_records(all_results)
     insolvency_count = length(get_in(all_results, [:isir, :results]) || [])
