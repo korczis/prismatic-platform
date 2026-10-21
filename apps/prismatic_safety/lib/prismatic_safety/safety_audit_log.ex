@@ -100,6 +100,10 @@ defmodule Prismatic.Safety.SafetyAuditLog do
 
   @digest_chunk_bytes 65_536
 
+  # Bounds the content of a lost entry in the system log, so one oversized message or
+  # metadata map cannot produce an unbounded log line.
+  @lost_entry_inspect [limit: 50, printable_limit: 2_048]
+
   # The function that opens the DETS table (:dets.open_file/2 outside tests).
   @typep open_file_fun :: (atom(), keyword() -> {:ok, :dets.tab_name()} | {:error, term()})
 
@@ -124,24 +128,39 @@ defmodule Prismatic.Safety.SafetyAuditLog do
 
   @doc """
   Retrieve the most recent N audit entries (newest first).
+
+  Returns `{:error, :ledger_damaged}` when any of those entries cannot be read from
+  the table (for instance a `:bad_object` after the file was damaged while open),
+  rather than a shorter or empty list that would read as a healthy log.
   """
-  @spec recent(pos_integer()) :: [entry()]
+  # The error tuple is new with #2119. Callers in the umbrella were audited for it:
+  # PrismaticWeb.Admin.SafetyProofsLive.audit_status/0 accepts the reply only through
+  # an is_list/1 guard and renders the log as unavailable otherwise; by_severity/1 and
+  # by_category/1 have no caller outside tests.
+  @spec recent(pos_integer()) :: [entry()] | {:error, :ledger_damaged}
   def recent(count \\ 50) when is_integer(count) and count > 0 do
     GenServer.call(__MODULE__, {:recent, count}, 15_000)
   end
 
   @doc """
-  Retrieve entries matching a severity filter.
+  Retrieve entries matching a severity filter (newest first).
+
+  Returns `{:error, :ledger_damaged}` when the table cannot be traversed (for
+  instance a `:bad_object` after the file was damaged while open). An empty list
+  always means the table was read and nothing matched, never that it was unread.
   """
-  @spec by_severity(severity()) :: [entry()]
+  @spec by_severity(severity()) :: [entry()] | {:error, :ledger_damaged}
   def by_severity(severity) when severity in [:info, :warning, :critical, :emergency] do
     GenServer.call(__MODULE__, {:by_severity, severity}, 15_000)
   end
 
   @doc """
-  Retrieve entries matching a category filter.
+  Retrieve entries matching a category filter (newest first).
+
+  Returns `{:error, :ledger_damaged}` when the table cannot be traversed, as
+  `by_severity/1` does.
   """
-  @spec by_category(atom()) :: [entry()]
+  @spec by_category(atom()) :: [entry()] | {:error, :ledger_damaged}
   def by_category(category) when is_atom(category) do
     GenServer.call(__MODULE__, {:by_category, category}, 15_000)
   end
@@ -214,24 +233,34 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   def handle_cast({:log, severity, category, source, message, metadata}, state) do
     entry = build_entry(state, severity, category, source, message, metadata)
 
-    :dets.insert(state.table, {entry.id, entry})
-    # Removed per-entry :dets.sync - batch sync via :flush_dets timer instead
-    # Only sync immediately for critical/emergency entries
-    if severity in [:critical, :emergency] do
-      :dets.sync(state.table)
-      Logger.warning("[SafetyAuditLog] #{severity} incident logged: #{message}")
+    # An entry that did not reach the table must not consume its id: advancing next_id
+    # anyway leaves a hole that verify_integrity/0 reports as tampering, and count/0
+    # would claim an entry nobody can read. Keeping the id lets the next entry take it
+    # and chain to the last one that was written.
+    case :dets.insert(state.table, {entry.id, entry}) do
+      :ok ->
+        # Batch sync via the :flush_dets timer; only critical/emergency sync at once.
+        if severity in [:critical, :emergency] do
+          sync_critical_entry(state.table, entry)
+          Logger.warning("[SafetyAuditLog] #{severity} incident logged: #{message}")
+        end
+
+        {:noreply, %{schedule_flush(state) | next_id: state.next_id + 1}}
+
+      {:error, reason} ->
+        # log/5 is a cast, so the caller cannot recover the entry: its content goes to
+        # the system log, which is then the only remaining record of the incident.
+        Logger.error(
+          "[SafetyAuditLog] Could not write audit entry #{entry.id} " <>
+            "(severity #{inspect(severity)}, category #{inspect(category)}, " <>
+            "source #{inspect(source)}): #{inspect(reason)}. The entry is lost from the " <>
+            "audit table and its id will be reused. Message: " <>
+            "#{inspect(message, @lost_entry_inspect)}. " <>
+            "Metadata: #{inspect(metadata, @lost_entry_inspect)}"
+        )
+
+        {:noreply, state}
     end
-
-    # Schedule periodic flush if not already scheduled
-    state =
-      if Map.get(state, :flush_timer) do
-        state
-      else
-        timer = Process.send_after(self(), :flush_dets, 5_000)
-        Map.put(state, :flush_timer, timer)
-      end
-
-    {:noreply, %{state | next_id: state.next_id + 1}}
   end
 
   @impl GenServer
@@ -243,30 +272,19 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   @impl GenServer
   def handle_call({:recent, count}, _from, state) do
     start_id = max(1, state.next_id - count)
-
-    entries =
-      start_id..(state.next_id - 1)//1
-      |> Enum.flat_map(fn id ->
-        case :dets.lookup(state.table, id) do
-          [{^id, entry}] -> [entry]
-          _ -> []
-        end
-      end)
-      |> Enum.reverse()
-
-    {:reply, entries, state}
+    {:reply, read_entries(state.table, start_id..(state.next_id - 1)//1), state}
   end
 
   @impl GenServer
   def handle_call({:by_severity, severity}, _from, state) do
-    entries = scan_entries(state.table, fn entry -> entry.severity == severity end)
-    {:reply, entries, state}
+    reply = scan_reply(scan_entries(state.table, fn entry -> entry.severity == severity end))
+    {:reply, reply, state}
   end
 
   @impl GenServer
   def handle_call({:by_category, category}, _from, state) do
-    entries = scan_entries(state.table, fn entry -> entry.category == category end)
-    {:reply, entries, state}
+    reply = scan_reply(scan_entries(state.table, fn entry -> entry.category == category end))
+    {:reply, reply, state}
   end
 
   @impl GenServer
@@ -289,6 +307,35 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   # ---------------------------------------------------------------------------
   # Private
   # ---------------------------------------------------------------------------
+
+  # The public query API keeps its plain-list success shape.
+  defp scan_reply({:ok, entries}), do: entries
+  defp scan_reply({:error, :ledger_damaged} = error), do: error
+
+  defp schedule_flush(state) do
+    if Map.get(state, :flush_timer) do
+      state
+    else
+      Map.put(state, :flush_timer, Process.send_after(self(), :flush_dets, 5_000))
+    end
+  end
+
+  # The entry is in the table; a failed sync means it may not be on disk yet. It is not
+  # rolled back (the next :flush_dets sync retries), but the failure must be visible.
+  defp sync_critical_entry(table, entry) do
+    case :dets.sync(table) do
+      :ok ->
+        :ok
+
+      {:error, reason} ->
+        Logger.error(
+          "[SafetyAuditLog] Could not sync #{entry.severity} audit entry #{entry.id} " <>
+            "(category #{inspect(entry.category)}) to disk: #{inspect(reason)}"
+        )
+
+        :error
+    end
+  end
 
   defp default_dets_path do
     app_dir = Application.app_dir(:prismatic_safety)
@@ -604,14 +651,61 @@ defmodule Prismatic.Safety.SafetyAuditLog do
     end
   end
 
-  defp scan_entries(table, filter_fn) do
-    :dets.foldl(
-      fn {_id, entry}, acc ->
-        if filter_fn.(entry), do: [entry | acc], else: acc
-      end,
-      [],
-      table
+  # Looks up each id in `ids`, newest first. An id with no object is skipped - a gap is
+  # verify_integrity/0's to report - but a lookup that answers {:error, reason} means
+  # the table could not be read, and a list without that entry would read as a healthy
+  # log with fewer recent incidents.
+  @spec read_entries(:dets.tab_name(), Range.t()) :: [entry()] | {:error, :ledger_damaged}
+  defp read_entries(table, ids) do
+    lookup = fn id, acc ->
+      case :dets.lookup(table, id) do
+        [{^id, entry}] -> {:cont, [entry | acc]}
+        [] -> {:cont, acc}
+        {:error, reason} -> {:halt, {:unreadable, id, reason}}
+        other -> {:halt, {:unreadable, id, {:unexpected_lookup_result, other}}}
+      end
+    end
+
+    ids |> Enum.reduce_while([], lookup) |> entries_or_damage(table)
+  end
+
+  defp entries_or_damage(entries, _table) when is_list(entries), do: entries
+
+  defp entries_or_damage({:unreadable, id, reason}, table) do
+    Logger.error(
+      "[SafetyAuditLog] Could not read audit entry #{id} from #{inspect(table)}: " <>
+        inspect(reason)
     )
-    |> Enum.sort_by(& &1.id, :desc)
+
+    {:error, :ledger_damaged}
+  end
+
+  # :dets.foldl/3 answers {:error, reason} on a table it cannot traverse. Piping that
+  # into Enum.sort_by/3 raised Protocol.UndefinedError and crashed the server; returning
+  # [] instead would report a damaged ledger as one with no matching entries.
+  @spec scan_entries(:dets.tab_name(), (entry() -> boolean())) ::
+          {:ok, [entry()]} | {:error, :ledger_damaged}
+  defp scan_entries(table, filter_fn) do
+    fold = fn {_id, entry}, acc -> if filter_fn.(entry), do: [entry | acc], else: acc end
+
+    case :dets.foldl(fold, [], table) do
+      entries when is_list(entries) ->
+        {:ok, Enum.sort_by(entries, & &1.id, :desc)}
+
+      {:error, reason} ->
+        Logger.error(
+          "[SafetyAuditLog] Could not traverse audit table #{inspect(table)}: #{inspect(reason)}"
+        )
+
+        {:error, :ledger_damaged}
+
+      other ->
+        Logger.error(
+          "[SafetyAuditLog] Unexpected result traversing audit table #{inspect(table)}: " <>
+            inspect(other)
+        )
+
+        {:error, :ledger_damaged}
+    end
   end
 end
