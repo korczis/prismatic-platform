@@ -2,14 +2,218 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
   @moduledoc """
   Unit tests for the Landing LiveData aggregator.
 
-  Exercises the public shape and fallback guarantees. The whole point of
-  this module is that every external call is guarded, so fallbacks must
-  be honest maps with predictable shapes — never bare `nil`.
+  Exercises the public shape and fallback guarantees. Every external call
+  is guarded, so fallbacks are maps with predictable shapes, and a count no
+  subsystem reported is `nil` (rendered "unknown"), never a placeholder.
   """
 
   use ExUnit.Case, async: true
 
   alias PrismaticWeb.Landing.LiveData
+
+  # Stand-ins for PrismaticOsintCore.ToolRegistry, passed to osint_stats/1.
+  defmodule WarmRegistry do
+    @moduledoc false
+    def count_tools, do: 7
+
+    def get_statistics do
+      {:ok,
+       %{
+         total_tools: 7,
+         category_distribution: %{global: 4, czech: 2, eu: 1},
+         auth_stats: %{required: 1, free: 6},
+         api_style_distribution: %{search: 7, provider: 0}
+       }}
+    end
+  end
+
+  defmodule ColdRegistry do
+    @moduledoc false
+    def count_tools, do: exit({:noproc, {GenServer, :call, [__MODULE__, :count_tools, 5000]}})
+    def get_statistics, do: exit({:noproc, {GenServer, :call, [__MODULE__, :get_statistics, 15_000]}})
+  end
+
+  defmodule EmptyRegistry do
+    @moduledoc false
+    def count_tools, do: 0
+    def get_statistics, do: {:ok, %{total_tools: 0, category_distribution: %{}}}
+  end
+
+  # The literals the landing page used to ship as "live" values (#2145).
+  @skeleton_defaults ["128", "552", "94"]
+
+  describe "skeleton/0 (dead render)" do
+    test "carries no count: every count is nil and nothing claims a timestamp" do
+      s = LiveData.skeleton()
+
+      assert s.platform.ok? == false
+      assert s.platform.apps == nil
+      assert s.platform.commands == nil
+      assert s.platform.source_files == nil
+      assert s.platform.test_files == nil
+      assert s.osint == %{ok?: false, total: nil, categories: [], by_category: %{}}
+      assert s.blog.total == nil
+      assert s.agents.total == nil
+      assert s.updated_at == nil
+    end
+
+    test "headline cards and inline totals render unknown, never the old defaults" do
+      s = LiveData.skeleton()
+      values = for {_label, value, _href, _tint} <- LiveData.headline_cards(s), do: value
+
+      assert values == List.duplicate(LiveData.unknown_label(), 6)
+      assert LiveData.bundle_osint_total(s) == "unknown"
+      assert LiveData.bundle_agent_total(s) == "unknown"
+      assert LiveData.bundle_app_total(s) == "unknown"
+
+      for literal <- @skeleton_defaults do
+        refute literal in values
+      end
+    end
+
+    test "charts carry no hand-written category split" do
+      s = LiveData.skeleton()
+
+      assert LiveData.osint_category_chart(s.osint).data.labels == []
+
+      [dataset] = LiveData.surface_chart(s).data.datasets
+      assert Enum.all?(dataset.data, &is_nil/1)
+    end
+  end
+
+  describe "osint_stats/1 against a registry" do
+    test "derives categories from :category_distribution, sorted by count" do
+      stats = LiveData.osint_stats(WarmRegistry)
+
+      assert stats.ok? == true
+      assert stats.total == 7
+      assert stats.categories == [{:global, 4}, {:czech, 2}, {:eu, 1}]
+      assert stats.by_category == %{global: 4, czech: 2, eu: 1}
+      assert LiveData.osint_domain_count(stats) == 3
+    end
+
+    test "a cold registry yields unknown, not the 128 default or a 62/47/12/4/3 split" do
+      stats = LiveData.osint_stats(ColdRegistry)
+
+      assert stats == %{ok?: false, total: nil, categories: [], by_category: %{}}
+      assert LiveData.osint_domain_count(stats) == nil
+      assert LiveData.bundle_osint_total(%{osint: stats}) == "unknown"
+    end
+
+    test "a registry with zero tools is treated as cold" do
+      assert %{ok?: false, total: nil, categories: []} = LiveData.osint_stats(EmptyRegistry)
+    end
+
+    test "a module that is not loaded yields unknown" do
+      assert %{ok?: false, total: nil} = LiveData.osint_stats(PrismaticWeb.Landing.NoSuchRegistry)
+    end
+  end
+
+  describe "osint_categories/1" do
+    test "reads only :category_distribution and drops non-positive counts" do
+      assert LiveData.osint_categories(%{category_distribution: %{us: 1, uk: 1, czech: 0, eu: :x}}) ==
+               [{:uk, 1}, {:us, 1}]
+    end
+
+    test "any other statistics shape yields no categories" do
+      assert LiveData.osint_categories(%{by_category: %{global: 62}}) == []
+      assert LiveData.osint_categories(%{categories: [global: 62]}) == []
+      assert LiveData.osint_categories(%{}) == []
+    end
+  end
+
+  describe "platform map shape" do
+    # The page reads exactly these keys; :loc and :mix_tasks are gone, and a
+    # template read of a missing key would raise KeyError (the #2144 class).
+    test "skeleton/0 and platform_stats/0 carry the same platform keys" do
+      keys = [:apps, :commands, :ok?, :source_files, :test_files]
+
+      assert LiveData.skeleton().platform |> Map.keys() |> Enum.sort() == keys
+      assert LiveData.platform_stats_from_truth(%{}) |> Map.keys() |> Enum.sort() == keys
+      assert LiveData.skeleton().updated_at == nil
+    end
+  end
+
+  describe "platform_stats_from_truth/1" do
+    test "nil (PlatformTruth unavailable) yields nil counts" do
+      assert LiveData.platform_stats_from_truth(nil) == %{
+               ok?: false,
+               apps: nil,
+               commands: nil,
+               source_files: nil,
+               test_files: nil
+             }
+    end
+
+    test "an empty or unrecognised snapshot is not reported as healthy" do
+      for truth <- [%{}, %{apps: :n_a, unrelated: %{count: 3}}] do
+        stats = LiveData.platform_stats_from_truth(truth)
+
+        assert stats.ok? == false, inspect(truth)
+        assert Enum.all?([stats.apps, stats.commands, stats.source_files, stats.test_files], &is_nil/1)
+      end
+    end
+
+    test "reads counts from the snapshot and leaves missing ones nil" do
+      truth = %{apps: %{count: 97}, commands: %{count: 233}, source_files: %{count: 0}}
+
+      assert LiveData.platform_stats_from_truth(truth) == %{
+               ok?: true,
+               apps: 97,
+               commands: 233,
+               source_files: 0,
+               test_files: nil
+             }
+    end
+  end
+
+  describe "degrade_on_cold/2" do
+    import ExUnit.CaptureLog
+
+    test "cold-start failures fall back and are logged" do
+      cold = [
+        fn -> raise UndefinedFunctionError, module: Missing, function: :get, arity: 0 end,
+        fn -> raise ArgumentError, "the table identifier does not refer to an existing ETS table" end,
+        fn -> raise File.Error, reason: :enoent, action: "list directory", path: "apps" end,
+        fn -> exit(:noproc) end
+      ]
+
+      for reader <- cold do
+        log =
+          capture_log(fn ->
+            assert LiveData.degrade_on_cold(reader, fn -> :fallback end) == :fallback
+          end)
+
+        assert log =~ "PlatformTruth reader degraded"
+      end
+    end
+
+    test "a measured result passes through without a fallback" do
+      assert LiveData.degrade_on_cold(fn -> %{apps: %{count: 3}} end, fn -> :fallback end) ==
+               %{apps: %{count: 3}}
+    end
+
+    test "any other exception is a bug and propagates" do
+      assert_raise KeyError, fn ->
+        LiveData.degrade_on_cold(fn -> raise KeyError, key: :apps, term: %{} end, fn ->
+          :fallback
+        end)
+      end
+
+      assert_raise RuntimeError, fn ->
+        LiveData.degrade_on_cold(fn -> raise "broken reader" end, fn -> :fallback end)
+      end
+    end
+  end
+
+  describe "format_count/1" do
+    test "nil is unknown; integers keep the thousands rule" do
+      assert LiveData.format_count(nil) == "unknown"
+      assert LiveData.format_count(97) == "97"
+      assert LiveData.format_count(12_345) == "12,345"
+      assert LiveData.format_count(:other) == "—"
+    end
+  end
 
   describe "bundle/0" do
     test "returns a map with the four top-level data sections and an updated_at" do
@@ -25,29 +229,42 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
   end
 
   describe "platform_stats/0" do
-    test "returns a map with the expected numeric fields even under fallback" do
+    test "returns the expected count fields, each a non-negative integer or nil" do
       stats = LiveData.platform_stats()
 
       assert is_boolean(stats.ok?)
-      assert is_integer(stats.apps) and stats.apps > 0
-      assert is_integer(stats.loc) and stats.loc >= 0
-      assert is_integer(stats.commands) and stats.commands >= 0
-      assert is_integer(stats.source_files) and stats.source_files >= 0
-      assert is_integer(stats.test_files) and stats.test_files >= 0
+
+      for key <- [:apps, :commands, :source_files, :test_files] do
+        value = Map.fetch!(stats, key)
+        assert is_nil(value) or (is_integer(value) and value >= 0), "#{key}: #{inspect(value)}"
+      end
     end
   end
 
   describe "osint_stats/0" do
-    test "always returns :total plus sorted categories" do
+    # Without this, a renamed or unloaded default registry degrades into the
+    # "unknown" state the test below accepts as valid, and nothing fails.
+    test "the default registry is loaded and exports the functions osint_stats/1 calls" do
+      registry = LiveData.default_registry()
+
+      assert registry == PrismaticOsintCore.ToolRegistry
+      assert Code.ensure_loaded?(registry)
+      assert function_exported?(registry, :count_tools, 0)
+      assert function_exported?(registry, :get_statistics, 0)
+    end
+
+    test "returns a measured total with sorted categories, or unknown when cold" do
       stats = LiveData.osint_stats()
 
-      assert is_integer(stats.total) and stats.total > 0
-      assert is_list(stats.categories)
-      assert stats.categories != []
-
-      # Categories are sorted by count descending.
-      counts = Enum.map(stats.categories, fn {_, n} -> n end)
-      assert counts == Enum.sort(counts, :desc)
+      if stats.ok? do
+        assert is_integer(stats.total) and stats.total > 0
+        assert stats.categories != [], "a warm registry must report categories"
+        counts = Enum.map(stats.categories, fn {_, n} -> n end)
+        assert counts == Enum.sort(counts, :desc)
+      else
+        assert stats.total == nil
+        assert stats.categories == []
+      end
     end
   end
 
@@ -55,7 +272,7 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
     test "returns the required shape — :total, :categories, :latest, :featured" do
       stats = LiveData.blog_stats()
 
-      assert is_integer(stats.total) and stats.total >= 0
+      assert is_nil(stats.total) or (is_integer(stats.total) and stats.total >= 0)
       assert is_list(stats.categories)
       assert is_list(stats.latest)
       assert is_list(stats.featured)
@@ -63,10 +280,11 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
   end
 
   describe "agent_stats/0" do
-    test "returns :total and :status fields even on fallback" do
+    test "returns :total (positive integer or nil) and :status even on fallback" do
       stats = LiveData.agent_stats()
 
-      assert is_integer(stats.total) and stats.total > 0
+      assert is_nil(stats.total) or (is_integer(stats.total) and stats.total > 0)
+      assert stats.ok? == is_integer(stats.total)
       assert is_atom(stats.status)
     end
   end

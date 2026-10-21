@@ -5,9 +5,16 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   @moduledoc """
   Controlled Dark landing page for Prismatic as Decision Infrastructure.
 
-  Live-data dense edition: every headline metric is resolved at mount from
-  the real platform truth (DynamicStatisticsEngine, OSINT ToolRegistry,
-  Blog Articles registry, Agent system health). No hardcoded vanity numbers.
+  Live-data dense edition: every headline metric is resolved on the connected
+  mount through `PrismaticWeb.Landing.LiveData` from PlatformTruth (via
+  `PrismaticWeb.Landing.PlatformTruthCache`), the OSINT ToolRegistry, the Blog
+  Articles registry and the agent inventory. A count no subsystem has reported
+  (the dead HTTP render, a cold registry) renders as "unknown" with a marker,
+  never as a placeholder number.
+
+  The capability cards are editorial copy written for this page, not
+  customer testimonials. The calibration surface it links to runs on demo
+  data until real outcomes are recorded, and the page says so.
 
   Visualizations are progressive: Three.js hero (decorative), P5.js pipeline
   (illustrative), Chart.js live charts (factual). All three degrade gracefully
@@ -51,6 +58,10 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   # to <a href> automatically and avoid the LiveView cross-session warning.
   @live_session :landing
 
+  # Shared with the "/" landing (Live.Public.LandingLive). Relative path under
+  # the endpoint's static root; mount/3 prefixes Endpoint.url/0.
+  @og_image_path "/images/og/prismatic-early-access.png"
+
   @impl true
   def mount(_params, _session, socket) do
     # Why: PERF — bundle/0 walks the filesystem via PlatformTruth on cache miss
@@ -71,8 +82,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
        UnifiedTable.unified_seo(
          page_title: "Prismatic — Decision Infrastructure for OSINT, DD, HR Screening",
          description:
-           "Enterprise decision infrastructure: 552 specialized AI agents, 1000+ OSINT sources, real-time analysis. Czech compliance ready.",
-         image: "/images/og/prismatic-hero.png",
+           "Decision infrastructure for OSINT, due diligence and HR screening: " <>
+             "traceable evidence, auditable scoring, live OSINT registry. Czech compliance ready.",
+         # og:image must be absolute. The source file is
+         # assets/static/images/og/; copying it into priv/static, where
+         # Plug.Static serves /images from, is B51 (#2147). Until then the URL
+         # 404s on a clean build.
+         image: PrismaticWeb.Endpoint.url() <> @og_image_path,
          type: "website",
          current_url: PrismaticWeb.Endpoint.url() <> "/"
        )
@@ -87,8 +103,11 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
      |> assign(:live_session, @live_session)}
   end
 
-  # Editorial capability slides for the landing carousel. Static (like the page's
-  # section headlines) — the live numbers stay in the data-bound metric sections.
+  # Editorial capability cards. Static copy written for this page (like the
+  # section headlines), not customer testimonials; the live numbers stay in the
+  # data-bound metric sections. Each map carries exactly the keys the card
+  # template reads: eyebrow, title, body, href, cta, tint. Paths use ~p so a
+  # removed route fails compilation instead of shipping a broken link.
   defp carousel_slides do
     [
       %{
@@ -96,16 +115,16 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         title: "From raw evidence to a decision you can defend.",
         body:
           "Collection, hypothesis competition, deterministic scoring and outcome tracking — one auditable pipeline instead of scattered tools.",
-        href: "/investigate",
+        href: ~p"/investigate",
         cta: "See the pipeline",
         tint: "from-indigo-900/70 via-gray-950 to-gray-950"
       },
       %{
         eyebrow: "OSINT coverage",
-        title: "1000+ self-registering sources, one query surface.",
+        title: "Self-registering sources, one query surface.",
         body:
-          "Czech, EU, UK, US, sanctions and global adapters register themselves at compile time — no hardcoded tool lists, no manual wiring.",
-        href: "/osint/toolbox",
+          "Czech, EU, UK, US, sanctions and global adapters register themselves in the tool registry at boot — no hardcoded tool lists, no manual wiring.",
+        href: ~p"/osint/tools",
         cta: "Open the toolbox",
         tint: "from-emerald-900/60 via-gray-950 to-gray-950"
       },
@@ -114,7 +133,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         title: "Hypothesis competition, triple-verified.",
         body:
           "Competing explanations are scored against the evidence, with provenance and uncertainty carried end to end — not a single black-box verdict.",
-        href: "/corporate-dd",
+        href: ~p"/corporate-dd",
         cta: "Explore DD",
         tint: "from-purple-900/60 via-gray-950 to-gray-950"
       },
@@ -122,7 +141,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         eyebrow: "HR screening",
         title: "Deterministic, auditable candidate scoring.",
         body: "Same inputs, same score, every time — with a full trail of why, built for defensibility under scrutiny.",
-        href: "/hr-screening",
+        href: ~p"/hr-screening",
         cta: "See screening",
         tint: "from-sky-900/60 via-gray-950 to-gray-950"
       },
@@ -131,7 +150,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         title: "Czech NIS2 / ZKB attack-surface monitoring.",
         body:
           "Continuous external attack-surface management mapped to Czech critical-infrastructure obligations, reportable on demand.",
-        href: "/perimeter",
+        href: ~p"/perimeter",
         cta: "View perimeter",
         tint: "from-red-900/50 via-gray-950 to-gray-950"
       }
@@ -151,15 +170,20 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
       _ -> empty_graph()
     end
   rescue
-    _ -> empty_graph()
+    # ArchitectureGraph.build/0 rescues its own read and parse failures and
+    # returns an empty graph, and an exception inside the linked task would
+    # exit this process rather than reach this clause. This list covers the
+    # Task calls themselves.
+    _e in [ArgumentError, RuntimeError, ErlangError] -> empty_graph()
   end
 
+  # Graph not read (dead render, timeout): counts are unknown (nil), not 0.
   defp empty_graph do
     %{
       nodes: [],
       edges: [],
       categories: [],
-      stats: %{node_count: 0, edge_count: 0}
+      stats: %{node_count: nil, edge_count: nil}
     }
   end
 
@@ -227,10 +251,9 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </.smart_link>.
                 </p>
                 <p class="mt-4 text-sm text-gray-500 font-mono">
-                  <span class="text-red-600">{LiveData.bundle_osint_total(@data)}</span>
-                  live OSINT sources · <span class="text-white">{LiveData.bundle_agent_total(@data)}</span>
-                  agents · <span class="text-white">{LiveData.bundle_app_total(@data)}</span>
-                  apps on the BEAM
+                  <.live_count value={LiveData.bundle_osint_total(@data)} class="text-red-600" /> live OSINT sources ·
+                  <.live_count value={LiveData.bundle_agent_total(@data)} class="text-white" /> agents ·
+                  <.live_count value={LiveData.bundle_app_total(@data)} class="text-white" /> apps on the BEAM
                 </p>
                 <div class="mt-10 flex flex-col sm:flex-row gap-4">
                   <.smart_link
@@ -289,7 +312,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             </div>
           </section>
 
-          <%!-- 🎯 AWESOME 16:9 Testimonial Cards (NO MORE UGLY CAROUSEL!) --%>
+          <%!-- Capability cards (16:9). Editorial copy, not testimonials. --%>
           <section
             id="capabilities"
             class="border-t border-white/[0.08] py-20 sm:py-24"
@@ -302,47 +325,35 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   One decision substrate, many surfaces.
                 </h2>
                 <p class="mt-4 text-sm text-gray-400 leading-relaxed">
-                  Real testimonials from our decision infrastructure. Evidence-driven, auditable, powerful.
+                  What each surface of the decision infrastructure does. Every card links to the running surface.
                 </p>
               </div>
 
-              <%!-- 🚀 AWESOME Testimonial Grid (16:9 Cards) --%>
               <div
-                id="capability-testimonials"
+                id="capability-cards"
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
                 role="region"
-                aria-label="Platform capabilities testimonials"
+                aria-label="Platform capabilities"
               >
                 <%= for {slide, index} <- Enum.with_index(@carousel_slides) do %>
                   <article
                     class="group relative aspect-[16/9] overflow-hidden rounded-3xl bg-gradient-to-br from-gray-950 via-gray-950/90 to-gray-950/80 border border-white/10 hover:border-red-500/60 transition-all duration-500 hover:scale-[1.03] focus-within:border-red-500/80 focus-within:scale-[1.03] shadow-xl hover:shadow-red-500/20 hover:shadow-2xl"
-                    data-testid={"testimonial-card-#{index}"}
-                    aria-labelledby={"testimonial-title-#{index}"}
+                    data-testid={"capability-card-#{index}"}
+                    aria-labelledby={"capability-title-#{index}"}
                   >
-                    <%!-- 🖼️ Background Image with Cinematic Overlay --%>
-                    <div class="absolute inset-0">
-                      <img
-                        src={slide.image_path}
-                        alt={slide.image_alt}
-                        class="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
-                        loading="lazy"
-                      />
-                      <%!-- 🎨 Dynamic gradient that changes on hover --%>
+                    <%!-- Background: tint gradient plus a bottom fade for legibility --%>
+                    <div class="absolute inset-0" aria-hidden="true">
                       <div class={[
                         "absolute inset-0 bg-gradient-to-br transition-opacity duration-500",
                         slide.tint,
                         "group-hover:opacity-95"
                       ]}>
                       </div>
-                      <%!-- 🎬 Cinematic overlay --%>
                       <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
                     </div>
 
-                    <%!-- ✨ Perfect Content Layout --%>
                     <div class="relative h-full flex flex-col justify-between p-8 lg:p-10">
-                      <%!-- 📝 Top: Testimonial Quote --%>
                       <div class="space-y-6">
-                        <%!-- 🔴 Animated Brand Element --%>
                         <div class="flex items-center gap-3">
                           <div class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse shadow-sm shadow-red-500/50"></div>
                           <span class="text-red-400 text-xs uppercase tracking-[0.2em] font-bold">
@@ -350,35 +361,21 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                           </span>
                         </div>
 
-                        <%!-- 💬 Hero Quote with Quote Marks --%>
-                        <blockquote class="relative">
-                          <svg
-                            class="absolute -top-3 -left-3 h-10 w-10 text-red-500/40"
-                            fill="currentColor"
-                            viewBox="0 0 32 32"
-                            aria-hidden="true"
-                          >
-                            <path d="m9.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
-                            <path d="m23.352 4c-1.177 0-2.139.909-2.284 2.081c-.23 1.866-.304 4.045-.309 6.4v.011c-.006 2.301-.006 4.734.236 6.6c.242 1.866.726 3.164 1.521 3.998c.795.834 1.945 1.251 3.525 1.251s3.207-.417 4.152-1.251c.945-.834 1.449-2.132 1.691-3.998c.242-1.866.242-4.299.236-6.6v-.011c-.004-2.355-.078-4.534-.309-6.4c-.145-1.172-1.107-2.081-2.284-2.081z" />
-                          </svg>
-                          <h3
-                            id={"testimonial-title-#{index}"}
-                            class="text-2xl lg:text-3xl font-bold leading-tight text-white pl-8 group-hover:text-red-50 transition-colors duration-300"
-                          >
-                            {slide.title}
-                          </h3>
-                        </blockquote>
+                        <h3
+                          id={"capability-title-#{index}"}
+                          class="text-2xl lg:text-3xl font-bold leading-tight text-white group-hover:text-red-50 transition-colors duration-300"
+                        >
+                          {slide.title}
+                        </h3>
 
-                        <%!-- 📄 Supporting Evidence --%>
                         <p class="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors duration-300 line-clamp-3">
                           {slide.body}
                         </p>
                       </div>
 
-                      <%!-- 👥 Bottom: Professional Footer --%>
-                      <footer class="flex items-end justify-between pt-6">
-                        <%!-- 🔥 Glassmorphism CTA Button --%>
+                      <div class="flex items-end justify-between pt-6">
                         <.smart_link
+                          from={:landing}
                           navigate={slide.href}
                           class="inline-flex items-center gap-3 bg-white/10 hover:bg-red-600/90 backdrop-blur-xl border border-white/20 hover:border-red-500/60 rounded-2xl px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 group/cta shadow-lg hover:shadow-red-500/25"
                         >
@@ -398,21 +395,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                             />
                           </svg>
                         </.smart_link>
-
-                        <%!-- ✅ Bottom Card Footer Badge --%>
-                        <div class="text-right">
-                          <div class="inline-flex items-center gap-2.5 bg-black/30 backdrop-blur-lg rounded-xl px-4 py-2 border border-white/10 shadow-sm">
-                            <svg class="h-3.5 w-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                              <path
-                                fill-rule="evenodd"
-                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                clip-rule="evenodd"
-                              />
-                            </svg>
-                            <span class="text-xs text-gray-200 font-semibold tracking-wide">Evidence-driven</span>
-                          </div>
-                        </div>
-                      </footer>
+                      </div>
                     </div>
                   </article>
                 <% end %>
@@ -430,7 +413,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     Every number below is read from the running system.
                   </h2>
                   <p class="mt-4 text-sm text-gray-400 leading-relaxed">
-                    Resolved at page load from the platform truth registry. No static claims.
+                    Resolved at page load from the platform truth registry. No static claims: a value
+                    the system has not reported yet reads "unknown", never a placeholder number.
                   </p>
                 </div>
                 <div class="text-xs text-gray-600 font-mono">
@@ -568,7 +552,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </h2>
                 <p class="mt-4 text-gray-400">
                   Evidence in. Hypotheses compete. Scores computed deterministically.
-                  Recommendations traceable to source. Outcomes tracked. System calibrates.
+                  Recommendations traceable to source. Outcomes tracked for calibration.
                 </p>
               </div>
 
@@ -577,13 +561,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   Live OSINT registry · manual input · document ingestion. Every item tracked with provenance and reliability score.
                 </.pipeline_card>
                 <.pipeline_card stage="Analysis" title="Hypothesis Competition" href={~p"/corporate-dd"}>
-                  Explicit competing hypotheses. Bayesian posterior updating. No hidden assumptions. Every hypothesis evaluated against evidence.
+                  Explicit competing hypotheses. Bayesian-inspired posterior confidence updates. No hidden assumptions. Every hypothesis evaluated against evidence.
                 </.pipeline_card>
                 <.pipeline_card stage="Output" title="Deterministic Scoring" href={~p"/hr-screening"}>
                   Multi-dimension scorecard. Weighted contributions. Contradiction detection. Confidence derived from data, not vibes.
                 </.pipeline_card>
                 <.pipeline_card stage="Feedback" title="Outcome Tracking" href={~p"/osint-dossier"}>
-                  Record actual outcomes. Compare against recommendations. Measure accuracy. System improves through calibration.
+                  Record actual outcomes. Compare against recommendations. Measure accuracy. The calibration view runs on demo data until real outcomes are recorded.
                 </.pipeline_card>
               </div>
             </div>
@@ -628,7 +612,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     </:blurb>
                     <:bullet>Evidence collection from live OSINT registry with provenance</:bullet>
                     <:bullet>Multi-dimension scoring: legal, financial, integrity, evidence completeness</:bullet>
-                    <:bullet>Competing hypothesis evaluation with Bayesian posterior updating</:bullet>
+                    <:bullet>Competing hypothesis evaluation with Bayesian-inspired posterior confidence</:bullet>
                     <:related href={~p"/blog/complete-guide-to-prismatic-osint-adapters"} label="OSINT adapters guide" />
                     <:related href={~p"/glossary"} label="Glossary" />
                     <:related href={~p"/hub/dd/cases"} label="Case runner" />
@@ -646,9 +630,9 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                       Continuous external risk monitoring with behavioral anomaly detection
                       and board-grade reporting for critical infrastructure.
                     </:blurb>
-                    <:bullet>Structured scoring pipeline across eight risk dimensions</:bullet>
+                    <:bullet>Structured multi-dimension risk scoring pipeline</:bullet>
                     <:bullet>Statistical anomaly detection with drift monitoring</:bullet>
-                    <:bullet>NIS2, DORA, ZKB compliance mapping with evidence chains</:bullet>
+                    <:bullet>NIS2 and ZKB compliance mapping with evidence chains</:bullet>
                     <:related href={~p"/cer"} label="CER / NIS2" />
                     <:related href={~p"/hub/perimeter"} label="Perimeter (EASM)" />
                     <:related href={~p"/blog"} label="Compliance writing" />
@@ -664,7 +648,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   >
                     <:blurb>
                       Multi-source intelligence gathering with entity resolution
-                      and relationship graph analysis across {LiveData.bundle_osint_total(@data)} adapters.
+                      and relationship graph analysis across <.live_count value={LiveData.bundle_osint_total(@data)} />
+                      adapters.
                     </:blurb>
                     <:bullet>Self-registering adapters (Czech, EU, UK, US, global, sanctions)</:bullet>
                     <:bullet>Entity resolution with graph-based relationship mapping</:bullet>
@@ -683,13 +668,15 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     outcome="Every decision traceable to evidence. Every recommendation auditable. System accuracy measurable."
                   >
                     <:blurb>
-                      Decision infrastructure that separates evidence from opinion,
-                      tracks outcomes, and calibrates over time.
+                      Decision infrastructure that separates evidence from opinion
+                      and tracks outcomes for calibration.
                     </:blurb>
                     <:bullet>Explicit hypothesis competition with evidence linking</:bullet>
                     <:bullet>Confidence derived from evidence quantity, quality, consistency</:bullet>
-                    <:bullet>Outcome tracking with recommendation-vs-reality calibration</:bullet>
-                    <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration" />
+                    <:bullet>
+                      Recommendation-vs-reality calibration view (demo data until real outcomes are recorded)
+                    </:bullet>
+                    <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration (demo data)" />
                     <:related href={~p"/blog/meta-evolution-when-ai-evolves-ai"} label="Meta-evolution" />
                     <:related href={~p"/glossary"} label="Key terms" />
                   </.module_card>
@@ -705,10 +692,11 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 <div class="max-w-xl">
                   <span class="text-xs uppercase tracking-widest text-red-600">OSINT breakdown</span>
                   <h2 id="osint-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
-                    {LiveData.bundle_osint_total(@data)} adapters. Five source domains.
+                    <.live_count value={LiveData.bundle_osint_total(@data)} /> adapters across
+                    <.live_count value={LiveData.format_count(LiveData.osint_domain_count(@data.osint))} /> source domains.
                   </h2>
                   <p class="mt-3 text-gray-400 text-sm">
-                    Self-registering at compile time. Each adapter is a typed, testable unit
+                    Self-registering at boot. Each adapter is a typed, testable unit
                     with a declared capability surface — clickable in the toolbox.
                   </p>
                 </div>
@@ -739,7 +727,10 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     Domains
                   </span>
                   <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white">Categories</h3>
-                  <ul class="mt-5 flex-1 space-y-2 text-sm" role="list">
+                  <p :if={@data.osint.categories == []} class="mt-5 flex-1 text-sm text-gray-500">
+                    Category breakdown: <.live_count value={LiveData.unknown_label()} />
+                  </p>
+                  <ul :if={@data.osint.categories != []} class="mt-5 flex-1 space-y-2 text-sm" role="list">
                     <%= for {cat, count} <- Enum.take(@data.osint.categories, 10) do %>
                       <li>
                         <.smart_link
@@ -840,7 +831,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     SCORING
                   </span>
                   <p class="mt-3 text-xs text-gray-400 leading-relaxed">
-                    Brier &amp; ECE calibration. Reliability diagram. Drift alerts.
+                    Brier &amp; ECE calibration. Reliability diagram. Drift alerts. Demo data until real outcomes are recorded.
                   </p>
                 </.smart_link>
                 <.smart_link
@@ -877,7 +868,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   href={~p"/blog"}
                   cta="Browse articles"
                 >
-                  <span class="text-red-600 font-mono">{@data.blog.total}</span>
+                  <.live_count value={LiveData.format_count(@data.blog.total)} class="text-red-600 font-mono" />
                   articles on intelligence operations, decision theory,
                   OSINT methodology, and platform engineering.
                 </.ecosystem_card>
@@ -898,12 +889,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </.ecosystem_card>
 
                 <.ecosystem_card kind="Integrate" title="REST API" href={~p"/swaggerui"} cta="View API docs">
-                  Auto-introspecting OpenAPI 3.0 gateway. Every public function
-                  exposed as a documented endpoint. SwaggerUI included.
+                  Auto-introspecting OpenAPI 3.0 gateway. Allowlisted router routes
+                  exposed as documented endpoints. SwaggerUI included.
                 </.ecosystem_card>
 
                 <.ecosystem_card kind="Discover" title="OSINT Toolbox" href={~p"/hub/osint/tools"} cta="Browse tools">
-                  <span class="text-red-600 font-mono">{LiveData.bundle_osint_total(@data)}</span>
+                  <.live_count value={LiveData.bundle_osint_total(@data)} class="text-red-600 font-mono" />
                   self-registering intelligence adapters — Czech business registers,
                   sanctions lists, EU/UK/US databases, global sources.
                 </.ecosystem_card>
@@ -1016,8 +1007,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </h2>
                 <p class="mt-4 text-gray-400">
                   Not a diagram of aspirations. A map of running infrastructure —
-                  <span class="text-white font-medium">{@arch_graph.stats.node_count}</span>
-                  OTP applications, <span class="text-white font-medium">{@arch_graph.stats.edge_count}</span>
+                  <.live_count value={LiveData.format_count(@arch_graph.stats.node_count)} class="text-white font-medium" />
+                  OTP applications,
+                  <.live_count
+                    value={LiveData.format_count(@arch_graph.stats.edge_count)}
+                    class="text-white font-medium"
+                  />
                   in-umbrella dependencies, parsed live from each <code class="text-gray-300 bg-white/[0.04] px-1 rounded">apps/*/mix.exs</code>. <.smart_link
                     from={:landing}
                     navigate={~p"/hub/kernel/routes"}
@@ -1052,7 +1047,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 data-graph={Jason.encode!(@arch_graph)}
                 class="relative rounded-2xl border border-white/10 bg-gray-950/80 shadow-sm h-[480px] sm:h-[560px] overflow-hidden"
                 role="img"
-                aria-label={"Force-directed graph of #{@arch_graph.stats.node_count} OTP applications and #{@arch_graph.stats.edge_count} dependencies, colored by domain"}
+                aria-label={"Force-directed graph of #{LiveData.format_count(@arch_graph.stats.node_count)} OTP applications and #{LiveData.format_count(@arch_graph.stats.edge_count)} dependencies, colored by domain"}
               >
                 <noscript>
                   <pre class="text-gray-400 leading-relaxed font-mono text-xs p-6 overflow-x-auto">{Phoenix.HTML.raw(architecture_diagram())}</pre>
@@ -1152,8 +1147,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   RUNTIME
                 </span>
                 <p class="mt-4 text-sm text-gray-400 leading-relaxed">
-                  <span class="text-white font-medium">{LiveData.bundle_app_total(@data)}</span>
-                  umbrella apps on the BEAM. Supervision trees for self-healing. Sub-millisecond GenServer latency.
+                  <.live_count value={LiveData.bundle_app_total(@data)} class="text-white font-medium" />
+                  umbrella apps on the BEAM. Supervision trees for self-healing.
                 </p>
               </.smart_link>
               <.smart_link
@@ -1178,7 +1173,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   INTELLIGENCE
                 </span>
                 <p class="mt-4 text-sm text-gray-400 leading-relaxed">
-                  <span class="text-white font-medium">{LiveData.bundle_agent_total(@data)}</span>
+                  <.live_count value={LiveData.bundle_agent_total(@data)} class="text-white font-medium" />
                   agents. Self-registering OSINT adapters. Epistemic confidence framework. Deterministic scoring.
                 </p>
               </.smart_link>
@@ -1516,11 +1511,6 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     </.smart_link>
                   </li>
                   <li>
-                    <a href="https://github.com/korczis/prismatic-platform" class="hover:text-white transition-colors">
-                      GitHub
-                    </a>
-                  </li>
-                  <li>
                     <a href="mailto:korczis@gmail.com" class="hover:text-white transition-colors">Contact</a>
                   </li>
                 </ul>
@@ -1532,20 +1522,6 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 <span class="text-xs text-gray-600">Decision Infrastructure under Uncertainty</span>
               </div>
               <div class="flex items-center gap-6 text-xs text-gray-600">
-                <a
-                  href="https://github.com/korczis/prismatic-platform"
-                  class="hover:text-gray-400 transition-colors"
-                  aria-label="GitHub repository"
-                >
-                  GitHub
-                </a>
-                <a
-                  href="https://gitlab.com/korczis/prismatic-platform"
-                  class="hover:text-gray-400 transition-colors"
-                  aria-label="GitLab repository"
-                >
-                  GitLab
-                </a>
                 <a href="mailto:korczis@gmail.com" class="hover:text-gray-400 transition-colors">Contact</a>
                 <span class="font-serif italic text-gray-700">SIG NIHL</span>
               </div>
@@ -1561,6 +1537,34 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   # Function components (local to the landing page)
   # -------------------------------------------------------------------------
 
+  # A pre-formatted count from LiveData. The unknown label (a count no
+  # subsystem has reported) renders muted, with a tooltip and screen-reader
+  # text, and carries data-test="unmeasured" so tests and crawlers can tell
+  # it apart from a measured value.
+  @doc """
+  Renders a count. `LiveData.unknown_label/0` gets the unmeasured marker
+  (`data-test="unmeasured"`, a title and sr-only text); a measured value
+  renders plain.
+  """
+  attr :value, :string, required: true
+  attr :class, :any, default: nil
+
+  def live_count(assigns) do
+    assigns = assign(assigns, :unknown?, assigns.value == LiveData.unknown_label())
+
+    ~H"""
+    <span
+      :if={@unknown?}
+      class="text-gray-500"
+      data-test="unmeasured"
+      title="Not measured: this subsystem has not reported a value yet"
+    >
+      {@value}<span class="sr-only"> (not measured yet)</span>
+    </span>
+    <span :if={!@unknown?} class={@class}>{@value}</span>
+    """
+  end
+
   attr :label, :string, required: true
   attr :value, :string, required: true
   attr :href, :string, default: nil
@@ -1575,7 +1579,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
         <span class={["block text-3xl sm:text-4xl font-bold transition-colors", value_tint_class(@tint)]}>
-          {@value}
+          <.live_count value={@value} />
         </span>
         <span class="mt-2 block text-[11px] uppercase tracking-widest text-gray-500 group-hover:text-gray-300 transition-colors">
           {@label}
@@ -1584,7 +1588,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
     <% else %>
       <div class="flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm">
         <span class={["block text-3xl sm:text-4xl font-bold", value_tint_class(@tint)]}>
-          {@value}
+          <.live_count value={@value} />
         </span>
         <span class="mt-2 block text-[11px] uppercase tracking-widest text-gray-500">
           {@label}

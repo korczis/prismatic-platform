@@ -2,13 +2,177 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   @moduledoc """
   Comprehensive tests for the Decision Landing page (now at /platform).
 
-  Covers: hero, system pipeline, modules, ecosystem, architecture,
-  numbers, use cases, CTA, footer, accessibility, navigation links.
+  Covers: dead and connected render of both routes, hero, system pipeline,
+  modules, ecosystem, architecture, numbers, use cases, CTA, footer,
+  accessibility, navigation links, and the truthfulness of the page copy.
   """
 
   use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
+
+  @routes ["/platform", "/decisions"]
+
+  # Regression (#2144): commit 103e2bb4c9 made the capability cards read
+  # slide.image_path / slide.image_alt, which no carousel_slides/0 map has, so
+  # both routes raised KeyError on the dead and the connected render. A card
+  # field read without data in every slide map fails every test below.
+  describe "render on both routes (dead and connected)" do
+    for path <- @routes do
+      test "#{path} renders on the dead (HTTP) render", %{conn: conn} do
+        html = conn |> get(unquote(path)) |> html_response(200)
+
+        assert html =~ "Decisions under uncertainty"
+        assert html =~ ~s|id="capability-cards"|
+        assert html =~ ~s|data-testid="capability-card-0"|
+      end
+
+      test "#{path} mounts connected and renders every capability card", %{conn: conn} do
+        {:ok, view, html} = live(conn, unquote(path))
+
+        assert html =~ "Decisions under uncertainty"
+
+        for index <- 0..4 do
+          assert has_element?(view, ~s|[data-testid="capability-card-#{index}"]|),
+                 "expected capability card #{index} on #{unquote(path)}"
+        end
+      end
+    end
+  end
+
+  describe "capability cards are editorial, not testimonials (#2146)" do
+    test "the section never calls the cards testimonials", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/platform")
+
+      section = extract_capabilities_section(html)
+      assert section != ""
+      refute section =~ ~r/testimonial/i
+    end
+
+    test "cards render no <img> without an image source", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/platform")
+
+      refute extract_capabilities_section(html) =~ "<img"
+    end
+  end
+
+  describe "copy states only what the code does (#2146)" do
+    # Scoped to the page's own copy: <main>, minus the live blog feed, whose
+    # article summaries are content this page does not author.
+    setup %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/platform")
+
+      [main] = Regex.run(~r|<main[^>]*id="main-content".*?</main>|s, html)
+      %{html: Regex.replace(~r|<section[^>]*id="writing".*?</section>|s, main, "")}
+    end
+
+    test "no DORA mapping is claimed", %{html: html} do
+      refute html =~ ~r/\bDORA\b/
+      assert html =~ "NIS2 and ZKB compliance mapping"
+    end
+
+    test "the REST API claims allowlisted router routes, not every public function", %{html: html} do
+      refute html =~ ~r/every public function/i
+      assert html =~ "Allowlisted router routes"
+    end
+
+    test "adapters register at boot, not at compile time", %{html: html} do
+      refute html =~ ~r/compile time/i
+      assert html =~ "Self-registering at boot."
+      assert html =~ "in the tool registry at boot"
+    end
+
+    test "no unmeasured latency claim", %{html: html} do
+      refute html =~ ~r/sub-millisecond/i
+    end
+
+    test "no hand-written source or agent counts in the copy", %{html: html} do
+      refute html =~ "1000+"
+      refute html =~ "Five source domains"
+    end
+
+    test "calibration is labelled as demo data", %{html: html} do
+      assert html =~ "Calibration (demo data)"
+      assert html =~ "Demo data until real outcomes are recorded."
+      assert html =~ "runs on demo data until real outcomes are recorded"
+    end
+
+    test "posterior claim matches HypothesisEngine (Bayesian-inspired)", %{html: html} do
+      refute html =~ "Bayesian posterior updating"
+      assert html =~ "Bayesian-inspired posterior confidence"
+    end
+  end
+
+  describe "unmeasured counts render as unknown (#2145)" do
+    test "the dead render shows no skeleton defaults, only unknown markers", %{conn: conn} do
+      html = conn |> get("/platform") |> html_response(200)
+
+      hero = extract_section_by_heading(html, "hero-heading")
+      live_section = extract_section_by_heading(html, "live-heading")
+      osint = extract_section_by_heading(html, "osint-heading")
+
+      for section <- [hero, live_section, osint] do
+        assert section =~ ~s|data-test="unmeasured"|
+        refute section =~ ~r/>\s*(128|552|94)\s*</
+      end
+
+      assert osint =~ "source domains."
+
+      # skeleton/0 has no timestamp; the template renders it as a dash.
+      assert live_section =~ ~r/Updated\s+—/
+      refute osint =~ ~r/>\s*(global|czech|eu|sanctions|us)\s*</i
+    end
+
+    test "live_count marks only the unknown label as unmeasured" do
+      unknown = PrismaticWeb.Landing.LiveData.unknown_label()
+
+      unknown_html =
+        render_component(&PrismaticWeb.Landing.DecisionLandingLive.live_count/1, value: unknown)
+
+      assert unknown_html =~ ~s|data-test="unmeasured"|
+      assert unknown_html =~ "not measured yet"
+
+      measured_html =
+        render_component(&PrismaticWeb.Landing.DecisionLandingLive.live_count/1, value: "128")
+
+      refute measured_html =~ "unmeasured"
+      # Positive control: the regex the dead-render test refutes matches a
+      # measured count in the markup live_count produces.
+      assert measured_html =~ ~r/>\s*(128|552|94)\s*</
+    end
+
+    test "the architecture graph reports unknown, not 0, before it is read", %{conn: conn} do
+      html = conn |> get("/platform") |> html_response(200)
+
+      architecture = extract_section_by_heading(html, "architecture-heading")
+      assert architecture =~ ~s|data-test="unmeasured"|
+      refute architecture =~ ~r/>\s*0\s*<\/span>\s*OTP applications/
+    end
+  end
+
+  describe "public links (#2147)" do
+    test "the capability CTA links to the public toolbox route", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/platform")
+
+      section = extract_capabilities_section(html)
+      assert section =~ ~s|href="/osint/tools"|
+      refute section =~ "/osint/toolbox"
+    end
+
+    # This checks the source asset only. Plug.Static serves /images from
+    # priv/static, and nothing copies assets/static/images there yet; the
+    # served-URL check (GET returns 200) belongs with that copy step (B51, #2147).
+    test "og:image is an absolute URL whose source asset exists in assets/static",
+         %{conn: conn} do
+      html = conn |> get("/platform") |> html_response(200)
+
+      assert html =~
+               ~r|<meta property="og:image" content="https?://[^"]+/images/og/prismatic-early-access\.png"|
+
+      asset = Path.expand("../../../../assets/static/images/og/prismatic-early-access.png", __DIR__)
+      assert File.exists?(asset), "og:image source file missing: #{asset}"
+    end
+  end
 
   describe "hero section" do
     test "does not render hub sidebar shell on the decision landing route", %{conn: conn} do
@@ -227,7 +391,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       assert html =~ ~s|href="/glossary"|
       assert html =~ ~s|href="/hub/academy"|
       assert html =~ ~s|href="/labs"|
-      assert html =~ ~s|href="/hub/api"|
+      assert html =~ ~s|href="/swaggerui"|
       assert html =~ ~s|href="/hub/osint/tools"|
     end
 
@@ -381,10 +545,16 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       assert html =~ ~s|href="/swaggerui"|
     end
 
-    test "renders external links", %{conn: conn} do
+    # LQ1: both repositories are private; anonymous visitors get 404 or a
+    # sign-in page. Re-add the links only when a repository goes public.
+    test "does not link to the private source repositories", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "github.com/korczis/prismatic-platform"
-      assert html =~ "gitlab.com/korczis/prismatic-platform"
+
+      footer = extract_site_footer(html)
+      assert footer =~ "SIG NIHL"
+      refute footer =~ "github.com/korczis"
+      refute footer =~ "gitlab.com/korczis"
+      assert footer =~ "mailto:korczis@gmail.com"
     end
   end
 
@@ -523,6 +693,20 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
       # Module 01 → /corporate-dd is in :landing (same session) → must keep navigate.
       assert modules_html =~ ~r|<a[^>]+href="/corporate-dd"[^>]+data-phx-link="redirect"|s
+    end
+  end
+
+  defp extract_capabilities_section(html) do
+    case Regex.run(~r|<section[^>]*id="capabilities".*?</section>|s, html) do
+      [match] -> match
+      _ -> ""
+    end
+  end
+
+  defp extract_site_footer(html) do
+    case Regex.run(~r|<footer[^>]*aria-label="Site footer".*?</footer>|s, html) do
+      [match] -> match
+      _ -> ""
     end
   end
 
