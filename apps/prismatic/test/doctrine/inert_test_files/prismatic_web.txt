@@ -73,7 +73,6 @@ prismatic_web/audio/buffer_test.ex
 prismatic_web/audio/transcriber_test.ex
 prismatic_web/auth/enterprise_guardian_test.ex
 prismatic_web/auth/guardian_test.ex
-prismatic_web/auth/jwt_test.ex
 prismatic_web/auth/session_test.ex
 prismatic_web/auth/sso_provider_test.ex
 prismatic_web/auth/token_blacklist_test.ex
