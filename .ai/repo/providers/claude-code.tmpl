@@ -19,6 +19,8 @@ report startup failures and inactive mesh with their reasons. Do not wait for a 
 The task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; work that outlives one session
 follows `.ai/repo/workflows/large-task.md`; the default profile is
 `{{DEFAULT_PROFILE}}`. `AGENTS.md` carries the same bootstrap for every other worker.
+After every completed step of a task, follow `.ai/repo/workflows/mesh-coordination.md` and
+rule `project.mesh-consulted-every-step` before starting the next one.
 
 Worktrees follow Prismatic's Worktree OS, not Majordomus's `-wt` topology: create them with
 `just wt-new <agent> <purpose>` under `../prismatic-worktrees/`, and see the Worktree OS

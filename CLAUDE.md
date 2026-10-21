@@ -64,7 +64,7 @@ Commands that actually exist, the worktree mandate, what blocks a commit, delega
 parallelism, evidence and completion, and where things are:
 [docs/development/repository-operating-contract.md](docs/development/repository-operating-contract.md).
 
-<!-- majordomus:begin 5a65e73625bb af59a646e5b1cfcb -->
+<!-- majordomus:begin 5a65e73625bb fa7b759b4cdef3cd -->
 # Majordomus bootstrap (generated)
 
 The repository's provider-neutral AI context lives under [`.ai/`](.ai/). Everything
@@ -86,6 +86,8 @@ report startup failures and inactive mesh with their reasons. Do not wait for a 
 The task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; work that outlives one session
 follows `.ai/repo/workflows/large-task.md`; the default profile is
 `implementation`. `AGENTS.md` carries the same bootstrap for every other worker.
+After every completed step of a task, follow `.ai/repo/workflows/mesh-coordination.md` and
+rule `project.mesh-consulted-every-step` before starting the next one.
 
 Worktrees follow Prismatic's Worktree OS, not Majordomus's `-wt` topology: create them with
 `just wt-new <agent> <purpose>` under `../prismatic-worktrees/`, and see the Worktree OS

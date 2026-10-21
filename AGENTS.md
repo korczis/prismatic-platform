@@ -326,7 +326,7 @@ can kill the process before cleanup. If `mix phx.server` starts slowly (>30s), c
 
 [GHL License](docs/ghl/README.md)
 
-<!-- majordomus:begin 5a65e73625bb 8e37cb086f46650a -->
+<!-- majordomus:begin 5a65e73625bb 11141bcdcfcb68ec -->
 # Majordomus bootstrap (generated)
 
 The provider-neutral AI context and governance layer lives under [`.ai/`](.ai/). The
@@ -342,10 +342,10 @@ Before substantive planning, implementation, review or repository mutation:
 This repository is supervised by Majordomus. At every session start, run
 `majordomus serve ensure`, `majordomus mesh status`, then `majordomus context`;
 report startup failures and inactive mesh with their reasons. Do not wait for a user request.
-Take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md` (work that outlives one
-session: `.ai/repo/workflows/large-task.md`), and expect `check`
-and `finish` to refuse work outside the task's scope. The default profile is
-`implementation`; the checkpoint interval it sets is `15m`.
+Take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md` (outliving one session:
+`.ai/repo/workflows/large-task.md`); `check` and `finish` refuse work outside the task's scope.
+Profile `implementation`, checkpoint interval `15m`. After every completed
+step, follow `.ai/repo/workflows/mesh-coordination.md` (rule `project.mesh-consulted-every-step`).
 
 Before working under a path, run `majordomus context resolve <path>` (or read the
 `README.md` chain from `.ai/` down to that directory): each document adds to its
@@ -355,6 +355,5 @@ loading is an optimisation; the Majordomus resolution is what applies.
 Worktrees follow the Worktree OS section above (`just wt-new`, `../prismatic-worktrees/`),
 not Majordomus's `-wt` topology; do not use `majordomus worktree create` or `migrate` here.
 
-A `.majordomus/` directory, if one exists, is an optional installation of the tool and not
-repository context.
+A `.majordomus/` directory, if present, is an optional tool installation, not repository context.
 <!-- majordomus:end -->
