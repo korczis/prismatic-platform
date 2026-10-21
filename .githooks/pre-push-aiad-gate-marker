@@ -151,22 +151,30 @@ has_ledger_marker() {
   local high=$((commit_ts_epoch + WINDOW_S))
 
   # Scan only the most recent 5000 lines (keeps perf bounded on long ledgers).
-  tail -n 5000 "$AUDIT_PASSED" 2>/dev/null | while IFS= read -r line; do
+  #
+  # Read into a variable and loop over a here-string, not
+  # `tail | while ...; done | grep -q`: the loop stops at the first match, so
+  # `tail` dies of SIGPIPE whenever the rest of the ledger exceeds a pipe
+  # buffer, and under pipefail the pipeline returned 141 for a row that IS
+  # there. That read as "no marker" and refused the push (#2132; the #2130
+  # class in this hook).
+  local recent line ts_str epoch
+  recent="$(tail -n 5000 "$AUDIT_PASSED" 2>/dev/null)" || return 1
+  while IFS= read -r line; do
     case "$line" in
       *'"resulting_commit"'*) continue ;;
       *'"type":"gate_passed"'*) ;;
       *) continue ;;
     esac
-    local ts_str epoch
-    ts_str="$(printf '%s' "$line" | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p')"
+    ts_str="$(sed -n 's/.*"ts":"\([^"]*\)".*/\1/p' <<< "$line")"
     [[ -n "$ts_str" ]] || continue
     epoch="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$ts_str" +%s 2>/dev/null \
       || date -u -d "$ts_str" +%s 2>/dev/null || echo 0)"
     if (( epoch >= low && epoch <= high )); then
-      printf 'match\n'
       return 0
     fi
-  done | grep -q '^match$'
+  done <<< "$recent"
+  return 1
 }
 
 # ---------------------------------------------------------------------------
@@ -518,8 +526,12 @@ _amnesty_grant_commit() {
   # assumes the pushed branch is checked out) is right — the one value
   # that's always correct regardless of what's checked out is the actual
   # sha being pushed, threaded in by the caller as `$push_tip`.
+  #
+  # `sed -n 1p`, not `head -n1`: sed reads to EOF, while `head` exits after one
+  # line and, under pipefail, a `git log` still writing would turn that into a
+  # SIGPIPE failure (the #2130 class, #2132).
   git log "$push_tip" --format='%H' -S"$needle" --reverse \
-    -- "$_AUDIT_OVERRIDES_RELPATH" 2>/dev/null | head -n1
+    -- "$_AUDIT_OVERRIDES_RELPATH" 2>/dev/null | sed -n 1p
 }
 
 # Extracts the "diff_files":["a","b"] array claimed on an evil_merge_reviewed
@@ -1036,7 +1048,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     if [[ -n "$commits" ]] && (( $(printf '%s\n' "$commits" | wc -l) > new_branch_cap )); then
       printf '[aiad-push-marker] scope truncated to %d of %d new commits (AIAD_PUSH_MARKER_MAX_NEW_BRANCH, no remote-tracking ref exists yet).\n' \
         "$new_branch_cap" "$(printf '%s\n' "$commits" | wc -l | tr -d '[:space:]')" >&2
-      commits="$(printf '%s\n' "$commits" | head -n "$new_branch_cap")"
+      # A here-string, not `printf | head`: past a pipe buffer of SHAs the
+      # writer would die of SIGPIPE under pipefail (#2130 class, #2132).
+      commits="$(head -n "$new_branch_cap" <<< "$commits")"
     fi
   fi
 

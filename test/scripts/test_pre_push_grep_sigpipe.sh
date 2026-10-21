@@ -427,6 +427,112 @@ if [[ $HAVE_MUTATION -eq 1 ]]; then
 fi
 
 # ==========================================================================
+printf '\n── H. pre-push-aiad-gate-marker reads its ledger by content (#2132) ──\n'
+# ==========================================================================
+
+# The sentinel had the same class: `has_ledger_marker` ended in
+# `tail -n 5000 ledger | while ...; done | grep -q '^match$'`. The loop stops at
+# the first match, `tail` dies of SIGPIPE once the rest of the ledger exceeds a
+# pipe buffer, and the function returned 141 for a row that is there: "no
+# marker", push refused. Latent while the live ledger is under 64 KiB.
+MARKER_SRC="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
+
+MARKER_HITS="$(early_exit_greps "$MARKER_SRC")"
+if [[ -z "$MARKER_HITS" ]]; then
+    pass "H1 .githooks/pre-push-aiad-gate-marker has no pipe into grep -q/-m/--quiet, grep >/dev/null or head"
+else
+    fail "H1 .githooks/pre-push-aiad-gate-marker still pipes into an early-exiting reader:"
+    printf '%s\n' "$MARKER_HITS" | sed 's/^/       /'
+fi
+
+# The live hook with the pipe form put back. Surgery on the CURRENT file,
+# asserted to apply, so a reword fails loudly instead of going vacuously green.
+MARKER_BROKEN="$SANDBOX/broken-gate-marker"
+if python3 - "$MARKER_SRC" "$MARKER_BROKEN" <<'PY'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+fixed_head = (
+    '  local recent line ts_str epoch\n'
+    '  recent="$(tail -n 5000 "$AUDIT_PASSED" 2>/dev/null)" || return 1\n'
+    '  while IFS= read -r line; do\n')
+broken_head = '  tail -n 5000 "$AUDIT_PASSED" 2>/dev/null | while IFS= read -r line; do\n'
+fixed_match = '      return 0\n    fi\n  done <<< "$recent"\n  return 1\n}\n'
+broken_match = "      printf 'match\\n'\n      return 0\n    fi\n  done | grep -q '^match$'\n}\n"
+if src.count(fixed_head) != 1 or src.count(fixed_match) != 1:
+    sys.exit(1)
+src = src.replace(fixed_head, broken_head).replace(fixed_match, broken_match)
+open(sys.argv[2], 'w', encoding='utf-8').write(src)
+PY
+then
+    pass "H2 mutation fixture: the pipe form was put back into has_ledger_marker"
+    MUT_MARKER_HITS="$(early_exit_greps "$MARKER_BROKEN" | wc -l | tr -d ' ')"
+    if [[ "$MUT_MARKER_HITS" -ge 1 ]]; then
+        pass "H3 MUTATION: the detector flags the reintroduced pipe in the marker hook"
+    else
+        fail "H3 MUTATION: the detector missed the reintroduced pipe in the marker hook"
+    fi
+else
+    fail "H2 mutation fixture: has_ledger_marker no longer has the shape this suite rewrites"
+    MARKER_BROKEN=""
+fi
+
+# Behaviour: the function, extracted from each hook, runs under the hook's own
+# shell options against a ledger of 4000 rows whose only time-window match is
+# the FIRST row, so about 800 KiB are still unread when the loop stops.
+extract_fn() { # <file> <name>
+    awk -v head="$2() {" 'index($0, head) == 1 { on = 1 } on { print } on && /^}$/ { exit }' "$1"
+}
+LEDGER_BIG="$SANDBOX/ledger-big.jsonl"
+LEDGER_LATE="$SANDBOX/ledger-late.jsonl"
+LEDGER_NONE="$SANDBOX/ledger-none.jsonl"
+COMMIT_EPOCH=1767225600   # 2026-01-01T00:00:00Z
+legacy_row='{"ts":"2026-01-01T00:00:10Z","type":"gate_passed","parent_at_gate_time":"p","branch":"main"}'
+FILLER_ROWS="$(awk 'BEGIN { for (i = 1; i <= 3999; i++)
+    printf "{\"ts\":\"2025-06-01T00:00:00Z\",\"type\":\"gate_passed\",\"resulting_commit\":\"%040d\",\"tree_sha\":\"%040d\",\"note\":\"filler row %d for a ledger past the pipe buffer\"}\n", i, i, i }')"
+printf '%s\n%s\n' "$legacy_row" "$FILLER_ROWS" > "$LEDGER_BIG"
+printf '%s\n%s\n' "$FILLER_ROWS" "$legacy_row" > "$LEDGER_LATE"
+printf '%s\n' "$FILLER_ROWS" > "$LEDGER_NONE"
+
+cat > "$SANDBOX/ledger-harness.sh" <<'EOH'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+AUDIT_PASSED="$1"
+WINDOW_S=1800
+# has_ledger_marker asks git for the commit time and nothing else.
+git() { printf '%s\n' "$COMMIT_EPOCH"; }
+# shellcheck disable=SC1090
+source "$2"
+rc=0
+has_ledger_marker 0123456789abcdef0123456789abcdef01234567 || rc=$?
+if [[ "$rc" -eq 0 ]]; then echo HIT; else echo "MISS rc=$rc"; fi
+EOH
+ledger_verdict() { # <ledger> <function file>
+    COMMIT_EPOCH="$COMMIT_EPOCH" bash "$SANDBOX/ledger-harness.sh" "$1" "$2" 2>&1
+}
+
+extract_fn "$MARKER_SRC" has_ledger_marker > "$SANDBOX/fn-fixed.sh"
+if grep -q '^has_ledger_marker() {$' "$SANDBOX/fn-fixed.sh" && grep -q '^}$' "$SANDBOX/fn-fixed.sh"; then
+    for ledger in "$LEDGER_BIG:H4 an early match in a 4000-row ledger is found:HIT" \
+                  "$LEDGER_LATE:H5 a match on the last row is found:HIT" \
+                  "$LEDGER_NONE:H6 a ledger without a match reads as no marker (rc 1, not a crash):MISS rc=1"; do
+        file="${ledger%%:*}"; rest="${ledger#*:}"; label="${rest%%:*}"; want="${rest#*:}"
+        got="$(ledger_verdict "$file" "$SANDBOX/fn-fixed.sh")"
+        if [[ "$got" == "$want" ]]; then pass "$label"; else fail "$label: got '$got', want '$want'"; fi
+    done
+else
+    fail "H4 has_ledger_marker could not be extracted from the live hook"
+fi
+if [[ -n "$MARKER_BROKEN" ]]; then
+    extract_fn "$MARKER_BROKEN" has_ledger_marker > "$SANDBOX/fn-broken.sh"
+    got="$(ledger_verdict "$LEDGER_BIG" "$SANDBOX/fn-broken.sh")"
+    if [[ "$got" == "MISS rc=141" ]]; then
+        pass "H7 MUTATION: the pipe form reads the same early match as a miss (rc 141, SIGPIPE)"
+    else
+        fail "H7 MUTATION: the pipe form was expected to miss with rc 141, got '$got'"
+    fi
+fi
+
+# ==========================================================================
 printf '\n── results ──\n'
 printf '  pass: %d\n  fail: %d\n\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]
