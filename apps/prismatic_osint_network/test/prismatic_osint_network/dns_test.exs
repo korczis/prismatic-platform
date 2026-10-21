@@ -95,15 +95,24 @@ defmodule PrismaticOsintNetwork.DNSTest do
     @tag :integration
     test "discovers subdomains using brute force" do
       {:ok, subdomains} =
-        DNS.discover_subdomains("example.com", techniques: [:brute_force], threads: 5, max_results: 3)
+        DNS.discover_subdomains("example.com",
+          techniques: [:brute_force],
+          threads: 5,
+          max_results: 3
+        )
 
       assert is_list(subdomains)
       assert length(subdomains) <= 3
     end
 
-    test "returns empty list for techniques that fail" do
-      {:ok, subdomains} = DNS.discover_subdomains("nonexistent12345.com", techniques: [:api], max_results: 5)
-      assert is_list(subdomains)
+    test "a technique that cannot answer is a typed error, never an empty list" do
+      # Without a SecurityTrails key the only technique is skipped; with one, the
+      # API may answer or fail. Either way an unread source is not `{:ok, []}`.
+      case DNS.discover_subdomains("nonexistent12345.com", techniques: [:api], max_results: 5) do
+        {:ok, subdomains} -> assert is_list(subdomains)
+        {:error, {:no_discovery_technique_ran, [api: _]}} -> :ok
+        {:error, {:subdomain_discovery_failed, [api: _]}} -> :ok
+      end
     end
 
     test "respects max_results" do

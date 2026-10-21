@@ -42,9 +42,30 @@ defmodule PrismaticOsintNetwork.DNS do
           cname_records: [dns_record()],
           soa_record: map() | nil,
           subdomains: [String.t()],
+          degraded: boolean(),
+          subdomain_errors: [{discovery_technique(), term()}],
           dnssec_enabled: boolean(),
           zone_transfer_vulnerable: boolean(),
           analyzed_at: DateTime.t()
+        }
+
+  @type discovery_technique :: :ct_logs | :brute_force | :api | atom()
+
+  @typedoc """
+  Outcome of subdomain discovery, per technique.
+
+  - `:subdomains` - the subdomains found by the techniques that completed
+  - `:completed` - techniques that ran and returned an answer (possibly empty)
+  - `:errors` - techniques that failed, with their typed reason
+  - `:skipped` - techniques that were not run because their source is not configured
+  - `:degraded` - `true` when at least one technique failed, so `:subdomains` is incomplete
+  """
+  @type discovery_report :: %{
+          subdomains: [String.t()],
+          completed: [discovery_technique()],
+          errors: [{discovery_technique(), term()}],
+          skipped: [{discovery_technique(), term()}],
+          degraded: boolean()
         }
 
   @doc """
@@ -56,6 +77,10 @@ defmodule PrismaticOsintNetwork.DNS do
   - `:max_subdomains` - Maximum subdomains to discover (default: 100)
   - `:check_zone_transfer` - Test for zone transfer vulnerability (default: false)
   - `:verify_dnssec` - Verify DNSSEC (default: true)
+
+  When a subdomain discovery technique fails, the analysis still returns the DNS
+  records, sets `degraded: true` and lists each failure in `:subdomain_errors`, so
+  an incomplete subdomain list is never read as a complete one.
 
   ## Examples
 
@@ -73,7 +98,7 @@ defmodule PrismaticOsintNetwork.DNS do
     Logger.info("Analyzing DNS for domain: #{domain}")
 
     with {:ok, records} <- fetch_all_records(domain),
-         {:ok, subdomains} <- maybe_discover_subdomains(domain, opts),
+         {:ok, discovery} <- maybe_discover_subdomains(domain, opts),
          {:ok, dnssec} <- maybe_verify_dnssec(domain, opts),
          {:ok, zone_xfr} <- maybe_check_zone_transfer(domain, opts) do
       analysis = %{
@@ -85,7 +110,9 @@ defmodule PrismaticOsintNetwork.DNS do
         txt_records: Map.get(records, :txt, []),
         cname_records: Map.get(records, :cname, []),
         soa_record: Map.get(records, :soa),
-        subdomains: subdomains,
+        subdomains: discovery.subdomains,
+        degraded: discovery.degraded,
+        subdomain_errors: discovery.errors,
         dnssec_enabled: dnssec,
         zone_transfer_vulnerable: zone_xfr,
         analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -108,6 +135,19 @@ defmodule PrismaticOsintNetwork.DNS do
   - External API sources (SecurityTrails, etc.)
   - Common subdomain wordlist
 
+  An empty answer is returned only when it can be trusted: at least one technique
+  completed and none failed. Otherwise the result is an error, so a failure never
+  reads as "no subdomains":
+
+  - `{:error, {:no_discovery_technique_ran, skipped}}` when no technique ran
+    (every requested source is unconfigured, or the technique list is empty)
+  - `{:error, {:subdomain_discovery_failed, errors}}` when at least one technique
+    failed and no subdomain was found
+
+  When some techniques failed but others found subdomains, those subdomains are
+  returned and each failure is logged; use `discover_subdomains_report/2` to read
+  the failures.
+
   ## Options
 
   - `:techniques` - List of techniques (default: [:ct_logs, :brute_force, :api])
@@ -122,22 +162,80 @@ defmodule PrismaticOsintNetwork.DNS do
   """
   @spec discover_subdomains(String.t(), keyword()) :: {:ok, [String.t()]} | {:error, term()}
   def discover_subdomains(domain, opts \\ []) when is_binary(domain) do
+    domain
+    |> build_discovery_report(opts)
+    |> discovery_result()
+  end
+
+  @spec discovery_result(discovery_report()) :: {:ok, [String.t()]} | {:error, term()}
+  defp discovery_result(%{completed: [], errors: [], skipped: skipped}),
+    do: {:error, {:no_discovery_technique_ran, skipped}}
+
+  defp discovery_result(%{subdomains: [], errors: [_ | _] = errors}),
+    do: {:error, {:subdomain_discovery_failed, errors}}
+
+  defp discovery_result(%{subdomains: subdomains}), do: {:ok, subdomains}
+
+  @doc """
+  Discover subdomains for domain and report the outcome of every technique.
+
+  Takes the same options as `discover_subdomains/2`. A technique that fails is
+  listed in `:errors` and marks the report `degraded: true`; a technique whose
+  source is not configured (SecurityTrails without an API key) is listed in
+  `:skipped` and does not degrade the report.
+
+  ## Examples
+
+      iex> DNS.discover_subdomains_report("example.com", techniques: [:ct_logs])
+      {:ok, %{subdomains: ["www.example.com"], completed: [:ct_logs], errors: [],
+              skipped: [], degraded: false}}
+  """
+  @spec discover_subdomains_report(String.t(), keyword()) :: {:ok, discovery_report()}
+  def discover_subdomains_report(domain, opts \\ []) when is_binary(domain) do
+    {:ok, build_discovery_report(domain, opts)}
+  end
+
+  @spec build_discovery_report(String.t(), keyword()) :: discovery_report()
+  defp build_discovery_report(domain, opts) do
     Logger.info("Discovering subdomains for: #{domain}")
 
     techniques = Keyword.get(opts, :techniques, [:ct_logs, :brute_force, :api])
     max_results = Keyword.get(opts, :max_results, 100)
 
-    subdomains =
-      techniques
-      |> Enum.flat_map(fn technique ->
-        {:ok, results} = run_discovery_technique(technique, domain, opts)
-        results
+    initial = %{found: [], completed: [], errors: [], skipped: []}
+
+    outcome =
+      Enum.reduce(techniques, initial, fn technique, acc ->
+        case run_discovery_technique(technique, domain, opts) do
+          {:ok, results} when is_list(results) ->
+            %{acc | found: [results | acc.found], completed: [technique | acc.completed]}
+
+          {:skipped, reason} ->
+            %{acc | skipped: [{technique, reason} | acc.skipped]}
+
+          {:error, reason} ->
+            %{acc | errors: [{technique, reason} | acc.errors]}
+        end
       end)
+
+    subdomains =
+      outcome.found
+      |> Enum.reverse()
+      |> Enum.concat()
       |> Enum.uniq()
       |> Enum.take(max_results)
       |> Enum.sort()
 
-    {:ok, subdomains}
+    errors = Enum.reverse(outcome.errors)
+    log_failed_techniques(domain, errors)
+
+    %{
+      subdomains: subdomains,
+      completed: Enum.reverse(outcome.completed),
+      errors: errors,
+      skipped: Enum.reverse(outcome.skipped),
+      degraded: errors != []
+    }
   end
 
   @doc """
@@ -248,10 +346,21 @@ defmodule PrismaticOsintNetwork.DNS do
 
   defp maybe_discover_subdomains(domain, opts) do
     if Keyword.get(opts, :include_subdomains, true) do
-      discover_subdomains(domain, opts)
+      discover_subdomains_report(domain, opts)
     else
-      {:ok, []}
+      {:ok, %{subdomains: [], completed: [], errors: [], skipped: [], degraded: false}}
     end
+  end
+
+  defp log_failed_techniques(_domain, []), do: :ok
+
+  defp log_failed_techniques(domain, errors) do
+    failures =
+      Enum.map_join(errors, "; ", fn {technique, reason} ->
+        "#{technique}: #{inspect(reason)}"
+      end)
+
+    Logger.warning("Subdomain discovery for #{domain} failed in: #{failures}")
   end
 
   defp maybe_verify_dnssec(domain, opts) do
@@ -305,40 +414,113 @@ defmodule PrismaticOsintNetwork.DNS do
     fetch_api_subdomains(domain)
   end
 
-  defp run_discovery_technique(_, _, _), do: {:ok, []}
+  defp run_discovery_technique(technique, _domain, _opts),
+    do: {:error, {:unknown_technique, technique}}
 
   defp fetch_ct_logs_subdomains(domain) do
-    url = "https://crt.sh/?q=%.#{domain}&output=json"
+    # Tests route the request through a Req.Test stub via
+    # `config :prismatic_osint_network, :ct_logs_req_options, plug: ...`.
+    req_options =
+      Keyword.merge(
+        [
+          url: "https://crt.sh/",
+          params: [q: "%.#{domain}", output: "json"],
+          receive_timeout: 10_000
+        ],
+        Application.get_env(:prismatic_osint_network, :ct_logs_req_options, [])
+      )
 
-    case Req.get(url, receive_timeout: 10_000) do
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, results} when is_list(results) ->
-            subdomains =
-              results
-              |> Enum.flat_map(fn entry ->
-                Map.get(entry, "name_value", "")
-                |> String.split("\n")
-              end)
-              |> Enum.map(&String.trim/1)
-              |> Enum.filter(&String.ends_with?(&1, ".#{domain}"))
-              |> Enum.uniq()
-
-            {:ok, subdomains}
-
-          _ ->
-            {:ok, []}
+    case request_ct_logs(req_options) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        with {:ok, entries} <- decode_ct_logs_body(body) do
+          extract_ct_logs_subdomains(entries, domain)
         end
 
-      _ ->
-        {:ok, []}
+      {:ok, %Req.Response{status: status}} ->
+        {:error, {:ct_logs, {:http_status, status}}}
+
+      # Req's decode step returns the decoder's exception when a body served as
+      # `application/json` does not parse (crt.sh truncates oversized answers).
+      {:error, %Jason.DecodeError{}} ->
+        {:error, {:ct_logs, :invalid_body}}
+
+      {:error, exception} ->
+        {:error, {:ct_logs, {:transport, transport_reason(exception)}}}
     end
-  rescue
-    _ in [Req.TransportError, Jason.DecodeError, ArgumentError, RuntimeError, MatchError, ErlangError] -> {:ok, []}
   end
 
+  # Finch 0.23 can leave the response of a timed-out HTTP/1 request on a pooled
+  # connection; the next request on it (often Req's own retry after the timeout)
+  # then raises CaseClauseError on the stale `{:status, ref, status}` entry. That
+  # is a failed crt.sh call, so it becomes a typed transport error instead of
+  # crashing the analysis. Finch also raises RuntimeError when no pooled
+  # connection is free within the pool timeout ("unable to provide a connection
+  # within the timeout due to excess queuing"); that is a failed call too. Only
+  # the client call is covered.
+  defp request_ct_logs(req_options) do
+    Req.get(req_options)
+  rescue
+    error in [CaseClauseError] -> {:error, {:stale_connection_response, error.term}}
+    error in [RuntimeError] -> {:error, {:client_raised, Exception.message(error)}}
+  end
+
+  # Req decodes crt.sh's `application/json` answer into a list; a body served
+  # with another content type stays a binary and is decoded here.
+  defp decode_ct_logs_body(entries) when is_list(entries), do: {:ok, entries}
+
+  defp decode_ct_logs_body(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, entries} when is_list(entries) -> {:ok, entries}
+      {:ok, _other} -> {:error, {:ct_logs, :invalid_body}}
+      {:error, %Jason.DecodeError{}} -> {:error, {:ct_logs, :invalid_body}}
+    end
+  end
+
+  defp decode_ct_logs_body(_body), do: {:error, {:ct_logs, :invalid_body}}
+
+  # DNS names are case-insensitive and crt.sh answers in lowercase, so both sides
+  # are compared lowercased. A wildcard SAN (`*.dev.example.com`) names the zone
+  # below it, so its `*.` prefix is dropped; `*.example.com` then becomes the apex
+  # and is filtered out like the apex itself.
+  defp extract_ct_logs_subdomains(entries, domain) do
+    suffix = "." <> String.downcase(domain)
+
+    names =
+      Enum.reduce_while(entries, {:ok, []}, fn
+        %{"name_value" => value}, {:ok, acc} when is_binary(value) ->
+          {:cont, {:ok, [String.split(value, "\n") | acc]}}
+
+        _entry, _acc ->
+          {:halt, {:error, {:ct_logs, :invalid_body}}}
+      end)
+
+    with {:ok, nested} <- names do
+      subdomains =
+        nested
+        |> Enum.reverse()
+        |> Enum.concat()
+        |> Enum.map(&normalize_ct_name/1)
+        |> Enum.filter(&String.ends_with?(&1, suffix))
+        |> Enum.uniq()
+
+      {:ok, subdomains}
+    end
+  end
+
+  defp normalize_ct_name(name) do
+    case name |> String.trim() |> String.downcase() do
+      "*." <> zone -> zone
+      normalized -> normalized
+    end
+  end
+
+  defp transport_reason(%Req.TransportError{reason: reason}), do: reason
+  defp transport_reason(exception), do: exception
+
   defp fetch_api_subdomains(domain) do
-    # Attempt SecurityTrails
+    # Attempt SecurityTrails. A missing API key means the source is not
+    # configured: the technique is skipped, not failed. Any other failure is an
+    # error, never an empty answer.
     case PrismaticOsintSources.Adapters.Global.SecurityTrails.init([]) do
       {:ok, state} ->
         case PrismaticOsintSources.Adapters.Global.SecurityTrails.run(
@@ -355,12 +537,15 @@ defmodule PrismaticOsintNetwork.DNS do
 
             {:ok, subdomains}
 
-          {:error, _} ->
-            {:ok, []}
+          {:error, reason} ->
+            {:error, {:securitytrails, reason}}
         end
 
-      {:error, _} ->
-        {:ok, []}
+      {:error, :missing_api_key} ->
+        {:skipped, {:securitytrails, :not_configured}}
+
+      {:error, reason} ->
+        {:error, {:securitytrails, reason}}
     end
   end
 
