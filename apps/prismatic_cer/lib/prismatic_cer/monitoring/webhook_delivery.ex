@@ -347,7 +347,10 @@ defmodule PrismaticCer.Monitoring.WebhookDelivery do
   defp handle_retry(delivery_id, webhook_url, payload, opts, attempt, error) do
     if attempt + 1 < @max_retries do
       backoff = calculate_backoff(attempt)
-      Logger.debug("Webhook retry #{attempt + 2}/#{@max_retries} for #{delivery_id} after #{backoff}ms")
+
+      Logger.debug(
+        "Webhook retry #{attempt + 2}/#{@max_retries} for #{delivery_id} after #{backoff}ms"
+      )
 
       # Emit retry telemetry
       :telemetry.execute(

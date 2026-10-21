@@ -176,7 +176,14 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
 
         :miss ->
           # Gather security intelligence (always returns {:ok, profile})
-          {:ok, profile} = gather_security_profile(normalized, params, timeout, include_password, include_correlation)
+          {:ok, profile} =
+            gather_security_profile(
+              normalized,
+              params,
+              timeout,
+              include_password,
+              include_correlation
+            )
 
           # Cache the result
           Cache.put(:cer_osint, cache_key, profile, ttl: 6 * 60 * 60)
@@ -369,7 +376,8 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
           %{
             type: :password_reuse_risk,
             severity: :warning,
-            description: "Email found in #{pwd_breach_count} password breaches - high likelihood of password reuse",
+            description:
+              "Email found in #{pwd_breach_count} password breaches - high likelihood of password reuse",
             breach_name: nil,
             breach_date: nil,
             data_classes: ["Passwords"],
@@ -408,7 +416,8 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
           %{
             type: :weak_password_detected,
             severity: :critical,
-            description: "Weak password detected in #{weak_count} breach(es) - password strength data exposed",
+            description:
+              "Weak password detected in #{weak_count} breach(es) - password strength data exposed",
             breach_name: get_breach_name(first),
             breach_date: get_breach_date(first),
             data_classes: ["Password strengths"],
@@ -532,7 +541,8 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
           %{
             type: :historical_compromise,
             severity: severity,
-            description: "Account found in #{total_breaches} breach(es) historically, #{recent_breaches} in last year",
+            description:
+              "Account found in #{total_breaches} breach(es) historically, #{recent_breaches} in last year",
             account_count: 1,
             breach_count: total_breaches,
             timeline: %{
@@ -615,7 +625,8 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
           %{
             type: :repeated_compromise_pattern,
             severity: :warning,
-            description: "Account shows pattern of repeated compromise across #{length(breaches)} breaches",
+            description:
+              "Account shows pattern of repeated compromise across #{length(breaches)} breaches",
             account_count: 1,
             breach_count: length(breaches),
             timeline: build_breach_timeline(breaches),
@@ -810,7 +821,9 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
     parts = []
     parts = if has_weak, do: ["weak password detected" | parts], else: parts
     parts = if has_reuse, do: ["password reuse risk" | parts], else: parts
-    parts = if has_exposed, do: ["password exposed in #{breach_count} breach(es)" | parts], else: parts
+
+    parts =
+      if has_exposed, do: ["password exposed in #{breach_count} breach(es)" | parts], else: parts
 
     if parts == [] do
       "Password security analysis complete"

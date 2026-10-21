@@ -401,20 +401,20 @@ defmodule PrismaticCer.BeneficialOwnershipIntegrationTest do
     test "ISIR deep parsing extracts from insolvency docs (CHARLIE Squad Track B)" do
       ico = @test_companies.insolvency_test
 
-      {:ok, result} = BeneficialOwnership.verify(ico,
-        sources: [:isir_deep],
-        cache: false,
-        timeout: 20_000  # Deep parsing may take longer
-      )
+      # With ISIR deep as the only source, a failed parse is reported as
+      # {:error, :all_sources_failed}: it is never an "answered, no owners" success.
+      case BeneficialOwnership.verify(ico,
+             sources: [:isir_deep],
+             cache: false,
+             timeout: 20_000  # Deep parsing may take longer
+           ) do
+        {:ok, result} ->
+          assert result.metadata.source_results[:isir_deep] == :success
+          assert :isir_deep in result.verification_sources
+          Logger.info("✅ ISIR deep parsing extracts ownership from court docs (+0.3% coverage)")
 
-      isir_status = result.metadata.source_results[:isir_deep]
-
-      # ISIR should attempt deep parsing
-      assert isir_status in [:success, :failed, :timeout],
-             "ISIR deep not attempted: #{isir_status}"
-
-      if isir_status == :success do
-        Logger.info("✅ ISIR deep parsing extracts ownership from court docs (+0.3% coverage)")
+        {:error, :all_sources_failed} ->
+          Logger.warning("ISIR deep parsing failed (reported as a failure, not as empty data)")
       end
     end
 

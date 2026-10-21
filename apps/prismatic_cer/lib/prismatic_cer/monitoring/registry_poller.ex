@@ -114,7 +114,9 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
 
     if all_failed and map_size(results) > 0 do
       # All sources failed - return error
-      errors = Enum.map(results, fn {source, {:error, reason}} -> {source, reason} end) |> Map.new()
+      errors =
+        Enum.map(results, fn {source, {:error, reason}} -> {source, reason} end) |> Map.new()
+
       {:error, {:all_sources_failed, errors}}
     else
       # At least one source succeeded - detect changes
@@ -127,7 +129,10 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
       Enum.each(sources, fn source ->
         case Map.get(results, source) do
           {:ok, _} ->
-            Telemetry.emit_monitoring_check(entity_id, source, %{status: :success, changes: length(changes)})
+            Telemetry.emit_monitoring_check(entity_id, source, %{
+              status: :success,
+              changes: length(changes)
+            })
 
           {:error, reason} ->
             Telemetry.emit_monitoring_check(entity_id, source, %{status: :error, reason: reason})
@@ -176,7 +181,11 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
 
       {:error, _reason} when retry_count < @max_retries - 1 ->
         backoff = calculate_backoff(retry_count)
-        Logger.debug("Retry #{retry_count + 1}/#{@max_retries} for #{source}:#{entity_id} after #{backoff}ms")
+
+        Logger.debug(
+          "Retry #{retry_count + 1}/#{@max_retries} for #{source}:#{entity_id} after #{backoff}ms"
+        )
+
         # Use receive/after pattern for OTP-compliant non-blocking delay
         receive do
         after
@@ -184,7 +193,10 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
         end
 
       {:error, reason} ->
-        Logger.warning("Registry poll failed after #{@max_retries} retries: #{source}:#{entity_id}, reason: #{inspect(reason)}")
+        Logger.warning(
+          "Registry poll failed after #{@max_retries} retries: #{source}:#{entity_id}, reason: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
@@ -232,7 +244,11 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
                }
              end),
            total_proceedings: length(proceedings),
-           active_proceedings: Enum.count(proceedings, &(get_in(&1, [:data, :status]) in ["active", "AKTIVNI", :active])),
+           active_proceedings:
+             Enum.count(
+               proceedings,
+               &(get_in(&1, [:data, :status]) in ["active", "AKTIVNI", :active])
+             ),
            polled_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
@@ -324,7 +340,8 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     # Check status change
     changes =
       if Map.get(previous, :status) != Map.get(current, :status) do
-        severity = determine_status_severity(Map.get(previous, :status), Map.get(current, :status))
+        severity =
+          determine_status_severity(Map.get(previous, :status), Map.get(current, :status))
 
         [
           %{
@@ -363,7 +380,8 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
 
     # Check address change
     changes =
-      if Map.get(previous, :address) != Map.get(current, :address) and Map.get(current, :address) != nil do
+      if Map.get(previous, :address) != Map.get(current, :address) and
+           Map.get(current, :address) != nil do
         [
           %{
             source: :ares,
@@ -503,7 +521,8 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     # Check status change
     changes =
       if Map.get(previous, :status) != Map.get(current, :status) do
-        severity = determine_status_severity(Map.get(previous, :status), Map.get(current, :status))
+        severity =
+          determine_status_severity(Map.get(previous, :status), Map.get(current, :status))
 
         [
           %{
@@ -597,7 +616,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
   # ============================================================================
 
   defp calculate_backoff(retry_count) do
-    backoff = @base_backoff_ms * :math.pow(2, retry_count) |> round()
+    backoff = (@base_backoff_ms * :math.pow(2, retry_count)) |> round()
     # Add jitter (0-25% of backoff)
     jitter = :rand.uniform(div(backoff, 4))
     min(backoff + jitter, @max_backoff_ms)
@@ -627,7 +646,8 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
         :critical
 
       # Transition from inactive to active is good news
-      prev_lower in ["likvidace", "v likvidaci", "zaniklý", "inactive"] and curr_lower == "aktivni" ->
+      prev_lower in ["likvidace", "v likvidaci", "zaniklý", "inactive"] and
+          curr_lower == "aktivni" ->
         :info
 
       # Any other change is a warning
@@ -637,7 +657,10 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
   end
 
   defp normalize_status_string(nil), do: ""
-  defp normalize_status_string(status) when is_atom(status), do: Atom.to_string(status) |> String.downcase()
+
+  defp normalize_status_string(status) when is_atom(status),
+    do: Atom.to_string(status) |> String.downcase()
+
   defp normalize_status_string(status) when is_binary(status), do: String.downcase(status)
   defp normalize_status_string(_), do: ""
 
