@@ -369,16 +369,12 @@ defmodule Prismatic.Application do
   # Private Functions - Conditional Specs
   # ==========================================================================
 
+  # Dashboard and hawkeye modes do not start InfrastructureSupervisor, so they
+  # start the named Finch pools (`Req.Finch`, `Prismatic.Finch`) from the same
+  # single definition. Full mode gets them from InfrastructureSupervisor; the
+  # modes are exclusive (see start/2), so each pool has exactly one owner.
   defp build_finch_spec do
-    case Process.whereis(Req.Finch) do
-      nil ->
-        Logger.info("[Prismatic.Application] Starting Req.Finch pool")
-        [{Finch, name: Req.Finch, pools: req_finch_pools()}]
-
-      _pid ->
-        Logger.debug("[Prismatic.Application] Skipping Req.Finch (already started)")
-        []
-    end
+    Prismatic.Supervisors.InfrastructureSupervisor.http_pool_specs()
   end
 
   defp build_pubsub_spec do
@@ -389,43 +385,6 @@ defmodule Prismatic.Application do
       _pid ->
         []
     end
-  end
-
-  defp req_finch_pools do
-    %{
-      :default => [
-        # 50 connections per pool (up from 32)
-        size: 50,
-        # 8 pools for parallel workloads
-        count: 8,
-        # Protocol preference: HTTP/2 first for multiplexing
-        protocol: :http2,
-        conn_opts: [
-          timeout: 30_000,
-          receive_timeout: 30_000
-        ]
-      ],
-      # Dedicated pool for Ollama (local, fast)
-      "http://localhost:11434" => [
-        size: 10,
-        count: 4,
-        protocol: :http1,
-        conn_opts: [
-          timeout: 120_000,
-          receive_timeout: 120_000
-        ]
-      ],
-      # Dedicated pool for Meilisearch (local, fast)
-      "http://localhost:7700" => [
-        size: 20,
-        count: 4,
-        protocol: :http1,
-        conn_opts: [
-          timeout: 10_000,
-          receive_timeout: 10_000
-        ]
-      ]
-    }
   end
 
   # ==========================================================================
