@@ -10,6 +10,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgentMCPTest do
 
   alias Prismatic.OSINT.CzechLegal.Agents.ISIRAgent
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.Test.MCPBlackboardControl
 
   @moduletag :mcp
   @moduletag :integration
@@ -95,14 +96,12 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgentMCPTest do
       end
     end
 
-    test "handles blackboard unavailable gracefully", %{investigation_id: inv_id} do
-      # Stop blackboard
-      case Process.whereis(Prismatic.MCP.Blackboard) do
-        nil -> :ok
-        pid -> Process.exit(pid, :kill)
-      end
-
-      Process.sleep(100)
+    test "handles blackboard unavailable gracefully", %{investigation_id: inv_id} = context do
+      # Stopped through its owner and restored on exit, never killed (#2117): a kill is
+      # undone by Prismatic.MCP.Supervisor at once, and repeated kills exceed its restart
+      # intensity and bring the application down. This module is async: false.
+      MCPBlackboardControl.stop_mcp_blackboard!(context)
+      assert Process.whereis(Prismatic.MCP.Blackboard) == nil
 
       task = %{
         investigation_id: inv_id,
@@ -110,8 +109,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgentMCPTest do
         entity_type: :company
       }
 
-      # Should still execute task even if blackboard is down
-      # (fallback to mock mode in BlackboardPublisher)
+      # The search still runs while the Blackboard is down; BlackboardPublisher reports
+      # {:error, :blackboard_unavailable} for the publish instead of a mock success.
       result = ISIRAgent.execute_task(task)
 
       # Either succeeds with data or fails with network error

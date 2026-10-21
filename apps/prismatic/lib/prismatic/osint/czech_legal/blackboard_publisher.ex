@@ -18,6 +18,12 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
   - **Cross-Agent Visibility**: Any agent can query investigation status
   - **Real-time Coordination**: AggregatorAgent monitors for completion
 
+  ## Blackboard unavailable
+
+  When `Prismatic.MCP.Blackboard` is not running, every function that would read or write
+  it returns `{:error, :blackboard_unavailable}` (and `investigation_complete?/1` returns
+  `false`). Nothing is reported as published, and nothing unread is reported as empty.
+
   ## Usage
 
       # Start investigation
@@ -268,6 +274,7 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
   - `{:ok, metadata}` - Metadata found
   - `{:error, :not_found}` - Investigation not found
+  - `{:error, :blackboard_unavailable}` - `Prismatic.MCP.Blackboard` is not running
   """
   @spec get_metadata(String.t()) :: {:ok, map()} | {:error, term()}
   def get_metadata(investigation_id) do
@@ -342,26 +349,29 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
   @doc """
   List all active investigations.
+
+  Returns `{:error, :blackboard_unavailable}` when `Prismatic.MCP.Blackboard` is not
+  running, never an empty list for frames it could not read.
   """
-  @spec list_active_investigations() :: {:ok, [map()]}
+  @spec list_active_investigations() :: {:ok, [map()]} | {:error, :blackboard_unavailable}
   def list_active_investigations do
-    {:ok, frames} = blackboard_list_frames()
+    with {:ok, frames} <- blackboard_list_frames() do
+      investigations =
+        frames
+        |> Enum.filter(&String.starts_with?(&1, @frame_prefix))
+        |> Enum.map(fn frame ->
+          investigation_id = String.replace_prefix(frame, "#{@frame_prefix}:", "")
 
-    investigations =
-      frames
-      |> Enum.filter(&String.starts_with?(&1, @frame_prefix))
-      |> Enum.map(fn frame ->
-        investigation_id = String.replace_prefix(frame, "#{@frame_prefix}:", "")
+          case get_metadata(investigation_id) do
+            {:ok, metadata} -> metadata
+            _ -> nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.filter(&(&1.status in [:in_progress, :ready_for_aggregation]))
 
-        case get_metadata(investigation_id) do
-          {:ok, metadata} -> metadata
-          _ -> nil
-        end
-      end)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.filter(&(&1.status in [:in_progress, :ready_for_aggregation]))
-
-    {:ok, investigations}
+      {:ok, investigations}
+    end
   end
 
   @doc """
@@ -429,59 +439,67 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
   # ============================================================================
   # Blackboard API Wrappers
   # ============================================================================
-  # These wrappers provide a consistent interface and allow for easy testing
+  # When `Prismatic.MCP.Blackboard` is not running, every wrapper returns
+  # `{:error, :blackboard_unavailable}`. They must not report success or an empty
+  # result for a store they never read or wrote: a mock `{:ok, _}` here made a
+  # publish that stored nothing look successful and an unread frame list look like
+  # "no active investigations".
 
   defp blackboard_put(frame, key, value) do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:put, frame) do
       Prismatic.MCP.Blackboard.put(frame, key, value)
-    else
-      # Fallback for when blackboard is not available (testing, development)
-      Logger.debug("[BlackboardPublisher] Blackboard not available, using mock")
-      {:ok, %{frame: frame, key: key, value: value}}
     end
   end
 
   defp blackboard_get(frame, key) do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:get, frame) do
       Prismatic.MCP.Blackboard.get(frame, key)
-    else
-      {:error, :not_found}
     end
   end
 
   defp blackboard_update(frame, key, update_fn) do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:update, frame) do
       Prismatic.MCP.Blackboard.update(frame, key, update_fn)
-    else
-      {:ok, %{frame: frame, key: key}}
     end
   end
 
   defp blackboard_query(frame) do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:query, frame) do
       Prismatic.MCP.Blackboard.query(frame)
-    else
-      {:ok, []}
     end
   end
 
   defp blackboard_list_frames do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:list_frames, @frame_prefix) do
       {:ok, Prismatic.MCP.Blackboard.list_frames()}
-    else
-      {:ok, []}
     end
   end
 
   defp blackboard_clear_frame(frame) do
-    if blackboard_available?() do
+    with :ok <- ensure_blackboard_available(:clear_frame, frame) do
       case Prismatic.MCP.Blackboard.clear_frame(frame) do
         {:ok, _} -> :ok
         :ok -> :ok
         error -> error
       end
-    else
+    end
+  end
+
+  @spec ensure_blackboard_available(atom(), String.t()) ::
+          :ok | {:error, :blackboard_unavailable}
+  defp ensure_blackboard_available(operation, frame) do
+    if blackboard_available?() do
       :ok
+    else
+      # Debug only: the error is returned to the caller, and the public functions that
+      # write (start_investigation/3, publish_agent_result/4) already log it as an error,
+      # so a warning per wrapper call would repeat the same outage on every tick.
+      Logger.debug(
+        "[BlackboardPublisher] Prismatic.MCP.Blackboard is not running; " <>
+          "#{operation} on #{frame} not performed"
+      )
+
+      {:error, :blackboard_unavailable}
     end
   end
 
