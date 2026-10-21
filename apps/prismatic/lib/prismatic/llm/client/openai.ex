@@ -22,7 +22,16 @@ defmodule Prismatic.LLM.Client.OpenAI do
       # => "Hello! How can I help you?"
       response.usage.total_tokens
       # => 42
+
+  ## Missing API key
+
+  Every function that reaches the underlying client passes its error through
+  unchanged. A missing or empty `OPENAI_API_KEY` therefore surfaces as
+  `{:error, {:config, {:missing_env | :empty_env, "OPENAI_API_KEY"}}}`; there is no
+  fallback to a local mock.
   """
+
+  alias Prismatic.LLM.Clients.OpenAI, as: OpenAIClient
 
   require Logger
 
@@ -43,10 +52,13 @@ defmodule Prismatic.LLM.Client.OpenAI do
   ## Returns
 
   - `{:ok, response_map}` where response_map contains `:content`, `:model`, and `:usage`
-  - `{:error, reason}` on failure
+  - `{:error, OpenAIClient.config_error()}` when the API key is not configured
+  - `{:error, reason}` on any other failure
   """
   @spec chat(list(map()), keyword()) ::
-          {:ok, %{content: String.t(), model: String.t(), usage: map()}} | {:error, term()}
+          {:ok, %{content: String.t(), model: String.t(), usage: map()}}
+          | {:error, OpenAIClient.config_error()}
+          | {:error, term()}
   def chat(messages, opts \\ []) do
     model = Keyword.get(opts, :model, @default_model)
     prompt = extract_user_message(messages)
@@ -83,9 +95,11 @@ defmodule Prismatic.LLM.Client.OpenAI do
   ## Returns
 
   - `{:ok, stream}` - Enumerable stream of text chunks
-  - `{:error, reason}` - Error tuple
+  - `{:error, OpenAIClient.config_error()}` when the API key is not configured
+  - `{:error, reason}` - any other error
   """
-  @spec stream_chat(list(map()), keyword()) :: {:ok, Enumerable.t()} | {:error, term()}
+  @spec stream_chat(list(map()), keyword()) ::
+          {:ok, Enumerable.t()} | {:error, OpenAIClient.config_error()} | {:error, term()}
   def stream_chat(messages, opts \\ []) do
     model = Keyword.get(opts, :model, @default_model)
     prompt = extract_user_message(messages)
@@ -154,9 +168,9 @@ defmodule Prismatic.LLM.Client.OpenAI do
   ## Returns
 
   - `:ok` if the API key is configured
-  - `{:error, reason}` if the provider is unavailable
+  - `{:error, OpenAIClient.config_error()}` if it is not
   """
-  @spec health_check() :: :ok | {:error, term()}
+  @spec health_check() :: :ok | {:error, OpenAIClient.config_error()}
   def health_check do
     Prismatic.LLM.Clients.OpenAI.health_check()
   end
@@ -169,8 +183,10 @@ defmodule Prismatic.LLM.Client.OpenAI do
   ## Parameters
 
   - `opts` - Keyword list of options (e.g., `verbose: true`)
+
+  Returns the same values as `health_check/0`.
   """
-  @spec health_check(keyword()) :: :ok | {:error, term()}
+  @spec health_check(keyword()) :: :ok | {:error, OpenAIClient.config_error()}
   def health_check(opts) do
     Prismatic.LLM.Clients.OpenAI.health_check(opts)
   end

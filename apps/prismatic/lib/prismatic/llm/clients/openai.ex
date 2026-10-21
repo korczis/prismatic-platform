@@ -13,7 +13,10 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   - Real-time SSE streaming for token-by-token responses
   - Production-ready error handling and recovery
   - Comprehensive timeout management
-  - Automatic fallback to Local client when API key unavailable
+  - Fails loudly when the API key is unavailable: a missing or empty
+    `OPENAI_API_KEY` returns `{:error, {:config, {:missing_env | :empty_env,
+    "OPENAI_API_KEY"}}}`. There is no fallback to `Prismatic.LLM.Clients.Local`,
+    so a caller can never mistake a local mock for an OpenAI answer.
 
   ## SSE Format
 
@@ -25,6 +28,18 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   ```
 
   Requires OPENAI_API_KEY environment variable.
+
+  ## Test seam
+
+  Non-streaming requests go through `Req.post/2` on the supervised
+  `Prismatic.Finch` pool. Options under
+  `config :prismatic, Prismatic.LLM.Clients.OpenAI, req_options: [...]` are merged
+  over the defaults, so a test can set
+  `req_options: [plug: {Req.Test, Prismatic.LLM.Clients.OpenAI}]` and no socket is
+  opened. Production leaves it unset. The SSE streaming path still uses
+  `Finch.stream/5` directly; `config :prismatic, Prismatic.LLM.Clients.OpenAI,
+  base_url: "http://localhost:<port>"` points both paths at a local server
+  (the streaming property tests use Bypass this way).
   """
 
   @behaviour Prismatic.LLM.Client
@@ -32,6 +47,8 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   require Logger
 
   @base_url "https://api.openai.com/v1"
+  @api_key_env "OPENAI_API_KEY"
+  @request_timeout 60_000
   @default_model "gpt-4o"
   @stream_timeout 120_000
 
@@ -57,6 +74,12 @@ defmodule Prismatic.LLM.Clients.OpenAI do
           usage: map() | nil
         }
 
+  @typedoc """
+  Configuration error returned when `OPENAI_API_KEY` is unset (`:missing_env`)
+  or set to the empty string (`:empty_env`).
+  """
+  @type config_error :: {:config, {:missing_env | :empty_env, String.t()}}
+
   @typedoc "Prompt input - can be string or map with prompt key"
   @type prompt_input :: String.t() | %{prompt: String.t()} | map()
 
@@ -64,9 +87,11 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   Execute a prompt using OpenAI API.
 
   Returns a result map containing the response, model used, and usage statistics.
-  Falls back to Local client if API key is not configured.
+  Returns `{:error, config_error()}` without any HTTP call when the API key is
+  not configured.
   """
-  @spec execute(prompt_input(), map()) :: {:ok, execute_result()} | {:error, term()}
+  @spec execute(prompt_input(), map()) ::
+          {:ok, execute_result()} | {:error, config_error()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def execute(prompt, opts \\ %{}) do
     case validate_api_key() do
@@ -111,19 +136,9 @@ defmodule Prismatic.LLM.Clients.OpenAI do
             {:error, reason}
         end
 
-      {:error, reason} ->
-        Logger.warning("OpenAI API key not configured: #{reason}, falling back to Local")
-
-        # Convert prompt to format expected by Local client
-        local_prompt =
-          case prompt do
-            %{prompt: _} -> prompt
-            text when is_binary(text) -> %{prompt: text}
-            other when is_map(other) -> %{prompt: inspect(other)}
-            other -> %{prompt: to_string(other)}
-          end
-
-        Prismatic.LLM.Clients.Local.execute(local_prompt, opts)
+      {:error, {:config, _} = reason} ->
+        Logger.warning("OpenAI API key not configured: #{inspect(reason)}")
+        {:error, reason}
     end
   end
 
@@ -133,10 +148,11 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   Supports optional streaming via the `:stream` option which should be a function
   that receives text chunks. Uses real-time SSE streaming for token-by-token responses.
   Returns the full response text and usage statistics.
-  Falls back to Local client if API key is not configured.
+  Returns `{:error, config_error()}` without any HTTP call when the API key is
+  not configured.
   """
   @spec run(String.t(), String.t(), keyword()) ::
-          {:ok, String.t(), usage()} | {:error, term()}
+          {:ok, String.t(), usage()} | {:error, config_error()} | {:error, term()}
   @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     case validate_api_key() do
@@ -190,40 +206,53 @@ defmodule Prismatic.LLM.Clients.OpenAI do
           end
         end
 
-      {:error, reason} ->
-        Logger.warning("OpenAI API key not configured: #{reason}, falling back to Local")
-        Prismatic.LLM.Clients.Local.run(model, prompt, opts)
+      {:error, {:config, _} = reason} ->
+        Logger.warning("OpenAI API key not configured: #{inspect(reason)}")
+        {:error, reason}
     end
   end
 
   # Private helper functions
 
+  @spec validate_api_key() :: {:ok, String.t()} | {:error, config_error()}
   defp validate_api_key do
-    case System.get_env("OPENAI_API_KEY") do
-      nil -> {:error, "OPENAI_API_KEY environment variable not set"}
-      "" -> {:error, "OPENAI_API_KEY environment variable is empty"}
+    case System.get_env(@api_key_env) do
+      nil -> {:error, {:config, {:missing_env, @api_key_env}}}
+      "" -> {:error, {:config, {:empty_env, @api_key_env}}}
       key -> {:ok, key}
     end
   end
 
+  # The response body is decoded here rather than by Req (`decode_body: false`),
+  # so the "JSON decode failed" and "OpenAI API error" string shapes stay as they were.
   defp make_chat_request(api_key, request_body) do
     headers = [
-      {"Authorization", "Bearer #{api_key}"},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "Prismatic Platform/1.0"}
+      {"authorization", "Bearer #{api_key}"},
+      {"user-agent", "Prismatic Platform/1.0"}
     ]
 
-    json_body = Jason.encode!(request_body)
+    req_options =
+      Keyword.merge(
+        [
+          url: "#{base_url()}/chat/completions",
+          headers: headers,
+          json: request_body,
+          finch: Prismatic.Finch,
+          receive_timeout: @request_timeout,
+          retry: false,
+          decode_body: false
+        ],
+        configured_req_options()
+      )
 
-    case Finch.build(:post, "#{@base_url}/chat/completions", headers, json_body)
-         |> Finch.request(Prismatic.Finch, receive_timeout: 60_000) do
-      {:ok, %{status: 200, body: response_body}} ->
+    case Req.post(req_options) do
+      {:ok, %Req.Response{status: 200, body: response_body}} ->
         case Jason.decode(response_body) do
           {:ok, data} -> {:ok, data}
           {:error, reason} -> {:error, "JSON decode failed: #{inspect(reason)}"}
         end
 
-      {:ok, %{status: status, body: error_body}} ->
+      {:ok, %Req.Response{status: status, body: error_body}} ->
         case Jason.decode(error_body) do
           {:ok, error_data} ->
             error_message = get_in(error_data, ["error", "message"]) || "Unknown error"
@@ -237,6 +266,20 @@ defmodule Prismatic.LLM.Clients.OpenAI do
       {:error, reason} ->
         {:error, "HTTP request failed: #{inspect(reason)}"}
     end
+  end
+
+  @spec configured_req_options() :: keyword()
+  defp configured_req_options do
+    :prismatic
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:req_options, [])
+  end
+
+  @spec base_url() :: String.t()
+  defp base_url do
+    :prismatic
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:base_url, @base_url)
   end
 
   # ============================================================================
@@ -253,7 +296,7 @@ defmodule Prismatic.LLM.Clients.OpenAI do
     ]
 
     json_body = Jason.encode!(request_body)
-    url = "#{@base_url}/chat/completions"
+    url = "#{base_url()}/chat/completions"
 
     # State accumulator for streaming
     initial_state = %{
@@ -416,11 +459,14 @@ defmodule Prismatic.LLM.Clients.OpenAI do
     case get_in(data, ["choices", Access.at(0), "delta", "content"]) do
       content when is_binary(content) and content != "" ->
         # Real-time: call stream_fun immediately for each token
+        # stream_fun is caller code. A raise, throw or exit inside it must not
+        # abort the stream or escape run/3, so all three kinds are caught here,
+        # logged, and the token is still accumulated into the final response.
         try do
           stream_fun.(content)
-        rescue
-          e ->
-            Logger.warning("OpenAI SSE: stream_fun raised exception: #{inspect(e)}")
+        catch
+          kind, reason ->
+            Logger.warning("OpenAI SSE: stream_fun failed with #{kind}: #{inspect(reason)}")
         end
 
         %{state | accumulated_text: state.accumulated_text <> content}
@@ -501,13 +547,14 @@ defmodule Prismatic.LLM.Clients.OpenAI do
   @doc """
   Health check for OpenAI provider.
 
-  Verifies that the API key is configured and can make a basic request.
+  Verifies only that the API key is configured; it makes no request. Returns the
+  same `{:error, config_error()}` as `execute/2` and `run/3` when it is not.
   """
-  @spec health_check(keyword()) :: :ok | {:error, term()}
+  @spec health_check(keyword()) :: :ok | {:error, config_error()}
   def health_check(_opts \\ []) do
     case validate_api_key() do
       {:ok, _api_key} -> :ok
-      {:error, reason} -> {:error, reason}
+      {:error, {:config, _} = reason} -> {:error, reason}
     end
   end
 end

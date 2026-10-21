@@ -10,24 +10,24 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
   - Connection failures
   """
 
-  use ExUnit.Case, async: true
+  # async: false because "mock streaming tests" mutates the OPENAI_API_KEY env var.
+  use ExUnit.Case, async: false
 
   alias Prismatic.LLM.Clients.OpenAI
 
-  # Skip tests if no API key configured
-  @skip_integration not System.get_env("OPENAI_API_KEY")
+  # Skip the live tests when no API key is configured. `not/1` only accepts a boolean,
+  # so `not System.get_env(...)` raised ArgumentError and the file never compiled.
+  @skip_integration is_nil(System.get_env("OPENAI_API_KEY"))
 
   describe "streaming integration" do
     @tag :integration
+    @tag :live_network
     @tag skip: @skip_integration
     test "streams tokens in real-time from OpenAI" do
       if @skip_integration do
         IO.puts("Skipping OpenAI integration test - no API key configured")
         assert true
       else
-        # Collect streamed tokens
-        tokens = []
-
         stream_fun = fn token ->
           # Simulate real-time processing
           send(self(), {:token, token})
@@ -57,6 +57,7 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
     end
 
     @tag :integration
+    @tag :live_network
     @tag skip: @skip_integration
     test "handles streaming errors gracefully" do
       if @skip_integration do
@@ -78,54 +79,27 @@ defmodule Prismatic.LLM.Clients.OpenAIStreamingIntegrationTest do
   end
 
   describe "mock streaming tests" do
-    test "mock streaming with Local fallback" do
-      # Test without API key configured (should fallback to Local)
+    test "streaming with an empty API key returns the typed config error" do
       original_key = System.get_env("OPENAI_API_KEY")
 
-      try do
-        System.put_env("OPENAI_API_KEY", "")
-
-        tokens = []
-
-        stream_fun = fn token ->
-          send(self(), {:token, token})
-        end
-
-        {:ok, response, usage} =
-          OpenAI.run(
-            "gpt-4o",
-            "Test streaming fallback",
-            stream: stream_fun
-          )
-
-        # Should get response from Local client
-        assert is_binary(response)
-        assert String.contains?(response, "Local development")
-
-        # Should still have usage info
-        assert is_map(usage)
-      after
+      on_exit(fn ->
         if original_key do
           System.put_env("OPENAI_API_KEY", original_key)
         else
           System.delete_env("OPENAI_API_KEY")
         end
-      end
-    end
+      end)
 
-    test "SSE buffer parsing edge cases" do
-      # Test the private SSE parsing functions via execute/2 with mocked HTTP
-      # This ensures buffer parsing handles edge cases correctly
+      System.put_env("OPENAI_API_KEY", "")
+      test_pid = self()
 
-      # Test case 1: Multiple events in single chunk
-      buffer =
-        "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" World\"}}]}\n\n"
+      stream_fun = fn token -> send(test_pid, {:token, token}) end
 
-      # Use reflection to test private functions through the public API
-      # by creating controlled input that exercises the parsing logic
+      result = OpenAI.run("gpt-4o", "Test streaming without a key", stream: stream_fun)
 
-      # Placeholder - would need HTTP mocking for full test
-      assert true
+      assert {:error, {:config, {:empty_env, "OPENAI_API_KEY"}}} = result
+      refute match?({:ok, _, _}, result), "a Local mock response came back"
+      assert collect_tokens([]) == []
     end
   end
 
