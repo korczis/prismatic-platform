@@ -5,14 +5,18 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
   Focuses on:
   - Private function behavior
   - Error handling paths
-  - Fallback mode
   - Edge cases
   - Type conversions
+
+  Fallback mode (Blackboard down) lives in
+  `Prismatic.OSINT.CzechLegal.BlackboardPublisher.FallbackUnitTest` below, which is
+  `async: false` because it stops the shared, application-owned Blackboard.
   """
 
   use ExUnit.Case, async: true
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.Test.MCPBlackboardControl
 
   @moduletag :unit
   @moduletag :blackboard
@@ -33,92 +37,17 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
     {:ok, investigation_id: investigation_id}
   end
 
-  # ============================================================================
-  # Fallback Mode Tests
-  # ============================================================================
+  describe "MCPBlackboardControl in an async: true module" do
+    test "refuses to stop the shared Blackboard", context do
+      assert context.async == true
+      blackboard = Process.whereis(Prismatic.MCP.Blackboard)
+      assert is_pid(blackboard)
 
-  describe "fallback mode when blackboard unavailable" do
-    setup do
-      # Stop blackboard to test fallback
-      case Process.whereis(Prismatic.MCP.Blackboard) do
-        nil -> :ok
-        pid -> Process.exit(pid, :kill)
+      assert_raise ExUnit.AssertionError, ~r/async: false/, fn ->
+        MCPBlackboardControl.stop_mcp_blackboard!(context)
       end
 
-      # Wait for process to terminate
-      :timer.sleep(100)
-
-      # Note: We don't restart blackboard in on_exit because start_supervised
-      # must be called from the test process. The outer setup will restart it
-      # for the next describe block's tests.
-
-      :ok
-    end
-
-    @tag :fallback
-    test "start_investigation returns success in fallback mode" do
-      inv_id = "fallback_#{System.unique_integer([:positive])}"
-
-      {:ok, metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678")
-
-      assert metadata.investigation_id == inv_id
-      assert metadata.status == :in_progress
-    end
-
-    @tag :fallback
-    test "publish_agent_result uses fallback when blackboard down" do
-      inv_id = "fallback_#{System.unique_integer([:positive])}"
-
-      BlackboardPublisher.start_investigation(inv_id, "12345678")
-
-      {:ok, entry} =
-        BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{data: "test"})
-
-      assert entry.agent_id == "isir_agent"
-      assert entry.result == %{data: "test"}
-    end
-
-    @tag :fallback
-    test "get_metadata behavior in fallback mode" do
-      # Note: BlackboardPublisher behavior depends on blackboard state
-      # In fallback mode, it may return :ok (data from before kill) or :error (no data)
-      inv_id = "fallback_#{System.unique_integer([:positive])}"
-
-      BlackboardPublisher.start_investigation(inv_id, "12345678")
-
-      # Either outcome is acceptable in fallback mode
-      case BlackboardPublisher.get_metadata(inv_id) do
-        {:ok, metadata} ->
-          # Data was preserved from before blackboard kill
-          assert metadata.investigation_id == inv_id
-
-        {:error, :not_found} ->
-          # Data was not preserved - expected fallback behavior
-          :ok
-      end
-    end
-
-    @tag :fallback
-    test "get_investigation_results returns empty in fallback mode" do
-      inv_id = "fallback_#{System.unique_integer([:positive])}"
-
-      {:ok, results} = BlackboardPublisher.get_investigation_results(inv_id)
-
-      assert results == %{}
-    end
-
-    @tag :fallback
-    test "list_active_investigations returns empty in fallback mode" do
-      {:ok, investigations} = BlackboardPublisher.list_active_investigations()
-
-      assert investigations == []
-    end
-
-    @tag :fallback
-    test "cleanup_investigation succeeds in fallback mode" do
-      inv_id = "fallback_#{System.unique_integer([:positive])}"
-
-      assert :ok = BlackboardPublisher.cleanup_investigation(inv_id)
+      assert Process.whereis(Prismatic.MCP.Blackboard) == blackboard
     end
   end
 
@@ -591,6 +520,95 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
 
     test "handles non-existent investigation" do
       assert :ok = BlackboardPublisher.cleanup_investigation("non_existent")
+    end
+  end
+end
+
+defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.FallbackUnitTest do
+  @moduledoc """
+  BlackboardPublisher with `Prismatic.MCP.Blackboard` stopped.
+
+  Every operation must report `{:error, :blackboard_unavailable}`: a mock success for a
+  publish that stored nothing, or an empty result for a store that was never read, hides
+  the outage from the caller (an ISIR finding would silently disappear).
+
+  `async: false`: the Blackboard is application-owned and shared, and ExUnit runs synchronous
+  modules after all asynchronous ones, so no other test sees it stopped. It is stopped through
+  its supervisor and restarted afterwards (`Prismatic.Test.MCPBlackboardControl`), never
+  killed: a kill is undone by the supervisor before the test body runs, and repeated kills
+  exceed the supervisor's restart intensity and bring the application down (#2117).
+  """
+
+  use ExUnit.Case, async: false
+
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.Test.MCPBlackboardControl
+
+  @moduletag :unit
+  @moduletag :blackboard
+
+  describe "fallback mode when blackboard unavailable" do
+    setup context do
+      MCPBlackboardControl.stop_mcp_blackboard!(context)
+      assert Process.whereis(Prismatic.MCP.Blackboard) == nil
+      %{inv_id: "fallback_#{System.unique_integer([:positive])}"}
+    end
+
+    @tag :fallback
+    test "start_investigation reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.start_investigation(inv_id, "12345678")
+    end
+
+    @tag :fallback
+    test "publish_agent_result reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{data: "test"})
+    end
+
+    @tag :fallback
+    test "mark_agent_complete reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.mark_agent_complete(inv_id, "isir_agent")
+    end
+
+    @tag :fallback
+    test "complete_investigation reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.complete_investigation(inv_id, %{risk: :low})
+    end
+
+    @tag :fallback
+    test "get_metadata reports the Blackboard unavailable, not :not_found", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} = BlackboardPublisher.get_metadata(inv_id)
+    end
+
+    @tag :fallback
+    test "get_agent_result reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.get_agent_result(inv_id, "isir_agent")
+    end
+
+    @tag :fallback
+    test "get_investigation_results reports the Blackboard unavailable, not an empty map",
+         %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.get_investigation_results(inv_id)
+    end
+
+    @tag :fallback
+    test "list_active_investigations reports the Blackboard unavailable, not an empty list" do
+      assert {:error, :blackboard_unavailable} = BlackboardPublisher.list_active_investigations()
+    end
+
+    @tag :fallback
+    test "investigation_complete? is false", %{inv_id: inv_id} do
+      refute BlackboardPublisher.investigation_complete?(inv_id)
+    end
+
+    @tag :fallback
+    test "cleanup_investigation reports the Blackboard unavailable", %{inv_id: inv_id} do
+      assert {:error, :blackboard_unavailable} = BlackboardPublisher.cleanup_investigation(inv_id)
     end
   end
 end

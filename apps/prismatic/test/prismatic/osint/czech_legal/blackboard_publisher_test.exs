@@ -422,26 +422,6 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
       assert {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678")
       assert {:ok, _} = BlackboardPublisher.get_metadata(inv_id)
     end
-
-    @tag :skip
-    test "operations fallback when blackboard is unavailable" do
-      # Stop blackboard
-      case Process.whereis(Prismatic.MCP.Blackboard) do
-        nil -> :ok
-        pid -> Process.exit(pid, :kill)
-      end
-
-      # Wait for process to terminate
-      Process.sleep(100)
-
-      inv_id = "fallback_test_#{System.unique_integer([:positive])}"
-
-      # Operations should use fallback behavior (mock mode)
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678")
-
-      # Note: get_metadata will return error in fallback mode
-      assert {:error, :not_found} = BlackboardPublisher.get_metadata(inv_id)
-    end
   end
 
   # ============================================================================
@@ -510,6 +490,42 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
 
       {:ok, all_results} = BlackboardPublisher.get_investigation_results(inv_id)
       assert map_size(all_results) == 3
+    end
+  end
+end
+
+defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherFallbackTest do
+  @moduledoc """
+  BlackboardPublisher with `Prismatic.MCP.Blackboard` stopped.
+
+  `async: false`: the Blackboard is application-owned and shared, and ExUnit runs synchronous
+  modules after all asynchronous ones, so no other test sees it stopped. It is stopped through
+  its supervisor and restarted afterwards (`Prismatic.Test.MCPBlackboardControl`), never
+  killed: a kill is undone by the supervisor before the test body runs, and repeated kills
+  exceed the supervisor's restart intensity and bring the application down (#2117).
+  """
+
+  use ExUnit.Case, async: false
+
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.Test.MCPBlackboardControl
+
+  @moduletag :blackboard
+
+  describe "blackboard availability" do
+    setup context do
+      MCPBlackboardControl.stop_mcp_blackboard!(context)
+    end
+
+    test "operations report the blackboard unavailable instead of a mock success" do
+      assert Process.whereis(Prismatic.MCP.Blackboard) == nil
+
+      inv_id = "fallback_test_#{System.unique_integer([:positive])}"
+
+      assert {:error, :blackboard_unavailable} =
+               BlackboardPublisher.start_investigation(inv_id, "12345678")
+
+      assert {:error, :blackboard_unavailable} = BlackboardPublisher.get_metadata(inv_id)
     end
   end
 end

@@ -305,33 +305,22 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
   @impl true
   def handle_info(:check_ready_investigations, state) do
-    # Check for investigations ready for aggregation
-    {:ok, investigations} = BlackboardPublisher.list_active_investigations()
-
-    # Aggregate in-process: going through the public aggregate_from_blackboard/1
-    # here would be a GenServer.call to this very process and exit with
-    # :calling_self, taking the agent down on every ready investigation.
+    # Check for investigations ready for aggregation. When the Blackboard cannot be
+    # listed the check is skipped and retried on the next tick: crashing here would
+    # restart the agent, and treating it as "nothing active" would hide the outage.
     new_state =
-      investigations
-      |> Enum.filter(&(&1.status == :ready_for_aggregation))
-      |> Enum.reduce(state, fn investigation, acc_state ->
-        investigation_id = investigation.investigation_id
-        Logger.info("AggregatorAgent: Auto-aggregating investigation #{investigation_id}")
+      case BlackboardPublisher.list_active_investigations() do
+        {:ok, investigations} ->
+          aggregate_ready_investigations(investigations, state)
 
-        {result, next_state} = aggregate_investigation(investigation_id, acc_state)
+        {:error, reason} ->
+          Logger.warning(
+            "AggregatorAgent: readiness check skipped, cannot list investigations: " <>
+              inspect(reason)
+          )
 
-        case result do
-          {:ok, _} ->
-            Logger.info("AggregatorAgent: Auto-aggregation complete for #{investigation_id}")
-
-          {:error, reason} ->
-            Logger.warning(
-              "AggregatorAgent: Auto-aggregation failed for #{investigation_id}: #{inspect(reason)}"
-            )
-        end
-
-        next_state
-      end)
+          state
+      end
 
     # Reschedule the check
     schedule_aggregation_check()
@@ -339,6 +328,33 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   end
 
   # Private Functions
+
+  # Aggregate in-process: going through the public aggregate_from_blackboard/1
+  # here would be a GenServer.call to this very process and exit with
+  # :calling_self, taking the agent down on every ready investigation.
+  @spec aggregate_ready_investigations([map()], map()) :: map()
+  defp aggregate_ready_investigations(investigations, state) do
+    investigations
+    |> Enum.filter(&(&1.status == :ready_for_aggregation))
+    |> Enum.reduce(state, fn investigation, acc_state ->
+      investigation_id = investigation.investigation_id
+      Logger.info("AggregatorAgent: Auto-aggregating investigation #{investigation_id}")
+
+      {result, next_state} = aggregate_investigation(investigation_id, acc_state)
+
+      case result do
+        {:ok, _} ->
+          Logger.info("AggregatorAgent: Auto-aggregation complete for #{investigation_id}")
+
+        {:error, reason} ->
+          Logger.warning(
+            "AggregatorAgent: Auto-aggregation failed for #{investigation_id}: #{inspect(reason)}"
+          )
+      end
+
+      next_state
+    end)
+  end
 
   # Shared by the aggregate_from_blackboard/1 call and the periodic readiness
   # check, so neither path has to call back into this process.

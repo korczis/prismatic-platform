@@ -18,6 +18,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgentTest do
 
   alias Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.Test.MCPBlackboardControl
 
   setup do
     pid = start_supervised!({AggregatorAgent, [name: AggregatorAgent]})
@@ -196,6 +197,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgentTest do
 
       refute_received {:DOWN, ^ref, :process, ^pid, _reason}
       assert {:ok, %{status: :completed}} = BlackboardPublisher.get_metadata(investigation_id)
+    end
+
+    test "survives a check while the Blackboard is down", %{agent: pid} = context do
+      MCPBlackboardControl.stop_mcp_blackboard!(context)
+      assert {:error, :blackboard_unavailable} = BlackboardPublisher.list_active_investigations()
+
+      ref = Process.monitor(pid)
+      before = :sys.get_state(pid)
+
+      send(pid, :check_ready_investigations)
+      after_check = :sys.get_state(pid)
+
+      refute_received {:DOWN, ^ref, :process, ^pid, _reason}
+      assert after_check.aggregations_processed == before.aggregations_processed
     end
   end
 end
