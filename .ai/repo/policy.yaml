@@ -14,6 +14,33 @@ profiles:
   default: implementation
   checkpoint_interval_default: 15m
 
+# Mesh coordination after every step (#2177, BMd, evaluated 2026-10-21 on majordomus
+# 1.0.0-alpha.1). The owner directive of 2026-10-21 asks that every session consult the mesh
+# after each completed step; rule project.mesh-consulted-every-step and
+# .ai/repo/workflows/mesh-coordination.md say how. What the tool can enforce today:
+# - finish: the doctrines selectable here (x-majordomus.policy_key in the vendored rules) are
+#   gates_passed, no_open_blockers, note_present, obligations_met, publication_current,
+#   scope_respected, state_updated, use_cases_covered, verification_ran. None reads mesh
+#   sessions, review requests or handovers, so "a review request per step" has no key to add.
+# - majordomus.task-on-the-mesh (vendored, blocking, check + finish) refuses only
+#   `finish --outcome completed` without a scope claim, because .ai/repo/mesh/prismatic.yaml
+#   declares the mesh enabled. The claim is weak: `start` makes it only when a server
+#   answers (otherwise a WARN and the task runs unclaimed), `check` and `finish` make it
+#   themselves when missing, so finishing satisfies it; partial, blocked, no_match and
+#   failed are never refused; and it lands in the local runtime journal, which no peer reads
+#   while links are down. It proves a claim existed at finish, not for the task's duration.
+# - obligations_met judges only the tokens a task declares with `start --requires`, and the
+#   tokens are the fixed vocabulary of share/obligations.yaml (implementation, tests, docs,
+#   generated, rules, commit, push, target, pages, deploy, verify). There is no mesh token,
+#   an unknown token exits 2, and neither this file nor a profile can declare a default
+#   `requires` (share/allow/policy.txt and profile.txt allow no such key). A default
+#   "mesh_review_published" obligation therefore cannot be declared here.
+# - a profile's output_contract is printed by `context`, but `finish` records the note
+#   without validating it (docs/SCHEMAS.md, "Completion note"): guidance, not enforcement.
+# The rule stays enforced by review (class blocking: a reviewer refuses a task that skipped
+# it). Mechanical enforcement needs an upstream Majordomus doctrine or obligation token that
+# reads the mesh journal; session.edits_require_claim below is the open question put to the
+# mesh peers, not switched here.
 verification:
   required_for_changes: true
   finish_requires:
@@ -98,6 +125,12 @@ session:
   # Refuse an edit no mesh claim covers. Off: claims here are advisory, several sessions
   # share one primary checkout, and a refusal would block the session that holds the
   # working tree rather than the one that collides. Revisit once every worker claims.
+  # Re-evaluated 2026-10-21 (#2177, BMd): still off. A task is claimed at `start` when a
+  # server answers, and at `check`/`finish` otherwise (majordomus.task-on-the-mesh), so a
+  # task can edit unclaimed until then; sessions working in the shared primary checkout
+  # without a task hold no claim at all, and the switch would refuse their edits rather
+  # than the colliding one. Switching it is put to the mesh peers as a review request
+  # first; see the mesh coordination note above `verification`.
   edits_require_claim: false
   ensure_server_on_start: true           # the start event converges on a ready shared server
   stranded_after: 12h                    # an open episode silent this long may be recovered
