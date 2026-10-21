@@ -524,17 +524,20 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Quick checks while coding - fast feedback loop (~30s)
       # Usage: mix check.fast
-      # Every format check here first drops mix format's subdirectory cache:
-      # it holds absolute apps/* paths and Mix reuses it without comparing the
-      # cwd, so a build dir shared with or restored from another checkout made
-      # the check judge that checkout's files (#2072). --purge-only, because
-      # the merge-result gate runs these aliases in a temporary worktree that
-      # shares the pushing worktree's build dir by design; the ownership check
-      # runs in the hook, `just` and CI callers instead.
+      # Every format check here goes through check.format (format_check_purged/1
+      # below), which drops mix format's subdirectory cache before the check
+      # and again after it, also when the check fails (#2072, #2131).
       "check.fast": [
         "compile",
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
-        "format --check-formatted"
+        "check.format"
+      ],
+
+      # `mix format --check-formatted` between two purges of mix format's
+      # subdirectory cache. Usage: mix check.format [format args]
+      # Kept multi-line: validation_alias_composition_test.exs parses each
+      # alias list up to a closing bracket on its own line.
+      "check.format": [
+        &format_check_purged/1
       ],
 
       # Pre-commit checks - what git hooks should run (~30s-1min)
@@ -549,8 +552,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # on how many doctrine pillars to run while claiming to be the same operation.
       # Profile-specific steps stay in the profile that needs them.
       "check.common": [
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
-        "format --check-formatted",
+        "check.format",
         # Not `compile --warnings-as-errors --force`: at the umbrella root that
         # exits 0 while a child app prints a warning, and --force is inert there
         # too, because deps.loadpaths compiles every child as a dependency with
@@ -618,8 +620,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # Stricter check including all environments and dialyzer
       # Usage: mix check.strict
       "check.strict": [
-        "do --app prismatic cmd bash -c \"cd ../.. && bash scripts/dev/format-cache-guard.sh --purge-only\"",
-        "format --check-formatted",
+        "check.format",
         &compile_all_envs/1,
         "credo --strict",
         "dialyzer --quiet",
@@ -834,6 +835,45 @@ defmodule Prismatic.Umbrella.MixProject do
       )
 
     status == 0
+  end
+
+  # The check.format alias. mix format caches the evaluated apps/* formatters
+  # in <build dir>/.mix/cached_dot_formatter with ABSOLUTE paths and reuses
+  # the file without comparing the cwd, so a build dir shared with or restored
+  # from another checkout made the check judge that checkout's files (#2072).
+  # The cache is dropped before the check, and again in `after`: the
+  # merge-result gate runs these aliases in a temporary worktree that shares
+  # the pushing worktree's build dir, and the cache the check wrote would
+  # otherwise stay there for the rest of the 15-25 minute run, so a plain
+  # `mix format` in the pushing worktree would read the temporary worktree's
+  # paths and exit 0. `after` also covers a failing check, which raises and
+  # stops the alias list before any later step (#2131).
+  #
+  # --purge-only, because of that shared build dir by design; the ownership
+  # check runs in the hook, `just` and CI callers instead.
+  defp format_check_purged(args) do
+    purge_format_cache!()
+
+    try do
+      Mix.Task.run("format", ["--check-formatted" | args])
+    after
+      purge_format_cache!()
+    end
+  end
+
+  defp purge_format_cache! do
+    {_output, status} =
+      System.cmd("bash", ["scripts/dev/format-cache-guard.sh", "--purge-only"],
+        cd: __DIR__,
+        into: IO.stream(:stdio, :line),
+        stderr_to_stdout: true
+      )
+
+    if status != 0 do
+      Mix.raise("scripts/dev/format-cache-guard.sh --purge-only exited with status #{status}")
+    end
+
+    :ok
   end
 
   # Release configuration for production deployment

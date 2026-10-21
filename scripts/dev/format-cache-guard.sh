@@ -17,11 +17,14 @@
 #      or under another registered worktree. The cause is an inherited
 #      MIX_BUILD_PATH or MIX_BUILD_ROOT; purging and continuing would only
 #      make the two checkouts overwrite each other's cache in turn.
-#   2. Deletes the cache file unconditionally in every env directory of this
+#   2. Warns when MIX_BUILD_PATH is set at all (#2131): even when it is this
+#      checkout's own, Mix builds every env into it, so dev and test share one
+#      tree (#2077).
+#   3. Deletes the cache file unconditionally in every env directory of this
 #      checkout's build root (or in MIX_BUILD_PATH itself when that is set).
 #      Mix rebuilds it on the next run.
 #
-# --purge-only skips step 1. It is for callers that legitimately run in a
+# --purge-only skips steps 1 and 2. It is for callers that legitimately run in a
 # checkout other than the one owning the build directory: the merge-result
 # gate's temporary worktree inherits the pushing worktree's MIX_BUILD_ROOT, and
 # the mix aliases and `mix dev.validate` run inside that gate. Purging before
@@ -159,6 +162,16 @@ if [[ -n "$foreign" && "$purge_only" -eq 0 ]]; then
   say "  cause: ${source_var:-the build configuration} is inherited from another checkout's shell."
   say "  fix:   unset MIX_BUILD_PATH MIX_BUILD_ROOT, then 'source scripts/worktree-env.sh' in a linked worktree."
   exit 2
+fi
+
+# An own-checkout MIX_BUILD_PATH passes the ownership check, but Mix uses it as
+# the final build directory for EVERY env, so dev and test share one tree
+# (#2077). Only the caller's shell can drop it (.githooks/pre-commit and
+# scripts/dev/prismatic-dev do), so this names it instead of passing silently
+# (#2131).
+if [[ "$source_var" == "MIX_BUILD_PATH" && "$purge_only" -eq 0 ]]; then
+  say "warning: MIX_BUILD_PATH=$MIX_BUILD_PATH is set: Mix builds dev and test into that one directory (#2077)."
+  say "  fix:   unset MIX_BUILD_PATH, then 'source scripts/worktree-env.sh' (it exports MIX_BUILD_ROOT)."
 fi
 
 purge "$build_root" "$build"
