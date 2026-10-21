@@ -66,6 +66,12 @@ defmodule Mix.Tasks.Mcp.Service do
 
   @service_script "scripts/mcp-service/prismatic-mcp-service.sh"
 
+  # Probe defaults: a 5 s budget per request, no retries and no redirects (a
+  # health probe must report the first answer, not mask a flapping server or
+  # report a page it was redirected to), and the raw body so the health payload
+  # is decoded explicitly with a typed error.
+  @probe_req_options [receive_timeout: 5_000, retry: false, redirect: false, decode_body: false]
+
   @impl Mix.Task
   def run(args) do
     {opts, args, _} =
@@ -199,19 +205,16 @@ defmodule Mix.Tasks.Mcp.Service do
           endpoints = ["describe", "state", "tools"]
 
           for endpoint <- endpoints do
-            url = "http://localhost:4000/api/mcp/#{endpoint}"
-
-            case Finch.build(:get, url)
-                 |> Finch.request(Prismatic.Finch, receive_timeout: 5000) do
-              {:ok, %{status: 200}} ->
+            case probe_endpoint(endpoint) do
+              :ok ->
                 Mix.shell().info("#{IO.ANSI.green()}✓#{IO.ANSI.reset()} /api/mcp/#{endpoint}")
 
-              {:ok, %{status: status}} ->
+              {:error, {:http_error, status}} ->
                 Mix.shell().info(
                   "#{IO.ANSI.yellow()}⚠#{IO.ANSI.reset()} /api/mcp/#{endpoint} (HTTP #{status})"
                 )
 
-              {:error, _} ->
+              {:error, _reason} ->
                 Mix.shell().info(
                   "#{IO.ANSI.red()}✗#{IO.ANSI.reset()} /api/mcp/#{endpoint} (failed)"
                 )
@@ -338,31 +341,81 @@ defmodule Mix.Tasks.Mcp.Service do
     end
   end
 
-  defp check_health do
-    # Start Finch if not already started
-    {:ok, _} = Application.ensure_all_started(:finch)
-
-    # Start our Finch pool if not started
-    unless Process.whereis(Prismatic.Finch) do
-      {:ok, _} =
-        Finch.start_link(
-          name: Prismatic.Finch,
-          pools: %{default: [size: 10, count: 1]}
-        )
+  @doc false
+  # Seam for tests: `req_options` are merged over the probe defaults, so a test
+  # can inject `plug: {Req.Test, stub_name}` without a live server, and an
+  # optional `:url` overrides the configured health URL.
+  #
+  # This task probes an MCP server running in another OS process; it does not
+  # boot the :prismatic application. It must therefore neither start nor dial
+  # `Prismatic.Finch`: that pool belongs to the application's supervision tree,
+  # and lazily starting a Finch instance under that name here made this task a
+  # second, unsupervised owner of the name with different pool options. Req
+  # brings its own supervised `Req.Finch` pool once the :req application runs.
+  @spec check_health(keyword()) :: {:ok, term()} | {:error, term()}
+  def check_health(req_options \\ []) when is_list(req_options) do
+    case probe_get(Keyword.put_new_lazy(req_options, :url, &get_mcp_health_url/0)) do
+      {:ok, %Req.Response{status: 200, body: body}} -> decode_health_body(body)
+      {:ok, %Req.Response{status: status}} -> {:error, {:http_error, status}}
+      {:error, reason} -> {:error, reason}
     end
+  end
 
-    case Finch.build(:get, get_mcp_health_url())
-         |> Finch.request(Prismatic.Finch, receive_timeout: 5000) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, Jason.decode!(body)}
+  @doc false
+  # Seam for tests, like check_health/1: probes one of the additional
+  # /api/mcp/<endpoint> routes listed by `mix mcp.service health`.
+  @spec probe_endpoint(String.t(), keyword()) :: :ok | {:error, term()}
+  def probe_endpoint(endpoint, req_options \\ [])
+      when is_binary(endpoint) and is_list(req_options) do
+    url = "http://localhost:4000/api/mcp/#{endpoint}"
 
-      {:ok, %{status: status}} ->
-        {:error, {:http_error, status}}
-
-      {:error, reason} ->
-        {:error, reason}
+    case probe_get(Keyword.put_new(req_options, :url, url)) do
+      {:ok, %Req.Response{status: 200}} -> :ok
+      {:ok, %Req.Response{status: status}} -> {:error, {:http_error, status}}
+      {:error, reason} -> {:error, reason}
     end
-  rescue
-    e -> {:error, e}
+  end
+
+  # Every probe goes through here, so each one validates its URL and starts the
+  # :req application itself instead of relying on an earlier call having done so.
+  defp probe_get(req_options) do
+    {url, req_options} = Keyword.pop!(req_options, :url)
+
+    with {:ok, uri} <- validate_probe_url(url),
+         :ok <- ensure_req_started() do
+      Req.get(uri, Keyword.merge(@probe_req_options, req_options))
+    end
+  end
+
+  # Finch.build/4 raises ArgumentError on a URL without an http(s) scheme or a
+  # host (e.g. MCP_HEALTH_URL=localhost:4000/api/mcp/health). Reject it here as
+  # a typed error, so `status --json` still reports `"healthy": false` instead
+  # of aborting with a stack trace. The URL itself is not echoed: it may carry
+  # userinfo credentials, and the reason is printed by `mix mcp.service health`.
+  defp validate_probe_url(url) when is_binary(url) do
+    case URI.new(url) do
+      {:ok, %URI{scheme: scheme, host: host} = uri}
+      when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+        {:ok, uri}
+
+      _invalid ->
+        {:error, :invalid_url}
+    end
+  end
+
+  defp validate_probe_url(_url), do: {:error, :invalid_url}
+
+  defp ensure_req_started do
+    case Application.ensure_all_started(:req) do
+      {:ok, _started} -> :ok
+      {:error, reason} -> {:error, {:req_not_started, reason}}
+    end
+  end
+
+  defp decode_health_body(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, decoded} -> {:ok, decoded}
+      {:error, %Jason.DecodeError{} = error} -> {:error, {:invalid_json, error}}
+    end
   end
 end
