@@ -9,6 +9,8 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
   and route information to Claude Code via MCP.
   """
 
+  alias PrismaticCore.MCP.NestedMixTestGuard
+
   require Logger
 
   @doc """
@@ -62,7 +64,8 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
       %{
         "name" => "test_run",
         "description" =>
-          "Run tests and return structured results with pass/fail counts and failure details",
+          "Run tests (excluding :integration) and return the exit code, passed, and an " <>
+            "outcome: passed, failed, no_tests_executed or no_summary",
         "inputSchema" => %{
           "type" => "object",
           "properties" => %{
@@ -207,17 +210,28 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
     name_args = if args["name"], do: ["--only", args["name"]], else: []
     seed_args = if args["seed"], do: ["--seed", to_string(args["seed"])], else: []
 
-    case System.cmd("mix", ["test", path | name_args ++ seed_args],
+    # Why (#2111): the child runs a test suite that can call test_run (or another tool that
+    # spawns `mix test`) again. The guard refuses inside such a child, marks the child, and
+    # excludes :integration, so one call never fans out into a tree of BEAMs.
+    case NestedMixTestGuard.run("test_run", [path | name_args ++ seed_args],
            stderr_to_stdout: true,
            env: [{"MIX_ENV", "test"}]
          ) do
-      {output, code} ->
+      {:ok, {output, code} = result} ->
+        # The child excludes :integration, and ExUnit exits 0 when every selected test was
+        # excluded: `passed` needs at least one executed test, and `outcome` says which.
+        outcome = NestedMixTestGuard.outcome(result)
+
         {:ok,
          %{
            exit_code: code,
-           passed: code == 0,
+           passed: outcome == :passed,
+           outcome: outcome,
            output: String.slice(output, -3000, 3000)
          }}
+
+      {:error, {:recursive_mix_test, %{guard: guard}}} ->
+        {:error, "test_run refused: already running inside a guarded mix test child (#{guard}=1)"}
     end
   end
 
