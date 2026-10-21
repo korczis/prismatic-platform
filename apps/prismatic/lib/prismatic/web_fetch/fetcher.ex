@@ -11,6 +11,18 @@ defmodule Prismatic.WebFetch.Fetcher do
   - Graceful error handling with detailed error classification
   - Support for custom headers, timeouts, and proxy configuration
 
+  ## Content encoding
+
+  `Accept-Encoding` is not a caller's choice. The request passes
+  `compressed: true`, so Req advertises exactly the codecs it can decode at
+  runtime (gzip, plus `br` when `:brotli` is loaded and `zstd` when `:ezstd`
+  is), and any `Accept-Encoding` header in `:headers` is dropped. Req has no
+  deflate decoder, and a body in a codec it cannot decode stays compressed: it
+  used to be returned as `{:ok, response}` and read by HTML parsers as an empty
+  page. Such a 2xx response is now
+  `{:error, {:undecoded_content_encoding, codecs}}` and is not retried (GitLab
+  #2095); other statuses are returned as before, so their status survives.
+
   Gray zone operations compatible - no robots.txt compliance enforcement.
 
   ## Configuration
@@ -422,6 +434,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   use GenServer
 
   alias Prismatic.WebFetch.{RateLimiter, RequestCache}
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   require Logger
 
@@ -444,6 +457,7 @@ defmodule Prismatic.WebFetch.Fetcher do
           | :too_many_redirects
           | {:http_error, integer()}
           | {:retry_exhausted, term()}
+          | ContentEncoding.reason()
 
   @default_timeout 30_000
   @max_redirects 5
@@ -837,7 +851,6 @@ defmodule Prismatic.WebFetch.Fetcher do
       {"User-Agent", user_agent},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"Accept-Language", "en-US,en;q=0.5"},
-      {"Accept-Encoding", "gzip, deflate"},
       {"DNT", "1"},
       {"Connection", "keep-alive"},
       {"Upgrade-Insecure-Requests", "1"}
@@ -873,6 +886,10 @@ defmodule Prismatic.WebFetch.Fetcher do
     case execute_http_request(url, request_opts) do
       {:ok, response} ->
         {:ok, response}
+
+      # The same server answers the same codec again: retrying cannot help.
+      {:error, {:undecoded_content_encoding, _codecs}} = error ->
+        error
 
       {:error, reason} when attempts_left > 1 ->
         # Calculate exponential backoff with jitter
@@ -914,26 +931,38 @@ defmodule Prismatic.WebFetch.Fetcher do
 
   @spec execute_http_request(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   defp execute_http_request(url, opts) do
-    req_opts = [
-      headers: Keyword.get(opts, :headers, []),
-      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
-      compressed: true,
-      receive_timeout: Keyword.get(opts, :timeout, @default_timeout),
-      follow_redirects: Keyword.get(opts, :follow_redirects, true),
-      max_redirects: Keyword.get(opts, :max_redirects, @max_redirects)
-    ]
+    req_opts =
+      Keyword.merge(
+        [
+          headers: opts |> Keyword.get(:headers, []) |> drop_accept_encoding(),
+          # Req >= 0.6.1 decompresses only when asked, and this option also makes
+          # Req set Accept-Encoding to the codecs it can decode (see moduledoc).
+          compressed: true,
+          receive_timeout: Keyword.get(opts, :timeout, @default_timeout),
+          # Req 0.6 renamed :follow_redirects to :redirect (the old name warns).
+          redirect: Keyword.get(opts, :follow_redirects, true),
+          max_redirects: Keyword.get(opts, :max_redirects, @max_redirects)
+        ],
+        # Test seam: production leaves it unset; tests set `plug: {Req.Test, name}`
+        # so no socket is opened (as `Prismatic.Registries.ReqOptions` does).
+        Application.get_env(:prismatic, :web_fetch_req_options, [])
+      )
 
-    case Req.get(url, req_opts) do
-      {:ok, %Req.Response{status: status, headers: headers, body: body} = response} ->
-        response_map = %{
-          status: status,
-          headers: format_headers(headers),
-          body: body,
-          url: url,
-          redirect_url: get_final_url(response)
-        }
-
-        {:ok, response_map}
+    with {:ok, %Req.Response{} = response} <- Req.get(url, req_opts),
+         {:ok, %Req.Response{status: status, headers: headers, body: body}} <-
+           ensure_decoded_success(response) do
+      {:ok,
+       %{
+         status: status,
+         headers: format_headers(headers),
+         body: body,
+         url: url,
+         redirect_url: get_final_url(response)
+       }}
+    else
+      {:error, {:undecoded_content_encoding, codecs}} = error ->
+        Logger.warning("Response from #{url} is still #{Enum.join(codecs, ", ")}-encoded")
+        error
 
       {:error, %Mint.TransportError{reason: reason}} ->
         {:error, {:network_error, reason}}
@@ -944,6 +973,28 @@ defmodule Prismatic.WebFetch.Fetcher do
   rescue
     e in [RuntimeError, ArgumentError, FunctionClauseError] ->
       {:error, {:exception, e}}
+  end
+
+  # Only a 2xx body is read as the page. An error status keeps its status for
+  # the caller even when its body is in a codec Req could not decode.
+  @spec ensure_decoded_success(Req.Response.t()) ::
+          {:ok, Req.Response.t()} | {:error, ContentEncoding.reason()}
+  defp ensure_decoded_success(%Req.Response{status: status} = response)
+       when status in 200..299,
+       do: ContentEncoding.ensure_decoded(response)
+
+  defp ensure_decoded_success(%Req.Response{} = response), do: {:ok, response}
+
+  # Req's `compressed: true` sets Accept-Encoding only when the request has none
+  # (`put_new_header`), so a caller's value - "gzip, deflate" from MicroCrawler,
+  # say - would replace the decodable list. Header names are case-insensitive,
+  # and Req turns an atom name's underscores into dashes (`:accept_encoding`).
+  @spec drop_accept_encoding([{String.t() | atom(), String.t()}]) ::
+          [{String.t() | atom(), String.t()}]
+  defp drop_accept_encoding(headers) do
+    Enum.reject(headers, fn {name, _value} ->
+      name |> to_string() |> String.downcase() |> String.replace("_", "-") == "accept-encoding"
+    end)
   end
 
   @spec format_headers(map() | list()) :: list({String.t(), String.t()})

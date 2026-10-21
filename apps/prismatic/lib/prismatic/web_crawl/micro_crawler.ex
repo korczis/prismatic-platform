@@ -229,7 +229,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
       iex>   standard: [
       iex>     {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9"},
       iex>     {"Accept-Language", "en-US,en;q=0.5"},
-      iex>     {"Accept-Encoding", "gzip, deflate"},
+      iex>     {"Accept-Encoding", "gzip"},
       iex>     {"Cache-Control", "no-cache"},
       iex>     {"Connection", "keep-alive"}
       iex>   ],
@@ -698,7 +698,8 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
       headers: [
         {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"},
         {"Accept-Language", "en-US,en;q=0.5"},
-        {"Accept-Encoding", "gzip, deflate"},
+        # No Accept-Encoding: the Fetcher lets Req advertise the codecs it can
+        # decode, and Req has no deflate decoder (GitLab #2095).
         {"Cache-Control", "no-cache"},
         {"Connection", "keep-alive"},
         {"Upgrade-Insecure-Requests", "1"}

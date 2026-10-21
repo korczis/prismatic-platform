@@ -3,12 +3,13 @@ defmodule Prismatic.Registries.GzipResponseOfflineTest do
   Regression coverage for the Req 0.5 -> 0.6 upgrade (no socket is opened; see
   `Prismatic.Registries.OfflineCase`).
 
-  The commercial-register and cadastre requests send their own
-  `Accept-Encoding: gzip, deflate` header, so the servers answer gzip. Req 0.5
-  decompressed such a response unconditionally; Req 0.6.1 decompresses only
-  when the request sets `compressed: true`. Without that option the clients
-  hand raw gzip bytes to Floki, which finds no rows, and a company or a property
-  that exists reads as `{:ok, []}` — a silent false negative.
+  The commercial-register and cadastre requests advertise gzip, so the servers
+  answer gzip. Req 0.5 decompressed such a response unconditionally; Req 0.6.1
+  decompresses only when the request sets `compressed: true`. Without that
+  option the clients hand raw gzip bytes to Floki, which finds no rows, and a
+  company or a property that exists reads as `{:ok, []}` — a silent false
+  negative. Codecs Req cannot decode (deflate) are covered in
+  `undecoded_response_offline_test.exs` (GitLab #2095).
   """
 
   use Prismatic.Registries.OfflineCase, async: false

@@ -63,6 +63,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
   # `Req.default_options/1` is global, so these tests cannot run concurrently.
   use ExUnit.Case, async: false
 
+  import Prismatic.AcceptEncodingAssertions, only: [assert_only_decodable: 1]
+
   alias Prismatic.OSINT.CzechLegal.Clients.Base
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
 
@@ -81,6 +83,14 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
     |> Plug.Conn.send_resp(200, :zlib.gzip(body))
   end
 
+  # Req has no deflate decoder, so a deflate body comes back still compressed.
+  defp deflate(conn, content_type, body) do
+    conn
+    |> Plug.Conn.put_resp_content_type(content_type)
+    |> Plug.Conn.put_resp_header("content-encoding", "deflate")
+    |> Plug.Conn.send_resp(200, :zlib.compress(body))
+  end
+
   describe "get/2" do
     test "decompresses a gzip response it asked for (Req >= 0.6.1 does so only on request)" do
       test_pid = self()
@@ -92,7 +102,41 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
       end)
 
       assert {:ok, ^html} = Base.get(@url)
-      assert_received {:accept_encoding, ["gzip, deflate"]}
+      assert_received {:accept_encoding, advertised}
+      assert_only_decodable(advertised)
+    end
+
+    test "a caller's Accept-Encoding cannot advertise codecs Req cannot decode" do
+      test_pid = self()
+
+      stub(fn conn ->
+        send(test_pid, {:accept_encoding, Plug.Conn.get_req_header(conn, "accept-encoding")})
+        Plug.Conn.send_resp(conn, 200, "ok")
+      end)
+
+      assert {:ok, "ok"} = Base.get(@url, headers: [{"Accept-Encoding", "gzip, deflate, br"}])
+      assert_received {:accept_encoding, advertised}
+      assert_only_decodable(advertised)
+    end
+
+    test "an atom-named caller header (:accept_encoding) is dropped too" do
+      test_pid = self()
+
+      stub(fn conn ->
+        send(test_pid, {:accept_encoding, Plug.Conn.get_req_header(conn, "accept-encoding")})
+        Plug.Conn.send_resp(conn, 200, "ok")
+      end)
+
+      assert {:ok, "ok"} = Base.get(@url, headers: [accept_encoding: "deflate"])
+      assert_received {:accept_encoding, advertised}
+      assert_only_decodable(advertised)
+    end
+
+    test "refuses a 200 body Req could not decode instead of returning it as a page" do
+      html = "<html><body><p class=\"court\">Městský soud v Praze</p></body></html>"
+      stub(&deflate(&1, "text/html", html))
+
+      assert {:error, {:undecoded_content_encoding, ["deflate"]}} = Base.get(@url)
     end
 
     test "passes query parameters given as a keyword list or a map" do
@@ -154,6 +198,18 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.BaseHttpTest do
 
       stub(fn conn -> Plug.Conn.send_resp(conn, 500, "boom") end)
       assert {:error, {:http_error, 500, "boom"}} = Base.post(@url, %{}, %{})
+    end
+
+    test "refuses a 2xx body Req could not decode" do
+      stub(fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.put_resp_header("content-encoding", "x-unsupported")
+        |> Plug.Conn.send_resp(201, <<0, 1, 2, 3>>)
+      end)
+
+      assert {:error, {:undecoded_content_encoding, ["x-unsupported"]}} =
+               Base.post(@url, %{"query" => "Novák"}, %{})
     end
   end
 

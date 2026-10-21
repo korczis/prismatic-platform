@@ -4,9 +4,16 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
 
   Provides shared functionality for API requests, error handling,
   rate limiting, and response parsing.
+
+  Requests pass `compressed: true`, so Req sets `Accept-Encoding` to the codecs
+  it can decode at runtime; a caller's own `Accept-Encoding` header is dropped.
+  A 2xx body Req could not decode (a codec without a decoder) is refused with
+  `{:error, {:undecoded_content_encoding, codecs}}` instead of reaching Floki,
+  where it read as a page with no records (GitLab #2095).
   """
 
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   require Logger
 
@@ -28,7 +35,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
       [
         url: url,
         headers: headers,
-        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        # Req >= 0.6.1 decompresses only when asked; this also makes Req
+        # advertise exactly the codecs it can decode.
         compressed: true,
         params: params,
         receive_timeout: timeout,
@@ -40,8 +48,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     Logger.debug("Czech OSINT API request: #{url}")
 
     case Req.get(request) do
-      {:ok, %Req.Response{status: 200, body: body}} ->
-        {:ok, body}
+      {:ok, %Req.Response{status: 200} = response} ->
+        decoded_body(response, url)
 
       {:ok, %Req.Response{status: 404}} ->
         {:error, :not_found}
@@ -78,7 +86,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
       [
         url: url,
         headers: headers,
-        # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+        # Req >= 0.6.1 decompresses only when asked; this also makes Req
+        # advertise exactly the codecs it can decode.
         compressed: true,
         json: body,
         receive_timeout: timeout,
@@ -90,8 +99,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     Logger.debug("Czech OSINT API POST request: #{url}")
 
     case Req.post(request) do
-      {:ok, %Req.Response{status: status, body: response_body}} when status in [200, 201] ->
-        {:ok, response_body}
+      {:ok, %Req.Response{status: status} = response} when status in [200, 201] ->
+        decoded_body(response, url)
 
       {:ok, %Req.Response{status: 404}} ->
         {:error, :not_found}
@@ -155,25 +164,49 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     Keyword.merge(options, Application.get_env(:prismatic, :czech_legal_req_options, []))
   end
 
+  # A body still in a codec Req could not decode is refused, not parsed as an
+  # empty page (see moduledoc).
+  defp decoded_body(%Req.Response{} = response, url) do
+    case ContentEncoding.ensure_decoded(response) do
+      {:ok, %Req.Response{body: body}} ->
+        {:ok, body}
+
+      {:error, {:undecoded_content_encoding, codecs}} = error ->
+        Logger.error(
+          "Czech OSINT API response from #{url} is still #{Enum.join(codecs, ", ")}-encoded"
+        )
+
+        error
+    end
+  end
+
   # Build request headers with User-Agent and Accept headers.
+  #
+  # No Accept-Encoding: `compressed: true` makes Req set it to the codecs it can
+  # decode, and only when the request has none, so a caller's value is dropped
+  # too. The old default "gzip, deflate" invited deflate, which Req cannot decode.
   defp build_headers(custom_headers) do
     default_headers = [
       {"User-Agent", "PrismaticPlatform/1.0 (Legal Research)"},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
-      {"Accept-Language", "cs,en;q=0.9"},
-      {"Accept-Encoding", "gzip, deflate"}
+      {"Accept-Language", "cs,en;q=0.9"}
     ]
+
+    custom_headers =
+      Enum.reject(custom_headers, fn {name, _value} -> header_name(name) == "accept-encoding" end)
 
     # Header names are strings, so `Keyword.merge/2` raised ArgumentError as
     # soon as a caller passed its own headers. A custom header replaces the
     # default of the same (case-insensitive) name.
-    custom_names =
-      MapSet.new(custom_headers, fn {name, _value} -> name |> to_string() |> String.downcase() end)
+    custom_names = MapSet.new(custom_headers, fn {name, _value} -> header_name(name) end)
 
     Enum.reject(default_headers, fn {name, _value} ->
-      MapSet.member?(custom_names, String.downcase(name))
+      MapSet.member?(custom_names, header_name(name))
     end) ++ custom_headers
   end
+
+  # Req turns an atom name's underscores into dashes (`:accept_encoding`).
+  defp header_name(name), do: name |> to_string() |> String.downcase() |> String.replace("_", "-")
 
   @doc """
   Wait for `source`'s next request slot: requests of one source go at least
