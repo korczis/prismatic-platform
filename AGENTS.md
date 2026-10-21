@@ -326,7 +326,7 @@ can kill the process before cleanup. If `mix phx.server` starts slowly (>30s), c
 
 [GHL License](docs/ghl/README.md)
 
-<!-- majordomus:begin 5a65e73625bb 11141bcdcfcb68ec -->
+<!-- majordomus:begin 5a65e73625bb 26fd871af7e70405 -->
 # Majordomus bootstrap (generated)
 
 The provider-neutral AI context and governance layer lives under [`.ai/`](.ai/). The
@@ -344,8 +344,8 @@ This repository is supervised by Majordomus. At every session start, run
 report startup failures and inactive mesh with their reasons. Do not wait for a user request.
 Take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md` (outliving one session:
 `.ai/repo/workflows/large-task.md`); `check` and `finish` refuse work outside the task's scope.
-Profile `implementation`, checkpoint interval `15m`. After every completed
-step, follow `.ai/repo/workflows/mesh-coordination.md` (rule `project.mesh-consulted-every-step`).
+Profile `implementation`, checkpoint `15m`. After each step and before the
+next, follow `.ai/repo/workflows/mesh-coordination.md` (rule `project.mesh-consulted-every-step`).
 
 Before working under a path, run `majordomus context resolve <path>` (or read the
 `README.md` chain from `.ai/` down to that directory): each document adds to its

@@ -15,8 +15,8 @@ This repository is supervised by Majordomus. At every session start, run
 report startup failures and inactive mesh with their reasons. Do not wait for a user request.
 Take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md` (outliving one session:
 `.ai/repo/workflows/large-task.md`); `check` and `finish` refuse work outside the task's scope.
-Profile `{{DEFAULT_PROFILE}}`, checkpoint interval `{{CHECKPOINT_DEFAULT}}`. After every completed
-step, follow `.ai/repo/workflows/mesh-coordination.md` (rule `project.mesh-consulted-every-step`).
+Profile `{{DEFAULT_PROFILE}}`, checkpoint `{{CHECKPOINT_DEFAULT}}`. After each step and before the
+next, follow `.ai/repo/workflows/mesh-coordination.md` (rule `project.mesh-consulted-every-step`).
 
 Before working under a path, run `majordomus context resolve <path>` (or read the
 `README.md` chain from `.ai/` down to that directory): each document adds to its
