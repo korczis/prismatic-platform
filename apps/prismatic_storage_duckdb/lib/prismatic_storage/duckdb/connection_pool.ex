@@ -10,9 +10,10 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticStorage.DuckDB.Telemetry
+
+  require Logger
 
   # Use absolute path to project root to ensure consistent database location
   # __DIR__ = /path/to/apps/prismatic_storage_duckdb/lib/prismatic_storage/duckdb
@@ -130,8 +131,6 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
             with {:ok, db} <- Duckdbex.open(":memory:"),
                  {:ok, conn} <- Duckdbex.connection(db) do
               {:ok, db, conn, ":memory:", true}
-            else
-              {:error, mem_reason} -> {:error, mem_reason}
             end
 
           true ->
@@ -237,7 +236,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   end
 
   @impl true
-  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @spec handle_info(term(), map() | term()) :: {:noreply, term()}
   def handle_info(:health_check, state) do
     # Perform health check
     uptime = System.monotonic_time(:millisecond) - state.start_time
@@ -263,6 +262,18 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
     # Schedule next health check
     schedule_health_check()
+
+    {:noreply, state}
+  end
+
+  # Catch-all: without it any message other than :health_check raises
+  # FunctionClauseError. The crash releases the DuckDB connection (terminate/2),
+  # fails every queued query call with an exit, and resets the query and error
+  # counters the health check reports. With the in-memory database that
+  # production uses (config/runtime.exs) the crash also discards every row.
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[DuckDB.ConnectionPool] Unexpected message ignored: #{summary}")
 
     {:noreply, state}
   end
