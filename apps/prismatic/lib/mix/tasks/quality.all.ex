@@ -59,6 +59,8 @@ defmodule Mix.Tasks.Quality.All do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Run all quality checks with parallel execution"
 
   @impl Mix.Task
@@ -392,33 +394,31 @@ defmodule Mix.Tasks.Quality.All do
     _ -> %{status: :error, name: "Credo Analysis", violations: [], count: -1}
   end
 
-  defp check_compilation(env) do
-    case System.cmd(
-           "mix",
-           ["compile", "--warnings-as-errors", "--force"],
-           stderr_to_stdout: true,
-           env: [{"MIX_ENV", to_string(env)}]
-         ) do
-      {_output, 0} ->
-        %{
-          status: :pass,
-          name: "Compilation (#{env})",
-          violations: [],
-          count: 0
-        }
+  defp check_compilation(env), do: compilation_check(env)
 
-      {output, _} ->
-        warnings =
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, "warning:"))
+  @doc """
+  The compilation check for `env`, read from `mix compile.strict` (#2141).
 
-        %{
-          status: :fail,
-          name: "Compilation (#{env})",
-          violations: warnings,
-          count: Enum.count(warnings)
-        }
+  The root `mix compile --warnings-as-errors --force` this replaced exited 0
+  with an umbrella app's warning (#2070), so the check passed. Warnings and
+  compile errors fail with the listed lines; a run whose verdict could not be
+  read is `:error` (exit 2), never a pass. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`); `:env`
+  is always `env`.
+  """
+  @spec compilation_check(atom(), keyword()) :: map()
+  def compilation_check(env, run_opts \\ []) do
+    name = "Compilation (#{env})"
+
+    case CompileStrict.run(Keyword.put(run_opts, :env, env)) do
+      {:clean, _apps} ->
+        %{status: :pass, name: name, violations: [], count: 0}
+
+      {:violations, %{warnings: warnings, errors: errors, lines: lines}} ->
+        %{status: :fail, name: name, violations: lines, count: warnings + errors}
+
+      {:unread, reason} ->
+        %{status: :error, name: name, violations: [reason], count: -1}
     end
   end
 

@@ -15,7 +15,7 @@ defmodule Mix.Tasks.Quality.Gates do
   3. Guard Functions - Function calls in guard clauses
   4. TODO Management - TODO format validation and count limits
   5. Regression Prevention - Historical pattern violations and bad practices
-  6. Compilation - Zero warnings enforcement
+  6. Compilation - Zero warnings enforcement, read from `mix compile.strict` (#2141)
   7. Credo - Strict mode compliance
   8. Dialyzer Analysis - Static type analysis
   9. Typespec Coverage - Public functions have @spec (excluding @impl callbacks)
@@ -50,6 +50,8 @@ defmodule Mix.Tasks.Quality.Gates do
   """
 
   use Mix.Task
+
+  alias PrismaticCore.Utils.CompileStrict
 
   @shortdoc "Run all quality gate checks"
 
@@ -153,29 +155,23 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
-  defp check_compilation do
-    {output, status} =
-      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], stderr_to_stdout: true)
+  defp check_compilation, do: compilation_check()
 
-    # Count warnings excluding known optional NIF dependencies (KuzuNif is optional)
-    warnings =
-      output
-      |> String.split("\n")
-      |> Enum.count(fn line ->
-        String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif") and
-          not String.contains?(line, "redefining module") and
-          not String.contains?(line, "the :gettext compiler")
-      end)
+  @doc """
+  The compilation check's violation count, read from `mix compile.strict`
+  (#2141).
 
-    if status == 0 and warnings == 0 do
-      {:ok, 0}
-    else
-      {:ok, warnings}
-    end
-  rescue
-    # ZERO:RESCUE_OK - orchestrator check must survive arbitrary failures in invoked mix task/tool so a clean summary can still be reported
-    _ -> {:error, "Compilation check failed"}
-  end
+  A root `mix compile --warnings-as-errors --force` printed nothing on a warm
+  build (#2070), and its exit status was ignored, so this check reported 0
+  warnings for any tree. Every warning compile.strict lists is counted; an
+  unread run or a compile error is `{:error, reason}`, which the summary
+  reports as a failing check, never 0. `CompileStrict.run/1` reports a child
+  that cannot start as unread instead of raising, so no rescue is needed.
+  `run_opts` go to `CompileStrict.run/1` (tests inject `:runner`).
+  """
+  @spec compilation_check(keyword()) :: {:ok, non_neg_integer()} | {:error, String.t()}
+  def compilation_check(run_opts \\ []),
+    do: CompileStrict.warning_count(CompileStrict.run(run_opts))
 
   defp check_credo do
     {output, status} =

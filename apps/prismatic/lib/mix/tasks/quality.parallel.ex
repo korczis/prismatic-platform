@@ -35,6 +35,8 @@ defmodule Mix.Tasks.Quality.Parallel do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Run quality gates in parallel"
 
   @switches [
@@ -108,29 +110,30 @@ defmodule Mix.Tasks.Quality.Parallel do
     base_gates ++ slow_gates
   end
 
-  defp run_compilation(opts) do
-    args =
-      if Map.get(opts, :fix) do
-        ["compile", "--force"]
-      else
-        ["compile", "--force", "--warnings-as-errors"]
-      end
+  defp run_compilation(opts), do: compilation_check(Map.get(opts, :fix, false))
 
-    case System.cmd("mix", args, stderr_to_stdout: true) do
-      {_output, 0} ->
+  @doc """
+  The compilation gate, read from `mix compile.strict` (#2141).
+
+  The root `mix compile --force --warnings-as-errors` this replaced exited 0
+  with an umbrella app's warning (#2070) and reported "No warnings". With
+  `fix?` (the `--fix` mode) warnings stay lenient, as before (it used to drop
+  --warnings-as-errors), but now say how many there are; a compile error or an
+  unread run fails in both modes. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`).
+  """
+  @spec compilation_check(boolean(), keyword()) :: {:ok, String.t()} | {:error, String.t()}
+  def compilation_check(fix?, run_opts \\ []) do
+    case {CompileStrict.run(run_opts), fix?} do
+      {{:clean, _apps}, _fix} ->
         {:ok, "No warnings"}
 
-      {output, _} ->
-        warnings =
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, "warning:"))
-          |> length()
+      {{:violations, %{errors: 0, warnings: warnings}}, true} ->
+        {:ok, "#{warnings} warnings (not failing in --fix mode)"}
 
-        {:error, "#{warnings} warnings"}
+      {verdict, _fix} ->
+        {:error, CompileStrict.describe(verdict)}
     end
-  rescue
-    e -> {:error, Exception.message(e)}
   end
 
   defp run_credo(opts) do

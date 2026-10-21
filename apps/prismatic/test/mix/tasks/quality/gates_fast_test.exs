@@ -307,54 +307,157 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
     end
   end
 
-  describe "compilation_result/3 — a failed compile is never 0 violations" do
+  describe "compilation_result/1 — the verdict comes from mix compile.strict (#2141)" do
     alias Mix.Tasks.Quality.GatesFast
+    alias PrismaticCore.Utils.CompileStrict
 
-    test "a clean compile is 0" do
-      assert GatesFast.compilation_result(0, "Compiling 3 files (.ex)\n", true) == {:ok, 0}
+    test "a clean compile.strict run is 0" do
+      verdict =
+        CompileStrict.interpret(0, "compile.strict: 97 umbrella apps compiled with no warnings\n")
+
+      assert GatesFast.compilation_result(verdict) == {:ok, 0}
     end
 
-    test "counted warnings are the violation count" do
-      output = "warning: variable \"x\" is unused\nwarning: unused alias Foo\n"
-      assert GatesFast.compilation_result(1, output, true) == {:ok, 2}
+    test "the empty output of a warm root compile is a crash, not 0 violations" do
+      # Before #2141 the check ran a root `mix compile --warnings-as-errors
+      # --force`; on a warm build it printed nothing, exited 0 and the check
+      # reported `Compilation: 0 violations`.
+      assert {:error, "mix compile.strict exited 0 without its verdict line"} =
+               GatesFast.compilation_result(CompileStrict.interpret(0, ""))
     end
 
-    test "a hard compile error with no warning line is a crash, not 0" do
-      # Before the fix: status 1, zero `warning:` lines -> {:ok, 0}, and the
-      # report said "Compilation: 0 violations" for code that does not compile.
+    test "listed warnings are the violation count" do
+      output = """
+      compile.strict: 2 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+        warning: variable "x" is unused
+          apps/a/lib/a.ex:3:7
+        warning: unused alias Foo
+          apps/a/lib/a.ex:1:3
+      """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 2}
+    end
+
+    test "redefining-module notices are not counted, as in the pre-push compile arm" do
+      output = """
+      compile.strict: 2 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+        warning: redefining module Foo (current version loaded from _build/dev/lib/a/ebin)
+          apps/a/lib/foo.ex:1
+        warning: variable "x" is unused
+          apps/a/lib/a.ex:3:7
+      """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 1}
+    end
+
+    test "only redefining-module notices is 0" do
+      output = """
+      compile.strict: 1 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+        warning: redefining module Foo (current version loaded from _build/dev/lib/a/ebin)
+          apps/a/lib/foo.ex:1
+      """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 0}
+    end
+
+    # The compiler prints every diagnostic itself before compile.strict lists it
+    # (format of elixirc 1.19.0). Counting those prints too waived a doubled
+    # redefining-module notice twice: a real warning read as 0, and a tree with
+    # only the notice crashed the check.
+    @compiler_prints """
+        warning: redefining module Foo (current version loaded from _build/dev/lib/a/ebin)
+        │
+      1 │ defmodule Foo do
+        │ ~~~~~~~~~~~~~~~~
+        │
+        └─ apps/a/lib/foo.ex:1: Foo (module)
+
+        warning: variable "x" is unused
+        │
+      3 │   def f(x), do: 1
+        │         ~
+        │
+        └─ apps/a/lib/a.ex:3:7: A.f/1
+
+    """
+
+    test "a real warning beside a printed redefining notice is still counted" do
+      output =
+        @compiler_prints <>
+          """
+          compile.strict: 2 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+            warning: redefining module Foo (current version loaded from _build/dev/lib/a/ebin)
+              apps/a/lib/foo.ex:1
+            warning: variable "x" is unused
+              apps/a/lib/a.ex:3:7
+          """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 1}
+    end
+
+    test "a printed redefining notice alone is 0, not a crash" do
+      output =
+        String.replace(@compiler_prints, ~r/\n    warning: variable.*\z/s, "\n") <>
+          """
+          compile.strict: 1 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+            warning: redefining module Foo (current version loaded from _build/dev/lib/a/ebin)
+              apps/a/lib/foo.ex:1
+          """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 0}
+    end
+
+    test "the KuzuNif and Plug.Crypto texts are counted like any other warning" do
+      output = """
+      compile.strict: 2 warnings and 0 errors in 97 umbrella apps. Fix every one listed below.
+        warning: KuzuNif.load/1 is undefined
+          apps/a/lib/a.ex:3:7
+        warning: Plug.Crypto.secure_compare/2 is undefined (module Plug.Crypto is not available)
+          apps/a/lib/b.ex:9:5
+      """
+
+      assert GatesFast.compilation_result(CompileStrict.interpret(1, output)) == {:ok, 2}
+    end
+
+    test "more waived notices than warnings is a crash, not a negative count" do
+      verdict =
+        {:violations,
+         %{
+           warnings: 0,
+           errors: 0,
+           apps: 1,
+           lines: ["warning: redefining module Foo (current version loaded from x)"]
+         }}
+
+      assert {:error, "compile.strict listed 1 redefining-module notices but counted 0 warnings"} =
+               GatesFast.compilation_result(verdict)
+    end
+
+    test "a compile error is a crash, not a count" do
+      output = """
+      compile.strict: 0 warnings and 1 errors in 4 umbrella apps. Fix every one listed below.
+        error: undefined function f/0
+          apps/a/lib/a.ex:9:5
+      """
+
+      assert {:error, "mix compile.strict: 1 compile error(s): error: undefined function f/0"} =
+               GatesFast.compilation_result(CompileStrict.interpret(1, output))
+    end
+
+    test "a compile error raised before any diagnostic was read is a crash" do
       output = """
       Compiling 1 file (.ex)
           error: undefined variable "y"
-          │
-        3 │   def f, do: y
-          │              ^
-      == Compilation error in file lib/x.ex ==
       ** (CompileError) lib/x.ex: cannot compile module X (errors have been logged)
       """
 
-      assert {:error, "compile exited 1: error: undefined variable \"y\""} =
-               GatesFast.compilation_result(1, output, true)
+      assert {:error, "mix compile.strict exited 1: error: undefined variable \"y\""} =
+               GatesFast.compilation_result(CompileStrict.interpret(1, output))
     end
 
-    test "a syntax error is a crash" do
-      output = "** (SyntaxError) invalid syntax found on lib/x.ex:2:1:\n"
-
-      assert {:error, "compile exited 1: ** (SyntaxError)" <> _} =
-               GatesFast.compilation_result(1, output, true)
-    end
-
-    test "--warnings-as-errors tripping only on exempted warnings stays 0" do
-      output = """
-      warning: redefining module Foo (current version loaded from _build/x)
-      Compilation failed due to warnings while using the --warnings-as-errors option
-      """
-
-      assert GatesFast.compilation_result(1, output, true) == {:ok, 0}
-    end
-
-    test "a non-zero exit with nothing to explain it is a crash" do
-      assert {:error, "compile exited 137 without a counted warning or error line"} =
-               GatesFast.compilation_result(137, "", true)
+    test "a killed compile is a crash" do
+      assert {:error, "mix compile.strict exited 137: no output"} =
+               GatesFast.compilation_result(CompileStrict.interpret(137, ""))
     end
   end
 
@@ -386,113 +489,6 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
     test "falls back to inspect/1 for unexpected shapes" do
       assert %{unknown: ":weird"} = GatesFast.encode_result(:weird)
       assert {:ok, _} = Jason.encode(GatesFast.encode_result(:weird))
-    end
-  end
-
-  describe "real_warning?/1" do
-    alias Mix.Tasks.Quality.GatesFast
-
-    test "counts a genuine compiler warning" do
-      assert GatesFast.real_warning?("warning: variable \"x\" is unused")
-    end
-
-    test "ignores the KuzuNif false positive" do
-      refute GatesFast.real_warning?("warning: KuzuNif.load/1 is undefined")
-    end
-
-    test "ignores the redefining-module umbrella false positive" do
-      # Stale BEAM re-loaded then recompiled; tolerated by the pre-push hook and
-      # the Dockerfile, so this gate must tolerate it too.
-      refute GatesFast.real_warning?(
-               "warning: redefining module PrismaticWeb.DevTools.Coverage.AppLive"
-             )
-    end
-
-    test "ignores non-warning output lines" do
-      refute GatesFast.real_warning?("Compiling 12 files (.ex)")
-    end
-
-    # This is the exact line `mix compile --force` emits, seven times, across
-    # five apps. It is a compiler-visibility artefact: the module is loadable
-    # and the function exported (see the safety-net test below).
-    @plug_crypto_line "warning: Plug.Crypto.secure_compare/2 is undefined " <>
-                        "(module Plug.Crypto is not available or is yet to be defined)"
-
-    test "ignores the Plug.Crypto.secure_compare/2 visibility false positive" do
-      refute GatesFast.real_warning?(@plug_crypto_line)
-    end
-
-    test "still counts a different function on the same module" do
-      assert GatesFast.real_warning?(
-               "warning: Plug.Crypto.encrypt/3 is undefined " <>
-                 "(module Plug.Crypto is not available or is yet to be defined)"
-             )
-    end
-
-    test "still counts the same function on a different module" do
-      assert GatesFast.real_warning?(
-               "warning: Foo.Crypto.secure_compare/2 is undefined " <>
-                 "(module Foo.Crypto is not available or is yet to be defined)"
-             )
-    end
-
-    test "still counts an ordinary undefined-function warning" do
-      assert GatesFast.real_warning?(
-               "warning: Plug.Crypto.secure_compare/2 is undefined or private"
-             )
-    end
-  end
-
-  describe "Plug.Crypto availability (guards the gate exemption)" do
-    alias Mix.Tasks.Quality.GatesFast
-
-    # real_warning?/1 cannot distinguish the visibility artefact from a genuine
-    # removal of :plug_crypto — both emit the identical line. The gate therefore
-    # resolves the module itself before exempting anything, so the guard runs as
-    # part of `mix quality.gates_fast` and not only when this suite happens to.
-    test "the gate's own availability probe agrees with the runtime" do
-      assert GatesFast.plug_crypto_secure_compare_available?() ==
-               (Code.ensure_loaded?(Plug.Crypto) and
-                  function_exported?(Plug.Crypto, :secure_compare, 2))
-    end
-
-    test "the exemption applies while the probe holds" do
-      refute GatesFast.real_warning?(@plug_crypto_line, true)
-    end
-
-    test "the identical line counts again once the probe goes false" do
-      # This is the branch the self-verifying probe exists for: :plug_crypto
-      # genuinely removed, or secure_compare/2 renamed. The compiler emits the
-      # very same text, so only the probe can tell the two apart.
-      assert GatesFast.real_warning?(@plug_crypto_line, false)
-    end
-
-    test "a false probe does not resurrect the other exemptions" do
-      # KuzuNif and redefining-module stay filtered regardless — the probe
-      # governs the Plug.Crypto case only.
-      refute GatesFast.real_warning?("warning: KuzuNif.load/1 is undefined", false)
-      refute GatesFast.real_warning?("warning: redefining module Foo", false)
-    end
-
-    test "the zero-arity entry point delegates to the live probe" do
-      assert GatesFast.real_warning?(@plug_crypto_line) ==
-               GatesFast.real_warning?(
-                 @plug_crypto_line,
-                 GatesFast.plug_crypto_secure_compare_available?()
-               )
-    end
-
-    test "secure_compare/2 is actually exported" do
-      assert Code.ensure_loaded?(Plug.Crypto)
-      assert function_exported?(Plug.Crypto, :secure_compare, 2)
-    end
-
-    test "secure_compare/2 behaves as the call sites expect" do
-      assert Plug.Crypto.secure_compare("abc", "abc")
-      refute Plug.Crypto.secure_compare("abc", "abd")
-      # Different lengths must return false, not raise — several call sites
-      # compare user-supplied tokens of arbitrary length.
-      refute Plug.Crypto.secure_compare("abc", "abcd")
     end
   end
 

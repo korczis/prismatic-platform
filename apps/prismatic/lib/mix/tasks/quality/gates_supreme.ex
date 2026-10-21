@@ -43,6 +43,8 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     UnsafeMapAccess
   }
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Supreme quality gates orchestrator with <30s execution"
 
   # Performance targets (milliseconds)
@@ -236,6 +238,20 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     end
   end
 
+  @doc """
+  The compilation check's violation count, read from `mix compile.strict` in
+  the current `Mix.env()` (#2141).
+
+  The root `mix compile --warnings-as-errors --force` this replaced printed
+  nothing on a warm build (#2070) and its exit status was ignored, so the check
+  read 0 warnings. An unread run or a compile error is `{:error, reason}`,
+  never 0. `run_opts` go to `PrismaticCore.Utils.CompileStrict.run/1` (tests
+  inject `:runner`); `:env` defaults to `Mix.env()`.
+  """
+  @spec compilation_check(keyword()) :: {:ok, non_neg_integer()} | {:error, String.t()}
+  def compilation_check(run_opts \\ []),
+    do: CompileStrict.warning_count(CompileStrict.run(Keyword.put_new(run_opts, :env, Mix.env())))
+
   # ============================================================================
   # GenServer for Orchestration
   # ============================================================================
@@ -397,28 +413,7 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
     end
   end
 
-  defp execute_builtin_check(:compilation, _spec, _config) do
-    {output, status} =
-      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true,
-        env: [{"MIX_ENV", Mix.env() |> to_string()}]
-      )
-
-    warnings =
-      output
-      |> String.split("\n")
-      |> Enum.count(fn line ->
-        String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
-      end)
-
-    if status == 0 and warnings == 0 do
-      {:ok, 0}
-    else
-      {:ok, warnings}
-    end
-  rescue
-    e -> {:error, "Compilation failed: #{Exception.message(e)}"}
-  end
+  defp execute_builtin_check(:compilation, _spec, _config), do: compilation_check()
 
   defp execute_builtin_check(:dialyzer, _spec, config) do
     if config.mode == :critical do
