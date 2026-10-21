@@ -273,8 +273,21 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   `:not_publicly_searchable` used to fall through to "An unexpected error
   occurred" (GitLab #2124).
 
-      iex> PrismaticWeb.CzechRegistriesLive.format_error({:api_error, 503})
+  `Prismatic.Registries.AresClient` answers a non-200 status as
+  `{:api_error, status, body}`, a 200 answer it cannot read as
+  `{:unexpected_response, body}` and any other failure as
+  `{:unexpected_error, reason}`. All three used to fall through to "An
+  unexpected error occurred", so an ARES 503 did not name its status
+  (GitLab #2143). The body is never shown.
+
+      iex> PrismaticWeb.CzechRegistriesLive.format_error({:api_error, 503, "<html>"})
       "Registry API error (HTTP 503)"
+
+      iex> PrismaticWeb.CzechRegistriesLive.format_error({:unexpected_response, "<html>"})
+      "The registry answered with a response that could not be read, so it was not checked"
+
+      iex> PrismaticWeb.CzechRegistriesLive.format_error({:unexpected_error, :closed})
+      "The registry request failed unexpectedly, so the registry was not checked"
   """
   @spec format_error(term()) :: String.t()
   def format_error(:not_found), do: "No results found"
@@ -292,7 +305,18 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   def format_error(:not_implemented), do: "This lookup is not implemented, so the registry was not checked."
 
+  def format_error({:api_error, status, _body}), do: "Registry API error (HTTP #{status})"
+
+  # `JusticeClient`'s insolvency requests still answer a non-200 status in
+  # this two-element shape.
   def format_error({:api_error, status}), do: "Registry API error (HTTP #{status})"
+
+  def format_error({:unexpected_response, _body}),
+    do: "The registry answered with a response that could not be read, so it was not checked"
+
+  def format_error({:unexpected_error, _reason}),
+    do: "The registry request failed unexpectedly, so the registry was not checked"
+
   def format_error({:request_failed, _reason}), do: "Registry request failed - please try again"
   def format_error({:parse_error, _reason}), do: "Failed to parse registry response"
   def format_error(_), do: "An unexpected error occurred"
