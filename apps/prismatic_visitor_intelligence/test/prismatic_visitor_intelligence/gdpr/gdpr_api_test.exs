@@ -5,17 +5,31 @@ defmodule PrismaticVisitorIntelligence.GDPR.APITest do
   Tests all GDPR data subject rights: access, erasure, portability, consent management.
   """
 
-  use ExUnit.Case, async: true
+  # Synchronous: every test starts the named SuppressionList process (see
+  # setup). Two async modules sharing that one name would stop it under each
+  # other when the owning test exits.
+  use ExUnit.Case, async: false
 
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.GDPR.API
   alias PrismaticVisitorIntelligence.GDPR.DataDeletionService
   alias PrismaticVisitorIntelligence.GDPR.DataExportService
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
 
   @test_visitor "api_test_visitor_#{:rand.uniform(100_000)}"
 
   setup do
+    # export_all/3 and execute_erasure/2 read and delete visitor rows in
+    # Postgres. An explicit checkout gives this test its own connection,
+    # whatever sandbox mode another app's test_helper has set.
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+
+    # delete_data/2 adds the subject to SuppressionList, which this app's
+    # supervision tree does not start (pre-existing gap, see
+    # token_forgery_test.exs). Started per test so it never outlives the test.
+    start_supervised!(SuppressionList)
+
     cleanup_test_data(@test_visitor)
 
     on_exit(fn ->
@@ -66,6 +80,15 @@ defmodule PrismaticVisitorIntelligence.GDPR.APITest do
       assert is_map(response.deleted_records)
       assert Map.has_key?(response.deleted_records, :consent_records)
       assert Map.has_key?(response.deleted_records, :cache_entries)
+    end
+
+    test "reports whether the visitor was added to the suppression list", %{visitor_id: visitor_id} do
+      setup_test_visitor_data(visitor_id)
+      {:ok, token} = DataDeletionService.generate_deletion_token(visitor_id)
+      :ok = stop_supervised(SuppressionList)
+
+      assert {:ok, response} = API.delete_data(visitor_id, token)
+      assert response.suppression_added == false
     end
   end
 

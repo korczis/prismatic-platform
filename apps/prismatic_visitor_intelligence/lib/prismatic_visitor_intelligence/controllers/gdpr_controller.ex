@@ -49,6 +49,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
          visitor_id: visitor_id,
          deleted_at: DateTime.to_iso8601(result.deleted_at),
          deleted_records: result.deleted_records,
+         suppression_added: result.suppression_added,
          confirmation_token: result.confirmation_token,
          message: "All personal data has been permanently erased"
        }}

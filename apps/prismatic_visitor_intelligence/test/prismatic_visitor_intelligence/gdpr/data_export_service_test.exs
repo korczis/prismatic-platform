@@ -14,6 +14,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
   @test_visitor "export_test_visitor_#{:rand.uniform(100_000)}"
 
   setup do
+    # export_all/3 and execute_erasure/2 read and delete visitor rows in
+    # Postgres. An explicit checkout keeps this async test on its own
+    # connection, whatever sandbox mode another app's test_helper has set.
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+
     cleanup_test_data(@test_visitor)
 
     on_exit(fn ->
