@@ -94,6 +94,19 @@ _wt_private_build_path() {
   printf '%s/tmp/worktrees/%s/_build' "$(wt_repo_root)" "$id"
 }
 
+# Has Mix built anything Mix will reuse under build root $1? That is an env
+# tree with compiled apps, <root>/<env>/lib (#2077 layout). The root alone
+# (a bare `mkdir -p`, or the facade creating it) and a legacy flat <root>/lib
+# from before #2077 do not count: the next compile is cold, so `wt status`
+# must report NEEDS_FULL_VALIDATION instead of reading them as built (#2131).
+_wt_build_tree_exists() {
+  local root="$1" d
+  for d in "$root"/*/lib; do
+    [[ -d "$d" ]] && return 0
+  done
+  return 1
+}
+
 _wt_private_tmp_dir() {
   local id="$1"
   printf '%s/tmp/worktrees/%s' "$(wt_repo_root)" "$id"
@@ -411,8 +424,8 @@ plumbing calls; never compiles anything. The fingerprint key comes from
 STATE is one of:
   READY                   evidence passed for merge/full on exactly this tree, tree clean
   PARTIALLY_VALIDATED     only fast/standard evidence passed for this tree (merge/full never ran)
-  STALE                   build dir exists but evidence is missing or for another tree / tree dirty
-  NEEDS_FULL_VALIDATION   private build dir does not exist yet
+  STALE                   env build tree exists but evidence is missing or for another tree / tree dirty
+  NEEDS_FULL_VALIDATION   no env build tree (<build root>/<env>/lib) yet
   CACHE_CORRUPT_RECOVERABLE  readiness.json reports a corrupt cache restore
 EOF
     return 0
@@ -460,7 +473,7 @@ EOF
   # ── build dir ───────────────────────────────────────────────────────────
   local build_path build_exists=false build_size="-"
   build_path="$(_wt_private_build_path "$id")"
-  if [[ -d "$build_path" ]]; then
+  if _wt_build_tree_exists "$build_path"; then
     build_exists=true
     build_size="$(du -sh "$build_path" 2>/dev/null | cut -f1)"
   fi
@@ -510,9 +523,9 @@ EOF
   fi
 
   # ── STATE (first match wins) ────────────────────────────────────────────
-  # 1. no private build dir                          -> NEEDS_FULL_VALIDATION
+  # 1. no env build tree (<root>/<env>/lib)          -> NEEDS_FULL_VALIDATION
   # 2. readiness says the cache restore is corrupt   -> CACHE_CORRUPT_RECOVERABLE
-  # 3. build dir but no evidence at all              -> STALE
+  # 3. env build tree but no evidence at all         -> STALE
   # 4. tree dirty, or newest evidence is for another
   #    tree (tree_sha/head_sha mismatch)             -> STALE
   # 5. newest evidence for this tree failed          -> STALE
@@ -588,7 +601,7 @@ EOF
   if [[ "$build_exists" == "true" ]]; then
     printf 'Build path:      %s (exists, %s)\n' "$build_path" "$build_size"
   else
-    printf 'Build path:      %s (missing)\n' "$build_path"
+    printf 'Build path:      %s (no <env>/lib build tree yet)\n' "$build_path"
   fi
   printf 'Fingerprint key: %s\n' "${fp_key:0:16}"
   printf 'Cache:           %s\n' "$cache_status"

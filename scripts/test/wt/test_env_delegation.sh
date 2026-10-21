@@ -253,8 +253,14 @@ write_evidence() {
     > "$EVID_DIR/$1-$2.json"
 }
 
+# #2131: the root alone, or a legacy flat <root>/lib from before #2077, is not
+# a build Mix reuses, so it must not read as built.
+mkdir -p "$BUILD_DIR/lib/fixture_app"
+check "bare root with a legacy flat <root>/lib ⇒ still NEEDS_FULL_VALIDATION" \
+  [ "$(state_now)" == "NEEDS_FULL_VALIDATION" ]
+rm -rf "$BUILD_DIR/lib"
 mkdir -p "$BUILD_DIR/dev/lib"
-check "build dir but no evidence ⇒ STALE" [ "$(state_now)" == "STALE" ]
+check "env build tree <root>/dev/lib but no evidence ⇒ STALE" [ "$(state_now)" == "STALE" ]
 
 mkdir -p "$EVID_DIR"
 write_evidence "2026-01-01T00-00-01-000000Z" fast 0 "$TREE"

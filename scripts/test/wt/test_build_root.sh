@@ -11,7 +11,9 @@
 #   (d) sourcing scripts/worktree-env.sh in a shell that still carries
 #       MIX_BUILD_PATH from an older copy leaves it unset;
 #   (e) the launcher finds the main checkout from a subdirectory too: git
-#       prints a relative --git-common-dir relative to the cwd, not the root.
+#       prints a relative --git-common-dir relative to the cwd, not the root;
+#   (f) `wt status` counts a build only when <root>/<env>/lib exists: a bare
+#       root or a legacy flat <root>/lib stays NEEDS_FULL_VALIDATION (#2131).
 set -uo pipefail
 
 GREEN=$'\033[0;32m'
@@ -134,6 +136,36 @@ OUT="$(cd "$WT_PATH/apps/prismatic_dev" && env PATH="$STUB_BIN:$PATH" \
   "$WT_PATH/scripts/dev/prismatic-dev" dev.env 2>"$ERR")"
 check "worktree subdirectory: MIX_BUILD_ROOT derived as from the root" \
   [ "$(value_of MIX_BUILD_ROOT "$OUT")" == "$EXPECTED_ROOT" ]
+
+echo "── (f) wt status: built means <root>/<env>/lib, not the root alone (#2131) ──"
+# A bare build root (the facade creates it in (d)) or a legacy flat <root>/lib
+# from before #2077 is not a build Mix reuses: the next compile is cold, so the
+# state must stay NEEDS_FULL_VALIDATION instead of reading as built.
+state_now() {
+  (cd "$WT_PATH" && env -i PATH="$PATH" HOME="$HOME" "$MAIN/scripts/wt/wt" status --no-fingerprint \
+    --format json 2>/dev/null | jq -r '"\(.state)|\(.build.exists)"')
+}
+rm -rf "$EXPECTED_ROOT"
+check "no build root ⇒ NEEDS_FULL_VALIDATION, build.exists false" \
+  [ "$(state_now)" == "NEEDS_FULL_VALIDATION|false" ]
+mkdir -p "$EXPECTED_ROOT"
+check "a bare build root ⇒ still NEEDS_FULL_VALIDATION" \
+  [ "$(state_now)" == "NEEDS_FULL_VALIDATION|false" ]
+mkdir -p "$EXPECTED_ROOT/lib/fixture_app/ebin"
+check "a legacy flat <root>/lib ⇒ still NEEDS_FULL_VALIDATION" \
+  [ "$(state_now)" == "NEEDS_FULL_VALIDATION|false" ]
+mkdir -p "$EXPECTED_ROOT/test/lib"
+check "<root>/test/lib ⇒ built: STALE until evidence exists" [ "$(state_now)" == "STALE|true" ]
+rm -rf "$EXPECTED_ROOT/test"
+mkdir -p "$EXPECTED_ROOT/dev/lib"
+check "<root>/dev/lib ⇒ built: STALE until evidence exists" [ "$(state_now)" == "STALE|true" ]
+TEXT_OUT="$(cd "$WT_PATH" && env -i PATH="$PATH" HOME="$HOME" "$MAIN/scripts/wt/wt" status --no-fingerprint 2>/dev/null)"
+check "text output reports the env build tree" \
+  bash -c 'printf "%s\n" "$1" | grep -q "^Build path: .*(exists, "' _ "$TEXT_OUT"
+rm -rf "$EXPECTED_ROOT/dev"
+TEXT_OUT="$(cd "$WT_PATH" && env -i PATH="$PATH" HOME="$HOME" "$MAIN/scripts/wt/wt" status --no-fingerprint 2>/dev/null)"
+check "text output says no env build tree when only the root exists" \
+  bash -c 'printf "%s\n" "$1" | grep -q "^Build path: .*(no <env>/lib build tree yet)"' _ "$TEXT_OUT"
 
 printf '\nbuild-root summary: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ "$FAIL" == "0" ]]
