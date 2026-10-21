@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.Repo.Migrations.CreateProvenanceAssertions do
+defmodule Prismatic.Repo.Migrations.CreateProvenanceAssertions do
   @moduledoc """
   Creates the provenance_assertions table (ADR-028 Provenance Spine, Workstream 2).
 
@@ -11,12 +11,17 @@ defmodule PrismaticWeb.Repo.Migrations.CreateProvenanceAssertions do
 
   Append-only semantics: rows carry inserted_at only (no updated_at) and are
   never updated or deleted by application code.
+
+  Moved from `apps/prismatic_web/priv/repo/migrations/` with its original version
+  (#1938; the full reason is in `20260223120000_create_osint_tool_runs.exs`).
+  `create_if_not_exists` keeps the run from failing on a database that already holds
+  the table without this version in `schema_migrations`.
   """
 
   use Ecto.Migration
 
   def change do
-    create table(:provenance_assertions, primary_key: false) do
+    create_if_not_exists table(:provenance_assertions, primary_key: false) do
       add :id, :binary_id, primary_key: true, default: fragment("gen_random_uuid()")
       add :artifact_hash, :string, size: 64, null: false
       add :subject_entity_ref, :string, size: 512, null: false
@@ -29,9 +34,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateProvenanceAssertions do
       timestamps(type: :utc_datetime_usec, updated_at: false)
     end
 
-    create index(:provenance_assertions, [:artifact_hash])
-    create index(:provenance_assertions, [:subject_entity_ref])
-    create index(:provenance_assertions, [:predicate])
-    create index(:provenance_assertions, [:extracted_at])
+    create_if_not_exists index(:provenance_assertions, [:artifact_hash])
+    create_if_not_exists index(:provenance_assertions, [:subject_entity_ref])
+    create_if_not_exists index(:provenance_assertions, [:predicate])
+    create_if_not_exists index(:provenance_assertions, [:extracted_at])
   end
 end
