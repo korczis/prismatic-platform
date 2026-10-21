@@ -3,26 +3,71 @@
 defmodule Mix.Tasks.Check.Doctrines.SealTest do
   use ExUnit.Case, async: true
 
+  alias Mix.Tasks.Check.Doctrines.Helpers
   alias Mix.Tasks.Check.Doctrines.Seal
 
   @moduletag :unit
 
-  @test_lib_dir "apps/prismatic/lib/_seal_test_tmp"
+  # The umbrella root, resolved from this file rather than from the cwd: `mix test` runs
+  # with the app directory as cwd, the umbrella root runs it from the root.
+  @repo_root Path.expand("../../../../../../..", __DIR__)
 
+  # Fixtures live in a per-test directory under System.tmp_dir!(), never in the repository
+  # (#2117). They used to go to the cwd-relative "apps/prismatic/lib/_seal_test_tmp": under an
+  # app-dir `mix test` that resolved to apps/prismatic/apps/prismatic/lib/_seal_test_tmp, and
+  # on_exit removed only the leaf, so empty apps/prismatic/apps/ directories were left behind.
+  #
+  # The OS pid is part of the name because unique_integer/1 is unique only within one VM, and
+  # several test runs can share this machine.
   setup do
-    File.mkdir_p!(@test_lib_dir)
+    unique = "#{System.pid()}_#{System.unique_integer([:positive])}"
+    root = Path.join(System.tmp_dir!(), "prismatic_seal_test_#{unique}")
+    lib_dir = Path.join(root, "lib")
+    File.mkdir_p!(lib_dir)
 
     on_exit(fn ->
-      File.rm_rf!(@test_lib_dir)
+      File.rm_rf!(root)
     end)
+
+    # Positive control. Seal.check/2 filters its input through Helpers.lib_files_only/1, which
+    # until #2117 dropped every path containing "/tmp/" - and System.tmp_dir!() is /tmp on
+    # Linux CI. Had the filter dropped the fixture, every `== :ok` assertion in this module
+    # would pass without a single line being scanned.
+    probe = Path.join(lib_dir, "probe.ex")
+    assert Helpers.lib_files_only([probe]) == [probe]
+
+    {:ok, lib_dir: lib_dir}
   end
 
-  defp write_lib_file(content) do
-    # Seal.check/2 filters to lib/ files only via Helpers.lib_files_only/1
-    # which matches paths containing "/lib/". Place temp files in a lib/ dir.
-    path = Path.join(@test_lib_dir, "seal_test_#{:erlang.unique_integer([:positive])}.ex")
+  defp write_lib_file(lib_dir, content) do
+    # Seal.check/2 keeps lib/ files only (Helpers.lib_files_only/1 matches "/lib/"), so the
+    # fixture directory is named lib.
+    path = Path.join(lib_dir, "seal_test_#{System.unique_integer([:positive])}.ex")
     File.write!(path, content)
     path
+  end
+
+  describe "fixture location (#2117)" do
+    test "fixtures are written outside the repository", %{lib_dir: lib_dir} do
+      file = write_lib_file(lib_dir, "defmodule Foo do\nend\n")
+      dir = file |> Path.dirname() |> Path.expand()
+
+      refute String.starts_with?(dir, @repo_root <> "/"),
+             "fixture dir #{dir} is inside the repository #{@repo_root}"
+    end
+
+    test "a fixture violation is reported, so the fixture is actually scanned",
+         %{lib_dir: lib_dir} do
+      file =
+        write_lib_file(lib_dir, """
+        defmodule Foo do
+          def bar(code), do: Code.eval_string(code)
+        end
+        """)
+
+      assert {:violations, violations} = Seal.check([file], [])
+      assert Enum.any?(violations, &(&1.file == file and &1.check == "CODE_INJECTION"))
+    end
   end
 
   # ============================================================
@@ -30,9 +75,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "SQL_INJECTION" do
-    test "honors line-scoped # SEAL:RAW_SQL_OK marker" do
+    test "honors line-scoped # SEAL:RAW_SQL_OK marker", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(value) do
             # SEAL:RAW_SQL_OK - whitelisted internal admin diagnostic query
@@ -52,9 +97,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert sql == []
     end
 
-    test "honors short-form alias # SEAL:SQL_INJECTION_OK" do
+    test "honors short-form alias # SEAL:SQL_INJECTION_OK", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(value) do
             # SEAL:SQL_INJECTION_OK - admin tool, raw SQL approved
@@ -74,12 +119,13 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert sql == []
     end
 
-    test "line-scoped marker only affects nearby violations (file-scope still exempts the whole file)" do
+    test "line-scoped marker only affects nearby violations (file-scope still exempts the whole file)",
+         %{lib_dir: lib_dir} do
       # Two SQL injections in same file, one with a line-scoped marker.
       # File-scope marker would silence both; with no file-scope marker present,
       # only the line-scoped one is suppressed.
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(value) do
             # SEAL:SQL_INJECTION_OK - admin tool, raw SQL approved
@@ -97,9 +143,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert length(sql) == 1
     end
 
-    test "detects fragment with interpolation" do
+    test "detects fragment with interpolation", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(value) do
             fragment("column = '#{value}'")
@@ -111,9 +157,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "SQL_INJECTION"))
     end
 
-    test "detects Repo.query with interpolation" do
+    test "detects Repo.query with interpolation", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(id) do
             Repo.query("SELECT * FROM users WHERE id = #{id}")
@@ -125,9 +171,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "SQL_INJECTION"))
     end
 
-    test "allows parameterized fragment" do
+    test "allows parameterized fragment", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(value) do
             fragment("column = ?", ^value)
@@ -138,9 +184,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Seal.check([file], []) == :ok
     end
 
-    test "respects SEAL:RAW_SQL_OK marker" do
+    test "respects SEAL:RAW_SQL_OK marker", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         # SEAL:RAW_SQL_OK
         defmodule Foo do
           def bar(value), do: fragment("col = '#{value}'")
@@ -152,9 +198,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "CODE_INJECTION" do
-    test "detects Code.eval_string" do
+    test "detects Code.eval_string", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(code), do: Code.eval_string(code)
         end
@@ -164,9 +210,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "CODE_INJECTION"))
     end
 
-    test "detects Code.compile_string" do
+    test "detects Code.compile_string", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(code), do: Code.compile_string(code)
         end
@@ -176,9 +222,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "CODE_INJECTION"))
     end
 
-    test "respects SEAL:CODE_EVAL_OK marker" do
+    test "respects SEAL:CODE_EVAL_OK marker", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         # SEAL:CODE_EVAL_OK
         defmodule Foo do
           def bar(code), do: Code.eval_string(code)
@@ -190,9 +236,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "COMMAND_INJECTION" do
-    test "detects System.cmd with interpolation" do
+    test "detects System.cmd with interpolation", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(dir), do: System.cmd("ls", ["-la", "#{dir}/files"])
         end
@@ -202,9 +248,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "COMMAND_INJECTION"))
     end
 
-    test "allows System.cmd with explicit args" do
+    test "allows System.cmd with explicit args", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(dir), do: System.cmd("ls", ["-la", dir])
         end
@@ -219,9 +265,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "OPEN_REDIRECT" do
-    test "detects redirect with conn.params" do
+    test "detects redirect with conn.params", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(conn), do: redirect(conn, to: conn.params["next"])
         end
@@ -233,9 +279,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "MASS_ASSIGNMENT" do
-    test "detects changeset with conn.params" do
+    test "detects changeset with conn.params", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(conn), do: User.changeset(%User{}, conn.params)
         end
@@ -245,9 +291,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "MASS_ASSIGNMENT"))
     end
 
-    test "allows filtered params" do
+    test "allows filtered params", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(conn) do
             attrs = Map.take(conn.params, ["name", "email"])
@@ -265,9 +311,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "HARDCODED_SECRET" do
-    test "detects hardcoded api_key" do
+    test "detects hardcoded api_key", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar, do: api_key = "***REMOVED***"
         end
@@ -277,9 +323,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "HARDCODED_SECRET"))
     end
 
-    test "detects hardcoded password" do
+    test "detects hardcoded password", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def connect, do: password = "SuperSecretPassword123!"
         end
@@ -289,9 +335,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "HARDCODED_SECRET"))
     end
 
-    test "allows System.get_env" do
+    test "allows System.get_env", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar, do: api_key = System.get_env("API_KEY")
         end
@@ -302,9 +348,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "LOG_SENSITIVE" do
-    test "detects password in Logger output" do
+    test "detects password in Logger output", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(password) do
             Logger.info("Login with password: #{password}")
@@ -316,9 +362,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "LOG_SENSITIVE"))
     end
 
-    test "allows redacted logging" do
+    test "allows redacted logging", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(user_id) do
             Logger.info("Login attempt for user: \#{user_id}")
@@ -335,9 +381,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "TIMING_ATTACK" do
-    test "detects == comparison with token variable" do
+    test "detects == comparison with token variable", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def verify(provided, token) do
             provided == token
@@ -349,9 +395,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "TIMING_ATTACK"))
     end
 
-    test "detects == with webhook_secret" do
+    test "detects == with webhook_secret", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def check(input, webhook_secret) do
             input == webhook_secret
@@ -363,9 +409,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "TIMING_ATTACK"))
     end
 
-    test "allows Plug.Crypto.secure_compare" do
+    test "allows Plug.Crypto.secure_compare", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def verify(provided, token) do
             Plug.Crypto.secure_compare(provided, token)
@@ -376,9 +422,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Seal.check([file], []) == :ok
     end
 
-    test "respects SEAL:TIMING_OK marker" do
+    test "respects SEAL:TIMING_OK marker", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         # SEAL:TIMING_OK
         defmodule Foo do
           def verify(provided, token), do: provided == token
@@ -390,9 +436,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "IO_INSPECT_PROD" do
-    test "detects IO.inspect" do
+    test "detects IO.inspect", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(data), do: IO.inspect(data)
         end
@@ -402,9 +448,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "IO_INSPECT_PROD"))
     end
 
-    test "detects dbg()" do
+    test "detects dbg()", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(data), do: dbg(data)
         end
@@ -414,9 +460,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "IO_INSPECT_PROD"))
     end
 
-    test "respects SEAL:IO_INSPECT_OK marker" do
+    test "respects SEAL:IO_INSPECT_OK marker", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         # SEAL:IO_INSPECT_OK
         defmodule Foo do
           def bar(data), do: IO.inspect(data)
@@ -428,9 +474,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "JSON_ATOM_KEYS" do
-    test "detects Jason.decode with keys: :atoms" do
+    test "detects Jason.decode with keys: :atoms", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(json), do: Jason.decode(json, keys: :atoms)
         end
@@ -440,9 +486,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "JSON_ATOM_KEYS"))
     end
 
-    test "allows Jason.decode with keys: :strings" do
+    test "allows Jason.decode with keys: :strings", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(json), do: Jason.decode(json, keys: :strings)
         end
@@ -453,9 +499,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "PERMISSIVE_CORS" do
-    test "detects wildcard access-control-allow-origin" do
+    test "detects wildcard access-control-allow-origin", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(conn) do
             put_resp_header(conn, "access-control-allow-origin", "*")
@@ -467,9 +513,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "PERMISSIVE_CORS"))
     end
 
-    test "allows specific origin" do
+    test "allows specific origin", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(conn) do
             put_resp_header(conn, "access-control-allow-origin", "https://example.com")
@@ -482,9 +528,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "INSECURE_RANDOM" do
-    test "detects :rand.uniform" do
+    test "detects :rand.uniform", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar, do: :rand.uniform(1000)
         end
@@ -494,9 +540,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "INSECURE_RANDOM"))
     end
 
-    test "allows :crypto.strong_rand_bytes" do
+    test "allows :crypto.strong_rand_bytes", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar, do: :crypto.strong_rand_bytes(32)
         end
@@ -511,9 +557,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "SEAL:EXEMPT" do
-    test "exempts entire file from all checks" do
+    test "exempts entire file from all checks", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         # SEAL:EXEMPT
         defmodule Foo do
           def bar(value), do: fragment("col = '#{value}'")
@@ -531,9 +577,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "UNSAFE_DESERIALIZATION" do
-    test "detects binary_to_term without :safe" do
+    test "detects binary_to_term without :safe", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(data), do: :erlang.binary_to_term(data)
         end
@@ -543,12 +589,12 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Enum.any?(violations, &(&1.check == "UNSAFE_DESERIALIZATION"))
     end
 
-    test "accepts binary_to_term with :safe in the argument list" do
+    test "accepts binary_to_term with :safe in the argument list", %{lib_dir: lib_dir} do
       # Regression: the detector's lookahead used to scan past the closing
       # paren, so `:erlang.binary_to_term(data, [:safe])` — the exact form the
       # violation message prescribes — was itself flagged.
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(data), do: :erlang.binary_to_term(data, [:safe])
         end
@@ -557,9 +603,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert Seal.check([file], []) == :ok
     end
 
-    test "still detects unsafe call on a line that mentions :safe later" do
+    test "still detects unsafe call on a line that mentions :safe later", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           def bar(data), do: {:erlang.binary_to_term(data), [:safe]}
         end
@@ -571,9 +617,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   end
 
   describe "SSRF" do
-    test "detects HTTPoison.get with user-controlled URL" do
+    test "detects HTTPoison.get with user-controlled URL", %{lib_dir: lib_dir} do
       file =
-        write_lib_file(~S"""
+        write_lib_file(lib_dir, ~S"""
         defmodule Foo do
           def bar(params) do
             HTTPoison.get("#{params["url"]}/api")
@@ -601,7 +647,7 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
     # These tests go through Seal.check/2 on a real lib file, not through a copy of the
     # regex: a copy keeps passing when the production pattern is reverted, so it could
     # never catch the regression it exists for.
-    test "every loader primitive the ADR names is flagged" do
+    test "every loader primitive the ADR names is flagged", %{lib_dir: lib_dir} do
       for call <- [
             "Code.eval_string(s)",
             "Code.compile_quoted(ast)",
@@ -617,7 +663,7 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
             "Enum.map(p, &Module.create/3)"
           ] do
         file =
-          write_lib_file("""
+          write_lib_file(lib_dir, """
           defmodule Foo do
             def bar(m, f, b, s, ast, p, q, e), do: #{call}
           end
@@ -628,7 +674,7 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       end
     end
 
-    test "a module whose name merely ends in Module is not flagged" do
+    test "a module whose name merely ends in Module is not flagged", %{lib_dir: lib_dir} do
       # Without the (?<![\w.]) lookbehind, `Module\.create\(` matches any identifier
       # ending in "Module" followed by .create( — a context module with a create/1 would
       # have tripped CODE_INJECTION across the repository.
@@ -642,7 +688,7 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
             "\"see Code.eval_string/1\""
           ] do
         file =
-          write_lib_file("""
+          write_lib_file(lib_dir, """
           defmodule Foo do
             def bar(x, attrs, a), do: #{call}
           end
@@ -653,9 +699,9 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       end
     end
 
-    test "SEAL:CODE_EVAL_OK still suppresses a newly matched loader form" do
+    test "SEAL:CODE_EVAL_OK still suppresses a newly matched loader form", %{lib_dir: lib_dir} do
       file =
-        write_lib_file("""
+        write_lib_file(lib_dir, """
         defmodule Foo do
           # SEAL:CODE_EVAL_OK - trusted, repository-local path
           def bar(p), do: Code.require_file(p)

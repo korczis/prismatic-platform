@@ -6,7 +6,7 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersTest do
 
   @moduletag :unit
 
-  doctest Helpers, only: [line_scoped_skip?: 3]
+  doctest Helpers, only: [line_scoped_skip?: 3, excluded?: 1]
 
   describe "line_scoped_skip?/3" do
     test "false on empty line list" do
@@ -142,6 +142,50 @@ defmodule Mix.Tasks.Check.Doctrines.HelpersTest do
 
       # Counting the marker would push both additions down to 2 and 3.
       assert Helpers.parse_added_line_numbers(diff) == MapSet.new([1, 2])
+    end
+  end
+
+  # #2117: "/tmp/" was an excluded segment matched anywhere in the path. System.tmp_dir!()
+  # is /tmp on Linux, so a pillar test that wrote its fixture there had the fixture dropped by
+  # lib_files_only/1 and passed every `:ok` assertion on zero scanned files.
+  describe "excluded?/1 and the /tmp/ segment (#2117)" do
+    test "a repository-local tmp dir on a relative path is still excluded" do
+      path = "apps/x/tmp/y/lib/z.ex"
+
+      assert Helpers.excluded?(path)
+      assert Helpers.lib_files_only([path]) == []
+    end
+
+    # Fixed absolute paths, none under the current directory: whether a scratch dir is
+    # excluded must not depend on the cwd, which is the app dir under an app-level mix test.
+    test "a repository-local tmp dir on an absolute path is still excluded, whatever the cwd" do
+      for path <- [
+            "/srv/repo/apps/x/tmp/y/lib/z.ex",
+            "/srv/repo/apps/prismatic/tmp/y/lib/z.ex",
+            "/tmp/build/repo/apps/x/tmp/y/lib/z.ex",
+            Path.join(System.tmp_dir!(), "build/repo/apps/x/tmp/y/lib/z.ex")
+          ] do
+        assert Helpers.excluded?(path), "#{path} must stay excluded"
+        assert Helpers.lib_files_only([path]) == []
+      end
+    end
+
+    test "an absolute path under the system temp dir is kept" do
+      for path <- [
+            "/tmp/abc/lib/z.ex",
+            "/private/tmp/abc/lib/z.ex",
+            "/var/folders/ab/cd/T/abc/lib/z.ex",
+            Path.join(System.tmp_dir!(), "abc/lib/z.ex")
+          ] do
+        refute Helpers.excluded?(path), "#{path} must not be excluded"
+        assert Helpers.lib_files_only([path]) == [path]
+      end
+    end
+
+    test "an absolute path is still judged on the other excluded segments" do
+      for path <- ["/tmp/abc/deps/x/lib/z.ex", "/tmp/abc/_build/dev/lib/z.ex"] do
+        assert Helpers.excluded?(path), "#{path} must stay excluded"
+      end
     end
   end
 end

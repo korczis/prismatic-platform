@@ -24,9 +24,19 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   # entry meant the pillars could not see the one place they most needed to look.
   @excluded_path_segments ~w(
     _build deps/ node_modules .elixir_ls .git/ .cache
-    /tmp/ cover/ .pack doctrine/ /migrations/
+    cover/ .pack doctrine/ /migrations/
     check/doctrines/
   )
+
+  # Repository-local scratch directories (`apps/<app>/tmp/...`). The segment used to sit in
+  # the list above and was matched on the whole path, so a path under the system temp
+  # directory was dropped too: System.tmp_dir!() is /tmp on Linux, and every fixture a test
+  # wrote there was filtered out before the pillar saw it, letting `:ok` assertions pass on
+  # zero scanned files (#2117). The segment is still matched on the whole path, after a
+  # leading system temp root is removed from an absolute path. Nothing is resolved against
+  # the current directory, which is the app directory under an app-level `mix test`.
+  @repo_tmp_segment "/tmp/"
+  @system_tmp_roots ["/tmp/", "/private/tmp/"]
 
   # A: added · C: copied · M: modified · R: renamed.
   #
@@ -192,10 +202,50 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
 
   @doc """
   Checks if file path is in an excluded directory.
+
+  A `/tmp/` segment excludes repository-local scratch directories, relative or absolute. A
+  leading system temp root (`System.tmp_dir/0`, `/tmp/`, `/private/tmp/`) is not such a
+  segment, so a test fixture written under `System.tmp_dir!/0` is judged on the other
+  segments.
+
+      iex> Mix.Tasks.Check.Doctrines.Helpers.excluded?("apps/x/tmp/y/lib/z.ex")
+      true
+
+      iex> Mix.Tasks.Check.Doctrines.Helpers.excluded?("/srv/repo/apps/x/tmp/y/lib/z.ex")
+      true
+
+      iex> Mix.Tasks.Check.Doctrines.Helpers.excluded?("/tmp/abc/lib/z.ex")
+      false
+
+      iex> Mix.Tasks.Check.Doctrines.Helpers.excluded?("/tmp/abc/deps/lib/z.ex")
+      true
   """
   @spec excluded?(String.t()) :: boolean()
   def excluded?(path) do
-    Enum.any?(@excluded_path_segments, &String.contains?(path, &1))
+    Enum.any?(@excluded_path_segments, &String.contains?(path, &1)) or
+      String.contains?(strip_system_tmp_root(path), @repo_tmp_segment)
+  end
+
+  # Only an absolute path can start at a system temp root; a relative path is returned as it
+  # is, so a real scan over git-listed paths never reads the environment.
+  @spec strip_system_tmp_root(String.t()) :: String.t()
+  defp strip_system_tmp_root(path) do
+    case Path.type(path) do
+      :absolute ->
+        root = Enum.find(system_tmp_roots(), &String.starts_with?(path, &1))
+        if root, do: String.replace_prefix(path, root, ""), else: path
+
+      _relative ->
+        path
+    end
+  end
+
+  @spec system_tmp_roots() :: [String.t()]
+  defp system_tmp_roots do
+    case System.tmp_dir() do
+      nil -> @system_tmp_roots
+      dir -> [String.trim_trailing(dir, "/") <> "/" | @system_tmp_roots]
+    end
   end
 
   @doc """
