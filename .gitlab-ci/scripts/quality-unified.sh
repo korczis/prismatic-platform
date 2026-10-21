@@ -98,98 +98,88 @@ echo_info "Phase 3: Unified quality gates execution..."
 
 mkdir -p .aiad/evidence .aiad/reports .aiad/incidents
 
+# Every step decides the job (#2141). The steps used to run inside
+# `{ ...; } || { ...; }`. Bash suspends `set -e` on the left of `||`, so only
+# the block's last command (the test run) decided it: a failing format check,
+# Credo run, NMND enforcement or audit was printed and then ignored. Each
+# blocking step now exits by itself, naming the step. A step that is meant not
+# to block is called through run_advisory, which says so in its output.
+FAILURE_MESSAGE="Quality checks failed"
+
+# run_step <label> <command...> - runs a blocking step; exits 1 when it fails.
+run_step() {
+    local label="$1"
+    shift
+    echo_info "${label}..."
+    if ! "$@"; then
+        echo_error "${label} failed: $*"
+        echo_error "${FAILURE_MESSAGE}"
+        exit 1
+    fi
+}
+
+# run_advisory <label> <command...> - runs a step that is declared non-blocking;
+# a failure is reported as a warning and the job goes on.
+run_advisory() {
+    local label="$1"
+    shift
+    echo_info "${label} (advisory)..."
+    if ! "$@"; then
+        echo_warn "${label} reported findings (advisory, does not fail the job): $*"
+    fi
+}
+
 # Execute quality checks based on mode
 case "$MODE" in
     "precommit")
         echo_info "Running precommit quality checks..."
-        {
-            echo_info "Format check..."
-            mix format --check-formatted
-
-            echo_info "Compilation check..."
-            # Explicit exit: `set -e` is ignored inside the left side of the
-            # `{ ...; } || { ...; }` below, so a failing step does not stop the
-            # block on its own (#2070).
-            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
-
-            echo_info "Credo analysis..."
-            mix credo --strict
-
-            echo_info "NMND enforcement (non-blocking in precommit)..."
-            .gitlab-ci/scripts/credo-nmnd-enforcement.sh analysis || echo_warn "NMND analysis completed with findings"
-
-            echo_info "Basic test run..."
-            mix test --max-failures 5 --exclude integration
-        } || {
-            echo_error "Precommit quality checks failed"
-            exit 1
-        }
+        FAILURE_MESSAGE="Precommit quality checks failed"
+        run_step "Format check" mix format --check-formatted
+        # compile.strict, not a root compile --warnings-as-errors (#2070).
+        run_step "Compilation check" mix compile.strict
+        run_step "Credo analysis" mix credo --strict
+        run_advisory "NMND enforcement (non-blocking in precommit)" \
+            .gitlab-ci/scripts/credo-nmnd-enforcement.sh analysis
+        run_step "Basic test run" mix test --max-failures 5 --exclude integration
         ;;
 
     "prepush"|"ci")
         echo_info "Running comprehensive quality checks..."
-        {
-            echo_info "Full compilation..."
-            # Explicit exit: `set -e` is ignored inside the left side of the
-            # `{ ...; } || { ...; }` below (#2070).
-            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
-
-            echo_info "Format and style..."
-            mix format --check-formatted
-            mix credo --strict
-
-            echo_info "NMND enforcement (blocking in CI)..."
+        FAILURE_MESSAGE="Comprehensive quality checks failed"
+        run_step "Full compilation" mix compile.strict
+        run_step "Format check" mix format --check-formatted
+        run_step "Credo analysis" mix credo --strict
+        run_step "NMND enforcement (blocking in CI)" \
             .gitlab-ci/scripts/credo-nmnd-enforcement.sh enforce
 
-            echo_info "Type analysis..."
-            if [ -f "priv/plts/dialyzer.plt" ]; then
-                mix dialyzer --format dialyxir || echo_warn "Dialyzer warnings found (non-fatal)"
-            else
-                echo_warn "No PLT available, skipping Dialyzer"
-            fi
+        if [ -f "priv/plts/dialyzer.plt" ]; then
+            run_advisory "Dialyzer type analysis" mix dialyzer --format dialyxir
+        else
+            echo_warn "No PLT available, skipping Dialyzer"
+        fi
 
-            echo_info "Security audit..."
-            mix hex.audit || echo_warn "Dependency vulnerabilities found"
-
-            echo_info "Test suite..."
-            mix test --cover --max-failures 10
-        } || {
-            echo_error "Comprehensive quality checks failed"
-            exit 1
-        }
+        # Whether hex.audit blocks outside a release is decided in #2085.
+        run_advisory "Security audit" mix hex.audit
+        run_step "Test suite" mix test --cover --max-failures 10
         ;;
 
     "full"|"release")
         echo_info "Running full release quality validation..."
-        {
-            echo_info "Complete build verification..."
-            # Explicit exit: `set -e` is ignored inside the left side of the
-            # `{ ...; } || { ...; }` below (#2070).
-            mix compile.strict || { echo_error "mix compile.strict failed (#2070)"; exit 1; }
-            mix format --check-formatted
-            mix credo --strict
-
-            echo_info "NMND enforcement (strict for release)..."
+        FAILURE_MESSAGE="Full release validation failed"
+        run_step "Complete build verification" mix compile.strict
+        run_step "Format check" mix format --check-formatted
+        run_step "Credo analysis" mix credo --strict
+        run_step "NMND enforcement (strict for release)" \
             .gitlab-ci/scripts/credo-nmnd-enforcement.sh strict
 
-            if [ -f "priv/plts/dialyzer.plt" ]; then
-                mix dialyzer --format dialyxir
-            fi
+        if [ -f "priv/plts/dialyzer.plt" ]; then
+            run_step "Dialyzer type analysis" mix dialyzer --format dialyxir
+        fi
 
-            echo_info "Security and dependency audit..."
-            mix hex.audit
-            mix deps.audit
-
-            echo_info "Complete test suite with coverage..."
-            mix test --cover --trace
-
-            echo_info "Documentation verification..."
-            mix docs || echo_warn "Documentation generation issues (non-fatal)"
-
-        } || {
-            echo_error "Full release validation failed"
-            exit 1
-        }
+        run_step "Security audit" mix hex.audit
+        run_step "Dependency audit" mix deps.audit
+        run_step "Complete test suite with coverage" mix test --cover --trace
+        run_advisory "Documentation generation" mix docs
         ;;
 
     *)
