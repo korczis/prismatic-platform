@@ -30,7 +30,33 @@ trust:
   allow:
     # 641bdb94 — the owner's MacBook Pro (Darwin arm64)
     - 946e8aa593fe16c58d5eb43493338810896cd10bc6bdd44ffa8e9bfebd37ca1f
+# Cooperation timing (#2177, BMc; measured 2026-10-21). The heartbeat stays at 5 s: one sync
+# round per link per beat. The expiry is raised from the default 30 s (6 heartbeats) to 180 s
+# (36 heartbeats) because this machine runs 15-20 shared servers of this repository at load
+# averages of 56-88 on 18 cores (75.9/75.0/69.2 at 00:35Z), and a starved dialer missed 30 s:
+# the shared servers of 2026-10-20 counted 17-40 expired links each over about 6 hours with
+# at most 3 failed rounds, and 2026-10-20/21 runs saw servers that were still running shown as
+# `expired` with stream beats 545-1179 s old. Majordomus (docs/MESH.md, "Presence, heartbeats
+# and expiry") marks a link unreachable beyond half the expiry and drops it beyond the expiry.
+# The schema allows any value of at least three heartbeats.
+#
+# Trade-offs of a longer expiry:
+# - a crashed runtime's sessions stay active and its exclusive claims keep blocking peers for
+#   up to 180 s after its last beat (claims follow stream liveness, which uses this expiry);
+# - a failed round backs off exponentially up to the expiry, so a peer that comes back after
+#   a failure is dialed again within 180 s instead of 30 s (a peer that restarted and dials
+#   in re-handshakes at once).
+#
+# What it does not fix: 180 s is still shorter than the 545-1179 s gaps reported, which are
+# servers starved of CPU, not a threshold to tune. It also does not repair discovery: links
+# are dialed only to nodes in the discovery registry, which drops a node 15 minutes after its
+# last multicast advertisement. On 2026-10-21 multicast sends to 239.255.77.77 failed with
+# EHOSTUNREACH, so every server reported 0 links and saw every other running server as
+# expired, with last beats about 4630 s old. That is tracked separately.
+#
+# Revisit: lower the expiry back toward 30 s once discovery is repaired and the shared servers
+# of this machine stay linked; compare the expired-link counts before and after the change.
 cooperation:
   enabled: true
   heartbeat_seconds: 5
-  expiry_seconds: 30
+  expiry_seconds: 180
