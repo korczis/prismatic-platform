@@ -394,6 +394,26 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Execute parallel queries with timeout (6 sources: Tax Authority, Justice.cz, Commercial Register, ARES, EBR, ISIR Deep)
     source_results = query_sources_parallel(ico, sources, timeout)
 
+    case assemble_result(source_results, ico, start_time, assess_nominee_risk: assess_nominee) do
+      {:ok, final_result} ->
+        # Cache the result (only a result built from at least one answering source)
+        Cache.put(@cache_table, cache_key, final_result, ttl: @cache_ttl)
+        {:ok, final_result}
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  @doc false
+  # Builds the verification result from the per-source results of one query
+  # round. Exposed (undocumented) so the aggregation can be tested without
+  # live registries.
+  @spec assemble_result(%{optional(atom()) => {:ok, list()} | {:error, term()}}, String.t(),
+          integer(), keyword()) :: {:ok, ownership_result()} | {:error, :all_sources_failed}
+  def assemble_result(source_results, ico, start_time, opts \\ []) do
+    assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
+
     # Check if we have at least one successful source
     successful_sources = Enum.reject(source_results, fn {_, result} ->
       match?({:error, _}, result)
@@ -412,9 +432,6 @@ defmodule PrismaticCer.BeneficialOwnership do
       else
         merged_result
       end
-
-      # Cache the result
-      Cache.put(@cache_table, cache_key, final_result, ttl: @cache_ttl)
 
       {:ok, final_result}
     end
@@ -529,14 +546,14 @@ defmodule PrismaticCer.BeneficialOwnership do
     Logger.debug("Querying ISIR deep document parsing for #{ico}")
 
     # Enhanced ISIR with document parsing for ownership extraction
-    case apply_timeout(fn -> Isir.extract_ownership_from_insolvency_documents(ico) end, timeout) do
-      {:ok, ownership_data} ->
-        {:ok, format_isir_deep_owners(ownership_data)}
+    result = apply_timeout(fn -> Isir.extract_ownership_from_insolvency_documents(ico) end, timeout)
 
-      error ->
-        Logger.warning("ISIR deep parsing failed for #{ico}: #{inspect(error)}")
-        {:ok, []}  # Non-critical, return empty list
+    case result do
+      {:ok, _} -> :ok
+      error -> Logger.warning("ISIR deep parsing failed for #{ico}: #{inspect(error)}")
     end
+
+    isir_deep_source_result(result)
   end
 
   defp query_single_source(:rejstrik_firem, ico, timeout) do
@@ -556,6 +573,19 @@ defmodule PrismaticCer.BeneficialOwnership do
     Logger.warning("Unknown source: #{source}")
     {:error, :unknown_source}
   end
+
+  @doc false
+  # Maps the ISIR deep-parsing adapter result to a source result. A failure
+  # stays a failure, like every other source: `{:ok, []}` would read as "ISIR
+  # answered and found no owners", count as a successful source, disarm the
+  # :all_sources_failed guard and mark the result verified (and cache it 24h).
+  @spec isir_deep_source_result(term()) :: {:ok, [map()]} | {:error, term()}
+  def isir_deep_source_result({:ok, ownership_data}),
+    do: {:ok, format_isir_deep_owners(ownership_data)}
+
+  def isir_deep_source_result({:error, _reason} = error), do: error
+
+  def isir_deep_source_result(other), do: {:error, {:unexpected_result, other}}
 
   defp apply_timeout(fun, timeout) do
     task = Task.async(fun)
