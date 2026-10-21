@@ -38,6 +38,8 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
 
   use GenServer
 
+  alias PrismaticOsintSources.Http.ContentEncoding
+
   require Logger
 
   @typedoc "Worker configuration"
@@ -332,7 +334,9 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     headers = [
       {"User-Agent", config.user_agent},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
-      {"Accept-Encoding", "gzip, deflate"},
+      # Finch hands back the body as sent and decompresses nothing; advertising
+      # gzip or deflate got compressed bytes parsed as an empty page (#2095).
+      {"Accept-Encoding", "identity"},
       {"Connection", "close"}
     ]
 
@@ -343,7 +347,7 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
     ]
 
     result =
-      case Finch.build(:get, url, headers) |> Finch.request(Prismatic.Finch, request_opts) do
+      case Finch.build(:get, url, headers) |> request_decoded(request_opts) do
         {:ok, %Finch.Response{status: status, headers: response_headers, body: body}} ->
           end_time = System.monotonic_time(:millisecond)
           duration_ms = end_time - start_time
@@ -370,6 +374,24 @@ defmodule Prismatic.AutoCrawler.FetchWorker do
       end
 
     send(worker_pid, {:fetch_result, url, result})
+  end
+
+  # Finch decodes nothing: a 2xx body whose content-encoding names anything but
+  # identity is still compressed (a server that ignored `Accept-Encoding:
+  # identity`) and would yield no links. It becomes
+  # {:error, {:undecoded_content_encoding, codecs}} and the URL fails (#2095).
+  # Other statuses keep their status for process_fetch_result, as in
+  # WebFetch.Fetcher and PrismaticCrawler.HttpClient.
+  @spec request_decoded(Finch.Request.t(), keyword()) ::
+          {:ok, Finch.Response.t()} | {:error, Exception.t() | ContentEncoding.reason()}
+  defp request_decoded(request, opts) do
+    case Finch.request(request, Prismatic.Finch, opts) do
+      {:ok, %Finch.Response{status: status} = response} when status in 200..299 ->
+        ContentEncoding.ensure_decoded(response)
+
+      other ->
+        other
+    end
   end
 
   @spec process_fetch_result(String.t(), {:ok, map()} | {:error, term()}, state()) :: state()

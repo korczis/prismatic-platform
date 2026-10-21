@@ -9,3 +9,6 @@ ExUnit.start(
   # Capture logs for debugging
   capture_log: true
 )
+
+# Offline one-shot HTTP server shared by the Finch client tests (#2095).
+Code.require_file("support/one_shot_http.exs", __DIR__)

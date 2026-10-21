@@ -65,6 +65,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   require Logger
 
   alias Prismatic.Registries.AresClient
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   @type provider :: map()
   @type query :: term()
@@ -432,13 +433,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   ## HTTP and Parsing Utilities
 
   defp http_get(url, headers, timeout) do
-    request_options = [
-      timeout: timeout,
-      recv_timeout: timeout
-    ]
+    # Finch validates request options; the old `timeout:`/`recv_timeout:` pair
+    # raised ArgumentError before any request went out. Callers pass headers as a
+    # map, which Mint rejects (FunctionClauseError); Finch takes a list.
+    request_options = [receive_timeout: timeout]
 
-    case Finch.build(:get, url, headers)
-         |> Finch.request(Prismatic.Finch, request_options) do
+    case Finch.build(:get, url, Enum.to_list(headers))
+         |> finch_request(request_options) do
       {:ok, response} ->
         {:ok, response}
 
@@ -695,10 +696,11 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   end
 
   defp justice_get_form(url, timeout) do
-    headers = build_browser_headers()
+    # A map of headers raised FunctionClauseError in Mint; Finch takes a list.
+    headers = build_browser_headers() |> Enum.to_list()
 
     case Finch.build(:get, url, headers)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, body: body, headers: headers}} ->
         {:ok, %{body: body, headers: headers}}
 
@@ -772,7 +774,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
       |> Enum.to_list()
 
     case Finch.build(:post, url, headers, form_body)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: status, body: body}} when status in [200, 302] ->
         {:ok, %{body: body}}
 
@@ -792,7 +794,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     headers = build_browser_headers() |> Enum.to_list()
 
     case Finch.build(:get, url, headers)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, body: body}} ->
         parse_justice_search_results(body)
 
@@ -933,7 +935,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     headers = build_browser_headers() |> Enum.to_list()
 
     case Finch.build(:get, base_url, headers)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, headers: resp_headers}} ->
         {:ok, %{headers: resp_headers}}
 
@@ -960,7 +962,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     after
       500 ->
         case Finch.build(:get, full_url, headers)
-             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+             |> finch_request(receive_timeout: timeout) do
           {:ok, %Finch.Response{status: 200, body: body}} ->
             {:ok, %{body: body}}
 
@@ -1082,7 +1084,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     headers = build_browser_headers() |> Enum.to_list()
 
     case Finch.build(:get, base_url, headers)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, headers: resp_headers}} ->
         {:ok, %{headers: resp_headers}}
 
@@ -1111,7 +1113,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     after
       300 ->
         case Finch.build(:get, ajax_url, headers)
-             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+             |> finch_request(receive_timeout: timeout) do
           {:ok, %Finch.Response{status: 200, body: body}} ->
             {:ok, %{body: body}}
 
@@ -1227,7 +1229,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     ]
 
     case Finch.build(:post, api_url, headers, soap_envelope)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, body: body}} ->
         parse_isir_soap_response(body)
 
@@ -1337,7 +1339,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     headers = build_browser_headers() |> Enum.to_list()
 
     case Finch.build(:get, search_url, headers)
-         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+         |> finch_request(receive_timeout: timeout) do
       {:ok, %Finch.Response{status: 200, body: body}} ->
         parse_isir_web_results(body)
 
@@ -1454,12 +1456,32 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   ## Helper Functions for Complex Provider Interactions
 
+  # Every Finch request of this module goes through here. Finch decodes nothing,
+  # so a body whose content-encoding names anything but identity - a server or
+  # cache that compresses despite `Accept-Encoding: identity` - is still
+  # compressed and would parse as a page with no records. It is refused before
+  # any parser sees it (GitLab #2095). Responses below 400 are the ones whose
+  # body a caller reads.
+  @spec finch_request(Finch.Request.t(), keyword()) ::
+          {:ok, Finch.Response.t()} | {:error, Exception.t() | ContentEncoding.reason()}
+  defp finch_request(request, opts) do
+    case Finch.request(request, Prismatic.Finch, opts) do
+      {:ok, %Finch.Response{status: status} = response} when status < 400 ->
+        ContentEncoding.ensure_decoded(response)
+
+      other ->
+        other
+    end
+  end
+
   defp build_browser_headers do
     %{
       "User-Agent" => get_user_agent(),
       "Accept" => "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
       "Accept-Language" => "cs,en;q=0.9,en-US;q=0.8",
-      "Accept-Encoding" => "gzip, deflate",
+      # Finch hands back the body as sent and decompresses nothing; advertising
+      # gzip or deflate got compressed bytes parsed as no records (#2095).
+      "Accept-Encoding" => "identity",
       "Connection" => "keep-alive",
       "Upgrade-Insecure-Requests" => "1",
       "Cache-Control" => "max-age=0"

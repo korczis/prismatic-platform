@@ -49,6 +49,7 @@ defmodule Prismatic.Registries.CuzkClient do
 
   require Logger
   alias Prismatic.Registries.ReqOptions
+  alias PrismaticOsintSources.Http.ContentEncoding
 
   @base_url "https://nahlizenidokn.cuzk.cz"
 
@@ -233,10 +234,11 @@ defmodule Prismatic.Registries.CuzkClient do
         {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
         {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; OSINT Research Tool)"},
         {"Accept-Language", "cs,en;q=0.9"},
-        {"Accept-Encoding", "gzip, deflate"},
         {"Referer", @base_url}
       ],
-      # Req >= 0.6.1 no longer decompresses unless asked; this request advertises gzip itself.
+      # Req >= 0.6.1 decompresses only when asked. This also makes Req set
+      # Accept-Encoding to the codecs it can decode; the old explicit
+      # "gzip, deflate" invited deflate, which Req cannot decode (GitLab #2095).
       compressed: true,
       receive_timeout: 45_000,
       retry: :transient,
@@ -258,8 +260,12 @@ defmodule Prismatic.Registries.CuzkClient do
     ]
 
     case Req.get(ReqOptions.merge(options)) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+      {:ok, %Req.Response{status: 200} = response} ->
+        # A body still in a codec Req could not decode would parse as a page with
+        # no properties; refuse it instead (GitLab #2095).
+        with {:ok, %Req.Response{body: body}} <- ContentEncoding.ensure_decoded(response) do
+          {:ok, body}
+        end
 
       {:ok, %{status: status, headers: headers}} when status in [301, 302, 303, 307, 308] ->
         location = get_location_header(headers)

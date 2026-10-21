@@ -13,6 +13,8 @@ defmodule PrismaticOsintSources.Http.ContentEncodingTest do
     end)
   end
 
+  defp finch_response(headers), do: %Finch.Response{status: 200, body: "body", headers: headers}
+
   describe "ensure_decoded/1 (#2095)" do
     test "a response without content-encoding is decoded" do
       response = response_with([])
@@ -37,6 +39,29 @@ defmodule PrismaticOsintSources.Http.ContentEncodingTest do
     test "a comma-separated list is split, normalised and stripped of identity" do
       assert ContentEncoding.undecoded_codecs(response_with(["identity, BR ,x-unsupported"])) ==
                ["br", "x-unsupported"]
+    end
+  end
+
+  describe "ensure_decoded/1 on a Finch.Response (#2095)" do
+    # Finch decodes nothing, so any codec other than identity is still on the wire.
+    test "a response without content-encoding is decoded" do
+      response = finch_response([{"content-type", "text/html"}])
+      assert {:ok, ^response} = ContentEncoding.ensure_decoded(response)
+    end
+
+    test "identity is decoded" do
+      assert {:ok, _} =
+               ContentEncoding.ensure_decoded(finch_response([{"Content-Encoding", "identity"}]))
+    end
+
+    test "gzip is an error naming the codec, whatever the header name's case" do
+      assert {:error, {:undecoded_content_encoding, ["gzip"]}} =
+               ContentEncoding.ensure_decoded(finch_response([{"Content-Encoding", "GZIP"}]))
+    end
+
+    test "repeated headers and lists are all read" do
+      headers = [{"content-encoding", "gzip"}, {"content-encoding", "identity, br"}]
+      assert ContentEncoding.undecoded_codecs(finch_response(headers)) == ["gzip", "br"]
     end
   end
 end

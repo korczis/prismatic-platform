@@ -3,6 +3,8 @@ defmodule PrismaticCrawler.HttpClient do
   HTTP client with intelligent retry logic, rate limiting, and robust error handling.
   """
 
+  alias PrismaticCrawler.ContentEncoding
+
   require Logger
 
   @default_timeout 30_000
@@ -104,7 +106,9 @@ defmodule PrismaticCrawler.HttpClient do
   defp perform_request(method, url, body, headers, timeout, retries) do
     request = build_request(method, url, body, headers)
 
-    case Finch.request(request, PrismaticCrawler.Finch, timeout: timeout) do
+    # Finch (0.23 locked) validates request options and raised ArgumentError on
+    # the unknown :timeout this used to pass, so no request ever went out.
+    case Finch.request(request, PrismaticCrawler.Finch, receive_timeout: timeout) do
       {:ok, response} ->
         handle_response(response, method, url, body, headers, timeout, retries)
 
@@ -133,7 +137,9 @@ defmodule PrismaticCrawler.HttpClient do
       {"User-Agent", "PrismaticCrawler/1.0 Business Intelligence (+https://github.com/korczis/prismatic)"},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"Accept-Language", "cs,en;q=0.9"},
-      {"Accept-Encoding", "gzip, deflate"},
+      # Finch hands back the body as sent and decompresses nothing; advertising
+      # gzip or deflate got compressed bytes parsed as an empty page (#2095).
+      {"Accept-Encoding", "identity"},
       {"DNT", "1"},
       {"Connection", "keep-alive"},
       {"Cache-Control", "no-cache"}
@@ -144,21 +150,31 @@ defmodule PrismaticCrawler.HttpClient do
     Finch.build(method, url, all_headers, body)
   end
 
-  defp handle_response(%{status: status, headers: response_headers} = _response, method, url, body, headers, timeout, retries)
+  defp handle_response(
+         %{status: status, headers: response_headers} = _response,
+         method,
+         url,
+         body,
+         headers,
+         timeout,
+         retries
+       )
        when status in [429, 503, 502, 504] and retries > 0 do
-
     # Check for Retry-After header (RFC 7231)
-    delay = case find_retry_after_header(response_headers) do
-      nil ->
-        # No Retry-After header, use exponential backoff
-        calculate_exponential_backoff(retries)
+    delay =
+      case find_retry_after_header(response_headers) do
+        nil ->
+          # No Retry-After header, use exponential backoff
+          calculate_exponential_backoff(retries)
 
-      retry_after_value ->
-        # Parse Retry-After header (seconds or HTTP date)
-        parse_retry_after(retry_after_value, retries)
-    end
+        retry_after_value ->
+          # Parse Retry-After header (seconds or HTTP date)
+          parse_retry_after(retry_after_value, retries)
+      end
 
-    Logger.warning("Received #{status}, retrying in #{delay}ms (#{if find_retry_after_header(response_headers), do: "server-specified", else: "exponential backoff"})")
+    Logger.warning(
+      "Received #{status}, retrying in #{delay}ms (#{if find_retry_after_header(response_headers), do: "server-specified", else: "exponential backoff"})"
+    )
 
     # Non-blocking delay
     ref = make_ref()
@@ -173,7 +189,15 @@ defmodule PrismaticCrawler.HttpClient do
     perform_request(method, url, body, headers, timeout, retries - 1)
   end
 
-  defp handle_response(%{status: 301, headers: response_headers} = _response, method, _url, body, headers, timeout, retries) do
+  defp handle_response(
+         %{status: 301, headers: response_headers} = _response,
+         method,
+         _url,
+         body,
+         headers,
+         timeout,
+         retries
+       ) do
     case find_location_header(response_headers) do
       nil ->
         {:error, :redirect_without_location}
@@ -184,7 +208,15 @@ defmodule PrismaticCrawler.HttpClient do
     end
   end
 
-  defp handle_response(%{status: 302, headers: response_headers} = _response, method, _url, body, headers, timeout, retries) do
+  defp handle_response(
+         %{status: 302, headers: response_headers} = _response,
+         method,
+         _url,
+         body,
+         headers,
+         timeout,
+         retries
+       ) do
     case find_location_header(response_headers) do
       nil ->
         {:error, :redirect_without_location}
@@ -192,6 +224,16 @@ defmodule PrismaticCrawler.HttpClient do
       redirect_url ->
         Logger.info("Following redirect to: #{redirect_url}")
         perform_request(method, redirect_url, body, headers, timeout, retries)
+    end
+  end
+
+  # Finch decodes nothing: a 2xx body whose content-encoding names anything but
+  # identity is still compressed and would parse as an empty page (#2095).
+  defp handle_response(%{status: status} = response, _method, url, _body, _headers, _, _) when status in 200..299 do
+    with {:error, {:undecoded_content_encoding, codecs}} = error <-
+           ContentEncoding.ensure_identity(response) do
+      Logger.error("Response from #{url} is still #{Enum.join(codecs, ", ")}-encoded")
+      error
     end
   end
 
@@ -209,7 +251,7 @@ defmodule PrismaticCrawler.HttpClient do
 
   defp calculate_exponential_backoff(retries_left) do
     base = @max_retries - retries_left + 1
-    base_delay = @base_delay * :math.pow(2, base) |> round()
+    base_delay = (@base_delay * :math.pow(2, base)) |> round()
 
     # Add jitter (0-50% of base delay) to prevent thundering herd
     jitter = :rand.uniform(div(base_delay, 2))
@@ -258,8 +300,10 @@ defmodule PrismaticCrawler.HttpClient do
     case try_ex_rated() do
       :ok ->
         :ok
+
       :not_ready when max_attempts > 0 ->
         Process.send_after(self(), :retry_ex_rated, delay_ms)
+
         receive do
           :retry_ex_rated ->
             wait_for_ex_rated_ready(delay_ms, max_attempts - 1)
@@ -268,6 +312,7 @@ defmodule PrismaticCrawler.HttpClient do
             Logger.warning("ExRated initialization timeout, proceeding anyway")
             :timeout
         end
+
       :not_ready ->
         Logger.warning("ExRated failed to initialize after retries")
         :failed
