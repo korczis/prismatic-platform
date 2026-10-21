@@ -1847,16 +1847,28 @@ defmodule PrismaticQualityIntelligence do
 
   # Why: re-arming goes through schedule_plan/2 again, so a loop that is disabled (or a node
   # that is dormant) cannot keep itself alive just because one message was delivered.
+  #
+  # Why the cancel (#2169): a tick that arrives while the loop's timer is still pending (one
+  # sent by hand, or a second delivery) re-armed a new timer and left the pending one
+  # running, so every extra tick stacked one more timer and the loop ran ever more often.
+  # The entry in :timers is the one live timer for the loop; re-arming replaces it.
   defp reschedule(state, message) do
     case List.keyfind(schedule_plan(state.config), message, 0) do
       {^message, interval} ->
+        timers = state.timers || %{}
+        _ = cancel_timer(Map.get(timers, message))
         ref = Process.send_after(self(), message, interval)
-        %{state | timers: Map.put(state.timers || %{}, message, ref)}
+        %{state | timers: Map.put(timers, message, ref)}
 
       nil ->
         state
     end
   end
+
+  # Process.cancel_timer/1 returns false for a timer that already fired; its message, if
+  # not yet handled, re-arms through reschedule/2 and cancels the timer armed here.
+  defp cancel_timer(ref) when is_reference(ref), do: Process.cancel_timer(ref)
+  defp cancel_timer(nil), do: false
 
   # ===========================================================================
   # Telemetry

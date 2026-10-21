@@ -383,6 +383,33 @@ defmodule PrismaticQualityIntelligence.ScheduledHealingTest do
       refute_received :formatter_ran
     end
 
+    # #2169: a tick that arrived while the loop's timer was still pending armed a second
+    # timer and left the first one running, so every extra tick stacked one more timer.
+    test "an extra tick replaces the pending timer instead of stacking a second one" do
+      {:ok, state, @reap_orphans} =
+        QI.init(
+          scheduled_evolution_enabled: false,
+          scheduled_healing_enabled: true,
+          scheduled_gitlab_sync_enabled: false,
+          healing_interval: 60_000
+        )
+
+      assert_received :initialize_subsystems
+      pending = state.timers.scheduled_healing
+      assert is_integer(Process.read_timer(pending))
+
+      # The subsystems are not initialized, so this tick only re-arms (no gate run).
+      assert {:noreply, rearmed} = QI.handle_info(:scheduled_healing, state)
+      fresh = rearmed.timers.scheduled_healing
+
+      refute fresh == pending
+      assert Process.read_timer(pending) == false, "the pending timer was left running"
+      assert is_integer(Process.read_timer(fresh))
+      assert Map.keys(rearmed.timers) == [:scheduled_healing]
+
+      cancel_timers(rearmed)
+    end
+
     test "skips the cycle entirely before the subsystems are initialized" do
       test_pid = self()
 
