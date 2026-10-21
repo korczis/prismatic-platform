@@ -15,9 +15,9 @@ defmodule Prismatic.MCP.Foundation do
   | 2 | `runtime.health` | runtime | no |
   | 3 | `app.list` | development | no |
   | 4 | `dependency.trace` | development | no |
-  | 5 | `compile.check` | development | no |
-  | 6 | `credo.check` | development | no |
-  | 7 | `test.run` | development | no* |
+  | 5 | `compile.check` | development | yes* |
+  | 6 | `credo.check` | development | yes* |
+  | 7 | `test.run` | development | yes* |
   | 8 | `session_context.get` | session | no |
   | 9 | `blackboard.read` | session | no |
   | 10 | `blackboard.write` | session | yes |
@@ -29,8 +29,10 @@ defmodule Prismatic.MCP.Foundation do
   | 16 | `search.glob` | search | no |
   | 17 | `search.grep` | search | no |
 
-  *test.run has filesystem side-effects but is classified as read-only
-  because it does not mutate application state.
+  *compile.check, credo.check and test.run run `mix compile`, `mix credo` and
+  `mix test` through `System.cmd/3`: they write `_build` and execute project
+  code, so they are registered `read_only?: false` with the `mcp:exec` scope
+  and a persisted audit (#1414).
 
   """
 
@@ -388,7 +390,10 @@ defmodule Prismatic.MCP.Foundation do
       "Run mix compile and return structured warnings/errors",
       &compile_check/1,
       category: :development,
-      read_only?: true,
+      # Writes _build and runs compile-time code (#1414).
+      read_only?: false,
+      auth_scope: "mcp:exec",
+      audit_class: :persist,
       timeout_ms: 120_000,
       tags: ["compile", "diagnostics"],
       input_schema: %{
@@ -409,7 +414,7 @@ defmodule Prismatic.MCP.Foundation do
   end
 
   @doc false
-  @spec compile_check(map()) :: {:ok, map()}
+  @spec compile_check(map()) :: {:ok, map()} | {:error, String.t()}
   def compile_check(params) do
     # Delegate to existing PlatformIntrospection if available
     if Code.ensure_loaded?(Prismatic.MCP.Tools.PlatformIntrospection) and
@@ -446,7 +451,10 @@ defmodule Prismatic.MCP.Foundation do
       "Run Credo static analysis and return structured findings",
       &credo_check/1,
       category: :development,
-      read_only?: true,
+      # Spawns `mix credo`, which evaluates .credo.exs and loads plugin code (#1414).
+      read_only?: false,
+      auth_scope: "mcp:exec",
+      audit_class: :persist,
       timeout_ms: 120_000,
       tags: ["credo", "lint", "quality"],
       input_schema: %{
@@ -467,7 +475,7 @@ defmodule Prismatic.MCP.Foundation do
   end
 
   @doc false
-  @spec credo_check(map()) :: {:ok, map()}
+  @spec credo_check(map()) :: {:ok, map()} | {:error, String.t()}
   def credo_check(params) do
     if Code.ensure_loaded?(Prismatic.MCP.Tools.PlatformIntrospection) and
          function_exported?(Prismatic.MCP.Tools.PlatformIntrospection, :execute_tool, 2) do
@@ -498,7 +506,10 @@ defmodule Prismatic.MCP.Foundation do
       "Run targeted tests with scoping and return structured results",
       &test_run/1,
       category: :development,
-      read_only?: true,
+      # Spawns `mix test`: compiles into _build and executes the test code (#1414).
+      read_only?: false,
+      auth_scope: "mcp:exec",
+      audit_class: :persist,
       timeout_ms: 300_000,
       tags: ["test", "quality"],
       input_schema: %{
@@ -523,7 +534,7 @@ defmodule Prismatic.MCP.Foundation do
   end
 
   @doc false
-  @spec test_run(map()) :: {:ok, map()}
+  @spec test_run(map()) :: {:ok, map()} | {:error, String.t()}
   def test_run(params) do
     if Code.ensure_loaded?(Prismatic.MCP.Tools.PlatformIntrospection) and
          function_exported?(Prismatic.MCP.Tools.PlatformIntrospection, :execute_tool, 2) do

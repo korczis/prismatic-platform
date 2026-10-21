@@ -5,10 +5,12 @@ defmodule Prismatic.MCP.FoundationTest do
   alias Prismatic.MCP.ToolSpec
 
   describe "tool_specs/0" do
-    test "returns exactly 12 Foundation tools" do
+    # The Foundation grew from 12 to 17 tools (file.read/write/edit, search.glob/grep);
+    # these assertions still said 12 and failed on main.
+    test "returns exactly 17 Foundation tools" do
       specs = Foundation.tool_specs()
 
-      assert map_size(specs) == 12
+      assert map_size(specs) == 17
     end
 
     test "all specs are ToolSpec structs" do
@@ -29,20 +31,46 @@ defmodule Prismatic.MCP.FoundationTest do
                "compile.check",
                "credo.check",
                "dependency.trace",
+               "file.edit",
+               "file.read",
+               "file.write",
                "platform.describe",
                "runtime.health",
+               "search.glob",
+               "search.grep",
                "session_context.get",
                "test.run"
              ]
     end
 
-    test "blackboard.write is the only mutating tool" do
+    # #1414: compile.check, credo.check and test.run spawn `mix compile` / `mix credo` /
+    # `mix test`, which write _build and execute project code. They were registered
+    # read-only, so they got the mcp:read scope and no persisted audit.
+    test "every tool that writes state or runs project code is classified as mutating" do
       mutating =
         Foundation.tool_specs()
         |> Enum.filter(fn {_name, spec} -> not spec.read_only? end)
         |> Enum.map(fn {name, _} -> name end)
+        |> Enum.sort()
 
-      assert mutating == ["blackboard.write"]
+      assert mutating == [
+               "blackboard.write",
+               "compile.check",
+               "credo.check",
+               "file.edit",
+               "file.write",
+               "test.run"
+             ]
+    end
+
+    test "the mix-spawning tools carry the exec scope and a persisted audit" do
+      for name <- ["compile.check", "credo.check", "test.run"] do
+        spec = Map.fetch!(Foundation.tool_specs(), name)
+
+        assert spec.read_only? == false, "#{name} is registered read-only"
+        assert spec.auth_scope == "mcp:exec", "#{name} has scope #{spec.auth_scope}"
+        assert spec.audit_class == :persist, "#{name} has audit class #{spec.audit_class}"
+      end
     end
 
     test "no tools are classified as dangerous" do
@@ -70,7 +98,7 @@ defmodule Prismatic.MCP.FoundationTest do
       assert is_binary(data.elixir_version)
       assert is_binary(data.otp_release)
       assert data.transports == ["stdio", "http"]
-      assert data.foundation_tools == 12
+      assert data.foundation_tools == map_size(Foundation.tool_specs())
       assert is_integer(data.umbrella_apps)
       assert data.umbrella_apps > 0
       assert is_integer(data.uptime_seconds)

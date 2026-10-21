@@ -53,6 +53,51 @@ defmodule Prismatic.MCP.ExecutorTest do
       assert "runtime.health" in runtime_names
     end
 
+    # #1414: the supervision-tree tool must be reachable over stdio, where tools/list is
+    # Executor.list_tools/0. observe.processes lived only in Foundation.all_tool_specs/0.
+    test "lists the supervision-tree tool" do
+      tool = Enum.find(Executor.list_tools(), &(&1["name"] == "observe.processes"))
+
+      assert tool, "observe.processes is not listed over stdio"
+      assert Map.has_key?(tool["inputSchema"]["properties"], "include_tree")
+    end
+
+    test "serves no ObserveTools tool besides observe.processes" do
+      names = Enum.map(Executor.list_tools(), & &1["name"])
+
+      assert Enum.filter(names, &String.starts_with?(&1, "observe.")) == ["observe.processes"]
+    end
+
+    test "lists the mix-spawning introspection tools as mutating" do
+      mutating = Enum.map(Executor.list_tools(read_only: false), & &1["name"])
+      read_only = Enum.map(Executor.list_tools(read_only: true), & &1["name"])
+
+      for name <- ~w(compile_check credo_analysis test_run compile.check credo.check test.run) do
+        assert name in mutating, "#{name} is not listed as mutating"
+        refute name in read_only, "#{name} is listed as read-only"
+      end
+
+      # Positive control: the provider's other tools keep its read-only default.
+      assert "app_list" in read_only
+      assert "module_info" in read_only
+    end
+
+    test "lists the mix-spawning ClaudeClient tools as mutating" do
+      mutating = Enum.map(Executor.list_tools(read_only: false), & &1["name"])
+      read_only = Enum.map(Executor.list_tools(read_only: true), & &1["name"])
+
+      for name <-
+            ~w(claude.compile_check claude.test_check claude.coverage_report
+               claude.quality_gates claude.format_check) do
+        assert name in mutating, "#{name} is not listed as mutating"
+        refute name in read_only, "#{name} is listed as read-only"
+      end
+
+      # Positive control: ClaudeClient tools that spawn nothing stay read-only.
+      assert "claude.health_check" in read_only
+      assert "claude.mcp_status" in read_only
+    end
+
     test "filters by read_only" do
       read_only = Executor.list_tools(read_only: true)
       mutating = Executor.list_tools(read_only: false)
@@ -115,7 +160,7 @@ defmodule Prismatic.MCP.ExecutorTest do
       assert envelope.data.name == "Prismatic Platform"
       assert is_binary(envelope.data.elixir_version)
       assert is_integer(envelope.data.umbrella_apps)
-      assert envelope.data.foundation_tools == 12
+      assert envelope.data.foundation_tools == map_size(Prismatic.MCP.Foundation.tool_specs())
     end
 
     test "runtime.health returns health data" do
@@ -161,6 +206,25 @@ defmodule Prismatic.MCP.ExecutorTest do
 
       assert is_list(envelope.data.agents)
       assert envelope.data.limit == 5
+    end
+  end
+
+  describe "execute/3 - observe.processes" do
+    test "returns the live supervision trees over the canonical pipeline" do
+      {:ok, envelope} =
+        Executor.execute(
+          "observe.processes",
+          %{"filter" => "supervisors", "limit" => 5, "include_tree" => true},
+          source: :stdio
+        )
+
+      assert envelope.success == true
+      trees = envelope.data.supervision_trees
+      kernel = Enum.find(trees.applications, &(&1.name == :kernel))
+
+      assert kernel, "kernel's supervision tree is missing: #{inspect(trees)}"
+      assert kernel.supervisor == ":kernel_sup"
+      assert kernel.counts.specs > 0
     end
   end
 

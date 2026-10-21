@@ -10,10 +10,22 @@ defmodule Prismatic.MCP.ObserveTools do
   5. observe.dependencies - Dependency versions and vulnerability scanning
 
   All tools are read-only with mcp:observe authorization scope.
+
+  Only `observe.processes` is served over stdio (`Prismatic.MCP.Executor.list_tools/0`,
+  #1414); it reads the live VM, including the supervision trees. The other four still
+  fill parts of their output with placeholder values, so they are reachable only through
+  `Prismatic.MCP.Foundation.all_tool_specs/0`.
   """
 
   alias Prismatic.MCP.ToolSpec
   require Logger
+
+  # observe.processes lists at most this many children per top supervisor; a dynamic
+  # supervisor can hold thousands. The full count is in the tree's :counts.
+  @tree_child_limit 50
+  # Bound on each count_children/which_children call: Supervisor.count_children/1 waits
+  # forever, so one busy supervisor would block the whole tool past the Executor timeout.
+  @tree_call_timeout_ms 2_000
 
   @doc """
   Returns all observe category tool specs keyed by name.
@@ -275,29 +287,49 @@ defmodule Prismatic.MCP.ObserveTools do
     app_filter = Map.get(params, "application")
 
     try do
-      processes = collect_process_info(filter, limit, app_filter)
-
-      result = %{
-        filter: filter,
-        total_processes: :erlang.system_info(:process_count),
-        returned_count: length(processes),
-        processes: processes,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-      }
-
-      result =
-        if include_tree do
-          Map.put(result, :supervision_trees, collect_supervision_trees())
-        else
-          result
-        end
-
-      {:ok, result}
+      with :ok <- validate_application(app_filter) do
+        observe_processes(filter, limit, include_tree, app_filter)
+      end
     rescue
       error in [RuntimeError, ArgumentError, ErlangError] ->
         Logger.warning("observe.processes execution failed", error: inspect(error))
         {:error, "Process monitoring failed: #{Exception.message(error)}"}
     end
+  end
+
+  # An application filter that names no started application is an error, not an empty
+  # result: otherwise a typo reads as "this application runs nothing".
+  defp validate_application(nil), do: :ok
+
+  defp validate_application(app_name) do
+    started = Enum.map(Application.started_applications(), fn {app, _, _} -> to_string(app) end)
+
+    if app_name in started do
+      :ok
+    else
+      {:error, "Unknown or not started application: #{app_name}"}
+    end
+  end
+
+  defp observe_processes(filter, limit, include_tree, app_filter) do
+    processes = collect_process_info(filter, limit, app_filter)
+
+    result = %{
+      filter: filter,
+      total_processes: :erlang.system_info(:process_count),
+      returned_count: length(processes),
+      processes: processes,
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+
+    result =
+      if include_tree do
+        Map.put(result, :supervision_trees, collect_supervision_trees(app_filter))
+      else
+        result
+      end
+
+    {:ok, result}
   end
 
   # ===========================================================================
@@ -634,54 +666,76 @@ defmodule Prismatic.MCP.ObserveTools do
   end
 
   defp collect_process_info(filter, limit, app_filter) do
-    processes =
-      case filter do
-        "supervisors" -> get_supervisors()
-        "workers" -> get_workers()
-        "applications" -> get_application_processes(app_filter)
-        "top_memory" -> collect_top_processes(:memory, limit)
-        "top_reductions" -> collect_top_processes(:reductions, limit)
-        _ -> get_all_processes(limit)
-      end
-
-    processes
+    case filter do
+      "supervisors" -> get_supervisors(limit)
+      "workers" -> get_workers(limit)
+      "applications" -> get_application_processes(app_filter, limit)
+      "top_memory" -> collect_top_processes(:memory, limit)
+      "top_reductions" -> collect_top_processes(:reductions, limit)
+      _ -> get_all_processes(limit)
+    end
   end
 
-  defp get_supervisors do
+  # Why (#1414): observe.processes is served over stdio as the supervision-tree tool, so
+  # every filter reads the live VM. The "supervisors" filter matched {Supervisor, _, _},
+  # which no process ever has, and "workers" and "applications" returned a hard-coded [].
+  defp get_supervisors(limit) do
     Process.list()
-    |> Enum.filter(fn pid ->
-      case Process.info(pid, :dictionary) do
-        {:dictionary, dict} ->
-          Enum.any?(dict, fn
-            {:"$initial_call", {Supervisor, _, _}} -> true
-            _ -> false
-          end)
-
-        _ ->
-          false
-      end
-    end)
-    |> Enum.map(&format_process_info/1)
+    |> Stream.filter(&(process_kind(&1) == :supervisor))
+    |> take_formatted(limit)
   end
 
-  defp get_workers do
-    # Mock implementation - would identify worker processes
-    []
+  defp get_workers(limit) do
+    Process.list()
+    |> Stream.filter(&(process_kind(&1) == :worker))
+    |> take_formatted(limit)
   end
 
-  defp get_application_processes(nil) do
-    get_all_processes(100)
-  end
+  defp get_application_processes(nil, limit), do: get_all_processes(limit)
 
-  defp get_application_processes(_app_name) do
-    # Mock implementation - would filter by application
-    []
+  defp get_application_processes(app_name, limit) do
+    Process.list()
+    |> Stream.filter(&(process_application(&1) == app_name))
+    |> take_formatted(limit)
   end
 
   defp get_all_processes(limit) do
-    Process.list()
+    take_formatted(Process.list(), limit)
+  end
+
+  # A process can exit between Process.list/0 and Process.info/2. It is skipped rather
+  # than returned as a nil entry.
+  defp take_formatted(pids, limit) do
+    pids
+    |> Stream.map(&format_process_info/1)
+    |> Stream.reject(&is_nil/1)
     |> Enum.take(limit)
-    |> Enum.map(&format_process_info/1)
+  end
+
+  # proc_lib records a supervisor's initial call as {:supervisor, CallbackModule, 1}
+  # (proc_lib:translate_initial_call/1). Any other process that proc_lib started under a
+  # supervision tree carries $ancestors and is a worker.
+  defp process_kind(pid) do
+    case Process.info(pid, :dictionary) do
+      {:dictionary, dict} -> classify_dictionary(dict)
+      nil -> :gone
+    end
+  end
+
+  defp classify_dictionary(dict) do
+    cond do
+      match?({_, {:supervisor, _, _}}, List.keyfind(dict, :"$initial_call", 0)) -> :supervisor
+      List.keymember?(dict, :"$ancestors", 0) -> :worker
+      true -> :other
+    end
+  end
+
+  # Compared as strings so a caller-supplied name never creates an atom.
+  defp process_application(pid) do
+    case :application.get_application(pid) do
+      {:ok, app} -> Atom.to_string(app)
+      :undefined -> nil
+    end
   end
 
   defp format_process_info(pid) do
@@ -700,18 +754,72 @@ defmodule Prismatic.MCP.ObserveTools do
     end
   end
 
-  defp collect_supervision_trees do
-    # Mock supervision tree data
+  # The live supervision trees (#1414): each started application's top supervisor
+  # (:application.get_supervisor/1) with the child counts and children it reports itself.
+  # An application without a supervisor (a library) is listed by name. A supervisor that
+  # does not answer is listed under :unreadable with the reason, never dropped or shown as
+  # an empty tree.
+  defp collect_supervision_trees(app_filter) do
+    results =
+      Application.started_applications()
+      |> Enum.map(fn {app, _description, _vsn} -> app end)
+      |> Enum.filter(&(is_nil(app_filter) or Atom.to_string(&1) == app_filter))
+      |> Enum.map(&application_tree/1)
+
     %{
-      applications: [
-        %{
-          name: :prismatic_mcp,
-          supervisor: "Prismatic.MCP.Application",
-          children: 6,
-          status: :running
-        }
-      ]
+      applications: for({:ok, tree} <- results, do: tree),
+      library_applications: for({:library, app} <- results, do: app),
+      unreadable: for({:error, info} <- results, do: info)
     }
+  end
+
+  defp application_tree(app) do
+    case :application.get_supervisor(app) do
+      {:ok, pid} -> supervisor_tree(app, pid)
+      :undefined -> {:library, app}
+    end
+  end
+
+  # Only a process that proc_lib started as a supervisor is asked for its children: a
+  # plain GenServer as an application's top process could crash on the unexpected call.
+  defp supervisor_tree(app, pid) do
+    case process_kind(pid) do
+      :supervisor -> read_supervisor_tree(app, pid)
+      kind -> {:error, %{name: app, pid: inspect(pid), reason: "top process is #{kind}"}}
+    end
+  end
+
+  # :supervisor and DynamicSupervisor both answer :count_children and :which_children.
+  # The calls are bounded, so a busy supervisor costs at most @tree_call_timeout_ms each.
+  defp read_supervisor_tree(app, pid) do
+    counts = Map.new(GenServer.call(pid, :count_children, @tree_call_timeout_ms))
+    children = GenServer.call(pid, :which_children, @tree_call_timeout_ms)
+
+    {:ok,
+     %{
+       name: app,
+       supervisor: registered_name(pid),
+       pid: inspect(pid),
+       status: :running,
+       counts: Map.take(counts, [:specs, :active, :supervisors, :workers]),
+       children: children |> Enum.take(@tree_child_limit) |> Enum.map(&child_summary/1),
+       children_truncated: length(children) > @tree_child_limit
+     }}
+  catch
+    # The supervisor exited, or timed out, between get_supervisor/1 and the call.
+    # ZERO:CATCH_EXIT_OK - not hidden: the app is listed under :unreadable with the reason
+    :exit, reason -> {:error, %{name: app, pid: inspect(pid), reason: inspect(reason)}}
+  end
+
+  defp child_summary({id, child, type, _modules}) do
+    %{id: inspect(id), pid: inspect(child), type: type}
+  end
+
+  defp registered_name(pid) do
+    case Process.info(pid, :registered_name) do
+      {:registered_name, name} when is_atom(name) -> inspect(name)
+      _unnamed_or_gone -> nil
+    end
   end
 
   defp collect_port_info do
