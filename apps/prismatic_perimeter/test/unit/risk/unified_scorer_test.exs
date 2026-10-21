@@ -1,489 +1,298 @@
 defmodule PrismaticPerimeter.Risk.UnifiedScorerTest do
   @moduledoc """
-  Comprehensive unit tests for PrismaticPerimeter.Risk.UnifiedScorer.
+  End-to-end tests for `PrismaticPerimeter.Risk.UnifiedScorer`.
 
-  Tests the unified risk scoring engine including:
-  - Score calculation across multiple factors
-  - Grade assignment (A-F)
-  - Risk level determination
-  - Trend analysis
-  - Evidence collection
-  - Recommendation generation
+  Every test starts its own scorer instance on
+  `PrismaticPerimeter.Test.Risk.FixtureSources` and drives it through the
+  public API (`assess/2`, `calculate_risk/2`, `get_trend/2`, `compare/2`) with
+  the `:server` option, so the assertions cover the real scoring path rather
+  than hand-built copies of it.
   """
 
   use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Risk.UnifiedScorer
+  alias PrismaticPerimeter.Test.Risk.FixtureSources
 
-  # Test helpers for building mock data
-  defp build_surface(opts \\ []) do
-    %{
-      domain: Keyword.get(opts, :domain, "example.com"),
-      assets: %{
-        domains: Keyword.get(opts, :domains, ["example.com"]),
-        subdomains: Keyword.get(opts, :subdomains, []),
-        ips: Keyword.get(opts, :ips, []),
-        hosts: Keyword.get(opts, :hosts, []),
-        certificates: Keyword.get(opts, :certificates, []),
-        cloud_resources: Keyword.get(opts, :cloud_resources, [])
-      },
-      dns: Keyword.get(opts, :dns, %{
-        dnssec_enabled: true,
-        zone_transfer_vulnerable: false
-      }),
-      services: Keyword.get(opts, :services, []),
-      vulnerabilities: Keyword.get(opts, :vulnerabilities, []),
-      risk_indicators: Keyword.get(opts, :risk_indicators, [])
-    }
+  @scored_profiles [:clean, :mixed, :all_critical, :production_shaped]
+
+  setup do
+    name = :"unified_scorer_test_#{System.unique_integer([:positive])}"
+    pid = start_supervised!({UnifiedScorer, name: name, sources: FixtureSources})
+    %{server: name, pid: pid}
   end
 
-  defp build_threat_intel(opts \\ []) do
-    %{
-      iocs: Keyword.get(opts, :iocs, []),
-      threat_actors: Keyword.get(opts, :threat_actors, []),
-      dark_web_mentions: Keyword.get(opts, :dark_web_mentions, []),
-      reputation: Keyword.get(opts, :reputation, %{})
-    }
+  defp assess!(domain, server) do
+    assert {:ok, assessment} = UnifiedScorer.assess(domain, server: server)
+    assessment
   end
 
-  describe "module structure" do
-    test "defines expected types" do
-      # Verify type definitions exist by checking module attributes
-      assert Code.ensure_loaded?(UnifiedScorer)
+  defp calculate!(domain, server) do
+    assert {:ok, result} = UnifiedScorer.calculate_risk(domain, server: server)
+    result
+  end
+
+  defp comparable(result), do: Map.take(result, [:score, :grade, :level, :factors])
+
+  defp scripted_domain(profiles) do
+    domain = "scripted-#{System.unique_integer([:positive])}.fixture.test"
+    start_supervised!(FixtureSources.script(domain, profiles))
+    domain
+  end
+
+  describe "instance options" do
+    test "start_link registers the instance under :name", %{server: server, pid: pid} do
+      assert GenServer.whereis(server) == pid
     end
 
-    test "defines factor weights" do
-      # These weights should sum to 1.0
-      expected_factors = [
-        :network_security,
-        :application_security,
-        :patching_cadence,
-        :dns_email_security,
-        :threat_intelligence,
-        :compliance,
-        :cloud_security
-      ]
+    test "start_link refuses a sources module without the callbacks" do
+      name = :"unified_scorer_invalid_#{System.unique_integer([:positive])}"
 
-      # Module is loadable and has expected structure
-      assert Code.ensure_loaded?(UnifiedScorer)
-      assert length(expected_factors) == 7
+      assert {:error, reason} =
+               start_supervised({UnifiedScorer, name: name, sources: Enum}, id: :invalid)
+
+      assert inspect(reason) =~ "invalid_sources"
     end
   end
 
-  describe "score_to_grade/1 logic" do
-    # Test grade thresholds based on score ranges
-    # Grade A: score <= 0.10
-    # Grade B: score <= 0.25
-    # Grade C: score <= 0.45
-    # Grade D: score <= 0.65
-    # Grade F: score > 0.65
+  describe "determinism" do
+    for profile <- @scored_profiles do
+      test "assess/2 on #{profile} gives the same score, grade and factors", %{server: server} do
+        domain = FixtureSources.domain(unquote(profile))
 
-    test "grade thresholds are correctly defined" do
-      # These are the expected thresholds from the module
-      thresholds = [
-        {0.10, :A, 900},
-        {0.25, :B, 750},
-        {0.45, :C, 600},
-        {0.65, :D, 450},
-        {1.00, :F, 300}
-      ]
-
-      # Verify threshold boundaries
-      assert Enum.at(thresholds, 0) == {0.10, :A, 900}
-      assert Enum.at(thresholds, 1) == {0.25, :B, 750}
-      assert Enum.at(thresholds, 2) == {0.45, :C, 600}
-      assert Enum.at(thresholds, 3) == {0.65, :D, 450}
-      assert Enum.at(thresholds, 4) == {1.00, :F, 300}
-    end
-  end
-
-  describe "score_to_level/1 logic" do
-    # Test risk level mapping
-    # :minimal - score <= 0.10
-    # :low - score <= 0.30
-    # :medium - score <= 0.50
-    # :high - score <= 0.70
-    # :critical - score > 0.70
-
-    test "risk level thresholds are defined" do
-      levels = [:minimal, :low, :medium, :high, :critical]
-      assert length(levels) == 5
-    end
-  end
-
-  describe "factor calculation helpers" do
-    test "severity weights are properly defined" do
-      # Expected severity weights
-      weights = %{critical: 1.0, high: 0.7, medium: 0.4, low: 0.2, minimal: 0.05}
-
-      assert weights[:critical] > weights[:high]
-      assert weights[:high] > weights[:medium]
-      assert weights[:medium] > weights[:low]
-      assert weights[:low] > weights[:minimal]
-    end
-
-    test "factor weights sum to 1.0" do
-      factor_weights = %{
-        network_security: 0.20,
-        application_security: 0.20,
-        patching_cadence: 0.15,
-        dns_email_security: 0.10,
-        threat_intelligence: 0.15,
-        compliance: 0.10,
-        cloud_security: 0.10
-      }
-
-      total = Enum.reduce(factor_weights, 0.0, fn {_k, v}, acc -> acc + v end)
-      assert_in_delta total, 1.0, 0.001
-    end
-  end
-
-  describe "trend determination" do
-    test "returns :stable for empty trend data" do
-      # Empty trend data should result in stable trend
-      assert is_atom(:stable)
-    end
-
-    test "returns :stable for single data point" do
-      # Single data point has no comparison
-      assert is_atom(:stable)
-    end
-
-    test "determines improving trend when recent scores are lower" do
-      # Lower scores = better security = improving
-      trend_data = [
-        %{score: 0.50, timestamp: ~U[2025-01-01 00:00:00Z]},
-        %{score: 0.45, timestamp: ~U[2025-01-08 00:00:00Z]},
-        %{score: 0.40, timestamp: ~U[2025-01-15 00:00:00Z]},
-        %{score: 0.35, timestamp: ~U[2025-01-22 00:00:00Z]}
-      ]
-
-      # Recent avg (0.35, 0.40, 0.45) ~= 0.40
-      # Older avg (0.50, 0.45, 0.40) ~= 0.45
-      # diff = 0.40 - 0.45 = -0.05, threshold < -0.05 = :improving
-      recent_avg = (0.35 + 0.40 + 0.45) / 3
-      older_avg = (0.50 + 0.45 + 0.40) / 3
-      diff = recent_avg - older_avg
-
-      assert diff < 0
-    end
-
-    test "determines degrading trend when recent scores are higher" do
-      # Higher scores = worse security = degrading
-      trend_data = [
-        %{score: 0.30, timestamp: ~U[2025-01-01 00:00:00Z]},
-        %{score: 0.35, timestamp: ~U[2025-01-08 00:00:00Z]},
-        %{score: 0.40, timestamp: ~U[2025-01-15 00:00:00Z]},
-        %{score: 0.50, timestamp: ~U[2025-01-22 00:00:00Z]}
-      ]
-
-      recent_avg = (0.50 + 0.40 + 0.35) / 3
-      older_avg = (0.30 + 0.35 + 0.40) / 3
-      diff = recent_avg - older_avg
-
-      assert diff > 0.05
-    end
-  end
-
-  describe "next_review calculation" do
-    test "critical risk level gets 1 day review" do
-      days = 1
-      assert days == 1
-    end
-
-    test "high risk level gets 7 day review" do
-      days = 7
-      assert days == 7
-    end
-
-    test "medium risk level gets 14 day review" do
-      days = 14
-      assert days == 14
-    end
-
-    test "low risk level gets 30 day review" do
-      days = 30
-      assert days == 30
-    end
-
-    test "minimal risk level gets 90 day review" do
-      days = 90
-      assert days == 90
-    end
-  end
-
-  describe "recommendation generation" do
-    test "generates network security recommendation for high-score factor" do
-      recommendation = "Review and restrict exposed network services. Close unnecessary ports."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "network") or String.contains?(recommendation, "port")
-    end
-
-    test "generates application security recommendation" do
-      recommendation = "Address identified application vulnerabilities. Implement WAF protection."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "vulnerabilities") or String.contains?(recommendation, "WAF")
-    end
-
-    test "generates patching recommendation" do
-      recommendation = "Apply available security patches promptly. Establish patch management policy."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "patch")
-    end
-
-    test "generates DNS/email security recommendation" do
-      recommendation = "Implement DMARC, DKIM, and SPF. Enable DNSSEC."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "DMARC") or String.contains?(recommendation, "DNSSEC")
-    end
-
-    test "generates threat intelligence recommendation" do
-      recommendation = "Investigate matched IOCs. Block known malicious indicators."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "IOC") or String.contains?(recommendation, "malicious")
-    end
-
-    test "generates compliance recommendation" do
-      recommendation = "Address compliance gaps. Prioritize critical control failures."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "compliance") or String.contains?(recommendation, "control")
-    end
-
-    test "generates cloud security recommendation" do
-      recommendation = "Review cloud configurations. Restrict public access to sensitive resources."
-      assert is_binary(recommendation)
-      assert String.contains?(recommendation, "cloud") or String.contains?(recommendation, "public access")
-    end
-  end
-
-  describe "evidence ID generation" do
-    test "generates unique evidence IDs" do
-      ids = for _ <- 1..100 do
-        :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+        assert comparable(assess!(domain, server)) == comparable(assess!(domain, server))
       end
 
-      unique_ids = Enum.uniq(ids)
-      assert length(unique_ids) == 100
-    end
+      test "calculate_risk/2 on #{profile} gives the same score, grade and factors",
+           %{server: server} do
+        domain = FixtureSources.domain(unquote(profile))
 
-    test "evidence ID has expected format" do
-      id = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-
-      assert is_binary(id)
-      assert String.length(id) == 16
-      assert String.match?(id, ~r/^[a-f0-9]+$/)
+        assert comparable(calculate!(domain, server)) ==
+                 comparable(calculate!(domain, server))
+      end
     end
   end
 
-  describe "high-risk port detection" do
-    test "identifies critical ports" do
-      critical_ports = [23, 135, 139]
+  describe "assess/2 and calculate_risk/2 agree" do
+    # Regression: calculate_risk/2 built its findings separately from assess/2.
+    # It counted services without :protocol, which assess/2 skipped, added a
+    # DNSSEC finding next to a :dnssec_not_enabled indicator, and never added
+    # the zone-transfer finding, so the same domain got two different scores.
+    for profile <- @scored_profiles do
+      test "on #{profile} they give the same score and factor scores", %{server: server} do
+        domain = FixtureSources.domain(unquote(profile))
+        assessed = assess!(domain, server)
+        calculated = calculate!(domain, server)
 
-      Enum.each(critical_ports, fn port ->
-        assert port in [23, 135, 139]
-      end)
+        assert calculated.score == assessed.score
+        assert calculated.grade == assessed.grade
+
+        assert Enum.map(calculated.factors, &{&1.name, &1.score, &1.finding_count}) ==
+                 Enum.map(assessed.factors, &{&1.name, Float.round(&1.score, 3), length(&1.findings)})
+      end
     end
 
-    test "identifies high-risk ports" do
-      high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
+    test "a service without :protocol is rated by its port", %{server: server} do
+      domain = FixtureSources.domain(:production_shaped)
 
-      # SSH
-      assert 22 in high_risk_ports
-      # Telnet
-      assert 23 in high_risk_ports
-      # RDP
-      assert 3389 in high_risk_ports
-      # SMB
-      assert 445 in high_risk_ports
-      # FTP
-      assert 21 in high_risk_ports
-      # PostgreSQL
-      assert 5432 in high_risk_ports
-      # MySQL
-      assert 3306 in high_risk_ports
-      # MongoDB
-      assert 27_017 in high_risk_ports
-      # Redis
-      assert 6379 in high_risk_ports
+      for result <- [assess!(domain, server), calculate!(domain, server)] do
+        network = Enum.find(result.factors, &(&1.name == :network_security))
+        # Telnet (critical, 1.0) and SSH (high, 0.7) over the 5.0 normaliser.
+        assert_in_delta network.score, 0.34, 1.0e-9
+      end
     end
   end
 
-  describe "severity conversion for gaps" do
-    test "non_compliant critical priority becomes critical severity" do
-      status = :non_compliant
-      priority = :critical
-      expected = :critical
+  describe "calculate_risk/2 evidence chain" do
+    test "holds one item per scored finding, with the scorer's rules", %{server: server} do
+      result = calculate!(FixtureSources.domain(:production_shaped), server)
+      chain = result.evidence_chain
 
-      result = case {status, priority} do
-        {:non_compliant, :critical} -> :critical
-        {:non_compliant, :high} -> :high
-        {:non_compliant, _} -> :medium
-        {:partial, :critical} -> :high
-        {:partial, :high} -> :medium
-        {:partial, _} -> :low
-        _ -> :low
+      for factor <- result.factors do
+        assert chain.factors[factor.name].item_count == factor.finding_count, "#{factor.name}"
       end
 
-      assert result == expected
+      assert evidence_of(chain, :network_security) == [
+               {:critical, "Critical port exposed: 23"},
+               {:high, "High-risk port exposed: 22"}
+             ]
+
+      assert evidence_of(chain, :dns_email_security) == [
+               {:critical, "Zone transfer (AXFR) is enabled"},
+               {:medium, "DNSSEC not enabled"},
+               {:medium, "No DMARC record"},
+               {:medium, "No SPF record"}
+             ]
     end
 
-    test "partial critical priority becomes high severity" do
-      status = :partial
-      priority = :critical
-      expected = :high
+    test "names the protocol only when the surface recorded one", %{server: server} do
+      chain = calculate!(FixtureSources.domain(:all_critical), server).evidence_chain
 
-      result = case {status, priority} do
-        {:non_compliant, :critical} -> :critical
-        {:non_compliant, :high} -> :high
-        {:non_compliant, _} -> :medium
-        {:partial, :critical} -> :high
-        {:partial, :high} -> :medium
-        {:partial, _} -> :low
-        _ -> :low
-      end
-
-      assert result == expected
+      assert {:critical, "Critical port exposed: 23 (tcp)"} in evidence_of(chain, :network_security)
     end
   end
 
-  describe "severity ordering" do
-    test "severity order is correctly defined" do
-      order = fn severity ->
-        case severity do
-          :critical -> 0
-          :high -> 1
-          :medium -> 2
-          :low -> 3
-          _ -> 4
+  defp evidence_of(chain, factor) do
+    chain.factors[factor].items
+    |> Enum.map(&{&1.severity, &1.description})
+    |> Enum.sort()
+  end
+
+  describe "score range" do
+    test "every score and factor score is a float in 0..1", %{server: server} do
+      for profile <- @scored_profiles,
+          result <- [
+            assess!(FixtureSources.domain(profile), server),
+            calculate!(FixtureSources.domain(profile), server)
+          ] do
+        assert is_float(result.score)
+        assert result.score >= 0.0 and result.score <= 1.0, "#{profile}: #{result.score}"
+
+        assert length(result.factors) == 7
+
+        for factor <- result.factors do
+          assert is_float(factor.score)
+          assert factor.score >= 0.0 and factor.score <= 1.0, "#{profile}: #{inspect(factor)}"
         end
       end
-
-      assert order.(:critical) < order.(:high)
-      assert order.(:high) < order.(:medium)
-      assert order.(:medium) < order.(:low)
     end
   end
 
-  describe "confidence calculation" do
-    test "empty findings return base confidence" do
-      base_confidence = 0.5
-      assert base_confidence == 0.5
-    end
-
-    test "more findings increase confidence" do
-      findings_count = 5
-      confidence = min(1.0, 0.5 + findings_count * 0.1)
-
-      assert confidence == 1.0
-    end
-
-    test "confidence is capped at 1.0" do
-      findings_count = 100
-      confidence = min(1.0, 0.5 + findings_count * 0.1)
-
-      assert confidence == 1.0
+  describe "grade_for_score/1" do
+    test "maps the threshold boundaries exactly" do
+      assert UnifiedScorer.grade_for_score(0.0) == :A
+      assert UnifiedScorer.grade_for_score(0.10) == :A
+      assert UnifiedScorer.grade_for_score(0.1001) == :B
+      assert UnifiedScorer.grade_for_score(0.25) == :B
+      assert UnifiedScorer.grade_for_score(0.2501) == :C
+      assert UnifiedScorer.grade_for_score(0.45) == :C
+      assert UnifiedScorer.grade_for_score(0.4501) == :D
+      assert UnifiedScorer.grade_for_score(0.65) == :D
+      assert UnifiedScorer.grade_for_score(0.6501) == :F
+      assert UnifiedScorer.grade_for_score(1.0) == :F
     end
   end
 
-  describe "misconfiguration detection" do
-    test "detects public resources as misconfigured" do
-      resource = %{public: true}
-      is_misconfigured = Map.get(resource, :public, false)
+  describe "fixture grades" do
+    test "the clean fixture grades A", %{server: server} do
+      domain = FixtureSources.domain(:clean)
 
-      assert is_misconfigured == true
+      for result <- [assess!(domain, server), calculate!(domain, server)] do
+        assert result.grade == :A
+        assert result.score == 0.0
+      end
     end
 
-    test "detects resources with misconfigurations list" do
-      resource = %{misconfigurations: ["no_encryption", "public_access"]}
-      has_misconfigurations = match?([_ | _], Map.get(resource, :misconfigurations, []))
+    test "the all-critical fixture grades F", %{server: server} do
+      domain = FixtureSources.domain(:all_critical)
 
-      assert has_misconfigurations == true
+      assert %{grade: :F, level: :critical} = assess!(domain, server)
+      assert %{grade: :F, level: :critical} = calculate!(domain, server)
     end
 
-    test "does not flag resources without misconfigurations" do
-      resource = %{misconfigurations: []}
-      has_misconfigurations = match?([_ | _], Map.get(resource, :misconfigurations, []))
+    test "the mixed fixture scores between clean and all-critical", %{server: server} do
+      clean = assess!(FixtureSources.domain(:clean), server).score
+      mixed = assess!(FixtureSources.domain(:mixed), server).score
+      critical = assess!(FixtureSources.domain(:all_critical), server).score
 
-      assert has_misconfigurations == false
-    end
-  end
-
-  describe "DNS/email finding extraction" do
-    test "extracts DNSSEC disabled finding" do
-      dns_data = %{dnssec_enabled: false, zone_transfer_vulnerable: false}
-      has_finding = not Map.get(dns_data, :dnssec_enabled, false)
-
-      assert has_finding == true
-    end
-
-    test "extracts zone transfer vulnerability" do
-      dns_data = %{dnssec_enabled: true, zone_transfer_vulnerable: true}
-      has_finding = Map.get(dns_data, :zone_transfer_vulnerable, false)
-
-      assert has_finding == true
-    end
-
-    test "no findings for secure DNS configuration" do
-      dns_data = %{dnssec_enabled: true, zone_transfer_vulnerable: false}
-      dnssec_ok = Map.get(dns_data, :dnssec_enabled, false)
-      zone_transfer_ok = not Map.get(dns_data, :zone_transfer_vulnerable, false)
-
-      assert dnssec_ok == true
-      assert zone_transfer_ok == true
+      assert clean < mixed and mixed < critical
     end
   end
 
-  describe "factor score calculation" do
-    test "empty findings return 0.0 score" do
-      score = 0.0
-      assert score == 0.0
+  describe "get_trend/2" do
+    test "reports :degrading when the score rises over time", %{server: server} do
+      domain = scripted_domain([:clean, :clean, :clean, :all_critical])
+      for _ <- 1..6, do: assess!(domain, server)
+
+      assert {:ok, trend} = UnifiedScorer.get_trend(domain, server: server)
+      assert trend.data_count == 6
+      assert trend.trend == :degrading
+      assert trend.analysis.direction == :degrading
     end
 
-    test "scores are normalized to 0-1 range" do
-      # Even with many findings, score should cap at 1.0
-      findings = for _ <- 1..20, do: %{severity: :critical}
+    test "reports :improving when the score falls over time", %{server: server} do
+      domain = scripted_domain([:all_critical, :all_critical, :all_critical, :clean])
+      for _ <- 1..6, do: calculate!(domain, server)
 
-      severity_weights = %{critical: 1.0, high: 0.7, medium: 0.4, low: 0.2, minimal: 0.05}
+      assert {:ok, trend} = UnifiedScorer.get_trend(domain, server: server)
+      assert trend.trend == :improving
+      assert trend.analysis.direction == :improving
+    end
 
-      total = Enum.reduce(findings, 0.0, fn finding, acc ->
-        severity = Map.get(finding, :severity, :medium)
-        acc + Map.get(severity_weights, severity, 0.3)
-      end)
+    test "reports :stable when the score does not move", %{server: server} do
+      domain = scripted_domain([:mixed])
+      for _ <- 1..4, do: assess!(domain, server)
 
-      score = min(1.0, total / 5.0)
-      assert score == 1.0
+      assert {:ok, %{trend: :stable, data_count: 4}} =
+               UnifiedScorer.get_trend(domain, server: server)
     end
   end
 
-  describe "weighted score calculation" do
-    test "calculates weighted score correctly" do
-      factor = %{
-        score: 0.5,
-        weight: 0.20
-      }
+  describe "compare/2" do
+    test "returns one entry per domain, in order", %{server: server} do
+      profiles = [:clean, :mixed, :all_critical, :compliance_error]
+      domains = Enum.map(profiles, &FixtureSources.domain/1)
 
-      weighted_score = factor.score * factor.weight
-      assert_in_delta weighted_score, 0.1, 0.001
+      assert {:ok, entries} = UnifiedScorer.compare(domains, server: server)
+      assert Enum.map(entries, & &1.domain) == domains
+
+      assert [
+               %{assessment: %{grade: :A}},
+               %{assessment: %{}},
+               %{assessment: %{grade: :F}},
+               %{error: {:compliance_assessment_failed, :assessor_unavailable}}
+             ] = entries
+    end
+  end
+
+  describe "compliance source failure" do
+    # Regression: get_compliance_gaps/2 turned {:error, reason} into
+    # {:ok, %{gaps: [], findings: []}}, so an assessor failure read as perfect
+    # compliance and the domain still received a grade.
+    test "assess/2 returns the failure instead of a grade", %{server: server} do
+      domain = FixtureSources.domain(:compliance_error)
+
+      assert {:error, {:compliance_assessment_failed, :assessor_unavailable}} =
+               UnifiedScorer.assess(domain, server: server)
     end
 
-    test "total score is sum of weighted scores" do
-      factors = [
-        %{score: 0.5, weight: 0.20},  # 0.10
-        %{score: 0.3, weight: 0.20},  # 0.06
-        %{score: 0.2, weight: 0.15},  # 0.03
-        %{score: 0.1, weight: 0.10},  # 0.01
-        %{score: 0.4, weight: 0.15},  # 0.06
-        %{score: 0.2, weight: 0.10},  # 0.02
-        %{score: 0.3, weight: 0.10}   # 0.03
-      ]
+    test "calculate_risk/2 returns the failure instead of a grade", %{server: server} do
+      domain = FixtureSources.domain(:compliance_error)
 
-      total = Enum.reduce(factors, 0.0, fn f, acc ->
-        acc + (f.score * f.weight)
-      end)
+      assert {:error, {:compliance_assessment_failed, :assessor_unavailable}} =
+               UnifiedScorer.calculate_risk(domain, server: server)
+    end
 
-      # Total should be sum of weighted scores
-      expected = 0.10 + 0.06 + 0.03 + 0.01 + 0.06 + 0.02 + 0.03
-      assert_in_delta total, expected, 0.001
+    test "a framework the assessor reports as :not_assessed is a failure", %{server: server} do
+      domain = FixtureSources.domain(:clean)
+
+      for call <- [&UnifiedScorer.assess/2, &UnifiedScorer.calculate_risk/2] do
+        assert {:error, {:compliance_assessment_failed, {:frameworks_not_assessed, [:unsupported]}}} =
+                 call.(domain, server: server, frameworks: [:nis2, :unsupported])
+      end
+    end
+
+    test "an assessment without :frameworks is a failure, not a crash", %{server: server} do
+      domain = FixtureSources.domain(:clean)
+
+      assert {:error, {:compliance_assessment_failed, :malformed_assessment}} =
+               UnifiedScorer.assess(domain, server: server, frameworks: [:malformed])
+
+      assert Process.alive?(GenServer.whereis(server))
+    end
+
+    test "an assessment of no framework is a failure", %{server: server} do
+      domain = FixtureSources.domain(:clean)
+
+      assert {:error, {:compliance_assessment_failed, :no_framework_assessed}} =
+               UnifiedScorer.assess(domain, server: server, frameworks: [])
+    end
+
+    test "a failed assessment leaves no trend entry", %{server: server} do
+      domain = FixtureSources.domain(:compliance_error)
+      assert {:error, _} = UnifiedScorer.assess(domain, server: server)
+
+      assert {:ok, %{data_count: 0}} = UnifiedScorer.get_trend(domain, server: server)
     end
   end
 end

@@ -43,12 +43,11 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticPerimeter.AttackSurface
-  alias PrismaticPerimeter.Compliance
   alias PrismaticPerimeter.Risk.EvidenceChain
-  alias PrismaticPerimeter.ThreatIntelligence
+  alias PrismaticPerimeter.Risk.UnifiedScorer.Sources
+
+  require Logger
 
   @type score :: float()
   @type risk_level :: :minimal | :low | :medium | :high | :critical
@@ -100,6 +99,11 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     cloud_security: 0.10
   }
 
+  # Evidence confidence for the checks the scorer derives from the DNS record
+  # itself (direct observations); risk indicators from DNS discovery's own
+  # analysis get 0.85.
+  @dns_record_check_confidence %{dnssec_disabled: 0.95, zone_transfer_enabled: 0.95}
+
   # Grade thresholds (higher score = lower grade)
   @grade_thresholds [
     {0.10, :A, 900},
@@ -110,11 +114,13 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   ]
 
   defstruct history: %{},
-            scoring_config: @factor_weights
+            scoring_config: @factor_weights,
+            sources: Sources
 
   @type t :: %__MODULE__{
           history: map(),
-          scoring_config: map()
+          scoring_config: map(),
+          sources: module()
         }
 
   # ============================================================================
@@ -153,10 +159,21 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   @doc """
   Starts the unified scorer GenServer.
+
+  ## Options
+
+  - `:name` - Registered name. Default: `#{inspect(__MODULE__)}`
+  - `:sources` - Module implementing `#{inspect(Sources)}`, which supplies the
+    attack surface, threat intelligence and compliance assessment. Default:
+    `#{inspect(Sources)}` (the production data sources)
+
+  Every client function accepts `:server` to address an instance started under
+  another name.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+    {name, opts} = Keyword.pop(opts, :name, __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @doc """
@@ -167,6 +184,13 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   - `:frameworks` - Compliance frameworks to include. Default: `[:nis2, :zkb]`
   - `:include_trends` - Calculate trend analysis. Default: true
   - `:depth` - Assessment depth (`:quick`, `:standard`, `:comprehensive`)
+  - `:server` - Scorer instance to call. Default: `#{inspect(__MODULE__)}`
+
+  Returns `{:error, {:compliance_assessment_failed, reason}}` when the
+  compliance source fails, assesses no framework, or reports a requested
+  framework as `:not_assessed` (`reason` is then `:no_framework_assessed` or
+  `{:frameworks_not_assessed, ids}`): an unread assessment is not zero
+  compliance gaps.
 
   ## Examples
 
@@ -175,7 +199,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   """
   @spec assess(String.t(), keyword()) :: {:ok, assessment()} | {:error, term()}
   def assess(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:assess, domain, opts}, 60_000)
+    {server, opts} = pop_server(opts)
+    GenServer.call(server, {:assess, domain, opts}, 60_000)
   end
 
   @doc """
@@ -185,6 +210,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   - `:limit` - Maximum number of historical entries. Default: 10
   - `:period` - Time period for trend calculation. Default: :all
+  - `:server` - Scorer instance to call. Default: `#{inspect(__MODULE__)}`
 
   ## Examples
 
@@ -193,7 +219,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   """
   @spec get_trend(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_trend(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trend, domain, opts}, 5_000)
+    {server, opts} = pop_server(opts)
+    GenServer.call(server, {:get_trend, domain, opts}, 5_000)
   end
 
   @doc """
@@ -207,6 +234,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   - `:frameworks` - Compliance frameworks to include. Default: `[:nis2, :zkb]`
   - `:include_evidence` - Include full evidence chain. Default: true
   - `:include_recommendations` - Include recommendations. Default: true
+  - `:server` - Scorer instance to call. Default: `#{inspect(__MODULE__)}`
 
   ## Returns
 
@@ -218,6 +246,9 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   - `:evidence_chain` - Full evidence chain (if requested)
   - `:trend` - Trend compared to historical data
 
+  Returns `{:error, {:compliance_assessment_failed, reason}}` in the same cases
+  as `assess/2`.
+
   ## Examples
 
       {:ok, result} = UnifiedScorer.calculate_risk("example.com") # REAL:DOCTEST_OK - documentation/test example
@@ -227,27 +258,62 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   """
   @spec calculate_risk(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def calculate_risk(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:calculate_risk, domain, opts}, 60_000)
+    {server, opts} = pop_server(opts)
+    GenServer.call(server, {:calculate_risk, domain, opts}, 60_000)
   end
 
   @doc """
   Compares risk scores for multiple domains.
+
+  Returns one entry per domain, in order: `%{domain: d, assessment: a}` or
+  `%{domain: d, error: reason}`. Accepts the `assess/2` options, including
+  `:server`.
   """
   @spec compare([String.t()], keyword()) :: {:ok, [map()]} | {:error, term()}
   def compare(domains, opts \\ []) do
-    GenServer.call(__MODULE__, {:compare, domains, opts}, 120_000)
+    {server, opts} = pop_server(opts)
+    GenServer.call(server, {:compare, domains, opts}, 120_000)
   end
+
+  @doc false
+  # Exposes the score-to-grade mapping so its boundaries can be tested exactly.
+  # It adds no scoring rule: it reads the same @grade_thresholds as assess/2.
+  @spec grade_for_score(score()) :: grade()
+  # DECISION:SCORE_OK - test seam over score_to_grade/1, no new decision
+  def grade_for_score(score) when is_number(score) do
+    {grade, _numeric} = score_to_grade(score)
+    grade
+  end
+
+  @spec pop_server(keyword()) :: {GenServer.server(), keyword()}
+  defp pop_server(opts), do: Keyword.pop(opts, :server, __MODULE__)
 
   # ============================================================================
   # GenServer Callbacks
   # ============================================================================
 
   @impl true
-  @spec init(list()) :: {:ok, term()} | {:error, term()}
-  def init(_opts) do
-    Logger.info("[UnifiedScorer] Starting...")
-    {:ok, %__MODULE__{}}
+  @spec init(keyword()) :: {:ok, t()} | {:stop, {:invalid_sources, term()}}
+  def init(opts) do
+    sources = Keyword.get(opts, :sources, Sources)
+
+    if valid_sources?(sources) do
+      Logger.info("[UnifiedScorer] Starting with sources #{inspect(sources)}")
+      {:ok, %__MODULE__{sources: sources}}
+    else
+      {:stop, {:invalid_sources, sources}}
+    end
   end
+
+  @spec valid_sources?(term()) :: boolean()
+  defp valid_sources?(module) when is_atom(module) do
+    Code.ensure_loaded?(module) and
+      function_exported?(module, :attack_surface, 1) and
+      function_exported?(module, :threat_intel, 1) and
+      function_exported?(module, :compliance, 2)
+  end
+
+  defp valid_sources?(_), do: false
 
   @impl true
   def handle_call({:assess, domain, opts}, _from, state) do
@@ -283,8 +349,10 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     limit = Keyword.get(opts, :limit, 10)
     history = Map.get(state.history, domain, [])
 
+    # History is stored newest first; determine_trend/1 expects chronological
+    # order, as do_assessment/3 and do_calculate_risk/3 pass it.
     trend_data = Enum.take(history, limit)
-    trend_direction = determine_trend(trend_data)
+    trend_direction = determine_trend(Enum.reverse(trend_data))
 
     result = %{
       domain: domain,
@@ -334,8 +402,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
             assessed_at: DateTime.utc_now()
           })
 
-        {:reply, {:ok, Map.put(result, :history_entry, history_entry)},
-         %{state | history: new_history}}
+        {:reply, {:ok, Map.put(result, :history_entry, history_entry)}, %{state | history: new_history}}
 
       error ->
         {:reply, error, state}
@@ -365,9 +432,9 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     include_recommendations = Keyword.get(opts, :include_recommendations, true)
     frameworks = Keyword.get(opts, :frameworks, [:nis2, :zkb])
 
-    with {:ok, surface} <- get_attack_surface(domain),
-         {:ok, threat_intel} <- get_threat_intel(domain),
-         {:ok, compliance_gaps} <- get_compliance_gaps(domain, frameworks) do
+    with {:ok, surface} <- state.sources.attack_surface(domain),
+         {:ok, threat_intel} <- state.sources.threat_intel(domain),
+         {:ok, compliance_gaps} <- get_compliance_gaps(state.sources, domain, frameworks) do
       # Build evidence chain
       evidence_chain = build_evidence_chain(domain, surface, threat_intel, compliance_gaps)
 
@@ -432,8 +499,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
         end
 
       {:ok, result}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -465,51 +530,40 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     EvidenceChain.calculate_hash(chain)
   end
 
+  # The evidence path derives its items from the same finding rules as
+  # calculate_factors/3 (analyze_service_risk/1, extract_dns_email_findings/1),
+  # so calculate_risk/2 and assess/2 score the same input identically.
   @spec add_network_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
   defp add_network_evidence_to_chain(chain, %{services: services}) when is_list(services) do
     evidence_items =
-      services
-      |> Enum.flat_map(&service_to_evidence/1)
+      Enum.flat_map(services, fn service ->
+        service
+        |> analyze_service_risk()
+        |> Enum.map(&service_finding_to_evidence(&1, service))
+      end)
 
     EvidenceChain.add_evidence_batch(chain, :network_security, evidence_items)
   end
 
   defp add_network_evidence_to_chain(chain, _), do: chain
 
-  @spec service_to_evidence(map()) :: [map()]
-  defp service_to_evidence(%{port: port} = service) do
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
-    critical_ports = [23, 135, 139]
-
-    cond do
-      port in critical_ports ->
-        [
-          %{
-            source: :service_scan,
-            description: "Critical port #{port} exposed (#{Map.get(service, :protocol, "tcp")})",
-            severity: :critical,
-            confidence: 0.95,
-            raw_data: service
-          }
-        ]
-
-      port in high_risk_ports ->
-        [
-          %{
-            source: :service_scan,
-            description: "High-risk port #{port} exposed (#{Map.get(service, :protocol, "tcp")})",
-            severity: :high,
-            confidence: 0.90,
-            raw_data: service
-          }
-        ]
-
-      true ->
-        []
-    end
+  @spec service_finding_to_evidence(map(), map()) :: map()
+  defp service_finding_to_evidence(finding, service) do
+    %{
+      source: :service_scan,
+      description: service_evidence_description(finding, service),
+      severity: finding.severity,
+      confidence: if(finding.severity == :critical, do: 0.95, else: 0.90),
+      raw_data: service
+    }
   end
 
-  defp service_to_evidence(_), do: []
+  # The protocol is named only when the surface recorded one.
+  @spec service_evidence_description(map(), map()) :: String.t()
+  defp service_evidence_description(finding, %{protocol: protocol}) when not is_nil(protocol),
+    do: "#{finding.description} (#{protocol})"
+
+  defp service_evidence_description(finding, _service), do: finding.description
 
   @spec add_app_security_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
   defp add_app_security_evidence_to_chain(chain, %{vulnerabilities: vulns}) when is_list(vulns) do
@@ -551,46 +605,22 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   defp add_patching_evidence_to_chain(chain, _), do: chain
 
   @spec add_dns_email_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
-  defp add_dns_email_evidence_to_chain(chain, %{dns: dns_data, risk_indicators: risk_indicators})
-       when is_map(dns_data) do
+  defp add_dns_email_evidence_to_chain(chain, surface) do
     evidence_items =
-      case risk_indicators do
-        indicators when is_list(indicators) ->
-          Enum.map(indicators, fn indicator ->
-            %{
-              source: :dns_analysis,
-              description: Map.get(indicator, :description, "DNS configuration issue"),
-              severity: Map.get(indicator, :severity, :medium),
-              confidence: 0.85,
-              raw_data: indicator
-            }
-          end)
-
-        _ ->
-          []
-      end
-
-    # Add DNSSEC check
-    evidence_items =
-      if Map.get(dns_data, :dnssec_enabled, false) do
-        evidence_items
-      else
-        [
-          %{
-            source: :dns_analysis,
-            description: "DNSSEC is not enabled for domain",
-            severity: :medium,
-            confidence: 0.95,
-            raw_data: %{dnssec_enabled: false}
-          }
-          | evidence_items
-        ]
-      end
+      surface
+      |> extract_dns_email_findings()
+      |> Enum.map(fn finding ->
+        %{
+          source: :dns_analysis,
+          description: finding.description,
+          severity: finding.severity,
+          confidence: Map.get(@dns_record_check_confidence, finding.type, 0.85),
+          raw_data: finding
+        }
+      end)
 
     EvidenceChain.add_evidence_batch(chain, :dns_email_security, evidence_items)
   end
-
-  defp add_dns_email_evidence_to_chain(chain, _), do: chain
 
   @spec add_threat_intel_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
   defp add_threat_intel_evidence_to_chain(chain, %{iocs: iocs}) when is_list(iocs) do
@@ -630,8 +660,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   defp add_compliance_evidence_to_chain(chain, _), do: chain
 
   @spec add_cloud_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
-  defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}})
-       when is_list(resources) do
+  defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}}) when is_list(resources) do
     evidence_items =
       resources
       |> Enum.filter(&misconfigured?/1)
@@ -740,9 +769,10 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     frameworks = Keyword.get(opts, :frameworks, [:nis2, :zkb])
 
     with {:ok, validated_domain} <- validate_domain(domain),
-         {:ok, surface} <- get_attack_surface(validated_domain),
-         {:ok, threat_intel} <- get_threat_intel(validated_domain),
-         {:ok, compliance_gaps} <- get_compliance_gaps(validated_domain, frameworks) do
+         {:ok, surface} <- state.sources.attack_surface(validated_domain),
+         {:ok, threat_intel} <- state.sources.threat_intel(validated_domain),
+         {:ok, compliance_gaps} <-
+           get_compliance_gaps(state.sources, validated_domain, frameworks) do
       factors = calculate_factors(surface, threat_intel, compliance_gaps)
       evidence = collect_evidence(surface, threat_intel, compliance_gaps)
 
@@ -776,38 +806,47 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       }
 
       {:ok, assessment}
+    end
+  end
+
+  # A failed assessment is not zero gaps: it propagates, so the caller never
+  # reads an unread compliance posture as perfect compliance. The same holds
+  # for an assessment that assessed no framework, or reports a framework as
+  # :not_assessed (Compliance.Assessor does so for an unsupported framework):
+  # it has no requirements, so it would otherwise yield zero gaps.
+  @spec get_compliance_gaps(module(), String.t(), [atom()]) ::
+          {:ok, map()} | {:error, {:compliance_assessment_failed, term()}}
+  defp get_compliance_gaps(sources, domain, frameworks) do
+    with {:ok, assessment} <- sources.compliance(domain, frameworks),
+         :ok <- check_frameworks_assessed(assessment) do
+      # Extract gaps from non-compliant and partial requirements
+      gaps = extract_gaps_from_assessment(assessment)
+      findings = extract_findings_from_assessment(assessment)
+
+      {:ok, %{gaps: gaps, findings: findings, assessment: assessment}}
     else
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp get_attack_surface(domain) do
-    case AttackSurface.Monitor.get_current(domain) do
-      {:ok, surface} -> {:ok, surface}
-      {:error, :not_monitored} -> AttackSurface.Monitor.discover(domain)
-      error -> error
-    end
-  end
-
-  defp get_threat_intel(domain) do
-    ThreatIntelligence.Aggregator.query(domain)
-  end
-
-  defp get_compliance_gaps(domain, frameworks) do
-    # Call actual compliance assessor
-    case Compliance.Assessor.assess(domain, frameworks) do
-      {:ok, assessment} ->
-        # Extract gaps from non-compliant and partial requirements
-        gaps = extract_gaps_from_assessment(assessment)
-        findings = extract_findings_from_assessment(assessment)
-
-        {:ok, %{gaps: gaps, findings: findings, assessment: assessment}}
-
       {:error, reason} ->
         Logger.warning("[UnifiedScorer] Compliance assessment failed: #{inspect(reason)}")
-        {:ok, %{gaps: [], findings: []}}
+        {:error, {:compliance_assessment_failed, reason}}
     end
   end
+
+  @spec check_frameworks_assessed(map()) :: :ok | {:error, term()}
+  defp check_frameworks_assessed(%{frameworks: []}), do: {:error, :no_framework_assessed}
+
+  defp check_frameworks_assessed(%{frameworks: framework_assessments}) when is_list(framework_assessments) do
+    case Enum.filter(framework_assessments, &(Map.get(&1, :status) == :not_assessed)) do
+      [] ->
+        :ok
+
+      unassessed ->
+        {:error, {:frameworks_not_assessed, Enum.map(unassessed, &Map.get(&1, :framework_id))}}
+    end
+  end
+
+  # A Sources implementation may return another shape; reading it as zero gaps
+  # would be the same false negative as a failed assessment.
+  defp check_frameworks_assessed(_assessment), do: {:error, :malformed_assessment}
 
   defp extract_gaps_from_assessment(assessment) do
     assessment.frameworks
@@ -825,8 +864,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
           score: req.score,
           controls_passed: req.controls_passed,
           controls_total: req.controls_total,
-          description:
-            "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
+          description: "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
         }
       end)
     end)
@@ -1024,8 +1062,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   defp extract_patching_findings(_), do: []
 
-  defp extract_dns_email_findings(%{dns: dns_data, risk_indicators: risk_indicators})
-       when is_map(dns_data) do
+  defp extract_dns_email_findings(%{dns: dns_data, risk_indicators: risk_indicators}) when is_map(dns_data) do
     findings = []
 
     # Use risk indicators from DNS discovery
@@ -1119,7 +1156,10 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   defp misconfigured?(%{misconfigurations: [_ | _]}), do: true
   defp misconfigured?(_), do: false
 
-  defp analyze_service_risk(%{port: port, protocol: _protocol}) do
+  # A service is rated by its port. The protocol is optional: services from
+  # AttackSurface.Monitor carry host, port, service and version but no
+  # :protocol, and requiring it rated every production service as no risk.
+  defp analyze_service_risk(%{port: port}) do
     # High-risk ports
     high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
