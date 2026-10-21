@@ -20,7 +20,9 @@ A `<provider>.tmpl` here replaces the distribution's template of the same name w
 and a pre-commit refusal this repository does not have, while Prismatic uses its Worktree OS
 (`just wt-new`, `../prismatic-worktrees/`). See `docs/adrs/ADR-0114-majordomus-supervisory-control-layer.md`.
 Both templates also require explicit server startup and a mesh status check before
-loading context, so clients without a session-start hook follow the same startup sequence.
+loading context, so clients without a session-start hook follow the same startup sequence,
+and both route every completed step of a task through `../workflows/mesh-coordination.md`
+(rule `project.mesh-consulted-every-step`, #2177).
 
 When upgrading Majordomus, diff these files against
 `~/.local/share/majordomus/versions/<version>/share/providers/` and carry forward anything
