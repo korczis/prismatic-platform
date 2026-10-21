@@ -16,11 +16,14 @@ majordomus serve ensure        # ensure a ready server for this checkout
 majordomus mesh status         # verify mesh activation; report why if inactive
 majordomus context             # orient before starting or resuming work
 majordomus start "<task>" --scope <paths> [--profile <name>]
+# then report, read, answer and ask on the mesh: mesh-coordination.md
 majordomus context            # refresh after claiming the task
    ... work ...
 majordomus checkpoint         # progress, on stdin, at the profile's interval
 majordomus check              # before claiming anything is done
+# after every completed step: mesh-coordination.md, under task-<task id>
 majordomus handover < note.md # to continue in another session, or
+# before finish: the finish-step request and mesh handover publish (mesh-coordination.md)
 majordomus finish --outcome <completed|partial|blocked|no_match|failed> --verify-command "<cmd>"
 ```
 
@@ -31,6 +34,14 @@ nothing when any line fails; the other outcomes are honest statements that the w
 not complete, and each needs a note saying what comes next (`# Next Action`) or why
 (`# Reason`). `no_match` means the thing sought does not exist; `failed` means the work
 could not be done. They are different facts.
+
+Every completed step, from task start to finish, is reported on the mesh, its peers and
+open review requests read, requests touching the task's paths or issue answered, answers
+to its own requests addressed, and a review of the step requested, under the session
+`task-<task id>` that `start` opened (`project.mesh-consulted-every-step`). The commands
+and the facts behind them are in [`mesh-coordination.md`](mesh-coordination.md). An
+unanswered request is not approval, and a mesh that cannot be reached is recorded with its
+reason, never reported as consulted.
 
 Never author identity fields. `repository_id`, `branch`, `head`, `working_tree` and
 `changed_files` on any record are computed from Git; a body that carries them is refused.
