@@ -9,7 +9,8 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
 
   1. **Prismatic.Repo** - PostgreSQL database connection pool
   2. **DNSCluster** - Service discovery for distributed Elixir
-  3. **Req.Finch** - HTTP client connection pool (conditional)
+  3. **Req.Finch** and **Prismatic.Finch** - HTTP client connection pools
+     (conditional, see `http_pool_specs/1`)
   4. **Phoenix.PubSub** - Event broadcasting system (conditional)
   5. **Prismatic.Audit.UnifiedCommandExecutionAuditTrail** - Centralized command execution audit trail
   6. **Prismatic.FeatureFlagsServer** - Feature flag lifecycle management
@@ -193,20 +194,32 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
   end
 
   defp build_finch_spec(opts) do
-    skip_finch = Keyword.get(opts, :skip_finch, false)
+    if Keyword.get(opts, :skip_finch, false), do: [], else: http_pool_specs()
+  end
 
-    if skip_finch do
-      []
-    else
-      case Process.whereis(Req.Finch) do
-        nil ->
-          Logger.info("[InfrastructureSupervisor] Starting Req.Finch pool")
-          [{Finch, name: Req.Finch, pools: req_finch_pools()}]
-
-        _pid ->
-          Logger.info("[InfrastructureSupervisor] Skipping Req.Finch (already started)")
-          []
-      end
+  @doc false
+  # The single definition of the platform's named Finch pools, shared with
+  # `Prismatic.Application`. Exactly one of the two callers runs per boot:
+  # `Prismatic.Application.start/2` picks dashboard, hawkeye or full mode in
+  # one exclusive `cond`, the first two call this directly and only full mode
+  # starts this supervisor. The `whereis` check is therefore not an arbiter
+  # between two owners; it only skips a pool an umbrella sibling already runs
+  # (the :req application always starts `Req.Finch` itself).
+  #
+  # `Prismatic.Finch` is a SECOND, separately named pool that a large set of
+  # modules dial directly: the canonical OpenAI and OpenRouter clients, health
+  # checks, the OSINT orchestrator, the autocrawler fetch worker, GitLab
+  # writeback. Only `Req.Finch` was ever started, so every one of those call
+  # sites raised `ArgumentError: unknown registry: Prismatic.Finch` the moment
+  # it ran inside the real application. Unit tests start their own Finch and so
+  # never saw it; it only appears in a request made from the running server.
+  #
+  # `whereis` is injectable so a test can build the specs for an empty registry.
+  @spec http_pool_specs((atom() -> pid() | port() | nil)) :: [{module(), keyword()}]
+  def http_pool_specs(whereis \\ &Process.whereis/1) when is_function(whereis, 1) do
+    for name <- [Req.Finch, Prismatic.Finch], is_nil(whereis.(name)) do
+      Logger.info("[HTTP pools] Adding #{inspect(name)} to the supervision tree")
+      {Finch, name: name, pools: http_pools()}
     end
   end
 
@@ -226,15 +239,26 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
     end
   end
 
-  defp req_finch_pools do
+  @doc false
+  # Pool options for both named pools. Public so a test can start a throwaway
+  # Finch with them: that is the only way to prove Finch accepts the options.
+  @spec http_pools() :: %{(atom() | String.t()) => keyword()}
+  def http_pools do
     %{
       :default => [
         # 50 connections per pool for production throughput
         size: 50,
         # 8 pools for parallel workloads
         count: 8,
-        # HTTP/2 for multiplexing on external APIs
-        protocol: :http2,
+        # HTTP/2 or HTTP/1, negotiated per connection via ALPN. This deliberately
+        # gives up HTTP/2 multiplexing (Finch only multiplexes an http2-only
+        # pool): `:default` serves arbitrary hosts, many of them HTTP/1-only,
+        # and an http2-only pool would fail against those.
+        # NOTE: the option is `:protocols` (a list). It was written as the
+        # singular `:protocol`, which Finch rejects outright. These options had
+        # never been applied: `Req.Finch` is always started first by the :req
+        # application, so this branch was dead until `Prismatic.Finch` used it.
+        protocols: [:http2, :http1],
         conn_opts: [
           timeout: 30_000,
           receive_timeout: 30_000
@@ -244,7 +268,7 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
       "http://localhost:11434" => [
         size: 10,
         count: 4,
-        protocol: :http1,
+        protocols: [:http1],
         conn_opts: [
           timeout: 120_000,
           receive_timeout: 120_000
@@ -254,7 +278,7 @@ defmodule Prismatic.Supervisors.InfrastructureSupervisor do
       "http://localhost:7700" => [
         size: 20,
         count: 4,
-        protocol: :http1,
+        protocols: [:http1],
         conn_opts: [
           timeout: 10_000,
           receive_timeout: 10_000
