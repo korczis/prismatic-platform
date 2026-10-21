@@ -1,6 +1,6 @@
 defmodule PrismaticOsintSources.Http.ContentEncoding do
   @moduledoc """
-  Refuses a `Req.Response` whose body is still compressed.
+  Refuses a `Req.Response` or `Finch.Response` whose body is still compressed.
 
   Req decompresses a response only when the request passed `compressed: true`,
   and only for codecs it can decode at runtime: gzip always, `br` only with the
@@ -19,6 +19,12 @@ defmodule PrismaticOsintSources.Http.ContentEncoding do
 
   Req deletes `content-encoding` once every codec has been decoded (or was
   `identity`), so an absent header is the success signal.
+
+  Finch decodes nothing: it hands back the body exactly as the server sent it.
+  A client that sends through `Finch.request` advertises `Accept-Encoding:
+  identity`, but a server or cache that compresses anyway still produces gzip
+  bytes. For a `Finch.Response` every codec other than `identity` is therefore
+  undecoded, and `ensure_decoded/1` refuses it the same way.
 
   `PrismaticCzechCourts.Clients.ReqClient` carries a private copy of this check
   on purpose: prismatic_czech_courts does not depend on prismatic_osint_sources,
@@ -43,8 +49,9 @@ defmodule PrismaticOsintSources.Http.ContentEncoding do
       iex> ContentEncoding.ensure_decoded(response)
       {:error, {:undecoded_content_encoding, ["x-unsupported"]}}
   """
-  @spec ensure_decoded(Req.Response.t()) :: {:ok, Req.Response.t()} | {:error, reason()}
-  def ensure_decoded(%Req.Response{} = response) do
+  @spec ensure_decoded(response) :: {:ok, response} | {:error, reason()}
+        when response: Req.Response.t() | Finch.Response.t()
+  def ensure_decoded(%struct{} = response) when struct in [Req.Response, Finch.Response] do
     case undecoded_codecs(response) do
       [] -> {:ok, response}
       codecs -> {:error, {:undecoded_content_encoding, codecs}}
@@ -62,11 +69,27 @@ defmodule PrismaticOsintSources.Http.ContentEncoding do
       ...> |> Req.Response.put_header("content-encoding", "Identity, BR")
       ...> |> ContentEncoding.undecoded_codecs()
       ["br"]
+
+      iex> alias PrismaticOsintSources.Http.ContentEncoding
+      iex> response = %Finch.Response{status: 200, headers: [{"content-encoding", "gzip"}]}
+      iex> ContentEncoding.undecoded_codecs(response)
+      ["gzip"]
   """
-  @spec undecoded_codecs(Req.Response.t()) :: [String.t()]
+  @spec undecoded_codecs(Req.Response.t() | Finch.Response.t()) :: [String.t()]
   def undecoded_codecs(%Req.Response{} = response) do
     response
     |> Req.Response.get_header("content-encoding")
+    |> normalise_codecs()
+  end
+
+  # Finch keeps headers as a plain list; compare names case-insensitively.
+  def undecoded_codecs(%Finch.Response{headers: headers}) do
+    values = for {name, value} <- headers, String.downcase(name) == "content-encoding", do: value
+    normalise_codecs(values)
+  end
+
+  defp normalise_codecs(values) do
+    values
     |> Enum.flat_map(&String.split(&1, ","))
     |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
     |> Enum.reject(&(&1 in ["", "identity"]))

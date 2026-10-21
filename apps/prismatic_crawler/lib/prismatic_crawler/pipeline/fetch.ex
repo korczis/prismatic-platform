@@ -17,6 +17,8 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
 
   """
 
+  alias PrismaticCrawler.ContentEncoding
+
   require Logger
 
   @typedoc "Fetch result"
@@ -41,6 +43,8 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
   ## Returns
 
     * `{:ok, fetch_result}` - Content fetched successfully
+    * `{:error, {:undecoded_content_encoding, codecs}}` - The server compressed
+      the body although the request asked for `identity`; Finch cannot decode it
     * `{:error, reason}` - Fetch failed
 
   """
@@ -62,9 +66,7 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
         fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      Logger.info(
-        "[Pipeline.Fetch] Successfully fetched #{byte_size(response.body)} bytes from #{url}"
-      )
+      Logger.info("[Pipeline.Fetch] Successfully fetched #{byte_size(response.body)} bytes from #{url}")
 
       {:ok, result}
     else
@@ -93,15 +95,17 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
   end
 
   @spec perform_fetch(String.t(), list(), non_neg_integer()) ::
-          {:ok, Finch.Response.t()} | {:error, term()}
+          {:ok, Finch.Response.t()} | {:error, ContentEncoding.reason() | term()}
   defp perform_fetch(url, custom_headers, timeout) do
     headers = build_headers(custom_headers)
 
     request = Finch.build(:get, url, headers)
 
     case Finch.request(request, PrismaticCrawler.Finch, receive_timeout: timeout) do
+      # Finch decodes nothing: a body whose content-encoding names anything but
+      # identity is still compressed and would parse as an empty page (#2095).
       {:ok, %{status: status} = response} when status in 200..299 ->
-        {:ok, response}
+        ContentEncoding.ensure_identity(response)
 
       {:ok, %{status: status} = response} when status in 300..399 ->
         # Handle redirects
@@ -128,11 +132,12 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
   @spec build_headers(list()) :: list()
   defp build_headers(custom_headers) do
     default_headers = [
-      {"User-Agent",
-       "PrismaticCrawler/1.0 OSINT (+https://github.com/korczis/prismatic-platform)"},
+      {"User-Agent", "PrismaticCrawler/1.0 OSINT (+https://github.com/korczis/prismatic-platform)"},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"Accept-Language", "en-US,en;q=0.9"},
-      {"Accept-Encoding", "gzip, deflate"},
+      # Finch hands back the body as sent and decompresses nothing; advertising
+      # gzip or deflate got compressed bytes parsed as an empty page (#2095).
+      {"Accept-Encoding", "identity"},
       {"DNT", "1"},
       {"Connection", "keep-alive"},
       {"Cache-Control", "no-cache"}

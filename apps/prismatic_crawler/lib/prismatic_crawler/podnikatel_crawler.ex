@@ -11,9 +11,10 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCrawler.{HttpClient, StateManager}
+
+  require Logger
 
   @base_url "https://www.podnikatel.cz"
   @search_endpoint "/vyhledavani"
@@ -114,15 +115,18 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
         total_pages = extract_total_pages(search_results)
         companies_on_page = extract_companies_from_search(search_results)
 
-        Logger.info("Found #{length(companies_on_page)} companies on page #{state.current_page} of #{total_pages || "unknown"}")
+        Logger.info(
+          "Found #{length(companies_on_page)} companies on page #{state.current_page} of #{total_pages || "unknown"}"
+        )
 
         # Process each company for detailed extraction
         processed_companies = process_companies_batch(companies_on_page, state)
 
         # Update state
-        updated_state = %{state |
-          total_pages: total_pages,
-          companies_found: state.companies_found ++ processed_companies
+        updated_state = %{
+          state
+          | total_pages: total_pages,
+            companies_found: state.companies_found ++ processed_companies
         }
 
         # Update progress in state manager
@@ -219,7 +223,8 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
       {"User-Agent", "PrismaticCrawler/1.0 Business Intelligence (+https://github.com/korczis/prismatic)"},
       {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
       {"Accept-Language", "cs,en;q=0.9"},
-      {"Accept-Encoding", "gzip, deflate"},
+      # HttpClient sends through Finch, which decompresses nothing (#2095).
+      {"Accept-Encoding", "identity"},
       {"DNT", "1"},
       {"Connection", "keep-alive"},
       {"Upgrade-Insecure-Requests", "1"}
@@ -280,6 +285,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
 
   defp extract_rating(element) do
     rating_text = element |> Floki.find(".rating, .stars") |> Floki.text()
+
     case Regex.run(~r/(\d+(?:\.\d+)?)/, rating_text) do
       [_, rating] -> String.to_float(rating)
       _ -> nil
@@ -295,7 +301,8 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
         {:pause_crawl} -> :paused
         {:priority_company, url} when url == company.url -> :priority
       after
-        1000 -> :ok  # Default 1s politeness delay between requests
+        # Default 1s politeness delay between requests
+        1000 -> :ok
       end
 
       case extract_detailed_company_info(company.url) do
@@ -375,7 +382,9 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
           "mailto:" <> email -> email
           other -> other
         end
-      text -> text
+
+      text ->
+        text
     end
   end
 
@@ -394,6 +403,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
     |> Floki.find("*")
     |> Enum.find_value(fn element ->
       text = Floki.text(element)
+
       if String.contains?(text, type) do
         case Regex.run(~r/#{type}:?\s*(\d+)/, text) do
           [_, id] -> id
@@ -444,7 +454,8 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   defp extract_reviews(html) do
     html
     |> Floki.find(".review, .rating-item, .testimonial")
-    |> Enum.take(5) # Limit to 5 most recent reviews
+    # Limit to 5 most recent reviews
+    |> Enum.take(5)
     |> Enum.map(fn review ->
       %{
         text: review |> Floki.find(".review-text, .comment") |> Floki.text() |> String.trim(),
@@ -520,11 +531,13 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   end
 
   defp schedule_next_page do
-    Process.send_after(self(), :next_page, 2000) # 2 second delay between pages
+    # 2 second delay between pages
+    Process.send_after(self(), :next_page, 2000)
   end
 
   defp schedule_retry do
-    Process.send_after(self(), :start_crawling, 5000) # 5 second delay before retry
+    # 5 second delay before retry
+    Process.send_after(self(), :start_crawling, 5000)
   end
 
   defp calculate_completion(state) do
