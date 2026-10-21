@@ -179,7 +179,8 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
     {nodes, edges}
   end
 
-  defp traverse_graph(node, _depth, _visited, nodes, edges, _include, max_nodes) when length(nodes) >= max_nodes do
+  defp traverse_graph(node, _depth, _visited, nodes, edges, _include, max_nodes)
+       when length(nodes) >= max_nodes do
     {[node | nodes], edges}
   end
 
@@ -289,16 +290,22 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
     # Subdomain relationships
     {nodes, edges} =
       if :subdomains in include do
-        {:ok, subdomains} = DNS.discover_subdomains(domain, max_results: 10)
+        case DNS.discover_subdomains(domain, max_results: 10) do
+          {:ok, subdomains} ->
+            subdomain_nodes = Enum.map(subdomains, fn sub -> create_node(sub) end)
 
-        subdomain_nodes = Enum.map(subdomains, fn sub -> create_node(sub) end)
+            subdomain_edges =
+              Enum.map(subdomains, fn sub ->
+                %{source: sub, target: domain, relationship: :subdomain_of, weight: 1.0}
+              end)
 
-        subdomain_edges =
-          Enum.map(subdomains, fn sub ->
-            %{source: sub, target: domain, relationship: :subdomain_of, weight: 1.0}
-          end)
+            {nodes ++ subdomain_nodes, edges ++ subdomain_edges}
 
-        {nodes ++ subdomain_nodes, edges ++ subdomain_edges}
+          {:error, reason} ->
+            Logger.warning("Subdomain relations for #{domain} not added: #{inspect(reason)}")
+
+            {nodes, edges}
+        end
       else
         {nodes, edges}
       end
