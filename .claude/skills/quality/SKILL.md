@@ -35,10 +35,13 @@ skill instead. Parse user arguments:
 ### Phase 1: COMPILE
 
 ```bash
-mix compile --warnings-as-errors 2>&1
+mix compile.strict 2>&1
 ```
 
 - **PASS** if exit 0. **FAIL** with warning/error count.
+- Not `mix compile --warnings-as-errors`: at the umbrella root it exits 0 while an app prints a
+  warning, and on a warm build it prints nothing (#2070, #2141). `compile.strict` reads every
+  warning the umbrella apps recorded.
 - If `--quick` mode, skip to Report after this.
 
 ### Phase 2: CREDO
@@ -72,7 +75,7 @@ mix check.doctrines --pillar zero,seal,perf 2>&1
 Run sequentially, fixing what we can:
 
 1. **Format**: `mix format`
-2. **Compile**: `mix compile --warnings-as-errors` - if warnings, show them for manual fix
+2. **Compile**: `mix compile.strict` - if warnings, show them for manual fix
 3. **Credo auto-fix**: For common patterns (unused variables, alias ordering), apply fixes
 4. **Doctrine scan**: Use Grep to find ZERO/PERF/SEAL violations in changed files only:
    ```bash
@@ -117,7 +120,7 @@ If any phase failed, list the most actionable fix for each (one line).
 ## Mode: DEAD-CODE (was `dead-code`)
 
 ```bash
-mix compile --warnings-as-errors --force 2>&1 | grep -i unused   # unused vars/imports/aliases
+mix compile.strict 2>&1 | grep -i unused                           # unused vars/imports/aliases
 mix xref graph --format dot                                       # module dependency graph
 ```
 

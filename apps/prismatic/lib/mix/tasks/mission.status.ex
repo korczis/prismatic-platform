@@ -47,6 +47,8 @@ defmodule Mix.Tasks.Mission.Status do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Show ARCHER SUPREME mission status and squad progress"
 
   @switches [
@@ -105,7 +107,7 @@ defmodule Mix.Tasks.Mission.Status do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Gather compilation status
-    compilation_status = check_compilation_status()
+    compilation_status = compilation_status()
 
     # Gather quality metrics
     quality_metrics = check_quality_metrics()
@@ -129,18 +131,32 @@ defmodule Mix.Tasks.Mission.Status do
     }
   end
 
-  defp check_compilation_status do
-    case System.cmd("mix", ["compile", "--warnings-as-errors"], stderr_to_stdout: true) do
-      {_output, 0} ->
+  @doc """
+  The compilation status of the mission report, read from
+  `mix compile.strict` (#2141).
+
+  The root `mix compile --warnings-as-errors` this replaced exited 0 with an
+  umbrella app's warning (#2070), so the status read `:success`. Listed
+  warnings are `:warnings`, any compile error is `:errors`, and an unread run
+  is `:unknown` with nil counts and the reason, never zero warnings.
+  `run_opts` go to `PrismaticCore.Utils.CompileStrict.run/1` (tests inject
+  `:runner`).
+  """
+  @spec compilation_status(keyword()) :: map()
+  def compilation_status(run_opts \\ []) do
+    case CompileStrict.run(run_opts) do
+      {:clean, _apps} ->
         %{status: :success, warnings: 0, errors: 0}
 
-      {output, _} ->
-        warnings = count_matches(output, ~r/warning:/)
-        errors = count_matches(output, ~r/error:/)
-        %{status: :warnings, warnings: warnings, errors: errors}
+      {:violations, %{warnings: warnings, errors: 0}} ->
+        %{status: :warnings, warnings: warnings, errors: 0}
+
+      {:violations, %{warnings: warnings, errors: errors}} ->
+        %{status: :errors, warnings: warnings, errors: errors}
+
+      {:unread, reason} ->
+        %{status: :unknown, warnings: nil, errors: nil, reason: reason}
     end
-  rescue
-    _ -> %{status: :unknown, warnings: 0, errors: 0}
   end
 
   defp check_quality_metrics do
@@ -336,8 +352,21 @@ defmodule Mix.Tasks.Mission.Status do
     """)
   end
 
+  defp print_compilation_section(%{status: :unknown, reason: reason}) do
+    Mix.shell().info("""
+    COMPILATION
+    -----------
+    Status:   UNKNOWN (#{reason})
+    """)
+  end
+
   defp print_compilation_section(compilation) do
-    status_text = if compilation.status == :success, do: "SUCCESS", else: "WARNINGS"
+    status_text =
+      case compilation.status do
+        :success -> "SUCCESS"
+        :errors -> "ERRORS"
+        _warnings -> "WARNINGS"
+      end
 
     Mix.shell().info("""
     COMPILATION
@@ -359,10 +388,6 @@ defmodule Mix.Tasks.Mission.Status do
   defp format_service_status(:active), do: "[ACTIVE]"
   defp format_service_status(:not_started), do: "[NOT STARTED]"
   defp format_service_status(_), do: "[UNKNOWN]"
-
-  defp count_matches(string, regex) do
-    Regex.scan(regex, string) |> length()
-  end
 
   defp clear_screen do
     IO.write(IO.ANSI.clear() <> IO.ANSI.home())

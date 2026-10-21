@@ -28,6 +28,8 @@ defmodule Mix.Tasks.Feature.Verify do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Verifies feature quality gates"
 
   @switches [
@@ -151,13 +153,22 @@ defmodule Mix.Tasks.Feature.Verify do
     if File.exists?(context.test_path), do: :pass, else: :fail
   end
 
-  defp check_compilation(_context) do
-    case System.cmd("mix", ["compile", "--force", "--warnings-as-errors"],
-           stderr_to_stdout: true,
-           cd: File.cwd!()
-         ) do
-      {_, 0} -> :pass
-      _ -> :fail
+  defp check_compilation(_context), do: compilation_check()
+
+  @doc """
+  The "Compiles cleanly" check, read from `mix compile.strict` (#2141).
+
+  The root `mix compile --force --warnings-as-errors` this replaced exited 0
+  with an umbrella app's warning (#2070). Only a clean run passes; warnings,
+  compile errors and unread runs fail. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`); `:cd`
+  defaults to the current directory.
+  """
+  @spec compilation_check(keyword()) :: :pass | :fail
+  def compilation_check(run_opts \\ []) do
+    case CompileStrict.run(Keyword.put_new(run_opts, :cd, File.cwd!())) do
+      {:clean, _apps} -> :pass
+      _violations_or_unread -> :fail
     end
   end
 

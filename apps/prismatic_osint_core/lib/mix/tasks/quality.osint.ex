@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Quality.Osint do
   ## Quality Gates
 
   **L1 Static Analysis:**
-  - Zero compilation warnings (--warnings-as-errors)
+  - Zero compilation warnings (`mix compile.strict`, #2141)
   - Dialyzer success typing (zero violations)
   - Credo strict checks (zero issues)
   - Typespec coverage >90% for OSINT modules
@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Quality.Osint do
 
   # Layer 1: Static Analysis
   defp layer1_static_analysis(opts) do
-    with {:ok, _} <- run_mix_task("compile", ["--warnings-as-errors", "--force"], 300),
+    with {:ok, _} <- compile_check(),
          {:ok, _} <-
            if(Map.get(opts, :fast),
              do: {:ok, "skipped"},
@@ -487,14 +487,30 @@ defmodule Mix.Tasks.Quality.Osint do
     end
   end
 
-  defp run_mix_task(task, args, timeout_seconds)
+  @doc """
+  Layer 1's compile check: `mix compile.strict` under a 300 s timeout (#2141).
+
+  A root `mix compile --warnings-as-errors --force` exits 0 with an umbrella
+  app's warning (#2070), so this layer passed whenever the task ran from the
+  umbrella root. `compile.strict` exits 0 only for a clean umbrella. It lives
+  in `apps/prismatic`, which this app does not depend on: run from
+  `apps/prismatic_osint_core` the task is not found and the check fails, so
+  run `mix quality.osint` from the umbrella root. `runner` replaces
+  `System.cmd/3`, for tests.
+  """
+  @spec compile_check((String.t(), [String.t()], keyword() -> {String.t(), integer()})) ::
+          {:ok, String.t()} | {:error, String.t()}
+  def compile_check(runner \\ &System.cmd/3),
+    do: run_mix_task("compile.strict", [], 300, runner)
+
+  defp run_mix_task(task, args, timeout_seconds, runner \\ &System.cmd/3)
        when is_integer(timeout_seconds) and timeout_seconds > 0 do
     cmd = ["mix", task | args]
     timeout_arg = Integer.to_string(timeout_seconds) <> "s"
 
     try do
       {output, exit_code} =
-        System.cmd("timeout", [timeout_arg | cmd],
+        runner.("timeout", [timeout_arg | cmd],
           stderr_to_stdout: true,
           cd: File.cwd!()
         )

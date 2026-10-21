@@ -68,6 +68,8 @@ defmodule Mix.Tasks.Quality.GatesParallel do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Run quality gates with parallel execution (faster)"
 
   @requirements ["app.config"]
@@ -412,19 +414,29 @@ defmodule Mix.Tasks.Quality.GatesParallel do
     _ -> {:pass, %{message: "Check not available"}}
   end
 
-  defp check_compilation(env) do
-    case System.cmd(
-           "mix",
-           ["compile", "--warnings-as-errors", "--force"],
-           stderr_to_stdout: true,
-           env: [{"MIX_ENV", to_string(env)}]
-         ) do
-      {_, 0} ->
+  defp check_compilation(env), do: compilation_check(env)
+
+  @doc """
+  The compilation gate for `env`, read from `mix compile.strict` (#2141).
+
+  The root `mix compile --warnings-as-errors --force` this replaced exited 0
+  with an umbrella app's warning (#2070), so the check passed. Warnings and
+  compile errors fail with their counts; a run whose verdict could not be read
+  fails with the reason, never passes. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`); `:env`
+  is always `env`.
+  """
+  @spec compilation_check(atom(), keyword()) :: {:pass | :fail, map()}
+  def compilation_check(env, run_opts \\ []) do
+    case CompileStrict.run(Keyword.put(run_opts, :env, env)) do
+      {:clean, _apps} ->
         {:pass, %{environment: env, warnings: 0}}
 
-      {output, _} ->
-        warnings = output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
-        {:fail, %{environment: env, warnings: warnings}}
+      {:violations, %{warnings: warnings, errors: errors}} ->
+        {:fail, %{environment: env, warnings: warnings, errors: errors}}
+
+      {:unread, reason} ->
+        {:fail, %{environment: env, error: reason}}
     end
   end
 

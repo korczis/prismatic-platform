@@ -37,7 +37,7 @@ just precommit         # = mix check.precommit
 
 This is the canonical pre-commit command — `.githooks/pre-commit` calls it via `mix
 check.precommit` as its Layer 2 (after a fast grep-based ZERO/SEAL scan). It runs, in order:
-format check → `compile --warnings-as-errors --force` → `check.doctrines --changed --pillar
+format check → `compile.strict` → `check.doctrines --changed --pillar
 zero,seal,perf,hygiene,nmnd,tach,deps,rdme` → promo link/anchor/FOUC validators → a handful of
 `scripts/validate-*.sh` ratchets → `truth.validate` (run last because it regenerates quality-dna
 JSON, which would otherwise cause false-positive format failures on the next run).

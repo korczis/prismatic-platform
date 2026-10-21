@@ -17,9 +17,12 @@
 #   B  quality-unified.sh, run against a fake `mix` whose compile.strict fails,
 #      stops at that step in each mode instead of running on to a later
 #      command whose exit status would decide the block
+#   U  quality-unified.sh fails at every other blocking step too (format,
+#      Credo, NMND, audits, tests), and goes on past a step declared advisory
+#      (#2141)
 #   G  no non-comment line of a live gate file runs a root
 #      `compile --warnings-as-errors` in any form, with a positive control
-#   M  mutations: each W/B/G assertion goes red on a copy with the old line back
+#   M  mutations: each W/B/U/G assertion goes red on a copy with the old line back
 #
 # Runs without mix; nothing here compiles. Wired into `mix check.ci` and
 # `just validate-compile-gate-wiring`.
@@ -296,6 +299,84 @@ for mode in precommit ci full; do
 done
 
 # ==========================================================================
+printf '\n── U. quality-unified.sh fails at every blocking step (#2141) ──\n'
+# ==========================================================================
+
+# Inside the old `{ ...; } || { ...; }` block only the last command (the test
+# run) decided the job, so a failing format check or Credo run went green.
+# A second fake `mix` fails the call whose arguments start with $MIX_FAIL_ON;
+# a fake NMND script in the working directory fails when MIX_FAIL_ON is "nmnd".
+cat > "$SANDBOX/bin/mix-step" <<'EOM'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$MIX_CALL_LOG"
+[[ -n "${MIX_FAIL_ON:-}" && "$*" == "$MIX_FAIL_ON"* ]] && exit 1
+exit 0
+EOM
+chmod +x "$SANDBOX/bin/mix-step"
+mkdir -p "$SANDBOX/stepbin"
+ln -sf "$SANDBOX/bin/mix-step" "$SANDBOX/stepbin/mix"
+
+# unified_step_run <script> <mode> <fail_on> — runs the script in a scratch
+# directory; sets U_RC and U_LOG (the mix and NMND calls, in order).
+unified_step_run() {
+    local script="$1" mode="$2" fail_on="$3" work
+    work="$(mktemp -d "$SANDBOX/qs.XXXXXX")"
+    U_LOG="$work/calls.log"
+    : > "$U_LOG"
+    mkdir -p "$work/.gitlab-ci/scripts"
+    cat > "$work/.gitlab-ci/scripts/credo-nmnd-enforcement.sh" <<'EON'
+#!/usr/bin/env bash
+printf 'nmnd %s\n' "$*" >> "$MIX_CALL_LOG"
+[[ "${MIX_FAIL_ON:-}" == "nmnd" ]] && exit 1
+exit 0
+EON
+    chmod +x "$work/.gitlab-ci/scripts/credo-nmnd-enforcement.sh"
+    (cd "$work" && PATH="$SANDBOX/stepbin:$PATH" MIX_CALL_LOG="$U_LOG" \
+        MIX_FAIL_ON="$fail_on" bash "$script" "$mode" detect false) \
+        > "$work/out.log" 2>&1
+    U_RC=$?
+}
+
+# unified_fails_at <script> <mode> <fail_on> — 0 when the script exits non-zero
+# and the failing call is the last one it made.
+unified_fails_at() {
+    unified_step_run "$1" "$2" "$3"
+    [[ "$U_RC" -ne 0 ]] && [[ "$(tail -n 1 "$U_LOG")" == "$3"* ]]
+}
+
+# unified_goes_on_past <script> <mode> <fail_on> <next> — 0 when a failing
+# advisory step is followed by a call starting with <next>.
+unified_goes_on_past() {
+    unified_step_run "$1" "$2" "$3"
+    awk -v failed="$3" -v next_call="$4" '
+        index($0, failed) == 1 { seen = 1; next }
+        seen && index($0, next_call) == 1 { found = 1 }
+        END { exit found ? 0 : 1 }
+    ' "$U_LOG"
+}
+
+UNIFIED="$ROOT/.gitlab-ci/scripts/quality-unified.sh"
+for step in format credo test; do
+    unified_fails_at "$UNIFIED" precommit "$step"
+    check "U1 quality-unified.sh precommit exits non-zero at a failing '$step'" $?
+done
+for step in format credo nmnd test; do
+    unified_fails_at "$UNIFIED" ci "$step"
+    check "U2 quality-unified.sh ci exits non-zero at a failing '$step'" $?
+done
+for step in format credo nmnd hex.audit deps.audit test; do
+    unified_fails_at "$UNIFIED" full "$step"
+    check "U3 quality-unified.sh full exits non-zero at a failing '$step'" $?
+done
+unified_goes_on_past "$UNIFIED" precommit nmnd "test "
+check "U4 precommit: the advisory NMND analysis does not stop the job" $?
+unified_goes_on_past "$UNIFIED" ci hex.audit "test "
+check "U5 ci: the advisory hex.audit does not stop the job (blocking is #2085)" $?
+unified_step_run "$UNIFIED" precommit ""
+grep -q '^test ' "$U_LOG"
+check "U6 positive control: precommit with every step passing reaches the test run" $?
+
+# ==========================================================================
 printf '\n── G. no root compile --warnings-as-errors in a live gate ──\n'
 # ==========================================================================
 
@@ -447,21 +528,20 @@ else
 fi
 
 M="$SANDBOX/quality-unified.fail_open"
-python3 - "$ROOT/.gitlab-ci/scripts/quality-unified.sh" "$M" <<'PY2'
-import sys
-src, dst = sys.argv[1:3]
-text = open(src, encoding="utf-8").read()
-tail = ' || { echo_error "mix compile.strict failed (#2070)"; exit 1; }'
-if text.count(tail) != 3:
-    sys.stderr.write("mutation needle not found 3 times\n")
-    sys.exit(3)
-open(dst, "w", encoding="utf-8").write(text.replace(tail, ""))
-PY2
-if [[ $? -eq 0 ]]; then
+if mutate "$ROOT/.gitlab-ci/scripts/quality-unified.sh" "$M" \
+    '        echo_error "${FAILURE_MESSAGE}"
+        exit 1' \
+    '        echo_error "${FAILURE_MESSAGE}"
+        return 0'; then
     if unified_stops "$M" ci; then
-        fail 'M6 quality-unified.sh ci without the explicit exit: B1 stayed green'
+        fail 'M6 quality-unified.sh with steps that do not exit: B1 stayed green'
     else
-        pass 'M6 quality-unified.sh ci without the explicit exit goes red'
+        pass 'M6 quality-unified.sh with steps that do not exit: B1 goes red'
+    fi
+    if unified_fails_at "$M" precommit credo; then
+        fail 'M8 quality-unified.sh with steps that do not exit: U1 credo stayed green'
+    else
+        pass 'M8 quality-unified.sh with steps that do not exit: U1 credo goes red'
     fi
 else
     fail 'M6 mutation did not apply to quality-unified.sh'

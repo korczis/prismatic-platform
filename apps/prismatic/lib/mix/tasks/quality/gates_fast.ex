@@ -21,7 +21,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
   ## Critical Checks (P0)
 
   1. Memory Safety - String.to_atom violations
-  2. Compilation - Zero warnings enforcement
+  2. Compilation - Zero warnings enforcement, read from `mix compile.strict`
+     (#2141), never from a root compile's output
   3. Regression Prevention - Critical patterns only
   4. Forbidden Patterns - Mocks, stubs, placeholders
 
@@ -30,10 +31,11 @@ defmodule Mix.Tasks.Quality.GatesFast do
   A check that finished reports a violation count. A check that ran out of
   budget reports `{:error, "timeout"}` and has NO verdict: it is not counted as
   a violation, and the run is not reported as a pass either (#2048). Any other
-  error (a crashed check, an unexpected result, a compile that exited non-zero
-  without a counted warning) counts as a failure, so a gate that broke keeps
-  blocking. The checks run in unlinked supervised tasks, so a crashing check is
-  reported as `ERROR (check crashed: ...)` instead of taking the VM down.
+  error (a crashed check, an unexpected result, a compile error, or a
+  `mix compile.strict` run whose verdict could not be read) counts as a
+  failure, so a gate that broke keeps blocking. The checks run in unlinked
+  supervised tasks, so a crashing check is reported as
+  `ERROR (check crashed: ...)` instead of taking the VM down.
 
   | exit | meaning |
   |------|---------|
@@ -51,6 +53,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
   """
 
   use Mix.Task
+
+  alias PrismaticCore.Utils.CompileStrict
 
   @shortdoc "Fast quality gates check (critical checks, 30s budget)"
 
@@ -375,19 +379,8 @@ defmodule Mix.Tasks.Quality.GatesFast do
   defp execute_check(:memory_safety),
     do: mix_task_result(Mix.Task.run("quality.memory_safety", ["--count-only"]))
 
-  defp execute_check(:compilation) do
-    {output, status} =
-      System.cmd(
-        "mix",
-        ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true,
-        # ZERO:PORT_ENV_OK - System.cmd/3, not Port.open: its :env takes
-        # binaries and converts them itself (String.to_charlist/1).
-        env: [{"MIX_ENV", Mix.env() |> to_string()}]
-      )
-
-    compilation_result(status, output)
-  end
+  defp execute_check(:compilation),
+    do: compilation_result(CompileStrict.run(env: Mix.env()))
 
   defp execute_check(:regression_prevention),
     do:
@@ -401,122 +394,46 @@ defmodule Mix.Tasks.Quality.GatesFast do
   defp mix_task_result(other), do: {:error, "Unexpected result: #{inspect(other)}"}
 
   @doc """
-  Turns the exit status and output of `mix compile --warnings-as-errors
-  --force` into the compilation check's result.
+  Turns the verdict of `mix compile.strict` into the compilation check's
+  result (#2141).
 
-  - Counted warnings (see `real_warning?/2`): `{:ok, count}`.
-  - Exit 0 and no counted warning: `{:ok, 0}`.
-  - Non-zero exit with a compiler error line (`error:`, `** (...)`,
-    `== Compilation error`): `{:error, ...}`, a crash. Before this, a hard
-    compile error printed no `warning:` line, counted 0 warnings and was
-    reported as `Compilation: 0 violations`.
-  - Non-zero exit whose only cause is `--warnings-as-errors` tripping on
-    exempted warnings (Elixir prints `Compilation failed due to warnings`):
-    `{:ok, 0}`, the exemptions `real_warning?/2` documents.
-  - Any other non-zero exit: `{:error, ...}`. An unexplained failure is never
-    read as clean.
+  The check used to run a root `mix compile --warnings-as-errors --force` and
+  count `warning:` lines in its output. At the umbrella root that compile
+  reaches no app compiler on a warm build (#2070): it printed nothing, exited
+  0, and the check reported `Compilation: 0 violations` for a tree with
+  warnings. `mix compile.strict` reads every warning the umbrella apps
+  recorded, through `PrismaticCore.Utils.CompileStrict`.
+
+  - `{:clean, _}`: `{:ok, 0}`.
+  - Warnings and no error: `{:ok, count}`. `redefining module` notices are
+    not counted, as in the compilation arm of `.githooks/pre-push` that runs
+    before this check: a stale BEAM reloaded and then recompiled.
+  - A compile error, or a run that read nothing (`{:unread, _}`):
+    `{:error, reason}`, which `summarize/2` counts as a crash. An unread
+    compile is never 0 violations.
+
+  The KuzuNif and `Plug.Crypto.secure_compare/2` exemptions of the old text
+  filter are gone: `mix compile.strict` in the pre-push compilation arm does not
+  waive them either, so a push carrying either warning is already blocked
+  before this check runs.
   """
-  @spec compilation_result(integer(), String.t(), boolean()) ::
+  @spec compilation_result(CompileStrict.verdict()) ::
           {:ok, non_neg_integer()} | {:error, String.t()}
-  def compilation_result(
-        status,
-        output,
-        plug_crypto_available? \\ plug_crypto_secure_compare_available?()
-      ) do
-    lines = String.split(output, "\n")
-    warnings = Enum.count(lines, &real_warning?(&1, plug_crypto_available?))
+  def compilation_result({:violations, %{errors: 0, warnings: warnings, lines: lines}}) do
+    waived = Enum.count(lines, &redefining_module_notice?/1)
 
-    cond do
-      warnings > 0 ->
-        {:ok, warnings}
-
-      status == 0 ->
-        {:ok, 0}
-
-      error_line = Enum.find(lines, &compiler_error_line?/1) ->
-        {:error, "compile exited #{status}: #{String.trim(error_line)}"}
-
-      Enum.any?(lines, &String.contains?(&1, "Compilation failed due to warnings")) ->
-        {:ok, 0}
-
-      true ->
-        {:error, "compile exited #{status} without a counted warning or error line"}
+    if waived <= warnings do
+      {:ok, warnings - waived}
+    else
+      {:error,
+       "compile.strict listed #{waived} redefining-module notices but counted #{warnings} warnings"}
     end
   end
 
-  defp compiler_error_line?(line) do
-    Regex.match?(~r/^\s*(error:|\*\* \(|== Compilation error)/, line)
-  end
+  def compilation_result(verdict), do: CompileStrict.warning_count(verdict)
 
-  @doc """
-  Returns `true` only for compiler warnings that should count as quality
-  violations, filtering out three known umbrella false positives:
-
-    * `KuzuNif` — optional native NIF that is absent in the standard test image.
-    * `redefining module` — stale BEAM in the incremental / Docker-cache-mount
-      build is re-loaded then recompiled. The pre-push hook and the Dockerfile
-      both tolerate this; this gate stays consistent with them.
-    * `Plug.Crypto.secure_compare/2` unresolvable — `mix compile --force` emits
-      these across prismatic, prismatic_api, prismatic_perimeter_web and
-      prismatic_visitor_intelligence, which makes this gate red on main itself and
-      blocks every push from a clean worktree. (The original count of seven included
-      the since-retired sparkline app; the current count has not been re-measured, so
-      it is deliberately not restated here.)
-
-      The module is fine: `Code.ensure_loaded?(Plug.Crypto)` and
-      `function_exported?(Plug.Crypto, :secure_compare, 2)` are both true and
-      `module_info(:exports)` lists it. Declaring `{:plug_crypto, "~> 2.0"}` in
-      the calling apps does not silence it — verified three times, including
-      compiling one app in isolation — so this is compiler visibility.
-
-      The match is pinned to `secure_compare/2` specifically, so any other
-      function on the module, and any other module, still counts. Text alone
-      cannot separate the artefact from a genuine removal of `plug_crypto` —
-      both emit this exact line — so the exemption additionally requires
-      `plug_crypto_secure_compare_available?/0` to hold. The gate resolves the
-      module itself at decision time and counts the warning whenever the
-      function is not actually callable.
-  """
-  @spec real_warning?(String.t()) :: boolean()
-  def real_warning?(line), do: real_warning?(line, plug_crypto_secure_compare_available?())
-
-  @doc """
-  `real_warning?/1` with the Plug.Crypto availability probe injected.
-
-  Exists so the negative branch — probe false, therefore the artefact counts as
-  a real warning again — is testable without uninstalling the dependency.
-  """
-  @spec real_warning?(String.t(), boolean()) :: boolean()
-  def real_warning?(line, plug_crypto_available?) do
-    String.contains?(line, "warning:") and
-      not String.contains?(line, "KuzuNif") and
-      not String.contains?(line, "redefining module") and
-      not plug_crypto_visibility_warning?(line, plug_crypto_available?)
-  end
-
-  # The exemption is self-verifying: it applies only while the function really is
-  # callable. A genuine removal of :plug_crypto emits the identical compiler line,
-  # so a content-only match would swallow it; this check makes the gate resolve the
-  # module itself at the moment it decides, and count the warning when it cannot.
-  @spec plug_crypto_visibility_warning?(String.t(), boolean()) :: boolean()
-  defp plug_crypto_visibility_warning?(line, plug_crypto_available?) do
-    plug_crypto_available? and
-      String.contains?(line, "Plug.Crypto.secure_compare/2 is undefined") and
-      String.contains?(line, "module Plug.Crypto is not available")
-  end
-
-  @doc """
-  Whether `Plug.Crypto.secure_compare/2` can actually be resolved right now.
-
-  Guards the visibility exemption in `real_warning?/1`. Deliberately uses
-  `Code.ensure_loaded?/1` rather than a direct call, so this task keeps no
-  compile-time dependency on `plug_crypto` and does not itself emit the warning
-  it is filtering.
-  """
-  @spec plug_crypto_secure_compare_available?() :: boolean()
-  def plug_crypto_secure_compare_available? do
-    Code.ensure_loaded?(Plug.Crypto) and function_exported?(Plug.Crypto, :secure_compare, 2)
-  end
+  defp redefining_module_notice?(line),
+    do: String.starts_with?(line, "warning: redefining module ")
 
   # ============================================================================
   # Results Processing

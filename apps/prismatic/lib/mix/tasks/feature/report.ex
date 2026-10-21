@@ -30,6 +30,8 @@ defmodule Mix.Tasks.Feature.Report do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Generates feature reports"
 
   @switches [
@@ -228,16 +230,14 @@ defmodule Mix.Tasks.Feature.Report do
     end
   end
 
+  # The verdict comes from `mix compile.strict` (#2141). The root
+  # `mix compile --force` this replaced reached no app compiler on a warm build
+  # (#2070), so it printed no warning and the report said :pass.
   defp check_compilation_status(_context) do
-    case System.cmd("mix", ["compile", "--force"], stderr_to_stdout: true, cd: File.cwd!()) do
-      {output, 0} ->
-        warning_count =
-          output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
-
-        if warning_count == 0, do: :pass, else: {:warnings, warning_count}
-
-      _ ->
-        :error
+    case CompileStrict.run(cd: File.cwd!()) do
+      {:clean, _apps} -> :pass
+      {:violations, %{errors: 0, warnings: warnings}} -> {:warnings, warnings}
+      _error_or_unread -> :error
     end
   end
 

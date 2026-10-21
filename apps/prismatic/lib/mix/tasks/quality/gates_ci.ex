@@ -33,6 +33,8 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "Run quality gates with CI/CD reporting"
 
   @impl Mix.Task
@@ -180,26 +182,21 @@ defmodule Mix.Tasks.Quality.GatesCi do
     _ -> {:ok, 0}
   end
 
-  defp check_compilation do
-    {output, status} =
-      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true,
-        env: [{"MIX_ENV", "test"}]
-      )
+  defp check_compilation, do: compilation_check()
 
-    warnings =
-      output
-      |> String.split("\n")
-      |> Enum.count(&String.contains?(&1, "warning:"))
+  @doc """
+  The compilation gate's violation count, read from `mix compile.strict` in
+  `MIX_ENV=test` (#2141).
 
-    if status == 0 and warnings == 0 do
-      {:ok, 0}
-    else
-      {:ok, warnings}
-    end
-  rescue
-    _ -> {:error, "Compilation check failed"}
-  end
+  The root `mix compile --warnings-as-errors --force` this replaced printed
+  nothing on a warm build (#2070), so the check read 0 warnings. An unread run
+  or a compile error is `{:error, reason}`, never 0. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`); `:env`
+  is always `:test`.
+  """
+  @spec compilation_check(keyword()) :: {:ok, non_neg_integer()} | {:error, String.t()}
+  def compilation_check(run_opts \\ []),
+    do: CompileStrict.warning_count(CompileStrict.run(Keyword.put(run_opts, :env, :test)))
 
   defp check_credo do
     {_output, status} =
@@ -382,7 +379,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
         "Found #{count} historical bad pattern violations. These patterns have caused issues in the past."
 
       :compilation ->
-        "Found #{count} compilation warnings. All code must compile with --warnings-as-errors."
+        "Found #{count} compilation warnings. All code must pass `mix compile.strict`."
 
       :credo ->
         "Found #{count} Credo violations in strict mode. Run 'mix credo --strict' for details."

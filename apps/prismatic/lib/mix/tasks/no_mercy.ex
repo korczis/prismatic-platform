@@ -43,6 +43,8 @@ defmodule Mix.Tasks.NoMercy do
 
   use Mix.Task
 
+  alias PrismaticCore.Utils.CompileStrict
+
   @shortdoc "NO MERCY MODE quality and performance enforcement"
   @requirements ["compile"]
 
@@ -82,7 +84,7 @@ defmodule Mix.Tasks.NoMercy do
       unless Map.get(options, :benchmark_only) do
         results
         |> run_quality_gates()
-        |> run_compilation_check()
+        |> compilation_phase()
         |> run_coverage_check(options)
         |> run_memory_safety_check()
       else
@@ -126,18 +128,30 @@ defmodule Mix.Tasks.NoMercy do
       %{results | quality_gates: :unavailable}
   end
 
-  # Run compilation check
-  defp run_compilation_check(results) do
+  @doc """
+  Phase 2: runs `mix compile.strict` in a child process (#2141) and records
+  `:pass` or `:fail` under `:compilation` in `results`.
+
+  The in-process `compile` task run with `--warnings-as-errors --force` that
+  this replaced proved nothing: `@requirements ["compile"]` had already run the
+  compile task, so Mix returned `:noop` and this phase always failed; and at
+  the umbrella root the flag never reaches an app compiler (#2070). Only a
+  clean run passes. `run_opts` go to `PrismaticCore.Utils.CompileStrict.run/1`
+  (tests inject `:runner`).
+  """
+  @spec compilation_phase(map(), keyword()) :: map()
+  def compilation_phase(results, run_opts \\ []) do
     Mix.shell().info("\n🔨 PHASE 2: COMPILATION VALIDATION")
     Mix.shell().info(String.duplicate("─", 50))
 
-    case Mix.Task.run("compile", ["--warnings-as-errors", "--force"]) do
-      :ok ->
+    case CompileStrict.run(run_opts) do
+      {:clean, _apps} ->
         Mix.shell().info("✅ Compilation successful (zero warnings)")
         %{results | compilation: :pass}
 
-      _error ->
+      verdict ->
         Mix.shell().error("❌ Compilation failed or has warnings")
+        Mix.shell().error("   #{CompileStrict.describe(verdict)}")
         %{results | compilation: :fail}
     end
   end
@@ -366,7 +380,7 @@ defmodule Mix.Tasks.NoMercy do
       end
 
       if results.compilation == :fail do
-        Mix.shell().info("   • Fix compilation errors/warnings: mix compile --warnings-as-errors")
+        Mix.shell().info("   • Fix compilation errors/warnings: mix compile.strict")
       end
 
       if results.coverage == :fail do

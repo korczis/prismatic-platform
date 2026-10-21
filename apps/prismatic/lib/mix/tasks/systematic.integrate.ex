@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
   ## Features
 
   - ✅ Compilation verification in all 3 environments (dev/test/prod)
-  - ✅ Zero warnings enforcement (warnings-as-errors)
+  - ✅ Zero warnings enforcement (`mix compile.strict`, #2141)
   - ✅ Optional Credo strict mode on modified files
   - ✅ Squad/wave context for clear reporting
   - ✅ Detailed error reporting with file context
@@ -50,6 +50,9 @@ defmodule Mix.Tasks.Systematic.Integrate do
   """
 
   use Mix.Task
+
+  alias PrismaticCore.Utils.CompileStrict
+
   require Logger
 
   @shortdoc "Automated integration verification for systematic campaigns"
@@ -185,52 +188,43 @@ defmodule Mix.Tasks.Systematic.Integrate do
     end)
   end
 
-  # Compile specific environment
-  defp compile_environment(env) do
+  @doc """
+  Compiles `env` through `mix compile.strict` (#2141): `:ok` for a clean
+  umbrella, otherwise `{:error, description}` after printing the first listed
+  diagnostics or why no verdict was read.
+
+  The root `mix compile --warnings-as-errors --force` this replaced exited 0
+  with an umbrella app's warning (#2070), so the integration reported "PASSED
+  (0 warnings)". The child gets `MIX_ENV` directly instead of through
+  `System.put_env/2`, so this VM's environment is left alone. `run_opts` go to
+  `PrismaticCore.Utils.CompileStrict.run/1` (tests inject `:runner`); `:env` is
+  always `env`.
+  """
+  @spec compile_environment(atom(), keyword()) :: :ok | {:error, String.t()}
+  def compile_environment(env, run_opts \\ []) do
     Mix.shell().info("   Compiling (#{env})...")
 
-    env_args =
-      case env do
-        :dev -> []
-        other -> ["--env", "#{other}"]
-      end
+    case CompileStrict.run(Keyword.put(run_opts, :env, env)) do
+      {:clean, _apps} ->
+        Mix.shell().info("   ✅ Compilation (#{env}): PASSED (0 warnings)")
+        :ok
 
-    # Set MIX_ENV and run compilation
-    original_env = System.get_env("MIX_ENV")
-    System.put_env("MIX_ENV", "#{env}")
-
-    result =
-      case System.cmd("mix", ["compile", "--warnings-as-errors", "--force"] ++ env_args,
-             stderr_to_stdout: true
-           ) do
-        {_output, 0} ->
-          Mix.shell().info("   ✅ Compilation (#{env}): PASSED (0 warnings)")
-          :ok
-
-        {output, _code} ->
-          Mix.shell().info("   ❌ Compilation (#{env}): FAILED")
-          display_compilation_errors(output)
-          {:error, output}
-      end
-
-    # Restore original MIX_ENV
-    if original_env do
-      System.put_env("MIX_ENV", original_env)
-    else
-      System.delete_env("MIX_ENV")
+      verdict ->
+        Mix.shell().info("   ❌ Compilation (#{env}): FAILED")
+        display_compilation_errors(verdict)
+        {:error, CompileStrict.describe(verdict)}
     end
-
-    result
   end
 
-  # Display compilation errors
-  defp display_compilation_errors(output) do
-    # Extract warning/error lines
-    output
-    |> String.split("\n")
-    |> Enum.filter(fn line ->
-      String.contains?(line, "warning:") or String.contains?(line, "error:")
-    end)
+  # Display the first listed diagnostics, or why no verdict was read
+  defp display_compilation_errors(verdict) do
+    lines =
+      case verdict do
+        {:violations, %{lines: lines}} -> [CompileStrict.describe(verdict) | lines]
+        _unread -> [CompileStrict.describe(verdict)]
+      end
+
+    lines
     |> Enum.take(10)
     |> Enum.each(fn line ->
       Mix.shell().info("      #{line}")
