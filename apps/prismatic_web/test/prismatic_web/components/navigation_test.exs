@@ -97,12 +97,17 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert html =~ ~s(href="/hub/mcp")
     end
 
-    test "renders GitHub link with promo-matching styling" do
+    # REGRESSION (#2147): the navbar linked to the private source repository, which
+    # anonymous visitors see as a 404 or a sign-in wall. No repository link may render.
+    test "renders no link to the private source repositories" do
       html = render_component(&Navigation.main_navbar/1, %{})
 
-      assert html =~ "https://github.com/korczis/prismatic-platform"
-      assert html =~ ~s(target="_blank")
-      assert html =~ "GitHub"
+      refute html =~ "github.com"
+      refute html =~ "gitlab.com"
+
+      # Positive control: the right-side controls still render, so the refutes above
+      # are not satisfied by an empty or truncated navbar.
+      assert html =~ ~s(href="/hub/commits")
     end
 
     test "renders dynamic version badge" do

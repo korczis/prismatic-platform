@@ -12,7 +12,10 @@ defmodule PrismaticWeb.SocialMeta do
       "Structured risk scoring from external signals with full audit trails. " <>
         "157 OSINT sources, behavioral anomaly detection, and evidence-based compliance " <>
         "for NIS2, ZKB, and SOC 2. Trusted by CISOs and compliance teams.",
-    image: "/images/og-image.png",
+    # The only Open Graph image tracked under assets/static/images/og/ (copying it into
+    # the served priv/static in a release build is tracked in #2147). A default naming
+    # a file that is not in the tree renders a broken preview on every unlisted route.
+    image: "/images/og/prismatic-early-access.png",
     type: "website",
     twitter_card: "summary_large_image",
     twitter_site: "@PrismaticPlatform"

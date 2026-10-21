@@ -2,7 +2,14 @@ defmodule PrismaticWeb.SocialMetaTest do
   use PrismaticWeb.ConnCase
   use ExUnitProperties
 
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.SocialMeta
+
+  @static_root Path.expand("../../assets/static", __DIR__)
+  @landing_layout Path.expand(
+                    "../../lib/prismatic_web/components/layouts/landing.html.heex",
+                    __DIR__
+                  )
 
   # Doctests disabled - examples contain invalid syntax
   # doctest PrismaticWeb.SocialMeta
@@ -73,8 +80,15 @@ defmodule PrismaticWeb.SocialMetaTest do
     end
 
     test "hub routes get hub metadata" do
-      meta = SocialMeta.for_route("/hub/dd/pipeline")
+      # /hub/dd/* has its own, more specific prefix branch (asserted below), so the
+      # generic /hub/ fallback is exercised with a hub route outside every sub-prefix.
+      meta = SocialMeta.for_route("/hub/unknown-section")
       assert meta.title =~ "Hub"
+    end
+
+    test "hub due-diligence routes get due-diligence metadata" do
+      meta = SocialMeta.for_route("/hub/dd/pipeline")
+      assert meta.title =~ "Due Diligence"
     end
 
     test "enterprise routes get enterprise metadata" do
@@ -178,6 +192,50 @@ defmodule PrismaticWeb.SocialMetaTest do
     end
   end
 
+  # REGRESSION (#2147): the default og:image paths (SocialMeta, UnifiedTable.unified_seo/1
+  # and the landing layout fallbacks) named files that were never in the tree, so every
+  # route without its own image shared a broken preview.
+  #
+  # Scope: these tests prove the default names a tracked SOURCE asset under assets/static.
+  # They do not prove the image is served: Plug.Static reads the gitignored priv/static,
+  # and the release-build copy step is tracked separately (#2147, B51). The gitignored
+  # priv/static is deliberately not a candidate, so a stale build artifact cannot make
+  # a reverted default pass.
+  describe "regression: default og:image names a tracked source asset" do
+    test "for_route/1 default image is absolute and exists" do
+      assert_absolute_shipped_image(SocialMeta.for_route("/nonexistent-route").image)
+    end
+
+    test "unified_seo/1 default image is absolute and exists" do
+      seo = UnifiedTable.unified_seo(page_title: "T", description: "D")
+
+      assert_absolute_shipped_image(Keyword.fetch!(seo, :og_image))
+      assert_absolute_shipped_image(Keyword.fetch!(seo, :social_meta).image)
+    end
+
+    test "unified_seo/1 keeps an explicit image" do
+      seo =
+        UnifiedTable.unified_seo(
+          page_title: "T",
+          description: "D",
+          image: "https://example.test/x.png"
+        )
+
+      assert Keyword.fetch!(seo, :og_image) == "https://example.test/x.png"
+    end
+
+    test "every /images/*.png literal in the landing layout exists under assets/static" do
+      paths =
+        ~r{"(/images/[^"]+\.png)"}
+        |> Regex.scan(File.read!(@landing_layout), capture: :all_but_first)
+        |> List.flatten()
+
+      # Positive control: the layout carries the og:image and twitter:image fallbacks.
+      assert length(paths) >= 2
+      Enum.each(paths, &assert_shipped_static/1)
+    end
+  end
+
   describe "property-based tests" do
     property "for_route/1 always returns a map with required keys for any route" do
       check all(route <- string(:alphanumeric, min_length: 1, max_length: 50)) do
@@ -237,5 +295,20 @@ defmodule PrismaticWeb.SocialMetaTest do
         assert Keyword.get(attrs, :content) == title
       end
     end
+  end
+
+  defp assert_absolute_shipped_image(image) do
+    endpoint_url = PrismaticWeb.Endpoint.url()
+
+    assert String.starts_with?(image, endpoint_url <> "/"),
+           "og:image #{inspect(image)} is not absolute under #{endpoint_url}"
+
+    path = String.replace_prefix(image, endpoint_url, "")
+    assert_shipped_static(path)
+  end
+
+  defp assert_shipped_static("/" <> _ = path) do
+    source = Path.join(@static_root, path)
+    assert File.regular?(source), "#{path} is not a tracked source asset (#{source})"
   end
 end

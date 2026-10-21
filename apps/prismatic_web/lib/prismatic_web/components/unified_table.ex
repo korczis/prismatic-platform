@@ -898,7 +898,11 @@ defmodule PrismaticWeb.Components.UnifiedTable do
 
   ## Optional keys
 
-  - `:image` — OG/Twitter image (default `/images/og-default.png`)
+  - `:image` — OG/Twitter image. Both layouts emit it as-is, so pass an absolute URL
+    (`PrismaticWeb.Endpoint.url() <> path`); an explicit value is not rewritten.
+    Default: the absolute URL of `/images/og/prismatic-early-access.png`, the only
+    image tracked under `assets/static/images/og/` (copying it into the served
+    `priv/static` in a release build is tracked in #2147)
   - `:type` — OG type (`"website"` default, `"article"` for content pages)
   - `:current_url` — canonical URL (sets `<link rel=canonical>` + `og:url`)
   - `:twitter_card` — `"summary_large_image"` default
@@ -910,7 +914,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
       |> assign(UnifiedTable.unified_seo(
         page_title: "Breach Intelligence",
         description: "Data breach monitoring across 12 sources.",
-        image: "/images/og/osint-breach.png",
+        image: PrismaticWeb.Endpoint.url() <> "/images/og/prismatic-early-access.png",
         type: "website",
         current_url: url(~p"/hub/osint/breach")
       ))
@@ -919,7 +923,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   def unified_seo(opts) when is_list(opts) do
     page_title = Keyword.fetch!(opts, :page_title)
     description = Keyword.fetch!(opts, :description)
-    image = Keyword.get(opts, :image, "/images/og-default.png")
+    image = Keyword.get_lazy(opts, :image, &default_og_image/0)
     type = Keyword.get(opts, :type, "website")
     current_url = Keyword.get(opts, :current_url)
     twitter_card = Keyword.get(opts, :twitter_card, "summary_large_image")
@@ -944,5 +948,12 @@ defmodule PrismaticWeb.Components.UnifiedTable do
       og_url: current_url,
       og_image: image
     ]
+  end
+
+  # og:image must be an absolute URL (Open Graph protocol), and both the root and
+  # landing layouts emit the assign verbatim, so the default carries the endpoint URL.
+  @spec default_og_image() :: String.t()
+  defp default_og_image do
+    PrismaticWeb.Endpoint.url() <> "/images/og/prismatic-early-access.png"
   end
 end

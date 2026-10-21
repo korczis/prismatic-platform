@@ -96,7 +96,7 @@ defmodule PrismaticWeb.GlossaryLive do
         title: "Prismatic Glossary — Decision Infrastructure Terms",
         description:
           "Searchable terminology browser covering OSINT, due-diligence, compliance, and risk-intelligence concepts used across the Prismatic Platform.",
-        image: "/images/og-image.png",
+        image: PrismaticWeb.Endpoint.url() <> "/images/og/prismatic-early-access.png",
         type: "article"
       })
       |> assign(:current_url, PrismaticWeb.Endpoint.url() <> "/glossary")
@@ -254,12 +254,25 @@ defmodule PrismaticWeb.GlossaryLive do
             <div class={["space-y-4", unless(@mobile_sidebar_open, do: "hidden lg:block")]}>
               <%!-- Quick Links --%>
               <.sidebar_card title="Quick Links" icon="hero-link">
-                <div class="space-y-1">
-                  <UnifiedTable.sidebar_link navigate={~p"/hub/agents"} icon="hero-user-group" label="Agent Registry" />
-                  <UnifiedTable.sidebar_link navigate={~p"/labs"} icon="hero-beaker" label="Labs" />
-                  <UnifiedTable.sidebar_link navigate={~p"/academy"} icon="hero-academic-cap" label="Academy" />
+                <%!-- The public /glossary (live_session :platform_pages) may only link to
+                     routes an anonymous visitor can open; the Agent Registry and the
+                     Academy exist only under the authenticated /hub scope. --%>
+                <div id="glossary-quick-links" class="space-y-1">
                   <UnifiedTable.sidebar_link
-                    navigate={~p"/osint/toolbox"}
+                    :if={hub_session?(assigns[:live_session])}
+                    navigate={~p"/hub/agents"}
+                    icon="hero-user-group"
+                    label="Agent Registry"
+                  />
+                  <UnifiedTable.sidebar_link navigate={~p"/labs"} icon="hero-beaker" label="Labs" />
+                  <UnifiedTable.sidebar_link
+                    :if={hub_session?(assigns[:live_session])}
+                    navigate={~p"/hub/academy"}
+                    icon="hero-academic-cap"
+                    label="Academy"
+                  />
+                  <UnifiedTable.sidebar_link
+                    navigate={~p"/osint/tools"}
                     icon="hero-wrench-screwdriver"
                     label="OSINT Toolbox"
                   />
@@ -1182,4 +1195,9 @@ defmodule PrismaticWeb.GlossaryLive do
   defp has_rendered_content?({:safe, content}) when is_binary(content), do: content != ""
   defp has_rendered_content?(content) when is_binary(content), do: content != ""
   defp has_rendered_content?(_), do: false
+
+  # GlossaryLive is mounted both in the public :platform_pages session and in the
+  # authenticated :hub session; LiveSessionHook records which one under :live_session.
+  @spec hub_session?(atom() | nil) :: boolean()
+  defp hub_session?(live_session), do: live_session == :hub
 end

@@ -68,7 +68,10 @@
     />
     <meta
       property="og:image"
-      content={assigns[:og_image] || PrismaticWeb.Endpoint.url() <> "/images/og-prismatic.png"}
+      content={
+        assigns[:og_image] ||
+          PrismaticWeb.Endpoint.url() <> "/images/og/prismatic-early-access.png"
+      }
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -88,7 +91,10 @@
     />
     <meta
       name="twitter:image"
-      content={assigns[:og_image] || PrismaticWeb.Endpoint.url() <> "/images/og-prismatic.png"}
+      content={
+        assigns[:og_image] ||
+          PrismaticWeb.Endpoint.url() <> "/images/og/prismatic-early-access.png"
+      }
     />
     
 <!-- Canonical URL -->
