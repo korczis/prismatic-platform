@@ -3,12 +3,18 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
   Basic tests for the OpenAI LLM client implementation.
 
   These tests focus on module structure, function interfaces, and basic validation
-  without requiring external HTTP mocking or complex setup.
+  without requiring external HTTP mocking or complex setup. Every test that reaches
+  `execute/2` or `run/3` runs without an API key, where the client must return a
+  typed configuration error before any HTTP call. The suite is `async: false`
+  because it mutates the `OPENAI_API_KEY` environment variable.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Prismatic.LLM.Clients.OpenAI
+
+  @missing {:config, {:missing_env, "OPENAI_API_KEY"}}
+  @empty {:config, {:empty_env, "OPENAI_API_KEY"}}
 
   setup do
     # Store original environment variables
@@ -62,60 +68,46 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     test "health_check returns error when API key not configured" do
       System.delete_env("OPENAI_API_KEY")
 
-      assert {:error, reason} = OpenAI.health_check()
-      assert reason =~ "OPENAI_API_KEY environment variable not set"
+      assert {:error, @missing} = OpenAI.health_check()
     end
 
     test "health_check returns error when API key is empty" do
       System.put_env("OPENAI_API_KEY", "")
 
-      assert {:error, reason} = OpenAI.health_check()
-      assert reason =~ "OPENAI_API_KEY environment variable is empty"
+      assert {:error, @empty} = OpenAI.health_check()
     end
   end
 
-  describe "fallback behavior" do
-    test "execute falls back to Local client when API key not configured" do
+  describe "missing API key (no Local fallback)" do
+    test "execute returns the typed config error, not a Local response" do
       System.delete_env("OPENAI_API_KEY")
 
-      # Should fall back to Local client without error
-      assert {:ok, result} = OpenAI.execute("test prompt")
+      result = OpenAI.execute("test prompt")
 
-      # Local client returns mock data
-      assert is_map(result)
-      assert is_binary(result.response)
+      assert {:error, @missing} = result
+      refute match?({:ok, _}, result), "a Local mock response came back"
     end
 
-    test "run falls back to Local client when API key not configured" do
+    test "run returns the typed config error, not a Local response" do
       System.delete_env("OPENAI_API_KEY")
 
-      # Should fall back to Local client without error
-      assert {:ok, response, usage} = OpenAI.run("gpt-4o", "test prompt")
+      result = OpenAI.run("gpt-4o", "test prompt")
 
-      # Local client returns mock data
-      assert is_binary(response)
-      assert is_map(usage)
-      assert Map.has_key?(usage, :total_tokens)
+      assert {:error, @missing} = result
+      refute match?({:ok, _, _}, result), "a Local mock response came back"
     end
   end
 
   describe "input validation and processing" do
-    test "execute handles different prompt formats" do
-      # Force fallback to avoid HTTP calls
+    test "execute returns the typed error for every prompt format" do
       System.delete_env("OPENAI_API_KEY")
 
-      # String prompt
-      assert {:ok, _result} = OpenAI.execute("simple string")
-
-      # Map with prompt key
-      assert {:ok, _result} = OpenAI.execute(%{prompt: "map with prompt key"})
-
-      # Other formats converted to string
-      assert {:ok, _result} = OpenAI.execute(%{other: "other format"})
+      assert {:error, @missing} = OpenAI.execute("simple string")
+      assert {:error, @missing} = OpenAI.execute(%{prompt: "map with prompt key"})
+      assert {:error, @missing} = OpenAI.execute(%{other: "other format"})
     end
 
-    test "execute handles various options" do
-      # Force fallback to avoid HTTP calls
+    test "execute returns the typed error whatever the options" do
       System.delete_env("OPENAI_API_KEY")
 
       opts = %{
@@ -124,11 +116,10 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
         max_tokens: 500
       }
 
-      assert {:ok, _result} = OpenAI.execute("test", opts)
+      assert {:error, @missing} = OpenAI.execute("test", opts)
     end
 
-    test "run accepts model parameter and options" do
-      # Force fallback to avoid HTTP calls
+    test "run returns the typed error whatever the options" do
       System.delete_env("OPENAI_API_KEY")
 
       opts = [
@@ -136,30 +127,22 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
         max_tokens: 100
       ]
 
-      assert {:ok, _response, _usage} = OpenAI.run("gpt-4o", "test prompt", opts)
+      assert {:error, @missing} = OpenAI.run("gpt-4o", "test prompt", opts)
     end
 
-    test "run handles streaming option" do
-      # Force fallback to avoid HTTP calls
+    test "run with a stream function returns the typed error and streams nothing" do
       System.delete_env("OPENAI_API_KEY")
+      test_pid = self()
 
       stream_fun = fn chunk ->
-        send(self(), {:stream_chunk, chunk})
+        send(test_pid, {:stream_chunk, chunk})
         :ok
       end
 
-      opts = [stream: stream_fun]
+      assert {:error, @missing} = OpenAI.run("gpt-4o", "test prompt", stream: stream_fun)
 
-      assert {:ok, _response, _usage} = OpenAI.run("gpt-4o", "test prompt", opts)
-
-      # When falling back to Local client, streaming is handled asynchronously via Task.start
-      # with simulated delays. Give adequate time for at least one chunk.
-      # The Local client uses 50-200ms delays per chunk.
-      receive do
-        {:stream_chunk, chunk} -> assert is_binary(chunk)
-      after
-        1500 -> flunk("Expected to receive stream chunk from Local fallback")
-      end
+      # The removed Local fallback streamed mock chunks from a Task after 50-200ms.
+      refute_receive {:stream_chunk, _}, 500
     end
   end
 
@@ -178,22 +161,18 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
       assert default_model == "gpt-4o"
     end
 
-    test "can be called through main client interface" do
-      # Force fallback to avoid HTTP calls
+    test "main client interface passes the typed error through" do
       System.delete_env("OPENAI_API_KEY")
 
-      assert {:ok, response, usage} = Prismatic.LLM.Client.run(:openai, "test prompt")
-      assert is_binary(response)
-      assert is_map(usage)
+      assert {:error, @missing} =
+               Prismatic.LLM.Client.run(:openai, "test prompt", use_router: false)
     end
 
-    test "handles string provider name" do
-      # Force fallback to avoid HTTP calls
+    test "string provider name passes the typed error through" do
       System.delete_env("OPENAI_API_KEY")
 
-      assert {:ok, response, usage} = Prismatic.LLM.Client.run("openai", "test prompt")
-      assert is_binary(response)
-      assert is_map(usage)
+      assert {:error, @missing} =
+               Prismatic.LLM.Client.run("openai", "test prompt", use_router: false)
     end
   end
 
@@ -226,20 +205,16 @@ defmodule Prismatic.LLM.Clients.OpenAI.BasicTest do
     test "functions return proper error tuples" do
       System.delete_env("OPENAI_API_KEY")
 
-      # health_check should return error tuple when unconfigured
-      assert {:error, _reason} = OpenAI.health_check()
-
-      # execute and run should not error (they fall back)
-      assert {:ok, _result} = OpenAI.execute("test")
-      assert {:ok, _response, _usage} = OpenAI.run("gpt-4o", "test")
+      # health_check, execute and run agree on one typed error when unconfigured
+      assert {:error, @missing} = OpenAI.health_check()
+      assert {:error, @missing} = OpenAI.execute("test")
+      assert {:error, @missing} = OpenAI.run("gpt-4o", "test")
     end
 
-    test "error messages are descriptive" do
+    test "the error names the missing variable" do
       System.delete_env("OPENAI_API_KEY")
 
-      assert {:error, reason} = OpenAI.health_check()
-      assert is_binary(reason)
-      assert String.contains?(reason, "OPENAI_API_KEY")
+      assert {:error, {:config, {:missing_env, "OPENAI_API_KEY"}}} = OpenAI.health_check()
     end
   end
 end

@@ -2,427 +2,281 @@ defmodule Prismatic.LLM.Clients.OpenAITest do
   @moduledoc """
   Tests for the OpenAI LLM client implementation.
 
-  This test suite covers:
-  - Basic chat functionality (execute/2 and run/3)
-  - Request/response mapping
-  - Error handling (HTTP errors, JSON errors, timeouts)
-  - Authentication validation
-  - Model mapping
+  Every HTTP request is served by a `Req.Test` stub injected through
+  `config :prismatic, Prismatic.LLM.Clients.OpenAI, req_options: [...]`; no test
+  opens a socket. The suite is `async: false` because it mutates the
+  `OPENAI_API_KEY` environment variable and application env; `setup` restores both.
+
+  This suite covers:
+  - Chat completions through `execute/2` and `run/3` (success, 4xx, 5xx, transport
+    and decode failures)
+  - Request mapping (model, prompt, bearer token)
+  - The typed configuration error for a missing or empty API key, with no fallback
+    to `Prismatic.LLM.Clients.Local` and no HTTP call
   - Health checks
-  - Streaming simulation
-  - Fallback behavior
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Prismatic.LLM.Clients.OpenAI
 
-  # Mock API responses for testing
+  @stub OpenAI
+
   @valid_response %{
     "choices" => [
-      %{
-        "message" => %{
-          "content" => "Hello! How can I help you today?",
-          "role" => "assistant"
-        }
-      }
+      %{"message" => %{"content" => "Hello! How can I help you today?", "role" => "assistant"}}
     ],
-    "usage" => %{
-      "prompt_tokens" => 10,
-      "completion_tokens" => 8,
-      "total_tokens" => 18
-    },
+    "usage" => %{"prompt_tokens" => 10, "completion_tokens" => 8, "total_tokens" => 18},
     "model" => "gpt-4o"
   }
 
-  @error_response %{
-    "error" => %{
-      "type" => "invalid_request_error",
-      "message" => "Invalid model specified",
-      "code" => "model_not_found"
-    }
-  }
+  @missing {:config, {:missing_env, "OPENAI_API_KEY"}}
+  @empty {:config, {:empty_env, "OPENAI_API_KEY"}}
 
   setup do
-    # Store original environment variables
     original_api_key = System.get_env("OPENAI_API_KEY")
+    original_app_env = Application.fetch_env(:prismatic, OpenAI)
 
-    # Clean up after test
+    Application.put_env(:prismatic, OpenAI, req_options: [plug: {Req.Test, @stub}])
+
     on_exit(fn ->
       if original_api_key do
         System.put_env("OPENAI_API_KEY", original_api_key)
       else
         System.delete_env("OPENAI_API_KEY")
       end
+
+      case original_app_env do
+        {:ok, value} -> Application.put_env(:prismatic, OpenAI, value)
+        :error -> Application.delete_env(:prismatic, OpenAI)
+      end
     end)
 
-    %{original_api_key: original_api_key}
+    :ok
   end
 
-  describe "execute/2" do
-    test "successfully processes prompt with valid API key" do
+  describe "execute/2 with an API key" do
+    setup do
       System.put_env("OPENAI_API_KEY", "sk-test-key")
+      :ok
+    end
 
-      # Mock the HTTP request
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
+    test "returns the completion and sends model, prompt and bearer token" do
+      stub_json(200, @valid_response)
 
-      prompt = "Hello, world!"
-      opts = %{temperature: 0.7, max_tokens: 100}
-
-      assert {:ok, result} = OpenAI.execute(prompt, opts)
+      assert {:ok, result} = OpenAI.execute("Hello, world!", %{temperature: 0.7})
       assert result.response == "Hello! How can I help you today?"
       assert result.model == "gpt-4o"
       assert result.usage["total_tokens"] == 18
+
+      assert_received {:openai_request, "POST", "/v1/chat/completions", body, auth}
+      assert body["model"] == "gpt-4o"
+      assert body["messages"] == [%{"role" => "user", "content" => "Hello, world!"}]
+      assert auth == ["Bearer sk-test-key"]
     end
 
-    test "handles prompt as map with :prompt key" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
+    test "accepts a map with a :prompt key and a mapped model" do
+      stub_json(200, @valid_response)
 
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
+      assert {:ok, _result} = OpenAI.execute(%{prompt: "from map"}, %{model: "gpt-4o-mini"})
 
-      prompt = %{prompt: "Hello from map"}
-
-      assert {:ok, result} = OpenAI.execute(prompt)
-      assert result.response == "Hello! How can I help you today?"
+      assert_received {:openai_request, "POST", _path, body, _auth}
+      assert body["model"] == "gpt-4o-mini"
+      assert [%{"content" => "from map"}] = body["messages"]
     end
 
-    test "uses default model when not specified" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
-
-      assert {:ok, _result} = OpenAI.execute("test")
-
-      # Verify the request was made with default model
-      assert_received_request_with_model("gpt-4o")
-    end
-
-    test "maps custom model names correctly" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
-
-      opts = %{model: "gpt-4o-mini"}
-      assert {:ok, _result} = OpenAI.execute("test", opts)
-
-      # Verify the request used the mapped model
-      assert_received_request_with_model("gpt-4o-mini")
-    end
-
-    test "falls back to Local client when API key not configured" do
-      System.delete_env("OPENAI_API_KEY")
-
-      # Should fall back to Local client
-      assert {:ok, result} = OpenAI.execute("test")
-
-      # Local client returns mock data
-      assert is_binary(result.response)
-      # Default model passed through
-      assert result.model == "gpt-4o"
-    end
-
-    test "handles HTTP error responses" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_error(400, @error_response)
+    test "returns the OpenAI error message for a 4xx response" do
+      stub_json(400, error_body("invalid_request_error", "Invalid model specified"))
 
       assert {:error, reason} = OpenAI.execute("test")
-      assert reason =~ "OpenAI API error"
+      assert reason =~ "OpenAI API error 400 (invalid_request_error)"
       assert reason =~ "Invalid model specified"
     end
 
-    test "handles network timeouts" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_timeout()
+    test "returns the rate-limit error for a 429 response" do
+      stub_json(429, error_body("rate_limit_exceeded", "Rate limit exceeded."))
 
       assert {:error, reason} = OpenAI.execute("test")
-      assert reason =~ "HTTP request failed"
+      assert reason =~ "OpenAI API error 429 (rate_limit_exceeded)"
     end
 
-    test "handles invalid JSON responses" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
+    test "returns the server error for a 5xx response" do
+      stub_json(500, error_body("server_error", "The server is currently overloaded."))
 
-      expect_finch_request("https://api.openai.com/v1/chat/completions", "invalid json")
+      assert {:error, reason} = OpenAI.execute("test")
+      assert reason =~ "OpenAI API error 500 (server_error)"
+    end
+
+    test "keeps a non-JSON error body in the error string" do
+      Req.Test.stub(@stub, fn conn ->
+        conn |> Plug.Conn.put_status(502) |> Req.Test.text("Bad Gateway")
+      end)
+
+      assert {:error, "OpenAI API error 502: Bad Gateway"} = OpenAI.execute("test")
+    end
+
+    test "returns a decode error for an invalid JSON 200 body" do
+      Req.Test.stub(@stub, &Req.Test.text(&1, "invalid json"))
 
       assert {:error, reason} = OpenAI.execute("test")
       assert reason =~ "JSON decode failed"
     end
+
+    test "returns a transport error without retrying" do
+      test_pid = self()
+
+      # :timeout is a transient transport error, so any retry setting that retries
+      # a POST (retry: :transient, a custom fun) would hit the stub again. Counting
+      # the hits is what makes "without retrying" an assertion.
+      Req.Test.stub(@stub, fn conn ->
+        send(test_pid, :openai_hit)
+        Req.Test.transport_error(conn, :timeout)
+      end)
+
+      assert {:error, reason} = OpenAI.execute("test")
+      assert reason =~ "HTTP request failed"
+      assert_received :openai_hit
+      refute_received :openai_hit
+    end
   end
 
-  describe "run/3" do
-    test "successfully processes chat completion" do
+  describe "run/3 with an API key" do
+    setup do
       System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
-
-      model = "gpt-4o"
-      prompt = "What is the capital of France?"
-      opts = [temperature: 0.5, max_tokens: 50]
-
-      assert {:ok, response, usage} = OpenAI.run(model, prompt, opts)
-      assert response == "Hello! How can I help you today?"
-      assert usage.input_tokens == 10
-      assert usage.output_tokens == 8
-      assert usage.total_tokens == 18
+      :ok
     end
 
-    test "handles streaming requests" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
+    test "returns text and normalized usage" do
+      stub_json(200, @valid_response)
 
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
+      assert {:ok, response, usage} =
+               OpenAI.run("gpt-4o", "Capital of France?", temperature: 0.5, max_tokens: 50)
 
-      stream_chunks = []
-
-      stream_fun = fn chunk ->
-        send(self(), {:stream_chunk, chunk})
-        :ok
-      end
-
-      opts = [stream: stream_fun]
-
-      assert {:ok, response, usage} = OpenAI.run("gpt-4o", "test", opts)
       assert response == "Hello! How can I help you today?"
+      assert usage == %{input_tokens: 10, output_tokens: 8, total_tokens: 18}
 
-      # Should receive the complete response as a stream chunk
-      assert_received {:stream_chunk, "Hello! How can I help you today?"}
+      assert_received {:openai_request, "POST", _path, body, _auth}
+      assert body["stream"] == false
+      assert body["max_tokens"] == 50
     end
 
-    test "handles empty API key" do
+    test "passes an unknown model through unchanged" do
+      stub_json(200, @valid_response)
+
+      assert {:ok, _response, _usage} = OpenAI.run("custom-fine-tuned-model", "test")
+
+      assert_received {:openai_request, "POST", _path, body, _auth}
+      assert body["model"] == "custom-fine-tuned-model"
+    end
+
+    test "returns the error string for a 5xx response" do
+      stub_json(503, error_body("server_error", "Service unavailable"))
+
+      assert {:error, reason} = OpenAI.run("gpt-4o", "test")
+      assert reason =~ "OpenAI API error 503 (server_error)"
+    end
+
+    test "is reachable through Prismatic.LLM.Client.run/3 on the legacy path" do
+      stub_json(200, @valid_response)
+
+      opts = [model: "gpt-4o", use_router: false]
+
+      assert {:ok, "Hello! How can I help you today?", %{total_tokens: 18}} =
+               Prismatic.LLM.Client.run(:openai, "test prompt", opts)
+    end
+  end
+
+  describe "missing or empty API key" do
+    setup do
+      test_pid = self()
+
+      Req.Test.stub(@stub, fn conn ->
+        send(test_pid, :unexpected_openai_request)
+        Req.Test.json(conn, @valid_response)
+      end)
+
+      :ok
+    end
+
+    test "execute/2 returns the typed config error when the key is unset" do
+      System.delete_env("OPENAI_API_KEY")
+
+      result = OpenAI.execute("test")
+
+      assert {:error, @missing} = result
+      refute match?({:ok, %{response: _}}, result), "a Local mock response came back"
+      refute_received :unexpected_openai_request
+    end
+
+    test "execute/2 returns the typed config error when the key is empty" do
       System.put_env("OPENAI_API_KEY", "")
 
-      assert {:ok, response, _usage} = OpenAI.run("gpt-4o", "test")
+      result = OpenAI.execute(%{prompt: "test"}, %{model: "gpt-4o-mini"})
 
-      # Should fall back to Local client
-      assert is_binary(response)
+      assert {:error, @empty} = result
+      refute match?({:ok, _}, result), "a Local mock response came back"
+      refute_received :unexpected_openai_request
     end
 
-    test "maps unknown models through unchanged" do
+    test "run/3 returns the typed config error and never streams" do
+      System.put_env("OPENAI_API_KEY", "")
+      test_pid = self()
+
+      stream_fun = fn chunk -> send(test_pid, {:chunk, chunk}) end
+
+      result = OpenAI.run("gpt-4o", "test", stream: stream_fun)
+
+      assert {:error, @empty} = result
+      refute match?({:ok, _, _}, result), "a Local mock response came back"
+      refute_receive {:chunk, _}, 300
+      refute_received :unexpected_openai_request
+    end
+
+    test "Prismatic.LLM.Client.run/3 passes the typed error through" do
+      System.delete_env("OPENAI_API_KEY")
+
+      assert {:error, @missing} = Prismatic.LLM.Client.run(:openai, "test", use_router: false)
+    end
+  end
+
+  describe "health_check/1" do
+    test "returns :ok when the key is configured, without an HTTP call" do
       System.put_env("OPENAI_API_KEY", "sk-test-key")
+      assert :ok = OpenAI.health_check()
+    end
 
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
+    test "returns the same typed config error as execute/2 and run/3" do
+      System.delete_env("OPENAI_API_KEY")
+      assert {:error, @missing} = OpenAI.health_check()
 
-      custom_model = "custom-fine-tuned-model"
-      assert {:ok, _response, _usage} = OpenAI.run(custom_model, "test")
-
-      # Should pass through unknown model unchanged
-      assert_received_request_with_model(custom_model)
+      System.put_env("OPENAI_API_KEY", "")
+      assert {:error, @empty} = OpenAI.health_check([])
     end
   end
 
   describe "list_models/0" do
-    test "returns list of supported models" do
+    test "returns the supported models" do
       models = OpenAI.list_models()
 
-      assert is_list(models)
-      assert "gpt-4o" in models
-      assert "gpt-4o-mini" in models
-      assert "gpt-4-turbo" in models
-      assert "gpt-3.5-turbo" in models
-    end
-  end
-
-  describe "health_check/0" do
-    test "returns healthy when API key is configured and API responds" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      # Mock successful minimal request
-      minimal_response = %{
-        "choices" => [%{"message" => %{"content" => "test"}}],
-        "usage" => %{"total_tokens" => 1}
-      }
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", minimal_response)
-
-      assert {:ok, :healthy} = OpenAI.health_check()
-    end
-
-    test "returns error when API key not configured" do
-      System.delete_env("OPENAI_API_KEY")
-
-      assert {:error, reason} = OpenAI.health_check()
-      assert reason =~ "OPENAI_API_KEY environment variable not set"
-    end
-
-    test "returns error when API request fails" do
-      System.put_env("OPENAI_API_KEY", "sk-***REMOVED***")
-
-      expect_finch_error(401, %{
-        "error" => %{
-          "type" => "invalid_request_error",
-          "message" => "Incorrect API key provided"
-        }
-      })
-
-      assert {:error, reason} = OpenAI.health_check()
-      assert reason =~ "OpenAI API error"
-    end
-  end
-
-  # Test helper functions
-
-  defp expect_finch_request(expected_url, response_body) do
-    response_json =
-      if is_binary(response_body), do: response_body, else: Jason.encode!(response_body)
-
-    # Mock successful Finch request
-    Process.put(
-      :mock_finch_response,
-      {:ok,
-       %Finch.Response{
-         status: 200,
-         body: response_json,
-         headers: [{"content-type", "application/json"}]
-       }}
-    )
-
-    Process.put(:expected_url, expected_url)
-  end
-
-  defp expect_finch_error(status, error_body) do
-    error_json = if is_binary(error_body), do: error_body, else: Jason.encode!(error_body)
-
-    Process.put(
-      :mock_finch_response,
-      {:ok,
-       %Finch.Response{
-         status: status,
-         body: error_json,
-         headers: [{"content-type", "application/json"}]
-       }}
-    )
-  end
-
-  defp expect_finch_timeout do
-    Process.put(:mock_finch_response, {:error, %Mint.TransportError{reason: :timeout}})
-  end
-
-  defp assert_received_request_with_model(expected_model) do
-    # In a real implementation, we would capture the request payload
-    # and verify it contains the expected model
-    # For this test, we'll assume the request was made correctly
-    assert Process.get(:expected_url) == "https://api.openai.com/v1/chat/completions"
-  end
-
-  # Mock Finch.request/3 for testing
-  # In a real test environment, you would use a proper mocking library like Mimic
-  defmodule FinchMock do
-    def request(_request, _pool, _opts \\ []) do
-      case Process.get(:mock_finch_response) do
-        nil -> {:error, :no_mock_configured}
-        response -> response
+      for model <- ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"] do
+        assert model in models
       end
     end
   end
 
-  # Test configuration validation
-  describe "configuration validation" do
-    test "validates API key format" do
-      # Test various invalid API key formats
-      invalid_keys = [nil, "", "   ", "***REMOVED***", "sk-"]
+  defp stub_json(status, body) do
+    test_pid = self()
 
-      for key <- invalid_keys do
-        if key do
-          System.put_env("OPENAI_API_KEY", key)
-        else
-          System.delete_env("OPENAI_API_KEY")
-        end
+    Req.Test.stub(@stub, fn conn ->
+      {:ok, raw, conn} = Plug.Conn.read_body(conn)
+      auth = Plug.Conn.get_req_header(conn, "authorization")
+      send(test_pid, {:openai_request, conn.method, conn.request_path, Jason.decode!(raw), auth})
 
-        assert {:error, _reason} = OpenAI.health_check()
-      end
-    end
-
-    test "accepts valid API key format" do
-      valid_keys = [
-        "***REMOVED***",
-        "sk-proj-1234567890abcdef",
-        "sk-test-1234567890abcdef"
-      ]
-
-      for key <- valid_keys do
-        System.put_env("OPENAI_API_KEY", key)
-
-        # Mock successful response
-        expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
-
-        assert {:ok, :healthy} = OpenAI.health_check()
-      end
-    end
+      conn
+      |> Plug.Conn.put_status(status)
+      |> Req.Test.json(body)
+    end)
   end
 
-  # Integration with existing LLM Client interface
-  describe "LLM Client integration" do
-    test "integrates with Prismatic.LLM.Client.run/3" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", @valid_response)
-
-      # Test through the main client interface
-      assert {:ok, response, usage} = Prismatic.LLM.Client.run(:openai, "gpt-4o", "test prompt")
-      assert response == "Hello! How can I help you today?"
-      assert usage.total_tokens == 18
-    end
-
-    test "appears in provider list" do
-      providers = Prismatic.LLM.Client.list_providers()
-      assert :openai in providers
-    end
-
-    test "returns correct default model" do
-      default_model = Prismatic.LLM.Client.default_model(:openai)
-      assert default_model == "gpt-4o"
-    end
-
-    test "provider availability check" do
-      assert Prismatic.LLM.Client.provider_available?(:openai) == true
-    end
-  end
-
-  # Test error scenarios
-  describe "error handling" do
-    test "handles rate limiting (429 errors)" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      rate_limit_error = %{
-        "error" => %{
-          "type" => "rate_limit_exceeded",
-          "message" => "Rate limit exceeded. Please try again later."
-        }
-      }
-
-      expect_finch_error(429, rate_limit_error)
-
-      assert {:error, reason} = OpenAI.execute("test")
-      assert reason =~ "rate_limit_exceeded"
-    end
-
-    test "handles server errors (5xx)" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      server_error = %{
-        "error" => %{
-          "type" => "server_error",
-          "message" => "The server is currently overloaded."
-        }
-      }
-
-      expect_finch_error(500, server_error)
-
-      assert {:error, reason} = OpenAI.execute("test")
-      assert reason =~ "server_error"
-    end
-
-    test "handles malformed response" do
-      System.put_env("OPENAI_API_KEY", "sk-test-key")
-
-      malformed_response = %{
-        "unexpected_field" => "unexpected_value"
-        # Missing required 'choices' field
-      }
-
-      expect_finch_request("https://api.openai.com/v1/chat/completions", malformed_response)
-
-      assert {:error, _reason} = OpenAI.execute("test")
-    end
-  end
+  defp error_body(type, message), do: %{"error" => %{"type" => type, "message" => message}}
 end
