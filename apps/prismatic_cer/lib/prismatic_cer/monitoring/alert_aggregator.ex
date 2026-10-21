@@ -54,10 +54,13 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
   @type aggregation_opts :: keyword()
 
   # Configuration
-  @aggregation_window_ms 5 * 60 * 1_000  # 5 minutes
-  @dedup_window_ms 60 * 60 * 1_000  # 1 hour
+  # 5 minutes
+  @aggregation_window_ms 5 * 60 * 1_000
+  # 1 hour
+  @dedup_window_ms 60 * 60 * 1_000
   @rate_limit_per_hour 10
-  @flush_interval_ms 30_000  # 30 seconds
+  # 30 seconds
+  @flush_interval_ms 30_000
   @max_pending_alerts 100
 
   # ============================================================================
@@ -293,9 +296,14 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
 
     # Update entity config
     new_config =
-      Map.update(state.entity_config, entity_id, %{webhook_url: webhook_url, count: 1}, fn config ->
-        %{config | webhook_url: webhook_url || config.webhook_url, count: config.count + 1}
-      end)
+      Map.update(
+        state.entity_config,
+        entity_id,
+        %{webhook_url: webhook_url, count: 1},
+        fn config ->
+          %{config | webhook_url: webhook_url || config.webhook_url, count: config.count + 1}
+        end
+      )
 
     %{state | pending: new_pending, entity_config: new_config}
   end

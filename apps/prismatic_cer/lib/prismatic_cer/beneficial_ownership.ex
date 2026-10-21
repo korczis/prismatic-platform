@@ -81,44 +81,61 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   require Logger
   alias PrismaticCer.{Cache, NomineeRisk, TaxAuthority}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir, Justice, RejstrikFirem}
+
+  alias PrismaticOsintSources.Adapters.Czech.{
+    Ares,
+    CommercialRegister,
+    Isir,
+    Justice,
+    RejstrikFirem
+  }
+
   alias PrismaticOsintSources.Adapters.EU.EBR
 
   @cache_table :cer_ownership
-  @cache_ttl 86_400  # 24 hours
-  @default_timeout 10_000  # 10 seconds default
+  # 24 hours
+  @cache_ttl 86_400
+  # 10 seconds default
+  @default_timeout 10_000
 
   # Per-source timeouts - Critical government sources get more time
   @source_timeouts %{
-    justice: 30_000,              # 30s - Justice.cz can be slow (session handling, complex queries)
-    commercial_register: 30_000,  # 30s - OR.justice.cz can be slow (HTML parsing, large datasets)
-    ebr: 45_000,                  # 45s - Cross-border EU queries are slowest
-    tax_authority: 15_000,        # 15s - Tax authority has good infrastructure
-    ares: 10_000,                 # 10s - ARES is usually fast
-    isir_deep: 20_000,            # 20s - Deep document parsing takes time
-    rejstrik_firem: 15_000        # 15s - Commercial aggregator, usually responsive
+    # 30s - Justice.cz can be slow (session handling, complex queries)
+    justice: 30_000,
+    # 30s - OR.justice.cz can be slow (HTML parsing, large datasets)
+    commercial_register: 30_000,
+    # 45s - Cross-border EU queries are slowest
+    ebr: 45_000,
+    # 15s - Tax authority has good infrastructure
+    tax_authority: 15_000,
+    # 10s - ARES is usually fast
+    ares: 10_000,
+    # 20s - Deep document parsing takes time
+    isir_deep: 20_000,
+    # 15s - Commercial aggregator, usually responsive
+    rejstrik_firem: 15_000
   }
 
   @type beneficial_owner :: %{
-    name: String.t(),
-    ownership_percentage: float() | nil,
-    role: String.t() | nil,
-    verified: boolean(),
-    sources: [atom()],
-    confidence: :high | :medium | :low
-  }
+          name: String.t(),
+          ownership_percentage: float() | nil,
+          role: String.t() | nil,
+          verified: boolean(),
+          sources: [atom()],
+          confidence: :high | :medium | :low
+        }
 
   @type ownership_result :: %{
-    beneficial_owners: [beneficial_owner()],
-    share_capital: Decimal.t() | nil,
-    verified: boolean(),
-    verification_sources: [atom()],
-    confidence: :high | :medium | :low,
-    fetched_at: DateTime.t(),
-    cache_ttl: integer(),
-    metadata: map(),
-    nominee_risk_assessment: map() | nil
-  }
+          beneficial_owners: [beneficial_owner()],
+          share_capital: Decimal.t() | nil,
+          verified: boolean(),
+          verification_sources: [atom()],
+          confidence: :high | :medium | :low,
+          fetched_at: DateTime.t(),
+          cache_ttl: integer(),
+          metadata: map(),
+          nominee_risk_assessment: map() | nil
+        }
 
   # ============================================================================
   # Public API
@@ -264,9 +281,10 @@ defmodule PrismaticCer.BeneficialOwnership do
     owners = Map.get(ownership_info, :owners) || Map.get(ownership_info, "owners") || []
 
     # Group owners by level (direct vs indirect)
-    {direct_owners, indirect_owners} = Enum.split_with(owners, fn owner ->
-      Map.get(owner, :ownership_type) == :direct or Map.get(owner, "ownership_type") == "direct"
-    end)
+    {direct_owners, indirect_owners} =
+      Enum.split_with(owners, fn owner ->
+        Map.get(owner, :ownership_type) == :direct or Map.get(owner, "ownership_type") == "direct"
+      end)
 
     # Extract countries involved
     countries = extract_countries(owners)
@@ -284,7 +302,8 @@ defmodule PrismaticCer.BeneficialOwnership do
       ultimate_owners: ultimate_owners,
       cross_border: Enum.count(countries) > 1,
       countries_involved: Enum.sort(Enum.uniq(countries)),
-      share_capital: Map.get(ownership_info, :share_capital) || Map.get(ownership_info, "share_capital"),
+      share_capital:
+        Map.get(ownership_info, :share_capital) || Map.get(ownership_info, "share_capital"),
       verified: true,
       fetched_at: DateTime.utc_now()
     }
@@ -292,9 +311,11 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Add cross-border links if available
     if links do
       Map.merge(result, %{
-        parent_companies: Map.get(links, :parent_companies) || Map.get(links, "parent_companies") || [],
+        parent_companies:
+          Map.get(links, :parent_companies) || Map.get(links, "parent_companies") || [],
         subsidiaries: Map.get(links, :subsidiaries) || Map.get(links, "subsidiaries") || [],
-        sister_companies: Map.get(links, :sister_companies) || Map.get(links, "sister_companies") || []
+        sister_companies:
+          Map.get(links, :sister_companies) || Map.get(links, "sister_companies") || []
       })
     else
       result
@@ -305,23 +326,26 @@ defmodule PrismaticCer.BeneficialOwnership do
     chain = []
 
     # Level 1: Direct owners
-    chain = if direct_owners != [] do
-      [%{level: 1, owners: format_owners_for_chain(direct_owners)} | chain]
-    else
-      chain
-    end
+    chain =
+      if direct_owners != [] do
+        [%{level: 1, owners: format_owners_for_chain(direct_owners)} | chain]
+      else
+        chain
+      end
 
     # Additional levels: Indirect owners (grouped by via_company)
     if include_indirect and indirect_owners != [] do
       grouped = Enum.group_by(indirect_owners, &Map.get(&1, :via_company))
 
-      levels = Enum.map(grouped, fn {via_company, owners} ->
-        %{
-          level: 2,  # Simplified - in reality would need to calculate actual level
-          via: via_company,
-          owners: format_owners_for_chain(owners)
-        }
-      end)
+      levels =
+        Enum.map(grouped, fn {via_company, owners} ->
+          %{
+            # Simplified - in reality would need to calculate actual level
+            level: 2,
+            via: via_company,
+            owners: format_owners_for_chain(owners)
+          }
+        end)
 
       chain ++ levels
     else
@@ -334,8 +358,13 @@ defmodule PrismaticCer.BeneficialOwnership do
       %{
         name: Map.get(owner, :name) || Map.get(owner, "name"),
         country: Map.get(owner, :country) || Map.get(owner, "country"),
-        percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
-        type: if(Map.get(owner, :type) == :person or Map.get(owner, "type") == "person", do: :person, else: :company)
+        percentage:
+          Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+        type:
+          if(Map.get(owner, :type) == :person or Map.get(owner, "type") == "person",
+            do: :person,
+            else: :company
+          )
       }
     end)
   end
@@ -344,7 +373,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     owners
     |> Enum.map(fn owner -> Map.get(owner, :country) || Map.get(owner, "country") end)
     |> Enum.reject(&is_nil/1)
-    |> Enum.concat(["CZ"])  # Always include Czech Republic
+    # Always include Czech Republic
+    |> Enum.concat(["CZ"])
   end
 
   defp find_ultimate_owners(owners) do
@@ -352,26 +382,34 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Czech Law (Act 253/2008 Coll. § 4): UBO = natural person with >25% ownership OR ultimate control
     # Corporate shareholders (like APIPA HOLDING A.S.) are NOT ultimate beneficial owners
 
-    ultimate_natural_persons = owners
-    |> Enum.filter(fn owner ->
-      # STRICT FILTER: Only natural persons qualify as UBOs
-      owner_type = Map.get(owner, :type) || Map.get(owner, "type")
-      is_natural_person = owner_type == :person or owner_type == "person" or
-                         String.contains?(to_string(owner_type || ""), ["person", "natural", "individual"])
+    ultimate_natural_persons =
+      owners
+      |> Enum.filter(fn owner ->
+        # STRICT FILTER: Only natural persons qualify as UBOs
+        owner_type = Map.get(owner, :type) || Map.get(owner, "type")
 
-      # Additional validation: Check ownership threshold (>25% or controlling)
-      ownership_pct = Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage") || 0
+        is_natural_person =
+          owner_type == :person or owner_type == "person" or
+            String.contains?(to_string(owner_type || ""), ["person", "natural", "individual"])
 
-      # Must be natural person AND meet ownership/control criteria
-      is_natural_person and (ownership_pct > 25.0 or Map.get(owner, :controlling_interest) == true)
-    end)
+        # Additional validation: Check ownership threshold (>25% or controlling)
+        ownership_pct =
+          Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage") || 0
+
+        # Must be natural person AND meet ownership/control criteria
+        is_natural_person and
+          (ownership_pct > 25.0 or Map.get(owner, :controlling_interest) == true)
+      end)
 
     # If no natural persons with sufficient ownership found, return empty list
     # This correctly indicates that UBOs cannot be identified from available data
     case ultimate_natural_persons do
       [] ->
         # Log this situation for akciová společnost companies
-        Logger.info("No ultimate natural person beneficial owners identified - corporate shareholders only")
+        Logger.info(
+          "No ultimate natural person beneficial owners identified - corporate shareholders only"
+        )
+
         []
 
       persons ->
@@ -386,10 +424,20 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp fetch_and_merge(ico, cache_key, start_time, opts) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
+
     # CNB removed - only relevant for regulated financial institutions (banks, insurance companies, investment funds)
     # For regular s.r.o. companies, CNB has no beneficial ownership data
     # rejstrik_firem added for external cross-validation
-    sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :rejstrik_firem, :ares, :ebr, :isir_deep])
+    sources =
+      Keyword.get(opts, :sources, [
+        :tax_authority,
+        :justice,
+        :commercial_register,
+        :rejstrik_firem,
+        :ares,
+        :ebr,
+        :isir_deep
+      ])
 
     # Execute parallel queries with timeout (6 sources: Tax Authority, Justice.cz, Commercial Register, ARES, EBR, ISIR Deep)
     source_results = query_sources_parallel(ico, sources, timeout)
@@ -409,15 +457,20 @@ defmodule PrismaticCer.BeneficialOwnership do
   # Builds the verification result from the per-source results of one query
   # round. Exposed (undocumented) so the aggregation can be tested without
   # live registries.
-  @spec assemble_result(%{optional(atom()) => {:ok, list()} | {:error, term()}}, String.t(),
-          integer(), keyword()) :: {:ok, ownership_result()} | {:error, :all_sources_failed}
+  @spec assemble_result(
+          %{optional(atom()) => {:ok, list()} | {:error, term()}},
+          String.t(),
+          integer(),
+          keyword()
+        ) :: {:ok, ownership_result()} | {:error, :all_sources_failed}
   def assemble_result(source_results, ico, start_time, opts \\ []) do
     assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
 
     # Check if we have at least one successful source
-    successful_sources = Enum.reject(source_results, fn {_, result} ->
-      match?({:error, _}, result)
-    end)
+    successful_sources =
+      Enum.reject(source_results, fn {_, result} ->
+        match?({:error, _}, result)
+      end)
 
     if Enum.empty?(successful_sources) do
       Logger.error("BeneficialOwnership: All sources failed for #{ico}")
@@ -427,11 +480,12 @@ defmodule PrismaticCer.BeneficialOwnership do
       merged_result = merge_ownership_data(source_results, ico, start_time)
 
       # Add nominee risk assessment if requested
-      final_result = if assess_nominee do
-        add_nominee_risk_assessment(merged_result, ico, source_results)
-      else
-        merged_result
-      end
+      final_result =
+        if assess_nominee do
+          add_nominee_risk_assessment(merged_result, ico, source_results)
+        else
+          merged_result
+        end
 
       {:ok, final_result}
     end
@@ -441,17 +495,19 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Use per-source timeouts defined in @source_timeouts
     # Critical sources (Justice.cz, OR) get 30s, fast sources (ARES) get 10s
 
-    tasks = Enum.map(sources, fn source ->
-      # Get source-specific timeout, fallback to default
-      source_timeout = Map.get(@source_timeouts, source, @default_timeout)
+    tasks =
+      Enum.map(sources, fn source ->
+        # Get source-specific timeout, fallback to default
+        source_timeout = Map.get(@source_timeouts, source, @default_timeout)
 
-      Task.async(fn ->
-        {source, query_single_source(source, ico, source_timeout)}
+        Task.async(fn ->
+          {source, query_single_source(source, ico, source_timeout)}
+        end)
       end)
-    end)
 
     # Find maximum timeout across all sources for yield_many
-    max_timeout = sources
+    max_timeout =
+      sources
       |> Enum.map(fn source -> Map.get(@source_timeouts, source, @default_timeout) end)
       |> Enum.max()
 
@@ -532,7 +588,10 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp query_single_source(:tax_authority, ico, timeout) do
     Logger.debug("Querying Tax Authority for #{ico}")
 
-    case apply_timeout(fn -> TaxAuthority.get_beneficial_owners_from_vat_registry(ico) end, timeout) do
+    case apply_timeout(
+           fn -> TaxAuthority.get_beneficial_owners_from_vat_registry(ico) end,
+           timeout
+         ) do
       {:ok, tax_data} ->
         {:ok, format_tax_authority_owners(tax_data)}
 
@@ -546,7 +605,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     Logger.debug("Querying ISIR deep document parsing for #{ico}")
 
     # Enhanced ISIR with document parsing for ownership extraction
-    result = apply_timeout(fn -> Isir.extract_ownership_from_insolvency_documents(ico) end, timeout)
+    result =
+      apply_timeout(fn -> Isir.extract_ownership_from_insolvency_documents(ico) end, timeout)
 
     case result do
       {:ok, _} -> :ok
@@ -604,16 +664,19 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_justice_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
       # Support both :share and :ownership_pct field names from Justice.cz
-      ownership = Map.get(owner, :ownership_pct) ||
-                  Map.get(owner, "ownership_pct") ||
-                  parse_percentage(Map.get(owner, :share) || Map.get(owner, "share"))
+      ownership =
+        Map.get(owner, :ownership_pct) ||
+          Map.get(owner, "ownership_pct") ||
+          parse_percentage(Map.get(owner, :share) || Map.get(owner, "share"))
 
       %{
-        name: Map.get(owner, :name) || Map.get(owner, "name"),  # Keep original name, don't normalize yet
+        # Keep original name, don't normalize yet
+        name: Map.get(owner, :name) || Map.get(owner, "name"),
         ownership_percentage: ownership,
         role: Map.get(owner, :role) || Map.get(owner, "role"),
         address: Map.get(owner, :address) || Map.get(owner, "address"),
-        share_number: Map.get(owner, :share_number) || Map.get(owner, "share_number"),  # Preserve share number
+        # Preserve share number
+        share_number: Map.get(owner, :share_number) || Map.get(owner, "share_number"),
         source: :justice
       }
     end)
@@ -624,15 +687,17 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_commercial_register_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
       # Commercial Register returns :ownership_pct directly as a float
-      ownership = Map.get(owner, :ownership_pct) || Map.get(owner, "ownership_pct") ||
-                  parse_percentage(Map.get(owner, :shares) || Map.get(owner, "shares"))
+      ownership =
+        Map.get(owner, :ownership_pct) || Map.get(owner, "ownership_pct") ||
+          parse_percentage(Map.get(owner, :shares) || Map.get(owner, "shares"))
 
       %{
         name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
         ownership_percentage: ownership,
         role: Map.get(owner, :role) || Map.get(owner, "role"),
-        since: Map.get(owner, :appointment_date) || Map.get(owner, "appointment_date") ||
-               Map.get(owner, :since) || Map.get(owner, "since"),
+        since:
+          Map.get(owner, :appointment_date) || Map.get(owner, "appointment_date") ||
+            Map.get(owner, :since) || Map.get(owner, "since"),
         source: :commercial_register
       }
     end)
@@ -643,21 +708,24 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp extract_ares_owners(company_data) when is_map(company_data) do
     # ARES typically has statutory representatives, not beneficial owners
     # Extract what we can from statutory body
-    statutory = Map.get(company_data, :statutory_body) || Map.get(company_data, "statutory_body") || []
+    statutory =
+      Map.get(company_data, :statutory_body) || Map.get(company_data, "statutory_body") || []
 
     case statutory do
       members when is_list(members) ->
         Enum.map(members, fn member ->
           %{
             name: normalize_name(extract_member_name(member)),
-            ownership_percentage: nil,  # ARES doesn't provide ownership
+            # ARES doesn't provide ownership
+            ownership_percentage: nil,
             role: extract_member_role(member),
             since: extract_member_since(member),
             source: :ares
           }
         end)
 
-      _ -> []
+      _ ->
+        []
     end
   end
 
@@ -669,12 +737,17 @@ defmodule PrismaticCer.BeneficialOwnership do
     Enum.map(owners, fn owner ->
       %{
         name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
+        ownership_percentage:
+          parse_percentage(
+            Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")
+          ),
         role: Map.get(owner, :role) || Map.get(owner, "role"),
-        ownership_type: Map.get(owner, :ownership_type) || Map.get(owner, "ownership_type") || :direct,
+        ownership_type:
+          Map.get(owner, :ownership_type) || Map.get(owner, "ownership_type") || :direct,
         country: Map.get(owner, :country) || Map.get(owner, "country"),
         via_company: Map.get(owner, :via_company) || Map.get(owner, "via_company"),
-        verified: true,  # EBR data is typically verified through official registers
+        # EBR data is typically verified through official registers
+        verified: true,
         source: :ebr
       }
     end)
@@ -687,19 +760,22 @@ defmodule PrismaticCer.BeneficialOwnership do
     owners = Map.get(tax_data, :beneficial_owners) || []
 
     # Add additional metadata from Tax Authority
-    base_owners = Enum.map(owners, fn owner ->
-      %{
-        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :percentage) || Map.get(owner, "percentage")),
-        nationality: Map.get(owner, :nationality) || "CZ",
-        pep: Map.get(owner, :pep) || false,
-        verified_by_government: true,  # Tax Authority data is government-verified
-        aml_compliant: Map.get(tax_data, :aml_reporting_compliant) || false,
-        vat_registered: Map.get(tax_data, :has_vat_registration) || false,
-        role: Map.get(owner, :role),
-        source: :tax_authority
-      }
-    end)
+    base_owners =
+      Enum.map(owners, fn owner ->
+        %{
+          name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+          ownership_percentage:
+            parse_percentage(Map.get(owner, :percentage) || Map.get(owner, "percentage")),
+          nationality: Map.get(owner, :nationality) || "CZ",
+          pep: Map.get(owner, :pep) || false,
+          # Tax Authority data is government-verified
+          verified_by_government: true,
+          aml_compliant: Map.get(tax_data, :aml_reporting_compliant) || false,
+          vat_registered: Map.get(tax_data, :has_vat_registration) || false,
+          role: Map.get(owner, :role),
+          source: :tax_authority
+        }
+      end)
 
     # If no beneficial owners but we have VAT/AML data, include metadata
     if Enum.empty?(base_owners) && Map.get(tax_data, :has_vat_registration) do
@@ -718,32 +794,40 @@ defmodule PrismaticCer.BeneficialOwnership do
     shareholder_creditors = Map.get(ownership_data, :shareholders_as_creditors) || []
 
     # Convert beneficial owners from documents
-    owners_from_docs = Enum.map(beneficial_owners, fn owner ->
-      %{
-        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
-        role: Map.get(owner, :role),
-        ownership_type: Map.get(owner, :ownership_type) || :direct,
-        verified_by_court: Map.get(owner, :verified_by_court) || true,
-        document_type: Map.get(owner, :document_type),
-        insolvency_disclosed: true,
-        confidence: Map.get(owner, :confidence) || 0.85,
-        source: :isir_deep
-      }
-    end)
+    owners_from_docs =
+      Enum.map(beneficial_owners, fn owner ->
+        %{
+          name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+          ownership_percentage:
+            parse_percentage(
+              Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")
+            ),
+          role: Map.get(owner, :role),
+          ownership_type: Map.get(owner, :ownership_type) || :direct,
+          verified_by_court: Map.get(owner, :verified_by_court) || true,
+          document_type: Map.get(owner, :document_type),
+          insolvency_disclosed: true,
+          confidence: Map.get(owner, :confidence) || 0.85,
+          source: :isir_deep
+        }
+      end)
 
     # Convert shareholder-creditors (indirect ownership evidence)
-    creditor_owners = Enum.map(shareholder_creditors, fn creditor ->
-      %{
-        name: normalize_name(Map.get(creditor, :creditor_name) || Map.get(creditor, "creditor_name")),
-        ownership_percentage: Map.get(creditor, :estimated_ownership),
-        ownership_type: :inferred_from_debt,
-        claim_amount: Map.get(creditor, :claim_amount),
-        ownership_likelihood: Map.get(creditor, :ownership_likelihood) || 0.7,
-        verified_by_court: true,
-        source: :isir_creditor
-      }
-    end)
+    creditor_owners =
+      Enum.map(shareholder_creditors, fn creditor ->
+        %{
+          name:
+            normalize_name(
+              Map.get(creditor, :creditor_name) || Map.get(creditor, "creditor_name")
+            ),
+          ownership_percentage: Map.get(creditor, :estimated_ownership),
+          ownership_type: :inferred_from_debt,
+          claim_amount: Map.get(creditor, :claim_amount),
+          ownership_likelihood: Map.get(creditor, :ownership_likelihood) || 0.7,
+          verified_by_court: true,
+          source: :isir_creditor
+        }
+      end)
 
     # Combine both sources
     owners_from_docs ++ creditor_owners
@@ -755,7 +839,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     Enum.map(owners, fn owner ->
       %{
         name: Map.get(owner, :name) || Map.get(owner, "name"),
-        ownership_percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+        ownership_percentage:
+          Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
         role: Map.get(owner, :role) || Map.get(owner, "role"),
         since: Map.get(owner, :since) || Map.get(owner, "since"),
         address: Map.get(owner, :address) || Map.get(owner, "address"),
@@ -768,19 +853,24 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp extract_member_name(member) when is_map(member) do
     Map.get(member, :name) || Map.get(member, "name") ||
-    "#{Map.get(member, :first_name) || Map.get(member, "first_name")} #{Map.get(member, :last_name) || Map.get(member, "last_name")}"
+      "#{Map.get(member, :first_name) || Map.get(member, "first_name")} #{Map.get(member, :last_name) || Map.get(member, "last_name")}"
   end
+
   defp extract_member_name(name) when is_binary(name), do: name
   defp extract_member_name(_), do: "Unknown"
 
   defp extract_member_role(member) when is_map(member) do
-    Map.get(member, :function) || Map.get(member, "function") || Map.get(member, :role) || Map.get(member, "role") || "jednatel"
+    Map.get(member, :function) || Map.get(member, "function") || Map.get(member, :role) ||
+      Map.get(member, "role") || "jednatel"
   end
+
   defp extract_member_role(_), do: "jednatel"
 
   defp extract_member_since(member) when is_map(member) do
-    Map.get(member, :since) || Map.get(member, "since") || Map.get(member, :from_date) || Map.get(member, "from_date")
+    Map.get(member, :since) || Map.get(member, "since") || Map.get(member, :from_date) ||
+      Map.get(member, "from_date")
   end
+
   defp extract_member_since(_), do: nil
 
   # ============================================================================
@@ -815,12 +905,14 @@ defmodule PrismaticCer.BeneficialOwnership do
 
     # Calculate verification status and confidence (Tax Authority is government-verified)
     verification_sources = get_verification_sources(source_results)
-    {verified, confidence} = calculate_verification_and_confidence(
-      merged_owners,
-      verification_sources,
-      justice_data,
-      tax_authority_data
-    )
+
+    {verified, confidence} =
+      calculate_verification_and_confidence(
+        merged_owners,
+        verification_sources,
+        justice_data,
+        tax_authority_data
+      )
 
     # Extract share capital (prioritize Tax Authority, Justice.cz, then EBR)
     share_capital =
@@ -837,14 +929,16 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Build final result
     %{
       beneficial_owners: merged_owners,
-      owners: merged_owners,  # Legacy compatibility for tests
+      # Legacy compatibility for tests
+      owners: merged_owners,
       share_capital: share_capital,
       verified: verified,
       verification_sources: verification_sources,
       confidence: confidence_to_numeric(confidence),
       fetched_at: DateTime.utc_now(),
       cache_ttl: @cache_ttl,
-      nominee_risk_assessment: nil,  # Will be added by add_nominee_risk_assessment if requested
+      # Will be added by add_nominee_risk_assessment if requested
+      nominee_risk_assessment: nil,
       metadata: %{
         ico: ico,
         query_duration_ms: System.monotonic_time(:millisecond) - start_time,
@@ -861,64 +955,84 @@ defmodule PrismaticCer.BeneficialOwnership do
     }
   end
 
-  defp collect_all_owners(tax_authority_result, justice_result, commercial_result, rejstrik_firem_result, ares_result, ebr_result, isir_deep_result) do
+  defp collect_all_owners(
+         tax_authority_result,
+         justice_result,
+         commercial_result,
+         rejstrik_firem_result,
+         ares_result,
+         ebr_result,
+         isir_deep_result
+       ) do
     owners = []
 
     # Tax Authority has highest priority (government-verified data) - BRAVO SQUAD
-    owners = case tax_authority_result do
-      {:ok, tax_owners} -> owners ++ Enum.map(tax_owners, &Map.put(&1, :priority, 0))
-      _ -> owners
-    end
+    owners =
+      case tax_authority_result do
+        {:ok, tax_owners} -> owners ++ Enum.map(tax_owners, &Map.put(&1, :priority, 0))
+        _ -> owners
+      end
 
-    owners = case justice_result do
-      {:ok, justice_owners} -> owners ++ Enum.map(justice_owners, &Map.put(&1, :priority, 1))
-      _ -> owners
-    end
+    owners =
+      case justice_result do
+        {:ok, justice_owners} -> owners ++ Enum.map(justice_owners, &Map.put(&1, :priority, 1))
+        _ -> owners
+      end
 
     # EBR has high priority for cross-border verification
-    owners = case ebr_result do
-      {:ok, ebr_owners} -> owners ++ Enum.map(ebr_owners, &Map.put(&1, :priority, 1))
-      _ -> owners
-    end
+    owners =
+      case ebr_result do
+        {:ok, ebr_owners} -> owners ++ Enum.map(ebr_owners, &Map.put(&1, :priority, 1))
+        _ -> owners
+      end
 
     # Rejstrik Firem for cross-validation (medium-high priority as commercial aggregator)
-    owners = case rejstrik_firem_result do
-      {:ok, rejstrik_owners} -> owners ++ Enum.map(rejstrik_owners, &Map.put(&1, :priority, 2))
-      _ -> owners
-    end
+    owners =
+      case rejstrik_firem_result do
+        {:ok, rejstrik_owners} -> owners ++ Enum.map(rejstrik_owners, &Map.put(&1, :priority, 2))
+        _ -> owners
+      end
 
     # ISIR deep parsing has medium-high priority (court-verified documents) - CHARLIE SQUAD
-    owners = case isir_deep_result do
-      {:ok, isir_owners} -> owners ++ Enum.map(isir_owners, &Map.put(&1, :priority, 2))
-      _ -> owners
-    end
+    owners =
+      case isir_deep_result do
+        {:ok, isir_owners} -> owners ++ Enum.map(isir_owners, &Map.put(&1, :priority, 2))
+        _ -> owners
+      end
 
-    owners = case commercial_result do
-      {:ok, commercial_owners} -> owners ++ Enum.map(commercial_owners, &Map.put(&1, :priority, 3))
-      _ -> owners
-    end
+    owners =
+      case commercial_result do
+        {:ok, commercial_owners} ->
+          owners ++ Enum.map(commercial_owners, &Map.put(&1, :priority, 3))
 
-    owners = case ares_result do
-      {:ok, ares_owners} -> owners ++ Enum.map(ares_owners, &Map.put(&1, :priority, 4))
-      _ -> owners
-    end
+        _ ->
+          owners
+      end
+
+    owners =
+      case ares_result do
+        {:ok, ares_owners} -> owners ++ Enum.map(ares_owners, &Map.put(&1, :priority, 4))
+        _ -> owners
+      end
 
     owners
   end
 
   defp merge_owners_with_priority(all_owners) do
-    merged = all_owners
-    |> Enum.group_by(&normalize_name(&1.name))
-    |> Enum.map(fn {normalized_name, owner_entries} ->
-      merge_single_owner(normalized_name, owner_entries)
-    end)
-    |> Enum.filter(& &1)  # Remove nil entries
+    merged =
+      all_owners
+      |> Enum.group_by(&normalize_name(&1.name))
+      |> Enum.map(fn {normalized_name, owner_entries} ->
+        merge_single_owner(normalized_name, owner_entries)
+      end)
+      # Remove nil entries
+      |> Enum.filter(& &1)
 
     # Validate and normalize ownership percentages
     normalized = normalize_ownership_percentages(merged)
 
     # Sort by ownership percentage
-    Enum.sort_by(normalized, & (&1.ownership_percentage || 0.0), &>=/2)
+    Enum.sort_by(normalized, &(&1.ownership_percentage || 0.0), &>=/2)
   end
 
   defp normalize_ownership_percentages([]) do
@@ -927,9 +1041,10 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp normalize_ownership_percentages(owners) when is_list(owners) do
     # Get all non-nil ownership percentages
-    percentages = owners
-    |> Enum.map(& &1.ownership_percentage)
-    |> Enum.reject(&is_nil/1)
+    percentages =
+      owners
+      |> Enum.map(& &1.ownership_percentage)
+      |> Enum.reject(&is_nil/1)
 
     cond do
       # No percentages - can't normalize
@@ -938,8 +1053,12 @@ defmodule PrismaticCer.BeneficialOwnership do
 
       # Multiple owners all have 100% - this is impossible, reset all to nil
       # Single owner with 100% is valid for s.r.o. companies
-      Enum.count(percentages) == Enum.count(owners) and Enum.count(owners) > 1 and Enum.all?(percentages, &(&1 == 100.0)) ->
-        Logger.warning("Detected impossible ownership: all #{Enum.count(owners)} owners have 100%. Setting to nil.")
+      Enum.count(percentages) == Enum.count(owners) and Enum.count(owners) > 1 and
+          Enum.all?(percentages, &(&1 == 100.0)) ->
+        Logger.warning(
+          "Detected impossible ownership: all #{Enum.count(owners)} owners have 100%. Setting to nil."
+        )
+
         Enum.map(owners, fn owner ->
           %{owner | ownership_percentage: nil}
         end)
@@ -956,9 +1075,12 @@ defmodule PrismaticCer.BeneficialOwnership do
           # Sum is way off - normalize proportionally
           total > 0 ->
             Logger.info("Normalizing ownership percentages (total: #{total}% -> 100%)")
+
             Enum.map(owners, fn owner ->
               case owner.ownership_percentage do
-                nil -> owner
+                nil ->
+                  owner
+
                 pct ->
                   normalized = Float.round(pct / total * 100, 2)
                   %{owner | ownership_percentage: normalized}
@@ -984,22 +1106,26 @@ defmodule PrismaticCer.BeneficialOwnership do
     base = List.first(sorted_entries)
 
     # Collect all sources that have this owner
-    sources = owner_entries
-    |> Enum.map(& &1.source)
-    |> Enum.uniq()
+    sources =
+      owner_entries
+      |> Enum.map(& &1.source)
+      |> Enum.uniq()
 
     # Special handling for same owner with multiple shares from same source
     # Group by source and sum percentages within each source
-    ownership_by_source = owner_entries
-    |> Enum.group_by(& &1.source)
-    |> Enum.map(fn {source, entries} ->
-      total = entries
-      |> Enum.map(& &1.ownership_percentage)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.sum()
-      {source, total}
-    end)
-    |> Map.new()
+    ownership_by_source =
+      owner_entries
+      |> Enum.group_by(& &1.source)
+      |> Enum.map(fn {source, entries} ->
+        total =
+          entries
+          |> Enum.map(& &1.ownership_percentage)
+          |> Enum.reject(&is_nil/1)
+          |> Enum.sum()
+
+        {source, total}
+      end)
+      |> Map.new()
 
     # Merge ownership percentages (if multiple sources, take average or highest)
     ownership_percentage =
@@ -1026,13 +1152,15 @@ defmodule PrismaticCer.BeneficialOwnership do
       end
 
     # Round the percentage if not nil
-    ownership_percentage = if ownership_percentage, do: Float.round(ownership_percentage * 1.0, 2), else: nil
+    ownership_percentage =
+      if ownership_percentage, do: Float.round(ownership_percentage * 1.0, 2), else: nil
 
     # Determine confidence based on source agreement
     confidence = determine_owner_confidence(sources, ownership_percentage)
 
     %{
-      name: base.name,  # Use original name from highest priority source
+      # Use original name from highest priority source
+      name: base.name,
       ownership_percentage: ownership_percentage,
       role: base.role,
       verified: Enum.count(sources) >= 2 or :justice in sources,
@@ -1045,70 +1173,71 @@ defmodule PrismaticCer.BeneficialOwnership do
     cond do
       # High confidence: Tax Authority data (government source)
       :tax_authority in sources -> :high
-
       # High confidence: Justice.cz confirms OR all sources agree
       :justice in sources and Enum.count(sources) >= 2 -> :high
-
       # High confidence: ISIR deep parsing with court verification
       :isir_deep in sources and Enum.count(sources) >= 2 -> :high
-
       # High confidence: 3 sources agree
       Enum.count(sources) >= 3 -> :high
-
       # Medium confidence: 2 sources agree
       Enum.count(sources) == 2 -> :medium
-
       # Medium confidence: Justice.cz alone with ownership data
       :justice in sources and ownership_percentage != nil -> :medium
-
       # Medium confidence: ISIR deep alone (court documents)
       :isir_deep in sources -> :medium
-
       # Low confidence: Single source
       true -> :low
     end
   end
 
-  defp calculate_verification_and_confidence(merged_owners, verification_sources, _justice_data, _tax_authority_data) do
+  defp calculate_verification_and_confidence(
+         merged_owners,
+         verification_sources,
+         _justice_data,
+         _tax_authority_data
+       ) do
     has_tax_authority = :tax_authority in verification_sources
     has_justice = :justice in verification_sources
     has_isir_deep = :isir_deep in verification_sources
     source_count = Enum.count(verification_sources)
 
     # Check if we have ownership percentages
-    has_percentages = Enum.any?(merged_owners, & &1.ownership_percentage != nil)
+    has_percentages = Enum.any?(merged_owners, &(&1.ownership_percentage != nil))
 
     # Verified if Tax Authority/Justice.cz confirms OR 2+ sources agree
     verified = has_tax_authority or has_justice or has_isir_deep or source_count >= 2
 
     # Overall confidence calculation (Government sources = highest confidence)
-    confidence = cond do
-      # High: Tax Authority data (government-verified)
-      has_tax_authority -> :high
-
-      # High: Justice + another source with percentages
-      has_justice and source_count >= 2 and has_percentages -> :high
-
-      # High: ISIR deep parsing + another source (court-verified documents)
-      has_isir_deep and source_count >= 2 -> :high
-
-      # High: All 3+ sources agree
-      source_count >= 3 -> :high
-
-      # Medium: Justice alone OR 2 sources
-      has_justice or source_count >= 2 -> :medium
-
-      # Medium: ISIR deep alone (court documents)
-      has_isir_deep -> :medium
-
-      # Low: Single source
-      true -> :low
-    end
+    confidence =
+      cond do
+        # High: Tax Authority data (government-verified)
+        has_tax_authority -> :high
+        # High: Justice + another source with percentages
+        has_justice and source_count >= 2 and has_percentages -> :high
+        # High: ISIR deep parsing + another source (court-verified documents)
+        has_isir_deep and source_count >= 2 -> :high
+        # High: All 3+ sources agree
+        source_count >= 3 -> :high
+        # Medium: Justice alone OR 2 sources
+        has_justice or source_count >= 2 -> :medium
+        # Medium: ISIR deep alone (court documents)
+        has_isir_deep -> :medium
+        # Low: Single source
+        true -> :low
+      end
 
     {verified, confidence}
   end
 
-  defp extract_share_capital(tax_authority_result, justice_result, commercial_result, rejstrik_firem_result, ares_result, ebr_result, isir_deep_result) do
+  defp extract_share_capital(
+         tax_authority_result,
+         justice_result,
+         commercial_result,
+         rejstrik_firem_result,
+         ares_result,
+         ebr_result,
+         isir_deep_result
+       ) do
     # Priority: Tax Authority > Justice > Rejstrik Firem > EBR > ISIR > Commercial Register > ARES
     cond do
       match?({:ok, _}, tax_authority_result) ->
@@ -1154,6 +1283,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   rescue
     _ -> nil
   end
+
   defp parse_capital(%Decimal{} = capital), do: capital
   defp parse_capital(capital) when is_number(capital), do: Decimal.new(capital)
   defp parse_capital(_), do: nil
@@ -1182,6 +1312,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     |> normalize_czech_characters()
     |> String.replace(~r/\s+/, " ")
   end
+
   def normalize_name(_), do: ""
 
   defp remove_titles(name) do
@@ -1221,6 +1352,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp parse_percentage(value) when is_number(value), do: Float.round(value * 1.0, 2)
+
   defp parse_percentage(value) when is_binary(value) do
     value
     |> String.replace(~r/[^\d,.]/, "")
@@ -1231,6 +1363,7 @@ defmodule PrismaticCer.BeneficialOwnership do
       :error -> nil
     end
   end
+
   defp parse_percentage(_), do: nil
 
   # ============================================================================
@@ -1264,7 +1397,8 @@ defmodule PrismaticCer.BeneficialOwnership do
       # Need to add nominee assessment to cached result
       case add_nominee_risk_assessment_to_cached(cached_result, ico) do
         {:ok, updated} -> {:ok, updated}
-        _ -> {:ok, cached_result}  # Return cached even if assessment fails
+        # Return cached even if assessment fails
+        _ -> {:ok, cached_result}
       end
     else
       {:ok, cached_result}
@@ -1274,10 +1408,12 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp add_nominee_risk_assessment_to_cached(cached_result, ico) do
     # Build minimal company data from cached result
     metadata = Map.get(cached_result, :metadata, %{})
+
     company_data = %{
       ico: ico,
       name: Map.get(metadata, :company_name, "Unknown"),
-      founded: nil,  # Would need to query for this
+      # Would need to query for this
+      founded: nil,
       revenue: nil,
       employees: nil,
       business_activities: []
@@ -1292,16 +1428,18 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp build_company_data_for_assessment(ico, source_results) do
     # Extract company information from source results for nominee assessment
-    ares_data = case Map.get(source_results, :ares) do
-      {:ok, data} when is_map(data) -> data
-      _ -> %{}
-    end
+    ares_data =
+      case Map.get(source_results, :ares) do
+        {:ok, data} when is_map(data) -> data
+        _ -> %{}
+      end
 
-    commercial_data = case Map.get(source_results, :commercial_register) do
-      {:ok, data} when is_list(data) -> List.first(data) || %{}
-      {:ok, data} -> data
-      _ -> %{}
-    end
+    commercial_data =
+      case Map.get(source_results, :commercial_register) do
+        {:ok, data} when is_list(data) -> List.first(data) || %{}
+        {:ok, data} -> data
+        _ -> %{}
+      end
 
     %{
       ico: ico,
@@ -1315,14 +1453,16 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp assess_owners_for_nominee_risk(owners, company_data) when is_list(owners) do
     # Convert owners to format expected by NomineeRisk module
-    owner_data_list = Enum.map(owners, fn owner ->
-      %{
-        name: Map.get(owner, :name) || Map.get(owner, "name"),
-        ownership_percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
-        role: Map.get(owner, :role) || Map.get(owner, "role"),
-        since: extract_owner_since(owner)
-      }
-    end)
+    owner_data_list =
+      Enum.map(owners, fn owner ->
+        %{
+          name: Map.get(owner, :name) || Map.get(owner, "name"),
+          ownership_percentage:
+            Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+          role: Map.get(owner, :role) || Map.get(owner, "role"),
+          since: extract_owner_since(owner)
+        }
+      end)
 
     # Assess all owners
     case NomineeRisk.assess_multiple(owner_data_list, company_data) do
@@ -1331,6 +1471,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
       {:error, reason} ->
         Logger.warning("Failed to assess nominee risk: #{inspect(reason)}")
+
         %{
           status: :assessment_failed,
           error: reason,
@@ -1341,29 +1482,33 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp extract_company_name(ares_data, commercial_data) do
     Map.get(ares_data, :name) || Map.get(ares_data, "name") ||
-    Map.get(commercial_data, :name) || Map.get(commercial_data, "name") ||
-    "Unknown Company"
+      Map.get(commercial_data, :name) || Map.get(commercial_data, "name") ||
+      "Unknown Company"
   end
 
   defp extract_founding_date(ares_data, commercial_data) do
     Map.get(ares_data, :founded) || Map.get(ares_data, "founded") ||
-    Map.get(ares_data, :established) || Map.get(ares_data, "established") ||
-    Map.get(commercial_data, :founded) || Map.get(commercial_data, "founded") ||
-    Map.get(commercial_data, :registered) || Map.get(commercial_data, "registered")
+      Map.get(ares_data, :established) || Map.get(ares_data, "established") ||
+      Map.get(commercial_data, :founded) || Map.get(commercial_data, "founded") ||
+      Map.get(commercial_data, :registered) || Map.get(commercial_data, "registered")
   end
 
   defp extract_revenue(ares_data) do
     # ARES typically doesn't have revenue, but check anyway
     Map.get(ares_data, :revenue) || Map.get(ares_data, "revenue") ||
-    Map.get(ares_data, :turnover) || Map.get(ares_data, "turnover")
+      Map.get(ares_data, :turnover) || Map.get(ares_data, "turnover")
   end
 
   defp extract_employee_count(ares_data) do
     # ARES sometimes has employee range
     case Map.get(ares_data, :employees) || Map.get(ares_data, "employees") ||
-         Map.get(ares_data, :employee_count) || Map.get(ares_data, "employee_count") do
-      nil -> nil
-      count when is_integer(count) -> count
+           Map.get(ares_data, :employee_count) || Map.get(ares_data, "employee_count") do
+      nil ->
+        nil
+
+      count when is_integer(count) ->
+        count
+
       range when is_binary(range) ->
         # Parse ranges like "10-49" to take midpoint
         case String.split(range, "-") do
@@ -1371,10 +1516,13 @@ defmodule PrismaticCer.BeneficialOwnership do
             {min_val, _} = Integer.parse(String.trim(min))
             {max_val, _} = Integer.parse(String.trim(max))
             div(min_val + max_val, 2)
+
           _ ->
             nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -1382,30 +1530,32 @@ defmodule PrismaticCer.BeneficialOwnership do
     activities = []
 
     # From ARES
-    activities = case Map.get(ares_data, :business_activities) || Map.get(ares_data, "business_activities") ||
-                     Map.get(ares_data, :nace) || Map.get(ares_data, "nace") do
-      nil -> activities
-      acts when is_list(acts) -> activities ++ acts
-      act when is_binary(act) -> activities ++ [act]
-      _ -> activities
-    end
+    activities =
+      case Map.get(ares_data, :business_activities) || Map.get(ares_data, "business_activities") ||
+             Map.get(ares_data, :nace) || Map.get(ares_data, "nace") do
+        nil -> activities
+        acts when is_list(acts) -> activities ++ acts
+        act when is_binary(act) -> activities ++ [act]
+        _ -> activities
+      end
 
     # From Commercial Register
-    activities = case Map.get(commercial_data, :activities) || Map.get(commercial_data, "activities") ||
-                     Map.get(commercial_data, :scope) || Map.get(commercial_data, "scope") do
-      nil -> activities
-      acts when is_list(acts) -> activities ++ acts
-      act when is_binary(act) -> activities ++ [act]
-      _ -> activities
-    end
+    activities =
+      case Map.get(commercial_data, :activities) || Map.get(commercial_data, "activities") ||
+             Map.get(commercial_data, :scope) || Map.get(commercial_data, "scope") do
+        nil -> activities
+        acts when is_list(acts) -> activities ++ acts
+        act when is_binary(act) -> activities ++ [act]
+        _ -> activities
+      end
 
     Enum.uniq(activities)
   end
 
   defp extract_owner_since(owner) do
     Map.get(owner, :since) || Map.get(owner, "since") ||
-    Map.get(owner, :from_date) || Map.get(owner, "from_date") ||
-    Map.get(owner, :appointed) || Map.get(owner, "appointed")
+      Map.get(owner, :from_date) || Map.get(owner, "from_date") ||
+      Map.get(owner, :appointed) || Map.get(owner, "appointed")
   end
 
   # ============================================================================

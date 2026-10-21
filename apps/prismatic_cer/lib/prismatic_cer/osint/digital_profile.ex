@@ -534,7 +534,11 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
 
   defp calculate_breach_risk(%{count: 0}), do: 0.0
 
-  defp calculate_breach_risk(%{count: count, critical_breaches: critical, recent_breaches: recent}) do
+  defp calculate_breach_risk(%{
+         count: count,
+         critical_breaches: critical,
+         recent_breaches: recent
+       }) do
     base_score = min(count * 0.05, 0.2)
     critical_score = min(length(critical) * 0.1, 0.3)
     recent_score = min(length(recent) * 0.08, 0.2)
@@ -685,7 +689,8 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
       Enum.map(breaches, fn breach ->
         %{
           breach_name: Map.get(breach, :name) || Map.get(breach, "Name"),
-          breach_date: parse_breach_date(Map.get(breach, :breach_date) || Map.get(breach, "BreachDate")),
+          breach_date:
+            parse_breach_date(Map.get(breach, :breach_date) || Map.get(breach, "BreachDate")),
           data_classes: Map.get(breach, :data_classes) || Map.get(breach, "DataClasses") || [],
           severity: classify_breach_severity(breach),
           is_verified: Map.get(breach, :is_verified) || Map.get(breach, "IsVerified") || false
