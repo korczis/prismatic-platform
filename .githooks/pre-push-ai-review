@@ -359,7 +359,11 @@ main() {
         echo -e "${YELLOW}Options:${NC}"
         echo -e "1. Split the push into smaller batches"
         echo -e "2. Increase threshold: AI_REVIEW_MAX_COMMITS=$total_to_review git push"
-        echo -e "3. Bypass AI review: AI_REVIEW_BYPASS=1 git push (development only)"
+        # No third option: AI_REVIEW_BYPASS and EMERGENCY_PUSH are deprecated
+        # and ignored (should_skip_ai_review above, contract §5.4). Offering
+        # one as a way out advertised a bypass that does not exist (#2132).
+        echo -e "There is no env-var bypass; AI_REVIEW_BYPASS and EMERGENCY_PUSH are"
+        echo -e "deprecated and ignored (ENFORCEMENT_CONTRACT.md §5.4)."
         echo -e ""
         exit 1
     fi

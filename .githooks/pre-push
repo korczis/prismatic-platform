@@ -709,17 +709,25 @@ case "$HOOK_NAME" in
             QG_LOG="${TMPDIR:-/tmp}/pre-push-qg-$$.log"
             # Same three fixes as the perf watchdog above: silenced output so an
             # orphan cannot hold the hook's stdout, an explicit cancel flag so an
-            # orphan cannot SIGKILL another worktree's run, and `|| true` so a
+            # orphan cannot SIGKILL another worktree's run, and errexit off so a
             # non-matching `pkill` does not abort the subshell under `set -e`.
+            #
+            # `set +e` for the whole watchdog rather than `|| true` per `pkill`:
+            # scripts/check-aiad-enforcement.sh reads a quality.gates line ending
+            # in `|| true` as a masked gate (FAIL_OPEN_OR_TRUE), which kept
+            # test/hooks/aiad_commit_gate_test.sh red (T16, #2132). The watchdog
+            # only kills a stuck run; the verdict comes from QG_EXIT below.
             QG_WD_CANCEL="${TMPDIR:-/tmp}/pre-push-qg-wd-$$.cancel"
             rm -f "$QG_WD_CANCEL"
             (
+                set +e
                 sleep 150
                 if [[ -e "$QG_WD_CANCEL" ]]; then
                     exit 0
                 fi
-                pkill -9 -f "mix quality.gates_fast" 2>/dev/null || true
-                pkill -9 -f "beam.*quality.gates_fast" 2>/dev/null || true
+                pkill -9 -f "mix quality.gates_fast" 2>/dev/null
+                pkill -9 -f "beam.*quality.gates_fast" 2>/dev/null
+                exit 0
             ) >/dev/null 2>&1 &
             QG_WATCHDOG_PID=$!
             set +e

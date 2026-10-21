@@ -774,6 +774,9 @@ validate-merge-result-conflict-path:
 # regression showed only when someone ran that one recipe by hand. The guard
 # at the top fails when a recipe in this justfile runs a push-gate suite that
 # is not in PUSH_GATE_RECIPES, so a new suite cannot be wired to nothing again.
+# Comment lines do not count as running a suite. validate-set-e-assignment rides
+# here too (#2132): its suites guard scripts the gates and releases call, and
+# it was the last validate-* aggregate that ran in no recipe (#2109).
 [group('doctrine')]
 validate-push-gate:
     #!/usr/bin/env bash
@@ -802,9 +805,13 @@ validate-push-gate:
       validate-pre-receive-gate
       validate-bypass-scanner
       validate-audit-append
+      validate-aiad-commit-gate
+      validate-set-e-assignment
+      validate-push-gate-wiring
     )
-    suite_re='test/scripts/test_(pre_push|merge_result|quality_merge_result|commit_gate|precommit|pre_receive|bypass|audit_append)[a-z_]*[.]sh'
+    suite_re='(test/scripts/test_(pre_push|merge_result|quality_merge_result|commit_gate|precommit|pre_receive|bypass|audit_append|push_gate|set_e_assignment)[a-z_*]*|test/hooks/[a-z_]+_test)[.]sh'
     wired=$(awk -v re="$suite_re" '
+      /^[ \t]*#/ { next }
       /^[a-z0-9_-]+([ \t][^:]*)?:([^=]|$)/ { name = $1; sub(/:.*/, "", name) }
       $0 ~ re && name != "validate-push-gate" { print name }
     ' justfile | sort -u)
@@ -871,6 +878,27 @@ validate-pre-push-grep-sigpipe:
     @echo -e "{{BLUE}}🪈 Pre-push gate: large output read by content{{NC}}"
     @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ./test/scripts/test_pre_push_grep_sigpipe.sh
+
+# The AIAD commit gate end to end: the gate, the override policy, the pre-push
+# sentinel and the enforcement scanner over the live hooks. It ran in no recipe
+# because T16 (a `|| true` the scanner reads as a masked gate in the pre-push
+# watchdog) and T18 (pre-push-ai-review advertising the deprecated
+# AI_REVIEW_BYPASS) failed on origin/main (#2132).
+[group('doctrine')]
+validate-aiad-commit-gate:
+    @echo -e "{{BLUE}}🚪 AIAD commit gate: gate, override policy, sentinel, scanner{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/hooks/aiad_commit_gate_test.sh
+
+# validate-push-gate itself: it must list every suite it claims to run, fail
+# when one of them fails, and validate-set-e-assignment must fail on a failing
+# suite and on finding none (#2132). Runs both recipes from a copy of this
+# justfile against planted suites, so it proves the failure path.
+[group('doctrine')]
+validate-push-gate-wiring:
+    @echo -e "{{BLUE}}🧷 Push gate aggregate: listed suites run and fail it{{NC}}"
+    @echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    ./test/scripts/test_push_gate_wiring.sh
 
 # A root `mix compile --warnings-as-errors` exits 0 while a child app prints a
 # warning, so every compile gate calls `mix compile.strict` instead (#2070). The
