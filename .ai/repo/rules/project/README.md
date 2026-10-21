@@ -28,3 +28,13 @@ in both directions. A rule without one is normative for whoever reads it and enf
 reviewer; `class` still says what a violation means. Write the second kind when the tool
 cannot decide the question — a validator that always passes is worse than admitting a
 reviewer owns it.
+
+## Rules
+
+| Rule | Class | Enforced by |
+| --- | --- | --- |
+| [`project.mesh-consulted-every-step`](mesh-consulted-every-step.v1.md) | blocking | reviewer |
+| [`project.overlap-settled-by-peers`](overlap-settled-by-peers.v1.md) | advisory | reviewer |
+| [`project.research-evidence`](research-evidence.v1.md) | blocking | reviewer |
+| [`project.task-in-own-checkout`](task-in-own-checkout.v1.md) | advisory | reviewer |
+| [`project.tests-leave-the-tree-clean`](tests-leave-the-tree-clean.v1.md) | advisory | reviewer |
