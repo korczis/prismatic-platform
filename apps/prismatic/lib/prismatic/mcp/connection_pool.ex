@@ -511,6 +511,18 @@ defmodule Prismatic.MCP.ConnectionPool do
     {:noreply, state}
   end
 
+  # Catch-all: without it any message that is not a task reply, a :DOWN or one
+  # of the three timer ticks raises FunctionClauseError. The crash replies
+  # {:error, :pool_shutdown} to every in-flight and queued request (terminate/2)
+  # and loses the pool's workers and metrics.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("[MCP.ConnectionPool] Unexpected message ignored: #{summary}")
+
+    {:noreply, state}
+  end
+
   @impl true
   def terminate(reason, state) do
     Logger.warning("[MCP.ConnectionPool] Terminating: #{inspect(reason)}")

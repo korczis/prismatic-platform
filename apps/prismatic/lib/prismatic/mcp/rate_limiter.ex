@@ -203,6 +203,24 @@ defmodule Prismatic.MCP.RateLimiter do
     {:noreply, state}
   end
 
+  # Catch-all: this process owns the named ETS table that holds every request
+  # timestamp. Without this clause any message other than :cleanup raises
+  # FunctionClauseError, the table dies with the process, and every caller's
+  # window is reset to zero. The guardrail event is for telemetry handlers to count.
+  @impl true
+  def handle_info(message, state) do
+    summary = inspect(message, limit: 10, printable_limit: 200)
+    Logger.warning("MCP Rate Limiter ignored an unexpected message: #{summary}")
+
+    :telemetry.execute(
+      [:prismatic, :guardrail, :unexpected_message],
+      %{count: 1},
+      %{module: __MODULE__}
+    )
+
+    {:noreply, state}
+  end
+
   ## Private Functions
 
   defp get_requests_in_window(identifier, window_start_ms) do
