@@ -138,7 +138,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   @media_weight 0.2
 
   # Cache TTL for a risk profile, in seconds (`PrismaticCer.Cache.put/4` takes seconds): 4 hours
+  # when every check answered, one minute when one did not (`cache_ttl_seconds/1`).
   @cache_ttl_seconds 4 * 60 * 60
+  @unread_cache_ttl_seconds 60
 
   # Risky entity indicators
   @risky_status_keywords [
@@ -199,9 +201,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       :miss ->
         with {:ok, normalized} <- normalize_name(name),
              {:ok, profile} <- gather_risk_profile(normalized, params, timeout, include_media, include_connections) do
-          # Cache the result
-          # `Cache.put/4` takes seconds.
-          Cache.put(:cer_osint, cache_key, profile, ttl: @cache_ttl_seconds)
+          :ok = cache_profile(cache_key, profile)
 
           duration = System.monotonic_time(:millisecond) - start_time
 
@@ -221,6 +221,26 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
             {:error, error}
         end
     end
+  end
+
+  @doc false
+  # The cache TTL of `profile`, in seconds (GitLab #2142). Only a profile in which every check
+  # answered is kept for 4 hours. A profile with a source in `sources_not_checked` was kept for
+  # 4 hours too, so a transient outage was served as "not checked" until it expired; it is now
+  # kept for one minute, so a repeated request still hits the cache while the next analysis
+  # reads the sources again (the rule of `PrismaticCer.MinimalVetting.cache_ttl_seconds/2`).
+  # While the media search is unwired (`:media` is always unread when `include_media` is on),
+  # that is every profile analysed with media monitoring. Public for offline tests.
+  @spec cache_ttl_seconds(map()) :: pos_integer()
+  def cache_ttl_seconds(%{sources_not_checked: []}), do: @cache_ttl_seconds
+  def cache_ttl_seconds(_profile), do: @unread_cache_ttl_seconds
+
+  @doc false
+  # Puts `profile` into the `:cer_osint` cache for `cache_ttl_seconds/1`. Public for offline
+  # tests.
+  @spec cache_profile(term(), map()) :: :ok
+  def cache_profile(cache_key, profile) do
+    Cache.put(:cer_osint, cache_key, profile, ttl: cache_ttl_seconds(profile))
   end
 
   @doc """

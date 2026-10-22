@@ -11,6 +11,21 @@ defmodule PrismaticCer.OSINT.SupplierRiskUncheckedSourcesTest do
   use ExUnit.Case, async: true
 
   alias PrismaticCer.OSINT.SupplierRisk
+  alias PrismaticOsintSources.Adapters.Czech.Ares
+
+  # Unmodified ARES v3 base records (see the README there).
+  @ares_fixtures Path.expand("../../../../prismatic/test/fixtures/ares", __DIR__)
+
+  defp ares_json(ico) do
+    @ares_fixtures
+    |> Path.join("ekonomicke_subjekty_#{ico}.json")
+    |> File.read!()
+    |> Jason.decode!()
+  end
+
+  # What `Ares.get_by_ico/1` answers for `ico`: the captured record mapped by `format_record/1`.
+  defp ares_record(json) when is_map(json), do: Ares.format_record(json)
+  defp ares_record(ico), do: ico |> ares_json() |> Ares.format_record()
 
   defp affiliation do
     %{
@@ -187,17 +202,182 @@ defmodule PrismaticCer.OSINT.SupplierRiskUncheckedSourcesTest do
     end
   end
 
-  describe "company_details/1" do
-    # `Ares.get_by_ico/1` answers the record itself; reading `company.data` raised KeyError
-    # for every company, which would mark every company's ARES lookup as not checked.
-    test "reads the flat record Ares.get_by_ico/1 returns" do
-      ares_record = %{ico: "12345678", name: "ACME s.r.o.", status: "Likvidace", legal_form: nil}
+  # #2122: the status was matched against words ("aktivní", "likvidace", "zaniklá"), but the
+  # ARES v3 record states AKTIVNI / ZANIKLY / ..., so every real record read :unknown and a
+  # dissolved company was never flagged. The test that stood here fed an invented record
+  # ("Likvidace"), a state ARES v3 never answers.
+  describe "company_details/1 on captured ARES v3 records" do
+    test "an active subject is :active, never :unknown" do
+      for ico <- ["00177041", "25725882", "45317054"] do
+        assert {:ok, details} = SupplierRisk.company_details({:ok, ares_record(ico)})
+        assert details.status == :active, "#{ico}: #{inspect(details)}"
+        assert details.termination_date == nil
+      end
+    end
 
-      assert {:ok, %{status: :in_liquidation}} = SupplierRisk.company_details({:ok, ares_record})
+    test "liquidation is not in the base record: not determined, never cleared" do
+      # Sberbank CZ, a.s. v likvidaci: AKTIVNI in ARES, no termination date.
+      assert {:ok, details} = SupplierRisk.company_details({:ok, ares_record("25083325")})
+
+      assert details.status == :active
+      assert details.liquidation == :not_determined
+    end
+
+    test "a subject with a termination date is dissolved, whatever its source state" do
+      ended = Map.put(ares_json("00177041"), "datumZaniku", "2020-01-31")
+
+      zanikly =
+        put_in(ended, ["seznamRegistraci", "stavZdrojeRos"], "ZANIKLY")
+
+      for json <- [ended, zanikly] do
+        assert {:ok, details} = SupplierRisk.company_details({:ok, ares_record(json)})
+        assert details.status == :dissolved
+        assert details.termination_date == ~D[2020-01-31]
+      end
+    end
+
+    test "a dissolved company is a finding in assess_company/4" do
+      json = Map.put(ares_json("00177041"), "datumZaniku", "2020-01-31")
+      details = SupplierRisk.company_details({:ok, ares_record(json)})
+
+      assessed = SupplierRisk.assess_company(affiliation(), {:ok, []}, {:ok, []}, details)
+
+      assert assessed.company_status == :dissolved
+      assert [%{type: :company_dissolved}] = assessed.risk_factors
+    end
+
+    test "ARES :active never clears a liquidation the Commercial Register stated" do
+      details = SupplierRisk.company_details({:ok, ares_record("25083325")})
+      in_liquidation = %{affiliation() | company_status: :in_liquidation}
+
+      assessed = SupplierRisk.assess_company(in_liquidation, {:ok, []}, {:ok, []}, details)
+
+      assert assessed.company_status == :in_liquidation
+      assert assessed.liquidation == :in_liquidation
+      assert [%{type: :company_in_liquidation}] = assessed.risk_factors
+    end
+
+    test "ARES :suspended never clears a liquidation or insolvency the register stated" do
+      suspended = {:ok, %{status: :suspended, liquidation: :not_determined}}
+
+      for {register_status, factor} <- [
+            in_liquidation: :company_in_liquidation,
+            insolvent: :company_insolvent
+          ] do
+        affiliation = %{affiliation() | company_status: register_status}
+        assessed = SupplierRisk.assess_company(affiliation, {:ok, []}, {:ok, []}, suspended)
+
+        assert assessed.company_status == register_status
+        assert Enum.any?(assessed.risk_factors, &(&1.type == factor))
+      end
+    end
+
+    test "positive control: an active company read by ARES is verified with no finding" do
+      details = SupplierRisk.company_details({:ok, ares_record("00177041")})
+
+      assessed = SupplierRisk.assess_company(affiliation(), {:ok, []}, {:ok, []}, details)
+
+      assert assessed.company_status == :active
+      assert assessed.liquidation == :not_determined
+      assert assessed.risk_factors == []
+      assert assessed.verification_status == :verified
+
+      assert [%{legal_status: %{status: :active, liquidation: :not_determined}}] =
+               SupplierRisk.build_supplier_verifications([assessed])
     end
 
     test "an ARES error stays an error" do
       assert SupplierRisk.company_details({:error, :timeout}) == {:error, :timeout}
+    end
+  end
+
+  describe "parse_company_status/1 (#2122)" do
+    test "every ARES v3 subject state (code list StavZdroje)" do
+      assert SupplierRisk.parse_company_status("AKTIVNI") == :active
+      assert SupplierRisk.parse_company_status("ZANIKLY") == :dissolved
+      assert SupplierRisk.parse_company_status("HISTORICKY") == :dissolved
+      assert SupplierRisk.parse_company_status("NEAKTIVNI") == :dissolved
+      assert SupplierRisk.parse_company_status("POZASTAVENY") == :suspended
+
+      for state <- ["LOGICKY_SMAZANY", "NEEXISTUJICI", "BUDOUCI"] do
+        assert SupplierRisk.parse_company_status(state) == :unknown
+      end
+    end
+
+    test "the Commercial Register extract states" do
+      assert SupplierRisk.parse_company_status("AKTIVNI") == :active
+      assert SupplierRisk.parse_company_status("V LIKVIDACI") == :in_liquidation
+      assert SupplierRisk.parse_company_status("VYMAZAN") == :dissolved
+    end
+
+    test "words, with or without diacritics, in any case" do
+      assert SupplierRisk.parse_company_status("Aktivní subjekt") == :active
+      assert SupplierRisk.parse_company_status("Zaniklý subjekt") == :dissolved
+      assert SupplierRisk.parse_company_status("v likvidaci") == :in_liquidation
+      assert SupplierRisk.parse_company_status("úpadek") == :insolvent
+      assert SupplierRisk.parse_company_status("Pozastavená") == :suspended
+    end
+
+    test "inactive is never read as active" do
+      for status <- ["neaktivní subjekt", "inactive", "INACTIVE"] do
+        refute SupplierRisk.parse_company_status(status) == :active
+      end
+    end
+
+    test "nothing stated is :unknown" do
+      for status <- [nil, "", "   ", :aktivni, 1] do
+        assert SupplierRisk.parse_company_status(status) == :unknown
+      end
+    end
+  end
+
+  # #2122 (the rule of #2142 item 6): a profile was cached for 4 hours whatever it read.
+  describe "cache_profile/2 and cache_ttl_seconds/1" do
+    defp cached_ttl(profile) do
+      key = {__MODULE__, make_ref()}
+      :ok = SupplierRisk.cache_profile(key, profile)
+      on_exit(fn -> PrismaticCer.Cache.delete(:cer_supplier_risk, key) end)
+
+      assert [{^key, ^profile, expires_at}] = :ets.lookup(:cer_supplier_risk, key)
+      expires_at - System.monotonic_time(:second)
+    end
+
+    test "a profile with an unread source is cached for one minute, not four hours" do
+      profile = %{person_name: "Jan Novák", sources_not_checked: [:court_cases]}
+
+      assert SupplierRisk.cache_ttl_seconds(profile) == 60
+      assert cached_ttl(profile) <= 60
+    end
+
+    test "positive control: a fully read profile is cached for four hours" do
+      profile = %{person_name: "Jan Novák", sources_not_checked: []}
+
+      assert SupplierRisk.cache_ttl_seconds(profile) == 4 * 60 * 60
+      assert cached_ttl(profile) > 4 * 60 * 60 - 60
+    end
+  end
+
+  # #2120 hardening: Isir parses with String.to_integer, which raises ArgumentError on a
+  # malformed register page; that is a register that was not read, never {:ok, []}.
+  describe "insolvency_lookup/1" do
+    test "an ArgumentError from the ISIR search is an unread register" do
+      answer = SupplierRisk.insolvency_lookup(fn -> String.to_integer("1.5") end)
+
+      assert {:error, {:malformed_register_data, %ArgumentError{}}} = answer
+
+      assessed = SupplierRisk.assess_company(affiliation(), answer, {:ok, []}, {:ok, %{}})
+      assert assessed.not_checked == [:isir]
+      assert assessed.verification_status == :partial
+    end
+
+    test "any other exception is not swallowed" do
+      assert_raise RuntimeError, fn ->
+        SupplierRisk.insolvency_lookup(fn -> raise "adapter bug" end)
+      end
+    end
+
+    test "positive control: an answered search is passed through unchanged" do
+      assert SupplierRisk.insolvency_lookup(fn -> {:ok, []} end) == {:ok, []}
     end
   end
 
