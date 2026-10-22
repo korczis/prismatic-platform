@@ -11,11 +11,11 @@ defmodule PrismaticOsintNetwork.DNSCTLogsTest do
   typed errors.
 
   No crt.sh request leaves the process: it is routed to a `Req.Test` stub through
-  the `:ct_logs_req_options` application env. The env is global, hence
-  `async: false`. The two `analyze/2` tests also resolve DNS records for the
-  reserved fixture domain; `fetch_all_records/1` maps every resolver outcome to
-  a list, so their assertions do not depend on the resolver, only their run
-  time does.
+  the `:ct_logs_req_options` application env. No DNS query leaves it either: the
+  two `analyze/2` tests resolve the fixture domain's apex records through
+  `PrismaticOsintNetwork.Test.DNSFixtureResolver` (a real resolver answers
+  NXDOMAIN for a reserved name, which is now an error). Both envs are global,
+  hence `async: false`.
   """
 
   use ExUnit.Case, async: false
@@ -23,6 +23,7 @@ defmodule PrismaticOsintNetwork.DNSCTLogsTest do
   import ExUnit.CaptureLog
 
   alias PrismaticOsintNetwork.DNS
+  alias PrismaticOsintNetwork.Test.DNSFixtureResolver
 
   @stub PrismaticOsintNetwork.DNS.CTLogs
   @env_key :ct_logs_req_options
@@ -56,6 +57,9 @@ defmodule PrismaticOsintNetwork.DNSCTLogsTest do
         :error -> Application.delete_env(:prismatic_osint_network, @env_key)
       end
     end)
+
+    # TEST-NET-1 address (RFC 5737) for the fixture domain's apex.
+    on_exit(DNSFixtureResolver.install(%{records: %{{@domain, :a} => [{192, 0, 2, 10}]}}))
 
     :ok
   end

@@ -15,6 +15,14 @@ defmodule PrismaticOsintNetwork.DNS do
   - **Zone Transfer Detection** - AXFR vulnerability testing
   - **DNSSEC Validation** - Security extension verification
 
+  ## Resolver
+
+  Record lookups go through `config :prismatic_osint_network, :dns_resolver`
+  (default `PrismaticOsintNetwork.DNS.InetResolver`), a
+  `PrismaticOsintNetwork.DNS.Resolver` that keeps NXDOMAIN, an empty answer and
+  a resolver failure apart. A resolver failure is reported, never read as "no
+  records".
+
   ## Usage
 
       {:ok, analysis} = DNS.analyze("example.com") # REAL:DOCTEST_OK - documentation/test example
@@ -23,6 +31,13 @@ defmodule PrismaticOsintNetwork.DNS do
   """
 
   require Logger
+
+  # Record types `analyze/2` reads for the apex and `lookup/2` accepts.
+  @record_types [:a, :aaaa, :mx, :ns, :txt, :cname, :soa]
+
+  @default_resolver PrismaticOsintNetwork.DNS.InetResolver
+
+  @type record_type :: :a | :aaaa | :mx | :ns | :txt | :cname | :soa
 
   @type dns_record :: %{
           type: String.t(),
@@ -43,6 +58,7 @@ defmodule PrismaticOsintNetwork.DNS do
           soa_record: map() | nil,
           subdomains: [String.t()],
           degraded: boolean(),
+          record_errors: %{optional(record_type()) => term()},
           subdomain_errors: [{discovery_technique(), term()}],
           dnssec_enabled: boolean(),
           zone_transfer_vulnerable: boolean(),
@@ -82,6 +98,16 @@ defmodule PrismaticOsintNetwork.DNS do
   records, sets `degraded: true` and lists each failure in `:subdomain_errors`, so
   an incomplete subdomain list is never read as a complete one.
 
+  The apex records are read through the configured resolver (see
+  `PrismaticOsintNetwork.DNS.Resolver`). An empty record list means the server
+  answered without such a record; a resolver failure is never read as one:
+
+  - `{:error, :nxdomain}` when the domain does not exist
+  - `{:error, {:dns_unreachable, %{type => reason}}}` when no record type could
+    be read at all (timeout, refused, servfail, ...)
+  - when only some record types could not be read, the analysis is returned
+    with `degraded: true` and each failure in `:record_errors`
+
   ## Examples
 
       iex> DNS.analyze("example.com")
@@ -97,7 +123,7 @@ defmodule PrismaticOsintNetwork.DNS do
   def analyze(domain, opts \\ []) when is_binary(domain) do
     Logger.info("Analyzing DNS for domain: #{domain}")
 
-    with {:ok, records} <- fetch_all_records(domain),
+    with {:ok, %{records: records, errors: record_errors}} <- fetch_all_records(domain),
          {:ok, discovery} <- maybe_discover_subdomains(domain, opts),
          {:ok, dnssec} <- maybe_verify_dnssec(domain, opts),
          {:ok, zone_xfr} <- maybe_check_zone_transfer(domain, opts) do
@@ -111,7 +137,8 @@ defmodule PrismaticOsintNetwork.DNS do
         cname_records: Map.get(records, :cname, []),
         soa_record: Map.get(records, :soa),
         subdomains: discovery.subdomains,
-        degraded: discovery.degraded,
+        degraded: discovery.degraded or record_errors != %{},
+        record_errors: record_errors,
         subdomain_errors: discovery.errors,
         dnssec_enabled: dnssec,
         zone_transfer_vulnerable: zone_xfr,
@@ -154,6 +181,17 @@ defmodule PrismaticOsintNetwork.DNS do
   - `:max_results` - Maximum subdomains (default: 100)
   - `:wordlist` - Custom wordlist path
   - `:threads` - Concurrent resolution threads (default: 10)
+  - `:probe_timeout` - Milliseconds one brute-force probe may take before it is
+    killed and counted as failed (default: 5000)
+
+  A brute-force probe that the resolver could not answer, or that was killed at
+  `:probe_timeout`, is a failure, not a miss. When every probe failed, the
+  technique reports `{:brute_force, :resolver_unavailable}` instead of "no
+  subdomains". When only some probes failed, the subdomains it found are kept
+  and the technique also reports
+  `{:brute_force, {:incomplete, %{answered: n, resolver_errors: n, timed_out: n}}}`,
+  so a wordlist the resolver mostly did not answer never reads as a complete
+  (or empty) answer.
 
   ## Examples
 
@@ -210,6 +248,11 @@ defmodule PrismaticOsintNetwork.DNS do
           {:ok, results} when is_list(results) ->
             %{acc | found: [results | acc.found], completed: [technique | acc.completed]}
 
+          # The technique answered only in part: what it found is kept, and the
+          # failure degrades the report.
+          {:partial, results, reason} when is_list(results) ->
+            %{acc | found: [results | acc.found], errors: [{technique, reason} | acc.errors]}
+
           {:skipped, reason} ->
             %{acc | skipped: [{technique, reason} | acc.skipped]}
 
@@ -248,6 +291,10 @@ defmodule PrismaticOsintNetwork.DNS do
   - `:type` - Record type (default: "a")
   - `:limit` - Maximum historical records (default: 20)
 
+  `{:ok, []}` means the source answered with no history. A source that could
+  not be read is `{:error, {:securitytrails, reason}}`, with
+  `{:securitytrails, :missing_api_key}` when no API key is configured.
+
   ## Examples
 
       iex> DNS.get_history("example.com", type: "a")
@@ -260,15 +307,17 @@ defmodule PrismaticOsintNetwork.DNS do
   def get_history(domain, opts \\ []) when is_binary(domain) do
     record_type = Keyword.get(opts, :type, "a")
 
-    # Attempt to fetch from SecurityTrails
-    case fetch_securitytrails_history(domain, record_type, opts) do
-      {:ok, history} -> {:ok, history}
-      {:error, _} -> {:ok, []}
-    end
+    fetch_securitytrails_history(domain, record_type, opts)
   end
 
   @doc """
   Lookup specific DNS record type.
+
+  Returns `{:error, :no_records}` only when the resolver answered: the name has
+  no record of that type, or the name does not exist (NXDOMAIN). A resolver
+  that gave no answer is `{:error, {:resolver, reason}}` (`:timeout`,
+  `:refused`, `:servfail`, ...), so a dead resolver never reads as an absent
+  record. An SOA lookup returns the first SOA record as a map.
 
   ## Examples
 
@@ -278,21 +327,17 @@ defmodule PrismaticOsintNetwork.DNS do
       iex> DNS.lookup("example.com", :mx)
       {:ok, [%{priority: 10, value: "mail.example.com"}]}
   """
-  @spec lookup(String.t(), atom()) :: {:ok, [String.t()] | [map()]} | {:error, term()}
-  def lookup(domain, record_type) when is_binary(domain) and is_atom(record_type) do
-    charlist_domain = String.to_charlist(domain)
-
-    case record_type do
-      :a -> resolve_a(charlist_domain)
-      :aaaa -> resolve_aaaa(charlist_domain)
-      :mx -> resolve_mx(charlist_domain)
-      :ns -> resolve_ns(charlist_domain)
-      :txt -> resolve_txt(charlist_domain)
-      :cname -> resolve_cname(charlist_domain)
-      :soa -> resolve_soa(charlist_domain)
-      _ -> {:error, :unsupported_record_type}
+  @spec lookup(String.t(), atom()) ::
+          {:ok, [String.t()] | [map()] | map()} | {:error, term()}
+  def lookup(domain, record_type) when is_binary(domain) and record_type in @record_types do
+    case resolve_record(String.to_charlist(domain), record_type) do
+      {:error, :nxdomain} -> {:error, :no_records}
+      result -> result
     end
   end
+
+  def lookup(domain, record_type) when is_binary(domain) and is_atom(record_type),
+    do: {:error, :unsupported_record_type}
 
   @doc """
   Reverse DNS lookup for IP address.
@@ -321,26 +366,30 @@ defmodule PrismaticOsintNetwork.DNS do
 
   # ===== PRIVATE FUNCTIONS =====
 
+  # Reads every apex record type and keeps "no such record" apart from "no
+  # answer". A type without records is left out of `:records` (the analysis
+  # defaults it to `[]`, or `nil` for SOA); a type the resolver could not answer
+  # is listed in `:errors`.
+  @spec fetch_all_records(String.t()) ::
+          {:ok, %{records: %{optional(record_type()) => term()}, errors: map()}}
+          | {:error, :nxdomain | {:dns_unreachable, map()}}
   defp fetch_all_records(domain) do
     charlist_domain = String.to_charlist(domain)
 
-    records = %{
-      a: safe_resolve(:a, charlist_domain),
-      aaaa: safe_resolve(:aaaa, charlist_domain),
-      mx: safe_resolve(:mx, charlist_domain),
-      ns: safe_resolve(:ns, charlist_domain),
-      txt: safe_resolve(:txt, charlist_domain),
-      cname: safe_resolve(:cname, charlist_domain),
-      soa: safe_resolve(:soa, charlist_domain)
-    }
-
-    {:ok, records}
+    @record_types
+    |> Map.new(fn type -> {type, resolve_record(charlist_domain, type)} end)
+    |> partition_record_results()
   end
 
-  defp safe_resolve(type, domain) do
-    case lookup(to_string(domain), type) do
-      {:ok, results} -> results
-      {:error, _} -> []
+  defp partition_record_results(results) do
+    records = for {type, {:ok, value}} <- results, into: %{}, do: {type, value}
+    errors = for {type, {:error, {:resolver, reason}}} <- results, into: %{}, do: {type, reason}
+    nxdomain? = Enum.any?(results, fn {_type, result} -> result == {:error, :nxdomain} end)
+
+    cond do
+      records == %{} and nxdomain? -> {:error, :nxdomain}
+      map_size(errors) == map_size(results) -> {:error, {:dns_unreachable, errors}}
+      true -> {:ok, %{records: records, errors: errors}}
     end
   end
 
@@ -387,26 +436,20 @@ defmodule PrismaticOsintNetwork.DNS do
   defp run_discovery_technique(:brute_force, domain, opts) do
     wordlist = Keyword.get(opts, :wordlist, default_subdomain_wordlist())
     threads = Keyword.get(opts, :threads, 10)
+    probe_timeout = Keyword.get(opts, :probe_timeout, 5_000)
 
-    wordlist
-    |> Task.async_stream(
-      fn subdomain ->
-        full_domain = "#{subdomain}.#{domain}"
+    # `on_timeout: :kill_task` turns a slow probe into an `{:exit, :timeout}`
+    # entry; the default (`:exit`) would exit the calling process instead.
+    outcome =
+      wordlist
+      |> Task.async_stream(&probe_subdomain("#{&1}.#{domain}"),
+        max_concurrency: threads,
+        timeout: probe_timeout,
+        on_timeout: :kill_task
+      )
+      |> Enum.reduce(%{found: [], misses: 0, errors: 0, exits: 0}, &tally_probe/2)
 
-        case lookup(full_domain, :a) do
-          {:ok, [_ | _]} -> full_domain
-          _ -> nil
-        end
-      end,
-      max_concurrency: threads,
-      timeout: 5_000
-    )
-    |> Enum.map(fn
-      {:ok, result} -> result
-      _ -> nil
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> then(&{:ok, &1})
+    brute_force_result(outcome)
   end
 
   defp run_discovery_technique(:api, domain, _opts) do
@@ -416,6 +459,36 @@ defmodule PrismaticOsintNetwork.DNS do
 
   defp run_discovery_technique(technique, _domain, _opts),
     do: {:error, {:unknown_technique, technique}}
+
+  # A miss is an answer ("no such name" or "no A record"); a resolver error is
+  # not, so the two are counted apart.
+  defp probe_subdomain(full_domain) do
+    case lookup(full_domain, :a) do
+      {:ok, _addresses} -> {:found, full_domain}
+      {:error, :no_records} -> :miss
+      {:error, {:resolver, reason}} -> {:error, reason}
+    end
+  end
+
+  defp tally_probe({:ok, {:found, name}}, acc), do: %{acc | found: [name | acc.found]}
+  defp tally_probe({:ok, :miss}, acc), do: %{acc | misses: acc.misses + 1}
+  defp tally_probe({:ok, {:error, _reason}}, acc), do: %{acc | errors: acc.errors + 1}
+  defp tally_probe({:exit, _reason}, acc), do: %{acc | exits: acc.exits + 1}
+
+  # Every probe failed: nothing was learned, so the technique failed. Some probes
+  # failed: the answers are kept, but the technique is incomplete, whatever the
+  # answers were. An empty wordlist sends no probe and is an empty answer.
+  defp brute_force_result(%{found: [], misses: 0, errors: errors, exits: exits})
+       when errors + exits > 0,
+       do: {:error, {:brute_force, :resolver_unavailable}}
+
+  defp brute_force_result(%{found: found, misses: misses, errors: errors, exits: exits})
+       when errors + exits > 0 do
+    counts = %{answered: length(found) + misses, resolver_errors: errors, timed_out: exits}
+    {:partial, Enum.reverse(found), {:brute_force, {:incomplete, counts}}}
+  end
+
+  defp brute_force_result(%{found: found}), do: {:ok, Enum.reverse(found)}
 
   defp fetch_ct_logs_subdomains(domain) do
     # Tests route the request through a Req.Test stub via
@@ -508,7 +581,10 @@ defmodule PrismaticOsintNetwork.DNS do
   end
 
   defp normalize_ct_name(name) do
-    case name |> String.trim() |> String.downcase() do
+    name
+    |> String.trim()
+    |> String.downcase()
+    |> case do
       "*." <> zone -> zone
       normalized -> normalized
     end
@@ -566,11 +642,11 @@ defmodule PrismaticOsintNetwork.DNS do
             {:ok, history}
 
           {:error, reason} ->
-            {:error, reason}
+            {:error, {:securitytrails, reason}}
         end
 
       {:error, reason} ->
-        {:error, reason}
+        {:error, {:securitytrails, reason}}
     end
   end
 
@@ -603,78 +679,51 @@ defmodule PrismaticOsintNetwork.DNS do
 
   # DNS Resolution Functions
 
-  defp resolve_a(domain) do
-    case :inet_res.lookup(domain, :in, :a) do
-      [] -> {:error, :no_records}
-      results -> {:ok, Enum.map(results, &:inet.ntoa/1) |> Enum.map(&to_string/1)}
+  defp resolver do
+    Application.get_env(:prismatic_osint_network, :dns_resolver, @default_resolver)
+  end
+
+  # Keeps NXDOMAIN apart from an empty answer so that `fetch_all_records/1` can
+  # tell a missing domain from a domain without records; `lookup/2` folds both
+  # into `:no_records`.
+  @spec resolve_record(charlist(), record_type()) ::
+          {:ok, term()} | {:error, :no_records | :nxdomain | {:resolver, term()}}
+  defp resolve_record(domain, type) do
+    case resolver().resolve(domain, :in, type) do
+      {:ok, []} -> {:error, :no_records}
+      {:ok, [_ | _] = answers} -> {:ok, format_answers(type, answers)}
+      {:error, :nxdomain} -> {:error, :nxdomain}
+      {:error, reason} -> {:error, {:resolver, reason}}
     end
   end
 
-  defp resolve_aaaa(domain) do
-    case :inet_res.lookup(domain, :in, :aaaa) do
-      [] -> {:error, :no_records}
-      results -> {:ok, Enum.map(results, &:inet.ntoa/1) |> Enum.map(&to_string/1)}
-    end
+  defp format_answers(type, addresses) when type in [:a, :aaaa],
+    do: Enum.map(addresses, &(&1 |> :inet.ntoa() |> to_string()))
+
+  defp format_answers(:mx, records) do
+    Enum.map(records, fn {priority, hostname} ->
+      %{priority: priority, value: to_string(hostname)}
+    end)
   end
 
-  defp resolve_mx(domain) do
-    case :inet_res.lookup(domain, :in, :mx) do
-      [] ->
-        {:error, :no_records}
+  defp format_answers(:ns, hostnames), do: Enum.map(hostnames, &to_string/1)
 
-      results ->
-        mx_records =
-          Enum.map(results, fn {priority, hostname} ->
-            %{priority: priority, value: to_string(hostname)}
-          end)
+  # A TXT record is a list of character-strings; they are joined, as before.
+  defp format_answers(:txt, records), do: Enum.map(records, &to_string/1)
 
-        {:ok, mx_records}
-    end
-  end
+  defp format_answers(:cname, hostnames),
+    do: Enum.map(hostnames, fn hostname -> %{value: to_string(hostname)} end)
 
-  defp resolve_ns(domain) do
-    case :inet_res.lookup(domain, :in, :ns) do
-      [] -> {:error, :no_records}
-      results -> {:ok, Enum.map(results, &to_string/1)}
-    end
-  end
-
-  defp resolve_txt(domain) do
-    case :inet_res.lookup(domain, :in, :txt) do
-      [] -> {:error, :no_records}
-      results -> {:ok, Enum.map(results, &to_string/1)}
-    end
-  end
-
-  defp resolve_cname(domain) do
-    case :inet_res.lookup(domain, :in, :cname) do
-      [] ->
-        {:error, :no_records}
-
-      results ->
-        cnames = Enum.map(results, fn hostname -> %{value: to_string(hostname)} end)
-        {:ok, cnames}
-    end
-  end
-
-  defp resolve_soa(domain) do
-    case :inet_res.lookup(domain, :in, :soa) do
-      [] ->
-        {:error, :no_records}
-
-      [{mname, rname, serial, refresh, retry, expire, minimum} | _] ->
-        soa = %{
-          mname: to_string(mname),
-          rname: to_string(rname),
-          serial: serial,
-          refresh: refresh,
-          retry: retry,
-          expire: expire,
-          minimum: minimum
-        }
-
-        {:ok, soa}
-    end
+  defp format_answers(:soa, [{mname, rname, serial, refresh, retry, expire, minimum} | _]) do
+    %{
+      mname: to_string(mname),
+      rname: to_string(rname),
+      serial: serial,
+      refresh: refresh,
+      retry: retry,
+      expire: expire,
+      minimum: minimum
+    }
   end
 
   defp default_subdomain_wordlist do
