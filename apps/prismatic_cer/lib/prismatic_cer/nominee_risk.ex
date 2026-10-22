@@ -250,7 +250,9 @@ defmodule PrismaticCer.NomineeRisk do
   # ============================================================================
 
   defp perform_assessment(owner_data, company_data, deep_check, cache_key) do
-    Logger.info("Performing nominee risk assessment for #{owner_data.name} at #{company_data.name}")
+    Logger.info(
+      "Performing nominee risk assessment for #{owner_data.name} at #{company_data.name}"
+    )
 
     # Collect evidence
     evidence_against = collect_evidence_against_nominee(owner_data, company_data)
@@ -258,7 +260,8 @@ defmodule PrismaticCer.NomineeRisk do
     missing_verifications = identify_missing_verifications(owner_data, company_data)
 
     # Calculate risk score and level
-    {risk_score, risk_level} = calculate_risk(evidence_against, evidence_for, missing_verifications)
+    {risk_score, risk_level} =
+      calculate_risk(evidence_against, evidence_for, missing_verifications)
 
     # Generate recommendations
     recommendations = generate_recommendations(risk_level, missing_verifications)

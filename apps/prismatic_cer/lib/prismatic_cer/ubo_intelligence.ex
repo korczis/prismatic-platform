@@ -143,7 +143,8 @@ defmodule PrismaticCer.UboIntelligence do
   def hlidac_intelligence({:ok, profile}, _criminal_records_fun) when is_map(profile),
     do: available_intelligence(profile)
 
-  def hlidac_intelligence({:error, reason}, _criminal_records_fun), do: unavailable_intelligence(reason)
+  def hlidac_intelligence({:error, reason}, _criminal_records_fun),
+    do: unavailable_intelligence(reason)
 
   defp available_intelligence(profile) do
     contracts = Map.get(profile, :contracts, %{})
@@ -226,7 +227,10 @@ defmodule PrismaticCer.UboIntelligence do
 
       recommendations =
         if political > 0 do
-          ["Political connections detected (#{political}) - higher scrutiny required" | recommendations]
+          [
+            "Political connections detected (#{political}) - higher scrutiny required"
+            | recommendations
+          ]
         else
           recommendations
         end
@@ -236,7 +240,10 @@ defmodule PrismaticCer.UboIntelligence do
 
       recommendations =
         if subsidies > 5 do
-          ["Significant subsidy recipient (#{subsidies} subsidies) - verify use of public funds" | recommendations]
+          [
+            "Significant subsidy recipient (#{subsidies} subsidies) - verify use of public funds"
+            | recommendations
+          ]
         else
           recommendations
         end

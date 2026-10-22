@@ -191,7 +191,9 @@ defmodule PrismaticCer.Sanctions do
     duration = System.monotonic_time(:millisecond) - start_time
     Telemetry.emit_sanctions_stop(duration, %{hit: hit, confidence: confidence})
 
-    Logger.info("Sanctions screening for #{entity_type} #{entity_id}: hit=#{hit}, confidence=#{confidence}")
+    Logger.info(
+      "Sanctions screening for #{entity_type} #{entity_id}: hit=#{hit}, confidence=#{confidence}"
+    )
 
     {:ok, result}
   end

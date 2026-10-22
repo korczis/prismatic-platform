@@ -89,7 +89,9 @@ defmodule PrismaticCer.MinimalVetting do
   # served as NOT CHECKED for hours. Public for offline tests.
   @spec cache_ttl_seconds(map(), pos_integer()) :: pos_integer()
   def cache_ttl_seconds(%{checks: checks}, full_ttl) when is_map(checks) do
-    if Enum.any?(Map.values(checks), &(&1 == :error)), do: @unread_cache_ttl_seconds, else: full_ttl
+    if Enum.any?(Map.values(checks), &(&1 == :error)),
+      do: @unread_cache_ttl_seconds,
+      else: full_ttl
   end
 
   def cache_ttl_seconds(_result, _full_ttl), do: @unread_cache_ttl_seconds
@@ -140,11 +142,16 @@ defmodule PrismaticCer.MinimalVetting do
     # Cache a fresh result for 1 hour (1 minute with an unread source); a cache hit keeps its
     # expiry (GitLab #2120).
     if is_nil(cached_result) do
-      Cache.put(:cer_screening, cache_key, result, ttl: cache_ttl_seconds(result, @employee_cache_ttl_seconds))
+      Cache.put(:cer_screening, cache_key, result,
+        ttl: cache_ttl_seconds(result, @employee_cache_ttl_seconds)
+      )
     end
 
     duration = System.monotonic_time(:millisecond) - start_time
-    Logger.info("Minimal employee vetting completed in #{duration}ms: #{name} => #{result.status}")
+
+    Logger.info(
+      "Minimal employee vetting completed in #{duration}ms: #{name} => #{result.status}"
+    )
 
     {:ok, result}
   rescue
@@ -222,11 +229,16 @@ defmodule PrismaticCer.MinimalVetting do
         # Cache a fresh result for 6 hours (1 minute with an unread source); a cache hit
         # keeps its expiry (GitLab #2120).
         if is_nil(cached_result) do
-          Cache.put(:cer_vetting, cache_key, result, ttl: cache_ttl_seconds(result, @supplier_cache_ttl_seconds))
+          Cache.put(:cer_vetting, cache_key, result,
+            ttl: cache_ttl_seconds(result, @supplier_cache_ttl_seconds)
+          )
         end
 
         duration = System.monotonic_time(:millisecond) - start_time
-        Logger.info("Minimal supplier vetting completed in #{duration}ms: #{sanitized_ico} => #{result.status}")
+
+        Logger.info(
+          "Minimal supplier vetting completed in #{duration}ms: #{sanitized_ico} => #{result.status}"
+        )
 
         {:ok, result}
 
@@ -649,7 +661,10 @@ defmodule PrismaticCer.MinimalVetting do
   defp check_icon(_check, result) when result in [:verified, :clean, :active, :none], do: "[✓]"
   defp check_icon(_check, :unverified), do: "[?]"
   defp check_icon(_check, :minor), do: "[!]"
-  defp check_icon(_check, result) when result in [:found, :major, :inactive, :liquidation], do: "[✗]"
+
+  defp check_icon(_check, result) when result in [:found, :major, :inactive, :liquidation],
+    do: "[✗]"
+
   defp check_icon(_check, :error), do: "[E]"
   defp check_icon(_check, _result), do: "[ ]"
 
