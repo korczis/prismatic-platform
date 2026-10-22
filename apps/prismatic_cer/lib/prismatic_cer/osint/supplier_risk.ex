@@ -46,6 +46,12 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
   # The lookups `verify_single_company/2` runs for each affiliated company.
   @company_lookup_sources [:isir, :court_cases, :ares]
+
+  # Cache TTLs of a profile, in seconds (`PrismaticCer.Cache.put/4` takes seconds): 4 hours
+  # when every source was read, one minute when one was not (`cache_ttl_seconds/1`).
+  @cache_ttl_seconds 4 * 60 * 60
+  @unread_cache_ttl_seconds 60
+
   @profile_sources [:ares, :commercial_register, :isir, :court_cases]
 
   @type company_affiliation :: %{
@@ -162,9 +168,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           discovery_not_checked
         )
 
-      # Cache result
       cache_key = build_cache_key(normalized_name, Map.get(params, :birth_date))
-      Cache.put(:cer_supplier_risk, cache_key, profile, ttl: 4 * 60 * 60)
+      :ok = cache_profile(cache_key, profile)
 
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_osint_stop(duration, %{source: :supplier_risk, risk_level: profile.risk_level})
@@ -186,6 +191,25 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     e ->
       Logger.error("Supplier risk analysis exception: #{inspect(e)}")
       {:error, {:analysis_failed, e}}
+  end
+
+  @doc false
+  # The cache TTL of `profile`, in seconds (GitLab #2122, the rule of #2142 item 6). Only a
+  # profile in which every source was read is kept for 4 hours. One with a source in
+  # `sources_not_checked` was kept for 4 hours too, so a transient outage was served as "not
+  # checked" until it expired; it is now kept for one minute. While the court-cases adapter
+  # answers `:not_implemented`, that is every profile with an assessed company. Public for
+  # offline tests.
+  @spec cache_ttl_seconds(map()) :: pos_integer()
+  def cache_ttl_seconds(%{sources_not_checked: []}), do: @cache_ttl_seconds
+  def cache_ttl_seconds(_profile), do: @unread_cache_ttl_seconds
+
+  @doc false
+  # Puts `profile` into the `:cer_supplier_risk` cache for `cache_ttl_seconds/1`. Public for
+  # offline tests.
+  @spec cache_profile(term(), map()) :: :ok
+  def cache_profile(cache_key, profile) do
+    Cache.put(:cer_supplier_risk, cache_key, profile, ttl: cache_ttl_seconds(profile))
   end
 
   @doc """
@@ -328,22 +352,61 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
   defp classify_role(_), do: :employee
 
-  defp parse_company_status(nil), do: :unknown
+  # The subject states of ARES v3 (`seznamRegistraci.stavZdroje*`, code list StavZdroje,
+  # captured in apps/prismatic/test/fixtures/ares/ciselnik_stav_zdroje_com.json), plus
+  # "NEAKTIVNI", which `Ares.format_record/1` answers for a record with `datumZaniku` and no
+  # source state. A subject that ceased to exist is dissolved; LOGICKY_SMAZANY (a record
+  # deleted from the source), NEEXISTUJICI (not in that source) and BUDOUCI (not yet in
+  # force) state nothing about the company and stay `:unknown`.
+  @ares_states %{
+    "AKTIVNI" => :active,
+    "ZANIKLY" => :dissolved,
+    "HISTORICKY" => :dissolved,
+    "NEAKTIVNI" => :dissolved,
+    "POZASTAVENY" => :suspended,
+    "LOGICKY_SMAZANY" => :unknown,
+    "NEEXISTUJICI" => :unknown,
+    "BUDOUCI" => :unknown
+  }
 
-  defp parse_company_status(status) when is_binary(status) do
-    status_lower = String.downcase(status)
+  @doc false
+  # A company status, from an ARES v3 subject state (`@ares_states`), the Commercial Register
+  # extract states ("AKTIVNI", "V LIKVIDACI", "VYMAZAN") or Czech/English wording. Matching
+  # ignores case and diacritics. The words were matched as written ("aktivní", "likvidace",
+  # "zaniklá"), so every ARES v3 state and every register state read `:unknown`, and a
+  # dissolved company was never flagged (GitLab #2122). "NEAKTIVNI" and "INACTIVE" are not
+  # read as active. Public for offline tests.
+  @spec parse_company_status(term()) ::
+          :active | :in_liquidation | :insolvent | :dissolved | :suspended | :unknown
+  def parse_company_status(status) when is_binary(status) do
+    normalized = status |> String.trim() |> strip_diacritics() |> String.upcase()
 
+    case Map.fetch(@ares_states, normalized) do
+      {:ok, company_status} -> company_status
+      :error -> worded_company_status(normalized)
+    end
+  end
+
+  def parse_company_status(_status), do: :unknown
+
+  defp worded_company_status(normalized) do
     cond do
-      String.contains?(status_lower, ["aktivní", "active", "zapsaná"]) -> :active
-      String.contains?(status_lower, ["likvidace", "liquidation"]) -> :in_liquidation
-      String.contains?(status_lower, ["insolvenc", "úpadek"]) -> :insolvent
-      String.contains?(status_lower, ["zaniklá", "vymazána", "deleted"]) -> :dissolved
-      String.contains?(status_lower, ["pozastavená", "suspended"]) -> :suspended
+      String.contains?(normalized, ["LIKVIDAC", "LIQUIDATION"]) -> :in_liquidation
+      String.contains?(normalized, ["INSOLVEN", "UPADEK"]) -> :insolvent
+      String.contains?(normalized, ["ZANIK", "VYMAZ", "DELETED", "DISSOLVED"]) -> :dissolved
+      String.contains?(normalized, ["POZASTAVEN", "SUSPENDED"]) -> :suspended
+      String.contains?(normalized, ["NEAKTIVN", "INACTIVE"]) -> :unknown
+      String.contains?(normalized, ["AKTIVN", "ACTIVE", "ZAPSAN"]) -> :active
       true -> :unknown
     end
   end
 
-  defp parse_company_status(_), do: :unknown
+  defp strip_diacritics(text) do
+    case :unicode.characters_to_nfd_binary(text) do
+      nfd when is_binary(nfd) -> String.replace(nfd, ~r/\p{Mn}/u, "")
+      _invalid_utf8 -> text
+    end
+  end
 
   defp parse_date(nil), do: nil
   defp parse_date(%Date{} = date), do: date
@@ -494,7 +557,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     {risk_factors, company_risk_level, company_status} =
       case details_result do
         {:ok, details} ->
-          status = Map.get(details, :status) || affiliation.company_status
+          status = merged_status(Map.get(details, :status), affiliation.company_status)
 
           {new_factors, new_level} =
             case status do
@@ -522,7 +585,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       company_status: company_status,
       company_risk_level: company_risk_level,
       risk_factors: risk_factors,
-      verification_status: if(not_checked == [], do: :verified, else: :partial)
+      verification_status: if(not_checked == [], do: :verified, else: :partial),
+      liquidation: liquidation(details_result, company_status)
     })
     |> Map.merge(%{checked: @company_lookup_sources -- not_checked, not_checked: not_checked})
 
@@ -539,11 +603,39 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       })
   end
 
-  defp check_company_insolvency(ico) do
-    Isir.search_by_ico(ico)
-    # Isir scrapes HTML and parses dates/counts via String.to_integer, which raises
-    # ArgumentError on malformed insolvency register data: a register that was not read,
-    # never {:ok, []} (GitLab #2105).
+  # The ARES status of a company, unless the Commercial Register stated a finding that ARES
+  # cannot: the ARES base record shows neither liquidation nor insolvency (a company in
+  # liquidation is AKTIVNI there), so its :active or :unknown never clears a register's
+  # :in_liquidation, :insolvent, :dissolved or :suspended (GitLab #2122).
+  defp merged_status(nil, register_status), do: register_status
+
+  defp merged_status(ares_status, register_status)
+       when ares_status in [:active, :unknown] and
+              register_status in [:in_liquidation, :insolvent, :dissolved, :suspended], do: register_status
+
+  # An ARES :suspended does not show liquidation or insolvency either: the register's finding,
+  # which carries a risk factor, stands (review of GitLab #2122).
+  defp merged_status(:suspended, register_status) when register_status in [:in_liquidation, :insolvent, :dissolved],
+    do: register_status
+
+  defp merged_status(ares_status, _register_status), do: ares_status
+
+  # Whether the company is in liquidation: stated by a status that says so, otherwise not
+  # determined (the ARES base record does not carry it, `company_details/1`).
+  defp liquidation(_details_result, :in_liquidation), do: :in_liquidation
+  defp liquidation({:ok, %{liquidation: liquidation}}, _status), do: liquidation
+  defp liquidation(_details_result, _status), do: :not_determined
+
+  defp check_company_insolvency(ico), do: insolvency_lookup(fn -> Isir.search_by_ico(ico) end)
+
+  @doc false
+  # Runs an ISIR search. Isir scrapes HTML and parses dates/counts via String.to_integer, which
+  # raises ArgumentError on malformed insolvency register data: a register that was not read,
+  # never {:ok, []} (GitLab #2105). Public, with the search as an argument, so the rescue can
+  # be driven offline (GitLab #2120).
+  @spec insolvency_lookup((-> term())) :: term()
+  def insolvency_lookup(search) when is_function(search, 0) do
+    search.()
   rescue
     e in [ArgumentError] -> {:error, {:malformed_register_data, e}}
   end
@@ -559,18 +651,33 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   end
 
   @doc false
-  # The company details `assess_company/4` reads, from an `Ares.get_by_ico/1` answer. The
-  # adapter returns the record itself, not wrapped in `:data`; reading `company.data` raised
-  # KeyError for every company, which was rescued into `{:error, :details_unavailable}` and
-  # would now mark every company's ARES lookup as not checked (GitLab #2105). Public for
-  # offline tests.
+  # The company details `assess_company/4` reads, from an `Ares.get_by_ico/1` answer (the
+  # record `Ares.format_record/1` maps). The adapter returns the record itself, not wrapped in
+  # `:data`; reading `company.data` raised KeyError for every company, which was rescued into
+  # `{:error, :details_unavailable}` and would now mark every company's ARES lookup as not
+  # checked (GitLab #2105).
+  #
+  # `status` is the ARES v3 subject state read by `parse_company_status/1`; a record with a
+  # termination date (`datumZaniku`) is `:dissolved` whatever its state (GitLab #2122).
+  # Liquidation is not in the ARES base record: a company in liquidation (Sberbank CZ, a.s. v
+  # likvidaci, 25083325) is AKTIVNI there, with no termination date. `liquidation` is therefore
+  # `:not_determined`, never a guess that the company is not in liquidation; the VR record
+  # (`ekonomicke-subjekty-vr`) or the Commercial Register states it. Public for offline tests.
   @spec company_details({:ok, map()} | {:error, term()}) :: {:ok, map()} | {:error, term()}
   def company_details({:ok, company}) when is_map(company) do
     data = Map.get(company, :data) || company
+    termination_date = Map.get(data, :termination_date)
+
+    status =
+      if termination_date,
+        do: :dissolved,
+        else: parse_company_status(Map.get(data, :status) || Map.get(data, :stav))
 
     {:ok,
      %{
-       status: parse_company_status(Map.get(data, :status) || Map.get(data, :stav)),
+       status: status,
+       termination_date: termination_date,
+       liquidation: :not_determined,
        legal_form: Map.get(data, :legal_form) || Map.get(data, :pravni_forma),
        capital: Map.get(data, :capital) || Map.get(data, :zakladni_kapital)
      }}
@@ -985,7 +1092,10 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
         verification_checks: a.risk_factors,
         overall_health: a.company_risk_level,
         financial_indicators: %{},
-        legal_status: %{status: a.company_status}
+        legal_status: %{
+          status: a.company_status,
+          liquidation: Map.get(a, :liquidation, :not_determined)
+        }
       }
     end)
   end
