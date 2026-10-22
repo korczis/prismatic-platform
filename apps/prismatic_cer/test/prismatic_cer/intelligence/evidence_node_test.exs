@@ -393,7 +393,8 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
       # Critical insolvency - high weight
       finding = %{source: :isir, type: :insolvency, severity: :critical, data: %{}}
       {:ok, node} = EvidenceNode.from_finding(finding, "Test")
-      assert node.weight == 0.40 * 1.0  # base_weight * severity_multiplier
+      # base_weight * severity_multiplier
+      assert node.weight == 0.40 * 1.0
 
       # Warning insolvency - reduced weight
       finding = %{source: :isir, type: :insolvency, severity: :warning, data: %{}}
@@ -420,15 +421,33 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "maps supplier risk finding types correctly" do
-      finding = %{source: :osint_company_affiliation, type: :company_affiliation_risk, severity: :warning, data: %{}}
+      finding = %{
+        source: :osint_company_affiliation,
+        type: :company_affiliation_risk,
+        severity: :warning,
+        data: %{}
+      }
+
       {:ok, node} = EvidenceNode.from_finding(finding, "Test")
       assert node.evidence_type == :company_affiliation_analysis
 
-      finding = %{source: :osint_supplier_risk, type: :supplier_verification_risk, severity: :warning, data: %{}}
+      finding = %{
+        source: :osint_supplier_risk,
+        type: :supplier_verification_risk,
+        severity: :warning,
+        data: %{}
+      }
+
       {:ok, node} = EvidenceNode.from_finding(finding, "Test")
       assert node.evidence_type == :supplier_verification
 
-      finding = %{source: :osint_outsourcing_risk, type: :outsourcing_risk, severity: :info, data: %{}}
+      finding = %{
+        source: :osint_outsourcing_risk,
+        type: :outsourcing_risk,
+        severity: :info,
+        data: %{}
+      }
+
       {:ok, node} = EvidenceNode.from_finding(finding, "Test")
       assert node.evidence_type == :outsourcing_pattern_detection
     end
@@ -436,13 +455,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
 
   describe "effective_contribution/1" do
     test "calculates weight * confidence correctly" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.92,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.92,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       contribution = EvidenceNode.effective_contribution(node)
       expected = Float.round(0.92 * 0.35, 4)
@@ -450,49 +470,53 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "handles edge case with zero weight" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.92,
-        weight: 0.0,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.92,
+          weight: 0.0,
+          reasoning: "Test"
+        })
 
       assert EvidenceNode.effective_contribution(node) == 0.0
     end
 
     test "handles edge case with zero confidence" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.0,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.0,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       assert EvidenceNode.effective_contribution(node) == 0.0
     end
 
     test "handles maximum values" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 1.0,
-        weight: 1.0,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 1.0,
+          weight: 1.0,
+          reasoning: "Test"
+        })
 
       assert EvidenceNode.effective_contribution(node) == 1.0
     end
 
     test "rounds to 4 decimal places" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.333333,
-        weight: 0.333333,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.333333,
+          weight: 0.333333,
+          reasoning: "Test"
+        })
 
       contribution = EvidenceNode.effective_contribution(node)
       # Check that it's rounded to 4 decimal places
@@ -502,14 +526,15 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
 
   describe "format_display/1" do
     test "formats critical severity correctly" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.95,
-        weight: 0.40,
-        reasoning: "Found active insolvency",
-        severity: :critical
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.95,
+          weight: 0.40,
+          reasoning: "Found active insolvency",
+          severity: :critical
+        })
 
       display = EvidenceNode.format_display(node)
       assert String.contains?(display, "🔴")
@@ -519,54 +544,58 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "formats warning severity correctly" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :ares,
-        evidence_type: :company_verification,
-        confidence: 0.90,
-        weight: 0.30,
-        reasoning: "Company in liquidation",
-        severity: :warning
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :ares,
+          evidence_type: :company_verification,
+          confidence: 0.90,
+          weight: 0.30,
+          reasoning: "Company in liquidation",
+          severity: :warning
+        })
 
       display = EvidenceNode.format_display(node)
       assert String.contains?(display, "🟡")
     end
 
     test "formats info severity correctly" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :osint_breach,
-        evidence_type: :breach_check,
-        confidence: 0.85,
-        weight: 0.20,
-        reasoning: "Email found in breach",
-        severity: :info
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :osint_breach,
+          evidence_type: :breach_check,
+          confidence: 0.85,
+          weight: 0.20,
+          reasoning: "Email found in breach",
+          severity: :info
+        })
 
       display = EvidenceNode.format_display(node)
       assert String.contains?(display, "🟢")
     end
 
     test "formats nil severity correctly" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.95,
-        weight: 0.40,
-        reasoning: "No findings"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.95,
+          weight: 0.40,
+          reasoning: "No findings"
+        })
 
       display = EvidenceNode.format_display(node)
       assert String.contains?(display, "⚪")
     end
 
     test "includes confidence bar visualization" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.80,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.80,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       display = EvidenceNode.format_display(node)
       # Should contain filled and empty bar characters
@@ -576,13 +605,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "includes reasoning text" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.95,
-        weight: 0.40,
-        reasoning: "Custom reasoning text here"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.95,
+          weight: 0.40,
+          reasoning: "Custom reasoning text here"
+        })
 
       display = EvidenceNode.format_display(node)
       assert String.contains?(display, "Custom reasoning text here")
@@ -591,18 +621,19 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
 
   describe "to_map/1" do
     test "converts all fields to map" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        finding_type: :insolvency,
-        severity: :warning,
-        confidence: 0.92,
-        weight: 0.35,
-        reasoning: "Test reasoning",
-        raw_data: %{case_number: "123"},
-        dependencies: ["node_1"],
-        metadata: %{key: "value"}
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          finding_type: :insolvency,
+          severity: :warning,
+          confidence: 0.92,
+          weight: 0.35,
+          reasoning: "Test reasoning",
+          raw_data: %{case_number: "123"},
+          dependencies: ["node_1"],
+          metadata: %{key: "value"}
+        })
 
       map = EvidenceNode.to_map(node)
 
@@ -619,13 +650,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "converts atoms to strings" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :osint_breach,
-        evidence_type: :breach_database_check,
-        confidence: 0.85,
-        weight: 0.25,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :osint_breach,
+          evidence_type: :breach_database_check,
+          confidence: 0.85,
+          weight: 0.25,
+          reasoning: "Test"
+        })
 
       map = EvidenceNode.to_map(node)
 
@@ -634,13 +666,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "includes effective_contribution in map" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.92,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.92,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       map = EvidenceNode.to_map(node)
 
@@ -649,13 +682,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "formats timestamp as ISO8601" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.92,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.92,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       map = EvidenceNode.to_map(node)
 
@@ -666,13 +700,14 @@ defmodule PrismaticCer.Intelligence.EvidenceNodeTest do
     end
 
     test "handles nil finding_type and severity" do
-      {:ok, node} = EvidenceNode.new(%{
-        source: :isir,
-        evidence_type: :insolvency_check,
-        confidence: 0.92,
-        weight: 0.35,
-        reasoning: "Test"
-      })
+      {:ok, node} =
+        EvidenceNode.new(%{
+          source: :isir,
+          evidence_type: :insolvency_check,
+          confidence: 0.92,
+          weight: 0.35,
+          reasoning: "Test"
+        })
 
       map = EvidenceNode.to_map(node)
 

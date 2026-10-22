@@ -171,7 +171,8 @@ defmodule PrismaticCer.ReportBuilder do
           duration_ms: duration,
           include_evidence: include_evidence,
           include_charts: include_charts,
-          pdf_size_bytes: if(format == :pdf and is_binary(output_content), do: byte_size(output_content)),
+          pdf_size_bytes:
+            if(format == :pdf and is_binary(output_content), do: byte_size(output_content)),
           generator_version: "3.0.0"
         }
       }
@@ -362,7 +363,8 @@ defmodule PrismaticCer.ReportBuilder do
     findings = Map.get(data, :findings, [])
 
     %{
-      insolvency: legal_record_findings(data, findings, [:isir], [:insolvency, :insolvency_exposure]),
+      insolvency:
+        legal_record_findings(data, findings, [:isir], [:insolvency, :insolvency_exposure]),
       court_cases:
         legal_record_findings(data, findings, [:court_cases], [
           :court_case,
@@ -405,7 +407,9 @@ defmodule PrismaticCer.ReportBuilder do
 
   defp normalize_connections(data) do
     findings = Map.get(data, :findings, [])
-    connection_findings = Enum.filter(findings, &(&1.type in [:risky_entity_connection, :company_affiliation_risk]))
+
+    connection_findings =
+      Enum.filter(findings, &(&1.type in [:risky_entity_connection, :company_affiliation_risk]))
 
     Enum.map(connection_findings, fn f ->
       %{
@@ -450,7 +454,8 @@ defmodule PrismaticCer.ReportBuilder do
       %{
         checked: true,
         has_insolvency: insolvency_issues != [],
-        active_proceedings: Enum.count(insolvency_issues, &(&1.status in ["active", "AKTIVNI", :active])),
+        active_proceedings:
+          Enum.count(insolvency_issues, &(&1.status in ["active", "AKTIVNI", :active])),
         proceedings: insolvency_issues
       }
     end
@@ -562,8 +567,10 @@ defmodule PrismaticCer.ReportBuilder do
       email_checked: Map.get(metadata, :email_checked, false),
       technical_security_checked: Map.get(metadata, :technical_security_checked, false),
       supplier_risk_checked: Map.get(metadata, :supplier_risk_checked, false),
-      digital_findings: Enum.filter(findings, &(&1.source in [:osint_breach, :osint_dark_web, :osint_email])),
-      security_findings: Enum.filter(findings, &(&1.source in [:osint_password, :osint_account_correlation]))
+      digital_findings:
+        Enum.filter(findings, &(&1.source in [:osint_breach, :osint_dark_web, :osint_email])),
+      security_findings:
+        Enum.filter(findings, &(&1.source in [:osint_password, :osint_account_correlation]))
     }
   end
 
@@ -1473,7 +1480,8 @@ defmodule PrismaticCer.ReportBuilder do
 
   # A hit is reported whatever else was read; without one, a list that was not read is
   # NEPROVERENO, never "NE" (GitLab #2105).
-  defp render_sanctions_screening(%{checked: false, hit: false}), do: render_not_checked("Sankcni seznamy")
+  defp render_sanctions_screening(%{checked: false, hit: false}),
+    do: render_not_checked("Sankcni seznamy")
 
   defp render_sanctions_screening(screening) do
     """

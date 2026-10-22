@@ -24,6 +24,7 @@ defmodule PrismaticCer.Schema.VettingResult do
     field(:risk_score, :float)
     field(:risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical])
     field(:compliant, :boolean, default: true)
+
     # TACTICAL: Simplified to comprehensive-only but keeping existing values for backward compatibility
     field(:depth, Ecto.Enum, values: [:basic, :standard, :comprehensive], default: :comprehensive)
     field(:beneficial_owners_count, :integer, default: 0)

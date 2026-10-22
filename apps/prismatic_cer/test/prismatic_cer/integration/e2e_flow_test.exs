@@ -70,10 +70,13 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
           assert :isir in screening.sources_checked or :court_cases in screening.sources_checked
 
           # Step 7: Verify can generate report for this screening
-          report_result = PrismaticCer.generate_report(screening.id, :employee_screening, format: :html)
+          report_result =
+            PrismaticCer.generate_report(screening.id, :employee_screening, format: :html)
+
           case report_result do
             {:ok, report} ->
               assert is_map(report)
+
             {:error, _} ->
               # Report generation may fail if not fully implemented
               :ok
@@ -99,8 +102,14 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
       case result do
         {:ok, screening} ->
           # Should have checked OSINT sources
-          osint_sources = [:osint_breach, :osint_dark_web, :osint_email, :osint_social,
-                          :osint_password, :osint_account_correlation]
+          osint_sources = [
+            :osint_breach,
+            :osint_dark_web,
+            :osint_email,
+            :osint_social,
+            :osint_password,
+            :osint_account_correlation
+          ]
 
           has_osint = Enum.any?(screening.sources_checked, &(&1 in osint_sources))
           assert has_osint, "OSINT sources should be checked when email provided"
@@ -111,7 +120,12 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
           assert has_legal, "Legal/economic sources should be checked"
 
           # v2.0: Should have supplier risk sources
-          supplier_sources = [:osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
+          supplier_sources = [
+            :osint_supplier_risk,
+            :osint_company_affiliation,
+            :osint_outsourcing_risk
+          ]
+
           has_supplier = Enum.any?(screening.sources_checked, &(&1 in supplier_sources))
           assert has_supplier, "Supplier risk sources should be checked"
 
@@ -130,7 +144,8 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
     @tag :integration
     @tag timeout: 60_000
     test "complete supplier vetting journey" do
-      ico = "27074358"  # Known Czech company
+      # Known Czech company
+      ico = "27074358"
 
       # Step 1: Vet the supplier
       result = PrismaticCer.vet_supplier(ico, depth: :standard, timeout: 30_000)
@@ -159,11 +174,15 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
 
           # Step 7: Verify ARCHER SUPREME v2.0 sources
           sources = vetting.sources_checked
-          assert :eu_sanctions in sources or :ofac_sanctions in sources or :un_sanctions in sources
+
+          assert :eu_sanctions in sources or :ofac_sanctions in sources or
+                   :un_sanctions in sources
+
           assert :tax_authority_unreliable_payer in sources
 
           # Step 8: Start monitoring for this supplier
           monitor_result = PrismaticCer.start_monitoring(ico, alert_threshold: :medium)
+
           case monitor_result do
             {:ok, monitor_id} ->
               assert is_binary(monitor_id)
@@ -184,9 +203,11 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
 
           # Step 11: Generate due diligence report
           report_result = PrismaticCer.generate_report(ico, :due_diligence, format: :html)
+
           case report_result do
             {:ok, report} ->
               assert is_map(report)
+
             {:error, _} ->
               :ok
           end
@@ -200,7 +221,8 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
     @tag :e2e
     @tag :integration
     test "supplier vetting with comprehensive depth" do
-      ico = "28433203"  # Another known Czech company
+      # Another known Czech company
+      ico = "28433203"
 
       result = PrismaticCer.vet_supplier(ico, depth: :comprehensive, timeout: 40_000)
 
@@ -217,7 +239,7 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
           # Should have financial health analysis
           if Map.has_key?(vetting, :financial_health) and is_map(vetting.financial_health) do
             assert Map.has_key?(vetting.financial_health, :capital_adequate) or
-                   Map.has_key?(vetting.financial_health, :share_capital)
+                     Map.has_key?(vetting.financial_health, :share_capital)
           end
 
         {:error, _} ->
@@ -246,10 +268,12 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
                    "Company in liquidation should be non-compliant"
 
             # Should have liquidation legal issue
-            has_liquidation_issue = Enum.any?(vetting.legal_issues, fn issue ->
-              issue.type == :liquidation or
-              (issue.type == :inactive_status and String.contains?(issue.description || "", "liquidat"))
-            end)
+            has_liquidation_issue =
+              Enum.any?(vetting.legal_issues, fn issue ->
+                issue.type == :liquidation or
+                  (issue.type == :inactive_status and
+                     String.contains?(issue.description || "", "liquidat"))
+              end)
 
             assert has_liquidation_issue,
                    "Should have liquidation issue in legal_issues"
@@ -276,6 +300,7 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
           # Risk factors should include tax_compliance
           if Map.has_key?(vetting.metadata, :risk_factors) do
             factors = vetting.metadata.risk_factors
+
             assert Map.has_key?(factors, :tax_compliance),
                    "Risk factors should include tax_compliance"
           end

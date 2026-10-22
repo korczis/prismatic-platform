@@ -263,7 +263,9 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   end
 
   defp build_finding_reasoning(finding, idx) do
-    source_name = finding.source |> Atom.to_string() |> String.replace("_", " ") |> String.upcase()
+    source_name =
+      finding.source |> Atom.to_string() |> String.replace("_", " ") |> String.upcase()
+
     type_name = finding.type |> Atom.to_string() |> String.replace("_", " ")
     severity_text = severity_to_czech(finding.severity)
 
@@ -440,8 +442,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
         [
           %{
             factor_type: :missing_source_category,
-            description:
-              "Chybí data z kategorií: #{Enum.join(missing_categories, ", ")}",
+            description: "Chybí data z kategorií: #{Enum.join(missing_categories, ", ")}",
             impact: length(missing_categories) * 0.03,
             mitigation: "Doporučeno rozšířit screening o další zdroje dat"
           }
@@ -459,8 +460,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
         [
           %{
             factor_type: :low_confidence_evidence,
-            description:
-              "#{length(low_confidence_nodes)} důkazů má nízkou spolehlivost (<70%)",
+            description: "#{length(low_confidence_nodes)} důkazů má nízkou spolehlivost (<70%)",
             impact: length(low_confidence_nodes) * 0.02,
             mitigation: "Doporučeno ověřit důkazy z primárních zdrojů"
           }
@@ -519,8 +519,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
       step_number: length(steps) + 1,
       action: "Agregace všech důkazů",
       evidence_used: Enum.map(nodes, & &1.id),
-      conclusion:
-        "Celkové epistemické riziko: #{round(final_score * 100)}/100",
+      conclusion: "Celkové epistemické riziko: #{round(final_score * 100)}/100",
       confidence_impact: 0.0
     }
 

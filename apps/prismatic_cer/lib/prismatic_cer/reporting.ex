@@ -35,7 +35,12 @@ defmodule PrismaticCer.Reporting do
 
   @type entity_id :: String.t()
   @type report_type ::
-          :cer_annual | :nis2_incident | :due_diligence | :employee_screening | :risk_assessment | :monitoring_summary
+          :cer_annual
+          | :nis2_incident
+          | :due_diligence
+          | :employee_screening
+          | :risk_assessment
+          | :monitoring_summary
   @type format :: :html | :pdf | :json
 
   @type report :: %{
@@ -207,14 +212,19 @@ defmodule PrismaticCer.Reporting do
 
   defp gather_report_data(entity_id, :employee_screening, _period) do
     case Screening.screen_employee(%{name: entity_id}) do
-      {:ok, screening} -> {:ok, %{screening: screening, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
-      {:error, reason} -> {:error, reason}
+      {:ok, screening} ->
+        {:ok,
+         %{screening: screening, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
   defp gather_report_data(entity_id, :risk_assessment, _period) do
     with {:ok, assessment} <- Risk.assess(entity_id, :supplier) do
-      {:ok, %{assessment: assessment, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
+      {:ok,
+       %{assessment: assessment, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 
@@ -279,7 +289,8 @@ defmodule PrismaticCer.Reporting do
     |> Map.new(fn {k, v} -> {k, convert_to_json_safe(v)} end)
   end
 
-  defp convert_to_json_safe({start_date, end_date}) when is_struct(start_date, Date) and is_struct(end_date, Date) do
+  defp convert_to_json_safe({start_date, end_date})
+       when is_struct(start_date, Date) and is_struct(end_date, Date) do
     %{start_date: Date.to_iso8601(start_date), end_date: Date.to_iso8601(end_date)}
   end
 
@@ -342,7 +353,10 @@ defmodule PrismaticCer.Reporting do
           # Handle blob wrapper format
           case Base.decode64(base64_blob) do
             {:ok, pdf_binary} ->
-              Logger.debug("PDF generated successfully (blob), size: #{byte_size(pdf_binary)} bytes")
+              Logger.debug(
+                "PDF generated successfully (blob), size: #{byte_size(pdf_binary)} bytes"
+              )
+
               {:ok, pdf_binary}
 
             :error ->

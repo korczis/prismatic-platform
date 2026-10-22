@@ -430,14 +430,21 @@ defmodule PrismaticCer.Demo.Playbook do
   defp execute_scenario(:osint_deep_dossier, entity, mode, verbose, pause_ms) do
     steps = [
       {:input_collection, "Enter person name and email", fn -> collect_person_input(entity) end},
-      {:registry_lookup, "Live registry lookups", fn -> execute_registry_lookup(entity, mode) end},
-      {:osint_digital, "Digital footprint analysis", fn -> execute_digital_analysis(entity, mode) end},
+      {:registry_lookup, "Live registry lookups",
+       fn -> execute_registry_lookup(entity, mode) end},
+      {:osint_digital, "Digital footprint analysis",
+       fn -> execute_digital_analysis(entity, mode) end},
       {:osint_breach, "Breach exposure scanning", fn -> execute_breach_scan(entity, mode) end},
-      {:osint_technical, "Technical security assessment", fn -> execute_technical_assessment(entity, mode) end},
-      {:osint_supplier, "Supplier risk analysis", fn -> execute_supplier_analysis(entity, mode) end},
-      {:epistemic_analysis, "Epistemic reasoning engine", fn -> execute_epistemic_analysis(entity, mode) end},
-      {:risk_calculation, "Priority-based risk scoring", fn -> execute_risk_calculation(entity, mode) end},
-      {:report_generation, "PDF report generation", fn -> execute_report_generation(entity, mode) end}
+      {:osint_technical, "Technical security assessment",
+       fn -> execute_technical_assessment(entity, mode) end},
+      {:osint_supplier, "Supplier risk analysis",
+       fn -> execute_supplier_analysis(entity, mode) end},
+      {:epistemic_analysis, "Epistemic reasoning engine",
+       fn -> execute_epistemic_analysis(entity, mode) end},
+      {:risk_calculation, "Priority-based risk scoring",
+       fn -> execute_risk_calculation(entity, mode) end},
+      {:report_generation, "PDF report generation",
+       fn -> execute_report_generation(entity, mode) end}
     ]
 
     execute_steps(steps, verbose, pause_ms)
@@ -446,13 +453,18 @@ defmodule PrismaticCer.Demo.Playbook do
   defp execute_scenario(:corporate_dd, entity, mode, verbose, pause_ms) do
     steps = [
       {:input_collection, "Enter company ICO", fn -> collect_company_input(entity) end},
-      {:ares_lookup, "ARES business registry lookup", fn -> execute_ares_lookup(entity, mode) end},
-      {:ubo_verification, "Beneficial ownership verification", fn -> execute_ubo_verification(entity, mode) end},
-      {:sanctions_screening, "Sanctions screening", fn -> execute_sanctions_screening(entity, mode) end},
+      {:ares_lookup, "ARES business registry lookup",
+       fn -> execute_ares_lookup(entity, mode) end},
+      {:ubo_verification, "Beneficial ownership verification",
+       fn -> execute_ubo_verification(entity, mode) end},
+      {:sanctions_screening, "Sanctions screening",
+       fn -> execute_sanctions_screening(entity, mode) end},
       {:tax_compliance, "Tax Authority check", fn -> execute_tax_compliance(entity, mode) end},
       {:legal_status, "Legal status check", fn -> execute_legal_status_check(entity, mode) end},
-      {:risk_calculation, "Risk calculation", fn -> execute_corporate_risk_calculation(entity, mode) end},
-      {:compliance_report, "Compliance report generation", fn -> execute_compliance_report(entity, mode) end}
+      {:risk_calculation, "Risk calculation",
+       fn -> execute_corporate_risk_calculation(entity, mode) end},
+      {:compliance_report, "Compliance report generation",
+       fn -> execute_compliance_report(entity, mode) end}
     ]
 
     execute_steps(steps, verbose, pause_ms)
@@ -462,8 +474,10 @@ defmodule PrismaticCer.Demo.Playbook do
     steps = [
       {:input_collection, "Enter candidate information", fn -> collect_person_input(entity) end},
       {:quick_screen, "Fast screening", fn -> execute_quick_screen(entity, mode) end},
-      {:risk_assessment, "Risk level determination", fn -> execute_hr_risk_assessment(entity, mode) end},
-      {:recommendation, "Hire/no-hire recommendation", fn -> generate_hr_recommendation(entity, mode) end},
+      {:risk_assessment, "Risk level determination",
+       fn -> execute_hr_risk_assessment(entity, mode) end},
+      {:recommendation, "Hire/no-hire recommendation",
+       fn -> generate_hr_recommendation(entity, mode) end},
       {:report, "Summary report", fn -> generate_hr_report(entity, mode) end}
     ]
 
@@ -597,7 +611,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_breach_scan(entity, mode) do
-    execute_breach_scan(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_breach_scan(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_technical_assessment(_entity, mode) do
@@ -624,7 +641,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_epistemic_analysis(entity, mode) do
-    execute_epistemic_analysis(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_epistemic_analysis(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_risk_calculation(entity, _mode) do
@@ -685,7 +705,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_ubo_verification(entity, mode) do
-    execute_ubo_verification(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_ubo_verification(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_sanctions_screening(entity, :fast) do
@@ -698,7 +721,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_sanctions_screening(entity, mode) do
-    execute_sanctions_screening(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_sanctions_screening(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_tax_compliance(entity, :fast) do
@@ -711,7 +737,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_tax_compliance(entity, mode) do
-    execute_tax_compliance(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_tax_compliance(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_legal_status_check(entity, :fast) do
@@ -724,7 +753,10 @@ defmodule PrismaticCer.Demo.Playbook do
   end
 
   defp execute_legal_status_check(entity, mode) do
-    execute_legal_status_check(entity, if(mode in [:live, :narration, :comparison], do: :fast, else: mode))
+    execute_legal_status_check(
+      entity,
+      if(mode in [:live, :narration, :comparison], do: :fast, else: mode)
+    )
   end
 
   defp execute_corporate_risk_calculation(entity, _mode) do
@@ -817,7 +849,11 @@ defmodule PrismaticCer.Demo.Playbook do
           }
 
         true ->
-          %{decision: :no_hire, confidence: :high, notes: "Risk level exceeds position requirements"}
+          %{
+            decision: :no_hire,
+            confidence: :high,
+            notes: "Risk level exceeds position requirements"
+          }
       end
 
     recommendation
@@ -958,7 +994,10 @@ defmodule PrismaticCer.Demo.Playbook do
 
   defp get_scenarios_for_flow(:pitch_5min), do: [:hr_screening]
   defp get_scenarios_for_flow(:demo_15min), do: [:corporate_dd]
-  defp get_scenarios_for_flow(:full_30min), do: [:osint_deep_dossier, :corporate_dd, :hr_screening]
+
+  defp get_scenarios_for_flow(:full_30min),
+    do: [:osint_deep_dossier, :corporate_dd, :hr_screening]
+
   defp get_scenarios_for_flow(_), do: []
 
   # ============================================================================

@@ -15,7 +15,11 @@ defmodule PrismaticCer.OSINT.DigitalProfileTest do
 
     test "normalizes email case" do
       # Skip if OSINT services unavailable
-      case DigitalProfile.gather("TEST@EXAMPLE.COM", timeout: 5_000, skip_hibp: true, skip_social: true) do
+      case DigitalProfile.gather("TEST@EXAMPLE.COM",
+             timeout: 5_000,
+             skip_hibp: true,
+             skip_social: true
+           ) do
         {:ok, profile} ->
           assert profile.email == "test@example.com"
 
@@ -65,7 +69,13 @@ defmodule PrismaticCer.OSINT.DigitalProfileTest do
         risk_score: 0.5,
         risk_level: :medium,
         email_validation: %{is_disposable: false},
-        breach_exposure: %{count: 0, breaches: [], critical_breaches: [], recent_breaches: [], exposed_data_types: []},
+        breach_exposure: %{
+          count: 0,
+          breaches: [],
+          critical_breaches: [],
+          recent_breaches: [],
+          exposed_data_types: []
+        },
         domain_analysis: %{},
         social_profiles: [],
         dark_web_signals: [:credential_dump, :paste_site_exposure],
@@ -89,7 +99,13 @@ defmodule PrismaticCer.OSINT.DigitalProfileTest do
         risk_score: 0.2,
         risk_level: :low,
         email_validation: %{is_disposable: true},
-        breach_exposure: %{count: 0, breaches: [], critical_breaches: [], recent_breaches: [], exposed_data_types: []},
+        breach_exposure: %{
+          count: 0,
+          breaches: [],
+          critical_breaches: [],
+          recent_breaches: [],
+          exposed_data_types: []
+        },
         domain_analysis: %{},
         social_profiles: [],
         dark_web_signals: [],
@@ -112,7 +128,13 @@ defmodule PrismaticCer.OSINT.DigitalProfileTest do
         risk_score: 0.0,
         risk_level: :minimal,
         email_validation: %{is_disposable: false, is_deliverable: true, is_valid: true},
-        breach_exposure: %{count: 0, breaches: [], critical_breaches: [], recent_breaches: [], exposed_data_types: []},
+        breach_exposure: %{
+          count: 0,
+          breaches: [],
+          critical_breaches: [],
+          recent_breaches: [],
+          exposed_data_types: []
+        },
         domain_analysis: %{},
         social_profiles: [],
         dark_web_signals: [],
@@ -182,9 +204,18 @@ defmodule PrismaticCer.OSINT.DigitalProfileTest do
 
     test "caps score at 1.0" do
       profile = %{
-        breach_exposure: %{count: 100, critical_breaches: ["A", "B", "C", "D", "E"], recent_breaches: ["A", "B", "C", "D", "E"]},
+        breach_exposure: %{
+          count: 100,
+          critical_breaches: ["A", "B", "C", "D", "E"],
+          recent_breaches: ["A", "B", "C", "D", "E"]
+        },
         email_validation: %{is_disposable: true},
-        dark_web_signals: [:credential_dump, :paste_site_exposure, :high_breach_frequency, :sensitive_data_exposure],
+        dark_web_signals: [
+          :credential_dump,
+          :paste_site_exposure,
+          :high_breach_frequency,
+          :sensitive_data_exposure
+        ],
         social_profiles: []
       }
 

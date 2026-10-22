@@ -183,7 +183,15 @@ defmodule PrismaticCer.Integration.FrontendBackendIntegrationTest do
           assert Map.has_key?(vetting.company_info, :status)
 
           # Sources should include ARCHER SUPREME v2.0 additions
-          assert Enum.any?(vetting.sources_checked, &(&1 in [:eu_sanctions, :ofac_sanctions, :un_sanctions, :tax_authority_unreliable_payer]))
+          assert Enum.any?(
+                   vetting.sources_checked,
+                   &(&1 in [
+                       :eu_sanctions,
+                       :ofac_sanctions,
+                       :un_sanctions,
+                       :tax_authority_unreliable_payer
+                     ])
+                 )
 
         {:error, reason} ->
           IO.puts("Vetting skipped - external service unavailable: #{inspect(reason)}")
@@ -305,7 +313,9 @@ defmodule PrismaticCer.Integration.FrontendBackendIntegrationTest do
           assert Map.has_key?(metrics.risk_distribution, :critical)
 
           # Activity metrics
-          assert Map.has_key?(metrics, :screenings_today) or Map.has_key?(metrics, :total_screenings)
+          assert Map.has_key?(metrics, :screenings_today) or
+                   Map.has_key?(metrics, :total_screenings)
+
           assert Map.has_key?(metrics, :vettings_today) or Map.has_key?(metrics, :total_vettings)
           assert Map.has_key?(metrics, :active_monitors)
           assert Map.has_key?(metrics, :alerts_today)
