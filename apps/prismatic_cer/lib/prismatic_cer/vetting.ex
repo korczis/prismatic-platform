@@ -181,7 +181,8 @@ defmodule PrismaticCer.Vetting do
 
       :miss ->
         {:error,
-         {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
+         {:timeout,
+          "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
     end
   end
 
@@ -220,7 +221,15 @@ defmodule PrismaticCer.Vetting do
          {:ok, company_info} <- fetch_company_info(sanitized_ico),
          {:ok, vetting_data} <- gather_vetting_data(sanitized_ico, company_info, depth),
          {:ok, risk_assessment} <- calculate_risk(vetting_data, depth) do
-      result = build_result(vetting_id, sanitized_ico, company_info, vetting_data, risk_assessment, depth)
+      result =
+        build_result(
+          vetting_id,
+          sanitized_ico,
+          company_info,
+          vetting_data,
+          risk_assessment,
+          depth
+        )
 
       # Cache result by ICO/depth and by ID for retrieval
       Cache.put(:cer_vetting, "vetting:#{sanitized_ico}:#{depth}", result)
@@ -230,7 +239,11 @@ defmodule PrismaticCer.Vetting do
       save_to_database(result)
 
       duration = System.monotonic_time(:millisecond) - start_time
-      Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: result.risk_level})
+
+      Telemetry.emit_vetting_stop(duration, %{
+        vetting_id: vetting_id,
+        risk_level: result.risk_level
+      })
 
       Logger.info(
         "Vetting completed for ICO #{sanitized_ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}"
@@ -525,8 +538,13 @@ defmodule PrismaticCer.Vetting do
 
   defp run_lookup(:sanctions, ico, company_info), do: check_sanctions(ico, company_info)
   defp run_lookup(:tax_compliance, ico, _company_info), do: check_tax_compliance(ico)
-  defp run_lookup(:commercial_register, ico, _company_info), do: fetch_commercial_register_data(ico)
-  defp run_lookup(:financial_health, _ico, company_info), do: analyze_financial_health(company_info)
+
+  defp run_lookup(:commercial_register, ico, _company_info),
+    do: fetch_commercial_register_data(ico)
+
+  defp run_lookup(:financial_health, _ico, company_info),
+    do: analyze_financial_health(company_info)
+
   defp run_lookup(:subsidiaries, ico, _company_info), do: analyze_subsidiaries(ico)
 
   @doc false
@@ -886,7 +904,10 @@ defmodule PrismaticCer.Vetting do
     assess_nominee_risk = true
 
     # Try multi-source ownership verification first
-    case BeneficialOwnership.verify(ico, timeout: 10_000, assess_nominee_risk: assess_nominee_risk) do
+    case BeneficialOwnership.verify(ico,
+           timeout: 10_000,
+           assess_nominee_risk: assess_nominee_risk
+         ) do
       {:ok, ownership_result} ->
         # Multi-source verification succeeded
         ownership_result
@@ -1005,16 +1026,19 @@ defmodule PrismaticCer.Vetting do
     # Priority 1: CRITICAL risk conditions (score >= 0.85) - CANNOT BE OVERRIDDEN
     critical_conditions = [
       # Company in liquidation
-      {get_in(vetting_data, [:legal_status, :in_liquidation]) == true, 0.90, "Company in liquidation"},
+      {get_in(vetting_data, [:legal_status, :in_liquidation]) == true, 0.90,
+       "Company in liquidation"},
       # Active insolvency proceedings
       {insolvency_risk >= 1.0, 0.85, "Active insolvency proceedings"},
       # Multiple critical legal issues (bankruptcy + executions + court cases)
       {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"},
       # ARCHER SUPREME v2.0: Sanctions hit (ABSOLUTE CRITICAL)
       {get_in(vetting_data, [:sanctions, :has_sanctions_hit]) == true and
-         get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"},
+         get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95,
+       "Sanctions list match detected"},
       # Criminal conviction from Hlídač státu (CRITICAL - disqualifies from public contracts)
-      {has_criminal_conviction?(vetting_data), 0.92, "Criminal conviction on record - public procurement ban"}
+      {has_criminal_conviction?(vetting_data), 0.92,
+       "Criminal conviction on record - public procurement ban"}
     ]
 
     # Priority 2: HIGH risk conditions (score >= 0.7) - SERIOUS CONCERNS
@@ -1026,18 +1050,22 @@ defmodule PrismaticCer.Vetting do
       # Multiple court cases (significant legal exposure)
       {(get_in(vetting_data, [:court_cases, :total]) || 0) > 5, 0.72, "Multiple court cases"},
       # Multiple executions (financial distress pattern)
-      {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"},
+      {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73,
+       "Multiple execution proceedings"},
       # ARCHER SUPREME v2.0: Tax unreliable payer (HIGH risk for CER compliance)
       {get_in(vetting_data, [:tax_compliance, :is_unreliable_payer]) == true, 0.78,
        "Listed as unreliable VAT payer by Tax Authority"},
       # ARCHER SUPREME v2.0: Court-imposed business restrictions (10-year subsidy ban etc.)
-      {has_court_imposed_restrictions?(vetting_data), 0.70, "Court-imposed business restrictions detected"},
+      {has_court_imposed_restrictions?(vetting_data), 0.70,
+       "Court-imposed business restrictions detected"},
       # ARCHER SUPREME v2.0: Cannot receive public funds/contracts
-      {cannot_receive_public_funds?(vetting_data), 0.75, "Prohibited from public contracts/subsidies"},
+      {cannot_receive_public_funds?(vetting_data), 0.75,
+       "Prohibited from public contracts/subsidies"},
       # ARCHER SUPREME v2.0: Criminal court rulings on record
       {has_criminal_court_ruling?(vetting_data), 0.78, "Criminal court proceedings on record"},
       # ARCHER SUPREME v6.1: Commercial Register court rulings (subsidy ban, business restrictions)
-      {has_commercial_register_court_ruling?(vetting_data), 0.75, "Court ruling recorded in Commercial Register"},
+      {has_commercial_register_court_ruling?(vetting_data), 0.75,
+       "Court ruling recorded in Commercial Register"},
       # ARCHER SUPREME v2.0: Potential sanctions match requiring review
       {get_in(vetting_data, [:sanctions, :requires_review]) == true and
          get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65,
@@ -1099,8 +1127,11 @@ defmodule PrismaticCer.Vetting do
     risk_score = max(base_risk_score, max(critical_floor, high_risk_floor))
 
     # Capture which priority conditions were triggered (for audit trail)
-    triggered_critical = Enum.filter(critical_conditions, fn {condition, _score, _reason} -> condition end)
-    triggered_high_risk = Enum.filter(high_risk_conditions, fn {condition, _score, _reason} -> condition end)
+    triggered_critical =
+      Enum.filter(critical_conditions, fn {condition, _score, _reason} -> condition end)
+
+    triggered_high_risk =
+      Enum.filter(high_risk_conditions, fn {condition, _score, _reason} -> condition end)
 
     risk_level = Calculator.score_to_level(risk_score)
     review_required = sources_not_checked != []
@@ -1128,9 +1159,14 @@ defmodule PrismaticCer.Vetting do
        },
        # ARCHER SUPREME: Track which priority conditions triggered elevated risk
        priority_triggers: %{
-         critical: Enum.map(triggered_critical, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
+         critical:
+           Enum.map(triggered_critical, fn {_condition, score, reason} ->
+             %{score: score, reason: reason}
+           end),
          high_risk:
-           Enum.map(triggered_high_risk, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
+           Enum.map(triggered_high_risk, fn {_condition, score, reason} ->
+             %{score: score, reason: reason}
+           end),
          base_score: base_risk_score,
          final_score: risk_score,
          override_applied: risk_score > base_risk_score
@@ -1174,7 +1210,10 @@ defmodule PrismaticCer.Vetting do
 
   # ARCHER SUPREME v6.0: Enhanced ownership risk calculation with legal form analysis
   # Priority 1: Check for beneficial owner individual risk assessments (addresses HOPAX case)
-  defp calculate_ownership_risk(%{nominee_risk_assessment: %{owners: owners}} = ownership_data, company_info)
+  defp calculate_ownership_risk(
+         %{nominee_risk_assessment: %{owners: owners}} = ownership_data,
+         company_info
+       )
        when is_list(owners) do
     # Find the highest individual owner risk score
     max_owner_risk =
@@ -1393,27 +1432,26 @@ defmodule PrismaticCer.Vetting do
           []
       end
 
-    # ARCHER SUPREME v6.1: Add Commercial Register court ruling issues
+    # ARCHER SUPREME v6.1: Commercial Register issues. Each register trigger that raises the
+    # score lists its issue: the triggers read the same text (string or atom keys, a list, a
+    # bare map, any length). The register-ruling issue used to require an atom-keyed binary
+    # over 100 bytes, and the other three listed none, so a ruling raised the score with no
+    # issue listed (#2142 review).
     commercial_register_issues =
-      case get_in(vetting_data, [:commercial_register]) do
-        {:ok, %{other_facts: other_facts}} when is_binary(other_facts) and byte_size(other_facts) > 100 ->
-          if has_commercial_register_court_ruling?(vetting_data) do
-            [
-              %{
-                type: :court_ruling,
-                case_number: nil,
-                status: "recorded",
-                amount: nil,
-                description: "Court ruling recorded in Commercial Register - subsidy ban or business restrictions"
-              }
-            ]
-          else
-            []
-          end
-
-        _ ->
-          []
-      end
+      [
+        {&has_commercial_register_court_ruling?/1, :court_ruling,
+         "Court ruling recorded in Commercial Register - subsidy ban or business restrictions"},
+        {&has_court_imposed_restrictions?/1, :court_restriction,
+         "Court-imposed business restrictions recorded in Commercial Register"},
+        {&cannot_receive_public_funds?/1, :public_funds_ban,
+         "Prohibited from public contracts/subsidies (Commercial Register)"},
+        {&has_criminal_court_ruling?/1, :criminal_ruling,
+         "Criminal court proceedings recorded in Commercial Register"}
+      ]
+      |> Enum.filter(fn {detector, _type, _description} -> detector.(vetting_data) end)
+      |> Enum.map(fn {_detector, type, description} ->
+        %{type: type, case_number: nil, status: "recorded", amount: nil, description: description}
+      end)
 
     all_issues = [
       liquidation_issues,
@@ -1480,7 +1518,8 @@ defmodule PrismaticCer.Vetting do
   defp extract_owners(%{beneficial_owners: owners}) when is_list(owners), do: owners
   defp extract_owners(_), do: []
 
-  defp extract_nominee_risk_assessment(%{nominee_risk_assessment: assessment}) when is_map(assessment) do
+  defp extract_nominee_risk_assessment(%{nominee_risk_assessment: assessment})
+       when is_map(assessment) do
     assessment
   end
 
@@ -1514,7 +1553,10 @@ defmodule PrismaticCer.Vetting do
 
   defp lookup_unread(:insolvency, insolvency), do: isir_unread(insolvency)
   defp lookup_unread(:commercial_register, register), do: commercial_register_unread(register)
-  defp lookup_unread(:court_cases, court_cases), do: checked_flag_unread(court_cases, :court_cases)
+
+  defp lookup_unread(:court_cases, court_cases),
+    do: checked_flag_unread(court_cases, :court_cases)
+
   defp lookup_unread(:executions, executions), do: checked_flag_unread(executions, :executors)
   defp lookup_unread(:sanctions, sanctions), do: sanctions_unread(sanctions)
   defp lookup_unread(:tax_compliance, tax), do: tax_unread(tax)
@@ -1522,7 +1564,8 @@ defmodule PrismaticCer.Vetting do
 
   # A legal status with no registration status was not established: `check_legal_status/1`
   # reads it as inactive, which is not a finding either (GitLab #2120).
-  defp lookup_unread(:legal_status, %{status: status}) when status in [nil, ""], do: [:legal_status]
+  defp lookup_unread(:legal_status, %{status: status}) when status in [nil, ""],
+    do: [:legal_status]
 
   # A lookup that only feeds the score and did not answer (raised, exited or timed out, so
   # its key is absent): the score would read the missing answer as clean (GitLab #2120).
@@ -1661,204 +1704,199 @@ defmodule PrismaticCer.Vetting do
   # ARCHER SUPREME v2.0: Court ruling detection functions
   # These functions detect legal restrictions from "ostatní skutečnosti" section
 
+  # The "ostatní skutečnosti" text of the Commercial Register lookup, for the court detectors
+  # below (GitLab #2142). The `:commercial_register` lookup answers `{:ok, details}`
+  # (`fetch_commercial_register_data/1`). Three detectors read it as a bare map, so
+  # `Map.get/3` on the tuple raised BadMapError; their bare `rescue` logged it and answered
+  # false, so a recorded subsidy ban, public-contract ban or criminal ruling never raised the
+  # risk. A bare details map is still read. An unread register (`{:error, _}` or no answer)
+  # has no text: `sources_not_checked/2` already lists `:commercial_register` for it, so the
+  # result is review required, never clean. The text is valid UTF-8 (an invalid byte from
+  # the scraped page is replaced), because the detectors' Unicode patterns raise on anything
+  # else.
+  @doc false
+  @spec commercial_register_other_facts(map()) :: String.t()
+  def commercial_register_other_facts(vetting_data) when is_map(vetting_data) do
+    vetting_data
+    |> Map.get(:commercial_register)
+    |> register_details()
+    |> other_facts_text()
+    |> String.replace_invalid()
+  end
+
+  defp register_details({:ok, details}) when is_map(details), do: details
+  defp register_details(details) when is_map(details), do: details
+  defp register_details(_unread_or_absent), do: %{}
+
+  # `CommercialRegister.extract_other_facts/1` answers a string; anything else is rendered
+  # as text so the patterns can still be matched, never raised on. List items are joined
+  # with " | ", the separator of CommercialRegister's blocks, so no pattern spans two items.
+  defp other_facts_text(details) do
+    case Map.get(details, :other_facts) || Map.get(details, "other_facts") do
+      nil -> ""
+      text when is_binary(text) -> text
+      items when is_list(items) -> Enum.map_join(items, " | ", &other_facts_item/1)
+      other -> inspect(other)
+    end
+  end
+
+  defp other_facts_item(text) when is_binary(text), do: text
+  defp other_facts_item(other), do: inspect(other)
+
+  # The four detectors below read the register's "ostatní skutečnosti" text. Every pair of
+  # words is matched within one block of other_facts (CommercialRegister joins blocks with
+  # " | "): a pattern spanning the whole text matched the court that keeps the register,
+  # named in the extract header ("vedeného Krajským soudem v Ostravě"), together with an
+  # unrelated word anywhere after it ("zákaz konkurence", "valná hromada rozhodla",
+  # "řízení společnosti"). That clause is removed first (without_register_court_clause/1),
+  # so a court acting may be named in any case form ("soud", "soudem", "soudu"), before or
+  # after the ban, with file marks and a legal-force clause in between (up to 250
+  # characters): requiring the bare word "soud" within 80 characters missed "zákaz uložený
+  # soudem" and long file marks, a false negative read as clean (#2142 review). "Zákaz" (a
+  # ban, "zákazu", "zákazem", "zakázal") is not "zakázka" (a public contract: "zakázky",
+  # "zakázek"), "zákazník" (a customer) nor a contractual ban ("zákaz konkurence",
+  # "zákaz zcizení / zatížení / převodu podílu"). A window never crosses a sentence: a period
+  # followed by a capital letter ends it, except after a token of at most four letters or a
+  # dotted abbreviation ("JUDr. Novák", "Ing.", "XY s.r.o. Praha", "a.s."); "č.j.", "sp. zn."
+  # and dates never end it. Each step of a window matches one character one way only (the
+  # alternatives exclude each other and the group is atomic), so a dense text of periods
+  # cannot make a failing match backtrack exponentially (#2142 review).
+
+  @doc false
+  # The text without the clause naming the court that keeps the register: "z obchodního
+  # rejstříku, vedeného Krajským soudem v Ostravě", "Městským soudem v Praze oddíl C",
+  # "C 403900 vedená u Městského soudu v Praze", "zapsaná v obchodním rejstříku vedeném ...",
+  # "Zapsáno u soudu v Brně". That court keeps the register; it rules nothing. Each clause is
+  # anchored to the register (the word rejstřík, its section "oddíl", its file mark, or
+  # "zapsán"): a proceeding "vedené u Krajského soudu" is a court act and is kept.
+  @spec without_register_court_clause(String.t()) :: String.t()
+  def without_register_court_clause(text) when is_binary(text) do
+    Enum.reduce(register_court_clauses(), text, &Regex.replace(&1, &2, " "))
+  end
+
+  # The words before "soud" in a register-court clause are fixed: an optional court adjective
+  # ("Krajským", "Městského", "Okresního", "Vrchního"), never any word, so "Zapsáno rozhodnutí
+  # soudu v Brně o zákazu" keeps its court; "zapsán" counts only as "zapsán(a/o) u" or
+  # "zapsán(a/o) v obchodním rejstříku", and a file mark only as a register section (A, B, C,
+  # Dr, Pr, L, K, H) (#2142 review).
+  defp register_court_clauses do
+    adjective = "(?:(?:krajsk|m[ěe]stsk|okresn|obvodn|vrchn)\\w*\\s+)?"
+    court = adjective <> "soud\\w*\\s+v\\s+\\w+"
+
+    [
+      "rejst\\w*,?\\s+veden\\w*\\s+(?:u\\s+)?" <> court,
+      "(?:veden\\w*\\s+)?(?:u\\s+)?" <> court <> "\\s*,?\\s+odd[ií]l\\b",
+      "\\b(?-i:A|B|C|Dr|Pr|L|K|H)\\s+\\d+\\s+veden\\w*\\s+u\\s+" <> court,
+      "zaps[aá]n\\w*\\s+(?:v\\s+obchodn\\w*\\s+rejst\\w*,?\\s+(?:veden\\w*\\s+)?|u\\s+)" <> court
+    ]
+    |> Enum.map(&Regex.compile!(&1, "iu"))
+  end
+
+  defp court_text(vetting_data) do
+    vetting_data
+    |> commercial_register_other_facts()
+    |> without_register_court_clause()
+  end
+
   # Detects court-imposed business restrictions (10-year subsidy ban, etc.)
   defp has_court_imposed_restrictions?(vetting_data) do
-    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    other_facts = court_text(vetting_data)
 
-    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-    # Ensure other_facts is a binary string and safe for regex processing
-    safe_other_facts =
-      case other_facts do
-        s when is_binary(s) -> s
-        # Convert list to JSON string
-        s when is_list(s) -> Jason.encode!(s)
-        # Convert any other type to string representation
-        s -> inspect(s)
-      end
-
-    # Check for court-imposed restrictions patterns
-    # Czech: "soud", "zákaz", "dotace", "veřejné zakázky", "omezení"
-    # English: "court", "ban", "subsidy", "public contract", "restriction"
-    # ARCHER SUPREME v3.0: CRITICAL FIX - Handle Czech verb forms (zakázal, zakázala, etc.)
     restriction_patterns = [
-      # "soud zákaz" (noun - exact diacritics)
-      ~r/soud.*zákaz/i,
-      # "soud zakaz" (noun - no diacritics)
-      ~r/soud.*zakaz/i,
-      # "soud zakázal" (verb past tense masculine)
-      ~r/soud.*zakázal/i,
-      # "soud zakazal" (verb - no diacritics)
-      ~r/soud.*zakazal/i,
-      # "soud zakázala" (verb past tense feminine)
-      ~r/soud.*zakázala/i,
-      # "soud zakazala" (verb - no diacritics)
-      ~r/soud.*zakazala/i,
-      # "krajský soud" with diacritics
-      ~r/krajský.*soud/i,
-      # "krajsky soud" without diacritics
-      ~r/krajsky.*soud/i,
-      # "zákaz dotací" with variations
-      ~r/zákaz.*dotac/i,
-      # "zakaz dotaci" without diacritics
-      ~r/zakaz.*dotac/i,
-      # "zákaz veřejných" with diacritics
-      ~r/zákaz.*veřejn/i,
-      # "zakaz verejnych" without diacritics
-      ~r/zakaz.*verejn/i,
-      # "omezení dotací"
-      ~r/omezen.*dotac/i,
-      # "rozhodl o zákazu"
-      ~r/rozhodl.*zákaz/i,
-      # "rozhodl o zakazu" (no diacritics)
-      ~r/rozhodl.*zakaz/i,
-      ~r/court.*ban/i,
-      ~r/court.*restriction/i,
-      ~r/subsidy.*ban/i,
-      ~r/public.*contract.*ban/i
+      # "soud zakázal", "soud ... uložil zákaz", "soudem uložen zákaz", with or without
+      # diacritics
+      ~r/\bsoud\w*(?>[^|.]|\.(?!\s*(?-i:\p{Lu}))|(?<=\s\p{L}|\s\p{L}{2}|\s\p{L}{3}|\s\p{L}{4}|\.\p{L})\.(?=\s*(?-i:\p{Lu}))){0,250}?z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))/iu,
+      # "zákaz činnosti uložený soudem" (the court after the ban)
+      ~r/z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))(?>[^|.]|\.(?!\s*(?-i:\p{Lu}))|(?<=\s\p{L}|\s\p{L}{2}|\s\p{L}{3}|\s\p{L}{4}|\.\p{L})\.(?=\s*(?-i:\p{Lu}))){0,120}?\bsoud\w*/iu,
+      # "rozhodl o zákazu" (the court; "rozhodla" is the general meeting)
+      ~r/\brozhodl\b\s+o\s+z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))/iu,
+      # "Rozhodnutí / rozsudkem krajského soudu o omezení / o zákazu"
+      ~r/(?:rozhodnut|rozsud)\w*\s+(?:\w+\s+){0,2}?soudu\b(?>[^|.]|\.(?!\s*(?-i:\p{Lu}))|(?<=\s\p{L}|\s\p{L}{2}|\s\p{L}{3}|\s\p{L}{4}|\.\p{L})\.(?=\s*(?-i:\p{Lu}))){0,80}?(?:omezen|z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod)))/iu,
+      # "zákaz (přijímání) dotací", "zákaz plnění veřejných zakázek"
+      ~r/z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))\w*\s+(?:\w+\s+){0,3}?(?:dotac|ve[řr]ejn\w*\s+(?:zak[aá]z|sout[ěe][žz]|podpor|prost[řr]ed|rozpo[čc]t))/iu,
+      # "omezení (čerpání) dotací"
+      ~r/omezen\w*\s+(?:\w+\s+){0,2}?dotac/iu,
+      ~r/\bcourt\b[^|]{0,60}?\b(?:ban|restriction)/i,
+      ~r/\bsubsid\w*\s+ban\b/i,
+      ~r/\bpublic\s+contracts?\s+ban\b/i
     ]
 
-    Enum.any?(restriction_patterns, fn pattern ->
-      Regex.match?(pattern, safe_other_facts)
-    end)
-  rescue
-    error ->
-      Logger.error(
-        "ARCHER SUPREME v4.0: Court restrictions detection failed: #{inspect(error)}, vetting_data: #{inspect(vetting_data)}"
-      )
-
-      # Return false on error to allow vetting to continue
-      false
+    Enum.any?(restriction_patterns, &Regex.match?(&1, other_facts))
   end
 
   # Detects prohibition from receiving public funds
   defp cannot_receive_public_funds?(vetting_data) do
-    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    other_facts = court_text(vetting_data)
 
-    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-    safe_other_facts =
-      case other_facts do
-        s when is_binary(s) -> s
-        s when is_list(s) -> Jason.encode!(s)
-        s -> inspect(s)
-      end
-
-    # Check for public fund restrictions
-    # ARCHER SUPREME v3.0: Enhanced patterns for Czech fund restrictions - FIXED diacritics
     fund_restriction_patterns = [
-      # "nemůže přijímat dotace" (exact)
-      ~r/nemůže.*přijímat.*dotac/i,
-      # "nemuze prijimat dotace" (no diacritics)
-      ~r/nemuze.*prijimat.*dotac/i,
-      # "zákaz čerpání dotací"
-      ~r/zákaz.*čerpání.*dotac/i,
-      # "zakaz cerpani dotaci" (no diacritics)
-      ~r/zakaz.*cerpani.*dotac/i,
-      # "vyloučena z veřejných"
-      ~r/vyloučen.*veřejn/i,
-      # "vyloucena z verejnych" (no diacritics)
-      ~r/vyloucen.*verejn/i,
-      # "zákaz veřejných zakázek"
-      ~r/zákaz.*veřejn.*zakázek/i,
-      # "zakaz verejnych zakazek" (no diacritics)
-      ~r/zakaz.*verejn.*zakazek/i,
-      # "nemůže účastnit veřejných zakázek"
-      ~r/nemůže.*účastnit.*veřejn/i,
-      # "nemuze ucastnit verejnych zakazek" (no diacritics)
-      ~r/nemuze.*ucastnit.*verejn/i,
-      ~r/cannot.*receive.*subsid/i,
-      ~r/prohibited.*public.*fund/i,
-      ~r/excluded.*public.*contract/i,
-      ~r/ban.*public.*procurement/i
+      # "nemůže přijímat dotace", "nemuze prijimat dotace"
+      ~r/nem[ůu][žz]e\s+p[řr]ij[íi]mat\s+(?:\w+\s+){0,2}?dotac/iu,
+      # "zákaz čerpání dotací", "zakázáno čerpání dotací", "zakázal čerpat dotace"
+      ~r/z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))\w*\s+[čc]erp(?:[aá]n[íi]|at)\s+(?:\w+\s+){0,2}?dotac/iu,
+      # "vyloučena z veřejných zakázek"
+      ~r/vylou[čc]en\w*\s+(?:\w+\s+){0,2}?ve[řr]ejn/iu,
+      # "zákaz (přijímání dotací a) veřejných zakázek"
+      ~r/z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))\w*\s+[^|]{0,80}?ve[řr]ejn\w*\s+zak[aá]z/iu,
+      # "nemůže se účastnit veřejných zakázek"
+      ~r/nem[ůu][žz]e\s+(?:se\s+)?[úu][čc]astnit\s+(?:\w+\s+){0,2}?ve[řr]ejn/iu,
+      ~r/cannot\s+receive\s+(?:\w+\s+){0,2}?subsid/i,
+      ~r/prohibited\s+from\s+(?:\w+\s+){0,2}?public\s+fund/i,
+      ~r/excluded\s+from\s+(?:\w+\s+){0,2}?public\s+contract/i,
+      ~r/\bban\s+on\s+public\s+procurement/i
     ]
 
-    Enum.any?(fund_restriction_patterns, fn pattern ->
-      Regex.match?(pattern, safe_other_facts)
-    end)
-  rescue
-    error ->
-      Logger.error("ARCHER SUPREME v4.0: Public funds restriction detection failed: #{inspect(error)}")
-      false
+    Enum.any?(fund_restriction_patterns, &Regex.match?(&1, other_facts))
   end
 
   # Detects criminal court rulings
   defp has_criminal_court_ruling?(vetting_data) do
-    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    other_facts = court_text(vetting_data)
 
-    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-    safe_other_facts =
-      case other_facts do
-        s when is_binary(s) -> s
-        s when is_list(s) -> Jason.encode!(s)
-        s -> inspect(s)
-      end
-
-    # Check for criminal court proceedings patterns
-    # ARCHER SUPREME v3.0: Enhanced criminal court detection - FIXED diacritics
     criminal_patterns = [
-      # "trestní řízení" (exact)
-      ~r/trestní.*řízení/i,
-      # "trestni rizeni" (no diacritics)
-      ~r/trestni.*rizeni/i,
-      # "krajský soud rozhodl"
-      ~r/krajský.*soud.*rozhodl/i,
-      # "krajsky soud rozhodl" (no diacritics)
-      ~r/krajsky.*soud.*rozhodl/i,
-      # "rozsudek soudu"
-      ~r/rozsudek.*soudu/i,
-      # "odsouzení k" (exact)
-      ~r/odsouzení.*k/i,
-      # "odsouzeni k" (no diacritics)
-      ~r/odsouzeni.*k/i,
-      # "trestný čin" (exact)
-      ~r/trestný.*čin/i,
-      # "trestny cin" (no diacritics)
-      ~r/trestny.*cin/i,
-      ~r/criminal.*proceed/i,
-      ~r/court.*ruling/i,
-      ~r/criminal.*court/i,
-      ~r/court.*judgment/i
+      # "trestní řízení", "trestního řízení", "trestni rizeni"
+      ~r/trestn[íi]\w*\s+[řr][íi]zen/iu,
+      # "rozsudek / rozsudkem (krajského) soudu"
+      ~r/rozsud\w*\s+(?:\w+\s+){0,2}?soudu\b/iu,
+      # "odsouzení k", "odsouzen k"
+      ~r/odsouzen\w*\s+k\b/iu,
+      # "trestný čin", "trestného činu", "trestny cin" (not "trestní činnost")
+      ~r/trestn\w*\s+[čc]in(?:u|em|y|ů|ech)?\b/iu,
+      ~r/criminal\s+proceed/i,
+      ~r/\bcourt\s+(?:\w+\s+)?ruling/i,
+      ~r/criminal\s+court/i,
+      ~r/\bcourt\s+(?:\w+\s+)?judge?ment/i
     ]
 
-    Enum.any?(criminal_patterns, fn pattern ->
-      Regex.match?(pattern, safe_other_facts)
-    end)
-  rescue
-    error ->
-      Logger.error("ARCHER SUPREME v4.0: Criminal court ruling detection failed: #{inspect(error)}")
-      false
+    Enum.any?(criminal_patterns, &Regex.match?(&1, other_facts))
   end
 
   # ARCHER SUPREME v6.1: Check for court rulings in Commercial Register data
+  # It reads the same text as the three detectors above (string keys, a list, a bare map).
   defp has_commercial_register_court_ruling?(vetting_data) do
-    case get_in(vetting_data, [:commercial_register]) do
-      {:ok, %{other_facts: other_facts}} when is_binary(other_facts) ->
-        # Check for Czech court ruling patterns
+    case court_text(vetting_data) do
+      "" ->
+        false
+
+      other_facts ->
         court_patterns = [
           # "rozsudku krajského soudu"
-          ~r/rozsudku.*krajského.*soudu/i,
-          # "soud rozhodl"
-          ~r/soud.*rozhodl/i,
+          ~r/rozsudku\s+krajsk\w+\s+soudu/iu,
+          # "soud (v Ostravě, č.j. ...) rozhodl"; "č.j." or "sp. zn." may stand between
+          # (not "jediný společník / jednatel / akcionář / představenstvo / rada rozhodl")
+          ~r/\bsoud\w*(?>[^|.]|\.(?!\s*(?-i:\p{Lu}))|(?<=\s\p{L}|\s\p{L}{2}|\s\p{L}{3}|\s\p{L}{4}|\.\p{L})\.(?=\s*(?-i:\p{Lu}))){0,250}?(?<!spole[čc]n[íi]k\s)(?<!jednatel\s)(?<!akcion[áa][řr]\s)(?<!p[řr]edstavenstvo\s)(?<!rada\s)\brozhodl\b/iu,
+          # "Krajským soudem bylo rozhodnuto" (passive)
+          ~r/\bsoud\w*(?>[^|.]|\.(?!\s*(?-i:\p{Lu}))|(?<=\s\p{L}|\s\p{L}{2}|\s\p{L}{3}|\s\p{L}{4}|\.\p{L})\.(?=\s*(?-i:\p{Lu}))){0,250}?\brozhodnut[oa]\b/iu,
           # "na základě rozsudku"
-          ~r/na základě.*rozsudku/i,
-          # "zákaz dotací" (subsidy ban)
-          ~r/zákaz.*dotac/i,
-          # "zákaz přijímat" (ban on receiving)
-          ~r/zákaz.*přijímat/i,
+          ~r/na\s+z[aá]klad[ěe]\s+(?:\w+\s+){0,2}?rozsudku/iu,
+          # "zákaz (přijímání) dotací" (subsidy ban)
+          ~r/z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))\w*\s+(?:\w+\s+){0,3}?dotac/iu,
           # "nemůže přijímat dotace"
-          ~r/nemůže.*přijímat.*dotac/i,
+          ~r/nem[ůu][žz]e\s+p[řr]ij[íi]mat\s+(?:\w+\s+){0,2}?dotac/iu,
           # "10 let zákaz" (X years ban)
-          ~r/\d+.*let.*zákaz/i
+          ~r/\b\d+\s+let\w*\s+(?:\w+\s+){0,2}?z[aá]k[aá]z(?!k|n|ek\b|ce\b)(?!\w*\s+(?:konkurenc|zcizen|zat[ií][žz]en|p[řr]evod))/iu
         ]
 
-        Enum.any?(court_patterns, fn pattern ->
-          Regex.match?(pattern, other_facts)
-        end)
-
-      _ ->
-        false
+        Enum.any?(court_patterns, &Regex.match?(&1, other_facts))
     end
   end
 
@@ -1869,7 +1907,10 @@ defmodule PrismaticCer.Vetting do
         {:ok, data}
 
       {:error, reason} ->
-        Logger.warning("Failed to fetch Commercial Register data for ICO #{ico}: #{inspect(reason)}")
+        Logger.warning(
+          "Failed to fetch Commercial Register data for ICO #{ico}: #{inspect(reason)}"
+        )
+
         {:error, reason}
     end
   end
