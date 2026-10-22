@@ -881,10 +881,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     |> Kernel.==("Nenalezeno")
   end
 
+  # A field the page does not state is nil, never a placeholder (GitLab #2142): "Unknown
+  # Court", "Unknown Address", "Unknown Company" and "Not specified" read as stated values to
+  # every consumer (the CER registry poller compares and stores them; `PrismaticCer.Vetting`
+  # copies the office into the company address when ARES has no record). The live extract
+  # states the name and the registered office in rows ("Obchodní firma:", "Sídlo:"); the
+  # court is stated only inside the file mark ("C 403900 vedená u Městského soudu v Praze"),
+  # which is left to the legacy selector.
   defp build_company_details(document, company_id, company_name) do
     details = %{
       company_id: company_id,
-      company_name: company_name || "Unknown Company",
+      company_name: company_name || extract_row_value(document, "Obchodní firma"),
       ico: extract_text(document, ".ico, .company-ico, td.ico"),
       dic: extract_text(document, ".dic, .company-dic, td.dic"),
       legal_form:
@@ -892,15 +899,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           extract_row_value(document, "Právní forma"),
       registration_date:
         parse_date(extract_text(document, ".registration-date, .reg-date, td.registration")),
-      registration_court:
-        extract_text(document, ".registration-court, .court, td.court") ||
-          "Unknown Court",
+      registration_court: extract_text(document, ".registration-court, .court, td.court"),
       registered_office:
         extract_text(document, ".registered-office, .address, td.address") ||
-          "Unknown Address",
-      business_activities:
-        extract_text(document, ".business-activities, .activities, .przedmet") ||
-          "Not specified",
+          extract_row_value(document, "Sídlo"),
+      business_activities: extract_text(document, ".business-activities, .activities, .przedmet"),
       share_capital: parse_share_capital(document),
       statutory_body: extract_statutory_body(document),
       shareholders: extract_shareholders(document),
