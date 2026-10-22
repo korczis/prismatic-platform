@@ -13,6 +13,7 @@
 const esbuild = require('esbuild');
 const path = require('path');
 const fs = require('fs');
+const { copyStaticImages, OG_IMAGES_SRC, OG_IMAGES_DEST } = require('./copy_static');
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -23,6 +24,12 @@ const isDev = isWatch || !isMinify;
 // Paths configuration
 const outdir = path.join(__dirname, '../priv/static/assets');
 const publicPath = '/assets/';
+
+// Open Graph images (named by SocialMeta and the landing layout) are tracked under
+// OG_IMAGES_SRC. priv/static is gitignored, so copying them to OG_IMAGES_DEST is how
+// /images/og/* reaches a release built through `npm run deploy` (all three production
+// Dockerfiles). The Mix pipeline (`mix assets.deploy`, `mix assets.build`, the dev
+// esbuild watcher) does not run this file and does not copy the images yet (#2147).
 
 // Ensure output directory exists
 if (!fs.existsSync(outdir)) {
@@ -168,7 +175,8 @@ async function build() {
     await buildTailwind();
 
     if (isWatch) {
-      // Watch mode for development
+      // Watch mode for development: copy the og images once up front
+      copyStaticImages(OG_IMAGES_SRC, OG_IMAGES_DEST);
       const ctx = await esbuild.context(config);
       await ctx.watch();
       // Watching for changes (silent operation for NMND compliance)
@@ -179,6 +187,9 @@ async function build() {
       // 3. Merge Tailwind CSS + esbuild CSS into final app.css
       mergeCSS();
 
+      // 4. Copy tracked og images into priv/static (throws when the source is missing)
+      copyStaticImages(OG_IMAGES_SRC, OG_IMAGES_DEST);
+
       // Output bundle analysis
       if (result.metafile) {
         const analysis = await esbuild.analyzeMetafile(result.metafile, {
@@ -188,6 +199,7 @@ async function build() {
 
     }
   } catch (error) {
+    process.stderr.write(`[build] ${error.name}: ${error.message}\n`);
     process.exit(1);
   }
 }
