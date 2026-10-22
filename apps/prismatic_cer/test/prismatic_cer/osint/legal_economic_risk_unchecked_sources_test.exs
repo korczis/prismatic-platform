@@ -237,4 +237,41 @@ defmodule PrismaticCer.OSINT.LegalEconomicRiskUncheckedSourcesTest do
       assert profile.risky_connections == [@risky]
     end
   end
+
+  # #2142: a profile was cached for 4 hours whatever it read, so a transient adapter outage
+  # was served as "not checked" for 4 hours after the source came back.
+  describe "cache_profile/2 and cache_ttl_seconds/1 (#2142)" do
+    defp cached_ttl(profile) do
+      key = {__MODULE__, make_ref()}
+      :ok = LegalEconomicRisk.cache_profile(key, profile)
+      on_exit(fn -> PrismaticCer.Cache.delete(:cer_osint, key) end)
+
+      assert [{^key, ^profile, expires_at}] = :ets.lookup(:cer_osint, key)
+      expires_at - System.monotonic_time(:second)
+    end
+
+    test "a profile with an unread source is cached for one minute, not four hours" do
+      results = %{
+        isir: {:ok, []},
+        court_cases: {:error, :court_cases, :not_implemented},
+        executions: {:ok, []}
+      }
+
+      assert {:ok, profile} = LegalEconomicRisk.build_profile("Jan Novák", results, %{})
+      assert profile.sources_not_checked == [:court_cases]
+
+      assert LegalEconomicRisk.cache_ttl_seconds(profile) == 60
+      assert cached_ttl(profile) <= 60
+    end
+
+    test "positive control: a profile in which every check answered is cached for four hours" do
+      results = %{isir: {:ok, []}, court_cases: {:ok, []}, executions: {:ok, []}}
+
+      assert {:ok, profile} = LegalEconomicRisk.build_profile("Jan Novák", results, %{})
+      assert profile.sources_not_checked == []
+
+      assert LegalEconomicRisk.cache_ttl_seconds(profile) == 4 * 60 * 60
+      assert cached_ttl(profile) > 4 * 60 * 60 - 60
+    end
+  end
 end

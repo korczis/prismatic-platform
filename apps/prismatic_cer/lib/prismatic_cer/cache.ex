@@ -38,7 +38,14 @@ defmodule PrismaticCer.Cache do
     {:cer_vetting, 21_600},
     {:cer_risk, 1800},
     {:cer_monitoring, :infinity},
-    {:cer_ownership, 86_400}  # 24 hour TTL for beneficial ownership data
+    # 24 hour TTL for beneficial ownership data
+    {:cer_ownership, 86_400},
+    # Risk profiles of `PrismaticCer.OSINT.LegalEconomicRisk` / `SupplierRisk` (4 hours; a
+    # profile with an unread source is put for one minute, GitLab #2142). Undeclared, the
+    # table was created by whichever process put first, owned by it, never swept by
+    # `:cleanup`, and that first entry got 3600 s whatever TTL was asked for.
+    {:cer_osint, 14_400},
+    {:cer_supplier_risk, 14_400}
   ]
 
   # ============================================================================
@@ -94,13 +101,19 @@ defmodule PrismaticCer.Cache do
         seconds -> System.monotonic_time(:second) + seconds
       end
 
-    :ets.insert(table, {key, value, expires_at})
+    insert(table, {key, value, expires_at})
+  end
+
+  # A missing table is created and the entry is inserted with the TTL the caller asked for;
+  # it used to get a fixed 3600 s, so a one-minute entry lived an hour (GitLab #2142).
+  defp insert(table, entry) do
+    :ets.insert(table, entry)
     :ok
   rescue
     ArgumentError ->
       Logger.warning("Cache table #{table} not found, creating...")
       ensure_table(table)
-      :ets.insert(table, {key, value, System.monotonic_time(:second) + 3600})
+      :ets.insert(table, entry)
       :ok
   end
 
@@ -132,7 +145,7 @@ defmodule PrismaticCer.Cache do
   @spec stats() :: map()
   def stats do
     @tables
-    |> Enum.map(fn {table, _ttl} ->
+    |> Map.new(fn {table, _ttl} ->
       size =
         case :ets.info(table, :size) do
           :undefined -> 0
@@ -148,7 +161,6 @@ defmodule PrismaticCer.Cache do
 
       {table, %{size: size, memory_bytes: memory}}
     end)
-    |> Map.new()
   end
 
   @doc """
@@ -246,8 +258,7 @@ defmodule PrismaticCer.Cache do
     now = System.monotonic_time(:second)
 
     :ets.select(table, [
-      {{:"$1", :"$2", :"$3"},
-       [{:orelse, {:==, :"$3", :infinity}, {:>, :"$3", now}}], [{{:"$1", :"$2"}}]}
+      {{:"$1", :"$2", :"$3"}, [{:orelse, {:==, :"$3", :infinity}, {:>, :"$3", now}}], [{{:"$1", :"$2"}}]}
     ])
   rescue
     ArgumentError -> []
@@ -276,6 +287,7 @@ defmodule PrismaticCer.Cache do
           read_concurrency: true,
           write_concurrency: true
         ])
+
         :ok
 
       _ref ->
@@ -357,15 +369,14 @@ defmodule PrismaticCer.Cache do
         # Select and delete expired entries
         expired =
           :ets.select(table, [
-            {{:"$1", :_, :"$2"},
-             [{:andalso, {:"/=", :"$2", :infinity}, {:<, :"$2", now}}], [:"$1"]}
+            {{:"$1", :_, :"$2"}, [{:andalso, {:"/=", :"$2", :infinity}, {:<, :"$2", now}}], [:"$1"]}
           ])
 
         Enum.each(expired, fn key ->
           :ets.delete(table, key)
         end)
 
-        unless Enum.empty?(expired) do
+        if !Enum.empty?(expired) do
           Logger.debug("Cleaned up #{length(expired)} expired entries from #{table}")
         end
       rescue
