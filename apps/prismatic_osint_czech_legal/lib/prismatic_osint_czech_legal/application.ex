@@ -9,8 +9,10 @@ defmodule PrismaticOsintCzechLegal.Application do
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
     children = [
-      # Starts a worker by calling: PrismaticOsintCzechLegal.Worker.start_link(arg)
-      # {PrismaticOsintCzechLegal.Worker, arg}
+      # Runs each adapter call of `PrismaticOsintCzechLegal.Domain`, so an adapter that raises,
+      # exits or hangs is reported as an unread source instead of crashing the search
+      # (GitLab #2127).
+      {Task.Supervisor, name: PrismaticOsintCzechLegal.TaskSupervisor}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
