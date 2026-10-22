@@ -118,6 +118,69 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterNotFoundPageTes
     end
   end
 
+  # #2142: a field the page does not state was filled with "Unknown Court", "Unknown Address",
+  # "Unknown Company" or "Not specified", which every consumer read as a stated value.
+  describe "parse_company_details/2: no placeholder for a value the page does not state" do
+    test "a page that states only the name has no court, office or activities" do
+      html = ~s(<html><body><h1 class="name">ACME s.r.o.</h1></body></html>)
+
+      assert {:ok, details} = CommercialRegister.parse_company_details(html, "42")
+      assert details.registration_court == nil
+      assert details.registered_office == nil
+      assert details.business_activities == nil
+    end
+
+    test "an extract whose name is not parsed has no placeholder name" do
+      html =
+        extract_with_rows([{"Datum vzniku a zápisu:", "1. ledna 2001"}])
+        |> String.replace(~s(<h2><span>Zkouška a.s.</span></h2>), "")
+
+      assert {:ok, details} = CommercialRegister.parse_company_details(html, "11")
+      assert details.company_name == nil
+      refute inspect(details) =~ "Unknown"
+      refute inspect(details) =~ "Not specified"
+    end
+
+    test "positive control: the live extract states its registered office in the Sídlo row" do
+      for {file, id} <- [
+            {"extract_platny_1239464.html", "1239464"},
+            {"extract_platny_515574.html", "515574"}
+          ] do
+        assert {:ok, details} = CommercialRegister.parse_company_details(fixture(file), id)
+        assert details.registered_office == "Havlíčkova 1030/1, Nové Město, 110 00 Praha 1"
+        # The live extract states the court only inside the file mark; it is not parsed.
+        assert details.registration_court == nil
+        assert details.business_activities == nil
+      end
+    end
+
+    test "positive control: the name and office rows are read when no heading names it" do
+      html =
+        extract_with_rows([
+          {"Obchodní firma:", "Řádek s.r.o."},
+          {"Sídlo:", "Na Příkopě 1, 110 00 Praha 1"}
+        ])
+        |> String.replace(~s(<h2><span>Zkouška a.s.</span></h2>), "")
+
+      assert {:ok, details} = CommercialRegister.parse_company_details(html, "12")
+      assert details.company_name == "Řádek s.r.o."
+      assert details.registered_office == "Na Příkopě 1, 110 00 Praha 1"
+    end
+
+    test "positive control: the legacy markup still states court, office and activities" do
+      html =
+        ~s(<html><body><h1 class="name">ACME s.r.o.</h1>) <>
+          ~s(<table><tr><td class="court">Krajský soud v Brně</td>) <>
+          ~s(<td class="address">Brno, Masarykova 1</td></tr></table>) <>
+          ~s(<div class="activities">Výroba softwaru</div></body></html>)
+
+      assert {:ok, details} = CommercialRegister.parse_company_details(html, "43")
+      assert details.registration_court == "Krajský soud v Brně"
+      assert details.registered_office == "Brno, Masarykova 1"
+      assert details.business_activities == "Výroba softwaru"
+    end
+  end
+
   # #2120: the bug showed through get_details/2, which cached the default-filled record.
   describe "get_details/2 (offline, through a Req adapter)" do
     setup do
