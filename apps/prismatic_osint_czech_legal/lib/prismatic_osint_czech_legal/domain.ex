@@ -26,6 +26,25 @@ defmodule PrismaticOsintCzechLegal.Domain do
   `search_person/2` fail with `{:error, {:no_source_answered, source_errors}}`;
   `search_all/2` still answers `{:ok, _}`, with every source listed in `:sources_not_checked`.
 
+  An adapter that raises, exits, throws or does not answer in time is a source that did not
+  answer (GitLab #2127): each adapter search runs in a task under
+  `PrismaticOsintCzechLegal.TaskSupervisor`, so its failure never crashes the search.
+  `health_check/0` is not a search and still calls the adapters directly. Its reason in
+  `:source_errors` is `{:adapter_crashed, %{kind: kind, reason: reason}}`, where `kind` is
+  `:error` (`reason` is the exception; a runtime error such as a failed match is normalised to
+  its exception, e.g. `%MatchError{}`), `:exit` (the exit reason) or `:throw` (the thrown
+  value), or `:timeout` when it has not answered within `:adapter_timeout` milliseconds
+  (default 60 000). With the application not started, no adapter is called and every source
+  reads `{:task_supervisor_not_running, PrismaticOsintCzechLegal.TaskSupervisor}`. A required
+  source of `get_company_profile/2` that crashes fails the profile with
+  `{:error, {:source_failed, source, {:adapter_crashed, _}}}`. Every crash and timeout is
+  logged with `Logger.warning/1`.
+
+  The ISIR and Commercial Register adapters keep their circuit breaker in the dictionary of
+  the process that calls them. The task gets the caller's breaker entries and hands them back
+  when the adapter answers, so the breaker still counts failures across the caller's searches
+  and opens after its threshold, as it did before the searches ran in tasks.
+
   The shapes changed with #2123: `search_person/2` answers a map, not a list; a risk `:score`
   or `:risk_score` can be `nil`, which a caller must check before comparing it (in Elixir
   `nil >= 0.5` is true); and `:level` can be `:unassessed`. When this changed, `git grep
@@ -50,7 +69,7 @@ defmodule PrismaticOsintCzechLegal.Domain do
 
   Every search takes `opts`; `sources: %{source => module}` replaces the adapter of a source
   (`:commercial_register`, `:isir`, `:court_cases`, `:executors`), which is how the offline
-  tests stub them.
+  tests stub them; `adapter_timeout: ms` bounds each adapter call.
   """
 
   alias PrismaticOsintSources.Adapters.Czech.{
@@ -99,8 +118,25 @@ defmodule PrismaticOsintCzechLegal.Domain do
     executors: :search
   ]
 
+  @task_supervisor PrismaticOsintCzechLegal.TaskSupervisor
+
+  # How long one adapter call may take before it counts as unanswered.
+  @adapter_timeout 60_000
+
+  # Process-dictionary keys under which the ISIR (`:isir_circuit_breaker`) and Commercial
+  # Register (`:or_circuit_breaker`) adapters keep their circuit breaker. An adapter task
+  # starts with an empty dictionary and ends after one call, so without carrying these
+  # entries in and back the breaker could never reach its threshold (GitLab #2127).
+  @carried_adapter_state [:isir_circuit_breaker, :or_circuit_breaker]
+
   @typedoc "The result of one source's search."
   @type source_result :: {:ok, term()} | {:error, term()}
+
+  @typedoc """
+  The reason recorded for an adapter that raised (`:error`), exited (`:exit`) or threw
+  (`:throw`) instead of answering.
+  """
+  @type adapter_crash :: {:adapter_crashed, %{kind: :error | :exit | :throw, reason: term()}}
 
   @typedoc """
   Each source's search result, keyed by source. A value that is not a `t:source_result/0`
@@ -261,11 +297,13 @@ defmodule PrismaticOsintCzechLegal.Domain do
     Logger.info("Building comprehensive profile for IČO: #{ico}")
     modules = source_modules(opts)
     optional = optional_source_specs(modules)
+    timeout = adapter_timeout(opts)
 
-    with {:ok, commercial} <- required(:commercial_register, modules, :search_by_ico, ico),
+    with {:ok, commercial} <-
+           required(:commercial_register, modules, :search_by_ico, ico, timeout),
          :ok <- in_register(commercial, ico),
-         {:ok, isir_results} <- required(:isir, modules, :search, ico),
-         {:ok, profile} <- build_profile(ico, commercial, isir_results, optional) do
+         {:ok, isir_results} <- required(:isir, modules, :search, ico, timeout),
+         {:ok, profile} <- build_profile(ico, commercial, isir_results, optional, opts) do
       {:ok, profile}
     else
       {:error, reason} = error ->
@@ -278,19 +316,25 @@ defmodule PrismaticOsintCzechLegal.Domain do
   # Queries the optional court-cases and enforcement sources for `ico` and builds the profile
   # from what answered (GitLab #2105). Split from `get_company_profile/2` so the degraded
   # path runs without the two required network sources. `optional_sources` is
-  # `[{source, module, profile_key}]`; tests pass modules that answer. Public for offline
-  # tests.
-  @spec build_profile(String.t(), term(), term(), [{atom(), module(), atom()}]) ::
+  # `[{source, module, profile_key}]`; tests pass modules that answer. An adapter that
+  # raises, exits or times out is an unread source (GitLab #2127); `opts` takes
+  # `:adapter_timeout`. Public for offline tests.
+  @spec build_profile(String.t(), term(), term(), [{atom(), module(), atom()}], keyword()) ::
           {:ok, map()} | {:error, term()}
   def build_profile(
         ico,
         commercial,
         isir_results,
-        optional_sources \\ optional_source_specs(@default_sources)
+        optional_sources \\ optional_source_specs(@default_sources),
+        opts \\ []
       )
       when is_binary(ico) do
+    timeout = adapter_timeout(opts)
+
     searched =
-      Map.new(optional_sources, fn {source, module, _key} -> {source, module.search(ico)} end)
+      Map.new(optional_sources, fn {source, module, _key} ->
+        {source, call_adapter(source, module, :search, ico, timeout)}
+      end)
 
     {answered, failed} = split_answers(searched)
 
@@ -455,20 +499,115 @@ defmodule PrismaticOsintCzechLegal.Domain do
     ]
   end
 
+  defp adapter_timeout(opts) do
+    case Keyword.get(opts, :adapter_timeout, @adapter_timeout) do
+      timeout when is_integer(timeout) and timeout > 0 ->
+        timeout
+
+      other ->
+        raise ArgumentError,
+              "adapter_timeout must be a positive integer (ms), got: #{inspect(other)}"
+    end
+  end
+
   defp run_searches(plan, term, opts) do
     modules = source_modules(opts)
+    timeout = adapter_timeout(opts)
 
     Map.new(plan, fn {source, function} ->
-      {source, search(Map.fetch!(modules, source), function, term)}
+      {source, call_adapter(source, Map.fetch!(modules, source), function, term, timeout)}
     end)
   end
+
+  # The one place an adapter is called (GitLab #2127). The call runs in a task that is not
+  # linked to the caller, so an adapter that raises, exits or throws answers
+  # `{:error, {:adapter_crashed, %{kind: _, reason: _}}}`, and one that does not answer within
+  # `timeout` ms is shut down and answers `{:error, :timeout}`. Whatever the adapter returns
+  # is passed on as it is; `split_answers/1` judges it. The caller's circuit-breaker entries
+  # go into the task and come back with the answer.
+  defp call_adapter(source, module, function, term, timeout) do
+    case Process.whereis(@task_supervisor) do
+      nil ->
+        Logger.warning("#{source} not called: #{inspect(@task_supervisor)} is not running")
+        {:error, {:task_supervisor_not_running, @task_supervisor}}
+
+      _pid ->
+        carried = carried_state()
+
+        task =
+          Task.Supervisor.async_nolink(@task_supervisor, fn ->
+            restore_state(carried)
+            {search(module, function, term), carried_state()}
+          end)
+
+        adapter_outcome(source, Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill))
+    end
+  end
+
+  # Every key is carried, `nil` meaning absent, so an entry the adapter deletes or resets in
+  # the task is deleted or reset in the caller too.
+  defp carried_state, do: Enum.map(@carried_adapter_state, &{&1, Process.get(&1)})
+
+  defp restore_state(entries) do
+    Enum.each(entries, fn
+      {key, nil} -> Process.delete(key)
+      {key, value} -> Process.put(key, value)
+    end)
+  end
+
+  defp adapter_outcome(_source, {:ok, {result, state}}) do
+    restore_state(state)
+    result
+  end
+
+  defp adapter_outcome(source, nil) do
+    Logger.warning("#{source} adapter did not answer in time")
+    {:error, :timeout}
+  end
+
+  defp adapter_outcome(source, {:exit, exit_reason}) do
+    crash = crash_details(exit_reason)
+    Logger.warning("#{source} adapter crashed: #{inspect(crash)}")
+    {:error, {:adapter_crashed, crash}}
+  end
+
+  # A task that raised exits with `{exception, stacktrace}`, one that threw with
+  # `{{:nocatch, value}, stacktrace}`, and one that hit a runtime error (a failed match, a
+  # missing clause, `:badarg`) with `{erlang_reason, stacktrace}`, which is normalised to its
+  # exception. Any other reason is an exit.
+  defp crash_details({%{__exception__: true} = exception, stacktrace})
+       when is_list(stacktrace),
+       do: %{kind: :error, reason: exception}
+
+  defp crash_details({{:nocatch, value}, stacktrace}) when is_list(stacktrace),
+    do: %{kind: :throw, reason: value}
+
+  defp crash_details({reason, [_ | _] = stacktrace} = exit_reason) do
+    if Enum.all?(stacktrace, &stacktrace_entry?/1),
+      do: %{kind: :error, reason: Exception.normalize(:error, reason, stacktrace)},
+      else: %{kind: :exit, reason: exit_reason}
+  end
+
+  defp crash_details(reason), do: %{kind: :exit, reason: reason}
+
+  defp stacktrace_entry?({module, function, arity_or_args, location})
+       when is_atom(module) and is_atom(function) and is_list(location),
+       do: is_integer(arity_or_args) or is_list(arity_or_args)
+
+  defp stacktrace_entry?({fun, arity_or_args, location})
+       when is_function(fun) and is_list(location),
+       do: is_integer(arity_or_args) or is_list(arity_or_args)
+
+  defp stacktrace_entry?(_entry), do: false
 
   defp search(module, :search, term), do: module.search(term)
   defp search(module, :search_by_ico, term), do: module.search_by_ico(term)
   defp search(module, :search_by_name, term), do: module.search_by_name(term)
 
-  defp required(source, modules, function, ico) do
-    case split_answers(%{source => search(Map.fetch!(modules, source), function, ico)}) do
+  defp required(source, modules, function, ico, timeout) do
+    result = call_adapter(source, Map.fetch!(modules, source), function, ico, timeout)
+
+    case split_answers(%{source => result}) do
       {%{^source => data}, _failed} -> {:ok, data}
       {_answered, %{^source => reason}} -> {:error, {:source_failed, source, reason}}
     end
