@@ -107,8 +107,31 @@ defmodule PrismaticCer.TestHelpers do
   Generates a random Czech name.
   """
   def generate_czech_name do
-    first_names = ["Jan", "Petr", "Pavel", "Tomáš", "Martin", "Marie", "Eva", "Anna", "Tereza", "Kateřina"]
-    last_names = ["Novák", "Svoboda", "Dvořák", "Černý", "REDACTED", "Krejčí", "Horák", "Němec", "Pospíšil", "Marek"]
+    first_names = [
+      "Jan",
+      "Petr",
+      "Pavel",
+      "Tomáš",
+      "Martin",
+      "Marie",
+      "Eva",
+      "Anna",
+      "Tereza",
+      "Kateřina"
+    ]
+
+    last_names = [
+      "Novák",
+      "Svoboda",
+      "Dvořák",
+      "Černý",
+      "REDACTED",
+      "Krejčí",
+      "Horák",
+      "Němec",
+      "Pospíšil",
+      "Marek"
+    ]
 
     "#{Enum.random(first_names)} #{Enum.random(last_names)}"
   end

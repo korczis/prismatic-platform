@@ -21,7 +21,8 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
       # Empty findings may have a base score due to uncertainty factors
       assert assessment.epistemic_score >= 0
-      assert assessment.epistemic_score <= 25  # Should be low/minimal range
+      # Should be low/minimal range
+      assert assessment.epistemic_score <= 25
       assert assessment.risk_level in [:minimal, :low]
       assert assessment.compliant == true
       assert assessment.confidence_level >= 0.0
@@ -31,7 +32,13 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
     test "assesses single insolvency finding" do
       findings = [
-        %{source: :isir, type: :insolvency, severity: :warning, description: "Past insolvency", data: %{}}
+        %{
+          source: :isir,
+          type: :insolvency,
+          severity: :warning,
+          description: "Past insolvency",
+          data: %{}
+        }
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
@@ -125,10 +132,11 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
     test "handles multiple assessments in sequence" do
       findings = [%{source: :isir, type: :insolvency, severity: :warning, data: %{}}]
 
-      results = for _ <- 1..5 do
-        {:ok, assessment} = EpistemicEngine.assess(findings)
-        assessment
-      end
+      results =
+        for _ <- 1..5 do
+          {:ok, assessment} = EpistemicEngine.assess(findings)
+          assessment
+        end
 
       # All results should have same risk level
       risk_levels = Enum.map(results, & &1.risk_level) |> Enum.uniq()
@@ -136,7 +144,10 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
     end
 
     test "different findings produce different scores" do
-      findings_low = [%{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}}]
+      findings_low = [
+        %{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}}
+      ]
+
       findings_high = [%{source: :isir, type: :insolvency, severity: :critical, data: %{}}]
 
       {:ok, low_assessment} = EpistemicEngine.assess(findings_low)
@@ -193,13 +204,14 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
   describe "assess/2 - pre-built evidence nodes" do
     test "accepts pre-built evidence_nodes option" do
-      {:ok, prebuilt_node} = EvidenceNode.new(%{
-        source: :custom_source,
-        evidence_type: :custom_type,
-        confidence: 0.90,
-        weight: 0.25,
-        reasoning: "Pre-built evidence"
-      })
+      {:ok, prebuilt_node} =
+        EvidenceNode.new(%{
+          source: :custom_source,
+          evidence_type: :custom_type,
+          confidence: 0.90,
+          weight: 0.25,
+          reasoning: "Pre-built evidence"
+        })
 
       {:ok, assessment} = EpistemicEngine.assess([], evidence_nodes: [prebuilt_node])
 
@@ -220,6 +232,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
     test "assigns compliant true for minimal, low, medium risk levels" do
       # Minimal
       {:ok, minimal} = EpistemicEngine.assess([])
+
       if minimal.risk_level in [:minimal, :low, :medium] do
         assert minimal.compliant == true
       end
@@ -359,6 +372,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
         %{source: :isir, type: :insolvency, severity: :warning, data: %{}},
         %{source: :court_cases, type: :court_case, severity: :info, data: %{}}
       ]
+
       {:ok, assessment} = EpistemicEngine.assess(findings)
 
       audit = EpistemicEngine.to_audit_trail(assessment)
@@ -406,9 +420,10 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
 
-      missing_category_factor = Enum.find(assessment.uncertainty_factors, fn f ->
-        f.factor_type == :missing_source_category
-      end)
+      missing_category_factor =
+        Enum.find(assessment.uncertainty_factors, fn f ->
+          f.factor_type == :missing_source_category
+        end)
 
       # Should detect missing OSINT categories
       assert missing_category_factor != nil
@@ -417,14 +432,17 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
     test "detects low confidence evidence" do
       # Use source with low confidence
-      findings = [%{source: :osint_dark_web, type: :dark_web_exposure, severity: :warning, data: %{}}]
+      findings = [
+        %{source: :osint_dark_web, type: :dark_web_exposure, severity: :warning, data: %{}}
+      ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
 
       # osint_dark_web has 0.70 confidence which is exactly at the threshold
-      low_confidence_factor = Enum.find(assessment.uncertainty_factors, fn f ->
-        f.factor_type == :low_confidence_evidence
-      end)
+      low_confidence_factor =
+        Enum.find(assessment.uncertainty_factors, fn f ->
+          f.factor_type == :low_confidence_evidence
+        end)
 
       # Might or might not detect depending on threshold
       if low_confidence_factor do
@@ -438,9 +456,10 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
 
-      insufficient_factor = Enum.find(assessment.uncertainty_factors, fn f ->
-        f.factor_type == :insufficient_data
-      end)
+      insufficient_factor =
+        Enum.find(assessment.uncertainty_factors, fn f ->
+          f.factor_type == :insufficient_data
+        end)
 
       assert insufficient_factor != nil
       assert insufficient_factor.impact == 0.05
@@ -460,15 +479,17 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
     test "calculates uncertainty penalty correctly" do
       # More findings = less uncertainty
-      {:ok, few_findings} = EpistemicEngine.assess([
-        %{source: :isir, type: :insolvency, severity: :info, data: %{}}
-      ])
+      {:ok, few_findings} =
+        EpistemicEngine.assess([
+          %{source: :isir, type: :insolvency, severity: :info, data: %{}}
+        ])
 
-      {:ok, many_findings} = EpistemicEngine.assess([
-        %{source: :isir, type: :insolvency, severity: :info, data: %{}},
-        %{source: :court_cases, type: :court_case, severity: :info, data: %{}},
-        %{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}}
-      ])
+      {:ok, many_findings} =
+        EpistemicEngine.assess([
+          %{source: :isir, type: :insolvency, severity: :info, data: %{}},
+          %{source: :court_cases, type: :court_case, severity: :info, data: %{}},
+          %{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}}
+        ])
 
       # Many findings should have fewer uncertainty factors
       assert length(few_findings.uncertainty_factors) >= length(many_findings.uncertainty_factors)
@@ -480,7 +501,8 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
       # Related findings from different sources should boost confidence
       findings = [
         %{source: :isir, type: :insolvency, severity: :warning, data: %{}},
-        %{source: :court_cases, type: :court_case, severity: :warning, data: %{}}  # Related to insolvency
+        # Related to insolvency
+        %{source: :court_cases, type: :court_case, severity: :warning, data: %{}}
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
@@ -507,7 +529,8 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
       # Multiple findings from same category
       findings = [
         %{source: :isir, type: :insolvency, severity: :warning, data: %{}},
-        %{source: :ares, type: :company_connection, severity: :info, data: %{}}  # Same official_registry category
+        # Same official_registry category
+        %{source: :ares, type: :company_connection, severity: :info, data: %{}}
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
@@ -518,9 +541,12 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
     test "handles cross-category corroboration" do
       # Findings from different categories
       findings = [
-        %{source: :isir, type: :insolvency, severity: :warning, data: %{}},       # official_registry
-        %{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}},  # osint_security
-        %{source: :osint_legal, type: :insolvency_exposure, severity: :warning, data: %{}}  # osint_business
+        # official_registry
+        %{source: :isir, type: :insolvency, severity: :warning, data: %{}},
+        # osint_security
+        %{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}},
+        # osint_business
+        %{source: :osint_legal, type: :insolvency_exposure, severity: :warning, data: %{}}
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
@@ -534,7 +560,8 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
   describe "edge cases and error handling" do
     test "handles findings with missing optional fields" do
       findings = [
-        %{source: :isir, type: :insolvency, severity: :warning, data: %{}}  # No description, data
+        # No description, data
+        %{source: :isir, type: :insolvency, severity: :warning, data: %{}}
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)
@@ -617,8 +644,18 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
 
     test "classifies supplier risk sources correctly" do
       findings = [
-        %{source: :osint_supplier_risk, type: :supplier_verification_risk, severity: :warning, data: %{}},
-        %{source: :osint_company_affiliation, type: :company_affiliation_risk, severity: :info, data: %{}}
+        %{
+          source: :osint_supplier_risk,
+          type: :supplier_verification_risk,
+          severity: :warning,
+          data: %{}
+        },
+        %{
+          source: :osint_company_affiliation,
+          type: :company_affiliation_risk,
+          severity: :info,
+          data: %{}
+        }
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings)

@@ -198,10 +198,11 @@ defmodule PrismaticCer.Schema.VettingResultTest do
       assert attrs.sources_checked == ["ares", "isir"]
       # Metadata now includes beneficial_owners and legal_issues for preservation
       assert attrs.metadata == %{
-        "beneficial_owners" => [%{name: "Owner 1"}, %{name: "Owner 2"}],
-        "legal_issues" => [%{type: :warning}],
-        version: "1.0"
-      }
+               "beneficial_owners" => [%{name: "Owner 1"}, %{name: "Owner 2"}],
+               "legal_issues" => [%{type: :warning}],
+               version: "1.0"
+             }
+
       assert attrs.vetted_at == ~U[2025-12-01 12:00:00Z]
     end
 

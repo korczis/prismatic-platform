@@ -27,7 +27,8 @@ defmodule PrismaticCer.Test.Fixtures do
   @secondary_company_name "Test Company s.r.o."
 
   # ICO with known insolvency (for negative testing)
-  @insolvent_ico "12345678"  # Synthetic ICO for insolvency tests
+  # Synthetic ICO for insolvency tests
+  @insolvent_ico "12345678"
   @insolvent_company_name "Insolvent Test s.r.o."
 
   # ICO with complex ownership structure
@@ -35,15 +36,18 @@ defmodule PrismaticCer.Test.Fixtures do
   @complex_ownership_company_name "Complex Ownership s.r.o."
 
   # ICO for minimal risk testing
-  @minimal_risk_ico "05207321"  # Same as well_known (low/minimal risk)
+  # Same as well_known (low/minimal risk)
+  @minimal_risk_ico "05207321"
   @minimal_risk_company_name "Futuretics s.r.o."
 
   # ICO for high risk testing
-  @high_risk_ico "99999999"  # Synthetic high-risk ICO
+  # Synthetic high-risk ICO
+  @high_risk_ico "99999999"
   @high_risk_company_name "High Risk Company s.r.o."
 
   # ICO for sanctions testing
-  @sanctioned_ico "88888888"  # Synthetic sanctioned entity
+  # Synthetic sanctioned entity
+  @sanctioned_ico "88888888"
   @sanctioned_company_name "Sanctioned Entity s.r.o."
 
   # Non-existent ICO (for 404 testing)
@@ -56,16 +60,26 @@ defmodule PrismaticCer.Test.Fixtures do
 
   # Batch of ICOs for concurrent/stress testing.
   @batch_icos [
-    "05207321",  # Futuretics
-    "28536495",  # Secondary
-    "27074358",  # Complex
-    "12345678",  # Insolvent (synthetic)
-    "11111111",  # Batch test 1 (synthetic)
-    "22222222",  # Batch test 2 (synthetic)
-    "33333333",  # Batch test 3 (synthetic)
-    "44444444",  # Batch test 4 (synthetic)
-    "55555555",  # Batch test 5 (synthetic)
-    "66666666"   # Batch test 6 (synthetic)
+    # Futuretics
+    "05207321",
+    # Secondary
+    "28536495",
+    # Complex
+    "27074358",
+    # Insolvent (synthetic)
+    "12345678",
+    # Batch test 1 (synthetic)
+    "11111111",
+    # Batch test 2 (synthetic)
+    "22222222",
+    # Batch test 3 (synthetic)
+    "33333333",
+    # Batch test 4 (synthetic)
+    "44444444",
+    # Batch test 5 (synthetic)
+    "55555555",
+    # Batch test 6 (synthetic)
+    "66666666"
   ]
 
   # Report periods for compliance testing.

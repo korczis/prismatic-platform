@@ -47,11 +47,15 @@ defmodule PrismaticCer.Monitoring.WebhookDeliveryTest do
 
     Application.put_env(:prismatic_cer, :webhook_hmac_secret, "regression-webhook-secret-alpha")
     secret_alpha = WebhookDelivery.__test_hmac_secret__()
-    signature_alpha = :crypto.mac(:hmac, :sha256, secret_alpha, payload) |> Base.encode16(case: :lower)
+
+    signature_alpha =
+      :crypto.mac(:hmac, :sha256, secret_alpha, payload) |> Base.encode16(case: :lower)
 
     Application.put_env(:prismatic_cer, :webhook_hmac_secret, "regression-webhook-secret-beta")
     secret_beta = WebhookDelivery.__test_hmac_secret__()
-    signature_beta = :crypto.mac(:hmac, :sha256, secret_beta, payload) |> Base.encode16(case: :lower)
+
+    signature_beta =
+      :crypto.mac(:hmac, :sha256, secret_beta, payload) |> Base.encode16(case: :lower)
 
     refute signature_alpha == signature_beta
   end

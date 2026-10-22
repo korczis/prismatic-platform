@@ -53,6 +53,7 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     case HTTPoison.get("#{@production_url}/api/cer/health") do
       {:ok, %{status_code: 200}} ->
         :ok
+
       _ ->
         IO.warn("Production endpoint not reachable, tests will be skipped")
         :skip
@@ -96,7 +97,8 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     @tag :integration
     test "handles invalid employee data gracefully" do
       payload = %{
-        name: "",  # Invalid empty name
+        # Invalid empty name
+        name: "",
         birth_date: "invalid-date"
       }
 
@@ -111,7 +113,8 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     test "validates birth date format" do
       payload = %{
         name: "Test Person",
-        birth_date: "32-13-2025"  # Invalid date
+        # Invalid date
+        birth_date: "32-13-2025"
       }
 
       response = post_request("/screen", payload)
@@ -160,13 +163,14 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     @tag :stress
     test "handles large batch with rate limiting" do
       # Create 50 test employees
-      large_batch = for i <- 1..50 do
-        %{
-          name: "Test Employee #{i}",
-          birth_date: "1990-01-01",
-          position: "Test Position"
-        }
-      end
+      large_batch =
+        for i <- 1..50 do
+          %{
+            name: "Test Employee #{i}",
+            birth_date: "1990-01-01",
+            position: "Test Position"
+          }
+        end
 
       payload = %{
         employees: large_batch,
@@ -239,7 +243,8 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
       assert body["ico"] == @test_companies.ceske_drahy.ico
       assert String.contains?(body["company_name"], "České dráhy")
-      assert body["legal_form"]  # Should be "a.s."
+      # Should be "a.s."
+      assert body["legal_form"]
     end
 
     @tag :integration
@@ -256,13 +261,15 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
       assert body["ico"] == @test_companies.cez.ico
       assert String.contains?(body["company_name"], "ČEZ")
-      assert body["status"]  # Should be "active"
+      # Should be "active"
+      assert body["status"]
     end
 
     @tag :integration
     test "handles invalid ICO format" do
       payload = %{
-        ico: "123",  # Too short
+        # Too short
+        ico: "123",
         depth: "basic"
       }
 
@@ -276,7 +283,8 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     @tag :integration
     test "handles non-existent ICO" do
       payload = %{
-        ico: "99999999",  # Invalid but correct format
+        # Invalid but correct format
+        ico: "99999999",
         depth: "basic"
       }
 
@@ -309,6 +317,7 @@ defmodule PrismaticCer.API.RealIntegrationTest do
       # Should include factors
       if body["factors"] do
         assert is_list(body["factors"])
+
         Enum.each(body["factors"], fn factor ->
           assert factor["name"]
           assert is_number(factor["score"])
@@ -460,14 +469,16 @@ defmodule PrismaticCer.API.RealIntegrationTest do
         birth_date: "1990-01-01"
       }
 
-      latencies = for _i <- 1..10 do
-        start_time = System.monotonic_time(:microsecond)
-        response = post_request("/screen", payload)
-        duration = System.monotonic_time(:microsecond) - start_time
+      latencies =
+        for _i <- 1..10 do
+          start_time = System.monotonic_time(:microsecond)
+          response = post_request("/screen", payload)
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        assert response.status_code == 200
-        duration / 1000  # Convert to milliseconds
-      end
+          assert response.status_code == 200
+          # Convert to milliseconds
+          duration / 1000
+        end
 
       avg_latency = Enum.sum(latencies) / length(latencies)
       max_latency = Enum.max(latencies)
@@ -491,14 +502,15 @@ defmodule PrismaticCer.API.RealIntegrationTest do
         depth: "comprehensive"
       }
 
-      latencies = for _i <- 1..5 do
-        start_time = System.monotonic_time(:microsecond)
-        response = post_request("/vet", payload)
-        duration = System.monotonic_time(:microsecond) - start_time
+      latencies =
+        for _i <- 1..5 do
+          start_time = System.monotonic_time(:microsecond)
+          response = post_request("/vet", payload)
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        assert response.status_code == 200
-        duration / 1000
-      end
+          assert response.status_code == 200
+          duration / 1000
+        end
 
       avg_latency = Enum.sum(latencies) / length(latencies)
 
@@ -510,20 +522,21 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     @tag :integration
     test "handles concurrent requests" do
       # Test concurrent screening requests
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          payload = %{
-            name: "Concurrent User #{i}",
-            birth_date: "1990-01-01"
-          }
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            payload = %{
+              name: "Concurrent User #{i}",
+              birth_date: "1990-01-01"
+            }
 
-          start_time = System.monotonic_time(:millisecond)
-          response = post_request("/screen", payload)
-          duration = System.monotonic_time(:millisecond) - start_time
+            start_time = System.monotonic_time(:millisecond)
+            response = post_request("/screen", payload)
+            duration = System.monotonic_time(:millisecond) - start_time
 
-          {response.status_code, duration}
-        end)
-      end
+            {response.status_code, duration}
+          end)
+        end
 
       results = Task.await_many(tasks, 60_000)
 
@@ -576,15 +589,17 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
     @tag :integration
     test "handles malformed JSON" do
-      response = HTTPoison.post(
-        "#{@production_url}#{@api_base_path}/screen",
-        "{ invalid json }",
-        headers()
-      )
+      response =
+        HTTPoison.post(
+          "#{@production_url}#{@api_base_path}/screen",
+          "{ invalid json }",
+          headers()
+        )
 
       case response do
         {:ok, resp} ->
           assert resp.status_code in [400, 422]
+
         {:error, _} ->
           # Network error is also acceptable
           assert true
@@ -608,16 +623,19 @@ defmodule PrismaticCer.API.RealIntegrationTest do
     @tag :integration
     test "handles authentication errors" do
       # Make request without API key
-      response = HTTPoison.post(
-        "#{@production_url}#{@api_base_path}/screen",
-        Jason.encode!(%{name: "Test"}),
-        [{"Content-Type", "application/json"}]  # No API key
-      )
+      response =
+        HTTPoison.post(
+          "#{@production_url}#{@api_base_path}/screen",
+          Jason.encode!(%{name: "Test"}),
+          # No API key
+          [{"Content-Type", "application/json"}]
+        )
 
       case response do
         {:ok, resp} ->
           # Should require authentication
           assert resp.status_code in [401, 403]
+
         {:error, _} ->
           # Network error is acceptable
           assert true
@@ -656,11 +674,11 @@ defmodule PrismaticCer.API.RealIntegrationTest do
       assert is_binary(body["screened_at"])
 
       # Validate optional fields if present
-      if body["risk_score"], do: assert is_number(body["risk_score"])
-      if body["epistemic_score"], do: assert is_number(body["epistemic_score"])
-      if body["confidence_level"], do: assert is_number(body["confidence_level"])
-      if body["findings"], do: assert is_list(body["findings"])
-      if body["sources_checked"], do: assert is_list(body["sources_checked"])
+      if body["risk_score"], do: assert(is_number(body["risk_score"]))
+      if body["epistemic_score"], do: assert(is_number(body["epistemic_score"]))
+      if body["confidence_level"], do: assert(is_number(body["confidence_level"]))
+      if body["findings"], do: assert(is_list(body["findings"]))
+      if body["sources_checked"], do: assert(is_list(body["sources_checked"]))
     end
 
     @tag :contract
@@ -689,10 +707,10 @@ defmodule PrismaticCer.API.RealIntegrationTest do
       assert is_binary(body["vetted_at"])
 
       # Validate optional company data if present
-      if body["company_name"], do: assert is_binary(body["company_name"])
-      if body["legal_form"], do: assert is_binary(body["legal_form"])
-      if body["status"], do: assert is_binary(body["status"])
-      if body["risk_score"], do: assert is_number(body["risk_score"])
+      if body["company_name"], do: assert(is_binary(body["company_name"]))
+      if body["legal_form"], do: assert(is_binary(body["legal_form"]))
+      if body["status"], do: assert(is_binary(body["status"]))
+      if body["risk_score"], do: assert(is_number(body["risk_score"]))
     end
   end
 
@@ -715,10 +733,10 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
   defp post_request(path, payload) do
     case HTTPoison.post(
-      "#{@production_url}#{@api_base_path}#{path}",
-      Jason.encode!(payload),
-      headers()
-    ) do
+           "#{@production_url}#{@api_base_path}#{path}",
+           Jason.encode!(payload),
+           headers()
+         ) do
       {:ok, response} -> response
       {:error, reason} -> {:error, reason}
     end
@@ -726,11 +744,11 @@ defmodule PrismaticCer.API.RealIntegrationTest do
 
   defp post_request_with_options(path, payload, options) do
     case HTTPoison.post(
-      "#{@production_url}#{@api_base_path}#{path}",
-      Jason.encode!(payload),
-      headers(),
-      options
-    ) do
+           "#{@production_url}#{@api_base_path}#{path}",
+           Jason.encode!(payload),
+           headers(),
+           options
+         ) do
       {:ok, response} -> response
       {:error, reason} -> {:error, reason}
     end
