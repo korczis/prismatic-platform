@@ -29,4 +29,4 @@ toc = true
 
 - [Kompendium home](@/kompendium/_index.md)
 - [GitHub](https://github.com/korczis/prismatic-platform)
-- [Email](mailto:tomas.korcak@REDACTED)
+- [Email](mailto:korczis@gmail.com)

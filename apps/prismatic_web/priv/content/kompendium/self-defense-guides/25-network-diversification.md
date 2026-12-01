@@ -68,4 +68,4 @@ Diverzifikace bez hloubky vede k povrchním vztahům. Hloubka v 3-5 vztazích je
 - [Kompendium epistemické anihilace](@/kompendium/_index.md)
 - [Akademie Prismatic](https://prismatic-platform.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
-- [Kontakt](mailto:tomas.korcak@REDACTED)
+- [Kontakt](mailto:korczis@gmail.com)

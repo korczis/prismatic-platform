@@ -519,6 +519,15 @@ scan_for_confidential_terms() {
     out_abs="$(resolve_out_abs)"
     local denylist="$PROMO_DIR/.deny-terms"
 
+    # NDA gate (2026-12-01): the owner's denylist outside the repository, matched across
+    # separators and diacritics, plus a refusal of any case dashboard. A publishing build
+    # (the github target, or any CI build) fails closed without that denylist. No bypass.
+    local require=""
+    if [[ "$TARGET" == "github" || -n "${CI:-}" ]]; then require="--require"; fi
+    command -v node >/dev/null 2>&1 || die 8 "NDA gate needs node; refusing to ship unscanned output"
+    node "$SCRIPT_DIR/nda-scan-output.mjs" "$out_abs" $require \
+        || die 8 "NDA gate triggered — build names an investigated subject or ships a case"
+
     if [[ ! -f "$denylist" ]]; then
         log "Deny-terms gate: no $denylist file found — gate skipped."
         return 0

@@ -68,4 +68,4 @@ Splácení dluhu boří iluze a může dočasně zhoršit pohodu. Plánujte si p
 - [Kompendium epistemické anihilace](@/kompendium/_index.md)
 - [Akademie Prismatic](https://prismatic-platform.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
-- [Kontakt](mailto:tomas.korcak@REDACTED)
+- [Kontakt](mailto:korczis@gmail.com)

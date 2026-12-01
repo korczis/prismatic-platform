@@ -68,4 +68,4 @@ Hluboká hanba (komplexní trauma, abuse) vyžaduje terapeutickou podporu, samoo
 - [Kompendium epistemické anihilace](@/kompendium/_index.md)
 - [Akademie Prismatic](https://prismatic-platform.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
-- [Kontakt](mailto:tomas.korcak@REDACTED)
+- [Kontakt](mailto:korczis@gmail.com)
