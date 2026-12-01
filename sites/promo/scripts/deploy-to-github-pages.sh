@@ -138,6 +138,13 @@ build_site() {
 deploy_to_github() {
     echo "🚀 Deploying to GitHub Pages..."
 
+    # NDA gate at the push itself: whatever built $DEPLOY_DIR, nothing naming an investigated
+    # subject or carrying a case dashboard reaches the public repository. Fails closed.
+    node "$SCRIPT_DIR/nda-scan-output.mjs" "$DEPLOY_DIR" --require || {
+        echo "❌ NDA gate refused the deploy (see findings above)" >&2
+        exit 8
+    }
+
     cd "$DEPLOY_DIR"
 
     # Add all files

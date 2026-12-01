@@ -33,7 +33,7 @@ První hodina dne bez vstupu. Nečtěte, neposlouchejte, neodpovídejte. Připra
 
 ### 4. Tichá hodina
 
-Denně 1 hodina ve dne bez vstupu (často po obědě). REDACTED, knihu, ticho. Mozku potřebujte zpracovávat.
+Denně 1 hodina ve dne bez vstupu (často po obědě). Vycházka, knihu, ticho. Mozku potřebujte zpracovávat.
 
 ### 5. Nedělní detox
 
@@ -68,4 +68,4 @@ Profesní reality někdy půst nedovolí. Hledejte minimální dosažitelnou fre
 - [Kompendium epistemické anihilace](@/kompendium/_index.md)
 - [Akademie Prismatic](https://prismatic-platform.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
-- [Kontakt](mailto:tomas.korcak@REDACTED)
+- [Kontakt](mailto:korczis@gmail.com)

@@ -82,7 +82,7 @@ Tyto scénáře nejsou hypotetické — odpovídají skutečným patternům, kte
 
 - **Komentáře a otázky**: [GitHub Discussions](https://github.com/korczis/prismatic-platform/discussions)
 - **Bug reporty**: [GitLab Issues](https://gitlab.com/korczis/prismatic-platform/-/issues)
-- **Email**: [tomas.korcak@REDACTED](mailto:tomas.korcak@REDACTED)
+- **Email**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **LinkedIn**: [korczis](https://linkedin.com/in/korczis)
 
 ---

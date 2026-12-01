@@ -31,3 +31,8 @@ data/dev_projects.json
 data/dev_relations.json
 data/dev_health.json
 data/*.private.json
+
+# Case dashboards never enter the promo tree: they name the people investigated (2026-12-01).
+# Only the empty static/cases/index.yaml is tracked.
+static/cases/*
+!static/cases/index.yaml

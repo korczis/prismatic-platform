@@ -104,4 +104,4 @@ Prismatic Platform poskytuje pro detekci a analýzu této techniky následujíc�
 
 - **Kompendium**: [Hlavní rozcestník](@/kompendium/_index.md) | [Kapitola 2](@/kompendium/03-zakladni-kategorie/kapitola-2.md) | [Glossary](@/glossary/_index.md)
 - **Platforma**: {{ cross_link(path="/decisions/", text="Decision Engine") }} | [OSINT Toolbox](@/osint/_index.md) | {{ cross_link(path="/nabla/", text="Nabla") }}
-- **Zpětná vazba**: Pro hlášení nových případů této techniky kontaktujte [korcak@REDACTED](mailto:korcak@REDACTED)
+- **Zpětná vazba**: Pro hlášení nových případů této techniky kontaktujte [korczis@gmail.com](mailto:korczis@gmail.com)
