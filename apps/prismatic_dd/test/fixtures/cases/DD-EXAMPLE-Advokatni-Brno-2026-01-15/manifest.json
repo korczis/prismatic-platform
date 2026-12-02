@@ -1,0 +1,87 @@
+{
+  "case_id": "DD-EXAMPLE-Advokatni-Brno-2026-01-15",
+  "title": "Example Legal s.r.o. - posouzení právního zástupce",
+  "subject": {
+    "name": "Example Legal s.r.o., advokátní kancelář",
+    "ico": "12345678",
+    "dic": "CZ12345678",
+    "spis_zn": "C 000001 KS Brno",
+    "datum_vzniku": "2020-01-01",
+    "sidlo": "Testovací 1/1, 602 00 Brno",
+    "pobocka": "Vzorová 2/2, Jihlava",
+    "datova_schranka": "abc1234",
+    "kontakt": {
+      "telefon": "+420 000 000 000",
+      "email": "info@example.invalid",
+      "web": "https://example.invalid"
+    },
+    "zakladatel": {
+      "jmeno": "Mgr. Example Founder",
+      "cak_evidencni_cislo": 1,
+      "status": "aktivní",
+      "praxe_od": 2010,
+      "vzdelani": "PF"
+    }
+  },
+  "context": "Anonymised test fixture: assessment of a prospective legal counsel.",
+  "doctrine": "AIAD-DD",
+  "language": "cs-CZ",
+  "created_at": "2026-01-15",
+  "updated_at": "2026-01-16",
+  "version": "v1 (fixture)",
+  "status": "ready_for_client_action",
+  "verdict": "GREEN_WITH_CONDITIONS",
+  "risk_level": "LOW_TO_MEDIUM",
+  "risk_score": 6.4,
+  "steps": [
+    {
+      "id": 1,
+      "name": "Registry lookup",
+      "status": "done"
+    }
+  ],
+  "candidates_disambiguation": [
+    {
+      "rank": 1,
+      "name": "Example Legal s.r.o.",
+      "ico": "12345678",
+      "address": "Testovací 1/1, Brno",
+      "primary": true
+    }
+  ],
+  "key_findings": {
+    "positive": [
+      "p1",
+      "p2",
+      "p3"
+    ],
+    "yellow_flags": [
+      "y1",
+      "y2"
+    ],
+    "red_flags_blocking": [
+      "r1"
+    ]
+  },
+  "deliverables": {
+    "case_md": "case.md",
+    "dashboard_html": "index.html",
+    "raw_reports": [
+      "06-reports/01-registry.md",
+      "06-reports/02-media.md"
+    ],
+    "comms_templates": [
+      "08-comms-templates/01-questionnaire.md"
+    ]
+  },
+  "display": {
+    "headline": "Example Legal - prospective counsel",
+    "tagline": "Fixture case for the static-cases surfaces",
+    "risk_grade": "B",
+    "color": "emerald",
+    "entity_count": 42,
+    "graph_depth": 3,
+    "verification_status": "Fixture triple-check",
+    "dashboard_path": "index.html"
+  }
+}

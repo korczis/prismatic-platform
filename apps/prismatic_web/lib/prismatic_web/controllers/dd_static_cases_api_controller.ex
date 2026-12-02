@@ -35,11 +35,6 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
 
   require Logger
 
-  # Compile-time absolute path to cases/ at project root.
-  # __DIR__ = apps/prismatic_web/lib/prismatic_web/controllers/ → 5 levels up.
-  # This avoids cwd-based resolution which is fragile across test/dev/prod.
-  @cases_root_compile Path.expand("../../../../../cases", __DIR__)
-
   tags(["Due Diligence"])
 
   operation(:index,
@@ -60,7 +55,7 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
                items: %Schema{
                  type: :object,
                  properties: %{
-                   slug: %Schema{type: :string, example: "DD-AK-REDACTED-Brno-2026-05-03"},
+                   slug: %Schema{type: :string, example: "DD-EXAMPLE-Advokatni-Brno-2026-01-15"},
                    title: %Schema{type: :string},
                    status: %Schema{type: :string, example: "ready_for_client_action"},
                    risk_level: %Schema{type: :string, example: "low"},
@@ -94,7 +89,7 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
         type: :string,
         description: "Case slug (must match /^[A-Za-z0-9_-]+$/, matches directory name in cases/)",
         required: true,
-        example: "DD-AK-REDACTED-Brno-2026-05-03"
+        example: "DD-EXAMPLE-Advokatni-Brno-2026-01-15"
       ]
     ],
     responses: [
@@ -238,7 +233,7 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
   end
 
   defp cases_root do
-    Application.get_env(:prismatic_web, :dd_cases_root) || @cases_root_compile
+    PrismaticWeb.DdCasesRoot.path()
   end
 
   # Atom keys → strings for JSON-clean output. Recursive.

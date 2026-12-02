@@ -6,7 +6,10 @@ defmodule Mix.Tasks.Dd.Cases.Validate do
 
   Reads `cases/index.yaml`, calls `PrismaticDd.CanonicalCase.from_manifest_path/1`
   + `validate/1` on each entry. Prints a summary and exits with status 1 on
-  any failure.
+  any failure. Cases are local only and never committed, so when the default
+  `cases/` has no `index.yaml` (a fresh clone, CI, a local tree without an
+  index) there is nothing listed to validate and the task passes; a named
+  `--cases-root` without `index.yaml`, or any other read error, fails.
 
   ## Usage
 
@@ -60,8 +63,33 @@ defmodule Mix.Tasks.Dd.Cases.Validate do
     strict = Keyword.get(opts, :strict, false)
     quiet = Keyword.get(opts, :quiet, false)
 
-    slugs = read_index(cases_root)
+    case read_index(cases_root) do
+      {:ok, slugs} ->
+        validate_all(slugs, cases_root, strict, quiet)
 
+      {:error, reason} ->
+        unreadable_index(reason, cases_root, Keyword.has_key?(opts, :cases_root), quiet)
+    end
+  end
+
+  # Cases are local only and never committed, so the default cases/ may be absent (a fresh
+  # clone, CI) or hold cases without an index.yaml: there is nothing listed to validate, which
+  # passes. A named --cases-root without index.yaml, or any other read error, fails, so a typo
+  # or a broken tree never validates as nothing.
+  defp unreadable_index(:enoent, cases_root, false = _explicit_root, quiet) do
+    if !quiet do
+      Mix.shell().info("No index.yaml in the local DD case tree #{cases_root}; nothing to validate.")
+    end
+
+    :ok
+  end
+
+  defp unreadable_index(reason, cases_root, _explicit_root, _quiet) do
+    path = Path.join(cases_root, "index.yaml")
+    Mix.raise("Cannot read #{path}: #{:file.format_error(reason)}")
+  end
+
+  defp validate_all(slugs, cases_root, strict, quiet) do
     if !quiet do
       Mix.shell().info("\n🔍 Validating #{length(slugs)} DD cases against canonical schema...\n")
     end
@@ -134,14 +162,18 @@ defmodule Mix.Tasks.Dd.Cases.Validate do
   end
 
   defp read_index(cases_root) do
-    path = Path.join(cases_root, "index.yaml")
+    case File.read(Path.join(cases_root, "index.yaml")) do
+      {:ok, text} ->
+        {:ok,
+         text
+         |> String.split("\n")
+         |> Enum.map(&String.trim/1)
+         |> Enum.filter(&String.starts_with?(&1, "- "))
+         |> Enum.map(&String.trim_leading(&1, "- "))}
 
-    path
-    |> File.read!()
-    |> String.split("\n")
-    |> Enum.map(&String.trim/1)
-    |> Enum.filter(&String.starts_with?(&1, "- "))
-    |> Enum.map(&String.trim_leading(&1, "- "))
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp default_cases_root do

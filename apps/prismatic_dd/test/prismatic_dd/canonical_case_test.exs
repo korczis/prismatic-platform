@@ -1,10 +1,11 @@
 defmodule PrismaticDd.CanonicalCaseTest do
   @moduledoc """
   Test suite for `PrismaticDd.CanonicalCase` — the union schema that bridges
-  the dynamic `PrismaticDd.Case` struct and the 6 static `cases/<slug>/manifest.json`.
+  the dynamic `PrismaticDd.Case` struct and static `<slug>/manifest.json` case manifests.
 
   Integration test (`every static manifest validates`) is the load-bearing one:
-  it iterates `cases/index.yaml` and round-trips each manifest through
+  it iterates the anonymised fixture `index.yaml` (`test/fixtures/cases`; real cases are never
+  committed) and round-trips each manifest through
   `from_manifest_path/1` + `validate/1`. Any change to the canonical schema or
   any new manifest must keep this green.
   """
@@ -13,7 +14,7 @@ defmodule PrismaticDd.CanonicalCaseTest do
 
   alias PrismaticDd.{CanonicalCase, Case}
 
-  @cases_root Path.expand("../../../../cases", __DIR__)
+  @cases_root Path.expand("../fixtures/cases", __DIR__)
 
   describe "schema_version/0" do
     test "returns the current schema version string" do
@@ -69,16 +70,16 @@ defmodule PrismaticDd.CanonicalCaseTest do
     end
 
     test "Czech subject keys (sidlo, kontakt, zakladatel) remap to English" do
-      manifest = ak_REDACTED_subject_fixture()
-      assert {:ok, canonical} = CanonicalCase.from_manifest(manifest, "ak-REDACTED")
+      manifest = czech_subject_fixture()
+      assert {:ok, canonical} = CanonicalCase.from_manifest(manifest, "example-legal")
 
-      assert canonical.subject.address == "Kobližná 71/2, 602 00 Brno"
-      assert canonical.subject.contact == %{"telefon" => "+420 545 242 081"}
-      assert canonical.subject.founder["jmeno"] == "Mgr. Miloš REDACTED"
-      assert canonical.subject.data_box_id == "s6r9vfn"
-      assert canonical.subject.court_file == "C 121872 KS Brno"
-      assert canonical.subject.established_date == "2021-02-26"
-      assert canonical.subject.branch_office =~ "Žďár"
+      assert canonical.subject.address == "Testovací 1/1, 602 00 Brno"
+      assert canonical.subject.contact == %{"telefon" => "+420 000 000 000"}
+      assert canonical.subject.founder["jmeno"] == "Mgr. Example Founder"
+      assert canonical.subject.data_box_id == "abc1234"
+      assert canonical.subject.court_file == "C 000001 KS Brno"
+      assert canonical.subject.established_date == "2020-01-01"
+      assert canonical.subject.branch_office =~ "Jihlava"
     end
 
     test "risk_level LOW_TO_MEDIUM normalizes to :low (lower bound wins)" do
@@ -141,10 +142,10 @@ defmodule PrismaticDd.CanonicalCaseTest do
 
   describe "from_manifest_path/1" do
     @tag :integration
-    test "reads a public manifest from disk" do
-      path = Path.join(@cases_root, "DD-AK-REDACTED-Brno-2026-05-03/manifest.json")
+    test "reads a fixture manifest from disk" do
+      path = Path.join(@cases_root, "DD-EXAMPLE-Advokatni-Brno-2026-01-15/manifest.json")
       assert {:ok, canonical} = CanonicalCase.from_manifest_path(path)
-      assert canonical.case_id == "DD-AK-REDACTED-Brno-2026-05-03"
+      assert canonical.case_id == "DD-EXAMPLE-Advokatni-Brno-2026-01-15"
       assert is_binary(canonical.title)
       assert canonical.subject.name != ""
     end
@@ -172,7 +173,7 @@ defmodule PrismaticDd.CanonicalCaseTest do
     @tag :integration
     test "all listed static cases canonicalize and pass validate/1" do
       slugs = read_index_yaml_slugs()
-      assert not Enum.empty?(slugs), "expected at least 1 case in cases/index.yaml, got #{length(slugs)}"
+      assert not Enum.empty?(slugs), "expected fixture cases in #{@cases_root}/index.yaml, got #{length(slugs)}"
 
       results =
         Enum.map(slugs, fn slug ->
@@ -220,20 +221,20 @@ defmodule PrismaticDd.CanonicalCaseTest do
     }
   end
 
-  defp ak_REDACTED_subject_fixture do
+  defp czech_subject_fixture do
     %{
-      "case_id" => "ak-REDACTED",
-      "title" => "REDACTED & Co.",
+      "case_id" => "example-legal",
+      "title" => "Example Legal s.r.o.",
       "subject" => %{
-        "name" => "REDACTED & Co., advokátní kancelář, s.r.o.",
-        "ico" => "09963430",
-        "spis_zn" => "C 121872 KS Brno",
-        "datum_vzniku" => "2021-02-26",
-        "sidlo" => "Kobližná 71/2, 602 00 Brno",
-        "pobocka" => "nám. Republiky 72/4, Žďár nad Sázavou (od 2024)",
-        "datova_schranka" => "s6r9vfn",
-        "kontakt" => %{"telefon" => "+420 545 242 081"},
-        "zakladatel" => %{"jmeno" => "Mgr. Miloš REDACTED"}
+        "name" => "Example Legal s.r.o., advokátní kancelář",
+        "ico" => "12345678",
+        "spis_zn" => "C 000001 KS Brno",
+        "datum_vzniku" => "2020-01-01",
+        "sidlo" => "Testovací 1/1, 602 00 Brno",
+        "pobocka" => "Vzorová 2/2, Jihlava",
+        "datova_schranka" => "abc1234",
+        "kontakt" => %{"telefon" => "+420 000 000 000"},
+        "zakladatel" => %{"jmeno" => "Mgr. Example Founder"}
       },
       "context" => "test",
       "status" => "ready_for_client_action",
@@ -243,7 +244,7 @@ defmodule PrismaticDd.CanonicalCaseTest do
     }
   end
 
-  # Lightweight YAML reader: parses lines `  - <slug>` from cases/index.yaml.
+  # Lightweight YAML reader: parses lines `  - <slug>` from the fixture index.yaml.
   defp read_index_yaml_slugs do
     path = Path.join(@cases_root, "index.yaml")
 
