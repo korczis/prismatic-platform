@@ -81,21 +81,7 @@ defmodule PrismaticWeb.PublicCasesLive do
     end
   end
 
-  defp cases_dir do
-    # Project root is 4 levels up from app priv/
-    # apps/prismatic_web/_build/.../lib/prismatic_web → ../../../../../cases
-    case File.cwd() do
-      {:ok, cwd} ->
-        if File.dir?(Path.join(cwd, "cases")) do
-          Path.join(cwd, "cases")
-        else
-          Path.expand("../../../../cases", :code.priv_dir(:prismatic_web))
-        end
-
-      _ ->
-        Path.expand("../../../../cases", :code.priv_dir(:prismatic_web))
-    end
-  end
+  defp cases_dir, do: PrismaticWeb.DdCasesRoot.path()
 
   # ============ HELPERS for template ============
 

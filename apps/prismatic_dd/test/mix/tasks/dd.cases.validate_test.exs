@@ -11,16 +11,16 @@ defmodule Mix.Tasks.Dd.Cases.ValidateTest do
 
   alias PrismaticDd.CanonicalCase
 
-  # __DIR__ = apps/prismatic_dd/test/mix/tasks → project root is 5 levels up
-  @cases_root Path.expand("../../../../../cases", __DIR__)
+  # Anonymised fixture tree; real cases live only in the untracked cases/ directory.
+  @cases_root Path.expand("../../fixtures/cases", __DIR__)
 
-  describe "real cases tree (cases/index.yaml)" do
+  describe "fixture cases tree (index.yaml)" do
     @tag :integration
-    test "every slug in cases/index.yaml canonicalizes + validates" do
+    test "every slug in the fixture index.yaml canonicalizes + validates" do
       slugs = read_index_slugs(@cases_root)
 
-      assert length(slugs) >= 6,
-             "expected at least 6 slugs in #{@cases_root}/index.yaml, got #{length(slugs)}"
+      assert length(slugs) == 2,
+             "expected the 2 fixture slugs in #{@cases_root}/index.yaml, got #{length(slugs)}"
 
       results =
         Enum.map(slugs, fn slug ->

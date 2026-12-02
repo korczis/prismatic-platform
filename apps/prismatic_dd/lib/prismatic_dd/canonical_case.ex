@@ -1,8 +1,8 @@
 defmodule PrismaticDd.CanonicalCase do
   @moduledoc """
   Canonical Due-Diligence case representation — single union schema bridging
-  the dynamic `PrismaticDd.Case` struct and the 6 static `cases/<slug>/manifest.json`
-  files consolidated under `/cases/`.
+  the dynamic `PrismaticDd.Case` struct and static `<slug>/manifest.json` files in the
+  local, untracked `cases/` tree (never committed; tests use `test/fixtures/cases`).
 
   ## Why
 
@@ -45,9 +45,9 @@ defmodule PrismaticDd.CanonicalCase do
   ## Usage
 
       iex> {:ok, canonical} = PrismaticDd.CanonicalCase.from_manifest_path(
-      ...>   "cases/DD-AK-REDACTED-Brno-2026-05-03/manifest.json")
+      ...>   "apps/prismatic_dd/test/fixtures/cases/DD-EXAMPLE-Advokatni-Brno-2026-01-15/manifest.json")
       iex> canonical.case_id
-      "DD-AK-REDACTED-Brno-2026-05-03"
+      "DD-EXAMPLE-Advokatni-Brno-2026-01-15"
       iex> :ok = PrismaticDd.CanonicalCase.validate(canonical)
   """
 

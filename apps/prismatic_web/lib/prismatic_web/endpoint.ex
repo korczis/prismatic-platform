@@ -49,10 +49,9 @@ defmodule PrismaticWeb.Endpoint do
        leave a stale `.gz`/`.br` served indefinitely). Versioned (digest)
        requests get a 1-year immutable cache; ETag requests revalidate
        (dev: no-cache; prod: 1 h `must-revalidate`).
-    3. `Plug.Static` (`/cases`) — DD case dashboards mounted from the
-       umbrella-root `cases/` directory (sibling of `apps/`, `sites/`).
-       Every file is publishable; no `only:` restriction. Shared source
-       of truth with `sites/promo/static/cases/` via sync script.
+    3. `Plug.Static` (`/cases`) — DD case dashboards mounted from the local,
+       untracked case tree (`PrismaticWeb.DdCasesRoot.path/0`, resolved per
+       request). Cases are never committed or synced to the promo site.
     4. `Tidewave` — loaded only when the module is available
        (`Code.ensure_loaded?/1`); optional dev tooling.
     5. **Dev reloaders** (only under `if code_reloading?`) — wrapped by
@@ -240,13 +239,11 @@ defmodule PrismaticWeb.Endpoint do
       ),
     cache_control_for_vsn_requests: "public, max-age=31536000, immutable"
 
-  # DD case dashboards from root-level /cases (sibling of apps/, sites/, ...)
-  # Each case is self-contained: <slug>/index.html + manifest.json + reports/* + templates/*
-  # NOTE: no `only:`/`only_matching:` — every file under cases/ is publishable as-is
-  # (single source of truth shared with sites/promo/static/cases/ via sync script).
+  # DD case dashboards from the local, untracked case tree (never committed, never synced
+  # to the promo site). Each case is self-contained: <slug>/index.html + manifest.json + ...
   plug Plug.Static,
     at: "/cases",
-    from: Path.expand("../../../../cases", __DIR__),
+    from: {PrismaticWeb.DdCasesRoot, :path, []},
     gzip: false,
     cache_control_for_etags: "public, max-age=3600, must-revalidate"
 

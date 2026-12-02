@@ -1,0 +1,4 @@
+# Anonymised fixture cases for tests. Real cases live only in the local, untracked cases/ tree.
+cases:
+  - DD-EXAMPLE-Advokatni-Brno-2026-01-15
+  - 2026-01-20-example-person-background-investigation

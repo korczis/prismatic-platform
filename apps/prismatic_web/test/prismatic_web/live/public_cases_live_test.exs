@@ -3,7 +3,9 @@ defmodule PrismaticWeb.PublicCasesLiveTest do
   Tests for the data-driven /cases LiveView.
 
   Verifies:
-  - Mount renders hero + stats from real cases/*/manifest.json files
+  - Mount renders hero + stats from the anonymised fixture cases
+    (`apps/prismatic_dd/test/fixtures/cases`, the test-env `:dd_cases_root`;
+    real cases are never committed)
   - DD manifests are surfaced; PWA manifest.json files are filtered out
   - Refresh event reloads cases without crashing
   - Static asset routing for /cases/<slug>/* (manifest, dashboard, reports)
@@ -21,11 +23,11 @@ defmodule PrismaticWeb.PublicCasesLiveTest do
       assert html =~ "Live Cases"
     end
 
-    test "discovers AK REDACTED case from real manifest", %{conn: conn} do
+    test "discovers both fixture cases from their manifests", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/cases")
 
-      # display.headline rendered from cases/DD-AK-REDACTED-Brno-2026-05-03/manifest.json
-      assert html =~ "AK REDACTED" or html =~ "REDACTED"
+      assert html =~ "Example Legal - prospective counsel"
+      assert html =~ "Example Person"
     end
 
     test "renders refresh button (phx-click event)", %{conn: conn} do
@@ -47,9 +49,9 @@ defmodule PrismaticWeb.PublicCasesLiveTest do
     test "renders entity_count, depth, verification badge", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/cases")
 
-      assert html =~ "210 entities"
-      assert html =~ "depth+4"
-      assert html =~ "ARCHER triple-check"
+      assert html =~ "42 entities"
+      assert html =~ "depth+3"
+      assert html =~ "Fixture triple-check"
     end
 
     test "renders risk grade badge B (LOW_TO_MEDIUM)", %{conn: conn} do
@@ -62,21 +64,21 @@ defmodule PrismaticWeb.PublicCasesLiveTest do
       {:ok, _view, html} = live(conn, ~p"/cases")
 
       assert html =~ "Brno"
-      assert html =~ "09963430"
+      assert html =~ "IČO 12345678"
     end
 
     test "renders raw reports + comms templates counts", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/cases")
 
-      assert html =~ "9 raw reports"
-      assert html =~ "4 comms templates"
+      assert html =~ "2 raw reports"
+      assert html =~ "1 comms templates"
     end
 
     test "renders findings counts (positive / yellow / red)", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/cases")
 
-      assert html =~ "9 positive signals"
-      assert html =~ "8 yellow flags"
+      assert html =~ "3 positive signals"
+      assert html =~ "2 yellow flags"
       assert html =~ "1 red flags"
     end
   end
@@ -91,24 +93,24 @@ defmodule PrismaticWeb.PublicCasesLiveTest do
         |> render_click()
 
       assert result =~ "DD Case Studies"
-      assert result =~ "REDACTED"
+      assert result =~ "Example Legal"
     end
   end
 
   describe "static asset routing (Plug.Static at /cases)" do
     test "GET /cases/<slug>/manifest.json returns JSON", %{conn: conn} do
-      conn = get(conn, "/cases/DD-AK-REDACTED-Brno-2026-05-03/manifest.json")
+      conn = get(conn, "/cases/DD-EXAMPLE-Advokatni-Brno-2026-01-15/manifest.json")
 
       assert conn.status == 200
       assert conn.resp_body =~ "case_id"
-      assert conn.resp_body =~ "REDACTED"
+      assert conn.resp_body =~ "Example Legal"
     end
 
     test "GET /cases/<slug>/index.html returns the static dashboard", %{conn: conn} do
-      conn = get(conn, "/cases/DD-AK-REDACTED-Brno-2026-05-03/index.html")
+      conn = get(conn, "/cases/DD-EXAMPLE-Advokatni-Brno-2026-01-15/index.html")
 
       assert conn.status == 200
-      assert conn.resp_body =~ "REDACTED"
+      assert conn.resp_body =~ "Example Legal - fixture dashboard"
     end
   end
 end

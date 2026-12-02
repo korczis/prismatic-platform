@@ -1,0 +1,38 @@
+{
+  "case_id": "2026-01-20-example-person-background-investigation",
+  "title": "Example Person - background",
+  "subject": {
+    "name": "Example Person",
+    "type": "person",
+    "extras": {
+      "region": "Vysočina",
+      "verification_status": "unverified"
+    }
+  },
+  "context": "Anonymised test fixture: research-only stub.",
+  "doctrine": "AIAD-DD",
+  "language": "cs-CZ",
+  "created_at": "2026-01-20",
+  "updated_at": "2026-01-20",
+  "status": "research_only",
+  "display": {
+    "headline": "Example Person",
+    "tagline": "Research-only stub",
+    "risk_grade": "C",
+    "color": "amber",
+    "entity_count": 5,
+    "graph_depth": 1,
+    "verification_status": "research-only",
+    "dashboard_path": "index.html"
+  },
+  "key_findings": {
+    "positive": [
+      "p1"
+    ],
+    "yellow_flags": [],
+    "red_flags_blocking": []
+  },
+  "deliverables": {
+    "case_md": "README.md"
+  }
+}

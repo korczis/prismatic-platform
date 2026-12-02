@@ -329,13 +329,13 @@ config :prismatic_tooling,
 # HAWKEYE Epistemic Hardening - Phase 2.5
 # Strict mode ensures test suite catches epistemic violations
 config :prismatic_visitor_intelligence, :epistemic_assertions,
+  # GDPR erasure/export token signing secret (Phoenix.Token). Deterministic
+  # test-only value — production reads GDPR_TOKEN_SECRET via config/runtime.exs
   enabled: true,
   # Raises EpistemicAssertionError on violations
+  # and refuses to start without it. See PrismaticVisitorIntelligence.GDPR.TokenSecret.
   mode: :strict
 
-# GDPR erasure/export token signing secret (Phoenix.Token). Deterministic
-# test-only value — production reads GDPR_TOKEN_SECRET via config/runtime.exs
-# and refuses to start without it. See PrismaticVisitorIntelligence.GDPR.TokenSecret.
 config :prismatic_visitor_intelligence,
        :gdpr_token_secret,
        "test_only_gdpr_token_secret_deterministic_fixture_do_not_reuse_0000000"
@@ -358,6 +358,9 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
+
+# Real DD cases are never committed; tests read the anonymised fixture tree.
+config :prismatic_web, :dd_cases_root, Path.expand("../apps/prismatic_dd/test/fixtures/cases", __DIR__)
 config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock
 
 # MCP LiveView module mocks for testing
