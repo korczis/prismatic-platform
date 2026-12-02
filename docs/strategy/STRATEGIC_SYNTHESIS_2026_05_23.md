@@ -40,7 +40,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - **97 umbrella applications** s production-grade Elixir/OTP fault tolerance
 - **153 OSINT adapters** včetně 40+ českých registrů (ARES, justice.cz, ISIR, ČÚZK, ČTÚ, ÚOHS, ERÚ, SÚKL)
 - **22-pillar doctrine enforcement** s 8 pre-commit blocking pillars a 17 CI-enforced
-- **REDACTED case proven**: mix task `prismatic_dd.persist_REDACTED_case` demonstruje end-to-end workflow
+- **[klientský případ] case proven**: mix task `prismatic_dd.persist_case` demonstruje end-to-end workflow
 
 **🇨🇿 Czech Market Dominance:**
 - Jediná platforma s comprehensive Czech registry coverage
@@ -66,7 +66,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - Performance budgets jsou enforced, ale žádné SLA published
 
 **💼 Commercial Maturity:**
-- Jedna pilot engagement (REDACTED), potřeba více case studies
+- Jedna pilot engagement ([klientský případ]), potřeba více case studies
 - Žádná published benchmarks nebo competitive analysis
 - Unclear pricing strategy a revenue model validation
 
@@ -121,7 +121,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - "Comprehensive Czech registry coverage: ARES, justice.cz, ISIR, ČÚZK, ČTÚ, ÚOHS"
 - "Native Czech language support with bilingual technical documentation"
 - "Compliance assessment for NIS2, ZKB, and ZKB 264/2025 frameworks"
-- "Proven case study: REDACTED s.r.o. complete due diligence workflow"
+- "Proven case study: [klientský případ] complete due diligence workflow"
 
 ✅ **Business Benefits:**
 - "Compresses manual due-diligence work across Czech sources with auditable reports"
@@ -178,7 +178,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - Implement pre-commit validation hooks
 
 **P2: Case Study Documentation**
-- Expand REDACTED case study with detailed ROI metrics
+- Expand [klientský případ] case study with detailed ROI metrics
 - Create reusable case study template
 - Document typical before/after workflow comparison
 - Prepare customer testimonial framework
@@ -409,7 +409,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - **97 umbrella applications**: Direct count via `ls apps/ | wc -l`
 - **153 OSINT adapters**: Verified in prismatic_osint_* applications
 - **40+ Czech registries**: Confirmed in prismatic_osint_sources/czech/
-- **REDACTED case**: Mix task `prismatic_dd.persist_REDACTED_case` exists and tested
+- **[klientský případ] case**: Mix task `prismatic_dd.persist_case` exists and tested
 - **22-pillar doctrine**: Enforced via `mix check.doctrines` and pre-commit hooks
 - **Performance budgets**: PERF pillar enforces <250ms page load, <100ms render
 
@@ -420,7 +420,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - Competitive analysis needs formal benchmarking studies
 
 **❌ EVIDENCE GAPS REQUIRING DEVELOPMENT:**
-- Customer testimonials beyond REDACTED case
+- Customer testimonials beyond [klientský případ] case
 - Formal performance benchmarks vs. competitors
 - Published SLA and uptime guarantees
 - Pricing validation through customer research
@@ -435,7 +435,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - Elixir/OTP supervision and fault tolerance
 
 **Pilot Stage:**
-- Complete due diligence workflow (REDACTED case)
+- Complete due diligence workflow ([klientský případ] case)
 - Multi-registry data correlation and analysis
 - Automated report generation
 - Performance optimization and monitoring
@@ -472,7 +472,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 
 **Week 3: Sales Enablement**
 - [ ] Create technical capabilities datasheet
-- [ ] Develop REDACTED case study expansion
+- [ ] Develop [klientský případ] case study expansion
 - [ ] Design interactive demo environment
 - [ ] Build ROI calculator for customer validation
 
@@ -513,7 +513,7 @@ Prismatic Platform je **production-ready Czech-focused intelligence platform** s
 - 97 production Elixir applications architecture
 - 40+ Czech registry integrations
 - Performance budgets and quality enforcement
-- REDACTED proven case study
+- [klientský případ] proven case study
 
 **Commercial Discussion (5 minutes):**
 - Pricing models: per-deal or subscription

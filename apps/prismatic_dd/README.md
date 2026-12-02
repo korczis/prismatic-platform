@@ -388,8 +388,6 @@ Cross-cutting platform documentation and registries:
 - `Mix.Tasks.Dd.ParityDiff`
 - `Mix.Tasks.Dd.Reconciliation.BackfillTraceId`
 - `Mix.Tasks.Dd.RuntimePipeline`
-- `Mix.Tasks.PrismaticDd.BimtechSummary`
-- `Mix.Tasks.PrismaticDd.PersistBimtechCase`
 - `PrismaticDd`
 - `PrismaticDd.AcademyIntegration`
 - `PrismaticDd.AiAnalysis`

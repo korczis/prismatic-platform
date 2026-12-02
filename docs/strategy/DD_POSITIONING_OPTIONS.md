@@ -258,7 +258,7 @@ Complete investigation platform built for graph thinking with integrated data so
 ## PRIMARY RECOMMENDATION: OPTION A - "DD Reasoning Layer"
 
 ### Rationale for Selection
-1. **Proven Technical Foundation**: REDACTED case demonstrates feasibility
+1. **Proven Technical Foundation**: [klientský případ] case demonstrates feasibility
 2. **Clear Market Gap**: Czech DD automation largely unserved
 3. **Defensible Positioning**: Walk-away cap evolution methodology is unique IP
 4. **Manageable Complexity**: Can prove value with existing architecture
@@ -279,7 +279,7 @@ Year 3: Graph Investigation (global platform play)
 ### Immediate Validation (Week 1)
 1. **Customer Interviews**: 10+ Czech DD professionals
 2. **Pricing Research**: Market rate validation for DD services
-3. **Technical Proof**: Enhanced REDACTED case demonstration
+3. **Technical Proof**: Enhanced [klientský případ] case demonstration
 4. **Competitive Analysis**: Direct comparison with manual DD timelines
 
 ### Market Entry Preparation (Month 1)

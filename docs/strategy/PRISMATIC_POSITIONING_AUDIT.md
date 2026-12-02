@@ -26,7 +26,7 @@ The internal AIAD marketing language ("552 AIAD agents," "epistemic consciousnes
 
 **Why this wedge?**
 - Complete competitive moat: 34 Czech registry integrations with no direct competitor
-- Proven workflows: REDACTED case (0.85 confidence, 7-wave OSINT, 19 documents)
+- Proven workflows: [klientský případ] case (0.85 confidence, 7-wave OSINT, 19 documents)
 - Clear ROI: 40 hours manual DD → 2 hours automated + verified
 - Revenue model straightforward: per-deal pricing or compliance team seat licenses
 - Go-to-market clear: LinkedIn outreach to deal teams, booth at Czech M&A forums
@@ -62,7 +62,7 @@ The internal AIAD marketing language ("552 AIAD agents," "epistemic consciousnes
 | Subsystem | Files Inspected | Implemented Capabilities | Aspirational Claims | Gaps | Maturity 0-10 |
 |-----------|-----------------|--------------------------|-------------------|------|---------------|
 | **OSINT Adapters** | `apps/prismatic_osint_sources/lib/.../adapters/` (130 adapter `.ex` files, 132 `register_tool`/`register_source` calls; verified) | 130 working adapter modules (40 in `czech/`, ~86 in `global/`, 3 in `sanctions/` (eu_sanctions, ofac_sdn, un_sanctions) + opensanctions in `global/`, 1 each UK/EU/US) with circuit breakers, rate limiting, ETS registry, dual-layer persistence | "157 self-registering adapters" (overstated; actual: 130) | Multi-tenant API key mgmt, SaaS quota enforcement, bulk job queue, automated alerts/webhooks | 9/10 |
-| **Due Diligence** | `apps/prismatic_dd/lib/` (132 modules, 151 test files, 39,681 LOC verified by `wc -l`) | Client/Loader pipeline, Decision Engine (verified files: `scoring_engine.ex`, `hypothesis_engine.ex`, `recommendation_engine.ex`, `reconciliation.ex`, `calibration_loop.ex`, `pipeline.ex`, `runtime_pipeline.ex`, `anomaly_integration.ex`, `behavioral_model.ex`, `signal_analyzer.ex`, `evidence_bundle.ex`, `explanation.ex`, `outcome_processor.ex`, `source_reliability.ex`, `input_normalizer.ex`, `simulation.ex`, `envelope.ex`, `calibration_seed.ex`), M&A dataroom (deals, Q&A, roles, audit trail), PowerGraph integration, entity correlation, risk profiling. **REDACTED case verified**: dedicated mix tasks `prismatic_dd.persist_REDACTED_case` and `prismatic_dd.REDACTED_summary` + corresponding test files (`apps/prismatic_dd/lib/mix/tasks/prismatic_dd.persist_REDACTED_case.ex`, `apps/prismatic_dd/test/mix/tasks/prismatic_dd.persist_REDACTED_case_test.exs`). | "Real-time autonomous decision-making" | PDF/HTML report export API, multi-entity analysis, API endpoint for reports (`/api/v1/dd/reports`), dashboard case management UI | 8/10 |
+| **Due Diligence** | `apps/prismatic_dd/lib/` (132 modules, 151 test files, 39,681 LOC verified by `wc -l`) | Client/Loader pipeline, Decision Engine (verified files: `scoring_engine.ex`, `hypothesis_engine.ex`, `recommendation_engine.ex`, `reconciliation.ex`, `calibration_loop.ex`, `pipeline.ex`, `runtime_pipeline.ex`, `anomaly_integration.ex`, `behavioral_model.ex`, `signal_analyzer.ex`, `evidence_bundle.ex`, `explanation.ex`, `outcome_processor.ex`, `source_reliability.ex`, `input_normalizer.ex`, `simulation.ex`, `envelope.ex`, `calibration_seed.ex`), M&A dataroom (deals, Q&A, roles, audit trail), PowerGraph integration, entity correlation, risk profiling. **[klientský případ] case verified**: dedicated mix tasks `prismatic_dd.persist_case` and `prismatic_dd.case_summary` + corresponding test files (`apps/prismatic_dd/lib/mix/tasks/prismatic_dd.persist_case.ex`, `apps/prismatic_dd/test/mix/tasks/prismatic_dd.persist_case_test.exs`). | "Real-time autonomous decision-making" | PDF/HTML report export API, multi-entity analysis, API endpoint for reports (`/api/v1/dd/reports`), dashboard case management UI | 8/10 |
 | **Compliance Automation** | `apps/prismatic_compliance/lib/` (35 modules, 51 test files) | NIS2 framework (`frameworks/nis2.ex`), ZKB framework (`frameworks/zkb.ex`), Czech ZKB 264/2025 extension (`frameworks/zkb_264_2025.ex`), evidence extraction, control matching with confidence scores, compliance status enum (compliant/partial/non_compliant/not_assessed), lifecycle state machine | "Autonomous compliance attestation" | Live IR/PVM integration (currently mock), PDF/HTML report generation, runtime-configurable frameworks, multi-framework parallel evaluation, evidence traceability UI | 6/10 |
 | **IR/PVM Engine** | `apps/prismatic_ir_pvm/lib/` (177 modules, 276 test files; verified) | Five-stage compiler (HIR→MIR→LIR→PVM→exec), LLM integration (Claude, GPT-4, Ollama, local), PVM instruction set (read/write/call/branch/loop/parallel/join/checkpoint), Darwinization evolution, Mycelium coordination, 5-layer IR validation | "Full autonomous workflow generation" | Performance benchmarks + optimization validation, failure recovery strategy documentation, cost model calibration, Mycelium network battle-testing, developer grammar documentation | 7/10 |
 | **Agent Orchestration** | `apps/prismatic_agents/lib/` (70 modules verified via `find`) | GenServer-based agent lifecycle, 4-level orchestration strategies (parallel/sequential/competitive/consensus), ETS registry with health monitoring, telemetry instrumentation, state machine, swarm intelligence, mycelial network | "552 real agents deployed" — actual: 1,110 `.agent.md` definition files across `.aiad/`, ~70 runtime modules in `apps/prismatic_agents/lib/` | The 1,110 → 70 gap is the gulf between aspiration and runtime. The 552 figure (per `mix truth.validate`) appears to count active/registered agents, not deployed runtime processes. | 9/10 (runtime), 5/10 (full ecosystem) |
@@ -97,7 +97,7 @@ Each category scored 0-10 on: **Capability Fit** | **Proof in Repo** | **Commerc
 
 **Decision Intelligence (8.6 — PRIMARY WEDGE)**
 - ✅ Capability: 9 (deterministic DD engine, M&A dataroom, entity correlation, risk scoring proven)
-- ✅ Proof: 9 (REDACTED case, 150 tests, real Czech sources)
+- ✅ Proof: 9 ([klientský případ] case, 150 tests, real Czech sources)
 - ✅ Clarity: 8 (clear DD workflow, some compliance jargon confuses non-practitioners)
 - ✅ Urgency: 9 (M&A teams desperate for faster DD, regulatory screening mandatory)
 - ✅ Legal: 8 (audit trails help, but DD liability is partner's, not Prismatic's)
@@ -189,7 +189,7 @@ Each category scored 0-10 on: **Capability Fit** | **Proof in Repo** | **Commerc
 3. **Clear ROI**: 40 hours → 2 hours + traceable audit trail
 4. **Clear budget**: PE firms budget 2-5% of deal size for DD; Prismatic fits cleanly
 5. **Clear differentiation**: ARES + Justice.cz + ČÚZK integrated with risk scoring (no competitor exists)
-6. **Proven**: REDACTED case shows it works
+6. **Proven**: [klientský případ] case shows it works
 
 ### Secondary Category
 **Regulatory Compliance Automation** (NIS2/CER/GDPR attestation)
@@ -450,7 +450,7 @@ Each category scored 0-10 on: **Capability Fit** | **Proof in Repo** | **Commerc
 
 ✅ **"100% audit trail"** — Proof: `dd_activity_event` immutable log, every finding traceable to source
 
-✅ **"DD in 2 hours vs 40 hours manual"** — Proof: REDACTED case (7 waves OSINT, 2 hours wall-clock, 40 hours equivalent manual)
+✅ **"DD in 2 hours vs 40 hours manual"** — Proof: [klientský případ] case (7 waves OSINT, 2 hours wall-clock, 40 hours equivalent manual)
 
 ✅ **"M&A-specific workflows"** — Proof: Deal lifecycle module, Q&A approval chains, role-based access, case management
 
@@ -574,7 +574,7 @@ The current `sites/promo/content/_index.md` makes claims that go beyond marketin
 **Czech-based or Czech-exposed M&A deal team** at PE firm (€50M-1B AUM) or advisory firm (10+ deal/year). Budget authority €3-50K per year. Pain: DD takes 40 hours, manual, risky. Timeline: Deal-driven (3-6 month windows).
 
 ### First 10-Minute Demo
-**Route: `/demo/dd?company=REDACTED` (public, no auth)**
+**Route: `/demo/dd?company=[klientský případ]` (public, no auth)**
 
 **Flow:**
 1. Show company lookup (IČO)
@@ -599,7 +599,7 @@ The current `sites/promo/content/_index.md` makes claims that go beyond marketin
 - Compliance-ready: NIS2/CER attestation built-in
 
 ### First Proof Asset
-**Case Study: REDACTED s.r.o. (ICO REDACTED)**
+**Case Study: [klientský případ] (ICO [IČO])**
 
 **Narrative:**
 - **Challenge:** PE firm needed to assess Czech software company acquisition
@@ -655,7 +655,7 @@ The current `sites/promo/content/_index.md` makes claims that go beyond marketin
 
 1. **🚨 PROMO SITE OVERREACH IS THE #1 RISK** (NEW IN v1.1): The customer-facing `sites/promo/content/_index.md` makes claims ("10,000x speedup", "90x faster adaptation", "99.97% uptime", "25,000+ developers", "Quantum-Inspired Optimization Engine", "Three Impossible Innovations - Industry Firsts") that have ZERO evidence in the codebase. These contradict the entire "evidence-based" positioning, expose the company to consumer-protection challenges (Czech §5, EU UCPD, US FTC), and will destroy buyer trust on first technical inspection. **MUST be remediated before any sales motion.**
 
-2. **✅ PRODUCTION-READY CORE:** Prismatic DD is production-grade — verified: 132 modules, 151 tests, 39,681 LOC; full decision engine (scoring, hypothesis, recommendation, reconciliation, calibration); REDACTED case has 5 dedicated files (mix tasks + tests). NOT a prototype.
+2. **✅ PRODUCTION-READY CORE:** Prismatic DD is production-grade — verified: 132 modules, 151 tests, 39,681 LOC; full decision engine (scoring, hypothesis, recommendation, reconciliation, calibration); [klientský případ] case has 5 dedicated files (mix tasks + tests). NOT a prototype.
 
 3. **✅ CZECH MARKET MOAT IS REAL:** 40 Czech-specific files in `apps/prismatic_osint_sources/lib/.../czech/` (cuzk, parliament, isvs, uohs, ctu, datove_schranky, eru, dph, res, sukl, cedr, or_registry, rejstrik_firem, smart_router, ml_intelligence, czech_legal_coordinator, etc.) + 3 sanctions adapters + opensanctions in global. No direct competitor exists. This is category-creating.
 
@@ -675,7 +675,7 @@ The current `sites/promo/content/_index.md` makes claims that go beyond marketin
 - **Added** new Productization Gap #0 (HIGHEST PRIORITY) for promo site sanitization
 - **Added** Productization Gaps #21-22 for documentation churn and README ↔ reality drift
 - **Updated** Top 5 Findings to lead with promo site risk
-- **Verified by direct file inspection** (not just agent reports): Czech adapter file inventory, decision engine modules, REDACTED case files, README claims, AGENTS.md positioning
+- **Verified by direct file inspection** (not just agent reports): Czech adapter file inventory, decision engine modules, [klientský případ] case files, README claims, AGENTS.md positioning
 
 ---
 

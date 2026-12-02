@@ -107,7 +107,7 @@ mix prismatic.e2e.browser --base-url=https://staging.example.com
 |---|---|---|
 | `health_check` | `PrismaticBrowser.E2E.Scenarios.HealthCheck` | Pure HTTP `GET /health`, asserts 200 |
 | `corporate_dd_landing` | `PrismaticBrowser.E2E.Scenarios.CorporateDdLanding` | Drives `/corporate-dd` LiveView, asserts `<h1>` text + CTA + zero JS errors |
-| `cfo_demo_wedge` | `PrismaticBrowser.E2E.Scenarios.CfoDemoWedge` | Drives `/cfo-demo/cyber-risk/new` (mount path) + REDACTED sample UUID, asserts form renders, no 5xx, no console errors |
+| `cfo_demo_wedge` | `PrismaticBrowser.E2E.Scenarios.CfoDemoWedge` | Drives `/cfo-demo/cyber-risk/new` (mount path) + [klientský případ] sample UUID, asserts form renders, no 5xx, no console errors |
 
 ## Artifacts
 
@@ -226,4 +226,4 @@ e2e-browser:
 1. Wire `--start-server` so the task can boot Phoenix itself when needed.
 2. Add Playwright `tracing.start()` / `tracing.stop()` to the bridge so traces drop into `tmp/e2e/browser/<run_id>/traces/`.
 3. Extend `cfo_demo_wedge` from mount-only smoke to a full form-submit scenario covering the PrismaticDd assessment pipeline (fill company/domain → submit → assert redirect → assert score panel).
-4. Auto-seed the REDACTED sample case in `MIX_ENV=test` so the REDACTED UUID step passes without requiring `mix prismatic.dd.persist_REDACTED_case` to be run beforehand.
+4. Auto-seed the [klientský případ] sample case in `MIX_ENV=test` so the [klientský případ] UUID step passes without requiring `mix prismatic.dd.persist_case` to be run beforehand.

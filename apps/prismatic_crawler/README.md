@@ -595,5 +595,4 @@ Cross-cutting platform documentation and registries:
 - `PrismaticCrawler.SearchStrategy`
 - `PrismaticCrawler.StateManager`
 - `PrismaticCrawler.TokenBucketRateLimiter`
-- `PrismaticCrawler.ZdenekSvobodaInvestigation`
 <!-- /RDME:MODULE-INDEX -->

@@ -48,7 +48,7 @@ The platform is a **single-author + AI-orchestrated codebase** maintained by [To
 |------------|----------|--------|
 | **Czech registry integration** | 40 adapters in `apps/prismatic_osint_sources/lib/.../adapters/czech/` — including ARES, justice.cz (OR), ISIR, ČÚZK, ČTÚ, ÚOHS, ERÚ, SÚKL, CEDR, datové schránky | Production |
 | **Global OSINT integration** | 130 total adapter modules (Shodan, Censys, GitHub, Hunter.io, OpenSanctions, OFAC SDN, EU sanctions, UN sanctions, etc.) with circuit breakers, rate limiting, ETS registry | Production |
-| **Due diligence pipeline** | `apps/prismatic_dd/` — 132 modules, 151 tests, ~39,700 LOC. Decision engine with deterministic scoring, hypothesis generation, recommendation engine, calibration loop. Real working case: REDACTED s.r.o. (mix tasks `prismatic_dd.persist_REDACTED_case`, `prismatic_dd.REDACTED_summary`) | Production |
+| **Due diligence pipeline** | `apps/prismatic_dd/` — 132 modules, 151 tests, ~39,700 LOC. Decision engine with deterministic scoring, hypothesis generation, recommendation engine, calibration loop. Exercised end to end on client cases, which stay local and are never published | Production |
 | **Compliance frameworks** | `apps/prismatic_compliance/` — 35 modules, 51 tests. NIS2 + ZKB + ZKB 264/2025 framework definitions, evidence extraction, control matching with confidence scores | Production (mock IR/PVM integration; live integration in progress) |
 | **IR/PVM workflow engine** | `apps/prismatic_ir_pvm/` — 177 modules, 276 tests. Five-stage compiler (HIR→MIR→LIR→PVM→exec), multi-LLM client (Claude, GPT-4, Ollama, local) | Production (performance benchmarks at scale not yet published) |
 | **Agent orchestration runtime** | `apps/prismatic_agents/` — 70 runtime modules. GenServer-based agent lifecycle, 4-strategy orchestration (parallel/sequential/competitive/consensus), ETS registry, telemetry | Production runtime; deployed agent count is small |
@@ -163,7 +163,7 @@ The due diligence module (`apps/prismatic_dd/`) provides:
 - **Calibration loop** — Brier and ECE metrics for outcome-driven calibration (`reconciliation.ex`)
 - **Case management** — M&A dataroom with role-based access (admin/reviewer/contributor/observer), document tracking, Q&A with approval workflow, immutable audit trail (`dd_activity_event`)
 
-A representative case implementation is **REDACTED s.r.o.** (IČO REDACTED): see `apps/prismatic_dd/lib/mix/tasks/prismatic_dd.persist_REDACTED_case.ex` and the corresponding test file. This is a worked example, not a marketing claim.
+Client cases are worked end to end on the platform but stay local: no case, client or subject is named in the repository or on this site.
 
 ### 3.3 Compliance frameworks
 

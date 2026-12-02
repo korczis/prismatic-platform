@@ -512,6 +512,15 @@ apps/prismatic_web/priv/dd_cases/
 # still hold them until the private history is purged (see #2231); tests use the
 # anonymised fixtures in apps/prismatic_dd/test/fixtures/cases.
 /cases/
+/data/cases/
+/.claude/dd-cases/
+/data/investigations/
+/data/presales/investigations/
+/.claude/investigations/
+/.claude/investigation-cases/
+/.claude/osint-reports/
+/apps/prismatic_cer/cer_reports/
+/apps/prismatic_dd/priv/dd_bulk/checkpoints/
 
 # Scheduled-task session lock written by the local task scheduler
 .claude/scheduled_tasks.lock

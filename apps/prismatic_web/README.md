@@ -1405,8 +1405,6 @@ Cross-cutting platform documentation and registries:
 - `PrismaticWeb.Contexts.PromptRuns`
 - `PrismaticWeb.Contexts.PromptVersions`
 - `PrismaticWeb.Contexts.Prompts`
-- `PrismaticWeb.Contexts.VasinaPavlikCaseTest`
-- `PrismaticWeb.Contexts.VitKalvodaConsolidation`
 - `PrismaticWeb.Conversation.Analyzer`
 - `PrismaticWeb.Conversation.FallacyDetector`
 - `PrismaticWeb.Conversation.SentimentAnalyzer`
