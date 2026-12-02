@@ -10,13 +10,13 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
 
     * `/cfo-demo/cyber-risk/new` — empty assessment form (mount path).
     * `/cfo-demo/cyber-risk/3ab7313e-6108-4a7d-9a8b-273e8f71a93c` — the
-      pre-seeded REDACTED sample assessment (PrismaticDd persist task).
+      pre-seeded sample assessment.
 
   Asserts:
 
     * Both routes load without HTTP 5xx in the network log.
     * `/new` renders a `<form>` element (LiveView mount succeeded).
-    * REDACTED sample either renders the assessment or redirects to `/new`
+    * seeded sample either renders the assessment or redirects to `/new`
       (the documented graceful fallback when the case-id is not seeded
       locally — both outcomes are valid product behaviour).
     * No JS console errors and no page errors anywhere in the session.
@@ -30,7 +30,7 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
   alias PrismaticBrowser.Adapters.Playwright, as: PWAdapter
   alias PrismaticBrowser.Types.Target
 
-  @REDACTED_uuid "3ab7313e-6108-4a7d-9a8b-273e8f71a93c"
+  @sample_uuid "3ab7313e-6108-4a7d-9a8b-273e8f71a93c"
   @new_path "/cfo-demo/cyber-risk/new"
 
   @impl true
@@ -38,7 +38,7 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
 
   @impl true
   def description,
-    do: "CFO cyber-risk wedge: form mount + REDACTED sample render, no 5xx, no console errors"
+    do: "CFO cyber-risk wedge: form mount + seeded sample render, no 5xx, no console errors"
 
   @impl true
   def run(%{base_url: base_url, artifact_dir: artifact_dir, driver: driver}, _opts)
@@ -70,13 +70,13 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
     {:ok, form_target} = Target.new(%{strategy: :css, value: "form"})
 
     new_url = base_url <> @new_path
-    REDACTED_url = base_url <> "/cfo-demo/cyber-risk/" <> @REDACTED_uuid
+    sample_url = base_url <> "/cfo-demo/cyber-risk/" <> @sample_uuid
 
     with {:ok, snap_new} <- PWAdapter.goto(session_id, new_url),
          {:ok, _form_snap} <- PWAdapter.wait_for(session_id, form_target, 10_000),
          {:ok, dom_new} <- PWAdapter.dom(session_id),
          {:ok, png_new} <- PWAdapter.screenshot(session_id, full_page: false),
-         {:ok, snap_bim} <- PWAdapter.goto(session_id, REDACTED_url),
+         {:ok, snap_bim} <- PWAdapter.goto(session_id, sample_url),
          {:ok, dom_bim} <- PWAdapter.dom(session_id),
          {:ok, png_bim} <- PWAdapter.screenshot(session_id, full_page: false),
          {:ok, events} <- PWAdapter.drain_events(session_id),
@@ -86,9 +86,9 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
       slug = name()
 
       screenshot_new = persist!(artifact_dir, "screenshots/#{slug}-new.png", png_new)
-      screenshot_bim = persist!(artifact_dir, "screenshots/#{slug}-REDACTED.png", png_bim)
+      screenshot_bim = persist!(artifact_dir, "screenshots/#{slug}-sample.png", png_bim)
       dom_new_path = persist!(artifact_dir, "#{slug}-new.dom.html", dom_new)
-      dom_bim_path = persist!(artifact_dir, "#{slug}-REDACTED.dom.html", dom_bim)
+      dom_bim_path = persist!(artifact_dir, "#{slug}-sample.dom.html", dom_bim)
 
       console = Map.get(events, "console", [])
       page_errors = Map.get(events, "page_errors", [])
@@ -101,10 +101,10 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
       no_5xx? = Enum.all?(failed_responses, &(get_status(&1) < 500))
       bim_final_url = snap_bim.url |> to_string()
 
-      # Either the REDACTED sample renders, or the controller redirects to /new
+      # Either the seeded sample renders, or the controller redirects to /new
       # (graceful fallback for unseeded local DBs). Both are product-correct.
       bim_terminal_ok? =
-        String.contains?(bim_final_url, @REDACTED_uuid) or
+        String.contains?(bim_final_url, @sample_uuid) or
           String.contains?(bim_final_url, @new_path)
 
       assertions = [
@@ -120,7 +120,7 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
         },
         %{
           ok: bim_terminal_ok?,
-          label: "REDACTED sample either renders assessment or redirects to /new",
+          label: "seeded sample either renders assessment or redirects to /new",
           detail: bim_final_url
         },
         %{
@@ -138,9 +138,9 @@ defmodule PrismaticBrowser.E2E.Scenarios.CfoDemoWedge do
          duration_ms: duration,
          assertions: assertions,
          screenshot_path: screenshot_new,
-         screenshot_REDACTED_path: screenshot_bim,
+         screenshot_sample_path: screenshot_bim,
          dom_path: dom_new_path,
-         dom_REDACTED_path: dom_bim_path,
+         dom_sample_path: dom_bim_path,
          console_log_path: console_path,
          network_log_path: network_path,
          page_errors_path: page_errors_path,

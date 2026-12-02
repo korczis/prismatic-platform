@@ -67,8 +67,8 @@ re-running the verification command and updating the table.
   datové schránky)."
 - "Compresses manual due-diligence work across Czech sources with
   auditable risk reports."
-- "Verified pilot engagement: REDACTED s.r.o. case via
-  `mix prismatic_dd.persist_REDACTED_case`."
+- "Verified pilot engagement: [klientský případ] case via
+  `mix prismatic_dd.persist_case`."
 - "Risk scoring is deterministic and produces full evidence trails."
 
 ❌ **May not say**:

@@ -63,30 +63,36 @@ defmodule PrismaticWeb.DD.CaseStoreTest do
       assert {:error, :not_found} = CaseStore.get_case("non-existent-case")
     end
 
-    test "loads existing test case (REDACTED)" do
-      # This test verifies the pre-created test case works
-      # First, copy the test case to our temp directory
-      source_dir =
-        Path.join([
-          Application.app_dir(:prismatic_web),
-          "priv/dd_cases/2026-02-05-REDACTED-network"
-        ])
+    test "loads a case written on disk (anonymised fixture)" do
+      case_id = "2026-01-01-example-network"
+      case_dir = Path.join(@test_cases_dir, case_id)
+      File.mkdir_p!(case_dir)
 
-      if File.dir?(source_dir) do
-        target_dir = Path.join(@test_cases_dir, "2026-02-05-REDACTED-network")
-        File.cp_r!(source_dir, target_dir)
+      File.write!(
+        Path.join(case_dir, "metadata.json"),
+        Jason.encode!(%{
+          name: "Example Network Analysis",
+          subject: "Example Person / Example Group",
+          status: "completed",
+          risk_level: "low",
+          tags: ["fintech"]
+        })
+      )
 
-        {:ok, case_data} = CaseStore.get_case("2026-02-05-REDACTED-network")
+      File.write!(Path.join(case_dir, "README.md"), "# Example Group network\n")
+      File.write!(Path.join(case_dir, "AGENTS.md"), "due-diligence-intelligence-commander\n")
+      File.write!(Path.join(case_dir, "CLAUDE.md"), "Subject: Example Person\n")
 
-        assert case_data.metadata.name == "REDACTED Network Analysis"
-        assert case_data.metadata.subject == "Mgr. REDACTED / ONE BOND Group"
-        assert case_data.metadata.status == "completed"
-        assert case_data.metadata.risk_level == "low"
-        assert "fintech" in case_data.metadata.tags
-        assert String.contains?(case_data.readme, "ONE BOND")
-        assert String.contains?(case_data.agents, "due-diligence-intelligence-commander")
-        assert String.contains?(case_data.claude, "REDACTED")
-      end
+      {:ok, case_data} = CaseStore.get_case(case_id)
+
+      assert case_data.metadata.name == "Example Network Analysis"
+      assert case_data.metadata.subject == "Example Person / Example Group"
+      assert case_data.metadata.status == "completed"
+      assert case_data.metadata.risk_level == "low"
+      assert "fintech" in case_data.metadata.tags
+      assert String.contains?(case_data.readme, "Example Group")
+      assert String.contains?(case_data.agents, "due-diligence-intelligence-commander")
+      assert String.contains?(case_data.claude, "Example Person")
     end
   end
 

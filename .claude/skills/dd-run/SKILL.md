@@ -68,8 +68,8 @@ status is UNKNOWN, not clean — re-run or flag for manual registry lookup befor
 ## INVESTIGATE — 13-wave pre-LOI case
 
 Bootstrap a complete pre-LOI Czech M&A case: ARES + Sbírka listin + 13-wave OSINT + decision memo +
-distribution bundle, in minutes instead of hours. Canonical reference run:
-`.claude/dd-cases/2026-04-29-REDACTED/` (94 files, walk-away cap evolution 50→32→30→20→17 M Kč).
+distribution bundle, in minutes instead of hours. Reference runs live in the local, untracked
+`.claude/dd-cases/` tree (client work: never committed or named).
 
 `$ARGS`: `"<target name>" [ico=] [thesis=] [investor=] [audience=board,lawyer,tech,partner]`
 
@@ -135,8 +135,7 @@ distribution ZIP without the per-audience filter · amend `MANIFEST.md` after Wa
 
 `.claude/dd-cases/YYYY-MM-DD-<target-slug>/` — committed as a permanent record (not gitignored).
 Full document manifest, tooling stack (Playwright/Tesseract/pandoc/marp-cli), and skeleton tree: see
-`.claude/dd-cases/2026-04-29-REDACTED/DD-PLAN.md` and `MANIFEST.md` for the canonical worked
-example before first invocation.
+the `DD-PLAN.md` and `MANIFEST.md` of a local reference run before first invocation.
 
 ---
 

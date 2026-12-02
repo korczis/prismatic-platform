@@ -328,7 +328,7 @@ defmodule PrismaticDd.CfoDemo do
   defp format_reason(reason) when is_binary(reason), do: reason
   defp format_reason(reason), do: inspect(reason)
 
-  # Schema requires Ecto.UUID; envelopes may carry slugs ("REDACTED-2026-04-29")
+  # Schema requires Ecto.UUID; envelopes may carry slugs ("case-2026-01-01")
   # which we keep in envelope_snapshot but drop from the typed FK column.
   defp cast_case_id(nil), do: nil
 

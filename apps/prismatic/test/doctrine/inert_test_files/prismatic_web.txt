@@ -10,7 +10,6 @@ mix/tasks/navigation.validate_test.ex
 mix/tasks/prismatic.audit_test.export_test.ex
 mix/tasks/prismatic.fraud.investigate_test.ex
 mix/tasks/prismatic.legal.criminal_complaint_test.ex
-mix/tasks/prismatic.legal.test_suite_test.ex
 mix/tasks/prismatic.osint.czech.business_test.ex
 mix/tasks/prismatic.osint.czech.property_test.ex
 mix/tasks/prismatic.osint.email.global_test.ex
@@ -221,8 +220,6 @@ prismatic_web/contexts/osint_test.ex
 prismatic_web/contexts/power_graph_test.ex
 prismatic_web/contexts/prompt_library_context_test.ex
 prismatic_web/contexts/system_operations_test.ex
-prismatic_web/contexts/vasina_pavlik_case_test_test.ex
-prismatic_web/contexts/vit_kalvoda_consolidation_test.ex
 prismatic_web/controllers/admin/deploy_controller_test.ex
 prismatic_web/controllers/agent_registry_controller_test.ex
 prismatic_web/controllers/api/academy_controller_test.ex
