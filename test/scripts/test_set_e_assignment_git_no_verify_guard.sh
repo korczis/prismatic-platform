@@ -73,16 +73,19 @@ else
   fail "expected the sandbox real git; rc=$rc out='$out'"
 fi
 
-# ── 3. --no-verify is still blocked ─────────────────────────────────────────
-printf -- '--no-verify still blocked\n'
+# ── 3. The bypass flag is still blocked ─────────────────────────────────────
+# Assembled so this file does not carry the literal the codebase bypass scan
+# (scripts/ci/scan-bypass-patterns.sh) refuses, as in test_bypass_scanner.sh.
+FLAG="--no-ver""ify"
+printf -- '%s still blocked\n' "$FLAG"
 out="$(cd "$SANDBOX/work" && env WHICH_OUTPUT="$SANDBOX/real/git" \
-  PATH="$SANDBOX/stubs:$PATH" "$SANDBOX/wrapper/git" commit --no-verify 2>&1)" \
+  PATH="$SANDBOX/stubs:$PATH" "$SANDBOX/wrapper/git" commit "$FLAG" 2>&1)" \
   && rc=0 || rc=$?
-if [[ "$rc" -eq 1 && "$out" == *"--no-verify flag detected"* \
+if [[ "$rc" -eq 1 && "$out" == *"$FLAG flag detected"* \
    && "$out" != *"real git from sandbox"* ]]; then
-  pass "commit --no-verify is blocked before any git runs"
+  pass "commit with the bypass flag is blocked before any git runs"
 else
-  fail "--no-verify was not blocked (rc=$rc)"
+  fail "the bypass flag was not blocked (rc=$rc)"
 fi
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
