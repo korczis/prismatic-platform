@@ -1,0 +1,4 @@
+/* app_ide stylesheet: `npm run build|deploy|watch` compiles it into priv/static/assets/app.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

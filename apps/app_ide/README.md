@@ -159,6 +159,26 @@ config :app_ide, AppIdeWeb.Endpoint,
   live_view: [signing_salt: "..."]
 ```
 
+### Stylesheet
+
+The pages are styled by a compiled Tailwind 3 stylesheet with the Flowbite plugin, not by the
+Tailwind Play CDN, and load the Flowbite script locally. Both come from `assets/` (Tailwind
+3.4.13 and Flowbite 2.5.2 pinned in `package.json`): `tailwind.config.js` scans
+`lib/**/*.{ex,heex}` and the npm scripts write `priv/static/assets/app.css` and
+`flowbite.min.js`, which the root layout links. The release image builds them in the
+`assets` stage of the `Dockerfile`.
+
+```bash
+cd apps/app_ide
+mix assets.setup    # npm ci in assets/
+mix assets.build    # npm run build (assets.deploy: --minify + phx.digest)
+```
+
+The umbrella `mix assets.*` aliases include these steps. In dev the endpoint runs
+`npm run watch` once `node_modules` exists. Browser check, with the endpoint running:
+`APP_IDE_URL=http://127.0.0.1:4007 npx playwright test --project=app-ide` in `e2e-playwright/`
+(`APP_IDE_CHANNEL=chrome` uses the installed Chrome).
+
 ## Routes
 
 | Route | Method | Description |

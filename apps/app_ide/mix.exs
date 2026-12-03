@@ -93,7 +93,10 @@ defmodule AppIde.MixProject do
 
   defp aliases do
     [
-      setup: ["deps.get"],
+      setup: ["deps.get", "assets.setup", "assets.build"],
+      "assets.setup": ["cmd --cd assets npm ci --no-audit --no-fund"],
+      "assets.build": ["cmd --cd assets npm run build"],
+      "assets.deploy": ["cmd --cd assets npm run deploy", "phx.digest"],
       test: ["test"],
       quality: [
         "compile --warnings-as-errors",

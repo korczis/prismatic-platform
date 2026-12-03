@@ -59,6 +59,18 @@ export default defineConfig({
 
   // Configure projects for major browsers
   projects: [
+    // app_ide runs on its own endpoint (dev port 4007, no login). The project exists only when
+    // APP_IDE_URL names that server; APP_IDE_CHANNEL=chrome uses the installed Chrome.
+    ...(process.env.APP_IDE_URL
+      ? [
+          {
+            name: 'app-ide',
+            testMatch: /app_ide\/.*\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'], channel: process.env.APP_IDE_CHANNEL },
+          },
+        ]
+      : []),
+
     // Setup project - runs first to handle auth state
     {
       name: 'setup',
