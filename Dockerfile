@@ -166,6 +166,14 @@ COPY apps/prismatic_web/assets apps/prismatic_web/assets
 COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
+# app_ide stylesheet (Tailwind scans its templates) and Flowbite script
+COPY apps/app_ide/assets/package.json apps/app_ide/assets/package-lock.json ./apps/app_ide/assets/
+RUN --mount=type=cache,id=npm-cache,sharing=locked,target=/root/.npm \
+  cd apps/app_ide/assets && npm ci --no-audit --no-fund
+COPY apps/app_ide/assets apps/app_ide/assets
+COPY apps/app_ide/lib apps/app_ide/lib
+RUN cd apps/app_ide/assets && npm run deploy
+
 # =============================================================================
 # STAGE 2b: Download Pre-built Promo Site from GitHub Pages
 # =============================================================================
@@ -202,6 +210,7 @@ RUN rm -rf apps/prismatic_property_intelligence
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
+COPY --from=assets /app/apps/app_ide/priv/static apps/app_ide/priv/static
 
 # Copy promo site into priv/static/promo for PromoSite plug
 COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo

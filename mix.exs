@@ -514,11 +514,21 @@ defmodule Prismatic.Umbrella.MixProject do
       # That application has been retired, so the original motivation is gone —
       # the umbrella-level definition is kept because running assets in umbrella
       # context is the behaviour we want regardless.
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind prismatic_web", "esbuild prismatic_web"],
+      "assets.setup": [
+        "tailwind.install --if-missing",
+        "esbuild.install --if-missing",
+        &app_ide_assets(&1, "ci")
+      ],
+      "assets.build": [
+        "compile",
+        "tailwind prismatic_web",
+        "esbuild prismatic_web",
+        &app_ide_assets(&1, "build")
+      ],
       "assets.deploy": [
         "tailwind prismatic_web --minify",
         "esbuild prismatic_web --minify",
+        &app_ide_assets(&1, "deploy"),
         "phx.digest"
       ],
 
@@ -851,6 +861,18 @@ defmodule Prismatic.Umbrella.MixProject do
   #
   # --purge-only, because of that shared build dir by design; the ownership
   # check runs in the hook, `just` and CI callers instead.
+  # app_ide's stylesheet and Flowbite script come from npm scripts in apps/app_ide/assets
+  # (`mix cmd` would run in every umbrella child), so the umbrella asset aliases call it here.
+  defp app_ide_assets(_args, step) do
+    command = if step == "ci", do: "npm ci --no-audit --no-fund", else: "npm run #{step}"
+    dir = Path.expand("apps/app_ide/assets", __DIR__)
+
+    case Mix.shell().cmd(command, cd: dir) do
+      0 -> :ok
+      status -> Mix.raise("app_ide assets: `#{command}` in #{dir} exited with #{status}")
+    end
+  end
+
   defp format_check_purged(args) do
     purge_format_cache!()
 

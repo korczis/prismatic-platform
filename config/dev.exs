@@ -487,7 +487,13 @@ config :app_ide, AppIdeWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("APP_IDE_PORT") || "4007")],
   check_origin: false,
   secret_key_base: "dev_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_security",
-  watchers: []
+  # Rebuilds priv/static/assets/app.css on change once `mix assets.setup` (npm ci) has run in
+  # apps/app_ide; without node_modules the endpoint starts without the watcher.
+  watchers:
+    if(File.dir?(Path.expand("../apps/app_ide/assets/node_modules/.bin", __DIR__)),
+      do: [npm: ["run", "watch", cd: Path.expand("../apps/app_ide/assets", __DIR__)]],
+      else: []
+    )
 
 config :app_ide,
   workspace_allowlist: [
